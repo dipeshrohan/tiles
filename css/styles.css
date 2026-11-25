@@ -4103,7 +4103,7 @@ body.floor-full .topbar {
   }
 }
 /* The narrowest phones (review H-21): a little less room around the top bar's controls, so the
-   page's name fits its two lines whatever the font. */
+   page's name fits its three lines whatever the font. */
 @media (max-width: 360px) {
   .topbar {
     gap: var(--space-1_5);

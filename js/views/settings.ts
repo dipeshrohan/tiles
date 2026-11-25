@@ -806,16 +806,22 @@ const view: View = {
     void bindOrgSignIn(root, ctx);
     void bindUx(root, ctx);
     onAll(root, '[data-reset]', 'click', async () => {
-      const yes = await confirmDialog({
-        title: t('settings.demo.confirmTitle'),
-        body: t(ctx.dataSource.mode === 'api' ? 'settings.demo.confirmBodyApi' : 'settings.demo.confirmBody', {
-          prefs: prefsKept(ctx),
-        }),
-        confirm: t('settings.demo.reset'),
-        tone: 'danger',
-        typeToConfirm: 'reset',
-      });
-      if (yes) ctx.reset();
+      // What it says about preferences is what it does: asked again if that changed meanwhile (a
+      // site opening while the dialog was up).
+      for (;;) {
+        const asked = prefsKept(ctx);
+        const yes = await confirmDialog({
+          title: t('settings.demo.confirmTitle'),
+          body: t(ctx.dataSource.mode === 'api' ? 'settings.demo.confirmBodyApi' : 'settings.demo.confirmBody', {
+            prefs: asked,
+          }),
+          confirm: t('settings.demo.reset'),
+          tone: 'danger',
+          typeToConfirm: 'reset',
+        });
+        if (!yes) return;
+        if (prefsKept(ctx) === asked) return ctx.reset({ keepPrefs: asked === 'account' });
+      }
     });
   },
 };

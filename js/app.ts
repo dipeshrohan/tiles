@@ -626,13 +626,15 @@ const ctx: Context = {
     addressed = location.hash;
   },
   toast,
-  reset() {
+  reset({ keepPrefs } = {}) {
     // The data source is a preference, not workspace data; kept only if this browser chose one, so
     // a deployment's default (the tiles-api meta tag) stays a default.
     const chosen = load<Partial<DataSource> | null>('datasource', null);
     // Preferences kept with the person's account (U6.06) are theirs, not this browser's workspace:
     // they stay, here too (a change still waiting is sent as made). Otherwise, the defaults (#425).
-    const kept = ctx.preferences.kept === 'account' ? currentPreferences() : null;
+    const keep = keepPrefs ?? ctx.preferences.kept === 'account';
+    const kept = keep ? currentPreferences() : null;
+    if (keep) flushPreferences(ctx.ontology.site); // before the reconnect leaves no site open
     clearAll();
     if (chosen) save('datasource', chosen);
     // What is held in memory too, or its next change writes the cleared settings back: the menu's
@@ -1139,22 +1141,38 @@ function setPreferences(patch: Partial<Preferences>): void {
 
 // Sent to the API a moment after the last change (a run of changes is one request).
 let keepTimer: ReturnType<typeof setTimeout> | undefined;
+let sending = 0; // saves on their way: a read of the account's meanwhile is older than them
 function keepPreferences(): void {
   clearTimeout(keepTimer);
-  keepTimer = setTimeout(() => {
-    const site = ctx.ontology.site;
-    if (api && site) void api.preferences.set(site.id, toApi(currentPreferences())).catch(() => null);
-  }, 300);
+  keepTimer = setTimeout(() => sendPreferences(ctx.ontology.site), 300);
+}
+function sendPreferences(site: { id: string } | null): void {
+  keepTimer = undefined;
+  if (!api || !site) return;
+  sending++;
+  void api.preferences
+    .set(site.id, toApi(currentPreferences()))
+    .catch(() => null)
+    .finally(() => sending--);
+}
+// A save still waiting, sent now to the site it was made on (Reset workspace reconnects before
+// its timer would fire, with no site open).
+function flushPreferences(site: { id: string } | null): void {
+  if (keepTimer === undefined) return;
+  clearTimeout(keepTimer);
+  sendPreferences(site);
 }
 
-// Once the person is known (API mode): theirs, kept with them, put into effect here.
+// Once the person is known (API mode): theirs, kept with them, put into effect here. With none
+// kept yet, this browser's become theirs (so they do stay with the account, as Settings says).
 async function fetchPreferences(): Promise<void> {
   const site = ctx.ontology.site;
   if (!api || !site) return;
   const asked = edits;
-  const kept = await api.preferences.get(site.id).catch(() => null);
-  if (!kept?.preferences) return; // none kept yet: this browser's stay
-  if (edits !== asked) return; // changed here meanwhile: what was sent since wins
+  const kept = await api.preferences.get(site.id).catch(() => undefined);
+  if (kept === undefined) return; // not read: this browser's stay, nothing sent
+  if (edits !== asked || keepTimer !== undefined || sending) return; // changed here since: that wins
+  if (!kept.preferences) return sendPreferences(site);
   const before = currentPreferences();
   const next = cleanPrefsOf(kept.preferences);
   if (samePreferences(before, next)) return;

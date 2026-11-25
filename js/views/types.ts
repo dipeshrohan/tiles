@@ -55,7 +55,7 @@ export interface Context {
   readonly workRole: string | null;
   // A toast: `type` (success, error…) picks its icon; `action` adds a button (Undo, Retry).
   toast(message: string, opts?: ToastOptions): void;
-  reset(): void;
+  reset(o?: { keepPrefs?: boolean }): void; // keepPrefs: as the confirm said (#425); else where they are kept now
   // Where shared data lives; see DataSource in js/lib/api.ts.
   readonly dataSource: DataSource;
   // The API client in "api" mode, otherwise null. Failed calls show a toast.

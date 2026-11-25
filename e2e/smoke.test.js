@@ -7093,38 +7093,86 @@ test('Reset workspace with the API: your preferences stay, here and with your ac
   const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
   const { page, errors } = await openAs(t, apiUrl, null, 'settings');
-  // Every preference the page sends to the account.
+  // Every preference the page sends to the account, and each time it reads them.
   const sent = [];
+  let reads = 0;
   page.on('request', (r) => {
     if (r.method() === 'PUT' && r.url().endsWith('/me/preferences')) sent.push(r.postDataJSON());
   });
+  page.on('requestfinished', (r) => {
+    if (r.method() === 'GET' && r.url().endsWith('/me/preferences')) reads++;
+  });
   // Once the site is open, preferences are the account's (before, this browser's).
   await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
-  // The dark theme, chosen just before the reset: its save (sent 300 ms after a change) still waits
-  // when the reset comes, with the page's clock held, and is then sent as made.
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  // Dark, chosen just before the reset: its save (sent 300 ms after a change) still waits when the
+  // reset comes, with the page's clock held; the site answers late after it.
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 60_000);
   await page.click('#theme');
   await page.click('[data-reset]');
   assert.match(await page.locator('dialog.dialog[open]').innerText(), /Your preferences stay with your account/);
-  // The account answers late after the reset: what shows meanwhile is what this browser kept.
-  fake.slowNext('GET', /\/me\/preferences$/, 3000);
+  fake.slowNext('GET', /^\/sites$/, 3000);
+  const readsBefore = reads;
   await confirmIn(page, 'reset');
   await page.waitForSelector('#toast:has-text("Demo data reset")');
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
-  assert.deepEqual(sent, [], 'sent before the reset');
   await page.clock.resume();
-  await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === 'dark');
-  await page.waitForTimeout(500);
+  // The waiting save went to the site it was made on; the account's read once the site reopens
+  // finds it, not the light from before.
+  await waitFor(() => reads > readsBefore, 10_000);
+  await page.waitForTimeout(300);
+  assert.equal(fake.userPreferences.get('demo@example.com')?.preferences.theme, 'dark');
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
   assert.deepEqual(
     sent.map((p) => p.theme),
     ['dark'],
     'the defaults were sent to the account',
   );
-  // Kept in this browser too: a reload, before the account answers, is still dark.
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('tiles:preferences')).theme), 'dark');
+  assert.deepEqual(errors, []);
+});
+
+test('Reset workspace asks again when where preferences are kept changes while it asks (#425)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  // The site opens late: until then the preferences are this browser's.
+  fake.slowNext('GET', /^\/sites$/, 2500);
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  await page.waitForSelector('[data-reset]');
+  await page.click('#theme');
+  await page.click('[data-reset]');
+  assert.match(await page.locator('dialog.dialog[open]').innerText(), /Your preferences go back to the defaults/);
+  // The site opens meanwhile: confirmed, the dialog asks again, now saying they stay.
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  const first = page.locator('dialog.dialog[open]');
+  await first.locator('input[name=typed]').fill('reset');
+  await first.locator('[data-confirm]').click();
+  await page.waitForSelector('dialog.dialog[open]:has-text("Your preferences stay with your account")');
+  await confirmIn(page, 'reset');
+  await page.waitForSelector('#toast:has-text("Demo data reset")');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.deepEqual(errors, []);
+});
+
+test("an account with no preferences yet takes this browser's, so they stay with it (#425)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}#/settings`);
+  await page.click('#theme');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+  await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === 'dark');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
   assert.deepEqual(errors, []);
 });
 
@@ -7225,10 +7273,10 @@ test("menu names aren't cut at 1440 px; on a phone the breadcrumb shows this pag
   // The place above the record: its page (the glossary's crumbs need nothing loaded, unlike a help
   // section's, which come with the help file).
   assert.equal(await page.locator('#crumbs li:nth-last-child(2) a').getAttribute('href'), '#/glossary');
-  // At 320 px a long name takes a second line rather than an ellipsis (names that fit two lines in
-  // the runner's fonts and the container's: "Warning performance" may not, the PR's known edge).
+  // At 320 px a long name takes more lines rather than an ellipsis (without the API it fits with
+  // Inter, DejaVu Sans and Liberation Sans).
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const route of ['correlate', 'reviews', 'onboarding']) {
+  for (const route of ['performance', 'preferences', 'correlate']) {
     await page.goto(`${httpBase}#/${route}`);
     await page.waitForSelector('#view h1');
     const here = await page.locator('#crumbs b[aria-current=page]').evaluate((b) => ({
@@ -7237,6 +7285,24 @@ test("menu names aren't cut at 1440 px; on a phone the breadcrumb shows this pag
     }));
     assert.ok(!here.cut, `${route}: "${here.text}" is cut at 320 px`);
   }
+  assert.deepEqual(errors, []);
+});
+
+test('with the API at 320 px, a long page name in the top bar takes a third line rather than being cut (review H-21)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage({ viewport: { width: 320, height: 700 } });
+  t.after(() => page.close());
+  // Five controls in the bar (the bell with the API) leave the name the least room.
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/preferences`);
+  await page.waitForSelector('#inbox-open:not([hidden])');
+  const here = await page.locator('#crumbs b[aria-current=page]').evaluate((b) => ({
+    cut: b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight + 1,
+    inBar: b.getBoundingClientRect().bottom <= document.querySelector('.topbar').getBoundingClientRect().bottom,
+  }));
+  assert.ok(!here.cut, '"Your preferences" is cut at 320 px with the API');
+  assert.ok(here.inBar, 'the name spills out of the top bar');
   assert.deepEqual(errors, []);
 });
 
