@@ -4,6 +4,13 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-08
+
+- **The top bar on a 320 px phone with the API** (five buttons: menu, search, notifications, help,
+  theme; long page names such as "Änderungsprüfungen" cut in the breadcrumb). Chosen: _theme into
+  the menu_ below 640 px (still in Your preferences). Turned down: help into the menu; keep
+  cutting names. To do after #428 merges.
+
 ## 2026-11-25
 
 - **"Quality check must be three fold , child session, quality session, lead session. Avoid
