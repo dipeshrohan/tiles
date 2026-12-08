@@ -429,13 +429,12 @@ def main(argv: list[str] | None = None) -> None:
     if not key or not settings.copilot_model:
         print("Set TILES_ANTHROPIC_API_KEY and TILES_COPILOT_MODEL to evaluate the copilot", file=sys.stderr)
         sys.exit(2)
-    import anthropic
     from fastapi.testclient import TestClient
 
     from tiles_api.main import create_app
 
     model = assistant.AnthropicModel(
-        anthropic.Anthropic(api_key=key, max_retries=3, timeout=120),
+        assistant.anthropic_client(key, max_retries=3),
         settings.copilot_model,
         settings.copilot_max_tokens,
     )

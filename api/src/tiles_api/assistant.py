@@ -297,6 +297,18 @@ def _plain(block: Any) -> dict[str, Any]:
     return out
 
 
+def anthropic_client(key: str, *, max_retries: int, http_client: Any = None) -> Any:
+    """The official SDK's client for the Messages API, with its OpenTelemetry tracing off: with
+    monitoring set up (`OTEL_EXPORTER_OTLP_ENDPOINT`, T5.13) the SDK would otherwise record a span
+    of each request with the deployment's tracer and send its trace context (`traceparent`) to
+    Anthropic. Off, it does neither (docs/security/partner-review.md)."""
+    import anthropic  # here, so that the API starts without loading the SDK until the copilot is used
+
+    return anthropic.Anthropic(
+        api_key=key, max_retries=max_retries, timeout=120, open_telemetry=False, http_client=http_client
+    )
+
+
 class AnthropicModel:
     """The real model: the Messages API, streamed with the official SDK."""
 

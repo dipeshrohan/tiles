@@ -162,9 +162,7 @@ def model_for(request: Request) -> assistant.Model | None:
     if not key or not settings.copilot_model:  # unset, or set empty (as Compose passes an unset one)
         return None
     if state.copilot_client is None:
-        import anthropic
-
-        state.copilot_client = anthropic.Anthropic(api_key=key, max_retries=2, timeout=120)
+        state.copilot_client = assistant.anthropic_client(key, max_retries=2)
     return assistant.AnthropicModel(state.copilot_client, settings.copilot_model, settings.copilot_max_tokens)
 
 
