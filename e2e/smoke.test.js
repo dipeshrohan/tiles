@@ -7198,18 +7198,112 @@ test('Reset workspace before the site opens drops a waiting save: nothing re-sav
   assert.deepEqual(errors, []);
 });
 
-test("an account with no preferences yet takes this browser's, so they stay with it (#425)", async (t) => {
+test('a change made before the site opens goes to an account with none yet, so it stays with it (#425)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
-  const { page, errors } = await openPage();
-  t.after(() => page.close());
-  await page.goto(`${httpBase}#/settings`);
+  fake.slowNext('GET', /^\/sites$/, 2500);
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  await page.waitForSelector('[data-reset]');
   await page.click('#theme');
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
-  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
-  await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === 'dark');
+  await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === 'dark', 10_000);
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.deepEqual(errors, []);
+});
+
+test("someone else's preferences in this browser aren't copied to an account with none: theirs, the defaults (#425)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  // The first person chooses dark, kept with their account.
+  await page.click('#theme');
+  await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === 'dark', 10_000);
+  // Someone else signs in here, with nothing kept yet.
+  let reads = 0;
+  page.on('requestfinished', (r) => {
+    if (r.method() === 'GET' && r.url().endsWith('/me/preferences')) reads++;
+  });
+  await page.waitForSelector('#account:has-text("development user")');
+  await page.fill('#profile [name=email]', 'other@example.com');
+  await page.click('#profile button[type=submit]');
+  await page.waitForSelector('#user:has-text("other@example.com")');
+  await waitFor(() => reads > 0, 10_000);
+  await page.waitForFunction(() => document.documentElement.dataset.theme === undefined);
+  await page.waitForTimeout(600);
+  assert.equal(fake.userPreferences.has('other@example.com'), false, "the first person's were sent to theirs");
+  assert.equal(fake.userPreferences.get('demo@example.com')?.preferences.theme, 'dark');
+  assert.deepEqual(errors, []);
+});
+
+test('a change made just before the data source is saved again is sent, not read back over (#425)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  let reads = 0;
+  page.on('requestfinished', (r) => {
+    if (r.method() === 'GET' && r.url().endsWith('/me/preferences')) reads++;
+  });
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  const readsBefore = reads;
+  // Dark, its save still waiting (the clock held) when the data source is saved; the site opens
+  // late, and the clock runs again meanwhile, so the save's timer finds no site open.
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await page.click('#theme');
+  fake.slowNext('GET', /^\/sites$/, 2500);
+  await page.click('#datasource button[type=submit]');
+  await page.clock.resume();
+  await waitFor(() => reads > readsBefore, 10_000);
+  await page.waitForTimeout(300);
+  assert.equal(fake.userPreferences.get('demo@example.com')?.preferences.theme, 'dark');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.deepEqual(errors, []);
+});
+
+test("a read of the account's preferences while a save is on its way doesn't put the older ones back (#425)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  // Dark's save is slow; a read asked for meanwhile answers what the account held before it (light),
+  // late, once the save is done.
+  fake.slowNext('PUT', /\/me\/preferences$/, 1500);
+  let saved = false;
+  page.on('requestfinished', (r) => {
+    if (r.method() === 'PUT' && r.url().endsWith('/me/preferences')) saved = true;
+  });
+  let staleSent = false;
+  await page.route(/\/me\/preferences$/, async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const response = await route.fetch();
+    await waitFor(() => saved, 10_000);
+    await new Promise((r) => setTimeout(r, 500));
+    staleSent = true;
+    return route.fulfill({ response, json: { preferences: { theme: 'light' }, updated_at: null } });
+  });
+  const putting = page.waitForRequest((r) => r.method() === 'PUT' && r.url().endsWith('/me/preferences'));
+  await page.click('#theme');
+  await putting;
+  await page.click('#datasource button[type=submit]');
+  await waitFor(() => staleSent, 15_000);
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.equal(fake.userPreferences.get('demo@example.com')?.preferences.theme, 'dark');
   assert.deepEqual(errors, []);
 });
 
