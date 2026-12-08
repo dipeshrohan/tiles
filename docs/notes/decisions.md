@@ -10,6 +10,9 @@ wrong entry the same day and say so.
   theme; long page names such as "Änderungsprüfungen" cut in the breadcrumb). Chosen: _theme into
   the menu_ below 640 px (still in Your preferences). Turned down: help into the menu; keep
   cutting names. To do after #428 merges.
+- **What next, after H-16 to H-23 and #425.** Chosen: _Dependabot updates_ (the open dependency
+  PRs, under the two-week age rule). Turned down: follow-up issues #432 and #433; planning
+  ROADMAP-3; branch protection (#421).
 
 ## 2026-11-25
 
