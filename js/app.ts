@@ -654,6 +654,7 @@ const ctx: Context = {
       // sent to an API, and a change still waiting isn't either.
       applyPreferences(keptPreferences(), currentPreferences());
       clearTimeout(keepTimer);
+      keepTimer = undefined; // or the account's preferences, read once the site opens, would wait for it
     }
     Object.assign(state, freshState(), { ui: {} });
     localRepo = state.repo;

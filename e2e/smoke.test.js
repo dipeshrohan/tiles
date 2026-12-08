@@ -7161,6 +7161,43 @@ test('Reset workspace asks again when where preferences are kept changes while i
   assert.deepEqual(errors, []);
 });
 
+test('Reset workspace before the site opens drops a waiting save: nothing re-saved, and the account read after (#425)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  // The site opens late: until then the preferences are this browser's, and a reset puts them back.
+  fake.slowNext('GET', /^\/sites$/, 4000);
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  const sent = [];
+  page.on('request', (r) => {
+    if (r.method() === 'PUT' && r.url().endsWith('/me/preferences')) sent.push(r.postDataJSON());
+  });
+  await page.waitForSelector('[data-reset]');
+  // Dark, its save (300 ms after the change) still waiting when the reset comes.
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await page.click('#theme');
+  await page.click('[data-reset]');
+  assert.match(await page.locator('dialog.dialog[open]').innerText(), /Your preferences go back to the defaults/);
+  await confirmIn(page, 'reset');
+  await page.waitForSelector('#toast:has-text("Demo data reset")');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme ?? null), null);
+  // The site opens: the account's light is read and shown; the dropped save never goes.
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  // The clock runs again (a page waiting on frames needs it): a save still waiting would go now.
+  await page.clock.resume();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  await page.waitForTimeout(600);
+  assert.deepEqual(sent, [], 'a save from before the reset was sent');
+  assert.equal(fake.userPreferences.get('demo@example.com')?.preferences.theme, 'light');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+  assert.deepEqual(errors, []);
+});
+
 test("an account with no preferences yet takes this browser's, so they stay with it (#425)", async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
