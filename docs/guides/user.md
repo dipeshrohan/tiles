@@ -1031,7 +1031,7 @@ Every change on the site: who, what and when. For example staged and committed o
 
 ## Your preferences
 
-**Your preferences** (in the menu, under Settings) are how Tiles looks and works for you. Each change applies at once; there is nothing to save. With the Tiles API they are kept with your account, so they are the same on every site and in every browser you sign in to, and they come back when you sign out and in again. The first time you sign in, the preferences you chose in this browser become your account's; someone else's from a shared browser don't, and you start from the defaults. Without the API, they are kept in this browser.
+**Your preferences** (in the menu, under Settings) are how Tiles looks and works for you. Each change applies at once; there is nothing to save. With the Tiles API they are kept with your account, so they are the same on every site and in every browser you sign in to, and they come back when you sign out and in again. The first time you sign in, the preferences you chose in this browser, with or without the API, become your account's; those someone else chose here while signed in to Tiles don't, and you start from the defaults. Without the API, they are kept in this browser.
 
 - **Theme:** as your system's, light or dark. The button at the top switches between light and dark too, and keeps your choice here.
 - **Table rows:** comfortable or compact, for every table. A table's **Columns** menu changes its own, until you choose here again.

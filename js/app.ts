@@ -573,6 +573,7 @@ const authCtx: AuthContext = {
     }
   },
   async signOut() {
+    flushPreferences(); // while the person is still signed in
     // What the pages showed was this person's: not kept for whoever signs in next in this tab.
     forgetUi(session());
     state.ui = {};
@@ -656,6 +657,7 @@ const ctx: Context = {
       // sent to an API, and a change still waiting isn't either.
       applyPreferences(keptPreferences(), currentPreferences());
       changedHere = false;
+      waiting = false;
       clearTimeout(keepTimer);
       keepTimer = undefined; // or the account's preferences, read once the site opens, would wait for it
     }
@@ -1148,6 +1150,7 @@ function setPreferences(patch: Partial<Preferences>): void {
 // Sent to the API a moment after the last change (a run of changes is one request).
 let keepTimer: ReturnType<typeof setTimeout> | undefined;
 let sending = 0; // saves on their way: a read of the account's meanwhile is older than them
+let waiting = false; // a save made with the API before a site was open: sent once one is
 function keepPreferences(): void {
   clearTimeout(keepTimer);
   keepTimer = setTimeout(sendPreferences, 300);
@@ -1156,6 +1159,7 @@ function sendPreferences(): void {
   keepTimer = undefined;
   const client = api;
   const site = ctx.ontology.site;
+  waiting = client !== null && !site;
   if (!client || !site) return;
   sending++;
   void client.preferences
@@ -1172,7 +1176,8 @@ function flushPreferences(): void {
 }
 
 // Who changed the preferences kept here (a browser can be shared): with the API, the person, once
-// known; `changedHere`, a change made before they were known on this load (theirs too).
+// known; `changedHere`, a change made before they were known on this load (theirs too). None (this
+// browser's own, without the API, or after a reset) is no one else's, so it goes to whoever signs in.
 const PREFS_BY_KEY = 'preferences-by';
 let changedHere = false;
 const prefsPerson = (): string | null => (api && ontologyUserId ? `${api.baseUrl}|${ontologyUserId}` : null); // i18n-ok
@@ -1182,7 +1187,10 @@ function noteChanged(): void {
   else if (api) changedHere = true;
   else save(PREFS_BY_KEY, null); // this browser's profile, no account's
 }
-const theirs = (who: string): boolean => changedHere || load<string | null>(PREFS_BY_KEY, null) === who;
+const theirs = (who: string): boolean => {
+  const by = load<string | null>(PREFS_BY_KEY, null);
+  return changedHere || by === null || by === who;
+};
 
 // Once the person is known (API mode): theirs, kept with them, put into effect here. With none kept
 // yet, those here become theirs when they made them (so they do stay with the account, as Settings
@@ -1191,6 +1199,12 @@ async function fetchPreferences(): Promise<void> {
   const site = ctx.ontology.site;
   const who = prefsPerson();
   if (!api || !site || !who) return;
+  if (waiting) {
+    // Changed while the site opened (by them: they weren't known yet): newer than the account's.
+    changedHere = false;
+    save(PREFS_BY_KEY, who);
+    return sendPreferences();
+  }
   const asked = edits;
   const busy = sending > 0 || keepTimer !== undefined; // a save from here on its way: newer than the read
   const kept = await api.preferences.get(site.id).catch(() => undefined);

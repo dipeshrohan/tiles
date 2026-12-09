@@ -7212,6 +7212,138 @@ test('a change made before the site opens goes to an account with none yet, so i
   assert.deepEqual(errors, []);
 });
 
+test("preferences chosen in this browser before signing in to the API become the account's (#425)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}#/settings`);
+  await page.click('#theme');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+  await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === 'dark', 10_000);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.deepEqual(errors, []);
+});
+
+test("a change made while the site opens isn't undone by the account's older preferences (#425)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  fake.slowNext('GET', /^\/sites$/, 2500);
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  await page.waitForSelector('[data-reset]');
+  await page.click('#theme'); // light from this browser's defaults ('system'): the button makes it dark
+  const chosen = await page.evaluate(() => document.documentElement.dataset.theme);
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === chosen, 10_000);
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), chosen);
+  assert.deepEqual(errors, []);
+});
+
+test('a change waiting when someone else signs in goes to the account of who made it, not theirs (#425)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  await page.waitForSelector('#account:has-text("development user")');
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await page.click('#theme');
+  await page.fill('#profile [name=email]', 'other@example.com');
+  await page.click('#profile button[type=submit]');
+  await page.waitForSelector('#user:has-text("other@example.com")');
+  await page.clock.resume();
+  await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === 'dark', 10_000);
+  await page.waitForFunction(() => document.documentElement.dataset.theme === undefined);
+  await page.waitForTimeout(600);
+  assert.equal(fake.userPreferences.has('other@example.com'), false, "the first person's change went to the next");
+  assert.deepEqual(errors, []);
+});
+
+test("a change waiting when another API is chosen goes to the API it was made with; the other's account gets nothing (#425)", async (t) => {
+  const first = createFakeApi();
+  const firstUrl = await first.listen();
+  t.after(() => first.close());
+  const second = createFakeApi();
+  const secondUrl = await second.listen();
+  t.after(() => second.close());
+  first.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  const { page, errors } = await openAs(t, firstUrl, null, 'settings');
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  let reads = 0;
+  page.on('requestfinished', (r) => {
+    if (r.method() === 'GET' && r.url().startsWith(secondUrl) && r.url().endsWith('/me/preferences')) reads++;
+  });
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await page.click('#theme');
+  await page.fill('#datasource [name=apiUrl]', secondUrl);
+  await page.click('#datasource button[type=submit]');
+  await page.clock.resume();
+  await waitFor(() => first.userPreferences.get('demo@example.com')?.preferences.theme === 'dark', 10_000);
+  await waitFor(() => reads > 0, 10_000);
+  await page.waitForTimeout(600);
+  assert.equal(second.userPreferences.has('demo@example.com'), false, 'sent to the API chosen after it');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme ?? null), null);
+  assert.deepEqual(errors, []);
+});
+
+test("a read of one person's preferences answered after someone else signed in isn't put into effect (#425)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  fake.userPreferences.set('other@example.com', {
+    preferences: { theme: 'dark' },
+    updated_at: new Date().toISOString(),
+  });
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  // The first person's read answers late, after the second's.
+  let firstAnswered = false;
+  let held = 0;
+  await page.route(/\/me\/preferences$/, async (route) => {
+    if (route.request().method() !== 'GET' || held++ > 0) return route.continue();
+    const response = await route.fetch();
+    await new Promise((r) => setTimeout(r, 4000));
+    await route.fulfill({ response });
+    firstAnswered = true;
+  });
+  const asked = page.waitForRequest((r) => r.method() === 'GET' && r.url().endsWith('/me/preferences'));
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+  await page.waitForSelector('#account:has-text("development user")');
+  await page.waitForSelector('#notifications');
+  await asked;
+  await page.fill('#profile [name=email]', 'other@example.com');
+  await page.click('#profile button[type=submit]');
+  await page.waitForSelector('#user:has-text("other@example.com")');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  await waitFor(() => firstAnswered, 10_000);
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.deepEqual(errors, []);
+});
+
 test("someone else's preferences in this browser aren't copied to an account with none: theirs, the defaults (#425)", async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
