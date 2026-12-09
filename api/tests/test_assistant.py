@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
 from anthropic.types import Message, TextBlock, ToolUseBlock, Usage
 
 from tiles_api import assistant, grounding
@@ -319,3 +320,43 @@ def test_a_long_reason_for_not_answering_is_cut_short() -> None:
     events = list(assistant.respond(model, "s", QUESTION, [Tool("wordy", "", {"type": "object"}, wordy)]))
     result = next(e for e in events if e.kind == "message" and e.data["role"] == "user").data["content"][0]
     assert len(result["content"].split("\n", 1)[1]) == assistant.MAX_TOOL_ERROR
+
+
+def test_the_client_sends_anthropic_no_trace_context_and_records_no_spans(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With monitoring set up, the SDK (2.x) would trace each request with the deployment's tracer
+    and send its `traceparent` to Anthropic; the copilot's client does neither."""
+    import anthropic
+    import httpx2
+    from opentelemetry import trace
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+    exporter = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    # The deployment's tracer, as telemetry.configure registers it, without changing this process's.
+    monkeypatch.setattr(trace, "get_tracer_provider", lambda: provider)
+    monkeypatch.delenv("ANTHROPIC_OPEN_TELEMETRY", raising=False)
+    sent: list[httpx2.Headers] = []
+
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request.headers)
+        message: dict[str, Any] = {"id": "msg_1", "type": "message", "role": "assistant", "model": "stand-in"}
+        message |= {"content": [{"type": "text", "text": "Hi"}], "stop_reason": "end_turn", "stop_sequence": None}
+        return httpx2.Response(200, json=message | {"usage": {"input_tokens": 1, "output_tokens": 1}})
+
+    def ask(client: Any) -> list[str]:
+        sent.clear()
+        exporter.clear()
+        with trace.use_span(provider.get_tracer("tiles").start_span("POST /copilot"), end_on_exit=True):
+            client.messages.create(model="stand-in", max_tokens=8, messages=[{"role": "user", "content": "Hi"}])
+        return [s.name for s in exporter.get_finished_spans()]
+
+    transport = anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(answer))
+    assert ask(assistant.anthropic_client("sk-test", max_retries=0, http_client=transport)) == ["POST /copilot"]
+    assert "traceparent" not in sent[0]
+    # The SDK's default, to show the test would see it: a span of its own and the trace context sent.
+    default = anthropic.Anthropic(api_key="sk-test", max_retries=0, http_client=transport)
+    assert len(ask(default)) == 2
+    assert "traceparent" in sent[0]

@@ -42,7 +42,7 @@ The firewall rules, for the plant and for the cloud, are in [hybrid mode](../hyb
 | Tiles API | Mail relay, Teams | SMTP with STARTTLS, HTTPS | Tiles | Only if notifications are turned on; Teams only to Microsoft's webhook hosts |
 | Tiles API | Anthropic API | HTTPS | Tiles | Only if the copilot is turned on: see [the data](#the-data-end-to-end) |
 | Tiles API | Organisations' model endpoints, GitHub | HTTPS | Tiles | Only for models the plant registers itself (T4.15) |
-| Tiles API and jobs | An OpenTelemetry Collector | OTLP over HTTP(S) | Tiles | Only if monitoring is set up (`monitoring.otlpEndpoint`): traces and metrics about requests and jobs, not readings |
+| Tiles API and jobs | An OpenTelemetry Collector | OTLP over HTTP(S) | Tiles | Only if monitoring is set up (`monitoring.otlpEndpoint`): traces and metrics about requests and jobs, not readings, nor the copilot's calls to Anthropic |
 
 With Cilium, Tiles' own egress is enforced as an allowlist by host name. The model sandbox connects
 nowhere at all ([hybrid mode](../hybrid.md#in-the-cloud)).
@@ -66,7 +66,8 @@ Plant data leaves Tiles only where something is turned on, each to the place nam
 
 - **The copilot:** the questions, and the tool results it reads, go to Anthropic. The operator sets
   it up for a deployment, and then each site's admins turn it on for their site; it is off on a new
-  site. The [admin guide](../guides/admin.md#enable-it) lists what it sends.
+  site. The [admin guide](../guides/admin.md#enable-it) lists what it sends. Its requests carry no
+  trace context from Tiles' monitoring, and its calls are not traced.
 - **Notifications:** a warning's details (its signal, values and machine) go to the mail relay and
   to the site's Teams channel, if they are set up.
 - **The plant's own models:** each evaluation sends a window of readings to the endpoint the plant
