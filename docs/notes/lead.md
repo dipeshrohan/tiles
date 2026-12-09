@@ -135,6 +135,10 @@ From the lead prompt the user gave on 2026-11-24:
 
 ## Lessons
 
+- 2026-12-09: the first slide deck was published straight after the quickstart, without reading the
+  Slides type's pages, asking who it was for, sharing an outline or previewing it; one card layout
+  on every slide and a footer in the flow. The user called it garbage. For any artifact type: read
+  its rules first, share the outline, preview before handing it over.
 - 2026-11-25: the 5-hour usage limit stopped two review agents for about 1.5 hours; resume a stopped
   agent with SendMessage rather than starting it again.
 
