@@ -4,6 +4,14 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-09
+
+- **cross-spawn advisories** (GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh and
+  GHSA-w3gc-668g-rf8f high; dev-only through ESLint, Windows-only) failing CI's dependency scan
+  everywhere, with the fix 7.1.1 released 2026-11-28, under two weeks old. Chosen: _a dated
+  exception_ in `scripts/npm-audit-allow.json` until 2026-12-12, then take 7.1.1. Turned down: take
+  7.1.1 now against the age rule; leave CI red until 2026-12-12.
+
 ## 2026-12-08
 
 - **The top bar on a 320 px phone with the API** (five buttons: menu, search, notifications, help,
