@@ -191,3 +191,58 @@ test('signing out remembers the page to come back to, once', async () => {
   assert.equal(takeSignOutReturn(), '?api=x#/settings');
   assert.equal(takeSignOutReturn(), null);
 });
+
+// A provider whose next token answer waits until `release()` (#444).
+function heldProvider(body) {
+  let release;
+  const held = new Promise((r) => (release = r));
+  const p = provider({ status: 200, body });
+  const fn = async (url, init) => {
+    if (!String(url).endsWith('/.well-known/openid-configuration')) await held;
+    return p.fn(url, init);
+  };
+  return { fn, tokenCalls: p.tokenCalls, release };
+}
+
+test('a refresh that lands after sign-out leaves the tab signed out (#444)', async () => {
+  await signedIn(300, { refresh_token: 'rt' });
+  const p = heldProvider({ access_token: 'second', expires_in: 300, refresh_token: 'rt-2' });
+  const token = accessToken(API, p.fn, 290_000);
+  await new Promise((r) => setTimeout(r, 0)); // the refresh is waiting for the provider
+  await signOut('http://localhost:5173/', '#/', provider().fn);
+  p.release();
+  assert.equal(await token, null); // not sent to the API as the person who signed out
+  assert.equal(p.tokenCalls.length, 1);
+  assert.equal(loadSession(), null);
+});
+
+test('a refresh that fails after sign-out and a new sign-in leaves the new session alone (#444)', async () => {
+  await signedIn(300, { refresh_token: 'rt' });
+  const failing = provider({ status: 400, body: {} });
+  let release;
+  const held = new Promise((r) => (release = r));
+  const fn = async (url, init) => {
+    if (!String(url).endsWith('/.well-known/openid-configuration')) await held;
+    return failing.fn(url, init);
+  };
+  const token = accessToken(API, fn, 290_000);
+  await new Promise((r) => setTimeout(r, 0));
+  await signOut('http://localhost:5173/', '#/', provider().fn);
+  await signedIn(300, { refresh_token: 'rt-new' });
+  release();
+  assert.equal(await token, null);
+  assert.equal(loadSession()?.refreshToken, 'rt-new'); // the newer session isn't cleared by the old refresh
+});
+
+test('a sign-in callback that lands after sign-out leaves the tab signed out (#444)', async () => {
+  const q = new URL(await beginSignIn(config, '#/settings', provider().fn)).searchParams;
+  const p = heldProvider({ access_token: 'at', expires_in: 300, refresh_token: 'rt' });
+  const done = completeSignIn(`?code=abc&state=${q.get('state')}`, p.fn, 0).catch((e) => e);
+  await new Promise((r) => setTimeout(r, 0));
+  await signOut('http://localhost:5173/', '#/', provider().fn);
+  p.release();
+  const err = await done;
+  assert.ok(err instanceof SignInError);
+  assert.equal(err.returnTo, '#/settings');
+  assert.equal(loadSession(), null);
+});
