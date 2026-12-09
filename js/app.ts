@@ -302,6 +302,7 @@ let knownSites: Site[] = []; // the API's sites, as last listed
 // Switches the ontology between this browser and the API. A slow earlier
 // connection attempt can't overwrite a newer one (connectSeq).
 async function connectOntology(): Promise<void> {
+  void flushPreferences(); // a change still waiting goes to the site it was made on, before that closes
   const seq = ++connectSeq;
   // state.repo holds this browser's own repo only while the status is "local".
   ontologyRole = null;
@@ -527,6 +528,7 @@ async function refreshAuth(): Promise<void> {
   renderSoon();
 }
 
+let signingOut = false; // one sign-out at a time
 const authCtx: AuthContext = {
   get config() {
     return authConfig;
@@ -572,15 +574,29 @@ const authCtx: AuthContext = {
     }
   },
   async signOut() {
-    // What the pages showed was this person's: not kept for whoever signs in next in this tab.
-    forgetUi(session());
-    state.ui = {};
-    const url = await signOut(redirectUri(), location.search + location.hash);
-    if (url) location.assign(url);
-    else {
-      toast(t('app.signedOut'));
-      await refreshAuth();
-      void connectOntology();
+    if (signingOut) return; // a second click while the first is under way
+    signingOut = true;
+    try {
+      // A change still waiting goes while the person is still signed in, and before the page may go;
+      // a slow API doesn't hold the sign-out up for long. One made with no site open yet (`waiting`)
+      // is dropped, by design: there is no site to send it to, and it isn't the next person's.
+      await Promise.race([flushPreferences(), new Promise((r) => setTimeout(r, 3000))]);
+      clearTimeout(keepTimer); // nor one made during that save, after the session is gone
+      keepTimer = undefined;
+      waiting = null;
+      changedHere = null;
+      // What the pages showed was this person's: not kept for whoever signs in next in this tab.
+      forgetUi(session());
+      state.ui = {};
+      const url = await signOut(redirectUri(), location.search + location.hash);
+      if (url) location.assign(url);
+      else {
+        toast(t('app.signedOut'));
+        await refreshAuth();
+        void connectOntology();
+      }
+    } finally {
+      signingOut = false;
     }
   },
 };
@@ -603,6 +619,7 @@ const ctx: Context = {
     const email = state.user.email;
     mutate(state);
     if (state.user.email !== email && api) {
+      void flushPreferences(); // as the person who made it
       api = makeApi();
       void connectOntology(); // staged changes are per user
     }
@@ -626,10 +643,15 @@ const ctx: Context = {
     addressed = location.hash;
   },
   toast,
-  reset() {
+  reset({ keepPrefs } = {}) {
     // The data source is a preference, not workspace data; kept only if this browser chose one, so
     // a deployment's default (the tiles-api meta tag) stays a default.
     const chosen = load<Partial<DataSource> | null>('datasource', null);
+    // Preferences kept with the person's account (U6.06) are theirs, not this browser's workspace:
+    // they stay, here too (a change still waiting is sent as the reconnect starts). Otherwise, the
+    // defaults (#425).
+    const keep = keepPrefs ?? ctx.preferences.kept === 'account';
+    const kept = keep ? currentPreferences() : null;
     clearAll();
     if (chosen) save('datasource', chosen);
     // What is held in memory too, or its next change writes the cleared settings back: the menu's
@@ -639,6 +661,20 @@ const ctx: Context = {
     borrowed = false;
     waitingVisits = [];
     forgetTables();
+    if (kept) {
+      applyPreferences(kept, null); // written here again: the theme, rows, numbers, clock and motion
+      setShortcutsOn(kept.shortcuts);
+      if (kept.language !== 'auto') keepLanguage(kept.language);
+      if (kept.start) setPrefs({ ...prefs(), start: kept.start });
+    } else {
+      // Back to what a reload would read now, the defaults (the language the browser's); nothing is
+      // sent to an API, and a change still waiting isn't either.
+      applyPreferences(keptPreferences(), currentPreferences());
+      changedHere = null;
+      waiting = null;
+      clearTimeout(keepTimer);
+      keepTimer = undefined; // or the account's preferences, read once the site opens, would wait for it
+    }
     Object.assign(state, freshState(), { ui: {} });
     localRepo = state.repo;
     persist();
@@ -675,6 +711,7 @@ const ctx: Context = {
     return api;
   },
   setDataSource(source) {
+    void flushPreferences(); // to the API it was made with
     dataSource = source;
     save('datasource', source);
     api = makeApi();
@@ -1118,6 +1155,7 @@ function setPreferences(patch: Partial<Preferences>): void {
   const next = cleanPrefsOf({ ...before, ...patch });
   if (samePreferences(before, next)) return;
   edits++;
+  noteChanged();
   applyPreferences(next, before);
   render();
   keepPreferences();
@@ -1125,24 +1163,84 @@ function setPreferences(patch: Partial<Preferences>): void {
 
 // Sent to the API a moment after the last change (a run of changes is one request).
 let keepTimer: ReturnType<typeof setTimeout> | undefined;
+let sending = 0; // saves on their way: a read of the account's meanwhile is older than them
+// A save made with the API before a site was open: sent once one is, with that API (and person:
+// another person's sign-in makes a new client) only.
+let waiting: ApiClient | null = null;
 function keepPreferences(): void {
   clearTimeout(keepTimer);
-  keepTimer = setTimeout(() => {
-    const site = ctx.ontology.site;
-    if (api && site) void api.preferences.set(site.id, toApi(currentPreferences())).catch(() => null);
-  }, 300);
+  keepTimer = setTimeout(() => void sendPreferences(), 300);
+}
+function sendPreferences(): Promise<void> {
+  clearTimeout(keepTimer);
+  keepTimer = undefined;
+  const client = api;
+  const site = ctx.ontology.site;
+  waiting = client && !site ? client : null;
+  if (!client || !site) return Promise.resolve();
+  sending++;
+  return client.preferences
+    .set(site.id, toApi(currentPreferences()))
+    .then(
+      () => undefined,
+      () => undefined,
+    )
+    .finally(() => sending--);
+}
+// A save still waiting, sent now: called before the API, the person or the site changes (connecting
+// again closes the site at once, so its timer would find none, or another).
+function flushPreferences(): Promise<void> {
+  if (keepTimer === undefined) return Promise.resolve();
+  return sendPreferences();
 }
 
-// Once the person is known (API mode): theirs, kept with them, put into effect here.
+// Who changed the preferences kept here (a browser can be shared): with the API, the person, once
+// known; `changedHere`, a change made before they were known on this load (theirs too). None (this
+// browser's own, without the API, or after a reset) is no one else's, so it goes to whoever signs in.
+const PREFS_BY_KEY = 'preferences-by';
+let changedHere: ApiClient | null = null; // the API (and so the person) it was made with
+const prefsPerson = (): string | null => (api && ontologyUserId ? `${api.baseUrl}|${ontologyUserId}` : null); // i18n-ok
+function noteChanged(): void {
+  const who = prefsPerson();
+  if (who) save(PREFS_BY_KEY, who);
+  else if (api) changedHere = api;
+  else save(PREFS_BY_KEY, null); // this browser's profile, no account's
+}
+const theirs = (who: string): boolean => {
+  const by = load<string | null>(PREFS_BY_KEY, null);
+  return (changedHere !== null && changedHere === api) || by === null || by === who;
+};
+
+// Once the person is known (API mode): theirs, kept with them, put into effect here. With none kept
+// yet, those here become theirs when they made them (so they do stay with the account, as Settings
+// says); someone else's aren't copied to them, and the defaults, theirs, are in effect instead.
 async function fetchPreferences(): Promise<void> {
   const site = ctx.ontology.site;
-  if (!api || !site) return;
+  const who = prefsPerson();
+  if (!api || !site || !who) return;
+  if (waiting && waiting !== api) waiting = null; // made with another API or person: not theirs
+  if (waiting) {
+    // Changed while the site opened (by them: they weren't known yet): newer than the account's.
+    changedHere = null;
+    save(PREFS_BY_KEY, who);
+    void sendPreferences();
+    return;
+  }
   const asked = edits;
-  const kept = await api.preferences.get(site.id).catch(() => null);
-  if (!kept?.preferences) return; // none kept yet: this browser's stay
-  if (edits !== asked) return; // changed here meanwhile: what was sent since wins
+  const busy = sending > 0 || keepTimer !== undefined; // a save from here on its way: newer than the read
+  const kept = await api.preferences.get(site.id).catch(() => undefined);
+  if (kept === undefined) return; // not read: this browser's stay, nothing sent
+  if (busy || edits !== asked || keepTimer !== undefined || sending) return; // changed here since: that wins
+  if (prefsPerson() !== who) return; // someone else since
+  if (!kept.preferences && theirs(who)) {
+    changedHere = null;
+    save(PREFS_BY_KEY, who);
+    return sendPreferences();
+  }
+  changedHere = null;
+  save(PREFS_BY_KEY, who);
   const before = currentPreferences();
-  const next = cleanPrefsOf(kept.preferences);
+  const next = cleanPrefsOf(kept.preferences ?? {});
   if (samePreferences(before, next)) return;
   applyPreferences(next, before);
   render();
@@ -1285,6 +1383,7 @@ async function showWelcome(): Promise<void> {
         const before = load<{ role?: string } | null>(welcomeKey(owner), null);
         const next = applyRole(prefs(), role, NAV_PAGES, { local: !api, previous: roleSetup(before?.role ?? '') });
         setPrefs(next);
+        noteChanged();
         keepPreferences(); // its start page is kept with the person
         save(welcomeKey(owner), { seen: true, role: role.id });
         renderNav(currentView());
@@ -1870,7 +1969,10 @@ const shortcuts = installShortcuts({
   palette: () => palette.open(),
   changed: (here) => {
     keyHint();
-    if (here) keepPreferences(); // turned on or off in the ? list: kept with the person (U6.06)
+    if (here) {
+      noteChanged();
+      keepPreferences();
+    } // turned on or off in the ? list: kept with the person (U6.06)
     ctx.rerender();
   },
 });
