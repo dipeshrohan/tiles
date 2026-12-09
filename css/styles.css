@@ -740,6 +740,19 @@ button.nav-group .icon {
   border-color: var(--accent);
   background: radial-gradient(circle at 70% 50%, var(--panel) 28%, transparent 32%) var(--accent);
 }
+/* In forced colours the knob (a gradient) would be dropped and the two states look alike: drawn in
+   the system's colours instead, off as an outlined track with its knob at the start, on filled. */
+@media (forced-colors: active) {
+  .nav-theme::after {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: radial-gradient(circle at 30% 50%, CanvasText 28%, transparent 32%) Canvas;
+  }
+  .nav-theme[aria-pressed='true']::after {
+    border-color: Highlight;
+    background: radial-gradient(circle at 70% 50%, HighlightText 28%, transparent 32%) Highlight;
+  }
+}
 @media (max-width: 639px) {
   .nav-theme {
     display: flex;

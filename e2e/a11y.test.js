@@ -666,6 +666,40 @@ test('the theme switch in the phone menu passes the rules, takes the focus visib
     }
 });
 
+// The switch's two states look different, in normal and in forced colours (where a gradient would be
+// dropped): its track, on and off, as drawn.
+test('the phone menu’s theme switch looks different on and off, in forced colours too', async () => {
+  for (const colorScheme of ['light', 'dark'])
+    for (const forcedColors of ['none', 'active']) {
+      const page = await browser.newPage({ viewport: { width: 320, height: 640 }, colorScheme, forcedColors });
+      await page.goto(`${httpBase}#/reviews`);
+      await settled(page);
+      await page.click('#menu');
+      await page.waitForSelector('#sidebar.open #theme-menu');
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})))); // the menu slid in
+      await page.locator('#theme-menu').scrollIntoViewIfNeeded();
+      await page.mouse.move(319, 639);
+      await page.evaluate(() => document.activeElement?.blur());
+      // The track: the switch's last 28 px before its padding, as tall as the knob's track.
+      const clip = await page.locator('#theme-menu').evaluate((b) => {
+        const r = b.getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(b).paddingRight);
+        const after = getComputedStyle(b, '::after');
+        const w = parseFloat(after.width);
+        const h = parseFloat(after.height);
+        return { x: r.right - pad - w, y: r.top + (r.height - h) / 2, width: w, height: h };
+      });
+      const look = async (on) => {
+        await page.evaluate((v) => document.querySelector('#theme-menu').setAttribute('aria-pressed', v), String(on));
+        return page.screenshot({ clip });
+      };
+      const off = await look(false);
+      const on = await look(true);
+      assert.ok(!off.equals(on), `${colorScheme}, forced colours ${forcedColors}: on and off look the same`);
+      await page.close();
+    }
+});
+
 // WCAG 2.2's target size (2.5.8): a control is 24 by 24 px or more; or it is inline in running text
 // (a link or a glossary term in a sentence); or a 24 px circle on its centre touches no other
 // control and no other small control's circle. The ontology canvas's nodes are the plant's map:
