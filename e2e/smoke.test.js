@@ -7422,7 +7422,7 @@ test('Reset workspace after a change made as the site opens drops it: the accoun
   assert.deepEqual(errors, []);
 });
 
-test('signing out sends a change still waiting to the account first (#425)', async (t) => {
+test('signing out sends a change still waiting to the account first, and waits for it (#425)', async (t) => {
   const fake = createFakeApi({ oidc: true, requireSignIn: true });
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
@@ -7436,20 +7436,56 @@ test('signing out sends a change still waiting to the account first (#425)', asy
   const kept = () => [...fake.userPreferences.values()][0]?.preferences.theme;
   await waitFor(() => kept() !== undefined, 10_000); // this browser's, kept with the account on the first read
   const before = kept();
-  // A change, its save still waiting (the clock held) when the person signs out.
+  // The order of things: the save's answer, then the provider's sign-out.
+  const order = [];
+  page.on('requestfinished', (r) => {
+    if (r.method() === 'PUT' && r.url().endsWith('/me/preferences')) order.push('saved');
+  });
+  page.on('request', (r) => {
+    if (r.url().includes('/idp/logout')) order.push('logout');
+  });
+  // A change, its save still waiting (the clock held) when the person signs out, twice; the save slow.
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 60_000);
   await page.click('#theme');
   const chosen = await page.evaluate(() => document.documentElement.dataset.theme);
   assert.notEqual(chosen, before);
+  fake.slowNext('PUT', /\/me\/preferences$/, 1500);
+  await page.click('#account [data-sign-out]');
   await page.click('#account [data-sign-out]');
   await page.waitForSelector('#account [data-sign-in]');
   await waitFor(() => kept() === chosen, 10_000);
+  await page.waitForTimeout(300);
+  assert.deepEqual(order, ['saved', 'logout'], 'signed out before the save was done, or twice');
   // Only the expected 401s, from before signing in and after signing out, reach the console.
   assert.deepEqual(
     errors.filter((e) => !/Failed to load resource: the server responded with a status of 401/.test(e)),
     [],
   );
+});
+
+test("a change made before a page knew who it was for, then someone else signs in: it isn't theirs (#425)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  // The first person's preferences, kept with them: this browser's are theirs.
+  await waitFor(() => fake.userPreferences.has('demo@example.com'), 10_000);
+  // On the next load, a change before the site opens (whose, not known yet), then someone else.
+  fake.slowNext('GET', /^\/sites$/, 3000);
+  await page.reload();
+  await page.waitForSelector('#account:has-text("development user")');
+  await page.click('#theme');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  await page.waitForTimeout(800); // its save's timer has gone, with no site open
+  await page.fill('#profile [name=email]', 'other@example.com');
+  await page.click('#profile button[type=submit]');
+  await page.waitForSelector('#user:has-text("other@example.com")');
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === undefined, null, { timeout: 15_000 });
+  await page.waitForTimeout(600);
+  assert.equal(fake.userPreferences.has('other@example.com'), false, "the first person's change went to the next");
+  assert.deepEqual(errors, []);
 });
 
 test("someone else's preferences in this browser aren't copied to an account with none: theirs, the defaults (#425)", async (t) => {

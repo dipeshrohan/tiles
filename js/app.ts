@@ -528,6 +528,7 @@ async function refreshAuth(): Promise<void> {
   renderSoon();
 }
 
+let signingOut = false; // one sign-out at a time
 const authCtx: AuthContext = {
   get config() {
     return authConfig;
@@ -573,18 +574,29 @@ const authCtx: AuthContext = {
     }
   },
   async signOut() {
-    await flushPreferences(); // while the person is still signed in, and before the page may go
-    waiting = null; // nor a change made as the site opened: theirs, not the next person's
-    changedHere = null;
-    // What the pages showed was this person's: not kept for whoever signs in next in this tab.
-    forgetUi(session());
-    state.ui = {};
-    const url = await signOut(redirectUri(), location.search + location.hash);
-    if (url) location.assign(url);
-    else {
-      toast(t('app.signedOut'));
-      await refreshAuth();
-      void connectOntology();
+    if (signingOut) return; // a second click while the first is under way
+    signingOut = true;
+    try {
+      // A change still waiting goes while the person is still signed in, and before the page may go;
+      // a slow API doesn't hold the sign-out up for long. One made with no site open yet (`waiting`)
+      // is dropped, by design: there is no site to send it to, and it isn't the next person's.
+      await Promise.race([flushPreferences(), new Promise((r) => setTimeout(r, 3000))]);
+      clearTimeout(keepTimer); // nor one made during that save, after the session is gone
+      keepTimer = undefined;
+      waiting = null;
+      changedHere = null;
+      // What the pages showed was this person's: not kept for whoever signs in next in this tab.
+      forgetUi(session());
+      state.ui = {};
+      const url = await signOut(redirectUri(), location.search + location.hash);
+      if (url) location.assign(url);
+      else {
+        toast(t('app.signedOut'));
+        await refreshAuth();
+        void connectOntology();
+      }
+    } finally {
+      signingOut = false;
     }
   },
 };
