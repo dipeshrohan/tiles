@@ -6,6 +6,11 @@ wrong entry the same day and say so.
 
 ## 2026-12-09
 
+- **Presentation rules.** The user gave their rules for slide decks (font, monochrome colours,
+  sizes, tables, input fields, cards, logo corners, how to work with them) and asked for them to
+  be kept in the notes: [Presentation rules](lead.md#presentation-rules). Then: _restyle all 11
+  slides of the investor deck_ by them (titles as "Step: topic" labels, monochrome, page numbers
+  bottom left, blanks as [Enter]).
 - **What next, after the usability polish and the theme in the phone's menu (#446).** Chosen:
   _fix #444 and #433_ (a token refresh during sign-out that may sign the tab back in; the morph
   timing test that fails under load). Turned down: planning ROADMAP-3; the ontology builder

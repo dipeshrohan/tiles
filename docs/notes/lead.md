@@ -133,8 +133,51 @@ From the lead prompt the user gave on 2026-11-24:
 - **Status answers.** Only what was checked just now: merged, in progress (who, which PR),
   waiting on the user. No estimates; "no change" when nothing changed.
 
+## Presentation rules
+
+The user's rules for every slide deck (2026-12-09, in their words). They come before the Slides
+type's own guide and any design skill; where those disagree, these win. Never guess a rule that
+isn't here: ask.
+
+Font and colours
+
+- Space Grotesk everywhere.
+- Monochrome only: text #222222; labels and notes #595959; accents #000000; greys #808080 and
+  #A6A6A6; borders #D9D9D9.
+
+Sizes
+
+- Titles: 28 pt bold, left-aligned, in the same place on every slide. Short labels are prefixed
+  with the process step, e.g. "Architecture: security".
+- Body text is 12 pt.
+- Labels are 10 pt bold grey capitals.
+- Footnotes are 10 pt grey.
+- Nothing is smaller than 10 pt.
+
+Elements
+
+- Tables: a black header row with white bold text, body rows alternating #FFFFFF and #F2F2F2,
+  and no full grid.
+- Input fields: #FFF2CC fill with #0070C0 text, and blanks written like [Enter].
+- Cards: #F2F2F2 fill with a #D9D9D9 border.
+- The top right and bottom right corners stay free for logos.
+
+Working with the user
+
+- Answer their questions first, and don't act or ask until they reply.
+- Keep replies short.
+- Assume their rules are correct.
+- Warn before any change that could break the structure, and wait for their OK.
+- Screenshot every changed slide and check it before saying it's done.
+
+Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt = 24 px, 10 pt =
+20 px).
+
 ## Lessons
 
+- 2026-12-09: the rebuilt deck still followed rules the lead assumed (the Slides type's guide, then
+  a design skill) instead of the user's. The user's rules are under Presentation rules above; when
+  rules can't be found, stop and ask where they are, never substitute others.
 - 2026-12-09: the first slide deck was published straight after the quickstart, without reading the
   Slides type's pages, asking who it was for, sharing an outline or previewing it; one card layout
   on every slide and a footer in the flow. The user called it garbage. For any artifact type: read
