@@ -7713,6 +7713,66 @@ test('with the API at 320 px, a long page name in the top bar takes a third line
   assert.deepEqual(errors, []);
 });
 
+test("on a phone with the API, the theme is switched in the menu and the page's name gets the top bar's room", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage({ viewport: { width: 320, height: 700 } });
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?lang=de&api=${encodeURIComponent(apiUrl)}#/reviews`);
+  await page.waitForSelector('#inbox-open:not([hidden])');
+  await page.waitForSelector('.card:has([data-reset]), #view h1');
+  // No theme button in the top bar.
+  assert.equal(await page.locator('.topbar #theme').isVisible(), false, 'the theme button is still in the top bar');
+  // The page's name has the room: at 320 px it was 64 px wide, three or four lines and cut in some fonts.
+  const name = await page.locator('#crumbs b[aria-current=page]').evaluate((b) => ({
+    text: b.textContent,
+    width: b.clientWidth,
+    cut: b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight + 1,
+  }));
+  assert.equal(name.text, 'Änderungsprüfungen');
+  assert.ok(!name.cut, '"Änderungsprüfungen" is cut');
+  assert.ok(name.width >= 96, `the name has ${name.width} px`);
+  // The menu's switch, by the keyboard: the dark theme, kept with the account and after a reload.
+  await page.click('#menu');
+  await page.waitForSelector('#sidebar.open #theme-menu');
+  assert.equal(await page.locator('#theme-menu').innerText(), 'Dunkles Design');
+  assert.equal(await page.getAttribute('#theme-menu', 'aria-pressed'), 'false');
+  await page.focus('#theme-menu');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  assert.equal(await page.getAttribute('#theme-menu', 'aria-pressed'), 'true');
+  assert.ok(await page.locator('#sidebar.open').isVisible(), 'the menu closed');
+  await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === 'dark', 10_000);
+  await page.reload();
+  await page.waitForSelector('#inbox-open:not([hidden])');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.equal(await page.getAttribute('#theme-menu', 'aria-pressed'), 'true');
+  assert.deepEqual(errors, []);
+});
+
+test('from 640 px the theme button stays in the top bar, and the menu has no switch', async (t) => {
+  const { page, errors } = await openPage({ viewport: { width: 640, height: 800 } });
+  t.after(() => page.close());
+  for (const width of [640, 820, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`${httpBase}#/reviews`);
+    await page.waitForSelector('#view h1');
+    assert.ok(await page.locator('.topbar #theme').isVisible(), `no theme button at ${width} px`);
+    if (await page.locator('#menu').isVisible()) {
+      await page.click('#menu');
+      await page.waitForSelector('#sidebar.open');
+    }
+    assert.equal(await page.locator('#theme-menu').isVisible(), false, `a theme switch in the menu at ${width} px`);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#sidebar:not(.open)', { state: 'attached' });
+    const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? null);
+    await page.click('.topbar #theme');
+    await page.waitForFunction((was) => (document.documentElement.dataset.theme ?? null) !== was, theme);
+  }
+  assert.deepEqual(errors, []);
+});
+
 test('without the API, the menu marks the pages that need it and Home says what connecting adds (review H-15)', async (t) => {
   const { page, errors } = await openPage({ viewport: { width: 1440, height: 900 } });
   t.after(() => page.close());

@@ -311,6 +311,7 @@
   "app.signedIn": "Signed in",
   "app.signedOut": "Signed out",
   "app.static.breadcrumb": "Breadcrumb",
+  "app.static.darkTheme": "Dark theme",
   "app.static.menu": "Menu",
   "app.static.pages": "Pages",
   "app.static.search": "Search…",

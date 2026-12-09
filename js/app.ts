@@ -1082,15 +1082,21 @@ const isDark = (): boolean =>
     ? document.documentElement.dataset.theme === 'dark'
     : matchMedia('(prefers-color-scheme: dark)').matches;
 
-// The toggle shows where it goes: a moon in the light theme, a sun in the dark one.
+// The toggle shows where it goes: a moon in the light theme, a sun in the dark one. On a phone it is
+// in the menu instead (the user, 2026-12-08), a switch saying whether the dark theme is on.
 function applyTheme(theme: Theme | null): void {
   if (theme) document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
   need(document, '#theme').innerHTML = icon(isDark() ? 'sun' : 'moon');
+  const inMenu = need(document, '#theme-menu');
+  inMenu.setAttribute('aria-pressed', String(isDark()));
+  need(inMenu, '.nav-theme-icon').innerHTML = icon('moon');
 }
 const themeOf = (p: Preferences): Theme | null => (p.theme === 'system' ? null : p.theme);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(themeOf(preferences)));
-need(document, '#theme').addEventListener('click', () => setPreferences({ theme: isDark() ? 'light' : 'dark' }));
+const toggleTheme = () => setPreferences({ theme: isDark() ? 'light' : 'dark' });
+need(document, '#theme').addEventListener('click', toggleTheme);
+need(document, '#theme-menu').addEventListener('click', toggleTheme);
 
 // ---- preferences (U6.06) ----------------------------------------------------
 // Kept here and, with the API, with the person (on every site and browser). The theme, table rows,
@@ -1898,7 +1904,7 @@ const palette = installPalette({
         group: t('app.palette.group.actions'),
         icon: isDark() ? 'sun' : 'moon',
         keywords: 'theme dark light mode appearance',
-        run: () => need(document, '#theme').click(),
+        run: toggleTheme,
       },
     ];
     // Another of the API's sites to work on (the one shown is left out).

@@ -10,6 +10,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **The top bar on a phone:** below 640 px the theme button moves into the menu, as the **Dark theme** switch (it is still in **Your preferences** too), so a long page name such as "Änderungsprüfungen" has the room and isn't cut.
 - **Screen readers:** an ontology node's name now holds the words shown on it (a long label is clipped at the box's edge rather than cut short with "…"), and Home's Customise buttons are named "Move up: <card>" and "Move down: <card>", their visible words first.
 - **The copilot:** a conversation deleted since the page was last open is no longer asked for when it opens again.
 - **Demo pages with the API:** Factory physics and Process & quality say they show the built-in demo plant, not the site's data, and the menu no longer counts the demo's warnings beside the site's (review H-01).
