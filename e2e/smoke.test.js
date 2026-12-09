@@ -7344,6 +7344,114 @@ test("a read of one person's preferences answered after someone else signed in i
   assert.deepEqual(errors, []);
 });
 
+test("a change made as the site opens, then someone else signs in: theirs aren't overwritten (#425)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.userPreferences.set('other@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  fake.slowNext('GET', /^\/sites$/, 3000);
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  await page.waitForSelector('#account:has-text("development user")');
+  await page.click('#theme');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  await page.waitForTimeout(800); // its save's timer has gone, with no site open
+  await page.fill('#profile [name=email]', 'other@example.com');
+  await page.click('#profile button[type=submit]');
+  await page.waitForSelector('#user:has-text("other@example.com")');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, { timeout: 15_000 });
+  await page.waitForTimeout(600);
+  assert.equal(fake.userPreferences.get('other@example.com')?.preferences.theme, 'light');
+  assert.equal(fake.userPreferences.has('demo@example.com'), false);
+  assert.deepEqual(errors, []);
+});
+
+test("a change made as the site opens, then another API is chosen: that API's preferences aren't overwritten (#425)", async (t) => {
+  const first = createFakeApi();
+  const firstUrl = await first.listen();
+  t.after(() => first.close());
+  const second = createFakeApi();
+  const secondUrl = await second.listen();
+  t.after(() => second.close());
+  second.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  first.slowNext('GET', /^\/sites$/, 3000);
+  const { page, errors } = await openAs(t, firstUrl, null, 'settings');
+  await page.waitForSelector('#datasource');
+  await page.click('#theme');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  await page.waitForTimeout(800); // its save's timer has gone, with no site open
+  await page.fill('#datasource [name=apiUrl]', secondUrl);
+  await page.click('#datasource button[type=submit]');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, { timeout: 15_000 });
+  await page.waitForTimeout(600);
+  assert.equal(second.userPreferences.get('demo@example.com')?.preferences.theme, 'light');
+  assert.equal(first.userPreferences.has('demo@example.com'), false);
+  assert.deepEqual(errors, []);
+});
+
+test('Reset workspace after a change made as the site opens drops it: the account read, nothing sent (#425)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light' },
+    updated_at: new Date().toISOString(),
+  });
+  fake.slowNext('GET', /^\/sites$/, 4000);
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  const sent = [];
+  page.on('request', (r) => {
+    if (r.method() === 'PUT' && r.url().endsWith('/me/preferences')) sent.push(r.postDataJSON());
+  });
+  await page.waitForSelector('[data-reset]');
+  await page.click('#theme');
+  await page.waitForTimeout(800); // its save's timer has gone, with no site open
+  await page.click('[data-reset]');
+  assert.match(await page.locator('dialog.dialog[open]').innerText(), /Your preferences go back to the defaults/);
+  await confirmIn(page, 'reset');
+  await page.waitForSelector('#toast:has-text("Demo data reset")');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, { timeout: 15_000 });
+  await page.waitForTimeout(600);
+  assert.deepEqual(sent, [], 'a change from before the reset was sent');
+  assert.equal(fake.userPreferences.get('demo@example.com')?.preferences.theme, 'light');
+  assert.deepEqual(errors, []);
+});
+
+test('signing out sends a change still waiting to the account first (#425)', async (t) => {
+  const fake = createFakeApi({ oidc: true, requireSignIn: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+  await page.waitForSelector('#account [data-sign-in]');
+  await page.click('#account [data-sign-in]');
+  await page.waitForSelector('#account [data-sign-out]');
+  await page.waitForSelector('.card:has([data-reset]):has-text("Your preferences stay with your account")');
+  const kept = () => [...fake.userPreferences.values()][0]?.preferences.theme;
+  await waitFor(() => kept() !== undefined, 10_000); // this browser's, kept with the account on the first read
+  const before = kept();
+  // A change, its save still waiting (the clock held) when the person signs out.
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await page.click('#theme');
+  const chosen = await page.evaluate(() => document.documentElement.dataset.theme);
+  assert.notEqual(chosen, before);
+  await page.click('#account [data-sign-out]');
+  await page.waitForSelector('#account [data-sign-in]');
+  await waitFor(() => kept() === chosen, 10_000);
+  // Only the expected 401s, from before signing in and after signing out, reach the console.
+  assert.deepEqual(
+    errors.filter((e) => !/Failed to load resource: the server responded with a status of 401/.test(e)),
+    [],
+  );
+});
+
 test("someone else's preferences in this browser aren't copied to an account with none: theirs, the defaults (#425)", async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();

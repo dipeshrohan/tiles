@@ -302,7 +302,7 @@ let knownSites: Site[] = []; // the API's sites, as last listed
 // Switches the ontology between this browser and the API. A slow earlier
 // connection attempt can't overwrite a newer one (connectSeq).
 async function connectOntology(): Promise<void> {
-  flushPreferences(); // a change still waiting goes to the site it was made on, before that closes
+  void flushPreferences(); // a change still waiting goes to the site it was made on, before that closes
   const seq = ++connectSeq;
   // state.repo holds this browser's own repo only while the status is "local".
   ontologyRole = null;
@@ -573,7 +573,9 @@ const authCtx: AuthContext = {
     }
   },
   async signOut() {
-    flushPreferences(); // while the person is still signed in
+    await flushPreferences(); // while the person is still signed in, and before the page may go
+    waiting = null; // nor a change made as the site opened: theirs, not the next person's
+    changedHere = null;
     // What the pages showed was this person's: not kept for whoever signs in next in this tab.
     forgetUi(session());
     state.ui = {};
@@ -605,7 +607,7 @@ const ctx: Context = {
     const email = state.user.email;
     mutate(state);
     if (state.user.email !== email && api) {
-      flushPreferences(); // as the person who made it
+      void flushPreferences(); // as the person who made it
       api = makeApi();
       void connectOntology(); // staged changes are per user
     }
@@ -656,8 +658,8 @@ const ctx: Context = {
       // Back to what a reload would read now, the defaults (the language the browser's); nothing is
       // sent to an API, and a change still waiting isn't either.
       applyPreferences(keptPreferences(), currentPreferences());
-      changedHere = false;
-      waiting = false;
+      changedHere = null;
+      waiting = null;
       clearTimeout(keepTimer);
       keepTimer = undefined; // or the account's preferences, read once the site opens, would wait for it
     }
@@ -697,7 +699,7 @@ const ctx: Context = {
     return api;
   },
   setDataSource(source) {
-    flushPreferences(); // to the API it was made with
+    void flushPreferences(); // to the API it was made with
     dataSource = source;
     save('datasource', source);
     api = makeApi();
@@ -1150,46 +1152,51 @@ function setPreferences(patch: Partial<Preferences>): void {
 // Sent to the API a moment after the last change (a run of changes is one request).
 let keepTimer: ReturnType<typeof setTimeout> | undefined;
 let sending = 0; // saves on their way: a read of the account's meanwhile is older than them
-let waiting = false; // a save made with the API before a site was open: sent once one is
+// A save made with the API before a site was open: sent once one is, with that API (and person:
+// another person's sign-in makes a new client) only.
+let waiting: ApiClient | null = null;
 function keepPreferences(): void {
   clearTimeout(keepTimer);
-  keepTimer = setTimeout(sendPreferences, 300);
+  keepTimer = setTimeout(() => void sendPreferences(), 300);
 }
-function sendPreferences(): void {
+function sendPreferences(): Promise<void> {
+  clearTimeout(keepTimer);
   keepTimer = undefined;
   const client = api;
   const site = ctx.ontology.site;
-  waiting = client !== null && !site;
-  if (!client || !site) return;
+  waiting = client && !site ? client : null;
+  if (!client || !site) return Promise.resolve();
   sending++;
-  void client.preferences
+  return client.preferences
     .set(site.id, toApi(currentPreferences()))
-    .catch(() => null)
+    .then(
+      () => undefined,
+      () => undefined,
+    )
     .finally(() => sending--);
 }
 // A save still waiting, sent now: called before the API, the person or the site changes (connecting
 // again closes the site at once, so its timer would find none, or another).
-function flushPreferences(): void {
-  if (keepTimer === undefined) return;
-  clearTimeout(keepTimer);
-  sendPreferences();
+function flushPreferences(): Promise<void> {
+  if (keepTimer === undefined) return Promise.resolve();
+  return sendPreferences();
 }
 
 // Who changed the preferences kept here (a browser can be shared): with the API, the person, once
 // known; `changedHere`, a change made before they were known on this load (theirs too). None (this
 // browser's own, without the API, or after a reset) is no one else's, so it goes to whoever signs in.
 const PREFS_BY_KEY = 'preferences-by';
-let changedHere = false;
+let changedHere: ApiClient | null = null; // the API (and so the person) it was made with
 const prefsPerson = (): string | null => (api && ontologyUserId ? `${api.baseUrl}|${ontologyUserId}` : null); // i18n-ok
 function noteChanged(): void {
   const who = prefsPerson();
   if (who) save(PREFS_BY_KEY, who);
-  else if (api) changedHere = true;
+  else if (api) changedHere = api;
   else save(PREFS_BY_KEY, null); // this browser's profile, no account's
 }
 const theirs = (who: string): boolean => {
   const by = load<string | null>(PREFS_BY_KEY, null);
-  return changedHere || by === null || by === who;
+  return (changedHere !== null && changedHere === api) || by === null || by === who;
 };
 
 // Once the person is known (API mode): theirs, kept with them, put into effect here. With none kept
@@ -1199,11 +1206,13 @@ async function fetchPreferences(): Promise<void> {
   const site = ctx.ontology.site;
   const who = prefsPerson();
   if (!api || !site || !who) return;
+  if (waiting && waiting !== api) waiting = null; // made with another API or person: not theirs
   if (waiting) {
     // Changed while the site opened (by them: they weren't known yet): newer than the account's.
-    changedHere = false;
+    changedHere = null;
     save(PREFS_BY_KEY, who);
-    return sendPreferences();
+    void sendPreferences();
+    return;
   }
   const asked = edits;
   const busy = sending > 0 || keepTimer !== undefined; // a save from here on its way: newer than the read
@@ -1212,11 +1221,11 @@ async function fetchPreferences(): Promise<void> {
   if (busy || edits !== asked || keepTimer !== undefined || sending) return; // changed here since: that wins
   if (prefsPerson() !== who) return; // someone else since
   if (!kept.preferences && theirs(who)) {
-    changedHere = false;
+    changedHere = null;
     save(PREFS_BY_KEY, who);
     return sendPreferences();
   }
-  changedHere = false;
+  changedHere = null;
   save(PREFS_BY_KEY, who);
   const before = currentPreferences();
   const next = cleanPrefsOf(kept.preferences ?? {});
