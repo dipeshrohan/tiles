@@ -147,6 +147,7 @@ export function createFakeApi({
   failImportFinish = false,
   copilot = false, // whether the copilot service is on (T4.01)
   copilotEnabled = true, // whether the site's admins turned it on (threat model G-A4)
+  endSession = true, // whether the provider has a sign-out page (end_session_endpoint)
 } = {}) {
   let origin = '';
   const codes = new Map(); // code -> { challenge, redirectUri }
@@ -155,6 +156,8 @@ export function createFakeApi({
   let orgProvider = null;
   const scimTokens = [];
   const tokens = new Set();
+  const refreshTokens = new Set();
+  const issuedTokens = []; // every access token the provider gave, in order
   const site = { id: '11111111-1111-1111-1111-111111111111', slug: 'plant-1', name: 'Plant 1', org: 'demo', timezone };
   const sites = [site]; // the organisation's; only `site` is served
   let head = createRepo().head;
@@ -318,7 +321,8 @@ export function createFakeApi({
   let requestIds = 0; // numbers the request IDs
   let sitesFailures = 0; // the next lists of sites that fail, as an API still starting would
   const plannedFailures = []; // { method, path (RegExp), status, detail }, from failNext
-  const plannedDelays = []; // { method, path (RegExp), ms }, from slowNext
+  const plannedDelays = []; // { method, path (RegExp), ms | gate }, from slowNext and holdNext
+  const held = []; // releases of holdNext's requests: all let go on close
   let searchFailures = 0; // the next document searches that fail
   // Design projects and runs (T4.11, T4.14), as the API returns them; outputs from js/lib/design.ts.
   const designProjects = [];
@@ -551,7 +555,10 @@ export function createFakeApi({
     const slow = plannedDelays.findIndex((d) => d.method === req.method && d.path.test(url.pathname));
     if (slow >= 0) {
       const [d] = plannedDelays.splice(slow, 1);
-      await new Promise((r) => setTimeout(r, d.ms));
+      if (d.gate) {
+        d.arrive();
+        await d.gate;
+      } else await new Promise((r) => setTimeout(r, d.ms));
     }
     // A failure a test asked for (failNext): the next matching request gets it, once.
     const planned = plannedFailures.findIndex((f) => f.method === req.method && f.path.test(url.pathname));
@@ -566,7 +573,7 @@ export function createFakeApi({
         issuer: `${origin}/idp`,
         authorization_endpoint: `${origin}/idp/auth`,
         token_endpoint: `${origin}/idp/token`,
-        end_session_endpoint: `${origin}/idp/logout`,
+        ...(endSession ? { end_session_endpoint: `${origin}/idp/logout` } : {}),
       });
     if (url.pathname === '/idp/auth') {
       const q = url.searchParams;
@@ -581,6 +588,15 @@ export function createFakeApi({
     }
     if (url.pathname === '/idp/token') {
       const form = new URLSearchParams(await rawBody(req));
+      // A refresh: a new access token for a refresh token this provider gave (not rotated).
+      if (form.get('grant_type') === 'refresh_token') {
+        if (!refreshTokens.has(form.get('refresh_token')))
+          return send(400, { error: 'invalid_grant', error_description: 'Unknown refresh token' });
+        const token = `tok-${randomUUID()}`;
+        tokens.add(token);
+        issuedTokens.push(token);
+        return send(200, { access_token: token, expires_in: 300 });
+      }
       const pending = codes.get(form.get('code'));
       codes.delete(form.get('code'));
       const challenge = createHash('sha256')
@@ -590,9 +606,12 @@ export function createFakeApi({
         return send(400, { error: 'invalid_grant', error_description: 'Bad code or verifier' });
       const token = `tok-${randomUUID()}`;
       tokens.add(token);
+      issuedTokens.push(token);
+      const refresh = `rt-${randomUUID()}`;
+      refreshTokens.add(refresh);
       // A sign-in through the organisation's pending provider confirms it (here: any sign-in).
       if (orgProvider) orgProvider.verified = true;
-      return send(200, { access_token: token, expires_in: 300, id_token: 'id-token' });
+      return send(200, { access_token: token, expires_in: 300, id_token: 'id-token', refresh_token: refresh });
     }
     if (url.pathname === '/idp/logout') {
       res.writeHead(302, { location: url.searchParams.get('post_logout_redirect_uri') }).end();
@@ -2784,6 +2803,7 @@ export function createFakeApi({
     warnings, // as stored, newest first (U5.04 tests check who they are assigned to)
     requests,
     bearersSeen,
+    issuedTokens,
     scopesAsked,
     datasets,
     correlations,
@@ -2826,6 +2846,16 @@ export function createFakeApi({
     // Makes the next matching request wait `ms` before it is answered (a slow API, U2.08).
     slowNext(method, path, ms) {
       plannedDelays.push({ method, path, ms });
+    },
+    // Holds the next matching request until `release()`; `arrived` resolves once it is held.
+    holdNext(method, path) {
+      let release;
+      let arrive;
+      const gate = new Promise((r) => (release = r));
+      const arrived = new Promise((r) => (arrive = r));
+      plannedDelays.push({ method, path, gate, arrive });
+      held.push(release);
+      return { arrived, release };
     },
     // Makes the next `n` lists of sites fail: the app can't connect until they pass.
     failSites(n) {
@@ -3047,6 +3077,7 @@ export function createFakeApi({
       ),
     close: () =>
       new Promise((resolve) => {
+        for (const release of held) release();
         server.close(resolve);
         server.closeAllConnections(); // browsers keep connections alive
       }),

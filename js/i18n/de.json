@@ -1250,6 +1250,7 @@
   "oidc.failed": "Anmeldung fehlgeschlagen ({status})",
   "oidc.misconfigured": "Anmeldedienst ist falsch konfiguriert",
   "oidc.mismatch": "Antwort der Anmeldung passte nicht; versuchen Sie es erneut",
+  "oidc.signedOut": "Sie haben sich abgemeldet, bevor die Anmeldung abgeschlossen war; melden Sie sich erneut an, wenn Sie das wollten",
   "onboarding.aSite": "ein Standort",
   "onboarding.agent.checkRun": "Prüfen Sie ihn mit {check} und führen Sie dann {run} als Dienst aus. Er baut nur ausgehende Verbindungen auf, über HTTPS.",
   "onboarding.agent.intro": "Der Edge-Agent läuft auf einem Rechner am Standort, der die Steuerungen erreicht. Er liest sie nur lesend aus, puffert auf die Festplatte und sendet die Messwerte an Tiles.",

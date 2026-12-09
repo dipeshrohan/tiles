@@ -92,6 +92,10 @@ function write(key: string, value: unknown): void {
 
 // ---- flow ---------------------------------------------------------------------
 
+// Counts this page's sign-outs: a token exchange that began before one must not store its session
+// when it lands after it, which would sign the tab in again (#444).
+let signOuts = 0;
+
 export async function discover(issuer: string, doFetch: Fetch = fetch): Promise<Endpoints> {
   const res = await doFetch(`${issuer.replace(/\/+$/, '')}/.well-known/openid-configuration`);
   if (!res.ok) throw new Error(t('oidc.answered', { status: res.status }));
@@ -164,6 +168,7 @@ export async function completeSignIn(
   const state = params.get('state');
   const error = params.get('error');
   if (!code && !error) return null;
+  const since = signOuts;
   const pending = read<Pending>(PENDING_KEY);
   write(PENDING_KEY, null);
   const returnTo = pending?.returnTo;
@@ -188,6 +193,7 @@ export async function completeSignIn(
   } catch (e) {
     throw new SignInError(e instanceof Error ? e.message : String(e), returnTo);
   }
+  if (since !== signOuts) throw new SignInError(t('oidc.signedOut'), returnTo);
   write(SESSION_KEY, session);
   return { session, returnTo: pending.returnTo };
 }
@@ -217,11 +223,21 @@ export async function accessToken(apiUrl: string, doFetch: Fetch = fetch, now = 
   return refreshing;
 }
 
+// Whether `session`, which a refresh started from, is still this tab's: no sign-out since `since`,
+// and no other session stored meanwhile. Only then may the refresh store, or end, a session.
+function stillCurrent(session: Session, since: number): boolean {
+  const stored = loadSession();
+  return (
+    since === signOuts && stored?.accessToken === session.accessToken && stored.refreshToken === session.refreshToken
+  );
+}
+
 async function refresh(session: Session, doFetch: Fetch, now: number): Promise<string | null> {
   if (!session.refreshToken) {
     clearSession();
     return null;
   }
+  const since = signOuts;
   try {
     const endpoints = await discover(session.issuer, doFetch);
     const next = await tokenRequest(
@@ -236,6 +252,8 @@ async function refresh(session: Session, doFetch: Fetch, now: number): Promise<s
       doFetch,
       now,
     );
+    // Signed out meanwhile: the new token is neither kept nor sent as the person who left.
+    if (!stillCurrent(session, since)) return null;
     // Providers may keep the refresh token (no rotation) or the ID token.
     write(SESSION_KEY, {
       ...next,
@@ -244,7 +262,7 @@ async function refresh(session: Session, doFetch: Fetch, now: number): Promise<s
     });
     return next.accessToken;
   } catch {
-    clearSession();
+    if (stillCurrent(session, since)) clearSession();
     return null;
   }
 }
@@ -257,6 +275,7 @@ export async function signOut(
   doFetch: Fetch = fetch,
 ): Promise<string | null> {
   const session = loadSession();
+  signOuts += 1;
   clearSession();
   write(AFTER_SIGN_OUT_KEY, returnTo);
   if (!session) return null;

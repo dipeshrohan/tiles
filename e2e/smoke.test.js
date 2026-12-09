@@ -1973,6 +1973,63 @@ test('signing in to the Tiles API (OIDC with PKCE), using it, and signing out', 
   );
 });
 
+// A token refresh still under way when the person signs out (#444): its answer, landing after the
+// session was ended, must not sign the tab in again, nor be sent to the API as them.
+async function refreshDuringSignOut(t, endSession) {
+  const fake = createFakeApi({ oidc: true, requireSignIn: true, endSession });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  t.after(() => page.close());
+  const home = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
+  await page.goto(`${home}#/settings`);
+  await page.click('#account [data-sign-in]');
+  await page.waitForSelector('#account [data-sign-out]');
+
+  // The access token is about to expire, so the next request refreshes it; the provider holds its answer.
+  const refreshing = fake.holdNext('POST', /^\/idp\/token$/);
+  await page.evaluate(() => {
+    const s = JSON.parse(sessionStorage.getItem('tiles:oidc-session'));
+    sessionStorage.setItem('tiles:oidc-session', JSON.stringify({ ...s, expiresAt: Date.now() }));
+    location.hash = '#/signals';
+  });
+  await refreshing.arrived;
+  await page.evaluate(() => (location.hash = '#/settings'));
+  const leaving = endSession ? fake.holdNext('GET', /^\/idp\/logout$/) : null;
+  // Clicked from the page: Playwright's click would wait for the held navigation to finish.
+  await page.evaluate(() => document.querySelector('#account [data-sign-out]').click());
+  // On the way to the provider's sign-out page this page still runs, but can't be asked anything.
+  if (leaving) await leaving.arrived;
+  else {
+    await page.waitForSelector('#account:has-text("Sign in to use this Tiles API")');
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('tiles:oidc-session')), null);
+  }
+
+  // The refreshed token lands now, after the sign-out.
+  const landed = page.waitForResponse((r) => r.url().endsWith('/idp/token'));
+  refreshing.release();
+  await landed;
+  await page.waitForTimeout(500); // the page has read it
+  const refreshed = fake.issuedTokens.at(-1);
+  assert.equal(fake.issuedTokens.length, 2); // the sign-in's and the refresh's
+  if (!leaving) assert.equal(await page.evaluate(() => sessionStorage.getItem('tiles:oidc-session')), null);
+  if (leaving) {
+    const back = page.waitForEvent('load'); // the provider sends the browser back to the app
+    leaving.release();
+    await back;
+  } else await page.evaluate(() => (location.hash = '#/ontology'));
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#account:has-text("Sign in to use this Tiles API")');
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('tiles:oidc-session')), null);
+  assert.ok(!fake.bearersSeen.includes(refreshed), 'the refreshed token reached the API after sign-out');
+}
+
+test('a token refresh under way at sign-out does not sign the tab in again (#444)', (t) =>
+  refreshDuringSignOut(t, false));
+
+test("a token refresh under way at sign-out does not sign the tab in again, through the provider's sign-out page (#444)", (t) =>
+  refreshDuringSignOut(t, true));
+
 test('staged changes invalidated by someone else’s commit can be discarded', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
