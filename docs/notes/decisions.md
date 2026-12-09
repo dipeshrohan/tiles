@@ -6,11 +6,20 @@ wrong entry the same day and say so.
 
 ## 2026-12-09
 
+- **What next, after the usability polish and the theme in the phone's menu (#446).** Chosen:
+  _fix #444 and #433_ (a token refresh during sign-out that may sign the tab back in; the morph
+  timing test that fails under load). Turned down: planning ROADMAP-3; the ontology builder
+  follow-ups (#432); branch protection (#421).
 - **cross-spawn advisories** (GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh and
   GHSA-w3gc-668g-rf8f high; dev-only through ESLint, Windows-only) failing CI's dependency scan
   everywhere, with the fix 7.1.1 released 2026-11-28, under two weeks old. Chosen: _a dated
   exception_ in `scripts/npm-audit-allow.json` until 2026-12-12, then take 7.1.1. Turned down: take
   7.1.1 now against the age rule; leave CI red until 2026-12-12.
+- **Who the Tiles slide deck is for**, asked after the user found the first deck ignored the deck
+  rules. Chosen: _investors_. Rebuilt for them: results marked as from the simulated die-casting
+  plant, and brackets for what the repository can't give (downtime cost and its source, the
+  amount, use of funds, milestone, contact). Turned down: a pilot partner (the lead's
+  recommendation); the user's own team; not redoing it.
 
 ## 2026-12-08
 

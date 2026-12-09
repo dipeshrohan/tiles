@@ -11,6 +11,7 @@ anything.
 | --- | --- | --- | --- | --- |
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #440 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
+| TILES · Fix 1 | `session_01AqW5DF4Hhep6TG4BkGScsT` | #444 (sign-out refresh race) and #433 (morph timing test), one PR each | `fix-444*`, `fix-433*` | started 2026-12-09 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
 
 The usability review is done: H-01 to H-04 (#408, #409, 2026-11-24), H-05 to H-15 (#422, #423,
@@ -20,7 +21,7 @@ menu (#446, 2026-12-09). UI 3 to UI 6 are archived. On 2026-12-09 the Dependabot
 exception).
 
 One scheduled check-in names the running sessions; re-arm it with the current state each time it
-fires. None now (deleted 2026-12-09 when no child was working).
+fires. None now; one is armed when Fix 1 reports its first PR.
 
 ## How the lead runs children
 
@@ -89,8 +90,7 @@ with a recommendation:
   - #439 (npm group) and #440 (api group) become old enough on 2026-12-15. #439 also needs ci.yml's
     Playwright image, `npm run icons`, a build and new visual baselines.
   - Floating action tags (`@v4`) move on their own; the age rule holds only at merge time.
-- Follow-ups: #432 (ontology builder), #433 (the morph timing test, seen failing under load again
-  on 2026-12-09), #444 (a token refresh during sign-out, suspected, not reproduced).
+- Follow-up #432 (ontology builder). #433 and #444 are with Fix 1 (the user, 2026-12-09).
 - #169, TypeScript 7: waits for typescript-eslint to support it.
 
 ## How the lead works
@@ -135,6 +135,10 @@ From the lead prompt the user gave on 2026-11-24:
 
 ## Lessons
 
+- 2026-12-09: the first slide deck was published straight after the quickstart, without reading the
+  Slides type's pages, asking who it was for, sharing an outline or previewing it; one card layout
+  on every slide and a footer in the flow. The user called it garbage. For any artifact type: read
+  its rules first, share the outline, preview before handing it over.
 - 2026-11-25: the 5-hour usage limit stopped two review agents for about 1.5 hours; resume a stopped
   agent with SendMessage rather than starting it again.
 
