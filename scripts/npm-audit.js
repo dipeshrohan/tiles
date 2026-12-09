@@ -1,7 +1,9 @@
 // The npm dependencies' advisories (CI's Dependency and container scanning job): a high or critical
-// one fails the build, as Trivy's do for the images, unless no release fixes it yet and it is in
-// scripts/npm-audit-allow.json with why it can wait and the date to look again. An entry past that
-// date, or one that matches nothing any more, fails too, so the list stays short and true.
+// one fails the build, as Trivy's do for the images, unless it is in scripts/npm-audit-allow.json with
+// why it can wait and the date to look again: no release fixes it yet, or the release that does is
+// under two weeks old (the user's decision of 2026-12-09; the entry ends when it is two weeks old).
+// An entry past its date, or one that matches nothing any more, fails too, so the list stays short
+// and true.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

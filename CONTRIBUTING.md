@@ -47,7 +47,7 @@ CI runs lint and typecheck, unit tests on Node 22 and 24, the browser tests, the
 ### Security scanning (T5.08)
 
 The CI's **Dependency and container scanning** job fails a pull request in three cases:
-- `npm audit` finds a high or critical advisory in the npm dependencies (`scripts/npm-audit.js`), unless no release fixes it yet and it is in `scripts/npm-audit-allow.json` with its reason and a date to look again; an entry past its date, or one no longer reported, fails too;
+- `npm audit` finds a high or critical advisory in the npm dependencies (`scripts/npm-audit.js`), unless it is in `scripts/npm-audit-allow.json` with its reason and a date to look again, because no release fixes it yet or the release that fixes it is under two weeks old (the user's decision of 2026-12-09; the entry ends when that release is two weeks old); an entry past its date, or one no longer reported, fails too;
 - `pip-audit` finds any known vulnerability in the API's or the edge agent's locked dependencies;
 - Trivy finds a high or critical vulnerability that has a fix in the API or edge agent image.
 
