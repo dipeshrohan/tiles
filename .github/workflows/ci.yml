@@ -229,7 +229,7 @@ jobs:
           cache: npm
       - uses: astral-sh/setup-uv@v7
       # Each check runs whatever the others found, so one run reports every problem.
-      - name: npm dependencies (npm audit; scripts/npm-audit-allow.json holds advisories no release fixes yet)
+      - name: npm dependencies (npm audit; scripts/npm-audit-allow.json holds advisories with no fix old enough yet)
         if: ${{ !cancelled() }}
         run: |
           npm ci --ignore-scripts
@@ -539,7 +539,7 @@ jobs:
         working-directory: deploy/terraform
     steps:
       - uses: actions/checkout@v7
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.16.3
           terraform_wrapper: false
@@ -575,7 +575,7 @@ jobs:
             node:22-alpine
             timescale/timescaledb:2.30.2-pg17
             redis:7.4-alpine
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.16.3
           terraform_wrapper: false

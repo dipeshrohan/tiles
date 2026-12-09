@@ -729,6 +729,139 @@ test('glossary terms explain themselves where they appear; the Glossary page lis
   await page.close();
 });
 
+// Holds js/glossary-data.js until released: the page is drawn before the definitions are here.
+async function holdGlossary(page) {
+  let release;
+  const held = new Promise((done) => (release = done));
+  await page.route('**/js/glossary-data.js', async (r) => {
+    await held;
+    await r.continue();
+  });
+  return () => release();
+}
+
+test("the glossary's definitions load when wanted: kept from a term moved away from, said to one Tabbed to (U4.05)", async () => {
+  const { page, errors } = await openPage();
+  const release = await holdGlossary(page);
+  await page.goto(`${httpBase}#/physics`);
+  const median = page.locator('.term[data-term="median"]').first();
+  await median.scrollIntoViewIfNeeded();
+  assert.equal(await median.getAttribute('data-tooltip'), null);
+  // Pointed at, then left before they arrive: no tooltip comes later.
+  await median.hover();
+  await page.waitForTimeout(500);
+  await page.mouse.move(0, 0);
+  release();
+  await page.waitForFunction(() => 'tilesGlossary' in window);
+  await page.waitForTimeout(200);
+  assert.ok(await page.locator('#tooltip').isHidden(), 'a tooltip for a term no longer pointed at');
+  assert.deepEqual(errors, []);
+  await page.close();
+  // Another browser (nothing cached), Tabbed to a term before they arrive: once here, the words are
+  // said (a description added after the focus isn't read out), and describe it.
+  const fresh = await openPage();
+  const go = await holdGlossary(fresh.page);
+  await fresh.page.goto(`${httpBase}#/physics`);
+  const robust = fresh.page.locator('.term[data-term="robust-σ"]').first();
+  await robust.scrollIntoViewIfNeeded();
+  await robust.focus();
+  await fresh.page.keyboard.press('Shift+Tab');
+  await fresh.page.keyboard.press('Tab');
+  assert.equal(await robust.getAttribute('data-tooltip'), null);
+  go();
+  await fresh.page.waitForFunction(() =>
+    document.querySelector('#announcer')?.textContent?.startsWith('The spread of the readings'),
+  );
+  assert.equal(await robust.getAttribute('aria-describedby'), 'tooltip');
+  assert.match(await fresh.page.locator('#tooltip').innerText(), /^The spread of the readings/);
+  assert.deepEqual(fresh.errors, []);
+  await fresh.page.close();
+});
+
+test("the glossary's definitions already here: a term Tabbed to is described once, not also announced (U4.05)", async () => {
+  const { page, errors } = await openPage();
+  await page.goto(`${httpBase}#/physics`);
+  // Loaded by the idle preload; the page isn't drawn again, so its terms have no tooltip yet.
+  await page.waitForFunction(() => 'tilesGlossary' in window);
+  const robust = page.locator('.term[data-term="robust-σ"]').first();
+  assert.equal(await robust.getAttribute('data-tooltip'), null);
+  await robust.scrollIntoViewIfNeeded();
+  await robust.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await page.waitForSelector('#tooltip:not([hidden]):has-text("The spread of the readings")');
+  assert.equal(await robust.getAttribute('aria-describedby'), 'tooltip');
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('#announcer').textContent(), '', 'said twice: described and announced');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("the glossary's definitions after a failure: the page drawn again doesn't ask again (U4.05)", async () => {
+  const { page } = await openPage();
+  let asked = 0;
+  await page.route('**/js/glossary-data.js', (r) => {
+    asked++;
+    return r.abort();
+  });
+  await page.goto(`${httpBase}#/physics`);
+  await page.waitForSelector('.term');
+  await waitFor(() => asked === 1);
+  // Drawn again five times (the theme switched): no more requests.
+  for (let i = 0; i < 5; i++) await page.click('#theme');
+  await page.waitForTimeout(2500);
+  assert.equal(asked, 1);
+  // A new page asks again.
+  await page.evaluate(() => (location.hash = '#/quality'));
+  await page.waitForSelector('#view h1');
+  await waitFor(() => asked === 2);
+  await page.close();
+});
+
+test("the glossary's definitions: a failure says so; a new visit and Try again ask again; file:// works (U4.05)", async () => {
+  const { page, errors } = await openPage();
+  // The file missing: a term focused says so, aloud too, and the Glossary page says so.
+  await page.route('**/js/glossary-data.js', (r) => r.abort());
+  await page.goto(`${httpBase}#/physics`);
+  const median = page.locator('.term[data-term="median"]').first();
+  await median.scrollIntoViewIfNeeded();
+  await median.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await page.waitForSelector('#tooltip:not([hidden]):has-text("The glossary couldn’t be loaded")');
+  assert.match(await page.locator('#announcer').innerText(), /The glossary couldn’t be loaded/);
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  await page.waitForSelector('#view :text("The glossary couldn’t be loaded")');
+  // Back: a new visit asks again.
+  await page.unroute('**/js/glossary-data.js');
+  await page.evaluate(() => (location.hash = '#/help'));
+  await page.waitForSelector('#view h1');
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  await page.waitForSelector('.glossary dt');
+  assert.ok((await page.locator('.glossary dt').count()) >= 60);
+  assert.ok((await page.locator('.glossary dd').first().innerText()).length > 10);
+  // In another browser, Try again asks again.
+  const other = await openPage();
+  await other.page.route('**/js/glossary-data.js', (r) => r.abort());
+  await other.page.goto(`${httpBase}#/glossary`);
+  await other.page.waitForSelector('#view :text("The glossary couldn’t be loaded")');
+  await other.page.unroute('**/js/glossary-data.js');
+  await other.page.click('[data-glossary-retry]');
+  await other.page.waitForSelector('.glossary dt');
+  await other.page.close();
+  // From disk too, with the palette's terms grouped once loaded.
+  await page.goto(`${fileBase}#/glossary/baseline`);
+  await page.waitForFunction(() => document.activeElement?.id === 'term-baseline');
+  assert.match(await page.locator('#term-baseline + dd').innerText(), /^The usual level of a signal/);
+  await page.keyboard.press('Control+k');
+  await page.locator('dialog.palette input').fill('cohen');
+  await page.locator('dialog.palette [role=option]:has-text("Cohen\'s d"):has-text("Analysis")').first().waitFor();
+  const unexpected = (list) => list.filter((e) => !/glossary-data\.js|ERR_FAILED/.test(e));
+  assert.deepEqual(unexpected(errors), []);
+  assert.deepEqual(unexpected(other.errors), []);
+  await page.close();
+});
+
 test('first run: a welcome asks what you do, sets your start page and menu, and comes back from Help (U4.06)', async () => {
   // A person's browser (not an automated one) is greeted on the first visit only.
   const { page, errors } = await openPage({ viewport: { width: 1280, height: 800 } });
@@ -1174,12 +1307,86 @@ test('ontology change can be staged, committed and reverted', async () => {
   await page.close();
 });
 
+test('ontology nodes are as wide as their column’s longest name; a longer one ends in an ellipsis (H-14)', async () => {
+  const { page, errors } = await openPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(`${httpBase}#/ontology`);
+  await page.waitForSelector('[data-canvas] [data-node]');
+  // The demo's longest name is shown whole, its box wider than a column's narrowest.
+  const node = page.locator('[data-canvas] [data-node]', { hasText: 'Plunger friction virtual sensor' });
+  assert.equal(await node.locator('text:not(.fold)').textContent(), 'Plunger friction virtual sensor');
+  assert.ok(Number(await node.locator('rect').first().getAttribute('width')) > 134);
+  assert.equal(await node.locator('.more').count(), 0);
+  const fits = await node.evaluate((g) => {
+    const text = g.querySelector('text').getBBox();
+    return text.x + text.width <= Number(g.querySelector('rect').getAttribute('width')) - 6;
+  });
+  assert.equal(fits, true);
+  // A name too long for any column: its first words, then an ellipsis; the name read out is whole.
+  const long = 'Hydraulic accumulator nitrogen pre-charge pressure on the operator side';
+  await page.fill('#node-form [name=label]', long);
+  await page.selectOption('#node-form [name=type]', 'Signal');
+  await page.click('#node-form button');
+  const added = page.locator('[data-canvas] [data-node]', { hasText: 'Hydraulic accumulator' });
+  await added.waitFor();
+  const shown = await added.locator('text:not(.fold)').textContent();
+  assert.ok(long.startsWith(`${shown} `), shown); // whole words
+  assert.equal(await added.locator('.more').count(), 1);
+  assert.equal(await added.getAttribute('aria-label'), `Signal ${long}`);
+  // Its whole name and type show on hover, and on focus from the keyboard, without being read twice.
+  await added.hover();
+  await page.waitForSelector(`#tooltip:not([hidden]):has-text("Signal: ${long}")`);
+  assert.equal(await added.getAttribute('aria-describedby'), null);
+  await page.mouse.move(0, 0);
+  await page.waitForSelector('#tooltip', { state: 'hidden' });
+  await page.keyboard.press('Shift');
+  await added.focus();
+  await page.waitForSelector(`#tooltip:not([hidden]):has-text("Signal: ${long}")`);
+  assert.equal(await added.getAttribute('aria-describedby'), null);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('pages are headed by their names, and the Design studio writes units as the guide does (review H-16, H-17)', async (t) => {
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  for (const [route, name] of [
+    ['ontology', 'Ontology builder'],
+    ['chat', 'Copilot'],
+    ['physics', 'Factory physics'],
+    ['quality', 'Process & quality'],
+  ]) {
+    await page.goto(`${httpBase}#/${route}`);
+    assert.equal(await page.locator('#view h1').innerText(), name);
+  }
+  await page.goto(`${httpBase}#/design`);
+  await page.waitForSelector('#view h1');
+  const text = await page.locator('#view').innerText();
+  assert.match(text, /\b\d+\.\d%/); // a percentage, without a space before %
+  assert.doesNotMatch(text, /\d %/);
+  assert.match(text, /\d\.\d\d–\d+\.\d\d kN/); // the sweep's range: an en dash, no spaces
+  assert.doesNotMatch(text, /\d – \d/);
+  assert.deepEqual(errors, []);
+});
+
 test('the ontology builder: relate by dragging, several at once, keys, minimap, undo and redo (U5.05)', async (t) => {
   const { page, errors } = await openPage({ viewport: { width: 1600, height: 1000 } });
   t.after(() => page.close());
   await page.goto(`${httpBase}#/ontology`);
   const uncommitted = (n) => page.waitForSelector(`.staged-bar .badge:has-text("${n} uncommitted")`);
   const viewBox = async () => (await page.getAttribute('svg[data-canvas]', 'viewBox')).split(' ').map(Number);
+
+  // A new node starts as a Machine; linked from a machine, it becomes its PLC, and a type chosen
+  // stays chosen (review H-22).
+  const typeNow = () => page.inputValue('#node-form [name=type]');
+  assert.equal(await typeNow(), 'Machine');
+  await page.focus('#node-form [name=from]'); // its options come as it is first used (U3.07)
+  await page.selectOption('#node-form [name=from]', 'm-cut01');
+  assert.equal(await typeNow(), 'PLC');
+  assert.equal(await page.inputValue('#node-form [name=rel]'), 'controlledBy');
+  await page.selectOption('#node-form [name=type]', 'Process');
+  await page.selectOption('#node-form [name=from]', 'ln-cut1');
+  assert.equal(await typeNow(), 'Process');
+  await page.selectOption('#node-form [name=from]', '');
 
   // A new machine, then a drag from its line's handle onto it: the relationship its types suggest.
   await page.selectOption('#node-form [name=type]', 'Machine');
@@ -1899,6 +2106,16 @@ test("home by role: the role's cards answer what needs you now; customised, kept
     readings: 12,
   });
   fake.addSignal('dc1.friction', { node_id: 'sig-dc1' });
+  // Open and nobody has taken it (review H-03); its signal has no node, its detector's asset is DC-01.
+  fake.raiseWarning('dc1.pressure', [], {
+    detector_asset: 'DC-01',
+    started_at: at(10 * 60_000),
+    last_at: at(60_000),
+    peak: 3,
+    baseline: 1,
+    threshold: 2,
+    readings: 4,
+  });
   fake.addCopilotProposal({ message: 'Add DC-02', ops: [], author: 'maria@example.com' });
 
   // An engineer by site role, with no role chosen: the engineers' cards.
@@ -1906,10 +2123,27 @@ test("home by role: the role's cards answer what needs you now; customised, kept
   await page.waitForSelector('#view h1:has-text("Home")');
   await page.waitForSelector('#view .page-head p.soft:has-text("The cards for engineers")');
   const ids = () => page.$$eval('#view [data-card]', (els) => els.map((e) => e.dataset.card));
-  assert.deepEqual(await ids(), ['reviews', 'insights', 'freshness']);
+  assert.deepEqual(await ids(), ['untaken', 'reviews', 'insights', 'freshness']);
+  // The open warning nobody has taken comes first; the one assigned to me isn't in it.
+  await page.waitForSelector('[data-card="untaken"] .home-figure:has-text("1 open warning nobody has taken")');
+  assert.equal(await page.locator('[data-card="untaken"] a:has-text("dc1.pressure")').count(), 1);
+  assert.equal(await page.locator('[data-card="untaken"] a:has-text("dc1.friction")').count(), 0);
+  assert.equal(
+    await page.locator('[data-card="untaken"] .card-head a').getAttribute('href'),
+    '#/warnings?show=raised&who=none',
+  );
   await page.waitForSelector('[data-card="reviews"] a:has-text("#1 Add DC-02")');
   await page.waitForSelector('[data-card="freshness"] .home-figure:has-text("stale")');
   assert.match(await page.locator('[data-card="freshness"]').innerText(), /dc1\.friction\s+Last reading 2 h ago/);
+  // What stale means, and this signal's own limit (review H-13).
+  assert.match(
+    await page.locator('[data-card="freshness"] [data-fresh-rule]').innerText(),
+    /stale after 15 min without a reading, or after 10 of its sample periods when that is longer/,
+  );
+  assert.match(
+    await page.locator('[data-card="freshness"]').innerText(),
+    /Last reading 2 h ago · stale after 15 min · no sample rate set/,
+  );
   await page.waitForSelector('[data-card="insights"] :text("No insights yet")');
 
   // Customise: add one, move it up, remove one and undo; kept by the API.
@@ -1918,17 +2152,17 @@ test("home by role: the role's cards answer what needs you now; customised, kept
   await page.click('[data-card-add-form] button[type=submit]');
   await page.waitForSelector('[data-card="my-warnings"] a:has-text("dc1.friction")');
   await page.click('[data-card-up="my-warnings"]');
-  await waitFor(() => fake.homeLayouts.get(me)?.cards.join() === 'reviews,insights,my-warnings,freshness');
+  await waitFor(() => fake.homeLayouts.get(me)?.cards.join() === 'untaken,reviews,insights,my-warnings,freshness');
   await page.click('[data-card-remove="insights"]');
   await page.waitForSelector('#toast:has-text("Recent insights removed")');
-  await waitFor(() => fake.homeLayouts.get(me)?.cards.join() === 'reviews,my-warnings,freshness');
+  await waitFor(() => fake.homeLayouts.get(me)?.cards.join() === 'untaken,reviews,my-warnings,freshness');
   await page.locator('#toast button:has-text("Undo")').click();
-  await waitFor(() => fake.homeLayouts.get(me)?.cards.join() === 'reviews,insights,my-warnings,freshness');
+  await waitFor(() => fake.homeLayouts.get(me)?.cards.join() === 'untaken,reviews,insights,my-warnings,freshness');
   await page.click('[data-home-done]');
   await page.reload();
   await page.waitForSelector('#view .page-head p.soft:has-text("Your cards")');
-  await page.waitForFunction(() => document.querySelectorAll('#view [data-card]').length === 4);
-  assert.deepEqual(await ids(), ['reviews', 'insights', 'my-warnings', 'freshness']);
+  await page.waitForFunction(() => document.querySelectorAll('#view [data-card]').length === 5);
+  assert.deepEqual(await ids(), ['untaken', 'reviews', 'insights', 'my-warnings', 'freshness']);
   // Coming back, a change made before the API's answer about your cards arrives stands.
   await page.evaluate(() => (location.hash = '#/signals'));
   await page.waitForSelector('#view h1:has-text("Signals")');
@@ -1936,13 +2170,20 @@ test("home by role: the role's cards answer what needs you now; customised, kept
   await page.evaluate(() => (location.hash = '#/'));
   await page.click('[data-home-edit]');
   await page.click('[data-card-remove="insights"]');
-  await waitFor(() => fake.homeLayouts.get(me)?.cards.join() === 'reviews,my-warnings,freshness');
+  await waitFor(() => fake.homeLayouts.get(me)?.cards.join() === 'untaken,reviews,my-warnings,freshness');
   await page.waitForTimeout(1800);
-  assert.deepEqual(await ids(), ['reviews', 'my-warnings', 'freshness']);
+  assert.deepEqual(await ids(), ['untaken', 'reviews', 'my-warnings', 'freshness']);
   // Back to the role's.
   await page.click('[data-home-reset]');
   await waitFor(() => !fake.homeLayouts.has(me));
   await page.waitForSelector('#view .page-head p.soft:has-text("The cards for engineers")');
+  // Someone who kept the engineers' cards from before keeps them: only the default changed.
+  fake.homeLayouts.set(me, { cards: ['reviews', 'insights', 'freshness'], updated_at: new Date().toISOString() });
+  await page.reload();
+  await page.waitForSelector('#view .page-head p.soft:has-text("Your cards")');
+  await page.waitForFunction(() => document.querySelectorAll('#view [data-card]').length === 3);
+  assert.deepEqual(await ids(), ['reviews', 'insights', 'freshness']);
+  fake.homeLayouts.delete(me);
 
   // Maintenance (the welcome's role): my warnings, and the machine that is out.
   await page.evaluate(
@@ -3132,6 +3373,27 @@ test('compare mode: this day against a week earlier, shift-aligned with the diff
   await card.waitFor();
   assert.equal(await card.locator('[data-compare-mode="off"]').getAttribute('aria-pressed'), 'true');
 
+  // From and To are drawn in the browser's language; the line under them says the range Tiles'
+  // way, on the site's clock, and follows what is typed (review H-18).
+  // The presets' durations as the guide writes them (review H-17).
+  assert.deepEqual(await page.locator('#explorer-range [data-preset]:not([data-preset="data"])').allInnerTexts(), [
+    'Last 1 h',
+    'Last 24 h',
+    'Last 7 days',
+    'Last 30 days',
+  ]);
+  const readsAs = page.locator('[data-range-reads-as]');
+  assert.match(await readsAs.innerText(), /^From 7 Sep\S* 2026, 00:00 UTC to 8 Sep\S* 2026, 00:00 UTC$/);
+  assert.equal(await page.getAttribute('#explorer-range [name=to]', 'aria-describedby'), 'reads-as-to');
+  await page.fill('#explorer-range [name=to]', '2026-09-07T12:30');
+  assert.match(await readsAs.innerText(), /to 7 Sep\S* 2026, 12:30 UTC$/);
+  // Half a range isn't written out (review).
+  await page.fill('#explorer-range [name=from]', '');
+  assert.equal(await readsAs.isVisible(), false);
+  await page.fill('#explorer-range [name=from]', '2026-09-07T00:00');
+  assert.equal(await readsAs.isVisible(), true);
+  await page.fill('#explorer-range [name=to]', '2026-09-08T00:00');
+
   // Two ranges: this day against the same day a week earlier, each from its own start.
   await card.locator('[data-compare-mode="ranges"]').click();
   await page.selectOption('#compare-form [name=against]', 'week');
@@ -3191,7 +3453,9 @@ test('the data explorer: plot signals, zoom in by dragging, zoom out into bucket
   await page.waitForSelector('[data-series-note]:has-text("288 readings")'); // the day up to the latest
   assert.match(await page.locator('[data-charts] svg').first().innerHTML(), /<path data-part="line" d="M/);
 
-  // Drag across the middle half of the chart: about half a day.
+  // Drag across the middle half of the chart: about half a day. In view first: the range's line
+  // above it (review H-18) puts its middle near the window's foot.
+  await page.locator('[data-zoom] svg').first().scrollIntoViewIfNeeded();
   const box = await page.locator('[data-zoom] svg').first().boundingBox();
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
   await page.mouse.down();
@@ -3379,8 +3643,16 @@ test('change reviews: request a review, reject it, rework it, approve it', async
   await a.page.fill('#commit-form [name=message]', 'add alarms node');
   await a.page.selectOption('#commit-form [name=reviewer]', 'eng2@example.com');
   await a.page.press('#commit-form [name=message]', 'Enter');
-  await a.page.waitForSelector('#toast:has-text("Sent for review")');
+  // The request is named, the page says where it waits, and the toast opens it (review H-09).
+  await a.page.waitForSelector('#toast:has-text("Sent change request #1 for review")');
   assert.equal(await a.page.locator('#commit-form').count(), 0);
+  await a.page.waitForSelector('[data-waiting]:has-text("Change request #1 waits for review: add alarms node")');
+  assert.equal(await a.page.locator('[data-waiting] a[href="#/reviews/1"]').count(), 1);
+  await a.page.click('#toast [data-toast-action]:has-text("Open")');
+  await a.page.waitForFunction(() => location.hash === '#/reviews/1');
+  await a.page.waitForSelector('[data-review-detail]:has-text("#1 add alarms node")');
+  await a.page.goBack(); // to the ontology, where the line still names it
+  await a.page.waitForSelector('[data-waiting]:has-text("Change request #1 waits for review")');
 
   // B reads the diff and rejects it, saying why.
   await b.page.click('[data-state=closed]');
@@ -3405,6 +3677,7 @@ test('change reviews: request a review, reject it, rework it, approve it', async
   assert.equal(await a.page.locator('[data-act=approve]').count(), 0); // not your own
   await a.page.click('[data-act=rework]');
   await a.page.waitForSelector('#commit-form:has-text("2 uncommitted")');
+  await a.page.waitForSelector('[data-waiting]', { state: 'detached' }); // #1 no longer waits
   await a.page.click('[data-node="signal-alarm-stream-dc-02"]');
   await a.page.fill('#prop-form [name=key]', 'name');
   await a.page.fill('#prop-form [name=value]', 'Alarms DC-02');
@@ -3412,7 +3685,8 @@ test('change reviews: request a review, reject it, rework it, approve it', async
   await a.page.waitForSelector('#commit-form:has-text("3 uncommitted")');
   await a.page.fill('#commit-form [name=message]', 'add alarms node, named');
   await a.page.click('[data-request-review]');
-  await a.page.waitForSelector('#toast:has-text("Sent for review")');
+  await a.page.waitForSelector('#toast:has-text("Sent change request #2 for review")');
+  await a.page.waitForSelector('[data-waiting]:has-text("Change request #2 waits for review")');
 
   // B approves it: it is committed, with A as author and B as reviewer.
   await b.page.click('[data-state=closed]');
@@ -3423,13 +3697,17 @@ test('change reviews: request a review, reject it, rework it, approve it', async
   await b.page.fill('#review-form textarea', 'Good');
   await b.page.click('[data-act=approve]');
   await b.page.waitForSelector('#toast:has-text("#2 approved and committed")');
+  // A's page asks again when its tab is shown: #2 no longer waits.
+  assert.equal(await a.page.locator('[data-waiting]:has-text("Change request #2")').count(), 1);
+  await a.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await a.page.waitForSelector('[data-waiting]', { state: 'detached' });
   await b.page.click('[data-history]');
   await b.page.waitForSelector('.commit:has-text("add alarms node, named")');
   assert.match(await b.page.locator('.commit').first().innerText(), /demo · approved by eng2/);
   // Reverting it goes through a review too.
   assert.equal(await b.page.locator('[data-revert]').first().innerText(), 'Request revert');
   await b.page.locator('[data-revert]').first().click();
-  await b.page.waitForSelector('#toast:has-text("Revert sent for review")');
+  await b.page.waitForSelector('#toast:has-text("Sent the revert as change request #3 for review")');
 
   assert.deepEqual([...a.errors, ...b.errors], []);
 });
@@ -3489,7 +3767,7 @@ test("coming back to change reviews shows others' new requests; a revert request
   await page.click('[data-refresh]');
   await page.waitForSelector('[data-revert]:has-text("Request revert")');
   await page.locator('[data-revert]').first().click();
-  await page.waitForSelector('#toast:has-text("Revert sent for review")');
+  await page.waitForSelector('#toast:has-text("Sent the revert as change request #2 for review")');
   await page.evaluate(() => (location.hash = '#/reviews'));
   await page.click('[data-review="2"]');
   await page.waitForSelector('[data-review-detail]:has-text(\'#2 Revert "add line 1"\')');
@@ -4153,17 +4431,18 @@ test('the shopfloor field round: high contrast kept, offline said with the last 
   // High contrast for direct light: on, kept after a reload, greys made the ink.
   const colours = () =>
     page.evaluate(() => [
-      getComputedStyle(document.querySelector('.floor-tag')).color,
+      // The line above the title ("Not on a machine": this site has no ontology), grey like a tag.
+      getComputedStyle(document.querySelector('.floor-card .floor-where')).color,
       getComputedStyle(document.querySelector('.floor-card h2')).color,
     ]);
   const [tagBefore, nameBefore] = await colours();
-  assert.notEqual(tagBefore, nameBefore, 'the tag is grey before');
+  assert.notEqual(tagBefore, nameBefore, 'the place line is grey before');
   await page.click('[data-floor-contrast]');
   await page.waitForSelector('body.floor-contrast [data-floor-contrast][aria-pressed="true"]');
   await page.reload();
   await page.waitForSelector('body.floor-contrast .floor-card');
   const [tagAfter, nameAfter] = await colours();
-  assert.equal(tagAfter, nameAfter, 'the tag is as dark as the machine name');
+  assert.equal(tagAfter, nameAfter, 'the place line is as dark as the title');
 
   // The network gone: the last list stays, "as of" its time, and the steps wait.
   await page.context().setOffline(true);
@@ -4222,6 +4501,11 @@ test('the shopfloor view: warnings first on their machines, taken and resolved w
   await page.waitForSelector('.floor-card:first-child:has-text("Casting › DC line 1")');
   assert.match(await cards.nth(0).innerText(), /Die-caster DC-01[\s\S]*dc1\.friction[\s\S]*Signal still out/);
   assert.match(await cards.nth(1).innerText(), /dc2\.friction[\s\S]*Nobody has it/);
+  // Nothing places it: it says so, and its tag (the title) isn't repeated under it (review H-04).
+  assert.equal(await cards.nth(1).locator('.floor-where').innerText(), 'Not on a machine');
+  assert.equal(await cards.nth(1).locator('.floor-tag').count(), 0);
+  assert.equal(await cards.nth(0).locator('.floor-tag').innerText(), 'dc1.friction');
+  await page.waitForSelector('[data-floor-unplaced].s-new:has-text("Not on a machine"):has-text("1 warning")');
   // Gloves: every button is at least 64 px each way (measured once the page has settled).
   // (Progress that loops, a spinner or a shimmer, never settles: only what ends is waited for.)
   await page.waitForFunction(() =>
@@ -4313,6 +4597,213 @@ test('the shopfloor view: warnings first on their machines, taken and resolved w
   await v.page.waitForSelector('.floor-card:has-text("An engineer of the site acts on it")');
   assert.equal(await v.page.locator('[data-take], [data-resolve]').count(), 0);
   assert.deepEqual(v.errors, []);
+});
+
+test("warnings whose signal has no node are placed by their detector's asset, else shown as not on a machine (review H-04)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label, props = {}) => ({ kind: 'addNode', node: { id, type, label, props } });
+  const edge = (from, rel, to) => ({ kind: 'addEdge', edge: { id: `${from}-${rel}-${to}`, from, rel, to } });
+  fake.commitAs(
+    'maria',
+    [
+      node('ln-dc', 'Line', 'DC line 1'),
+      node('m-dc1', 'Machine', 'DC-01 die-casting cell', { asset: 'DC-01' }),
+      node('m-dc2', 'Machine', 'DC-02'),
+      edge('ln-dc', 'contains', 'm-dc1'),
+      edge('ln-dc', 'contains', 'm-dc2'),
+    ],
+    'the casting line',
+  );
+  const at = (m) => new Date(Date.now() - m * 60_000).toISOString();
+  const raise = (tag, asset, m) =>
+    fake.raiseWarning(tag, [], {
+      detector_asset: asset,
+      started_at: at(m),
+      last_at: at(m - 1),
+      ended_at: at(m - 2),
+      peak: 3,
+      baseline: 1,
+      threshold: 2,
+      readings: 4,
+    });
+  raise('dc01.plunger_friction', 'DC-01', 30); // the machine's `asset` property
+  raise('dc01.plunger_friction', 'DC-01', 20);
+  raise('dc02.shot_speed', 'DC-02', 15); // the machine's label
+  raise('x9.pressure', null, 10); // nothing places it
+
+  const { page, errors } = await openAs(t, apiUrl, null, 'shopfloor');
+  await page.waitForSelector('.floor-headline:has-text("4 open warnings: 4 nobody has taken")');
+  // The board: DC-01 has its two, DC-02 its one, and the fourth is not on a machine, not left out.
+  await page.waitForSelector('.floor-tile.s-new:has-text("DC-01 die-casting cell"):has-text("2 warnings")');
+  await page.waitForSelector('.floor-tile.s-new:has-text("DC-02"):has-text("1 warning")');
+  await page.waitForSelector('[data-floor-unplaced]:has-text("Not on a machine"):has-text("1 warning")');
+  assert.equal(await page.locator('.floor-tile.s-ok').count(), 0);
+  // Each card: the machine, then its tag; the unplaced one its tag once.
+  const cards = page.locator('.floor-card');
+  const texts = await cards.evaluateAll((els) =>
+    els.map((e) => [e.querySelector('h2').textContent, e.querySelector('.floor-tag')?.textContent ?? null]),
+  );
+  assert.deepEqual(texts, [
+    ['x9.pressure', null],
+    ['DC-02', 'dc02.shot_speed'],
+    ['DC-01 die-casting cell', 'dc01.plunger_friction'],
+    ['DC-01 die-casting cell', 'dc01.plunger_friction'],
+  ]);
+  assert.match(await cards.nth(2).locator('.floor-where').innerText(), /DC line 1/);
+
+  // The Plant page rolls them up the same way, and lists the unplaced one at the top (the line,
+  // the only top place, opens at once).
+  await page.evaluate(() => (location.hash = '#/plant'));
+  await page.waitForSelector('.place-card:has-text("DC-01 die-casting cell"):has-text("2 warnings")');
+  await page.waitForSelector('.place-card:has-text("DC-02"):has-text("1 warning")');
+  const lost = page.locator('.card:has(h2:text-is("Open warnings not on a machine"))');
+  await lost.waitFor();
+  assert.match(await lost.innerText(), /x9\.pressure/);
+  assert.deepEqual(errors, []);
+});
+
+test('beside an open warning the list is compact; the record names its machine; its chart keeps its text size (review H-05, H-06, H-07)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label, props = {}) => ({ kind: 'addNode', node: { id, type, label, props } });
+  const edge = (from, rel, to) => ({ kind: 'addEdge', edge: { id: `${from}-${rel}-${to}`, from, rel, to } });
+  fake.commitAs(
+    'maria',
+    [
+      node('ln-dc', 'Line', 'DC line 1'),
+      node('m-dc1', 'Machine', 'DC-01 die-casting cell', { asset: 'DC-01' }),
+      edge('ln-dc', 'contains', 'm-dc1'),
+    ],
+    'the casting line',
+  );
+  const now = Date.now();
+  const at = (m) => new Date(now - m * 60_000).toISOString();
+  // Readings of 10 to 15 kN: ticks that need no decimals.
+  const readings = Array.from({ length: 120 }, (_, i) => ({ at: at(120 - i), value: 10 + (5 * i) / 119 }));
+  const raise = (tag, asset, m, values = []) =>
+    fake.raiseWarning(tag, values, {
+      detector_asset: asset,
+      started_at: at(m),
+      last_at: at(m - 1),
+      peak: 15,
+      baseline: 11,
+      threshold: 14,
+      readings: 4,
+    });
+  const first = raise('dc01.plunger_friction', 'DC-01', 30, readings); // the same tag twice
+  raise('dc01.plunger_friction', 'DC-01', 20);
+  raise('x9.pressure', 'DC-09', 10); // an asset the ontology doesn't have
+
+  const { page, errors } = await openAs(t, apiUrl, null, 'warnings');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // The table names each warning's machine (H-06).
+  await page.waitForSelector('[data-warning-list] [data-warning]:has-text("DC-01 die-casting cell")');
+  assert.equal(await page.locator('[data-warning-list] [data-warning]:has-text("DC-09")').count(), 1);
+
+  await page.click(`[data-warning="${first}"] .row-open`);
+  await page.waitForSelector('[data-warning-detail] .chart .span');
+  // Beside it, one column: signal and status, then machine and when it started; no two rows alike (H-05).
+  const list = page.locator('[data-warning-list]');
+  assert.equal(await list.locator('thead th:not(.select-col)').count(), 1);
+  const rows = await list
+    .locator('[data-warning]')
+    .evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ')));
+  assert.equal(rows.length, 3);
+  assert.equal(new Set(rows).size, 3, rows.join(' | '));
+  assert.match(rows.find((r) => r.includes('x9.pressure')) ?? '', /New.*DC-09 · started/);
+  assert.ok(rows.filter((r) => /dc01\.plunger_friction.*DC-01 die-casting cell · started/.test(r)).length === 2);
+  const sideways = await list.evaluate((el) => el.scrollWidth - el.clientWidth);
+  assert.ok(sideways <= 0, `the list scrolls sideways by ${sideways}px`);
+  // The row opened is marked as the current one.
+  assert.equal(await page.locator('[data-warning-list] [aria-current="true"]').count(), 1);
+
+  // The record's head names the machine and where it is, linked to the Plant page (H-06).
+  const where = page.locator('[data-warning-machine]');
+  assert.match(await where.innerText(), /On DC-01 die-casting cell\s+DC line 1/);
+  assert.equal(await where.locator('a').getAttribute('href'), '#/plant/m-dc1');
+
+  // The chart is drawn at the width it is shown, so its 11 px labels stay 11 px (H-07)...
+  const chart = page.locator('[data-warning-detail] svg.chart');
+  const { drawn, shown } = await chart.evaluate((svg) => ({
+    drawn: svg.viewBox.baseVal.width,
+    shown: svg.getBoundingClientRect().width,
+  }));
+  assert.ok(Math.abs(drawn - shown) <= 2, `drawn ${drawn} wide, shown ${shown}`);
+  const size = await chart
+    .locator('.tick')
+    .first()
+    .evaluate((el) => {
+      const svg = el.ownerSVGElement;
+      return (
+        parseFloat(getComputedStyle(el).fontSize) * (svg.getBoundingClientRect().width / svg.viewBox.baseVal.width)
+      );
+    });
+  assert.ok(size >= 10.5, `tick labels at ${size}px`);
+  // ...and its value ticks carry no digits they don't need ("10", not "10.00").
+  const ticks = await chart.locator('.tick[text-anchor="end"]').allTextContents();
+  assert.ok(ticks.length >= 3 && ticks.every((v) => /^\d+$/.test(v)), ticks.join(', '));
+  assert.deepEqual(errors, []);
+});
+
+test('warnings sorted by machine are sorted again when the catalogue places them; its read fails quietly (review H-06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label) => ({ kind: 'addNode', node: { id, type, label, props: {} } });
+  const edge = (from, rel, to) => ({ kind: 'addEdge', edge: { id: `${from}-${rel}-${to}`, from, rel, to } });
+  // Each signal's node is under its machine, and named otherwise than its tag: only the catalogue's
+  // link places it.
+  fake.commitAs(
+    'maria',
+    [
+      node('m-a', 'Machine', 'Alpha press'),
+      node('m-z', 'Machine', 'Zulu press'),
+      node('s-a', 'Signal', 'Press force A'),
+      node('s-z', 'Signal', 'Press force Z'),
+      edge('m-a', 'contains', 's-a'),
+      edge('m-z', 'contains', 's-z'),
+    ],
+    'two presses',
+  );
+  fake.addSignal('a.force', { node_id: 's-a' });
+  fake.addSignal('z.force', { node_id: 's-z' });
+  const at = (m) => new Date(Date.now() - m * 60_000).toISOString();
+  const raise = (tag, m) =>
+    fake.raiseWarning(tag, [], {
+      started_at: at(m),
+      last_at: at(m - 1),
+      peak: 3,
+      baseline: 1,
+      threshold: 2,
+      readings: 4,
+    });
+  raise('a.force', 30); // older: listed second
+  raise('z.force', 10);
+
+  // The catalogue answers late: the list is sorted by machine before the machines are known.
+  fake.slowNext('GET', /\/signals/, 1500);
+  const { page, errors } = await openAs(t, apiUrl, null, 'warnings');
+  await page.waitForSelector('[data-warning-list] [data-warning]');
+  await page.click('[data-warning-list] [data-sort="machine"]');
+  const firstTag = () => page.locator('[data-warning-list] tbody tr .row-open').first().innerText();
+  assert.equal(await firstTag(), 'z.force'); // no machines yet: the list's order
+  await page.waitForSelector('[data-warning-list] [data-warning]:has-text("Alpha press")');
+  assert.equal(await firstTag(), 'a.force'); // Alpha before Zulu
+
+  // A failed read of the catalogue, in the background, says nothing: warnings are placed without it.
+  fake.failNext('GET', /\/signals/, 500, 'The catalogue is down');
+  await page.evaluate(() => (location.hash = '#/help'));
+  await page.evaluate(() => (location.hash = '#/warnings'));
+  await page.waitForSelector('[data-warning-list] [data-warning]');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('#toast .toast-item').count(), 0);
+  assert.deepEqual(
+    errors.filter((e) => !/Failed to load resource/.test(e)),
+    [],
+  );
 });
 
 test("the shopfloor view in local mode shows the demo detector's warnings, read-only", async (t) => {
@@ -4520,9 +5011,14 @@ test('setting up a site: outline the plant, connect an agent, map a tag, open th
     ],
     'force',
   );
+  // An event stream first: it has no Signal node to map, so it isn't among the tags (review H-08).
+  fake.addSignal('p1.downtime', { source: 'edge:edge-01', event_kind: 'downtime' });
+  await page.click('[data-onboarding-refresh]');
+  await page.waitForSelector('.wizard-panel:has-text("Only event streams have arrived so far (1 tag")');
   fake.addSignal('p1.force', { source: 'edge:edge-01' });
   await page.click('[data-onboarding-refresh]');
   await page.waitForSelector('.wizard-panel:has-text("0 of 1 tags are mapped")');
+  assert.equal(await page.locator('.wizard-steps li.done:has-text("Map the tags")').count(), 0);
   fake.addSignal('p1.force', { node_id: 'sig-force' });
   await page.click('[data-onboarding-refresh]');
   await page.waitForSelector('.wizard-panel h2:has-text("Open the first dashboard")');
@@ -4544,6 +5040,46 @@ test('setting up a site: outline the plant, connect an agent, map a tag, open th
   await v.page.waitForSelector('.wizard-panel:has-text("Admins of the site register edge agents")');
   assert.equal(await v.page.locator('#outline, #new-agent').count(), 0);
   assert.deepEqual(v.errors, []);
+});
+
+test('the ontology’s line of change requests waiting is read quietly: a failure says nothing (H-09)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = { id: 'm9', type: 'Machine', label: 'Press 9', props: { vendor: 'Bühler' } };
+  fake.requestReviewAs('demo@example.com', [{ kind: 'addNode', node }], 'Add press 9');
+  fake.failNext('GET', /\/reviews$/, 500, 'The reviews could not be read');
+  const { page, errors } = await openAs(t, apiUrl, null, 'ontology');
+  await page.waitForSelector('.source-bar:has-text("Shared through the Tiles API")');
+  await waitFor(() => errors.some((e) => /status of 500/.test(e))); // the line's read, refused
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('#toast .toast-item').count(), 0);
+  assert.equal(await page.locator('#toast:has-text("could not be read")').count(), 0);
+  assert.equal(await page.locator('[data-waiting]').count(), 0);
+  // Asked again when the tab is shown, it is there.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForSelector('[data-waiting]:has-text("Change request #1 waits for review: Add press 9")');
+  assert.deepEqual(
+    errors.filter((e) => !/status of 500/.test(e)),
+    [],
+  );
+});
+
+test('outlining a plant on a site that requires reviews names the change request made (H-09)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.requireReview();
+  const { page, errors } = await openAs(t, apiUrl, null, 'onboarding');
+  await page.waitForSelector('.wizard-panel h2:has-text("Outline the plant")');
+  await page.fill('#outline [name=line]', 'Line 1');
+  await page.fill('#outline [name=machines]', 'Press 1');
+  await page.click('#outline button[type=submit]');
+  await page.waitForSelector('#toast:has-text("Sent change request #1 for review")');
+  await page.click('#toast [data-toast-action]:has-text("Open")');
+  await page.waitForFunction(() => location.hash === '#/reviews/1');
+  await page.waitForSelector('[data-review-detail]:has-text("#1")');
+  assert.deepEqual(errors, []);
 });
 
 test('the site wizard runs to its end on the demo plant, without the API (U4.10)', async () => {
@@ -4947,6 +5483,7 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
 
   // A baseline that ends before it starts is refused on the form.
   await a.page.fill('#roi-form [name=baselineFrom]', '2026-05-01');
+  assert.equal(await a.page.locator('#reads-as-baselineFrom').innerText(), '1 May 2026'); // review H-18
   await a.page.fill('#roi-form [name=baselineTo]', '2026-04-01');
   await a.page.fill('#roi-form [name=pilotFrom]', '2026-06-01');
   await a.page.fill('#roi-form [name=pilotTo]', '2026-06-30');
@@ -5553,8 +6090,47 @@ test('the correlation finder: upload a batch table, split it, and read the effec
   await a.page.click('#dataset-form button[type=submit]');
   await a.page.waitForSelector('#toast:has-text("Cutter batches: 720 batches uploaded")');
   await a.page.waitForSelector('[data-analysis]:has-text("720 batches")');
+  // A file named like a table is offered a free name; a name taken is said under Name (review H-10).
+  await a.page.setInputFiles('#dataset-form [name=file]', {
+    name: 'Cutter batches.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(cutterCsv()),
+  });
+  await a.page.waitForSelector('[data-chosen-file]:has-text("Cutter batches.csv")');
+  assert.equal(await a.page.inputValue('#dataset-form [name=name]'), 'Cutter batches (2)');
+  await a.page.fill('#dataset-form [name=name]', 'Cutter batches');
+  await a.page.click('#dataset-form button[type=submit]');
+  await a.page.waitForSelector(
+    '#dataset-form .field-error:has-text("A batch table is already called Cutter batches. Choose another name.")',
+  );
+  assert.equal(await a.page.getAttribute('#dataset-form [name=name]', 'aria-invalid'), 'true');
+  assert.equal(await a.page.inputValue('#dataset-form [name=name]'), 'Cutter batches (2)'); // offered instead
+  assert.equal(await a.page.locator('#toast:has-text("changed while you were working")').count(), 0);
+  // The file stays chosen, to send again under another name.
+  await a.page.waitForSelector('[data-chosen-file]:has-text("Cutter batches.csv")');
+  assert.equal(fake.datasets.length, 1);
+  a.errors.length = 0; // the refused name: "Failed to load resource" (409)
   // yes/no became a true/false column, the outcome by default.
   assert.equal(await a.page.inputValue('#correlate-form [name=outcome]'), 'ng');
+  assert.match(
+    await a.page.locator('#correlate-form label:has([name=ng])').innerText(),
+    /^A batch failed when this is: \(true if empty\)/, // review H-23
+  );
+  // Only columns with few values are splits: not id, one per batch (review H-11).
+  const splits = await a.page
+    .locator('#correlate-form [name=split] option')
+    .evaluateAll((os) => os.map((o) => o.getAttribute('value')));
+  assert.deepEqual(splits, ['', 'material']);
+  // Pooled, nothing large: the splits are tried, and the one that shows effects is offered.
+  await a.page.click('#correlate-form button[type=submit]');
+  await a.page.waitForSelector(
+    '[data-hints]:has-text("Split by material, the batches show effects that pooling hides")',
+  );
+  assert.match(await a.page.locator('[data-hints]').innerText(), /anode: failed batches ran tension higher/);
+  await a.page.click('[data-split-by="material"]');
+  await a.page.waitForSelector('[data-explanations]:has-text("cathode: failed batches ran tension lower")');
+  assert.equal(await a.page.inputValue('#correlate-form [name=split]'), 'material');
+  assert.equal(await a.page.locator('[data-hints]').count(), 0);
   await a.page.selectOption('#correlate-form [name=split]', 'material');
   await a.page.uncheck('#correlate-form [name=variable][value=speed]');
   await rerender(a.page); // the choices survive an answer arriving
@@ -5567,6 +6143,10 @@ test('the correlation finder: upload a batch table, split it, and read the effec
   assert.match(said, /cathode: failed batches ran tension lower/);
   assert.equal(await a.page.locator('[data-result] tbody tr').count(), 8); // 4 variables x 2 materials
   assert.doesNotMatch(await a.page.locator('[data-result] tbody').innerText(), /speed/);
+  // d, its interval and r with a true minus, and never −0.00 (review H-17).
+  const table = await a.page.locator('[data-result] tbody').innerText();
+  assert.match(table, /−\d/);
+  assert.doesNotMatch(table, /(^|\s)-\d|−0\.00\b/);
   assert.equal((await a.page.locator('.forest circle.ci.bad').count()) >= 1, true);
   assert.equal((await a.page.locator('.forest circle.ci.good').count()) >= 1, true);
 
@@ -5607,6 +6187,18 @@ test('the correlation finder: a failed upload leaves nothing behind, and enginee
   await a.page.click('#correlate-form button[type=submit]');
   await a.page.waitForSelector('[data-result]');
   assert.equal(fake.correlations.at(-1).split, null);
+
+  // A file chosen before the list of tables arrives is offered a free name once it does (H-10).
+  fake.slowNext('GET', /\/datasets$/, 1500);
+  await a.page.reload();
+  await a.page.waitForSelector('#dataset-form');
+  await a.page.setInputFiles('#dataset-form [name=file]', file);
+  await a.page.waitForSelector('[data-chosen-file]');
+  await a.page.waitForFunction(() => document.querySelector('#dataset-form [name=name]')?.value === 'cutter (2)');
+  // A name typed is the person's: the list arriving again leaves it.
+  await a.page.fill('#dataset-form [name=name]', 'cutter, by hand');
+  await rerender(a.page);
+  assert.equal(await a.page.inputValue('#dataset-form [name=name]'), 'cutter, by hand');
 
   // Deleted at once, with Undo (U2.03): nothing is sent until the toast goes.
   await a.page.click('[data-delete-dataset]');
@@ -6305,9 +6897,177 @@ test('the copilot: with the service off, the built-in skills answer and say so',
   t.after(() => fake.close());
   const a = await openAs(t, apiUrl, null, 'chat');
   await a.page.waitForSelector('[data-copilot-off]');
+  // Not an admin (review H-02): who can turn it on, without the settings' names.
+  const said = await a.page.locator('[data-copilot-off]').innerText();
+  // The service is the installation's: a site admin can't set it up, so the words don't say they can.
+  assert.match(
+    said,
+    /The copilot isn’t set up for this Tiles installation yet\. Whoever runs Tiles for your organisation can set it up\./,
+  );
+  assert.doesNotMatch(said, /site admin/);
+  assert.doesNotMatch(said, /TILES_/);
+  // The built-in skills' questions say they are about the demo plant.
+  assert.equal(
+    await a.page.locator('[data-demo-questions]').innerText(),
+    'Questions the built-in skills answer on the demo plant',
+  );
   await a.page.click('.chip >> nth=0');
   await a.page.waitForSelector('.msg.bot');
   assert.deepEqual(a.errors, []);
+});
+
+test('the copilot: a status that fails to load says so, not "not set up", and can be checked again', async (t) => {
+  const fake = createFakeApi({ copilot: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.failNext('GET', /\/copilot$/, 503, 'The service is restarting');
+  const a = await openAs(t, apiUrl, null, 'chat');
+  const said = a.page.locator('[data-copilot-unchecked]');
+  await said.waitFor();
+  assert.match(await said.innerText(), /couldn’t check whether the copilot is on/);
+  assert.equal(await a.page.locator('[data-copilot-off], [data-copilot-site-off]').count(), 0);
+  await a.page.click('[data-copilot-retry]');
+  await a.page.waitForSelector('[data-new-conversation]'); // on, the second time
+  assert.equal(await said.count(), 0);
+  assert.deepEqual(
+    a.errors.filter((e) => !/status of 503/.test(e)),
+    [],
+  );
+});
+
+test('the copilot with the service off: an admin is told what the API needs (review H-02)', async (t) => {
+  const fake = createFakeApi({ roles: { 'admin@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const a = await openAs(t, apiUrl, 'admin@example.com', 'chat');
+  await a.page.waitForSelector('[data-copilot-off]');
+  const said = await a.page.locator('[data-copilot-off]').innerText();
+  assert.match(said, /TILES_ANTHROPIC_API_KEY and TILES_COPILOT_MODEL/);
+  assert.match(said, /built-in skills answer on the demo plant/);
+  assert.deepEqual(a.errors, []);
+});
+
+test('the demo pages say so with the API, and the menu has no demo count (review H-01)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const a = await openAs(t, apiUrl, null, 'physics');
+  await a.page.waitForSelector('#view h1');
+  const notice = a.page.locator('#view [data-demo-notice]');
+  await notice.waitFor();
+  assert.match(await notice.innerText(), /Demo data[\s\S]*built-in demo plant .*not this site’s data/);
+  assert.equal(await a.page.locator('.nav-link[href="#/physics"] .badge').count(), 0);
+  await a.page.evaluate(() => (location.hash = '#/quality'));
+  await a.page.waitForSelector('#view h1:has-text("Process & quality")');
+  assert.match(await a.page.locator('#view [data-demo-notice]').innerText(), /built-in demo plant/);
+  assert.deepEqual(a.errors, []);
+
+  // Without the API: no notice, and the demo's count stays.
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}#/physics`);
+  await page.waitForSelector('.nav-link[href="#/physics"] .badge');
+  assert.equal(await page.locator('#view [data-demo-notice]').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('Settings with the API says what Reset workspace clears, without pointers for developers (review H-12)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  await page.waitForSelector('#agents');
+  const view = page.locator('#view');
+  assert.doesNotMatch(await view.innerText(), /docker compose|edge\/README|tiles-notify|port 8000/);
+  const demo = page.locator('.card:has([data-reset])');
+  assert.equal(await demo.locator('h2').innerText(), 'This browser’s data');
+  assert.match(await demo.innerText(), /The site’s data is kept by the Tiles API, and nothing here changes it/);
+  await page.click('[data-reset]');
+  const dialog = page.locator('dialog.dialog[open]');
+  await dialog.waitFor();
+  assert.match(await dialog.innerText(), /The site’s data on the Tiles API doesn’t change/);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.dialog', { state: 'detached' });
+  // Admins are pointed at the help's Edge agents, which leads to the admin guide's chapter.
+  assert.match(await page.locator('#agents').innerText(), /To install one, see Edge agents in the help\./);
+  assert.equal(
+    await page.locator('#agents a:text-is("Edge agents in the help")').getAttribute('href'),
+    '#/help/edge-agents',
+  );
+  // The example address is a neutral one, not a developer's.
+  assert.equal(await page.getAttribute('#datasource [name=apiUrl]', 'placeholder'), 'https://tiles.example.com');
+
+  // Without the API, the card is about the demo, as before.
+  const local = await openPage();
+  t.after(() => local.page.close());
+  await local.page.goto(`${httpBase}#/settings`);
+  const card = local.page.locator('.card:has([data-reset])');
+  await card.waitFor();
+  assert.equal(await card.locator('h2').innerText(), 'Demo data');
+  assert.doesNotMatch(await local.page.locator('#view').innerText(), /docker compose/);
+  assert.deepEqual([...errors, ...local.errors], []);
+});
+
+test('Reset workspace clears the menu kept in this browser: a pin is gone, and stays gone after a reload', async (t) => {
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}#/help`);
+  await page.click('#nav [data-nav-pin="help"]', { force: true });
+  await page.waitForSelector('#nav [data-key="nav-pinned-help"]');
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.click('[data-reset]');
+  await confirmIn(page, 'reset');
+  await page.waitForSelector('#toast:has-text("Demo data reset")');
+  assert.equal(await page.locator('#nav [data-key^="nav-pinned-"]').count(), 0);
+  // Another page visited (which keeps the recent pages) doesn't write the old pin back.
+  await page.evaluate(() => (location.hash = '#/help'));
+  await page.waitForSelector('#view h1');
+  assert.equal(await page.locator('#nav [data-key^="nav-pinned-"]').count(), 0);
+  await page.reload();
+  await page.waitForSelector('#view h1');
+  assert.equal(await page.locator('#nav [data-key^="nav-pinned-"]').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('without the API, the menu marks the pages that need it and Home says what connecting adds (review H-15)', async (t) => {
+  const { page, errors } = await openPage({ viewport: { width: 1440, height: 900 } });
+  t.after(() => page.close());
+  await page.goto(`${httpBase}#/`);
+  await page.waitForSelector('[data-home-connect]');
+  assert.match(await page.locator('[data-home-connect]').innerText(), /the pages marked with\s*in the menu work too/);
+  assert.equal(await page.locator('[data-home-connect] svg[role=img]').getAttribute('aria-label'), 'a plug');
+  const links = page.locator('#nav .nav-section:not(:has([data-nav-fold=pinned], [data-nav-fold=recent])) .nav-link');
+  const menu = await links.evaluateAll((els) =>
+    els.map((a) => ({ route: a.getAttribute('href'), marked: Boolean(a.querySelector('.nav-hint')) })),
+  );
+  const marked = menu.filter((m) => m.marked).map((m) => m.route);
+  assert.ok(marked.length > 0, 'no page is marked'); // which: each page's own needsApi, checked below
+  assert.match(await page.locator('#nav a[href="#/warnings"]').innerText(), /needs the Tiles API/);
+  assert.equal(await page.locator('#nav a[href="#/warnings"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
+  // Each page marked shows only that it needs the API; no page unmarked does.
+  for (const { route, marked: needs } of menu) {
+    await page.goto(`${httpBase}${route}`);
+    await page.waitForSelector('#view > *');
+    // The connect state (ui.ts's needsApi), or Import data's own words for it.
+    const dead = await page
+      .locator('#view .empty:has-text("Connect to the Tiles API"), #view :text("Imports go into the Tiles API")')
+      .count();
+    assert.equal(dead > 0, needs, `${route}: ${needs ? 'marked, but works' : 'a dead end, but not marked'}`);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('with the API, the menu marks nothing as needing it (review H-15)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openAs(t, apiUrl, null, 'warnings');
+  await page.waitForSelector('[data-warning-list]');
+  assert.equal(await page.locator('#nav .nav-hint').count(), 0);
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/`);
+  await page.waitForSelector('#view h1');
+  assert.equal(await page.locator('[data-home-connect]').count(), 0);
+  assert.deepEqual(errors, []);
 });
 
 test('the copilot per site: off until an admin turns it on in Settings, knowing what it sends', async (t) => {
@@ -6320,11 +7080,17 @@ test('the copilot per site: off until an admin turns it on in Settings, knowing 
   t.after(() => fake.close());
   const e = await openAs(t, apiUrl, null, 'chat');
   await e.page.waitForSelector('[data-copilot-site-off]');
+  // An engineer is told who can turn it on, not sent to Settings (review H-02).
+  assert.match(await e.page.locator('[data-copilot-site-off]').innerText(), /A site admin can turn it on/);
+  assert.equal(await e.page.locator('[data-copilot-site-off] a').count(), 0);
   await e.page.click('.chip >> nth=0'); // the built-in skills still answer
   await e.page.waitForSelector('.msg.bot');
   assert.deepEqual(fake.copilotQuestions, []); // nothing reached the copilot service
 
-  const a = await openAs(t, apiUrl, 'admin@example.com', 'settings');
+  // An admin is sent to Settings, where they turn it on.
+  const a = await openAs(t, apiUrl, 'admin@example.com', 'chat');
+  await a.page.waitForSelector('[data-copilot-site-off] a[href="#/settings"]');
+  await a.page.click('[data-copilot-site-off] a[href="#/settings"]');
   const box = a.page.locator('[data-copilot-enabled]');
   await a.page.waitForSelector('[data-copilot-enabled]:not([disabled])');
   assert.equal(await box.isChecked(), false);
@@ -6487,7 +7253,7 @@ test('design studio with the API: runs are stored in shared projects', async (t)
   await b.page.fill('#run-form [name=note]', 'Lower charge');
   await b.page.click('#run-form button[type=submit]');
   await b.page.waitForSelector('[data-run="2"]:has-text("Lower charge")');
-  assert.match(await b.page.locator('[data-run="2"]').innerText(), /State of charge: 80\.00 → 60\.00/);
+  assert.match(await b.page.locator('[data-run="2"]').innerText(), /State of charge: 80\.0% → 60\.0%/);
   assert.equal(fake.designRuns[1].parent, 1);
   assert.equal(fake.designRuns[1].params.soc, 60);
   await b.page.waitForSelector('#project option:has-text("Pack B (2 runs)")', { state: 'attached' }); // counted in place

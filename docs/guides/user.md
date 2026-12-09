@@ -45,7 +45,7 @@ Tiles keeps your work in one of two places. You choose which on the **Settings**
 - **This browser only** (local mode). Tiles runs on built-in demo data: a battery plant with a die-caster, a notching cutter and a tab welder. Your ontology commits, design runs and copilot chat are saved in this browser only. Nobody else sees them. This is good for learning and demos.
 - **Tiles API** (API mode). Tiles connects to a Tiles server that your team shares. Everyone on a site sees the same ontology, signals, warnings, insights and design runs. Real plant data arrives through edge agents and file imports.
 
-Some pages only work in API mode, because their data is shared: **Change reviews**, **Warnings**, **Warning performance**, **Signals**, **Data explorer**, **Correlation finder**, **Insights** and **Import data**. In local mode, these pages tell you to connect in **Settings**.
+Some pages only work in API mode, because their data is shared: **Change reviews**, **Warnings**, **Warning performance**, **Work orders**, **Signals**, **Data explorer**, **Correlation finder**, **Insights**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
 
 Three pages always show the built-in demo data, in both modes: **Home** (its key figures), **Factory physics** and **Process & quality**.
 
@@ -57,7 +57,7 @@ To switch the data source yourself:
 
 1. Open **Settings** (bottom of the left menu).
 2. Under **Data source**, choose **This browser only** or **Tiles API**.
-3. For the API, type the **API address**, for example `http://localhost:8000`.
+3. For the API, type the **API address** your admin gives you, for example `https://tiles.example.com`.
 4. Click **Test connection**. You should see "Connected: Tiles API" with its version. "Not reachable" means the address is wrong or the server is down.
 5. Click **Save**.
 
@@ -136,7 +136,7 @@ The app hides controls you can't use. If you think you need more rights, ask a s
 **With the Tiles API**, Home is a set of cards, each answering "what needs me now?" with a number and the first few items, each linked to its record. Which cards you start with depends on the work you chose in the welcome (or, until you choose, your site role):
 
 - **Maintenance:** **My open warnings** (assigned to you, not resolved; those still out first) and **Machines out of range** (machines with a signal still out).
-- **Engineers:** **Reviews waiting for me** (change requests you may approve, waiting longest first), **Recent insights** and **Data freshness** (signals with no reading for 15 minutes, or ten of their sample periods).
+- **Engineers:** **Warnings nobody has taken** (open warnings nobody has acknowledged or been assigned; those still out first), **Reviews waiting for me** (change requests you may approve, waiting longest first), **Recent insights** and **Data freshness** (signals with no reading for 15 minutes, or ten of their sample periods when that is longer; the card says this rule, and each signal's own limit beside its last reading, with "no sample rate set" when it has none: set it on the **Signals** page).
 - **Shift leads:** **This shift** (warnings raised since 06:00, 14:00 or 22:00, and how many nobody has acknowledged), **Machines out of range** and **My open warnings**.
 - **Admins:** **Edge agents** (offline or never called in), **Data quality** (signals whose last check found problems) and **Reviews waiting for me**.
 
@@ -145,6 +145,7 @@ The app hides controls you can't use. If you think you need more rights, ask a s
 **In local mode** you see:
 
 - Four figure cards: **Friction warnings · DC-02**, **Cutter NG rate**, **Ontology health** and **Design runs logged**. The friction and cutter cards use the demo data. Click a card to open its page.
+- **Connect to your site**: what the pages marked with a plug in the menu add once you connect to your site's Tiles API, with a link to **Settings**.
 - Two product cards, **Tiles Design** and **Tiles Operations**, with links into the Design studio and Process & quality pages.
 - **Recent activity**: the latest ontology commits and design runs. Click an item to open it.
 
@@ -181,13 +182,15 @@ Relationships: `contains`, `runs`, `consumes`, `controlledBy`, `emits`, `describ
 - **Find a node**: type in **Find a node**. Matches light up. Press Enter or **Next** to go to each one; Tiles opens any folds above it.
 - **Hide a type**: click a type chip under the canvas to hide or show that type.
 
+Each column is as wide as its longest name, up to a limit. A longer name shows its first words and "…"; point at the node or move to it with Tab to read the whole name.
+
 Nodes with health issues and nodes touched by your staged changes are marked on the canvas.
 
 ### Adding a node
 
 1. Make sure no node is selected (close the panel with **✕**). The **New node** form shows.
-2. Choose the **Type** and type a **Label**.
-3. Optionally choose **Link from** and a **Relationship** to connect it to an existing node.
+2. Choose the **Type** (it starts at Machine) and type a **Label**.
+3. Optionally choose **Link from** and a **Relationship** to connect it to an existing node. Choosing **Link from** sets the **Type** and **Relationship** that fit under that node (a Line's Machine, a Machine's PLC, a PLC's Signal), unless you chose them yourself.
 4. Click **+ Stage node**.
 
 ### Relating two nodes by dragging
@@ -236,6 +239,8 @@ In API mode you can also send the changes for review instead (see [Change review
 3. Click **Request review**.
 
 If your site requires a review for every change, there is no **Commit** button; **Request review** is the only way.
+
+The message names the change request it made, for example "Sent change request #4 for review", with **Open** to go to it. The change leaves the canvas until it is approved; while it waits, a line above the canvas names each of your open change requests with a link to it.
 
 Tips:
 
@@ -407,7 +412,7 @@ The file is read in your browser. Readings Tiles already has (same signal and ti
 ### Plotting signals
 
 1. Type in **Add a signal** (tag, description or node) and click a result to add it. You can plot up to eight signals on one time axis.
-2. Pick a range: **Last 1h**, **Last 24h**, **Last 7d**, **Last 30d**, or **Latest data** (the 24 hours up to the latest reading). Or set **From** and **To** and click **Show**.
+2. Pick a range: **Last 1 h**, **Last 24 h**, **Last 7 days**, **Last 30 days**, or **Latest data** (the 24 hours up to the latest reading). Or set **From** and **To** and click **Show**. The fields show dates as your browser writes them; the line under them says the range in Tiles' format, on the site's clock.
 3. Move through time with **←** (earlier) and **→** (later). Click **Zoom out** to double the range.
 4. Drag across a chart to zoom into that stretch of time. **Reset zoom** goes back to the range you started from.
 
@@ -474,11 +479,12 @@ A warning can be resolved while the signal is still out, and the signal can be b
 - **Assigned to**: **anyone**, **me** or **nobody**.
 - **Signal**: **out or back**, **still out** or **back in**.
 - **Refresh** fetches the latest. **Show older warnings** loads more.
+- The table's **Machine** column names the machine each warning is on, as the **Shopfloor** places it.
 - The bar below shows the filters set, how many warnings are listed and your saved views (see [Finding your way](#finding-your-way)).
 
 ### Working a warning (engineers and admins)
 
-1. Click a warning in the list. You see the signal chart around it, with the threshold and baseline as lines and the warning shaded, how far the signal went, and the activity so far.
+1. Click a warning in the list. Its record shows beside the list, which then lists each warning on two lines: its signal and status, then its machine and when it started. The record names the machine the warning is on (from its signal's node, else its detector's asset), linked to its page on **Plant**, and shows the signal chart around it, with the threshold and baseline as lines and the warning shaded, how far the signal went, and the activity so far.
 2. Optionally write a note in the text box. It is saved with the step.
 3. Take a step:
    - **Acknowledge**: you have seen it (only for new warnings).
@@ -521,12 +527,13 @@ The Shopfloor page is the warnings page for a tablet on the line: large type, re
 
 - **The headline** says what needs someone: how many warnings are open, how many signals are still out, and how many nobody has taken. Green means all clear.
 - **The warnings come first, worst first:** signals still out, then warnings nobody has taken, then the rest; newest first within each. Each card names the machine, with its line above it, and the signal.
-  - Tiles finds the machine from the ontology: the signal's `Signal` node (linked on the Signals page, or carrying the tag in its `tag` property), the PLC that emits it, and the machine that PLC controls. A warning Tiles can't place is named by its signal's tag.
+  - Tiles finds the machine from the ontology: the signal's `Signal` node (linked on the Signals page, or carrying the tag in its `tag` property), the PLC that emits it, and the machine that PLC controls. When the signal has no `Signal` node, the machine is the one its detector watches: the detector's asset (else the signal's) matched to a `Machine` node's `asset` property, else to its name, exactly as written.
+  - A warning Tiles still can't place is titled by its signal's tag and marked **Not on a machine**.
 - **Engineers and admins** act on a warning with the buttons on its card:
   - **I'm on it** acknowledges a new warning and assigns it to you. **Take it** assigns a warning someone else has to you.
   - **Resolve** asks what it was: **True alarm**, **False alarm** or **Unknown**. **Back** closes the question.
   - **Details** opens the warning on the Warnings page, with its chart, activity and comments.
-- **Machines** below show every machine of the site, coloured by its worst open warning: red for a signal out or a warning nobody has taken, amber while someone handles it, green when it has none.
+- **Machines** below show every machine of the site, coloured by its worst open warning: red for a signal out or a warning nobody has taken, amber while someone handles it, green when it has none. Open warnings Tiles can't place have a tile of their own, **Not on a machine**, sorted with the machines by its worst warning.
 - The page refreshes itself every 30 seconds. **Refresh** fetches now.
 - **Full view** hides the menu and the top bar, for a tablet mounted on a machine. **Show navigation** brings them back.
 - **High contrast** makes every grey the page's darkest colour and thickens the borders, for direct light. The tablet keeps the choice. The page also follows the system's "increase contrast" setting.
@@ -541,7 +548,7 @@ Viewers see the same page without the buttons. In local mode, the page shows the
 
 The Plant page walks the site the way it is laid out: site, workcenters, lines and cells, machines. It is built from the ontology's hierarchy (the `contains` relationships between them), so it changes when the ontology does.
 
-- **Places.** Each place shows the places in it as cards, with how many machines they hold and their open warnings: red when a signal is out or nobody has taken a warning, amber while someone handles it, green when there are none. Its open warnings are listed below the cards.
+- **Places.** Each place shows the places in it as cards, with how many machines they hold and their open warnings: red when a signal is out or nobody has taken a warning, amber while someone handles it, green when there are none. Its open warnings are listed below the cards. Warnings are placed on machines as on the Shopfloor; those Tiles can't place are listed at the top of the plant, under **Open warnings not on a machine**.
 - **The trail** under the title shows where you are; each step is a link back up. With one site, the page opens on it.
 - **A machine** shows:
   - its open warnings, with **Details** to open each on the Warnings page;
@@ -642,7 +649,7 @@ A detector with no asset can't be scored. In **By detector**, type the asset (fo
 Planned downtime, such as a die change or planned maintenance, isn't a stop a warning could have prevented, so the report and the ROI report leave it out. Everyone sees the **Planned stops** card; engineers and admins change it.
 
 - **Planned-downtime codes:** the codes your MES uses for planned downtime, for example `PM, CHANGEOVER`. Click **Save codes**. A downtime event with one of them is planned.
-- **Add a planned stop:** an **Asset** (empty for the whole site), **From** and **To** on the site's clock and an optional **Reason**, then **Add planned stop**. A downtime event of that asset (or any asset, for the whole site) that starts within it is planned.
+- **Add a planned stop:** an **Asset** (empty for the whole site), **From** and **To** on the site's clock (written out under each field in Tiles' format) and an optional **Reason**, then **Add planned stop**. A downtime event of that asset (or any asset, for the whole site) that starts within it is planned.
 - **Remove** takes a stop out again; the report counts its events once more.
 
 A warning that starts within a planned stop for its detector's asset (or the whole site) is the planned work moving the signal, so it isn't counted either. Scrap is never planned downtime: it is always counted. The ROI report names the planned codes and stops it left out, and they are part of its digest.
@@ -651,7 +658,7 @@ A warning that starts within a planned stop for its detector's asset (or the who
 
 At the foot of the page, **ROI report** compares a pilot period with a baseline before it: the return the pilot shows, for the people who decide on it.
 
-1. Choose the **Baseline** and **Pilot** days. They start as the 90 days before the last 30, and the last 30. Each period runs from the start of its first day to the end of its last, on the site's clock, and the baseline must end before the pilot starts.
+1. Choose the **Baseline** and **Pilot** days. They start as the 90 days before the last 30, and the last 30. Each period runs from the start of its first day to the end of its last, on the site's clock, and the baseline must end before the pilot starts. Each day is written out under its field in Tiles' format.
 2. Optionally give **Mean stop length (h)** and where it comes from. Tiles keeps no end times, so take it from the plant's downtime export, the same one the baseline was counted from.
 3. Optionally give the **Cost of an hour of downtime**, the **Cost of a scrap event** and the **Currency**.
 4. Optionally give the **Parts made** in each period. With both, rates are per 1,000 parts instead of per day.
@@ -689,13 +696,13 @@ Engineers and admins draft, approve, export and close work orders; everyone sees
 
 These two pages show what Tiles does on the built-in demo data. They work in both modes and don't change your site's data.
 
-**Factory physics** (Plunger friction · Die-caster DC-02) shows a virtual sensor. Friction can't be measured directly, so Tiles solves the plunger's equation of motion for each shot and turns pressure and velocity into a friction value.
+**Factory physics** (plunger friction on Die-caster DC-02) shows a virtual sensor. Friction can't be measured directly, so Tiles solves the plunger's equation of motion for each shot and turns pressure and velocity into a friction value.
 
 - The **Run chart** shows friction, the threshold, warning windows and downtime events. Click the chart to inspect a shot.
 - Use the slider or **‹** and **›** to step through shots and see each shot's payload.
 - **Downtime events** lists each stop, whether it was warned of, and the lead time. Click a row to go to the shot where the warning started.
 
-**Process & quality** (Why are cutter batches failing?) shows the correlation finder and a wear check on demo data.
+**Process & quality** (why cutter batches fail) shows the correlation finder and a wear check on demo data.
 
 - Switch between **Pooled** and **Split by material** to see how splitting reveals the cause.
 - Choose a variable to compare failed and healthy averages per material.
@@ -712,15 +719,17 @@ To do the same on your own data, use the [Correlation finder](#correlation-finde
 ### Uploading a batch table (engineers and admins)
 
 1. Under **Upload a batch table**, choose a **CSV file**. It needs one row per batch: its settings and measurements, and a column that says whether it failed.
-2. Give it a **Name**, for example "Cutter batches, September".
+2. Give it a **Name**, for example "Cutter batches, September". The file's name is filled in, or the first free one after it, such as "batches (2)", when a batch table already has it.
 3. Click **Upload**.
+
+If another batch table already has the name, the page says so under **Name**, and keeps the file chosen: change the name and upload again.
 
 ### Finding effects
 
 1. Choose a batch table from the list.
 2. Choose the **Outcome** column.
-3. In **Failed when it is**, type the value that means failed, for example `NG` or `scrap` (for a true/false column, `true` by default).
-4. Choose **Split by** a column (material, line, shift…), or **nothing (pooled)**.
+3. In **A batch failed when this is**, type the value that means failed, for example `NG` or `scrap` (for a true/false column, `true` if you leave it empty).
+4. Choose **Split by** a column (material, line, shift…), or **nothing (pooled)**. Only text and true/false columns with a few values are offered: at most 50, and on average at least two batches each, so a batch's id never is.
 5. Tick the **Variables** to test.
 6. Click **Find**.
 
@@ -733,7 +742,7 @@ You get:
 
 Tips:
 
-- If nothing stands out pooled, try a split. One setting can fail two materials in opposite directions.
+- If nothing stands out pooled, Tiles tries the splits for you (up to five, fewest values first) and shows the ones that reveal effects, each with **Split by** to run it. One setting can fail two materials in opposite directions, and cancel out pooled.
 - Engineers can click **Save as insight** to keep a result, and **Delete** to remove a batch table.
 
 ---
@@ -949,7 +958,7 @@ Admins see usage on the **Settings** page.
 1. **Create the site.** Organisation admins create another site here: its name, a short name for links (filled in from the name) and its time zone. **Set it up now** opens it.
 2. **Outline the plant** (engineers and admins). Name a line, optionally its workcenter, and its machines, one per line. Each machine gets a controller (PLC), read by the protocol you choose. It goes into the ontology as one commit, or as a change request when the site requires reviews. Commit or discard any changes you have staged first.
 3. **Connect an edge agent** (admins). Register an agent: its token is shown once, with the config file to put beside it and the commands to check and run it. The page notices the agent's first heartbeat by itself.
-4. **Map the tags.** Once readings arrive, the page counts the tags mapped to Signal nodes, and links to the Signals page, where **Suggest mappings** proposes one for each.
+4. **Map the tags.** Once readings arrive, the page counts the tags mapped to Signal nodes, and links to the Signals page, where **Suggest mappings** proposes one for each. The step is done when every tag of readings is mapped; event streams (such as downtime or scrap codes) aren't counted, as they have no Signal node.
 5. **Open the first dashboard:** the Plant page of the machine with the most mapped signals, with their latest readings; and the Shopfloor view.
 
 **Refresh** checks again, the ontology included.
@@ -972,7 +981,7 @@ The theme, the language and your other settings for how Tiles works for you are 
 
 ### Demo data
 
-**Reset workspace** resets this browser's ontology history, design runs and chat to the demo defaults. It doesn't touch data on a Tiles API, and it keeps your data source choice.
+**Reset workspace** resets this browser's ontology history, design runs and chat to the demo defaults, and clears what this browser keeps for you, such as the menu and table settings. It doesn't touch data on a Tiles API, and it keeps your data source choice. With the API, the card is called **This browser's data** and says so.
 
 ### Data source and Account
 
@@ -995,7 +1004,7 @@ Admins also see:
 
 ### Edge agents
 
-Edge agents run on the plant network and send data out to Tiles. Everyone on the site sees the list: each agent's status (online or offline), last heartbeat, host, version, connectors and buffer (readings waiting to be sent; hover for details).
+Edge agents run on the plant network and send data out to Tiles. The [admin guide](admin.md#5-edge-agents), in its chapter “5. Edge agents”, says how to install one (admins find a link to this section beside the list). Everyone on the site sees the list: each agent's status (online or offline), last heartbeat, host, version, connectors and buffer (readings waiting to be sent; hover for details).
 
 Admins can register and revoke agents:
 

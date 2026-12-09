@@ -1,8 +1,20 @@
 [
   {
-    "id": "GHSA-fc5q-39xc-vjpf",
-    "package": "picomatch",
-    "reason": "No fixed release yet (every version up to 4.0.7, the latest). Reached only through vite and vitest at build and test time, on our own file patterns; nothing that ships uses it.",
-    "until": "2026-12-15"
+    "id": "GHSA-ghv9-86vm-4v8m",
+    "package": "cross-spawn",
+    "reason": "Fixed in cross-spawn 7.1.1 (released 2026-11-28), under two weeks old, so not taken until 2026-12-12 (the user's decision of 2026-12-09). Reached only through eslint at development time; the flaw is Windows-only and CI runs on Linux; nothing that ships uses it.",
+    "until": "2026-12-12"
+  },
+  {
+    "id": "GHSA-m6qr-m48x-3xhh",
+    "package": "cross-spawn",
+    "reason": "Fixed in cross-spawn 7.1.1 (released 2026-11-28), under two weeks old, so not taken until 2026-12-12 (the user's decision of 2026-12-09). Reached only through eslint at development time; the flaw is Windows-only and CI runs on Linux; nothing that ships uses it.",
+    "until": "2026-12-12"
+  },
+  {
+    "id": "GHSA-w3gc-668g-rf8f",
+    "package": "cross-spawn",
+    "reason": "Fixed in cross-spawn 7.1.1 (released 2026-11-28), under two weeks old, so not taken until 2026-12-12 (the user's decision of 2026-12-09). Reached only through eslint at development time; the flaw is Windows-only and CI runs on Linux; nothing that ships uses it.",
+    "until": "2026-12-12"
   }
 ]

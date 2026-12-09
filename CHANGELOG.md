@@ -12,6 +12,20 @@ What comes after 1.0.0.
 
 - **Screen readers:** an ontology node's name now holds the words shown on it (a long label is clipped at the box's edge rather than cut short with "…"), and Home's Customise buttons are named "Move up: <card>" and "Move down: <card>", their visible words first.
 - **The copilot:** a conversation deleted since the page was last open is no longer asked for when it opens again.
+- **Demo pages with the API:** Factory physics and Process & quality say they show the built-in demo plant, not the site's data, and the menu no longer counts the demo's warnings beside the site's (review H-01).
+- **The copilot with its service off:** people who aren't admins read who can turn it on, without the API's setting names; a status that can't be read says so, and the built-in skills' questions say they answer on the demo plant (review H-02).
+- **Home and the Shopfloor:** an engineer's Home starts with a new card, **Warnings nobody has taken**, so open warnings are among what needs you now (a layout you kept is unchanged; add the card with Customise). The Shopfloor and the Plant page place a warning whose signal has no Signal node on the machine its detector watches (the machine's `asset` property, else its name), list any they still can't place as **Not on a machine** rather than showing every machine OK, and no longer repeat a warning's tag under it. Warnings from the API now carry that `asset`. (Heuristic review H-03, H-04.)
+- **Warnings:** beside an open warning the list is compact, each row named by its machine; the record names its machine too, and its chart keeps its text size (review H-05 to H-07).
+- **Settings, Home and the menu:** Settings says what Reset workspace clears with the API, without developer pointers; Data freshness says what stale means; without the API the menu marks the pages that need it (review H-12, H-13, H-15).
+
+- **Set up a site:** **Map the tags** is done once every tag of readings is mapped (review H-08).
+- **Ontology builder:** **Request review** names the change request, with a link, and the page lists yours still waiting (review H-09). Columns widen to their longest name; a longer one ends in "…" (review H-14).
+- **Correlation finder:** a name taken is said under **Name**, and a free one is offered (review H-10). **Split by** offers only columns with a few values, and a pooled run that finds nothing tries them (review H-11).
+- **Headings:** the Ontology builder, Copilot, Factory physics and Process & quality are headed by their names, as in the menu; what the heading said is now the first words under it (review H-16).
+- **Units and ranges:** the Data explorer's ranges read **Last 1 h** to **Last 30 days**; the Design studio writes a percentage as 80.0% and a range as 2.78–5.53 kN; the Correlation finder writes negative numbers with a minus sign and zero without one, never −0.00 (review H-17).
+- **Date fields:** the Data explorer's **From** and **To**, and Warning performance's planned stops and ROI report, write the chosen date and time out under the fields in Tiles' format and the site's zone, whatever the browser's language (review H-18).
+- **Ontology builder:** a new node starts as a Machine, and choosing **Link from** sets the type and relationship that fit under that node (review H-22).
+- **Correlation finder:** the outcome field reads "A batch failed when this is: (true if empty)" (review H-23).
 
 ### Security
 

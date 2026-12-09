@@ -593,7 +593,7 @@ button.nav-group .icon {
     justify-content: center;
     padding-inline: 0;
   }
-  body.nav-rail :is(.nav-pin, .nav-group .icon) {
+  body.nav-rail :is(.nav-pin, .nav-group .icon, .nav-hint) {
     display: none;
   }
   body.nav-rail .nav-group {
@@ -687,6 +687,16 @@ button.nav-group .icon {
 
 .nav-link .badge {
   margin-left: auto;
+}
+/* A page that needs the Tiles API, without it (review H-15): a plug after its name. */
+.nav-link .nav-hint {
+  display: inline-grid;
+  place-items: center;
+  margin-left: auto;
+  color: var(--soft);
+}
+.nav-row:has(.nav-pin) .nav-link .nav-hint {
+  margin-right: var(--space-6);
 }
 .user {
   display: flex;
@@ -846,6 +856,9 @@ main {
   color: var(--soft);
   margin-top: var(--space-1);
   max-width: 70ch;
+  /* A run longer than a phone's width (the pseudo-locale's padding, a long compound word) breaks
+     rather than pushing the page sideways. */
+  overflow-wrap: anywhere;
 }
 .eyebrow {
   font-size: var(--text-2xs);
@@ -874,6 +887,10 @@ main {
 }
 .g4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+/* The Data explorer's range written out (review H-18): only while both ends are set. */
+[data-range-reads-as]:has(.reads-as:empty) {
+  display: none;
 }
 /* The ROI report's form (T6.01): as many fields to a row as fit. */
 .roi-form {
@@ -2019,6 +2036,9 @@ tr.selected td {
   font-size: var(--text-xs);
   font-family: var(--font);
 }
+.node .more {
+  fill: var(--ink);
+}
 .node.sel rect {
   stroke: var(--accent);
   stroke-width: 2.5;
@@ -2056,6 +2076,11 @@ tr.selected td {
   justify-content: space-between;
   flex-wrap: wrap;
   margin-bottom: var(--space-3);
+}
+.waiting-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .staged-bar {

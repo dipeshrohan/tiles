@@ -3,11 +3,24 @@
 
 import type { CorrelationFinding, DatasetColumn, DatasetValue } from './api.ts';
 import { esc } from './dom.ts';
+import { signedNumber } from './format.ts';
 import { parseNumber } from './importer.ts';
 import { t } from './i18n.ts';
 
 const TRUE = new Set(['true', 'yes']);
 const FALSE = new Set(['false', 'no']);
+
+// The name to suggest for a new batch table (review H-10): `base` if no table has it, else the
+// first of "base (2)", "base (3)"… that is free, within the API's 200 characters.
+export function freeName(base: string, taken: readonly string[], most = 200): string {
+  const used = new Set(taken);
+  if (!base || !used.has(base)) return base;
+  for (let n = 2; ; n++) {
+    const suffix = ` (${n})`; // i18n-ok: a number, not words
+    const name = `${base.slice(0, most - suffix.length).trimEnd()}${suffix}`;
+    if (!used.has(name)) return name;
+  }
+}
 
 // Each column's kind, from its cells: numbers if every filled one is a number, true/false if every
 // one is true/false or yes/no, otherwise text. Names are trimmed, and made unique.
@@ -79,7 +92,7 @@ export function forestPlot(findings: CorrelationFinding[], split: boolean, width
       const name = split ? `${f.segment} · ${f.variable}` : f.variable;
       return `<text class="tick" x="${label}" y="${y + 4}" text-anchor="end">${esc(name)}</text>
         <line class="ci ${cls}" x1="${x(f.ci_low!).toFixed(1)}" x2="${x(f.ci_high!).toFixed(1)}" y1="${y}" y2="${y}"/>
-        <circle class="ci ${cls}" cx="${x(f.effect).toFixed(1)}" cy="${y}" r="4"><title>${esc(t('datasets.pointTitle', { d: f.effect.toFixed(2), low: f.ci_low!.toFixed(2), high: f.ci_high!.toFixed(2) }))}</title></circle>`;
+        <circle class="ci ${cls}" cx="${x(f.effect).toFixed(1)}" cy="${y}" r="4"><title>${esc(t('datasets.pointTitle', { d: signedNumber(f.effect, 2), low: signedNumber(f.ci_low!, 2), high: signedNumber(f.ci_high!, 2) }))}</title></circle>`;
     })
     .join('');
   // For screen readers: the effects whose interval misses 0, as the plot makes them stand out.
@@ -91,9 +104,9 @@ export function forestPlot(findings: CorrelationFinding[], split: boolean, width
           .map((f) =>
             t('datasets.clearEffect', {
               name: name(f),
-              d: f.effect.toFixed(2),
-              low: f.ci_low!.toFixed(2),
-              high: f.ci_high!.toFixed(2),
+              d: signedNumber(f.effect, 2),
+              low: signedNumber(f.ci_low!, 2),
+              high: signedNumber(f.ci_high!, 2),
             }),
           )
           .join('; '),

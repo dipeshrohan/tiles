@@ -112,6 +112,7 @@ import { INBOX_POLL_MS, announcement, arrivals, bellCount, bellLabel, inboxHtml 
 import { installPalette, type PaletteItem } from './lib/palette.ts';
 import { installShortcuts, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
 import { helpHref, helpItems, helpLoaded, loadHelp, pageSection } from './lib/help.ts';
+import { groupOf, preloadGlossary } from './lib/glossary.ts';
 import { panelDialog, sheet } from './lib/overlay.ts';
 import {
   applyRole,
@@ -142,7 +143,7 @@ import {
   useLanguage,
 } from './lib/language.ts';
 import { cleanPreferences, samePreferences, toApi, type Preferences } from './lib/preferences.ts';
-import { setTableDensity } from './lib/data-table.ts';
+import { forgetTables, setTableDensity } from './lib/data-table.ts';
 
 const VIEWS: View[] = [
   home,
@@ -631,6 +632,13 @@ const ctx: Context = {
     const chosen = load<Partial<DataSource> | null>('datasource', null);
     clearAll();
     if (chosen) save('datasource', chosen);
+    // What is held in memory too, or its next change writes the cleared settings back: the menu's
+    // pins, recent pages, folds and rail, and every table's sort, columns and density.
+    navFor = '';
+    navPrefs = DEFAULT_PREFS;
+    borrowed = false;
+    waitingVisits = [];
+    forgetTables();
     Object.assign(state, freshState(), { ui: {} });
     localRepo = state.repo;
     persist();
@@ -693,7 +701,7 @@ const navGroups = (): NavGroup[] =>
   NAV.map((g, i) => ({
     id: g.group || `g${i}`,
     title: groupName(g.group),
-    pages: g.items.map((v) => ({ id: v.id, title: v.title, icon: v.icon })),
+    pages: g.items.map((v) => ({ id: v.id, title: v.title, icon: v.icon, needsApi: Boolean(v.needsApi) })),
   }));
 const NAV_PAGES = NAV.flatMap((g) => g.items.map((v) => v.id));
 let navFor = '';
@@ -767,7 +775,8 @@ document.addEventListener('tiles:ux', (e) => {
 
 function badges(): Record<string, NavBadge> {
   const out: Record<string, NavBadge> = {};
-  const open = demoReady() ? state.detection.alerts.length : 0;
+  // The demo plant's warnings, only without the API: with it, a count here would read as the site's (H-01).
+  const open = demoReady() && !ctx.api ? state.detection.alerts.length : 0;
   if (open) out.physics = { count: open, tone: 'bad', says: t('app.badge.demoWarnings', { count: open }) };
   const staged = state.repo.staged.length;
   const issues = staged ? 0 : graphHealth(ctx.graph).issues.filter((i) => i.level !== 'info').length;
@@ -804,6 +813,7 @@ function renderNav(active: View): void {
     prefs: p,
     badges: badges(),
     views,
+    local: !api,
   });
   // Drawn as before (most redraws of a page): nothing to patch (U3.07).
   if (html !== navDrawn) morph(need(document, '#nav'), html);
@@ -855,6 +865,7 @@ function render(): void {
   else replace(root, html);
   rebind();
   view.bind?.(root, ctx);
+  if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
@@ -1182,7 +1193,7 @@ const glossaryItems = (): PaletteItem[] =>
     label: e.term,
     group: t('glossary.title'),
     icon: 'book-a',
-    hint: e.group,
+    hint: groupOf(e.key) || undefined, // once the glossary is loaded (asked for as the palette opens)
     late: true,
     run: go(`#/glossary/${encodeURIComponent(e.key)}`),
   }));
@@ -1811,6 +1822,7 @@ const palette = installPalette({
       helpAsked = true;
       loadHelp().catch(() => {}); // the Help page and the help button say when it can't be loaded
     }
+    preloadGlossary(); // the terms' groups, as hints (asked again after a failure)
     const helpFound = guide
       ? helpItems(guide, (href) => {
           location.hash = href;

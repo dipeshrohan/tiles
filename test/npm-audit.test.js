@@ -39,3 +39,13 @@ test('every allowance says what, why and until when', () => {
     assert.match(a.until, /^\d{4}-\d{2}-\d{2}$/);
   }
 });
+
+test("the allowances fail the job once their date has passed, so a fix can't be forgotten", () => {
+  const allowed = JSON.parse(readFileSync(new URL('../scripts/npm-audit-allow.json', import.meta.url), 'utf8'));
+  const found = allowed.map((a) => ({ id: a.id, name: a.package, severity: 'high', title: 'x' }));
+  for (const a of allowed) {
+    const after = new Date(Date.parse(a.until) + 86_400_000).toISOString().slice(0, 10);
+    assert.deepEqual(problems(found, allowed, a.until), [], `${a.id} holds until ${a.until}`);
+    assert.match(problems(found, allowed, after).join(), new RegExp(`${a.id}: allowed until ${a.until}`));
+  }
+});

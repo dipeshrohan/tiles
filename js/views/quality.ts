@@ -5,8 +5,9 @@ import { dumbbell, fitWidth, hbars, lineChart } from '../lib/svg.ts';
 import { esc, fmt, need, onAll, signed, bound } from '../lib/dom.ts';
 import type { Material } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
-import { pageHead, term } from '../lib/ui.ts';
+import { demoNotice, pageHead, term } from '../lib/ui.ts';
 import { t, tHtml } from '../lib/i18n.ts';
+import { signedNumber } from '../lib/format.ts';
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -60,18 +61,19 @@ const view: View = {
     return `
       ${pageHead({
         eyebrow: t('quality.eyebrow'),
-        title: t('quality.headTitle'),
+        title: t('quality.title'),
         lead: t('quality.lead', { ng, total: rows.length }),
         actionsHtml: `<div class="seg" role="group" aria-label="${esc(t('quality.segmentation'))}">
           <button data-split="0" class="${ui.split ? '' : 'active'}">${esc(t('quality.pooled'))}</button>
           <button data-split="1" class="${ui.split ? 'active' : ''}">${esc(t('quality.split'))}</button>
         </div>`,
       })}
+      ${ctx.api ? demoNotice(t('quality.demoNotice')) : ''}
 
       <div class="grid g2 mb-4">
         <div class="card">
           <div class="card-head"><h2>${esc(t('quality.effects.title'))}</h2><p>${tHtml('quality.effects.hint', { d: term('cohens-d') })}</p></div>
-          ${hbars({ items: effects, width: 480, left: 200, title: t('quality.effects.chartTitle'), format: (x) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2) })}
+          ${hbars({ items: effects, width: 480, left: 200, title: t('quality.effects.chartTitle'), format: (x) => signedNumber(x, 2) })}
           ${ui.split ? '' : `<p class="small soft mt-2">${tHtml('quality.effects.pooled', { link: `<a href="#/quality" data-split="1">${esc(t('quality.effects.splitLink'))}</a>` })}</p>`}
         </div>
         <div class="stack">
