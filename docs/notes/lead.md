@@ -10,17 +10,17 @@ anything.
 | Session | Id | Task | Branch | State |
 | --- | --- | --- | --- | --- |
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
-| TILES · UI 5 | `session_01AqW5DHhA39a5rAW2pwvEM4` | H-19, H-20, H-21, H-23 (Warnings, Home), #425: Warnings, Home, Settings, menu, top bar, reset | `review-h16-h23-a` | stopped by the 5-hour limit 2026-11-25, resumed 2026-12-08 |
-| TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs (#405, #406, #434, #435, #437, #439, #440; #169 checked only) | `deps-*` | started 2026-12-08 |
+| TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #440 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
 
-On 2026-11-25 the user chose the polish findings H-16 to H-23 and #425 next: UI 5 and UI 6 split them
-by page. H-01 to H-04 were merged on 2026-11-24 (#408, #409); H-05 to H-15 on
-2026-11-25 (#422 by UI 4, #423 by UI 3), each after a deep review and a delta check; all four UI
-sessions are archived. #423's low follow-ups are #425.
+The usability review is done: H-01 to H-04 (#408, #409, 2026-11-24), H-05 to H-15 (#422, #423,
+2026-11-25), H-16 to H-23 and #425 (#427, #428, 2026-12-09), and the theme button in the phone's
+menu (#446, 2026-12-09). UI 3 to UI 6 are archived. On 2026-12-09 the Dependabot work merged #406,
+#434, #435, #437, #442 (anthropic 2.9.0, replacing #405) and #443 (the dated cross-spawn
+exception).
 
 One scheduled check-in names the running sessions; re-arm it with the current state each time it
-fires. None now (deleted 2026-11-25 when no child was running).
+fires. None now (deleted 2026-12-09 when no child was working).
 
 ## How the lead runs children
 
@@ -79,19 +79,18 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
 with a recommendation:
 
-- The theme button into the menu below 640 px (the user, 2026-12-08): after #428 merges.
 - #421: whether `main` is protected (T1.02, CM-1) is a repository setting only an admin can see.
 - Tracker drift found by the [retrospective](../retrospective-2026.md): #15 and #51 ticked but
   open; T1.02 and CM-1 disagree on branch protection; T6.09's open half is the pilot deploy.
 - [ROADMAP-3](../ROADMAP-3.md) (a draft: 30 tasks, months 13 to 18).
-- Dependabot held on 2026-11-25 (the two-week rule; review them again when old enough):
-  - #402 (edge), #404 (api) and #406 (pypdf 7.1.0): only the age rule.
-  - #403 (npm): taking playwright or lucide-static also needs ci.yml's Playwright image, `npm run
-    icons`, a build and new visual baselines.
-  - #405 (anthropic 2.x): with a tracer set (`OTEL_EXPORTER_OTLP_ENDPOINT`) the SDK sends trace
-    headers and records spans; pass `open_telemetry=False` where the client is made
-    (`api_copilot.py`, `evaluation/__init__.py`), or say so in the partner review.
+- Dependabot, still with Deps 1 (the user's choice of 2026-12-08):
+  - 2026-12-12: cross-spawn 7.1.1, removing the three dated allow entries (they fail the scan job
+    from 2026-12-13).
+  - #439 (npm group) and #440 (api group) become old enough on 2026-12-15. #439 also needs ci.yml's
+    Playwright image, `npm run icons`, a build and new visual baselines.
   - Floating action tags (`@v4`) move on their own; the age rule holds only at merge time.
+- Follow-ups: #432 (ontology builder), #433 (the morph timing test, seen failing under load again
+  on 2026-12-09), #444 (a token refresh during sign-out, suspected, not reproduced).
 - #169, TypeScript 7: waits for typescript-eslint to support it.
 
 ## How the lead works
