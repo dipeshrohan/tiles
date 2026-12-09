@@ -617,6 +617,89 @@ test("in forced colours, the phone breadcrumb's back arrow shows (H-21)", async 
   await page.close();
 });
 
+// On a phone the theme is switched in the menu (the user, 2026-12-08): the open menu passes the rules,
+// its switch is reached by Tab and shows the focus, in normal and forced colours, and says its state;
+// nothing scrolls sideways at 320 or 640 px.
+test('the theme switch in the phone menu passes the rules, takes the focus visibly and says its state', async () => {
+  for (const colorScheme of ['light', 'dark'])
+    for (const forcedColors of ['none', 'active']) {
+      const page = await browser.newPage({
+        viewport: { width: 320, height: 640 },
+        colorScheme,
+        forcedColors,
+        bypassCSP: true,
+      });
+      await page.goto(`${httpBase}#/reviews`);
+      await settled(page);
+      await page.click('#menu');
+      await page.waitForSelector('#sidebar.open');
+      const label = `${colorScheme}, forced colours ${forcedColors}`;
+      if (forcedColors === 'none') assert.deepEqual(await audit(page), [], label); // axe's colours, as the other pages'
+      // Tab, within the open menu, reaches the switch.
+      let reached = false;
+      for (let i = 0; i < 60 && !reached; i++) {
+        await page.keyboard.press('Tab');
+        reached = await page.evaluate(() => document.activeElement?.id === 'theme-menu');
+      }
+      assert.ok(reached, `${label}: Tab doesn't reach the theme switch`);
+      const focus = await page.evaluate(() => {
+        const s = getComputedStyle(document.activeElement);
+        return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
+      });
+      assert.ok(focus, `${label}: the switch shows no focus`);
+      const pressed = await page.getAttribute('#theme-menu', 'aria-pressed');
+      await page.keyboard.press('Space');
+      assert.notEqual(
+        await page.getAttribute('#theme-menu', 'aria-pressed'),
+        pressed,
+        `${label}: its state isn't said`,
+      );
+      assert.equal(await page.locator('#theme-menu').innerText(), 'Dark theme');
+      for (const width of [320, 640]) {
+        await page.setViewportSize({ width, height: 640 });
+        const over = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        assert.equal(over, 0, `${label} at ${width} px: ${over} px too wide`);
+      }
+      await page.close();
+    }
+});
+
+// The switch's two states look different, in normal and in forced colours (where a gradient would be
+// dropped): its track, on and off, as drawn.
+test('the phone menu’s theme switch looks different on and off, in forced colours too', async () => {
+  for (const colorScheme of ['light', 'dark'])
+    for (const forcedColors of ['none', 'active']) {
+      const page = await browser.newPage({ viewport: { width: 320, height: 640 }, colorScheme, forcedColors });
+      await page.goto(`${httpBase}#/reviews`);
+      await settled(page);
+      await page.click('#menu');
+      await page.waitForSelector('#sidebar.open #theme-menu');
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})))); // the menu slid in
+      await page.locator('#theme-menu').scrollIntoViewIfNeeded();
+      await page.mouse.move(319, 639);
+      await page.evaluate(() => document.activeElement?.blur());
+      // The track: the switch's last 28 px before its padding, as tall as the knob's track.
+      const clip = await page.locator('#theme-menu').evaluate((b) => {
+        const r = b.getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(b).paddingRight);
+        const after = getComputedStyle(b, '::after');
+        const w = parseFloat(after.width);
+        const h = parseFloat(after.height);
+        return { x: r.right - pad - w, y: r.top + (r.height - h) / 2, width: w, height: h };
+      });
+      const look = async (on) => {
+        await page.evaluate((v) => document.querySelector('#theme-menu').setAttribute('aria-pressed', v), String(on));
+        return page.screenshot({ clip });
+      };
+      const off = await look(false);
+      const on = await look(true);
+      assert.ok(!off.equals(on), `${colorScheme}, forced colours ${forcedColors}: on and off look the same`);
+      await page.close();
+    }
+});
+
 // WCAG 2.2's target size (2.5.8): a control is 24 by 24 px or more; or it is inline in running text
 // (a link or a glossary term in a sentence); or a 24 px circle on its centre touches no other
 // control and no other small control's circle. The ontology canvas's nodes are the plant's map:

@@ -25,6 +25,11 @@
           <span>Tiles</span>
         </a>
         <nav id="nav" aria-label="Pages" data-i18n-label="app.static.pages"></nav>
+        <!-- On a phone (below 640 px) the theme is switched here, giving the top bar's room to the page's name. -->
+        <button class="nav-theme" id="theme-menu" type="button" aria-pressed="false">
+          <span class="nav-theme-icon" aria-hidden="true"></span>
+          <span data-i18n="app.static.darkTheme">Dark theme</span>
+        </button>
         <div class="user" id="user"></div>
       </aside>
       <div class="scrim" id="scrim" hidden></div>
