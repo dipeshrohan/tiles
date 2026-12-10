@@ -6,6 +6,9 @@ wrong entry the same day and say so.
 
 ## 2026-12-10
 
+- **What next, after #459 (#432) and #460 (#458).** Chosen: _the relationship error that stays after a
+  Type change fixes it (#461)_ (the lead's recommendation). Turned down: tracker drift; planning
+  ROADMAP-3; pausing.
 - **What next, after #444, #433, #452 and the Terraform registry fix (#454).** Chosen: _the
   ontology builder follow-ups (#432)_ (the lead's recommendation): a confirmed type kept, drag
   suggestions within the data model, the compare-start test. Turned down: tracker drift; planning
