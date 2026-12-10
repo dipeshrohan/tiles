@@ -1140,6 +1140,32 @@ test('the command palette shows the guide and the glossary as they arrive, when 
   await page.close();
 });
 
+test('a closed command palette stops listening for new items (#452)', async () => {
+  const { page, errors } = await openPage();
+  await page.goto(`${httpBase}#/`);
+  await page.waitForSelector('#view h1');
+  // Opened and closed three times; each closed palette's list is kept to see whether it is drawn again.
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Control+k');
+    await page.locator('dialog.palette[open] [role=option]').first().waitFor();
+    await page.evaluate(() => (window.closedLists ??= []).push(document.querySelector('dialog.palette #palette-list')));
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('dialog.palette', { state: 'detached' });
+  }
+  // One left open: told of new items, it draws its list again (so the event does reach a listener).
+  await page.keyboard.press('Control+k');
+  await page.locator('dialog.palette[open] [role=option]').first().waitFor();
+  const drawn = await page.evaluate(() => {
+    const open = document.querySelector('dialog.palette[open] #palette-list');
+    for (const list of [...window.closedLists, open]) list.innerHTML = '';
+    window.dispatchEvent(new Event('tiles:palette-items'));
+    return { open: open.childElementCount > 0, closed: window.closedLists.map((l) => l.childElementCount) };
+  });
+  assert.deepEqual(drawn, { open: true, closed: [0, 0, 0] });
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('the command palette: Ctrl K or / opens it, typing ranks, arrows move, Enter goes', async () => {
   const { page, errors } = await openPage();
   await page.goto(`${httpBase}#/`);
