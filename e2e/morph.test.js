@@ -14,7 +14,8 @@ const source = stripTypeScriptTypes(readFileSync(new URL('../js/lib/morph.ts', i
 
 let browser;
 before(async () => {
-  browser = await chromium.launch();
+  // gc(): the timing test below starts each draw without the garbage of the one before (#433).
+  browser = await chromium.launch({ args: ['--js-flags=--expose-gc'] });
 });
 after(async () => {
   await browser?.close();
@@ -327,10 +328,14 @@ test('patching a large page costs no more than drawing it afresh', async () => {
       (_, i) =>
         `<g class="node" data-key="n${i}" transform="translate(${i % 40},${i})"><rect width="80" height="20"></rect><text>Node ${i}</text><line x1="0" y1="0" x2="5" y2="5"></line></g>`,
     ).join('')}</svg>`;
+  // Wall-clock times, so robust to a busy machine (#433): each draw starts after a garbage
+  // collection, not paying for what the draw before it left; fresh draws and patches take turns, so
+  // load falls on both; and the fastest of each is compared, as load only ever adds time.
   const timings = await page.evaluate(
     ([a, b]) => {
       const root = document.getElementById('root');
       const time = (fn) => {
+        window.gc();
         const t = performance.now();
         fn();
         void root.offsetHeight; // layout too, as the page pays it
@@ -338,12 +343,11 @@ test('patching a large page costs no more than drawing it afresh', async () => {
       };
       const fresh = [];
       const patched = [];
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 9; i++) {
         fresh.push(time(() => window.morphing.replace(root, i % 2 ? a : b)));
         patched.push(time(() => window.morphing.morph(root, i % 2 ? b : a)));
       }
-      const median = (xs) => xs.sort((x, y) => x - y)[2];
-      return { fresh: median(fresh), patched: median(patched) };
+      return { fresh: Math.min(...fresh), patched: Math.min(...patched) };
     },
     [big(1), big(2)],
   );
