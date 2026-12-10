@@ -543,13 +543,54 @@ jobs:
         with:
           terraform_version: 1.16.3
           terraform_wrapper: false
+      # The providers, kept between runs: registry.terraform.io sometimes times out (#449, #451).
+      - uses: actions/cache@v6
+        with:
+          path: ~/.terraform.d/plugin-cache
+          key: terraform-providers-modules-${{ runner.os }}-1.16.3-${{ hashFiles('deploy/terraform/**/.terraform.lock.hcl', 'deploy/terraform/**/versions.tf') }}
+      - &terraform-init
+        name: terraform-init, which retries the registry, then falls back to the cached providers
+        run: |
+          cache="$HOME/.terraform.d/plugin-cache"
+          mkdir -p "$cache" "$RUNNER_TEMP/bin"
+          {
+            echo "TF_PLUGIN_CACHE_DIR=$cache"
+            # Terraform's defaults: 10 s a request, tried twice.
+            echo "TF_REGISTRY_CLIENT_TIMEOUT=20"
+          } >> "$GITHUB_ENV"
+          # The cache read as a filesystem mirror: no registry; checked against the lock file where the
+          # root has one (the three environments; the two modules have none).
+          printf 'provider_installation {\n  filesystem_mirror {\n    path = "%s"\n  }\n}\n' "$cache" > "$RUNNER_TEMP/mirror.tfrc"
+          cat > "$RUNNER_TEMP/bin/terraform-init" <<'SCRIPT'
+          #!/usr/bin/env bash
+          # terraform-init <dir> [init options]: three tries 10 s and 30 s apart; then, if the cache
+          # holds providers, from the cache alone, as does every later init once the registry failed.
+          set -uo pipefail
+          dir=$1; shift
+          down="$RUNNER_TEMP/registry-down"
+          if [ ! -e "$down" ]; then
+            for delay in 10 30 0; do
+              terraform -chdir="$dir" init "$@" && exit 0
+              [ "$delay" = 0 ] || { echo "terraform init failed; again in $delay s"; sleep "$delay"; }
+            done
+            touch "$down"
+          fi
+          if [ -z "$(ls -A "$TF_PLUGIN_CACHE_DIR")" ]; then
+            echo "::error::terraform init failed, and no providers are cached"
+            exit 1
+          fi
+          echo "::warning::the registry failed: terraform init in $dir uses the cached providers"
+          TF_CLI_CONFIG_FILE="$RUNNER_TEMP/mirror.tfrc" env -u TF_PLUGIN_CACHE_DIR terraform -chdir="$dir" init "$@"
+          SCRIPT
+          chmod +x "$RUNNER_TEMP/bin/terraform-init"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Formatted
         run: terraform fmt -check -recursive -diff
       - name: Every root validates with its locked providers
         run: |
           for d in modules/tiles modules/azure environments/managed-azure/cluster environments/managed-azure/tiles environments/customer-hosted; do
             echo "::group::$d"
-            terraform -chdir="$d" init -backend=false -input=false
+            terraform-init "$d" -backend=false -input=false
             terraform -chdir="$d" validate
             echo "::endgroup::"
           done
@@ -579,6 +620,12 @@ jobs:
         with:
           terraform_version: 1.16.3
           terraform_wrapper: false
+      # The providers, kept between runs: registry.terraform.io sometimes times out (#449, #451).
+      - uses: actions/cache@v6
+        with:
+          path: ~/.terraform.d/plugin-cache
+          key: terraform-providers-install-${{ runner.os }}-1.16.3-${{ hashFiles('deploy/terraform/environments/customer-hosted/.terraform.lock.hcl') }}
+      - *terraform-init
       - uses: helm/kind-action@v1
         with:
           cluster_name: tiles-install
@@ -613,7 +660,7 @@ jobs:
           database_size   = "1Gi"
           ingress_enabled = false
           TFVARS
-          terraform init -input=false
+          terraform-init . -input=false
           terraform plan -input=false -out tiles.plan
           terraform apply -input=false tiles.plan
       - name: Tiles answers, ready, behind its sign-in; the namespace is restricted
