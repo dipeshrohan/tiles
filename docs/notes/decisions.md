@@ -6,6 +6,14 @@ wrong entry the same day and say so.
 
 ## 2026-12-10
 
+- **How `main` is protected (#421, T1.02, CM-1).** `main` had no protection (checked 2026-12-10).
+  Chosen: _required checks, no required review_ (the lead's recommendation): the 16 CI jobs that run
+  on every pull request must pass; no force-pushes or deletion; admins included; branches need not
+  be up to date; reviews stay with the lead and QA, recorded on each pull request. Turned down: one
+  required review (only the owner's account opens pull requests); leaving it off; deciding later.
+  The lead's token may not change repository settings, so the owner turns it on.
+- **What next, after #463 (#461).** Chosen: _tracker drift_ (the lead's recommendation). Turned
+  down: planning ROADMAP-3; #421 alone; pausing.
 - **What next, after #459 (#432) and #460 (#458).** Chosen: _the relationship error that stays after a
   Type change fixes it (#461)_ (the lead's recommendation). Turned down: tracker drift; planning
   ROADMAP-3; pausing.
