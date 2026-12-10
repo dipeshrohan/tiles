@@ -1,6 +1,9 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { NODE_TYPES } from '../js/lib/ontology.ts';
 import {
+  allowedRels,
   BOX,
   canvasHeight,
   centerOn,
@@ -205,17 +208,86 @@ test('the minimap draws every node as one path', () => {
   assert.equal(minimapPath(big.pos).match(/M/g).length, big.pos.size);
 });
 
-test('a drag between two nodes suggests the relationship the data model uses for their types', () => {
-  assert.equal(likelyRel('Line', 'Machine'), 'contains');
+// The pairs docs/data-model.md allows, read from its tables: the equipment hierarchy top down (its
+// first table's Tiles types), the types beside it, and each relationship's "From → to" (#432).
+const MODEL = readFileSync(new URL('../docs/data-model.md', import.meta.url), 'utf8');
+const section = (heading) => MODEL.split(/^## /m).find((s) => s.startsWith(`${heading}\n`)) ?? '';
+const rows = (heading) =>
+  section(heading)
+    .split('\n')
+    .filter((line) => line.startsWith('| `') || /^\| [^-|]/.test(line))
+    .map((line) =>
+      line
+        .split('|')
+        .slice(1, -1)
+        .map((cell) => cell.trim()),
+    )
+    .slice(1); // the header
+const typeIn = (cell) => cell.match(/`(\w+)`/)?.[1];
+const HIERARCHY = rows('Equipment hierarchy').map((r) => typeIn(r[1]));
+const TYPES = [...HIERARCHY, ...rows('Everything else').map((r) => typeIn(r[0]))];
+const ends = (side) => (side === 'any' ? TYPES : side.split('/').map((t) => t.trim()));
+const ALLOWED = Object.fromEntries(
+  rows('Relationships').map(([rel, pair]) => {
+    const name = typeIn(rel);
+    if (pair.startsWith('parent → child in the equipment hierarchy'))
+      return [name, (a, b) => HIERARCHY.includes(a) && HIERARCHY.indexOf(b) > HIERARCHY.indexOf(a)];
+    const [from, to] = pair.split('→').map((side) => ends(side.trim()));
+    return [name, (a, b) => from.includes(a) && to.includes(b)];
+  }),
+);
+
+test('the data model page lists every node type and relationship the builder offers (#432)', () => {
+  assert.deepEqual(HIERARCHY, ['Enterprise', 'Site', 'Workcenter', 'Line', 'Cell', 'Machine']);
+  assert.deepEqual([...TYPES].sort(), Object.keys(NODE_TYPES).sort());
+  assert.deepEqual(Object.keys(ALLOWED).sort(), [
+    'consumes',
+    'contains',
+    'controlledBy',
+    'describes',
+    'emits',
+    'feeds',
+    'monitors',
+    'reads',
+    'runs',
+  ]);
+});
+
+test('a drag between two nodes suggests only a relationship the data model allows for their types (#432)', () => {
+  // Every pair of types: exactly the relationships the page's table allows, the suggestion among them.
+  for (const a of TYPES)
+    for (const b of TYPES) {
+      const allowed = Object.keys(ALLOWED).filter((rel) => ALLOWED[rel](a, b));
+      assert.deepEqual([...allowedRels(a, b)].sort(), allowed.sort(), `${a} → ${b}`);
+      const rel = likelyRel(a, b);
+      if (allowed.length) assert.ok(allowed.includes(rel), `${a} ${rel} ${b}`);
+      else assert.equal(rel, null, `${a} → ${b}`);
+    }
+  // The likeliest where several fit, and the pairs review #427 found suggested outside the model.
+  assert.equal(likelyRel('Line', 'Machine'), 'contains'); // feeds fits too
+  assert.equal(likelyRel('Line', 'Cell'), 'contains');
+  assert.equal(likelyRel('Cell', 'Line'), 'feeds'); // up the hierarchy: no contains
+  assert.equal(likelyRel('Machine', 'Line'), 'feeds');
   assert.equal(likelyRel('Site', 'Workcenter'), 'contains');
+  assert.equal(likelyRel('Enterprise', 'Site'), 'contains');
   assert.equal(likelyRel('Machine', 'PLC'), 'controlledBy');
   assert.equal(likelyRel('PLC', 'Signal'), 'emits');
   assert.equal(likelyRel('Machine', 'Process'), 'runs');
   assert.equal(likelyRel('Process', 'Material'), 'consumes');
   assert.equal(likelyRel('Document', 'Machine'), 'describes');
+  assert.equal(likelyRel('Document', 'Document'), 'describes');
   assert.equal(likelyRel('Model', 'Signal'), 'reads');
   assert.equal(likelyRel('Model', 'Machine'), 'monitors');
   assert.equal(likelyRel('Machine', 'Machine'), 'feeds');
+  for (const [a, b] of [
+    ['Line', 'PLC'],
+    ['Cell', 'PLC'],
+    ['Line', 'Process'],
+    ['Cell', 'Process'],
+    ['Signal', 'Signal'],
+    ['PLC', 'PLC'],
+  ])
+    assert.equal(likelyRel(a, b), null, `${a} → ${b}`);
 });
 
 test('a column is as wide as its longest label, up to a limit, and the rest moves over (review H-14)', () => {
@@ -277,17 +349,6 @@ test('a new node starts as a Machine, or as the type that fits under its parent 
   // A parent nothing is made under leaves the form's choice alone.
   for (const leaf of ['Signal', 'Material', 'Document', 'Model']) assert.equal(likelyChild(leaf), null);
 });
-
-// The pairs docs/data-model.md allows for each relationship.
-const HIERARCHY = ['Enterprise', 'Site', 'Workcenter', 'Line', 'Cell', 'Machine'];
-const ALLOWED = {
-  contains: (a, b) => HIERARCHY.includes(a) && HIERARCHY.indexOf(b) > HIERARCHY.indexOf(a),
-  runs: (a, b) => a === 'Machine' && b === 'Process',
-  consumes: (a, b) => a === 'Process' && b === 'Material',
-  controlledBy: (a, b) => a === 'Machine' && b === 'PLC',
-  emits: (a, b) => a === 'PLC' && b === 'Signal',
-  feeds: (a, b) => ['Line', 'Cell', 'Machine'].includes(a) && ['Line', 'Cell', 'Machine'].includes(b),
-};
 
 test('the relationship suggested under each parent is one the data model allows (review H-22)', () => {
   // Each parent's child, every entry of the table: a changed one fails here.

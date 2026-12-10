@@ -3,6 +3,7 @@
 // and pan as a view box). Pure, so it is unit-tested; the Ontology page draws
 // the result as SVG.
 
+import { HIERARCHY } from './ontology.ts';
 import type { Graph, NodeType, OntologyNode } from './types.ts';
 
 // Node types by column, left to right: the plant hierarchy, then what hangs off it.
@@ -370,20 +371,37 @@ export function minimapPath(pos: ReadonlyMap<string, Placed>): string {
   return d;
 }
 
-// The relationship a drag from one node to another most likely means, by their types (the
-// hierarchy of docs/data-model.md); the person can change it before adding it.
-export function likelyRel(from: NodeType, to: NodeType): string {
-  const level = (t: NodeType) => COLUMNS.findIndex((types) => types.includes(t));
-  if (from === 'Document') return 'describes';
-  if (from === 'Model') return to === 'Signal' ? 'reads' : 'monitors';
-  if (from === 'PLC' && to === 'Signal') return 'emits';
-  if ((from === 'Machine' || from === 'Cell' || from === 'Line') && to === 'PLC') return 'controlledBy';
-  if ((from === 'Machine' || from === 'Line' || from === 'Cell') && to === 'Process') return 'runs';
-  if (from === 'Process' && to === 'Material') return 'consumes';
-  if (from === 'Enterprise' && to === 'Site') return 'contains'; // one column, still a level apart
-  if (from === to) return 'feeds';
-  return level(from) < level(to) ? 'contains' : 'feeds';
+// The relationships docs/data-model.md allows between node types, in the order a drag between two
+// nodes suggests them (`contains` before `feeds`, which a line and its machine both allow).
+// `contains` goes down the equipment hierarchy; 'any' is every type. The model doesn't enforce
+// them (an edge may join any two nodes); test/canvas.test.js checks this list against the page's
+// Relationships table, pair by pair.
+type Ends = readonly NodeType[] | 'any';
+const FLOW: NodeType[] = ['Line', 'Cell', 'Machine'];
+const REL_PAIRS: readonly { rel: string; from: Ends; to: Ends; down?: true }[] = [
+  { rel: 'describes', from: ['Document'], to: 'any' },
+  { rel: 'reads', from: ['Model'], to: ['Signal'] },
+  { rel: 'monitors', from: ['Model'], to: ['Machine'] },
+  { rel: 'emits', from: ['PLC'], to: ['Signal'] },
+  { rel: 'controlledBy', from: ['Machine'], to: ['PLC'] },
+  { rel: 'runs', from: ['Machine'], to: ['Process'] },
+  { rel: 'consumes', from: ['Process'], to: ['Material'] },
+  { rel: 'contains', from: HIERARCHY, to: HIERARCHY, down: true },
+  { rel: 'feeds', from: FLOW, to: FLOW },
+];
+
+const has = (ends: Ends, type: NodeType) => ends === 'any' || ends.includes(type);
+
+// Every relationship the data model allows from a `from` node to a `to` node, most likely first.
+export function allowedRels(from: NodeType, to: NodeType): string[] {
+  return REL_PAIRS.filter(
+    (p) => has(p.from, from) && has(p.to, to) && (!p.down || HIERARCHY.indexOf(to) > HIERARCHY.indexOf(from)),
+  ).map((p) => p.rel);
 }
+
+// The relationship a drag from one node to another most likely means, by their types; null when
+// the data model has none for them (the person chooses, or swaps the direction).
+export const likelyRel = (from: NodeType, to: NodeType): string | null => allowedRels(from, to)[0] ?? null;
 
 // The type a new node most likely has under `parent` (review H-22): the next equipment level down,
 // a machine's PLC, a PLC's signal, a process's material. A Machine with no parent; null for a parent

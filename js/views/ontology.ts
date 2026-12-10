@@ -214,6 +214,8 @@ function hierarchyOf(graph: Graph): ReturnType<typeof hierarchy> {
 const optionLists = new WeakMap<Graph, string>();
 // The new node form's selects someone chose themselves: no longer set from the node above.
 const chosen = new WeakSet<Element>();
+// Keys that pass over a select without opening or changing it.
+const LEAVING_KEYS = new Set(['Tab', 'Shift', 'Alt', 'Control', 'Meta', 'Escape']);
 // A number per graph: a node picker drawn for another graph is drawn again (its options go).
 const versions = new WeakMap<Graph, number>();
 let lastVersion = 0;
@@ -515,8 +517,9 @@ function linkPanel(graph: Graph, link: { from: string; to: string }): string {
   return `
       <div class="card-head"><h2>${esc(t('ontology.link.title'))}</h2><button class="btn sm" type="button" data-link-cancel aria-label="${esc(t('ontology.cancel'))}">✕</button></div>
       <p class="small mb-3"><b>${esc(a.label)}</b> <span class="soft">${esc(a.type)}</span> → <b>${esc(b.label)}</b> <span class="soft">${esc(b.type)}</span></p>
+      ${rel ? '' : `<p class="small soft mb-3" id="drag-link-none">${esc(t('ontology.link.none', { from: a.type, to: b.type }))}</p>`}
       <form class="row wrap gap-2 m-0" id="drag-link-form">
-        <select name="rel" aria-label="${esc(t('ontology.relationship'))}">${RELS.map((r) => `<option ${r === rel ? 'selected' : ''}>${r}</option>`).join('')}</select>
+        <select name="rel" aria-label="${esc(t('ontology.relationship'))}"${rel ? '' : ' required aria-describedby="drag-link-none"'}>${rel ? '' : `<option value="" selected>${esc(t('ontology.link.choose'))}</option>`}${RELS.map((r) => `<option ${r === rel ? 'selected' : ''}>${r}</option>`).join('')}</select>
         <button class="btn primary sm" type="submit">${esc(t('ontology.link.add'))}</button>
         <button class="btn sm" type="button" data-link-swap>${esc(t('ontology.link.swap'))}</button>
       </form>`;
@@ -1744,7 +1747,15 @@ const view: View = {
     for (const type of ['focus', 'pointerdown', 'keydown'] as const)
       onAll(root, 'select[data-node-options]', type, (el) => fillNodeOptions(el as HTMLSelectElement, ctx.graph));
     // A new node's type and relationship follow the node it hangs from, until chosen (review H-22);
-    // a parent nothing is made under (a Signal) changes neither. `input` comes with every pick.
+    // a parent nothing is made under (a Signal) changes neither. Chosen as the picker opens, by
+    // pointer or key (#432): confirming the option already selected fires neither input nor change.
+    const choose = (el: Element) => {
+      if (el.getAttribute('name') !== 'from') chosen.add(el);
+    };
+    onAll(root, '#node-form select', 'pointerdown', choose);
+    onAll(root, '#node-form select', 'keydown', (el, e) => {
+      if (!LEAVING_KEYS.has(e.key)) choose(el);
+    });
     onAll(root, '#node-form select', 'input', (el) => {
       const { type, rel, from } = (el as HTMLSelectElement).form!.elements as unknown as Record<
         'type' | 'rel' | 'from',
@@ -1755,7 +1766,7 @@ const view: View = {
       const child = likelyChild(parent);
       if (!child) return;
       if (!chosen.has(type)) type.value = child;
-      if (parent && !chosen.has(rel)) rel.value = likelyRel(parent, type.value as NodeType);
+      if (parent && !chosen.has(rel)) rel.value = likelyRel(parent, type.value as NodeType) ?? rel.value;
     });
     onSubmit(root, '#node-form', (form) => {
       const type = field(form, 'type') as NodeType;

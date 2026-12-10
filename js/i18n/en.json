@@ -1452,6 +1452,8 @@
   "ontology.inspector.unlink": "Remove relationship",
   "ontology.lead": "A map of the factory: Site → Workcenter → Line → Machine, linked to processes, materials, PLCs, signals, documents and models. Edits are staged, committed with a message, and reversible.",
   "ontology.link.add": "Add relationship",
+  "ontology.link.choose": "Choose a relationship",
+  "ontology.link.none": "The data model has no relationship from {from} to {to}. Choose one, or swap the direction.",
   "ontology.link.swap": "Swap direction",
   "ontology.link.title": "New relationship",
   "ontology.many.clear": "Clear the selection",

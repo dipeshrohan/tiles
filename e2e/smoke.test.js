@@ -1460,6 +1460,55 @@ test('pages are headed by their names, and the Design studio writes units as the
   assert.deepEqual(errors, []);
 });
 
+test('the ontology builder: a type confirmed by keyboard stays; a drag the data model has no relationship for asks (#432)', async (t) => {
+  const { page, errors } = await openPage({ viewport: { width: 1600, height: 1000 } });
+  t.after(() => page.close());
+  await page.goto(`${httpBase}#/ontology`);
+  // The type picker opened and the selected Machine confirmed: no input or change event comes,
+  // and still a node linked from a machine stays a Machine (selectOption can't test this).
+  const type = page.locator('#node-form [name=type]');
+  assert.equal(await type.inputValue(), 'Machine');
+  await type.focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.focus('#node-form [name=from]'); // its options come as it is first used (U3.07)
+  await page.selectOption('#node-form [name=from]', 'm-cut01');
+  assert.equal(await type.inputValue(), 'Machine');
+  assert.equal(await page.inputValue('#node-form [name=rel]'), 'feeds'); // the relationship still follows
+  // Tabbing through the relationship doesn't choose it: it follows the next node linked from.
+  await page.focus('#node-form [name=from]');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('name')), 'rel');
+  await page.keyboard.press('Tab');
+  await page.selectOption('#node-form [name=from]', 'ln-cut1');
+  assert.equal(await page.inputValue('#node-form [name=rel]'), 'contains');
+
+  // A drag from a line onto a PLC: the data model gives controlledBy to machines only, so nothing
+  // is suggested and a relationship must be chosen.
+  await page.click('[data-node="ln-cut1"]');
+  await page.waitForSelector('#inspector h2:has-text("Cutting Line 1")');
+  const handle = await page.locator('[data-node="ln-cut1"] [data-handle]').boundingBox();
+  const target = await page.locator('[data-node="plc-cut"]').boundingBox();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForSelector('#drag-link-form');
+  assert.equal(await page.inputValue('#drag-link-form [name=rel]'), '');
+  assert.match(
+    await page.locator('#drag-link-none').innerText(),
+    /^The data model has no relationship from Line to PLC\. Choose one, or swap the direction\.$/,
+  );
+  await page.click('#drag-link-form button[type=submit]');
+  assert.equal(await page.locator('.staged-bar').count(), 0, 'nothing staged without a relationship');
+  // Swapped, a PLC to a line has none either; a machine to its PLC has one.
+  await page.click('[data-link-swap]');
+  await page.waitForSelector('#inspector p:has-text("Cutting Line 1 Line")');
+  assert.equal(await page.inputValue('#drag-link-form [name=rel]'), '');
+  await page.click('[data-link-cancel]');
+  assert.deepEqual(errors, []);
+});
+
 test('the ontology builder: relate by dragging, several at once, keys, minimap, undo and redo (U5.05)', async (t) => {
   const { page, errors } = await openPage({ viewport: { width: 1600, height: 1000 } });
   t.after(() => page.close());
@@ -3558,6 +3607,15 @@ test('compare mode: this day against a week earlier, shift-aligned with the diff
   await page.selectOption('#compare-form [name=against]', 'custom');
   await card.locator('[data-compare-result]:has-text("Choose where the other range starts")').waitFor();
   assert.ok(await chart.evaluate((el) => el.isConnected), 'the charts stay as they are');
+  // The start's line follows what is typed, before the field is left (#432): input alone, no change.
+  const start = page.locator('#compare-form [name=start]');
+  assert.equal(await start.getAttribute('aria-describedby'), 'reads-as-start');
+  assert.equal(await page.locator('#reads-as-start').innerText(), '');
+  await start.evaluate((el) => {
+    el.value = '2026-08-31T06:30';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  assert.match(await page.locator('#reads-as-start').innerText(), /^31 Aug 2026, 06:30 UTC$/);
   await page.selectOption('#compare-form [name=against]', 'week');
   await summary.waitFor();
   // In the address: a reload shows the same comparison.

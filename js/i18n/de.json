@@ -1452,6 +1452,8 @@
   "ontology.inspector.unlink": "Beziehung entfernen",
   "ontology.lead": "Eine Karte der Fabrik: Site → Workcenter → Line → Machine, verknüpft mit Prozessen, Materialien, SPSen, Signalen, Dokumenten und Modellen. Änderungen werden vorgemerkt, mit einer Nachricht übernommen und lassen sich zurücknehmen.",
   "ontology.link.add": "Beziehung hinzufügen",
+  "ontology.link.choose": "Beziehung auswählen",
+  "ontology.link.none": "Das Datenmodell sieht keine Beziehung von {from} zu {to} vor. Wählen Sie eine aus oder kehren Sie die Richtung um.",
   "ontology.link.swap": "Richtung umkehren",
   "ontology.link.title": "Neue Beziehung",
   "ontology.many.clear": "Auswahl aufheben",
