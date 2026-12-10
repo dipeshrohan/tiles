@@ -558,7 +558,8 @@ jobs:
             # Terraform's defaults: 10 s a request, tried twice.
             echo "TF_REGISTRY_CLIENT_TIMEOUT=20"
           } >> "$GITHUB_ENV"
-          # The cache read as a filesystem mirror: no registry, the lock files' checksums still checked.
+          # The cache read as a filesystem mirror: no registry; checked against the lock file where the
+          # root has one (the three environments; the two modules have none).
           printf 'provider_installation {\n  filesystem_mirror {\n    path = "%s"\n  }\n}\n' "$cache" > "$RUNNER_TEMP/mirror.tfrc"
           cat > "$RUNNER_TEMP/bin/terraform-init" <<'SCRIPT'
           #!/usr/bin/env bash

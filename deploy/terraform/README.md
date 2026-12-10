@@ -92,7 +92,7 @@ CI's "Terraform modules" job runs, for every module and environment:
 - `terraform test` (the tests in each module's `tests/`, with mock providers: no cloud account or cluster needed);
 - `trivy config` for misconfiguration.
 
-Both jobs keep the providers between runs (`actions/cache`) and try `init` three times; when the registry still fails, `init` takes the cached providers as a filesystem mirror, still checked against the lock files.
+Both jobs keep the providers between runs (`actions/cache`) and try `init` three times; when the registry still fails, `init` takes the cached providers as a filesystem mirror. The three environments' providers are still checked against their lock files; the two modules have none, so theirs are taken as cached.
 
 The tests cover:
 
