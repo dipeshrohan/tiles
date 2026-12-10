@@ -73,11 +73,34 @@ async function settled(page) {
   await page.waitForFunction(() => !/Loading/.test(document.querySelector('#view')?.textContent ?? ''));
 }
 
+// A section (<details>) opened by a click is open at once but says so later, in a task of its own:
+// its `toggle` event, which starts its content's fade (watchSections, js/lib/micro.ts). Under load
+// that task can come after audit() has looked for animations, and axe then reads the fade half way
+// (#458: the setpoint recommendations form at 3.65:1). So each page audited notes what every section
+// last said, and audit() waits until none has a toggle still to come.
+function trackSections() {
+  const told = new WeakMap();
+  document.addEventListener('toggle', (e) => told.set(e.target, e.newState === 'open'), true);
+  window.sectionsToCome = () =>
+    [...document.querySelectorAll('details')].filter((d) => d.open !== (told.get(d) ?? false)).length;
+}
+
+// A page for audit(): browser.newPage, the sections tracked from its first script.
+async function newPage(options) {
+  const page = await browser.newPage(options);
+  await page.addInitScript(trackSections);
+  return page;
+}
+
 // What axe finds on the page as it is now, as readable lines.
 async function audit(page) {
+  if (!(await page.evaluate(() => typeof window.sectionsToCome === 'function')))
+    throw new Error('audit() needs a page from newPage(), which tracks its sections');
   // axe goes in as an inline script, which the app's Content-Security-Policy refuses (as it should):
   // pages that run it bypass the policy, for the test's script only.
   if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ path: AXE });
+  // A section opened just now has started its fade before the animations are looked for.
+  await page.waitForFunction(() => window.sectionsToCome() === 0);
   // Colours are checked as the page settles: a page fades in when it opens, and axe would measure
   // text half way there. Endless animations (a spinner) aren't waited for.
   await page.evaluate(() =>
@@ -104,7 +127,7 @@ async function audit(page) {
 
 for (const colorScheme of ['light', 'dark']) {
   test(`every page passes the accessibility rules in local mode (${colorScheme})`, async () => {
-    const page = await browser.newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
+    const page = await newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
     const problems = [];
     for (const route of PAGES) {
       await page.goto(`${httpBase}#/${route}`);
@@ -116,9 +139,54 @@ for (const colorScheme of ['light', 'dark']) {
   });
 }
 
+// #458: a section whose toggle comes late (held here for 600 ms, as a loaded runner can delay it) is
+// measured only once its toggle has come and its fade is over, never half way through the fade.
+test('the audit reads a section opened just now only after its late toggle and its fade', async () => {
+  const page = await newPage({ colorScheme: 'dark', viewport: { width: 1360, height: 900 }, bypassCSP: true });
+  // Holds the style guide section's toggle before the app or the tracking hear it, and tells it later.
+  await page.addInitScript(() => {
+    window.addEventListener(
+      'toggle',
+      (e) => {
+        const d = e.target;
+        if (!e.isTrusted || !(d instanceof HTMLDetailsElement) || !d.matches('.sg-details')) return;
+        e.stopImmediatePropagation();
+        setTimeout(() => {
+          window.toggleTold = performance.now();
+          d.dispatchEvent(new ToggleEvent('toggle', { oldState: e.oldState, newState: e.newState }));
+        }, 600);
+      },
+      true,
+    );
+  });
+  await page.goto(`${httpBase}#/styleguide`);
+  await page.waitForSelector('#view h1');
+  await page.addScriptTag({ path: AXE });
+  // When axe first starts, and how many animations are still moving then.
+  await page.evaluate(() => {
+    const run = window.axe.run.bind(window.axe);
+    window.axe.run = (...args) => {
+      window.axeStarted ??= {
+        at: performance.now(),
+        moving: document
+          .getAnimations()
+          .filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity).length,
+      };
+      return run(...args);
+    };
+  });
+  await page.click('.sg-details summary');
+  const problems = await audit(page);
+  const { told, started } = await page.evaluate(() => ({ told: window.toggleTold, started: window.axeStarted }));
+  assert.ok(told !== undefined && started.at > told, 'axe started before the section said it had opened');
+  assert.equal(started.moving, 0, 'axe started with the section still fading in');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test('the site wizard on the demo plant passes the accessibility rules, its tags too (U4.10)', async () => {
   for (const colorScheme of ['light', 'dark']) {
-    const page = await browser.newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
+    const page = await newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
     await page.goto(`${httpBase}#/onboarding`);
     await page.click('[data-demo-agent]');
     await page.waitForSelector('#view tbody tr');
@@ -173,7 +241,7 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
     screenshot: null,
   });
   for (const colorScheme of ['light', 'dark']) {
-    const page = await browser.newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
+    const page = await newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
     const problems = [];
     const check = async (label) => problems.push(...(await audit(page)).map((p) => `${label}: ${p}`));
     await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/warnings`);
@@ -300,7 +368,7 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
 
 test('dialogs, toasts, tooltips, the command palette, the shortcuts and the help pass the accessibility rules', async () => {
   for (const colorScheme of ['light', 'dark']) {
-    const page = await browser.newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
+    const page = await newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
     await page.goto(`${httpBase}#/settings`);
     await page.waitForSelector('#view h1');
     await page.click('#profile button[type=submit]'); // a toast
@@ -623,7 +691,7 @@ test("in forced colours, the phone breadcrumb's back arrow shows (H-21)", async 
 test('the theme switch in the phone menu passes the rules, takes the focus visibly and says its state', async () => {
   for (const colorScheme of ['light', 'dark'])
     for (const forcedColors of ['none', 'active']) {
-      const page = await browser.newPage({
+      const page = await newPage({
         viewport: { width: 320, height: 640 },
         colorScheme,
         forcedColors,
