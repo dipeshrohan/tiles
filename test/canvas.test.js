@@ -224,14 +224,18 @@ const rows = (heading) =>
     )
     .slice(1); // the header
 const typeIn = (cell) => cell.match(/`(\w+)`/)?.[1];
-const HIERARCHY = rows('Equipment hierarchy').map((r) => typeIn(r[1]));
+const EQUIPMENT = rows('Equipment hierarchy');
+const HIERARCHY = EQUIPMENT.map((r) => typeIn(r[1]));
+// Each type's ISA-95 level, top down: the work centres (Line, Cell) share one.
+const LEVELS = [...new Set(EQUIPMENT.map((r) => r[0].split(':')[0]))];
+const levelOf = (type) => LEVELS.indexOf(EQUIPMENT.find((r) => typeIn(r[1]) === type)?.[0].split(':')[0]);
 const TYPES = [...HIERARCHY, ...rows('Everything else').map((r) => typeIn(r[0]))];
 const ends = (side) => (side === 'any' ? TYPES : side.split('/').map((t) => t.trim()));
 const ALLOWED = Object.fromEntries(
   rows('Relationships').map(([rel, pair]) => {
     const name = typeIn(rel);
     if (pair.startsWith('parent → child in the equipment hierarchy'))
-      return [name, (a, b) => HIERARCHY.includes(a) && HIERARCHY.indexOf(b) > HIERARCHY.indexOf(a)];
+      return [name, (a, b) => HIERARCHY.includes(a) && HIERARCHY.includes(b) && levelOf(b) > levelOf(a)];
     const [from, to] = pair.split('→').map((side) => ends(side.trim()));
     return [name, (a, b) => from.includes(a) && to.includes(b)];
   }),
@@ -239,6 +243,10 @@ const ALLOWED = Object.fromEntries(
 
 test('the data model page lists every node type and relationship the builder offers (#432)', () => {
   assert.deepEqual(HIERARCHY, ['Enterprise', 'Site', 'Workcenter', 'Line', 'Cell', 'Machine']);
+  assert.deepEqual(
+    HIERARCHY.map((type) => levelOf(type)),
+    [0, 1, 2, 3, 3, 4],
+  );
   assert.deepEqual([...TYPES].sort(), Object.keys(NODE_TYPES).sort());
   assert.deepEqual(Object.keys(ALLOWED).sort(), [
     'consumes',
@@ -265,8 +273,13 @@ test('a drag between two nodes suggests only a relationship the data model allow
     }
   // The likeliest where several fit, and the pairs review #427 found suggested outside the model.
   assert.equal(likelyRel('Line', 'Machine'), 'contains'); // feeds fits too
-  assert.equal(likelyRel('Line', 'Cell'), 'contains');
-  assert.equal(likelyRel('Cell', 'Line'), 'feeds'); // up the hierarchy: no contains
+  // Line and Cell are one level (ISA-95 work centres): neither contains the other.
+  assert.equal(likelyRel('Line', 'Cell'), 'feeds');
+  assert.equal(likelyRel('Cell', 'Line'), 'feeds');
+  assert.equal(likelyRel('Line', 'Line'), 'feeds');
+  assert.equal(likelyRel('Cell', 'Machine'), 'contains');
+  assert.deepEqual(allowedRels('Line', 'Cell'), ['feeds']);
+  assert.deepEqual(allowedRels('Cell', 'Machine'), ['contains', 'feeds']);
   assert.equal(likelyRel('Machine', 'Line'), 'feeds');
   assert.equal(likelyRel('Site', 'Workcenter'), 'contains');
   assert.equal(likelyRel('Enterprise', 'Site'), 'contains');

@@ -373,11 +373,14 @@ export function minimapPath(pos: ReadonlyMap<string, Placed>): string {
 
 // The relationships docs/data-model.md allows between node types, in the order a drag between two
 // nodes suggests them (`contains` before `feeds`, which a line and its machine both allow).
-// `contains` goes down the equipment hierarchy; 'any' is every type. The model doesn't enforce
+// `contains` goes down the equipment hierarchy, a level at least; 'any' is every type. The model doesn't enforce
 // them (an edge may join any two nodes); test/canvas.test.js checks this list against the page's
 // Relationships table, pair by pair.
 type Ends = readonly NodeType[] | 'any';
 const FLOW: NodeType[] = ['Line', 'Cell', 'Machine'];
+// An equipment level, top down: Line and Cell are both ISA-95 work centres, one level, so neither
+// contains the other (they may feed each other).
+const level = (type: NodeType) => HIERARCHY.indexOf(type === 'Cell' ? 'Line' : type);
 const REL_PAIRS: readonly { rel: string; from: Ends; to: Ends; down?: true }[] = [
   { rel: 'describes', from: ['Document'], to: 'any' },
   { rel: 'reads', from: ['Model'], to: ['Signal'] },
@@ -394,9 +397,9 @@ const has = (ends: Ends, type: NodeType) => ends === 'any' || ends.includes(type
 
 // Every relationship the data model allows from a `from` node to a `to` node, most likely first.
 export function allowedRels(from: NodeType, to: NodeType): string[] {
-  return REL_PAIRS.filter(
-    (p) => has(p.from, from) && has(p.to, to) && (!p.down || HIERARCHY.indexOf(to) > HIERARCHY.indexOf(from)),
-  ).map((p) => p.rel);
+  return REL_PAIRS.filter((p) => has(p.from, from) && has(p.to, to) && (!p.down || level(to) > level(from))).map(
+    (p) => p.rel,
+  );
 }
 
 // The relationship a drag from one node to another most likely means, by their types; null when
