@@ -3868,6 +3868,8 @@ test('change reviews: request a review, reject it, rework it, approve it', async
   await a.page.selectOption('#node-form [name=type]', 'Signal');
   await a.page.focus('#node-form [name=from]'); // its options come as it is first used (U3.07)
   await a.page.selectOption('#node-form [name=from]', 'line-1');
+  // The data model has no relationship from a Line to a Signal: one is chosen (#432).
+  await a.page.selectOption('#node-form [name=rel]', 'contains');
   await a.page.click('#node-form button');
   await a.page.waitForSelector('#commit-form');
   // The site requires a review: there is no Commit, only Request review.
