@@ -1468,6 +1468,7 @@
   "ontology.new.label": "Label",
   "ontology.new.none": "— none —",
   "ontology.new.placeholder": "e.g. Alarm stream DC-02",
+  "ontology.new.relNeeded": "Choose a relationship: the data model has none for these two types.",
   "ontology.new.stage": "+ Stage node",
   "ontology.new.title": "New node",
   "ontology.new.type": "Type",

@@ -46,6 +46,7 @@ import {
   bound,
 } from '../lib/dom.ts';
 import { describeChanges } from '../lib/review.ts';
+import { showErrors } from '../lib/forms.ts';
 import type { OntologyImport, ReviewSummary } from '../lib/api.ts';
 import type { DiffStats, Graph, HealthIssue, HealthReport, NodeType, Op, Repo } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
@@ -1084,7 +1085,7 @@ function newNodeForm(graph: Graph): string {
           .join('')}</select></label>
         <label class="field">${esc(t('ontology.new.label'))}<input type="text" name="label" placeholder="${esc(t('ontology.new.placeholder'))}" required /></label>
         <label class="field">${esc(t('ontology.new.from'))}<select name="from" data-morph="if-changed" data-node-options="${versionOf(graph)}"><option value="">${esc(t('ontology.new.none'))}</option></select></label>
-        <label class="field">${esc(t('ontology.relationship'))}<select name="rel">${RELS.map((r) => `<option>${r}</option>`).join('')}</select></label>
+        <label class="field">${esc(t('ontology.relationship'))}<select name="rel">${RELS.map((r) => `<option>${r}</option>`).join('')}<option value="" hidden>${esc(t('ontology.link.choose'))}</option></select></label>
         <button class="btn primary" type="submit">${esc(t('ontology.new.stage'))}</button>
       </form>`;
 }
@@ -1766,7 +1767,7 @@ const view: View = {
       const child = likelyChild(parent);
       if (!child) return;
       if (!chosen.has(type)) type.value = child;
-      if (parent && !chosen.has(rel)) rel.value = likelyRel(parent, type.value as NodeType) ?? rel.value;
+      if (parent && !chosen.has(rel)) rel.value = likelyRel(parent, type.value as NodeType) ?? '';
     });
     onSubmit(root, '#node-form', (form) => {
       const type = field(form, 'type') as NodeType;
@@ -1781,6 +1782,8 @@ const view: View = {
       for (let k = 2; ctx.graph.nodes[id]; k++) id = `${type.toLowerCase()}-${slug}-${k}`;
       const from = field(form, 'from');
       const rel = field(form, 'rel');
+      // Linked, it needs a relationship: none is set when the data model has none for the pair (#432).
+      if (from && !rel) return void showErrors(form, [{ name: 'rel', message: t('ontology.new.relNeeded') }]);
       const ops: Op[] = [{ kind: 'addNode', node: { id, type, label, props: {} } }];
       if (from) ops.push({ kind: 'addEdge', edge: { id: `${from}-${rel}-${id}`, from, rel, to: id } });
       void stageOps(ops, t('ontology.toast.staged')).then((ok) => {

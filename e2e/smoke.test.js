@@ -1464,9 +1464,18 @@ test('the ontology builder: a type confirmed by keyboard stays; a drag the data 
   const { page, errors } = await openPage({ viewport: { width: 1600, height: 1000 } });
   t.after(() => page.close());
   await page.goto(`${httpBase}#/ontology`);
+  const type = page.locator('#node-form [name=type]');
+  // The type picker opened with the pointer and closed again: chosen as it stands, so a node
+  // linked from a machine stays a Machine.
+  assert.equal(await type.inputValue(), 'Machine');
+  await type.click();
+  await page.keyboard.press('Escape');
+  await page.focus('#node-form [name=from]'); // its options come as it is first used (U3.07)
+  await page.selectOption('#node-form [name=from]', 'm-cut01');
+  assert.equal(await type.inputValue(), 'Machine');
+  await page.reload();
   // The type picker opened and the selected Machine confirmed: no input or change event comes,
   // and still a node linked from a machine stays a Machine (selectOption can't test this).
-  const type = page.locator('#node-form [name=type]');
   assert.equal(await type.inputValue(), 'Machine');
   await type.focus();
   await page.keyboard.press('Alt+ArrowDown');
@@ -1482,6 +1491,20 @@ test('the ontology builder: a type confirmed by keyboard stays; a drag the data 
   await page.keyboard.press('Tab');
   await page.selectOption('#node-form [name=from]', 'ln-cut1');
   assert.equal(await page.inputValue('#node-form [name=rel]'), 'contains');
+  // A type the data model has no relationship for under the line (a PLC): the relationship is
+  // left to choose, and the node isn't staged until it is.
+  await page.selectOption('#node-form [name=type]', 'PLC');
+  await page.selectOption('#node-form [name=from]', 'm-cut01');
+  await page.selectOption('#node-form [name=from]', 'ln-cut1');
+  assert.equal(await page.inputValue('#node-form [name=rel]'), '');
+  await page.fill('#node-form [name=label]', 'PLC Line 1');
+  await page.click('#node-form button[type=submit]');
+  await page.waitForSelector(
+    '#node-form .error-summary:has-text("Choose a relationship: the data model has none for these two types.")',
+  );
+  assert.equal(await page.getAttribute('#node-form [name=rel]', 'aria-invalid'), 'true');
+  assert.equal(await page.locator('.staged-bar').count(), 0, 'nothing staged without a relationship');
+  await page.selectOption('#node-form [name=from]', '');
 
   // A drag from a line onto a PLC: the data model gives controlledBy to machines only, so nothing
   // is suggested and a relationship must be chosen.
@@ -1495,6 +1518,8 @@ test('the ontology builder: a type confirmed by keyboard stays; a drag the data 
   await page.mouse.up();
   await page.waitForSelector('#drag-link-form');
   assert.equal(await page.inputValue('#drag-link-form [name=rel]'), '');
+  assert.equal(await page.getAttribute('#drag-link-form [name=rel]', 'aria-describedby'), 'drag-link-none');
+  assert.equal(await page.getAttribute('#drag-link-form [name=rel]', 'required'), '');
   assert.match(
     await page.locator('#drag-link-none').innerText(),
     /^The data model has no relationship from Line to PLC\. Choose one, or swap the direction\.$/,

@@ -1468,6 +1468,7 @@
   "ontology.new.label": "Bezeichnung",
   "ontology.new.none": "– keiner –",
   "ontology.new.placeholder": "z. B. Alarmstrom DC-02",
+  "ontology.new.relNeeded": "Wählen Sie eine Beziehung aus: Das Datenmodell sieht für diese beiden Typen keine vor.",
   "ontology.new.stage": "+ Knoten vormerken",
   "ontology.new.title": "Neuer Knoten",
   "ontology.new.type": "Typ",

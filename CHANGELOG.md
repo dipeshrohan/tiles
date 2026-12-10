@@ -32,7 +32,7 @@ What comes after 1.0.0.
 - **Units and ranges:** the Data explorer's ranges read **Last 1 h** to **Last 30 days**; the Design studio writes a percentage as 80.0% and a range as 2.78–5.53 kN; the Correlation finder writes negative numbers with a minus sign and zero without one, never −0.00 (review H-17).
 - **Date fields:** the Data explorer's **From** and **To**, and Warning performance's planned stops and ROI report, write the chosen date and time out under the fields in Tiles' format and the site's zone, whatever the browser's language (review H-18).
 - **Ontology builder:** a new node starts as a Machine, and choosing **Link from** sets the type and relationship that fit under that node (review H-22).
-- **Ontology builder:** a type or relationship you confirm in the new node form stays as chosen when you then choose **Link from**, also when you confirm the one already selected with the keyboard. Dragging one node onto another suggests only a relationship the data model allows for their types, and asks you to choose one when it has none (a line and a PLC) (#432).
+- **Ontology builder:** a type or relationship you confirm in the new node form stays as chosen when you then choose **Link from**, also when you confirm the one already selected with the keyboard. Dragging one node onto another suggests only a relationship the data model allows for their types, and asks you to choose one when it has none (a line and a PLC), as the new node form does when linked from a node (#432).
 - **Correlation finder:** the outcome field reads "A batch failed when this is: (true if empty)" (review H-23).
 
 ### Security
