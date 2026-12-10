@@ -109,10 +109,10 @@ import { installPrint } from './lib/print.ts';
 import { openView, viewsFor } from './lib/filter-bar.ts';
 import { menuViews, viewHref } from './lib/saved-views.ts';
 import { INBOX_POLL_MS, announcement, arrivals, bellCount, bellLabel, inboxHtml } from './lib/inbox.ts';
-import { installPalette, type PaletteItem } from './lib/palette.ts';
+import { installPalette, PALETTE_ITEMS, type PaletteItem } from './lib/palette.ts';
 import { installShortcuts, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
 import { helpHref, helpItems, helpLoaded, loadHelp, pageSection } from './lib/help.ts';
-import { groupOf, preloadGlossary } from './lib/glossary.ts';
+import { GLOSSARY_LOADED, groupOf, preloadGlossary } from './lib/glossary.ts';
 import { panelDialog, sheet } from './lib/overlay.ts';
 import {
   applyRole,
@@ -1290,6 +1290,9 @@ const SITE_WORDS = 'site plant'; // i18n-ok
 const go = (hash: string) => () => {
   location.hash = hash;
 };
+const paletteItemsChanged = (): void => void window.dispatchEvent(new Event(PALETTE_ITEMS));
+// The terms' groups, the palette's hints, may arrive while it is open.
+window.addEventListener(GLOSSARY_LOADED, paletteItemsChanged);
 // The glossary's terms (U4.05), after the rest like the guide's headings.
 const glossaryItems = (): PaletteItem[] =>
   GLOSSARY_ENTRIES.map((e) => ({
@@ -1925,7 +1928,9 @@ const palette = installPalette({
     const guide = helpLoaded();
     if (!guide && !helpAsked) {
       helpAsked = true;
-      loadHelp().catch(() => {}); // the Help page and the help button say when it can't be loaded
+      // An open palette shows the guide's headings once they arrive; the Help page and the help
+      // button say when they can't be loaded.
+      loadHelp().then(paletteItemsChanged, () => {});
     }
     preloadGlossary(); // the terms' groups, as hints (asked again after a failure)
     const helpFound = guide

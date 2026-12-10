@@ -1095,6 +1095,51 @@ test("what's new: a dot on the help button after an update, the changelog's top 
   await page.close();
 });
 
+test('the command palette shows the guide and the glossary as they arrive, when typed before them', async () => {
+  const { page, errors } = await openPage();
+  // Both files are held until let go: typing comes first, as for someone quick.
+  const release = {};
+  for (const file of ['help-data.js', 'glossary-data.js']) {
+    const held = new Promise((r) => (release[file] = r));
+    await page.route(`**/js/${file}`, async (route) => {
+      await held;
+      await route.continue();
+    });
+  }
+  await page.goto(`${httpBase}#/`);
+  await page.waitForSelector('#view h1');
+  await page.keyboard.press('Control+k');
+  const palette = page.locator('dialog.palette[open]');
+  await palette.waitFor();
+  await palette.locator('input[role=combobox]').fill('warn');
+  const options = palette.locator('[role=option]');
+  const before = await options.allInnerTexts();
+  assert.ok(!before.some((o) => o.startsWith('Two separate states')), 'the guide is not there yet');
+  assert.ok(before.includes('Warning'), 'a term, without its group yet');
+  await page.keyboard.press('End'); // the last option, which more options above will move down
+  assert.equal(await palette.locator('[aria-selected=true]').innerText(), 'Ask the copilot “warn”');
+  // The guide arrives, then the glossary: the list shows them without another key pressed.
+  release['help-data.js']();
+  await palette.locator('[role=option]:has-text("Two separate states")').waitFor();
+  release['glossary-data.js']();
+  await palette.locator('.palette-hint:text-is("Warnings and detectors")').first().waitFor();
+  assert.deepEqual(await options.allInnerTexts(), [
+    'Warnings\nOperations',
+    'Warning performance\nOperations',
+    'Triage open warnings',
+    'Warnings',
+    'Warning performance',
+    'Two separate states\nWarnings',
+    'Warning\nWarnings and detectors',
+    'Warning time\nWarnings and detectors',
+    'Ask the copilot “warn”',
+  ]);
+  // The option chosen stays chosen.
+  assert.equal(await palette.locator('[aria-selected=true]').innerText(), 'Ask the copilot “warn”');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('the command palette: Ctrl K or / opens it, typing ranks, arrows move, Enter goes', async () => {
   const { page, errors } = await openPage();
   await page.goto(`${httpBase}#/`);
@@ -1105,6 +1150,7 @@ test('the command palette: Ctrl K or / opens it, typing ranks, arrows move, Ente
   const input = palette.locator('input[role=combobox]');
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('role')), 'combobox');
   await page.waitForFunction(() => window.tilesHelp); // the guide's headings: asked for as it opens
+  await page.waitForFunction(() => window.tilesGlossary); // the terms' groups: asked for when idle
   await input.fill('warn');
   const options = palette.locator('[role=option]');
   // Both start with it: the menu's order holds; then the action with a word starting with it; the

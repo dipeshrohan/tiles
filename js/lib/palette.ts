@@ -23,6 +23,10 @@ export interface PaletteItem {
 // How many of the late items a query shows.
 export const LATE_SHOWN = 5;
 
+// Said on window when items() would give more than it did (the guide's headings or the glossary's
+// groups arrived): an open palette draws its list again, keeping the option chosen.
+export const PALETTE_ITEMS = 'tiles:palette-items';
+
 export interface PaletteSource {
   items(): PaletteItem[];
   // More results for a query (the site's signals), when canSearch() says there is something to ask.
@@ -189,9 +193,22 @@ export function installPalette(source: PaletteSource): { open(): void } {
       list.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
     };
 
+    // More items arrived while it is open: typed before they were there, they show now.
+    const more = (): void => {
+      const chosen = shown[active]?.id;
+      draw();
+      const n = shown.findIndex((i) => i.id === chosen);
+      if (n >= 0 && n !== active) {
+        active = n;
+        draw();
+      }
+    };
+    window.addEventListener(PALETTE_ITEMS, more);
+
     const close = (): void => {
       if (!dialog) return;
       dialog = null;
+      window.removeEventListener(PALETTE_ITEMS, more);
       clearInterval(waiting);
       d.dataset.state = 'closed';
       const done = (): void => {
