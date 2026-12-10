@@ -1492,18 +1492,41 @@ test('the ontology builder: a type confirmed by keyboard stays; a drag the data 
   await page.selectOption('#node-form [name=from]', 'ln-cut1');
   assert.equal(await page.inputValue('#node-form [name=rel]'), 'contains');
   // A type the data model has no relationship for under the line (a PLC): the relationship is
-  // left to choose, and the node isn't staged until it is.
+  // left to choose, and the node isn't staged until it is. Linked first, then the type changed:
+  const rel = () => page.inputValue('#node-form [name=rel]');
+  await page.selectOption('#node-form [name=type]', 'PLC');
+  assert.equal(await rel(), '');
+  await page.selectOption('#node-form [name=type]', 'Machine');
+  assert.equal(await rel(), 'contains');
+  // The type first, then linked: from a machine its PLC, from the line nothing.
   await page.selectOption('#node-form [name=type]', 'PLC');
   await page.selectOption('#node-form [name=from]', 'm-cut01');
+  assert.equal(await rel(), 'controlledBy');
   await page.selectOption('#node-form [name=from]', 'ln-cut1');
-  assert.equal(await page.inputValue('#node-form [name=rel]'), '');
+  assert.equal(await rel(), '');
   await page.fill('#node-form [name=label]', 'PLC Line 1');
+  const asked =
+    '#node-form .error-summary:has-text("Choose a relationship: the data model has none for these two types.")';
+  const invalid = () => page.getAttribute('#node-form [name=rel]', 'aria-invalid');
   await page.click('#node-form button[type=submit]');
-  await page.waitForSelector(
-    '#node-form .error-summary:has-text("Choose a relationship: the data model has none for these two types.")',
-  );
-  assert.equal(await page.getAttribute('#node-form [name=rel]', 'aria-invalid'), 'true');
+  await page.waitForSelector(asked);
+  assert.equal(await invalid(), 'true');
   assert.equal(await page.locator('.staged-bar').count(), 0, 'nothing staged without a relationship');
+  // Answered by choosing one, or by linking from nothing: the error goes at once.
+  await page.selectOption('#node-form [name=rel]', 'contains');
+  assert.equal(await page.locator(asked).count(), 0);
+  assert.notEqual(await invalid(), 'true');
+  await page.selectOption('#node-form [name=rel]', '');
+  await page.click('#node-form button[type=submit]');
+  await page.waitForSelector(asked);
+  await page.selectOption('#node-form [name=from]', '');
+  assert.equal(await page.locator(asked).count(), 0);
+  assert.notEqual(await invalid(), 'true');
+  // A relationship chosen stays when the type changes.
+  await page.selectOption('#node-form [name=rel]', 'feeds');
+  await page.selectOption('#node-form [name=from]', 'ln-cut1');
+  await page.selectOption('#node-form [name=type]', 'Machine');
+  assert.equal(await rel(), 'feeds');
   await page.selectOption('#node-form [name=from]', '');
 
   // A drag from a line onto a PLC: the data model gives controlledBy to machines only, so nothing

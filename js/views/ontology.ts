@@ -46,7 +46,7 @@ import {
   bound,
 } from '../lib/dom.ts';
 import { describeChanges } from '../lib/review.ts';
-import { showErrors } from '../lib/forms.ts';
+import { clearErrors, showErrors } from '../lib/forms.ts';
 import type { OntologyImport, ReviewSummary } from '../lib/api.ts';
 import type { DiffStats, Graph, HealthIssue, HealthReport, NodeType, Op, Repo } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
@@ -1762,11 +1762,17 @@ const view: View = {
         'type' | 'rel' | 'from',
         HTMLSelectElement
       >;
-      if (el !== from) return void chosen.add(el);
+      // A relationship asked for on staging is answered by choosing one, or by linking from nothing.
+      if (el !== type) clearErrors(type.form!);
+      if (el === rel) return void chosen.add(el);
       const parent = ctx.graph.nodes[from.value]?.type;
-      const child = likelyChild(parent);
-      if (!child) return;
-      if (!chosen.has(type)) type.value = child;
+      if (el === type) chosen.add(el);
+      else {
+        const child = likelyChild(parent);
+        if (!child) return;
+        if (!chosen.has(type)) type.value = child;
+      }
+      // The relationship follows the type and the node above, until chosen (#432).
       if (parent && !chosen.has(rel)) rel.value = likelyRel(parent, type.value as NodeType) ?? '';
     });
     onSubmit(root, '#node-form', (form) => {
