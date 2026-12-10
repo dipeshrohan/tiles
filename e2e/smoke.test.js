@@ -1512,6 +1512,18 @@ test('the ontology builder: a type confirmed by keyboard stays; a drag the data 
   await page.waitForSelector(asked);
   assert.equal(await invalid(), 'true');
   assert.equal(await page.locator('.staged-bar').count(), 0, 'nothing staged without a relationship');
+  // Answered by a type the data model relates to the line: the relationship fills in and the error
+  // goes with it (#461). Then back to a PLC and asked again.
+  await page.selectOption('#node-form [name=type]', 'Machine');
+  assert.equal(await rel(), 'contains');
+  assert.equal(await page.locator(asked).count(), 0);
+  assert.equal(await page.locator('#node-form .error-summary').count(), 0);
+  assert.notEqual(await invalid(), 'true');
+  await page.selectOption('#node-form [name=type]', 'PLC');
+  assert.equal(await rel(), '');
+  await page.click('#node-form button[type=submit]');
+  await page.waitForSelector(asked);
+  assert.equal(await invalid(), 'true');
   // Answered by choosing one, or by linking from nothing: the error goes at once.
   await page.selectOption('#node-form [name=rel]', 'contains');
   assert.equal(await page.locator(asked).count(), 0);

@@ -10,6 +10,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **The ontology builder:** the "Choose a relationship" message under a new node's form goes when you change its type to one the data model relates to the node above, not only when you choose a relationship or link from nothing (#461).
 - **The command palette:** the guide's headings and the glossary terms' groups show as soon as they arrive, even when you typed before them, and the option you chose stays chosen (#452).
 - **Signing out:** a token renewal still under way when you sign out no longer signs the tab in again when it lands, nor reaches the API as you; a sign-in still finishing when you sign out says so and leaves you signed out (#444).
 - **The top bar on a phone:** below 640 px the theme button moves into the menu, as the **Dark theme** switch (it is still in **Your preferences** too), so a long page name such as "Änderungsprüfungen" has the room and isn't cut.

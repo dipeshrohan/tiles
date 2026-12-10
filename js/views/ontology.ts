@@ -1762,10 +1762,12 @@ const view: View = {
         'type' | 'rel' | 'from',
         HTMLSelectElement
       >;
-      // A relationship asked for on staging is answered by choosing one, or by linking from nothing.
-      if (el !== type) clearErrors(type.form!);
+      // A relationship asked for on staging is answered by choosing one, by linking from nothing,
+      // or by a type the data model relates (#461).
+      clearErrors(type.form!);
       if (el === rel) return void chosen.add(el);
       const parent = ctx.graph.nodes[from.value]?.type;
+      // Also chosen when set without a pointer or key (autofill, assistive technology, a script).
       if (el === type) chosen.add(el);
       else {
         const child = likelyChild(parent);
