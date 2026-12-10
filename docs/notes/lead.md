@@ -11,6 +11,7 @@ anything.
 | --- | --- | --- | --- | --- |
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #440 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
+| TILES · Fix 2 | `session_01AqW5DHdGczMxVkwxQMosnq` | #432 (ontology builder follow-ups), one PR | `fix-432-builder` | started 2026-12-10 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
 
 The usability review is done: H-01 to H-04 (#408, #409, 2026-11-24), H-05 to H-15 (#422, #423,
@@ -25,7 +26,7 @@ times), 2026-12-10, and is archived. Re-runs of a job on a PR in the merge flow 
 exception).
 
 One scheduled check-in names the running sessions; re-arm it with the current state each time it
-fires. None now: only Deps 1 runs, with its own check-in on 2026-12-12.
+fires. None now; one is armed when Fix 2 reports its PR.
 
 ## How the lead runs children
 
@@ -94,7 +95,6 @@ with a recommendation:
   - #439 (npm group) and #440 (api group) become old enough on 2026-12-15. #439 also needs ci.yml's
     Playwright image, `npm run icons`, a build and new visual baselines.
   - Floating action tags (`@v4`) move on their own; the age rule holds only at merge time.
-- Follow-up #432 (ontology builder).
 - #169, TypeScript 7: waits for typescript-eslint to support it.
 
 ## How the lead works
