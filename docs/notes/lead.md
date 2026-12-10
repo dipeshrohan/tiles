@@ -11,7 +11,6 @@ anything.
 | --- | --- | --- | --- | --- |
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #440 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
-| TILES · Fix 4 | `session_01AqW5DHksGoiRe1Mxqzq6Ly` | #461 (the relationship error after a Type change), one PR | `fix-461-rel-error` | started 2026-12-10 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
 
 The usability review is done: H-01 to H-04 (#408, #409, 2026-11-24), H-05 to H-15 (#422, #423,
@@ -20,13 +19,16 @@ menu (#446, 2026-12-09). UI 3 to UI 6 are archived. Fix 1 merged #449 (#444, the
 race), #451 (#433, the morph timing test), #453 (#452, the palette and glossary arriving while it is
 open) and #455 (its listener test), 2026-12-09/10, and is archived; CI 1 merged #454 (terraform
 init retries, then the cached providers as a mirror, after registry.terraform.io timed out three
-times), 2026-12-10, and is archived. Fix 2 (`session_01AqW5DHdGczMxVkwxQMosnq`) merged #459 (#432: a confirmed type kept, drag suggestions within the data model with Line and Cell one level, the New node form asking for a relationship when the model has none), and Fix 3 (`session_01AqW5DFsoBf1hawzG9JpRJm`) merged #460 (#458: the a11y audit waits for a section's late toggle, a test-only fix), 2026-12-10; both are archived. Re-runs of a job on a PR in the merge flow are the lead's alone
+times), 2026-12-10, and is archived. Fix 2 (`session_01AqW5DHdGczMxVkwxQMosnq`) merged #459 (#432: a confirmed type kept, drag suggestions within the data model with Line and Cell one level, the New node form asking for a relationship when the model has none), and Fix 3 (`session_01AqW5DFsoBf1hawzG9JpRJm`) merged #460 (#458: the a11y audit waits for a section's late toggle, a test-only fix), 2026-12-10; both are archived. Fix 4 (`session_01AqW5DHksGoiRe1Mxqzq6Ly`) merged #463 (#461: the New
+node form's error clears on a Type change), 2026-12-10, and is archived. The tracker check of
+2026-12-10 found every TASKS.md box matching its issue but U6.08 (#256, reopened: its done-when
+isn't shown), and `main` unprotected (#421; the owner turns on required checks). Re-runs of a job on a PR in the merge flow are the lead's alone
 (2026-12-10: Fix 1 and the lead both re-ran one, one over the rule). On 2026-12-09 the Dependabot work merged #406,
 #434, #435, #437, #442 (anthropic 2.9.0, replacing #405) and #443 (the dated cross-spawn
 exception).
 
 One scheduled check-in names the running sessions; re-arm it with the current state each time it
-fires. None now; one is armed when Fix 4 reports its PR.
+fires. None now.
 
 ## How the lead runs children
 
@@ -85,9 +87,8 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
 with a recommendation:
 
-- #421: whether `main` is protected (T1.02, CM-1) is a repository setting only an admin can see.
-- Tracker drift found by the [retrospective](../retrospective-2026.md): #15 and #51 ticked but
-  open; T1.02 and CM-1 disagree on branch protection; T6.09's open half is the pilot deploy.
+- #421: `main` is unprotected; the owner turns on the chosen protection (decisions, 2026-12-10),
+  then the lead checks it, ticks T1.02, closes #15 and #421, and updates CM-1.
 - [ROADMAP-3](../ROADMAP-3.md) (a draft: 30 tasks, months 13 to 18).
 - Dependabot, still with Deps 1 (the user's choice of 2026-12-08):
   - 2026-12-12: cross-spawn 7.1.1, removing the three dated allow entries (they fail the scan job
@@ -96,8 +97,6 @@ with a recommendation:
     Playwright image, `npm run icons`, a build and new visual baselines.
   - Floating action tags (`@v4`) move on their own; the age rule holds only at merge time.
 - #169, TypeScript 7: waits for typescript-eslint to support it.
-- #461: the New node form's relationship error stays after a Type change fixes it (cosmetic,
-  found by QA on #459).
 
 ## How the lead works
 
