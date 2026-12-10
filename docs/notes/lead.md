@@ -11,6 +11,7 @@ anything.
 | --- | --- | --- | --- | --- |
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #440 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
+| TILES · Fix 4 | `session_01AqW5DHksGoiRe1Mxqzq6Ly` | #461 (the relationship error after a Type change), one PR | `fix-461-rel-error` | started 2026-12-10 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
 
 The usability review is done: H-01 to H-04 (#408, #409, 2026-11-24), H-05 to H-15 (#422, #423,
@@ -25,7 +26,7 @@ times), 2026-12-10, and is archived. Fix 2 (`session_01AqW5DHdGczMxVkwxQMosnq`) 
 exception).
 
 One scheduled check-in names the running sessions; re-arm it with the current state each time it
-fires. None now; none is needed until a child is running again.
+fires. None now; one is armed when Fix 4 reports its PR.
 
 ## How the lead runs children
 
