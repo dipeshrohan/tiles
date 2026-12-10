@@ -4,6 +4,13 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-10
+
+- **What next, after #444, #433, #452 and the Terraform registry fix (#454).** Chosen: _the
+  ontology builder follow-ups (#432)_ (the lead's recommendation): a confirmed type kept, drag
+  suggestions within the data model, the compare-start test. Turned down: tracker drift; planning
+  ROADMAP-3; pausing.
+
 ## 2026-12-09
 
 - **Presentation rules.** The user gave their rules for slide decks (font, monochrome colours,
