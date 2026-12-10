@@ -197,7 +197,7 @@ Nodes with health issues and nodes touched by your staged changes are marked on 
 
 1. Click the first node. A dot shows on its right edge.
 2. Drag the dot onto the other node.
-3. The panel shows the relationship their types most likely mean (a line `contains` a machine, a PLC `emits` a signal). Change it if needed, or click **Swap direction**.
+3. The panel shows the relationship their types most likely mean (a line `contains` a machine, a PLC `emits` a signal), among those the [data model](../data-model.md#relationships) allows. Change it if needed, or click **Swap direction**. When the data model has none for the two types (a line and a PLC: only a machine is `controlledBy` a PLC), it asks you to choose one.
 4. Click **Add relationship**.
 
 ### Changing several nodes at once
