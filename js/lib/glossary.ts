@@ -10,7 +10,23 @@ const kept = (): Window['tilesGlossary'] => (globalThis as { tilesGlossary?: Win
 
 export const glossaryLoaded = (): boolean => kept() !== undefined;
 
-export const loadGlossary = (src = 'js/glossary-data.js') => loadKept('tilesGlossary', src, 'glossary.fileFailed');
+// Said once on window when the definitions arrive, so what shows the terms' groups (the command
+// palette's hints) can draw them.
+export const GLOSSARY_LOADED = 'tiles:glossary-loaded';
+let announced = false;
+export function loadGlossary(src = 'js/glossary-data.js'): Promise<NonNullable<Window['tilesGlossary']>> {
+  const loading = loadKept('tilesGlossary', src, 'glossary.fileFailed');
+  if (!announced)
+    void loading.then(
+      () => {
+        if (announced) return;
+        announced = true;
+        window.dispatchEvent(new Event(GLOSSARY_LOADED));
+      },
+      () => {}, // a term or the Glossary page says so when it is wanted
+    );
+  return loading;
+}
 
 // Asked for when the browser is idle, once a page shows a term or the palette opens, so a term
 // Tabbed to has its definition at once (a description added after the focus isn't read out). Once
