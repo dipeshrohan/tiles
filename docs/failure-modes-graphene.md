@@ -26,19 +26,21 @@ the tag list, the plant model, the SOPs and the historian's readings. The ground
 
 As on the battery plant: each mode is a downtime code that names a failing part
 (`mes/reason-codes.csv`), with the signal, direction and action its SOP gives; each detector watches
-its signal's hourly median (`signal-median` 1.0.0), as no physics model of these modes exists yet
-(T15.02 to T15.04 build the seal leak's, the laminator's and the heater element's). The stops are
+its signal's hourly median (`signal-median` 1.0.0): no physics model of these modes exists yet, and
+the user chose on 2026-12-11 to keep the signal as the model in T13.02 ("Keep the signal model").
+T15.02 to T15.04 build the seal leak's, the laminator's and the heater element's, and compare them
+against these results. The stops are
 pooled over the machines of one kind.
 
-| Code | Mode | Machines (kind) | Signal (SOP) | Stops |
-| --- | --- | --- | --- | --: |
-| DT-VAC | Tube seal leak | CVD-01 to CVD-04 (cvd-reactor) | `oxygen`, wear limit 10 ppm (SOP-CVD-02) | 8 |
-| DT-LAM | Laminator roll | TL-01, TL-02 (transfer-line) | `roll_temp_spread`, limit 6 °C (SOP-TR-01) | 6 |
-| DT-HTR | Heater element | CVD-01 to CVD-04 | `heater_power`, wear limit 27 kW (SOP-CVD-01) | 4 |
-| DT-EPL | Electropolishing rectifier | EP-01 (electropolishing-line) | `current_ripple`, limit 6 % (SOP-EP-01) | 3 |
-| DT-PMP | Vacuum pump | CVD-01 to CVD-04 | `pump_current`, limit 13 A (SOP-CVD-02) | 2 |
-| DT-EXH, `SCRB` until 2 February | Exhaust scrubber packing | SC-01 (scrubber) | `differential_pressure`, limit 14 mbar (SOP-EHS-01) | 2 |
-| DT-ETC | Etchant circulation | TL-01, TL-02 | `etch_flow` below 150 L/min (SOP-TR-02) | 1 |
+| Code | Mode | Machines (kind) | Signal (SOP) | Warning time (SOP action) | Stops |
+| --- | --- | --- | --- | --- | --: |
+| DT-VAC | Tube seal leak | CVD-01 to CVD-04 (cvd-reactor) | `oxygen`, wear limit 10 ppm (SOP-CVD-02) | 12 h: leak-test the tube before the next run | 8 |
+| DT-LAM | Laminator roll | TL-01, TL-02 (transfer-line) | `roll_temp_spread`, limit 6 °C (SOP-TR-01) | 48 h: a laminator roll | 6 |
+| DT-HTR | Heater element | CVD-01 to CVD-04 | `heater_power`, wear limit 27 kW (SOP-CVD-01) | 48 h: an element | 4 |
+| DT-EPL | Electropolishing rectifier | EP-01 (electropolishing-line) | `current_ripple`, limit 6 % (SOP-EP-01) | 48 h: the rectifier repaired | 3 |
+| DT-PMP | Vacuum pump | CVD-01 to CVD-04 | `pump_current`, limit 13 A (SOP-CVD-02) | 48 h: a pump exchanged | 2 |
+| DT-EXH, `SCRB` until 2 February | Exhaust scrubber packing | SC-01 (scrubber) | `differential_pressure`, limit 14 mbar (SOP-EHS-01) | 48 h: the packing cleaned at a planned stop | 2 |
+| DT-ETC | Etchant circulation | TL-01, TL-02 | `etch_flow` below 150 L/min (SOP-TR-02) | 12 h: check the circulation pump | 1 |
 
 - The scrubber's two trips are logged on SC-01 and on each reactor they stopped; like
   [baseline.md](../data/sample-plants/graphene/baseline.md), each is counted once, on SC-01.
@@ -49,9 +51,10 @@ pooled over the machines of one kind.
   with a signal.
 
 The targets are die casting's and the battery plant's: at least 70% of stops warned of, at most 0.05
-false warnings a day per machine, a median warning time of 12 hours where the SOP's action is a check
-at the next stop (the seal leak, the etchant circulation), two days where it needs a part and a
-planned stop. A warning counts up to 14 days before a stop; the setting is chosen on October to March
+false warnings a day per machine, and a median warning time chosen per mode by die casting's reasons
+([targets and results](failure-modes.md#targets-and-results)), from the SOP's action and before any
+backtest ran: 12 hours where it is a check at the next stop, two days where it needs a part and a
+planned stop. The table above gives each mode's. A warning counts up to 14 days before a stop; the setting is chosen on October to March
 and judged on the year and, apart, on April to September.
 
 ## Results
@@ -115,7 +118,8 @@ have proposed on the held-out half: zone 2's temperature is the one term an engi
 SOP-CVD-01 gives the recipe and no band, so the limit is 1,035 °C itself. At the half's median state
 nothing does better; at the runs the model expected the worst from, a leak (the base pressure) is the
 cause, and setting zone 2 back to the recipe takes off at most 1.7 Ω/sq. A sweep counts no stops, so it
-gives no verdict.
+gives no verdict. Die casting has no sweep report beside it: SOP-DC-01 gives set points but no
+limits to sweep within.
 
 ## Running them again
 
