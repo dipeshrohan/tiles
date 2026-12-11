@@ -127,7 +127,7 @@ T8.05 ([#341](https://github.com/dipeshrohan/tiles/issues/341)): models bound on
 
 - **Held:** die casting, battery and graphene. The bound set is the same as the verdicts' on each. Die casting binds two of the three models T8.05 named; the furnace heater is unbound by the user's decision of 2026-12-11, so "the three models are bound" no longer holds literally there.
 - **Did not hold, biologics:** nothing is bound, because no failure-mode model exists for the plant (T13.02 left it out, T8.01 above). The loader says nothing about it.
-- **Not shown:** that the loaded warnings equal the backtests' counts. Graphene's do (29 seal-leak and 16 laminator warnings, the figures in its report and in [failure-modes-graphene.md](../failure-modes-graphene.md)); the other plants' reports give counts per period, which were not matched.
+- **Shown:** the loaded warnings equal the backtest reports' year rows (the Warnings column of each report's table): die casting 10 (accumulator) + 7 (die cooling) = 17, battery 12 (stacker tension), graphene 29 (seal leak) + 16 (laminator) = 45.
 
 ## T11.01: process model for recommendations
 
