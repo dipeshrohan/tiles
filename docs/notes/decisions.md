@@ -6,6 +6,11 @@ wrong entry the same day and say so.
 
 ## 2026-12-11
 
+- **ROADMAP-3 approved** (PR #467 at 02471cd: 57 tasks, about 171 engineer-days, an order of
+  work). Chosen: _approve_ (the lead's recommendation): merge, create the month and task issues,
+  add Months 13–18 to TASKS.md, then ask which task starts first. Turned down: approve without
+  issues yet; not yet.
+
 - **ROADMAP-3's six open questions**, after the partners reviewed the redraft (#467):
   - _Window:_ chosen _start once approved_ (the lead's recommendation): months 13 to 18 are an
     order of work, real dates recorded as tasks finish. Turned down: Nov 2027 to Apr 2028; a fixed

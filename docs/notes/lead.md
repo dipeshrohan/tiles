@@ -91,9 +91,9 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 ## Queue
 
 Now: planning [ROADMAP-3](../ROADMAP-3.md) (the user's choice of 2026-12-11). The four partner
-sessions reviewed it as their companies (2026-12-11); the user chose a redraft with their findings
-(Plan 1), after the `episode` leak is fixed (Data 1); the partners review the redraft, then the
-user approves. No issues until then.
+sessions reviewed it twice as their companies; the user answered its six questions and approved
+it on 2026-12-11 (Plan 1 creates the issues and the TASKS.md section in #467). Next: ask the user
+which task starts first.
 
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
 with a recommendation:
