@@ -71,11 +71,19 @@ and judged on the year and, apart, on April to September.
 
 - **The seal leak and the laminator roll beat their targets**, on 8 and 6 stops: barely over the rule's
   5, so one stop more or less moves the interval by about 10 points, and their held-out halves (3 and 4
-  stops) are not judged. The seal leak's warnings come early, 7.6 to 13.8 days ahead with a median of
-  12.6, near the 14-day horizon, and 29 warnings for its 8 stops: a warning that long ahead may be
-  counted for a stop it didn't foresee. Both are bound
+  stops) are not judged. Both are bound
   ([bindings.json](../data/sample-plants/graphene/backtests/bindings.json): the four reactors and the two
   lines) and go live when the plant is loaded.
+- **Are the seal leak's warnings real, or just inside the horizon?** The first warning counted for each
+  leak comes 7.6 to 13.8 days ahead (median 12.6), near the 14-day horizon, and there are 29 warnings for
+  8 leaks. Its report answers it ([seal-leak.md](../data/sample-plants/graphene/backtests/seal-leak.md),
+  "Each stop's warnings"): every leak also had a warning within the 7 days before it (the last 3.1 hours
+  to 6.0 days ahead), and the warnings repeat about weekly as the oxygen stays high. The 12 warnings that
+  match no leak each come 15 to 32 days before their reactor's next leak; none falls in a quiet spell.
+  Scored with a 7-day horizon, the setting and the target unchanged, it is still 8 of 8 (95% CI 67.5% to
+  100%), 0.015 false warnings a day, a median of 3.4 days ahead: it would beat its target there too. The
+  laminator's 16 warnings all fall before one of its 6 stops, and on 7 days it is 6 of 6 with 0.014 false
+  a day. The verdicts stay those on the 14-day horizon.
 - **Five modes are not judged** (1 to 4 stops). The heater element, which ROADMAP-3 also leaves not
   judged on 4 stops (T15.04), warned of 1 of its 4.
 

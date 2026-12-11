@@ -102,6 +102,14 @@ class Plan:
     like: str  # the like machines pooled, as the report names them ("die casters")
     unit: str = "machine"  # what the report calls each machine ("cell")
     settings: tuple[Config, ...] = tuple(RELATIVE)
+    # The report also lists each stop's warnings, the warnings that match no stop and the same
+    # warnings scored with a shorter horizon (`SHORTER`): for a verdict whose warnings come long ahead.
+    explain: bool = False
+
+
+# The horizon an explained report scores the same warnings with too, to show whether they are counted
+# because they fall inside the 14 days or because they come before the stops.
+SHORTER = timedelta(days=7)
 
 
 def tags_for(plan: Plan, machine: Machine) -> list[str]:
@@ -246,6 +254,8 @@ class Result:
     year: Pooled
     held_out: Pooled
     windows: int
+    # Each machine's window outputs, by asset: what an explained report scores again.
+    series: dict[str, tuple[list[datetime], list[float]]] = field(default_factory=dict)
 
     @property
     def verdict(self) -> Verdict:
@@ -279,7 +289,7 @@ def run(plan: Plan, source: Readings, data: Path) -> Result:
             for o, m in zip(year.outcomes, plan.machines, strict=True)
         ],
     )
-    return Result(plan, chosen, tuning, year, held, sum(len(v[0]) for v in series.values()))
+    return Result(plan, chosen, tuning, year, held, sum(len(v[0]) for v in series.values()), series)
 
 
 def _last(at: list[datetime], split: datetime) -> datetime:
@@ -353,7 +363,97 @@ def report(r: Result) -> str:
             when = e.event.at.astimezone(site.zone).isoformat(timespec="minutes")
             warned = "yes" if wt is not None else "**no**"
             lines.append(f"| {m.asset} | {when} | {warned} | {'-' if wt is None else duration(wt.total_seconds())} |")
+    if p.explain:
+        lines += explanation(r)
     return "\n".join(lines) + "\n"
+
+
+def shorter(r: Result, horizon: timedelta = SHORTER) -> Pooled:
+    """The year's warnings, as the chosen setting raised them, scored with a shorter horizon."""
+    outs = []
+    for o, m in zip(r.year.outcomes, r.plan.machines, strict=True):
+        at = r.series[m.asset][0]
+        if len(at) <= r.chosen.window:
+            outs.append(o)  # nothing judged on this machine
+            continue
+        events = [e.event for e in o.events]
+        outs.append(backtest.score(r.chosen, o.alerts, events, horizon, at[r.chosen.window], at[-1]))
+    return Pooled(r.chosen, outs)
+
+
+def _next(nxt: datetime | None, t: datetime, when: Callable[[datetime], str]) -> str:
+    return "none in the year" if nxt is None else f"{when(nxt)}, {duration((nxt - t).total_seconds())} later"
+
+
+def explanation(r: Result) -> list[str]:
+    """Each stop's first and last warning in the horizon, the warnings that match no stop, and the
+    verdict the same warnings would have with SHORTER's horizon (the target unchanged)."""
+    p, zone = r.plan, r.plan.site.zone
+
+    def when(t: datetime) -> str:
+        return t.astimezone(zone).isoformat(timespec="minutes")
+
+    days = int(SHORTER.total_seconds() // 86400)
+    lines = [
+        "",
+        "## Each stop's warnings",
+        "",
+        f"Every warning started in the {duration(HORIZON.total_seconds())} before the stop: the first is the one"
+        " counted, the last is the nearest to the stop.",
+        "",
+        f"| {p.unit.capitalize()} | Stop | Warnings | First (ahead) | Last (ahead) |",
+        "|---|---|--:|---|---|",
+    ]
+    unmatched: list[tuple[str, datetime, datetime | None]] = []
+    for o, m in zip(r.year.outcomes, p.machines, strict=True):
+        stops = sorted(e.event.at for e in o.events)
+        for e in o.events:
+            before = [a.started_at for a in o.alerts if e.event.at - HORIZON < a.started_at <= e.event.at]
+            if not before:
+                lines.append(f"| {m.asset} | {when(e.event.at)} | 0 | - | - |")
+                continue
+            first, last = min(before), max(before)
+            ahead = (e.event.at - first).total_seconds(), (e.event.at - last).total_seconds()
+            lines.append(
+                f"| {m.asset} | {when(e.event.at)} | {len(before)} | {when(first)} ({duration(ahead[0])})"
+                f" | {when(last)} ({duration(ahead[1])}) |"
+            )
+        for a in o.alerts:
+            if not any(a.started_at <= t < a.started_at + HORIZON for t in stops):
+                after = next((t for t in stops if t > a.started_at), None)
+                unmatched.append((m.asset, a.started_at, after))
+    lines += [
+        "",
+        "## Warnings that match no stop",
+        "",
+        f"{len(unmatched)} of the year's {r.year.warnings} warnings have no stop in the"
+        f" {duration(HORIZON.total_seconds())} after them.",
+    ]
+    if unmatched:
+        lines += [
+            "",
+            f"| {p.unit.capitalize()} | Warning | The machine's next stop |",
+            "|---|---|---|",
+            *(f"| {asset} | {when(t)} | {_next(nxt, t, when)} |" for asset, t, nxt in unmatched),
+        ]
+    short = shorter(r)
+    year_verdict, short_verdict = RESULT[r.year.verdict(p.target)], RESULT[short.verdict(p.target)]
+    lines += [
+        "",
+        f"## The same warnings with a {days}-day horizon",
+        "",
+        f"The setting and the target unchanged; a warning counts for a stop only in the"
+        f" {duration(SHORTER.total_seconds())} before it, instead of {duration(HORIZON.total_seconds())}. The"
+        f" verdict stays the year's, on {duration(HORIZON.total_seconds())}.",
+        "",
+        "| Horizon | Recall | False per day | Warning time (median) | Against the target |",
+        "|---|--:|--:|---|---|",
+        f"| {duration(HORIZON.total_seconds())} | {backtest.recall_text(r.year.caught, r.year.events)}"
+        f" | {r.year.false_per_day:.3f} | {duration(r.year.median_hours * 3600)} | {year_verdict} |",
+        f"| {duration(SHORTER.total_seconds())} | {backtest.recall_text(short.caught, short.events)}"
+        f" | {short.false_per_day:.3f} | {duration(short.median_hours * 3600)} | {short_verdict} |",
+    ]
+    return lines
 
 
 def summary(results: Sequence[Result]) -> dict[str, Any]:

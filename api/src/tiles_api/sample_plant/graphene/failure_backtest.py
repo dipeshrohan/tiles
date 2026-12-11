@@ -57,7 +57,15 @@ def machine(asset: str) -> Machine:
 
 
 def plan(
-    key: str, code: str, signal: str, machines: tuple[Machine, ...], like: str, target: Target, title: str, falls: bool
+    key: str,
+    code: str,
+    signal: str,
+    machines: tuple[Machine, ...],
+    like: str,
+    target: Target,
+    title: str,
+    falls: bool,
+    explain: bool = False,
 ) -> Plan:
     return Plan(
         key,
@@ -72,6 +80,7 @@ def plan(
         machines,
         like,
         settings=tuple(FALLING if falls else RELATIVE),
+        explain=explain,
     )
 
 
@@ -79,9 +88,27 @@ REACTORS = tuple(machine(f"CVD-0{n}") for n in range(1, 5))
 LINES = (machine("TL-01"), machine("TL-02"))
 
 PLANS = (
-    plan("seal-leak", "DT-VAC", "oxygen", REACTORS, "CVD reactors", AT_THE_NEXT_STOP, "Tube seal leak", falls=False),
     plan(
-        "laminator-roll", "DT-LAM", "roll_temp_spread", LINES, "transfer lines", PLANNED, "Laminator roll", falls=False
+        "seal-leak",
+        "DT-VAC",
+        "oxygen",
+        REACTORS,
+        "CVD reactors",
+        AT_THE_NEXT_STOP,
+        "Tube seal leak",
+        falls=False,
+        explain=True,
+    ),
+    plan(
+        "laminator-roll",
+        "DT-LAM",
+        "roll_temp_spread",
+        LINES,
+        "transfer lines",
+        PLANNED,
+        "Laminator roll",
+        falls=False,
+        explain=True,
     ),
     plan("heater-element", "DT-HTR", "heater_power", REACTORS, "CVD reactors", PLANNED, "Heater element", falls=False),
     plan(

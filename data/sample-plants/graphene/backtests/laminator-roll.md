@@ -27,3 +27,29 @@
 | TL-02 | 2026-04-17T15:50+01:00 | yes | 4.0 d |
 | TL-02 | 2026-06-26T02:00+01:00 | yes | 7.1 d |
 | TL-02 | 2026-09-25T16:15+01:00 | yes | 9.2 d |
+
+## Each stop's warnings
+
+Every warning started in the 14.0 d before the stop: the first is the one counted, the last is the nearest to the stop.
+
+| Machine | Stop | Warnings | First (ahead) | Last (ahead) |
+|---|---|--:|---|---|
+| TL-01 | 2025-10-29T16:43+00:00 | 6 | 2025-10-17T17:55+01:00 (12.0 d) | 2025-10-28T14:55+00:00 (25.8 h) |
+| TL-01 | 2026-09-15T01:00+01:00 | 3 | 2026-09-04T20:55+01:00 (10.2 d) | 2026-09-08T09:55+01:00 (6.6 d) |
+| TL-02 | 2025-12-08T06:00+00:00 | 1 | 2025-12-03T13:55+00:00 (4.7 d) | 2025-12-03T13:55+00:00 (4.7 d) |
+| TL-02 | 2026-04-17T15:50+01:00 | 1 | 2026-04-13T16:55+01:00 (4.0 d) | 2026-04-13T16:55+01:00 (4.0 d) |
+| TL-02 | 2026-06-26T02:00+01:00 | 2 | 2026-06-18T23:55+01:00 (7.1 d) | 2026-06-23T11:55+01:00 (2.6 d) |
+| TL-02 | 2026-09-25T16:15+01:00 | 3 | 2026-09-16T10:55+01:00 (9.2 d) | 2026-09-22T17:55+01:00 (2.9 d) |
+
+## Warnings that match no stop
+
+0 of the year's 16 warnings have no stop in the 14.0 d after them.
+
+## The same warnings with a 7-day horizon
+
+The setting and the target unchanged; a warning counts for a stop only in the 7.0 d before it, instead of 14.0 d. The verdict stays the year's, on 14.0 d.
+
+| Horizon | Recall | False per day | Warning time (median) | Against the target |
+|---|--:|--:|---|---|
+| 14.0 d | 100.0% (6/6, 95% CI 60.9% to 100.0%) | 0.000 | 8.2 d | beats its target |
+| 7.0 d | 100.0% (6/6, 95% CI 60.9% to 100.0%) | 0.014 | 3.4 d | beats its target |

@@ -60,6 +60,17 @@ def test_the_failure_mode_backtests_follow_the_few_events_rule_and_their_reports
     for r in results:
         text = fb.report(r)
         assert "- **Data:** simulated: " in text and "95% CI" in text
+    # The seal leak's warnings come up to 13.8 days ahead, near the 14-day horizon. Its report shows they
+    # precede the leaks: scored with a 7-day horizon (the setting and target unchanged) every leak is
+    # still warned of, and every warning matching no leak comes 15 to 32 days before its reactor's next.
+    by = {r.plan.key: r for r in results}
+    leak = by["seal-leak"]
+    week = fb.shorter(leak)
+    assert (week.caught, week.events, week.verdict(leak.plan.target)) == (8, 8, "beats")
+    text = fb.report(leak)
+    assert "12 of the year's 29 warnings have no stop" in text and "none in the year" not in text
+    assert fb.shorter(by["laminator-roll"]).verdict(by["laminator-roll"].plan.target) == "beats"
+    assert all("## Each stop's warnings" not in fb.report(r) for r in results if not r.plan.explain)
     made = fb.files(results)
     stale = [n for n, text in made.items() if (DATA / "backtests" / n).read_text() != text]
     assert stale == [], "run `uv run tiles-sample-plant backtest graphene` and commit its backtests/"
