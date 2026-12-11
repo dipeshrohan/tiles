@@ -6,6 +6,10 @@ wrong entry the same day and say so.
 
 ## 2026-12-11
 
+- **What next, after T13.02.** Chosen: _T13.03, the stand-in audit, with the lessons-learned fix_
+  (the lead's recommendation; Audit 1 and Data 2): the LL documents state only what the exported
+  data shows, not the simulator's onset dates. Turned down: the data paths T13.05 to T13.07; T13.04
+  data quality; fixing #540 first.
 - **T13.02's failure-mode models on battery and graphene** (neither plant has physics models).
   Chosen: _keep the signal model_ (the lead's recommendation): each mode's own wear signal, its
   hourly median watched by a detector and judged by T13.01's rule; graphene's physics models still
