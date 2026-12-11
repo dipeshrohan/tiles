@@ -517,6 +517,10 @@ def write_committed(out: Path, year: sim.Year, stats: Stats) -> dict[str, int]:
     n["calendar/planned-stops.csv"] = write_csv(
         out / "calendar" / "planned-stops.csv", ("asset", "start", "end", "reason", "code"), planned_stops(year)
     )
+    # Each work order's last item is the simulator's episode behind it: ground truth that a CMMS
+    # export never holds, so it is written only to ground-truth/episodes.csv.
+    orders = work_orders(year)
+    order_of = {o[-1]: o[0] for o in orders if o[-1]}
     n["cmms/work-orders.csv"] = write_csv(
         out / "cmms" / "work-orders.csv",
         (
@@ -533,9 +537,8 @@ def write_committed(out: Path, year: sim.Year, stats: Stats) -> dict[str, int]:
             "parts",
             "parts_cost_gbp",
             "description",
-            "episode",
         ),
-        work_orders(year),
+        (o[:-1] for o in orders),
     )
     sampled = [r for r in year.runs if r.lab_at and r.lab_at < END.timestamp()]
     n["lab/raman.csv"] = write_csv(
@@ -573,8 +576,9 @@ def write_committed(out: Path, year: sim.Year, stats: Stats) -> dict[str, int]:
             "peak_severity",
             "ramp_working_days",
             "precursors",
+            "work_order",
         ),
-        episodes(year),
+        ([*e, order_of.get(e[0], "")] for e in episodes(year)),
     )
     n["ground-truth/quirks.csv"] = write_csv(
         out / "ground-truth" / "quirks.csv",

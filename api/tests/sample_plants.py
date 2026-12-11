@@ -21,6 +21,30 @@ from tiles_api.sample_plant.load import Loader, event_readings
 NUMBER = re.compile(r"\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 
 
+def episodes_stay_in_ground_truth(data: Path) -> None:
+    """A plant's hidden degradation episodes are named only under its ground-truth/: no file it hands
+    over (the CMMS export included) carries an episode's id, and ground-truth/episodes.csv links
+    each episode to the work order that dealt with it, if any."""
+    with (data / "ground-truth" / "episodes.csv").open(encoding="utf-8", newline="") as f:
+        episodes = list(csv.DictReader(f))
+    with (data / "cmms" / "work-orders.csv").open(encoding="utf-8", newline="") as f:
+        orders = {o["work_order"]: o for o in csv.DictReader(f)}
+    assert "episode" not in next(iter(orders.values())), "the CMMS export names the simulator's episodes"
+    linked = [e for e in episodes if e["work_order"]]
+    assert linked, "no episode is linked to a work order"
+    assert len({e["work_order"] for e in linked}) == len(linked), "a work order is linked to two episodes"
+    for e in linked:
+        assert orders[e["work_order"]]["asset"] == e["asset"], e["episode"]
+    ids = re.compile("|".join(re.escape(e["episode"]) for e in episodes))
+    handed_over = [
+        p
+        for p in data.rglob("*")
+        if p.is_file() and p.parts[len(data.parts)] not in ("ground-truth", "generated") and p.suffix != ".gz"
+    ]
+    leaks = [str(p.relative_to(data)) for p in handed_over if ids.search(p.read_text(encoding="utf-8"))]
+    assert leaks == [], f"episode ids outside ground-truth/: {leaks}"
+
+
 def given(fact: str, results: str, numbers: list[str]) -> bool:
     """Whether the tools gave a fact: its words, or a number that rounds to it, as the grounding
     check reads one (83.4999 for 83.5)."""
