@@ -22,5 +22,8 @@
   },
   "die-porosity": {
     "1.0.0": "8ec837640a63089a86e7effe8fe83c7a5952a60e5dc7717f4e7f373a3e1ad2c3"
+  },
+  "signal-median": {
+    "1.0.0": "fd0fb86afbbe5e49d8dfb8b2f3b04f6ccbc2c6a5c67123f1cb3a03f919439512"
   }
 }

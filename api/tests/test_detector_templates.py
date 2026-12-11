@@ -209,3 +209,23 @@ def test_machines_whose_assets_name_alike_each_get_a_detector(api: TestClient, s
         "dc2": "dc-friction-dc-02",
         "dc4": by["dc4"]["detector"],
     }
+
+
+def test_a_template_with_a_unit_watches_only_signals_in_that_unit(api: TestClient, site: str) -> None:  # noqa: F811
+    # T13.02: keyed on kind, measure and unit. DC-02's friction is in N by its catalogue tag (its
+    # node carries no unit); DC-01's has none, DC-03's no tag: only DC-02 matches.
+    plant(api, site)
+    res = api.patch(f"/sites/{site}/signals/{signal_id(api, site, 'dc2.friction')}", json={"unit": "N"}, headers=ENG)
+    assert res.status_code == 200, res.text
+    blank = api.post(f"/sites/{site}/detector-templates", json={**TEMPLATE, "unit": ""}, headers=ENG)
+    assert blank.status_code == 422
+    t = api.post(f"/sites/{site}/detector-templates", json={**TEMPLATE, "unit": "N"}, headers=ENG).json()
+    assert t["unit"] == "N"
+    assert api.get(f"/sites/{site}/detector-templates", headers=VIEWER).json()[0]["unit"] == "N"
+    res = api.post(f"/sites/{site}/detector-templates/{t['id']}/apply", json={"place": "line"}, headers=ENG)
+    by = {m["machine"]: m["result"] for m in res.json()["machines"]}
+    assert [by[m] for m in ("dc1", "dc2", "dc3", "dc4")] == ["no_signal", "created", "no_signal", "no_signal"]
+    # In another unit, nothing matches.
+    kn = api.post(f"/sites/{site}/detector-templates", json={**TEMPLATE, "name": "dc-kn", "unit": "kN"}, headers=ENG)
+    res = api.post(f"/sites/{site}/detector-templates/{kn.json()['id']}/apply", json={}, headers=ENG)
+    assert {m["result"] for m in res.json()["machines"]} == {"no_signal"}

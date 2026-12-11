@@ -7,7 +7,8 @@
 - documents;
 - the batch tables its manifest names (the die-casting plant's X-ray results);
 - its failure-mode models, bound with their detectors as their backtests chose
-  (`backtests/bindings.json`, the die-casting plant's, T8.05), run over the history loaded.
+  (`backtests/bindings.json`: the die-casting plant's, T8.05, and the battery and graphene plants',
+  T13.02), run over the history loaded.
 
 The readings and batch tables under `generated/` come from `tiles-sample-plant generate <plant> --all`;
 without them they are left out, and everything else still loads. A plant's copilot question set is
@@ -281,13 +282,14 @@ class Loader:
         # Only a model whose backtest beats its target goes live (T13.01): not judged or missing, it
         # stays unbound, whatever bindings.json says.
         summary = json.loads((root / "backtests" / "summary.json").read_text())
+        # A binding's plan is its model's key unless it names one (a model that watches several modes).
         beats = {(k, s["version"]) for k, s in summary.items() if s.get("verdict") == "beats"}
         have = self.signals()
         bound = {b["name"] for b in _ok(self.api.get(self.url("/model-bindings"), headers=self.who), "bindings")}
         watching = {d["name"] for d in _ok(self.api.get(self.url("/detectors"), headers=self.who), "detectors")}
         made = warned = 0
         for b in json.loads(path.read_text()):
-            if (b["model"], b["version"]) not in beats:
+            if (b.get("plan", b["model"]), b["version"]) not in beats:
                 continue
             if any(tag not in have for tag in b["inputs"].values()):
                 continue  # its readings weren't loaded

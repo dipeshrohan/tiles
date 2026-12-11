@@ -6266,18 +6266,19 @@ test('a detector template is applied to every die-caster on a line, each with it
   await a.page.waitForSelector('#template-form [name=k][aria-invalid=true]');
   assert.equal(fake.detectorTemplates().length, 0);
   await a.page.fill('#template-form [name=k]', '3 4 5');
+  await a.page.fill('#template-form [name=unit]', 'N');
   await a.page.fill('#template-form [name=persist]', '2 3');
   await a.page.fill('#template-form [name=codes]', 'DT-SEIZURE');
   await a.page.click('#template-form button[type=submit]');
   await a.page.waitForSelector('[data-template-apply]');
   const [tpl] = fake.detectorTemplates();
   assert.deepEqual(
-    [tpl.machine_kind, tpl.measure, tpl.grid.k, tpl.grid.persist, tpl.codes, tpl.horizon_seconds],
-    ['die-caster', 'friction', [3, 4, 5], [2, 3], ['DT-SEIZURE'], 8 * 3600],
+    [tpl.machine_kind, tpl.measure, tpl.unit, tpl.grid.k, tpl.grid.persist, tpl.codes, tpl.horizon_seconds],
+    ['die-caster', 'friction', 'N', [3, 4, 5], [2, 3], ['DT-SEIZURE'], 8 * 3600],
   );
   assert.match(
     await a.page.locator('[data-templates] tbody').innerText(),
-    /dc-friction\s+die-caster\s+friction\s+6 settings/,
+    /dc-friction\s+die-caster\s+friction in N\s+6 settings/,
   );
 
   // Applied here: what was made first, each with its backtest report.

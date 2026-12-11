@@ -1,0 +1,360 @@
+{
+  "stacker-tension": {
+    "machine_kind": "stacker",
+    "measure": "tension",
+    "unit": "N",
+    "codes": [
+      "DT-STK"
+    ],
+    "machines": {
+      "ST-01": {
+        "tag": "st01.separator_tension",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "below",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 3
+      },
+      "ST-02": {
+        "tag": "st02.separator_tension",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "below",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 3
+      }
+    },
+    "stops": 6,
+    "recall": 0.16666666666666666,
+    "recall_interval": [
+      0.0301,
+      0.5635
+    ],
+    "verdict": "misses"
+  },
+  "slitter-blade": {
+    "machine_kind": "slitter",
+    "measure": "burr",
+    "unit": "\u00b5m",
+    "codes": [
+      "DT-BLD"
+    ],
+    "machines": {
+      "SL-A1": {
+        "tag": "sla1.burr_height",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 6
+      },
+      "SL-C1": {
+        "tag": "slc1.burr_height",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      }
+    },
+    "stops": 8,
+    "recall": 0.875,
+    "recall_interval": [
+      0.5291,
+      0.9776
+    ],
+    "verdict": "misses"
+  },
+  "slot-die": {
+    "machine_kind": "coater",
+    "measure": "variation",
+    "unit": "%",
+    "codes": [
+      "DT-DIE",
+      "SLOT"
+    ],
+    "machines": {
+      "CT-A1": {
+        "tag": "cta1.coating_weight_cv",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 3
+      },
+      "CT-C1": {
+        "tag": "ctc1.coating_weight_cv",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 0
+      }
+    },
+    "stops": 3,
+    "recall": 0.6666666666666666,
+    "recall_interval": [
+      0.2077,
+      0.9385
+    ],
+    "verdict": "not judged"
+  },
+  "formation-contacts": {
+    "machine_kind": "formation-rack",
+    "measure": "resistance",
+    "unit": "m\u03a9",
+    "codes": [
+      "DT-FRM"
+    ],
+    "machines": {
+      "FM-01": {
+        "tag": "fm01.contact_resistance",
+        "setting": {
+          "window": 200,
+          "k": 4.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      },
+      "FM-02": {
+        "tag": "fm02.contact_resistance",
+        "setting": {
+          "window": 200,
+          "k": 4.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      },
+      "FM-03": {
+        "tag": "fm03.contact_resistance",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 0
+      },
+      "FM-04": {
+        "tag": "fm04.contact_resistance",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 0
+      }
+    },
+    "stops": 3,
+    "recall": 0.0,
+    "recall_interval": [
+      0.0,
+      0.5615
+    ],
+    "verdict": "not judged"
+  },
+  "dryer-fan": {
+    "machine_kind": "coater",
+    "measure": "current",
+    "unit": "A",
+    "codes": [
+      "DT-DRY"
+    ],
+    "machines": {
+      "CT-A1": {
+        "tag": "cta1.dryer_fan_current",
+        "setting": {
+          "window": 200,
+          "k": 5.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      },
+      "CT-C1": {
+        "tag": "ctc1.dryer_fan_current",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 0
+      }
+    },
+    "stops": 2,
+    "recall": 0.0,
+    "recall_interval": [
+      0.0,
+      0.6576
+    ],
+    "verdict": "not judged"
+  },
+  "welding-horn": {
+    "machine_kind": "ultrasonic-welder",
+    "measure": "energy",
+    "unit": "J",
+    "codes": [
+      "DT-WLD"
+    ],
+    "machines": {
+      "UW-01": {
+        "tag": "uw01.weld_energy",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      }
+    },
+    "stops": 1,
+    "recall": 0.0,
+    "recall_interval": [
+      0.0,
+      0.7935
+    ],
+    "verdict": "not judged"
+  },
+  "calender-bearing": {
+    "machine_kind": "calender",
+    "measure": "vibration",
+    "unit": "mm/s",
+    "codes": [
+      "DT-CAL"
+    ],
+    "machines": {
+      "CL-A1": {
+        "tag": "cla1.bearing_vibration",
+        "setting": {
+          "window": 200,
+          "k": 4.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      },
+      "CL-C1": {
+        "tag": "clc1.bearing_vibration",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 0
+      }
+    },
+    "stops": 1,
+    "recall": 1.0,
+    "recall_interval": [
+      0.2065,
+      1.0
+    ],
+    "verdict": "not judged"
+  },
+  "dosing-pump": {
+    "machine_kind": "electrolyte-filler",
+    "measure": "weight",
+    "unit": "g",
+    "codes": [
+      "DT-FIL"
+    ],
+    "machines": {
+      "EF-01": {
+        "tag": "ef01.fill_weight",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "below",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      }
+    },
+    "stops": 1,
+    "recall": 0.0,
+    "recall_interval": [
+      0.0,
+      0.7935
+    ],
+    "verdict": "not judged"
+  },
+  "desiccant-wheel": {
+    "machine_kind": "dry-room",
+    "measure": "pressure",
+    "unit": "Pa",
+    "codes": [
+      "DT-DRM"
+    ],
+    "machines": {
+      "DR-01": {
+        "tag": "dh01.wheel_dp",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      }
+    },
+    "stops": 1,
+    "recall": 0.0,
+    "recall_interval": [
+      0.0,
+      0.7935
+    ],
+    "verdict": "not judged"
+  }
+}

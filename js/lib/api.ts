@@ -859,6 +859,7 @@ export interface DetectorTemplateIn {
   name: string;
   machine_kind: string;
   measure: string;
+  unit?: string | null; // the watched signal's unit; none: any (T13.02)
   grid: Partial<TemplateGrid>;
   horizon_seconds: number;
   codes: string[];

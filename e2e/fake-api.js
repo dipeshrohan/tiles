@@ -2022,6 +2022,7 @@ export function createFakeApi({
           };
           const tpl = {
             id: `tpl-${detectorTemplates.length + 1}`,
+            unit: null,
             codes: [],
             lateness_seconds: 300,
             ...b,

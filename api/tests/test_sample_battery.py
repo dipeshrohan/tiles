@@ -41,7 +41,9 @@ def test_the_committed_files_are_what_the_generator_makes(built: Built) -> None:
     kept = sorted(
         p.relative_to(DATA)
         for p in DATA.rglob("*")
-        if p.is_file() and p.parts[len(DATA.parts)] != "generated" and p.name not in ("manifest.json", "README.md")
+        if p.is_file()
+        and p.parts[len(DATA.parts)] not in ("generated", "backtests", "templates", "process-model")
+        and p.name not in ("manifest.json", "README.md")
     )
     assert made == kept, "run `uv run tiles-sample-plant generate battery` and commit data/sample-plants/battery"
     stale = [str(p) for p in made if (out / p).read_bytes() != (DATA / p).read_bytes()]

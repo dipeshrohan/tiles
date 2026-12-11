@@ -10598,6 +10598,17 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
           }
         },
         "required": [
@@ -10605,6 +10616,7 @@
           "name",
           "machine_kind",
           "measure",
+          "unit",
           "grid",
           "horizon_seconds",
           "codes",
@@ -10687,6 +10699,20 @@
             "pattern": "^[a-z0-9][a-z0-9._-]{0,39}$",
             "title": "Name",
             "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "^\\S(.*\\S)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
           }
         },
         "required": [

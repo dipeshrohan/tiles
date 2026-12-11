@@ -100,7 +100,7 @@ function appliedTable(out: TemplateApplied): string {
 }
 
 // Examples in the fields: names in the plant model, not words.
-const EXAMPLE = { name: 'dc-friction', kind: 'die-caster', measure: 'friction' }; // i18n-ok
+const EXAMPLE = { name: 'dc-friction', kind: 'die-caster', measure: 'friction', unit: 'N' }; // i18n-ok
 
 function form(): string {
   const d = draft ?? {};
@@ -116,6 +116,7 @@ function form(): string {
         ${field(t('plant.templates.name'), input({ name: 'name', value: v('name'), placeholder: EXAMPLE.name, attrs: { required: true, pattern: '[a-z0-9][a-z0-9._\\-]{0,39}', title: t('plant.templates.nameHint') } }), { hint: t('plant.templates.nameHint') })}
         ${field(t('plant.templates.kind'), input({ name: 'kind', value: v('kind'), placeholder: EXAMPLE.kind, attrs: { required: true, maxlength: '100' } }), { hint: t('plant.templates.kindHint') })}
         ${field(t('plant.templates.measure'), input({ name: 'measure', value: v('measure'), placeholder: EXAMPLE.measure, attrs: { required: true, maxlength: '100' } }), { hint: t('plant.templates.measureHint') })}
+        ${field(t('plant.templates.unit'), input({ name: 'unit', value: v('unit'), placeholder: EXAMPLE.unit, attrs: { maxlength: '40' } }), { hint: t('plant.templates.unitHint') })}
         ${field(t('plant.templates.k'), input({ name: 'k', value: v('k', '3 4 5'), attrs: { required: true } }), { hint: t('plant.templates.valuesHint') })}
         ${field(t('plant.templates.persist'), input({ name: 'persist', value: v('persist', '3'), attrs: { required: true } }))}
         ${field(t('plant.templates.window'), input({ name: 'window', value: v('window', '200'), attrs: { required: true } }))}
@@ -144,7 +145,7 @@ export function templatesCard(ctx: Context, place: string): string {
       (tpl) => `<tr data-key="${esc(tpl.id)}">
         <td>${esc(tpl.name)}</td>
         <td>${esc(tpl.machine_kind)}</td>
-        <td>${esc(tpl.measure)}</td>
+        <td>${esc(tpl.unit ? t('plant.templates.measureUnit', { measure: tpl.measure, unit: tpl.unit }) : tpl.measure)}</td>
         <td class="small">${esc(t('plant.templates.tries', { count: combinations(tpl.grid), k: valuesText(tpl.grid.k) }))}</td>
         ${
           edit
@@ -183,7 +184,10 @@ export function bindTemplates(root: ParentNode, ctx: Context, place: string, cha
     const data = new FormData(f);
     const text = (name: string): string => String(data.get(name) ?? '').trim();
     draft = Object.fromEntries(
-      ['name', 'kind', 'measure', 'k', 'persist', 'window', 'direction', 'horizon', 'codes'].map((n) => [n, text(n)]),
+      ['name', 'kind', 'measure', 'unit', 'k', 'persist', 'window', 'direction', 'horizon', 'codes'].map((n) => [
+        n,
+        text(n),
+      ]),
     );
     const k = parseValues(draft.k ?? '');
     const persist = parseValues(draft.persist ?? '', true);
@@ -205,6 +209,7 @@ export function bindTemplates(root: ParentNode, ctx: Context, place: string, cha
         name: draft.name ?? '',
         machine_kind: draft.kind ?? '',
         measure: draft.measure ?? '',
+        ...(draft.unit ? { unit: draft.unit } : {}),
         grid: { k, persist, window, direction: [direction] },
         horizon_seconds: Number(draft.horizon) * 3600,
         codes: (draft.codes ?? '')

@@ -18,6 +18,7 @@ year, against 2,540 soldering, the next), and porosity is what the X-ray measure
 - [Target and result](#target-and-result)
 - [In the registry](#in-the-registry)
 - [Fitting it again](#fitting-it-again)
+- [Battery and graphene](#battery-and-graphene)
 
 ## The data
 
@@ -98,3 +99,32 @@ exits with 1 if the model misses its target. The plant's test (`tests/test_sampl
 CI's Sample plants job) checks the files are current and the target met, and
 `tests/test_process_model.py` that the registry's model carries `fit.json`'s numbers and that the fit
 recovers a known model.
+
+## Battery and graphene
+
+T13.02 ([#475](https://github.com/dipeshrohan/tiles/issues/475)) fits each plant's main quality driver
+the same way (`api/src/tiles_api/sample_plant/process_fit.py`, shared with the porosity fit above):
+terms the plant's SOPs name, levels chosen from a grid on the fitting half, October to March, judged on
+April to September against a target set before the fit. The target follows the porosity's: a mean
+absolute error of at most a third of the width of the next grade's band, a root mean square error of
+at most half of it. Every result is simulated, on the sample plants, and says so.
+
+**Battery: the cells' self-discharge** (`tiles-sample-plant fit battery`,
+[report](../data/sample-plants/battery/process-model/report.md)). Self-discharge fails (EOL-K) are the
+plant's largest scrap ([baseline.md](../data/sample-plants/battery/baseline.md)). The K-value of each
+cell tested at the end of the line (the cell tables' genealogy) is fitted on the burrs of its cathode and
+anode rolls above a level (SOP-EL-04), its overhang above a level (SOP-AS-01) and its electrodes'
+moisture (SOP-DR-01). The target, from SOP-QA-01's grade B band of 0.20 to 0.25 mV a day: a mean absolute
+error of at most 0.016 and a root mean square error of at most 0.025 mV a day.
+
+| Cells | Mean absolute error | Root mean square error | R² |
+| --- | --: | --: | --: |
+| October to March (fitted on, 344,382) | 0.0334 | 0.1715 | 0.025 |
+| April to September (held out, 322,276) | 0.0319 | 0.1634 | 0.017 |
+
+It **misses its target**. The burr and overhang terms are there (0.074 and 0.066 mV a day per µm above
+10 µm), but most cells' K-values sit close together while a few cells with a micro-short read up to
+3 mV a day: those few make the error, and a sum of terms predicts the mean, not which cell shorts. So
+`cell-self-discharge` is not registered, and no recommendation sweeps it: a sweep over a model that
+misses its error would recommend settings on noise. A model of the chance of a short, rather than of
+the K-value, is the next step; it is not part of T13.02.

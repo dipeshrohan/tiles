@@ -1,8 +1,9 @@
 """Sample plants: a year of a made-up plant in each of four industries, complete as a partner would
 hand it over (data/sample-plants/README.md). `tiles-sample-plant generate <plant>` writes a plant's
 files; `tiles-sample-plant load <plant>` loads them into a Tiles site through the API;
-`tiles-sample-plant backtest die-casting` backtests the failure-mode models on its year (T8.02);
-`tiles-sample-plant fit die-casting` fits the process model to its X-ray table (T11.01).
+`tiles-sample-plant backtest <plant>` backtests its failure-mode models on its year (T8.02, T13.02);
+`tiles-sample-plant templates <plant>` applies its detector templates to its year (T7.02, T13.02);
+`tiles-sample-plant fit <plant>` fits its process model to its history (T11.01, T13.02).
 """
 
 import argparse
@@ -18,6 +19,18 @@ PLANTS = {
     "graphene": "tiles_api.sample_plant.graphene",
     "biologics": "tiles_api.sample_plant.biologics",
 }
+
+
+# The plants with failure-mode backtests (`<plant>/failure_backtest.py`) and process fits
+# (`<plant>/process_fit.py`); biologics has neither (its process parameters are under change control, T17.11).
+BACKTESTED = ["die-casting", "battery"]
+FITTED = ["die-casting", "battery"]
+# The plants whose failure-mode plans are re-run as detector templates too (T13.02).
+TEMPLATED = ["battery"]
+
+
+def module(name: str, part: str) -> ModuleType:
+    return importlib.import_module(f"{PLANTS[name]}.{part}")
 
 
 def plant(name: str) -> ModuleType:
@@ -46,21 +59,32 @@ def main(argv: list[str] | None = None) -> None:
     ld.add_argument("--shift-to-now", action="store_true", help="move the year on by whole weeks to end last week")
     ld.add_argument("--no-readings", action="store_true", help="leave out the large files")
     bt = sub.add_parser("backtest", help="backtest a plant's failure-mode models on its year")
-    bt.add_argument("plant", choices=["die-casting"], help="which plant")
+    bt.add_argument("plant", choices=BACKTESTED, help="which plant")
+    tp = sub.add_parser("templates", help="apply a plant's detector templates to its year and judge them")
+    tp.add_argument("plant", choices=TEMPLATED, help="which plant")
     ft = sub.add_parser("fit", help="fit a plant's process model to its history and judge it on held-out shots")
-    ft.add_argument("plant", choices=["die-casting"], help="which plant")
+    ft.add_argument("plant", choices=FITTED, help="which plant")
     args = parser.parse_args(argv)
-    if args.command == "fit":
-        from tiles_api.sample_plant.die_casting import process_fit
+    if args.command == "templates":
+        from tiles_api.sample_plant import templates
 
-        fitted = process_fit.fit(process_fit.shots())
-        process_fit.write(DATA / args.plant, fitted)
-        print(f"die-porosity: {'meets' if fitted.passed else 'MISSES'} its target on held-out shots")
+        plans = module(args.plant, "failure_backtest")
+        applied = templates.run(plans.PLANS, plans.readings, DATA / args.plant)
+        templates.write(DATA / args.plant, templates.files(applied, plans.SITE.data))
+        for a in applied:
+            print(f"{a.template.name}: {templates.verdict(a)}")
+        sys.exit(0)
+    if args.command == "fit":
+        fitting = module(args.plant, "process_fit")
+        fitted = fitting.run()
+        fitting.write(DATA / args.plant, fitted)
+        verdict = "meets" if fitted.passed else "MISSES"
+        print(f"{fitting.NAME}: {verdict} its target on held-out {fitting.RECORDS}")
         sys.exit(0 if fitted.passed else 1)
     if args.command == "backtest":
-        from tiles_api.sample_plant.die_casting import failure_backtest
+        from tiles_api.sample_plant import failure_backtest
 
-        results = failure_backtest.all_results(DATA / args.plant)
+        results = module(args.plant, "failure_backtest").all_results(DATA / args.plant)
         failure_backtest.write(DATA / args.plant, results)
         for r in results:
             print(f"{r.plan.key}: {failure_backtest.RESULT[r.verdict].replace('misses', 'MISSES')}")
