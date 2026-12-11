@@ -44,7 +44,7 @@ The real-partner tasks stay open: nothing in this plan marks one done. Where a m
 
 Each finding was checked against the plant's own files before it went into this plan: `mes/stops.csv`, `plant/costs.csv`, `baseline.md`, the READMEs and, for die casting, `backtests/`. Nothing here is taken from `ground-truth/`, which no partner holds.
 
-- **Few events, and stops nothing foretells.** The stops a model targets are few. Die casting's backtests on Line 2 (DC-01 to DC-04) had 11 hydraulic stops (10 warned), 6 die-cooling stops and 4 furnace stops in the year ([accumulator](../data/sample-plants/die-casting/backtests/accumulator-charge.md), [die cooling](../data/sample-plants/die-casting/backtests/die-cooling.md), [furnace](../data/sample-plants/die-casting/backtests/furnace-heater.md)). In the MES, graphene has 8 DT-VAC, 4 DT-HTR and 2 DT-PMP stops, biologics 1 to 3 for most of its mode codes, and battery 1 to 10 for its mode-specific codes. Most stop cost has no model: on die-casting Line 2, unplanned stops cost 3,432,513 EUR in the year (hours at `plant/costs.csv`'s downtime rate per cell, matching the 3.43 M of [baseline.md](../data/sample-plants/die-casting/baseline.md)), and DT-ROB, DT-ELE, DT-OTH, DT-TRM and DT-SEN are 2,643,742 EUR of it (77.0%, 1,434 of 1,635 stops); the README's section on what happened, which describes the simulator and is context here, not evidence a partner holds, says nothing foretells them ([README](../data/sample-plants/die-casting/README.md#what-happened-the-ground-truth)). In counts, not cost: battery has 1,441 of 1,479 unplanned stop rows in DT-OTH, DT-ROB, DT-ELE, DT-VIS and DT-WEB; graphene 368 of 540 unplanned stop hours (about two thirds) in DT-FOL, DT-ELE, DT-OTH, DT-WEB, DT-GAS, DT-VIS and DT-LAM; biologics 130 of 173 unplanned stops in DT-CTL, DT-OTH and DT-JAM.
+- **Few events, and stops nothing foretells.** The stops a model targets are few. Die casting's backtests on Line 2 (DC-01 to DC-04) had 11 hydraulic stops (10 warned), 6 die-cooling stops and 4 furnace stops in the year ([accumulator](../data/sample-plants/die-casting/backtests/accumulator-charge.md), [die cooling](../data/sample-plants/die-casting/backtests/die-cooling.md), [furnace](../data/sample-plants/die-casting/backtests/furnace-heater.md)). In the MES, graphene has 8 DT-VAC, 4 DT-HTR and 2 DT-PMP stops, biologics 1 to 3 for most of its mode codes, and battery 1 to 10 for its mode-specific codes. Most stop cost has no model: on die-casting Line 2, unplanned stops cost 3,432,513 EUR in the year (hours at `plant/costs.csv`'s downtime rate per cell, matching the 3.43 M of [baseline.md](../data/sample-plants/die-casting/baseline.md)), and DT-ROB, DT-ELE, DT-OTH, DT-TRM and DT-SEN are 2,643,742 EUR of it (77.0%, 1,434 of 1,635 stops); the README's section on what happened, which describes the simulator and is context here, not evidence a partner holds, says nothing foretells them ([README](../data/sample-plants/die-casting/README.md#what-happened-the-ground-truth)). In counts, not cost: battery has 1,441 of 1,479 unplanned stop rows in DT-OTH, DT-ROB, DT-ELE, DT-VIS and DT-WEB; graphene 338 of 540 unplanned stop hours (63%) in DT-FOL, DT-ELE, DT-OTH, DT-WEB, DT-GAS and DT-VIS, the codes its SOPs give no signal or limit for (its SOPs do for DT-HTR, DT-VAC, DT-PMP, DT-EPL, DT-LAM, DT-MFC and DT-ETC: SOP-CVD-01 to 03, SOP-EP-01, SOP-TR-01 and SOP-TR-02); biologics 130 of 173 unplanned stops in DT-CTL, DT-OTH and DT-JAM. The reach of the models is small: on die-casting Line 2 the three modelled modes (hydraulics, die cooling, furnace) are 243,157 EUR, 7% of the 3.43 M, and the seven modes with a signal (those and plunger, spray, vacuum) about 391,000 EUR, 11%. **"Other" hides cost:** DT-OTH is 220 of graphene's 589 unplanned stops and 511,663 EUR on die-casting Line 2.
 - **Scrap is logged where it is found.** Battery's EOL-K (134,376 EUR) is booked on the end-of-line tester; graphene's QC-RS (127,680 GBP) on inspection ([battery](../data/sample-plants/battery/baseline.md), [graphene](../data/sample-plants/graphene/baseline.md)). Warning performance matches warnings to events by asset, so a warning on the machine that caused the scrap never meets it.
 - **Warm-up scrap follows long stops.** Die casting's SOP-DC-01 books warm-up shots (code WU) after any stop over 30 minutes: 20,247 shots, 436,620 EUR in the year, 352,700 EUR of it on Line 2 (DC-01 to DC-04), by `mes/scrap.csv` and `plant/costs.csv`.
 - **A regulated line.** Biologics asks that Tiles is never part of a GMP decision (no lot released or rejected on its output), and that approvals and exports carry an audit trail, signatures and change control. The repository has no GxP mapping today (no mention in `docs/`).
@@ -53,7 +53,7 @@ Each finding was checked against the plant's own files before it went into this 
 - **No genealogy anywhere.** Battery, graphene and biologics keep each cell's, roll's or vial's upstream batch, coil, run or lot in their MES tables; Tiles reads none of it. Die casting has none.
 - **Each plant's own gaps** (a drifting sensor, a wrong unit, a historian outage, a clock offset, booking errors) are in its README's Known gaps and feed T13.04; this plan points to them and does not list them.
 
-Not taken from the reviews: that the other plants' stops lack a predicting signal. Only die casting's README says so; for the rest it is a hypothesis each model's backtest tests, judged by T13.01's rule.
+Not taken from the reviews: that every plant's remaining stops lack a predicting signal. Die casting's README says so and graphene's SOPs show it for the six codes above; for battery and biologics it is a hypothesis each model's backtest tests, judged by T13.01's rule.
 
 ## Principles
 
@@ -84,14 +84,14 @@ Not taken from the reviews: that the other plants' stops lack a predicting signa
 - **Sparse sources:** lab results per run or lot (graphene's Raman and probe, battery's peel and weld pull, biologics' release tests) in the quality check without being read as gaps.
 - **A second line, on the same site and deployment:** chosen with the [assessment's scoring](pilot/assessment.md#choosing-the-pilot-problem), onboarded with the wizard with each step timed, its detector templates and model bindings applied and backtested. The partners' first picks are below, each to be scored again in T14.05.
 
-| Plant | Second line | First candidates (partner's reading) |
-| --- | --- | --- |
-| Die casting | None clean | Melting (MF-01) scores best and is thin |
-| Battery | Assembly line | Welder UW-01, filler EF-01 |
-| Graphene | Transfer cleanroom | TL-01, TL-02, IN-01 |
-| Biologics | Fill-finish | Lyophiliser LY-01, filler FL-01 |
+| Plant | Pilot line (partner's reading) | Second line | First candidates (partner's reading) |
+| --- | --- | --- | --- |
+| Die casting | Line 2 (DC-01 to DC-04) | None clean | Melting (MF-01) scores best, 35 of 65, and is thin; its ownership is open |
+| Battery | The anode line (CT-A1) | Assembly line | Welder UW-01, filler EF-01 |
+| Graphene | The CVD hall | Transfer cleanroom | TL-01, TL-02, IN-01 |
+| Biologics | The bioreactor seals (BR-01 to BR-04) | Fill-finish | Lyophiliser LY-01, filler FL-01 |
 
-The scores are the partners' own, out of 65 (the assessment's weights sum to 13, times 5), and are not re-scored here.
+The scores are the partners' own, out of 65 (the assessment's weights sum to 13, times 5), and are not re-scored here. The pilot lines are the partners' own readings, not recorded elsewhere. **Die casting has no clean second line:** if T14.05 finds none, T14.06 to T14.08 do not apply to it, and the plan says so.
 
 **Gate:** Month 13's imports. **Done when:** genealogy for the three plants that have it is imported and queried, every machine on a chosen second line has its signals mapped and a tuned detector, its coverage map shows no unexplained gaps, and the onboarding times are recorded.
 
@@ -150,11 +150,11 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 ### Month 13
 
 - `T13.01` **A rule for judging a model on few events:** the minimum events (pooled across machines of one kind) before "beats its target" can be said, an interval on the result, and "not judged" when there are fewer, written into the backtest report and the [model-author guide](guides/model-author.md) · PM+ML · 1d
-- `T13.02` **Re-run on the sample plants:** detector templates (T7.02), the failure-mode backtests (T8.02–T8.04), the process model's fit (T11.01) and the recommendations' sweeps (T11.02) on the battery, graphene and biologics baseline years, each report beside the die-casting one and marked simulated · ML · 5d · T13.01
+- `T13.02` **Re-run on the sample plants:** detector templates (T7.02), the failure-mode backtests (T8.02–T8.04), the process model's fit (T11.01) and the recommendations' sweeps (T11.02) on the battery and graphene baseline years (not biologics: its process parameters are under change control, T17.11), templates keyed on measure, unit and machine kind, each report beside the die-casting one and marked simulated · ML · 5d · T13.01
 - `T13.03` **Stand-in audit:** T2.11, T6.06, T8.01, T8.05 and T11.01 checked on the other three plants; TASKS.md says which held on the die-casting plant only · PM+ML · 2d · T13.02
-- `T13.04` **Data quality on each plant's signals:** the quality reports at week 1 and week 4, and each gap fixed at source or recorded as known (the [known gaps](../data/sample-plants/battery/README.md#known-gaps) of each README are the check) · BE+FDE · 2d
-- `T13.05` **Modbus TCP connector in the edge agent:** read-only (read holding and input registers only), an extra like the other protocol libraries, registers mapped to tags in the config, tested against a simulator; `docs/hybrid.md` and the data-landscape map updated; the library at least two weeks old · BE · 5d
-- `T13.06` **CMMS work-order import:** the work-orders CSV (`cmms/work-orders.csv` in each plant) read in the browser and sent in batches like readings, kept per site with asset, component, code, type and times; it must not read the `episode` column (Data 1 is removing it from the files; this task does not depend on that) · BE+FE · 5d
+- `T13.04` **Data quality on each plant's signals:** the quality reports at week 1 and week 4, and each gap fixed at source or recorded as known (the [known gaps](../data/sample-plants/battery/README.md#known-gaps) of each README are the check), and a check on the reason codes: the share of "Other" and its comment text · BE+FDE · 3d
+- `T13.05` **Modbus TCP connector in the edge agent:** read-only (read holding and input registers only), an extra like the other protocol libraries, registers mapped to tags in the config, tested against a simulator; `docs/hybrid.md` and the data-landscape map updated; the library at least two weeks old; it does not wait for a partner's export · BE · 5d
+- `T13.06` **CMMS work-order import:** the work-orders CSV (`cmms/work-orders.csv` in each plant) read in the browser and sent in batches like readings, kept per site with asset, component, code, type, times, parts and labour hours (T16.04 needs the component); it must not read the `episode` column (Data 1 is removing it from the files; this task does not depend on that) · BE+FE · 5d
 - `T13.07` **Deviations and CAPAs import** (biologics' `qms/deviations.csv`, `qms/capa.csv`): kept per site, linked to lot and asset · BE · 3d
 - `T13.08` **CI on a schedule:** a weekly run of the full CI on `main`, the runner named in every job instead of `ubuntu-latest`, and a failure that reaches an owner · TL · 1d
 - `T13.09` **Dependency rules written down:** the two-week age as Dependabot's `cooldown`, VM-1's deadlines (critical 7 days, high 30) in CONTRIBUTING, and an owner for the Dependabot queue each month · TL · 1d
@@ -164,10 +164,10 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 - `T14.01` **Genealogy design (an ADR):** how a lot, batch, run, roll, cell or vial and its upstream are kept, imported and queried, and how it differs from the ontology's nodes · TL+BE · 2d · T13.06
 - `T14.02` **Genealogy store and import:** from battery's `mes/coils.csv` and `rolls.csv` and cell tables, graphene's `mes/runs.csv` and `rolls.csv`, and biologics' `batch-records/` (batch records are imported here, not as readings) · BE · 6d · T14.01
 - `T14.03` **Genealogy in the correlation finder:** upstream batch, coil, run or lot as columns · ML+BE · 4d · T14.02
-- `T14.04` **Sparse sources in the quality check:** lab results per run or lot are a source with its own rate, not gaps; the quality report says so · BE · 3d · T14.02
-- `T14.05` **Choose a second line per plant,** scored as the assessment scores pilot problems; die casting may have none, and the plan says so then · PM+TL · 1d
+- `T14.04` **Sparse sources in the quality check:** lab results per run or lot are a source with its own rate, not gaps; the quality report says so; and a detector rule for inputs with one reading per batch, cycle or vial (biologics' cex_asymmetry, ly01.leak_rate and fl01.fill_weight) · BE · 4d · T14.02
+- `T14.05` **Choose a second line per plant,** scored as the assessment scores pilot problems; die casting may have none, and T14.06 to T14.08 then do not apply to it · PM+TL · 1d
 - `T14.06` **Onboard it with the wizard,** each step timed; under one day per machine · FDE+FE · 5d · T14.05
-- `T14.07` **Templates across lines:** detector templates and model bindings applied to the second line, each backtested on its own history (battery's die and dryer templates on the anode line, as the cathode line has no such stops) · BE+ML · 3d · T14.06
+- `T14.07` **Templates across lines:** detector templates and model bindings applied to the second line, each backtested on its own history (battery's second line is assembly, the welder UW-01 and filler EF-01, which needs new templates, not the coater's); templates are keyed on measure, unit and machine kind, since biologics' "leak rate" is mL/h on a seal and µbar·L/s on the lyophiliser · BE+ML · 3d · T14.06
 - `T14.08` **Onboarding fixes:** the three slowest steps of T14.06's timing made faster · FE+BE · 3d · T14.06
 
 ### Month 15
@@ -177,20 +177,20 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 - `T15.03` **Model 2** · ML · 5d · T15.01
 - `T15.04` **Model 3** · ML · 5d · T15.01
 - `T15.05` **Its copilot questions in the evaluation,** passing the gate · BE · 2d · T15.01
-- `T15.06` **Graphene process fit without the drift window** (12 January to 6 February 2026 on CVD-02), its lead times in working hours, and the gap recorded in the report · ML · 3d · T15.01
+- `T15.06` **Graphene process fit without the drift window** (12 January to 6 February 2026 on CVD-02), its lead times in working hours, and the gap recorded in the report; the methane controller's drift, which reads its 30 sccm set point (SOP-CVD-03, the README's known gaps), is found by transmittance and Raman; a scrubber trip booked as five stop rows (SC-01 and CVD-01 to CVD-04) is counted once, as [baseline.md](../data/sample-plants/graphene/baseline.md) costs it, and the runs it aborted (CVD-ABT, 7 runs, 18,200 GBP) are counted against the scrubber · ML · 4d · T15.01
 
 ### Month 16
 
-- `T16.01` **Catches from planned work:** a warning followed within its lead time by planned work on the same asset or component (die cleaning, blade change, turnaround check, pre-use test, a condition-based work order) counts as a catch, using T13.06's work orders; Warning performance and the ROI report show them apart from stops that happened · BE+ML · 4d · T13.06
-- `T16.02` **Rates per plant:** per working day (shutdowns and weekends left out), per 1,000 parts, per production hour or per batch, chosen per site and kept in the report's digest · BE · 3d
-- `T16.03` **Scrap by origin:** scrap booked where it is found is attributed through genealogy to the machine that started it, and Warning performance and the ROI report score warnings there · BE+ML · 4d · T14.02
+- `T16.01` **Catches from planned work:** a catch counts only when the warning came first and the planned work that followed changed a part or was condition-based; a routine job inside the lead time is not a catch by itself. Condition-based orders are few (battery 3 against 530 preventive, graphene 4, biologics 1, die casting 34, besides PL-TIP and PL-DIE), and the preventive orders of battery, graphene and biologics have no component, so where it is missing the match is the asset plus the SOP's scheduled check. The planned work's own downtime hours and parts are netted off the saving. SOP finds (a turnaround check, a pre-use test) are in the baseline year too, so only work the warning brought forward counts. Warning performance and the ROI report show catches apart from stops that happened, using T13.06's work orders · BE+ML · 5d · T13.06
+- `T16.02` **Rates per plant:** per working day (shutdowns and weekends left out), per 1,000 parts, per production hour or per batch, chosen per site and kept in the report's digest; a working day comes from the plant's shift calendar (`calendar/shifts.csv`; die casting's night shift starts at 22:00 the evening before), production hours from `mes/production.csv`'s `shift_minutes` where it has them (die casting only), and the baseline notes when a plant's rules changed (biologics' CAPA-26-003, -006 and -007 changed thresholds in 2026, `qms/capa.csv`) · BE · 3d
+- `T16.03` **Scrap by origin:** scrap booked where it is found is associated through genealogy with the machine upstream, and Warning performance and the ROI report score warnings there; genealogy gives an association, not a cause per unit, so the report says "associated with" until an owner writes the rule that assigns a cause · BE+ML · 4d · T14.02
 - `T16.04` **Repeat failures per component** from the CMMS import, for the stops no signal predicts (die casting's electrical, robot and trim-press faults) · BE+FE · 3d · T13.06
 - `T16.05` **Scrap by cause** as a line in ROI report v2 · BE · 2d · T16.03
 - `T16.06` **Lead times in working hours** where a plant's calendar has gaps (graphene's 14-hour runs before Saturday 06:00, biologics' shutdown) · BE · 2d
-- `T16.07` **Die-casting pilot period:** the generator extended past September 2026, with warm-up scrap after stops and its planned work · ML · 3d · T16.01
-- `T16.08` **Battery pilot period** · ML · 4d · T16.01
-- `T16.09` **Graphene pilot period** · ML · 4d · T16.01
-- `T16.10` **Biologics pilot period** · ML · 4d · T16.01
+- `T16.07` **Die-casting pilot period:** the generator extended past September 2026, covering the same months as the baseline (the summer oil-cooler trouble comes again), with warm-up scrap after stops, its planned work and the stops nothing foretells in their baseline share; the generator's assumed warning response is on the report's first line and beside every figure quoted from it, and costs are controlling's 2026 rates (`plant/costs.csv`), which the report says · ML · 3d · T16.01
+- `T16.08` **Battery pilot period** (as T16.07) · ML · 4d · T16.01
+- `T16.09` **Graphene pilot period** (as T16.07) · ML · 4d · T16.01
+- `T16.10` **Biologics pilot period** (as T16.07) · ML · 4d · T16.01
 
 ### Month 17
 
@@ -208,12 +208,12 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 
 ### Month 18
 
-- `T18.01` **An ROI report per line,** on each plant's generated pilot period against its own baseline, in the plant's rate, each marked simulated · PM+ML · 4d · T16.01–T16.10, T14.07
-- `T18.02` **Simulated sign-off** by the four sessions on their reports, marked as such, and the case for a real customer · PM+TL · 1d · T18.01
+- `T18.01` **An ROI report per line,** on each plant's generated pilot period against its own baseline, in the plant's rate, each marked simulated, with the assumed warning response on its first line and how much of the stop cost the models can reach (die casting: about 7% for the three modelled modes) · PM+ML · 4d · T16.01–T16.10, T14.07
+- `T18.02` **Simulated sign-off** by the four sessions on their reports, marked as such, and the case for a real customer; a biologics report is also read by its QA (the partner's proposal) · PM+TL · 1d · T18.01
 - `T18.03` **Release v1.2** by the Release workflow · TL · 1d
 - `T18.04` **Retrospective** and the next plan · PM+TL · 1d · T18.02
 
-**Totals:** 48 tasks, about 140 engineer-days of build work (Month 13: 25, 14: 27, 15: 21, 16: 33, 17: 27, 18: 7), before review, the auditor's and vendor's time, and overruns. The first draft had 30 tasks and 77 days.
+**Totals:** 48 tasks, about 144 engineer-days of build work (Month 13: 26, 14: 28, 15: 22, 16: 34, 17: 27, 18: 7), before review, the auditor's and vendor's time, and overruns. The first draft had 30 tasks and 77 days.
 
 ## Risks
 
