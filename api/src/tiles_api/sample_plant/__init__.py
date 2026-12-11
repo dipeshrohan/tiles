@@ -3,7 +3,9 @@ hand it over (data/sample-plants/README.md). `tiles-sample-plant generate <plant
 files; `tiles-sample-plant load <plant>` loads them into a Tiles site through the API;
 `tiles-sample-plant backtest <plant>` backtests its failure-mode models on its year (T8.02, T13.02);
 `tiles-sample-plant templates <plant>` applies its detector templates to its year (T7.02, T13.02);
-`tiles-sample-plant fit <plant>` fits its process model to its history (T11.01, T13.02).
+`tiles-sample-plant fit <plant>` fits its process model to its history (T11.01, T13.02);
+`tiles-sample-plant demo <plant>` sets up the demo site and loads the plant into it once (the
+Compose stack's demo profile).
 """
 
 import argparse
@@ -64,7 +66,14 @@ def main(argv: list[str] | None = None) -> None:
     tp.add_argument("plant", choices=TEMPLATED, help="which plant")
     ft = sub.add_parser("fit", help="fit a plant's process model to its history and judge it on held-out shots")
     ft.add_argument("plant", choices=FITTED, help="which plant")
+    from tiles_api.sample_plant import demo
+
+    demo.parser(sub)
     args = parser.parse_args(argv)
+    if args.command == "demo":
+        args.root = args.root or DATA / args.plant
+        demo.main(args)
+        return
     if args.command == "templates":
         from tiles_api.sample_plant import templates
 

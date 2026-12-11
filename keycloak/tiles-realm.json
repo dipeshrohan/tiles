@@ -73,6 +73,7 @@
   ],
   "users": [
     {
+      "id": "7c0e5f0a-6f2b-4d6e-9a51-2d3c8b1e0001",
       "username": "demo",
       "email": "demo@example.com",
       "emailVerified": true,
@@ -89,6 +90,7 @@
       "realmRoles": ["tiles-engineer", "default-roles-tiles"]
     },
     {
+      "id": "7c0e5f0a-6f2b-4d6e-9a51-2d3c8b1e0002",
       "username": "admin",
       "email": "admin@example.com",
       "emailVerified": true,
@@ -105,6 +107,7 @@
       "realmRoles": ["tiles-admin", "default-roles-tiles"]
     },
     {
+      "id": "7c0e5f0a-6f2b-4d6e-9a51-2d3c8b1e0003",
       "username": "viewer",
       "email": "viewer@example.com",
       "emailVerified": true,

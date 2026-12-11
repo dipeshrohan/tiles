@@ -15,6 +15,9 @@ without them they are left out, and everything else still loads. A plant's copil
 asked with `tiles-evaluate --cases data/sample-plants/<plant>/copilot/questions.csv --site …
 --as …` once the plant is loaded without a time shift.
 
+`since` (the demo's last three months, `months_before`) leaves out the historian's readings, shot
+curves and batch-table rows from before it; events, planned stops and documents still load whole.
+
 `--shift-to-now` moves every time on by whole weeks, so that the year ends in the week before
 today: the copilot's and the pages' default windows ("the last 30 days") then find it. Weekdays
 and shifts stay as they were, but the question set's dates no longer hold.
@@ -130,6 +133,40 @@ def shift_to_now(now: datetime, end: datetime) -> timedelta:
 def _plant(root: Path) -> str:
     """The plant's name, as its manifest gives it."""
     return str(json.loads((root / "manifest.json").read_text())["plant"])
+
+
+def months_before(end: datetime, months: int) -> datetime:
+    """The first day of the month `months` calendar months before `end`'s, at `end`'s time and UTC
+    offset (a manifest's `to` is a month's start)."""
+    month = end.year * 12 + end.month - 1 - months
+    return end.replace(year=month // 12, month=month % 12 + 1, day=1)
+
+
+def _when(text: str) -> datetime:
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def since_filter(since: datetime | None) -> Callable[[str, str], bool] | None:
+    """`historian_readings`' `keep` for readings from `since` on (None: all of them)."""
+    return None if since is None else (lambda _tag, at: _when(at) >= since)
+
+
+def table_rows(root: Path, since: datetime | None = None) -> Iterator[tuple[str, str, list[dict[str, Any]]]]:
+    """Each batch table the manifest names (`tables`: file, name, description, text columns) whose
+    file was generated, with its rows (from `since` on, by their `time`; a table left with none is
+    left out): name, description, rows."""
+    for path, t in json.loads((root / "manifest.json").read_text()).get("tables", {}).items():
+        if not (root / path).exists():
+            continue
+        text = set(t["text"])
+        with gzip.open(root / path, "rt", encoding="utf-8") as f:
+            rows = [
+                {k: (v if k in text else float(v)) for k, v in r.items()}
+                for r in csv.DictReader(f)
+                if since is None or "time" not in r or _when(r["time"]) >= since
+            ]
+        if rows:
+            yield t["name"], t["description"], rows
 
 
 def planned_codes(root: Path) -> list[str]:
@@ -406,17 +443,11 @@ class Loader:
             )
         self.say(f"{name}: {len(rows):,} rows")
 
-    def tables(self, root: Path) -> int:
-        """The batch tables the manifest names (`tables`: file, name, description, text columns)
-        whose files were generated."""
+    def tables(self, root: Path, since: datetime | None = None) -> int:
+        """The batch tables of `table_rows`."""
         n = 0
-        for path, t in json.loads((root / "manifest.json").read_text()).get("tables", {}).items():
-            if not (root / path).exists():
-                continue
-            text = set(t["text"])
-            with gzip.open(root / path, "rt", encoding="utf-8") as f:
-                rows = [{k: (v if k in text else float(v)) for k, v in r.items()} for r in csv.DictReader(f)]
-            self.dataset(t["name"], t["description"], rows)
+        for name, description, rows in table_rows(root, since):
+            self.dataset(name, description, rows)
             n += 1
         return n
 
@@ -429,13 +460,15 @@ def load(
     *,
     shift: timedelta = timedelta(0),
     readings: bool = True,
+    since: datetime | None = None,
     say: Callable[[str], None] = print,
 ) -> None:
-    """Loads everything there is under `root` into the site."""
+    """Loads everything there is under `root` into the site (readings and batch-table rows from
+    `since` on, in the plant's own time, before any shift)."""
     ld = Loader(api, site, who, shift, say)
     ld.ontology(root)
     if readings and (root / "generated" / "historian").exists():
-        ld.readings("historian export (sample plant)", historian_readings(root))
+        ld.readings("historian export (sample plant)", historian_readings(root, since_filter(since)))
     ld.readings("MES stops and scrap (sample plant)", event_readings(root))
     ld.catalogue(root)
     if readings:
@@ -443,7 +476,7 @@ def load(
     ld.planned(root)
     ld.documents(root)
     if readings:
-        ld.tables(root)
+        ld.tables(root, since)
 
 
 def main(args: Any) -> None:
@@ -468,7 +501,10 @@ __all__ = [
     "event_readings",
     "historian_readings",
     "load",
+    "months_before",
     "planned_codes",
     "shift_to_now",
+    "since_filter",
+    "table_rows",
     "year_end",
 ]

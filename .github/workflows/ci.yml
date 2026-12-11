@@ -861,3 +861,36 @@ jobs:
       - name: Tear down
         if: always()
         run: docker compose down -v
+
+  demo:
+    name: Demo stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/docker-hub-mirror
+        with:
+          images: >-
+            python:3.13-slim
+            node:22-alpine
+            timescale/timescaledb:2.30.2-pg17
+            redis:7-alpine
+      - name: Start the demo (the README's one command)
+        run: docker compose --profile demo up --build --wait --wait-timeout 2700
+      - name: The demo site through the API
+        run: bash scripts/demo-check.sh
+      - name: Run again, without deleting the data, and nothing is loaded twice
+        run: |
+          count() { docker compose exec -T db psql -U tiles -d tiles -tAc "SELECT count(*) FROM imports"; }
+          before=$(count)
+          docker compose --profile demo down
+          docker compose --profile demo up --wait --wait-timeout 600
+          docker compose logs demo | tee /dev/stderr | grep -q 'The plant is loaded already'
+          test "$(count)" = "$before"
+          bash scripts/demo-check.sh
+      - name: Logs on failure
+        if: failure()
+        run: docker compose --profile demo logs
+      - name: Tear down
+        if: always()
+        run: docker compose --profile demo down -v
