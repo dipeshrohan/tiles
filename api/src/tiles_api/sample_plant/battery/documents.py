@@ -7,7 +7,7 @@ from pathlib import Path
 
 from tiles_api.sample_plant.battery import simulate as sim
 from tiles_api.sample_plant.battery.plant import BY_ASSET, CODES, MACHINES, PART_COSTS, ZONE
-from tiles_api.sample_plant.common import Stats, Stop
+from tiles_api.sample_plant.common import Level, Stats, Stop, run_up, worked_hours
 
 SOPS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "SOP-EL-01": (
@@ -246,6 +246,15 @@ ACTIONS = {
     "horn": "inspect the horn above 850 J (SOP-AS-02).",
     "pump": "rebuild the pump when the fill weight spreads (SOP-AS-03).",
     "contacts": "service the probes above 6 mΩ (SOP-FA-01).",
+}  # The level each action states, for the report's account of the run-up.
+LEVELS = {
+    "die-lip": Level(2.0, True, "2.0 %"),
+    "dryer": Level(17, True, "17 A"),
+    "bearing": Level(4.5, True, "4.5 mm/s"),
+    "desiccant": Level(380, True, "380 Pa"),
+    "tension": Level(7, False, "7 N"),
+    "horn": Level(850, True, "850 J"),
+    "contacts": Level(6, True, "6 mΩ"),
 }
 FIRST = {
     "die-lip": "coating_weight_cv",
@@ -271,10 +280,11 @@ def lessons(year: sim.Year, stats: Stats) -> dict[str, str]:
                 first_stop.setdefault(s.episode, s)
     failed = [e for e in failed if e.id in first_stop]
     failed.sort(key=lambda e: -hours[e.id])
+    worked = worked_hours(((s.start, s.end) for s in year.shifts), ZONE)
     numbers: Counter[int] = Counter()
     out = {}
     for e in sorted(failed[:10], key=lambda e: e.failed_at or 0):
-        when = datetime.fromtimestamp(e.failed_at or 0, ZONE)
+        when = datetime.fromtimestamp(first_stop[e.id].start, ZONE)
         numbers[when.year] += 1
         mode = year.stations[e.asset].modes.get(e.mode) or next(
             m for st in year.stations.values() for m in st.modes.values() if m.name == e.mode
@@ -283,12 +293,8 @@ def lessons(year: sim.Year, stats: Stats) -> dict[str, str]:
         machine = BY_ASSET[s.asset]
         key = "dh01" if e.mode == "desiccant" else machine.key
         tag = f"{key}.{FIRST[e.mode]}"
-        before, last = _mean(stats, tag, (e.failed_at or 0) - 8 * 86400), _mean(stats, tag, (e.failed_at or 0) - 86400)
-        signal = (
-            f"`{tag}` averaged {before:.1f} a week before and {last:.1f} the day before."
-            if before is not None and last is not None
-            else f"`{tag}` was not logged then."
-        )
+        # Only what the site's own files show: the readings exported before the MES's stop.
+        signal = run_up(stats, worked, tag, s.start, LEVELS.get(e.mode), 1)
         cost = hours[e.id] * machine.downtime_cost_eur_h
         what = CODES[mode.code].description.lower()
         out[
@@ -298,18 +304,13 @@ def lessons(year: sim.Year, stats: Stats) -> dict[str, str]:
 **What happened:** {s.asset} stopped at {when:%H:%M} on {when:%A %d %B %Y} ({mode.code}: {what}).
 The MES logged: "{s.comment}". It was down {hours[e.id]:.1f} hours, about {cost:,.0f} EUR of lost contribution.
 
-**What the data showed:** the problem started around {datetime.fromtimestamp(e.onset, ZONE):%d %B}. {signal}
+**What the data showed:** {signal}
 
 **Root cause:** {ROOT_CAUSES[e.mode]}
 
 **Actions:** {ACTIONS[e.mode]}
 """
     return out
-
-
-def _mean(stats: Stats, tag: str, t: float) -> float | None:
-    s = stats.days.get((tag, datetime.fromtimestamp(t, ZONE).date().isoformat()))
-    return s[2] / s[3] if s else None
 
 
 def all_documents(year: sim.Year, stats: Stats | None = None) -> dict[str, tuple[str, str, tuple[str, ...]]]:

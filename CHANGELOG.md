@@ -21,6 +21,7 @@ What comes after 1.0.0.
 ### Fixed
 
 - **Detector templates on a shared PLC:** when one PLC controls several machines, a template applied to them watched the first machine's signal on each of them; each now watches the signal whose name contains its own asset (found re-running the templates on the battery plant, whose stackers share the assembly PLC).
+- **Sample plants:** the lessons-learned reports (`documents/LL-*.md`) no longer say when a problem "started", a date taken from the simulator's hidden degradation; each says only what the plant's own files show: the stop as the MES logged it, and since when the warning signal's daily mean (on full working days, by the shift calendar) had been past the level its actions name, with its level a week before and on the last day.
 - **Sample plants:** the CMMS export (`cmms/work-orders.csv`) no longer has an `episode` column naming the simulator's hidden degradation behind each work order; that link is now only in the plant's ground truth (`ground-truth/episodes.csv`, `work_order`).
 - **The ontology builder:** the "Choose a relationship" message under a new node's form goes when you change its type to one the data model relates to the node above, not only when you choose a relationship or link from nothing (#461).
 - **The command palette:** the guide's headings and the glossary terms' groups show as soon as they arrive, even when you typed before them, and the option you chose stays chosen (#452).

@@ -16,7 +16,7 @@ from tiles_api.sample_plant.biologics.plant import (
     START,
     ZONE,
 )
-from tiles_api.sample_plant.common import Episode, Stats, Stop
+from tiles_api.sample_plant.common import Episode, Level, Stats, Stop, run_up, worked_hours
 
 SOPS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "SOP-USP-01": (
@@ -345,6 +345,15 @@ ACTIONS = {
     "membrane": "replace the cassettes when the water flux falls below 70 LMH/bar (SOP-DSP-05).",
     "leak": "stop at a leak rate of 20 µbar·L/s, and trend it from cycle to cycle (SOP-FF-02).",
     "pump": "watch the fill weights by needle, not only the checkweigher's rejects (SOP-FF-01).",
+}  # The level each action states, for the report's account of the run-up.
+LEVELS = {
+    "seal": Level(3, True, "3 mL/h"),
+    "wfi": Level(1.0, True, "1.0 µS/cm"),
+    "filter": Level(450, True, "450 Pa"),
+    "bearing": Level(4.5, True, "4.5 mm/s"),
+    "bed": Level(1.6, True, "1.6"),
+    "membrane": Level(70, False, "70 LMH/bar"),
+    "leak": Level(20, True, "20 µbar·L/s"),
 }
 FIRST = {
     "seal": "seal_loss",
@@ -372,29 +381,25 @@ def lessons(year: sim.Year, stats: Stats) -> dict[str, str]:
     def cost(e: Episode) -> float:
         s = first_stop[e.id]
         batch = next(
-            (b for b in lost.values() if b.reactor == e.asset and abs(b.lost_at - (e.failed_at or 0)) < 60), None
+            (b for b in lost.values() if b.reactor == e.asset and abs(b.lost_at - first_stop[e.id].start) < 60), None
         )
         return hours[e.id] * BY_ASSET[s.asset].downtime_cost_eur_h + (BATCH_COST_EUR if batch else 0.0)
 
     failed.sort(key=lambda e: -cost(e))
+    worked = worked_hours(((s.start, s.end) for s in year.shifts), ZONE)
     numbers: Counter[int] = Counter()
     out = {}
     for e in sorted(failed[:10], key=lambda e: e.failed_at or 0):
-        when = datetime.fromtimestamp(e.failed_at or 0, ZONE)
+        when = datetime.fromtimestamp(first_stop[e.id].start, ZONE)
         numbers[when.year] += 1
         mode = sim.MODES[e.mode]
         s = first_stop[e.id]
         tag = f"{BY_ASSET[e.asset].key}.{FIRST[e.mode]}"
-        before = _mean(stats, tag, (e.failed_at or 0) - 8 * 86400, e.onset)
-        last = _mean(stats, tag, (e.failed_at or 0), e.onset, back=3)
-        signal = (
-            f"`{tag}` averaged {before:.2f} a week before and {last:.2f} at its last reading before the stop."
-            if before is not None and last is not None
-            else f"`{tag}` was not logged then."
-        )
+        # Only what the site's own files show: the readings exported before the MES's stop.
+        signal = run_up(stats, worked, tag, s.start, LEVELS.get(e.mode), 2)
         what = CODES[mode.code].description.lower()
         batch = next(
-            (b for b in lost.values() if b.reactor == e.asset and abs(b.lost_at - (e.failed_at or 0)) < 60), None
+            (b for b in lost.values() if b.reactor == e.asset and abs(b.lost_at - first_stop[e.id].start) < 60), None
         )
         lost_text = f" Batch {batch.id} was lost with it." if batch else ""
         out[
@@ -404,26 +409,13 @@ def lessons(year: sim.Year, stats: Stats) -> dict[str, str]:
 **What happened:** {s.asset} stopped at {when:%H:%M} on {when:%A %d %B %Y} ({mode.code}: {what}).
 The MES logged: "{s.comment}". It was down {hours[e.id]:.1f} hours, about {cost(e):,.0f} EUR.{lost_text}
 
-**What the data showed:** the problem started around {datetime.fromtimestamp(e.onset, ZONE):%d %B}. {signal}
+**What the data showed:** {signal}
 
 **Root cause:** {ROOT_CAUSES[e.mode]}
 
 **Actions:** {ACTIONS[e.mode]}
 """
     return out
-
-
-def _mean(stats: Stats, tag: str, t: float, onset: float, back: int = 0) -> float | None:
-    """The tag's mean on the day of `t`, or (with `back`) on the latest day with readings in the
-    `back` days before it."""
-    for k in range(back + 1):
-        at = t - k * 86400
-        if back and at < onset:
-            break
-        s = stats.days.get((tag, datetime.fromtimestamp(at, ZONE).date().isoformat()))
-        if s:
-            return s[2] / s[3]
-    return None
 
 
 def all_documents(year: sim.Year, stats: Stats | None = None) -> dict[str, tuple[str, str, tuple[str, ...]]]:
