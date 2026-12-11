@@ -115,6 +115,7 @@ def test_a_template_makes_a_tuned_detector_for_each_die_caster_on_the_line(
     bt = api.get(f"/sites/{site}/detectors/{dc1['detector_id']}/backtest", headers=VIEWER).json()
     assert (bt["template"], bt["events"], bt["recall"], bt["config"]) == ("dc-friction", 3, 1.0, dc1["config"])
     assert bt["report"].startswith("# Backtest: dc1.friction")
+    assert "- **Not judged:** " in bt["report"]  # T13.01: one machine's 3 stops, fewer than 5
     bt2 = api.get(f"/sites/{site}/detectors/{dc2['detector_id']}/backtest", headers=VIEWER).json()
     assert "No unplanned downtime to score against" in bt2["report"]
 

@@ -161,7 +161,13 @@ def test_the_command_writes_the_report(
         )
         assert f"\n{out}: 3 setting(s); best warned of 3 event(s)\n" in "\n" + capsys.readouterr().out
         report = out.read_text(encoding="utf-8")
-        assert "| window 100, k 4, persist 1 | 17 | 0.00 | 100.0% (3/3) | 100.0% |" in report
+        three = "100.0% (3/3, 95% CI 43.8% to 100.0%)"  # T13.01: every recall with its interval
+        assert f"| window 100, k 4, persist 1 | 17 | 0.00 | {three} | 100.0% |" in report
+        # 3 events, fewer than 5: no setting is judged against a target.
+        assert (
+            "- **Not judged:** 3 events scored, fewer than the 5 needed to say a setting beats a target;"
+            " pool the stops of like machines (the same machine kind and failure mode) first\n"
+        ) in report
         assert "- **Events:** 3" in report
 
         api_backtest.main(args)  # no --out: printed
