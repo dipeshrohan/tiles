@@ -398,11 +398,14 @@ def summary(results: Sequence[Result]) -> dict[str, Any]:
 
 
 def bindings(results: Sequence[Result]) -> list[dict[str, Any]]:
-    """What goes live (T8.05): each model bound on each pilot cell as its backtest ran it, and a
-    detector on the window output it watched, with the setting chosen. backtests/bindings.json,
-    which the loader binds on a site (`Loader.failure_models`)."""
+    """What goes live (T8.05): each model that beats its target (T13.01: a model not judged or
+    missing stays unbound until a backtest on 5 stops or more says it beats it), bound on each pilot
+    cell as its backtest ran it, and a detector on the window output it watched, with the setting
+    chosen. backtests/bindings.json, which the loader binds on a site (`Loader.failure_models`)."""
     out = []
     for r in results:
+        if r.verdict != "beats":
+            continue
         spec = r.plan.model.spec
         for c in PILOT:
             name = f"{c.key}-{r.plan.key}"

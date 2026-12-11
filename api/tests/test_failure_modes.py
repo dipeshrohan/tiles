@@ -146,6 +146,10 @@ def test_a_models_verdict_is_its_years_unless_a_judged_held_out_half_misses() ->
     assert result(_pooled(4, 0), _pooled(4, 0)).verdict == "not judged"
     assert result(_pooled(3, 3), _pooled(1, 1)).verdict == "misses"
     assert not result(_pooled(4, 0), _pooled(4, 0)).passed
+    # Only a model that beats its target is bound (the user, 2026-12-11: "Unbind until judged").
+    assert fb.bindings([result(_pooled(4, 0), _pooled(1, 0)), result(_pooled(9, 1), _pooled(2, 3))]) == []
+    bound = fb.bindings([result(_pooled(6, 0), _pooled(2, 0))])
+    assert [b["detector"]["asset"] for b in bound] == [c.asset for c in PILOT]
     text = fb.report(result(_pooled(4, 0), _pooled(1, 0)))
     assert (
         "- **Result:** not judged: 4 stops in the year, fewer than 5, recall 100.0% (4/4, 95% CI 51.0% to 100.0%)"

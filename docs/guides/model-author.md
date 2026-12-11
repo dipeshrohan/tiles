@@ -459,15 +459,21 @@ verdict against a target:
 - **5 stops at least, pooled across like machines.** "Beats its target" (or "misses") may be said
   only on 5 or more events. Like machines are machines of the same kind (the Machine node's `kind`,
   `die-caster` for DC-01 to DC-04) watched for the same failure mode (one stop code in the MES, with
-  its older names): their stops are pooled, as the failure-mode backtests pool the four pilot cells'
-  and as Warning performance pools a detector's warnings. Stops of other modes or other kinds of
-  machine never count towards the 5.
+  its older names): their stops are pooled, as the failure-mode backtests pool the four pilot cells'.
+  Stops of other modes or other kinds of machine never count towards the 5.
 - **Below 5, "not judged".** The numbers are still shown, the recall with its count and interval, but
   the verdict is "not judged", whether they meet the target or not: 4 of 4 warned of is not a pass,
-  and 0 of 2 is not a miss. A held-out half (the months the setting was not chosen on) with fewer than
-  5 stops is shown as not judged, and the model's verdict rests on the whole year; a held-out half
-  with 5 or more that misses makes the model miss. `tiles-sample-plant backtest` exits with 1 only on
-  a miss.
+  and 0 of 2 is not a miss.
+- **The year decides, unless a judged held-out half misses** (the user's decision, 2026-12-11). A
+  model's verdict is its year's, on the stops pooled over the whole year. A held-out half (the
+  months the setting was not chosen on) with fewer than 5 stops is shown as not judged and doesn't
+  change it; one with 5 or more that misses makes the model miss. `tiles-sample-plant backtest`
+  exits with 1 only on a miss.
+- **Only a model that beats its target goes live** (the user's decision, 2026-12-11: "unbind until
+  judged"). `failure_backtest.bindings` writes to `bindings.json` only the models whose verdict is
+  "beats", and `Loader.failure_models` binds only those `summary.json` says beat their targets. A
+  model not judged or missing stays unbound until a backtest on 5 stops or more says it beats its
+  target; the plant's test fails if one is bound.
 - **Every verdict shows its interval.** Recall is given with its 95% Wilson score interval
   (`backtest.wilson`, `backtest.recall_text`): "90.9% (10/11, 95% CI 62.2% to 98.4%)". Wilson's,
   because recall is a share of a few stops: the normal approximation (Wald) collapses to nothing at
@@ -478,8 +484,9 @@ verdict against a target:
   is one formula with no library. 4 of 4 gives 51.0% to 100%: the model may warn of as few as half.
 - **In a backtest report.** `tiles-backtest`, `POST /sites/{site_id}/backtest` and a detector
   template's report give each setting's recall with its interval. They have no target, so they rank
-  settings and give no verdict; on fewer than 5 events scored they say **Not judged** at the top, and
-  a template's machine is judged only once the stops of its kind are pooled.
+  settings and give no verdict; on fewer than 5 events scored they say **Not judged** at the top. A
+  template backtests each machine on its own stops and doesn't pool them, so its report never
+  judges a detector: judge one only on the stops of like machines, pooled.
 
 The rule takes the count from what the plant's own records hold (the MES's stop log), never from a
 simulator's answer key.

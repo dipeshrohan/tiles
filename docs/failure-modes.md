@@ -127,18 +127,22 @@ its target on the year (11 stops) and on the held-out half (7). The die cooling 
 interval, 51% to 100%, says why: on 4 stops it could warn of as few as half. The one stop missed,
 DC-04's on 5 January, was warned of on 22 December, just before the Christmas shutdown, a little
 over 14 days before it: in time, but past the horizon. The partner's year will judge the furnace
-again. The chosen settings and verdicts are in
+again. Until then it isn't bound: only a model that beats its target goes live (see [Going live](#going-live)). The
+chosen settings and verdicts are in
 [summary.json](../data/sample-plants/die-casting/backtests/summary.json).
 
 ## Going live
 
 T8.05 ([#341](https://github.com/dipeshrohan/tiles/issues/341)) binds the models on the line as
-their backtests ran them. [bindings.json](../data/sample-plants/die-casting/backtests/bindings.json),
-written with the reports, names each binding: a model on a cell (`dc01-accumulator-charge` …), its
+their backtests ran them, but only those that beat their targets: by the user's decision of
+2026-12-11, a model not judged or missing stays unbound until a backtest on 5 stops or more says it
+beats its target (T13.01). Today that is the accumulator and the die cooling; the furnace heater,
+not judged on 4 stops, is left out. [bindings.json](../data/sample-plants/die-casting/backtests/bindings.json),
+written with the reports from their verdicts, names each binding: a model on a cell (`dc01-accumulator-charge` …), its
 inputs by tag, hourly windows and inputs joined within 5 minutes, and the detector on the output it
 watched, with the chosen setting and the cell's asset (so Warning performance matches its warnings to
-the cell's stops). Loading the plant (`tiles-sample-plant load die-casting`) binds every model whose
-input signals the site has, runs it over the history loaded, makes the detector and runs it: the
+the cell's stops). Loading the plant (`tiles-sample-plant load die-casting`) binds every model in it whose verdict in
+`summary.json` is "beats" and whose input signals the site has, runs it over the history loaded, makes the detector and runs it: the
 warnings land in the warnings inbox, raised, for the workflow (acknowledge, assign, resolve). After
 that the scheduled jobs (`tiles-run-models`, then `tiles-detect`) keep them current. A binding or
 detector the site already has is left alone, so loading again changes nothing.
@@ -161,7 +165,7 @@ This simulates Line 2's year again (about a minute; it needs none of the large f
 the runner's join and hourly windows, then the backtest's replay and scoring) and writes the reports.
 It also writes `bindings.json`, and exits with 1 if a model misses its target ("not judged" is not a
 miss). The plant's test (`tests/test_sample_die_casting.py`, CI's Sample plants job) checks the
-reports are current and each model's verdict.
+reports are current, each model's verdict, and that only the models that beat their targets are bound.
 
 ## If a model misses its target
 
