@@ -6,6 +6,23 @@ wrong entry the same day and say so.
 
 ## 2026-12-11
 
+- **What next, after T13.01 and #532.** Chosen: _T13.02, the re-run on the battery and graphene
+  plants_ (the lead's recommendation; #475, Models 2). Turned down: fix the lessons-learned
+  documents' onset dates first; the data paths T13.05 to T13.07; CI and dependency rules T13.08 and
+  T13.09.
+- **T13.01's held-out half** (#533). Chosen: _the year decides, unless a judged held-out half
+  misses_ (the lead's recommendation, as built): a model's verdict rests on the whole year's stops;
+  a held-out half (April to September) with 5 or more stops that misses makes it miss. Turned down:
+  require 5 held-out stops (die cooling would also be not judged and unbound); rolling folds as a
+  new task.
+- **The furnace-heater model, now "not judged"** (4 stops in the year, #533). Chosen: _unbind until
+  judged_ (the lead's recommendation): only a model whose backtest beats its target is bound on the
+  sample plant (bindings.json derived from the verdicts; the loader checks them too), as T8.05 said.
+  Turned down: keep it live, marked "not judged" on its warnings; keep it live as is.
+- **Which ROADMAP-3 work starts first.** Chosen: _T13.01 + #532_ (the lead's recommendation): the
+  5-stop rule (#474) and the a11y audit that caught a toast mid-fade (#532). Merged as #533 and
+  #534.
+
 - **ROADMAP-3 approved** (PR #467 at 02471cd: 57 tasks, about 171 engineer-days, an order of
   work). Chosen: _approve_ (the lead's recommendation): merge, create the month and task issues,
   add Months 13–18 to TASKS.md, then ask which task starts first. Turned down: approve without
