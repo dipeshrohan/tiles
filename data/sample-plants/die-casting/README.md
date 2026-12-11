@@ -104,8 +104,9 @@ What a real export has, and what the assessment's data-quality check should find
 ## What happened: the ground truth
 
 [ground-truth/episodes.csv](ground-truth/episodes.csv) has every degradation of the year: the
-machine, the failure mode, when it began, when it failed or was found, and the signals that show
-it. Each builds up over working days and either stops the machine or is found first, at planned
+machine, the failure mode, when it began, when it failed or was found, the signals that show it,
+and the work order that dealt with it (`work_order`: the CMMS export doesn't say which degradation a
+work order was for, as a real one wouldn't). Each builds up over working days and either stops the machine or is found first, at planned
 maintenance, in a quality hold, or by a die change.
 
 | Mode | Stops the machine with | Shows in | Builds up over |

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sample_plants import answer_all
+from sample_plants import answer_all, episodes_stay_in_ground_truth
 from test_agents import ENG, api, site  # noqa: F401 - api and site are fixtures
 
 from tiles_api import evaluation, ontology, ontology_io
@@ -48,6 +48,10 @@ def test_the_committed_files_are_what_the_generator_makes(built: Built) -> None:
     assert stale == [], "run `uv run tiles-sample-plant generate battery` and commit data/sample-plants/battery"
     new, old = json.loads((out / "manifest.json").read_text()), json.loads((DATA / "manifest.json").read_text())
     assert {k: v for k, v in new.items() if k != "generated"} == {k: v for k, v in old.items() if k != "generated"}
+
+
+def test_the_episodes_stay_in_ground_truth() -> None:
+    episodes_stay_in_ground_truth(DATA)
 
 
 def test_the_year_runs_like_a_cell_plant(built: Built) -> None:
