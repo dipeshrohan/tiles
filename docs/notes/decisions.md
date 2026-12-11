@@ -6,6 +6,13 @@ wrong entry the same day and say so.
 
 ## 2026-12-11
 
+- **"Why the application looks like bullshit, nothing is functional, just dummies?"** (the user,
+  after running Tiles on a Mac): in local mode 27 of 33 pages need the API, and the Docker stack's
+  site has no readings until a sample plant is loaded by hand. What first: chosen _a one-command
+  demo_ (the lead's recommendation; Demo 1): `docker compose --profile demo up` starts the stack,
+  loads the die-casting sample plant once, signs the demo user in and opens a filled Home, with a
+  CI check. Turned down: a page-by-page audit first; a richer local mode; pausing features to
+  rethink.
 - **What next, after T13.02.** Chosen: _T13.03, the stand-in audit, with the lessons-learned fix_
   (the lead's recommendation; Audit 1 and Data 2): the LL documents state only what the exported
   data shows, not the simulator's onset dates. Turned down: the data paths T13.05 to T13.07; T13.04
