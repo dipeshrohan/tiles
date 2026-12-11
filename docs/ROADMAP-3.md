@@ -44,7 +44,7 @@ The real-partner tasks stay open: nothing in this plan marks one done. Where a m
 
 Each finding was checked against the plant's own files before it went into this plan: `mes/stops.csv`, `plant/costs.csv`, `baseline.md`, the READMEs and, for die casting, `backtests/`. Nothing here is taken from `ground-truth/`, which no partner holds.
 
-- **Few events, and stops nothing foretells.** The stops a model targets are few. Die casting's backtests on Line 2 (DC-01 to DC-04) had 11 hydraulic stops (10 warned), 6 die-cooling stops and 4 furnace stops in the year ([accumulator](../data/sample-plants/die-casting/backtests/accumulator-charge.md), [die cooling](../data/sample-plants/die-casting/backtests/die-cooling.md), [furnace](../data/sample-plants/die-casting/backtests/furnace-heater.md)). In the MES, graphene has 8 DT-VAC, 4 DT-HTR and 2 DT-PMP stops, biologics 1 to 3 for most of its mode codes, and battery 1 to 10 for its mode-specific codes. Most stop cost has no model: on die-casting Line 2, unplanned stops cost 3,432,513 EUR in the year (hours at `plant/costs.csv`'s downtime rate per cell, matching the 3.43 M of [baseline.md](../data/sample-plants/die-casting/baseline.md)), and DT-ROB, DT-ELE, DT-OTH, DT-TRM and DT-SEN are 2,643,742 EUR of it (77.0%, 1,434 of 1,635 stops); [its README](../data/sample-plants/die-casting/README.md#what-happened-the-ground-truth) says nothing foretells them. In counts, not cost: battery has 1,441 of 1,479 unplanned stop rows in DT-OTH, DT-ROB, DT-ELE, DT-VIS and DT-WEB; graphene 368 of 540 unplanned stop hours (about two thirds) in DT-FOL, DT-ELE, DT-OTH, DT-WEB, DT-GAS, DT-VIS and DT-LAM; biologics 130 of 173 unplanned stops in DT-CTL, DT-OTH and DT-JAM.
+- **Few events, and stops nothing foretells.** The stops a model targets are few. Die casting's backtests on Line 2 (DC-01 to DC-04) had 11 hydraulic stops (10 warned), 6 die-cooling stops and 4 furnace stops in the year ([accumulator](../data/sample-plants/die-casting/backtests/accumulator-charge.md), [die cooling](../data/sample-plants/die-casting/backtests/die-cooling.md), [furnace](../data/sample-plants/die-casting/backtests/furnace-heater.md)). In the MES, graphene has 8 DT-VAC, 4 DT-HTR and 2 DT-PMP stops, biologics 1 to 3 for most of its mode codes, and battery 1 to 10 for its mode-specific codes. Most stop cost has no model: on die-casting Line 2, unplanned stops cost 3,432,513 EUR in the year (hours at `plant/costs.csv`'s downtime rate per cell, matching the 3.43 M of [baseline.md](../data/sample-plants/die-casting/baseline.md)), and DT-ROB, DT-ELE, DT-OTH, DT-TRM and DT-SEN are 2,643,742 EUR of it (77.0%, 1,434 of 1,635 stops); the README's section on what happened, which describes the simulator and is context here, not evidence a partner holds, says nothing foretells them ([README](../data/sample-plants/die-casting/README.md#what-happened-the-ground-truth)). In counts, not cost: battery has 1,441 of 1,479 unplanned stop rows in DT-OTH, DT-ROB, DT-ELE, DT-VIS and DT-WEB; graphene 368 of 540 unplanned stop hours (about two thirds) in DT-FOL, DT-ELE, DT-OTH, DT-WEB, DT-GAS, DT-VIS and DT-LAM; biologics 130 of 173 unplanned stops in DT-CTL, DT-OTH and DT-JAM.
 - **Scrap is logged where it is found.** Battery's EOL-K (134,376 EUR) is booked on the end-of-line tester; graphene's QC-RS (127,680 GBP) on inspection ([battery](../data/sample-plants/battery/baseline.md), [graphene](../data/sample-plants/graphene/baseline.md)). Warning performance matches warnings to events by asset, so a warning on the machine that caused the scrap never meets it.
 - **Warm-up scrap follows long stops.** Die casting's SOP-DC-01 books warm-up shots (code WU) after any stop over 30 minutes: 20,247 shots, 436,620 EUR in the year, 352,700 EUR of it on Line 2 (DC-01 to DC-04), by `mes/scrap.csv` and `plant/costs.csv`.
 - **A regulated line.** Biologics asks that Tiles is never part of a GMP decision (no lot released or rejected on its output), and that approvals and exports carry an audit trail, signatures and change control. The repository has no GxP mapping today (no mention in `docs/`).
@@ -261,15 +261,15 @@ One parent issue per month (Month 13 to Month 18) and one issue per task, labell
 - T14.02 Genealogy store and import
 - T14.03 Genealogy in the correlation finder
 - T14.04 Sparse sources in the quality check
-- T14.05 Choose a second line per plant,
-- T14.06 Onboard it with the wizard,
+- T14.05 Choose a second line per plant
+- T14.06 Onboard it with the wizard
 - T14.07 Templates across lines
 - T14.08 Onboarding fixes
 - T15.01 Choose the industry or industries
 - T15.02 Model 1
 - T15.03 Model 2
 - T15.04 Model 3
-- T15.05 Its copilot questions in the evaluation,
+- T15.05 Its copilot questions in the evaluation
 - T15.06 Graphene process fit without the drift window
 - T16.01 Catches from planned work
 - T16.02 Rates per plant
@@ -282,7 +282,7 @@ One parent issue per month (Month 13 to Month 18) and one issue per task, labell
 - T16.09 Graphene pilot period
 - T16.10 Biologics pilot period
 - T17.01 Signed images and releases
-- T17.02 Edge tokens that expire,
+- T17.02 Edge tokens that expire
 - T17.03 A login for the API and jobs that can't migrate
 - T17.04 `sslmode=verify-full` enforced
 - T17.05 CI evidence exported every month
@@ -292,7 +292,7 @@ One parent issue per month (Month 13 to Month 18) and one issue per task, labell
 - T17.09 A GxP intended-use statement
 - T17.10 Approvals as signed records
 - T17.11 Parameters under change control
-- T18.01 An ROI report per line,
+- T18.01 An ROI report per line
 - T18.02 Simulated sign-off
 - T18.03 Release v1.2
 - T18.04 Retrospective
