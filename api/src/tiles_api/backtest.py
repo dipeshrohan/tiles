@@ -13,14 +13,21 @@ baseline filled to the last reading) count, for recall and precision alike.
 Each window size's baselines (the rolling median and MAD) are computed once, from a sorted copy of
 the window, and give exactly the numbers detection.step gets; each setting is then replayed with
 detection.judge, so a detector with the chosen setting raises the same warnings.
+
+Few events (T13.01): recall is shown with its 95% Wilson interval, and a detector or model is judged
+against a target ("beats" or "misses") only on at least MIN_EVENTS events, pooled across like
+machines (the same machine kind and failure mode); on fewer its verdict is "not judged". See
+docs/guides/model-author.md, "Judging on few events".
 """
 
 import bisect
 import itertools
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any
+from statistics import NormalDist
+from typing import Any, Literal
 
 from tiles_api.detection import Alert, Config, Direction, State, judge
 from tiles_api.quality import duration, percent
@@ -30,6 +37,46 @@ MAX_READINGS = 200_000
 MAX_SETTINGS = 48
 MAX_REPLAYS = 2_000_000  # readings x settings
 MAX_BASELINES = 600_000  # readings x window sizes
+
+# The few-events rule (T13.01): "beats its target" needs at least this many events, pooled across
+# like machines; below it the verdict is "not judged".
+MIN_EVENTS = 5
+Z95 = NormalDist().inv_cdf(0.975)  # 1.96: a two-sided 95% interval
+Verdict = Literal["beats", "misses", "not judged"]
+
+
+def wilson(caught: int, events: int, z: float = Z95) -> tuple[float, float] | None:
+    """The Wilson score interval (95% by default) for a share of `caught` in `events`, None without
+    events. Unlike the normal approximation it stays within 0 to 1 and doesn't shrink to nothing at
+    0/n or n/n (4 of 4 gives 51.0% to 100%), and it is close to its nominal cover at small n where
+    Clopper-Pearson's is wider than it needs to be (Brown, Cai and DasGupta, 2001)."""
+    if events <= 0:
+        return None
+    p = caught / events
+    z2 = z * z
+    centre = (p + z2 / (2 * events)) / (1 + z2 / events)
+    half = z / (1 + z2 / events) * math.sqrt(p * (1 - p) / events + z2 / (4 * events * events))
+    # At 0/n and n/n one end is exactly 0 or 1: don't let rounding say otherwise.
+    lo = 0.0 if caught == 0 else max(0.0, centre - half)
+    hi = 1.0 if caught == events else min(1.0, centre + half)
+    return lo, hi
+
+
+def verdict(events: int, meets: bool) -> Verdict:
+    """The verdict on a target: "not judged" on fewer than MIN_EVENTS events, whatever the numbers."""
+    if events < MIN_EVENTS:
+        return "not judged"
+    return "beats" if meets else "misses"
+
+
+def recall_text(caught: int, events: int) -> str:
+    """A recall with its count and 95% interval: 90.9% (10/11, 95% CI 62.2% to 98.4%)."""
+    ci = wilson(caught, events)
+    if ci is None:
+        return "-"
+    # Rounded outwards, so the interval shown always holds the one computed.
+    hi = math.ceil(round(ci[1] * 1000, 6)) / 10
+    return f"{percent(caught / events)} ({caught}/{events}, 95% CI {percent(ci[0])} to {hi:.1f}%)"
 
 
 @dataclass(frozen=True)
@@ -274,7 +321,15 @@ def report(title: str, about: dict[str, Any], outcomes: Sequence[Outcome], horiz
     best = ranked(outcomes)
     lines = [f"# {_cell(title)}", ""]
     lines += [f"- **{k}:** {_cell(str(v))}" for k, v in about.items()]
-    lines += [f"- **Warning horizon:** {duration(horizon.total_seconds())} before an event", ""]
+    lines += [f"- **Warning horizon:** {duration(horizon.total_seconds())} before an event"]
+    scored = max((len(o.events) for o in outcomes), default=0)
+    if scored < MIN_EVENTS:
+        lines.append(
+            f"- **Not judged:** {scored} {'event' if scored == 1 else 'events'} scored, fewer than the"
+            f" {MIN_EVENTS} needed to say a setting beats a target; pool the stops of like machines"
+            " (the same machine kind and failure mode) first"
+        )
+    lines.append("")
     lines += [
         "## Settings, best first",
         "",
@@ -285,7 +340,7 @@ def report(title: str, about: dict[str, Any], outcomes: Sequence[Outcome], horiz
         fpd = "-" if o.false_per_day is None else f"{o.false_per_day:.2f}"
         w = o.warning_times
         time = "-" if w is None else f"{duration(w.median)} ({duration(w.p10)} to {duration(w.p90)})"
-        caught = f"{_percent(o.recall)} ({o.caught}/{len(o.events)})"
+        caught = recall_text(o.caught, len(o.events)) if o.events else "- (0/0)"
         lines.append(f"| {setting(o.config)} | {len(o.alerts)} | {fpd} | {caught} | {_percent(o.precision)} | {time} |")
     if best:
         top = best[0]

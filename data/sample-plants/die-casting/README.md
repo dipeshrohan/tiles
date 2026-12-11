@@ -169,7 +169,8 @@ This loads:
    and its scrap (as scrap events).
 4. **The signal catalogue:** each signal described and linked to its Signal node.
 5. **The failure-mode models:** each of [backtests/bindings.json](backtests/bindings.json)'s bindings
-   (three models on each Line 2 cell) with its detector, run over the year, so their warnings are in
+   (the models that beat their targets, today two, on each Line 2 cell; the furnace heater, not
+   judged on 4 stops, stays unbound) with its detector, run over the year, so their warnings are in
    the warnings inbox ([docs/failure-modes.md](../../../docs/failure-modes.md#going-live)).
 6. **Planned stops:** the planned codes and every planned stop, including the time without shifts.
 7. **Documents:** every document, for search.

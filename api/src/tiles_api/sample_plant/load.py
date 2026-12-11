@@ -271,17 +271,24 @@ class Loader:
         return done
 
     def failure_models(self, root: Path) -> int:
-        """Binds each model of `backtests/bindings.json` whose input signals the site has, runs it over
-        their history, and watches its window output with a detector as the backtest chose, run too:
-        its warnings go to the warnings inbox. Bindings and detectors the site has are left alone."""
+        """Binds each model of `backtests/bindings.json` that beats its target (`summary.json`'s
+        verdict) and whose input signals the site has, runs it over their history, and watches its
+        window output with a detector as the backtest chose, run too: its warnings go to the warnings
+        inbox. Bindings and detectors the site has are left alone."""
         path = root / "backtests" / "bindings.json"
         if not path.exists():
             return 0
+        # Only a model whose backtest beats its target goes live (T13.01): not judged or missing, it
+        # stays unbound, whatever bindings.json says.
+        summary = json.loads((root / "backtests" / "summary.json").read_text())
+        beats = {(k, s["version"]) for k, s in summary.items() if s.get("verdict") == "beats"}
         have = self.signals()
         bound = {b["name"] for b in _ok(self.api.get(self.url("/model-bindings"), headers=self.who), "bindings")}
         watching = {d["name"] for d in _ok(self.api.get(self.url("/detectors"), headers=self.who), "detectors")}
         made = warned = 0
         for b in json.loads(path.read_text()):
+            if (b["model"], b["version"]) not in beats:
+                continue
             if any(tag not in have for tag in b["inputs"].values()):
                 continue  # its readings weren't loaded
             if b["name"] not in bound:

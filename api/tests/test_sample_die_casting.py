@@ -59,15 +59,38 @@ def test_the_episodes_stay_in_ground_truth() -> None:
     episodes_stay_in_ground_truth(DATA)
 
 
-def test_the_failure_mode_models_beat_their_targets_and_their_reports_are_current() -> None:
+def test_the_failure_mode_models_verdicts_follow_the_few_events_rule_and_their_reports_are_current() -> None:
     # T8.02 to T8.04: each model's backtest on the year, as `tiles-sample-plant backtest die-casting`
-    # writes it to backtests/, beats its target on the year and on the half it wasn't tuned on.
-    results = failure_backtest.all_results(DATA)
-    for r in results:
-        assert r.passed, failure_backtest.report(r)
-        assert r.year.events >= 4 and r.held_out.events >= 1  # enough stops to judge it by
-    stale = [n for n, text in failure_backtest.files(results).items() if (DATA / "backtests" / n).read_text() != text]
+    # writes it to backtests/. T13.01: a verdict needs 5 stops pooled over the pilot cells. The
+    # accumulator (11 stops, 7 held out) beats its target on the year and on the half it wasn't
+    # tuned on; the die cooling (6) beats it on the year, its 2 held-out stops not judged; the
+    # furnace's 4 stops are too few, so it is not judged, though its numbers meet the target.
+    results = {r.plan.key: r for r in failure_backtest.all_results(DATA)}
+    target = {k: r.plan.target for k, r in results.items()}
+    got = {k: (r.verdict, r.year.events, r.held_out.events, r.held_out.verdict(target[k])) for k, r in results.items()}
+    assert got == {
+        "accumulator-charge": ("beats", 11, 7, "beats"),
+        "die-cooling": ("beats", 6, 2, "not judged"),
+        "furnace-heater": ("not judged", 4, 1, "not judged"),
+    }, {k: failure_backtest.report(r) for k, r in results.items()}
+    assert all(r.year.meets(r.plan.target) and r.held_out.meets(r.plan.target) for r in results.values())
+    made = failure_backtest.files(list(results.values()))
+    stale = [n for n, text in made.items() if (DATA / "backtests" / n).read_text() != text]
     assert stale == [], "run `uv run tiles-sample-plant backtest die-casting` and commit data/sample-plants/die-casting"
+
+
+def test_only_models_that_beat_their_target_are_bound() -> None:
+    # T13.01 (the user, 2026-12-11: "Unbind until judged"): bindings.json, what goes live, holds the
+    # models summary.json says beat their targets, on every pilot cell, and no other; the furnace
+    # heater, not judged on 4 stops, stays unbound until a backtest on 5 stops or more says it beats.
+    summary = json.loads((DATA / "backtests" / "summary.json").read_text())
+    bound = json.loads((DATA / "backtests" / "bindings.json").read_text())
+    beats = {(k, s["version"]) for k, s in summary.items() if s["verdict"] == "beats"}
+    assert beats == {("accumulator-charge", "1.0.0"), ("die-cooling", "1.0.0")}
+    assert sorted((b["model"], b["version"], b["detector"]["asset"]) for b in bound) == sorted(
+        (k, v, c.asset) for k, v in beats for c in PILOT
+    )
+    assert all(summary[b["model"]]["verdict"] == "beats" for b in bound)
 
 
 def test_the_process_model_meets_its_error_on_held_out_shots_and_its_files_are_current() -> None:
@@ -84,6 +107,7 @@ def test_the_process_model_meets_its_error_on_held_out_shots_and_its_files_are_c
 def test_a_failure_mode_model_goes_live_and_its_warning_reaches_the_inbox(
     api: TestClient,  # noqa: F811
     site: str,  # noqa: F811
+    tmp_path: Path,
 ) -> None:
     # T8.05: DC-04's accumulator readings from April to its stop on 13 May, loaded into a site; the
     # loader binds what backtests/bindings.json says it can (only DC-04's accumulator here), runs
@@ -102,6 +126,14 @@ def test_a_failure_mode_model_goes_live_and_its_warning_reaches_the_inbox(
             if start.timestamp() <= t < stop.timestamp()
         ),
     )
+    # T13.01: a model whose verdict isn't "beats" isn't bound, even if bindings.json names it.
+    (tmp_path / "backtests").mkdir()
+    for name in ("bindings.json", "summary.json"):
+        (tmp_path / "backtests" / name).write_bytes((DATA / "backtests" / name).read_bytes())
+    summary = json.loads((tmp_path / "backtests" / "summary.json").read_text())
+    summary["accumulator-charge"]["verdict"] = "not judged"
+    (tmp_path / "backtests" / "summary.json").write_text(json.dumps(summary))
+    assert loader.failure_models(tmp_path) == 0
     assert loader.failure_models(DATA) == 1
     bound = api.get(f"/sites/{site}/model-bindings", headers=ENG).json()
     assert [(b["name"], b["model"], b["window"]) for b in bound] == [

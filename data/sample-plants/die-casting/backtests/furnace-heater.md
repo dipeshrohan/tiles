@@ -7,13 +7,14 @@
 - **Setting:** window 240, k 3, persist 2, chosen on October to March from 36
 - **Target:** recall at least 70.0%, at most 0.05 false warnings a day per cell, a median warning time of at least 2.0 d
 - **Windows:** 24,703
-- **Result:** beats its target
+- **Judged on:** at least 5 stops pooled over the cells, like machines (die casters, one failure mode); a period with fewer is not judged
+- **Result:** not judged: 4 stops in the year, fewer than 5, recall 100.0% (4/4, 95% CI 51.0% to 100.0%)
 
-| Period | Recall | Warnings | False per day | Warning time (median, min to max) | Meets target |
+| Period | Recall | Warnings | False per day | Warning time (median, min to max) | Verdict |
 |---|--:|--:|--:|---|---|
-| October to March (chosen on) | 100.0% (3/3) | 14 | 0.000 | 9.1 d (5.6 d to 10.5 d) | yes |
-| April to September (held out) | 100.0% (1/1) | 2 | 0.000 | 5.9 d (5.9 d to 5.9 d) | yes |
-| The year | 100.0% (4/4) | 16 | 0.000 | 7.5 d (5.6 d to 10.5 d) | yes |
+| October to March (chosen on) | 100.0% (3/3, 95% CI 43.8% to 100.0%) | 14 | 0.000 | 9.1 d (5.6 d to 10.5 d) | not judged (3 of 5 stops) |
+| April to September (held out) | 100.0% (1/1, 95% CI 20.6% to 100.0%) | 2 | 0.000 | 5.9 d (5.9 d to 5.9 d) | not judged (1 of 5 stops) |
+| The year | 100.0% (4/4, 95% CI 51.0% to 100.0%) | 16 | 0.000 | 7.5 d (5.6 d to 10.5 d) | not judged (4 of 5 stops) |
 
 ## Stops in the year
 

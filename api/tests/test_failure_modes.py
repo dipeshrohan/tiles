@@ -10,10 +10,12 @@ from typing import Any
 
 import pytest
 
-from tiles_api.backtest import Event
+from tiles_api.backtest import Event, EventOutcome, Outcome, wilson
 from tiles_api.models.failure_modes import AccumulatorCharge, DieCooling, FurnaceHeater
 from tiles_api.models.registry import Model, evaluate, registry
 from tiles_api.sample_plant.die_casting import failure_backtest as fb
+from tiles_api.sample_plant.die_casting.plant import PILOT
+from tiles_api.sample_plant.die_casting.plant import ontology as plant_ontology
 
 FIXTURE = Path(__file__).parents[2] / "test" / "fixtures" / "failure-models.json"
 WINDOWS: list[dict[str, Any]] = json.loads(FIXTURE.read_text())["windows"]
@@ -109,3 +111,65 @@ def test_pooled_scores_add_up_over_the_cells() -> None:
     got = fb.pooled([config], {"a": (at, rising), "b": (at, flat)}, {"a": [stop], "b": []}, None, None)[0]
     assert (got.events, got.caught, got.false) == (1, 1, 0)
     assert got.median_hours == pytest.approx(250 - 200 - (config.persist - 1))
+
+
+def _pooled(caught: int, missed: int, false: int = 0) -> fb.Pooled:
+    """The pilot cells over 100 days, the first with `caught` stops warned of a day ahead and `missed`
+    not, the others with none."""
+    t0 = datetime(2026, 1, 1, tzinfo=UTC)
+    stops = [Event(t0 + timedelta(days=i + 1), "DT-HYD") for i in range(caught + missed)]
+    events = [EventOutcome(e, e.at - timedelta(days=1) if i < caught else None) for i, e in enumerate(stops)]
+    first = Outcome(fb.RELATIVE[0], [], caught, false, 0, events, 100.0)
+    rest = [Outcome(fb.RELATIVE[0], [], 0, 0, 0, [], 100.0) for _ in PILOT[1:]]  # the other cells
+    return fb.Pooled(fb.RELATIVE[0], [first, *rest])
+
+
+def test_a_model_is_judged_only_on_five_stops_pooled_over_its_cells() -> None:
+    # T13.01: 4 of 4 meets the target's numbers, but 4 stops are too few to say it beats it.
+    target = fb.Target(0.7, 0.05, 12)
+    four, five, missing = _pooled(4, 0), _pooled(5, 0), _pooled(2, 3)
+    assert four.meets(target) and four.verdict(target) == "not judged"
+    assert five.verdict(target) == "beats"
+    assert missing.verdict(target) == "misses"  # 40% of 5
+    assert _pooled(1, 0).verdict(target) == "not judged"  # few stops judge a miss no more than a hit
+    assert _pooled(0, 4).verdict(target) == "not judged"
+    assert four.interval == pytest.approx((0.5101, 1.0), abs=1e-4)  # the interval is shown either way
+
+
+def test_a_models_verdict_is_its_years_unless_a_judged_held_out_half_misses() -> None:
+    plan = fb.PLANS[0]  # recall at least 70%, a median warning time of at least 12 h
+
+    def result(year: fb.Pooled, held: fb.Pooled) -> fb.Result:
+        return fb.Result(plan, fb.RELATIVE[0], year, year, held, 0)
+
+    assert result(_pooled(6, 0), _pooled(2, 0)).verdict == "beats"  # the held-out half isn't judged
+    assert result(_pooled(9, 1), _pooled(2, 3)).verdict == "misses"  # judged on 5 stops, it misses
+    assert result(_pooled(4, 0), _pooled(4, 0)).verdict == "not judged"
+    assert result(_pooled(3, 3), _pooled(1, 1)).verdict == "misses"
+    assert not result(_pooled(4, 0), _pooled(4, 0)).passed
+    # Only a model that beats its target is bound (the user, 2026-12-11: "Unbind until judged").
+    assert fb.bindings([result(_pooled(4, 0), _pooled(1, 0)), result(_pooled(9, 1), _pooled(2, 3))]) == []
+    bound = fb.bindings([result(_pooled(6, 0), _pooled(2, 0))])
+    assert [b["detector"]["asset"] for b in bound] == [c.asset for c in PILOT]
+    text = fb.report(result(_pooled(4, 0), _pooled(1, 0)))
+    assert (
+        "- **Result:** not judged: 4 stops in the year, fewer than 5, recall 100.0% (4/4, 95% CI 51.0% to 100.0%)"
+        in text
+    )
+    assert "| not judged (4 of 5 stops) |" in text
+
+
+def test_the_wilson_interval_ends_exactly_at_0_and_1() -> None:
+    # At n/n and 0/n one end is exactly 1 or 0; the formula alone can give 1.0000000000000002.
+    for n in range(1, 301):
+        assert (wilson(n, n) or (0.0, 0.0))[1] == 1.0, n
+        assert (wilson(0, n) or (1.0, 1.0))[0] == 0.0, n
+
+
+def test_the_pilot_cells_pooled_are_like_machines() -> None:
+    # T13.01: stops are pooled across like machines, the same kind of machine on one failure mode.
+    # failure_backtest pools PILOT's cells: each must be a die caster in the plant model.
+    nodes, _ = plant_ontology()
+    props = [n["props"] for n in nodes if n["type"] == "Machine"]
+    kinds = {p["asset"]: p.get("kind") for p in props if isinstance(p, dict) and "asset" in p}
+    assert {c.asset: kinds.get(c.asset) for c in PILOT} == {c.asset: "die-caster" for c in PILOT}

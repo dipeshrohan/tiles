@@ -10,7 +10,12 @@ and then judged on the whole year and, apart, on April to September, which it ne
 The readings are the simulation's, with the historian's quirks: the same numbers as
 generated/historian, without needing those files. `tiles-sample-plant backtest die-casting`
 writes the reports to data/sample-plants/die-casting/backtests/; the plant's test checks they
-are current and that each model beats its target (docs/failure-modes.md).
+are current and each model's verdict (docs/failure-modes.md).
+
+The verdict follows the few-events rule (T13.01, backtest.verdict): the stops are pooled across the
+pilot cells, like machines (die casters, kind `die-caster` in the plant model, on one failure mode's
+code), and a period with fewer than 5 of them is "not judged". The model's verdict is the year's; a
+held-out half with 5 stops or more that misses makes it miss, and one with fewer is shown, not judged.
 """
 
 import bisect
@@ -25,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from tiles_api import backtest
-from tiles_api.backtest import Event, Outcome
+from tiles_api.backtest import MIN_EVENTS, Event, Outcome, Verdict
 from tiles_api.detection import Config
 from tiles_api.models import runner
 from tiles_api.models.failure_modes import AccumulatorCharge, DieCooling, FurnaceHeater
@@ -222,12 +227,22 @@ class Pooled:
         h = self.warning_hours
         return statistics.median(h) if h else 0.0
 
+    @property
+    def interval(self) -> tuple[float, float] | None:
+        """The recall's 95% Wilson interval."""
+        return backtest.wilson(self.caught, self.events)
+
     def meets(self, t: Target) -> bool:
+        """The numbers against the target, however few the stops: see `verdict`."""
         return (
             (self.recall or 0) >= t.recall
             and self.false_per_day <= t.false_per_day
             and self.median_hours >= t.warning_hours
         )
+
+    def verdict(self, t: Target) -> Verdict:
+        """Beats or misses the target on 5 stops or more pooled over the cells, else not judged."""
+        return backtest.verdict(self.events, self.meets(t))
 
 
 def pooled(
@@ -262,8 +277,16 @@ class Result:
     windows: int
 
     @property
+    def verdict(self) -> Verdict:
+        """The year's verdict, unless a held-out half judged on its own misses."""
+        year = self.year.verdict(self.plan.target)
+        if year == "beats" and self.held_out.verdict(self.plan.target) == "misses":
+            return "misses"
+        return year
+
+    @property
     def passed(self) -> bool:
-        return self.year.meets(self.plan.target) and self.held_out.meets(self.plan.target)
+        return self.verdict == "beats"
 
 
 def run(plan: Plan, source: Readings, data: Path) -> Result:
@@ -294,9 +317,15 @@ def _row(name: str, p: Pooled, t: Target) -> str:
         if not h
         else f"{duration(statistics.median(h) * 3600)} ({duration(min(h) * 3600)} to {duration(max(h) * 3600)})"
     )
-    recall = "-" if p.recall is None else f"{percent(p.recall)} ({p.caught}/{p.events})"
-    ok = "yes" if p.meets(t) else "**no**"
-    return f"| {name} | {recall} | {p.warnings} | {p.false_per_day:.3f} | {spread} | {ok} |"
+    recall = backtest.recall_text(p.caught, p.events)
+    v = p.verdict(t)
+    shown = {"beats": "beats", "misses": "**misses**", "not judged": f"not judged ({p.events} of {MIN_EVENTS} stops)"}[
+        v
+    ]
+    return f"| {name} | {recall} | {p.warnings} | {p.false_per_day:.3f} | {spread} | {shown} |"
+
+
+RESULT = {"beats": "beats its target", "misses": "misses its target", "not judged": "not judged"}
 
 
 def report(r: Result) -> str:
@@ -315,9 +344,17 @@ def report(r: Result) -> str:
         f"- **Target:** recall at least {percent(t.recall)}, at most {t.false_per_day} false warnings a day"
         f" per cell, a median warning time of at least {duration(t.warning_hours * 3600)}",
         f"- **Windows:** {r.windows:,}",
-        f"- **Result:** {'beats its target' if r.passed else 'misses its target'}",
+        f"- **Judged on:** at least {MIN_EVENTS} stops pooled over the cells, like machines (die casters, one"
+        " failure mode); a period with fewer is not judged",
+        f"- **Result:** {RESULT[r.verdict]}"
+        + (
+            f": {r.year.events} stops in the year, fewer than {MIN_EVENTS}"
+            if r.verdict == "not judged"
+            else f" on {r.year.events} stops in the year"
+        )
+        + f", recall {backtest.recall_text(r.year.caught, r.year.events)}",
         "",
-        "| Period | Recall | Warnings | False per day | Warning time (median, min to max) | Meets target |",
+        "| Period | Recall | Warnings | False per day | Warning time (median, min to max) | Verdict |",
         "|---|--:|--:|--:|---|---|",
         _row("October to March (chosen on)", r.tuning, t),
         _row("April to September (held out)", r.held_out, t),
@@ -347,20 +384,28 @@ def summary(results: Sequence[Result]) -> dict[str, Any]:
             "code": r.plan.code,
             "setting": r.chosen.as_json(),
             "recall": r.year.recall,
+            "recall_interval": None if r.year.interval is None else [round(x, 4) for x in r.year.interval],
+            "stops": r.year.events,
             "false_per_day": round(r.year.false_per_day, 4),
             "median_warning_hours": round(r.year.median_hours, 2),
             "held_out_recall": r.held_out.recall,
+            "held_out_stops": r.held_out.events,
+            "held_out_verdict": r.held_out.verdict(r.plan.target),
+            "verdict": r.verdict,
             "passed": r.passed,
         }
     return out
 
 
 def bindings(results: Sequence[Result]) -> list[dict[str, Any]]:
-    """What goes live (T8.05): each model bound on each pilot cell as its backtest ran it, and a
-    detector on the window output it watched, with the setting chosen. backtests/bindings.json,
-    which the loader binds on a site (`Loader.failure_models`)."""
+    """What goes live (T8.05): each model that beats its target (T13.01: a model not judged or
+    missing stays unbound until a backtest on 5 stops or more says it beats it), bound on each pilot
+    cell as its backtest ran it, and a detector on the window output it watched, with the setting
+    chosen. backtests/bindings.json, which the loader binds on a site (`Loader.failure_models`)."""
     out = []
     for r in results:
+        if r.verdict != "beats":
+            continue
         spec = r.plan.model.spec
         for c in PILOT:
             name = f"{c.key}-{r.plan.key}"
