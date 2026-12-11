@@ -1,6 +1,6 @@
 # Tiles: months 13 to 18
 
-> **DRAFT for approval.** Nothing here is agreed. It has no GitHub issues yet: they are listed at the end, to create once the plan is approved. This is the second draft: it takes in the reviews of four sessions that played the partner (see [Who "the partner" is](#who-the-partner-is)).
+> **Approved by the user on 2026-12-11** ([decisions](notes/decisions.md)). Issues: Month 13 [#468](https://github.com/dipeshrohan/tiles/issues/468) · Month 14 [#469](https://github.com/dipeshrohan/tiles/issues/469) · Month 15 [#470](https://github.com/dipeshrohan/tiles/issues/470) · Month 16 [#471](https://github.com/dipeshrohan/tiles/issues/471) · Month 17 [#472](https://github.com/dipeshrohan/tiles/issues/472) · Month 18 [#473](https://github.com/dipeshrohan/tiles/issues/473). It is the second draft, which took in the reviews of four sessions that played the partner (see [Who "the partner" is](#who-the-partner-is)).
 
 **Order:** starts once the plan is approved; "Month 13" to "Month 18" are an order of work, not calendar months, and [TASKS.md](TASKS.md) records the real dates as tasks finish · **Status:** draft, for review · **Before it:** [ROADMAP-2.md](ROADMAP-2.md) · **Why this plan:** [the retrospective](retrospective-2026.md)
 
@@ -273,9 +273,9 @@ Settled by the user (2026-12-11):
 - **The real-partner tasks:** each keeps its ID and stays open, and gets a simulated twin on the sample plants (see [Simulated twins](#simulated-twins)).
 - **GMP scope:** validation-ready. T17.09 to T17.11 stay; T17.12 to T17.16 map Tiles to 21 CFR Part 11 and EU GMP Annex 11 and give a customer user requirements, test scripts and a trace matrix. Validation itself stays the customer's.
 
-## Issues to create once approved
+## Issues
 
-One parent issue per month (Month 13 to Month 18) and one issue per task, labelled `month-N` and `role:*` as before:
+Created on 2026-12-11: one parent issue per month (Month 13 to Month 18, #468 to #473) and one issue per task (T13.01 #474 to T18.04 #530), labelled `month-N` and `role:*`:
 
 - T13.01 A rule for judging a model on few events
 - T13.02 Re-run on the sample plants
@@ -335,4 +335,4 @@ One parent issue per month (Month 13 to Month 18) and one issue per task, labell
 - T18.03 Release v1.2
 - T18.04 Retrospective
 
-Then add a "Months 13–18" section to [TASKS.md](TASKS.md) with the issue links, as ROADMAP-2's tasks have.
+The tasks, with their issue links, are in [TASKS.md](TASKS.md#months-1318-on-the-sample-plants-order-of-work).
