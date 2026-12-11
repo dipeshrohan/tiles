@@ -6,6 +6,24 @@ wrong entry the same day and say so.
 
 ## 2026-12-11
 
+- **ROADMAP-3's six open questions**, after the partners reviewed the redraft (#467):
+  - _Window:_ chosen _start once approved_ (the lead's recommendation): months 13 to 18 are an
+    order of work, real dates recorded as tasks finish. Turned down: Nov 2027 to Apr 2028; a fixed
+    start in January 2027.
+  - _Fewest stops before "beats its target":_ chosen _5_, pooled across like machines, with an
+    interval (the lead's recommendation). Turned down: 3; 10; no minimum.
+  - _Warm-up scrap:_ chosen _counted only for a stop fully avoided_ (the lead's recommendation,
+    Aldermoor's proposal). Turned down: never; for every catch.
+  - _Month 15's industry:_ chosen _graphene_ (the lead's recommendation). Turned down: battery;
+    all three; biologics.
+  - _The real-partner tasks:_ chosen _add simulated twins_: each keeps its ID and stays open, and a
+    ROADMAP-3 task rehearses it on the sample plants. Turned down: keep open unchanged (the lead's
+    recommendation); close as simulated.
+  - _GMP scope:_ chosen _validation-ready_: T17.09 to T17.11 plus a 21 CFR Part 11 and EU GMP
+    Annex 11 mapping and reusable validation documents (about 15 more days; validation stays the
+    customer's). Turned down: the readiness items alone (the lead's recommendation); the
+    statement only.
+
 - **The ROADMAP-3 draft, after the four partners' reviews** (too few failures a mode; no second
   site; scrap found far from its cause; Modbus and CMMS, QMS and batch-record imports missing; no
   pilot period; an `episode` column in every plant's work-order export giving away the simulator's
