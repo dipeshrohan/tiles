@@ -12,12 +12,10 @@ anything.
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #445 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
-| TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviews the redraft next | — | started 2026-12-11 |
-| TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviews the redraft next | — | started 2026-12-11 |
-| TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviews the redraft next | — | started 2026-12-11 |
-| TILES · Partner 4 | `session_01AqW5DEMrM5stwyHN4peGCk` | plays Brannock Biologics (biologics): reviewed ROADMAP-3 (reported 2026-12-11); reviews the redraft next | — | started 2026-12-11 |
-| TILES · Data 1 | `session_01AqW5DJ3siwT5XXEULzYmCf` | the `episode` column out of the four plants' work-order exports, kept under ground-truth/ | `data-no-episode` | started 2026-12-11 |
-| TILES · Plan 1 | `session_01AqW5DELh9cBs6BeaRXKP7n` | ROADMAP-3 redrafted with the partners' findings | `roadmap-3-redraft` | started 2026-12-11 |
+| TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
+| TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
+| TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
+| TILES · Partner 4 | `session_01AqW5DEMrM5stwyHN4peGCk` | plays Brannock Biologics (biologics): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 
 The usability review is done: H-01 to H-04 (#408, #409, 2026-11-24), H-05 to H-15 (#422, #423,
 2026-11-25), H-16 to H-23 and #425 (#427, #428, 2026-12-09), and the theme button in the phone's
@@ -32,6 +30,15 @@ isn't shown), and `main` unprotected (#421; the owner turns on required checks).
 (2026-12-10: Fix 1 and the lead both re-ran one, one over the rule). On 2026-12-09 the Dependabot work merged #406,
 #434, #435, #437, #442 (anthropic 2.9.0, replacing #405) and #443 (the dated cross-spawn
 exception).
+
+2026-12-11: Plan 1 merged #467 (ROADMAP-3, approved; the lead created month issues #468 to #473
+and task issues #474 to #530) and is archived. Data 1 merged #531 (the `episode` column out of the
+four plants' CMMS exports) and is archived. Models 1 (`session_01AqW5DHUVYETrPiDsHd2qG3`) merged
+#533 (T13.01, #474: 5 stops pooled across like machines, a 95% Wilson interval on every recall,
+"not judged" below; the furnace-heater model unbound) and Fix 5 (`session_01AqW5DJKByJXZJUB7cQzDES`)
+merged #534 (#532: the a11y audit reads again when a toast began to close); both are archived.
+QA 1 found a gap in each (an untested guard), closed by a test before merge. Every child and QA 1
+stopped once on the account's 5-hour limit (08:09 to 09:00 CET) and were resumed by the lead.
 
 One scheduled check-in names the running sessions; re-arm it with the current state each time it
 fires. None now.
@@ -90,10 +97,10 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 
 ## Queue
 
-Now: planning [ROADMAP-3](../ROADMAP-3.md) (the user's choice of 2026-12-11). The four partner
-sessions reviewed it twice as their companies; the user answered its six questions and approved
-it on 2026-12-11 (Plan 1 creates the issues and the TASKS.md section in #467). Next: ask the user
-which task starts first.
+Now: [ROADMAP-3](../ROADMAP-3.md), approved 2026-12-11. Done: T13.01 (#533). Next: ask the user
+which task follows. Open from today: the lessons-learned documents (documents/LL-*.md) give exact
+episode onset dates, simulator truth (Data 1's finding, not yet asked); tell the partner sessions
+that copilot/questions.csv is evaluation material, not plant data.
 
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
 with a recommendation:
