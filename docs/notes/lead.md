@@ -10,8 +10,12 @@ anything.
 | Session | Id | Task | Branch | State |
 | --- | --- | --- | --- | --- |
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
-| TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #440 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
+| TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #445 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
+| TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): ROADMAP-3 review as the partner | — | started 2026-12-11 |
+| TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): ROADMAP-3 review as the partner | — | started 2026-12-11 |
+| TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): ROADMAP-3 review as the partner | — | started 2026-12-11 |
+| TILES · Partner 4 | `session_01AqW5DEMrM5stwyHN4peGCk` | plays Brannock Biologics (biologics): ROADMAP-3 review as the partner | — | started 2026-12-11 |
 
 The usability review is done: H-01 to H-04 (#408, #409, 2026-11-24), H-05 to H-15 (#422, #423,
 2026-11-25), H-16 to H-23 and #425 (#427, #428, 2026-12-09), and the theme button in the phone's
@@ -84,16 +88,20 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 
 ## Queue
 
+Now: planning [ROADMAP-3](../ROADMAP-3.md) (the user's choice of 2026-12-11). The four partner
+sessions review it as their companies; the lead brings their answers to the user one question at a
+time; no code or issues until the user approves the plan.
+
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
 with a recommendation:
 
 - #421: `main` is unprotected; the owner turns on the chosen protection (decisions, 2026-12-10),
   then the lead checks it, ticks T1.02, closes #15 and #421, and updates CM-1.
-- [ROADMAP-3](../ROADMAP-3.md) (a draft: 30 tasks, months 13 to 18).
 - Dependabot, still with Deps 1 (the user's choice of 2026-12-08):
   - 2026-12-12: cross-spawn 7.1.1, removing the three dated allow entries (they fail the scan job
     from 2026-12-13).
-  - #439 (npm group) and #440 (api group) become old enough on 2026-12-15. #439 also needs ci.yml's
+  - #439 (npm group) and #445 (api group; it replaced #440 on 2026-12-09) become old enough on
+    2026-12-15. #439 also needs ci.yml's
     Playwright image, `npm run icons`, a build and new visual baselines.
   - Floating action tags (`@v4`) move on their own; the age rule holds only at merge time.
 - #169, TypeScript 7: waits for typescript-eslint to support it.
@@ -179,6 +187,10 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 20 px).
 
 ## Lessons
+
+- 2026-12-11: the user's instruction to create the partner as a child session was never written
+  down, so ROADMAP-3 was put to them as if no partner existed. Record every instruction in
+  decisions.md the same day, and search it before a question that depends on it.
 
 - 2026-12-09: the rebuilt deck still followed rules the lead assumed (the Slides type's guide, then
   a design skill) instead of the user's. The user's rules are under Presentation rules above; when

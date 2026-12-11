@@ -4,6 +4,21 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-11
+
+- **Who plays the partner.** Chosen: _one per industry_: four partner sessions, one per sample
+  plant (Aldermoor Castings, Kestrel Energy, Sorrel Carbon, Brannock Biologics), each speaking for
+  its company from its plant's files, never its ground truth; the user approves plans and scope.
+  Turned down: the die-casting plant alone (the lead's recommendation); an advisor whose data and
+  sign-offs never count as the partner's.
+- **How ROADMAP-3 treats the partner.** The user's words: _"I explicitly told to create a partner
+  as a child session"_. The earlier instruction was never recorded here or in lead.md (the lead's
+  miss). Options offered instead, none chosen: split the plan into partner-free and gated tasks
+  (the lead's recommendation); approve as written; re-plan without a partner; hold the plan.
+- **What next, after the tracker check.** Chosen: _plan ROADMAP-3_ (the lead's recommendation),
+  one question at a time, no code until approved. Turned down: the UI handbook proof (#256);
+  pausing until branch protection is on.
+
 ## 2026-12-10
 
 - **How `main` is protected (#421, T1.02, CM-1).** `main` had no protection (checked 2026-12-10).
