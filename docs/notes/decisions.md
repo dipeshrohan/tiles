@@ -6,6 +6,15 @@ wrong entry the same day and say so.
 
 ## 2026-12-11
 
+- **The demo's first start** (Demo 1 measured about an hour: a year of readings, 15.6 M, and the
+  eight failure-model bindings run over them). Chosen: _the last 3 months of readings_ (the lead's
+  recommendation): historian, shot curves and X-ray tables for 3 months; MES events, planned stops
+  and documents for the whole year; estimated 15 to 18 minutes. Turned down: the year in parallel;
+  3 months and parallel; the whole year in about an hour.
+- **Insights and Work orders in the demo** (the loader makes neither; both come from people).
+  Chosen: _leave them honestly empty_ and say in the README and user guide how each fills (the
+  lead's recommendation). Turned down: the demo drafts one work order with a 180-day lead time; a
+  work order and an insight written by us.
 - **"Why the application looks like bullshit, nothing is functional, just dummies?"** (the user,
   after running Tiles on a Mac): in local mode 27 of 33 pages need the API, and the Docker stack's
   site has no readings until a sample plant is loaded by hand. What first: chosen _a one-command
