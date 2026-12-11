@@ -14,6 +14,7 @@ anything.
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
 | TILES · Data 2 | `session_01AqW5DJ8YX5vSzTMfd4Aahj` | the LL documents without the simulator's onset dates, and any like leak | `data-ll-onset` | started 2026-12-11 |
 | TILES · Audit 1 | `session_01AqW5DHZVfjzjiFiZUTss5s` | T13.03 (#476): the stand-in audit on the other three plants | `t13-03-audit` | started 2026-12-11 |
+| TILES · Demo 1 | `session_01AqW5DFiiF4xYaEp7sSUab2` | the one-command demo stack (the die-casting plant loaded, signed in, a filled Home; CI check) | `demo-stack` | started 2026-12-11 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -108,7 +109,7 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 ## Queue
 
 Now: [ROADMAP-3](../ROADMAP-3.md), approved 2026-12-11. Done: T13.01 (#533), T13.02 (#536, #541). Now: T13.03
-(#476, Audit 1) and the LL fix (Data 2), the user's choice of 2026-12-11. Open from today: the lessons-learned documents (documents/LL-*.md) give exact
+(#476, Audit 1) and the LL fix (Data 2), the user's choice of 2026-12-11; and the one-command demo stack (Demo 1), the user's choice of 2026-12-11 after finding the app empty on a Mac. Open from today: the lessons-learned documents (documents/LL-*.md) give exact
 episode onset dates, simulator truth (Data 1's finding, not yet asked); tell the partner sessions
 that copilot/questions.csv is evaluation material, not plant data.
 
