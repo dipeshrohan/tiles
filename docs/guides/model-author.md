@@ -449,6 +449,41 @@ times window sizes). Settings are ranked by events warned of, then fewest false 
 the longest median warning time. The replay uses `detection.judge`, so a detector created with the
 chosen setting raises the same warnings.
 
+### Judging on few events
+
+The stops a model or detector targets are few: on the die-casting plant's pilot line, 4 to 11 a
+year per failure mode. On counts that small a share swings by 20 points with one stop, so Tiles
+applies one rule (T13.01, `backtest.MIN_EVENTS`, `backtest.verdict`) wherever a backtest gives a
+verdict against a target:
+
+- **5 stops at least, pooled across like machines.** "Beats its target" (or "misses") may be said
+  only on 5 or more events. Like machines are machines of the same kind (the Machine node's `kind`,
+  `die-caster` for DC-01 to DC-04) watched for the same failure mode (one stop code in the MES, with
+  its older names): their stops are pooled, as the failure-mode backtests pool the four pilot cells'
+  and as Warning performance pools a detector's warnings. Stops of other modes or other kinds of
+  machine never count towards the 5.
+- **Below 5, "not judged".** The numbers are still shown, the recall with its count and interval, but
+  the verdict is "not judged", whether they meet the target or not: 4 of 4 warned of is not a pass,
+  and 0 of 2 is not a miss. A held-out half (the months the setting was not chosen on) with fewer than
+  5 stops is shown as not judged, and the model's verdict rests on the whole year; a held-out half
+  with 5 or more that misses makes the model miss. `tiles-sample-plant backtest` exits with 1 only on
+  a miss.
+- **Every verdict shows its interval.** Recall is given with its 95% Wilson score interval
+  (`backtest.wilson`, `backtest.recall_text`): "90.9% (10/11, 95% CI 62.2% to 98.4%)". Wilson's,
+  because recall is a share of a few stops: the normal approximation (Wald) collapses to nothing at
+  0 of n or n of n, which is exactly where small backtests land (4 of 4 would read as 100% to 100%),
+  and runs outside 0 to 100%; Clopper and Pearson's exact interval never covers less than 95% but is
+  wider than it needs to be at small n. Wilson's stays within 0 to 100%, is close to 95% cover at
+  these counts (Brown, Cai and DasGupta, "Interval estimation for a binomial proportion", 2001), and
+  is one formula with no library. 4 of 4 gives 51.0% to 100%: the model may warn of as few as half.
+- **In a backtest report.** `tiles-backtest`, `POST /sites/{site_id}/backtest` and a detector
+  template's report give each setting's recall with its interval. They have no target, so they rank
+  settings and give no verdict; on fewer than 5 events scored they say **Not judged** at the top, and
+  a template's machine is judged only once the stops of its kind are pooled.
+
+The rule takes the count from what the plant's own records hold (the MES's stop log), never from a
+simulator's answer key.
+
 ## 8. Design Studio models and sweeps
 
 A `design` model has no inputs: its parameters are the design, and each output is `per="window"`,
@@ -685,7 +720,8 @@ Before you open the pull request:
 6. [ ] Tests cover the numbers, the edge cases `run` handles, and the effect of key parameters.
 7. [ ] If the model exists in the browser: TypeScript and Python changed together, the fixture
    regenerated with `UPDATE_FIXTURES=1`, `npm run format` and `npm run build` run.
-8. [ ] For a detector change: the backtest report for the chosen settings is attached.
+8. [ ] For a detector change: the backtest report for the chosen settings is attached, with its
+   verdict by the [few-events rule](#judging-on-few-events) (5 stops pooled, or "not judged").
 9. [ ] `npm test`, `npm run typecheck`, `npm run lint` pass; from `api/`, `uv run pytest -W error`,
    `uv run mypy` and `uv run ruff check .` pass.
 10. [ ] Docs updated if the model adds a concept (for example `docs/data-model.md` for a node type).

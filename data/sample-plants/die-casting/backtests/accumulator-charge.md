@@ -7,13 +7,14 @@
 - **Setting:** window 120, k 3, persist 3, chosen on October to March from 36
 - **Target:** recall at least 70.0%, at most 0.05 false warnings a day per cell, a median warning time of at least 12.0 h
 - **Windows:** 24,710
-- **Result:** beats its target
+- **Judged on:** at least 5 stops pooled over the cells, like machines (die casters, one failure mode); a period with fewer is not judged
+- **Result:** beats its target on 11 stops in the year, recall 90.9% (10/11, 95% CI 62.2% to 98.4%)
 
-| Period | Recall | Warnings | False per day | Warning time (median, min to max) | Meets target |
+| Period | Recall | Warnings | False per day | Warning time (median, min to max) | Verdict |
 |---|--:|--:|--:|---|---|
-| October to March (chosen on) | 75.0% (3/4) | 4 | 0.001 | 30.0 h (25.6 h to 4.3 d) | yes |
-| April to September (held out) | 100.0% (7/7) | 6 | 0.000 | 2.2 d (37.8 h to 4.2 d) | yes |
-| The year | 90.9% (10/11) | 10 | 0.001 | 2.1 d (25.6 h to 4.3 d) | yes |
+| October to March (chosen on) | 75.0% (3/4, 95% CI 30.0% to 95.5%) | 4 | 0.001 | 30.0 h (25.6 h to 4.3 d) | not judged (4 of 5 stops) |
+| April to September (held out) | 100.0% (7/7, 95% CI 64.5% to 100.0%) | 6 | 0.000 | 2.2 d (37.8 h to 4.2 d) | beats |
+| The year | 90.9% (10/11, 95% CI 62.2% to 98.4%) | 10 | 0.001 | 2.1 d (25.6 h to 4.3 d) | beats |
 
 ## Stops in the year
 

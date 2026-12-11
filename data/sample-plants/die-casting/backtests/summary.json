@@ -12,9 +12,17 @@
       "flat_spread": 1.0
     },
     "recall": 0.9090909090909091,
+    "recall_interval": [
+      0.6226,
+      0.9838
+    ],
+    "stops": 11,
     "false_per_day": 0.0007,
     "median_warning_hours": 50.47,
     "held_out_recall": 1.0,
+    "held_out_stops": 7,
+    "held_out_verdict": "beats",
+    "verdict": "beats",
     "passed": true
   },
   "furnace-heater": {
@@ -30,10 +38,18 @@
       "flat_spread": 1.0
     },
     "recall": 1.0,
+    "recall_interval": [
+      0.5101,
+      1.0
+    ],
+    "stops": 4,
     "false_per_day": 0.0,
     "median_warning_hours": 180.12,
     "held_out_recall": 1.0,
-    "passed": true
+    "held_out_stops": 1,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
   },
   "die-cooling": {
     "version": "1.0.0",
@@ -48,9 +64,17 @@
       "flat_spread": 0.01
     },
     "recall": 1.0,
+    "recall_interval": [
+      0.6097,
+      1.0
+    ],
+    "stops": 6,
     "false_per_day": 0.0014,
     "median_warning_hours": 141.51,
     "held_out_recall": 1.0,
+    "held_out_stops": 2,
+    "held_out_verdict": "not judged",
+    "verdict": "beats",
     "passed": true
   }
 }

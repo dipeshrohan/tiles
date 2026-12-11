@@ -8,6 +8,10 @@ The top section is the next version, marked **Unreleased** until it is released.
 
 What comes after 1.0.0.
 
+### Changed
+
+- **Judging a model on few stops** (T13.01, #474): a backtest says a model beats (or misses) its target only on at least 5 stops, pooled across machines of the same kind watched for the same failure mode; with fewer its verdict is **not judged**. Every recall now comes with its 95% interval, in the backtest report, a detector template's report and the failure-mode backtests. On the die-casting sample plant this changes one published result: the holding furnace heater model (4 stops in the year) was "beats its target" and is now **not judged**; the shot accumulator and die cooling models still beat their targets. See the model-author guide's "Judging on few events".
+
 ### Fixed
 
 - **The ontology builder:** the "Choose a relationship" message under a new node's form goes when you change its type to one the data model relates to the node above, not only when you choose a relationship or link from nothing (#461).

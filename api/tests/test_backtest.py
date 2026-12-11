@@ -11,7 +11,20 @@ from pathlib import Path
 import pytest
 
 from tiles_api import backtest
-from tiles_api.backtest import Event, Spread, baselines, check_size, ranked, replay, report, score, settings
+from tiles_api.backtest import (
+    Event,
+    Spread,
+    baselines,
+    check_size,
+    ranked,
+    recall_text,
+    replay,
+    report,
+    score,
+    settings,
+    verdict,
+    wilson,
+)
 from tiles_api.detection import Alert, Config, State, mad, step
 from tiles_api.quality import duration
 
@@ -143,11 +156,12 @@ def test_the_report_ranks_the_settings_and_lists_the_best_ones_events() -> None:
     assert text.startswith("# Backtest: dc1.friction\n\n- **Signal:** dc1.friction\n")
     assert "- **Warning horizon:** 7.9 h before an event" in text
     rows = [line for line in text.splitlines() if line.startswith("| window")]
-    assert rows[0].startswith("| window 100, k 4, persist 1 | 17 | 0.00 | 100.0% (3/3) | 100.0% |")
+    three = "100.0% (3/3, 95% CI 43.8% to 100.0%)"
+    assert rows[0].startswith(f"| window 100, k 4, persist 1 | 17 | 0.00 | {three} | 100.0% |")
     assert rows[1].startswith(
-        "| window 100, k 2.5, persist 1 | 27 | 1.21 | 100.0% (3/3) | 92.5% |"
+        f"| window 100, k 2.5, persist 1 | 27 | 1.21 | {three} | 92.5% |"
     )  # 2 in 1,499 shots of 95 s
-    assert rows[2] == "| window 100, k 8, persist 1 | 0 | 0.00 | 0.0% (0/3) | - | - |"
+    assert rows[2] == "| window 100, k 8, persist 1 | 0 | 0.00 | 0.0% (0/3, 95% CI 0.0% to 56.2%) | - | - |"
     assert "## Events with the best setting (window 100, k 4, persist 1)" in text
     best = ranked(outcomes)[0].events[0]
     assert best.warning_time is not None
@@ -171,3 +185,34 @@ def test_the_report_keeps_its_tables_whole_and_its_shares_honest() -> None:
     assert text.startswith("# Backtest: a\\|b\n\n- **Signal:** a\\|b\n")
     assert f"| {TIMES[560].isoformat()} | DT\\|SEIZURE line two | yes |" in text
     assert backtest._percent(0.9996) == "99.9%"  # just short of all of them doesn't read as 100%
+
+
+def test_recall_comes_with_its_wilson_interval() -> None:
+    # T13.01: the 95% Wilson interval, checked against published values (Newcombe, 1998: 81/263
+    # gives 0.2553 to 0.3662) and at the ends, where it reaches exactly 0 or 1.
+    lo, hi = wilson(81, 263) or (0, 0)
+    assert (round(lo, 4), round(hi, 4)) == (0.2553, 0.3662)
+    assert wilson(4, 4) == pytest.approx((0.5101, 1.0), abs=1e-4)
+    assert (wilson(4, 4) or (0, 0))[1] == 1.0 and (wilson(0, 3) or (1, 1))[0] == 0.0
+    assert wilson(0, 3) == pytest.approx((0.0, 0.5615), abs=1e-4)
+    assert wilson(0, 0) is None
+    assert recall_text(10, 11) == "90.9% (10/11, 95% CI 62.2% to 98.4%)"  # 0.6226 to 0.9838, outwards
+    assert recall_text(0, 0) == "-"
+
+
+def test_a_verdict_needs_five_events() -> None:
+    assert [verdict(n, True) for n in (0, 1, 4, 5, 11)] == ["not judged"] * 3 + ["beats"] * 2
+    assert [verdict(n, False) for n in (2, 4, 5)] == ["not judged", "not judged", "misses"]
+
+
+def test_a_report_on_fewer_than_five_events_says_it_is_not_judged() -> None:
+    events = [Event(TIMES[d["shot"]], d["code"]) for d in FIXTURE["downtime"]]  # 3 seizures
+    outcomes = replay(TIMES, FIXTURE["values"], events, settings(window=[100], k=[4], persist=[1]), 300 * EVERY)
+    text = report("Backtest: dc1.friction", {"Signal": "dc1.friction"}, outcomes, 300 * EVERY)
+    assert (
+        "- **Not judged:** 3 events scored, fewer than the 5 needed to say a setting beats a target;"
+        " pool the stops of like machines (the same machine kind and failure mode) first\n"
+    ) in text
+    more = events + [Event(TIMES[700 + 40 * i], "DT-SEIZURE") for i in range(2)]
+    outcomes = replay(TIMES, FIXTURE["values"], more, settings(window=[100], k=[4], persist=[1]), 300 * EVERY)
+    assert "Not judged" not in report("Backtest", {}, outcomes, 300 * EVERY)

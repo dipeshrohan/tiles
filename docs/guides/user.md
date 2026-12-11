@@ -597,7 +597,7 @@ On a place that holds machines (API mode), **Detector templates** sets up a dete
 
 For each machine of that kind, Tiles replays the signal's history with every combination of the values and scores the warnings against that machine's unplanned stops (planned stops left out). The best setting becomes a detector called `<template>-<asset>`, watching that machine's asset. A machine with no unplanned stops yet takes the first value of each setting.
 
-The results list each machine: **Made**, with the stops, the share warned of and the false warnings per day; **Already there** when it has the detector; or what is missing (**No signal node**, **No linked tag**, **No readings**). **Download report** saves the detector's backtest as Markdown: every setting tried and how each scored. Applying the template again makes only the detectors still missing. Removing a template keeps the detectors made from it.
+The results list each machine: **Made**, with the stops, the share warned of and the false warnings per day; **Already there** when it has the detector; or what is missing (**No signal node**, **No linked tag**, **No readings**). **Download report** saves the detector's backtest as Markdown: every setting tried and how each scored. Each share warned of comes with its 95% interval. With fewer than 5 stops the report says **Not judged**: too few to say a detector beats a target, however high the share; the stops of machines of the same kind and failure mode are pooled before a detector is judged. Applying the template again makes only the detectors still missing. Removing a template keeps the detectors made from it.
 
 ### Setpoint recommendations
 

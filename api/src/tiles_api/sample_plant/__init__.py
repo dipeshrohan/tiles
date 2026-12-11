@@ -63,8 +63,8 @@ def main(argv: list[str] | None = None) -> None:
         results = failure_backtest.all_results(DATA / args.plant)
         failure_backtest.write(DATA / args.plant, results)
         for r in results:
-            print(f"{r.plan.key}: {'beats' if r.passed else 'MISSES'} its target")
-        sys.exit(0 if all(r.passed for r in results) else 1)
+            print(f"{r.plan.key}: {failure_backtest.RESULT[r.verdict].replace('misses', 'MISSES')}")
+        sys.exit(1 if any(r.verdict == "misses" for r in results) else 0)
     if args.command == "load":
         from tiles_api.sample_plant import load
 

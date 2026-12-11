@@ -112,16 +112,22 @@ chosen on October to March, from a grid of settings, and then judged on the whol
 on April to September, which it never saw. The reports are in
 [data/sample-plants/die-casting/backtests](../data/sample-plants/die-casting/backtests/).
 
-| Model | Target: recall, false a day, warning time | The year | April to September (held out) | Report |
-| --- | --- | --- | --- | --- |
-| Shot accumulator charge | 70%, 0.05, 12 h | 91% (10/11), 0.001, 2.1 days | 100% (7/7), 0.000, 2.2 days | [accumulator-charge.md](../data/sample-plants/die-casting/backtests/accumulator-charge.md) |
-| Holding furnace heater | 70%, 0.05, 2 days | 100% (4/4), 0.000, 7.5 days | 100% (1/1), 0.000, 5.9 days | [furnace-heater.md](../data/sample-plants/die-casting/backtests/furnace-heater.md) |
-| Die cooling, moving half | 70%, 0.05, 2 days | 100% (6/6), 0.001, 5.9 days | 100% (2/2), 0.001, 7.6 days | [die-cooling.md](../data/sample-plants/die-casting/backtests/die-cooling.md) |
+| Model | Target: recall, false a day, warning time | The year | April to September (held out) | Verdict | Report |
+| --- | --- | --- | --- | --- | --- |
+| Shot accumulator charge | 70%, 0.05, 12 h | 90.9% (10/11, 95% CI 62.2% to 98.4%), 0.001, 2.1 days | 100% (7/7, 95% CI 64.5% to 100%), 0.000, 2.2 days | beats its target | [accumulator-charge.md](../data/sample-plants/die-casting/backtests/accumulator-charge.md) |
+| Holding furnace heater | 70%, 0.05, 2 days | 100% (4/4, 95% CI 51.0% to 100%), 0.000, 7.5 days | 100% (1/1, 95% CI 20.6% to 100%), 0.000, 5.9 days | not judged: 4 stops | [furnace-heater.md](../data/sample-plants/die-casting/backtests/furnace-heater.md) |
+| Die cooling, moving half | 70%, 0.05, 2 days | 100% (6/6, 95% CI 60.9% to 100%), 0.001, 5.9 days | 100% (2/2, 95% CI 34.2% to 100%), 0.001, 7.6 days | beats its target (held-out half not judged: 2 stops) | [die-cooling.md](../data/sample-plants/die-casting/backtests/die-cooling.md) |
 
-All three beat their targets. The one stop missed, DC-04's on 5 January, was warned of on
-22 December, just before the Christmas shutdown, a little over 14 days before it: in time, but past the
-horizon. The furnace's 4 stops and the held-out halves are few; the partner's year will judge them
-again. The chosen settings are in
+A verdict needs at least 5 stops pooled over the four pilot cells, die casters watched for one
+failure mode; with fewer it is "not judged", and every recall comes with its 95% Wilson interval
+([the few-events rule](guides/model-author.md#judging-on-few-events), T13.01). The accumulator beats
+its target on the year (11 stops) and on the held-out half (7). The die cooling beats it on the year
+(6 stops); its held-out half, 2 stops, is not judged. The furnace's numbers meet the target, but its
+4 stops in the year are too few: it is **not judged** (until T13.01 it read "beats its target"). Its
+interval, 51% to 100%, says why: on 4 stops it could warn of as few as half. The one stop missed,
+DC-04's on 5 January, was warned of on 22 December, just before the Christmas shutdown, a little
+over 14 days before it: in time, but past the horizon. The partner's year will judge the furnace
+again. The chosen settings and verdicts are in
 [summary.json](../data/sample-plants/die-casting/backtests/summary.json).
 
 ## Going live
@@ -153,8 +159,9 @@ uv run tiles-sample-plant backtest die-casting
 This simulates Line 2's year again (about a minute; it needs none of the large files under
 `generated/`), runs each model as a binding would (`sample_plant/die_casting/failure_backtest.py`:
 the runner's join and hourly windows, then the backtest's replay and scoring) and writes the reports.
-It also writes `bindings.json`, and exits with 1 if a model misses its target. The plant's test (`tests/test_sample_die_casting.py`, CI's
-Sample plants job) checks the reports are current and that every model beats its target.
+It also writes `bindings.json`, and exits with 1 if a model misses its target ("not judged" is not a
+miss). The plant's test (`tests/test_sample_die_casting.py`, CI's Sample plants job) checks the
+reports are current and each model's verdict.
 
 ## If a model misses its target
 
