@@ -10,11 +10,12 @@ from typing import Any
 
 import pytest
 
-from tiles_api.backtest import Event, EventOutcome, Outcome
+from tiles_api.backtest import Event, EventOutcome, Outcome, wilson
 from tiles_api.models.failure_modes import AccumulatorCharge, DieCooling, FurnaceHeater
 from tiles_api.models.registry import Model, evaluate, registry
 from tiles_api.sample_plant.die_casting import failure_backtest as fb
 from tiles_api.sample_plant.die_casting.plant import PILOT
+from tiles_api.sample_plant.die_casting.plant import ontology as plant_ontology
 
 FIXTURE = Path(__file__).parents[2] / "test" / "fixtures" / "failure-models.json"
 WINDOWS: list[dict[str, Any]] = json.loads(FIXTURE.read_text())["windows"]
@@ -156,3 +157,18 @@ def test_a_models_verdict_is_its_years_unless_a_judged_held_out_half_misses() ->
         in text
     )
     assert "| not judged (4 of 5 stops) |" in text
+
+
+def test_the_wilson_interval_ends_exactly_at_0_and_1() -> None:
+    # At n/n and 0/n one end is exactly 1 or 0; the formula alone can give 1.0000000000000002.
+    for n in range(1, 301):
+        assert (wilson(n, n) or (0.0, 0.0))[1] == 1.0, n
+        assert (wilson(0, n) or (1.0, 1.0))[0] == 0.0, n
+
+
+def test_the_pilot_cells_pooled_are_like_machines() -> None:
+    # T13.01: stops are pooled across like machines, the same kind of machine on one failure mode.
+    # failure_backtest pools PILOT's cells: each must be a die caster in the plant model.
+    nodes, _ = plant_ontology()
+    kinds = {n["props"].get("asset"): n["props"].get("kind") for n in nodes if n["type"] == "Machine"}
+    assert {c.asset: kinds.get(c.asset) for c in PILOT} == {c.asset: "die-caster" for c in PILOT}
