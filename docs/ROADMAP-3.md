@@ -2,7 +2,7 @@
 
 > **DRAFT for approval.** Nothing here is agreed. It has no GitHub issues yet: they are listed at the end, to create once the plan is approved. This is the second draft: it takes in the reviews of four sessions that played the partner (see [Who "the partner" is](#who-the-partner-is)).
 
-**Window:** Nov 2027 – Apr 2028, after v1.1 (an open question below) · **Status:** draft, for review · **Before it:** [ROADMAP-2.md](ROADMAP-2.md) · **Why this plan:** [the retrospective](retrospective-2026.md)
+**Order:** starts once the plan is approved; "Month 13" to "Month 18" are an order of work, not calendar months, and [TASKS.md](TASKS.md) records the real dates as tasks finish · **Status:** draft, for review · **Before it:** [ROADMAP-2.md](ROADMAP-2.md) · **Why this plan:** [the retrospective](retrospective-2026.md)
 
 ## Who "the partner" is
 
@@ -28,6 +28,24 @@ This plan assumes the earlier plans' open tasks are done or stay open under thei
 | Release | T6.09 (v1.0 on the pilot), T12.03 (v1.1) |
 
 The real-partner tasks stay open: nothing in this plan marks one done. Where a month below needed one as a gate, its gate is the sample plants' files instead, and says so.
+
+### Simulated twins
+
+Each real-partner task keeps its ID and stays open. A task in this plan does its simulated run on the sample plants, marked simulated, or a task already here is named as its pairing.
+
+| Real task | Its simulated twin |
+| --- | --- |
+| T2.16 Partner assessment | T13.10 (new), one assessment per plant |
+| T2.17 Data access and edge install | Paired with T13.02 and T13.04: each plant's files, loaded through the API, stand for the historian export |
+| T3.06 Tune on partner history | Paired with T13.02 |
+| T3.14 Pilot kickoff; T3.15 Security review early | T13.11 (new) |
+| T4.05 Evaluation set; T4.06 Evaluation harness | T13.12 (new) for die casting, battery and biologics, and T15.05 for graphene |
+| T5.01 Go live; T5.02 Weekly tuning reviews | T16.11 (new) |
+| T5.03 Pilot knowledge base | Paired with the loader (`tiles-sample-plant load` loads each plant's documents) and T13.12's document questions |
+| T6.01 ROI report | Paired with T18.01 |
+| T6.02 Sign-off meeting; T12.02 Sign-off on three times the return | Paired with T18.02; there is no production quote, and the three-times rule stays parked |
+| T6.03 Case study | Paired with T18.02 |
+| T7.04 Map the rest of the line | Paired with T14.06 (the second line); the loader maps each plant's pilot line |
 
 ## Where it starts
 
@@ -95,16 +113,16 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 
 **Gate:** Month 13's imports. **Done when:** genealogy for the three plants that have it is imported and queried, every machine on a chosen second line has its signals mapped and a tuned detector, its coverage map shows no unexplained gaps, and the onboarding times are recorded.
 
-### Month 15: Models for other industries
+### Month 15: Graphene models
 
-**Goal:** models and copilot questions for the other plants, ready before a customer's data.
+**Goal:** three models and the copilot questions for graphene, chosen by cost and by how many events there are, and the stop-rule T13.01 sets.
 
-- **Choose the industry** (or industries) with the user, and each one's modes by cost and by how many events there are.
-- **A model for each of three modes,** through the registry, with a parity fixture where the browser runs it, backtested on that plant's year and judged by T13.01's rule.
-- **Its copilot questions** in the evaluation, from the plant's question set.
+- **Three modes,** chosen by stop hours and by stop count under T13.01's 5-stop rule, from graphene's MES: seal leak (DT-VAC, 8 stops, 43 h) and laminator (DT-LAM, 6 stops, 29 h) are judgeable; the heater element (DT-HTR, 4 stops, 38 h) is below the rule, so its verdict is "not judged" with its interval. The scrubber (the dearest, 2 trips, counted once) is below it too.
+- **A model for each,** through the registry, with a parity fixture where the browser runs it, backtested on graphene's year.
+- **Its copilot questions** in the evaluation, from graphene's question set.
 - **The graphene process fit** that leaves out the thermocouple's drift window.
 
-**Done when:** each model has a report that says, by T13.01's rule, beat, missed or not judged and why, and the plant's question set passes the evaluation gate.
+**Done when:** each model has a report that says, by T13.01's rule, beat, missed or not judged, with its interval, and graphene's question set passes the evaluation gate.
 
 ### Month 16: Counting what Tiles saves
 
@@ -114,7 +132,7 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 - **Rates as each plant needs:** per working day, per 1,000 parts, per production hour or per batch.
 - **Scrap by origin:** scrap booked where it is found is traced by genealogy to where it started, then scored against warnings there.
 - **Repeat failures per component** from the CMMS import, for the stops no signal predicts.
-- **A generated pilot period** after each plant's baseline year, so the ROI reports can run.
+- **A generated pilot period** after each plant's baseline year, so the ROI reports can run, and a simulated go-live with weekly tuning on it.
 
 **Gate:** Months 13 and 14. **Done when:** each plant's ROI figures come with their rate, catches from planned work are counted, and each plant has a generated pilot period with its checks.
 
@@ -122,7 +140,7 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 
 **Goal:** the controls a regulated line asks for, and the open security items closed.
 
-- **A GxP line:** an intended-use statement (never in a GMP decision), approvals and exports as signed records with a reason, and recommendations that leave out parameters under change control. Readiness items, not a validation: that is the customer's.
+- **A GxP line, validation-ready:** an intended-use statement (never in a GMP decision), approvals and exports as signed records with a reason, recommendations that leave out parameters under change control, Tiles mapped to 21 CFR Part 11 and EU GMP Annex 11, and the user requirements, test scripts and trace matrix a customer would reuse. The validation itself stays the customer's.
 - **The threat model's open actions:** signed images and releases (G-E4 / G-S2), edge tokens that expire (G-E1), a login for the API and jobs that can't migrate (G-D2), `sslmode=verify-full` to a remote database (CR-1).
 - **SOC 2 Type I readiness,** with CI's evidence exported every month; **a security contact;** **TypeScript 7** ([#169](https://github.com/dipeshrohan/tiles/pull/169)), once typescript-eslint supports it ([ADR 001](adr/001-stack.md)).
 
@@ -149,7 +167,7 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 
 ### Month 13
 
-- `T13.01` **A rule for judging a model on few events:** the minimum events (pooled across machines of one kind) before "beats its target" can be said, an interval on the result, and "not judged" when there are fewer, written into the backtest report and the [model-author guide](guides/model-author.md) · PM+ML · 1d
+- `T13.01` **A rule for judging a model on few events:** the minimum is 5 stops pooled across like machines before "beats its target" can be said; below it the verdict is "not judged"; every verdict shows its interval; written into the backtest report and the [model-author guide](guides/model-author.md) · PM+ML · 1d
 - `T13.02` **Re-run on the sample plants:** detector templates (T7.02), the failure-mode backtests (T8.02–T8.04), the process model's fit (T11.01) and the recommendations' sweeps (T11.02) on the battery and graphene baseline years (not biologics: its process parameters are under change control, T17.11), templates keyed on measure, unit and machine kind, each report beside the die-casting one and marked simulated · ML · 5d · T13.01
 - `T13.03` **Stand-in audit:** T2.11, T6.06, T8.01, T8.05 and T11.01 checked on the other three plants; TASKS.md says which held on the die-casting plant only · PM+ML · 2d · T13.02
 - `T13.04` **Data quality on each plant's signals:** the quality reports at week 1 and week 4, and each gap fixed at source or recorded as known (the [known gaps](../data/sample-plants/battery/README.md#known-gaps) of each README are the check), and a check on the reason codes: the share of "Other" and its comment text · BE+FDE · 3d
@@ -158,6 +176,9 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 - `T13.07` **Deviations and CAPAs import** (biologics' `qms/deviations.csv`, `qms/capa.csv`): kept per site, linked to lot and asset · BE · 3d
 - `T13.08` **CI on a schedule:** a weekly run of the full CI on `main`, the runner named in every job instead of `ubuntu-latest`, and a failure that reaches an owner · TL · 1d
 - `T13.09` **Dependency rules written down:** the two-week age as Dependabot's `cooldown`, VM-1's deadlines (critical 7 days, high 30) in CONTRIBUTING, and an owner for the Dependabot queue each month · TL · 1d
+- `T13.10` **Simulated assessment** (twin of T2.16): per plant, the data-landscape map (its README), the candidate problems scored as the [assessment](pilot/assessment.md#choosing-the-pilot-problem) scores them, the chosen problem and its baseline (`baseline.md`), in the assessment report's outline, marked simulated · PM+TL · 4d
+- `T13.11` **Simulated kickoff and security review** (twin of T3.14 and T3.15): per plant, success criteria written and signed by its session with a weekly review cadence, and its session answering the [partner pack](security/partner-review.md)'s questionnaire as its IT/OT; findings recorded · PM+TL · 2d
+- `T13.12` **Copilot evaluation on three plants' question sets** (twin of T4.05 and T4.06, and of T5.03's documents): die casting, battery and biologics `copilot/questions.csv` run through `tiles-evaluate` on the loaded plant, including the questions that search documents · BE · 2d
 
 ### Month 14
 
@@ -172,16 +193,16 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 
 ### Month 15
 
-- `T15.01` **Choose the industry or industries** with the user, and each one's three modes by cost and by number of events · PM+ML · 1d · T13.01
-- `T15.02` **Model 1** (registry, parity fixture, backtest on its sample plant, T13.01's rule) · ML · 5d · T15.01
-- `T15.03` **Model 2** · ML · 5d · T15.01
-- `T15.04` **Model 3** · ML · 5d · T15.01
-- `T15.05` **Its copilot questions in the evaluation,** passing the gate · BE · 2d · T15.01
+- `T15.01` **Confirm graphene's three modes** (seal leak DT-VAC, laminator DT-LAM, heater element DT-HTR) by stop hours and by stop count under T13.01's rule, from `mes/stops.csv` · PM+ML · 1d · T13.01
+- `T15.02` **Seal-leak model** (registry, parity fixture, backtest on its sample plant, T13.01's rule) · ML · 5d · T15.01
+- `T15.03` **Laminator model** · ML · 5d · T15.01
+- `T15.04` **Heater-element model** (a "not judged" verdict is a result) · ML · 5d · T15.01
+- `T15.05` **Graphene's copilot questions in the evaluation,** passing the gate · BE · 2d · T15.01
 - `T15.06` **Graphene process fit without the drift window** (12 January to 6 February 2026 on CVD-02), its lead times in working hours, and the gap recorded in the report; the methane controller's drift, which reads its 30 sccm set point (SOP-CVD-03, the README's known gaps), is found by transmittance and Raman; a scrubber trip booked as five stop rows (SC-01 and CVD-01 to CVD-04) is counted once, as [baseline.md](../data/sample-plants/graphene/baseline.md) costs it, and the runs it aborted (CVD-ABT, 7 runs, 18,200 GBP) are counted against the scrubber · ML · 4d · T15.01
 
 ### Month 16
 
-- `T16.01` **Catches from planned work:** a catch counts only when the warning came first and the planned work that followed changed a part or was condition-based; a routine job inside the lead time is not a catch by itself. Condition-based orders are few (battery 3 against 530 preventive, graphene 4, biologics 1, die casting 34, besides PL-TIP and PL-DIE), and the preventive orders of battery, graphene and biologics have no component, so where it is missing the match is the asset plus the SOP's scheduled check. The planned work's own downtime hours and parts are netted off the saving. SOP finds (a turnaround check, a pre-use test) are in the baseline year too, so only work the warning brought forward counts. Warning performance and the ROI report show catches apart from stops that happened, using T13.06's work orders · BE+ML · 5d · T13.06
+- `T16.01` **Catches from planned work:** a catch counts only when the warning came first and the planned work that followed changed a part or was condition-based; a routine job inside the lead time is not a catch by itself. Condition-based orders are few (battery 3 against 530 preventive, graphene 4, biologics 1, die casting 34, besides PL-TIP and PL-DIE), and the preventive orders of battery, graphene and biologics have no component, so where it is missing the match is the asset plus the SOP's scheduled check. The planned work's own downtime hours and parts are netted off the saving. SOP finds (a turnaround check, a pre-use test) are in the baseline year too, so only work the warning brought forward counts. Warning performance and the ROI report show catches apart from stops that happened, using T13.06's work orders. The ROI report counts warm-up scrap (die casting's code WU, after a stop of over 30 minutes) only for a stop fully avoided, never for a catch moved into planned work, since a planned stop over 30 minutes causes it too · BE+ML · 5d · T13.06
 - `T16.02` **Rates per plant:** per working day (shutdowns and weekends left out), per 1,000 parts, per production hour or per batch, chosen per site and kept in the report's digest; a working day comes from the plant's shift calendar (`calendar/shifts.csv`; die casting's night shift starts at 22:00 the evening before), production hours from `mes/production.csv`'s `shift_minutes` where it has them (die casting only), and the baseline notes when a plant's rules changed (biologics' CAPA-26-003, -006 and -007 changed thresholds in 2026, `qms/capa.csv`) · BE · 3d
 - `T16.03` **Scrap by origin:** scrap booked where it is found is associated through genealogy with the machine upstream, and Warning performance and the ROI report score warnings there; genealogy gives an association, not a cause per unit, so the report says "associated with" until an owner writes the rule that assigns a cause · BE+ML · 4d · T14.02
 - `T16.04` **Repeat failures per component** from the CMMS import, for the stops no signal predicts (die casting's electrical, robot and trim-press faults) · BE+FE · 3d · T13.06
@@ -191,6 +212,7 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 - `T16.08` **Battery pilot period** (as T16.07) · ML · 4d · T16.01
 - `T16.09` **Graphene pilot period** (as T16.07) · ML · 4d · T16.01
 - `T16.10` **Biologics pilot period** (as T16.07) · ML · 4d · T16.01
+- `T16.11` **Simulated go-live and weekly tuning** (twin of T5.01 and T5.02): each plant's pilot period replayed week by week into a site with its detectors on, its session resolving warnings with an outcome, thresholds changed through config with a change log, and the shift-lead sign-off written as simulated · FDE+ML · 4d · T16.07–T16.10
 
 ### Month 17
 
@@ -205,6 +227,11 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 - `T17.09` **A GxP intended-use statement:** Tiles is never part of a GMP decision, no lot released or rejected on its output; in the guides and the partner pack · PM+TL · 2d
 - `T17.10` **Approvals as signed records:** work-order exports, recommendations and change reviews keep who, when, why and the meaning of the approval, with a re-sign-in, in the audit trail; a readiness item, not a validation · BE+FE · 5d
 - `T17.11` **Parameters under change control** flagged on a recommendation's limits and left out of its sweeps; the card says it is advice · BE · 2d
+- `T17.12` **Tiles mapped to 21 CFR Part 11:** each control (records and their integrity, audit trail, electronic signatures, access limits, record copies) against what Tiles does today, the evidence in the repository, and the gaps · TL+BE · 3d · T17.10
+- `T17.13` **Tiles mapped to EU GMP Annex 11:** each clause against what Tiles does today, including the supplier's part (change control of releases, support, data transfer), the evidence and the gaps · TL+PM · 3d · T17.10
+- `T17.14` **User requirements specification** a customer can reuse for Tiles' intended use (T17.09), numbered · PM+TL · 3d · T17.12, T17.13
+- `T17.15` **Test scripts** a customer can run for each requirement, with expected results, built from the existing automated tests where they cover it · BE+TL · 4d · T17.14
+- `T17.16` **Trace matrix:** requirement, test script, code and document, kept current by a check in CI · TL · 2d · T17.15
 
 ### Month 18
 
@@ -213,7 +240,7 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 - `T18.03` **Release v1.2** by the Release workflow · TL · 1d
 - `T18.04` **Retrospective** and the next plan · PM+TL · 1d · T18.02
 
-**Totals:** 48 tasks, about 144 engineer-days of build work (Month 13: 26, 14: 28, 15: 22, 16: 34, 17: 27, 18: 7), before review, the auditor's and vendor's time, and overruns. The first draft had 30 tasks and 77 days.
+**Totals:** 57 tasks, about 171 engineer-days of build work (Month 13: 34, 14: 28, 15: 22, 16: 38, 17: 42, 18: 7), before review, the auditor's and vendor's time, and overruns. The first draft had 30 tasks and 77 days.
 
 ## Risks
 
@@ -226,23 +253,25 @@ The scores are the partners' own, out of 65 (the assessment's weights sum to 13,
 | Scrap booked on the wrong machine | Genealogy (T14.02) and scrap by origin (T16.03) before the ROI reports |
 | A second line is a different kind of plant, or none is clean (die casting) | T14.05 may find none and says so; templates are backtested per line (T14.07) |
 | The Modbus library or a CMMS file shape surprises | The connector is read-only and tested on a simulator; the work-order import ignores columns it doesn't know and doesn't read `episode` |
-| The GxP items are taken for a validated system | T17.09 and T17.10 say readiness item, not a validation; validation is the customer's |
+| The GxP items are taken for a validated system | T17.09 to T17.16 say validation-ready, not validated: the validation itself stays the customer's |
 | Penetration test or audit findings take longer than a month | Book the vendor and the auditor before month 15; month 17 closes only high and critical findings and records the rest |
 | CI breaks between pushes, as in November 2026 (#392) | A scheduled run and a named runner (T13.08) |
-| typescript-eslint doesn't support TypeScript 7 in the window | T17.08 waits; TypeScript stays on 6.0.x ([ADR 001](adr/001-stack.md)) |
+| typescript-eslint doesn't support TypeScript 7 while the plan runs | T17.08 waits; TypeScript stays on 6.0.x ([ADR 001](adr/001-stack.md)) |
 
 ## Decisions and open questions
 
-Open, for the user (none answered here):
+Open: none from the first drafts' list. T15.01 confirms graphene's third mode by the 5-stop rule.
 
-- **The window.** Nov 2027 to Apr 2028 is Tiles' own calendar from ROADMAP-2. The sample plants' year ends in September 2026, so at the window's start it is 13 months old, and the generated pilot period would sit after it. Should the plans move to a date instead, and which?
-- **The minimum events in T13.01.** What number of events, pooled across machines of one kind, is enough to say a model beats its target? Below it the result is "not judged".
-- **Warm-up scrap.** When a stop is avoided, does the ROI report also count the warm-up scrap that stop would have caused (352,700 EUR a year on Line 2)? It would raise die casting's figure.
-- **Which industries for Month 15,** and whether all three other plants or fewer.
-- **The real-partner tasks.** They stay open; should any be re-scoped now that the partner is simulated?
-- **How strict the GxP line is.** T17.09 to T17.11 are readiness items; is that the scope the user wants for a regulated customer?
+Settled by the user (2026-12-11):
 
-Settled by the user (2026-12-11): the four plants' companies play the partner; a second line on the same site and deployment; genealogy as core work; Modbus, CMMS work-order, deviation, CAPA and batch-record data paths; avoided stops counted from planned work; rates as each plant needs; a generated pilot period after each baseline year.
+- **The partner:** the four plants' companies play it, one session each; results are simulated.
+- **Scope:** a second line on the same site and deployment; genealogy as core work; Modbus, CMMS work-order, deviation, CAPA and batch-record data paths; avoided stops counted from planned work; rates as each plant needs; a generated pilot period after each baseline year.
+- **The window:** the plan starts once approved. Months 13 to 18 are an order of work, not calendar months, and TASKS.md records the real dates as tasks finish.
+- **The minimum events (T13.01):** 5 stops, pooled across like machines; below that "not judged"; every verdict shows its interval.
+- **Warm-up scrap (T16.01):** the ROI report counts it only for a stop fully avoided, never for a catch moved into planned work, since a planned stop over 30 minutes causes it too.
+- **Month 15's industry:** graphene only, three models.
+- **The real-partner tasks:** each keeps its ID and stays open, and gets a simulated twin on the sample plants (see [Simulated twins](#simulated-twins)).
+- **GMP scope:** validation-ready. T17.09 to T17.11 stay; T17.12 to T17.16 map Tiles to 21 CFR Part 11 and EU GMP Annex 11 and give a customer user requirements, test scripts and a trace matrix. Validation itself stays the customer's.
 
 ## Issues to create once approved
 
@@ -257,6 +286,9 @@ One parent issue per month (Month 13 to Month 18) and one issue per task, labell
 - T13.07 Deviations and CAPAs import
 - T13.08 CI on a schedule
 - T13.09 Dependency rules written down
+- T13.10 Simulated assessment
+- T13.11 Simulated kickoff and security review
+- T13.12 Copilot evaluation on three plants' question sets
 - T14.01 Genealogy design (an ADR)
 - T14.02 Genealogy store and import
 - T14.03 Genealogy in the correlation finder
@@ -265,11 +297,11 @@ One parent issue per month (Month 13 to Month 18) and one issue per task, labell
 - T14.06 Onboard it with the wizard
 - T14.07 Templates across lines
 - T14.08 Onboarding fixes
-- T15.01 Choose the industry or industries
-- T15.02 Model 1
-- T15.03 Model 2
-- T15.04 Model 3
-- T15.05 Its copilot questions in the evaluation
+- T15.01 Confirm graphene's three modes
+- T15.02 Seal-leak model
+- T15.03 Laminator model
+- T15.04 Heater-element model
+- T15.05 Graphene's copilot questions in the evaluation
 - T15.06 Graphene process fit without the drift window
 - T16.01 Catches from planned work
 - T16.02 Rates per plant
@@ -281,6 +313,7 @@ One parent issue per month (Month 13 to Month 18) and one issue per task, labell
 - T16.08 Battery pilot period
 - T16.09 Graphene pilot period
 - T16.10 Biologics pilot period
+- T16.11 Simulated go-live and weekly tuning
 - T17.01 Signed images and releases
 - T17.02 Edge tokens that expire
 - T17.03 A login for the API and jobs that can't migrate
@@ -292,6 +325,11 @@ One parent issue per month (Month 13 to Month 18) and one issue per task, labell
 - T17.09 A GxP intended-use statement
 - T17.10 Approvals as signed records
 - T17.11 Parameters under change control
+- T17.12 Tiles mapped to 21 CFR Part 11
+- T17.13 Tiles mapped to EU GMP Annex 11
+- T17.14 User requirements specification
+- T17.15 Test scripts
+- T17.16 Trace matrix
 - T18.01 An ROI report per line
 - T18.02 Simulated sign-off
 - T18.03 Release v1.2
