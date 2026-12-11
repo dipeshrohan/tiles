@@ -6,6 +6,10 @@ wrong entry the same day and say so.
 
 ## 2026-12-11
 
+- **What next, after T13.01 and #532.** Chosen: _T13.02, the re-run on the battery and graphene
+  plants_ (the lead's recommendation; #475, Models 2). Turned down: fix the lessons-learned
+  documents' onset dates first; the data paths T13.05 to T13.07; CI and dependency rules T13.08 and
+  T13.09.
 - **T13.01's held-out half** (#533). Chosen: _the year decides, unless a judged held-out half
   misses_ (the lead's recommendation, as built): a model's verdict rests on the whole year's stops;
   a held-out half (April to September) with 5 or more stops that misses makes it miss. Turned down:

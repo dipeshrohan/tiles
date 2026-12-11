@@ -12,6 +12,7 @@ anything.
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #445 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
+| TILES · Models 2 | `session_01AqW5DEACczMh8C89dUQBeW` | T13.02 (#475): the re-run on the battery and graphene plants | `t13-02-rerun` | started 2026-12-11 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -97,8 +98,8 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 
 ## Queue
 
-Now: [ROADMAP-3](../ROADMAP-3.md), approved 2026-12-11. Done: T13.01 (#533). Next: ask the user
-which task follows. Open from today: the lessons-learned documents (documents/LL-*.md) give exact
+Now: [ROADMAP-3](../ROADMAP-3.md), approved 2026-12-11. Done: T13.01 (#533). Now: T13.02 (#475, Models 2, the
+user's choice of 2026-12-11). Open from today: the lessons-learned documents (documents/LL-*.md) give exact
 episode onset dates, simulator truth (Data 1's finding, not yet asked); tell the partner sessions
 that copilot/questions.csv is evaluation material, not plant data.
 
