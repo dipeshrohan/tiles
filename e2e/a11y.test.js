@@ -243,6 +243,27 @@ test('the audit reads again when a toast began to close while axe read', async (
   await page.close();
 });
 
+// #532: a page whose toasts never stop closing can't be read; audit() says so after five readings
+// rather than returning what the last one found.
+test('the audit throws when toasts keep closing on every reading', async () => {
+  const page = await newPage({ colorScheme: 'light', viewport: { width: 1360, height: 900 }, bypassCSP: true });
+  try {
+    await page.goto(`${httpBase}#/settings`);
+    await page.waitForSelector('#view h1');
+    await page.addScriptTag({ path: AXE });
+    await page.evaluate(() => {
+      const run = window.axe.run.bind(window.axe);
+      window.axe.run = (...args) => {
+        window.toastsClosed++; // a toast began to close during this reading
+        return run(...args);
+      };
+    });
+    await assert.rejects(audit(page), /toasts kept closing/);
+  } finally {
+    await page.close();
+  }
+});
+
 test('the site wizard on the demo plant passes the accessibility rules, its tags too (U4.10)', async () => {
   for (const colorScheme of ['light', 'dark']) {
     const page = await newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
