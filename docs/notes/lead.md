@@ -12,7 +12,6 @@ anything.
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #445 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
-| TILES · Models 2 | `session_01AqW5DEACczMh8C89dUQBeW` | T13.02 (#475): the re-run on the battery and graphene plants | `t13-02-rerun` | started 2026-12-11 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -40,6 +39,14 @@ four plants' CMMS exports) and is archived. Models 1 (`session_01AqW5DHUVYETrPiD
 merged #534 (#532: the a11y audit reads again when a toast began to close); both are archived.
 QA 1 found a gap in each (an untested guard), closed by a test before merge. Every child and QA 1
 stopped once on the account's 5-hour limit (08:09 to 09:00 CET) and were resumed by the lead.
+Models 2 (`session_01AqW5DEACczMh8C89dUQBeW`) merged #536 (T13.02 part 1: the method shared with
+die casting, battery, detector templates keyed on unit, migration 0047; battery's stacker beats and
+is bound, the slitter misses, 7 modes not judged, the K-value fit misses) and #541 (part 2:
+graphene; seal leak and laminator beat and are bound, 5 modes not judged, the sheet-resistance fit
+meets and is registered; its sweeps are near vacuous, SOP-CVD-01 giving no band) and is archived.
+QA 1 found the shared-PLC pick matching assets by substring, fixed before merge; #540 is the same
+problem in coverage.py, open. QA 1 noted 22 of the seal leak's 28 warnings land on a Tuesday
+afternoon (the weekly Monday bake-out, not isolated).
 
 One scheduled check-in names the running sessions; re-arm it with the current state each time it
 fires. None now.
@@ -98,8 +105,8 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 
 ## Queue
 
-Now: [ROADMAP-3](../ROADMAP-3.md), approved 2026-12-11. Done: T13.01 (#533). Now: T13.02 (#475, Models 2, the
-user's choice of 2026-12-11). Open from today: the lessons-learned documents (documents/LL-*.md) give exact
+Now: [ROADMAP-3](../ROADMAP-3.md), approved 2026-12-11. Done: T13.01 (#533), T13.02 (#536, #541). Next: ask
+the user which task follows. Open from today: the lessons-learned documents (documents/LL-*.md) give exact
 episode onset dates, simulator truth (Data 1's finding, not yet asked); tell the partner sessions
 that copilot/questions.csv is evaluation material, not plant data.
 

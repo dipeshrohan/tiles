@@ -433,7 +433,7 @@ The plan gives no done-when for a task, so each month states the one it gives, o
 *Done when (the month's):* every model on a plant has a report judged by T13.01's rule, the three data paths import each plant's files, and a stand-in audit says which earlier tasks hold only on the die-casting plant.
 
 - [x] `T13.01` [#474](https://github.com/dipeshrohan/tiles/issues/474) **A rule for judging a model on few events** · PM+ML · 1d
-- [ ] `T13.02` [#475](https://github.com/dipeshrohan/tiles/issues/475) **Re-run on the sample plants** · ML · 5d · T13.01
+- [x] `T13.02` [#475](https://github.com/dipeshrohan/tiles/issues/475) **Re-run on the sample plants** · ML · 5d · T13.01
 - [ ] `T13.03` [#476](https://github.com/dipeshrohan/tiles/issues/476) **Stand-in audit** · PM+ML · 2d · T13.02
 - [ ] `T13.04` [#477](https://github.com/dipeshrohan/tiles/issues/477) **Data quality on each plant's signals** · BE+FDE · 3d
 - [ ] `T13.05` [#478](https://github.com/dipeshrohan/tiles/issues/478) **Modbus TCP connector in the edge agent** · BE · 5d
