@@ -8,12 +8,18 @@ The top section is the next version, marked **Unreleased** until it is released.
 
 What comes after 1.0.0.
 
+### Added
+
+- **Detector templates keyed on unit** (T13.02, #475): a template can name the **Signal unit** it watches, beside the machine kind and the measure, so a measure read in different units on different machines never gets settings tuned for the other.
+- **Failure-mode backtests, detector templates and a process fit on the battery sample plant** (T13.02, #475), each report beside the die-casting one and marked simulated, made by `tiles-sample-plant backtest battery`, `templates battery` and `fit battery`. By the few-events rule: the stackers' separator tension beats its target on 10 stops and is bound when the plant is loaded; the slitter blades miss it on 7 (every stop warned of, but a median of 3.4 hours ahead, not 12); the other seven modes have 1 to 4 stops each and are not judged. The cells' self-discharge model misses its error target (rare micro-shorts dominate it), so it is not registered and nothing is swept over it.
+
 ### Changed
 
 - **Judging a model on few stops** (T13.01, #474): a backtest says a model beats (or misses) its target only on at least 5 stops, pooled across machines of the same kind watched for the same failure mode; with fewer its verdict is **not judged**. Every recall now comes with its 95% interval, in the backtest report, a detector template's report and the failure-mode backtests. On the die-casting sample plant this changes one published result: the holding furnace heater model (4 stops in the year) was "beats its target" and is now **not judged**, so it is no longer bound when the plant is loaded: only a model that beats its target goes live, and one not judged stays unbound until a backtest on 5 stops or more says it beats it. The shot accumulator and die cooling models still beat their targets and stay bound. See the model-author guide's "Judging on few events".
 
 ### Fixed
 
+- **Detector templates on a shared PLC:** when one PLC controls several machines, a template applied to them watched the first machine's signal on each of them; each now watches the signal whose name contains its own asset (found re-running the templates on the battery plant, whose stackers share the assembly PLC).
 - **Sample plants:** the CMMS export (`cmms/work-orders.csv`) no longer has an `episode` column naming the simulator's hidden degradation behind each work order; that link is now only in the plant's ground truth (`ground-truth/episodes.csv`, `work_order`).
 - **The ontology builder:** the "Choose a relationship" message under a new node's form goes when you change its type to one the data model relates to the node above, not only when you choose a relationship or link from nothing (#461).
 - **The command palette:** the guide's headings and the glossary terms' groups show as soon as they arrive, even when you typed before them, and the option you chose stays chosen (#452).

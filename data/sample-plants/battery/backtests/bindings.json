@@ -1,0 +1,50 @@
+[
+  {
+    "name": "st01-stacker-tension",
+    "plan": "stacker-tension",
+    "model": "signal-median",
+    "version": "1.0.0",
+    "inputs": {
+      "signal": "st01.separator_tension"
+    },
+    "window": {
+      "kind": "fixed",
+      "seconds": 3600.0
+    },
+    "align_seconds": 300,
+    "detector": {
+      "signal": "st01-stacker-tension.median",
+      "asset": "ST-01",
+      "window": 240,
+      "k": 3.0,
+      "persist": 2,
+      "direction": "below",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    }
+  },
+  {
+    "name": "st02-stacker-tension",
+    "plan": "stacker-tension",
+    "model": "signal-median",
+    "version": "1.0.0",
+    "inputs": {
+      "signal": "st02.separator_tension"
+    },
+    "window": {
+      "kind": "fixed",
+      "seconds": 3600.0
+    },
+    "align_seconds": 300,
+    "detector": {
+      "signal": "st02-stacker-tension.median",
+      "asset": "ST-02",
+      "window": 240,
+      "k": 3.0,
+      "persist": 2,
+      "direction": "below",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    }
+  }
+]

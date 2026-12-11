@@ -4,7 +4,9 @@ its own machine's history.
 
 A template names the kind of machine (a Machine node's `kind` property), the signal it watches (a
 Signal node of the machine, as coverage.py finds them, whose `measure` property is the template's,
-else whose label contains it) and the values to try for each detection setting. Applying it, for each
+else whose label contains it, and, when the template names a unit, whose unit is that: the node's
+`unit` property, else its catalogue tag's; T13.02, migration 0047) and the values to try for each
+detection setting. Applying it, for each
 such machine with that signal linked to a catalogue tag: the tag's history (its latest readings, as
 many as the settings allow) is replayed with every combination of the settings and scored against
 the machine's unplanned downtime (its events by asset, as Warning performance matches them, planned
@@ -19,6 +21,7 @@ Engineers write, audited; everyone reads.
 import hashlib
 import re
 import uuid
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
@@ -56,6 +59,7 @@ class TemplateIn(BaseModel):
     name: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9._-]{0,39}$")]
     machine_kind: Text  # a Machine node's `kind`, e.g. die-caster
     measure: Text  # a Signal node's `measure`, e.g. friction
+    unit: Annotated[str | None, Field(min_length=1, max_length=40, pattern=r"^\S(.*\S)?$")] = None  # e.g. N
     grid: Grid = Grid()
     horizon_seconds: Annotated[float, Field(gt=0, le=90 * 86400)] = 8 * 3600  # how long before a stop a warning counts
     codes: Annotated[list[Text], Field(max_length=50)] = []  # the downtime codes it should warn of (none: all)
@@ -67,6 +71,7 @@ class Template(BaseModel):
     name: str
     machine_kind: str
     measure: str
+    unit: str | None
     grid: Grid
     horizon_seconds: float
     codes: list[str]
@@ -119,7 +124,7 @@ class Backtest(BaseModel):
 
 
 TEMPLATES = """
-SELECT t.id, t.name, t.machine_kind, t.measure, t.grid, t.horizon_s AS horizon_seconds, t.codes,
+SELECT t.id, t.name, t.machine_kind, t.measure, t.unit, t.grid, t.horizon_s AS horizon_seconds, t.codes,
        t.lateness_s AS lateness_seconds, u.name AS created_by, t.created_at
 FROM detector_templates t LEFT JOIN users u ON u.id = t.created_by
 WHERE t.site_id = %s
@@ -150,14 +155,15 @@ def create_template(ctx: Editor, body: TemplateIn) -> dict[str, Any]:
     row = ctx.conn.execute(
         """
         INSERT INTO detector_templates
-            (site_id, name, machine_kind, measure, grid, horizon_s, codes, lateness_s, created_by)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (site_id, name) DO NOTHING RETURNING id
+            (site_id, name, machine_kind, measure, unit, grid, horizon_s, codes, lateness_s, created_by)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (site_id, name) DO NOTHING RETURNING id
         """,
         [
             ctx.site_id,
             body.name,
             body.machine_kind,
             body.measure,
+            body.unit,
             Jsonb(body.grid.model_dump()),
             body.horizon_seconds,
             sorted(set(body.codes)),
@@ -186,12 +192,37 @@ def _same(a: object, b: str) -> bool:
     return isinstance(a, str) and a.strip().casefold() == b.strip().casefold()
 
 
-def watched(graph: Graph, index: coverage.Index, machine: str, measure: str) -> str | None:
-    """The machine's Signal node for `measure`: by its `measure` property, else by its label."""
+def watched(
+    graph: Graph,
+    index: coverage.Index,
+    machine: str,
+    measure: str,
+    unit: str | None = None,
+    units: Mapping[str, str | None] | None = None,
+) -> str | None:
+    """The machine's Signal node for `measure`: by its `measure` property, else by its label; with a
+    `unit`, only a node in that unit (its `unit` property, else its catalogue tag's in `units`). Of
+    several (a PLC that controls several machines emits all their signals), the one whose label names
+    the machine's asset (T13.02: on the battery plant's assembly PLC, ST-02's tension, not ST-01's)."""
     nodes = coverage.signal_nodes(index, machine)
+    if unit is not None:
+        nodes = [
+            n for n in nodes if _unit(graph["nodes"][n]["props"].get("unit"), (units or {}).get(n)) == unit.strip()
+        ]
     by_prop = [n for n in nodes if _same(graph["nodes"][n]["props"].get("measure"), measure)]
     by_label = [n for n in nodes if measure.casefold() in graph["nodes"][n]["label"].casefold()]
-    return next(iter(by_prop or by_label), None)
+    found = by_prop or by_label
+    asset = coverage.asset_of(graph, machine).casefold()
+    named = [n for n in found if asset in graph["nodes"][n]["label"].casefold()]
+    return next(iter(named or found), None)
+
+
+def _unit(prop: object, catalogue: str | None) -> str | None:
+    """A Signal node's unit: its own property, else its catalogue tag's (units are matched exactly:
+    mS and ms differ)."""
+    if isinstance(prop, str) and prop.strip():
+        return prop.strip()
+    return catalogue.strip() if catalogue and catalogue.strip() else None
 
 
 def detector_name(template: str, asset: str, unique: bool = False) -> str:
@@ -324,12 +355,18 @@ def apply_template(ctx: Editor, template_id: uuid.UUID, body: ApplyIn) -> dict[s
         raise Problem(
             status.HTTP_429_TOO_MANY_REQUESTS, "backtest.busy", "Other backtests are running: try again shortly"
         )
+    units: dict[str, str | None] = {}
+    if t["unit"] is not None:  # the catalogue's units, for Signal nodes that don't carry one
+        rows = ctx.conn.execute(
+            "SELECT node_id, unit FROM signals WHERE site_id = %s AND node_id IS NOT NULL", [ctx.site_id]
+        ).fetchall()
+        units = {r["node_id"]: r["unit"] for r in rows}
     try:
         results = []
         for m in machines:
             label, asset = graph["nodes"][m]["label"], coverage.asset_of(graph, m)
             row: dict[str, Any] = {"machine": m, "label": label, "asset": asset}
-            node = watched(graph, index, m, t["measure"])
+            node = watched(graph, index, m, t["measure"], t["unit"], units)
             signal = (
                 ctx.conn.execute(
                     "SELECT id, tag FROM signals WHERE site_id = %s AND node_id = %s", [ctx.site_id, node]

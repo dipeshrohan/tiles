@@ -1,0 +1,236 @@
+{
+  "stacker-tension": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-STK",
+    "setting": {
+      "window": 240,
+      "k": 3.0,
+      "persist": 2,
+      "direction": "below",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.7225,
+      1.0
+    ],
+    "stops": 10,
+    "false_per_day": 0.0,
+    "median_warning_hours": 63.58,
+    "held_out_recall": 1.0,
+    "held_out_stops": 5,
+    "held_out_verdict": "beats",
+    "verdict": "beats",
+    "passed": true
+  },
+  "slitter-blade": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-BLD",
+    "setting": {
+      "window": 240,
+      "k": 3.0,
+      "persist": 2,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.6457,
+      1.0
+    ],
+    "stops": 7,
+    "false_per_day": 0.0015,
+    "median_warning_hours": 3.44,
+    "held_out_recall": 1.0,
+    "held_out_stops": 4,
+    "held_out_verdict": "not judged",
+    "verdict": "misses",
+    "passed": false
+  },
+  "slot-die": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-DIE",
+    "setting": {
+      "window": 120,
+      "k": 5.0,
+      "persist": 4,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.5101,
+      1.0
+    ],
+    "stops": 4,
+    "false_per_day": 0.0084,
+    "median_warning_hours": 75.28,
+    "held_out_recall": 1.0,
+    "held_out_stops": 1,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "formation-contacts": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-FRM",
+    "setting": {
+      "window": 240,
+      "k": 4.0,
+      "persist": 3,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 0.3333333333333333,
+    "recall_interval": [
+      0.0615,
+      0.7923
+    ],
+    "stops": 3,
+    "false_per_day": 0.0028,
+    "median_warning_hours": 252.73,
+    "held_out_recall": 0.0,
+    "held_out_stops": 1,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "dryer-fan": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-DRY",
+    "setting": {
+      "window": 240,
+      "k": 5.0,
+      "persist": 3,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 0.5,
+    "recall_interval": [
+      0.0945,
+      0.9055
+    ],
+    "stops": 2,
+    "false_per_day": 0.0028,
+    "median_warning_hours": 302.19,
+    "held_out_recall": 0.0,
+    "held_out_stops": 1,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "welding-horn": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-WLD",
+    "setting": {
+      "window": 120,
+      "k": 3.0,
+      "persist": 3,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.3424,
+      1.0
+    ],
+    "stops": 2,
+    "false_per_day": 0.0056,
+    "median_warning_hours": 67.89,
+    "held_out_recall": 1.0,
+    "held_out_stops": 1,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "calender-bearing": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-CAL",
+    "setting": {
+      "window": 240,
+      "k": 5.0,
+      "persist": 4,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.2065,
+      1.0
+    ],
+    "stops": 1,
+    "false_per_day": 0.0887,
+    "median_warning_hours": 275.58,
+    "held_out_recall": 1.0,
+    "held_out_stops": 1,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "dosing-pump": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-FIL",
+    "setting": {
+      "window": 120,
+      "k": 3.0,
+      "persist": 2,
+      "direction": "below",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.2065,
+      1.0
+    ],
+    "stops": 1,
+    "false_per_day": 0.0,
+    "median_warning_hours": 86.74,
+    "held_out_recall": 1.0,
+    "held_out_stops": 1,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "desiccant-wheel": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-DRM",
+    "setting": {
+      "window": 120,
+      "k": 3.0,
+      "persist": 2,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.2065,
+      1.0
+    ],
+    "stops": 1,
+    "false_per_day": 0.0028,
+    "median_warning_hours": 232.58,
+    "held_out_recall": null,
+    "held_out_stops": 0,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  }
+}

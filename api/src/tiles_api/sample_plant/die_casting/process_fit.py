@@ -15,30 +15,26 @@ data/sample-plants/die-casting/process-model/.
 """
 
 import json
-import math
-import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from tiles_api.sample_plant import process_fit as pf
 from tiles_api.sample_plant.die_casting import calendar as cal
 from tiles_api.sample_plant.die_casting import generate
 from tiles_api.sample_plant.die_casting import simulate as sim
 from tiles_api.sample_plant.die_casting.plant import PILOT, PRODUCTS, ZONE, Cell
+from tiles_api.sample_plant.process_fit import Errors, Target, predict, solve
 
+NAME = "die-porosity"  # the model, as the command reports it
+RECORDS = "shots"
 SPLIT = datetime(2026, 4, 1, tzinfo=ZONE)
 VACUUM_LEVELS = (30.0, 40.0, 50.0, 60.0, 70.0, 80.0)  # mbar
 BUILDUP_LEVELS = (20.0, 22.5, 25.0, 27.5, 30.0)  # ms
 TERMS = ("base", "vacuum", "intensification", "hydrogen", "die_temp", "speed", "buildup")
 SET_POINTS = {p.code: p for p in PRODUCTS}  # SOP-DC-01's die temperature, speed and intensification
-
-
-@dataclass(frozen=True)
-class Target:
-    mae: float  # at most, porosity percentage points
-    rmse: float  # at most
 
 
 TARGET = Target(0.08, 0.12)
@@ -103,75 +99,17 @@ def terms(s: Shot, vacuum_level: float, buildup_level: float) -> list[float]:
     ]
 
 
-def solve(a: list[list[float]], b: list[float]) -> list[float]:
-    """Solves a·x = b (a square, well conditioned) by Gaussian elimination with partial pivoting."""
-    n = len(b)
-    m = [[*row, b[i]] for i, row in enumerate(a)]
-    for col in range(n):
-        pivot = max(range(col, n), key=lambda r: abs(m[r][col]))
-        if abs(m[pivot][col]) < 1e-12:
-            raise ValueError("the terms are collinear: no single fit")
-        m[col], m[pivot] = m[pivot], m[col]
-        for r in range(col + 1, n):
-            f = m[r][col] / m[col][col]
-            for c in range(col, n + 1):
-                m[r][c] -= f * m[col][c]
-    x = [0.0] * n
-    for r in range(n - 1, -1, -1):
-        x[r] = (m[r][n] - sum(m[r][c] * x[c] for c in range(r + 1, n))) / m[r][r]
-    return x
+def porosity(s: Shot) -> float:
+    return s.porosity
 
 
 def least_squares(data: Sequence[Shot], vacuum_level: float, buildup_level: float) -> tuple[list[float], float]:
     """The coefficients minimising the squared error, and that error's sum."""
-    k = len(TERMS)
-    xtx = [[0.0] * k for _ in range(k)]
-    xty = [0.0] * k
-    yy = 0.0
-    for s in data:
-        t = terms(s, vacuum_level, buildup_level)
-        yy += s.porosity * s.porosity
-        for i in range(k):
-            xty[i] += t[i] * s.porosity
-            for j in range(i, k):
-                xtx[i][j] += t[i] * t[j]
-    for i in range(k):
-        for j in range(i):
-            xtx[i][j] = xtx[j][i]
-    coef = solve(xtx, xty)
-    # y'y - 2c'X'y + c'X'Xc, without a second pass over the shots
-    fitted = sum(coef[i] * xtx[i][j] * coef[j] for i in range(k) for j in range(k))
-    return coef, yy - 2 * predict(coef, xty) + fitted
-
-
-def predict(coef: Sequence[float], t: Sequence[float]) -> float:
-    return sum(c * x for c, x in zip(coef, t, strict=True))
-
-
-@dataclass(frozen=True)
-class Errors:
-    shots: int
-    mae: float
-    rmse: float
-    r2: float
-    bias: float  # mean of measured less predicted
-
-    def meets(self, t: Target) -> bool:
-        return self.mae <= t.mae and self.rmse <= t.rmse
+    return pf.least_squares(data, lambda s: terms(s, vacuum_level, buildup_level), porosity)
 
 
 def errors(coef: Sequence[float], vacuum_level: float, buildup_level: float, data: Sequence[Shot]) -> Errors:
-    residuals = [s.porosity - predict(coef, terms(s, vacuum_level, buildup_level)) for s in data]
-    mean = statistics.fmean(s.porosity for s in data)
-    total = sum((s.porosity - mean) ** 2 for s in data)
-    sse = sum(r * r for r in residuals)
-    return Errors(
-        len(data),
-        statistics.fmean(abs(r) for r in residuals),
-        math.sqrt(sse / len(data)),
-        1 - sse / total,
-        statistics.fmean(residuals),
-    )
+    return pf.errors(coef, lambda s: terms(s, vacuum_level, buildup_level), porosity, data)
 
 
 @dataclass(frozen=True)
@@ -194,15 +132,7 @@ def fit(data: Sequence[Shot]) -> Fit:
     split = SPLIT.timestamp()
     train = [s for s in data if s.at < split]
     test = [s for s in data if s.at >= split]
-    best: tuple[float, float, float, list[float]] | None = None
-    for v in VACUUM_LEVELS:
-        for b in BUILDUP_LEVELS:
-            coef, sse = least_squares(train, v, b)
-            if best is None or sse < best[0]:
-                best = (sse, v, b, coef)
-    if best is None:
-        raise ValueError("no levels to try")
-    _, v, b, coef = best
+    (v, b), coef = pf.choose(train, lambda s, lv: terms(s, *lv), porosity, (VACUUM_LEVELS, BUILDUP_LEVELS))
     rounded = [round(c, 5) for c in coef]
     on_train = errors(rounded, v, b, train)
     by_cell = {c.asset: errors(rounded, v, b, [s for s in test if s.asset == c.asset]) for c in PILOT}
@@ -218,8 +148,7 @@ def fit(data: Sequence[Shot]) -> Fit:
 
 
 def _row(name: str, e: Errors) -> str:
-    ok = "yes" if e.meets(TARGET) else "**no**"
-    return f"| {name} | {e.shots:,} | {e.mae:.4f} | {e.rmse:.4f} | {e.r2:.3f} | {e.bias:+.4f} | {ok} |"
+    return pf.row(name, e, TARGET)
 
 
 def report(f: Fit) -> str:
@@ -288,3 +217,24 @@ def write(data: Path, f: Fit) -> None:
     out.mkdir(exist_ok=True)
     for name, text in files(f).items():
         (out / name).write_text(text)
+
+
+def run() -> Fit:
+    return fit(shots())
+
+
+__all__ = [
+    "SPLIT",
+    "TARGET",
+    "Errors",
+    "Fit",
+    "Shot",
+    "Target",
+    "files",
+    "fit",
+    "predict",
+    "report",
+    "shots",
+    "solve",
+    "terms",
+]

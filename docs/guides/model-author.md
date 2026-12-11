@@ -491,6 +491,33 @@ verdict against a target:
 The rule takes the count from what the plant's own records hold (the MES's stop log), never from a
 simulator's answer key.
 
+### On each sample plant
+
+T13.02 runs the same backtests on each sample plant but biologics (its process parameters are under
+change control, T17.11). The method is shared (`sample_plant/failure_backtest.py`,
+`sample_plant/process_fit.py`, `sample_plant/templates.py`); each plant's module
+(`sample_plant/<plant>/failure_backtest.py`, `…/process_fit.py`) only says which modes, machines,
+signals and targets, chosen from the plant's own files ([battery](../failure-modes-battery.md)). To
+add a plant:
+
+- **Plans.** A `failure_backtest.Plan` per mode: its model, the MES code (`Site.old_codes` for the
+  code's older names), the input tags made from each `Machine`'s fields, the window output a detector
+  watches, its `Target`, the like machines pooled (`like`) and the settings (`RELATIVE`, `LIMIT`, or
+  `FALLING` for a signal that drops as its part wears). `Site.data` marks every report simulated.
+- **No physics model yet.** `signal-median` 1.0.0 (`models/signal.py`) watches the signal's hourly
+  median, so the binding runs exactly what was backtested. Several plans share the model, so each
+  binding in `bindings.json` names its `plan`, which `summary.json` keys the verdict by and the loader
+  checks.
+- **Readings.** The historian's, as the export holds them (the simulation re-run through the plant's
+  `generate.quirk`), put in time order with `failure_backtest.ordered`.
+- **Templates.** `tiles-sample-plant templates <plant>` applies each plan as a detector template keyed
+  on the machines' `kind` and the signal's `measure` and `unit`, as the API applies one, and judges the
+  machines pooled. The settings are chosen on the history they are scored on, so that verdict is
+  in-sample; the backtests are the held-out check.
+- **Commands and tests.** Add the plant to `BACKTESTED`, `TEMPLATED` and `FITTED` in
+  `sample_plant/__init__.py`, and a `tests/test_sample_<plant>_models.py` that checks the files are
+  current, every verdict, and that only what beats its target is bound.
+
 ## 8. Design Studio models and sweeps
 
 A `design` model has no inputs: its parameters are the design, and each output is `per="window"`,

@@ -167,6 +167,8 @@ It also writes `bindings.json`, and exits with 1 if a model misses its target ("
 miss). The plant's test (`tests/test_sample_die_casting.py`, CI's Sample plants job) checks the
 reports are current, each model's verdict, and that only the models that beat their targets are bound.
 
+The same backtests on the battery plant (T13.02) are in [failure-modes-battery.md](failure-modes-battery.md).
+
 ## If a model misses its target
 
 The roadmap's risk table applies: a model that misses its target on the partner's data falls back to

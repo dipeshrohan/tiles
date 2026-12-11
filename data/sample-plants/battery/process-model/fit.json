@@ -1,0 +1,30 @@
+{
+  "burr_level": 10.0,
+  "overhang_level": 0.3,
+  "coefficients": {
+    "base": 0.048059,
+    "cathode_burr": 0.073911,
+    "anode_burr": 0.065792,
+    "overhang": 0.028314,
+    "cathode_moisture": 0.000112,
+    "anode_moisture": 0.000111
+  },
+  "residual_sd": 0.171496,
+  "target": {
+    "mae": 0.016,
+    "rmse": 0.025
+  },
+  "fitting": {
+    "cells": 344382,
+    "mae": 0.033387,
+    "rmse": 0.171496,
+    "r2": 0.0253
+  },
+  "held_out": {
+    "cells": 322276,
+    "mae": 0.031949,
+    "rmse": 0.163358,
+    "r2": 0.0168
+  },
+  "passed": false
+}

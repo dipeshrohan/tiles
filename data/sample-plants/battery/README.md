@@ -23,6 +23,7 @@ truth says what happened. The same seed gives the same year on every run.
 - [Making the large files](#making-the-large-files)
 - [Loading it into Tiles](#loading-it-into-tiles)
 - [Asking the copilot's questions](#asking-the-copilots-questions)
+- [Backtests, templates and the process model](#backtests-templates-and-the-process-model)
 - [What it is for](#what-it-is-for)
 
 ## The plant
@@ -224,6 +225,23 @@ give, through the grounding check. To ask Claude, load the plant without `--shif
 ```sh
 uv run tiles-evaluate --cases ../data/sample-plants/battery/copilot/questions.csv --site <site id> --as <engineer's email>
 ```
+
+## Backtests, templates and the process model
+
+T13.02 re-ran the die-casting plant's models on this year, by the few-events rule (T13.01). Every
+result is simulated, and each report says so; [docs/failure-modes-battery.md](../../../docs/failure-modes-battery.md)
+has the modes, the targets and every verdict.
+
+- [backtests/](backtests/summary.json): a failure-mode backtest per mode, `uv run tiles-sample-plant backtest
+  battery`. The stackers' separator tension beats its target (10 stops) and is bound
+  ([bindings.json](backtests/bindings.json)); the slitter blades miss it (warned too late); seven modes
+  are not judged (1 to 4 stops).
+- [templates/](templates/summary.json): the same modes as detector templates keyed on kind, measure and unit,
+  `uv run tiles-sample-plant templates battery`.
+- [process-model/](process-model/report.md): the cells' self-discharge, `uv run tiles-sample-plant fit
+  battery`. It misses its target, so it is not registered.
+
+These are not made by `generate`, and the plant's file test leaves them out.
 
 ## What it is for
 

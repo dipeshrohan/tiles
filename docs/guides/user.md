@@ -590,12 +590,13 @@ On a place that holds machines (API mode), **Detector templates** sets up a dete
 2. Link each of those signals to its tag on the Signals page, and mark the MES's downtime signals with their asset, as for Warning performance.
 3. Open **New template**:
    - give it a **Name**, the **Machine kind** and the **Signal measure**;
+   - optionally give the **Signal unit** (for example `N`): only a signal in that unit is watched, its node's `unit` property or else its tag's unit on the Signals page. A measure read in different units on different machines (a leak rate in mL/h on a seal and in µbar·L/s on a lyophiliser) then never gets settings tuned for the other;
    - give the values to try for **k values**, **Readings in a row** and **Baseline readings**, up to four of each, separated by spaces, and up to 48 combinations in all;
    - choose which way to warn, and **Warned within**: how long before a stop a warning counts;
    - optionally give the **Downtime codes** it should warn of.
 4. Click **Add template**, then **Apply here** on the line or cell.
 
-For each machine of that kind, Tiles replays the signal's history with every combination of the values and scores the warnings against that machine's unplanned stops (planned stops left out). The best setting becomes a detector called `<template>-<asset>`, watching that machine's asset. A machine with no unplanned stops yet takes the first value of each setting.
+When a PLC controls several machines and so carries several signals of the measure, each machine watches the one whose name contains its asset (ST-02's tension, not ST-01's). For each machine of that kind, Tiles replays the signal's history with every combination of the values and scores the warnings against that machine's unplanned stops (planned stops left out). The best setting becomes a detector called `<template>-<asset>`, watching that machine's asset. A machine with no unplanned stops yet takes the first value of each setting.
 
 The results list each machine: **Made**, with the stops, the share warned of and the false warnings per day; **Already there** when it has the detector; or what is missing (**No signal node**, **No linked tag**, **No readings**). **Download report** saves the detector's backtest as Markdown: every setting tried and how each scored. Each share warned of comes with its 95% interval. The report ranks the settings and gives no verdict on a target. With fewer than 5 stops it says **Not judged**: too few to say a detector beats a target, however high the share. A detector is judged only on at least 5 stops of machines of the same kind and failure mode, taken together; the template doesn't do that, as it backtests each machine on its own stops. Applying the template again makes only the detectors still missing. Removing a template keeps the detectors made from it.
 
