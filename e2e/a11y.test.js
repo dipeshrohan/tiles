@@ -85,10 +85,23 @@ function trackSections() {
     [...document.querySelectorAll('details')].filter((d) => d.open !== (told.get(d) ?? false)).length;
 }
 
-// A page for audit(): browser.newPage, the sections tracked from its first script.
+// A toast closes on its own timer (success after 5 s) and fades out in a task of its own, which can
+// start after audit() has looked for animations or while axe is reading (#532: .toast-title at
+// 1.66:1, a toast read part-way through its fade). So each audited page also counts the toasts that
+// have begun to close, and audit() reads again when one began since it started to read.
+function trackToasts() {
+  window.toastsClosed = 0;
+  new MutationObserver((records) => {
+    for (const r of records)
+      if (r.target instanceof Element && r.target.matches('.toast-item[data-state=closed]')) window.toastsClosed++;
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
+}
+
+// A page for audit(): browser.newPage, the sections and toasts tracked from its first script.
 async function newPage(options) {
   const page = await browser.newPage(options);
   await page.addInitScript(trackSections);
+  await page.addInitScript(trackToasts);
   return page;
 }
 
@@ -99,30 +112,40 @@ async function audit(page) {
   // axe goes in as an inline script, which the app's Content-Security-Policy refuses (as it should):
   // pages that run it bypass the policy, for the test's script only.
   if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ path: AXE });
-  // A section opened just now has started its fade before the animations are looked for.
-  await page.waitForFunction(() => window.sectionsToCome() === 0);
-  // Colours are checked as the page settles: a page fades in when it opens, and axe would measure
-  // text half way there. Endless animations (a spinner) aren't waited for.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => {})),
-    ),
-  );
-  const found = await page.evaluate(
-    async ([rules, practices]) => {
-      const wcag = await window.axe.run(document, rules);
-      const best = await window.axe.run(document, { runOnly: { type: 'rule', values: practices } });
-      return [...wcag.violations, ...best.violations].map((v) => ({
-        id: v.id,
-        nodes: v.nodes.map((n) => `${n.target.join(' ')}: ${n.failureSummary?.split('\n')[1]?.trim() ?? ''}`),
-      }));
-    },
-    [RULES, PRACTICES],
-  );
-  return found.flatMap((v) => v.nodes.slice(0, 3).map((n) => `${v.id} ${n}`));
+  for (let pass = 1; ; pass++) {
+    // Any toast that begins to close after this is a reason to read again.
+    const closedBefore = await page.evaluate(() => window.toastsClosed);
+    // A section opened just now has started its fade before the animations are looked for, and a
+    // toast that is closing is on its way out: neither is read half way.
+    await page.waitForFunction(
+      () => window.sectionsToCome() === 0 && document.querySelector('.toast-item[data-state=closed]') === null,
+    );
+    // Colours are checked as the page settles: a page fades in when it opens, and axe would measure
+    // text half way there. Endless animations (a spinner) aren't waited for.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => {})),
+      ),
+    );
+    const found = await page.evaluate(
+      async ([rules, practices]) => {
+        const wcag = await window.axe.run(document, rules);
+        const best = await window.axe.run(document, { runOnly: { type: 'rule', values: practices } });
+        return [...wcag.violations, ...best.violations].map((v) => ({
+          id: v.id,
+          nodes: v.nodes.map((n) => `${n.target.join(' ')}: ${n.failureSummary?.split('\n')[1]?.trim() ?? ''}`),
+        }));
+      },
+      [RULES, PRACTICES],
+    );
+    // A toast began to close while axe read: what it read may be a fade. Wait for it to go and read again.
+    if ((await page.evaluate(() => window.toastsClosed)) === closedBefore)
+      return found.flatMap((v) => v.nodes.slice(0, 3).map((n) => `${v.id} ${n}`));
+    if (pass >= 5) throw new Error('audit(): toasts kept closing while axe read the page');
+  }
 }
 
 for (const colorScheme of ['light', 'dark']) {
@@ -182,6 +205,63 @@ test('the audit reads a section opened just now only after its late toggle and i
   assert.equal(started.moving, 0, 'axe started with the section still fading in');
   assert.deepEqual(problems, []);
   await page.close();
+});
+
+// #532: a toast that begins to close while axe reads (its timer ran out then; here it is closed from
+// inside the first axe run and its fade held at 70 ms, where the title is at 3.78:1) is never what
+// the audit reports: it reads again once the toast has gone.
+test('the audit reads again when a toast began to close while axe read', async () => {
+  const page = await newPage({ colorScheme: 'light', viewport: { width: 1360, height: 900 }, bypassCSP: true });
+  await page.goto(`${httpBase}#/settings`);
+  await page.waitForSelector('#view h1');
+  await page.click('#profile button[type=submit]'); // a success toast, open for 5 s
+  await page.waitForSelector('.toast-item');
+  await page.addScriptTag({ path: AXE });
+  await page.evaluate(() => {
+    const run = window.axe.run.bind(window.axe);
+    window.axeRuns = [];
+    let held = false;
+    window.axe.run = async (...args) => {
+      window.axeRuns.push(document.querySelectorAll('.toast-item').length);
+      if (!held) {
+        held = true;
+        document.querySelector('.toast-close').click(); // the toast starts to go, as its timer would
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        for (const a of document.querySelector('.toast-item').getAnimations()) {
+          a.pause();
+          a.currentTime = 70;
+        }
+      }
+      return run(...args);
+    };
+  });
+  const problems = await audit(page);
+  const runs = await page.evaluate(() => window.axeRuns);
+  assert.deepEqual(problems, []);
+  assert.ok(runs.length > 2, `axe read once, with the toast fading (${runs})`);
+  assert.equal(runs.at(-1), 0, 'the last reading still had the toast on the page');
+  await page.close();
+});
+
+// #532: a page whose toasts never stop closing can't be read; audit() says so after five readings
+// rather than returning what the last one found.
+test('the audit throws when toasts keep closing on every reading', async () => {
+  const page = await newPage({ colorScheme: 'light', viewport: { width: 1360, height: 900 }, bypassCSP: true });
+  try {
+    await page.goto(`${httpBase}#/settings`);
+    await page.waitForSelector('#view h1');
+    await page.addScriptTag({ path: AXE });
+    await page.evaluate(() => {
+      const run = window.axe.run.bind(window.axe);
+      window.axe.run = (...args) => {
+        window.toastsClosed++; // a toast began to close during this reading
+        return run(...args);
+      };
+    });
+    await assert.rejects(audit(page), /toasts kept closing/);
+  } finally {
+    await page.close();
+  }
 });
 
 test('the site wizard on the demo plant passes the accessibility rules, its tags too (U4.10)', async () => {
