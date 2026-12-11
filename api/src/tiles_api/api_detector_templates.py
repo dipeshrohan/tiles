@@ -212,8 +212,9 @@ def watched(
     by_prop = [n for n in nodes if _same(graph["nodes"][n]["props"].get("measure"), measure)]
     by_label = [n for n in nodes if measure.casefold() in graph["nodes"][n]["label"].casefold()]
     found = by_prop or by_label
-    asset = coverage.asset_of(graph, machine).casefold()
-    named = [n for n in found if asset in graph["nodes"][n]["label"].casefold()]
+    # The asset as a whole token (bounded by what isn't a letter or digit): ST-1 doesn't name ST-10.
+    asset = re.compile(rf"(?<![0-9a-z]){re.escape(coverage.asset_of(graph, machine).casefold())}(?![0-9a-z])")
+    named = [n for n in found if asset.search(graph["nodes"][n]["label"].casefold())]
     return next(iter(named or found), None)
 
 
