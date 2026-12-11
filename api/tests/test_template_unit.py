@@ -52,3 +52,22 @@ def test_of_signals_on_a_shared_plc_the_one_naming_the_machine_is_watched() -> N
     index = coverage.Index(g)
     assert watched(g, index, "st1", "tension") == "sig-st1"
     assert watched(g, index, "st2", "tension") == "sig-st2"
+
+
+def test_an_asset_is_matched_as_a_whole_token_not_inside_a_longer_one() -> None:
+    # QA 1's repro: ST-1 and ST-10 on one PLC; "ST-1" is inside "ST-10 ...", and a-sig sorts first.
+    g = empty_graph()
+    g["nodes"]["plc"] = {"id": "plc", "type": "PLC", "label": "Assembly PLC", "props": {}}
+    for i, asset, sig in (("m1", "ST-1", "z-sig"), ("m10", "ST-10", "a-sig")):
+        g["nodes"][i] = {"id": i, "type": "Machine", "label": f"Stacker {asset}", "props": {"asset": asset}}
+        g["edges"][f"c{i}"] = {"id": f"c{i}", "from": i, "rel": "controlledBy", "to": "plc"}
+        g["nodes"][sig] = {
+            "id": sig,
+            "type": "Signal",
+            "label": f"{asset} separator tension",
+            "props": {"measure": "tension"},
+        }
+        g["edges"][f"e{i}"] = {"id": f"e{i}", "from": "plc", "rel": "emits", "to": sig}
+    index = coverage.Index(g)
+    assert watched(g, index, "m1", "tension") == "z-sig"
+    assert watched(g, index, "m10", "tension") == "a-sig"

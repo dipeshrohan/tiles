@@ -26,22 +26,23 @@ not read.
 
 Each mode is a downtime code of the MES that names a wearing part (`mes/reason-codes.csv`), with the
 signal its SOP names, the direction the SOP gives and the SOP's action. No physics model of these modes
-exists yet, so each detector watches its signal's hourly median: `signal-median` 1.0.0
+exists yet, and the user chose on 2026-12-11 to keep the signal as the model in T13.02 ("Keep the
+signal model"): each detector watches its signal's hourly median: `signal-median` 1.0.0
 (`api/src/tiles_api/models/signal.py`), bound as a model so that what goes live is what was backtested.
 The stops are pooled over the machines of one kind that the code applies to; the unplanned stops in the
 year are the MES's.
 
-| Code | Mode | Machines (kind) | Signal (SOP) | Stops |
-| --- | --- | --- | --- | --: |
-| DT-STK | Stacker separator tension | ST-01, ST-02 (stacker) | `separator_tension` below 7 N (SOP-AS-01) | 10 |
-| DT-BLD | Slitter blades | SL-C1, SL-A1 (slitter) | `burr_height`, 12 µm wear limit (SOP-EL-04) | 8 |
-| DT-DIE, `SLOT` until 15 January | Slot die lips | CT-C1, CT-A1 (coater) | `coating_weight_cv`, 2.5 % (SOP-EL-01) | 4 |
-| DT-FRM | Formation rack contacts | FM-01 to FM-04 (formation rack) | `contact_resistance`, 6 mΩ (SOP-FA-01) | 3 |
-| DT-DRY | Dryer fan | CT-C1, CT-A1 (coater) | `dryer_fan_current` above 17 A (SOP-EL-02) | 2 |
-| DT-WLD | Welding horn | UW-01 (ultrasonic welder) | `weld_energy`, 900 J (SOP-AS-02) | 2 |
-| DT-CAL | Calender roll bearings | CL-C1, CL-A1 (calender) | `bearing_vibration`, 7.1 mm/s (SOP-EL-03) | 1 |
-| DT-FIL | Electrolyte dosing pump | EF-01 (electrolyte filler) | `fill_weight` below 240 g (SOP-AS-03) | 1 |
-| DT-DRM | Dry room desiccant wheel | DR-01 (dry room) | `dh01.wheel_dp`, 380 Pa (SOP-DR-01) | 1 |
+| Code | Mode | Machines (kind) | Signal (SOP) | Warning time (SOP action) | Stops |
+| --- | --- | --- | --- | --- | --: |
+| DT-STK | Stacker separator tension | ST-01, ST-02 (stacker) | `separator_tension` below 7 N (SOP-AS-01) | 12 h: check the dancer and servo | 10 |
+| DT-BLD | Slitter blades | SL-C1, SL-A1 (slitter) | `burr_height`, 12 µm wear limit (SOP-EL-04) | 12 h: change the blades (PL-BLD's spares) | 8 |
+| DT-DIE, `SLOT` until 15 January | Slot die lips | CT-C1, CT-A1 (coater) | `coating_weight_cv`, 2.5 % (SOP-EL-01) | 12 h: clean the lips at the next stop | 4 |
+| DT-FRM | Formation rack contacts | FM-01 to FM-04 (formation rack) | `contact_resistance`, 6 mΩ (SOP-FA-01) | 12 h: service the probes | 3 |
+| DT-DRY | Dryer fan | CT-C1, CT-A1 (coater) | `dryer_fan_current` above 17 A (SOP-EL-02) | 48 h: a fan bearing | 2 |
+| DT-WLD | Welding horn | UW-01 (ultrasonic welder) | `weld_energy`, 900 J (SOP-AS-02) | 12 h: change the horn (PL-HRN's spares) | 2 |
+| DT-CAL | Calender roll bearings | CL-C1, CL-A1 (calender) | `bearing_vibration`, 7.1 mm/s (SOP-EL-03) | 48 h: a roll bearing | 1 |
+| DT-FIL | Electrolyte dosing pump | EF-01 (electrolyte filler) | `fill_weight` below 240 g (SOP-AS-03) | 48 h: rebuild the pump | 1 |
+| DT-DRM | Dry room desiccant wheel | DR-01 (dry room) | `dh01.wheel_dp`, 380 Pa (SOP-DR-01) | 12 h: regenerate the wheel | 1 |
 
 The dry room's one stop is logged on DR-01 and on each assembly machine it stopped; like
 [baseline.md](../data/sample-plants/battery/baseline.md), it is counted once, on DR-01. The other codes
@@ -49,9 +50,11 @@ with stops (DT-ELE, DT-OTH, DT-ROB, DT-VIS, DT-WEB) name no wearing part and no 
 they are counted, not predicted.
 
 The targets are die casting's: at least 70% of stops warned of, at most 0.05 false warnings a day per
-machine, and a median warning time of 12 hours where the SOP's action is a check or change at the next
-stop, two days where it needs a part and a planned stop (the dryer fan, the calender bearing, the
-dosing pump). A warning counts for a stop up to 14 days after it; the setting is chosen on October to
+machine, and a median warning time chosen per mode by die casting's reasons
+([targets and results](failure-modes.md#targets-and-results)), from the SOP's action and before any
+backtest ran: 12 hours where it is a check or a change at the next stop with parts on hand (die
+casting's accumulator recharge), two days where it needs a part and a planned stop (die casting's
+element and die channel). The table above gives each mode's. A warning counts for a stop up to 14 days after it; the setting is chosen on October to
 March from the same grid as die casting's (in the direction the SOP gives), then judged on the year and,
 apart, on April to September.
 
@@ -74,6 +77,7 @@ apart, on April to September.
   and ST-02, and loading the plant (`tiles-sample-plant load battery`) makes the bindings and detectors.
 - **The slitter blades miss it.** Every stop was warned of, but a median of 3.4 hours ahead, against the
   12 hours the target asks: the burr crosses its level only shortly before the blades chip through it.
+  12 hours is the more lenient of the two warning times; with two days it misses all the same.
   The MES has 8 DT-BLD stops; the first, SL-C1's on 19 October, comes before the detector's baseline is
   full and isn't scored, so the year counts 7. Not bound.
 - **Seven modes are not judged:** 1 to 4 stops each, however many were warned of. The calender's one
