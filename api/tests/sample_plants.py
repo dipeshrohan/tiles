@@ -46,24 +46,40 @@ def episodes_stay_in_ground_truth(data: Path) -> None:
 
 
 MONTHS = [datetime(2000, m, 1).strftime("%B") for m in range(1, 13)]  # as the generators write them
-DATE = re.compile(rf"\b(\d{{2}}) ({'|'.join(MONTHS)})(?: (\d{{4}}))?\b")
+MONTH = "|".join(MONTHS)
+TH = r"(?:st|nd|rd|th)?"
+# A date written any way a report might: 04 October, 4th October 2025, October 4, October 4th, 2025, 2025-10-04.
+DATES = re.compile(
+    rf"\b(?P<d1>\d{{1,2}}){TH} (?P<m1>{MONTH})(?:,? (?P<y1>\d{{4}}))?\b"
+    rf"|\b(?P<m2>{MONTH}) (?P<d2>\d{{1,2}}){TH}\b(?:,? (?P<y2>\d{{4}}))?"
+    r"|\b(?P<y3>\d{4})-(?P<m3>\d{2})-(?P<d3>\d{2})\b"
+)
+# Time counted back from the stop ("about two weeks before", "10 days earlier", "the previous week"):
+# allowed only in the account of the data, where it is checked.
+RELATIVE = re.compile(
+    r"\b(?:days?|weeks?|fortnights?|months?|shifts?)\b[^.\n]{0,30}?\b(?:before|earlier|ago|prior|back)\b"
+    r"|\b(?:previous|prior|preceding) (?:days?|weeks?|months?)\b",
+    re.IGNORECASE,
+)
 STOPPED = re.compile(
     r"\*\*What happened:\*\* (\S+) stopped at (\d\d:\d\d) on \w+ (\d{2} \w+ \d{4}) \(([A-Z-]+): [^)]*\)\.\n"
     r'The MES logged: "([^"]*)"\. (?:The cell was|It was) down ([\d.]+) hours'
 )
 SHOWED = re.compile(r"\*\*What the data showed:\*\* (.*)")
-LEVEL = r"\d+(?:\.\d+)?"
-CROSSED = re.compile(
-    r"^`[\w.]+`'s daily mean (?:"
-    rf"had not gone (?P<not>above|below) (?P<nlevel>{LEVEL})[^.]*? before the stop"
-    rf"|went (?P<went>above|below) (?P<wlevel>{LEVEL})[^.]*?"
-    r"(?: on (?P<since>\d{2} \w+), \d+ days before the stop, and stayed there| the day before the stop)"
-    rf"|was (?P<all>above|below) (?P<alevel>{LEVEL})[^.]*? on every full day of the \d+ before the stop"
-    r")\. "
-)
-VALUES = re.compile(
-    r"averaged (?:(?P<week>[\d.]+) a week before and )?(?P<last>[\d.]+)"
-    r" (?:the day before|on (?P<day>\d{2} \w+), its last full day of readings)\.$"
+FIGURE = r"\d+(?:\.\d+)?"
+# The whole account of the data, word for word: anything else in it (a date, a time counted back, a
+# number) fails, and everything it may say is checked against the files.
+ACCOUNT = re.compile(
+    r"`(?P<tag>[\w.]+)`(?:"
+    r" was not logged on a full day in the 60 days before the stop\."
+    r"|'s daily mean (?:"
+    rf"(?P<how>had not gone|went|was) (?P<side>above|below) (?P<level>{FIGURE}(?: [^\s.,]+)?)"
+    r"(?P<when> before the stop| the day before the stop| on every full day of the 60 before the stop"
+    r"| on (?P<since>\d{2} \w+), (?P<ago>\d+) days before the stop, and stayed there)\. It averaged"
+    r"|averaged)"
+    rf" (?:(?P<week>{FIGURE}) a week before and )?(?P<last>{FIGURE})"
+    r" (?:the day before|on (?P<day>\d{2} \w+), its last full day of readings)\."
+    r")"
 )
 DAY = timedelta(days=1)
 RENAMED = {
@@ -82,7 +98,10 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats) -> None:
     statistics, made from the very readings written to it) and the shift calendar. Every date and
     number in "What the data showed" is worked out again here, independently of the generator, so a
     date taken from the ground truth (an episode's onset, say) or a number from the simulator fails;
-    the level it is read against must be one the report's own actions state."""
+    the level it is read against must be one the report's own actions state. The account must read
+    word for word as the generator writes it (`ACCOUNT`), so nothing unchecked slips into it; a date
+    anywhere in the report, however written (`DATES`), must be the stop's or one the account
+    supports; and time counted back from the stop (`RELATIVE`) may appear only in the account."""
     with (data / "mes" / "stops.csv").open(encoding="utf-8", newline="") as f:
         stops = [r for r in csv.DictReader(f) if r["planned"] == "no"]
     worked: dict[str, float] = {}  # the hours worked each plant day, by the shift calendar
@@ -131,52 +150,64 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats) -> None:
         showed = SHOWED.search(text)
         assert showed, f"{name}: no account of the data"
         sentence = showed.group(1)
-        tag = sentence.split("`")[1]
+        assert sentence.count("`") >= 2, f"{name}: the account of the data names no tag: {sentence}"
+        acc = ACCOUNT.fullmatch(sentence)
+        assert acc, f"{name}: an account of the data the files can't be checked against: {sentence}"
+        tag = acc["tag"]
         days = _full_days(stats, worked, tag, stop)
         stated: set[str] = set()  # the dates the account may name, as worked out here from the files
-        if sentence.startswith(f"`{tag}` was not logged"):
+        if acc["last"] is None:
             assert not days, f"{name}: {tag} was logged on full days before the stop"
         else:
             assert days, f"{name}: {tag} has no full day before the stop"
-            v = VALUES.search(sentence)
-            assert v, f"{name}: {sentence}"
-            assert bool(v["day"]) == ((stop.date() - days[0][0]).days > 1), f"{name}: last full day {days[0][0]}"
-            if v["day"]:
-                assert _on_or_before(v["day"], stop) == days[0][0].isoformat(), f"{name}: last full day {days[0][0]}"
+            assert bool(acc["day"]) == ((stop.date() - days[0][0]).days > 1), f"{name}: last full day {days[0][0]}"
+            if acc["day"]:
+                assert _on_or_before(acc["day"], stop) == days[0][0].isoformat(), f"{name}: last full day {days[0][0]}"
                 stated.add(days[0][0].isoformat())
-            assert v["last"] == _as_written(days[0][1] / days[0][2], v["last"]), f"{name}: the last day's mean"
+            assert acc["last"] == _as_written(days[0][1] / days[0][2], acc["last"]), f"{name}: the last day's mean"
             week = [x for x in days[1:] if 5 <= (stop.date() - x[0]).days <= 9]
-            assert bool(week) == bool(v["week"]), f"{name}: the week before"
+            assert bool(week) == bool(acc["week"]), f"{name}: the week before"
             if week:
                 mean = sum(x[1] for x in week) / sum(x[2] for x in week)
-                assert v["week"] == _as_written(mean, v["week"]), f"{name}: the week before's mean"
-            c = CROSSED.search(sentence)
-            if c is None:
-                assert sentence.startswith(f"`{tag}`'s daily mean averaged"), f"{name}: {sentence}"
-            else:
-                side = c["not"] or c["went"] or c["all"]
-                written = c["nlevel"] or c["wlevel"] or c["alevel"]
+                assert acc["week"] == _as_written(mean, acc["week"]), f"{name}: the week before's mean"
+            if acc["how"]:
+                side, written = acc["side"], acc["level"]
                 actions = text.split("**Actions:**", 1)[1]
-                assert re.search(rf"(?<![\d.]){re.escape(written)}(?![\d.])", actions), f"{name}: a level not acted on"
-                level = float(written)
+                assert re.search(rf"(?<![\d.]){re.escape(written)}(?![\d.\w])", actions), (
+                    f"{name}: {written} isn't a level its actions state"
+                )
+                level = float(written.split()[0])
                 past = [x[1] / x[2] > level if side == "above" else x[1] / x[2] < level for x in days]
                 run = next((i for i, p in enumerate(past) if not p), len(past))
-                if c["not"]:
-                    assert run == 0, f"{name}: {tag} was {side} {level} on its last full day"
-                elif c["all"]:
-                    assert run == len(days), f"{name}: {tag} wasn't {side} {level} every full day"
+                if acc["how"] == "had not gone":
+                    assert acc["when"] == " before the stop", f"{name}: {sentence}"
+                    assert run == 0, f"{name}: {tag} was {side} {written} on its last full day"
+                elif acc["how"] == "was":
+                    assert acc["when"].startswith(" on every"), f"{name}: {sentence}"
+                    assert run == len(days), f"{name}: {tag} wasn't {side} {written} every full day"
                 else:
-                    assert 0 < run < len(days), f"{name}: {tag} has been {side} {level} for {run} full days"
+                    assert acc["when"] == " the day before the stop" or acc["since"], f"{name}: {sentence}"
+                    assert 0 < run < len(days), f"{name}: {tag} has been {side} {written} for {run} full days"
                     first = days[run - 1][0]
-                    if c["since"]:
-                        assert _on_or_before(c["since"], stop) == first.isoformat(), f"{name}: crossed on {first}"
+                    ago = (stop.date() - first).days
+                    if acc["since"]:
+                        assert _on_or_before(acc["since"], stop) == first.isoformat(), f"{name}: crossed on {first}"
+                        assert int(acc["ago"]) == ago, f"{name}: crossed {ago} days before the stop, not {acc['ago']}"
                         stated.add(first.isoformat())
                     else:
-                        assert (stop.date() - first).days == 1, f"{name}: crossed on {first}"
-        named = {
-            f"{y}-{MONTHS.index(mo) + 1:02d}-{d}" if y else _on_or_before(f"{d} {mo}", stop)
-            for d, mo, y in DATE.findall(text)
-        }
+                        assert ago == 1, f"{name}: crossed on {first}"
+        rest = text.replace(showed.group(0), "")
+        counted = RELATIVE.search(rest)
+        assert not counted, f"{name}: time counted back from the stop outside the account: {counted and counted[0]!r}"
+        named: set[str] = set()
+        for w in DATES.finditer(text):
+            if w["d3"]:
+                d, mo, y = w["d3"], MONTHS[int(w["m3"]) - 1], w["y3"]
+            else:
+                d, mo, y = (w["d1"], w["m1"], w["y1"]) if w["d1"] else (w["d2"], w["m2"], w["y2"])
+            named.add(
+                f"{y}-{MONTHS.index(mo) + 1:02d}-{int(d):02d}" if y else _on_or_before(f"{int(d):02d} {mo}", stop)
+            )
         allowed = stated | {stop.date().isoformat()}
         assert not (named & onsets) - allowed, f"{name}: an episode's onset, which the files don't show"
         assert named <= allowed, f"{name}: dates the files don't support: {sorted(named - allowed)}"
