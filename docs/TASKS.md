@@ -79,7 +79,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 ### Ontology at scale
 - [x] `T2.11` [#40](https://github.com/dipeshrohan/tiles/issues/40) ★ **Agentic ingestion v1:** suggests the ontology node for each unmapped tag, using names, units, PLC paths and similar tags; the suggestion queue becomes staged ops · ML+BE · 4d · T2.08, T1.13
   *Done when:* at least 70% of suggestions are accepted on the partner's tag list.
-  *Audit (T13.03, simulated):* held on die casting only for a new machine's first tags: battery 39% and biologics 33% right, graphene 84% with wrong links; with nodes or sibling tags 85% to 100% on all four. Issues [#543](https://github.com/dipeshrohan/tiles/issues/543), [#544](https://github.com/dipeshrohan/tiles/issues/544), [#545](https://github.com/dipeshrohan/tiles/issues/545); [stand-in audit](audits/stand-in-2026-12.md#t211-agentic-ingestion).
+  *Audit (T13.03, simulated):* for a new machine's first tags: held on die casting (89%) and, with wrong links, graphene (84%); did not hold on battery (39%) or biologics (33%). With nodes or sibling tags, 85% to 100% on all four. Issues [#543](https://github.com/dipeshrohan/tiles/issues/543), [#544](https://github.com/dipeshrohan/tiles/issues/544), [#545](https://github.com/dipeshrohan/tiles/issues/545); [stand-in audit](audits/stand-in-2026-12.md#t211-agentic-ingestion).
 - [x] `T2.12` [#41](https://github.com/dipeshrohan/tiles/issues/41) **Change approval workflow:** a commit can require a reviewer; review page with the diff; approve or reject with comments · BE+FE · 3d · T1.13
 - [x] `T2.13` [#42](https://github.com/dipeshrohan/tiles/issues/42) **Bulk ontology import/export** (JSON and CSV) · BE · 1.5d · T1.13
 - [x] `T2.14` [#43](https://github.com/dipeshrohan/tiles/issues/43) **Canvas layout at scale:** zoom, pan, search, collapse by hierarchy; handles 2,000+ nodes · FE · 3d · T1.15
@@ -380,7 +380,6 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
 - [x] `T8.01` [#337](https://github.com/dipeshrohan/tiles/issues/337) **Choose three failure modes** · PM+ML · 1d · T7.04
   *Done when:* three failure modes are chosen and recorded with their baseline hours, cost and the history available.
   *Audit (T13.03, simulated):* held on die casting only. Battery and graphene record nine and seven modes with stops but no hours or cost, and two modes each reach 5 stops; biologics has no record. Issue [#546](https://github.com/dipeshrohan/tiles/issues/546); [stand-in audit](audits/stand-in-2026-12.md#t801-choose-three-failure-modes).
-  
 - [x] `T8.02` [#338](https://github.com/dipeshrohan/tiles/issues/338) **Failure-mode model 1** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
 - [x] `T8.03` [#339](https://github.com/dipeshrohan/tiles/issues/339) **Failure-mode model 2** · ML · 5d · T8.01
