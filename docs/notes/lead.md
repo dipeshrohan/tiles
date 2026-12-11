@@ -12,10 +12,12 @@ anything.
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #445 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
-| TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): ROADMAP-3 review as the partner | — | started 2026-12-11 |
-| TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): ROADMAP-3 review as the partner | — | started 2026-12-11 |
-| TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): ROADMAP-3 review as the partner | — | started 2026-12-11 |
-| TILES · Partner 4 | `session_01AqW5DEMrM5stwyHN4peGCk` | plays Brannock Biologics (biologics): ROADMAP-3 review as the partner | — | started 2026-12-11 |
+| TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviews the redraft next | — | started 2026-12-11 |
+| TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviews the redraft next | — | started 2026-12-11 |
+| TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviews the redraft next | — | started 2026-12-11 |
+| TILES · Partner 4 | `session_01AqW5DEMrM5stwyHN4peGCk` | plays Brannock Biologics (biologics): reviewed ROADMAP-3 (reported 2026-12-11); reviews the redraft next | — | started 2026-12-11 |
+| TILES · Data 1 | `session_01AqW5DJ3siwT5XXEULzYmCf` | the `episode` column out of the four plants' work-order exports, kept under ground-truth/ | `data-no-episode` | started 2026-12-11 |
+| TILES · Plan 1 | `session_01AqW5DELh9cBs6BeaRXKP7n` | ROADMAP-3 redrafted with the partners' findings | `roadmap-3-redraft` | started 2026-12-11 |
 
 The usability review is done: H-01 to H-04 (#408, #409, 2026-11-24), H-05 to H-15 (#422, #423,
 2026-11-25), H-16 to H-23 and #425 (#427, #428, 2026-12-09), and the theme button in the phone's
@@ -89,8 +91,9 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 ## Queue
 
 Now: planning [ROADMAP-3](../ROADMAP-3.md) (the user's choice of 2026-12-11). The four partner
-sessions review it as their companies; the lead brings their answers to the user one question at a
-time; no code or issues until the user approves the plan.
+sessions reviewed it twice as their companies; the user answered its six questions and approved
+it on 2026-12-11 (Plan 1 creates the issues and the TASKS.md section in #467). Next: ask the user
+which task starts first.
 
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
 with a recommendation:
