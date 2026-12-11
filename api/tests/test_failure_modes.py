@@ -14,6 +14,7 @@ from tiles_api.backtest import Event, EventOutcome, Outcome
 from tiles_api.models.failure_modes import AccumulatorCharge, DieCooling, FurnaceHeater
 from tiles_api.models.registry import Model, evaluate, registry
 from tiles_api.sample_plant.die_casting import failure_backtest as fb
+from tiles_api.sample_plant.die_casting.plant import PILOT
 
 FIXTURE = Path(__file__).parents[2] / "test" / "fixtures" / "failure-models.json"
 WINDOWS: list[dict[str, Any]] = json.loads(FIXTURE.read_text())["windows"]
@@ -118,7 +119,7 @@ def _pooled(caught: int, missed: int, false: int = 0) -> fb.Pooled:
     stops = [Event(t0 + timedelta(days=i + 1), "DT-HYD") for i in range(caught + missed)]
     events = [EventOutcome(e, e.at - timedelta(days=1) if i < caught else None) for i, e in enumerate(stops)]
     first = Outcome(fb.RELATIVE[0], [], caught, false, 0, events, 100.0)
-    rest = [Outcome(fb.RELATIVE[0], [], 0, 0, 0, [], 100.0) for _ in fb.PILOT[1:]]  # the other cells
+    rest = [Outcome(fb.RELATIVE[0], [], 0, 0, 0, [], 100.0) for _ in PILOT[1:]]  # the other cells
     return fb.Pooled(fb.RELATIVE[0], [first, *rest])
 
 
