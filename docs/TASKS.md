@@ -79,6 +79,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 ### Ontology at scale
 - [x] `T2.11` [#40](https://github.com/dipeshrohan/tiles/issues/40) ★ **Agentic ingestion v1:** suggests the ontology node for each unmapped tag, using names, units, PLC paths and similar tags; the suggestion queue becomes staged ops · ML+BE · 4d · T2.08, T1.13
   *Done when:* at least 70% of suggestions are accepted on the partner's tag list.
+  *Audit (T13.03, simulated):* held on die casting only for a new machine's first tags: battery 39% and biologics 33% right, graphene 84% with wrong links; with nodes or sibling tags 85% to 100% on all four. Issues [#543](https://github.com/dipeshrohan/tiles/issues/543), [#544](https://github.com/dipeshrohan/tiles/issues/544), [#545](https://github.com/dipeshrohan/tiles/issues/545); [stand-in audit](audits/stand-in-2026-12.md#t211-agentic-ingestion).
 - [x] `T2.12` [#41](https://github.com/dipeshrohan/tiles/issues/41) **Change approval workflow:** a commit can require a reviewer; review page with the diff; approve or reject with comments · BE+FE · 3d · T1.13
 - [x] `T2.13` [#42](https://github.com/dipeshrohan/tiles/issues/42) **Bulk ontology import/export** (JSON and CSV) · BE · 1.5d · T1.13
 - [x] `T2.14` [#43](https://github.com/dipeshrohan/tiles/issues/43) **Canvas layout at scale:** zoom, pan, search, collapse by hierarchy; handles 2,000+ nodes · FE · 3d · T1.15
@@ -198,6 +199,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 - [x] `T6.05` [#97](https://github.com/dipeshrohan/tiles/issues/97) ★ **Documentation:** admin guide, user guide, model-author guide, API reference · PM+TL · 4d
 - [x] `T6.06` [#98](https://github.com/dipeshrohan/tiles/issues/98) **New-site onboarding flow:** a wizard from site creation → edge agent → tag mapping → first dashboard · FE+BE · 4d · T2.11
   *Done when:* onboarding a new machine takes under 1 day.
+  *Audit (T13.03, simulated):* every step reached on die casting, battery and biologics; on graphene the mapping step stays open at 86 of 87 tags (a renamed tag). On every plant the event streams count as tags until their kind is set. Issue [#545](https://github.com/dipeshrohan/tiles/issues/545); [stand-in audit](audits/stand-in-2026-12.md#t606-new-site-onboarding).
 - [ ] `T6.07` [#99](https://github.com/dipeshrohan/tiles/issues/99) ★ **External penetration test** and remediation of all high and critical findings · TL · 3d (+ vendor time) · T5.07 · The vendor's scope, environment and accounts are ready: [the brief](security/pentest-brief.md)
 - [x] `T6.08` [#100](https://github.com/dipeshrohan/tiles/issues/100) **SOC 2 / ISO 27001 readiness plan:** list of controls, owners, timeline · TL · 2d · T5.07
 - [ ] `T6.09` [#101](https://github.com/dipeshrohan/tiles/issues/101) ★ **Tag v1.0** and deploy it to the pilot environment · TL · 1d · T6.04–T6.07
@@ -377,6 +379,8 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
 
 - [x] `T8.01` [#337](https://github.com/dipeshrohan/tiles/issues/337) **Choose three failure modes** · PM+ML · 1d · T7.04
   *Done when:* three failure modes are chosen and recorded with their baseline hours, cost and the history available.
+  *Audit (T13.03, simulated):* held on die casting only. Battery and graphene record nine and seven modes with stops but no hours or cost, and two modes each reach 5 stops; biologics has no record. Issue [#546](https://github.com/dipeshrohan/tiles/issues/546); [stand-in audit](audits/stand-in-2026-12.md#t801-choose-three-failure-modes).
+  
 - [x] `T8.02` [#338](https://github.com/dipeshrohan/tiles/issues/338) **Failure-mode model 1** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
 - [x] `T8.03` [#339](https://github.com/dipeshrohan/tiles/issues/339) **Failure-mode model 2** · ML · 5d · T8.01
@@ -385,6 +389,7 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
   *Done when:* the model is in the registry and its backtest report beats its target.
 - [x] `T8.05` [#341](https://github.com/dipeshrohan/tiles/issues/341) **Bind the new models and go live** · FDE+ML · 2d · T8.02–T8.04
   *Done when:* the three models are bound on the line and their warnings reach the warning workflow.
+  *Audit (T13.03, simulated):* held on die casting (2 of 3 models since T13.01), battery (1 model) and graphene (2 models): each loads, binds and raises warnings that take the workflow's first step. Did not hold on biologics: no model exists, nothing is bound. [stand-in audit](audits/stand-in-2026-12.md#t805-bind-the-new-models-and-go-live).
 ### Month 9: From warning to planned work (Jul 2027)
 
 - [x] `T9.01` [#342](https://github.com/dipeshrohan/tiles/issues/342) **Remaining life per component** · ML+FE · 4d
@@ -407,6 +412,7 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
 
 - [x] `T11.01` [#349](https://github.com/dipeshrohan/tiles/issues/349) **Process model for recommendations** · ML · 5d · T8.01
   *Done when:* the model predicts the quality driver within its stated error on held-out history.
+  *Audit (T13.03, simulated):* held on die casting and graphene; did not hold on the battery plant (misses its target; not registered); not run on biologics (change control, T17.11). [stand-in audit](audits/stand-in-2026-12.md#t1101-process-model-for-recommendations).
 - [x] `T11.02` [#350](https://github.com/dipeshrohan/tiles/issues/350) **Setpoint recommendations** · BE+FE · 5d · T11.01
   *Done when:* an engineer can approve a recommendation, and none is ever outside its limits.
 - [x] `T11.03` [#351](https://github.com/dipeshrohan/tiles/issues/351) **Recommendation outcomes** · BE · 3d · T11.02
