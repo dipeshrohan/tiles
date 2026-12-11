@@ -23,10 +23,10 @@ PLANTS = {
 
 # The plants with failure-mode backtests (`<plant>/failure_backtest.py`) and process fits
 # (`<plant>/process_fit.py`); biologics has neither (its process parameters are under change control, T17.11).
-BACKTESTED = ["die-casting", "battery"]
-FITTED = ["die-casting", "battery"]
+BACKTESTED = ["die-casting", "battery", "graphene"]
+FITTED = ["die-casting", "battery", "graphene"]
 # The plants whose failure-mode plans are re-run as detector templates too (T13.02).
-TEMPLATED = ["battery"]
+TEMPLATED = ["battery", "graphene"]
 
 
 def module(name: str, part: str) -> ModuleType:

@@ -84,3 +84,58 @@ class DiePorosity:
         )
         scrap = 0.5 * math.erfc((SCRAP_FROM - porosity) / (RESIDUAL_SD * math.sqrt(2)))
         return {"porosity": [porosity], "grade": [float(grade(porosity))], "scrap_chance": [scrap]}
+
+
+# Graphene film (T13.02): fitted on October 2025 to March 2026 (graphene's process-model/fit.json);
+# the plant's test checks them.
+GRAPHENE_RECIPE_ZONE2 = 1035.0  # °C, SOP-CVD-01
+GRAPHENE_PRESSURE_LEVEL = 0.002  # mbar
+GRAPHENE_ROUGHNESS_LEVEL = 65.0  # nm
+GRAPHENE_COEFFICIENTS = {"base": 264.388, "zone2_below": 2.868, "base_pressure": 61936.931, "roughness": 0.766}
+GRAPHENE_RESIDUAL_SD = 16.964  # Ω/sq
+GRAPHENE_GRADES = (350.0, 450.0)  # SOP-QA-01: the sheet resistance each grade starts above (B, then NG)
+
+
+@register
+class GrapheneSheetResistance:
+    spec: ClassVar[ModelSpec] = ModelSpec(
+        key="graphene-sheet-resistance",
+        version="1.0.0",
+        name="Graphene sheet resistance",
+        kind="design",
+        domain="graphene film",
+        description=(
+            "A roll's sheet resistance (Ω/sq) from its run's state, fitted by least squares to the graphene "
+            "sample plant's roll and run tables: 264.388 + 2.868 per K of zone 2 below the recipe's 1,035 °C "
+            "+ 61,936.931 per mbar of base pressure above 0.002 mbar + 0.766 per nm of foil roughness above "
+            "65 nm; with the grade its sheet resistance alone makes and the chance the roll is rejected for it "
+            "(over 450 Ω/sq) from the fit's residual spread, 16.964."
+        ),
+        outputs=(
+            Port("sheet_resistance", "Ω/sq", "Sheet resistance expected", per="window"),
+            Port("grade", "", "Grade of the sheet resistance expected: 0 A, 1 B, 2 NG (SOP-QA-01)", per="window"),
+            Port(
+                "reject_chance",
+                "",
+                "Chance the roll is rejected for its sheet resistance (over 450 Ω/sq)",
+                per="window",
+            ),
+        ),
+        params=(
+            Param("zone2_temp", "°C", 1035, 900, 1100, "Zone 2 (growth) temperature"),
+            Param("base_pressure", "mbar", 0.002, 0, 0.1, "Base pressure after pump-down"),
+            Param("roughness", "nm", 70, 0, 500, "Foil roughness Ra"),
+        ),
+    )
+
+    def run(self, inputs: Mapping[str, Sequence[float]], params: Mapping[str, float]) -> dict[str, list[float | None]]:
+        c = GRAPHENE_COEFFICIENTS
+        rs = (
+            c["base"]
+            + c["zone2_below"] * max(0.0, GRAPHENE_RECIPE_ZONE2 - params["zone2_temp"])
+            + c["base_pressure"] * max(0.0, params["base_pressure"] - GRAPHENE_PRESSURE_LEVEL)
+            + c["roughness"] * max(0.0, params["roughness"] - GRAPHENE_ROUGHNESS_LEVEL)
+        )
+        grade = float(sum(rs > limit for limit in GRAPHENE_GRADES))
+        reject = 0.5 * math.erfc((GRAPHENE_GRADES[1] - rs) / (GRAPHENE_RESIDUAL_SD * math.sqrt(2)))
+        return {"sheet_resistance": [rs], "grade": [grade], "reject_chance": [reject]}

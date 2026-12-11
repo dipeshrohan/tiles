@@ -1,0 +1,28 @@
+{
+  "pressure_level": 0.002,
+  "roughness_level": 65.0,
+  "coefficients": {
+    "base": 264.388,
+    "zone2_below": 2.868,
+    "base_pressure": 61936.931,
+    "roughness": 0.766
+  },
+  "residual_sd": 16.964,
+  "target": {
+    "mae": 33.0,
+    "rmse": 50.0
+  },
+  "fitting": {
+    "rolls": 4008,
+    "mae": 12.262,
+    "rmse": 16.964,
+    "r2": 0.9324
+  },
+  "held_out": {
+    "rolls": 4056,
+    "mae": 11.526,
+    "rmse": 16.582,
+    "r2": 0.9205
+  },
+  "passed": true
+}

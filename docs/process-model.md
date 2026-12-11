@@ -128,3 +128,24 @@ It **misses its target**. The burr and overhang terms are there (0.074 and 0.066
 `cell-self-discharge` is not registered, and no recommendation sweeps it: a sweep over a model that
 misses its error would recommend settings on noise. A model of the chance of a short, rather than of
 the K-value, is the next step; it is not part of T13.02.
+
+**Graphene: the film's sheet resistance** (`tiles-sample-plant fit graphene`,
+[report](../data/sample-plants/graphene/process-model/report.md)). Sheet resistance rejections (QC-RS)
+are the plant's largest ([baseline.md](../data/sample-plants/graphene/baseline.md)). Each roll's sheet
+resistance is fitted on its run's zone 2 below the recipe's 1,035 °C (SOP-CVD-01), its base pressure
+above a level (SOP-CVD-02) and its foil lot's roughness above a level (SOP-EP-01), from the committed
+`mes/rolls.csv`, `mes/runs.csv` and `lab/foil-roughness.csv`. The target, from SOP-QA-01's grade B band
+of 350 to 450 Ω/sq: a mean absolute error of at most 33 and a root mean square error of at most 50 Ω/sq.
+
+| Rolls | Mean absolute error | Root mean square error | R² |
+| --- | --: | --: | --: |
+| October to March (fitted on, 4,008) | 12.26 | 16.96 | 0.932 |
+| April to September (held out, 4,056) | 11.53 | 16.58 | 0.920 |
+
+It **meets its target**, on every reactor too, and is registered as `graphene-sheet-resistance` 1.0.0
+(`api/src/tiles_api/models/process.py`, pinned in `models/published.json`; the plant's test checks it
+carries `fit.json`'s numbers). CVD-02's runs while its thermocouple read 8 °C high are in, as exported;
+T15.06 fits without them. Its [sweeps](../data/sample-plants/graphene/process-model/sweeps.md), written
+by the same command, are what a recommendation (T11.02) would have proposed on the held-out half, with
+zone 2's temperature settable within SOP-CVD-01's recipe
+([failure-modes-graphene.md](failure-modes-graphene.md#the-process-model-and-its-sweeps)).
