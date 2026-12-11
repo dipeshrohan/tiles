@@ -422,6 +422,99 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
 - [ ] `T12.03` [#355](https://github.com/dipeshrohan/tiles/issues/355) **Release v1.1** · TL · 1d
   *Done when:* v1.1 is tagged and deployed on the pilot.
 
+## Months 13–18: on the sample plants (order of work)
+
+The third plan, [ROADMAP-3.md](ROADMAP-3.md), approved on 2026-12-11: a second line, the data paths four industries need, and a return counted fairly, all on the four sample plants, with results marked simulated. The months are an order of work, not calendar months; the real dates are recorded here as tasks finish. Parent issues: [Month 13](https://github.com/dipeshrohan/tiles/issues/468) · [Month 14](https://github.com/dipeshrohan/tiles/issues/469) · [Month 15](https://github.com/dipeshrohan/tiles/issues/470) · [Month 16](https://github.com/dipeshrohan/tiles/issues/471) · [Month 17](https://github.com/dipeshrohan/tiles/issues/472) · [Month 18](https://github.com/dipeshrohan/tiles/issues/473).
+
+The plan gives no done-when for a task, so each month states the one it gives, once, and it applies to the month's tasks.
+
+### Month 13: Rules and data paths
+
+*Done when (the month's):* every model on a plant has a report judged by T13.01's rule, the three data paths import each plant's files, and a stand-in audit says which earlier tasks hold only on the die-casting plant.
+
+- [ ] `T13.01` [#474](https://github.com/dipeshrohan/tiles/issues/474) **A rule for judging a model on few events** · PM+ML · 1d
+- [ ] `T13.02` [#475](https://github.com/dipeshrohan/tiles/issues/475) **Re-run on the sample plants** · ML · 5d · T13.01
+- [ ] `T13.03` [#476](https://github.com/dipeshrohan/tiles/issues/476) **Stand-in audit** · PM+ML · 2d · T13.02
+- [ ] `T13.04` [#477](https://github.com/dipeshrohan/tiles/issues/477) **Data quality on each plant's signals** · BE+FDE · 3d
+- [ ] `T13.05` [#478](https://github.com/dipeshrohan/tiles/issues/478) **Modbus TCP connector in the edge agent** · BE · 5d
+- [ ] `T13.06` [#479](https://github.com/dipeshrohan/tiles/issues/479) **CMMS work-order import** · BE+FE · 5d
+- [ ] `T13.07` [#480](https://github.com/dipeshrohan/tiles/issues/480) **Deviations and CAPAs import** · BE · 3d
+- [ ] `T13.08` [#481](https://github.com/dipeshrohan/tiles/issues/481) **CI on a schedule** · TL · 1d
+- [ ] `T13.09` [#482](https://github.com/dipeshrohan/tiles/issues/482) **Dependency rules written down** · TL · 1d
+- [ ] `T13.10` [#483](https://github.com/dipeshrohan/tiles/issues/483) **Simulated assessment** · PM+TL · 4d
+- [ ] `T13.11` [#484](https://github.com/dipeshrohan/tiles/issues/484) **Simulated kickoff and security review** · PM+TL · 2d
+- [ ] `T13.12` [#485](https://github.com/dipeshrohan/tiles/issues/485) **Copilot evaluation on three plants' question sets** · BE · 2d
+
+### Month 14: Genealogy and a second line
+
+*Done when (the month's):* genealogy for the three plants that have it is imported and queried, every machine on a chosen second line has its signals mapped and a tuned detector, its coverage map shows no unexplained gaps, and the onboarding times are recorded.
+
+- [ ] `T14.01` [#486](https://github.com/dipeshrohan/tiles/issues/486) **Genealogy design (an ADR)** · TL+BE · 2d · T13.06
+- [ ] `T14.02` [#487](https://github.com/dipeshrohan/tiles/issues/487) **Genealogy store and import** · BE · 6d · T14.01
+- [ ] `T14.03` [#488](https://github.com/dipeshrohan/tiles/issues/488) **Genealogy in the correlation finder** · ML+BE · 4d · T14.02
+- [ ] `T14.04` [#489](https://github.com/dipeshrohan/tiles/issues/489) **Sparse sources in the quality check** · BE · 4d · T14.02
+- [ ] `T14.05` [#490](https://github.com/dipeshrohan/tiles/issues/490) **Choose a second line per plant** · PM+TL · 1d
+- [ ] `T14.06` [#491](https://github.com/dipeshrohan/tiles/issues/491) **Onboard it with the wizard** · FDE+FE · 5d · T14.05
+- [ ] `T14.07` [#492](https://github.com/dipeshrohan/tiles/issues/492) **Templates across lines** · BE+ML · 3d · T14.06
+- [ ] `T14.08` [#493](https://github.com/dipeshrohan/tiles/issues/493) **Onboarding fixes** · FE+BE · 3d · T14.06
+
+### Month 15: Graphene models
+
+*Done when (the month's):* each model has a report that says, by T13.01's rule, beat, missed or not judged, with its interval, and graphene's question set passes the evaluation gate.
+
+- [ ] `T15.01` [#494](https://github.com/dipeshrohan/tiles/issues/494) **Confirm graphene's three modes** · PM+ML · 1d · T13.01
+- [ ] `T15.02` [#495](https://github.com/dipeshrohan/tiles/issues/495) **Seal-leak model** · ML · 5d · T15.01
+- [ ] `T15.03` [#496](https://github.com/dipeshrohan/tiles/issues/496) **Laminator model** · ML · 5d · T15.01
+- [ ] `T15.04` [#497](https://github.com/dipeshrohan/tiles/issues/497) **Heater-element model** · ML · 5d · T15.01
+- [ ] `T15.05` [#498](https://github.com/dipeshrohan/tiles/issues/498) **Graphene's copilot questions in the evaluation** · BE · 2d · T15.01
+- [ ] `T15.06` [#499](https://github.com/dipeshrohan/tiles/issues/499) **Graphene process fit without the drift window** · ML · 4d · T15.01
+
+### Month 16: Counting what Tiles saves
+
+*Done when (the month's):* each plant's ROI figures come with their rate, catches from planned work are counted, and each plant has a generated pilot period with its checks.
+
+- [ ] `T16.01` [#500](https://github.com/dipeshrohan/tiles/issues/500) **Catches from planned work** · BE+ML · 5d · T13.06
+- [ ] `T16.02` [#501](https://github.com/dipeshrohan/tiles/issues/501) **Rates per plant** · BE · 3d
+- [ ] `T16.03` [#502](https://github.com/dipeshrohan/tiles/issues/502) **Scrap by origin** · BE+ML · 4d · T14.02
+- [ ] `T16.04` [#503](https://github.com/dipeshrohan/tiles/issues/503) **Repeat failures per component** · BE+FE · 3d · T13.06
+- [ ] `T16.05` [#504](https://github.com/dipeshrohan/tiles/issues/504) **Scrap by cause** · BE · 2d · T16.03
+- [ ] `T16.06` [#505](https://github.com/dipeshrohan/tiles/issues/505) **Lead times in working hours** · BE · 2d
+- [ ] `T16.07` [#506](https://github.com/dipeshrohan/tiles/issues/506) **Die-casting pilot period** · ML · 3d · T16.01
+- [ ] `T16.08` [#507](https://github.com/dipeshrohan/tiles/issues/507) **Battery pilot period** · ML · 4d · T16.01
+- [ ] `T16.09` [#508](https://github.com/dipeshrohan/tiles/issues/508) **Graphene pilot period** · ML · 4d · T16.01
+- [ ] `T16.10` [#509](https://github.com/dipeshrohan/tiles/issues/509) **Biologics pilot period** · ML · 4d · T16.01
+- [ ] `T16.11` [#510](https://github.com/dipeshrohan/tiles/issues/510) **Simulated go-live and weekly tuning** · FDE+ML · 4d · T16.07–T16.10
+
+### Month 17: Regulated use and a second customer's IT review
+
+*Done when (the month's):* the penetration test's high and critical findings are fixed, the threat model's open actions are closed or accepted with a reason, and the readiness assessment finds nothing that would qualify the report.
+
+- [ ] `T17.01` [#511](https://github.com/dipeshrohan/tiles/issues/511) **Signed images and releases** · TL · 3d
+- [ ] `T17.02` [#512](https://github.com/dipeshrohan/tiles/issues/512) **Edge tokens that expire** · BE+FE · 3d
+- [ ] `T17.03` [#513](https://github.com/dipeshrohan/tiles/issues/513) **A login for the API and jobs that can't migrate** · BE · 2d
+- [ ] `T17.04` [#514](https://github.com/dipeshrohan/tiles/issues/514) **`sslmode=verify-full` enforced** · BE · 1d
+- [ ] `T17.05` [#515](https://github.com/dipeshrohan/tiles/issues/515) **CI evidence exported every month** · TL · 1d
+- [ ] `T17.06` [#516](https://github.com/dipeshrohan/tiles/issues/516) **A security contact** · PM+TL · 1d
+- [ ] `T17.07` [#517](https://github.com/dipeshrohan/tiles/issues/517) **SOC 2 Type I readiness** · TL+PM · 5d (+ auditor time) · T6.07
+- [ ] `T17.08` [#518](https://github.com/dipeshrohan/tiles/issues/518) **TypeScript 7** · FE · 2d · typescript-eslint supporting TypeScript 7
+- [ ] `T17.09` [#519](https://github.com/dipeshrohan/tiles/issues/519) **A GxP intended-use statement** · PM+TL · 2d
+- [ ] `T17.10` [#520](https://github.com/dipeshrohan/tiles/issues/520) **Approvals as signed records** · BE+FE · 5d
+- [ ] `T17.11` [#521](https://github.com/dipeshrohan/tiles/issues/521) **Parameters under change control** · BE · 2d
+- [ ] `T17.12` [#522](https://github.com/dipeshrohan/tiles/issues/522) **Tiles mapped to 21 CFR Part 11** · TL+BE · 3d · T17.10
+- [ ] `T17.13` [#523](https://github.com/dipeshrohan/tiles/issues/523) **Tiles mapped to EU GMP Annex 11** · TL+PM · 3d · T17.10
+- [ ] `T17.14` [#524](https://github.com/dipeshrohan/tiles/issues/524) **User requirements specification** · PM+TL · 3d · T17.12, T17.13
+- [ ] `T17.15` [#525](https://github.com/dipeshrohan/tiles/issues/525) **Test scripts** · BE+TL · 4d · T17.14
+- [ ] `T17.16` [#526](https://github.com/dipeshrohan/tiles/issues/526) **Trace matrix** · TL · 2d · T17.15
+
+### Month 18: Prove it, as simulated
+
+*Done when (the month's):* each report is made and marked simulated, the four sessions have answered, and v1.2 is deployed on the pilot.
+
+- [ ] `T18.01` [#527](https://github.com/dipeshrohan/tiles/issues/527) **An ROI report per line** · PM+ML · 4d · T16.01–T16.10, T14.07
+- [ ] `T18.02` [#528](https://github.com/dipeshrohan/tiles/issues/528) **Simulated sign-off** · PM+TL · 1d · T18.01
+- [ ] `T18.03` [#529](https://github.com/dipeshrohan/tiles/issues/529) **Release v1.2** · TL · 1d
+- [ ] `T18.04` [#530](https://github.com/dipeshrohan/tiles/issues/530) **Retrospective** · PM+TL · 1d · T18.02
+
 ---
 
 ## Ongoing (every month)
