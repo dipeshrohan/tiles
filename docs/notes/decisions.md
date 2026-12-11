@@ -6,6 +6,14 @@ wrong entry the same day and say so.
 
 ## 2026-12-11
 
+- **The ROADMAP-3 draft, after the four partners' reviews** (too few failures a mode; no second
+  site; scrap found far from its cause; Modbus and CMMS, QMS and batch-record imports missing; no
+  pilot period; an `episode` column in every plant's work-order export giving away the simulator's
+  answers). Chosen: _redraft with the findings_ (the lead's recommendation): a second line on the
+  same site, genealogy as core, the missing imports, avoided stops counted, rates per working day
+  or per batch, a generated pilot period; the `episode` leak fixed first; the partners review the
+  redraft before the user approves. Turned down: keep the draft and list the findings as
+  questions; fix the leak, then decide.
 - **Who plays the partner.** Chosen: _one per industry_: four partner sessions, one per sample
   plant (Aldermoor Castings, Kestrel Energy, Sorrel Carbon, Brannock Biologics), each speaking for
   its company from its plant's files, never its ground truth; the user approves plans and scope.
