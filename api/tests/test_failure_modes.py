@@ -170,5 +170,6 @@ def test_the_pilot_cells_pooled_are_like_machines() -> None:
     # T13.01: stops are pooled across like machines, the same kind of machine on one failure mode.
     # failure_backtest pools PILOT's cells: each must be a die caster in the plant model.
     nodes, _ = plant_ontology()
-    kinds = {n["props"].get("asset"): n["props"].get("kind") for n in nodes if n["type"] == "Machine"}
+    props = [n["props"] for n in nodes if n["type"] == "Machine"]
+    kinds = {p["asset"]: p.get("kind") for p in props if isinstance(p, dict) and "asset" in p}
     assert {c.asset: kinds.get(c.asset) for c in PILOT} == {c.asset: "die-caster" for c in PILOT}
