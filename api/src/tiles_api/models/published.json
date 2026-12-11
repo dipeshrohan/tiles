@@ -25,5 +25,8 @@
   },
   "signal-median": {
     "1.0.0": "fd0fb86afbbe5e49d8dfb8b2f3b04f6ccbc2c6a5c67123f1cb3a03f919439512"
+  },
+  "graphene-sheet-resistance": {
+    "1.0.0": "6ce20c4aeb69dd7633b2b6ee14ba209c3d029961be8fab9c0ec38e66838b1597"
   }
 }

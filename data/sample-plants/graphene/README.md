@@ -29,6 +29,7 @@ happened. The same seed gives the same year on every run.
 - [Making the large files](#making-the-large-files)
 - [Loading it into Tiles](#loading-it-into-tiles)
 - [Asking the copilot's questions](#asking-the-copilots-questions)
+- [Backtests, templates and the process model](#backtests-templates-and-the-process-model)
 - [What it is for](#what-it-is-for)
 
 ## The plant
@@ -240,6 +241,22 @@ give, through the grounding check. To ask Claude, load the plant without `--shif
 ```sh
 uv run tiles-evaluate --cases ../data/sample-plants/graphene/copilot/questions.csv --site <site id> --as <engineer's email>
 ```
+
+## Backtests, templates and the process model
+
+T13.02 re-ran the die-casting plant's models on this year, by the few-events rule (T13.01). Every
+result is simulated, and each report says so; [docs/failure-modes-graphene.md](../../../docs/failure-modes-graphene.md)
+has the modes, the targets and every verdict.
+
+- [backtests/](backtests/summary.json): a failure-mode backtest per mode, `uv run tiles-sample-plant backtest
+  graphene`. The tube seal leak (8 stops) and the laminator roll (6) beat their targets and are bound
+  ([bindings.json](backtests/bindings.json)); five modes are not judged (1 to 4 stops).
+- [templates/](templates/summary.json): the same modes as detector templates keyed on kind, measure and unit,
+  `uv run tiles-sample-plant templates graphene`.
+- [process-model/](process-model/report.md): the film's sheet resistance, `uv run tiles-sample-plant fit
+  graphene`, which meets its target; with its [sweeps](process-model/sweeps.md).
+
+These are not made by `generate`, and the plant's file test leaves them out.
 
 ## What it is for
 

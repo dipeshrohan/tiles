@@ -497,7 +497,8 @@ T13.02 runs the same backtests on each sample plant but biologics (its process p
 change control, T17.11). The method is shared (`sample_plant/failure_backtest.py`,
 `sample_plant/process_fit.py`, `sample_plant/templates.py`); each plant's module
 (`sample_plant/<plant>/failure_backtest.py`, `…/process_fit.py`) only says which modes, machines,
-signals and targets, chosen from the plant's own files ([battery](../failure-modes-battery.md)). To
+signals and targets, chosen from the plant's own files ([battery](../failure-modes-battery.md),
+[graphene](../failure-modes-graphene.md)). To
 add a plant:
 
 - **Plans.** A `failure_backtest.Plan` per mode: its model, the MES code (`Site.old_codes` for the
@@ -514,6 +515,9 @@ add a plant:
   on the machines' `kind` and the signal's `measure` and `unit`, as the API applies one, and judges the
   machines pooled. The settings are chosen on the history they are scored on, so that verdict is
   in-sample; the backtests are the held-out check.
+- **Sweeps.** A process model that meets its target is registered as a design model and swept
+  (`sample_plant/sweeps.py`) at states from the held-out half, within limits from the plant's SOPs;
+  `fit` writes them beside the fit (`process-model/sweeps.md`). One that misses is neither.
 - **Commands and tests.** Add the plant to `BACKTESTED`, `TEMPLATED` and `FITTED` in
   `sample_plant/__init__.py`, and a `tests/test_sample_<plant>_models.py` that checks the files are
   current, every verdict, and that only what beats its target is bound.

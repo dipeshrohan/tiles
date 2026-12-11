@@ -1,0 +1,341 @@
+{
+  "seal-leak": {
+    "machine_kind": "cvd-reactor",
+    "measure": "content",
+    "unit": "ppm",
+    "codes": [
+      "DT-VAC"
+    ],
+    "machines": {
+      "CVD-01": {
+        "tag": "cvd01.oxygen",
+        "setting": {
+          "window": 200,
+          "k": 4.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      },
+      "CVD-02": {
+        "tag": "cvd02.oxygen",
+        "setting": {
+          "window": 200,
+          "k": 4.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      },
+      "CVD-03": {
+        "tag": "cvd03.oxygen",
+        "setting": {
+          "window": 200,
+          "k": 4.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      },
+      "CVD-04": {
+        "tag": "cvd04.oxygen",
+        "setting": {
+          "window": 200,
+          "k": 4.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      },
+      "CVD-05": null
+    },
+    "stops": 8,
+    "recall": 1.0,
+    "recall_interval": [
+      0.6756,
+      1.0
+    ],
+    "verdict": "beats"
+  },
+  "laminator-roll": {
+    "machine_kind": "transfer-line",
+    "measure": "variation",
+    "unit": "\u00b0C",
+    "codes": [
+      "DT-LAM"
+    ],
+    "machines": {
+      "TL-01": {
+        "tag": "tl01.roll_temp_spread",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      },
+      "TL-02": {
+        "tag": "tl02.roll_temp_spread",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 4
+      }
+    },
+    "stops": 6,
+    "recall": 0.3333333333333333,
+    "recall_interval": [
+      0.0968,
+      0.7
+    ],
+    "verdict": "misses"
+  },
+  "heater-element": {
+    "machine_kind": "cvd-reactor",
+    "measure": "power",
+    "unit": "kW",
+    "codes": [
+      "DT-HTR"
+    ],
+    "machines": {
+      "CVD-01": {
+        "tag": "cvd01.heater_power",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      },
+      "CVD-02": {
+        "tag": "cvd02.heater_power",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      },
+      "CVD-03": {
+        "tag": "cvd03.heater_power",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      },
+      "CVD-04": {
+        "tag": "cvd04.heater_power",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      },
+      "CVD-05": null
+    },
+    "stops": 4,
+    "recall": 1.0,
+    "recall_interval": [
+      0.5101,
+      1.0
+    ],
+    "verdict": "not judged"
+  },
+  "rectifier": {
+    "machine_kind": "electropolishing-line",
+    "measure": "ripple",
+    "unit": "%",
+    "codes": [
+      "DT-EPL"
+    ],
+    "machines": {
+      "EP-01": {
+        "tag": "ep01.current_ripple",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 3
+      }
+    },
+    "stops": 3,
+    "recall": 0.6666666666666666,
+    "recall_interval": [
+      0.2077,
+      0.9385
+    ],
+    "verdict": "not judged"
+  },
+  "vacuum-pump": {
+    "machine_kind": "cvd-reactor",
+    "measure": "current",
+    "unit": "A",
+    "codes": [
+      "DT-PMP"
+    ],
+    "machines": {
+      "CVD-01": {
+        "tag": "cvd01.pump_current",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 0
+      },
+      "CVD-02": {
+        "tag": "cvd02.pump_current",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      },
+      "CVD-03": {
+        "tag": "cvd03.pump_current",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 0
+      },
+      "CVD-04": {
+        "tag": "cvd04.pump_current",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 0
+      },
+      "CVD-05": null
+    },
+    "stops": 2,
+    "recall": 0.0,
+    "recall_interval": [
+      0.0,
+      0.6576
+    ],
+    "verdict": "not judged"
+  },
+  "scrubber-packing": {
+    "machine_kind": "scrubber",
+    "measure": "pressure",
+    "unit": "mbar",
+    "codes": [
+      "DT-EXH",
+      "SCRB"
+    ],
+    "machines": {
+      "SC-01": {
+        "tag": "sc01.differential_pressure",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "above",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 2
+      }
+    },
+    "stops": 2,
+    "recall": 0.5,
+    "recall_interval": [
+      0.0945,
+      0.9055
+    ],
+    "verdict": "not judged"
+  },
+  "etch-circulation": {
+    "machine_kind": "transfer-line",
+    "measure": "flow",
+    "unit": "L/min",
+    "codes": [
+      "DT-ETC"
+    ],
+    "machines": {
+      "TL-01": {
+        "tag": "tl01.etch_flow",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "below",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 0
+      },
+      "TL-02": {
+        "tag": "tl02.etch_flow",
+        "setting": {
+          "window": 200,
+          "k": 3.0,
+          "persist": 3,
+          "direction": "below",
+          "cooldown": 0,
+          "flat_spread": 1.0
+        },
+        "stops": 1
+      }
+    },
+    "stops": 1,
+    "recall": 1.0,
+    "recall_interval": [
+      0.2065,
+      1.0
+    ],
+    "verdict": "not judged"
+  }
+}

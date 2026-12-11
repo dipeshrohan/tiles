@@ -1,0 +1,146 @@
+[
+  {
+    "name": "cvd01-seal-leak",
+    "plan": "seal-leak",
+    "model": "signal-median",
+    "version": "1.0.0",
+    "inputs": {
+      "signal": "cvd01.oxygen"
+    },
+    "window": {
+      "kind": "fixed",
+      "seconds": 3600.0
+    },
+    "align_seconds": 300,
+    "detector": {
+      "signal": "cvd01-seal-leak.median",
+      "asset": "CVD-01",
+      "window": 120,
+      "k": 4.0,
+      "persist": 4,
+      "direction": "above",
+      "cooldown": 24,
+      "flat_spread": 1.0
+    }
+  },
+  {
+    "name": "cvd02-seal-leak",
+    "plan": "seal-leak",
+    "model": "signal-median",
+    "version": "1.0.0",
+    "inputs": {
+      "signal": "cvd02.oxygen"
+    },
+    "window": {
+      "kind": "fixed",
+      "seconds": 3600.0
+    },
+    "align_seconds": 300,
+    "detector": {
+      "signal": "cvd02-seal-leak.median",
+      "asset": "CVD-02",
+      "window": 120,
+      "k": 4.0,
+      "persist": 4,
+      "direction": "above",
+      "cooldown": 24,
+      "flat_spread": 1.0
+    }
+  },
+  {
+    "name": "cvd03-seal-leak",
+    "plan": "seal-leak",
+    "model": "signal-median",
+    "version": "1.0.0",
+    "inputs": {
+      "signal": "cvd03.oxygen"
+    },
+    "window": {
+      "kind": "fixed",
+      "seconds": 3600.0
+    },
+    "align_seconds": 300,
+    "detector": {
+      "signal": "cvd03-seal-leak.median",
+      "asset": "CVD-03",
+      "window": 120,
+      "k": 4.0,
+      "persist": 4,
+      "direction": "above",
+      "cooldown": 24,
+      "flat_spread": 1.0
+    }
+  },
+  {
+    "name": "cvd04-seal-leak",
+    "plan": "seal-leak",
+    "model": "signal-median",
+    "version": "1.0.0",
+    "inputs": {
+      "signal": "cvd04.oxygen"
+    },
+    "window": {
+      "kind": "fixed",
+      "seconds": 3600.0
+    },
+    "align_seconds": 300,
+    "detector": {
+      "signal": "cvd04-seal-leak.median",
+      "asset": "CVD-04",
+      "window": 120,
+      "k": 4.0,
+      "persist": 4,
+      "direction": "above",
+      "cooldown": 24,
+      "flat_spread": 1.0
+    }
+  },
+  {
+    "name": "tl01-laminator-roll",
+    "plan": "laminator-roll",
+    "model": "signal-median",
+    "version": "1.0.0",
+    "inputs": {
+      "signal": "tl01.roll_temp_spread"
+    },
+    "window": {
+      "kind": "fixed",
+      "seconds": 3600.0
+    },
+    "align_seconds": 300,
+    "detector": {
+      "signal": "tl01-laminator-roll.median",
+      "asset": "TL-01",
+      "window": 120,
+      "k": 4.0,
+      "persist": 2,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    }
+  },
+  {
+    "name": "tl02-laminator-roll",
+    "plan": "laminator-roll",
+    "model": "signal-median",
+    "version": "1.0.0",
+    "inputs": {
+      "signal": "tl02.roll_temp_spread"
+    },
+    "window": {
+      "kind": "fixed",
+      "seconds": 3600.0
+    },
+    "align_seconds": 300,
+    "detector": {
+      "signal": "tl02-laminator-roll.median",
+      "asset": "TL-02",
+      "window": 120,
+      "k": 4.0,
+      "persist": 2,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    }
+  }
+]

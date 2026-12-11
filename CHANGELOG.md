@@ -10,6 +10,7 @@ What comes after 1.0.0.
 
 ### Added
 
+- **Failure-mode backtests, detector templates, a process fit and its sweeps on the graphene sample plant** (T13.02, #475), marked simulated, made by `tiles-sample-plant backtest graphene`, `templates graphene` and `fit graphene`. The tube seal leak (8 stops) and the laminator roll (6) beat their targets and are bound when the plant is loaded; five modes are not judged (1 to 4 stops). The film's sheet resistance model meets its error target on held-out runs and is in the model registry as `graphene-sheet-resistance` 1.0.0; its sweeps show what a recommendation would have proposed.
 - **Detector templates keyed on unit** (T13.02, #475): a template can name the **Signal unit** it watches, beside the machine kind and the measure, so a measure read in different units on different machines never gets settings tuned for the other.
 - **Failure-mode backtests, detector templates and a process fit on the battery sample plant** (T13.02, #475), each report beside the die-casting one and marked simulated, made by `tiles-sample-plant backtest battery`, `templates battery` and `fit battery`. By the few-events rule: the stackers' separator tension beats its target on 10 stops and is bound when the plant is loaded; the slitter blades miss it on 7 (every stop warned of, but a median of 3.4 hours ahead, not 12); the other seven modes have 1 to 4 stops each and are not judged. The cells' self-discharge model misses its error target (rare micro-shorts dominate it), so it is not registered and nothing is swept over it.
 

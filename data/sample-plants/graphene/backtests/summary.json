@@ -1,0 +1,184 @@
+{
+  "seal-leak": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-VAC",
+    "setting": {
+      "window": 120,
+      "k": 4.0,
+      "persist": 4,
+      "direction": "above",
+      "cooldown": 24,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.6756,
+      1.0
+    ],
+    "stops": 8,
+    "false_per_day": 0.0083,
+    "median_warning_hours": 303.08,
+    "held_out_recall": 1.0,
+    "held_out_stops": 3,
+    "held_out_verdict": "not judged",
+    "verdict": "beats",
+    "passed": true
+  },
+  "laminator-roll": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-LAM",
+    "setting": {
+      "window": 120,
+      "k": 4.0,
+      "persist": 2,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.6097,
+      1.0
+    ],
+    "stops": 6,
+    "false_per_day": 0.0,
+    "median_warning_hours": 195.71,
+    "held_out_recall": 1.0,
+    "held_out_stops": 4,
+    "held_out_verdict": "not judged",
+    "verdict": "beats",
+    "passed": true
+  },
+  "heater-element": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-HTR",
+    "setting": {
+      "window": 120,
+      "k": 3.0,
+      "persist": 4,
+      "direction": "above",
+      "cooldown": 24,
+      "flat_spread": 1.0
+    },
+    "recall": 0.25,
+    "recall_interval": [
+      0.0456,
+      0.6994
+    ],
+    "stops": 4,
+    "false_per_day": 0.0271,
+    "median_warning_hours": 333.08,
+    "held_out_recall": 0.5,
+    "held_out_stops": 2,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "rectifier": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-EPL",
+    "setting": {
+      "window": 120,
+      "k": 3.0,
+      "persist": 2,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.4385,
+      1.0
+    ],
+    "stops": 3,
+    "false_per_day": 0.0083,
+    "median_warning_hours": 195.08,
+    "held_out_recall": 1.0,
+    "held_out_stops": 1,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "vacuum-pump": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-PMP",
+    "setting": {
+      "window": 120,
+      "k": 3.0,
+      "persist": 4,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.3424,
+      1.0
+    ],
+    "stops": 2,
+    "false_per_day": 0.0028,
+    "median_warning_hours": 173.58,
+    "held_out_recall": 1.0,
+    "held_out_stops": 2,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "scrubber-packing": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-EXH",
+    "setting": {
+      "window": 120,
+      "k": 4.0,
+      "persist": 3,
+      "direction": "above",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.3424,
+      1.0
+    ],
+    "stops": 2,
+    "false_per_day": 0.0028,
+    "median_warning_hours": 275.17,
+    "held_out_recall": null,
+    "held_out_stops": 0,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  },
+  "etch-circulation": {
+    "version": "1.0.0",
+    "output": "median",
+    "code": "DT-ETC",
+    "setting": {
+      "window": 120,
+      "k": 3.0,
+      "persist": 3,
+      "direction": "below",
+      "cooldown": 0,
+      "flat_spread": 1.0
+    },
+    "recall": 1.0,
+    "recall_interval": [
+      0.2065,
+      1.0
+    ],
+    "stops": 1,
+    "false_per_day": 0.0,
+    "median_warning_hours": 260.35,
+    "held_out_recall": 1.0,
+    "held_out_stops": 1,
+    "held_out_verdict": "not judged",
+    "verdict": "not judged",
+    "passed": false
+  }
+}
