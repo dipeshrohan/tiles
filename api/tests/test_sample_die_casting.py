@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sample_plants import answer_all
+from sample_plants import answer_all, episodes_stay_in_ground_truth
 from test_agents import ENG, api, site  # noqa: F401 - api and site are fixtures
 
 from tiles_api import evaluation, ontology, ontology_io
@@ -53,6 +53,10 @@ def test_the_committed_files_are_what_the_generator_makes(built: tuple[Path, gen
     assert stale == [], "run `uv run tiles-sample-plant generate die-casting` and commit data/sample-plants/die-casting"
     new, old = json.loads((out / "manifest.json").read_text()), json.loads((DATA / "manifest.json").read_text())
     assert {k: v for k, v in new.items() if k != "generated"} == {k: v for k, v in old.items() if k != "generated"}
+
+
+def test_the_episodes_stay_in_ground_truth() -> None:
+    episodes_stay_in_ground_truth(DATA)
 
 
 def test_the_failure_mode_models_beat_their_targets_and_their_reports_are_current() -> None:
