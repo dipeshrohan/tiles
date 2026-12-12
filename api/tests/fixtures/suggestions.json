@@ -9,10 +9,26 @@
       { "id": "machine-press1", "type": "Machine", "label": "Press 1", "props": { "vendor": "Acme" } },
       { "id": "machine-oven3", "type": "Machine", "label": "Oven 3", "props": { "vendor": "Acme" } },
       { "id": "machine-w03", "type": "Machine", "label": "Welder W-03", "props": { "vendor": "Acme" } },
+      { "id": "machine-ct-c1", "type": "Machine", "label": "Cathode coater CT-C1", "props": { "vendor": "Acme" } },
+      {
+        "id": "machine-br-01",
+        "type": "Machine",
+        "label": "Production bioreactor BR-01, 2,000 L",
+        "props": { "vendor": "Acme" }
+      },
+      {
+        "id": "machine-slitter2",
+        "type": "Machine",
+        "label": "Slitter line 2",
+        "props": { "vendor": "Acme", "asset": "SL-C2" }
+      },
       { "id": "plc-c01", "type": "PLC", "label": "PLC C-01", "props": { "protocol": "OPC UA" } },
       { "id": "plc-dc02", "type": "PLC", "label": "PLC DC-02", "props": { "protocol": "OPC UA" } },
       { "id": "plc-press1", "type": "PLC", "label": "PLC Press 1", "props": { "protocol": "Modbus TCP" } },
       { "id": "plc-oven3", "type": "PLC", "label": "PLC Oven 3", "props": { "protocol": "OPC UA" } },
+      { "id": "plc-cathode-line", "type": "PLC", "label": "PLC Cathode line", "props": { "protocol": "OPC UA" } },
+      { "id": "plc-dcs-upstream", "type": "PLC", "label": "DCS Upstream", "props": { "protocol": "OPC UA" } },
+      { "id": "plc-slitting", "type": "PLC", "label": "PLC Slitting line", "props": { "protocol": "OPC UA" } },
       {
         "id": "signal-dc02-plunger-velocity",
         "type": "Signal",
@@ -28,6 +44,9 @@
       { "from": "machine-dc02", "rel": "controlledBy", "to": "plc-dc02" },
       { "from": "machine-press1", "rel": "controlledBy", "to": "plc-press1" },
       { "from": "machine-oven3", "rel": "controlledBy", "to": "plc-oven3" },
+      { "from": "machine-ct-c1", "rel": "controlledBy", "to": "plc-cathode-line" },
+      { "from": "machine-br-01", "rel": "controlledBy", "to": "plc-dcs-upstream" },
+      { "from": "machine-slitter2", "rel": "controlledBy", "to": "plc-slitting" },
       { "from": "plc-dc02", "rel": "emits", "to": "signal-dc02-plunger-velocity" },
       { "from": "plc-oven3", "rel": "emits", "to": "signal-oven3-zone1" },
       { "from": "plc-c01", "rel": "emits", "to": "signal-c01-tension" },
@@ -49,6 +68,13 @@
     { "tag": "w03.current", "unit": null, "expect": { "kind": "create", "plc": null, "unit": "A" } },
     { "tag": "line_speed", "unit": null, "expect": { "kind": "create", "plc": null, "unit": "m/s" } },
     { "tag": "press1.state", "unit": null, "expect": { "kind": "create", "plc": "plc-press1", "unit": "state" } },
-    { "tag": "c01.blade_age", "unit": null, "expect": { "kind": "create", "plc": "plc-c01", "unit": null } }
+    { "tag": "c01.blade_age", "unit": null, "expect": { "kind": "create", "plc": "plc-c01", "unit": null } },
+    {
+      "tag": "ctc1.web_speed",
+      "unit": "m/min",
+      "expect": { "kind": "create", "plc": "plc-cathode-line", "unit": "m/min" }
+    },
+    { "tag": "br01.temperature", "unit": "°C", "expect": { "kind": "create", "plc": "plc-dcs-upstream", "unit": "°C" } },
+    { "tag": "slc2.tension", "unit": "N", "expect": { "kind": "create", "plc": "plc-slitting", "unit": "N" } }
   ]
 }

@@ -86,6 +86,19 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60] or "signal"
 
 
+def compact(text: str) -> str:
+    """A code with its separators stripped, to match it however a tag writes them: 'CT-C1' -> 'ctc1'."""
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def label_codes(label: str) -> set[str]:
+    """A label's words, each with its own internal separators stripped but kept apart from the next word:
+    'Production bioreactor BR-01, 2,000 L' -> {'production', 'bioreactor', 'br01', '2000', 'l'}. Unlike
+    `tokens`, a hyphen inside one word stays joined, so a tag that writes it without the hyphen still
+    matches ('ctc1' is 'CT-C1'); and a number in another word (a capacity, a size) stays apart from it."""
+    return {compact(w) for w in label.split() if compact(w)}
+
+
 def same_unit(a: str | None, b: Any) -> bool:
     return isinstance(b, str) and a is not None and a.strip().casefold() == b.strip().casefold()
 
@@ -154,13 +167,25 @@ class Suggester:
                 plc = max(sorted(votes), key=lambda p: votes[p])
                 n = votes[plc]
                 return plc, f"{n} other tag(s) under {pre} come from {self.nodes[plc]['label']}"
-        # 2. A machine (or PLC) the tag names: all the numbers in its name, and a word of it ('DC-02' in
-        # 'dc02.metal_pressure' names 'Die-caster DC-02'). The most words matched wins.
+        # 2. A machine (or PLC) the tag names: its whole code, matched as one of the label's words (its
+        # `asset` property counts too) however the tag and the label separate it ('ctc1' is 'CT-C1', not
+        # split like a word-token would be); or else all the numbers in its name plus a word of it ('DC-02'
+        # in 'dc02.metal_pressure' names 'Die-caster DC-02'). An exact code match wins outright, so another
+        # number elsewhere in the label (a capacity, a size) can't stop it; otherwise the most words matched
+        # wins.
         words = set(tag_tokens)
+        pre_compact = compact(pre)
         best: tuple[int, o.Node] | None = None
         for node in self.nodes.values():
             if node["type"] not in ("Machine", "PLC"):
                 continue
+            codes = label_codes(node["label"])
+            asset = node["props"].get("asset")
+            if isinstance(asset, str):
+                codes.add(compact(asset))
+            if pre_compact and pre_compact in codes:
+                best = (len(pre_compact), node)
+                break
             name = self.node_tokens(node) - GENERIC
             numbers = {w for w in name if w.isdigit()}
             named = name & words
