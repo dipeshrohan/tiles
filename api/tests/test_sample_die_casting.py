@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sample_plants import answer_all, episodes_stay_in_ground_truth, lessons_state_only_the_data
+from sample_plants import answer_all, episodes_stay_in_ground_truth, fixed_texts, lessons_state_only_the_data
 from test_agents import ENG, api, site  # noqa: F401 - api and site are fixtures
 
 from tiles_api import evaluation, ontology, ontology_io
@@ -60,8 +60,7 @@ def test_the_episodes_stay_in_ground_truth() -> None:
 
 
 def test_the_lessons_learned_state_only_what_the_files_show(built: tuple[Path, generate.Year]) -> None:
-    assert documents.ROOT_CAUSES.keys() == documents.ACTIONS.keys()
-    fixed = {m: (documents.ROOT_CAUSES[m], documents.ACTIONS[m]) for m in documents.ACTIONS}
+    fixed = fixed_texts({m: mode.code for m, mode in simulate.MODES.items()}, documents)
     lessons_state_only_the_data(DATA, built[1].stats, fixed)
 
 

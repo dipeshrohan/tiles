@@ -99,7 +99,7 @@ RENAMED = {
 Day = tuple[date, float, float]
 
 
-def lessons_state_only_the_data(data: Path, stats: common.Stats, fixed: dict[str, tuple[str, str]]) -> None:
+def lessons_state_only_the_data(data: Path, stats: common.Stats, fixed: dict[str, set[tuple[str, str]]]) -> None:
     """Each lessons-learned report states only what the plant's own files show: the stop as the MES
     logged it (machine, minute, comment, and its hours with its "(continued)" rows), and the
     run-up as an engineer works it out from the historian export (`stats` holds the export's daily
@@ -114,8 +114,9 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats, fixed: dict[str
     Beyond the account, the report must read exactly as the generator writes it (`REPORT`): its
     component as the CMMS work order for the stop names it, the code's words as the MES's reason
     codes give them, the weekday of its date, its cost from controlling's rates (and a batch lost,
-    as the batch record says), and its root cause and actions the fixed texts of one failure mode
-    (`fixed`: mode → root cause, actions). So no added word, date or time, in any form, gets past;
+    as the batch record says), and its root cause and actions the fixed texts of a failure mode
+    whose code is the report's (`fixed`: a code → its modes' root causes and actions, from
+    `fixed_texts`). So no added word, date or time, in any form, gets past;
     `DATES` and `RELATIVE` are a second line of defence."""
     with (data / "mes" / "stops.csv").open(encoding="utf-8", newline="") as f:
         stops = [r for r in csv.DictReader(f) if r["planned"] == "no"]
@@ -153,7 +154,7 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats, fixed: dict[str
         at = when.strftime("%Y-%m-%d %H:%M")
         assert doc["weekday"] == when.strftime("%A"), f"{name}: {day} was a {when:%A}"
         assert doc["what"] == words.get(code), f"{name}: the MES calls {code} {words.get(code)!r}"
-        assert (doc["root"], doc["actions"]) in fixed.values(), f"{name}: a root cause or actions not its mode's"
+        assert (doc["root"], doc["actions"]) in fixed.get(code, set()), f"{name}: a root cause or actions not {code}'s"
         rows = [
             r
             for r in stops
@@ -256,6 +257,16 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats, fixed: dict[str
         allowed = stated | {stop.date().isoformat()}
         assert not (named & onsets) - allowed, f"{name}: an episode's onset, which the files don't show"
         assert named <= allowed, f"{name}: dates the files don't support: {sorted(named - allowed)}"
+
+
+def fixed_texts(codes: dict[str, str], documents: Any) -> dict[str, set[tuple[str, str]]]:
+    """Each failure mode's root cause and actions (a plant's `documents` module) by the code its
+    failure stops the machine with (`codes`: mode → code)."""
+    assert documents.ROOT_CAUSES.keys() == documents.ACTIONS.keys() <= codes.keys()
+    out: dict[str, set[tuple[str, str]]] = {}
+    for m in documents.ACTIONS:
+        out.setdefault(codes[m], set()).add((documents.ROOT_CAUSES[m], documents.ACTIONS[m]))
+    return out
 
 
 def _full_days(stats: common.Stats, worked: dict[str, float], tag: str, stop: datetime) -> list[Day]:
