@@ -180,8 +180,8 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats, fixed: dict[str
             rate, currency = rates[asset]
             cost = down / 3600 * rate + (batch_cost if doc["batch"] else 0.0)
             slack = rate * len(spans) / 3600 + 1  # the MES exports each row's times to the second
-            written = float(doc["cost"].replace(",", ""))
-            assert doc["currency"] == currency and abs(written - cost) <= slack, f"{name}: costs {cost:,.0f} {currency}"
+            billed = float(doc["cost"].replace(",", ""))
+            assert doc["currency"] == currency and abs(billed - cost) <= slack, f"{name}: costs {cost:,.0f} {currency}"
         if doc["batch"]:
             batch = lost.get(doc["batch"])
             assert batch and batch["reactor"] == asset, f"{name}: the batch records lose no {doc['batch']} on {asset}"
