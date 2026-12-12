@@ -111,7 +111,8 @@ T13.03 (#547: the stand-in audit; issues #543 to #546 opened, Audit 1 archived),
 Data 2 archived), and the one-command demo stack (#552, merged 2026-12-12: the busiest 3 months,
 March to May 2026; first run about 20 minutes; #551 closed, Demo 1 archived). Not yet run on a Mac
 with Apple silicon. Possible follow-up for the user: a data-quality check aware of running time
-(the demo flags 15 of 155 signals from an idle Sunday and burst shot curves). Still to do: tell the
+(the demo flags 15 of 155 signals from an idle Sunday and burst shot curves). Now (the user's choice of 2026-12-12): the found bugs, #540 (Coverage 1) and #543 to #545
+(Ingest 1); #546 after. Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
