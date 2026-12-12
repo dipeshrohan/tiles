@@ -9,10 +9,12 @@ plant loaded into a site of its own, through the API, once.
 3. unless the site has the plant already (every batch table the load makes, its last step), copies
    the plant's committed files to a folder it may write, simulates the large files under
    `generated/` there when they aren't in the copy, and loads it with `load.load` as the demo user:
-   the readings, shot curves and X-ray results of the year's last three months (`MONTHS`; the
-   whole year took about 50 minutes, most of it running the failure-mode models over it), the
-   MES's events, planned stops and documents of the whole year, all moved on to end last week
-   (`--shift-to-now`), so the pages' default windows find it;
+   the readings, shot curves and X-ray results of three months (`window`: the busiest, the one whose
+   failure-mode models warn of the most stops, measured by `tiles-sample-plant backtest` into
+   backtests/windows.json; the whole year took about 50 minutes, most of it running the models over
+   it), the MES's events up to the window's end, planned stops and documents of the whole year, all
+   moved on so the window ends last week (`--shift-to-now`), where the pages' default windows find
+   it;
 4. runs the site's data-quality check once more, over the signals the models made too.
 
 Run again, it finds the site loaded and only checks the demo user's role. A load that stopped half
@@ -29,7 +31,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +47,6 @@ class DemoSite:
 
 
 MONTH = re.compile(r"\d{4}-\d{2}")
-MONTHS = 3  # the readings loaded: the year's last three months
 
 SITES = {"die-casting": DemoSite("aldermoor-kesselbach", "Aldermoor Castings, Kesselbach", "Europe/Berlin")}
 
@@ -70,17 +71,24 @@ def make_admin(api: Client, site_id: str, admin: dict[str, str], user: dict[str,
     return str(me["email"])
 
 
-def window_tables(root: Path, since: datetime) -> set[str]:
-    """The batch tables a load from `since` makes, from the manifest alone (no generated files
-    needed): those of the month `since` is in and after, by the month in their file's name."""
+def window(root: Path) -> tuple[datetime, datetime]:
+    """The three months the demo loads: backtests/windows.json's chosen one (its start and end)."""
+    measured = json.loads((root / "backtests" / "windows.json").read_text())
+    chosen = next(w for w in measured["windows"] if w["from"] == measured["chosen"])
+    return datetime.fromisoformat(chosen["from"]), datetime.fromisoformat(chosen["to"])
+
+
+def window_tables(root: Path, since: datetime, until: datetime) -> set[str]:
+    """The batch tables a load of the window makes, from the manifest alone (no generated files
+    needed): those of its months, by the month in their file's name."""
     tables = json.loads((root / "manifest.json").read_text())["tables"]
-    first = since.strftime("%Y-%m")
-    return {t["name"] for path, t in tables.items() if (m := MONTH.search(path)) and m.group(0) >= first}
+    first, last = since.strftime("%Y-%m"), (until - timedelta(days=1)).strftime("%Y-%m")
+    return {t["name"] for path, t in tables.items() if (m := MONTH.search(path)) and first <= m.group(0) <= last}
 
 
-def loaded(api: Client, site_id: str, user: dict[str, str], root: Path, since: datetime) -> bool:
+def loaded(api: Client, site_id: str, user: dict[str, str], root: Path) -> bool:
     """Whether the site has the plant: every batch table the load makes (its last step)."""
-    tables = window_tables(root, since)
+    tables = window_tables(root, *window(root))
     have = {d["name"] for d in _ok(api.get(f"/sites/{site_id}/datasets", headers=user), "the datasets")}
     return bool(tables) and tables <= have
 
@@ -111,13 +119,14 @@ def run(
     site_id = site(api, admin, demo)
     email = make_admin(api, site_id, admin, user)
     say(f"Demo site: {demo.name} ({site_id}); {email} is its admin")
-    since = loading.months_before(loading.year_end(source), MONTHS)
-    if loaded(api, site_id, user, source, since):  # asked before any files are copied or simulated
+    if loaded(api, site_id, user, source):  # asked before any files are copied or simulated
         say("The plant is loaded already")
         return site_id
+    since, until = window(source)
     root = files()
-    shift = loading.shift_to_now(now or datetime.now(UTC), loading.year_end(root))
-    loading.load(api, site_id, user, root, shift=shift, since=since, say=say)
+    shift = loading.shift_to_now(now or datetime.now(UTC), until)
+    say(f"Loading {since:%Y-%m} to {until - timedelta(days=1):%Y-%m}, moved on by {shift.days // 7} weeks")
+    loading.load(api, site_id, user, root, shift=shift, since=since, until=until, say=say)
     checked = _ok(api.post(f"/sites/{site_id}/signals/quality", json={}, headers=user), "the data-quality check")
     say(f"Data quality: {checked['checked']} signals checked")
     say("The plant is loaded")

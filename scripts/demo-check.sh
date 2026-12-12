@@ -36,6 +36,12 @@ get "$s/imports" | jq -e 'any(.[]; .name == "historian export (sample plant)" an
 # Warnings from the failure-mode models, bound and run over the history.
 get "$s/model-bindings" | jq -e 'length >= 1 and all(.[]; .enabled)' > /dev/null || fail "no bound model"
 get "$s/warnings?limit=10" | jq -e 'length >= 1' > /dev/null || fail "no warnings"
+# The busiest three months end last week: Warning performance's default 30 days has warnings in it.
+since=$(date -u -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)
+get "$s/warnings?limit=100" | jq -e --arg since "$since" 'any(.[]; .started_at >= $since)' > /dev/null \
+  || fail "no warning in the last 30 days"
+get "$s/performance" | jq -e '.totals.warnings >= 1 and .totals.recall > 0' > /dev/null \
+  || fail "Warning performance's last 30 days has no warning or a recall of 0"
 
 # Home's data: the person's cards and what they read.
 get "$s/me/home" > /dev/null || fail "Home's cards"

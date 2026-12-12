@@ -95,6 +95,9 @@ def main(argv: list[str] | None = None) -> None:
 
         results = module(args.plant, "failure_backtest").all_results(DATA / args.plant)
         failure_backtest.write(DATA / args.plant, results)
+        if args.plant in demo.SITES:  # the demo's window of readings: the busiest three months
+            text = failure_backtest.window_file(results, DATA / args.plant)
+            (DATA / args.plant / "backtests" / "windows.json").write_text(text)
         for r in results:
             print(f"{r.plan.key}: {failure_backtest.RESULT[r.verdict].replace('misses', 'MISSES')}")
         sys.exit(1 if any(r.verdict == "misses" for r in results) else 0)

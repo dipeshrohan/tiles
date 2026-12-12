@@ -508,6 +508,76 @@ def bindings(results: Sequence[Result]) -> list[dict[str, Any]]:
     return out
 
 
+WINDOW_MONTHS = 3  # the demo's window of readings (sample_plant/demo.py)
+LAST_DAYS = 30  # the pages' default window, which a demo window's last days fill
+
+
+def periods(results: Sequence[Result], data: Path, months: int = WINDOW_MONTHS) -> list[dict[str, Any]]:
+    """Each window of `months` calendar months in the plant's year (on its clock), as a load of that
+    window's readings would see it: the models that go live (bindings.json's, those that beat their
+    target) replayed from the window's start, so their detectors warm up there as on a site loaded
+    with it. For each: its warnings, those that start in its last `LAST_DAYS` days, the MES's
+    unplanned stops (every asset and code), the models' own stops and those of them warned of first
+    (within the backtest's horizon, each stop once however many warnings preceded it)."""
+    live = [r for r in results if r.verdict == "beats"]
+    zone = results[0].plan.site.zone
+    start, end = _year(data)
+    first = datetime(start.astimezone(zone).year, start.astimezone(zone).month, 1, tzinfo=zone)
+    with (data / "mes" / "stops.csv").open(encoding="utf-8") as f:
+        stops = [datetime.fromisoformat(r["start"]) for r in csv.DictReader(f) if r["planned"] != "yes"]
+    out = []
+    a = first
+    while (b := _months_on(a, months)) <= end:
+        warnings = recent = mode_stops = 0
+        warned: set[tuple[str, datetime]] = set()
+        for r in live:
+            events = {
+                m.asset: [e for e in mes_events(data, m.asset, r.plan.code, r.plan.site.old_codes) if a <= e.at < b]
+                for m in r.plan.machines
+            }
+            p = pooled([r.chosen], r.series, events, a, b)[0]
+            warnings += p.warnings
+            mode_stops += p.events
+            for m, o in zip(r.plan.machines, p.outcomes, strict=True):
+                recent += sum(w.started_at >= b - timedelta(days=LAST_DAYS) for w in o.alerts)
+                warned |= {(m.asset, e.event.at) for e in o.events if e.warned_at is not None}
+        out.append(
+            {
+                "from": a.isoformat(),
+                "to": b.isoformat(),
+                "warnings": warnings,
+                "warnings_last_days": recent,
+                "unplanned_stops": sum(a <= t < b for t in stops),
+                "model_stops": mode_stops,
+                "warned_first": len(warned),
+            }
+        )
+        a = _months_on(a, 1)
+    return out
+
+
+def busiest(rows: Sequence[Mapping[str, Any]]) -> Mapping[str, Any]:
+    """The window with the most of the models' stops warned of first, then the most warnings, then
+    the latest (the closest to the year's end, so the least of the year after it)."""
+    return max(rows, key=lambda w: (w["warned_first"], w["warnings"], w["from"]))
+
+
+def _months_on(at: datetime, months: int) -> datetime:
+    month = at.year * 12 + at.month - 1 + months
+    return at.replace(year=month // 12, month=month % 12 + 1)
+
+
+def _year(data: Path) -> tuple[datetime, datetime]:
+    manifest = json.loads((data / "manifest.json").read_text())
+    return datetime.fromisoformat(manifest["from"]), datetime.fromisoformat(manifest["to"])
+
+
+def window_file(results: Sequence[Result], data: Path) -> str:
+    """backtests/windows.json: each window and the one the demo loads (`busiest`)."""
+    rows = periods(results, data)
+    return json.dumps({"months": WINDOW_MONTHS, "chosen": busiest(rows)["from"], "windows": rows}, indent=2) + "\n"
+
+
 def files(results: Sequence[Result]) -> dict[str, str]:
     """The backtests' files by name: a report per plan, the summary and the bindings."""
     made = {f"{r.plan.key}.md": report(r) for r in results}

@@ -14,14 +14,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tiles_api.main import create_app
-from tiles_api.sample_plant import DATA, demo, load
+from tiles_api.sample_plant import DATA, demo, failure_backtest, load
 from tiles_api.seed import seed
 from tiles_api.settings import Settings
 
 ROOT = DATA / "die-casting"
 ADMIN = {"X-Tiles-User": "admin@example.com"}  # an organisation admin (as Keycloak's tiles-admin may)
 DEMO = {"X-Tiles-User": "demo@example.com"}
-TABLE = "X-ray results DC-01 2026-09"
+TABLE = "X-ray results DC-01 2026-05"
 
 
 @pytest.fixture(scope="module")
@@ -42,12 +42,12 @@ def gz(path: Path, rows: list[list[str]]) -> None:
 
 def plant(at: Path) -> Path:
     """The plant's committed files, with a few stand-in large files under generated/: two batch
-    tables (one before the demo's three months, one in them, with a shot from before them) and a
-    historian file with a reading either side of their start (1 July 2026, Kesselbach time)."""
+    tables (one before the demo's window, March to May 2026, one in it with a shot just after it)
+    and a historian file with readings either side of its start and end (Kesselbach time)."""
     root = at / "plant"
     shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns("generated"))
     manifest = json.loads((root / "manifest.json").read_text())
-    old, new = "generated/quality/dc01-2025-10.csv.gz", "generated/quality/dc01-2026-09.csv.gz"
+    old, new = "generated/quality/dc01-2025-10.csv.gz", "generated/quality/dc01-2026-05.csv.gz"
     manifest["tables"] = {p: manifest["tables"][p] for p in (old, new)}
     (root / "manifest.json").write_text(json.dumps(manifest))
     head = ["shot_id", "time", "asset", "product", "defect", "result", "porosity"]
@@ -56,17 +56,18 @@ def plant(at: Path) -> Path:
         root / new,
         [
             head,
-            ["S2", "2026-06-30T21:59:59.000Z", "DC-01", "TH-410", "", "OK", "0.5"],  # 30 June, 23:59:59
-            ["S3", "2026-09-01T04:00:00.000Z", "DC-01", "TH-410", "", "OK", "0.4"],
-            ["S4", "2026-09-01T04:01:00.000Z", "DC-01", "TH-410", "pore", "NOK", "1.9"],
+            ["S2", "2026-05-10T04:00:00.000Z", "DC-01", "TH-410", "pore", "NOK", "1.9"],
+            ["S3", "2026-05-31T21:59:59.000Z", "DC-01", "TH-410", "", "OK", "0.4"],  # 31 May, 23:59:59
+            ["S4", "2026-05-31T22:00:00.000Z", "DC-01", "TH-410", "", "OK", "0.5"],  # 1 June: after it
         ],
     )
     gz(
-        root / "generated" / "historian" / "2026-06" / "line1-dc05.csv.gz",
+        root / "generated" / "historian" / "2026-03" / "line1-dc05.csv.gz",
         [
             ["timestamp", "tag", "value", "quality"],
-            ["2026-06-30T21:55:00.000Z", "dc05.cycle_time", "58.0", "Good"],
-            ["2026-06-30T22:00:00.000Z", "dc05.cycle_time", "58.1", "Good"],
+            ["2026-02-28T22:59:59.000Z", "dc05.cycle_time", "58.0", "Good"],  # 28 February, 23:59:59
+            ["2026-02-28T23:00:00.000Z", "dc05.cycle_time", "58.1", "Good"],  # 1 March
+            ["2026-05-31T22:00:00.000Z", "dc05.cycle_time", "58.2", "Good"],  # 1 June
         ],
     )
     return root
@@ -85,22 +86,28 @@ def test_the_demo_sets_up_its_site_and_loads_the_plant_once(api: TestClient, tmp
     assert min(sites) == "aldermoor-kesselbach"  # the app opens the first site: this one
     me = api.get(f"/sites/{site}/me", headers=DEMO).json()
     assert (me["email"], me["site_role"]) == ("demo@example.com", "admin")
-    # The last three months: one table, without its shot from June; one historian reading of two.
+    # The window, March to May: one table, without its shot from June; one historian reading of three.
+    assert "Loading 2026-03 to 2026-05, moved on by 27 weeks" in said
     tables = api.get(f"/sites/{site}/datasets", headers=DEMO).json()
     assert [(d["name"], d["row_count"]) for d in tables] == [(TABLE, 2)]
     assert len(api.get(f"/sites/{site}/documents", headers=DEMO).json()) == len(list((root / "documents").glob("*.md")))
+    # The MES's events up to the window's end: none after it, so none after today once moved on.
+    until = datetime.fromisoformat("2026-06-01T00:00:00+02:00")
+    events = [e for e in load.event_readings(root) if datetime.fromisoformat(e[1].replace("Z", "+00:00")) < until]
+    assert 0 < len(events) < 56_075
+    stored = len({(tag, at) for tag, at, _ in events})  # the API keeps one reading a signal and time
     imports = api.get(f"/sites/{site}/imports", headers=DEMO).json()
     assert sorted((i["name"], i["stored"]) for i in imports) == [
-        ("MES stops and scrap (sample plant)", 56_075),
+        ("MES stops and scrap (sample plant)", stored),
         ("historian export (sample plant)", 1),
     ]
-    # Moved on by whole weeks to end in the week before "now".
+    # Planned stops stay the whole year, moved on by the same weeks: the window's end is last week.
     stops = api.get(
         f"/sites/{site}/planned-stops",
         params={"since": "2026-11-01T00:00:00Z", "until": "2026-12-11T00:00:00Z"},
         headers=DEMO,
     ).json()["stops"]
-    assert stops, "the year wasn't moved on to end last week"
+    assert stops, "the window wasn't moved on to end last week"
     assert said[-2].startswith("Data quality: ") and said[-1] == "The plant is loaded"
 
     # Run again: the same site, nothing loaded twice.
@@ -114,19 +121,38 @@ def test_the_demo_sets_up_its_site_and_loads_the_plant_once(api: TestClient, tmp
     assert len(api.get(f"/sites/{site}/imports", headers=DEMO).json()) == len(imports)
 
 
-def test_the_last_months_of_a_year() -> None:
-    end = datetime.fromisoformat("2026-10-01T00:00:00+02:00")
-    assert load.months_before(end, 3) == datetime.fromisoformat("2026-07-01T00:00:00+02:00")
-    assert load.months_before(end, 10) == datetime.fromisoformat("2025-12-01T00:00:00+02:00")
-    keep = load.since_filter(load.months_before(end, 3))
+def test_a_window_keeps_readings_from_its_start_to_before_its_end() -> None:
+    since = datetime.fromisoformat("2026-03-01T00:00:00+01:00")
+    until = datetime.fromisoformat("2026-06-01T00:00:00+02:00")
+    keep = load.since_filter(since, until)
     assert keep is not None and load.since_filter(None) is None
-    assert not keep("t", "2026-06-30T21:59:59.999Z") and keep("t", "2026-06-30T22:00:00.000Z")
+    assert not keep("t", "2026-02-28T22:59:59.999Z") and keep("t", "2026-02-28T23:00:00.000Z")
+    assert keep("t", "2026-05-31T21:59:59.999Z") and not keep("t", "2026-05-31T22:00:00.000Z")
+    only_since = load.since_filter(since)
+    assert only_since is not None and only_since("t", "2026-09-30T12:00:00.000Z")
 
 
-def test_the_tables_of_the_last_three_months_come_from_the_manifest_alone() -> None:
-    since = load.months_before(load.year_end(ROOT), demo.MONTHS)
-    names = demo.window_tables(ROOT, since)
-    assert len(names) == 4 * 3 and all(n[-7:] in ("2026-07", "2026-08", "2026-09") for n in names)
+def test_the_demo_loads_the_busiest_window_and_its_tables_come_from_the_manifest() -> None:
+    # backtests/windows.json (tiles-sample-plant backtest die-casting; test_sample_die_casting checks
+    # it is current): March to May 2026 has the most stops warned of first, and warnings in its last
+    # 30 days, which the pages' default window shows once it ends last week.
+    measured = json.loads((ROOT / "backtests" / "windows.json").read_text())
+    since, until = demo.window(ROOT)
+    assert (since.isoformat(), until.isoformat()) == ("2026-03-01T00:00:00+01:00", "2026-06-01T00:00:00+02:00")
+    chosen = next(w for w in measured["windows"] if w["from"] == measured["chosen"])
+    assert chosen["warned_first"] == max(w["warned_first"] for w in measured["windows"])
+    assert chosen["warnings_last_days"] >= 1
+    names = demo.window_tables(ROOT, since, until)
+    assert len(names) == 4 * 3 and all(n[-7:] in ("2026-03", "2026-04", "2026-05") for n in names)
+
+
+def test_the_busiest_window_is_the_most_warned_of_then_the_most_warnings_then_the_latest() -> None:
+    def w(start: str, warned: int, warnings: int) -> dict[str, object]:
+        return {"from": start, "warned_first": warned, "warnings": warnings}
+
+    assert failure_backtest.busiest([w("2026-01", 2, 9), w("2026-02", 3, 1)])["from"] == "2026-02"
+    assert failure_backtest.busiest([w("2026-01", 3, 2), w("2026-02", 3, 1)])["from"] == "2026-01"
+    assert failure_backtest.busiest([w("2026-01", 3, 2), w("2026-02", 3, 2)])["from"] == "2026-02"
 
 
 def test_the_plant_files_are_copied_and_simulated_only_when_missing(tmp_path: Path) -> None:
