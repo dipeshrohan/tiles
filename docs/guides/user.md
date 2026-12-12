@@ -51,7 +51,7 @@ Three pages always show the built-in demo data, in both modes: **Home** (its key
 
 ### Opening the app
 
-Open the address your team gives you. Your deployment may already point at its Tiles API. If so, you start in API mode.
+Open the address your team gives you. Your deployment may already point at its Tiles API. If so, you start in API mode. To try Tiles on your own computer with a plant's data, run the demo (`docker compose --profile demo up --build --wait`, see the [README](../../README.md#run-it)): it opens in API mode on a made-up die-casting plant's site, as that site's admin. Its **Insights** and **Work orders** start empty: an insight is there once you save a finding from the **Correlation finder** or the **Data explorer**; a work order once you draft one from a warning, or set a lead time on the **Work orders** page and the drafting job runs (in the demo, `docker compose exec api tiles-draft-work-orders`).
 
 To switch the data source yourself:
 

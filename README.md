@@ -13,7 +13,17 @@ Tiles is a zero-dependency web app that pairs first-principles physics with plan
 
 ## Run it
 
-**Quickest:** open `index.html` in your browser (double-click it). No install needed.
+**See it with a plant's data (start here):** with [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Mac, Apple silicon or Intel; Windows; Linux), from the repository root:
+
+```bash
+docker compose --profile demo up --build --wait
+```
+
+Then open http://localhost:5173. The demo loads a made-up die-casting plant, Aldermoor Castings in Kesselbach, through the Tiles API into a site of its own: its plant model; historian readings, shot curves and X-ray results for its busiest three months (March to May 2026, when its failure-mode models warned of the most stops); the MES's stops and scrap for the eight months up to their end (October 2025 to May 2026); planned stops and documents for the whole year; the signal catalogue; and its failure-mode models with the warnings they raised. The readings, the MES's stops and scrap and the planned stops are moved on by whole weeks, so the three months end last week, where the pages' default windows find them, and no stop or scrap is dated after today; the planned stops include scheduled ones after today. The warnings follow the readings they come from. The X-ray results' times and the documents keep the plant's own dates (2025 and 2026). The first run takes about 20 minutes, plus downloading and building the images: it simulates the plant's year, then loads it; `--wait` returns once it is loaded (`docker compose logs -f demo` shows progress). Later runs start in under a minute: the plant is loaded once.
+
+You are the demo user, the site's admin, without signing in. **Settings → Account → Sign in** signs you in through the development Keycloak as the same user (`demo`/`demo`). `docker compose --profile demo down -v` stops everything and deletes the data. Insights and work orders start empty, as nothing is made up for them. **Insights** fill when you save a finding from the Correlation finder or the Data explorer. **Work orders** fill when you draft one from a warning, or set a lead time on the Work orders page and run the drafting job (`docker compose exec api tiles-draft-work-orders`): Tiles then drafts one for each component that reaches its wear limit within that many days. The copilot answers from its built-in skills until you set `TILES_ANTHROPIC_API_KEY` and `TILES_COPILOT_MODEL` (see [Full stack with Docker](#full-stack-with-docker)).
+
+**Without Docker:** open `index.html` in your browser (double-click it). No install needed. The app then keeps a small demo in your browser; most pages (warnings, signals, the plant, documents…) need the API and say so.
 
 **With a local server:**
 
@@ -53,6 +63,7 @@ docker compose up --build --wait
 | db | localhost:5432 | PostgreSQL 17 + TimescaleDB 2.30 (user `tiles`, password `tiles-dev`) |
 | redis | localhost:6379 | job queue |
 | keycloak | http://localhost:8080 | sign-in for development (realm `tiles`; users `demo`/`demo`, `admin`/`admin`, `viewer`/`viewer`) |
+| demo | | with `--profile demo` only: loads the die-casting sample plant into its own site once, then waits (see [Run it](#run-it)) |
 
 Ports bind to localhost only. `docker compose down -v` stops everything and deletes the database volume. Set `TILES_DB_PASSWORD` (in your shell or a git-ignored root `.env`) to change the database password. Use URL-safe characters only (letters, digits, `-._~`), since it goes into a connection URL. The password is applied only when the database volume is created, so run `docker compose down -v` after changing it; that deletes the data. A one-shot `migrate` service applies the database schema and creates a demo site before the API starts. The API so far serves health and readiness checks and the ontology (stage, commit, revert, history, change reviews); the ontology page uses it when the data source is set to the Tiles API. See [api/README.md](api/README.md).
 

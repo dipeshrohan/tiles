@@ -1,0 +1,96 @@
+{
+  "months": 3,
+  "chosen": "2026-03-01T00:00:00+01:00",
+  "windows": [
+    {
+      "from": "2025-10-01T00:00:00+02:00",
+      "to": "2026-01-01T00:00:00+01:00",
+      "warnings": 5,
+      "warnings_last_days": 2,
+      "unplanned_stops": 877,
+      "model_stops": 4,
+      "warned_first": 4
+    },
+    {
+      "from": "2025-11-01T00:00:00+01:00",
+      "to": "2026-02-01T00:00:00+01:00",
+      "warnings": 4,
+      "warnings_last_days": 2,
+      "unplanned_stops": 812,
+      "model_stops": 3,
+      "warned_first": 2
+    },
+    {
+      "from": "2025-12-01T00:00:00+01:00",
+      "to": "2026-03-01T00:00:00+01:00",
+      "warnings": 4,
+      "warnings_last_days": 0,
+      "unplanned_stops": 814,
+      "model_stops": 3,
+      "warned_first": 2
+    },
+    {
+      "from": "2026-01-01T00:00:00+01:00",
+      "to": "2026-04-01T00:00:00+02:00",
+      "warnings": 4,
+      "warnings_last_days": 2,
+      "unplanned_stops": 938,
+      "model_stops": 3,
+      "warned_first": 3
+    },
+    {
+      "from": "2026-02-01T00:00:00+01:00",
+      "to": "2026-05-01T00:00:00+02:00",
+      "warnings": 3,
+      "warnings_last_days": 1,
+      "unplanned_stops": 964,
+      "model_stops": 4,
+      "warned_first": 4
+    },
+    {
+      "from": "2026-03-01T00:00:00+01:00",
+      "to": "2026-06-01T00:00:00+02:00",
+      "warnings": 6,
+      "warnings_last_days": 3,
+      "unplanned_stops": 942,
+      "model_stops": 8,
+      "warned_first": 8
+    },
+    {
+      "from": "2026-04-01T00:00:00+02:00",
+      "to": "2026-07-01T00:00:00+02:00",
+      "warnings": 6,
+      "warnings_last_days": 2,
+      "unplanned_stops": 962,
+      "model_stops": 5,
+      "warned_first": 5
+    },
+    {
+      "from": "2026-05-01T00:00:00+02:00",
+      "to": "2026-08-01T00:00:00+02:00",
+      "warnings": 6,
+      "warnings_last_days": 1,
+      "unplanned_stops": 977,
+      "model_stops": 6,
+      "warned_first": 6
+    },
+    {
+      "from": "2026-06-01T00:00:00+02:00",
+      "to": "2026-09-01T00:00:00+02:00",
+      "warnings": 4,
+      "warnings_last_days": 1,
+      "unplanned_stops": 834,
+      "model_stops": 2,
+      "warned_first": 2
+    },
+    {
+      "from": "2026-07-01T00:00:00+02:00",
+      "to": "2026-10-01T00:00:00+02:00",
+      "warnings": 2,
+      "warnings_last_days": 0,
+      "unplanned_stops": 792,
+      "model_stops": 2,
+      "warned_first": 2
+    }
+  ]
+}

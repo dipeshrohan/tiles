@@ -22,6 +22,7 @@ from test_agents import ENG, api, site  # noqa: F401 - api and site are fixtures
 from tiles_api import evaluation, ontology, ontology_io
 from tiles_api.models.plunger import PlungerFriction
 from tiles_api.sample_plant import common
+from tiles_api.sample_plant import failure_backtest as fb
 from tiles_api.sample_plant.die_casting import documents, failure_backtest, generate, process_fit, questions, simulate
 from tiles_api.sample_plant.die_casting.plant import PILOT, ZONE
 from tiles_api.sample_plant.load import Loader, historian_readings
@@ -80,6 +81,8 @@ def test_the_failure_mode_models_verdicts_follow_the_few_events_rule_and_their_r
     }, {k: failure_backtest.report(r) for k, r in results.items()}
     assert all(r.year.meets(r.plan.target) and r.held_out.meets(r.plan.target) for r in results.values())
     made = failure_backtest.files(list(results.values()))
+    # The demo's window of readings (sample_plant/demo.py), measured on the same replays.
+    made["windows.json"] = fb.window_file(list(results.values()), DATA)
     stale = [n for n, text in made.items() if (DATA / "backtests" / n).read_text() != text]
     assert stale == [], "run `uv run tiles-sample-plant backtest die-casting` and commit data/sample-plants/die-casting"
 

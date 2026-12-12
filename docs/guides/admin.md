@@ -49,7 +49,7 @@ The [threat model](../security/threat-model.md) describes the trust boundaries i
 
 Use Docker Compose to try Tiles on one machine. From the repository root:
 
-1. Run `docker compose up --build --wait`.
+1. Run `docker compose up --build --wait`, or `docker compose --profile demo up --build --wait` to have a sample plant's year loaded too (below).
 2. Open http://localhost:5173. The API is at http://localhost:8000 (`/health`, `/ready`, `/docs`).
 3. Sign in through Keycloak at http://localhost:8080 with one of the realm's users: `demo`/`demo` (engineer), `admin`/`admin` (admin) or `viewer`/`viewer` (viewer).
 
@@ -63,6 +63,9 @@ Compose starts these services:
 | `redis` | localhost:6379 | |
 | `migrate` | | Applies migrations and creates the demo site (`tiles-seed`), then exits |
 | `keycloak` | http://localhost:8080 | The `tiles` realm from `keycloak/tiles-realm.json` |
+| `demo` | | Profile `demo` only: loads the die-casting sample plant once, then waits |
+
+With the `demo` profile, the `demo` service signs in to Keycloak as `admin`, creates the site *Aldermoor Castings, Kesselbach* (Europe/Berlin), makes `demo@example.com` its admin, and loads the die-casting sample plant into it through the API: the plant model, the historian readings, shot curves and X-ray results of its busiest three months (the window in `data/sample-plants/die-casting/backtests/windows.json`, which `tiles-sample-plant backtest die-casting` measures: the three months whose failure-mode models warn of the most stops), the MES's stops and scrap from the year's start to the window's end (October 2025 to May 2026), planned stops (some scheduled after today) and documents for the whole year, the signal catalogue and the failure-mode models with their warnings (`tiles-sample-plant demo die-casting`). The readings, the MES's events and the planned stops are moved on by whole weeks so the window ends last week (the warnings follow the readings); the X-ray results' times and the documents keep the plant's own dates. It then runs the data-quality check once. The first run simulates the plant's year in the container and takes about 20 minutes, plus downloading and building the images; `--wait` returns once the plant is loaded, and `docker compose logs -f demo` shows how far it is. A later run finds the plant loaded and loads nothing. The app opens that site first.
 
 Ports bind to 127.0.0.1 only. The passwords are for local use only. To change the database password, set `TILES_DB_PASSWORD` in your shell or a root `.env` file, then run `docker compose down -v` (this deletes the data). To try the copilot, set `TILES_ANTHROPIC_API_KEY` and `TILES_COPILOT_MODEL` the same way. Compose doesn't run the scheduled jobs; run them by hand with `docker compose exec api <command>` if you need them.
 
