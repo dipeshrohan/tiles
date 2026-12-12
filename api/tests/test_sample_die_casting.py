@@ -16,14 +16,14 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sample_plants import answer_all, episodes_stay_in_ground_truth
+from sample_plants import answer_all, episodes_stay_in_ground_truth, fixed_texts, lessons_state_only_the_data
 from test_agents import ENG, api, site  # noqa: F401 - api and site are fixtures
 
 from tiles_api import evaluation, ontology, ontology_io
 from tiles_api.models.plunger import PlungerFriction
 from tiles_api.sample_plant import common
 from tiles_api.sample_plant import failure_backtest as fb
-from tiles_api.sample_plant.die_casting import failure_backtest, generate, process_fit, questions, simulate
+from tiles_api.sample_plant.die_casting import documents, failure_backtest, generate, process_fit, questions, simulate
 from tiles_api.sample_plant.die_casting.plant import PILOT, ZONE
 from tiles_api.sample_plant.load import Loader, historian_readings
 
@@ -58,6 +58,11 @@ def test_the_committed_files_are_what_the_generator_makes(built: tuple[Path, gen
 
 def test_the_episodes_stay_in_ground_truth() -> None:
     episodes_stay_in_ground_truth(DATA)
+
+
+def test_the_lessons_learned_state_only_what_the_files_show(built: tuple[Path, generate.Year]) -> None:
+    fixed = fixed_texts({m: mode.code for m, mode in simulate.MODES.items()}, documents)
+    lessons_state_only_the_data(DATA, built[1].stats, fixed)
 
 
 def test_the_failure_mode_models_verdicts_follow_the_few_events_rule_and_their_reports_are_current() -> None:

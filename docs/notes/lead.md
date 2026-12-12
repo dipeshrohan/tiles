@@ -12,7 +12,6 @@ anything.
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #445 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
-| TILES · Data 2 | `session_01AqW5DJ8YX5vSzTMfd4Aahj` | the LL documents without the simulator's onset dates, and any like leak | `data-ll-onset` | started 2026-12-11 |
 | TILES · Demo 1 | `session_01AqW5DFiiF4xYaEp7sSUab2` | the one-command demo stack (the die-casting plant loaded, signed in, a filled Home; CI check) | `demo-stack` | started 2026-12-11 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -107,10 +106,12 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 
 ## Queue
 
-Now: [ROADMAP-3](../ROADMAP-3.md), approved 2026-12-11. Done: T13.01 (#533), T13.02 (#536, #541), T13.03 (#547: the stand-in audit; issues #543 to #546 opened, Audit 1 archived). Now:
-the LL fix (Data 2), the user's choice of 2026-12-11; and the one-command demo stack (Demo 1), the user's choice of 2026-12-11 after finding the app empty on a Mac. Open from today: the lessons-learned documents (documents/LL-*.md) give exact
-episode onset dates, simulator truth (Data 1's finding, not yet asked); tell the partner sessions
-that copilot/questions.csv is evaluation material, not plant data.
+Now: [ROADMAP-3](../ROADMAP-3.md), approved 2026-12-11. Done: T13.01 (#533), T13.02 (#536, #541),
+T13.03 (#547: the stand-in audit; issues #543 to #546 opened, Audit 1 archived), and the LL fix
+(#549: the LL-*.md reports state only what the plant's files show, guarded by a whitelist test;
+Data 2 archived). Now: the one-command demo stack (Demo 1, #552), the user's choice of 2026-12-11
+after finding the app empty on a Mac, with the busiest 3 months (2026-12-12). Still to do: tell the
+partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
 with a recommendation:
