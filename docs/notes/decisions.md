@@ -11,6 +11,11 @@ wrong entry the same day and say so.
   lead's recommendation): the window with the most stops warned of first, moved to end last week;
   Demo 1 also explains the 47 quality flags and fixes them at their cause if the window makes
   them. Turned down: the last 6 months; the whole year; keeping the last 3 months.
+- **Next after the demo** (#552 merged). Chosen: _fix the found bugs_ (the lead's
+  recommendation): #540 (Coverage credits a machine with a shared PLC's signals), #543 and #544
+  (tag suggestions pick the wrong or no PLC), #545 (suggestions and onboarding disagree); #546
+  after. Turned down: a data-quality check aware of running time; the next ROADMAP-3 task; pausing
+  while the user tries the demo.
 
 ## 2026-12-11
 

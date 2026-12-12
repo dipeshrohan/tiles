@@ -12,7 +12,6 @@ anything.
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #445 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
-| TILES · Demo 1 | `session_01AqW5DFiiF4xYaEp7sSUab2` | the one-command demo stack (the die-casting plant loaded, signed in, a filled Home; CI check) | `demo-stack` | started 2026-12-11 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -109,8 +108,11 @@ Docs-only PRs (these notes, decisions): check the diff, CI green, merge the same
 Now: [ROADMAP-3](../ROADMAP-3.md), approved 2026-12-11. Done: T13.01 (#533), T13.02 (#536, #541),
 T13.03 (#547: the stand-in audit; issues #543 to #546 opened, Audit 1 archived), and the LL fix
 (#549: the LL-*.md reports state only what the plant's files show, guarded by a whitelist test;
-Data 2 archived). Now: the one-command demo stack (Demo 1, #552), the user's choice of 2026-12-11
-after finding the app empty on a Mac, with the busiest 3 months (2026-12-12). Still to do: tell the
+Data 2 archived), and the one-command demo stack (#552, merged 2026-12-12: the busiest 3 months,
+March to May 2026; first run about 20 minutes; #551 closed, Demo 1 archived). Not yet run on a Mac
+with Apple silicon. Possible follow-up for the user: a data-quality check aware of running time
+(the demo flags 15 of 155 signals from an idle Sunday and burst shot curves). Now (the user's choice of 2026-12-12): the found bugs, #540 (Coverage 1) and #543 to #545
+(Ingest 1); #546 after. Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
