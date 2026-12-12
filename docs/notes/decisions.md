@@ -4,6 +4,14 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-12
+
+- **The demo's window** (the last 3 months held 2 of the year's 17 warnings: Warning performance
+  showed 0% caught in red, and Home 47 signals with problems). Chosen: _the busiest 3 months_ (the
+  lead's recommendation): the window with the most stops warned of first, moved to end last week;
+  Demo 1 also explains the 47 quality flags and fixes them at their cause if the window makes
+  them. Turned down: the last 6 months; the whole year; keeping the last 3 months.
+
 ## 2026-12-11
 
 - **The demo's first start** (Demo 1 measured about an hour: a year of readings, 15.6 M, and the
