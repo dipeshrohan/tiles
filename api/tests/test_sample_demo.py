@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from tiles_api.main import create_app
 from tiles_api.sample_plant import DATA, demo, failure_backtest, load
+from tiles_api.sample_plant.load import _Reply
 from tiles_api.seed import seed
 from tiles_api.settings import Settings
 
@@ -175,3 +176,44 @@ def test_the_plant_files_are_copied_and_simulated_only_when_missing(tmp_path: Pa
     other = tmp_path / "other"
     demo.prepare(source, other, generate)
     assert made == [work] and (other / "generated" / "historian").is_dir()
+
+
+class Fake:
+    """The few API calls `loaded` and `make_admin` make, answered from memory."""
+
+    def __init__(self, datasets: list[str] | None = None, role: str = "engineer") -> None:
+        self.datasets = datasets or []
+        self.role = role
+        self.puts: list[tuple[str, object]] = []
+
+    def get(self, url: str, **_kw: object) -> _Reply:
+        if url.endswith("/datasets"):
+            return _Reply(200, json.dumps([{"name": n} for n in self.datasets]).encode())
+        assert url.endswith("/me"), url
+        me = {"user_id": "u1", "email": "demo@example.com", "site_role": self.role}
+        return _Reply(200, json.dumps(me).encode())
+
+    def put(self, url: str, **kw: object) -> _Reply:
+        self.puts.append((url, kw.get("json")))
+        self.role = "admin"
+        return _Reply(200, b"{}")
+
+
+def test_the_site_is_loaded_only_when_it_has_every_table_of_the_window() -> None:
+    # A load that stopped part of the way through the tables isn't loaded: the next run finishes it.
+    names = sorted(demo.window_tables(ROOT, *demo.window(ROOT)))
+    assert len(names) == 12
+    assert demo.loaded(Fake(names), "s", DEMO, ROOT)
+    assert demo.loaded(Fake([*names, "X-ray results DC-01 2025-10", "Someone's own table"]), "s", DEMO, ROOT)
+    assert not demo.loaded(Fake(names[:-1]), "s", DEMO, ROOT)
+    assert not demo.loaded(Fake(names[:1]), "s", DEMO, ROOT)
+    assert not demo.loaded(Fake([]), "s", DEMO, ROOT)
+
+
+def test_the_demo_user_is_made_an_admin_once() -> None:
+    engineer = Fake(role="engineer")
+    assert demo.make_admin(engineer, "s", ADMIN, DEMO) == "demo@example.com"
+    assert engineer.puts == [("/sites/s/members/u1", {"role": "admin"})]
+    admin = Fake(role="admin")
+    demo.make_admin(admin, "s", ADMIN, DEMO)
+    assert admin.puts == []
