@@ -61,11 +61,19 @@ RELATIVE = re.compile(
     r"|\b(?:previous|prior|preceding) (?:days?|weeks?|months?)\b",
     re.IGNORECASE,
 )
-STOPPED = re.compile(
-    r"\*\*What happened:\*\* (\S+) stopped at (\d\d:\d\d) on \w+ (\d{2} \w+ \d{4}) \(([A-Z-]+): [^)]*\)\.\n"
-    r'The MES logged: "([^"]*)"\. (?:The cell was|It was) down ([\d.]+) hours'
+# A whole report, as the generator writes it (die casting's breaks its cost line; biologics' may add the
+# batch lost with the stop): every part of it is checked against the files or the fixed texts below.
+REPORT = re.compile(
+    r"# Lessons learned: (?P<component>[^\n]+) on (?P<asset>[A-Z0-9-]+), (?P<date>\d{2} [A-Z][a-z]+ \d{4})\n\n"
+    r"\*\*What happened:\*\* (?P=asset) stopped at (?P<hhmm>\d\d:\d\d) on (?P<weekday>[A-Z][a-z]+) (?P=date)"
+    r" \((?P<code>[A-Z-]+): (?P<what>[^\n]+)\)\.\n"
+    r'The MES logged: "(?P<comment>[^"\n]*)"\. (?:The cell was|It was) down (?P<hours>\d+\.\d) hours,'
+    r" about (?P<cost>\d{1,3}(?:,\d{3})*) (?P<currency>EUR|GBP)"
+    r"(?:\nof lost contribution\.| of lost contribution\.|\.(?: Batch (?P<batch>B\d+) was lost with it\.)?)\n\n"
+    r"\*\*What the data showed:\*\* (?P<account>[^\n]+)\n\n"
+    r"\*\*Root cause:\*\* (?P<root>[^\n]+)\n\n"
+    r"\*\*Actions:\*\* (?P<actions>[^\n]+)\n"
 )
-SHOWED = re.compile(r"\*\*What the data showed:\*\* (.*)")
 FIGURE = r"\d+(?:\.\d+)?"
 # The whole account of the data, word for word: anything else in it (a date, a time counted back, a
 # number) fails, and everything it may say is checked against the files.
@@ -91,7 +99,7 @@ RENAMED = {
 Day = tuple[date, float, float]
 
 
-def lessons_state_only_the_data(data: Path, stats: common.Stats) -> None:
+def lessons_state_only_the_data(data: Path, stats: common.Stats, fixed: dict[str, tuple[str, str]]) -> None:
     """Each lessons-learned report states only what the plant's own files show: the stop as the MES
     logged it (machine, minute, comment, and its hours with its "(continued)" rows), and the
     run-up as an engineer works it out from the historian export (`stats` holds the export's daily
@@ -101,7 +109,14 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats) -> None:
     the level it is read against must be one the report's own actions state. The account must read
     word for word as the generator writes it (`ACCOUNT`), so nothing unchecked slips into it; a date
     anywhere in the report, however written (`DATES`), must be the stop's or one the account
-    supports; and time counted back from the stop (`RELATIVE`) may appear only in the account."""
+    supports; and time counted back from the stop (`RELATIVE`) may appear only in the account.
+
+    Beyond the account, the report must read exactly as the generator writes it (`REPORT`): its
+    component as the CMMS work order for the stop names it, the code's words as the MES's reason
+    codes give them, the weekday of its date, its cost from controlling's rates (and a batch lost,
+    as the batch record says), and its root cause and actions the fixed texts of one failure mode
+    (`fixed`: mode → root cause, actions). So no added word, date or time, in any form, gets past;
+    `DATES` and `RELATIVE` are a second line of defence."""
     with (data / "mes" / "stops.csv").open(encoding="utf-8", newline="") as f:
         stops = [r for r in csv.DictReader(f) if r["planned"] == "no"]
     worked: dict[str, float] = {}  # the hours worked each plant day, by the shift calendar
@@ -115,15 +130,30 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats) -> None:
                 a = cut.astimezone(stats.zone)
     with (data / "ground-truth" / "episodes.csv").open(encoding="utf-8", newline="") as f:
         onsets = {r["onset"][:10] for r in csv.DictReader(f)}
+    with (data / "mes" / "reason-codes.csv").open(encoding="utf-8", newline="") as f:
+        words = {r["code"]: r["description"].lower() for r in csv.DictReader(f)}
+    with (data / "plant" / "costs.csv").open(encoding="utf-8", newline="") as f:
+        costs = list(csv.DictReader(f))
+    rates = {r["of"]: (float(r["value"]), r["unit"].split("/")[0]) for r in costs if r["item"] == "downtime"}
+    batch_cost = next((float(r["value"]) for r in costs if r["of"] == "lost batch"), 0.0)
+    with (data / "cmms" / "work-orders.csv").open(encoding="utf-8", newline="") as f:
+        orders = [r for r in csv.DictReader(f) if r["type"] == "Corrective"]
+    lost: dict[str, dict[str, str]] = {}
+    if (data / "batch-records" / "batches.csv").exists():
+        with (data / "batch-records" / "batches.csv").open(encoding="utf-8", newline="") as f:
+            lost = {r["batch"]: r for r in csv.DictReader(f) if r["status"] == "lost"}
     reports = sorted((data / "documents").glob("LL-*.md"))
     assert reports, "no lessons-learned reports"
     for path in reports:
         name, text = path.name, path.read_text(encoding="utf-8")
-        assert "started around" not in text, name
-        m = STOPPED.search(text)
-        assert m, f"{name}: no stop as the MES logged it"
-        asset, hhmm, day, code, comment, hours = m.groups()
-        at = datetime.strptime(f"{day} {hhmm}", "%d %B %Y %H:%M").strftime("%Y-%m-%d %H:%M")
+        doc = REPORT.fullmatch(text)
+        assert doc, f"{name}: not a report as the generator writes it (a line added, removed or reworded)"
+        asset, hhmm, day, code, comment, hours = (doc[k] for k in ("asset", "hhmm", "date", "code", "comment", "hours"))
+        when = datetime.strptime(f"{day} {hhmm}", "%d %B %Y %H:%M")
+        at = when.strftime("%Y-%m-%d %H:%M")
+        assert doc["weekday"] == when.strftime("%A"), f"{name}: {day} was a {when:%A}"
+        assert doc["what"] == words.get(code), f"{name}: the MES calls {code} {words.get(code)!r}"
+        assert (doc["root"], doc["actions"]) in fixed.values(), f"{name}: a root cause or actions not its mode's"
         rows = [
             r
             for r in stops
@@ -147,9 +177,24 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats) -> None:
         if all(end for _, end in spans):  # a row exported without its end can't be added up
             down = sum(datetime.fromisoformat(b).timestamp() - datetime.fromisoformat(a).timestamp() for a, b in spans)
             assert f"{down / 3600:.1f}" == hours, f"{name}: down {hours} h, the MES's rows {down / 3600:.1f} h"
-        showed = SHOWED.search(text)
-        assert showed, f"{name}: no account of the data"
-        sentence = showed.group(1)
+            rate, currency = rates[asset]
+            cost = down / 3600 * rate + (batch_cost if doc["batch"] else 0.0)
+            slack = rate * len(spans) / 3600 + 1  # the MES exports each row's times to the second
+            written = float(doc["cost"].replace(",", ""))
+            assert doc["currency"] == currency and abs(written - cost) <= slack, f"{name}: costs {cost:,.0f} {currency}"
+        if doc["batch"]:
+            batch = lost.get(doc["batch"])
+            assert batch and batch["reactor"] == asset, f"{name}: the batch records lose no {doc['batch']} on {asset}"
+            assert abs(datetime.fromisoformat(batch["culture_end"]).timestamp() - stop.timestamp()) < 60, name
+        work = [
+            o
+            for o in orders
+            if o["description"] == comment  # on the machine, or the one behind it (DR-01's dehumidifier DH-01)
+            and 0 <= datetime.fromisoformat(o["reported"]).timestamp() - stop.timestamp() < 3600
+        ]
+        assert work, f"{name}: no corrective work order for the stop"
+        assert doc["component"] == work[0]["component"].lower(), f"{name}: the CMMS says {work[0]['component']}"
+        sentence = doc["account"]
         assert sentence.count("`") >= 2, f"{name}: the account of the data names no tag: {sentence}"
         acc = ACCOUNT.fullmatch(sentence)
         assert acc, f"{name}: an account of the data the files can't be checked against: {sentence}"
@@ -196,7 +241,7 @@ def lessons_state_only_the_data(data: Path, stats: common.Stats) -> None:
                         stated.add(first.isoformat())
                     else:
                         assert ago == 1, f"{name}: crossed on {first}"
-        rest = text.replace(showed.group(0), "")
+        rest = text.replace(sentence, "")
         counted = RELATIVE.search(rest)
         assert not counted, f"{name}: time counted back from the stop outside the account: {counted and counted[0]!r}"
         named: set[str] = set()

@@ -22,7 +22,7 @@ from test_agents import ENG, api, site  # noqa: F401 - api and site are fixtures
 from tiles_api import evaluation, ontology, ontology_io
 from tiles_api.models.plunger import PlungerFriction
 from tiles_api.sample_plant import common
-from tiles_api.sample_plant.die_casting import failure_backtest, generate, process_fit, questions, simulate
+from tiles_api.sample_plant.die_casting import documents, failure_backtest, generate, process_fit, questions, simulate
 from tiles_api.sample_plant.die_casting.plant import PILOT, ZONE
 from tiles_api.sample_plant.load import Loader, historian_readings
 
@@ -60,7 +60,9 @@ def test_the_episodes_stay_in_ground_truth() -> None:
 
 
 def test_the_lessons_learned_state_only_what_the_files_show(built: tuple[Path, generate.Year]) -> None:
-    lessons_state_only_the_data(DATA, built[1].stats)
+    assert documents.ROOT_CAUSES.keys() == documents.ACTIONS.keys()
+    fixed = {m: (documents.ROOT_CAUSES[m], documents.ACTIONS[m]) for m in documents.ACTIONS}
+    lessons_state_only_the_data(DATA, built[1].stats, fixed)
 
 
 def test_the_failure_mode_models_verdicts_follow_the_few_events_rule_and_their_reports_are_current() -> None:

@@ -22,7 +22,7 @@ from test_agents import ENG, api, site  # noqa: F401 - api and site are fixtures
 
 from tiles_api import evaluation, ontology, ontology_io
 from tiles_api.sample_plant import common
-from tiles_api.sample_plant.graphene import generate, questions
+from tiles_api.sample_plant.graphene import documents, generate, questions
 from tiles_api.sample_plant.graphene import simulate as sim
 from tiles_api.sample_plant.graphene.plant import BATH_CHANGE, REACTORS, RUN_H, TRANSFERS, ZONE
 
@@ -59,7 +59,9 @@ def test_the_episodes_stay_in_ground_truth() -> None:
 
 
 def test_the_lessons_learned_state_only_what_the_files_show(built: Built) -> None:
-    lessons_state_only_the_data(DATA, built[2])
+    assert documents.ROOT_CAUSES.keys() == documents.ACTIONS.keys()
+    fixed = {m: (documents.ROOT_CAUSES[m], documents.ACTIONS[m]) for m in documents.ACTIONS}
+    lessons_state_only_the_data(DATA, built[2], fixed)
 
 
 def test_the_year_runs_like_a_cvd_film_plant(built: Built) -> None:
