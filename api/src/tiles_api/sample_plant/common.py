@@ -15,7 +15,7 @@ from array import array
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, tzinfo
+from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from pathlib import Path
 from typing import Any
 
@@ -129,6 +129,89 @@ class Stats:
                 s[1] = v
             s[2] += v
             s[3] += 1
+
+
+@dataclass(frozen=True)
+class Level:
+    """A level a document states for a signal (an SOP's action limit), and the side that is bad."""
+
+    value: float
+    above: bool
+    text: str  # as the document writes it, with its unit: "30 bar"
+
+
+LOOK_BACK_DAYS = 60
+FULL_DAY_HOURS = 12
+
+
+def worked_hours(shifts: Iterable[tuple[datetime, datetime]], zone: tzinfo) -> dict[date, float]:
+    """The hours each plant day was worked, from the shift calendar (calendar/shifts.csv)."""
+    out: dict[date, float] = defaultdict(float)
+    for start, end in shifts:
+        a = start.astimezone(zone)
+        while a < end:
+            midnight = datetime.combine(a.date() + timedelta(days=1), time(), zone)
+            b = min(end.astimezone(zone), midnight)
+            out[a.date()] += (b.timestamp() - a.timestamp()) / 3600
+            a = b
+    return out
+
+
+def run_up(stats: Stats, worked: dict[date, float], tag: str, stop: float, level: Level | None, places: int) -> str:
+    """What a lessons-learned report can say about a signal before a stop, worked out the way an
+    engineer would from the plant's own files: the tag's means in the historian export on the full
+    days before the stop's day (worked for at least 12 hours by the shift calendar, so a weekend's
+    standing machine doesn't count, with at least half the tag's usual readings; the stop's own day
+    mixes readings before and after it), since when they have been past the level the report states,
+    and their level a week before and on the last day."""
+    stop_day = datetime.fromtimestamp(stop, stats.zone).date()
+    logged = []  # (day, sum, count), the latest first
+    for k in range(1, LOOK_BACK_DAYS + 1):
+        d = stop_day.fromordinal(stop_day.toordinal() - k)
+        s = stats.days.get((tag, d.isoformat()))
+        if s and worked.get(d, 0.0) >= FULL_DAY_HOURS:
+            logged.append((d, s[2], s[3]))
+    if not logged:
+        return f"`{tag}` was not logged on a full day in the {LOOK_BACK_DAYS} days before the stop."
+    usual = sorted(c for _, _, c in logged)[len(logged) // 2]
+    days = [x for x in logged if x[2] >= usual / 2]
+    last_day, total, n = days[0]
+    last = total / n
+    ago = (stop_day - last_day).days
+    on_last = "the day before" if ago == 1 else f"on {last_day:%d %B}, its last full day of readings"
+    week = [(t, c) for d, t, c in days[1:] if 5 <= (stop_day - d).days <= 9]
+    values = (
+        f"It averaged {sum(t for t, _ in week) / sum(c for _, c in week):.{places}f} a week before"
+        f" and {last:.{places}f} {on_last}."
+        if week
+        else f"It averaged {last:.{places}f} {on_last}."
+    )
+    if level is None:
+        return f"`{tag}`'s daily mean {values[3:]}"
+    side = "above" if level.above else "below"
+
+    def past(d: tuple[Any, float, float]) -> bool:
+        mean = d[1] / d[2]
+        return mean > level.value if level.above else mean < level.value
+
+    if not past(days[0]):
+        return f"`{tag}`'s daily mean had not gone {side} {level.text} before the stop. {values}"
+    run = 1
+    while run < len(days) and past(days[run]):
+        run += 1
+    if run == len(days):
+        return (
+            f"`{tag}`'s daily mean was {side} {level.text} on every full day of the {LOOK_BACK_DAYS}"
+            f" before the stop. {values}"
+        )
+    first = days[run - 1][0]
+    ago = (stop_day - first).days
+    if ago == 1:
+        return f"`{tag}`'s daily mean went {side} {level.text} the day before the stop. {values}"
+    return (
+        f"`{tag}`'s daily mean went {side} {level.text} on {first:%d %B}, {ago} days before the stop,"
+        f" and stayed there. {values}"
+    )
 
 
 class Historian:

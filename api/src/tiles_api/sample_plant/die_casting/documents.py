@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from tiles_api.sample_plant.common import Level, run_up, worked_hours
 from tiles_api.sample_plant.die_casting import simulate as sim
 from tiles_api.sample_plant.die_casting.plant import CELLS, CODES, COSTS, PILOT, PRODUCTS, ZONE
 
@@ -300,32 +301,27 @@ def lessons(year: "Year") -> dict[str, str]:
                 hours[s.episode] += (s.end - s.start) / 3600
     failed.sort(key=lambda e: -hours[e.id])
     out = {}
+    worked = worked_hours(((s.start, s.end) for s in year.shifts), ZONE)
     numbers: Counter[int] = Counter()
     for e in sorted(failed[:10], key=lambda e: e.failed_at or 0):
         cell = next(c for c in CELLS if c.asset == e.asset)
         s = stops[e.id]
         tag = _precursor(cell, e.mode)
-        before = _mean(year, tag, (e.failed_at or 0) - 8 * 86400, (e.failed_at or 0) - 5 * 86400)
-        last = _mean(year, tag, (e.failed_at or 0) - 86400, (e.failed_at or 0))
-        when = datetime.fromtimestamp(e.failed_at or 0, ZONE)
+        when = datetime.fromtimestamp(s.start, ZONE)
         numbers[when.year] += 1
         n = numbers[when.year]
-        onset = datetime.fromtimestamp(e.onset, ZONE)
         mode = sim.MODES[e.mode]
         cost = hours[e.id] * cell.downtime_cost_eur_h
         what = CODES[mode.code].description.lower()
-        signal = (
-            f"`{tag}` averaged {before:.1f} a week before and {last:.1f} in the last day."
-            if before is not None and last is not None
-            else f"`{tag}` was not logged over that time."
-        )
+        # Only what the plant's own files show: the readings exported before the MES's stop.
+        signal = run_up(year.stats, worked, tag, s.start, LEVELS.get(e.mode), 1)
         out[f"LL-{when:%Y}-{n:02d}"] = f"""# Lessons learned: {mode.component.lower()} on {e.asset}, {when:%d %B %Y}
 
 **What happened:** {e.asset} stopped at {when:%H:%M} on {when:%A %d %B %Y} ({mode.code}: {what}).
 The MES logged: "{s.comment}". The cell was down {hours[e.id]:.1f} hours, about {cost:,.0f} EUR
 of lost contribution.
 
-**What the data showed:** the problem started around {onset:%d %B}. {signal}
+**What the data showed:** {signal}
 
 **Root cause:** {ROOT_CAUSES[e.mode]}
 
@@ -352,6 +348,16 @@ ACTIONS = {
     "furnace": "measure the element resistances when the heater power runs above 58 kW (SOP-HF-03).",
     "oil": "flush the oil cooler before summer and above 52 °C (MH-HYD-01).",
 }
+# The level each action states, for the report's account of the run-up.
+LEVELS = {
+    "plunger": Level(30, True, "30 bar"),
+    "accumulator": Level(40, True, "40 ms"),
+    "cooling": Level(32, False, "32 l/min"),
+    "vacuum": Level(150, True, "150 mbar"),
+    "spray": Level(4.6, False, "4.6 bar"),
+    "furnace": Level(58, True, "58 kW"),
+    "oil": Level(52, True, "52 °C"),
+}
 
 
 def _precursor(cell: Any, mode: str) -> str:
@@ -365,20 +371,6 @@ def _precursor(cell: Any, mode: str) -> str:
         "oil": "hydraulic_oil_temp",
     }[mode]
     return f"hf{cell.number:02d}.{first}" if first == "heater_power" else f"{cell.key}.{first}"
-
-
-def _mean(year: "Year", tag: str, a: float, b: float) -> float | None:
-    """The mean of a tag's readings over whole plant days from a to b (the daily statistics)."""
-    total = n = 0.0
-    day = datetime.fromtimestamp(a, ZONE).date()
-    last = datetime.fromtimestamp(b, ZONE).date()
-    while day <= last:
-        s = year.stats.days.get((tag, day.isoformat()))
-        if s:
-            total += s[2]
-            n += s[3]
-        day = day.fromordinal(day.toordinal() + 1)
-    return total / n if n else None
 
 
 def all_documents(year: "Year") -> dict[str, tuple[str, str, tuple[str, ...]]]:

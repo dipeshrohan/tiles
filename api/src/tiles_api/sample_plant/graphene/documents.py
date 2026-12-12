@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
-from tiles_api.sample_plant.common import Stats, Stop
+from tiles_api.sample_plant.common import Level, Stats, Stop, run_up, worked_hours
 from tiles_api.sample_plant.graphene import simulate as sim
 from tiles_api.sample_plant.graphene.plant import BY_ASSET, CODES, MACHINES, PART_COSTS, REACTORS, TRANSFERS, ZONE
 
@@ -235,6 +235,15 @@ ACTIONS = {
     "laminator": "inspect the roll above a 4 °C spread (SOP-TR-01).",
     "etch-pump": "check the pump when the flow falls below 150 L/min (SOP-TR-02).",
     "packing": "clean the packing at 12 mbar, before it trips the hall (SOP-EHS-01).",
+}  # The level each action states, for the report's account of the run-up.
+LEVELS = {
+    "leak": Level(4, True, "4 ppm"),
+    "heater": Level(23, True, "23 kW"),
+    "pump": Level(11.5, True, "11.5 A"),
+    "rectifier": Level(4, True, "4 %"),
+    "laminator": Level(4, True, "4 °C"),
+    "etch-pump": Level(150, False, "150 L/min"),
+    "packing": Level(12, True, "12 mbar"),
 }
 FIRST = {
     "leak": "oxygen",
@@ -259,21 +268,18 @@ def lessons(year: sim.Year, stats: Stats) -> dict[str, str]:
                 first_stop.setdefault(s.episode, s)
     failed = [e for e in failed if e.id in first_stop]
     failed.sort(key=lambda e: -hours[e.id])
+    worked = worked_hours(((s.start, s.end) for s in year.shifts), ZONE)
     numbers: Counter[int] = Counter()
     out = {}
     for e in sorted(failed[:10], key=lambda e: e.failed_at or 0):
-        when = datetime.fromtimestamp(e.failed_at or 0, ZONE)
+        when = datetime.fromtimestamp(first_stop[e.id].start, ZONE)
         numbers[when.year] += 1
         mode = year.stations[e.asset].modes[e.mode]
         s = first_stop[e.id]
         machine = BY_ASSET[s.asset]
         tag = FIRST[e.mode] if "." in FIRST[e.mode] else f"{machine.key}.{FIRST[e.mode]}"
-        before, last = _mean(stats, tag, (e.failed_at or 0) - 7 * 86400), _mean(stats, tag, (e.failed_at or 0) - 86400)
-        signal = (
-            f"`{tag}` averaged {before:.1f} a week before and {last:.1f} the day before."
-            if before is not None and last is not None
-            else f"`{tag}` was not logged then."
-        )
+        # Only what the site's own files show: the readings exported before the MES's stop.
+        signal = run_up(stats, worked, tag, s.start, LEVELS.get(e.mode), 1)
         cost = hours[e.id] * machine.downtime_cost_gbp_h
         what = CODES[mode.code].description.lower()
         out[
@@ -283,18 +289,13 @@ def lessons(year: sim.Year, stats: Stats) -> dict[str, str]:
 **What happened:** {s.asset} stopped at {when:%H:%M} on {when:%A %d %B %Y} ({mode.code}: {what}).
 The MES logged: "{s.comment}". It was down {hours[e.id]:.1f} hours, about {cost:,.0f} GBP of lost contribution.
 
-**What the data showed:** the problem started around {datetime.fromtimestamp(e.onset, ZONE):%d %B}. {signal}
+**What the data showed:** {signal}
 
 **Root cause:** {ROOT_CAUSES[e.mode]}
 
 **Actions:** {ACTIONS[e.mode]}
 """
     return out
-
-
-def _mean(stats: Stats, tag: str, t: float) -> float | None:
-    s = stats.days.get((tag, datetime.fromtimestamp(t, ZONE).date().isoformat()))
-    return s[2] / s[3] if s else None
 
 
 def all_documents(year: sim.Year, stats: Stats | None = None) -> dict[str, tuple[str, str, tuple[str, ...]]]:

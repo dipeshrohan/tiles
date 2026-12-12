@@ -18,12 +18,12 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sample_plants import answer_all, episodes_stay_in_ground_truth
+from sample_plants import answer_all, episodes_stay_in_ground_truth, fixed_texts, lessons_state_only_the_data
 from test_agents import ENG, api, site  # noqa: F401 - api and site are fixtures
 
 from tiles_api import evaluation, ontology, ontology_io
 from tiles_api.sample_plant import common
-from tiles_api.sample_plant.biologics import generate, questions
+from tiles_api.sample_plant.biologics import documents, generate, questions
 from tiles_api.sample_plant.biologics import simulate as sim
 from tiles_api.sample_plant.biologics.plant import END, ZONE
 
@@ -56,6 +56,11 @@ def test_the_committed_files_are_what_the_generator_makes(built: Built) -> None:
 
 def test_the_episodes_stay_in_ground_truth() -> None:
     episodes_stay_in_ground_truth(DATA)
+
+
+def test_the_lessons_learned_state_only_what_the_files_show(built: Built) -> None:
+    fixed = fixed_texts({m: mode.code for m, mode in sim.MODES.items()}, documents)
+    lessons_state_only_the_data(DATA, built[2], fixed)
 
 
 def _inside(spans: list[tuple[float, float]], stops: list[common.Stop]) -> int:
