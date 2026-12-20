@@ -249,13 +249,13 @@ A parallel track that turns the 20 pages into one consistent, quick and self-exp
   *Done when:* an API error stays on screen with its request ID until dismissed, and screen readers announce it once.
 - [x] `U2.03` [#215](https://github.com/dipeshrohan/tiles/issues/215) **Undo instead of confirm** · FE+BE · 3d · U2.02
   *Done when:* each of the four can be undone from the toast, and a test proves the row is back.
-- [x] `U2.04` [#216](https://github.com/dipeshrohan/tiles/issues/216) **Skeletons and loading** · FE · 3d · U1.04
+- [ ] `U2.04` [#216](https://github.com/dipeshrohan/tiles/issues/216) **Skeletons and loading** · FE · 3d · U1.04 · Unticked 2026-12-20: layout shift on load is 0.06 to 0.16 on Home and five other pages (target 0.05) and Signals' skeleton is not table-shaped, see [audits/ticked-check-2026-12/4.md](audits/ticked-check-2026-12/4.md)
   *Done when:* every page that loads from the API shows a skeleton in its shape; layout shift (CLS) < 0.05 on page load.
 - [x] `U2.05` [#217](https://github.com/dipeshrohan/tiles/issues/217) **Empty states with a next step** · PM+FE · 3d · U1.04, U1.05
   *Done when:* every list and chart in every page has a written empty state, reviewed against the copy guide (U2.09).
 - [x] `U2.06` [#218](https://github.com/dipeshrohan/tiles/issues/218) **Error states and offline** · FE · 2d · U2.02
   *Done when:* each error kind has a test in the smoke suite with the fake API failing on purpose.
-- [x] `U2.07` [#219](https://github.com/dipeshrohan/tiles/issues/219) **Form validation** · FE · 3d · U1.04
+- [ ] `U2.07` [#219](https://github.com/dipeshrohan/tiles/issues/219) **Form validation** · FE · 3d · U1.04 · Unticked 2026-12-20: the API's rejection of a bad Teams webhook address shows only as a toast, not on the field, see [audits/ticked-check-2026-12/4.md](audits/ticked-check-2026-12/4.md)
   *Done when:* every form (import mapping, signal edit, detector, notification settings, site creation, app config) shows the API's field errors on the fields.
 - [x] `U2.08` [#220](https://github.com/dipeshrohan/tiles/issues/220) **Pending and optimistic updates** · FE · 2d · U2.02
   *Done when:* no double submissions in the smoke suite with a slowed API, and every optimistic change rolls back on failure.
@@ -343,7 +343,7 @@ A parallel track that turns the 20 pages into one consistent, quick and self-exp
   *Done when:* the pilot's users can use Tiles in German, and no layout breaks in the pseudo-locale.
 - [ ] `U6.04` [#252](https://github.com/dipeshrohan/tiles/issues/252) **Accessibility round 2** · FE · 3d
   *Done when:* the report is merged, and the five flows work with both screen readers.
-- [x] `U6.05` [#253](https://github.com/dipeshrohan/tiles/issues/253) **Print styles** · FE · 2d
+- [ ] `U6.05` [#253](https://github.com/dipeshrohan/tiles/issues/253) **Print styles** · FE · 2d · Unticked 2026-12-20: Warning performance prints 20 pages with its last table column cut off, see [audits/ticked-check-2026-12/4.md](audits/ticked-check-2026-12/4.md)
   *Done when:* each prints on A4 and Letter without cut content.
 - [x] `U6.06` [#254](https://github.com/dipeshrohan/tiles/issues/254) **Preferences** · FE+BE · 2d · U6.01
   *Done when:* each preference applies at once and survives sign-out and sign-in.
