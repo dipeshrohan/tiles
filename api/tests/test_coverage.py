@@ -1,14 +1,19 @@
 """Line coverage (T7.01): what Tiles watches on each machine of a place, and what is missing."""
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from test_agents import ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
 from test_performance import send, signal_id
 
 from tiles_api import coverage
-from tiles_api.ontology import empty_graph
+from tiles_api.ontology import Graph, empty_graph
+from tiles_api.sample_plant import templates
+
+PLANTS = Path(__file__).resolve().parents[2] / "data" / "sample-plants"
 
 NODES = [
     ("site", "Site", "Plant", {}),
@@ -119,3 +124,142 @@ def test_signal_nodes_unlinked_and_contained() -> None:
     assert coverage.signal_nodes(coverage.Index(g), "m") == ["s"]  # a signal the machine contains itself counts
     row = {"signal_nodes": 1, "signals": 0, "detectors": 0, "event_streams": []}
     assert coverage.missing(row) == ["linked_tags", "event_stream"]
+
+
+def shared_plc() -> Graph:
+    """A die-casting cell's PLC: the machine, its holding furnace and vacuum unit (#540), and a
+    press on a PLC of its own whose label names the furnace."""
+    g = empty_graph()
+    cell: list[tuple[str, str, str, dict[str, str | int | float | bool]]] = [
+        ("dc", "Machine", "DC-01 die-casting machine", {"asset": "DC-01"}),
+        ("hf", "Machine", "Holding furnace HF-01", {"asset": "HF-01"}),
+        ("vu", "Machine", "Vacuum unit VU-01", {"asset": "VU-01"}),
+        ("press", "Machine", "Trim press", {}),
+        ("plc", "PLC", "PLC DC-01", {}),
+        ("plc2", "PLC", "PLC trim", {}),
+        ("speed", "Signal", "DC-01 shot speed", {}),
+        ("power", "Signal", "HF-01 heater power", {"measure": "power"}),
+        ("cell", "Signal", "Cell air temperature", {}),  # names none of the PLC's machines
+        ("trim", "Signal", "Trim force after HF-01", {}),  # on a PLC of its own
+    ]
+    for i, t, label, props in cell:
+        g["nodes"][i] = {"id": i, "type": t, "label": label, "props": props}
+    for a, r, b in (
+        ("dc", "controlledBy", "plc"),
+        ("hf", "controlledBy", "plc"),
+        ("vu", "controlledBy", "plc"),
+        ("press", "controlledBy", "plc2"),
+        ("plc", "emits", "speed"),
+        ("plc", "emits", "power"),
+        ("plc", "emits", "cell"),
+        ("plc2", "emits", "trim"),
+    ):
+        g["edges"][f"{a}-{r}-{b}"] = {"id": f"{a}-{r}-{b}", "from": a, "rel": r, "to": b}
+    return g
+
+
+def test_a_machine_on_a_shared_plc_has_only_its_own_signals() -> None:
+    g = shared_plc()
+    index = coverage.Index(g)
+    assert coverage.signal_nodes(index, "dc") == ["cell", "speed"]  # not HF-01's heater
+    assert coverage.signal_nodes(index, "hf") == ["cell", "power"]
+    assert coverage.signal_nodes(index, "vu") == ["cell"]  # one naming no machine stays with each
+    assert coverage.signal_nodes(index, "press") == ["trim"]  # a PLC of its own: all of it, whatever it names
+    # The owner of a signal several machines have is its catalogue tag's asset, else the first.
+    assert coverage.owner(g, ["dc", "hf", "vu"], " VU-01 ") == "vu"
+    assert coverage.owner(g, ["dc", "hf", "vu"], "MX-01") == "dc"
+    assert coverage.owner(g, ["dc", "hf"], None) == "dc"
+    assert coverage.owner(g, [], "DC-01") is None
+
+
+def test_an_asset_names_a_signal_only_as_a_whole_token() -> None:
+    g = empty_graph()
+    g["nodes"]["plc"] = {"id": "plc", "type": "PLC", "label": "Assembly PLC", "props": {}}
+    for i, asset in (("m1", "ST-1"), ("m10", "ST-10")):
+        g["nodes"][i] = {"id": i, "type": "Machine", "label": f"Stacker {asset}", "props": {"asset": asset}}
+        g["nodes"][f"s{i}"] = {"id": f"s{i}", "type": "Signal", "label": f"{asset} tension", "props": {}}
+        g["edges"][f"c{i}"] = {"id": f"c{i}", "from": i, "rel": "controlledBy", "to": "plc"}
+        g["edges"][f"e{i}"] = {"id": f"e{i}", "from": "plc", "rel": "emits", "to": f"s{i}"}
+    index = coverage.Index(g)
+    assert coverage.signal_nodes(index, "m1") == ["sm1"]  # "ST-10 tension" doesn't name ST-1
+    assert coverage.signal_nodes(index, "m10") == ["sm10"]
+    assert coverage.names(index, "m1", "st-1 TENSION")  # case doesn't matter
+
+
+@pytest.mark.parametrize("plant", ["die-casting", "battery", "graphene", "biologics"])
+def test_no_machine_of_a_sample_plant_has_a_signal_naming_only_another_on_its_plc(plant: str) -> None:
+    # Guard for #540 on the real plant models: every one of them has PLCs shared by several machines.
+    g = templates.graph(PLANTS / plant)
+    index = coverage.Index(g)
+    shared = {p: ms for p, ms in index.controls.items() if len(ms) > 1}
+    assert shared, f"{plant} has no shared PLC any more: this test checks nothing"
+    for plc, machines in shared.items():
+        for s in index.out(plc, "emits"):
+            named = {m for m in machines if coverage.names(index, m, g["nodes"][s]["label"])}
+            having = {m for m in machines if s in coverage.signal_nodes(index, m)}
+            assert having == (named or set(machines)), (plant, s, sorted(having))
+
+
+def test_a_shared_plcs_signals_are_credited_to_their_own_machine_everywhere(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+) -> None:
+    # #540: coverage (T7.01), detector templates (T7.02), remaining life (T9.01) and the work order
+    # drafted from it (T9.02) on a die-casting cell's PLC shared by the machine, its furnace and vacuum unit.
+    g = shared_plc()
+    g["nodes"]["dc"]["props"]["kind"] = "die-caster"
+    ops: list[dict[str, Any]] = [{"kind": "addNode", "node": n} for n in g["nodes"].values()]
+    ops += [{"kind": "addEdge", "edge": e} for e in g["edges"].values()]
+    ops += [{"kind": "addNode", "node": {"id": "line", "type": "Line", "label": "Line 1", "props": {}}}]
+    ops += [
+        {"kind": "addEdge", "edge": {"id": f"line-{m}", "from": "line", "rel": "contains", "to": m}}
+        for m in ("dc", "hf", "vu")
+    ]
+    assert api.post(f"/sites/{site}/ontology/staged/batch", json=ops, headers=ENG).status_code == 201
+    assert api.post(f"/sites/{site}/ontology/commits", json={"message": "Cell"}, headers=ENG).status_code in (200, 201)
+    end = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    samples = []
+    for h in range(96):  # four days, hourly; the heater rises 2 kW an hour over the last day
+        at = (end - timedelta(hours=96 - h)).isoformat()
+        samples += [
+            {"signal": "dc01.speed", "at": at, "value": 0.3},
+            {"signal": "hf01.power", "at": at, "value": 30 + max(0, h - 72) * 2 + (h % 2) * 0.1},
+            {"signal": "cell.air", "at": at, "value": 21},
+        ]
+    send(api, site, samples)
+    for tag, change in (
+        ("dc01.speed", {"node_id": "speed"}),
+        ("hf01.power", {"node_id": "power", "wear_limit": 200, "wear_direction": "up"}),
+        ("cell.air", {"node_id": "cell"}),
+    ):
+        res = api.patch(f"/sites/{site}/signals/{signal_id(api, site, tag)}", json=change, headers=ENG)
+        assert res.status_code == 200, res.text
+
+    by = {m["id"]: m for m in get(api, site, place="line")["machines"]}
+    assert {m: (r["signal_nodes"], r["signals"]) for m, r in by.items()} == {
+        "dc": (2, 2),  # its shot speed and the cell's air, not the furnace's heater
+        "hf": (2, 2),
+        "vu": (1, 1),
+    }
+
+    t = api.post(
+        f"/sites/{site}/detector-templates",
+        json={"name": "dc-power", "machine_kind": "die-caster", "measure": "power", "grid": {"window": [20]}},
+        headers=ENG,
+    )
+    assert t.status_code == 201, t.text
+    res = api.post(f"/sites/{site}/detector-templates/{t.json()['id']}/apply", json={"place": "line"}, headers=ENG)
+    assert res.status_code == 200, res.text
+    assert [(m["machine"], m["result"]) for m in res.json()["machines"]] == [("dc", "no_signal")]  # not HF-01's
+
+    life = api.get(f"/sites/{site}/remaining-life", params={"place": "line"}, headers=VIEWER).json()
+    assert [(c["tag"], c["machine"], c["machine_label"]) for c in life["components"]] == [
+        ("hf01.power", "hf", "Holding furnace HF-01")
+    ]
+    order = api.post(
+        f"/sites/{site}/work-orders",
+        json={"source": "remaining_life", "signal_id": signal_id(api, site, "hf01.power"), "title": "Heater"},
+        headers=ENG,
+    )
+    assert order.status_code == 201, order.text
+    assert order.json()["asset"] == "HF-01"
