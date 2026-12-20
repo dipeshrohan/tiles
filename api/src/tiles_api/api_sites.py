@@ -220,6 +220,57 @@ EVENT_LIKE = 20  # tags that read as event streams listed by it
 STOPPED = timedelta(days=7)
 
 
+def latest_readings(conn: Conn, ids: list[str]) -> dict[str, datetime]:
+    """The time of each listed signal's latest reading (a signal without one is left out): one lookup
+    for each, never one for each of the site's tags (#572)."""
+    if not ids:
+        return {}
+    found = conn.execute(
+        "SELECT g.id::text AS id, l.at FROM unnest(%s::uuid[]) g(id)"
+        " JOIN LATERAL (SELECT max(at) AS at FROM site_samples s WHERE s.signal_id = g.id) l ON l.at IS NOT NULL",
+        [ids],
+    )
+    return {r["id"]: r["at"] for r in found}
+
+
+def read_after(conn: Conn, site_id: uuid.UUID, after: datetime | None) -> bool:
+    """Whether the site has a reading (of any tag but a model's derived signals) after a time, or at all.
+    Bounded by the time, so only the readings after it are looked at: none for a time still to come."""
+    if after is None:
+        row = conn.execute(
+            "SELECT EXISTS (SELECT 1 FROM site_samples s WHERE s.signal_id IN"
+            " (SELECT id FROM signals WHERE site_id = %s AND source NOT LIKE 'model:%%')) AS found",
+            [site_id],
+        ).fetchone()
+    else:
+        row = conn.execute(
+            "SELECT EXISTS (SELECT 1 FROM site_samples s WHERE s.at > %s AND s.signal_id IN"
+            " (SELECT id FROM signals WHERE site_id = %s AND source NOT LIKE 'model:%%')) AS found",
+            [after, site_id],
+        ).fetchone()
+    return bool(row and row["found"])
+
+
+def stopped(conn: Conn, site_id: uuid.UUID, last_at: dict[str, datetime | None]) -> set[str]:
+    """Of the signals given with their latest reading, those with no reading in the STOPPED days before the
+    site's latest (of any tag but a model's derived signals), or with none at all while the site has some.
+
+    The site's latest would take a lookup per tag (the readings are reached through their signals), so it
+    isn't worked out: a tag stopped when the site has a reading after its latest + STOPPED. That holds for
+    every time before the site's latest and none after it, so a binary search over the tags' times asks
+    at most five times, each bounded by its time (#572)."""
+    marks = sorted({None if at is None else at + STOPPED for at in last_at.values()}, key=lambda t: (t is not None, t))
+    lo, hi = 0, len(marks)  # marks[:lo] have a reading after them, marks[hi:] none
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if read_after(conn, site_id, marks[mid]):
+            lo = mid + 1
+        else:
+            hi = mid
+    passed = set(marks[:lo])
+    return {i for i, at in last_at.items() if (None if at is None else at + STOPPED) in passed}
+
+
 def plural(n: int, word: str) -> str:
     return f"{n} {word}{'' if n == 1 else 's'}"
 
@@ -248,22 +299,23 @@ def onboarding(ctx: Ctx) -> Onboarding:
     # mapped. A tag that reads as an event stream waits for its kind rather than counting (as the
     # suggestion queue leaves it out: `to_map`).
     rows = conn.execute(
-        "SELECT g.id::text AS id, g.tag, g.unit, g.node_id, g.event_kind, g.source, g.sensor, l.at AS last_at"
-        " FROM signals g"
-        " LEFT JOIN LATERAL (SELECT at FROM site_samples s WHERE s.signal_id = g.id ORDER BY at DESC LIMIT 1) l"
-        " ON true WHERE g.site_id = %s AND g.source NOT LIKE 'model:%%' ORDER BY g.tag",
+        "SELECT id::text AS id, tag, unit, node_id, event_kind, source, sensor FROM signals"
+        " WHERE site_id = %s AND source NOT LIKE 'model:%%' ORDER BY tag",
         [ctx.site_id],
     ).fetchall()
     readings = [r for r in rows if to_map(r)]
     event_like = [EventLike(id=r["id"], tag=r["tag"]) for r in rows if reads_as_event(r)]
     unmapped = [r for r in readings if r["node_id"] is None]
-    latest = max((r["last_at"] for r in rows if r["last_at"] is not None), default=None)
+    # Readings are read for the tags listed only, never a lookup per tag of the site (#572).
+    found = latest_readings(conn, [r["id"] for r in unmapped[:LEFT]])
+    last_at = {r["id"]: found.get(r["id"]) for r in unmapped[:LEFT]}
+    silent = stopped(conn, ctx.site_id, last_at)
     offered = {s.signal_id: s for s in Suggester(head, rows).all(unmapped[:LEFT])}
     left = [
         LeftTag(
             tag=r["tag"],
-            last_at=r["last_at"],
-            stopped=latest is not None and (r["last_at"] is None or latest - r["last_at"] > STOPPED),
+            last_at=last_at[r["id"]],
+            stopped=r["id"] in silent,
             suggestion=offered[r["id"]].kind,
             node_label=offered[r["id"]].node_label,
         )

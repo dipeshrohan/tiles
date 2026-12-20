@@ -220,6 +220,9 @@ def test_an_event_stream_is_not_a_tag_to_map() -> None:
     assert looks_like_event("line1/scrap_code") and looks_like_event("press2:stop_reason")
     assert not looks_like_event("lab.scrap_rate") and not looks_like_event("dc01.downtime_minutes_avg")
     assert not looks_like_event("press1.temperature")
+    # Whatever its case or separators, and with no equipment part (the quick check before the words, #572).
+    assert looks_like_event("MES.DC01.DOWNTIME") and looks_like_event("line1/ScrapCode") and looks_like_event("stops")
+    assert not looks_like_event("downtime.minutes") and not looks_like_event("Stopwatch")
     reading = {"tag": "press1.temperature", "event_kind": None, "source": "edge:edge-01"}
     assert to_map(reading)
     assert not to_map({**reading, "event_kind": "downtime"})  # its kind set

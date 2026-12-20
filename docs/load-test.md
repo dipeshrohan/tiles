@@ -18,7 +18,8 @@ The run has two kinds of virtual clients:
   - one signal's last ten minutes (raw readings);
   - one signal's last day (bucketed);
   - the warnings;
-  - the ontology graph.
+  - the ontology graph;
+  - the site's onboarding progress (every tag counted, the first left to map listed; added for #572).
 
 A warm-up comes first (`--warmup`), then the measurement (`--duration`). The report is Markdown (`--report`). The run fails, with exit code 1, when any of these happens:
 
@@ -57,6 +58,21 @@ Measured over 120 seconds after a 20-second warm-up:
 | warnings | 925 | 7.7 | 27 | 120 | 181 | 237 | - |
 
 All 1,200,000 readings were stored on schedule: no batch was late by more than a few milliseconds. Every browsing step's 95th percentile was at most about 300 ms. Storing a 5,000-reading batch takes about 0.7 s, mostly in the database. Writing the rows into the hypertable takes about half of that, and checking that each reading's signal exists takes the other half. The check stays: it keeps readings tied to their signal, and it is what removes a site's readings when the site is deleted.
+
+### Onboarding at 10,000 signals (#572)
+
+The onboarding step was added on 2026-12-20, when onboarding had become a lookup of the latest reading per tag. The same machine (4 cores, everything on it), the same run (120 s after a 20-second warm-up, the API with `TILES_WORKERS=2`), once with the API before the fix and once after:
+
+| Request | Before: median ms | Before: 95th ms | After: median ms | After: 95th ms |
+|---|---:|---:|---:|---:|
+| onboarding | 508 | 1,263 | 62 | 143 |
+| ingest | 423 | 948 | 293 | 371 |
+| signals.page | 78 | 289 | 35 | 87 |
+| ontology.graph | 20 | 229 | 7 | 39 |
+
+Before the fix the run **failed** (onboarding's 95th percentile over 1,000 ms), and the lookups slowed every other step. After it, the run **passed**: 10,000 readings/s stored, every step's 95th percentile at most 371 ms. On its own, with 40 million readings over 14 days (the older 7 compressed), onboarding took 20.1 s before the fix and 0.12 s after.
+
+The fix reads the latest reading of the twenty tags listed only. Whether a tag has stopped (nothing for a week before the site's latest reading) is asked as "has the site a reading after this tag's latest + 7 days?", bounded by that time, so a tag still sending needs no readings read at all. `api/tests/test_onboarding.py` counts the reads of the readings (with `EXPLAIN ANALYZE`) and fails if they grow with the site's tags.
 
 ## What the test found
 
