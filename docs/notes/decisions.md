@@ -20,6 +20,9 @@ wrong entry the same day and say so.
   down: fix the demo only; leave it for now.
 - **Outside PR #556** (biggdawg320, fixing #544, which #568 also fixes). Chosen: _close after
   #568_, with a thank-you comment. Turned down: leave it open; close it now.
+- **Tags hidden as event streams** (#569: a real sensor named like a stop or scrap record, such
+  as `dc01.emergency.stop`, was hidden from the mapping queue). Chosen: _add "It's a sensor"_ in
+  the wizard, in #569. Turned down: merge as is and fix later; narrow the name rule.
 
 ## 2026-12-12
 
