@@ -1,0 +1,4 @@
+{"time": "2026-12-20T06:52:55.523+00:00", "level": "info", "message": "agent started", "tiles_url": "http://localhost:18000", "version": "1.1.0", "connectors": []}
+{"time": "2026-12-20T06:53:05.556+00:00", "level": "error", "message": "Tiles rejected this agent; check its token or register it again", "error": "Tiles answered 401: Unknown or revoked agent token"}
+{"time": "2026-12-20T06:53:05.556+00:00", "level": "info", "message": "forwarder stopped", "queued": 0, "at": "2026-12-20T06:53:05.556767+00:00"}
+{"time": "2026-12-20T06:53:05.556+00:00", "level": "info", "message": "agent stopped"}

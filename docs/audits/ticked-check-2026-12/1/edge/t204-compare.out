@@ -1,0 +1,5 @@
+source rows: 4500 stored in Tiles: 4500
+exact same set and order (time, value): True
+distinct times stored: 4500  duplicates: 0
+values strictly 1..N with no gaps: True
+missing ids: [] 0

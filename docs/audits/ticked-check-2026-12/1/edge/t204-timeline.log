@@ -1,0 +1,8 @@
+06:57:01 agent started pid 31988; proxy pid 31929
+06:58:01 NETWORK CUT (proxy killed); source rows: 
+06:59:31 buffer waiting rows: 
+06:59:31 agent kill -9 (pid 31988)
+06:59:46 agent restarted pid 8612 (network still cut)
+07:01:01 NETWORK RESTORED
+07:04:36 writer should be done
+07:05:06 agent stopped; done

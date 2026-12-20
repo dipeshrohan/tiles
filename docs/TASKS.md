@@ -51,7 +51,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 ### Identity and audit
 - [x] `T1.16` [#27](https://github.com/dipeshrohan/tiles/issues/27) ★ **Single sign-on login** (Keycloak in dev; any OIDC provider in production); users and orgs created on first login · BE · 3d · T1.12
 - [x] `T1.17` [#28](https://github.com/dipeshrohan/tiles/issues/28) **Roles v0:** viewer, engineer, admin, enforced on every write endpoint · BE · 1.5d · T1.16
-- [x] `T1.18` [#29](https://github.com/dipeshrohan/tiles/issues/29) **Audit log:** every write recorded with who, what, when and before/after; admin view in the UI · BE+FE · 2d · T1.16
+- [ ] `T1.18` [#29](https://github.com/dipeshrohan/tiles/issues/29) **Audit log:** every write recorded with who, what, when and before/after; admin view in the UI · BE+FE · 2d · T1.16 · Unticked 2026-12-20: the audit log records before and after but its page shows only a one-line summary, see audits/ticked-check-2026-12/1.md
 - [x] `T1.19` [#12](https://github.com/dipeshrohan/tiles/issues/12) **ISA-95 data model document:** mapping Site/Area/Line/Cell/Equipment to Tiles node types; update `NODE_TYPES` · TL+PM · 1.5d
 
 **Month 1 exit check:** two users on different machines share ontology history; all checks are green and required on `main`.
@@ -77,7 +77,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 - [x] `T2.10` [#39](https://github.com/dipeshrohan/tiles/issues/39) **Data Explorer page:** plot any signals over a time range, with zoom and downsampling · FE · 3d · T2.06
 
 ### Ontology at scale
-- [x] `T2.11` [#40](https://github.com/dipeshrohan/tiles/issues/40) ★ **Agentic ingestion v1:** suggests the ontology node for each unmapped tag, using names, units, PLC paths and similar tags; the suggestion queue becomes staged ops · ML+BE · 4d · T2.08, T1.13
+- [ ] `T2.11` [#40](https://github.com/dipeshrohan/tiles/issues/40) ★ **Agentic ingestion v1:** suggests the ontology node for each unmapped tag, using names, units, PLC paths and similar tags; the suggestion queue becomes staged ops · ML+BE · 4d · T2.08, T1.13 · Unticked 2026-12-20: the suggestions work but the 70% done-when is not met (stand-in audit: 39% and 33% on two of four plants), see audits/ticked-check-2026-12/1.md
   *Done when:* at least 70% of suggestions are accepted on the partner's tag list.
   *Audit (T13.03, simulated):* for a new machine's first tags: held on die casting (89%) and, with wrong links, graphene (84%); did not hold on battery (39%) or biologics (33%). With nodes or sibling tags, 85% to 100% on all four. Issues [#543](https://github.com/dipeshrohan/tiles/issues/543), [#544](https://github.com/dipeshrohan/tiles/issues/544), [#545](https://github.com/dipeshrohan/tiles/issues/545); [stand-in audit](audits/stand-in-2026-12.md#t211-agentic-ingestion).
 - [x] `T2.12` [#41](https://github.com/dipeshrohan/tiles/issues/41) **Change approval workflow:** a commit can require a reviewer; review page with the diff; approve or reject with comments · BE+FE · 3d · T1.13

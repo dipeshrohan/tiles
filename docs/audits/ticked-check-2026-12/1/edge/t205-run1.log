@@ -1,0 +1,4 @@
+{"time": "2026-12-20T06:57:36.848+00:00", "level": "info", "message": "agent started", "tiles_url": "http://localhost:18000", "version": "1.1.0", "connectors": ["mes"]}
+{"time": "2026-12-20T06:57:36.870+00:00", "level": "info", "message": "connector ok", "connector": "mes", "detail": "polling postgresql://localhost:15432/mes every 2 s"}
+{"time": "2026-12-20T06:57:48.022+00:00", "level": "info", "message": "forwarder stopped", "queued": 0, "at": "2026-12-20T06:57:48.022871+00:00"}
+{"time": "2026-12-20T06:57:48.023+00:00", "level": "info", "message": "agent stopped"}
