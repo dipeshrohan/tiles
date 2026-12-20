@@ -1,0 +1,25 @@
+home | Home | overflow=false | errors=0 | Home What needs you now on Aldermoor Castings, Kesselbach. Cards for admins. Customise to change them. Customi
+chat | Copilot | overflow=false | errors=0 | Copilot Talk to your data and documents. The copilot service isn’t set up on this Tiles API: it needs TILES_AN
+shopfloor | 6 open warnings: 6 nobody has taken | overflow=false | errors=0 | OPERATIONS · ALDERMOOR CASTINGS, KESSELBACH 6 open warnings: 6 nobody has taken Updated 08:06; refreshes every
+plant | Plant | overflow=false | errors=0 | OPERATIONS · SITE → LINE → MACHINE Plant Refresh Machine Air compressor CP-02 (spare) OK Enterprise · 54 machi
+ontology | Ontology builder | overflow=false | errors=0 | OPERATIONS · ONTOLOGY Ontology builder A map of the factory: Site → Workcenter → Line → Machine, linked to pro
+reviews | Change reviews | overflow=false | errors=0 | OPERATIONS · ONTOLOGY Change reviews Ontology changes waiting for a second engineer: read the diff, discuss it
+warnings | Warnings | overflow=false | errors=0 | OPERATIONS · DETECTION Warnings What the detectors raised: see the signal around each warning, then acknowledg
+performance | Warning performance | overflow=false | errors=0 | OPERATIONS · DETECTION Warning performance How the warnings did against the downtime and scrap the MES reporte
+work-orders | Work orders | overflow=false | errors=0 | Work orders Work orders drafted from warnings and components’ remaining life, approved by someone else, then e
+quality | Process & quality | overflow=false | errors=0 | OPERATIONS · CORRELATION FINDER Process & quality Why are cutter batches failing? Notching Cutter C-01 leaves 
+physics | Factory physics | overflow=false | errors=0 | OPERATIONS · VIRTUAL SENSOR Factory physics Plunger friction on Die-caster DC-02. Friction can't be measured d
+design | Design studio | overflow=false | errors=0 | DESIGN · CO-ENGINEER Design studio Explore physics models from first principles. Every run records the model v
+signals | Signals | overflow=false | errors=0 | DATA Signals Every tag with readings on this site: its unit, sample rate, where it comes from and the ontology
+explorer | Data explorer | overflow=false | errors=0 | DATA Data explorer Plot any signals over a time range. Long ranges show averages with their minimum and maximu
+correlate | Correlation finder | overflow=false | errors=0 | DATA · ANALYSIS Correlation finder Which settings separate failed batches from good ones in a batch table: eac
+insights | Insights | overflow=false | errors=0 | DATA · ANALYSIS Insights Findings worth keeping: what was asked, the evidence it gave and what to do about it,
+apps | App Studio | overflow=false | errors=0 | DATA · APPS App Studio Checks set up from templates, without code: a tool's wear, a process's control limits. 
+documents | Documents | overflow=false | errors=0 | DATA · KNOWLEDGE Documents SOPs, manuals and lessons learned, searched by their words: each match with its pag
+import | Import data | overflow=false | errors=0 | DATA Import data Backfill readings from CSV files and historian exports, mapped to signals. Import readings Ba
+onboarding | Set up Aldermoor Castings, Kesselbach | overflow=false | errors=0 | SETTINGS · ONBOARDING Set up Aldermoor Castings, Kesselbach From a new site to its first dashboard: outline th
+settings | Settings | overflow=false | errors=0 | WORKSPACE Settings Profile Your name and email are recorded as the author of ontology commits and design runs.
+preferences | Your preferences | overflow=false | errors=0 | WORKSPACE Your preferences How Tiles looks and works for you. Each change applies at once. Kept with your acco
+help | Help | overflow=false | errors=0 | Help The user guide: what each page is for and how to use it. Each page’s help button opens its part. What’s n
+glossary | Glossary | overflow=false | errors=0 | HELP Glossary The words Tiles uses, in plain words. On a page, a word with a dotted underline is one of them: 
+styleguide | Style guide | overflow=false | errors=0 | SETTINGS · ABOUT Style guide The tokens, components and states pages are built from, in the light and the dark

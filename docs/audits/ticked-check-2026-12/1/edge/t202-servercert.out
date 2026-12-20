@@ -1,0 +1,6 @@
+Server certificate for opc.tcp://127.0.0.1:4850/edgecheck (Basic256Sha256-SignAndEncrypt):
+  subject: CN=urn:edgecheck:server
+  valid: 2026-12-20 to 2027-12-20
+  SHA-256 fingerprint: 6B:8F:53:86:C4:7F:F7:B5:C3:A7:33:D3:D2:4E:0E:AB:35:44:C0:3A:45:2D:AF:48:8F:38:30:32:70:20:42:58
+Compare the fingerprint with the one the server's admin sees. If it matches, pin it with:
+  tiles-edge opcua server-cert -c tiles-edge.toml --connector press-line --save 6B:8F:53:86:C4:7F:F7:B5:C3:A7:33:D3:D2:4E:0E:AB:35:44:C0:3A:45:2D:AF:48:8F:38:30:32:70:20:42:58

@@ -1,0 +1,18 @@
+Lint, format and types	success
+Visual regression	success
+Sample plants	success
+Demo stack	success
+Unit tests (Node 24)	success
+Alert rules and collector configuration	success
+API (Python)	success
+Terraform modules	success
+Restore drill	success
+Copilot evaluation settings	success
+Browser smoke test	success
+Performance budget	success
+Unit tests (Node 22)	success
+Install dry run (docs/install.md)	success
+Docker Compose stack	success
+Helm chart on Kubernetes	success
+Dependency and container scanning	success
+Copilot evaluation	skipped
