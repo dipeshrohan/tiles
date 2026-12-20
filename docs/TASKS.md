@@ -367,9 +367,9 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
 
 ### Month 7: The whole line (May 2027)
 
-- [ ] `T7.01` [#333](https://github.com/dipeshrohan/tiles/issues/333) **Line coverage map** · FE+BE · 3d · Unticked 2026-12-20: a machine on a shared PLC is credited with its neighbours' signals and models (#540), see audits/ticked-check-2026-12/3.md
+- [x] `T7.01` [#333](https://github.com/dipeshrohan/tiles/issues/333) **Line coverage map** · FE+BE · 3d · Re-ticked 2026-12-20 after #540, see audits/ticked-check-2026-12/540.md
   *Done when:* the map lists every machine on the line with what it has and what it lacks.
-- [ ] `T7.02` [#334](https://github.com/dipeshrohan/tiles/issues/334) **Detector templates by machine type** · BE+ML · 4d · T7.01 · Unticked 2026-12-20: a template on a measure the die caster lacks puts its detector on a neighbour furnace's signal on the shared PLC (#540), see audits/ticked-check-2026-12/3.md
+- [x] `T7.02` [#334](https://github.com/dipeshrohan/tiles/issues/334) **Detector templates by machine type** · BE+ML · 4d · T7.01 · Re-ticked 2026-12-20 after #540, see audits/ticked-check-2026-12/540.md
   *Done when:* a template is applied to every die-casting cell on the line, each detector with its own backtest report.
 - [x] `T7.03` [#335](https://github.com/dipeshrohan/tiles/issues/335) **Planned stops calendar** · BE+FE · 3d
   *Done when:* a planned stop is left out of Warning performance and the ROI report, with a test for each.
@@ -391,9 +391,9 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
   *Audit (T13.03, simulated):* held on die casting (2 of 3 models since T13.01), battery (1 model) and graphene (2 models): each loads, binds and raises warnings that take the workflow's first step. Did not hold on biologics: no model exists, nothing is bound. [stand-in audit](audits/stand-in-2026-12.md#t805-bind-the-new-models-and-go-live).
 ### Month 9: From warning to planned work (Jul 2027)
 
-- [ ] `T9.01` [#342](https://github.com/dipeshrohan/tiles/issues/342) **Remaining life per component** · ML+FE · 4d · Unticked 2026-12-20: the four components the demo sets up all say "Not enough readings", and components sit under the wrong machine (#540), see audits/ticked-check-2026-12/3.md
+- [ ] `T9.01` [#342](https://github.com/dipeshrohan/tiles/issues/342) **Remaining life per component** · ML+FE · 4d · Unticked 2026-12-20: the four components the demo sets up all say "Not enough readings" (still, after #540, which put components under their own machines), see audits/ticked-check-2026-12/3.md and 540.md
   *Done when:* each watched component shows its time to its limit, with an interval.
-- [ ] `T9.02` [#343](https://github.com/dipeshrohan/tiles/issues/343) **Work orders out** · BE · 5d · CSV export; an SAP PM or Maximo API connection once the partner's IT allows one · Unticked 2026-12-20: a component work order for HF-01's heater got asset DC-01, which goes into the maintenance CSV (#540), see audits/ticked-check-2026-12/3.md
+- [x] `T9.02` [#343](https://github.com/dipeshrohan/tiles/issues/343) **Work orders out** · BE · 5d · CSV export; an SAP PM or Maximo API connection once the partner's IT allows one · Re-ticked 2026-12-20 after #540, see audits/ticked-check-2026-12/540.md
   *Done when:* an approved warning creates a work-order draft in the CMMS or as CSV, and the step is audited.
 - [x] `T9.03` [#344](https://github.com/dipeshrohan/tiles/issues/344) **Next maintenance window** · BE+FE · 2d · T7.03, T9.01
   *Done when:* a predicted limit shows the planned stop before it, or says there is none in time.

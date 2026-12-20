@@ -21,7 +21,45 @@
       },
       { "id": "signal-oven3-zone1", "type": "Signal", "label": "Oven 3 zone 1 temperature", "props": { "unit": "°C" } },
       { "id": "signal-c01-tension", "type": "Signal", "label": "Front stock tension C-01", "props": { "unit": "N" } },
-      { "id": "signal-press1-force", "type": "Signal", "label": "Press 1 force", "props": { "unit": "kN" } }
+      { "id": "signal-press1-force", "type": "Signal", "label": "Press 1 force", "props": { "unit": "kN" } },
+      { "id": "machine-dc01", "type": "Machine", "label": "Die-caster DC-01", "props": { "vendor": "Acme" } },
+      { "id": "plc-dc01", "type": "PLC", "label": "PLC DC-01", "props": { "protocol": "OPC UA" } },
+      { "id": "machine-cvd01", "type": "Machine", "label": "CVD reactor CVD-01", "props": { "vendor": "Acme" } },
+      { "id": "machine-cvd03", "type": "Machine", "label": "CVD reactor CVD-03", "props": { "vendor": "Acme" } },
+      { "id": "plc-cvd01", "type": "PLC", "label": "PLC CVD-01", "props": { "protocol": "OPC UA" } },
+      { "id": "plc-cvd03", "type": "PLC", "label": "PLC CVD-03", "props": { "protocol": "OPC UA" } },
+      {
+        "id": "signal-cvd01-zone1",
+        "type": "Signal",
+        "label": "CVD-01 furnace zone 1 temperature",
+        "props": { "unit": "°C" }
+      },
+      {
+        "id": "signal-cvd03-zone1",
+        "type": "Signal",
+        "label": "CVD-03 furnace zone 1 temperature",
+        "props": { "unit": "°C" }
+      },
+      {
+        "id": "machine-ct-c1",
+        "type": "Machine",
+        "label": "Cathode coater CT-C1",
+        "props": { "vendor": "Acme", "asset": "CT-C1" }
+      },
+      {
+        "id": "machine-mx-c1",
+        "type": "Machine",
+        "label": "Cathode mixer",
+        "props": { "vendor": "Acme", "asset": "MX-C1" }
+      },
+      { "id": "plc-cathode-line", "type": "PLC", "label": "PLC Cathode line", "props": { "protocol": "OPC UA" } },
+      {
+        "id": "machine-br01",
+        "type": "Machine",
+        "label": "Production bioreactor BR-01, 2,000 L",
+        "props": { "vendor": "Acme" }
+      },
+      { "id": "dcs-upstream", "type": "PLC", "label": "DCS Upstream", "props": { "protocol": "OPC UA" } }
     ],
     "edges": [
       { "from": "machine-c01", "rel": "controlledBy", "to": "plc-c01" },
@@ -31,7 +69,15 @@
       { "from": "plc-dc02", "rel": "emits", "to": "signal-dc02-plunger-velocity" },
       { "from": "plc-oven3", "rel": "emits", "to": "signal-oven3-zone1" },
       { "from": "plc-c01", "rel": "emits", "to": "signal-c01-tension" },
-      { "from": "plc-press1", "rel": "emits", "to": "signal-press1-force" }
+      { "from": "plc-press1", "rel": "emits", "to": "signal-press1-force" },
+      { "from": "machine-dc01", "rel": "controlledBy", "to": "plc-dc01" },
+      { "from": "machine-cvd01", "rel": "controlledBy", "to": "plc-cvd01" },
+      { "from": "machine-cvd03", "rel": "controlledBy", "to": "plc-cvd03" },
+      { "from": "machine-ct-c1", "rel": "controlledBy", "to": "plc-cathode-line" },
+      { "from": "machine-mx-c1", "rel": "controlledBy", "to": "plc-cathode-line" },
+      { "from": "machine-br01", "rel": "controlledBy", "to": "dcs-upstream" },
+      { "from": "plc-cvd01", "rel": "emits", "to": "signal-cvd01-zone1" },
+      { "from": "plc-cvd03", "rel": "emits", "to": "signal-cvd03-zone1" }
     ]
   },
   "mapped": [{ "tag": "press1.force", "unit": "kN", "node_id": "signal-press1-force" }],
@@ -49,6 +95,15 @@
     { "tag": "w03.current", "unit": null, "expect": { "kind": "create", "plc": null, "unit": "A" } },
     { "tag": "line_speed", "unit": null, "expect": { "kind": "create", "plc": null, "unit": "m/s" } },
     { "tag": "press1.state", "unit": null, "expect": { "kind": "create", "plc": "plc-press1", "unit": "state" } },
-    { "tag": "c01.blade_age", "unit": null, "expect": { "kind": "create", "plc": "plc-c01", "unit": null } }
+    { "tag": "c01.blade_age", "unit": null, "expect": { "kind": "create", "plc": "plc-c01", "unit": null } },
+    { "tag": "dc02.shot_speed_1st", "unit": "m/s", "expect": { "kind": "create", "plc": "plc-dc02", "unit": "m/s" } },
+    { "tag": "cvd03.zone1_temp", "unit": "°C", "expect": { "kind": "link", "node_id": "signal-cvd03-zone1" } },
+    {
+      "tag": "ctc1.web_speed",
+      "unit": "m/min",
+      "expect": { "kind": "create", "plc": "plc-cathode-line", "unit": "m/min" }
+    },
+    { "tag": "mxc1.torque", "unit": null, "expect": { "kind": "create", "plc": "plc-cathode-line", "unit": "N·m" } },
+    { "tag": "br01.temperature", "unit": "°C", "expect": { "kind": "create", "plc": "dcs-upstream", "unit": "°C" } }
   ]
 }

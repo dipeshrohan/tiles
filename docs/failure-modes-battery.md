@@ -100,14 +100,18 @@ settings are chosen on the history they are scored on, so the verdict is in-samp
 | --- | --- | --- |
 | Stacker tension (`stacker`, `tension`, N) | 16.6% (1/6, 95% CI 3.0% to 56.4%) | misses its target |
 | Slitter blades (`slitter`, `burr`, µm) | 87.5% (7/8, 95% CI 52.9% to 97.8%), a median of 6.6 hours ahead | misses its target |
-| The other seven | 1 to 3 stops each | not judged |
+| Six of the other seven | 1 to 3 stops each | not judged |
+| Dry room desiccant wheel (`dry-room`, `pressure`, Pa) | none: the dry room has no pressure signal | not judged |
 
 On each reading of a unit, a baseline of 200 readings is a few hours of cells or rolls, and the
 stackers' slow loss of tension stays inside it: the hourly medians of the backtests above beat the
 target where T7.02's grid on readings misses it. Re-running them found a fault in T7.02's templates: a
 PLC that controls several machines (the assembly PLC controls both stackers) emits all their signals,
 and the template watched ST-01's tension on ST-02. A template now watches, of several, the signal whose
-name contains the machine's asset.
+name contains the machine's asset. Since #540 a machine on a shared PLC has no signal whose name
+contains only another machine's asset, so the dry room DR-01 no longer borrows the dehumidifier DH-01's
+wheel pressure (`dh01.wheel_dp`) from the dry-room PLC: its template finds no signal, though the
+backtest above, which names its tag, still watches it.
 
 ## The process model
 

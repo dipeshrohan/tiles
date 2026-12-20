@@ -6,7 +6,8 @@ imports (most CMMSs take one: SAP PM through LSMW or a mass upload, Maximo throu
 framework); an API connection to SAP PM or Maximo comes once the partner's IT allows one.
 
 A draft names its machine by the MES's asset name: the warning's detector's asset, or the machine
-whose Signal node the component's tag is linked to (coverage.asset_of), else the signal's own asset.
+whose Signal node the component's tag is linked to (coverage.asset_of; of several on a shared PLC,
+coverage.owner), else the signal's own asset.
 Someone other than its drafter approves it, admins included, as change requests are reviewed, so
 two people see every work order. One open work order per warning: a second draft from it names the first.
 
@@ -222,9 +223,10 @@ def machine_asset(conn: Conn, site_id: uuid.UUID, signal_id: uuid.UUID) -> str |
     if signal["node_id"]:
         graph = ontology_store.load_head(conn, site_id)
         index = coverage.Index(graph)
-        machine = next(
-            (m for m in coverage.machines_under(index, None) if signal["node_id"] in coverage.signal_nodes(index, m)),
-            None,
+        machine = coverage.owner(
+            graph,
+            [m for m in coverage.machines_under(index, None) if signal["node_id"] in coverage.signal_nodes(index, m)],
+            signal["asset"],
         )
         if machine and (found := fit_asset(coverage.asset_of(graph, machine))):
             return found

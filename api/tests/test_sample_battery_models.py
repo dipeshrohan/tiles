@@ -43,7 +43,8 @@ TEMPLATES = {
     "welding-horn": ("not judged", 1),
     "calender-bearing": ("not judged", 1),
     "dosing-pump": ("not judged", 1),
-    "desiccant-wheel": ("not judged", 1),
+    # The wheel's pressure is the dehumidifier DH-01's, not the dry room's, on their shared PLC (#540).
+    "desiccant-wheel": ("not judged", 0),
 }
 
 
