@@ -1,10 +1,13 @@
 """The wear check (T3.13), pure: has a signal's level moved away from its baseline, as a wearing
 tool's does (a welder tip's power climbing before its swap, a spindle's current, a cutter's force)?
 
-The readings are first cut into equal time buckets, each its median. A bucket without readings is
-idle time (a night, a weekend, a stop) and is skipped (#566): the recent window is the last buckets
-that have readings and the baseline the buckets with readings before them, so a plant checked on a
-Monday morning is judged on its last working hours, not on an empty Sunday. The baseline is the
+The readings are first cut into equal time buckets, each its median. Idle stretches are skipped
+(#566, `working_slots`): a run of buckets without readings is idle when it is more than IDLE_FACTOR
+times as long as the signal's usual spacing (the median gap between its buckets with readings), as
+a night, a weekend or a stop is for a signal read every minute; the windows are then counted in the
+buckets left. A plant checked on a Monday morning is judged on its last working hours, not on an
+empty Sunday, while a signal read every 6 hours, whose gaps are its usual spacing, keeps the
+calendar window it always had. Without an idle stretch nothing changes. The baseline is the
 median of the buckets before the recent window; the recent level is the median of the last few
 buckets in it (four by default), so one odd bucket doesn't decide. The change is (recent - baseline) /
 |baseline| (so a fall is negative whatever the baseline's sign). On hourly buckets, for a positive
@@ -23,12 +26,14 @@ import statistics
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Literal
 
 Direction = Literal["up", "down", "either"]
 Verdict = Literal["wearing", "stable", "not_enough_data"]
 
 MIN_BASELINE = 6  # buckets before the recent window
+IDLE_FACTOR = 4  # a gap more than this many times the usual spacing between readings is idle
 
 
 @dataclass(frozen=True)
@@ -51,13 +56,39 @@ class Assessment:
     hours_interval: tuple[float, float | None] | None = None  # earliest, latest (None: maybe never)
 
 
+def working_slots(occupied: Sequence[int], total: int) -> list[int]:
+    """Of the slots (buckets) 0 to `total` - 1, in order, those that aren't idle, given the ones
+    with readings. The usual spacing is the median gap between slots with readings (1 with fewer
+    than two); the empty slots of a gap more than IDLE_FACTOR times it are idle, and so are those
+    after the last reading when `total` is that far from it. Those before the first aren't: what
+    the readings don't reach is left as the calendar has it."""
+    have = sorted(set(occupied))
+    gaps = [b - a for a, b in pairwise(have)]
+    longest = IDLE_FACTOR * (statistics.median(gaps) if gaps else 1)
+    idle: set[int] = set()
+    for a, b in pairwise(have):
+        if b - a > longest:
+            idle.update(range(a + 1, b))
+    if have and total - have[-1] > longest:
+        idle.update(range(have[-1] + 1, total))
+    return [s for s in range(total) if s not in idle]
+
+
 def check(values: Sequence[float | None], window: int = 24, last: int = 4) -> tuple[float, float, float]:
-    """The browser's wearCheck on evenly spaced values (until their end), None for an idle hour,
-    which is skipped: the baseline, the recent level and the change."""
-    working = [v for v in values if v is not None and math.isfinite(v)]
-    end = len(working)
-    recent = working[max(0, end - window) : end]
-    base = statistics.median(working[: max(1, end - window)])
+    """The browser's wearCheck on evenly spaced values (until their end), None for an hour without
+    a reading, idle stretches skipped (working_slots): the baseline, the recent level and the change."""
+
+    def reading(v: float | None) -> bool:
+        return v is not None and math.isfinite(v)
+
+    kept = working_slots([i for i, v in enumerate(values) if reading(v)], len(values))
+    end = len(kept)
+
+    def of(slots: Sequence[int]) -> list[float]:
+        return [v for s in slots if (v := values[s]) is not None and math.isfinite(v)]
+
+    recent = of(kept[max(0, end - window) : end])
+    base = statistics.median(of(kept[: max(1, end - window)]))
     level = statistics.median(recent[-last:])
     return base, level, (level - base) / base
 

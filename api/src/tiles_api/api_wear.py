@@ -130,9 +130,10 @@ def explain(a: wear.Assessment, unit: str | None, limit: float | None, body: Wea
 @router.post("/sites/{site_id}/signals/{signal_id}/wear-check", response_model=WearOut)
 def wear_check(ctx: Ctx, signal_id: uuid.UUID, body: WearIn) -> dict[str, Any]:
     """Has the signal's level moved from its baseline (a wearing tool's), how fast, and when does
-    it reach `limit`? The recent window is the last `recent_hours` of buckets with readings before
-    `end` and the baseline the `baseline_hours` of them before it: buckets without readings (idle
-    time) are skipped, looking back at most three times the two together."""
+    it reach `limit`? The recent window is the last `recent_hours` before `end` and the baseline
+    the `baseline_hours` before it, counted without the signal's idle stretches (wear.working_slots:
+    a run without readings much longer than its usual spacing), looking back at most three times
+    the two together."""
     return run_check(ctx, signal_id, body)
 
 
@@ -151,11 +152,15 @@ def run_check(
     found = ctx.conn.execute(
         BUCKETS, {"width": body.bucket_minutes * 60, "start": since, "end": end, "id": signal_id}
     ).fetchall()
-    rows = found[-(n_recent + n_base) :]  # the last buckets with readings; idle ones aren't there
-    recent_rows = rows[-n_recent:]
-    # Each window starts at its first bucket, earlier than without idle time; never later.
-    recent_from: datetime = min([*(r["at"] for r in recent_rows[:1]), end - n_recent * width])
-    start: datetime = min([*(r["at"] for r in rows[: len(rows) - len(recent_rows)][:1]), recent_from - n_base * width])
+    total = LOOKBACK * (n_recent + n_base)
+    by_slot = {round((r["at"] - since) / width): r for r in found}
+    kept = wear.working_slots(list(by_slot), total)[-(n_recent + n_base) :]  # idle stretches left out
+    recent_slots = set(kept[-n_recent:])
+    rows = [by_slot[s] for s in kept if s in by_slot]
+    recent_rows = [by_slot[s] for s in kept if s in by_slot and s in recent_slots]
+    # Each window starts at its first slot: earlier than the calendar's after an idle stretch.
+    recent_from: datetime = since + kept[-n_recent:][0] * width if kept else end - n_recent * width
+    start: datetime = since + kept[0] * width if len(kept) > n_recent else recent_from - n_base * width
 
     def hours(at: datetime) -> float:
         return (at - start).total_seconds() / 3600

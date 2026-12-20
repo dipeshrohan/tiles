@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { wearCheck } from '../js/lib/analysis.ts';
 import { generateWeldPower } from '../js/lib/data.ts';
+import { median } from '../js/lib/stats.ts';
 
 const file = new URL('./fixtures/wear-check.json', import.meta.url);
 
@@ -28,7 +29,29 @@ function cases() {
       series.map((s) => s.cathode),
       keep,
     ),
+    sparse: sparseCase(keep),
   };
+}
+
+// The calendar window, as the check was before #566: the last 24 hours and every hour before.
+function calendar(hours) {
+  const finite = (xs) => xs.filter((v) => v !== null);
+  const base = median(finite(hours.slice(0, hours.length - 24)));
+  const last = median(finite(hours.slice(-24)).slice(-4));
+  return { baseline: base, last, change: (last - base) / base };
+}
+
+// A signal read every 6 hours over 4 days, rising on the last: its gaps are its usual spacing,
+// not idle time, so it keeps the calendar window (the last day's 4 readings), as before #566.
+function sparseCase(keep) {
+  const hours = Array.from({ length: 96 }, (_, h) =>
+    h % 6 ? null : h >= 72 ? 100 + (h - 66) / 2 : 100 + (h % 12) / 6,
+  );
+  const result = wearCheck(
+    hours.map((v) => ({ level: v ?? Number.NaN })),
+    'level',
+  );
+  return { hours, result: keep(result) };
 }
 
 // #566: the cathode's 72 working hours on a calendar, two shifts a day (16 hours on, 8 idle) and
@@ -64,6 +87,8 @@ test('the wear-check fixture matches this model', () => {
   const fresh = cases();
   if (process.env.UPDATE_FIXTURES) writeFileSync(file, JSON.stringify(fresh));
   assertClose(fresh, JSON.parse(readFileSync(file, 'utf8')));
+  // A 6-hourly signal keeps the calendar window: the same answer as before #566.
+  assertClose(fresh.sparse.result, calendar(fresh.sparse.hours));
   // Idle hours change nothing: the same answer as the working hours alone.
   assert.deepEqual(fresh.idle.result, fresh.results.cathode);
   assert.ok(fresh.idle.hours.at(-1) === null && fresh.idle.hours.length > fresh.hours);

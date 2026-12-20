@@ -3,7 +3,7 @@ signal over HTTP, with its trend and the time to a limit."""
 
 import json
 import random
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +41,66 @@ def test_idle_hours_are_skipped_as_the_browser_skips_them() -> None:
     for got, key in ((baseline, "baseline"), (last, "last"), (change, "change")):
         assert close(got, idle["result"][key]), key
         assert close(got, FIXTURE["results"]["cathode"][key]), key  # the same hours without the idle ones
+
+
+def test_a_signal_read_every_6_hours_keeps_the_calendar_window() -> None:
+    # Its gaps are its usual spacing, not idle time: the last day's 4 readings, as before #566.
+    sparse = FIXTURE["sparse"]
+    baseline, last, change = wear.check(sparse["hours"], window=FIXTURE["window_hours"])
+    for got, key in ((baseline, "baseline"), (last, "last"), (change, "change")):
+        assert close(got, sparse["result"][key]), key
+    assert wear.working_slots([0, 6, 12, 18], 24) == list(range(24))  # nothing idle
+    assert wear.working_slots([0, 1, 2, 3, 10], 12) == [0, 1, 2, 3, 10, 11]  # 6 empty hours > 4 x 1
+    assert wear.working_slots([0, 1, 2], 10) == [0, 1, 2]  # idle after the last reading too
+    assert wear.working_slots([], 3) == [0, 1, 2]
+
+
+def send(api: TestClient, site: str, tag: str, readings: list[tuple[datetime, float]]) -> str:  # noqa: F811
+    imp = api.post(f"/sites/{site}/imports", json={"name": "plant.csv"}, headers=ENG).json()
+    samples = [{"signal": tag, "at": at.isoformat(), "value": v} for at, v in readings]
+    res = api.post(f"/sites/{site}/imports/{imp['id']}/samples", json={"samples": samples}, headers=ENG)
+    assert res.status_code == 200, res.text
+    found = api.get(f"/sites/{site}/signals", params={"q": tag}, headers=VIEWER).json()
+    return str(found["signals"][0]["id"])
+
+
+def z(at: datetime) -> str:
+    return at.isoformat().replace("+00:00", "Z")
+
+
+def test_a_6_hourly_signal_over_http_keeps_the_calendar_window(api: TestClient, site: str) -> None:  # noqa: F811
+    hours = FIXTURE["sparse"]["hours"]
+    sid = send(api, site, "p1.level", [(T0 + i * HOUR, v) for i, v in enumerate(hours) if v is not None])
+    end = T0 + len(hours) * HOUR
+    out = check(api, site, sid, end=end.isoformat()).json()
+    for key in ("baseline", "last", "change"):
+        assert close(out[key], FIXTURE["sparse"]["result"][key]), key
+    assert (out["baseline_buckets"], out["recent_buckets"]) == (12, 4)
+    assert (out["start"], out["recent_from"]) == (z(end - 96 * HOUR), z(end - 24 * HOUR))  # the calendar's
+
+
+def test_the_baseline_is_found_up_to_three_times_the_windows_back(api: TestClient, site: str) -> None:  # noqa: F811
+    # Working hours 8 to 10 days before the last day's, idle in between: in reach (12 days), and
+    # out of it if the lookback were two times the windows (8 days).
+    end = T0 + 400 * HOUR
+    old = [(end - h * HOUR, 100.0) for h in range(250, 200, -1)]
+    new = [(end - h * HOUR, 120.0) for h in range(24, 0, -1)]
+    sid = send(api, site, "p2.force", old + new)
+    out = check(api, site, sid, end=end.isoformat()).json()
+    assert (out["verdict"], out["baseline_buckets"], out["recent_buckets"]) == ("wearing", 50, 24)
+    assert (out["baseline"], out["last"]) == (100, 120)
+
+
+def test_only_the_last_windows_of_working_hours_count(api: TestClient, site: str) -> None:  # noqa: F811
+    # 200 working hours (each reading its hour's number), then an idle weekend: the baseline is
+    # the 72 working hours before the last 24, not all 176 before them.
+    end = T0 + 400 * HOUR
+    first = end - 240 * HOUR
+    sid = send(api, site, "p3.force", [(first + i * HOUR, float(i)) for i in range(200)])
+    out = check(api, site, sid, end=end.isoformat()).json()
+    assert (out["baseline_buckets"], out["recent_buckets"]) == (72, 24)
+    assert (out["baseline"], out["last"]) == (139.5, 197.5)  # the medians of hours 104 to 175 and 196 to 199
+    assert (out["start"], out["recent_from"]) == (z(first + 104 * HOUR), z(first + 176 * HOUR))
 
 
 def test_the_check_ending_on_idle_time_judges_the_last_working_hours(
