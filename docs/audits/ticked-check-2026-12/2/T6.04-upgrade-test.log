@@ -1,0 +1,15 @@
+
+== The older version: v1.0.0 (76e5ddf)
+Preparing worktree (detached HEAD b5ae05b)
+its schema: 0045
+wrote: a committed node, an import of 600 readings, a dataset of 10 rows
+
+== Upgrade with this version
+Rev: 0047 (head)
+read back: the node and its commit, all 600 readings, the 10 dataset rows and the import
+
+== Roll back to 0045, and the older version reads it
+read back: the node and its commit, all 600 readings, the 10 dataset rows and the import
+
+== Upgraded from v1.0.0 and rolled back, with the data intact
+exit 0

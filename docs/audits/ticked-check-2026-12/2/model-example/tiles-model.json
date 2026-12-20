@@ -1,0 +1,9 @@
+{
+  "key": "beam-sandbox",
+  "version": "1.0.0",
+  "name": "Beam deflection (sandbox)",
+  "kind": "design",
+  "domain": "structures",
+  "outputs": [{ "name": "deflection", "unit": "mm", "per": "window" }],
+  "params": [{ "name": "load", "unit": "kN", "default": 2, "min": 0, "max": 10 }]
+}

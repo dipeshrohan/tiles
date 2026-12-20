@@ -1,0 +1,34 @@
+tools: propose_ontology_change, site_overview, find_signals, graph_query, ontology_health, time_series, wear_check, virtual_sensors, events, root_cause, search_documents, correlate
+
+## graph_query {'node': 'DC-01'}
+ERR ToolError: No node 'DC-01'; close: Cell DC-01, DC-01 biscuit length, DC-01 cavity fill time, DC-01 cavity vacuum at the shot (absolute), DC-01 cycle time
+
+## ontology_health {}
+{"score": 100, "counts": {"nodes": 207, "edges": 287}, "issues_total": 2, "issues": [{"level": "warn", "kind": "orphan", "ref": "cp-02", "text": "Machine \"Air compressor CP-02 (spare)\" has no relationships"}, {"level": "info", "kind": "missing-prop", "ref": "sc-01", "text": "Machine \"Scrap conveyor SC-01\" is missing \"vendor\""}]}
+
+## time_series {'tag': 'dc01-die-cooling.blockage', 'from': '2026-12-01T00:00:00Z', 'to': '2026-12-13T00:00:00Z', 'points': 6}
+{"tag": "dc01-die-cooling.blockage", "unit": null, "from": "2026-12-01 00:00:00+00:00", "to": "2026-12-13 00:00:00+00:00", "readings": 211, "summary": {"min": -0.0035714285714285032, "max": 0.513095238095238, "mean": 0.021242383209207856, "first": 0.015476190476190472, "last": 0.01992063492063493}, "bucket_s": 103680.0, "points": [["2026-12-01 00:00:00+00:00", 0.015476190476190472, 0.002380952380952428, 0.03333333333
+
+## wear_check {'tag': 'dc01-die-cooling.blockage', 'direction': 'up'}
+{"tag": "dc01-die-cooling.blockage", "unit": null, "start": "2026-12-09 21:55:00.000001+00:00", "recent_from": "2026-12-12 21:55:00.000001+00:00", "end": "2026-12-13 21:55:00.000001+00:00", "verdict": "not_enough_data", "baseline": null, "last": null, "change": null, "slope_per_day": null, "hours_to_limit": null, "hours_to_limit_earliest": null, "hours_to_limit_latest": null, "baseline_buckets": 59, "recent_buckets":
+
+## virtual_sensors {}
+{"virtual_sensors": [{"name": "dc01-accumulator-charge", "model": "Shot accumulator charge", "model_key": "accumulator-charge", "version": "1.0.0", "inputs": {"buildup": {"tag": "dc01.pressure_buildup_time", "unit": "ms", "last_value": "90", "last_at": "2026-12-15 12:00:00+00:00"}, "pressure": {"tag": "dc01.accumulator_pressure", "unit": "bar", "last_value": "172", "last_at": "2026-12-15 12:00:00+00:00"}}, "params": 
+
+## events {'kind': 'downtime', 'limit': 3}
+ERR ToolError: kind must be "warnings" or "events"
+
+## root_cause {'machine': 'DC-01'}
+{"machine": "dc-01", "label": "DC-01 die-casting machine", "asset": "DC-01", "stop": {"at": "2026-12-13 20:00:00+00:00", "tag": "mes.dc01.downtime", "code": "DT-HYD", "planned": false}, "looked_from": "2026-12-13 08:00:00+00:00", "looked_to": "2026-12-13 20:00:00+00:00", "leads": [{"kind": "warning", "what": "Warning from dc01-accumulator-charge on dc01-accumulator-charge.sag", "started_at": "2026-12-10 08:59:33.1450
+
+## search_documents {'query': 'lubrication'}
+{"query": "lubrication", "matches": [{"document": "SOP-DC-04: Plunger tip and shot sleeve: inspection and change", "number": 26, "page": 1, "text": "change takes 35 to 55 minutes and is booked as PL-TIP. Lubricate the tip every shift.\n\n## Watching the tip between changes\n\nThe shot cylinder pressure in the slow phase"}]}
+
+## correlate {'dataset': 'X-ray results DC-01 2026-03', 'outcome': 'result', 'ng_values': ['NG'], 'variables': ['die_temp_fixed', 'hydrogen']}
+{"dataset": "X-ray results DC-01 2026-03", "rows": 17670, "ng": 382, "ok": 17288, "explanations": ["failed batches ran die_temp_fixed lower (189.2 vs 228.2 in good ones; d = -4.71, 95% CI -4.82 to -4.60)."], "findings": [{"segment": "all", "variable": "die_temp_fixed", "ng_mean": 189.19214659685886, "ok_mean": 228.23667862100896, "ng_count": 382, "ok_count": 17288, "effect": -4.711998208419222, "ci_low": -4.824656263
+
+## propose_ontology_change {'message': 'audit: add a test node', 'ops': [{'op': 'add_node', 'node': {'id': 'audit-node-1', 'type': 'Machine', 'label': 'Audit test machine'}}]}
+ERR ToolError: 0: Unable to extract tag using discriminator 'kind'
+
+## propose_ontology_change {'message': 'audit: add a test node', 'ops': [{'kind': 'addNode', 'node': {'id': 'audit-node-1', 'type': 'Machine', 'label': 'Audit test machine'}}]}
+{"change_request": 1, "status": "open", "changes": {"nodes": 1, "edges": 0, "props": 0}, "committed": false, "next": "Another engineer of the site must approve it on the Change reviews page; until then nothing changes."}

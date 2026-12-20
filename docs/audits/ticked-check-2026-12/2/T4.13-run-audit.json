@@ -1,0 +1,218 @@
+{
+  "format": "tiles-design-audit/1",
+  "exported_at": "2026-12-20T07:03:10.628283+00:00",
+  "exported_by": {
+    "name": "Demo User",
+    "email": "demo@example.com"
+  },
+  "organisation": "Demo Manufacturing",
+  "site": {
+    "id": "e8f5fc6e-b860-4fb4-9960-4973c6129efe",
+    "name": "Aldermoor Castings, Kesselbach"
+  },
+  "project": {
+    "id": "1144ba16-32b1-45fe-a760-78945dd28d7e",
+    "name": "Audit cell project"
+  },
+  "run": 3,
+  "lineage": [
+    3,
+    2,
+    1
+  ],
+  "complete": true,
+  "runs": [
+    {
+      "number": 3,
+      "model": "cell-swelling",
+      "version": "2.0.0",
+      "model_name": "Cell swelling force",
+      "params": {
+        "soc": 80.0,
+        "cycles": 300.0,
+        "preload": 2.0,
+        "thickness": 95.0,
+        "temperature": 25.0
+      },
+      "output": {
+        "force": 4.503102863405995
+      },
+      "units": {
+        "soc": "%",
+        "temperature": "°C",
+        "preload": "kN",
+        "cycles": "",
+        "thickness": "µm",
+        "force": "kN"
+      },
+      "parent": 2,
+      "restored_from": 1,
+      "project": "1144ba16-32b1-45fe-a760-78945dd28d7e",
+      "note": "Restored run 1",
+      "author": {
+        "name": "Demo User",
+        "email": "demo@example.com"
+      },
+      "created_at": "2026-12-20T07:03:05.923225+00:00",
+      "changes": [
+        {
+          "key": "soc",
+          "before": 100.0,
+          "after": 80.0
+        },
+        {
+          "key": "temperature",
+          "before": 40.0,
+          "after": 25.0
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "model": "cell-swelling",
+      "version": "2.0.0",
+      "model_name": "Cell swelling force",
+      "params": {
+        "soc": 100.0,
+        "cycles": 300.0,
+        "preload": 2.0,
+        "thickness": 95.0,
+        "temperature": 40.0
+      },
+      "output": {
+        "force": 5.187435478819074
+      },
+      "units": {
+        "soc": "%",
+        "temperature": "°C",
+        "preload": "kN",
+        "cycles": "",
+        "thickness": "µm",
+        "force": "kN"
+      },
+      "parent": 1,
+      "restored_from": null,
+      "project": "1144ba16-32b1-45fe-a760-78945dd28d7e",
+      "note": "hot and full",
+      "author": {
+        "name": "Demo User",
+        "email": "demo@example.com"
+      },
+      "created_at": "2026-12-20T07:02:55.921582+00:00",
+      "changes": [
+        {
+          "key": "soc",
+          "before": 80.0,
+          "after": 100.0
+        },
+        {
+          "key": "temperature",
+          "before": 25.0,
+          "after": 40.0
+        }
+      ]
+    },
+    {
+      "number": 1,
+      "model": "cell-swelling",
+      "version": "2.0.0",
+      "model_name": "Cell swelling force",
+      "params": {
+        "soc": 80.0,
+        "cycles": 300.0,
+        "preload": 2.0,
+        "thickness": 95.0,
+        "temperature": 25.0
+      },
+      "output": {
+        "force": 4.503102863405995
+      },
+      "units": {
+        "soc": "%",
+        "temperature": "°C",
+        "preload": "kN",
+        "cycles": "",
+        "thickness": "µm",
+        "force": "kN"
+      },
+      "parent": null,
+      "restored_from": null,
+      "project": "1144ba16-32b1-45fe-a760-78945dd28d7e",
+      "note": "baseline",
+      "author": {
+        "name": "Demo User",
+        "email": "demo@example.com"
+      },
+      "created_at": "2026-12-20T07:02:55.895339+00:00",
+      "changes": []
+    }
+  ],
+  "models": [
+    {
+      "key": "cell-swelling",
+      "version": "2.0.0",
+      "name": "Cell swelling force",
+      "kind": "design",
+      "domain": "Electrochemical · Mechanical",
+      "spec": {
+        "inputs": [],
+        "params": [
+          {
+            "max": 100,
+            "min": 0,
+            "name": "soc",
+            "unit": "%",
+            "default": 80,
+            "description": "State of charge"
+          },
+          {
+            "max": 60,
+            "min": -10,
+            "name": "temperature",
+            "unit": "°C",
+            "default": 25,
+            "description": "Temperature"
+          },
+          {
+            "max": 6,
+            "min": 0.5,
+            "name": "preload",
+            "unit": "kN",
+            "default": 2,
+            "description": "Stack preload"
+          },
+          {
+            "max": 2000,
+            "min": 0,
+            "name": "cycles",
+            "unit": "",
+            "default": 300,
+            "description": "Cycle count"
+          },
+          {
+            "max": 140,
+            "min": 60,
+            "name": "thickness",
+            "unit": "µm",
+            "default": 95,
+            "description": "Anode thickness"
+          }
+        ],
+        "outputs": [
+          {
+            "per": "window",
+            "name": "force",
+            "unit": "kN",
+            "description": "Swelling force"
+          }
+        ],
+        "description": "Graphite expansion with state of charge, SEI growth with the square root of cycles, and a stiffening preload term."
+      }
+    }
+  ],
+  "digest": {
+    "algorithm": "sha256",
+    "of": "the record without its digest",
+    "value": "d5ab1712481dcec6a110043ff1a5f127c73abae5e29b89564fe013a5ef4b8d28"
+  }
+}

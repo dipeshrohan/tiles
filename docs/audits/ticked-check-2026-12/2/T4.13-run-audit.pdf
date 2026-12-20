@@ -1,0 +1,75 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 2965 >>
+stream
+BT
+/F2 16.0 Tf 1 0 0 1 56 764.0 Tm (Design run audit: run 3) Tj
+/F1 9.5 Tf 1 0 0 1 56 751.0 Tm (Demo Manufacturing ∑ Aldermoor Castings, Kesselbach ∑ project Audit cell project) Tj
+/F1 9.5 Tf 1 0 0 1 56 738.0 Tm (Exported 2026-12-20 07:03 UTC by Demo User \(demo@example.com\)) Tj
+/F1 9.5 Tf 1 0 0 1 56 725.0 Tm (Lineage, the exported run first: #3 <- #2 <- #1) Tj
+/F1 9.5 Tf 1 0 0 1 56 712.0 Tm (SHA-256 of the JSON record without its digest \(keys sorted, no spaces\):) Tj
+/F3 8.5 Tf 1 0 0 1 56 700.0 Tm (abad72c39c242c26ed93eaeb60d5c24adc442f585802dbfb38378174f993d094) Tj
+/F2 12.0 Tf 1 0 0 1 56 676.5 Tm (Run 3 ∑ Cell swelling force 2.0.0 ∑ 2026-12-20 07:03 UTC) Tj
+/F1 9.5 Tf 1 0 0 1 56 663.5 Tm (By Demo User \(demo@example.com\): Restored run 1) Tj
+/F1 9.5 Tf 1 0 0 1 56 650.5 Tm (After run 2; restores run 1) Tj
+/F1 9.5 Tf 1 0 0 1 56 637.5 Tm (Output: force = 4.5031 kN) Tj
+/F1 9.5 Tf 1 0 0 1 56 624.5 Tm (Parameters: soc = 80 %, cycles = 300, preload = 2 kN, thickness = 95 µm, temperature = 25 ∞C) Tj
+/F1 9.5 Tf 1 0 0 1 56 611.5 Tm (Changed from its parent: soc 100 -> 80; temperature 40 -> 25) Tj
+/F2 12.0 Tf 1 0 0 1 56 588.0 Tm (Run 2 ∑ Cell swelling force 2.0.0 ∑ 2026-12-20 07:02 UTC) Tj
+/F1 9.5 Tf 1 0 0 1 56 575.0 Tm (By Demo User \(demo@example.com\): hot and full) Tj
+/F1 9.5 Tf 1 0 0 1 56 562.0 Tm (After run 1) Tj
+/F1 9.5 Tf 1 0 0 1 56 549.0 Tm (Output: force = 5.18744 kN) Tj
+/F1 9.5 Tf 1 0 0 1 56 536.0 Tm (Parameters: soc = 100 %, cycles = 300, preload = 2 kN, thickness = 95 µm, temperature = 40 ∞C) Tj
+/F1 9.5 Tf 1 0 0 1 56 523.0 Tm (Changed from its parent: soc 80 -> 100; temperature 25 -> 40) Tj
+/F2 12.0 Tf 1 0 0 1 56 499.5 Tm (Run 1 ∑ Cell swelling force 2.0.0 ∑ 2026-12-20 07:02 UTC) Tj
+/F1 9.5 Tf 1 0 0 1 56 486.5 Tm (By Demo User \(demo@example.com\): baseline) Tj
+/F1 9.5 Tf 1 0 0 1 56 473.5 Tm (The first run) Tj
+/F1 9.5 Tf 1 0 0 1 56 460.5 Tm (Output: force = 4.5031 kN) Tj
+/F1 9.5 Tf 1 0 0 1 56 447.5 Tm (Parameters: soc = 80 %, cycles = 300, preload = 2 kN, thickness = 95 µm, temperature = 25 ∞C) Tj
+/F2 12.0 Tf 1 0 0 1 56 424.0 Tm (Model versions) Tj
+/F1 9.5 Tf 1 0 0 1 56 411.0 Tm (Cell swelling force \(cell-swelling\) 2.0.0 ∑ Electrochemical ∑ Mechanical) Tj
+/F1 9.5 Tf 1 0 0 1 56 398.0 Tm (Graphite expansion with state of charge, SEI growth with the square root of cycles, and a stiffening) Tj
+/F1 9.5 Tf 1 0 0 1 56 385.0 Tm (preload term.) Tj
+/F3 8.5 Tf 1 0 0 1 56 373.0 Tm (soc: State of charge \(%; default 80, 0 to 100\)) Tj
+/F3 8.5 Tf 1 0 0 1 56 361.0 Tm (temperature: Temperature \(∞C; default 25, -10 to 60\)) Tj
+/F3 8.5 Tf 1 0 0 1 56 349.0 Tm (preload: Stack preload \(kN; default 2, 0.5 to 6\)) Tj
+/F3 8.5 Tf 1 0 0 1 56 337.0 Tm (cycles: Cycle count \(; default 300, 0 to 2000\)) Tj
+/F3 8.5 Tf 1 0 0 1 56 325.0 Tm (thickness: Anode thickness \(µm; default 95, 60 to 140\)) Tj
+/F1 7.5 Tf 1 0 0 1 56 36 Tm (Tiles design audit ∑ Aldermoor Castings, Kesselbach ∑ run 3 ∑ sha256 abad72c39c242c26 ∑ page 1 of 1) Tj
+ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000415 00000 n 
+0000000561 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+3578
+%%EOF

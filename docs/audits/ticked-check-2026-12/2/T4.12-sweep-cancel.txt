@@ -1,0 +1,4 @@
+{"status":"running","done":0,"total":30}
+{"status":"running","done":0,"total":30}
+{"status":"running","done":0,"total":30}
+{"status":"cancelled","done":6,"total":30}

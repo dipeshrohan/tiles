@@ -1,0 +1,24 @@
+
+== A server that archives its WAL (timescale/timescaledb:2.30.2-pg17)
+
+== Tiles' schema and the demo site
+Demo site: 5e512c16-f940-41e7-a04a-4c0eb86d0032
+
+== Base backup
+took 1s
+
+== More readings after the backup: the good state
+recover to 2026-12-20 06:40:11.290301+00
+
+== The mistake, then the server is lost
+
+== Restore: the base backup, then the archive up to 2026-12-20 06:40:11.290301+00
+took 2s
+
+== Checks
+readings: 5000 from before the backup, 3000 from after it (5000 and 3000 written)
+Rev: 0047 (head)
+the API's role reads all 8000 readings of the site
+
+== Restored to 2026-12-20 06:40:11.290301+00 in 2s: every reading of the good state is back, the mistake isn't
+exit 0
