@@ -230,7 +230,8 @@ def test_a_shared_plcs_signals_are_credited_to_their_own_machine_everywhere(
     for tag, change in (
         ("dc01.speed", {"node_id": "speed"}),
         ("hf01.power", {"node_id": "power", "wear_limit": 200, "wear_direction": "up"}),
-        ("cell.air", {"node_id": "cell"}),
+        # Its label names none of the cell's machines: its catalogue asset says whose it is.
+        ("cell.air", {"node_id": "cell", "asset": "VU-01", "wear_limit": 200, "wear_direction": "up"}),
     ):
         res = api.patch(f"/sites/{site}/signals/{signal_id(api, site, tag)}", json=change, headers=ENG)
         assert res.status_code == 200, res.text
@@ -253,13 +254,15 @@ def test_a_shared_plcs_signals_are_credited_to_their_own_machine_everywhere(
     assert [(m["machine"], m["result"]) for m in res.json()["machines"]] == [("dc", "no_signal")]  # not HF-01's
 
     life = api.get(f"/sites/{site}/remaining-life", params={"place": "line"}, headers=VIEWER).json()
-    assert [(c["tag"], c["machine"], c["machine_label"]) for c in life["components"]] == [
-        ("hf01.power", "hf", "Holding furnace HF-01")
+    assert sorted((c["tag"], c["machine"], c["machine_label"]) for c in life["components"]) == [
+        ("cell.air", "vu", "Vacuum unit VU-01"),  # not DC-01, the first machine that has it
+        ("hf01.power", "hf", "Holding furnace HF-01"),
     ]
-    order = api.post(
-        f"/sites/{site}/work-orders",
-        json={"source": "remaining_life", "signal_id": signal_id(api, site, "hf01.power"), "title": "Heater"},
-        headers=ENG,
-    )
-    assert order.status_code == 201, order.text
-    assert order.json()["asset"] == "HF-01"
+    for tag, asset in (("hf01.power", "HF-01"), ("cell.air", "VU-01")):
+        order = api.post(
+            f"/sites/{site}/work-orders",
+            json={"source": "remaining_life", "signal_id": signal_id(api, site, tag), "title": "Replace it"},
+            headers=ENG,
+        )
+        assert order.status_code == 201, order.text
+        assert order.json()["asset"] == asset
