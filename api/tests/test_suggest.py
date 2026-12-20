@@ -309,3 +309,37 @@ def test_codes_in_a_name() -> None:
     assert code_key("BR-01") == code_key("br01") == "br1"
     assert equipment_keys("line2/press1.temp") == {"line2", "press1", "line2press1"}
     assert equipment_keys("lab.peel") == set()
+
+
+def test_numbers_outside_the_equipment_part_name_no_machine() -> None:
+    # Labels with no code: only the tag's equipment part may say which cell ('1st' is not cell 1).
+    g = small(
+        [
+            ("c1", "Machine", "Cell 1 caster", {}),
+            ("c2", "Machine", "Cell 2 caster", {}),
+            ("pa", "PLC", "PLC A", {}),
+            ("pb", "PLC", "PLC B", {}),
+        ],
+        [("c1", "pa"), ("c2", "pb")],
+    )
+    assert ask(g, "caster.speed_1st")[:2] == ("create", [])
+    assert ask(g, "caster2.speed_1st")[:2] == ("create", ["pb"])
+
+
+def test_words_of_the_equipment_part_rank_first() -> None:
+    # Both name two of the tag's words, but only Press 1 names the equipment part ('shot' is the quantity's).
+    g = small(
+        [
+            ("p", "Machine", "Press 1", {}),
+            ("s", "Machine", "Shot blast 1", {}),
+            ("pa", "PLC", "PLC A", {}),
+            ("pb", "PLC", "PLC B", {}),
+        ],
+        [("p", "pa"), ("s", "pb")],
+    )
+    assert ask(g, "press1.shot_count")[:2] == ("create", ["pa"])
+
+
+def test_a_code_starts_a_word() -> None:
+    assert codes("Tank 5BR-01") == []  # not 'BR-01' from the middle of '5BR-01'
+    assert codes("Tank (BR-01)") == ["BR-01"]
