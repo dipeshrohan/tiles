@@ -116,7 +116,12 @@ neither started); #546 after. Done (2026-12-20): the check of every ticked task 
 reports in `docs/audits/ticked-check-2026-12/`; sessions archived): no placeholders, 16 unticked as
 only partly working (T1.18, T2.11, T4.08, T5.08, T5.14, T7.01, T7.02, T8.03, T8.05, T9.01, T9.02,
 U1.06, U2.04, U2.07, U3.05, U6.05), about 12 that can't be checked here (the copilot without a key,
-a customer's sign-in, Azure). Next (the user, 2026-12-20): the found bugs, #540 then #543 to #545, #546 after. Still to do: tell the
+a customer's sign-in, Azure). Done (2026-12-20): the found bugs: #564 (#540), #568 (#543, #544), #569 (#545, the
+"It's a sensor" button), #573 (#566, the wear check skips idle hours; T9.01 re-ticked) and #576 (#546, failure-mode
+records; no biologics code reaches 5 stops). Coverage 1, Ingest 1 and Docs 1 archived. Opened on the way, not started:
+#565 (the browser's Shopfloor and Plant credit a shared PLC's tags too), #570 (the e2e sign-out test races), #572
+(onboarding takes about 8 s at 10,000 signals), #574 (the Remaining life card's wording). Next: the user's choice.
+Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
