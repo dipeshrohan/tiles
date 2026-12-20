@@ -11,6 +11,10 @@ wrong entry the same day and say so.
   check_: every one of the 147 ticked tasks in TASKS.md run in the demo by sessions that didn't
   build it, each judged works, partly works or placeholder with evidence (a screenshot or real
   output); failures are unticked. All other work stays paused (the user's word of 2026-12-15).
+- **Vite security fix during the pause.** Chosen: _push it_ (#562, vite 8.3.8). Turned down:
+  wait for the pause to end; drop it.
+- **After the check.** Chosen: _fix found bugs_: the pause ends for #540 (Coverage 1) and #543 to
+  #545 (Ingest 1), then #546. Turned down: finish the 16 unticked tasks first; stay paused.
 
 ## 2026-12-12
 
