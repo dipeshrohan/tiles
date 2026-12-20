@@ -5,6 +5,7 @@ can be left and picked up again."""
 
 import uuid
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -21,6 +22,7 @@ from tiles_api.auth import Principal
 from tiles_api.errors import Problem
 from tiles_api.identity import ensure_org, ensure_user
 from tiles_api.store import Conn, DbConn, one, scope_to_site
+from tiles_api.suggest import Suggester, reads_as_event, to_map
 
 router = APIRouter(tags=["sites"])
 
@@ -143,6 +145,23 @@ class Step(BaseModel):
     detail: str
 
 
+class EventLike(BaseModel):
+    """A tag that reads as an event stream and waits for its kind (or to be marked as a sensor)."""
+
+    id: str
+    tag: str
+
+
+class LeftTag(BaseModel):
+    """A tag of readings not mapped yet, and what can be done with it."""
+
+    tag: str
+    last_at: datetime | None  # its latest reading
+    stopped: bool  # no reading in the STOPPED days before the site's latest: renamed, or no longer sent
+    suggestion: Literal["link", "create"]  # what the suggestion queue offers for it
+    node_label: str  # the node it offers to link, or the one to create
+
+
 class Onboarding(BaseModel):
     steps: list[Step]
     next: StepKey | None  # the first step not done; null once the site is set up
@@ -152,6 +171,9 @@ class Onboarding(BaseModel):
     tags: int  # the site's tags that are readings (not a model's derived signals, nor event streams)
     mapped: int  # of those, linked to a Signal node
     event_streams: int  # the site's tags that are event streams (downtime, scrap codes): not to map
+    event_like: int  # tags that read as event streams (`mes.dc01.downtime`) whose kind isn't set: not to map
+    event_like_signals: list[EventLike]  # the first EVENT_LIKE of them, each to set a kind for or mark as a sensor
+    left: list[LeftTag]  # the first LEFT tags of readings not mapped yet, in tag order
     dashboard: dict[str, str] | None  # the machine to open first: {id, label}
 
 
@@ -193,6 +215,11 @@ def machine_of(graph: o.Graph, node_id: str, index: Into | None = None) -> str |
     return None
 
 
+LEFT = 20  # tags left to map listed by the mapping step
+EVENT_LIKE = 20  # tags that read as event streams listed by it
+STOPPED = timedelta(days=7)
+
+
 def plural(n: int, word: str) -> str:
     return f"{n} {word}{'' if n == 1 else 's'}"
 
@@ -217,15 +244,32 @@ def onboarding(ctx: Ctx) -> Onboarding:
         )
     ]
     # The tags to map are the readings: event streams (downtime, scrap codes) have no Signal node to
-    # link (review H-08), so the step is done once every reading is mapped.
-    tags = one(
-        conn.execute(
-            "SELECT count(*) FILTER (WHERE event_kind IS NULL) AS n,"
-            " count(node_id) FILTER (WHERE event_kind IS NULL) AS mapped, count(*) AS arrived FROM signals"
-            " WHERE site_id = %s AND source NOT LIKE 'model:%%'",
-            [ctx.site_id],
-        ).fetchone()
-    )
+    # link (review H-08), nor do a model's derived signals, so the step is done once every reading is
+    # mapped. A tag that reads as an event stream waits for its kind rather than counting (as the
+    # suggestion queue leaves it out: `to_map`).
+    rows = conn.execute(
+        "SELECT g.id::text AS id, g.tag, g.unit, g.node_id, g.event_kind, g.source, g.sensor, l.at AS last_at"
+        " FROM signals g"
+        " LEFT JOIN LATERAL (SELECT at FROM site_samples s WHERE s.signal_id = g.id ORDER BY at DESC LIMIT 1) l"
+        " ON true WHERE g.site_id = %s AND g.source NOT LIKE 'model:%%' ORDER BY g.tag",
+        [ctx.site_id],
+    ).fetchall()
+    readings = [r for r in rows if to_map(r)]
+    event_like = [EventLike(id=r["id"], tag=r["tag"]) for r in rows if reads_as_event(r)]
+    unmapped = [r for r in readings if r["node_id"] is None]
+    latest = max((r["last_at"] for r in rows if r["last_at"] is not None), default=None)
+    offered = {s.signal_id: s for s in Suggester(head, rows).all(unmapped[:LEFT])}
+    left = [
+        LeftTag(
+            tag=r["tag"],
+            last_at=r["last_at"],
+            stopped=latest is not None and (r["last_at"] is None or latest - r["last_at"] > STOPPED),
+            suggestion=offered[r["id"]].kind,
+            node_label=offered[r["id"]].node_label,
+        )
+        for r in unmapped[:LEFT]
+    ]
+    tags = {"n": len(readings), "mapped": len(readings) - len(unmapped), "arrived": len(rows)}
     # The machine with the most mapped signals: its page on Plant is the first dashboard.
     counts: dict[str, int] = {}
     index = edges_into(head)
@@ -256,6 +300,11 @@ def onboarding(ctx: Ctx) -> Onboarding:
             key="mapping",
             done=n_tags > 0 and mapped == n_tags,
             detail=f"{mapped} of {plural(n_tags, 'tag')} mapped"
+            + (
+                f"; {plural(len(event_like), 'tag')} that look like event streams wait for their kind"
+                if event_like
+                else ""
+            )
             if n_tags
             else "Only event streams so far: no tags of readings yet"
             if int(tags["arrived"])
@@ -277,6 +326,9 @@ def onboarding(ctx: Ctx) -> Onboarding:
         agents_seen=seen,
         tags=n_tags,
         mapped=mapped,
-        event_streams=int(tags["arrived"]) - n_tags,
+        event_streams=sum(1 for r in rows if r["event_kind"] is not None),
+        event_like=len(event_like),
+        event_like_signals=event_like[:EVENT_LIKE],
+        left=left,
         dashboard=dashboard,
     )

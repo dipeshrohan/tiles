@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import psycopg
 from test_agents import api, site  # noqa: F401 - api and site are fixtures
 
 from tiles_api import ontology as o
@@ -14,8 +15,11 @@ from tiles_api.suggest import (
     codes,
     equipment_keys,
     humanize,
+    looks_like_event,
     prefix,
     quantity,
+    reads_as_event,
+    to_map,
     tokens,
 )
 
@@ -209,6 +213,53 @@ def test_the_node_type_word_does_not_count_against_a_match() -> None:
     g["nodes"]["signal-x"] = {"id": "signal-x", "type": "Signal", "label": "Signal oven 3 door", "props": {}}
     s = Suggester(g, [])
     assert s.node_tokens(g["nodes"]["signal-x"]) == {"oven", "3", "door", "x"}
+
+
+def test_an_event_stream_is_not_a_tag_to_map() -> None:
+    assert looks_like_event("mes.cvd01.downtime") and looks_like_event("mes.dc01.scrap")
+    assert looks_like_event("line1/scrap_code") and looks_like_event("press2:stop_reason")
+    assert not looks_like_event("lab.scrap_rate") and not looks_like_event("dc01.downtime_minutes_avg")
+    assert not looks_like_event("press1.temperature")
+    reading = {"tag": "press1.temperature", "event_kind": None, "source": "edge:edge-01"}
+    assert to_map(reading)
+    assert not to_map({**reading, "event_kind": "downtime"})  # its kind set
+    assert not to_map({**reading, "source": "model:wear"})  # a model's derived signal
+    assert not to_map({**reading, "tag": "mes.press1.downtime"})  # reads as one, its kind not set yet
+    # Marked as a sensor, a tag named like an event stream is a reading for good.
+    stop = {**reading, "tag": "dc01.emergency.stop"}
+    assert not to_map(stop) and reads_as_event(stop)
+    assert to_map({**stop, "sensor": True}) and not reads_as_event({**stop, "sensor": True})
+    assert not to_map({**stop, "sensor": True, "event_kind": "downtime"})  # a kind set still makes it an event
+
+
+def test_the_queue_leaves_out_event_streams_and_derived_signals(
+    api: Any,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+) -> None:
+    from test_agents import ENG, VIEWER
+    from test_signals import backfill, by_tag
+
+    def queue() -> dict[str, Any]:
+        res = api.get(f"/sites/{site}/signals/suggestions", headers=VIEWER)
+        assert res.status_code == 200, res.text
+        out: dict[str, Any] = res.json()
+        return out
+
+    before = queue()["unmapped"]
+    # A reading, and two event streams: one whose kind is set, one that only reads as one.
+    backfill(api, site, {"q9.force": [1.0], "mes.q9.downtime": [3.0], "mes.q9.scrap": [2.0]})
+    stream = by_tag(api, site, "mes.q9.scrap")
+    patched = api.patch(f"/sites/{site}/signals/{stream['id']}", json={"event_kind": "scrap"}, headers=ENG)
+    assert patched.status_code == 200, patched.text
+    # A model binding's derived signal.
+    with psycopg.connect(database_url) as conn:
+        conn.execute("INSERT INTO signals (site_id, tag, source) VALUES (%s, 'q9-wear.median', 'model:wear')", [site])
+    body = queue()
+    tags = {s["tag"] for s in body["suggestions"]}
+    assert "q9.force" in tags
+    assert not tags & {"mes.q9.downtime", "mes.q9.scrap", "q9-wear.median"}
+    assert body["unmapped"] == before + 1
 
 
 def small(machines: list[tuple[str, str, str, dict[str, Any]]], controlled_by: list[tuple[str, str]]) -> o.Graph:

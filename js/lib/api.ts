@@ -230,6 +230,15 @@ export interface NewSite {
   timezone: string; // IANA, e.g. Europe/Berlin
 }
 
+// A tag of readings not mapped yet, and what the suggestions offer for it (#545).
+export interface LeftTag {
+  tag: string;
+  last_at: string | null; // its latest reading
+  stopped: boolean; // no reading for a week before the site's latest: renamed, or no longer sent
+  suggestion: 'link' | 'create';
+  node_label: string; // the node to link, or the one to create
+}
+
 // How far a site is set up (T6.06), worked out by the API from the site's data.
 export interface Onboarding {
   steps: { key: 'site' | 'outline' | 'agent' | 'mapping' | 'dashboard'; done: boolean; detail: string }[];
@@ -240,6 +249,9 @@ export interface Onboarding {
   tags: number; // tags of readings
   mapped: number;
   event_streams?: number; // tags that are event streams (downtime, scrap codes): not to map
+  event_like?: number; // tags that read as event streams (mes.dc01.downtime) whose kind isn't set: not to map
+  event_like_signals?: { id: string; tag: string }[]; // the first of them, each to set a kind for or mark as a sensor
+  left?: LeftTag[]; // the first tags of readings not mapped yet, in tag order
   dashboard: { id: string; label: string } | null; // the machine to open first
 }
 
@@ -305,6 +317,7 @@ export interface SignalInfo {
   asset: string | null; // the machine it belongs to, as the MES names it
   wear_limit: number | null; // the level at which the component it measures is worn out (T9.01)
   wear_direction: 'up' | 'down' | null; // which way wear moves it: set with a wear limit
+  sensor?: boolean; // marked as a reading, though its name reads as an event stream (#545)
   created_at: string;
   last_at: string | null;
   last_value: number | string | boolean | null;
@@ -1663,6 +1676,12 @@ export function createApiClient(options: ApiOptions) {
           'PATCH',
           `/sites/${encodeURIComponent(siteId)}/signals/${encodeURIComponent(signalId)}`,
           change,
+        ),
+      // Marks a signal whose name reads as an event stream as a sensor: a reading, mapped like any other (#545).
+      markSensor: (siteId: string, signalId: string) =>
+        request<SignalInfo>(
+          'POST',
+          `/sites/${encodeURIComponent(siteId)}/signals/${encodeURIComponent(signalId)}/sensor`,
         ),
       // Checks the quality of the listed signals (or all) and stores each report (T2.09).
       checkQuality: (siteId: string, signalIds?: string[], hours?: number) =>

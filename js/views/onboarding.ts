@@ -24,6 +24,7 @@ import type { Context, View } from './types.ts';
 import { button, pageHead, skeleton, apiUnreachable, table } from '../lib/ui.ts';
 import { load as loadSaved, save } from '../lib/store.ts';
 import { t, tHtml } from '../lib/i18n.ts';
+import { dateTime } from '../lib/format.ts';
 
 // Setting up a site (T6.06): a wizard from creating the site, through outlining its plant in the
 // ontology and connecting an edge agent, to mapping its tags and opening the first dashboard (a
@@ -252,12 +253,57 @@ function agentStep(ctx: Context, data: Onboarding): string {
     ${waiting}${token}${form}`;
 }
 
-function mappingStep(data: Onboarding): string {
+function mappingStep(data: Onboarding, can: boolean): string {
+  const signalsLink = `<a href="#/signals">${esc(t('onboarding.mapping.signalsPage'))}</a>`;
+  const like = data.event_like_signals ?? [];
+  // Each tag named like an event stream, with "It's a sensor" for one that is a reading (#545).
+  const sensors =
+    can && like.length
+      ? `<p class="small soft">${esc(t('onboarding.mapping.sensorHow'))}</p>
+        <ul class="stack gap-2">${like
+          .map(
+            (s) =>
+              `<li data-key="like-${esc(s.id)}" class="row gap-2 wrap"><code>${esc(s.tag)}</code>${button(t('onboarding.mapping.sensor'), { size: 'sm', attrs: { 'data-sensor': s.id, 'data-sensor-tag': s.tag, 'aria-label': t('onboarding.mapping.sensorNamed', { tag: s.tag }) } })}</li>`,
+          )
+          .join('')}</ul>`
+      : '';
+  const eventLike = data.event_like
+    ? `<p>${tHtml('onboarding.mapping.eventLike', {
+        count: data.event_like,
+        examples: like
+          .slice(0, 5)
+          .map((s) => `<code>${esc(s.tag)}</code>`)
+          .join(', '),
+        signals: signalsLink,
+      })}</p>${sensors}`
+    : '';
   if (!data.tags)
-    return `<p>${tHtml(data.event_streams ? 'onboarding.mapping.eventsOnly' : 'onboarding.mapping.none', { import: `<a href="#/import">${esc(t('onboarding.mapping.importFile'))}</a>`, count: data.event_streams ?? 0 })}</p>`;
+    return `<p>${tHtml(data.event_streams || data.event_like ? 'onboarding.mapping.eventsOnly' : 'onboarding.mapping.none', { import: `<a href="#/import">${esc(t('onboarding.mapping.importFile'))}</a>`, count: (data.event_streams ?? 0) + (data.event_like ?? 0) })}</p>${eventLike}`;
   return `<p>${tHtml('onboarding.mapping.count', { mapped: `<b>${esc(t('onboarding.mapping.of', { mapped: data.mapped, tags: data.tags }))}</b>` })}</p>
+    ${eventLike}
     <p>${tHtml('onboarding.mapping.how', { suggest: `<b>${esc(t('onboarding.suggestMappings'))}</b>` })}</p>
+    ${leftTags(data, signalsLink)}
     <p><a class="btn primary" href="#/signals">${esc(t('onboarding.mapping.go'))}</a></p>`;
+}
+
+// The tags left to map, each with what can be done with it (#545): a tag that stopped sending says so.
+function leftTags(data: Onboarding, signalsLink: string): string {
+  const left = data.left ?? [];
+  if (!left.length) return '';
+  const rows = left
+    .map((l) => {
+      const todo = l.stopped
+        ? t('onboarding.mapping.todo.stopped')
+        : t(l.suggestion === 'link' ? 'onboarding.mapping.todo.link' : 'onboarding.mapping.todo.create', {
+            node: l.node_label,
+          });
+      return `<tr data-key="left-${esc(l.tag)}"><td><a href="#/signals?q=${encodeURIComponent(l.tag)}"><code>${esc(l.tag)}</code></a></td><td>${esc(l.last_at ? dateTime(l.last_at) : t('onboarding.mapping.never'))}</td><td>${esc(todo)}</td></tr>`;
+    })
+    .join('');
+  const more = data.tags - data.mapped - left.length;
+  return `<h3>${esc(t('onboarding.mapping.leftTitle'))}</h3>
+    ${table({ headers: [t('onboarding.col.tag'), t('onboarding.mapping.col.latest'), t('onboarding.mapping.col.todo')], rowsHtml: rows })}
+    ${more > 0 ? `<p class="small soft">${tHtml('onboarding.mapping.more', { count: more, signals: signalsLink })}</p>` : ''}`;
 }
 
 function dashboardStep(data: Onboarding, local: boolean): string {
@@ -311,7 +357,7 @@ const view: View = {
       site: () => (local ? localSiteStep(ctx) : siteStep(ctx)),
       outline: () => outlineStep(ctx, data),
       agent: () => (local ? localAgentStep(ctx) : agentStep(ctx, data)),
-      mapping: () => (local ? localMappingStep(ctx) : mappingStep(data)),
+      mapping: () => (local ? localMappingStep(ctx) : mappingStep(data, canEdit(ctx))),
       dashboard: () => dashboardStep(data, local),
     };
     const index = STEPS.findIndex((s) => s.key === current);
@@ -348,6 +394,18 @@ const view: View = {
       ctx.rerender();
     });
     onAll(root, '[data-onboarding-refresh]', 'click', () => void load(ctx, { withOntology: true }));
+    onAction(root, '[data-sensor]', async (el) => {
+      const site = siteId(ctx);
+      const id = el.dataset.sensor;
+      if (!ctx.api || !site || !id) return;
+      try {
+        await ctx.api.signals.markSensor(site, id);
+      } catch {
+        return; // the client showed why
+      }
+      ctx.toast(t('onboarding.mapping.sensorDone', { tag: el.dataset.sensorTag ?? '' }));
+      await load(ctx);
+    });
 
     // The slug follows the name until it is edited.
     const form = root.querySelector<HTMLFormElement>('#new-site');

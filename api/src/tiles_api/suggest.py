@@ -67,6 +67,35 @@ def prefix(tag: str) -> str:
     return tag[:cut] if cut > 0 else ""
 
 
+# The last part of a tag that names an event stream the MES reports (`mes.dc01.downtime`, `.scrap`): its
+# readings are codes, so it has no Signal node; the catalogue sets its `event_kind`.
+EVENT_WORDS = {"downtime", "stop", "stops", "stoppage", "scrap", "reject", "rejects"}
+EVENT_EXTRA = {"code", "codes", "reason", "reasons", "event", "events"}
+
+
+def looks_like_event(tag: str) -> bool:
+    """Whether a tag reads as an event stream: its last part is an event word, with at most 'code' or 'reason'
+    ('mes.cvd01.downtime', 'line1/scrap_code'), not a reading that mentions one ('lab.scrap_rate')."""
+    cut = max(tag.rfind(c) for c in "./:")
+    words = set(tokens(tag[cut + 1 :]))
+    return bool(words & EVENT_WORDS) and words <= EVENT_WORDS | EVENT_EXTRA
+
+
+def reads_as_event(signal: dict[str, Any]) -> bool:
+    """Whether a signal waits for its kind: its name reads as an event stream, its kind isn't set, and no one
+    has marked it as a sensor (`dc01.emergency.stop` is a reading once marked, whatever its name says)."""
+    return signal["event_kind"] is None and not signal.get("sensor") and looks_like_event(signal["tag"])
+
+
+def to_map(signal: dict[str, Any]) -> bool:
+    """Whether a signal is a tag of readings, to map to a Signal node: not an event stream (its kind set, or
+    a tag that reads as one while its kind isn't set yet and it isn't marked as a sensor) nor a model's
+    derived signal."""
+    return (
+        signal["event_kind"] is None and not str(signal["source"]).startswith("model:") and not reads_as_event(signal)
+    )
+
+
 def equipment(tag: str) -> list[str]:
     """The words of a tag's equipment part ('dc02.shot_speed_1st' → ['dc', '2']), or of the whole tag when it
     has none. A number in the quantity part ('1st', 'zone1', 'h2') is not the machine's."""

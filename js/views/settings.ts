@@ -83,6 +83,7 @@ export function describeAudit(e: AuditEntry): string {
         range_min: 'settings.audit.field.rangeMin',
         range_max: 'settings.audit.field.rangeMax',
         stuck_after_s: 'settings.audit.field.stuckAfter',
+        sensor: 'settings.audit.field.sensor',
       };
       const named = (f: string): string => {
         const key = names[f];
