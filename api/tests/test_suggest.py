@@ -18,6 +18,7 @@ from tiles_api.suggest import (
     looks_like_event,
     prefix,
     quantity,
+    reads_as_event,
     to_map,
     tokens,
 )
@@ -224,6 +225,11 @@ def test_an_event_stream_is_not_a_tag_to_map() -> None:
     assert not to_map({**reading, "event_kind": "downtime"})  # its kind set
     assert not to_map({**reading, "source": "model:wear"})  # a model's derived signal
     assert not to_map({**reading, "tag": "mes.press1.downtime"})  # reads as one, its kind not set yet
+    # Marked as a sensor, a tag named like an event stream is a reading for good.
+    stop = {**reading, "tag": "dc01.emergency.stop"}
+    assert not to_map(stop) and reads_as_event(stop)
+    assert to_map({**stop, "sensor": True}) and not reads_as_event({**stop, "sensor": True})
+    assert not to_map({**stop, "sensor": True, "event_kind": "downtime"})  # a kind set still makes it an event
 
 
 def test_the_queue_leaves_out_event_streams_and_derived_signals(

@@ -5247,6 +5247,8 @@ for (const [lang, say] of [
       create: 'Create a Signal node for it',
       more: '2 more tags are left on the Signals page.',
       eventsOnly: 'Only event streams have arrived so far (1 tag',
+      sensor: 'It’s a sensor',
+      sensorDone: 'dc01.emergency.stop is a sensor',
     },
   ],
   [
@@ -5258,6 +5260,8 @@ for (const [lang, say] of [
       create: 'Einen Signal-Knoten dafür anlegen',
       more: '2 weitere Tags sind auf der Seite Signale noch zuzuordnen.',
       eventsOnly: 'Bisher sind nur Ereignisströme angekommen (1 Tag',
+      sensor: 'Es ist ein Sensor',
+      sensorDone: 'dc01.emergency.stop ist ein Sensor',
     },
   ],
 ]) {
@@ -5303,6 +5307,23 @@ for (const [lang, say] of [
     assert.equal(await page.locator('tr[data-key^="left-"]').count(), 20);
     await page.waitForSelector(`.wizard-panel:has-text("${say.more}")`);
     assert.deepEqual(errors, []);
+
+    // A reading named like an event (an emergency stop's state): "It's a sensor" makes it a tag to map.
+    const third = createFakeApi();
+    third.addSignals([
+      { tag: 'dc01.emergency.stop', source: 'edge:edge-01', readings: at(0) },
+      { tag: 'dc01.force', source: 'edge:edge-01', readings: at(0) },
+    ]);
+    const c = await open(third);
+    await c.page.waitForSelector('tr[data-key="left-dc01.force"]');
+    assert.equal(await c.page.locator('tr[data-key="left-dc01.emergency.stop"]').count(), 0);
+    const mark = c.page.locator('li:has(code:text-is("dc01.emergency.stop")) [data-sensor]');
+    assert.equal((await mark.innerText()).trim(), say.sensor);
+    await mark.click();
+    await c.page.waitForSelector(`#toast:has-text("${say.sensorDone}")`);
+    await c.page.waitForSelector('tr[data-key="left-dc01.emergency.stop"]');
+    assert.equal(await c.page.locator('[data-sensor]').count(), 0); // no longer waiting for its kind
+    assert.deepEqual(c.errors, []);
   });
 }
 

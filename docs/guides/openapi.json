@@ -3232,6 +3232,25 @@
         "title": "EventIn",
         "type": "object"
       },
+      "EventLike": {
+        "description": "A tag that reads as an event stream and waits for its kind (or to be marked as a sensor).",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tag"
+        ],
+        "title": "EventLike",
+        "type": "object"
+      },
       "EventOut": {
         "properties": {
           "at": {
@@ -5884,11 +5903,11 @@
             "title": "Event Like",
             "type": "integer"
           },
-          "event_like_tags": {
+          "event_like_signals": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/EventLike"
             },
-            "title": "Event Like Tags",
+            "title": "Event Like Signals",
             "type": "array"
           },
           "event_streams": {
@@ -5950,7 +5969,7 @@
           "mapped",
           "event_streams",
           "event_like",
-          "event_like_tags",
+          "event_like_signals",
           "left",
           "dashboard"
         ],
@@ -9313,6 +9332,10 @@
             ],
             "title": "Sample Rate Hz"
           },
+          "sensor": {
+            "title": "Sensor",
+            "type": "boolean"
+          },
           "source": {
             "title": "Source",
             "type": "string"
@@ -9386,6 +9409,7 @@
           "asset",
           "wear_limit",
           "wear_direction",
+          "sensor",
           "created_at",
           "last_at",
           "last_value",
@@ -23153,6 +23177,60 @@
           }
         },
         "summary": "Update Signal",
+        "tags": [
+          "signals"
+        ]
+      }
+    },
+    "/sites/{site_id}/signals/{signal_id}/sensor": {
+      "post": {
+        "description": "Marks a signal as a sensor (engineers and admins, #545): a tag whose name reads as an event stream\n(`dc01.emergency.stop`) that is a reading. From then on the suggestions offer it a Signal node and the\nonboarding counts it as a tag to map; it is never treated as an event stream by its name again. Audited\nas a change to the signal; marking it again changes nothing.",
+        "operationId": "mark_sensor_sites__site_id__signals__signal_id__sensor_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "signal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Signal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Signal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Sensor",
         "tags": [
           "signals"
         ]

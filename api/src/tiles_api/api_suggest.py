@@ -42,7 +42,8 @@ def suggestions(ctx: Ctx, limit: Annotated[int, Query(ge=1, le=500)] = 100) -> S
     one, such as `mes.dc01.downtime`) and a model's derived signals have no Signal node to map, as the
     onboarding's mapping step counts them (`to_map`)."""
     rows = ctx.conn.execute(
-        "SELECT id::text AS id, tag, unit, node_id, event_kind, source FROM signals WHERE site_id = %s ORDER BY tag",
+        "SELECT id::text AS id, tag, unit, node_id, event_kind, source, sensor FROM signals"
+        " WHERE site_id = %s ORDER BY tag",
         [ctx.site_id],
     ).fetchall()
     unmapped = [r for r in rows if r["node_id"] is None and to_map(r)]

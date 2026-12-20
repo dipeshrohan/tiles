@@ -163,7 +163,8 @@ def test_onboarding_follows_the_site_from_created_to_its_first_dashboard(
     assert api.post("/agent/samples", json=downtime, headers=agent_auth(token)).status_code == 200
     # Until its kind is set, it reads as one and waits for it (#545): not a tag to map, nor offered a node.
     s = steps(api, site_id)
-    assert (s["tags"], s["event_streams"], s["event_like"], s["event_like_tags"]) == (0, 0, 1, ["p1.downtime"])
+    assert (s["tags"], s["event_streams"], s["event_like"]) == (0, 0, 1)
+    assert [e["tag"] for e in s["event_like_signals"]] == ["p1.downtime"]
     assert s["details"]["mapping"] == "Only event streams so far: no tags of readings yet"
     queue = api.get(f"/sites/{site_id}/signals/suggestions", headers=VIEWER).json()
     assert (queue["unmapped"], queue["suggestions"]) == (0, [])
@@ -242,6 +243,7 @@ def test_a_signal_belongs_to_its_plcs_machine_or_the_machine_containing_it() -> 
 
 def test_a_tag_that_stopped_and_one_waiting_for_its_kind_are_named(
     api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811 - the organisation and its admin exist, run alone too
     database_url: str,
 ) -> None:
     make_org_admin(database_url, "admin@example.com")
@@ -262,9 +264,78 @@ def test_a_tag_that_stopped_and_one_waiting_for_its_kind_are_named(
     ]
     assert api.post("/agent/samples", json={"samples": readings}, headers=agent_auth(token)).status_code == 200
     s = steps(api, site_id)
-    assert (s["tags"], s["event_like"], s["event_like_tags"]) == (3, 2, ["mes.ep01.downtime", "mes.ep01.scrap"])
+    assert (s["tags"], s["event_like"]) == (3, 2)
+    assert [e["tag"] for e in s["event_like_signals"]] == ["mes.ep01.downtime", "mes.ep01.scrap"]
     assert s["details"]["mapping"] == ("0 of 3 tags mapped; 2 tags that look like event streams wait for their kind")
     left = {t["tag"]: t for t in s["left"]}
     assert sorted(left) == ["ep01.current_ripple", "ep01.ripple_pct", "lab.scrap_rate"]
     assert (left["ep01.ripple_pct"]["stopped"], left["ep01.current_ripple"]["stopped"]) == (True, False)
     assert {t["suggestion"] for t in s["left"]} == {"create"}  # no ontology yet: each a new node
+
+
+def test_a_reading_named_like_an_event_is_offered_once_marked_as_a_sensor(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811 - the organisation and its admin exist, run alone too
+    database_url: str,
+) -> None:
+    make_org_admin(database_url, "admin@example.com")
+    try:
+        made = api.post("/sites", json={"name": "Plant 6", "slug": new_slug()}, headers=ADMIN).json()
+    finally:
+        make_org_admin(database_url, "admin@example.com", False)
+    site_id = made["id"]
+    for who in (ENG, VIEWER):
+        api.get(f"/sites/{site_id}/me", headers=who)
+    with psycopg.connect(database_url) as conn:
+        for email, role in (("eng@example.com", "engineer"), ("viewer@example.com", "viewer")):
+            conn.execute(
+                "UPDATE site_members SET role = %s WHERE site_id = %s"
+                " AND user_id = (SELECT id FROM users WHERE email = %s)",
+                [role, site_id, email],
+            )
+    token = api.post(f"/sites/{site_id}/agents", json={"name": "edge-01"}, headers=ADMIN).json()["token"]
+    now = datetime.now(UTC).isoformat()
+    readings = [{"signal": t, "at": now, "value": 0.0} for t in ("dc01.emergency.stop", "dc01.force")]
+    assert api.post("/agent/samples", json={"samples": readings}, headers=agent_auth(token)).status_code == 200
+
+    def queue() -> set[str]:
+        res = api.get(f"/sites/{site_id}/signals/suggestions", headers=VIEWER)
+        assert res.status_code == 200, res.text
+        return {x["tag"] for x in res.json()["suggestions"]}
+
+    # By its name it reads as an event stream: hidden from the queue, waiting for its kind.
+    s = steps(api, site_id)
+    assert (s["tags"], [e["tag"] for e in s["event_like_signals"]]) == (1, ["dc01.emergency.stop"])
+    assert queue() == {"dc01.force"}
+    stop = s["event_like_signals"][0]["id"]
+
+    # Viewers can't say it's a sensor; an engineer can, and it is audited.
+    assert api.post(f"/sites/{site_id}/signals/{stop}/sensor", headers=VIEWER).status_code == 403
+    res = api.post(f"/sites/{site_id}/signals/{stop}/sensor", headers=ENG)
+    assert res.status_code == 200, res.text
+    assert (res.json()["tag"], res.json()["sensor"]) == ("dc01.emergency.stop", True)
+    audit = api.get(f"/sites/{site_id}/audit", headers=ADMIN).json()
+    entries = audit["entries"] if isinstance(audit, dict) else audit
+    marked = [e for e in entries if e["action"] == "signal.update"]
+    assert [(e["before"], e["after"]) for e in marked] == [
+        ({"tag": "dc01.emergency.stop", "sensor": False}, {"tag": "dc01.emergency.stop", "sensor": True})
+    ]
+
+    # Now it is a tag to map like any reading, offered in the queue and among the tags left.
+    s = steps(api, site_id)
+    assert (s["tags"], s["event_like"], s["event_like_signals"]) == (2, 0, [])
+    assert [t["tag"] for t in s["left"]] == ["dc01.emergency.stop", "dc01.force"]
+    assert queue() == {"dc01.emergency.stop", "dc01.force"}
+
+    # It can't come back as an event stream by its name: marking again changes nothing (no second audit
+    # entry), and new readings leave it a sensor.
+    assert api.post(f"/sites/{site_id}/signals/{stop}/sensor", headers=ENG).json()["sensor"] is True
+    undo = api.patch(f"/sites/{site_id}/signals/{stop}", json={"sensor": False}, headers=ENG)
+    assert undo.status_code == 422  # the signal's edit can't take it back
+    again = {"samples": [{"signal": "dc01.emergency.stop", "at": datetime.now(UTC).isoformat(), "value": 1.0}]}
+    assert api.post("/agent/samples", json=again, headers=agent_auth(token)).status_code == 200
+    entries = api.get(f"/sites/{site_id}/audit", headers=ADMIN).json()
+    entries = entries["entries"] if isinstance(entries, dict) else entries
+    assert len([e for e in entries if e["action"] == "signal.update"]) == 1
+    assert steps(api, site_id)["event_like"] == 0
+    assert "dc01.emergency.stop" in queue()

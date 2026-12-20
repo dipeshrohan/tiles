@@ -81,13 +81,18 @@ def looks_like_event(tag: str) -> bool:
     return bool(words & EVENT_WORDS) and words <= EVENT_WORDS | EVENT_EXTRA
 
 
+def reads_as_event(signal: dict[str, Any]) -> bool:
+    """Whether a signal waits for its kind: its name reads as an event stream, its kind isn't set, and no one
+    has marked it as a sensor (`dc01.emergency.stop` is a reading once marked, whatever its name says)."""
+    return signal["event_kind"] is None and not signal.get("sensor") and looks_like_event(signal["tag"])
+
+
 def to_map(signal: dict[str, Any]) -> bool:
     """Whether a signal is a tag of readings, to map to a Signal node: not an event stream (its kind set, or
-    a tag that reads as one while its kind isn't set yet) nor a model's derived signal."""
+    a tag that reads as one while its kind isn't set yet and it isn't marked as a sensor) nor a model's
+    derived signal."""
     return (
-        signal["event_kind"] is None
-        and not str(signal["source"]).startswith("model:")
-        and not looks_like_event(signal["tag"])
+        signal["event_kind"] is None and not str(signal["source"]).startswith("model:") and not reads_as_event(signal)
     )
 
 

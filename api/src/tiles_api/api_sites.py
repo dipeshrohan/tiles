@@ -22,7 +22,7 @@ from tiles_api.auth import Principal
 from tiles_api.errors import Problem
 from tiles_api.identity import ensure_org, ensure_user
 from tiles_api.store import Conn, DbConn, one, scope_to_site
-from tiles_api.suggest import Suggester, looks_like_event, to_map
+from tiles_api.suggest import Suggester, reads_as_event, to_map
 
 router = APIRouter(tags=["sites"])
 
@@ -145,6 +145,13 @@ class Step(BaseModel):
     detail: str
 
 
+class EventLike(BaseModel):
+    """A tag that reads as an event stream and waits for its kind (or to be marked as a sensor)."""
+
+    id: str
+    tag: str
+
+
 class LeftTag(BaseModel):
     """A tag of readings not mapped yet, and what can be done with it."""
 
@@ -165,7 +172,7 @@ class Onboarding(BaseModel):
     mapped: int  # of those, linked to a Signal node
     event_streams: int  # the site's tags that are event streams (downtime, scrap codes): not to map
     event_like: int  # tags that read as event streams (`mes.dc01.downtime`) whose kind isn't set: not to map
-    event_like_tags: list[str]  # the first few of them
+    event_like_signals: list[EventLike]  # the first EVENT_LIKE of them, each to set a kind for or mark as a sensor
     left: list[LeftTag]  # the first LEFT tags of readings not mapped yet, in tag order
     dashboard: dict[str, str] | None  # the machine to open first: {id, label}
 
@@ -209,6 +216,7 @@ def machine_of(graph: o.Graph, node_id: str, index: Into | None = None) -> str |
 
 
 LEFT = 20  # tags left to map listed by the mapping step
+EVENT_LIKE = 20  # tags that read as event streams listed by it
 STOPPED = timedelta(days=7)
 
 
@@ -240,13 +248,14 @@ def onboarding(ctx: Ctx) -> Onboarding:
     # mapped. A tag that reads as an event stream waits for its kind rather than counting (as the
     # suggestion queue leaves it out: `to_map`).
     rows = conn.execute(
-        "SELECT g.id::text AS id, g.tag, g.unit, g.node_id, g.event_kind, g.source, l.at AS last_at FROM signals g"
+        "SELECT g.id::text AS id, g.tag, g.unit, g.node_id, g.event_kind, g.source, g.sensor, l.at AS last_at"
+        " FROM signals g"
         " LEFT JOIN LATERAL (SELECT at FROM site_samples s WHERE s.signal_id = g.id ORDER BY at DESC LIMIT 1) l"
         " ON true WHERE g.site_id = %s AND g.source NOT LIKE 'model:%%' ORDER BY g.tag",
         [ctx.site_id],
     ).fetchall()
     readings = [r for r in rows if to_map(r)]
-    event_like = [r["tag"] for r in rows if r["event_kind"] is None and looks_like_event(r["tag"])]
+    event_like = [EventLike(id=r["id"], tag=r["tag"]) for r in rows if reads_as_event(r)]
     unmapped = [r for r in readings if r["node_id"] is None]
     latest = max((r["last_at"] for r in rows if r["last_at"] is not None), default=None)
     offered = {s.signal_id: s for s in Suggester(head, rows).all(unmapped[:LEFT])}
@@ -319,7 +328,7 @@ def onboarding(ctx: Ctx) -> Onboarding:
         mapped=mapped,
         event_streams=sum(1 for r in rows if r["event_kind"] is not None),
         event_like=len(event_like),
-        event_like_tags=event_like[:5],
+        event_like_signals=event_like[:EVENT_LIKE],
         left=left,
         dashboard=dashboard,
     )

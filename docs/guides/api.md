@@ -1976,6 +1976,17 @@ Sets a signal's unit, sample rate, description or ontology link (engineers and a
 
 **Body:** SignalPatch (see [openapi.json](openapi.json)).
 
+### `POST /sites/{site_id}/signals/{signal_id}/sensor`
+
+**Who:** engineer. **Answers:** 200, 422.
+
+Marks a signal as a sensor (engineers and admins, #545): a tag whose name reads as an event stream (`dc01.emergency.stop`) that is a reading. From then on the suggestions offer it a Signal node and the onboarding counts it as a tag to map; it is never treated as an event stream by its name again. Audited as a change to the signal; marking it again changes nothing.
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `signal_id` | path | uuid | yes |
+| `site_id` | path | uuid | yes |
+
 ### `GET /sites/{site_id}/signals/{signal_id}/series`
 
 **Who:** site member. **Answers:** 200, 422.

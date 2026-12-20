@@ -59,6 +59,7 @@ class Signal(BaseModel):
     asset: str | None  # the machine (as the MES names it) the signal belongs to
     wear_limit: float | None  # the level at which the component it measures is worn out (T9.01)
     wear_direction: Literal["up", "down"] | None  # which way wear moves it: set with a wear limit
+    sensor: bool  # marked as a reading, though its name reads as an event stream (#545)
     created_at: datetime
     last_at: datetime | None  # the latest reading
     last_value: float | str | bool | None
@@ -110,7 +111,7 @@ class QualityCheckOut(BaseModel):
 
 SELECT: LiteralString = """
 SELECT g.id, g.tag, g.unit, g.sample_rate_hz, g.source, g.description, g.node_id, g.range_min, g.range_max,
-       g.stuck_after_s, g.event_kind, g.asset, g.wear_limit, g.wear_direction, g.created_at,
+       g.stuck_after_s, g.event_kind, g.asset, g.wear_limit, g.wear_direction, g.sensor, g.created_at,
        n.label AS node_label, l.at AS last_at,
        coalesce(to_jsonb(l.value), to_jsonb(l.value_text), to_jsonb(l.value_bool)) AS last_value,
        q.report AS quality
@@ -272,6 +273,27 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
         signal = one(ctx.conn.execute(SIGNAL + " WHERE g.id = %s", [signal_id]).fetchone())
         hours = before.quality.window_hours if before.quality else DEFAULT_HOURS
         check_signal(ctx.conn, signal, now, hours)
+    return _get(ctx, signal_id)
+
+
+@router.post("/sites/{site_id}/signals/{signal_id}/sensor", response_model=Signal)
+def mark_sensor(ctx: Editor, signal_id: uuid.UUID) -> Signal:
+    """Marks a signal as a sensor (engineers and admins, #545): a tag whose name reads as an event stream
+    (`dc01.emergency.stop`) that is a reading. From then on the suggestions offer it a Signal node and the
+    onboarding counts it as a tag to map; it is never treated as an event stream by its name again. Audited
+    as a change to the signal; marking it again changes nothing."""
+    ctx.conn.execute("SELECT 1 FROM signals WHERE id = %s AND site_id = %s FOR UPDATE", [signal_id, ctx.site_id])
+    before = _get(ctx, signal_id)
+    if before.sensor:
+        return before
+    ctx.conn.execute("UPDATE signals SET sensor = true WHERE id = %s AND site_id = %s", [signal_id, ctx.site_id])
+    ctx.audit(
+        "signal.update",
+        "signal",
+        str(signal_id),
+        before={"tag": before.tag, "sensor": False},
+        after={"tag": before.tag, "sensor": True},
+    )
     return _get(ctx, signal_id)
 
 

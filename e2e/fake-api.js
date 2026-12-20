@@ -240,7 +240,9 @@ export function createFakeApi({
     );
   };
   // A tag of readings to map: not an event stream (its kind set, or reading as one) nor a model's derived signal.
-  const toMap = (x) => !x.event_kind && !x.source.startsWith('model:') && !looksLikeEvent(x.tag);
+  // Waiting for its kind: named like an event stream, its kind not set, and not marked as a sensor.
+  const readsAsEvent = (x) => !x.event_kind && !x.sensor && looksLikeEvent(x.tag);
+  const toMap = (x) => !x.event_kind && !x.source.startsWith('model:') && !readsAsEvent(x);
   // A site's onboarding progress (T6.06), worked out from the fake's state as the API does.
   const onboarding = () => {
     const machines = Object.values(head.nodes).filter((n) => n.type === 'Machine').length;
@@ -249,7 +251,7 @@ export function createFakeApi({
     const all = signals.filter((x) => !x.source.startsWith('model:'));
     const tags = all.filter(toMap); // readings: event streams have no node (H-08, #545)
     const mapped = tags.filter((x) => x.node_id);
-    const eventLike = all.filter((x) => !x.event_kind && looksLikeEvent(x.tag)).map((x) => x.tag);
+    const eventLike = all.filter(readsAsEvent).map((x) => ({ id: x.id, tag: x.tag }));
     const counts = new Map();
     for (const x of all.filter((x) => x.node_id)) {
       const m = head.nodes[x.node_id] ? machineOf(head, x.node_id) : null;
@@ -303,7 +305,7 @@ export function createFakeApi({
       mapped: mapped.length,
       event_streams: all.filter((x) => x.event_kind).length,
       event_like: eventLike.length,
-      event_like_tags: eventLike.slice(0, 5),
+      event_like_signals: eventLike.slice(0, 20),
       left: (() => {
         const lastAt = (x) => signalView(x).last_at;
         const times = all.map(lastAt).filter(Boolean).map(Date.parse);
@@ -1017,6 +1019,28 @@ export function createFakeApi({
         const points = Number(url.searchParams.get('points') ?? 1000);
         if (!(to > from)) return send(422, { detail: '`to` must be after `from`' });
         return send(200, seriesOf(plotted, from, to, points));
+      }
+      // A signal named like an event stream marked as a sensor (#545): a reading for good, audited.
+      const marked = signals.find((x) => url.pathname === `${signalsPath}/${x.id}/sensor`);
+      if (marked && req.method === 'POST') {
+        if (role === 'viewer')
+          return send(403, { detail: 'Your role on this site is viewer; this needs engineer or above' });
+        if (!marked.sensor) {
+          marked.sensor = true;
+          audit.unshift({
+            id: ++auditId,
+            at: new Date().toISOString(),
+            actor_id: user,
+            actor_name: user.split('@')[0],
+            action: 'signal.update',
+            entity_type: 'signal',
+            entity_id: marked.id,
+            before: { tag: marked.tag, sensor: false },
+            after: { tag: marked.tag, sensor: true },
+            request_id: null,
+          });
+        }
+        return send(200, signalView(marked));
       }
       const sig = signals.find((x) => url.pathname === `${signalsPath}/${x.id}`);
       if (url.pathname.startsWith(`${signalsPath}/`)) {

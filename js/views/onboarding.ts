@@ -253,14 +253,29 @@ function agentStep(ctx: Context, data: Onboarding): string {
     ${waiting}${token}${form}`;
 }
 
-function mappingStep(data: Onboarding): string {
+function mappingStep(data: Onboarding, can: boolean): string {
   const signalsLink = `<a href="#/signals">${esc(t('onboarding.mapping.signalsPage'))}</a>`;
+  const like = data.event_like_signals ?? [];
+  // Each tag named like an event stream, with "It's a sensor" for one that is a reading (#545).
+  const sensors =
+    can && like.length
+      ? `<p class="small soft">${esc(t('onboarding.mapping.sensorHow'))}</p>
+        <ul class="stack gap-2">${like
+          .map(
+            (s) =>
+              `<li data-key="like-${esc(s.id)}" class="row gap-2 wrap"><code>${esc(s.tag)}</code>${button(t('onboarding.mapping.sensor'), { size: 'sm', attrs: { 'data-sensor': s.id, 'data-sensor-tag': s.tag, 'aria-label': t('onboarding.mapping.sensorNamed', { tag: s.tag }) } })}</li>`,
+          )
+          .join('')}</ul>`
+      : '';
   const eventLike = data.event_like
     ? `<p>${tHtml('onboarding.mapping.eventLike', {
         count: data.event_like,
-        examples: (data.event_like_tags ?? []).map((tag) => `<code>${esc(tag)}</code>`).join(', '),
+        examples: like
+          .slice(0, 5)
+          .map((s) => `<code>${esc(s.tag)}</code>`)
+          .join(', '),
         signals: signalsLink,
-      })}</p>`
+      })}</p>${sensors}`
     : '';
   if (!data.tags)
     return `<p>${tHtml(data.event_streams || data.event_like ? 'onboarding.mapping.eventsOnly' : 'onboarding.mapping.none', { import: `<a href="#/import">${esc(t('onboarding.mapping.importFile'))}</a>`, count: (data.event_streams ?? 0) + (data.event_like ?? 0) })}</p>${eventLike}`;
@@ -342,7 +357,7 @@ const view: View = {
       site: () => (local ? localSiteStep(ctx) : siteStep(ctx)),
       outline: () => outlineStep(ctx, data),
       agent: () => (local ? localAgentStep(ctx) : agentStep(ctx, data)),
-      mapping: () => (local ? localMappingStep(ctx) : mappingStep(data)),
+      mapping: () => (local ? localMappingStep(ctx) : mappingStep(data, canEdit(ctx))),
       dashboard: () => dashboardStep(data, local),
     };
     const index = STEPS.findIndex((s) => s.key === current);
@@ -379,6 +394,18 @@ const view: View = {
       ctx.rerender();
     });
     onAll(root, '[data-onboarding-refresh]', 'click', () => void load(ctx, { withOntology: true }));
+    onAction(root, '[data-sensor]', async (el) => {
+      const site = siteId(ctx);
+      const id = el.dataset.sensor;
+      if (!ctx.api || !site || !id) return;
+      try {
+        await ctx.api.signals.markSensor(site, id);
+      } catch {
+        return; // the client showed why
+      }
+      ctx.toast(t('onboarding.mapping.sensorDone', { tag: el.dataset.sensorTag ?? '' }));
+      await load(ctx);
+    });
 
     // The slug follows the name until it is edited.
     const form = root.querySelector<HTMLFormElement>('#new-site');
