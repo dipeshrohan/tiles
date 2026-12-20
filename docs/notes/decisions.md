@@ -27,6 +27,9 @@ wrong entry the same day and say so.
   days instead of its last day). Chosen: _skip only idle stretches_: gaps much longer than the
   signal's own spacing; a sparse signal keeps the calendar window. Turned down: keep it as is; a
   setting per signal.
+- **After the found bugs** (all merged: #564, #568, #569, #573, #576). Chosen: _the small bugs found
+  on the way_: #565, #574, #570, #572. Turned down: the 14 tasks left unticked; the dependency
+  updates; stop here.
 
 ## 2026-12-12
 
