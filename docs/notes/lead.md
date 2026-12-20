@@ -116,7 +116,7 @@ neither started); #546 after. Done (2026-12-20): the check of every ticked task 
 reports in `docs/audits/ticked-check-2026-12/`; sessions archived): no placeholders, 16 unticked as
 only partly working (T1.18, T2.11, T4.08, T5.08, T5.14, T7.01, T7.02, T8.03, T8.05, T9.01, T9.02,
 U1.06, U2.04, U2.07, U3.05, U6.05), about 12 that can't be checked here (the copilot without a key,
-a customer's sign-in, Azure). Next is the user's choice. Still to do: tell the
+a customer's sign-in, Azure). Next (the user, 2026-12-20): the found bugs, #540 then #543 to #545, #546 after. Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
