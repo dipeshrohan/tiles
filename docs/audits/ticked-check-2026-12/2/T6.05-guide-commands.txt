@@ -1,0 +1,32 @@
+# commands named in the guides that must exist
+MISSING tiles-admin
+ok      tiles-api
+ok      tiles-backtest
+ok      tiles-check-quality
+MISSING tiles-design-audit
+ok      tiles-detect
+ok      tiles-draft-work-orders
+ok      tiles-edge
+MISSING tiles-engineer
+ok      tiles-evaluate
+ok      tiles-loadtest
+ok      tiles-migrate
+MISSING tiles-model
+ok      tiles-notify
+MISSING tiles-realm
+ok      tiles-rotate-keys
+ok      tiles-run-models
+ok      tiles-run-sweeps
+ok      tiles-sample-plant
+ok      tiles-sandbox
+ok      tiles-seed
+MISSING tiles-viewer
+MISSING tiles-web
+
+# internal links in the guides
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  07:20:40
+   Duration  323ms (tests 50%, transform 36%, import 7%, setup 6%, worker 2%)
+

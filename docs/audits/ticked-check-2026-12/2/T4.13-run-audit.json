@@ -15,11 +15,7 @@
     "name": "Audit cell project"
   },
   "run": 3,
-  "lineage": [
-    3,
-    2,
-    1
-  ],
+  "lineage": [3, 2, 1],
   "complete": true,
   "runs": [
     {

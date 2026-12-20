@@ -136,7 +136,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 - [ ] `T4.06` [#65](https://github.com/dipeshrohan/tiles/issues/65) ★ **Evaluation harness in the automated checks:** scores accuracy, grounding and tool choice; fails under the thresholds · BE · 3d · T4.05, T4.03 · The harness is built (`tiles-evaluate`, CI's Copilot evaluation job), with 18 cases on a known plant; it is done when T4.05's partner set passes it
   *Done when:* ≥ 85% correct and 0 unsupported claims on the evaluation set.
 - [x] `T4.07` [#66](https://github.com/dipeshrohan/tiles/issues/66) **Cost and latency controls:** prompt caching, token budgets, per-org rate limits, usage dashboard · BE · 2d · T4.01
-- [x] `T4.08` [#67](https://github.com/dipeshrohan/tiles/issues/67) ◇ **Document search:** upload SOPs and manuals, chunk and embed them, cite with page numbers · BE · 4d · T4.02
+- [ ] `T4.08` [#67](https://github.com/dipeshrohan/tiles/issues/67) ◇ **Document search:** upload SOPs and manuals, chunk and embed them, cite with page numbers · BE · 4d · T4.02 · Unticked 2026-12-20: search is full-text only, nothing is embedded, so a question in other words (tighten bolts for torque) finds nothing, see audits/ticked-check-2026-12/2.md
 - [x] `T4.09` [#68](https://github.com/dipeshrohan/tiles/issues/68) ◇ **Copilot can stage ontology changes**, which always need human approval through T2.12 · BE · 2d · T4.02, T2.12
 
 ### Design Studio backend
@@ -163,7 +163,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 - [x] `T5.05` [#79](https://github.com/dipeshrohan/tiles/issues/79) **Single sign-on with the customer's identity provider** (Azure AD / Entra) and SCIM user provisioning ◇ · BE · 2d · T1.16
 - [x] `T5.06` [#80](https://github.com/dipeshrohan/tiles/issues/80) ★ **Encryption at rest, secrets manager, key rotation runbook** · BE · 2d
 - [x] `T5.07` [#81](https://github.com/dipeshrohan/tiles/issues/81) ★ **Threat model** (STRIDE) and IEC 62443 gap list for the edge agent and cloud · TL · 2d · T3.15
-- [x] `T5.08` [#82](https://github.com/dipeshrohan/tiles/issues/82) **Dependency and container scanning in the automated checks**; SBOM generation · TL · 1d · T1.02
+- [ ] `T5.08` [#82](https://github.com/dipeshrohan/tiles/issues/82) **Dependency and container scanning in the automated checks**; SBOM generation · TL · 1d · T1.02 · Unticked 2026-12-20: scanning and the image SBOMs work but the source-tree SBOM is empty (0 components) and releases carry no SBOM, see audits/ticked-check-2026-12/2.md
 
 ### Deployment
 - [x] `T5.09` [#83](https://github.com/dipeshrohan/tiles/issues/83) ★ **Helm charts** for API, workers, frontend and database (or managed database) · BE · 3d · T1.11

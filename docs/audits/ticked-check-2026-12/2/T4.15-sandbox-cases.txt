@@ -1,0 +1,6 @@
+good               200 {"outputs": {"deflection": [2]}}
+opens a socket     422 {"detail": "The model failed: ImportError: models may not import socket"}
+runs a command     422 {"detail": "The model failed: PermissionError: models may not use os.system"}
+reads /etc/passwd  422 {"detail": "The model failed: PermissionError: models may read only their own directory, not /etc/passwd"}
+loops forever      422 {"detail": "The model took longer than 5 s"}
+eats memory        422 {"detail": "The model failed: MemoryError: "}

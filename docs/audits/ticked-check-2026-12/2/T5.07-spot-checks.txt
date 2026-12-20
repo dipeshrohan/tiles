@@ -1,0 +1,18 @@
+# spot checks of the threat model's claims on the running stack
+## audit log refuses UPDATE/DELETE (as the app's role)
+ERROR:  audit_log is append-only
+CONTEXT:  PL/pgSQL function audit_log_append_only() line 3 at RAISE
+CONTEXT:  PL/pgSQL function audit_log_append_only() line 3 at RAISE
+## design runs refuse UPDATE
+                                                   ^
+## web server headers
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http:; object-src 'self' blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+referrer-policy: no-referrer
+## API headers
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+## body cap
+413
+CONTEXT:  PL/pgSQL function design_runs_immutable() line 6 at RAISE
