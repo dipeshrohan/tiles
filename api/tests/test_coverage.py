@@ -1,5 +1,6 @@
 """Line coverage (T7.01): what Tiles watches on each machine of a place, and what is missing."""
 
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -266,3 +267,21 @@ def test_a_shared_plcs_signals_are_credited_to_their_own_machine_everywhere(
         )
         assert order.status_code == 201, order.text
         assert order.json()["asset"] == asset
+
+
+SHARED_PLC = json.loads((Path(__file__).resolve().parents[2] / "test" / "fixtures" / "shared-plc.json").read_text())
+
+
+def test_shared_plc_parity_with_the_browser() -> None:
+    """The browser's js/lib/machine-signals.ts (Plant and Shopfloor, #565) and coverage give a shared
+    PLC's signals to the same machines, and place each on the same one (test/fixtures/shared-plc.json,
+    made by test/shared-plc-parity.test.js)."""
+    graph: Graph = SHARED_PLC["graph"]
+    index = coverage.Index(graph)
+    machines = coverage.machines_under(index, None)
+    assert {m: coverage.signal_nodes(index, m) for m in machines} == SHARED_PLC["signal_nodes"]
+    claims = {s: [m for m in machines if s in coverage.signal_nodes(index, m)] for s in SHARED_PLC["claimants"]}
+    assert claims == SHARED_PLC["claimants"]
+    for case in SHARED_PLC["owner"]:
+        placed = coverage.owner(graph, claims[case["signal"]], case["asset"])
+        assert placed == case["machine"], case

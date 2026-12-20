@@ -4,6 +4,7 @@
 
 import type { WarningInfo } from './api.ts';
 import { incoming, machineByAsset, outgoing, signalByLabel, signalByTag } from './graph-index.ts';
+import { ownerOf } from './machine-signals.ts';
 import type { Graph, OntologyNode } from './types.ts';
 import { t } from './i18n.ts';
 import { textOrder } from './format.ts';
@@ -34,17 +35,22 @@ const parentOf = (graph: Graph, id: string): string | null => incoming(graph, id
 
 // The machine a node belongs to:
 // - a Machine is its own;
-// - a Signal is its PLC's (PLC emits Signal, Machine controlledBy PLC);
+// - a Signal is the machine that has it (js/lib/machine-signals.ts, the API's rule: of a PLC that
+//   controls several machines, the one its label names; of several, the one whose asset is `asset`,
+//   else the first by name);
 // - a PLC is its machine's;
 // - a Model is the machine it monitors.
 // Otherwise, the nearest Machine above it in the hierarchy.
-export function machineOf(graph: Graph, id: string): string | null {
+export function machineOf(graph: Graph, id: string, asset?: string | null): string | null {
   const node = graph.nodes[id];
   if (!node) return null;
   if (node.type === 'Machine') return id;
-  const plcs = node.type === 'Signal' ? incoming(graph, id, 'emits') : node.type === 'PLC' ? [id] : [];
-  for (const plc of plcs) {
-    const machine = incoming(graph, plc, 'controlledBy').find((m) => isMachine(graph, m));
+  if (node.type === 'Signal') {
+    const machine = ownerOf(graph, id, asset);
+    if (machine) return machine;
+  }
+  if (node.type === 'PLC') {
+    const machine = incoming(graph, id, 'controlledBy').find((m) => isMachine(graph, m));
     if (machine) return machine;
   }
   if (node.type === 'Model') {
@@ -99,7 +105,7 @@ export function machineOfWarning(
   links: ReadonlyMap<string, string>,
 ): string | null {
   const node = nodeForTag(graph, w.signal_tag, links);
-  const bySignal = node ? machineOf(graph, node) : null;
+  const bySignal = node ? machineOf(graph, node, w.asset) : null;
   if (bySignal) return bySignal;
   return w.asset ? (machineByAsset(graph, w.asset) ?? null) : null;
 }

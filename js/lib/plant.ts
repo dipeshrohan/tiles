@@ -5,6 +5,7 @@
 
 import { HIERARCHY } from './ontology.ts';
 import { incoming, outgoing } from './graph-index.ts';
+import { plcSignals } from './machine-signals.ts';
 import type { FloorItem, FloorState } from './shopfloor.ts';
 import type { Graph, OntologyNode } from './types.ts';
 import { textOrder } from './format.ts';
@@ -83,13 +84,14 @@ export interface MachineSheet {
   parts: OntologyNode[]; // anything else it contains
 }
 
-// What a machine has, as the ontology tells it.
+// What a machine has, as the ontology tells it. Of a PLC it shares with other machines, the signals
+// that are its (js/lib/machine-signals.ts).
 export function machineSheet(graph: Graph, id: string): MachineSheet {
   const contained = nodes(graph, outgoing(graph, id, 'contains'));
   return {
     plcs: nodes(graph, outgoing(graph, id, 'controlledBy')).map((plc) => ({
       plc,
-      signals: nodes(graph, outgoing(graph, plc.id, 'emits')),
+      signals: nodes(graph, plcSignals(graph, id, plc.id)), // a shared PLC's: only this machine's (#565)
     })),
     signals: contained.filter((n) => n.type === 'Signal'),
     processes: nodes(graph, outgoing(graph, id, 'runs')).map((process) => ({

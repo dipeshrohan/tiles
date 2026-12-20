@@ -2,8 +2,8 @@
 and what is missing.
 
 A machine's signals are the Signal nodes its PLCs emit (Machine controlledBy PLC emits Signal) and
-those it contains itself, as the Plant page finds them (js/lib/plant.ts), except that the Plant page
-still lists every signal of a shared PLC (#565). A PLC that controls several
+those it contains itself, as the Plant and Shopfloor pages find them (js/lib/machine-signals.ts, the
+same rule, kept alike by test/fixtures/shared-plc.json, #565). A PLC that controls several
 machines emits all their signals (a die-casting cell's PLC: the machine, its holding furnace and
 vacuum unit), so of a shared PLC's signals a machine has those whose label names its asset as a
 whole token (`names`: "HF-01 heater power" is HF-01's, not DC-01's; ST-1 isn't in "ST-10 tension"),
