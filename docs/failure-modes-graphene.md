@@ -32,15 +32,24 @@ T15.02 to T15.04 build the seal leak's, the laminator's and the heater element's
 against these results. The stops are
 pooled over the machines of one kind.
 
-| Code | Mode | Machines (kind) | Signal (SOP) | Warning time (SOP action) | Stops |
-| --- | --- | --- | --- | --- | --: |
-| DT-VAC | Tube seal leak | CVD-01 to CVD-04 (cvd-reactor) | `oxygen`, wear limit 10 ppm (SOP-CVD-02) | 12 h: leak-test the tube before the next run | 8 |
-| DT-LAM | Laminator roll | TL-01, TL-02 (transfer-line) | `roll_temp_spread`, limit 6 °C (SOP-TR-01) | 48 h: a laminator roll | 6 |
-| DT-HTR | Heater element | CVD-01 to CVD-04 | `heater_power`, wear limit 27 kW (SOP-CVD-01) | 48 h: an element | 4 |
-| DT-EPL | Electropolishing rectifier | EP-01 (electropolishing-line) | `current_ripple`, limit 6 % (SOP-EP-01) | 48 h: the rectifier repaired | 3 |
-| DT-PMP | Vacuum pump | CVD-01 to CVD-04 | `pump_current`, limit 13 A (SOP-CVD-02) | 48 h: a pump exchanged | 2 |
-| DT-EXH, `SCRB` until 2 February | Exhaust scrubber packing | SC-01 (scrubber) | `differential_pressure`, limit 14 mbar (SOP-EHS-01) | 48 h: the packing cleaned at a planned stop | 2 |
-| DT-ETC | Etchant circulation | TL-01, TL-02 | `etch_flow` below 150 L/min (SOP-TR-02) | 12 h: check the circulation pump | 1 |
+| Code | Mode | Machines (kind) | Signal (SOP) | Warning time (SOP action) | Stops | Hours | Cost (GBP) |
+| --- | --- | --- | --- | --- | --: | --: | --: |
+| DT-VAC | Tube seal leak | CVD-01 to CVD-04 (cvd-reactor) | `oxygen`, wear limit 10 ppm (SOP-CVD-02) | 12 h: leak-test the tube before the next run | 8 | 42.6 | 63,922 |
+| DT-LAM | Laminator roll | TL-01, TL-02 (transfer-line) | `roll_temp_spread`, limit 6 °C (SOP-TR-01) | 48 h: a laminator roll | 6 | 29.1 | 26,150 |
+| DT-HTR | Heater element | CVD-01 to CVD-04 | `heater_power`, wear limit 27 kW (SOP-CVD-01) | 48 h: an element | 4 | 38.1 | 57,151 |
+| DT-EPL | Electropolishing rectifier | EP-01 (electropolishing-line) | `current_ripple`, limit 6 % (SOP-EP-01) | 48 h: the rectifier repaired | 3 | 12.0 | 7,216 |
+| DT-PMP | Vacuum pump | CVD-01 to CVD-04 | `pump_current`, limit 13 A (SOP-CVD-02) | 48 h: a pump exchanged | 2 | 9.7 | 14,514 |
+| DT-EXH, `SCRB` until 2 February | Exhaust scrubber packing | SC-01 (scrubber) | `differential_pressure`, limit 14 mbar (SOP-EHS-01) | 48 h: the packing cleaned at a planned stop | 2 | 12.3 | 74,067 |
+| DT-ETC | Etchant circulation | TL-01, TL-02 | `etch_flow` below 150 L/min (SOP-TR-02) | 12 h: check the circulation pump | 1 | 2.1 | 1,899 |
+
+Stops, hours and cost are the year's from the MES (`mes/stops.csv`, October 2025 to September 2026),
+unplanned stops only: each stop's hours from its start to its end, at the downtime rate of its machine
+in `plant/costs.csv`, in pounds. A stop logged twice is counted once, and a stop without an end time is
+left out. `SCRB` is joined to DT-EXH. The few-events rule's 5 stops
+([judging on few events](guides/model-author.md#judging-on-few-events)) are reached by **two of the seven
+modes: DT-VAC (8 stops) and DT-LAM (6)**. The other five have 1 to 4 stops each, so a verdict on them
+rests on too few stops. Die casting's [table](failure-modes.md#how-they-were-chosen) is the model for
+these columns.
 
 - The scrubber's two trips are logged on SC-01 and on each reactor they stopped; like
   [baseline.md](../data/sample-plants/graphene/baseline.md), each is counted once, on SC-01.

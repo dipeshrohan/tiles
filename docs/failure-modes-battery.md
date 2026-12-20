@@ -32,17 +32,26 @@ signal model"): each detector watches its signal's hourly median: `signal-median
 The stops are pooled over the machines of one kind that the code applies to; the unplanned stops in the
 year are the MES's.
 
-| Code | Mode | Machines (kind) | Signal (SOP) | Warning time (SOP action) | Stops |
-| --- | --- | --- | --- | --- | --: |
-| DT-STK | Stacker separator tension | ST-01, ST-02 (stacker) | `separator_tension` below 7 N (SOP-AS-01) | 12 h: check the dancer and servo | 10 |
-| DT-BLD | Slitter blades | SL-C1, SL-A1 (slitter) | `burr_height`, 12 µm wear limit (SOP-EL-04) | 12 h: change the blades (PL-BLD's spares) | 8 |
-| DT-DIE, `SLOT` until 15 January | Slot die lips | CT-C1, CT-A1 (coater) | `coating_weight_cv`, 2.5 % (SOP-EL-01) | 12 h: clean the lips at the next stop | 4 |
-| DT-FRM | Formation rack contacts | FM-01 to FM-04 (formation rack) | `contact_resistance`, 6 mΩ (SOP-FA-01) | 12 h: service the probes | 3 |
-| DT-DRY | Dryer fan | CT-C1, CT-A1 (coater) | `dryer_fan_current` above 17 A (SOP-EL-02) | 48 h: a fan bearing | 2 |
-| DT-WLD | Welding horn | UW-01 (ultrasonic welder) | `weld_energy`, 900 J (SOP-AS-02) | 12 h: change the horn (PL-HRN's spares) | 2 |
-| DT-CAL | Calender roll bearings | CL-C1, CL-A1 (calender) | `bearing_vibration`, 7.1 mm/s (SOP-EL-03) | 48 h: a roll bearing | 1 |
-| DT-FIL | Electrolyte dosing pump | EF-01 (electrolyte filler) | `fill_weight` below 240 g (SOP-AS-03) | 48 h: rebuild the pump | 1 |
-| DT-DRM | Dry room desiccant wheel | DR-01 (dry room) | `dh01.wheel_dp`, 380 Pa (SOP-DR-01) | 12 h: regenerate the wheel | 1 |
+| Code | Mode | Machines (kind) | Signal (SOP) | Warning time (SOP action) | Stops | Hours | Cost (EUR) |
+| --- | --- | --- | --- | --- | --: | --: | --: |
+| DT-STK | Stacker separator tension | ST-01, ST-02 (stacker) | `separator_tension` below 7 N (SOP-AS-01) | 12 h: check the dancer and servo | 10 | 17.2 | 12,059 |
+| DT-BLD | Slitter blades | SL-C1, SL-A1 (slitter) | `burr_height`, 12 µm wear limit (SOP-EL-04) | 12 h: change the blades (PL-BLD's spares) | 8 | 12.0 | 7,200 |
+| DT-DIE, `SLOT` until 15 January | Slot die lips | CT-C1, CT-A1 (coater) | `coating_weight_cv`, 2.5 % (SOP-EL-01) | 12 h: clean the lips at the next stop | 4 | 13.2 | 23,798 |
+| DT-FRM | Formation rack contacts | FM-01 to FM-04 (formation rack) | `contact_resistance`, 6 mΩ (SOP-FA-01) | 12 h: service the probes | 3 | 21.9 | 3,290 |
+| DT-DRY | Dryer fan | CT-C1, CT-A1 (coater) | `dryer_fan_current` above 17 A (SOP-EL-02) | 48 h: a fan bearing | 2 | 12.3 | 22,172 |
+| DT-WLD | Welding horn | UW-01 (ultrasonic welder) | `weld_energy`, 900 J (SOP-AS-02) | 12 h: change the horn (PL-HRN's spares) | 2 | 6.7 | 9,415 |
+| DT-CAL | Calender roll bearings | CL-C1, CL-A1 (calender) | `bearing_vibration`, 7.1 mm/s (SOP-EL-03) | 48 h: a roll bearing | 1 | 5.6 | 5,000 |
+| DT-FIL | Electrolyte dosing pump | EF-01 (electrolyte filler) | `fill_weight` below 240 g (SOP-AS-03) | 48 h: rebuild the pump | 1 | 2.0 | 2,742 |
+| DT-DRM | Dry room desiccant wheel | DR-01 (dry room) | `dh01.wheel_dp`, 380 Pa (SOP-DR-01) | 12 h: regenerate the wheel | 1 | 3.7 | 10,237 |
+
+Stops, hours and cost are the year's from the MES (`mes/stops.csv`, October 2025 to September 2026),
+unplanned stops only: each stop's hours from its start to its end, at the downtime rate of its machine
+in `plant/costs.csv`. A stop logged twice is counted once, and a stop without an end time is left out.
+`SLOT` is joined to DT-DIE. The few-events rule's 5 stops
+([judging on few events](guides/model-author.md#judging-on-few-events)) are reached by **two of the nine
+modes: DT-STK (10 stops) and DT-BLD (8)**. The other seven have 1 to 4 stops each, so a verdict on them
+rests on too few stops; "three modes chosen" cannot be met from this plant's history. Die casting's
+[table](failure-modes.md#how-they-were-chosen) is the model for these columns.
 
 The dry room's one stop is logged on DR-01 and on each assembly machine it stopped; like
 [baseline.md](../data/sample-plants/battery/baseline.md), it is counted once, on DR-01. The other codes
