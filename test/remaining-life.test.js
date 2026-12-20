@@ -59,6 +59,7 @@ const CASES = [
     'Nicht in diesem Tempo und auch nicht innerhalb eines Jahres',
   ],
   ['now', { hours_to_limit: 0, hours_earliest: 0, hours_latest: 0 }, 'Now', 'Jetzt'],
+  ['now, no interval', { hours_to_limit: 0, hours_earliest: null, hours_latest: null }, 'Now', 'Jetzt'],
   [
     'estimate within a year',
     { hours_to_limit: 97 * 24, hours_earliest: null, hours_latest: null },
@@ -93,7 +94,7 @@ const CASES = [
     'estimate past a year, earliest within',
     { hours_to_limit: 2 * YEAR, hours_earliest: 97 * 24, hours_latest: 3 * YEAR },
     'In over a year, at the earliest in 97 days',
-    'Noch über ein Jahr, im ungünstigsten Fall 97 Tage',
+    'Noch über ein Jahr, frühestens 97 Tage',
   ],
   [
     'interval all past a year',
@@ -105,14 +106,14 @@ const CASES = [
     'no upper end, within a year',
     { hours_to_limit: 25, hours_earliest: 20, hours_latest: null },
     'In about 25 h, at the earliest in 20 h, or maybe never',
-    'Noch etwa 25 h, im ungünstigsten Fall 20 h, oder vielleicht nie',
+    'Noch etwa 25 h, frühestens 20 h, oder vielleicht nie',
   ],
   // The issue's own: "In about over a year: from 97 days, or maybe never".
   [
     'no upper end, estimate past a year',
     { hours_to_limit: 2 * YEAR, hours_earliest: 97 * 24, hours_latest: null },
     'In over a year, at the earliest in 97 days, or maybe never',
-    'Noch über ein Jahr, im ungünstigsten Fall 97 Tage, oder vielleicht nie',
+    'Noch über ein Jahr, frühestens 97 Tage, oder vielleicht nie',
   ],
   [
     'no upper end, earliest past a year',
