@@ -67,6 +67,40 @@ def prefix(tag: str) -> str:
     return tag[:cut] if cut > 0 else ""
 
 
+def equipment(tag: str) -> list[str]:
+    """The words of a tag's equipment part ('dc02.shot_speed_1st' → ['dc', '2']), or of the whole tag when it
+    has none. A number in the quantity part ('1st', 'zone1', 'h2') is not the machine's."""
+    return tokens(prefix(tag) or tag)
+
+
+CODE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)+", re.IGNORECASE)
+
+
+def codes(label: str) -> list[str]:
+    """The equipment codes in a name: words that start with a letter and join letters and digits with hyphens
+    ('Production bioreactor BR-01, 2,000 L' → ['BR-01']; not '5-minute' or '2,000')."""
+    found = (m.group() for m in CODE.finditer(label) if m.start() == 0 or not label[m.start() - 1].isalnum())
+    return [c for c in found if any(ch.isdigit() for ch in c)]
+
+
+def code_numbers(label: str) -> set[str]:
+    """The numbers of the equipment codes in a name ('DC-05 cycle time, 5-minute average' → {'5'})."""
+    return {w for code in codes(label) for w in tokens(code) if w.isdigit()}
+
+
+def code_key(text: str) -> str:
+    """A code however it is separated: 'CT-C1', 'ct_c1' and 'ctc1' → 'ctc1'; 'BR-01' and 'br01' → 'br1'."""
+    return "".join(tokens(text))
+
+
+def equipment_keys(tag: str) -> set[str]:
+    """The code keys of a tag's equipment part, each segment and the whole ('line2/press1.temp' → 'line2',
+    'press1', 'line2press1'); only those with a number, as a code has one."""
+    pre = prefix(tag)
+    parts = [*re.split(r"[./:]", pre), pre] if pre else []
+    return {k for k in (code_key(p) for p in parts) if any(c.isdigit() for c in k)}
+
+
 def quantity(tag_tokens: Iterable[str]) -> tuple[str, str] | None:
     """The unit and the quantity a tag's words name, if any."""
     words = set(tag_tokens)
@@ -131,6 +165,13 @@ class Suggester:
         self._tokens = {
             n["id"]: (set(tokens(n["label"])) | set(tokens(n["id"]))) - {n["type"].lower()} for n in self.nodes.values()
         }
+        # A machine's or PLC's codes, as keys: those in its name and its `asset` property ('CT-C1').
+        self._codes: dict[str, set[str]] = {}
+        for n in self.nodes.values():
+            if n["type"] in ("Machine", "PLC"):
+                asset = n["props"].get("asset")
+                found = codes(n["label"]) + ([asset] if isinstance(asset, str) and asset.strip() else [])
+                self._codes[n["id"]] = {k for k in map(code_key, found) if k}
         # Mapped tags by prefix, for the sibling rule.
         self.by_prefix: dict[str, list[dict[str, Any]]] = {}
         for s in signals:
@@ -154,29 +195,56 @@ class Suggester:
                 plc = max(sorted(votes), key=lambda p: votes[p])
                 n = votes[plc]
                 return plc, f"{n} other tag(s) under {pre} come from {self.nodes[plc]['label']}"
-        # 2. A machine (or PLC) the tag names: all the numbers in its name, and a word of it ('DC-02' in
-        # 'dc02.metal_pressure' names 'Die-caster DC-02'). The most words matched wins.
-        words = set(tag_tokens)
-        best: tuple[int, o.Node] | None = None
-        for node in self.nodes.values():
+        # 2. A machine (or PLC) whose code is the tag's equipment part, however either separates it: 'ctc1'
+        # is Cathode coater CT-C1, 'br01' is BR-01 (its `asset` property counts too).
+        keys = equipment_keys(tag)
+        best = [n for n in self.nodes.values() if self._codes.get(n["id"], set()) & keys] if keys else []
+        # 3. Else a machine (or PLC) the tag names: the numbers of its code (or of its name, if it has no code;
+        # a capacity such as '2,000 L' is not one) and a word of it ('DC-02' in 'dc02.metal_pressure' names
+        # 'Die-caster DC-02'). Only the numbers of the tag's equipment part count ('1st' is not machine 1).
+        # The most words matched wins, those of the equipment part first; machines tied on it that come from
+        # different PLCs name none.
+        own = set(equipment(tag))
+        words = {w for w in tag_tokens if not w.isdigit()} | own
+        most = (0, 0)
+        for node in [] if best else self.nodes.values():
             if node["type"] not in ("Machine", "PLC"):
                 continue
             name = self.node_tokens(node) - GENERIC
-            numbers = {w for w in name if w.isdigit()}
+            numbers = self._numbers(node)
             named = name & words
             if not numbers <= words or not (named - numbers):
                 continue
-            if best is None or len(named) > best[0]:
-                best = (len(named), node)
-        if best is None:
+            rank = (len(named & own), len(named))
+            if rank > most:
+                best, most = [node], rank
+            elif rank == most:
+                best.append(node)
+        if not best:
             return None, None
-        node = best[1]
+        found = {self.plc_of(node) for node in best}
+        if len(found) > 1:
+            names = " or ".join(sorted(node["label"] for node in best))
+            return None, f"the tag could name {names}: link the node yourself after creating it"
+        node = min(best, key=lambda n: n["type"] == "PLC")  # the machine, when it and its PLC are named
         if node["type"] == "PLC":
             return node["id"], f"the tag names {node['label']}"
         controller = self.controller.get(node["id"])
         if controller is None:
             return None, f"the tag names {node['label']}, which has no PLC in the ontology"
         return controller, f"the tag names {node['label']}, controlled by {self.nodes[controller]['label']}"
+
+    def _numbers(self, node: o.Node) -> set[str]:
+        """The numbers that say which machine a node is: its codes' ('BR-01'), else every number in its name."""
+        coded = code_numbers(node["label"])
+        asset = node["props"].get("asset")
+        if isinstance(asset, str):
+            coded |= {w for w in tokens(asset) if w.isdigit()}
+        return coded or {w for w in self.node_tokens(node) if w.isdigit()}
+
+    def plc_of(self, node: o.Node) -> str | None:
+        """A PLC itself, or the PLC controlling a machine."""
+        return node["id"] if node["type"] == "PLC" else self.controller.get(node["id"])
 
     def link_score(self, tag: str, tag_tokens: list[str], unit: str | None, node: o.Node) -> tuple[float, list[str]]:
         reasons: list[str] = []
@@ -193,8 +261,11 @@ class Suggester:
         score = overlap
         if overlap:
             reasons.append(f"the names share {', '.join(sorted(name & words))}")
-        # A number in the node's name the tag doesn't have names another one ('zone 1' is not 'zone2').
-        if {w for w in name if w.isdigit()} - words:
+        # A number in the node's name the tag doesn't have names another one ('zone 1' is not 'zone2'), and so
+        # does an equipment code in its name that isn't the tag's: 'CVD-01 zone 1' for 'cvd03.zone1_temp'.
+        keys = equipment_keys(tag)
+        coded = {code_key(c) for c in codes(node["label"])}
+        if {w for w in name if w.isdigit()} - words or (keys and coded and not coded & keys):
             score -= 0.5
         node_unit = node["props"].get("unit")
         if unit and isinstance(node_unit, str):
