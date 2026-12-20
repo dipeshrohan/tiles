@@ -63,6 +63,33 @@ function plant() {
   for (const s of ['s-st10', 's-st1']) edge('plc-slit', 'emits', s);
   for (const m of ['m-press', 'm-press2']) edge(m, 'controlledBy', 'plc-press');
   for (const s of ['s-press', 's-press-x']) edge('plc-press', 'emits', s);
+  // Ids that sort against their labels, and a label in lower case: the first by name is by the label
+  // in lower case, then the id (Alpha, beta, Omega), not by id nor by the label as written.
+  node('z-alpha', 'Machine', 'Alpha', { asset: 'AL-1' });
+  node('a-omega', 'Machine', 'Omega', { asset: 'OM-1' });
+  node('m-beta', 'Machine', 'beta', { asset: 'BE-1' });
+  node('plc-order', 'PLC', 'Order PLC');
+  node('s-order', 'Signal', 'Order count'); // names none: each one's
+  for (const m of ['z-alpha', 'a-omega', 'm-beta']) edge(m, 'controlledBy', 'plc-order');
+  edge('plc-order', 'emits', 's-order');
+  // Assets differing only in case: the owner is the one whose asset is the tag's exactly.
+  node('m-case-up', 'Machine', 'Furnace A', { asset: 'HF-02' });
+  node('m-case-low', 'Machine', 'Furnace B', { asset: 'hf-02' });
+  node('plc-case', 'PLC', 'Twin furnace PLC');
+  node('s-twin', 'Signal', 'Twin furnace flow');
+  for (const m of ['m-case-up', 'm-case-low']) edge(m, 'controlledBy', 'plc-case');
+  edge('plc-case', 'emits', 's-twin');
+  // Case is ignored as lower() and toLowerCase() do, not casefold(): STRASSE-1 doesn't name Straße-1,
+  // nor iz-1 İZ-1 (whose lower case is i + a combining dot).
+  node('m-strasse', 'Machine', 'Straße 1', { asset: 'Straße-1' });
+  node('m-iz', 'Machine', 'İzmir 1', { asset: 'İZ-1' });
+  node('plc-uni', 'PLC', 'Unicode PLC');
+  node('s-strasse-up', 'Signal', 'STRASSE-1 temp'); // names none: each one's
+  node('s-strasse', 'Signal', 'straße-1 flow'); // names Straße-1
+  node('s-iz', 'Signal', 'iz-1 level'); // names none
+  node('s-iz-dot', 'Signal', 'İZ-1 level'); // names İZ-1
+  for (const m of ['m-strasse', 'm-iz']) edge(m, 'controlledBy', 'plc-uni');
+  for (const sig of ['s-strasse-up', 's-strasse', 's-iz', 's-iz-dot']) edge('plc-uni', 'emits', sig);
   edge('m-solo', 'controlledBy', 'plc-solo');
   edge('plc-solo', 'emits', 's-solo');
   edge('m-solo', 'contains', 's-own');
@@ -79,7 +106,7 @@ function cases() {
     .filter((n) => n.type === 'Signal')
     .map((n) => n.id)
     .sort();
-  const assets = [null, 'HF-01', 'VU-01', ' DC-01 ', 'ST-1', 'SAW-1', 'nowhere'];
+  const assets = [null, '', '  ', 'HF-01', 'VU-01', ' DC-01 ', 'ST-1', 'SAW-1', 'nowhere', 'hf-02', 'HF-02', 'OM-1'];
   return {
     graph,
     signal_nodes: Object.fromEntries(machines.map((m) => [m, machineSignals(graph, m)])),
@@ -108,6 +135,56 @@ test('a shared PLC: each machine has the signals naming it, and those naming non
   assert.deepEqual(has['m-press'], ['s-press']);
   assert.deepEqual(has['m-press2'], ['s-press-x']);
   assert.deepEqual(has['m-solo'], ['s-own', 's-solo']);
+  assert.deepEqual(has['m-strasse'], ['s-iz', 's-strasse', 's-strasse-up']);
+  assert.deepEqual(has['m-iz'], ['s-iz', 's-iz-dot', 's-strasse-up']);
+});
+
+test('the first by name: the label in lower case, then the id, not the id or the label as written', () => {
+  const { claimants: by } = JSON.parse(readFileSync(file, 'utf8'));
+  assert.deepEqual(by['s-order'], ['z-alpha', 'm-beta', 'a-omega']);
+  assert.deepEqual(by['s-twin'], ['m-case-up', 'm-case-low']);
+});
+
+test('the owner: the asset as written (no other case), a blank asset is none', () => {
+  const { owner } = JSON.parse(readFileSync(file, 'utf8'));
+  const of = (signal, asset) => owner.find((o) => o.signal === signal && o.asset === asset)?.machine;
+  assert.equal(of('s-twin', 'hf-02'), 'm-case-low');
+  assert.equal(of('s-twin', 'HF-02'), 'm-case-up');
+  assert.equal(of('s-order', 'OM-1'), 'a-omega');
+  assert.equal(of('s-order', null), 'z-alpha');
+  assert.equal(of('s-order', ''), 'z-alpha');
+  assert.equal(of('s-order', '  '), 'z-alpha');
+});
+
+// QA's worst case (#580): shared PLCs of 10 machines, 179 signals each, 1,792 signals placed. Before
+// the per-PLC memo it took about 1.7 s here; now about 25 ms. The bound leaves CI room.
+test('placing every signal of large shared PLCs is quick', () => {
+  const nodes = {};
+  const edges = {};
+  let e = 0;
+  const node = (id, type, label, props = {}) => (nodes[id] = { id, type, label, props });
+  const edge = (from, rel, to) => (edges[`e${++e}`] = { id: `e${e}`, from, rel, to });
+  let n = 0;
+  for (let p = 0; n < 1792; p++) {
+    node(`plc${p}`, 'PLC', `PLC ${p}`);
+    for (let m = 0; m < 10; m++) {
+      node(`m${p}-${m}`, 'Machine', `Machine ${p}-${m}`, { asset: `M${p}-${m}` });
+      edge(`m${p}-${m}`, 'controlledBy', `plc${p}`);
+    }
+    for (let s = 0; s < 179 && n < 1792; s++, n++) {
+      node(`s${n}`, 'Signal', s % 2 ? `M${p}-${s % 10} reading ${s}` : `Common ${s}`);
+      edge(`plc${p}`, 'emits', `s${n}`);
+    }
+  }
+  const g = { nodes, edges };
+  const start = performance.now();
+  const placed = Object.keys(nodes)
+    .filter((id) => nodes[id].type === 'Signal')
+    .map((id) => machineOf(g, id));
+  const took = performance.now() - start;
+  assert.equal(placed.filter(Boolean).length, 1792);
+  assert.equal(machineOf(g, 's1'), 'm0-1'); // "M0-1 reading 1"
+  assert.ok(took < 400, `took ${took.toFixed(0)} ms`);
 });
 
 test('a signal is placed on the machine its tag asset names among those that have it, else the first by name', () => {
@@ -121,6 +198,7 @@ test('a signal is placed on the machine its tag asset names among those that hav
   assert.equal(ownerOf(g, 's-st1'), 'm-st1');
   assert.equal(ownerOf(g, 's-own'), 'm-solo');
   assert.equal(ownerOf(g, 'm-dc'), null); // not a signal
+  assert.equal(ownerOf(g, 's-cycle', '   '), 'm-dc'); // blank: none
 });
 
 test('names the asset as a whole token, in any case', () => {

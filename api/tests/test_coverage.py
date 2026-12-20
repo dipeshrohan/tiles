@@ -285,3 +285,19 @@ def test_shared_plc_parity_with_the_browser() -> None:
     for case in SHARED_PLC["owner"]:
         placed = coverage.owner(graph, claims[case["signal"]], case["asset"])
         assert placed == case["machine"], case
+
+
+def test_a_blank_asset_is_none() -> None:
+    """Blank is no asset (the browser's ownerOf too): it doesn't pick a machine whose asset is blank
+    (its label empty), however the machines are ordered."""
+    graph: Graph = {
+        "nodes": {
+            "m-x": {"id": "m-x", "type": "Machine", "label": "Press", "props": {}},
+            "m-blank": {"id": "m-blank", "type": "Machine", "label": "", "props": {"asset": "  "}},
+        },
+        "edges": {},
+    }
+    assert coverage.asset_of(graph, "m-blank") == ""
+    for blank in ("", "  ", None):
+        assert coverage.owner(graph, ["m-x", "m-blank"], blank) == "m-x"
+    assert coverage.owner(graph, ["m-x", "m-blank"], "Press") == "m-x"

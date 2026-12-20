@@ -88,12 +88,14 @@ def machines_under(index: Index, place: str | None) -> list[str]:
 
 def names(index: Index, machine: str, label: str) -> bool:
     """Whether `label` names the machine's asset as a whole token (bounded by what isn't a letter or
-    digit, ignoring case): "HF-01 heater power" names HF-01; "ST-10 tension" doesn't name ST-1."""
+    digit, ignoring case): "HF-01 heater power" names HF-01; "ST-10 tension" doesn't name ST-1.
+    Case is ignored with lower(), as the browser's toLowerCase() does (js/lib/machine-signals.ts),
+    not casefold(): "STRASSE-1" doesn't name Straße-1 on either side."""
     pattern = index.patterns.get(machine)
     if pattern is None:
-        asset = re.escape(asset_of(index.graph, machine).casefold())
+        asset = re.escape(asset_of(index.graph, machine).lower())
         pattern = index.patterns[machine] = re.compile(rf"(?<![0-9a-z]){asset}(?![0-9a-z])")
-    return pattern.search(label.casefold()) is not None
+    return pattern.search(label.lower()) is not None
 
 
 def signal_nodes(index: Index, machine: str) -> list[str]:
@@ -116,8 +118,10 @@ def signal_nodes(index: Index, machine: str) -> list[str]:
 
 def owner(graph: Graph, machines: list[str], asset: str | None) -> str | None:
     """Of the machines that have a Signal node (several when its label names none of its shared
-    PLC's machines), the one whose asset is its catalogue tag's `asset`, else the first."""
-    return next((m for m in machines if asset and asset_of(graph, m) == asset.strip()), next(iter(machines), None))
+    PLC's machines), the one whose asset is its catalogue tag's `asset`, else the first. A blank asset
+    is none."""
+    wanted = asset.strip() if asset else ""
+    return next((m for m in machines if wanted and asset_of(graph, m) == wanted), next(iter(machines), None))
 
 
 def asset_of(graph: Graph, machine: str) -> str:
