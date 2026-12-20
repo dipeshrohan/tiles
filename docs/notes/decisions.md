@@ -15,6 +15,9 @@ wrong entry the same day and say so.
   wait for the pause to end; drop it.
 - **After the check.** Chosen: _fix found bugs_: the pause ends for #540 (Coverage 1) and #543 to
   #545 (Ingest 1), then #546. Turned down: finish the 16 unticked tasks first; stay paused.
+- **T9.01's idle-day gap** (found by #564: the demo's readings end on a Sunday, so the wear check
+  has too few). Chosen: _skip idle days_ (#566): the wear check judges the last working hours. Turned
+  down: fix the demo only; leave it for now.
 
 ## 2026-12-12
 
