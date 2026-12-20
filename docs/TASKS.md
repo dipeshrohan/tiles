@@ -391,7 +391,7 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
   *Audit (T13.03, simulated):* held on die casting (2 of 3 models since T13.01), battery (1 model) and graphene (2 models): each loads, binds and raises warnings that take the workflow's first step. Did not hold on biologics: no model exists, nothing is bound. [stand-in audit](audits/stand-in-2026-12.md#t805-bind-the-new-models-and-go-live).
 ### Month 9: From warning to planned work (Jul 2027)
 
-- [ ] `T9.01` [#342](https://github.com/dipeshrohan/tiles/issues/342) **Remaining life per component** · ML+FE · 4d · Unticked 2026-12-20: the four components the demo sets up all say "Not enough readings" (still, after #540, which put components under their own machines), see audits/ticked-check-2026-12/3.md and 540.md
+- [x] `T9.01` [#342](https://github.com/dipeshrohan/tiles/issues/342) **Remaining life per component** · ML+FE · 4d · Re-ticked 2026-12-20 after #540 and #566, see audits/ticked-check-2026-12/566.md
   *Done when:* each watched component shows its time to its limit, with an interval.
 - [x] `T9.02` [#343](https://github.com/dipeshrohan/tiles/issues/343) **Work orders out** · BE · 5d · CSV export; an SAP PM or Maximo API connection once the partner's IT allows one · Re-ticked 2026-12-20 after #540, see audits/ticked-check-2026-12/540.md
   *Done when:* an approved warning creates a work-order draft in the CMMS or as CSV, and the step is audited.

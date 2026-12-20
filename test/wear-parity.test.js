@@ -24,7 +24,10 @@ function cases() {
       cathode: keep(wearCheck(weld.series, 'cathode', { until: weld.swapAt })),
       anode: keep(wearCheck(weld.series, 'anode', { until: weld.swapAt })),
     },
-    idle: idleCase(series.map((s) => s.cathode), keep),
+    idle: idleCase(
+      series.map((s) => s.cathode),
+      keep,
+    ),
   };
 }
 
