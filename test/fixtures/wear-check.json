@@ -286,5 +286,49 @@
       null
     ],
     "result": { "baseline": 100.5, "last": 107.5, "change": 0.06965174129353234 }
-  }
+  },
+  "slots": [
+    {
+      "name": "gap of 7 hours, under 4 x 2: kept",
+      "occupied": [0, 2, 4, 6, 8, 15, 17],
+      "total": 18,
+      "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    },
+    {
+      "name": "gap of exactly 4 x 2: kept",
+      "occupied": [0, 2, 4, 6, 8, 16, 18],
+      "total": 19,
+      "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    },
+    {
+      "name": "gap of 9 hours, over 4 x 2: idle",
+      "occupied": [0, 2, 4, 6, 8, 17, 19],
+      "total": 20,
+      "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 19]
+    },
+    {
+      "name": "after the last reading, 7 hours: kept",
+      "occupied": [0, 2, 4, 6, 8],
+      "total": 15,
+      "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    },
+    {
+      "name": "after the last reading, exactly 4 x 2: kept",
+      "occupied": [0, 2, 4, 6, 8],
+      "total": 16,
+      "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    },
+    {
+      "name": "after the last reading, 9 hours: idle",
+      "occupied": [0, 2, 4, 6, 8],
+      "total": 17,
+      "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    },
+    {
+      "name": "mixed spacing: the median gap (3), not the smallest (1)",
+      "occupied": [0, 1, 2, 5, 8, 11, 14, 17, 25, 28],
+      "total": 29,
+      "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+    }
+  ]
 }

@@ -6,7 +6,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { wearCheck } from '../js/lib/analysis.ts';
+import { wearCheck, workingSlots } from '../js/lib/analysis.ts';
 import { generateWeldPower } from '../js/lib/data.ts';
 import { median } from '../js/lib/stats.ts';
 
@@ -30,8 +30,33 @@ function cases() {
       keep,
     ),
     sparse: sparseCase(keep),
+    slots: SLOT_CASES.map(({ name, occupied, total }) => ({
+      name,
+      occupied,
+      total,
+      kept: workingSlots(occupied, total),
+    })),
   };
 }
+
+// workingSlots at its edges (#566): readings every 2 hours, so a gap is idle only when longer than
+// 4 x 2 = 8 hours, between readings and after the last; and a signal read every 3 hours with
+// hourly bursts, whose usual spacing is the median gap (3: an 8-hour gap isn't idle), not the
+// smallest (1: it would be).
+const every2 = [0, 2, 4, 6, 8];
+const SLOT_CASES = [
+  { name: 'gap of 7 hours, under 4 x 2: kept', occupied: [...every2, 15, 17], total: 18 },
+  { name: 'gap of exactly 4 x 2: kept', occupied: [...every2, 16, 18], total: 19 },
+  { name: 'gap of 9 hours, over 4 x 2: idle', occupied: [...every2, 17, 19], total: 20 },
+  { name: 'after the last reading, 7 hours: kept', occupied: every2, total: 15 },
+  { name: 'after the last reading, exactly 4 x 2: kept', occupied: every2, total: 16 },
+  { name: 'after the last reading, 9 hours: idle', occupied: every2, total: 17 },
+  {
+    name: 'mixed spacing: the median gap (3), not the smallest (1)',
+    occupied: [0, 1, 2, 5, 8, 11, 14, 17, 25, 28],
+    total: 29,
+  },
+];
 
 // The calendar window, as the check was before #566: the last 24 hours and every hour before.
 function calendar(hours) {
@@ -87,6 +112,16 @@ test('the wear-check fixture matches this model', () => {
   const fresh = cases();
   if (process.env.UPDATE_FIXTURES) writeFileSync(file, JSON.stringify(fresh));
   assertClose(fresh, JSON.parse(readFileSync(file, 'utf8')));
+  // The edges, written out: an empty run is idle only when more than 4 times the usual spacing.
+  const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+  const kept = Object.fromEntries(fresh.slots.map((c) => [c.name, c.kept]));
+  assert.deepEqual(kept['gap of 7 hours, under 4 x 2: kept'], range(0, 18));
+  assert.deepEqual(kept['gap of exactly 4 x 2: kept'], range(0, 19));
+  assert.deepEqual(kept['gap of 9 hours, over 4 x 2: idle'], [...range(0, 9), ...range(17, 20)]);
+  assert.deepEqual(kept['after the last reading, 7 hours: kept'], range(0, 15));
+  assert.deepEqual(kept['after the last reading, exactly 4 x 2: kept'], range(0, 16));
+  assert.deepEqual(kept['after the last reading, 9 hours: idle'], range(0, 9));
+  assert.deepEqual(kept['mixed spacing: the median gap (3), not the smallest (1)'], range(0, 29));
   // A 6-hourly signal keeps the calendar window: the same answer as before #566.
   assertClose(fresh.sparse.result, calendar(fresh.sparse.hours));
   // Idle hours change nothing: the same answer as the working hours alone.

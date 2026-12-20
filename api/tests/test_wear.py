@@ -55,6 +55,24 @@ def test_a_signal_read_every_6_hours_keeps_the_calendar_window() -> None:
     assert wear.working_slots([], 3) == [0, 1, 2]
 
 
+@pytest.mark.parametrize("case", FIXTURE["slots"], ids=lambda c: c["name"])
+def test_idle_stretches_at_their_edges_as_the_browser_finds_them(case: dict[str, Any]) -> None:
+    # More than 4 times the usual spacing (the median gap, not the smallest) is idle; 4 times isn't.
+    assert wear.working_slots(case["occupied"], case["total"]) == case["kept"]
+
+
+def test_idle_stretches_at_their_edges() -> None:
+    every2 = [0, 2, 4, 6, 8]  # usual spacing 2: idle only past 8 hours
+    assert wear.working_slots([*every2, 15, 17], 18) == list(range(18))  # 7 hours
+    assert wear.working_slots([*every2, 16, 18], 19) == list(range(19))  # exactly 4 x 2
+    assert wear.working_slots([*every2, 17, 19], 20) == [*range(9), *range(17, 20)]  # 9 hours
+    assert wear.working_slots(every2, 15) == list(range(15))  # 7 hours after the last
+    assert wear.working_slots(every2, 16) == list(range(16))  # exactly 4 x 2 after it
+    assert wear.working_slots(every2, 17) == list(range(9))  # 9 hours after it
+    # Every 3 hours with hourly bursts: the median gap is 3 (an 8-hour gap isn't idle), the smallest 1.
+    assert wear.working_slots([0, 1, 2, 5, 8, 11, 14, 17, 25, 28], 29) == list(range(29))
+
+
 def send(api: TestClient, site: str, tag: str, readings: list[tuple[datetime, float]]) -> str:  # noqa: F811
     imp = api.post(f"/sites/{site}/imports", json={"name": "plant.csv"}, headers=ENG).json()
     samples = [{"signal": tag, "at": at.isoformat(), "value": v} for at, v in readings]
