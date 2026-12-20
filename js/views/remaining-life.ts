@@ -46,23 +46,34 @@ const value = (x: number | null, unit: string | null): string =>
   x === null ? '–' : unit ? `${number(x, 1)} ${unit}` : number(x, 1); // i18n-ok
 
 const YEAR_HOURS = 365 * 24;
-// A time to show: past a year it is "over a year", whatever the slope's last digits make it.
-const span = (hours: number): string => (hours > YEAR_HOURS ? t('plant.life.overYear') : duration(hours * HOUR));
+// Past a year a time is "over a year", whatever the slope's last digits make it (#574: each case is
+// one whole message, never a phrase put into another).
+const overYear = (hours: number): boolean => hours > YEAR_HOURS;
+const span = (hours: number): string => duration(hours * HOUR);
 
 // When it reaches its limit: now, in about some time (earliest to latest), maybe, or not at this pace.
+// The earliest comes from the interval's fastest slope and is never after the estimate, which is
+// never after the latest; no latest means the interval's slowest slope never gets there.
 export function timeLeft(c: ComponentLife): string {
   if (c.verdict === 'not_enough_data') return t('plant.life.noData');
-  if (c.hours_to_limit === null)
-    return c.hours_earliest === null
-      ? t('plant.life.never')
-      : t('plant.life.maybe', { earliest: span(c.hours_earliest) });
-  if (c.hours_to_limit === 0) return t('plant.life.now');
-  const at = span(c.hours_to_limit);
-  if (c.hours_earliest === null) return t('plant.life.in', { duration: at });
-  const earliest = span(c.hours_earliest);
-  return c.hours_latest === null
-    ? t('plant.life.inOrNever', { duration: at, earliest })
-    : t('plant.life.inBetween', { duration: at, earliest, latest: span(c.hours_latest) });
+  const { hours_to_limit: at, hours_earliest: earliest, hours_latest: latest } = c;
+  if (at === null) {
+    if (earliest === null) return t('plant.life.never');
+    return overYear(earliest) ? t('plant.life.maybeOverYear') : t('plant.life.maybe', { earliest: span(earliest) });
+  }
+  if (at === 0) return t('plant.life.now');
+  if (earliest === null) return overYear(at) ? t('plant.life.inOverYear') : t('plant.life.in', { duration: span(at) });
+  if (latest === null) {
+    if (overYear(earliest)) return t('plant.life.inOverYearOrNever');
+    return overYear(at)
+      ? t('plant.life.inOverYearOrNeverFrom', { earliest: span(earliest) })
+      : t('plant.life.inOrNever', { duration: span(at), earliest: span(earliest) });
+  }
+  if (overYear(earliest)) return t('plant.life.inOverYear');
+  if (overYear(at)) return t('plant.life.inOverYearFrom', { earliest: span(earliest) });
+  return overYear(latest)
+    ? t('plant.life.inBetweenOverYear', { duration: span(at), earliest: span(earliest) })
+    : t('plant.life.inBetween', { duration: span(at), earliest: span(earliest), latest: span(latest) });
 }
 
 // The next planned stop before the predicted limit (T9.03), or that there is none in time.
