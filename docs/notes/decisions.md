@@ -30,6 +30,10 @@ wrong entry the same day and say so.
 - **After the found bugs** (all merged: #564, #568, #569, #573, #576). Chosen: _the small bugs found
   on the way_: #565, #574, #570, #572. Turned down: the 14 tasks left unticked; the dependency
   updates; stop here.
+- **After the small bugs** (all merged: #579, #580, #581, #582). Chosen: _finish the half-done tasks_
+  (the lead's recommendation): the 12 still unticked from the check (T1.18, T2.11, T4.08, T5.08,
+  T5.14, T8.03, T8.05, U1.06, U2.04, U2.07, U3.05, U6.05), one at a time, the ones people see most
+  first. Turned down: the dependency updates (#537, #538, #539); stop for now.
 
 ## 2026-12-12
 
