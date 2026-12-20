@@ -18,6 +18,8 @@ wrong entry the same day and say so.
 - **T9.01's idle-day gap** (found by #564: the demo's readings end on a Sunday, so the wear check
   has too few). Chosen: _skip idle days_ (#566): the wear check judges the last working hours. Turned
   down: fix the demo only; leave it for now.
+- **Outside PR #556** (biggdawg320, fixing #544, which #568 also fixes). Chosen: _close after
+  #568_, with a thank-you comment. Turned down: leave it open; close it now.
 
 ## 2026-12-12
 
