@@ -343,3 +343,17 @@ def test_words_of_the_equipment_part_rank_first() -> None:
 def test_a_code_starts_a_word() -> None:
     assert codes("Tank 5BR-01") == []  # not 'BR-01' from the middle of '5BR-01'
     assert codes("Tank (BR-01)") == ["BR-01"]
+
+
+def test_when_the_equipment_part_ties_more_words_matched_decide() -> None:
+    # Both name the equipment part (press, 1); the press's heater also names 'heater' from the quantity part.
+    g = small(
+        [
+            ("p", "Machine", "Press 1", {}),
+            ("h", "Machine", "Press 1 heater", {}),
+            ("pa", "PLC", "PLC A", {}),
+            ("pb", "PLC", "PLC B", {}),
+        ],
+        [("p", "pa"), ("h", "pb")],
+    )
+    assert ask(g, "press1.heater_temp")[:2] == ("create", ["pb"])
