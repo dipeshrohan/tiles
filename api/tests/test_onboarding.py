@@ -1,6 +1,7 @@
 """Setting up a site (T6.06): organisation admins create sites; a site's onboarding progress is
 worked out from its own data, step by step."""
 
+import random
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -10,7 +11,8 @@ import pytest
 from fastapi.testclient import TestClient
 from test_agents import ADMIN, ENG, VIEWER, agent_auth, api, beat, site  # noqa: F401 - api and site are fixtures
 
-from tiles_api.api_sites import machine_of
+from tiles_api import api_sites
+from tiles_api.api_sites import STOPPED, machine_of
 
 
 def make_org_admin(database_url: str, email: str, admin: bool = True) -> None:
@@ -475,3 +477,59 @@ def test_the_tags_left_read_their_latest_readings_without_a_lookup_per_tag(
         conn.execute("UPDATE signals SET source = 'model:x' WHERE site_id = %s AND tag LIKE 'm%%'", [site_id])
         conn.execute("UPDATE signals SET source = 'model:x' WHERE site_id = %s AND tag = 'zz.mapped'", [site_id])
     assert [(t["tag"], t["stopped"]) for t in steps(api, site_id)["left"]] == [("a.none", False)]
+
+
+def test_a_tag_with_no_reading_has_stopped_beside_one_still_sending(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811 - the organisation and its admin exist, run alone too
+    database_url: str,
+) -> None:
+    """The site's readings are all of a tag still sending: a tag with no reading has still stopped (#572)."""
+    make_org_admin(database_url, "admin@example.com")
+    try:
+        made = api.post("/sites", json={"name": "Plant 9", "slug": new_slug()}, headers=ADMIN).json()
+    finally:
+        make_org_admin(database_url, "admin@example.com", False)
+    site_id = made["id"]
+    api.get(f"/sites/{site_id}/me", headers=VIEWER)
+    token = api.post(f"/sites/{site_id}/agents", json={"name": "edge-01"}, headers=ADMIN).json()["token"]
+    now = datetime.now(UTC).isoformat()
+    sent = {"samples": [{"signal": "m1.temp", "at": now, "value": 1.0}]}
+    assert api.post("/agent/samples", json=sent, headers=agent_auth(token)).status_code == 200
+    with psycopg.connect(database_url) as conn:
+        conn.execute("INSERT INTO signals (site_id, tag) VALUES (%s, 'a.none')", [site_id])
+    left = {t["tag"]: t["stopped"] for t in steps(api, site_id)["left"]}
+    assert left == {"a.none": True, "m1.temp": False}
+
+
+def test_stopped_answers_as_the_site_latest_rule_on_random_sites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`stopped` never works out the site's latest reading, but answers as if it had (#572): compared with
+    that rule over random sites, asking at most five bounded questions each time."""
+    rnd = random.Random(572)  # noqa: S311 - test data
+    base = datetime(2026, 12, 1, tzinfo=UTC)
+    for _ in range(500):
+        n = rnd.randint(1, 20)
+        days = [rnd.choice([None, *range(0, 30)]) for _ in range(n)]
+        last_at = {
+            f"s{i}": None if d is None else base + timedelta(days=d, hours=rnd.choice([0, 12]))
+            for i, d in enumerate(days)
+        }
+        others = [base + timedelta(days=rnd.randint(0, 40)) for _ in range(rnd.randint(0, 3))]  # tags not listed
+        site_readings = [at for at in last_at.values() if at is not None] + others
+        latest = max(site_readings, default=None)
+        expected = {i for i, at in last_at.items() if latest is not None and (at is None or latest - at > STOPPED)}
+        asked: list[datetime | None] = []
+
+        def read_after(
+            _conn: Any,
+            _site: Any,
+            after: datetime | None,
+            asked: list[datetime | None] = asked,
+            site_readings: list[datetime] = site_readings,
+        ) -> bool:
+            asked.append(after)
+            assert len(asked) <= 5, "more than five questions"
+            return any(after is None or at > after for at in site_readings)
+
+        monkeypatch.setattr(api_sites, "read_after", read_after)
+        assert api_sites.stopped(None, uuid.uuid4(), last_at) == expected, (last_at, others)  # type: ignore[arg-type]
