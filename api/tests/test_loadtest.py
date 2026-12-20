@@ -121,3 +121,8 @@ def test_a_batch_must_hold_whole_readings(tmp_path: Path) -> None:
     tokens.write_text("tla_x\n")
     with pytest.raises(SystemExit, match=r"must be a whole number of readings a batch, not 0\.5"):
         loadtest.main(["run", "--tokens", str(tokens), "--interval", "5", "--rate", "0.1"])
+
+
+def test_people_open_the_onboarding_progress() -> None:
+    """Onboarding counts every tag of the site (#572): the load test times it at the full number of signals."""
+    assert "onboarding" in loadtest.USER_STEPS

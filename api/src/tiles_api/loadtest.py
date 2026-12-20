@@ -41,7 +41,15 @@ from tiles_api.api_samples import MAX_BATCH
 from tiles_api.settings import get_settings
 from tiles_api.store import connect_job
 
-USER_STEPS = ("signals.search", "signals.page", "series.10min", "series.day", "warnings", "ontology.graph")
+USER_STEPS = (
+    "signals.search",
+    "signals.page",
+    "series.10min",
+    "series.day",
+    "warnings",
+    "ontology.graph",
+    "onboarding",
+)
 
 
 # ---- results ----------------------------------------------------------------------------------
@@ -315,6 +323,8 @@ class Run:
                 )
             elif name == "warnings":
                 path = f"{site}/warnings"
+            elif name == "onboarding":  # every tag of the site counted, the first left to map listed (#572)
+                path = f"{site}/onboarding"
             else:
                 path = f"{site}/ontology/graph"
             status, _, ms = http_.call("GET", path)
