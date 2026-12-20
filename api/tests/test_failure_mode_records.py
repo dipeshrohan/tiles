@@ -5,9 +5,10 @@ mes/stops.csv and plant/costs.csv give, by the method the pages state:
 - unplanned stops with an end time, each stop's hours from its start to its end;
 - renamed codes joined (SLOT, SCRB, LYO);
 - a row logged twice (the same machine, start, end and code) counted once;
-- a stop logged on several machines counted once, as one event (one code, one end time): at its
-  owner's rate where the mode has one (DR-01, SC-01, WFI-01), else, for DT-HVAC, which belongs to no
-  machine of the plant model, the rows' hours at each machine's rate (a machine without a rate is 0).
+- a stop logged on several machines counted once, as one event (one code, one end time), its hours
+  once from its earliest start to its end: costed at its owner's rate where the mode has one (DR-01,
+  SC-01, WFI-01), else, for DT-HVAC, which belongs to no machine of the plant model, the rows' hours
+  at each machine's rate (a machine without a rate is 0).
 """
 
 import csv
@@ -52,13 +53,13 @@ def figures(plant: str) -> dict[str, tuple[int, int, float, float]]:
     out: dict[str, tuple[int, int, float, float]] = {}
     for (code, _end), rs in events.items():
         owner = owners.get(code)
+        end = datetime.fromisoformat(rs[0]["end"])
+        # an event's hours are counted once, from its earliest start to its end
+        hours = (end - min(datetime.fromisoformat(r["start"]) for r in rs)).total_seconds() / 3600
         if owner:
-            rs_used = [r for r in rs if r["asset"] == owner]
-            assert rs_used, f"{code} has no row on {owner}"
-            hours = _hours(rs_used[0])
+            assert any(r["asset"] == owner for r in rs), f"{code} has no row on {owner}"
             cost = hours * rate.get(owner, 0.0)
         else:
-            hours = max(_hours(r) for r in rs)
             cost = sum(_hours(r) * rate.get(r["asset"], 0.0) for r in rs)
         n_rows, n_stops, h, c = out.get(code, (0, 0, 0.0, 0.0))
         out[code] = (n_rows + len(rs), n_stops + 1, h + hours, c + cost)
