@@ -112,7 +112,11 @@ Data 2 archived), and the one-command demo stack (#552, merged 2026-12-12: the b
 March to May 2026; first run about 20 minutes; #551 closed, Demo 1 archived). Not yet run on a Mac
 with Apple silicon. Possible follow-up for the user: a data-quality check aware of running time
 (the demo flags 15 of 155 signals from an idle Sunday and burst shot curves). Paused by the user on 2026-12-15: the found bugs, #540 (Coverage 1) and #543 to #545 (Ingest 1;
-neither started); #546 after. Now (2026-12-20): the check of every ticked task, Check 1 to 4. Still to do: tell the
+neither started); #546 after. Done (2026-12-20): the check of every ticked task (147), Check 1 to 4 (#558, #560, #559, #561;
+reports in `docs/audits/ticked-check-2026-12/`; sessions archived): no placeholders, 16 unticked as
+only partly working (T1.18, T2.11, T4.08, T5.08, T5.14, T7.01, T7.02, T8.03, T8.05, T9.01, T9.02,
+U1.06, U2.04, U2.07, U3.05, U6.05), about 12 that can't be checked here (the copilot without a key,
+a customer's sign-in, Azure). Next is the user's choice. Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
 Nothing starts without the user's choice. Candidates, each to be put to the user one at a time
