@@ -1,0 +1,5 @@
+source rows: 96000 -> readings written: 288000
+ec.long.a stored: 96000 | exact (time,value) set and time order equal: True | duplicate times: 0 | ids 1..N no gaps: True | missing: 0
+ec.long.b stored: 96000 | exact (time,value) set and time order equal: True | duplicate times: 0 | ids 1..N no gaps: True | missing: 0
+ec.long.c stored: 96000 | exact (time,value) set and time order equal: True | duplicate times: 0 | ids 1..N no gaps: True | missing: 0
+buffer_waiting 0 buf_bytes 8949760 source_rows 96000
