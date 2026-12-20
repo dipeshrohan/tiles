@@ -1,0 +1,8 @@
+# step 2-3: first key k1, seal everything
+2 value(s) sealed with key k1; 2 checked
+tiles:v1:k1:67
+tiles:v1:k1:k2
+# rotate: new key k2 first, k1 kept
+2 value(s) sealed with key k2; 2 checked
+tiles:v1:k2:+3
+tiles:v1:k2:kV

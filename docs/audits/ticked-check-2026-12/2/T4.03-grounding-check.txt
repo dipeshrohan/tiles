@@ -1,0 +1,4 @@
+'There are 8 open warnings and 157 signals [1].' -> grounded
+'There are 12 open warnings and 157 signals [1].' -> WITHDRAWN: no cited result holds 12
+'There are 8 open warnings.' -> WITHDRAWN: it cites no tool result; no cited result holds 8
+'Open warnings: 8 [1] and the signal `dc99.fake_tag` is out [1].' -> WITHDRAWN: no cited result names `dc99.fake_tag`

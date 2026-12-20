@@ -1,0 +1,11 @@
+SET
+no site named: signals visible|0
+BEGIN
+fdb51540-0ef8-466e-9f9a-e5cf58640007
+second site named: signals visible|0
+second site: try to insert a signal into the first site
+ROLLBACK
+BEGIN
+e8f5fc6e-b860-4fb4-9960-4973c6129efe
+first site named: signals visible|157
+ROLLBACK

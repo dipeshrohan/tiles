@@ -1,0 +1,17 @@
+From: Tiles <tiles@example.com>
+To: admin@example.com
+Subject: [Tiles] Demo User assigned you a warning on audit.test.signal
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Demo User assigned you the warning on audit.test.signal at Aldermoor Castings=
+, Kesselbach.
+
+Started 2026-12-16 05:02 UTC: peak 30, above the threshold of 11.85 (baseline=
+ 10.04). The signal is back in since 2026-12-16 05:10 UTC.
+
+Their note: please check
+
+Open it in Tiles: http://localhost:5173/#/warnings
+=====
