@@ -4,6 +4,14 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-20
+
+- **A check of every ticked task.** The user found that ticked tasks were described as working
+  without proof ("you create placeholders and say the task is done"). Chosen: _start the full
+  check_: every one of the 147 ticked tasks in TASKS.md run in the demo by sessions that didn't
+  build it, each judged works, partly works or placeholder with evidence (a screenshot or real
+  output); failures are unticked. All other work stays paused (the user's word of 2026-12-15).
+
 ## 2026-12-12
 
 - **The demo's window** (the last 3 months held 2 of the year's 17 warnings: Warning performance
@@ -11,6 +19,11 @@ wrong entry the same day and say so.
   lead's recommendation): the window with the most stops warned of first, moved to end last week;
   Demo 1 also explains the 47 quality flags and fixes them at their cause if the window makes
   them. Turned down: the last 6 months; the whole year; keeping the last 3 months.
+- **Next after the demo** (#552 merged). Chosen: _fix the found bugs_ (the lead's
+  recommendation): #540 (Coverage credits a machine with a shared PLC's signals), #543 and #544
+  (tag suggestions pick the wrong or no PLC), #545 (suggestions and onboarding disagree); #546
+  after. Turned down: a data-quality check aware of running time; the next ROADMAP-3 task; pausing
+  while the user tries the demo.
 
 ## 2026-12-11
 
