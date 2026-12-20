@@ -71,6 +71,10 @@ def test_idle_stretches_at_their_edges() -> None:
     assert wear.working_slots(every2, 17) == list(range(9))  # 9 hours after it
     # Every 3 hours with hourly bursts: the median gap is 3 (an 8-hour gap isn't idle), the smallest 1.
     assert wear.working_slots([0, 1, 2, 5, 8, 11, 14, 17, 25, 28], 29) == list(range(29))
+    # An even number of gaps (1, 1, 3 and the run's): the mean of the middle two, 2 (idle past 8),
+    # not the lower (1: past 4) nor the upper (3: past 12).
+    assert wear.working_slots([0, 1, 2, 5, 11], 12) == list(range(12))  # 6 hours: kept
+    assert wear.working_slots([0, 1, 2, 5, 14], 15) == [*range(6), 14]  # 9 hours: idle
 
 
 def send(api: TestClient, site: str, tag: str, readings: list[tuple[datetime, float]]) -> str:  # noqa: F811

@@ -56,6 +56,18 @@ const SLOT_CASES = [
     occupied: [0, 1, 2, 5, 8, 11, 14, 17, 25, 28],
     total: 29,
   },
+  // An even number of gaps (1, 1, 3 and the run's): the usual spacing is the mean of the middle
+  // two, 2 (idle past 8 hours), not the lower (1: past 4) nor the upper (3: past 12).
+  {
+    name: 'even count, a 6-hour gap: kept by the median 2, idle by the lower 1',
+    occupied: [0, 1, 2, 5, 11],
+    total: 12,
+  },
+  {
+    name: 'even count, a 9-hour gap: idle by the median 2, kept by the upper 3',
+    occupied: [0, 1, 2, 5, 14],
+    total: 15,
+  },
 ];
 
 // The calendar window, as the check was before #566: the last 24 hours and every hour before.
@@ -122,6 +134,8 @@ test('the wear-check fixture matches this model', () => {
   assert.deepEqual(kept['after the last reading, exactly 4 x 2: kept'], range(0, 16));
   assert.deepEqual(kept['after the last reading, 9 hours: idle'], range(0, 9));
   assert.deepEqual(kept['mixed spacing: the median gap (3), not the smallest (1)'], range(0, 29));
+  assert.deepEqual(kept['even count, a 6-hour gap: kept by the median 2, idle by the lower 1'], range(0, 12));
+  assert.deepEqual(kept['even count, a 9-hour gap: idle by the median 2, kept by the upper 3'], [...range(0, 6), 14]);
   // A 6-hourly signal keeps the calendar window: the same answer as before #566.
   assertClose(fresh.sparse.result, calendar(fresh.sparse.hours));
   // Idle hours change nothing: the same answer as the working hours alone.

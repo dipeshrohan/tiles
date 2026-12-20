@@ -329,6 +329,18 @@
       "occupied": [0, 1, 2, 5, 8, 11, 14, 17, 25, 28],
       "total": 29,
       "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+    },
+    {
+      "name": "even count, a 6-hour gap: kept by the median 2, idle by the lower 1",
+      "occupied": [0, 1, 2, 5, 11],
+      "total": 12,
+      "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    },
+    {
+      "name": "even count, a 9-hour gap: idle by the median 2, kept by the upper 3",
+      "occupied": [0, 1, 2, 5, 14],
+      "total": 15,
+      "kept": [0, 1, 2, 3, 4, 5, 14]
     }
   ]
 }
