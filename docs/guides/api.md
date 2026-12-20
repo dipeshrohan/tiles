@@ -1994,7 +1994,7 @@ A signal's readings from `from` (included) to `to` (excluded): as they are when 
 
 **Who:** site member. **Answers:** 200, 422.
 
-Has the signal's level moved from its baseline (a wearing tool's), how fast, and when does it reach `limit`? The baseline is `baseline_hours` before the last `recent_hours` up to `end`.
+Has the signal's level moved from its baseline (a wearing tool's), how fast, and when does it reach `limit`? The recent window is the last `recent_hours` of buckets with readings before `end` and the baseline the `baseline_hours` of them before it: buckets without readings (idle time) are skipped, looking back at most three times the two together.
 
 | Parameter | In | Type | Required |
 |---|---|---|---|

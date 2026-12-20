@@ -33,6 +33,52 @@ def test_the_browsers_welder_check_on_the_same_numbers(tip: str) -> None:
     assert close(change, expected["change"])
 
 
+def test_idle_hours_are_skipped_as_the_browser_skips_them() -> None:
+    # #566: the cathode's working hours on a calendar with idle nights, ending on an idle weekend.
+    idle = FIXTURE["idle"]
+    assert idle["hours"][-1] is None
+    baseline, last, change = wear.check(idle["hours"], window=FIXTURE["window_hours"])
+    for got, key in ((baseline, "baseline"), (last, "last"), (change, "change")):
+        assert close(got, idle["result"][key]), key
+        assert close(got, FIXTURE["results"]["cathode"][key]), key  # the same hours without the idle ones
+
+
+def test_the_check_ending_on_idle_time_judges_the_last_working_hours(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+) -> None:
+    hours = FIXTURE["idle"]["hours"]
+    imp = api.post(f"/sites/{site}/imports", json={"name": "plant.csv"}, headers=ENG).json()
+    samples = [
+        {"signal": "w03.cathode_power", "at": (T0 + i * HOUR).isoformat(), "value": v}
+        for i, v in enumerate(hours)
+        if v is not None
+    ]
+    assert api.post(f"/sites/{site}/imports/{imp['id']}/samples", json={"samples": samples}, headers=ENG).status_code
+    signal = api.get(f"/sites/{site}/signals", params={"q": "w03.cathode_power"}, headers=VIEWER).json()
+    sid = signal["signals"][0]["id"]
+    end = T0 + len(hours) * HOUR  # a Monday morning after an idle weekend
+    out = check(api, site, sid, end=end.isoformat(), baseline_hours=48).json()
+    for key in ("baseline", "last", "change"):
+        assert close(out[key], FIXTURE["idle"]["result"][key]), key
+    assert (out["verdict"], out["baseline_buckets"], out["recent_buckets"], len(out["buckets"])) == (
+        "wearing",
+        48,
+        24,
+        72,
+    )
+    # The windows reach back over the idle hours: the recent one starts at its first working hour.
+    working = [T0 + i * HOUR for i, v in enumerate(hours) if v is not None]
+    assert (out["start"], out["recent_from"]) == (
+        working[0].isoformat().replace("+00:00", "Z"),
+        working[-24].isoformat().replace("+00:00", "Z"),
+    )
+    assert out["end"] == end.isoformat().replace("+00:00", "Z")
+    # Idle for longer than three times the two windows: no working hours in reach, so it says so.
+    late = check(api, site, sid, end=(end + 3 * 72 * HOUR).isoformat(), baseline_hours=48).json()
+    assert (late["verdict"], late["recent_buckets"]) == ("not_enough_data", 0)
+
+
 def buckets(values: list[float], first: float = 0) -> list[wear.Bucket]:
     return [wear.Bucket(first + i, v) for i, v in enumerate(values)]
 

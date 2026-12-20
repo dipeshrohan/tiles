@@ -23179,7 +23179,7 @@
     },
     "/sites/{site_id}/signals/{signal_id}/wear-check": {
       "post": {
-        "description": "Has the signal's level moved from its baseline (a wearing tool's), how fast, and when does\nit reach `limit`? The baseline is `baseline_hours` before the last `recent_hours` up to `end`.",
+        "description": "Has the signal's level moved from its baseline (a wearing tool's), how fast, and when does\nit reach `limit`? The recent window is the last `recent_hours` of buckets with readings before\n`end` and the baseline the `baseline_hours` of them before it: buckets without readings (idle\ntime) are skipped, looking back at most three times the two together.",
         "operationId": "wear_check_sites__site_id__signals__signal_id__wear_check_post",
         "parameters": [
           {

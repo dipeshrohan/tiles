@@ -1,9 +1,12 @@
 """The wear check (T3.13), pure: has a signal's level moved away from its baseline, as a wearing
 tool's does (a welder tip's power climbing before its swap, a spindle's current, a cutter's force)?
 
-The readings are first cut into equal time buckets, each its median. The baseline is the median of
-the buckets before the recent window; the recent level is the median of the last few buckets in
-it (four by default), so one odd bucket doesn't decide. The change is (recent - baseline) /
+The readings are first cut into equal time buckets, each its median. A bucket without readings is
+idle time (a night, a weekend, a stop) and is skipped (#566): the recent window is the last buckets
+that have readings and the baseline the buckets with readings before them, so a plant checked on a
+Monday morning is judged on its last working hours, not on an empty Sunday. The baseline is the
+median of the buckets before the recent window; the recent level is the median of the last few
+buckets in it (four by default), so one odd bucket doesn't decide. The change is (recent - baseline) /
 |baseline| (so a fall is negative whatever the baseline's sign). On hourly buckets, for a positive
 baseline, this is the browser's wearCheck (js/lib/analysis.ts), which the demo
 copilot runs on the welder: test/fixtures/wear-check.json keeps the two matched.
@@ -48,12 +51,13 @@ class Assessment:
     hours_interval: tuple[float, float | None] | None = None  # earliest, latest (None: maybe never)
 
 
-def check(values: Sequence[float], window: int = 24, last: int = 4) -> tuple[float, float, float]:
-    """The browser's wearCheck on evenly spaced values (until their end): the baseline, the recent
-    level and the change."""
-    end = len(values)
-    recent = values[max(0, end - window) : end]
-    base = statistics.median(values[: max(1, end - window)])
+def check(values: Sequence[float | None], window: int = 24, last: int = 4) -> tuple[float, float, float]:
+    """The browser's wearCheck on evenly spaced values (until their end), None for an idle hour,
+    which is skipped: the baseline, the recent level and the change."""
+    working = [v for v in values if v is not None and math.isfinite(v)]
+    end = len(working)
+    recent = working[max(0, end - window) : end]
+    base = statistics.median(working[: max(1, end - window)])
     level = statistics.median(recent[-last:])
     return base, level, (level - base) / base
 

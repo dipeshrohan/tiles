@@ -3,11 +3,11 @@ its wear signal reaches its wear limit, with an interval.
 
 A component is a Signal node of a machine (as coverage.py finds them) whose linked catalogue tag
 has a wear limit and the way wear moves it (`signals.wear_limit`, `wear_direction`, set together
-on the Signals page). Each runs the wear check (api_wear.run_check: hourly buckets, the last day
-against the three before it, ending at its latest reading); the time to the limit is at the
-Theil-Sen slope of the last day, and its interval at the ends of Sen's 95% interval of that slope
-(wear.sen_interval). Soonest first; then those that don't get there at their pace; then those
-without enough readings to say. Everyone reads it.
+on the Signals page). Each runs the wear check (api_wear.run_check: hourly buckets, the last 24
+with readings against the 72 with readings before them, idle hours skipped, #566, ending at its
+latest reading); the time to the limit is at the Theil-Sen slope of those 24, and its interval at
+the ends of Sen's 95% interval of that slope (wear.sen_interval). Soonest first; then those that
+don't get there at their pace; then those without enough readings to say. Everyone reads it.
 
 Next maintenance window (T9.03): for a component heading for its limit, the next planned stop
 (T7.03, `planned_stops`) for its machine's asset (coverage.asset_of) or the whole site that is on

@@ -24,7 +24,25 @@ function cases() {
       cathode: keep(wearCheck(weld.series, 'cathode', { until: weld.swapAt })),
       anode: keep(wearCheck(weld.series, 'anode', { until: weld.swapAt })),
     },
+    idle: idleCase(series.map((s) => s.cathode), keep),
   };
+}
+
+// #566: the cathode's 72 working hours on a calendar, two shifts a day (16 hours on, 8 idle) and
+// ending on an idle weekend (40 hours), null for an idle hour. Skipping the idle hours, the check
+// says what it says of the same hours without them.
+function idleCase(working, keep) {
+  const hours = [];
+  working.forEach((v, i) => {
+    if (i > 0 && i % 16 === 0) hours.push(...Array(8).fill(null));
+    hours.push(v);
+  });
+  hours.push(...Array(40).fill(null));
+  const result = wearCheck(
+    hours.map((v) => ({ cathode: v ?? Number.NaN })),
+    'cathode',
+  );
+  return { hours, result: keep(result) };
 }
 
 function assertClose(actual, expected, path = '$') {
@@ -43,6 +61,9 @@ test('the wear-check fixture matches this model', () => {
   const fresh = cases();
   if (process.env.UPDATE_FIXTURES) writeFileSync(file, JSON.stringify(fresh));
   assertClose(fresh, JSON.parse(readFileSync(file, 'utf8')));
+  // Idle hours change nothing: the same answer as the working hours alone.
+  assert.deepEqual(fresh.idle.result, fresh.results.cathode);
+  assert.ok(fresh.idle.hours.at(-1) === null && fresh.idle.hours.length > fresh.hours);
   // The cathode tip wears before its swap; the anode doesn't.
   assert.ok(fresh.results.cathode.change > 0.05);
   assert.ok(Math.abs(fresh.results.anode.change) < 0.02);

@@ -101,9 +101,15 @@ export function wearCheck<K extends string>(
   channel: K,
   { until, windowHours = 24 }: { until?: number; windowHours?: number } = {},
 ): WearResult {
-  const end = until ?? series.length;
-  const recent = series.slice(Math.max(0, end - windowHours), end).map((s) => s[channel]);
-  const baseline = series.slice(0, Math.max(1, end - windowHours)).map((s) => s[channel]);
+  // An hour whose value isn't a number is idle time (a night, a weekend) and is skipped, as the
+  // API's wear check skips buckets without readings (#566): the window is the last working hours.
+  const values = series
+    .slice(0, until ?? series.length)
+    .map((s) => s[channel])
+    .filter(Number.isFinite);
+  const end = values.length;
+  const recent = values.slice(Math.max(0, end - windowHours), end);
+  const baseline = values.slice(0, Math.max(1, end - windowHours));
   const base = median(baseline);
   const last = median(recent.slice(-4));
   return { channel, baseline: base, last, change: (last - base) / base };
