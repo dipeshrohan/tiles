@@ -286,6 +286,15 @@ def mark_sensor(ctx: Editor, signal_id: uuid.UUID) -> Signal:
     before = _get(ctx, signal_id)
     if before.sensor:
         return before
+    if before.event_kind is not None:
+        # The mark can't be undone: on an event stream it would make it a reading for good once its kind is cleared.
+        raise Problem(
+            status.HTTP_409_CONFLICT,
+            "signal.sensor_event_stream",
+            f"{before.tag} is an event stream ({before.event_kind}); clear its kind before marking it as a sensor",
+            tag=before.tag,
+            kind=before.event_kind,
+        )
     ctx.conn.execute("UPDATE signals SET sensor = true WHERE id = %s AND site_id = %s", [signal_id, ctx.site_id])
     ctx.audit(
         "signal.update",

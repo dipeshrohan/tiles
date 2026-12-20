@@ -192,6 +192,7 @@
   "api.signal.node_linked": "{node} is already linked to {tag}",
   "api.signal.node_linked_elsewhere": "{node} is already linked to another signal",
   "api.signal.node_not_committed": "{node} is not a Signal node of the committed ontology; commit it there first",
+  "api.signal.sensor_event_stream": "{tag} is an event stream ({kind}): clear its kind on the Signals page before marking it as a sensor",
   "api.signal.not_found": "No such signal on this site",
   "api.signal.not_on_site": "Not a signal of this site",
   "api.signal.range_inverted": "The expected range's minimum must be below its maximum",

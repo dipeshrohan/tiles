@@ -5324,6 +5324,17 @@ for (const [lang, say] of [
     await c.page.waitForSelector('tr[data-key="left-dc01.emergency.stop"]');
     assert.equal(await c.page.locator('[data-sensor]').count(), 0); // no longer waiting for its kind
     assert.deepEqual(c.errors, []);
+
+    // A viewer sees the note but no button: marking is for engineers and admins.
+    const fourth = createFakeApi({ roles: { 'demo@example.com': 'viewer' } });
+    fourth.addSignals([
+      { tag: 'dc01.emergency.stop', source: 'edge:edge-01', readings: at(0) },
+      { tag: 'dc01.force', source: 'edge:edge-01', readings: at(0) },
+    ]);
+    const v = await open(fourth);
+    await v.page.waitForSelector('.wizard-panel code:text-is("dc01.emergency.stop")');
+    assert.equal(await v.page.locator('[data-sensor]').count(), 0);
+    assert.deepEqual(v.errors, []);
   });
 }
 

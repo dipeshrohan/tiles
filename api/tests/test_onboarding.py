@@ -339,3 +339,39 @@ def test_a_reading_named_like_an_event_is_offered_once_marked_as_a_sensor(
     assert len([e for e in entries if e["action"] == "signal.update"]) == 1
     assert steps(api, site_id)["event_like"] == 0
     assert "dc01.emergency.stop" in queue()
+
+    # An event stream (its kind set) can't be marked: once its kind were cleared it would be a reading for good.
+    downtime = {"samples": [{"signal": "mes.dc01.downtime", "at": datetime.now(UTC).isoformat(), "value": 3.0}]}
+    assert api.post("/agent/samples", json=downtime, headers=agent_auth(token)).status_code == 200
+    event = api.get(f"/sites/{site_id}/signals?q=mes.dc01.downtime", headers=ENG).json()["signals"][0]
+    res = api.patch(f"/sites/{site_id}/signals/{event['id']}", json={"event_kind": "downtime"}, headers=ENG)
+    assert res.status_code == 200, res.text
+    refused = api.post(f"/sites/{site_id}/signals/{event['id']}/sensor", headers=ENG)
+    assert (refused.status_code, refused.json()["code"], refused.json()["params"]) == (
+        409,
+        "signal.sensor_event_stream",
+        {"tag": "mes.dc01.downtime", "kind": "downtime"},
+    )
+    assert api.get(f"/sites/{site_id}/signals/{event['id']}", headers=ENG).json()["sensor"] is False
+
+
+def test_the_tags_waiting_for_their_kind_are_listed_up_to_twenty(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811 - the organisation and its admin exist, run alone too
+    database_url: str,
+) -> None:
+    make_org_admin(database_url, "admin@example.com")
+    try:
+        made = api.post("/sites", json={"name": "Plant 7", "slug": new_slug()}, headers=ADMIN).json()
+    finally:
+        make_org_admin(database_url, "admin@example.com", False)
+    site_id = made["id"]
+    api.get(f"/sites/{site_id}/me", headers=VIEWER)
+    token = api.post(f"/sites/{site_id}/agents", json={"name": "edge-01"}, headers=ADMIN).json()["token"]
+    now = datetime.now(UTC).isoformat()
+    streams = [f"mes.m{i:02d}.downtime" for i in range(21)]
+    readings = [{"signal": t, "at": now, "value": 1.0} for t in streams]
+    assert api.post("/agent/samples", json={"samples": readings}, headers=agent_auth(token)).status_code == 200
+    s = steps(api, site_id)
+    assert s["event_like"] == 21
+    assert [e["tag"] for e in s["event_like_signals"]] == streams[:20]
