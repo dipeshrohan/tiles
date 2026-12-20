@@ -34,6 +34,9 @@ wrong entry the same day and say so.
   (the lead's recommendation): the 12 still unticked from the check (T1.18, T2.11, T4.08, T5.08,
   T5.14, T8.03, T8.05, U1.06, U2.04, U2.07, U3.05, U6.05), one at a time, the ones people see most
   first. Turned down: the dependency updates (#537, #538, #539); stop for now.
+- **The first half-done task.** Chosen: _U2.04, pages jumping while they load_ (the lead's
+  recommendation). Turned down: U3.05 (Back on Signals loses the scroll); T1.18 (the audit log's
+  page shows no before and after); U6.05 (Warning performance prints cut off).
 
 ## 2026-12-12
 
