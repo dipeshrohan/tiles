@@ -4,6 +4,14 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-20
+
+- **A check of every ticked task.** The user found that ticked tasks were described as working
+  without proof ("you create placeholders and say the task is done"). Chosen: _start the full
+  check_: every one of the 147 ticked tasks in TASKS.md run in the demo by sessions that didn't
+  build it, each judged works, partly works or placeholder with evidence (a screenshot or real
+  output); failures are unticked. All other work stays paused (the user's word of 2026-12-15).
+
 ## 2026-12-12
 
 - **The demo's window** (the last 3 months held 2 of the year's 17 warnings: Warning performance
