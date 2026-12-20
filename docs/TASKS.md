@@ -230,7 +230,7 @@ A parallel track that turns the 20 pages into one consistent, quick and self-exp
   *Done when:* three pages (Signals, Warnings, Documents) use the module for every component it has, with no visual change.
 - [x] `U1.05` [#208](https://github.com/dipeshrohan/tiles/issues/208) **Icon set** · FE+PM · 2d
   *Done when:* no page shares an icon, icons follow the theme, and they look the same on Windows, macOS, Android and iOS.
-- [x] `U1.06` [#209](https://github.com/dipeshrohan/tiles/issues/209) **Page head and breadcrumbs** · FE · 2d · U1.04
+- [ ] `U1.06` [#209](https://github.com/dipeshrohan/tiles/issues/209) **Page head and breadcrumbs** · FE · 2d · U1.04 · Unticked 2026-12-20: the Ontology builder's selected node is not in the breadcrumb or the address, see audits/ticked-check-2026-12/3.md
   *Done when:* every page with a record or a place shows where it is, and a reload or shared link shows the same breadcrumb.
 - [x] `U1.07` [#210](https://github.com/dipeshrohan/tiles/issues/210) **Style guide page** · FE · 2d · U1.04, U1.05
   *Done when:* a new contributor can build a page from it alone, as tried in one PR.
@@ -367,7 +367,7 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
 
 ### Month 7: The whole line (May 2027)
 
-- [x] `T7.01` [#333](https://github.com/dipeshrohan/tiles/issues/333) **Line coverage map** · FE+BE · 3d
+- [ ] `T7.01` [#333](https://github.com/dipeshrohan/tiles/issues/333) **Line coverage map** · FE+BE · 3d · Unticked 2026-12-20: a machine on a shared PLC is credited with its neighbours' signals and models (#540), see audits/ticked-check-2026-12/3.md
   *Done when:* the map lists every machine on the line with what it has and what it lacks.
 - [x] `T7.02` [#334](https://github.com/dipeshrohan/tiles/issues/334) **Detector templates by machine type** · BE+ML · 4d · T7.01
   *Done when:* a template is applied to every die-casting cell on the line, each detector with its own backtest report.
@@ -382,16 +382,16 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
   *Audit (T13.03, simulated):* held on die casting only. Battery and graphene record nine and seven modes with stops but no hours or cost, and two modes each reach 5 stops; biologics has no record. Issue [#546](https://github.com/dipeshrohan/tiles/issues/546); [stand-in audit](audits/stand-in-2026-12.md#t801-choose-three-failure-modes).
 - [x] `T8.02` [#338](https://github.com/dipeshrohan/tiles/issues/338) **Failure-mode model 1** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
-- [x] `T8.03` [#339](https://github.com/dipeshrohan/tiles/issues/339) **Failure-mode model 2** · ML · 5d · T8.01
+- [ ] `T8.03` [#339](https://github.com/dipeshrohan/tiles/issues/339) **Failure-mode model 2** · ML · 5d · T8.01 · Unticked 2026-12-20: the furnace-heater backtest says "not judged" (4 stops), so it does not beat its target under the 5-stop rule, see audits/ticked-check-2026-12/3.md
   *Done when:* the model is in the registry and its backtest report beats its target.
 - [x] `T8.04` [#340](https://github.com/dipeshrohan/tiles/issues/340) **Failure-mode model 3** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
-- [x] `T8.05` [#341](https://github.com/dipeshrohan/tiles/issues/341) **Bind the new models and go live** · FDE+ML · 2d · T8.02–T8.04
+- [ ] `T8.05` [#341](https://github.com/dipeshrohan/tiles/issues/341) **Bind the new models and go live** · FDE+ML · 2d · T8.02–T8.04 · Unticked 2026-12-20: only two of the three models are bound (the furnace heater is not judged, so unbound), see audits/ticked-check-2026-12/3.md
   *Done when:* the three models are bound on the line and their warnings reach the warning workflow.
   *Audit (T13.03, simulated):* held on die casting (2 of 3 models since T13.01), battery (1 model) and graphene (2 models): each loads, binds and raises warnings that take the workflow's first step. Did not hold on biologics: no model exists, nothing is bound. [stand-in audit](audits/stand-in-2026-12.md#t805-bind-the-new-models-and-go-live).
 ### Month 9: From warning to planned work (Jul 2027)
 
-- [x] `T9.01` [#342](https://github.com/dipeshrohan/tiles/issues/342) **Remaining life per component** · ML+FE · 4d
+- [ ] `T9.01` [#342](https://github.com/dipeshrohan/tiles/issues/342) **Remaining life per component** · ML+FE · 4d · Unticked 2026-12-20: the four components the demo sets up all say "Not enough readings", and components sit under the wrong machine (#540), see audits/ticked-check-2026-12/3.md
   *Done when:* each watched component shows its time to its limit, with an interval.
 - [x] `T9.02` [#343](https://github.com/dipeshrohan/tiles/issues/343) **Work orders out** · BE · 5d · CSV export; an SAP PM or Maximo API connection once the partner's IT allows one
   *Done when:* an approved warning creates a work-order draft in the CMMS or as CSV, and the step is audited.
