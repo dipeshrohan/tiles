@@ -63,7 +63,8 @@ Half-typed comment in a warning's record, then Refresh: value kept ("half typed 
 
 == U3.05 ==
 Signals: ?q=accum in the address, 24 rows, kept after reload and in a copied link. Explorer: range and signal in the address, a copied link in a new tab draws the same chart.
-Warning: #/warnings?warning=<id> opened in a new tab shows the record. Back from Documents restores the scroll position.
+Warning: #/warnings?warning=<id> opened in a new tab shows the record. Back from Documents restores the page's scroll position, but NOT the Signals list's own scroll:
+  .table-frame scrollTop 1200 -> 0 after Back, 6 of 6 tries (3 by menu, 3 by address); frame 15231 px of rows in 558 px.
 
 == U3.06 ==
 320 px: menu button, scrim, scrollWidth 320, Tab stays in the menu (40 Tabs), Esc closes it, focus back on the menu button.
@@ -117,7 +118,8 @@ Shift lead: This shift, Machines out of range, My open warnings. Admin: Edge age
 
 == U5.02 ==
 Signals (155 rows): sort by a header, Columns menu (8 columns), Compact density, Export CSV (signals.csv with Tag,Description,Unit,...).
-Perf test above covers 5,000 signals.
+test:perf 'a catalogue of 5,000 signals' scrolls the table and asserts fps >= 55 (passed).
+Own measure on the demo's 155 rows, mouse wheel on the frame: 123 frames, average 16.7 ms (60 fps), none over 20 ms.
 
 == U5.03 ==
 Physics chart: mouse hover shows a readout box (20h, friction 1,776, threshold 2,032); Tab to the chart and arrow keys read "20h. friction: 1,831 ..." in #announcer;
