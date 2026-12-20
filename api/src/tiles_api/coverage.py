@@ -2,7 +2,13 @@
 and what is missing.
 
 A machine's signals are the Signal nodes its PLCs emit (Machine controlledBy PLC emits Signal) and
-those it contains itself, as the Plant page finds them (js/lib/plant.ts). A signal node counts once
+those it contains itself, as the Plant page finds them (js/lib/plant.ts), except that the Plant page
+still lists every signal of a shared PLC (#565). A PLC that controls several
+machines emits all their signals (a die-casting cell's PLC: the machine, its holding furnace and
+vacuum unit), so of a shared PLC's signals a machine has those whose label names its asset as a
+whole token (`names`: "HF-01 heater power" is HF-01's, not DC-01's; ST-1 isn't in "ST-10 tension"),
+and those whose label names none of the PLC's machines, which stay with each of them (#540; the rule
+detector templates pick by, T13.02). A signal node counts once
 a catalogue tag is linked to it (signals.node_id). Its detectors and model bindings are the enabled
 ones on those tags. Its event streams are the catalogue's event signals (downtime, scrap, other)
 whose asset is the machine's: the node's `asset` property when it has one, else its label, exactly
@@ -12,6 +18,7 @@ What is missing, in the order it must be done: a signal node or a linked tag, th
 an event stream (without which its warnings can't be scored).
 """
 
+import re
 import uuid
 from typing import Any
 
@@ -34,10 +41,14 @@ class Index:
         self.graph = graph
         self.outs: dict[tuple[str, str], list[str]] = {}
         self.containers: dict[str, list[str]] = {}
+        self.controls: dict[str, list[str]] = {}  # a PLC's machines
+        self.patterns: dict[str, re.Pattern[str]] = {}
         for e in graph["edges"].values():
             if e["to"] not in graph["nodes"]:
                 continue
             self.outs.setdefault((e["from"], e["rel"]), []).append(e["to"])
+            if e["rel"] == "controlledBy" and e["from"] in graph["nodes"]:
+                self.controls.setdefault(e["to"], []).append(e["from"])
             if e["rel"] == "contains" and self.is_place(e["from"]):
                 self.containers.setdefault(e["to"], []).append(e["from"])
 
@@ -75,12 +86,38 @@ def machines_under(index: Index, place: str | None) -> list[str]:
     return sorted(found, key=lambda n: (nodes[n]["label"].lower(), n))
 
 
+def names(index: Index, machine: str, label: str) -> bool:
+    """Whether `label` names the machine's asset as a whole token (bounded by what isn't a letter or
+    digit, ignoring case): "HF-01 heater power" names HF-01; "ST-10 tension" doesn't name ST-1."""
+    pattern = index.patterns.get(machine)
+    if pattern is None:
+        asset = re.escape(asset_of(index.graph, machine).casefold())
+        pattern = index.patterns[machine] = re.compile(rf"(?<![0-9a-z]){asset}(?![0-9a-z])")
+    return pattern.search(label.casefold()) is not None
+
+
 def signal_nodes(index: Index, machine: str) -> list[str]:
-    """The machine's Signal nodes: those its PLCs emit and those it contains itself."""
+    """The machine's Signal nodes: those it contains itself, and those its PLCs emit; of a PLC that
+    controls other machines too, those whose label names this machine's asset or none of theirs."""
     nodes = index.graph["nodes"]
-    found = [s for plc in index.out(machine, "controlledBy") for s in index.out(plc, "emits")]
-    found += [c for c in index.out(machine, "contains") if nodes[c]["type"] == "Signal"]
-    return sorted({s for s in found if nodes[s]["type"] == "Signal"})
+    found = [c for c in index.out(machine, "contains") if nodes[c]["type"] == "Signal"]
+    for plc in index.out(machine, "controlledBy"):
+        sharing = [m for m in dict.fromkeys(index.controls.get(plc, [])) if nodes[m]["type"] == "Machine"]
+        for s in index.out(plc, "emits"):
+            if nodes[s]["type"] != "Signal":
+                continue
+            if len(sharing) > 1:
+                named = [m for m in sharing if names(index, m, nodes[s]["label"])]
+                if named and machine not in named:
+                    continue  # another machine's
+            found.append(s)
+    return sorted(set(found))
+
+
+def owner(graph: Graph, machines: list[str], asset: str | None) -> str | None:
+    """Of the machines that have a Signal node (several when its label names none of its shared
+    PLC's machines), the one whose asset is its catalogue tag's `asset`, else the first."""
+    return next((m for m in machines if asset and asset_of(graph, m) == asset.strip()), next(iter(machines), None))
 
 
 def asset_of(graph: Graph, machine: str) -> str:

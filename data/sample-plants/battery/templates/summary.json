@@ -336,25 +336,11 @@
       "DT-DRM"
     ],
     "machines": {
-      "DR-01": {
-        "tag": "dh01.wheel_dp",
-        "setting": {
-          "window": 200,
-          "k": 3.0,
-          "persist": 3,
-          "direction": "above",
-          "cooldown": 0,
-          "flat_spread": 1.0
-        },
-        "stops": 1
-      }
+      "DR-01": null
     },
-    "stops": 1,
-    "recall": 0.0,
-    "recall_interval": [
-      0.0,
-      0.7935
-    ],
+    "stops": 0,
+    "recall": null,
+    "recall_interval": null,
     "verdict": "not judged"
   }
 }

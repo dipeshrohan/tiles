@@ -201,9 +201,10 @@ def watched(
     units: Mapping[str, str | None] | None = None,
 ) -> str | None:
     """The machine's Signal node for `measure`: by its `measure` property, else by its label; with a
-    `unit`, only a node in that unit (its `unit` property, else its catalogue tag's in `units`). Of
-    several (a PLC that controls several machines emits all their signals), the one whose label names
-    the machine's asset (T13.02: on the battery plant's assembly PLC, ST-02's tension, not ST-01's)."""
+    `unit`, only a node in that unit (its `unit` property, else its catalogue tag's in `units`). The
+    machine's nodes leave out another machine's on a shared PLC (coverage.signal_nodes, #540); of
+    several left, the one whose label names the machine's asset (T13.02: on the battery plant's
+    assembly PLC, ST-02's tension, not ST-01's) over one naming no machine."""
     nodes = coverage.signal_nodes(index, machine)
     if unit is not None:
         nodes = [
@@ -212,9 +213,7 @@ def watched(
     by_prop = [n for n in nodes if _same(graph["nodes"][n]["props"].get("measure"), measure)]
     by_label = [n for n in nodes if measure.casefold() in graph["nodes"][n]["label"].casefold()]
     found = by_prop or by_label
-    # The asset as a whole token (bounded by what isn't a letter or digit): ST-1 doesn't name ST-10.
-    asset = re.compile(rf"(?<![0-9a-z]){re.escape(coverage.asset_of(graph, machine).casefold())}(?![0-9a-z])")
-    named = [n for n in found if asset.search(graph["nodes"][n]["label"].casefold())]
+    named = [n for n in found if coverage.names(index, machine, graph["nodes"][n]["label"])]
     return next(iter(named or found), None)
 
 

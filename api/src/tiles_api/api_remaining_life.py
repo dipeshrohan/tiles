@@ -88,11 +88,14 @@ def assess(ctx: SiteContext, place: str | None, most: int | None) -> tuple[list[
         raise Problem(
             status.HTTP_404_NOT_FOUND, "coverage.no_place", f"No place {place} in the plant model", place=str(e)
         ) from e
-    owner = {n: m for m in machines for n in coverage.signal_nodes(index, m)}
+    claims: dict[str, list[str]] = {}
+    for m in machines:
+        for n in coverage.signal_nodes(index, m):
+            claims.setdefault(n, []).append(m)
     rows = ctx.conn.execute(
-        "SELECT id, tag, unit, node_id, wear_limit, wear_direction FROM signals"
+        "SELECT id, tag, unit, asset, node_id, wear_limit, wear_direction FROM signals"
         " WHERE site_id = %s AND wear_limit IS NOT NULL AND node_id = ANY(%s) ORDER BY tag",
-        [ctx.site_id, list(owner)],
+        [ctx.site_id, list(claims)],
     ).fetchall()
     shown = rows if most is None else rows[:most]
     # Each one's latest reading, in one statement (run_check would ask once per signal).
@@ -106,7 +109,7 @@ def assess(ctx: SiteContext, place: str | None, most: int | None) -> tuple[list[
     now = datetime.now(UTC)
     out = []
     for r in shown:
-        machine = owner[r["node_id"]]
+        machine = coverage.owner(graph, claims[r["node_id"]], r["asset"]) or claims[r["node_id"]][0]
         last = latest.get(r["id"])
         end = last + timedelta(microseconds=1) if last else now
         body = WearIn(end=end, direction=r["wear_direction"], limit=r["wear_limit"])
