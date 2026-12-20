@@ -1,0 +1,1805 @@
+{
+  "graph": {
+    "nodes": {
+      "site": {
+        "id": "site",
+        "type": "Site",
+        "label": "Plant",
+        "props": {}
+      },
+      "line": {
+        "id": "line",
+        "type": "Line",
+        "label": "Line 1",
+        "props": {}
+      },
+      "m-dc": {
+        "id": "m-dc",
+        "type": "Machine",
+        "label": "Die-casting machine 1",
+        "props": {
+          "asset": "DC-01"
+        }
+      },
+      "m-hf": {
+        "id": "m-hf",
+        "type": "Machine",
+        "label": "Holding furnace 1",
+        "props": {
+          "asset": "HF-01"
+        }
+      },
+      "m-vu": {
+        "id": "m-vu",
+        "type": "Machine",
+        "label": "VU-01",
+        "props": {}
+      },
+      "plc-cell": {
+        "id": "plc-cell",
+        "type": "PLC",
+        "label": "Cell 1 PLC",
+        "props": {}
+      },
+      "s-shot": {
+        "id": "s-shot",
+        "type": "Signal",
+        "label": "DC-01 shot pressure",
+        "props": {}
+      },
+      "s-heat": {
+        "id": "s-heat",
+        "type": "Signal",
+        "label": "HF-01 heater power",
+        "props": {}
+      },
+      "s-heat-lc": {
+        "id": "s-heat-lc",
+        "type": "Signal",
+        "label": "hf-01 melt temperature",
+        "props": {}
+      },
+      "s-vac": {
+        "id": "s-vac",
+        "type": "Signal",
+        "label": "VU-01_vacuum",
+        "props": {}
+      },
+      "s-cycle": {
+        "id": "s-cycle",
+        "type": "Signal",
+        "label": "Cell 1 cycle count",
+        "props": {}
+      },
+      "s-both": {
+        "id": "s-both",
+        "type": "Signal",
+        "label": "DC-01 to HF-01 ladle time",
+        "props": {}
+      },
+      "s-other": {
+        "id": "s-other",
+        "type": "Signal",
+        "label": "DC-02 shot pressure",
+        "props": {}
+      },
+      "s-prefix": {
+        "id": "s-prefix",
+        "type": "Signal",
+        "label": "DC-011 spare",
+        "props": {}
+      },
+      "m-st1": {
+        "id": "m-st1",
+        "type": "Machine",
+        "label": "Slitter 1",
+        "props": {
+          "asset": "ST-1"
+        }
+      },
+      "m-st10": {
+        "id": "m-st10",
+        "type": "Machine",
+        "label": "Slitter 10",
+        "props": {
+          "asset": "ST-10"
+        }
+      },
+      "plc-slit": {
+        "id": "plc-slit",
+        "type": "PLC",
+        "label": "Slitting PLC",
+        "props": {}
+      },
+      "s-st10": {
+        "id": "s-st10",
+        "type": "Signal",
+        "label": "ST-10 tension",
+        "props": {}
+      },
+      "s-st1": {
+        "id": "s-st1",
+        "type": "Signal",
+        "label": "st-1 tension",
+        "props": {}
+      },
+      "m-press": {
+        "id": "m-press",
+        "type": "Machine",
+        "label": "Press",
+        "props": {
+          "asset": "P1.2 (A)"
+        }
+      },
+      "m-press2": {
+        "id": "m-press2",
+        "type": "Machine",
+        "label": "Press 2",
+        "props": {
+          "asset": "P1x2 (A)"
+        }
+      },
+      "plc-press": {
+        "id": "plc-press",
+        "type": "PLC",
+        "label": "Press PLC",
+        "props": {}
+      },
+      "s-press": {
+        "id": "s-press",
+        "type": "Signal",
+        "label": "P1.2 (A) force",
+        "props": {}
+      },
+      "s-press-x": {
+        "id": "s-press-x",
+        "type": "Signal",
+        "label": "P1x2 (A) force",
+        "props": {}
+      },
+      "m-solo": {
+        "id": "m-solo",
+        "type": "Machine",
+        "label": "Saw",
+        "props": {
+          "asset": "SAW-1"
+        }
+      },
+      "plc-solo": {
+        "id": "plc-solo",
+        "type": "PLC",
+        "label": "Saw PLC",
+        "props": {}
+      },
+      "s-solo": {
+        "id": "s-solo",
+        "type": "Signal",
+        "label": "DC-01 coolant",
+        "props": {}
+      },
+      "s-own": {
+        "id": "s-own",
+        "type": "Signal",
+        "label": "Saw blade speed",
+        "props": {}
+      },
+      "z-alpha": {
+        "id": "z-alpha",
+        "type": "Machine",
+        "label": "Alpha",
+        "props": {
+          "asset": "AL-1"
+        }
+      },
+      "a-omega": {
+        "id": "a-omega",
+        "type": "Machine",
+        "label": "Omega",
+        "props": {
+          "asset": "OM-1"
+        }
+      },
+      "m-beta": {
+        "id": "m-beta",
+        "type": "Machine",
+        "label": "beta",
+        "props": {
+          "asset": "BE-1"
+        }
+      },
+      "plc-order": {
+        "id": "plc-order",
+        "type": "PLC",
+        "label": "Order PLC",
+        "props": {}
+      },
+      "s-order": {
+        "id": "s-order",
+        "type": "Signal",
+        "label": "Order count",
+        "props": {}
+      },
+      "m-case-up": {
+        "id": "m-case-up",
+        "type": "Machine",
+        "label": "Furnace A",
+        "props": {
+          "asset": "HF-02"
+        }
+      },
+      "m-case-low": {
+        "id": "m-case-low",
+        "type": "Machine",
+        "label": "Furnace B",
+        "props": {
+          "asset": "hf-02"
+        }
+      },
+      "plc-case": {
+        "id": "plc-case",
+        "type": "PLC",
+        "label": "Twin furnace PLC",
+        "props": {}
+      },
+      "s-twin": {
+        "id": "s-twin",
+        "type": "Signal",
+        "label": "Twin furnace flow",
+        "props": {}
+      },
+      "m-strasse": {
+        "id": "m-strasse",
+        "type": "Machine",
+        "label": "Straße 1",
+        "props": {
+          "asset": "Straße-1"
+        }
+      },
+      "m-iz": {
+        "id": "m-iz",
+        "type": "Machine",
+        "label": "İzmir 1",
+        "props": {
+          "asset": "İZ-1"
+        }
+      },
+      "plc-uni": {
+        "id": "plc-uni",
+        "type": "PLC",
+        "label": "Unicode PLC",
+        "props": {}
+      },
+      "s-strasse-up": {
+        "id": "s-strasse-up",
+        "type": "Signal",
+        "label": "STRASSE-1 temp",
+        "props": {}
+      },
+      "s-strasse": {
+        "id": "s-strasse",
+        "type": "Signal",
+        "label": "straße-1 flow",
+        "props": {}
+      },
+      "s-iz": {
+        "id": "s-iz",
+        "type": "Signal",
+        "label": "iz-1 level",
+        "props": {}
+      },
+      "s-iz-dot": {
+        "id": "s-iz-dot",
+        "type": "Signal",
+        "label": "İZ-1 level",
+        "props": {}
+      }
+    },
+    "edges": {
+      "e1": {
+        "id": "e1",
+        "from": "line",
+        "rel": "contains",
+        "to": "m-dc"
+      },
+      "e2": {
+        "id": "e2",
+        "from": "line",
+        "rel": "contains",
+        "to": "m-hf"
+      },
+      "e3": {
+        "id": "e3",
+        "from": "line",
+        "rel": "contains",
+        "to": "m-vu"
+      },
+      "e4": {
+        "id": "e4",
+        "from": "line",
+        "rel": "contains",
+        "to": "m-st1"
+      },
+      "e5": {
+        "id": "e5",
+        "from": "line",
+        "rel": "contains",
+        "to": "m-st10"
+      },
+      "e6": {
+        "id": "e6",
+        "from": "line",
+        "rel": "contains",
+        "to": "m-press"
+      },
+      "e7": {
+        "id": "e7",
+        "from": "line",
+        "rel": "contains",
+        "to": "m-press2"
+      },
+      "e8": {
+        "id": "e8",
+        "from": "line",
+        "rel": "contains",
+        "to": "m-solo"
+      },
+      "e9": {
+        "id": "e9",
+        "from": "site",
+        "rel": "contains",
+        "to": "line"
+      },
+      "e10": {
+        "id": "e10",
+        "from": "m-dc",
+        "rel": "controlledBy",
+        "to": "plc-cell"
+      },
+      "e11": {
+        "id": "e11",
+        "from": "m-hf",
+        "rel": "controlledBy",
+        "to": "plc-cell"
+      },
+      "e12": {
+        "id": "e12",
+        "from": "m-vu",
+        "rel": "controlledBy",
+        "to": "plc-cell"
+      },
+      "e13": {
+        "id": "e13",
+        "from": "plc-cell",
+        "rel": "emits",
+        "to": "s-shot"
+      },
+      "e14": {
+        "id": "e14",
+        "from": "plc-cell",
+        "rel": "emits",
+        "to": "s-heat"
+      },
+      "e15": {
+        "id": "e15",
+        "from": "plc-cell",
+        "rel": "emits",
+        "to": "s-heat-lc"
+      },
+      "e16": {
+        "id": "e16",
+        "from": "plc-cell",
+        "rel": "emits",
+        "to": "s-vac"
+      },
+      "e17": {
+        "id": "e17",
+        "from": "plc-cell",
+        "rel": "emits",
+        "to": "s-cycle"
+      },
+      "e18": {
+        "id": "e18",
+        "from": "plc-cell",
+        "rel": "emits",
+        "to": "s-both"
+      },
+      "e19": {
+        "id": "e19",
+        "from": "plc-cell",
+        "rel": "emits",
+        "to": "s-other"
+      },
+      "e20": {
+        "id": "e20",
+        "from": "plc-cell",
+        "rel": "emits",
+        "to": "s-prefix"
+      },
+      "e21": {
+        "id": "e21",
+        "from": "m-st1",
+        "rel": "controlledBy",
+        "to": "plc-slit"
+      },
+      "e22": {
+        "id": "e22",
+        "from": "m-st10",
+        "rel": "controlledBy",
+        "to": "plc-slit"
+      },
+      "e23": {
+        "id": "e23",
+        "from": "plc-slit",
+        "rel": "emits",
+        "to": "s-st10"
+      },
+      "e24": {
+        "id": "e24",
+        "from": "plc-slit",
+        "rel": "emits",
+        "to": "s-st1"
+      },
+      "e25": {
+        "id": "e25",
+        "from": "m-press",
+        "rel": "controlledBy",
+        "to": "plc-press"
+      },
+      "e26": {
+        "id": "e26",
+        "from": "m-press2",
+        "rel": "controlledBy",
+        "to": "plc-press"
+      },
+      "e27": {
+        "id": "e27",
+        "from": "plc-press",
+        "rel": "emits",
+        "to": "s-press"
+      },
+      "e28": {
+        "id": "e28",
+        "from": "plc-press",
+        "rel": "emits",
+        "to": "s-press-x"
+      },
+      "e29": {
+        "id": "e29",
+        "from": "z-alpha",
+        "rel": "controlledBy",
+        "to": "plc-order"
+      },
+      "e30": {
+        "id": "e30",
+        "from": "a-omega",
+        "rel": "controlledBy",
+        "to": "plc-order"
+      },
+      "e31": {
+        "id": "e31",
+        "from": "m-beta",
+        "rel": "controlledBy",
+        "to": "plc-order"
+      },
+      "e32": {
+        "id": "e32",
+        "from": "plc-order",
+        "rel": "emits",
+        "to": "s-order"
+      },
+      "e33": {
+        "id": "e33",
+        "from": "m-case-up",
+        "rel": "controlledBy",
+        "to": "plc-case"
+      },
+      "e34": {
+        "id": "e34",
+        "from": "m-case-low",
+        "rel": "controlledBy",
+        "to": "plc-case"
+      },
+      "e35": {
+        "id": "e35",
+        "from": "plc-case",
+        "rel": "emits",
+        "to": "s-twin"
+      },
+      "e36": {
+        "id": "e36",
+        "from": "m-strasse",
+        "rel": "controlledBy",
+        "to": "plc-uni"
+      },
+      "e37": {
+        "id": "e37",
+        "from": "m-iz",
+        "rel": "controlledBy",
+        "to": "plc-uni"
+      },
+      "e38": {
+        "id": "e38",
+        "from": "plc-uni",
+        "rel": "emits",
+        "to": "s-strasse-up"
+      },
+      "e39": {
+        "id": "e39",
+        "from": "plc-uni",
+        "rel": "emits",
+        "to": "s-strasse"
+      },
+      "e40": {
+        "id": "e40",
+        "from": "plc-uni",
+        "rel": "emits",
+        "to": "s-iz"
+      },
+      "e41": {
+        "id": "e41",
+        "from": "plc-uni",
+        "rel": "emits",
+        "to": "s-iz-dot"
+      },
+      "e42": {
+        "id": "e42",
+        "from": "m-solo",
+        "rel": "controlledBy",
+        "to": "plc-solo"
+      },
+      "e43": {
+        "id": "e43",
+        "from": "plc-solo",
+        "rel": "emits",
+        "to": "s-solo"
+      },
+      "e44": {
+        "id": "e44",
+        "from": "m-solo",
+        "rel": "contains",
+        "to": "s-own"
+      }
+    }
+  },
+  "signal_nodes": {
+    "a-omega": ["s-order"],
+    "m-beta": ["s-order"],
+    "m-case-low": ["s-twin"],
+    "m-case-up": ["s-twin"],
+    "m-dc": ["s-both", "s-cycle", "s-other", "s-prefix", "s-shot"],
+    "m-hf": ["s-both", "s-cycle", "s-heat", "s-heat-lc", "s-other", "s-prefix"],
+    "m-iz": ["s-iz", "s-iz-dot", "s-strasse-up"],
+    "m-press": ["s-press"],
+    "m-press2": ["s-press-x"],
+    "m-solo": ["s-own", "s-solo"],
+    "m-st1": ["s-st1"],
+    "m-st10": ["s-st10"],
+    "m-strasse": ["s-iz", "s-strasse", "s-strasse-up"],
+    "m-vu": ["s-cycle", "s-other", "s-prefix", "s-vac"],
+    "z-alpha": ["s-order"]
+  },
+  "claimants": {
+    "s-both": ["m-dc", "m-hf"],
+    "s-cycle": ["m-dc", "m-hf", "m-vu"],
+    "s-heat": ["m-hf"],
+    "s-heat-lc": ["m-hf"],
+    "s-iz": ["m-iz", "m-strasse"],
+    "s-iz-dot": ["m-iz"],
+    "s-order": ["z-alpha", "m-beta", "a-omega"],
+    "s-other": ["m-dc", "m-hf", "m-vu"],
+    "s-own": ["m-solo"],
+    "s-prefix": ["m-dc", "m-hf", "m-vu"],
+    "s-press": ["m-press"],
+    "s-press-x": ["m-press2"],
+    "s-shot": ["m-dc"],
+    "s-solo": ["m-solo"],
+    "s-st1": ["m-st1"],
+    "s-st10": ["m-st10"],
+    "s-strasse": ["m-strasse"],
+    "s-strasse-up": ["m-iz", "m-strasse"],
+    "s-twin": ["m-case-up", "m-case-low"],
+    "s-vac": ["m-vu"]
+  },
+  "owner": [
+    {
+      "signal": "s-both",
+      "asset": null,
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": "",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": "  ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": "HF-01",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-both",
+      "asset": "VU-01",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": " DC-01 ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": "ST-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": "SAW-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": "nowhere",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": "hf-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": "HF-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-both",
+      "asset": "OM-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": null,
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "  ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "HF-01",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "VU-01",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": " DC-01 ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "ST-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "SAW-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "nowhere",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "hf-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "HF-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-cycle",
+      "asset": "OM-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-heat",
+      "asset": null,
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "  ",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "HF-01",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "VU-01",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": " DC-01 ",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "ST-1",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "SAW-1",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "nowhere",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "hf-02",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "HF-02",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat",
+      "asset": "OM-1",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": null,
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "  ",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "HF-01",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "VU-01",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": " DC-01 ",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "ST-1",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "SAW-1",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "nowhere",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "hf-02",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "HF-02",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-heat-lc",
+      "asset": "OM-1",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-iz",
+      "asset": null,
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "  ",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "HF-01",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "VU-01",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": " DC-01 ",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "ST-1",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "SAW-1",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "nowhere",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "hf-02",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "HF-02",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz",
+      "asset": "OM-1",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": null,
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "  ",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "HF-01",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "VU-01",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": " DC-01 ",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "ST-1",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "SAW-1",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "nowhere",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "hf-02",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "HF-02",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-iz-dot",
+      "asset": "OM-1",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-order",
+      "asset": null,
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "  ",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "HF-01",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "VU-01",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": " DC-01 ",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "ST-1",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "SAW-1",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "nowhere",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "hf-02",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "HF-02",
+      "machine": "z-alpha"
+    },
+    {
+      "signal": "s-order",
+      "asset": "OM-1",
+      "machine": "a-omega"
+    },
+    {
+      "signal": "s-other",
+      "asset": null,
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-other",
+      "asset": "",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-other",
+      "asset": "  ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-other",
+      "asset": "HF-01",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-other",
+      "asset": "VU-01",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-other",
+      "asset": " DC-01 ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-other",
+      "asset": "ST-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-other",
+      "asset": "SAW-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-other",
+      "asset": "nowhere",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-other",
+      "asset": "hf-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-other",
+      "asset": "HF-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-other",
+      "asset": "OM-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-own",
+      "asset": null,
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "  ",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "HF-01",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "VU-01",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": " DC-01 ",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "ST-1",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "SAW-1",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "nowhere",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "hf-02",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "HF-02",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-own",
+      "asset": "OM-1",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": null,
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "  ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "HF-01",
+      "machine": "m-hf"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "VU-01",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": " DC-01 ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "ST-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "SAW-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "nowhere",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "hf-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "HF-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-prefix",
+      "asset": "OM-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-press",
+      "asset": null,
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "  ",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "HF-01",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "VU-01",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": " DC-01 ",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "ST-1",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "SAW-1",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "nowhere",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "hf-02",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "HF-02",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press",
+      "asset": "OM-1",
+      "machine": "m-press"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": null,
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "  ",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "HF-01",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "VU-01",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": " DC-01 ",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "ST-1",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "SAW-1",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "nowhere",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "hf-02",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "HF-02",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-press-x",
+      "asset": "OM-1",
+      "machine": "m-press2"
+    },
+    {
+      "signal": "s-shot",
+      "asset": null,
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "  ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "HF-01",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "VU-01",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": " DC-01 ",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "ST-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "SAW-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "nowhere",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "hf-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "HF-02",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-shot",
+      "asset": "OM-1",
+      "machine": "m-dc"
+    },
+    {
+      "signal": "s-solo",
+      "asset": null,
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "  ",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "HF-01",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "VU-01",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": " DC-01 ",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "ST-1",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "SAW-1",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "nowhere",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "hf-02",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "HF-02",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-solo",
+      "asset": "OM-1",
+      "machine": "m-solo"
+    },
+    {
+      "signal": "s-st1",
+      "asset": null,
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "  ",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "HF-01",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "VU-01",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": " DC-01 ",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "ST-1",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "SAW-1",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "nowhere",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "hf-02",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "HF-02",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st1",
+      "asset": "OM-1",
+      "machine": "m-st1"
+    },
+    {
+      "signal": "s-st10",
+      "asset": null,
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "  ",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "HF-01",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "VU-01",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": " DC-01 ",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "ST-1",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "SAW-1",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "nowhere",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "hf-02",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "HF-02",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-st10",
+      "asset": "OM-1",
+      "machine": "m-st10"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": null,
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "  ",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "HF-01",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "VU-01",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": " DC-01 ",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "ST-1",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "SAW-1",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "nowhere",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "hf-02",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "HF-02",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse",
+      "asset": "OM-1",
+      "machine": "m-strasse"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": null,
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "  ",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "HF-01",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "VU-01",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": " DC-01 ",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "ST-1",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "SAW-1",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "nowhere",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "hf-02",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "HF-02",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-strasse-up",
+      "asset": "OM-1",
+      "machine": "m-iz"
+    },
+    {
+      "signal": "s-twin",
+      "asset": null,
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "  ",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "HF-01",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "VU-01",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": " DC-01 ",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "ST-1",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "SAW-1",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "nowhere",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "hf-02",
+      "machine": "m-case-low"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "HF-02",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-twin",
+      "asset": "OM-1",
+      "machine": "m-case-up"
+    },
+    {
+      "signal": "s-vac",
+      "asset": null,
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "  ",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "HF-01",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "VU-01",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": " DC-01 ",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "ST-1",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "SAW-1",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "nowhere",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "hf-02",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "HF-02",
+      "machine": "m-vu"
+    },
+    {
+      "signal": "s-vac",
+      "asset": "OM-1",
+      "machine": "m-vu"
+    }
+  ]
+}
