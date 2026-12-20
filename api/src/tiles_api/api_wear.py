@@ -19,6 +19,9 @@ router = APIRouter(tags=["signals"])
 MAX_SPAN_HOURS = 24 * 120
 MAX_BUCKETS = 5_000
 MAX_RECENT_BUCKETS = 500  # the slope compares every two of them
+# How far back to look for the buckets with readings (idle ones skipped, #566): this many times the
+# baseline and recent window together, before `end`.
+LOOKBACK = 3
 
 
 class WearIn(BaseModel):
@@ -127,7 +130,10 @@ def explain(a: wear.Assessment, unit: str | None, limit: float | None, body: Wea
 @router.post("/sites/{site_id}/signals/{signal_id}/wear-check", response_model=WearOut)
 def wear_check(ctx: Ctx, signal_id: uuid.UUID, body: WearIn) -> dict[str, Any]:
     """Has the signal's level moved from its baseline (a wearing tool's), how fast, and when does
-    it reach `limit`? The baseline is `baseline_hours` before the last `recent_hours` up to `end`."""
+    it reach `limit`? The recent window is the last `recent_hours` before `end` and the baseline
+    the `baseline_hours` before it, counted without the signal's idle stretches (wear.working_slots:
+    a run without readings much longer than its usual spacing), looking back at most three times
+    the two together."""
     return run_check(ctx, signal_id, body)
 
 
@@ -138,20 +144,31 @@ def run_check(
     api_series.site_signal's row, if the caller has it)."""
     signal = signal or api_series.site_signal(ctx, signal_id)
     end = body.end or api_series.latest_end(ctx, signal_id)
-    recent_from = end - timedelta(hours=body.recent_hours)
-    start = recent_from - timedelta(hours=body.baseline_hours)
-    rows = ctx.conn.execute(
-        BUCKETS, {"width": body.bucket_minutes * 60, "start": start, "end": end, "id": signal_id}
+    width = timedelta(minutes=body.bucket_minutes)
+    n_recent = round(body.recent_hours * 60 / body.bucket_minutes)
+    n_base = round(body.baseline_hours * 60 / body.bucket_minutes)
+    # Buckets are aligned to `end` as before: with no idle time the answer is the same.
+    since = end - LOOKBACK * (n_recent + n_base) * width
+    found = ctx.conn.execute(
+        BUCKETS, {"width": body.bucket_minutes * 60, "start": since, "end": end, "id": signal_id}
     ).fetchall()
+    total = LOOKBACK * (n_recent + n_base)
+    by_slot = {round((r["at"] - since) / width): r for r in found}
+    kept = wear.working_slots(list(by_slot), total)[-(n_recent + n_base) :]  # idle stretches left out
+    recent_slots = set(kept[-n_recent:])
+    rows = [by_slot[s] for s in kept if s in by_slot]
+    recent_rows = [by_slot[s] for s in kept if s in by_slot and s in recent_slots]
+    # Each window starts at its first slot: earlier than the calendar's after an idle stretch.
+    recent_from: datetime = since + kept[-n_recent:][0] * width if kept else end - n_recent * width
+    start: datetime = since + kept[0] * width if len(kept) > n_recent else recent_from - n_base * width
 
     def hours(at: datetime) -> float:
         return (at - start).total_seconds() / 3600
 
     buckets = [wear.Bucket(hours(r["at"]), float(r["value"])) for r in rows]
-    split = hours(recent_from)
     a = wear.assess(
-        [b for b in buckets if b.at < split],
-        [b for b in buckets if b.at >= split],
+        buckets[: len(rows) - len(recent_rows)],
+        buckets[len(rows) - len(recent_rows) :],
         direction=body.direction,
         threshold=body.threshold,
         limit=body.limit,

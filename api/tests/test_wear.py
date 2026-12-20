@@ -3,7 +3,7 @@ signal over HTTP, with its trend and the time to a limit."""
 
 import json
 import random
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +31,134 @@ def test_the_browsers_welder_check_on_the_same_numbers(tip: str) -> None:
     assert close(baseline, expected["baseline"])
     assert close(last, expected["last"])
     assert close(change, expected["change"])
+
+
+def test_idle_hours_are_skipped_as_the_browser_skips_them() -> None:
+    # #566: the cathode's working hours on a calendar with idle nights, ending on an idle weekend.
+    idle = FIXTURE["idle"]
+    assert idle["hours"][-1] is None
+    baseline, last, change = wear.check(idle["hours"], window=FIXTURE["window_hours"])
+    for got, key in ((baseline, "baseline"), (last, "last"), (change, "change")):
+        assert close(got, idle["result"][key]), key
+        assert close(got, FIXTURE["results"]["cathode"][key]), key  # the same hours without the idle ones
+
+
+def test_a_signal_read_every_6_hours_keeps_the_calendar_window() -> None:
+    # Its gaps are its usual spacing, not idle time: the last day's 4 readings, as before #566.
+    sparse = FIXTURE["sparse"]
+    baseline, last, change = wear.check(sparse["hours"], window=FIXTURE["window_hours"])
+    for got, key in ((baseline, "baseline"), (last, "last"), (change, "change")):
+        assert close(got, sparse["result"][key]), key
+    assert wear.working_slots([0, 6, 12, 18], 24) == list(range(24))  # nothing idle
+    assert wear.working_slots([0, 1, 2, 3, 10], 12) == [0, 1, 2, 3, 10, 11]  # 6 empty hours > 4 x 1
+    assert wear.working_slots([0, 1, 2], 10) == [0, 1, 2]  # idle after the last reading too
+    assert wear.working_slots([], 3) == [0, 1, 2]
+
+
+@pytest.mark.parametrize("case", FIXTURE["slots"], ids=lambda c: c["name"])
+def test_idle_stretches_at_their_edges_as_the_browser_finds_them(case: dict[str, Any]) -> None:
+    # More than 4 times the usual spacing (the median gap, not the smallest) is idle; 4 times isn't.
+    assert wear.working_slots(case["occupied"], case["total"]) == case["kept"]
+
+
+def test_idle_stretches_at_their_edges() -> None:
+    every2 = [0, 2, 4, 6, 8]  # usual spacing 2: idle only past 8 hours
+    assert wear.working_slots([*every2, 15, 17], 18) == list(range(18))  # 7 hours
+    assert wear.working_slots([*every2, 16, 18], 19) == list(range(19))  # exactly 4 x 2
+    assert wear.working_slots([*every2, 17, 19], 20) == [*range(9), *range(17, 20)]  # 9 hours
+    assert wear.working_slots(every2, 15) == list(range(15))  # 7 hours after the last
+    assert wear.working_slots(every2, 16) == list(range(16))  # exactly 4 x 2 after it
+    assert wear.working_slots(every2, 17) == list(range(9))  # 9 hours after it
+    # Every 3 hours with hourly bursts: the median gap is 3 (an 8-hour gap isn't idle), the smallest 1.
+    assert wear.working_slots([0, 1, 2, 5, 8, 11, 14, 17, 25, 28], 29) == list(range(29))
+    # An even number of gaps (1, 1, 3 and the run's): the mean of the middle two, 2 (idle past 8),
+    # not the lower (1: past 4) nor the upper (3: past 12).
+    assert wear.working_slots([0, 1, 2, 5, 11], 12) == list(range(12))  # 6 hours: kept
+    assert wear.working_slots([0, 1, 2, 5, 14], 15) == [*range(6), 14]  # 9 hours: idle
+
+
+def send(api: TestClient, site: str, tag: str, readings: list[tuple[datetime, float]]) -> str:  # noqa: F811
+    imp = api.post(f"/sites/{site}/imports", json={"name": "plant.csv"}, headers=ENG).json()
+    samples = [{"signal": tag, "at": at.isoformat(), "value": v} for at, v in readings]
+    res = api.post(f"/sites/{site}/imports/{imp['id']}/samples", json={"samples": samples}, headers=ENG)
+    assert res.status_code == 200, res.text
+    found = api.get(f"/sites/{site}/signals", params={"q": tag}, headers=VIEWER).json()
+    return str(found["signals"][0]["id"])
+
+
+def z(at: datetime) -> str:
+    return at.isoformat().replace("+00:00", "Z")
+
+
+def test_a_6_hourly_signal_over_http_keeps_the_calendar_window(api: TestClient, site: str) -> None:  # noqa: F811
+    hours = FIXTURE["sparse"]["hours"]
+    sid = send(api, site, "p1.level", [(T0 + i * HOUR, v) for i, v in enumerate(hours) if v is not None])
+    end = T0 + len(hours) * HOUR
+    out = check(api, site, sid, end=end.isoformat()).json()
+    for key in ("baseline", "last", "change"):
+        assert close(out[key], FIXTURE["sparse"]["result"][key]), key
+    assert (out["baseline_buckets"], out["recent_buckets"]) == (12, 4)
+    assert (out["start"], out["recent_from"]) == (z(end - 96 * HOUR), z(end - 24 * HOUR))  # the calendar's
+
+
+def test_the_baseline_is_found_up_to_three_times_the_windows_back(api: TestClient, site: str) -> None:  # noqa: F811
+    # Working hours 8 to 10 days before the last day's, idle in between: in reach (12 days), and
+    # out of it if the lookback were two times the windows (8 days).
+    end = T0 + 400 * HOUR
+    old = [(end - h * HOUR, 100.0) for h in range(250, 200, -1)]
+    new = [(end - h * HOUR, 120.0) for h in range(24, 0, -1)]
+    sid = send(api, site, "p2.force", old + new)
+    out = check(api, site, sid, end=end.isoformat()).json()
+    assert (out["verdict"], out["baseline_buckets"], out["recent_buckets"]) == ("wearing", 50, 24)
+    assert (out["baseline"], out["last"]) == (100, 120)
+
+
+def test_only_the_last_windows_of_working_hours_count(api: TestClient, site: str) -> None:  # noqa: F811
+    # 200 working hours (each reading its hour's number), then an idle weekend: the baseline is
+    # the 72 working hours before the last 24, not all 176 before them.
+    end = T0 + 400 * HOUR
+    first = end - 240 * HOUR
+    sid = send(api, site, "p3.force", [(first + i * HOUR, float(i)) for i in range(200)])
+    out = check(api, site, sid, end=end.isoformat()).json()
+    assert (out["baseline_buckets"], out["recent_buckets"]) == (72, 24)
+    assert (out["baseline"], out["last"]) == (139.5, 197.5)  # the medians of hours 104 to 175 and 196 to 199
+    assert (out["start"], out["recent_from"]) == (z(first + 104 * HOUR), z(first + 176 * HOUR))
+
+
+def test_the_check_ending_on_idle_time_judges_the_last_working_hours(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+) -> None:
+    hours = FIXTURE["idle"]["hours"]
+    imp = api.post(f"/sites/{site}/imports", json={"name": "plant.csv"}, headers=ENG).json()
+    samples = [
+        {"signal": "w03.cathode_power", "at": (T0 + i * HOUR).isoformat(), "value": v}
+        for i, v in enumerate(hours)
+        if v is not None
+    ]
+    assert api.post(f"/sites/{site}/imports/{imp['id']}/samples", json={"samples": samples}, headers=ENG).status_code
+    signal = api.get(f"/sites/{site}/signals", params={"q": "w03.cathode_power"}, headers=VIEWER).json()
+    sid = signal["signals"][0]["id"]
+    end = T0 + len(hours) * HOUR  # a Monday morning after an idle weekend
+    out = check(api, site, sid, end=end.isoformat(), baseline_hours=48).json()
+    for key in ("baseline", "last", "change"):
+        assert close(out[key], FIXTURE["idle"]["result"][key]), key
+    assert (out["verdict"], out["baseline_buckets"], out["recent_buckets"], len(out["buckets"])) == (
+        "wearing",
+        48,
+        24,
+        72,
+    )
+    # The windows reach back over the idle hours: the recent one starts at its first working hour.
+    working = [T0 + i * HOUR for i, v in enumerate(hours) if v is not None]
+    assert (out["start"], out["recent_from"]) == (
+        working[0].isoformat().replace("+00:00", "Z"),
+        working[-24].isoformat().replace("+00:00", "Z"),
+    )
+    assert out["end"] == end.isoformat().replace("+00:00", "Z")
+    # Idle for longer than three times the two windows: no working hours in reach, so it says so.
+    late = check(api, site, sid, end=(end + 3 * 72 * HOUR).isoformat(), baseline_hours=48).json()
+    assert (late["verdict"], late["recent_buckets"]) == ("not_enough_data", 0)
 
 
 def buckets(values: list[float], first: float = 0) -> list[wear.Bucket]:

@@ -23324,7 +23324,7 @@
     },
     "/sites/{site_id}/signals/{signal_id}/wear-check": {
       "post": {
-        "description": "Has the signal's level moved from its baseline (a wearing tool's), how fast, and when does\nit reach `limit`? The baseline is `baseline_hours` before the last `recent_hours` up to `end`.",
+        "description": "Has the signal's level moved from its baseline (a wearing tool's), how fast, and when does\nit reach `limit`? The recent window is the last `recent_hours` before `end` and the baseline\nthe `baseline_hours` before it, counted without the signal's idle stretches (wear.working_slots:\na run without readings much longer than its usual spacing), looking back at most three times\nthe two together.",
         "operationId": "wear_check_sites__site_id__signals__signal_id__wear_check_post",
         "parameters": [
           {

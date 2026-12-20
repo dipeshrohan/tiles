@@ -95,15 +95,46 @@ export interface WearResult {
   change: number;
 }
 
-// Compare the last `windowHours` of a channel with its earlier baseline.
+// A gap more than this many times a signal's usual spacing between readings is idle (#566).
+export const IDLE_FACTOR = 4;
+
+// Of the hours 0 to total - 1, in order, those that aren't idle, given the ones with readings, as
+// the API's wear.working_slots: the usual spacing is the median gap between hours with readings
+// (1 with fewer than two); the empty hours of a gap more than IDLE_FACTOR times it are idle, and so
+// are those after the last reading when `total` is that far from it.
+export function workingSlots(occupied: readonly number[], total: number): number[] {
+  const have = [...new Set(occupied)].sort((a, b) => a - b);
+  const gaps = have.slice(1).map((b, i) => b - have[i]!);
+  const longest = IDLE_FACTOR * (gaps.length ? median(gaps) : 1);
+  const idle = new Set<number>();
+  const drop = (from: number, to: number): void => {
+    for (let s = from; s < to; s++) idle.add(s);
+  };
+  have.slice(1).forEach((b, i) => {
+    if (b - have[i]! > longest) drop(have[i]! + 1, b);
+  });
+  const lastSeen = have.at(-1);
+  if (lastSeen !== undefined && total - lastSeen > longest) drop(lastSeen + 1, total);
+  return Array.from({ length: total }, (_, s) => s).filter((s) => !idle.has(s));
+}
+
+// Compare the last `windowHours` of a channel with its earlier baseline. An hour whose value isn't
+// a number has no reading; idle stretches of them (a night, a weekend for a signal read every
+// minute, not a 6-hourly signal's usual gap) are skipped, so the windows are working hours.
 export function wearCheck<K extends string>(
   series: readonly Record<K, number>[],
   channel: K,
   { until, windowHours = 24 }: { until?: number; windowHours?: number } = {},
 ): WearResult {
-  const end = until ?? series.length;
-  const recent = series.slice(Math.max(0, end - windowHours), end).map((s) => s[channel]);
-  const baseline = series.slice(0, Math.max(1, end - windowHours)).map((s) => s[channel]);
+  const values = series.slice(0, until ?? series.length).map((s) => s[channel]);
+  const kept = workingSlots(
+    values.flatMap((v, i) => (Number.isFinite(v) ? [i] : [])),
+    values.length,
+  );
+  const of = (slots: number[]): number[] => slots.map((s) => values[s]!).filter(Number.isFinite);
+  const end = kept.length;
+  const recent = of(kept.slice(Math.max(0, end - windowHours), end));
+  const baseline = of(kept.slice(0, Math.max(1, end - windowHours)));
   const base = median(baseline);
   const last = median(recent.slice(-4));
   return { channel, baseline: base, last, change: (last - base) / base };

@@ -1888,7 +1888,7 @@
   "plant.coverage.gap.eventStream": "Kein Ereignisstrom",
   "plant.life.title": "Restlebensdauer",
   "plant.life.loading": "Restlebensdauer wird geladen",
-  "plant.life.lead": "Das Verschleißsignal jedes Bauteils gegenüber seiner Verschleißgrenze: die Zeit bis zur Grenze im Tempo des letzten Tages, mit ihrem 95-%-Intervall, und der nächste geplante Stillstand davor. Die Verschleißgrenze eines Signals legen Sie auf der Seite Signale fest, geplante Stillstände unter Warnungsleistung.",
+  "plant.life.lead": "Das Verschleißsignal jedes Bauteils gegenüber seiner Verschleißgrenze: die Zeit bis zur Grenze im Tempo seiner letzten 24 Betriebsstunden, mit ihrem 95-%-Intervall, und der nächste geplante Stillstand davor. Die Verschleißgrenze eines Signals legen Sie auf der Seite Signale fest, geplante Stillstände unter Warnungsleistung.",
   "plant.life.none": "Kein Bauteil hier hat eine Verschleißgrenze. Legen Sie eine an einem verknüpften Signal auf der Seite Signale fest.",
   "plant.life.component": "Bauteil",
   "plant.life.level": "Jetzt / Grenze",
