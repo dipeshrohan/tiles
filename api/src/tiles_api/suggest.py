@@ -67,6 +67,30 @@ def prefix(tag: str) -> str:
     return tag[:cut] if cut > 0 else ""
 
 
+# The last part of a tag that names an event stream the MES reports (`mes.dc01.downtime`, `.scrap`): its
+# readings are codes, so it has no Signal node; the catalogue sets its `event_kind`.
+EVENT_WORDS = {"downtime", "stop", "stops", "stoppage", "scrap", "reject", "rejects"}
+EVENT_EXTRA = {"code", "codes", "reason", "reasons", "event", "events"}
+
+
+def looks_like_event(tag: str) -> bool:
+    """Whether a tag reads as an event stream: its last part is an event word, with at most 'code' or 'reason'
+    ('mes.cvd01.downtime', 'line1/scrap_code'), not a reading that mentions one ('lab.scrap_rate')."""
+    cut = max(tag.rfind(c) for c in "./:")
+    words = set(tokens(tag[cut + 1 :]))
+    return bool(words & EVENT_WORDS) and words <= EVENT_WORDS | EVENT_EXTRA
+
+
+def to_map(signal: dict[str, Any]) -> bool:
+    """Whether a signal is a tag of readings, to map to a Signal node: not an event stream (its kind set, or
+    a tag that reads as one while its kind isn't set yet) nor a model's derived signal."""
+    return (
+        signal["event_kind"] is None
+        and not str(signal["source"]).startswith("model:")
+        and not looks_like_event(signal["tag"])
+    )
+
+
 def quantity(tag_tokens: Iterable[str]) -> tuple[str, str] | None:
     """The unit and the quantity a tag's words name, if any."""
     words = set(tag_tokens)

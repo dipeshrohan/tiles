@@ -5292,11 +5292,17 @@ test('setting up a site: outline the plant, connect an agent, map a tag, open th
   );
   // An event stream first: it has no Signal node to map, so it isn't among the tags (review H-08).
   fake.addSignal('p1.downtime', { source: 'edge:edge-01', event_kind: 'downtime' });
+  // One whose kind isn't set yet waits for it, said as such, rather than counting as a tag to map (#545).
+  fake.addSignal('p1.scrap', { source: 'edge:edge-01' });
   await page.click('[data-onboarding-refresh]');
-  await page.waitForSelector('.wizard-panel:has-text("Only event streams have arrived so far (1 tag")');
+  await page.waitForSelector('.wizard-panel:has-text("Only event streams have arrived so far (2 tags")');
+  await page.waitForSelector('.wizard-panel:has-text("1 tag looks like an event stream (p1.scrap): set its kind")');
   fake.addSignal('p1.force', { source: 'edge:edge-01' });
   await page.click('[data-onboarding-refresh]');
   await page.waitForSelector('.wizard-panel:has-text("0 of 1 tags are mapped")');
+  // The tags left are named, each with what to do.
+  await page.waitForSelector('.wizard-panel h3:has-text("Tags left to map")');
+  await page.waitForSelector('.wizard-panel tr:has-text("p1.force"):has-text("Create a Signal node for it")');
   assert.equal(await page.locator('.wizard-steps li.done:has-text("Map the tags")').count(), 0);
   fake.addSignal('p1.force', { node_id: 'sig-force' });
   await page.click('[data-onboarding-refresh]');

@@ -230,6 +230,15 @@ export interface NewSite {
   timezone: string; // IANA, e.g. Europe/Berlin
 }
 
+// A tag of readings not mapped yet, and what the suggestions offer for it (#545).
+export interface LeftTag {
+  tag: string;
+  last_at: string | null; // its latest reading
+  stopped: boolean; // no reading for a week before the site's latest: renamed, or no longer sent
+  suggestion: 'link' | 'create';
+  node_label: string; // the node to link, or the one to create
+}
+
 // How far a site is set up (T6.06), worked out by the API from the site's data.
 export interface Onboarding {
   steps: { key: 'site' | 'outline' | 'agent' | 'mapping' | 'dashboard'; done: boolean; detail: string }[];
@@ -240,6 +249,9 @@ export interface Onboarding {
   tags: number; // tags of readings
   mapped: number;
   event_streams?: number; // tags that are event streams (downtime, scrap codes): not to map
+  event_like?: number; // tags that read as event streams (mes.dc01.downtime) whose kind isn't set: not to map
+  event_like_tags?: string[]; // the first few of them
+  left?: LeftTag[]; // the first tags of readings not mapped yet, in tag order
   dashboard: { id: string; label: string } | null; // the machine to open first
 }
 

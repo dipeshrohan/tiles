@@ -1945,7 +1945,7 @@ Checks the quality of the site's signals (all, or those listed) over the `hours`
 
 **Who:** site member. **Answers:** 200, 422.
 
-For each tag no ontology node is linked to: the node to link, or the Signal node to create (with the ops to stage), with a score and the reasons.
+For each tag of readings no ontology node is linked to: the node to link, or the Signal node to create (with the ops to stage), with a score and the reasons. Event streams (their kind set, or a tag that reads as one, such as `mes.dc01.downtime`) and a model's derived signals have no Signal node to map, as the onboarding's mapping step counts them (`to_map`).
 
 | Parameter | In | Type | Required |
 |---|---|---|---|

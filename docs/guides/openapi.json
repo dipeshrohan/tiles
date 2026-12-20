@@ -5023,6 +5023,52 @@
         "title": "LayoutIn",
         "type": "object"
       },
+      "LeftTag": {
+        "description": "A tag of readings not mapped yet, and what can be done with it.",
+        "properties": {
+          "last_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last At"
+          },
+          "node_label": {
+            "title": "Node Label",
+            "type": "string"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          },
+          "suggestion": {
+            "enum": [
+              "link",
+              "create"
+            ],
+            "title": "Suggestion",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "last_at",
+          "stopped",
+          "suggestion",
+          "node_label"
+        ],
+        "title": "LeftTag",
+        "type": "object"
+      },
       "Level": {
         "properties": {
           "label": {
@@ -5834,9 +5880,27 @@
             ],
             "title": "Dashboard"
           },
+          "event_like": {
+            "title": "Event Like",
+            "type": "integer"
+          },
+          "event_like_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Event Like Tags",
+            "type": "array"
+          },
           "event_streams": {
             "title": "Event Streams",
             "type": "integer"
+          },
+          "left": {
+            "items": {
+              "$ref": "#/components/schemas/LeftTag"
+            },
+            "title": "Left",
+            "type": "array"
           },
           "machines": {
             "title": "Machines",
@@ -5885,6 +5949,9 @@
           "tags",
           "mapped",
           "event_streams",
+          "event_like",
+          "event_like_tags",
+          "left",
           "dashboard"
         ],
         "title": "Onboarding",
@@ -22921,7 +22988,7 @@
     },
     "/sites/{site_id}/signals/suggestions": {
       "get": {
-        "description": "For each tag no ontology node is linked to: the node to link, or the Signal node to create (with the\nops to stage), with a score and the reasons.",
+        "description": "For each tag of readings no ontology node is linked to: the node to link, or the Signal node to create\n(with the ops to stage), with a score and the reasons. Event streams (their kind set, or a tag that reads as\none, such as `mes.dc01.downtime`) and a model's derived signals have no Signal node to map, as the\nonboarding's mapping step counts them (`to_map`).",
         "operationId": "suggestions_sites__site_id__signals_suggestions_get",
         "parameters": [
           {

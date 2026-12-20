@@ -24,6 +24,7 @@ import type { Context, View } from './types.ts';
 import { button, pageHead, skeleton, apiUnreachable, table } from '../lib/ui.ts';
 import { load as loadSaved, save } from '../lib/store.ts';
 import { t, tHtml } from '../lib/i18n.ts';
+import { dateTime } from '../lib/format.ts';
 
 // Setting up a site (T6.06): a wizard from creating the site, through outlining its plant in the
 // ontology and connecting an edge agent, to mapping its tags and opening the first dashboard (a
@@ -253,11 +254,41 @@ function agentStep(ctx: Context, data: Onboarding): string {
 }
 
 function mappingStep(data: Onboarding): string {
+  const signalsLink = `<a href="#/signals">${esc(t('onboarding.mapping.signalsPage'))}</a>`;
+  const eventLike = data.event_like
+    ? `<p>${tHtml('onboarding.mapping.eventLike', {
+        count: data.event_like,
+        examples: (data.event_like_tags ?? []).map((tag) => `<code>${esc(tag)}</code>`).join(', '),
+        signals: signalsLink,
+      })}</p>`
+    : '';
   if (!data.tags)
-    return `<p>${tHtml(data.event_streams ? 'onboarding.mapping.eventsOnly' : 'onboarding.mapping.none', { import: `<a href="#/import">${esc(t('onboarding.mapping.importFile'))}</a>`, count: data.event_streams ?? 0 })}</p>`;
+    return `<p>${tHtml(data.event_streams || data.event_like ? 'onboarding.mapping.eventsOnly' : 'onboarding.mapping.none', { import: `<a href="#/import">${esc(t('onboarding.mapping.importFile'))}</a>`, count: (data.event_streams ?? 0) + (data.event_like ?? 0) })}</p>${eventLike}`;
   return `<p>${tHtml('onboarding.mapping.count', { mapped: `<b>${esc(t('onboarding.mapping.of', { mapped: data.mapped, tags: data.tags }))}</b>` })}</p>
+    ${eventLike}
     <p>${tHtml('onboarding.mapping.how', { suggest: `<b>${esc(t('onboarding.suggestMappings'))}</b>` })}</p>
+    ${leftTags(data, signalsLink)}
     <p><a class="btn primary" href="#/signals">${esc(t('onboarding.mapping.go'))}</a></p>`;
+}
+
+// The tags left to map, each with what can be done with it (#545): a tag that stopped sending says so.
+function leftTags(data: Onboarding, signalsLink: string): string {
+  const left = data.left ?? [];
+  if (!left.length) return '';
+  const rows = left
+    .map((l) => {
+      const todo = l.stopped
+        ? t('onboarding.mapping.todo.stopped')
+        : t(l.suggestion === 'link' ? 'onboarding.mapping.todo.link' : 'onboarding.mapping.todo.create', {
+            node: l.node_label,
+          });
+      return `<tr data-key="left-${esc(l.tag)}"><td><a href="#/signals?q=${encodeURIComponent(l.tag)}"><code>${esc(l.tag)}</code></a></td><td>${esc(l.last_at ? dateTime(l.last_at) : t('onboarding.mapping.never'))}</td><td>${esc(todo)}</td></tr>`;
+    })
+    .join('');
+  const more = data.tags - data.mapped - left.length;
+  return `<h3>${esc(t('onboarding.mapping.leftTitle'))}</h3>
+    ${table({ headers: [t('onboarding.col.tag'), t('onboarding.mapping.col.latest'), t('onboarding.mapping.col.todo')], rowsHtml: rows })}
+    ${more > 0 ? `<p class="small soft">${tHtml('onboarding.mapping.more', { count: more, signals: signalsLink })}</p>` : ''}`;
 }
 
 function dashboardStep(data: Onboarding, local: boolean): string {

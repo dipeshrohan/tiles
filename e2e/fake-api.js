@@ -225,14 +225,31 @@ export function createFakeApi({
       last_value: last ? last[1] : null,
     };
   };
+  // A tag that reads as an event stream (suggest.py's looks_like_event): its last part an event word.
+  const EVENT_WORDS = ['downtime', 'stop', 'stops', 'stoppage', 'scrap', 'reject', 'rejects'];
+  const EVENT_EXTRA = ['code', 'codes', 'reason', 'reasons', 'event', 'events'];
+  const looksLikeEvent = (tag) => {
+    const words = tag
+      .slice(Math.max(...['.', '/', ':'].map((c) => tag.lastIndexOf(c))) + 1)
+      .toLowerCase()
+      .split(/[^a-z]+/)
+      .filter(Boolean);
+    return (
+      words.some((w) => EVENT_WORDS.includes(w)) &&
+      words.every((w) => EVENT_WORDS.includes(w) || EVENT_EXTRA.includes(w))
+    );
+  };
+  // A tag of readings to map: not an event stream (its kind set, or reading as one) nor a model's derived signal.
+  const toMap = (x) => !x.event_kind && !x.source.startsWith('model:') && !looksLikeEvent(x.tag);
   // A site's onboarding progress (T6.06), worked out from the fake's state as the API does.
   const onboarding = () => {
     const machines = Object.values(head.nodes).filter((n) => n.type === 'Machine').length;
     const live = agents.filter((a) => !a.revoked);
     const seen = live.filter((a) => a.last_seen_at).length;
     const all = signals.filter((x) => !x.source.startsWith('model:'));
-    const tags = all.filter((x) => !x.event_kind); // readings: event streams have no node (H-08)
+    const tags = all.filter(toMap); // readings: event streams have no node (H-08, #545)
     const mapped = tags.filter((x) => x.node_id);
+    const eventLike = all.filter((x) => !x.event_kind && looksLikeEvent(x.tag)).map((x) => x.tag);
     const counts = new Map();
     for (const x of all.filter((x) => x.node_id)) {
       const m = head.nodes[x.node_id] ? machineOf(head, x.node_id) : null;
@@ -262,7 +279,8 @@ export function createFakeApi({
         key: 'mapping',
         done: tags.length > 0 && mapped.length === tags.length,
         detail: tags.length
-          ? `${mapped.length} of ${n(tags.length, 'tag')} mapped`
+          ? `${mapped.length} of ${n(tags.length, 'tag')} mapped` +
+            (eventLike.length ? `; ${n(eventLike.length, 'tag')} that look like event streams wait for their kind` : '')
           : all.length
             ? 'Only event streams so far: no tags of readings yet'
             : 'No tags have arrived yet',
@@ -283,7 +301,29 @@ export function createFakeApi({
       agents_seen: seen,
       tags: tags.length,
       mapped: mapped.length,
-      event_streams: all.length - tags.length,
+      event_streams: all.filter((x) => x.event_kind).length,
+      event_like: eventLike.length,
+      event_like_tags: eventLike.slice(0, 5),
+      left: (() => {
+        const lastAt = (x) => signalView(x).last_at;
+        const times = all.map(lastAt).filter(Boolean).map(Date.parse);
+        const latest = times.length ? Math.max(...times) : null;
+        return tags
+          .filter((x) => !x.node_id)
+          .sort((a, b) => (a.tag < b.tag ? -1 : 1))
+          .slice(0, 20)
+          .map((x) => {
+            const made = Object.values(head.nodes).find((nd) => nd.type === 'Signal' && nd.props.tag === x.tag);
+            const at = lastAt(x);
+            return {
+              tag: x.tag,
+              last_at: at,
+              stopped: latest !== null && (!at || latest - Date.parse(at) > 7 * 86400e3),
+              suggestion: made ? 'link' : 'create',
+              node_label: made ? made.label : x.tag,
+            };
+          });
+      })(),
       dashboard: best ? { id: best[0], label: head.nodes[best[0]].label } : null,
     };
   };
@@ -878,7 +918,7 @@ export function createFakeApi({
       }
       if (url.pathname === `${signalsPath}/suggestions` && req.method === 'GET') {
         // A simple stand-in for the API's suggester: link a Signal node made for the tag, else create one.
-        const unmapped = signals.filter((x) => !x.node_id);
+        const unmapped = signals.filter((x) => !x.node_id && toMap(x));
         const stagedTags = (staged.get(user) ?? [])
           .filter((op) => op.kind === 'addNode' && op.node.props.tag)
           .map((op) => op.node.props.tag);
