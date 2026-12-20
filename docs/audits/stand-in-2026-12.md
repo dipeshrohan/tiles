@@ -114,6 +114,8 @@ One biologics stop on FR-01, which has no downtime rate, is costed at 0.
 - **Battery and graphene: held with a gap.** The records list nine and seven modes, not three, with the signal, SOP action and stops, but not the hours and cost per mode; only stacker tension (10) and slitter blades (8), and seal leak (8) and laminator (6), reach 5 stops. Issue: [#546](https://github.com/dipeshrohan/tiles/issues/546).
 - **Biologics: did not hold.** There is no record. One code reaches 5 stops, `DT-WFI` (10); the dearest, `DT-SEAL` and `DT-LYO`, have 2. The same issue.
 
+**Update (#576, 2026-12-20):** the battery and graphene records now give hours and cost per mode, and biologics has a record ([failure-modes-biologics.md](../failure-modes-biologics.md)), all recomputed from `mes/stops.csv` and `plant/costs.csv` and kept in step by `api/tests/test_failure_mode_records.py`. The battery and graphene figures above stand. The biologics rows for `DT-WFI` and `DT-HVAC` counted MES rows, not stops: a stop logged on several machines counts once, as for `DT-DRM` and `DT-EXH`. `DT-WFI` is 2 events (20.6 hours, 30,972 EUR), not 10 stops, and `DT-HVAC` is 1, so no biologics code reaches 5 stops and none could be judged. The text above is kept as it was.
+
 ## T8.05: bind the new models and go live
 
 T8.05 ([#341](https://github.com/dipeshrohan/tiles/issues/341)): models bound on the line, each only after its backtest beats its target; done when they are bound and their warnings reach the warning workflow. Since T13.01 only a model that "beats" is bound, so the check is that the loader binds exactly the models whose `summary.json` verdict is "beats", runs them over the loaded history, and that a warning takes the workflow's first step (acknowledge).

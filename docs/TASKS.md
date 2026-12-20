@@ -380,6 +380,7 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
 - [x] `T8.01` [#337](https://github.com/dipeshrohan/tiles/issues/337) **Choose three failure modes** · PM+ML · 1d · T7.04
   *Done when:* three failure modes are chosen and recorded with their baseline hours, cost and the history available.
   *Audit (T13.03, simulated):* held on die casting only. Battery and graphene record nine and seven modes with stops but no hours or cost, and two modes each reach 5 stops; biologics has no record. Issue [#546](https://github.com/dipeshrohan/tiles/issues/546); [stand-in audit](audits/stand-in-2026-12.md#t801-choose-three-failure-modes).
+  *Update (#576, 2026-12-20):* the battery, graphene and biologics records now have stops, hours and cost per mode from the MES ([battery](failure-modes-battery.md#the-modes), [graphene](failure-modes-graphene.md#the-modes), [biologics](failure-modes-biologics.md#the-modes)), checked by `api/tests/test_failure_mode_records.py`. No biologics code reaches 5 stops: the audit's `DT-WFI` count of 10 was rows, and is 2 events.
 - [x] `T8.02` [#338](https://github.com/dipeshrohan/tiles/issues/338) **Failure-mode model 1** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
 - [ ] `T8.03` [#339](https://github.com/dipeshrohan/tiles/issues/339) **Failure-mode model 2** · ML · 5d · T8.01 · Unticked 2026-12-20: the furnace-heater backtest says "not judged" (4 stops), so it does not beat its target under the 5-stop rule, see audits/ticked-check-2026-12/3.md
