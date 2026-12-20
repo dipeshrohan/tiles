@@ -1,0 +1,160 @@
+Evidence for ticked-check 4: trimmed output of the checks, in the order they were run.
+Setup: the die-casting demo stack (docker compose --profile demo, Aldermoor Castings, Kesselbach),
+Chromium driven by Playwright at 1100 to 1400 px wide, deviceScaleFactor 1. "file://" means index.html
+opened from disk with no server. Passwords are the development realm's and are not written here.
+
+== Setup ==
+scripts/demo-check.sh  ->  demo check: passed (04ca681c-57d4-4ad3-a092-f288a91d453c)
+npm run lint           ->  eslint, prettier, inline styles, i18n, i18n-escape, format checks: all pass
+npm test               ->  Test Files 94 passed (94), Tests 526 passed (526)
+npm run test:perf      ->  ok 1..6 (bundle and styles size; ontology 2,069 nodes; 5,000 signals; explorer 4 signals x 30 days;
+                           Home Lighthouse >= 90; "the check catches a slow page: a click handler that takes 150 ms fails it"), pass 6, fail 0
+
+== file:// (index.html on its own) ==
+Pages that say "Connect to the Tiles API" and do nothing else (10): reviews, warnings, performance, work-orders,
+signals, explorer, correlate, insights, apps, documents.
+Pages that work on this browser's demo plant (13): chat, shopfloor (3 demo warnings, buttons say "Connect to the Tiles API
+in Settings to take and resolve warnings"), plant, ontology, quality, physics, import (form shown, says imports go to the API),
+design, onboarding, settings, preferences, help, glossary.
+Console errors on file://: none.
+
+== U2.01 ==
+planted  x=confirm("a")  in js/lib  ->  1:3 error Unexpected use of 'confirm'. Use confirmDialog() from js/lib/overlay.ts
+Settings > Reset: dialog role=alertdialog, "Type reset to confirm", focus inside, Esc closes it, focus returns to the button.
+
+== U2.02 ==
+POST to a warning turned into a real 404 by the API:
+  toast: "Not found  No such warning. It may have been archived or removed.  Request ID 0d77cf831ab3448d90b28fdeb0f8ee5f  Go back"
+  still there 11.5 s later; role=alert nodes: 1; the alert region changed once.
+  after pressing x: toast area empty.
+
+== U2.03 ==
+Documents: Archive -> toast "Archived SOP-QA-05 ... Undo"; API count 32 -> 31; Undo -> 32 ("Restored SOP-QA-05 ...").
+Batch tables: Delete -> toast "X-ray results DC-01 2026-03 deleted  Undo"; API still 12 while the toast shows; Undo -> 12, listed again.
+Apps: created SPC limits #1; Archive -> toast "Archived #1 SPC limits  Undo"; API apps 0; Undo -> API apps 1.
+Copilot conversations (the fourth): not driven, the copilot is off on this API (needs a key).
+
+== U2.04 ==
+CLS on load, fresh tab, API mode (Home 0.118, Signals 0.084, Warning performance 0.097, Correlation finder 0.159,
+Shopfloor 0.057, Import data 0.058; Warnings 0.032; Settings and Help 0.030). Run twice: the same numbers.
+Skeleton while the API was slowed by 2.5 s: Signals shows one small card of four grey lines (sk-signals.png), the loaded
+page is a filter card and a table of 155 rows.
+
+== U2.06 ==
+Browser offline: banner "You're offline. What you see is as of 07:59; changes can't be sent until the connection is back. Try again";
+a write gives "You're offline: nothing was changed. Try again when the connection is back"; back online: banner hidden.
+API refused (aborted): Warnings shows "Can't reach the Tiles API. Nothing answered at http://localhost:8000. Check that the API is running ...".
+
+== U2.07 ==
+Settings > Microsoft Teams channel, URL https://example.com/hook, Save: PUT .../notifications/teams -> 422.
+  Result: a toast "This wasn't accepted  Not a Microsoft Teams webhook: its host must end with .webhook.office.com ...  Request ID ...".
+  Fields marked aria-invalid: none. (The signal form's and the agent form's errors shown on fields come from the browser's own checks: no request was sent.)
+
+== U2.08 ==
+Notifications Save with the API slowed by 2.5 s, clicked twice and Enter: 1 PUT sent, button disabled and aria-busy while it ran.
+Acknowledge with the request failing: the row showed "New" after the failure (no change kept) and the toast showed the error.
+
+== U3.02 ==
+document.startViewTransition calls over two page changes: 2 (normal), 0 (prefers-reduced-motion); the new page's h1 takes the focus.
+U3.04 row added in the style guide: transform+opacity animation running (normal), none (reduced motion).
+
+== U3.03 ==
+Half-typed comment in a warning's record, then Refresh: value kept ("half typed note").
+
+== U3.05 ==
+Signals: ?q=accum in the address, 24 rows, kept after reload and in a copied link. Explorer: range and signal in the address, a copied link in a new tab draws the same chart.
+Warning: #/warnings?warning=<id> opened in a new tab shows the record. Back from Documents restores the page's scroll position, but NOT the Signals list's own scroll:
+  .table-frame scrollTop 1200 -> 0 after Back, 6 of 6 tries (3 by menu, 3 by address); frame 15231 px of rows in 558 px.
+
+== U3.06 ==
+320 px: menu button, scrim, scrollWidth 320, Tab stays in the menu (40 Tabs), Esc closes it, focus back on the menu button.
+Pin Plant: "PINNED Plant" appears and stays after reload; folding a group stays after reload; icon rail toggles (body.nav-rail).
+
+== U3.08 ==
+Warnings at 1300 px: two columns (294 px list, 706 px record). At 800 px: one column of 768 px, the record only, Back returns to the list.
+Change reviews, Insights, Documents each draw a .split.
+
+== U4.01 / U4.02 ==
+GET /sites/<id>/search?q=accumulator -> groups: signals, ontology nodes, warnings, documents (first hit dc01.accumulator_pressure).
+Ctrl K, "accumulator": 14 results across kinds; Enter opens the signal in the Data explorer.
+Palette actions: Triage open warnings -> #/warnings; Change the ontology -> #/ontology; Review change requests -> #/reviews;
+Run a correlation on a batch table -> #/correlate; Plot a signal -> #/explorer?signals=...; Import readings from a file -> #/import;
+Ask the copilot -> #/chat; Set up a new site -> #/onboarding.
+
+== U4.03 ==
+? opens "Keyboard shortcuts" (list, with the switch "Use single-key shortcuts"); g o -> #/ontology; g h -> #/.
+In a warning: a acknowledges at once; s assigns to me; r opens the outcome picker (true_alarm, false_alarm, unknown); j and k move between warnings.
+
+== U4.04 ==
+Help button on 24 pages: every sheet had text (196 to 9,082 characters). Help page: 94 section links, none empty.
+
+== U4.05 ==
+Terms with a dotted underline: Correlation finder 5 (batch-table, effect, cohens-d, confidence-interval, segment); Warning performance 10
+(recall, precision, warning-time, detector, ...); a warning 4 (detector, baseline, threshold, persistence); explorer's wear check 6
+(median, bucket, baseline, wear-check, theilsen-slope, time-to-limit). Hover on Process & quality shows the definition of Cohen's d.
+
+== U4.06 ==
+New browser, API: welcome "You're on Aldermoor Castings, Kesselbach ... What do you mostly do?" -> Maintenance -> "Tiles will open at Warnings ... pinned"
+-> Go to Warnings: on #/warnings 10 s after opening the app (including my waits).
+
+== U4.07 ==
+All four tours ran to Done in API mode: Triage a warning (4 steps), Find and plot a signal (3), Change the plant model (4), Ask the copilot (2).
+file://: the two tours of the API's data are disabled; the other two ran to Done.
+
+== U4.08 ==
+Stored version 1.0.0, app 1.1.0: help button label "Help for this page, and what's new in 1.1.0", class has-news; the sheet shows the CHANGELOG's top section
+(Version 1.1.0, "A one-command demo with a plant's data ..."); afterwards stored version "1.1.0" and the dot is gone.
+
+== U4.09 ==
+Send feedback in the help sheet -> toast "Feedback sent". GET .../feedback -> mood "unhappy", page "signals", version "1.1.0", user null (anonymous).
+GET .../audit -> latest entry "feedback.send". Settings shows it in the Feedback card with Delete.
+
+== U4.10 ==
+file://: Set up a site -> Connect a demo agent -> Map every suggestion -> Next -> step 5 of 5 "Open the first dashboard" -> Open Die-caster DC-02 -> #/plant/m-dc02.
+
+== U5.01 ==
+Maintenance: My open warnings, Machines out of range. Engineer: Warnings nobody has taken, Reviews waiting for me, Recent insights, Data freshness.
+Shift lead: This shift, Machines out of range, My open warnings. Admin: Edge agents, Data quality, Reviews waiting for me. Customise: Add, Move up/down, Remove per card.
+
+== U5.02 ==
+Signals (155 rows): sort by a header, Columns menu (8 columns), Compact density, Export CSV (signals.csv with Tag,Description,Unit,...).
+test:perf 'a catalogue of 5,000 signals' scrolls the table and asserts fps >= 55 (passed).
+Own measure on the demo's 155 rows, mouse wheel on the frame: 123 frames, average 16.7 ms (60 fps), none over 20 ms.
+
+== U5.03 ==
+Physics chart: mouse hover shows a readout box (20h, friction 1,776, threshold 2,032); Tab to the chart and arrow keys read "20h. friction: 1,831 ..." in #announcer;
+CSV tool downloads plunger-friction-by-shot-n.csv; PNG tool present. Touch: not driven.
+
+== U5.05 ==
+file:// and API: stage a Line (nodes 29 -> 30), Undo (29), Redo (30), Ctrl+Z (29), Ctrl+Shift+Z (30), arrow keys move the selection (Cell Assembly -> Welding Line 2).
+
+== U5.06 ==
+Warnings > Saved views > Save this view "Audit: all warnings", shared: GET .../views -> {"page":"warnings","query":{"show":"all"},"shared":true,...};
+menu group SAVED VIEWS lists it and opens #/warnings?show=all. Signals and Documents have the same control; Reviews and Insights do not (not in the task).
+
+== U5.07 ==
+Demo User: Request review (message "Audit: add a test line"). Admin signed in through Keycloak in another browser: the bell went from
+"none unread" to "1 unread" 17 s later; the sheet read "Change request #1 waits for your review  Audit: add a test line (from Demo User)".
+
+== U5.09 ==
+Data explorer, cp01.header_pressure, Last 7 days, Two ranges: address has compare=ranges&cs=...; two charts and a difference chart;
+"On average this range is lower by 0.0437 bar (0.615%): 7.06 bar against 7.1 bar, over 22 points where both have readings."
+
+== U6.01 ==
+?lang=de: html lang=de, menu and pages in German (Home, Plant, Ontology, Physics, Quality, Preferences, Settings: 0 English function words);
+the Glossary's definitions stay in English. ?lang=en-XA shows the accented, bracketed pseudo-locale. npm run lint (check-i18n) passes.
+
+== U6.02 ==
+Factory physics "Shots analysed": en-GB 1,600; en-US 1,600; de-DE 1.600; de-CH 1'600; fr-FR 1 600.
+
+== U6.05 ==
+page.pdf on A4 and Letter: Factory physics (3 pages, no menu, shaded span hatched), a warning (2 pages, record only, links with addresses),
+a machine (2 pages), Change reviews (1 page) look whole.
+Warning performance: 20 pages A4 / 21 Letter; in the "By detector" table the last column ("Resolved as ...") runs off the right edge of the paper
+(pr03-print-performance-cut.png); the first column wraps one or two letters a line.
+
+== U6.06 ==
+file://: theme dark, density compact, motion reduce, numbers en-GB, language de, start page Plant: each applied at once (data-theme, h1 "Ihre Einstellungen")
+and the same after reload.
+API: signed in as admin, set dark, compact, German, de-CH, reduce; in a brand-new browser (nothing stored) the page was English with defaults before signing in;
+after signing in as admin: lang de, theme dark, density compact, motion reduce, numbers de-CH.
