@@ -71,13 +71,18 @@ def prefix(tag: str) -> str:
 # readings are codes, so it has no Signal node; the catalogue sets its `event_kind`.
 EVENT_WORDS = {"downtime", "stop", "stops", "stoppage", "scrap", "reject", "rejects"}
 EVENT_EXTRA = {"code", "codes", "reason", "reasons", "event", "events"}
+ANY_EVENT_WORD = re.compile("|".join(sorted(EVENT_WORDS)), re.IGNORECASE)
 
 
 def looks_like_event(tag: str) -> bool:
     """Whether a tag reads as an event stream: its last part is an event word, with at most 'code' or 'reason'
     ('mes.cvd01.downtime', 'line1/scrap_code'), not a reading that mentions one ('lab.scrap_rate')."""
-    cut = max(tag.rfind(c) for c in "./:")
-    words = set(tokens(tag[cut + 1 :]))
+    last = tag[max(tag.rfind("."), tag.rfind("/"), tag.rfind(":")) + 1 :]
+    # Most tags name no event word at all: seen without splitting them into words (onboarding asks it of
+    # every tag of the site, #572).
+    if not ANY_EVENT_WORD.search(last):
+        return False
+    words = set(tokens(last))
     return bool(words & EVENT_WORDS) and words <= EVENT_WORDS | EVENT_EXTRA
 
 
