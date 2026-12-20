@@ -236,3 +236,24 @@ test("Plant: a machine's sheet lists only its signals of a shared PLC (#565)", (
     ['s-own'],
   );
 });
+
+// Answers are kept per graph object (a WeakMap each), never across graphs: a graph with the same ids
+// but a machine's asset changed (as applyOp makes a new one) gets its own answers.
+test('a new graph gets new answers', () => {
+  const first = plant();
+  const second = plant();
+  // VU-01 is now known as HF-01 too: the furnace's signals are its as well, and VU-01_vacuum names none.
+  second.nodes['m-vu'] = { ...second.nodes['m-vu'], props: { asset: 'HF-01' } };
+  second.nodes['m-case-low'] = { ...second.nodes['m-case-low'], props: { asset: 'HF-03' } };
+  const common = ['s-cycle', 's-other', 's-prefix'];
+  assert.deepEqual(machineSignals(first, 'm-vu'), [...common, 's-vac'].sort());
+  assert.deepEqual(claimants(first, 's-vac'), ['m-vu']);
+  assert.equal(ownerOf(first, 's-twin', 'hf-02'), 'm-case-low');
+  assert.deepEqual(machineSignals(second, 'm-vu'), [...common, 's-both', 's-heat', 's-heat-lc', 's-vac'].sort());
+  assert.deepEqual(claimants(second, 's-vac'), ['m-dc', 'm-hf', 'm-vu']);
+  assert.equal(ownerOf(second, 's-twin', 'hf-02'), 'm-case-up'); // no machine has hf-02 now: the first
+  assert.equal(machineOf(second, 's-vac'), 'm-dc');
+  // And the first graph's answers are still its own.
+  assert.deepEqual(machineSignals(first, 'm-vu'), [...common, 's-vac'].sort());
+  assert.equal(machineOf(first, 's-vac'), 'm-vu');
+});
