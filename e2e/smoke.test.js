@@ -7788,6 +7788,12 @@ test('signing out sends a change still waiting to the account first, and waits f
   t.after(() => fake.close());
   const { page, errors } = await openPage();
   t.after(() => page.close());
+  // Saves of preferences started so far (the first sign-in's own); the test counts only those after them.
+  const earlier = new Set();
+  const noteEarlier = (r) => {
+    if (r.method() === 'PUT' && r.url().endsWith('/me/preferences')) earlier.add(r);
+  };
+  page.on('request', noteEarlier);
   await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
   await page.waitForSelector('#account [data-sign-in]');
   await page.click('#account [data-sign-in]');
@@ -7796,10 +7802,13 @@ test('signing out sends a change still waiting to the account first, and waits f
   const kept = () => [...fake.userPreferences.values()][0]?.preferences.theme;
   await waitFor(() => kept() !== undefined, 10_000); // this browser's, kept with the account on the first read
   const before = kept();
+  // The fake stores a save before its answer reaches the page: wait for the first sign-in's to be answered.
+  await Promise.all([...earlier].map((r) => r.response()));
+  page.off('request', noteEarlier);
   // The order of things: the save's answer, then the provider's sign-out.
   const order = [];
   page.on('requestfinished', (r) => {
-    if (r.method() === 'PUT' && r.url().endsWith('/me/preferences')) order.push('saved');
+    if (r.method() === 'PUT' && r.url().endsWith('/me/preferences') && !earlier.has(r)) order.push('saved');
   });
   page.on('request', (r) => {
     if (r.url().includes('/idp/logout')) order.push('logout');
