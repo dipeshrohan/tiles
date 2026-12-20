@@ -6115,7 +6115,7 @@ test('remaining life: each component’s time to its wear limit on a line and a 
   const rows = await a.page.locator('[data-life] tbody tr').allInnerTexts();
   assert.match(rows[0], /Welder 1\s+Tip power w1\.tip\s+150\.0 W \/ 200\.0 W\s+In about 25 h \(20 h to 31 h\)/);
   assert.match(rows[0], /Tip change, 2 Jun 2026[^\n]*May be too late/); // the next planned stop (T9.03)
-  assert.match(rows[1], /In about 17 days: from 8 days, or maybe never\s+None before the limit/);
+  assert.match(rows[1], /In about 17 days, at the earliest in 8 days, or maybe never\s+None before the limit/);
   assert.match(rows[2], /Not at this pace/);
   assert.equal(await a.page.locator('[data-life] tbody tr:first-child td.text-bad').count(), 1); // within a week
   assert.deepEqual(fake.lifeQueries(), ['line-a']);
