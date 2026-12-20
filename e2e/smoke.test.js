@@ -5234,6 +5234,78 @@ test('the plant navigator in local mode walks the demo plant', async (t) => {
   assert.deepEqual(errors, []);
 });
 
+// The mapping step's words for what is left (#545), in English and German: a tag that reads as an event
+// stream waits for its kind, the tags left to map with what to do (a renamed tag that stopped says so), and
+// how many more there are; and with only event streams, one without its kind counts among them.
+for (const [lang, say] of [
+  [
+    'en',
+    {
+      eventLike: '1 tag looks like an event stream (mes.p1.downtime): set its kind',
+      left: 'Tags left to map',
+      stopped: 'No readings for over a week, while other tags still send',
+      create: 'Create a Signal node for it',
+      more: '2 more tags are left on the Signals page.',
+      eventsOnly: 'Only event streams have arrived so far (1 tag',
+    },
+  ],
+  [
+    'de',
+    {
+      eventLike: '1 Tag sieht wie ein Ereignisstrom aus (mes.p1.downtime): Legen Sie seine Art',
+      left: 'Noch zuzuordnende Tags',
+      stopped: 'Seit über einer Woche keine Messwerte, während andere Tags weiter senden',
+      create: 'Einen Signal-Knoten dafür anlegen',
+      more: '2 weitere Tags sind auf der Seite Signale noch zuzuordnen.',
+      eventsOnly: 'Bisher sind nur Ereignisströme angekommen (1 Tag',
+    },
+  ],
+]) {
+  test(`the mapping step names what is left and why, in ${lang} (#545)`, async (t) => {
+    const open = async (fake) => {
+      const apiUrl = await fake.listen();
+      t.after(() => fake.close());
+      const { page, errors } = await openPage();
+      t.after(() => page.close());
+      await page.goto(`${httpBase}?lang=${lang}&api=${encodeURIComponent(apiUrl)}#/onboarding`);
+      await page.click('[data-step=mapping]');
+      await page.waitForSelector('.wizard-panel [data-step=dashboard]');
+      return { page, errors };
+    };
+    const now = Date.now();
+    const at = (days) => [{ at: new Date(now - days * 86_400_000).toISOString(), value: 1 }];
+
+    // Only an event stream whose kind isn't set: it counts among the event streams, not as no tags at all.
+    const first = createFakeApi();
+    first.addSignals([{ tag: 'mes.p1.downtime', source: 'edge:edge-01', readings: at(0) }]);
+    const a = await open(first);
+    await a.page.waitForSelector(`.wizard-panel:has-text("${say.eventsOnly}")`);
+    await a.page.waitForSelector(`.wizard-panel:has-text("${say.eventLike}")`);
+    assert.deepEqual(a.errors, []);
+
+    // Then 22 tags of readings, one renamed a month ago, and the same event stream.
+    const fake = createFakeApi();
+    fake.addSignals([
+      { tag: 'mes.p1.downtime', source: 'edge:edge-01', readings: at(0) },
+      { tag: 'ep01.current_ripple', source: 'edge:edge-01', readings: at(0) },
+      { tag: 'ep01.ripple_pct', source: 'edge:edge-01', readings: at(30) },
+      ...Array.from({ length: 20 }, (_, i) => ({
+        tag: `p1.t${String(i + 1).padStart(2, '0')}`,
+        source: 'edge:edge-01',
+        readings: at(0),
+      })),
+    ]);
+    const { page, errors } = await open(fake);
+    await page.waitForSelector(`.wizard-panel:has-text("${say.eventLike}")`); // with tags of readings too
+    await page.waitForSelector(`.wizard-panel h3:has-text("${say.left}")`);
+    await page.waitForSelector(`tr[data-key="left-ep01.ripple_pct"]:has-text("${say.stopped}")`);
+    await page.waitForSelector(`tr[data-key="left-ep01.current_ripple"]:has-text("${say.create}")`);
+    assert.equal(await page.locator('tr[data-key^="left-"]').count(), 20);
+    await page.waitForSelector(`.wizard-panel:has-text("${say.more}")`);
+    assert.deepEqual(errors, []);
+  });
+}
+
 test('setting up a site: outline the plant, connect an agent, map a tag, open the first dashboard', async (t) => {
   const fake = createFakeApi({ roles: { 'demo@example.com': 'admin', 'viewer@example.com': 'viewer' } });
   const apiUrl = await fake.listen();
