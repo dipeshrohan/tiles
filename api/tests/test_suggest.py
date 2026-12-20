@@ -7,7 +7,17 @@ from typing import Any
 from test_agents import api, site  # noqa: F401 - api and site are fixtures
 
 from tiles_api import ontology as o
-from tiles_api.suggest import Suggester, Suggestion, humanize, prefix, quantity, tokens
+from tiles_api.suggest import (
+    Suggester,
+    Suggestion,
+    code_key,
+    codes,
+    equipment_keys,
+    humanize,
+    prefix,
+    quantity,
+    tokens,
+)
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "suggestions.json").read_text())
 
@@ -199,3 +209,103 @@ def test_the_node_type_word_does_not_count_against_a_match() -> None:
     g["nodes"]["signal-x"] = {"id": "signal-x", "type": "Signal", "label": "Signal oven 3 door", "props": {}}
     s = Suggester(g, [])
     assert s.node_tokens(g["nodes"]["signal-x"]) == {"oven", "3", "door", "x"}
+
+
+def small(machines: list[tuple[str, str, str, dict[str, Any]]], controlled_by: list[tuple[str, str]]) -> o.Graph:
+    """A graph of machines and PLCs (id, type, label, props) and which PLC controls each machine."""
+    nodes: dict[str, o.Node] = {i: {"id": i, "type": t, "label": label, "props": p} for i, t, label, p in machines}
+    edges: dict[str, o.Edge] = {
+        f"{a}-controlledBy-{b}": {"id": f"{a}-controlledBy-{b}", "from": a, "rel": "controlledBy", "to": b}
+        for a, b in controlled_by
+    }
+    return {"nodes": nodes, "edges": edges}
+
+
+def ask(g: o.Graph, tag: str, unit: str | None = None) -> tuple[str, list[str], str]:
+    sig = {"id": "x", "tag": tag, "unit": unit, "node_id": None}
+    s = Suggester(g, [sig]).all([sig])[0]
+    return s.kind, [op["edge"]["from"] for op in s.ops[1:]], s.reasons[0]
+
+
+def test_only_the_tags_equipment_part_says_which_machine() -> None:
+    # #543: '1st' is not machine 1; before, DC-01 and DC-02 tied and the graph's order chose DC-01.
+    g = small(
+        [
+            ("m1", "Machine", "Die-caster DC-01", {}),
+            ("m2", "Machine", "Die-caster DC-02", {}),
+            ("p1", "PLC", "PLC DC-01", {}),
+            ("p2", "PLC", "PLC DC-02", {}),
+        ],
+        [("m1", "p1"), ("m2", "p2")],
+    )
+    assert ask(g, "dc02.shot_speed_1st")[:2] == ("create", ["p2"])
+    assert ask(g, "dc01.shot_speed_2nd")[:2] == ("create", ["p1"])
+    # A free node of another machine whose number is elsewhere in the tag is not a link.
+    for i, n in (("1", "01"), ("3", "03")):
+        g["nodes"][f"m{i}0"] = {"id": f"m{i}0", "type": "Machine", "label": f"CVD reactor CVD-{n}", "props": {}}
+        g["nodes"][f"p{i}0"] = {"id": f"p{i}0", "type": "PLC", "label": f"PLC CVD-{n}", "props": {}}
+        g["nodes"][f"s{i}"] = {
+            "id": f"s{i}",
+            "type": "Signal",
+            "label": f"CVD-{n} furnace zone 1 temperature",
+            "props": {"unit": "°C"},
+        }
+        g["edges"][f"e{i}"] = {"id": f"e{i}", "from": f"m{i}0", "rel": "controlledBy", "to": f"p{i}0"}
+        g["edges"][f"f{i}"] = {"id": f"f{i}", "from": f"p{i}0", "rel": "emits", "to": f"s{i}"}
+    sig = {"id": "x", "tag": "cvd03.zone1_temp", "unit": "°C", "node_id": None}
+    s = Suggester(g, [sig]).suggest(sig)
+    assert (s.kind, s.node_id) == ("link", "s3")
+    assert (
+        Suggester(g, [sig]).link_score("cvd03.zone1_temp", tokens("cvd03.zone1_temp"), "°C", g["nodes"]["s1"])[0] < 0.5
+    )
+
+
+def test_machines_tied_from_different_plcs_name_no_plc() -> None:
+    g = small(
+        [
+            ("a", "Machine", "Left press", {}),
+            ("b", "Machine", "Right press", {}),
+            ("pa", "PLC", "PLC Hall A", {}),
+            ("pb", "PLC", "PLC Hall B", {}),
+        ],
+        [("a", "pa"), ("b", "pb")],
+    )
+    assert ask(g, "press.temperature") == (
+        "create",
+        [],
+        "the tag could name Left press or Right press: link the node yourself after creating it",
+    )
+    # Tied machines of one PLC still name it.
+    g["edges"]["b-controlledBy-pb"]["to"] = "pa"
+    assert ask(g, "press.temperature")[:2] == ("create", ["pa"])
+
+
+def test_a_machine_is_found_by_its_code_however_it_is_written() -> None:
+    # #544: the code without its separator, a capacity in the name, and the `asset` property.
+    c = small([("ct", "Machine", "Cathode coater CT-C1", {}), ("p", "PLC", "PLC Cathode line", {})], [("ct", "p")])
+    assert ask(c, "ctc1.web_speed", "m/min") == (
+        "create",
+        ["p"],
+        "emitted by PLC Cathode line: the tag names Cathode coater CT-C1, controlled by PLC Cathode line",
+    )
+    b = small(
+        [("br", "Machine", "Production bioreactor BR-01, 2,000 L", {}), ("d", "PLC", "DCS Upstream", {})], [("br", "d")]
+    )
+    assert ask(b, "br01.temperature", "°C")[:2] == ("create", ["d"])
+    assert ask(b, "bioreactor1.temperature", "°C")[:2] == ("create", ["d"])  # by its words, '2,000' aside
+    a = small(
+        [("mx", "Machine", "Cathode mixer", {"asset": "MX-C1"}), ("p", "PLC", "PLC Cathode line", {})], [("mx", "p")]
+    )
+    assert ask(a, "mx_c1/torque", "N·m")[:2] == ("create", ["p"])
+    assert ask(a, "mxa1.torque", "N·m")[:2] == ("create", [])  # another mixer's code
+
+
+def test_codes_in_a_name() -> None:
+    assert codes("Production bioreactor BR-01, 2,000 L") == ["BR-01"]
+    assert codes("DC-05 cycle time, 5-minute average") == ["DC-05"]
+    assert codes("N-1 bioreactor SB-01, 500 L") == ["N-1", "SB-01"]
+    assert codes("Roll-to-roll CVD reactor CVD-01") == ["CVD-01"]
+    assert code_key("CT-C1") == code_key("ctc1") == code_key("ct_c1") == "ctc1"
+    assert code_key("BR-01") == code_key("br01") == "br1"
+    assert equipment_keys("line2/press1.temp") == {"line2", "press1", "line2press1"}
+    assert equipment_keys("lab.peel") == set()
