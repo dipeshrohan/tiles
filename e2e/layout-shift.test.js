@@ -2,9 +2,10 @@
 // (the fake API's GETs answered late, as a busy site's are), holds its shape while it loads: what
 // arrives takes the place its skeleton kept, so nothing on screen jumps. Cumulative Layout Shift is
 // summed over the whole load (every shift without input, not only the worst window) and must stay
-// at or below MAX_CLS at each of three desktop sizes, for a viewer, an engineer and an admin (the
-// pages differ by role). The healthy pages measure at most about 0.011; 0.02 catches a skeleton
-// that lost its shape (#585's planted bugs: 0.027 to 0.040). Run with `npm run test:e2e`.
+// at or below MAX_CLS at three desktop sizes, a tablet and a phone, for a viewer, an engineer and an
+// admin (the pages differ by role). The healthy pages measure at most about 0.014; 0.02 catches a
+// skeleton that lost its shape (#585's planted bugs: 0.029 to 0.121). It takes about 9 minutes.
+// Run with `npm run test:e2e`.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
