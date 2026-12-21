@@ -122,7 +122,11 @@ records; no biologics code reaches 5 stops). Coverage 1, Ingest 1 and Docs 1 arc
 bugs found on the way (decisions, 2026-12-20): #579 (#570, the e2e sign-out test waits for the first save), #581 (#572,
 onboarding at 10,000 signals from 20 s to about 0.1 s), #580 (#565, the browser's shared-PLC rule matches the API's)
 and #582 (#574, the Remaining life card's wording, German too). Tests 1, Ingest 2 and Coverage 2 archived.
-Next: the user's choice.
+Now (decisions, 2026-12-20): the 12 half-done tasks, one at a time. Done (2026-12-21): U2.04 by #585
+(no layout shift on load at desktop, tablet and phone sizes in every role; the guard
+`e2e/perf/layout-shift.test.js` in test:perf, at most 0.02; UI 1 archived). Found on the way, not
+started: #587 (the Data explorer shows the needs-API card when the API is unreachable). Left:
+T1.18, T2.11, T4.08, T5.08, T5.14, T8.03, T8.05, U1.06, U2.07, U3.05, U6.05. Next: the user's choice.
 Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
