@@ -139,7 +139,8 @@ function listCard(ctx: Context, ui: Ui): string {
 
 function analysisCard(ctx: Context, ui: Ui): string {
   if (!ui.selected)
-    return `<div class="card">${emptyState({ illustration: 'chart', title: t('correlate.choose.title'), body: t('correlate.choose.body') })}</div>`;
+    // On a narrow screen the list alone, as split() shows one at a time (U2.04): nothing under it.
+    return `<div class="card split-record">${emptyState({ illustration: 'chart', title: t('correlate.choose.title'), body: t('correlate.choose.body') })}</div>`;
   const d = detail?.id === ui.selected ? detail.data : null;
   if (!d) return `<div class="card">${skeleton.card(t('correlate.loadingEffects'), { chart: 200 })}</div>`;
   const numbers = d.columns.filter((c) => c.kind === 'number').map((c) => c.name);

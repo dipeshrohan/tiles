@@ -1764,9 +1764,12 @@ tr.selected td {
   height: var(--h, 240px);
   border-radius: var(--radius-md);
 }
-/* The Design studio's projects: as tall for a viewer as with the new-project form beside (U2.04). */
-[data-projects] > .row:first-child {
-  min-height: 2.25rem;
+/* The Design studio's projects, narrower: the project on a line of its own, so a long name arriving
+   doesn't push the new-project form down (U2.04). */
+@media (max-width: 959px) {
+  [data-projects] > .row:first-child {
+    flex-basis: 100%;
+  }
 }
 /* Import data for a viewer: the note takes the file field's height (U2.04). */
 .import-slot {
@@ -1779,6 +1782,17 @@ tr.selected td {
 }
 .loading-cards .kpi {
   height: 9rem;
+}
+@media (min-width: 640px) and (max-width: 959px) {
+  .loading-cards .kpi {
+    height: 7.875rem; /* two to a row: the labels on one line */
+  }
+}
+/* With the API, where it says your preferences are kept: two lines on a phone while it asks (U2.04). */
+@media (max-width: 639px) {
+  .kept-api {
+    min-height: 2lh;
+  }
 }
 .skeleton,
 .loading-cards .card::before {
@@ -1901,6 +1915,11 @@ tr.selected td {
 .chat-note {
   min-height: calc(2lh + var(--space-2));
   font-size: var(--text-sm);
+}
+@media (max-width: 639px) {
+  .chat-note {
+    min-height: calc(4lh + var(--space-2));
+  }
 }
 .chat {
   display: grid;
@@ -3002,6 +3021,14 @@ svg[data-chart]:focus-visible {
 .source-bar > .filter-bar {
   flex-basis: 100%;
 }
+/* The count's place kept while it is worked out (U2.04). */
+.filter-count {
+  min-width: 7em;
+}
+/* A control a role doesn't have, its place kept unseen so the rest doesn't reflow (U2.04). */
+.keep-place {
+  visibility: hidden;
+}
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -3254,6 +3281,20 @@ th .col-resize:focus-visible {
 
 /* Home by role (U5.01): cards that each answer "what needs me now?", side by side as space allows
    (filling an ultrawide screen), with their figure and a short list. */
+/* Home's lead: the lines the site's name and your cards take, kept while they load (U2.04). */
+.home-lead {
+  display: block;
+  min-height: 2lh;
+}
+@media (max-width: 639px) {
+  .home-lead {
+    min-height: 3lh;
+  }
+  /* Customise under the lead from the start, however short the lead is while it loads. */
+  .page-head > :first-child:has(.home-lead) {
+    flex-basis: 100%;
+  }
+}
 .home-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));

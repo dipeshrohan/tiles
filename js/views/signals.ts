@@ -902,7 +902,8 @@ const view: View = {
                     title: t('signals.check.hint'),
                   },
                 })
-              : ''
+              : // Its place kept for a viewer: the filters don't reflow once the role is known (U2.04).
+                `<span class="btn keep-place" aria-hidden="true">${esc(t('signals.check.button'))}</span>`
           }
         </form>`;
     return `${head}${card(`${search}${filterBar(ctx, barOptions(ctx))}<div data-signal-results aria-live="polite">${skeleton.table(6, 9, t('signals.loading'))}</div>`, { class: 'stack gap-3' })}

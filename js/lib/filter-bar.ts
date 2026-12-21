@@ -130,7 +130,7 @@ function barInner(ctx: Context, o: BarOptions): string {
     ${set.length ? button(t('filterBar.clearAll'), { size: 'sm', variant: 'ghost', attrs: { 'data-filter-clear': true } }) : ''}
     <span class="small soft filter-count" aria-live="polite" data-filter-count>${esc(o.count())}</span>
     <span class="grow"></span>
-    ${ctx.api && ctx.ontology.site ? viewsMenu(ctx, o) : ''}`;
+    ${ctx.api ? viewsMenu(ctx, o) : ''}`;
 }
 
 export function filterBar(ctx: Context, o: BarOptions): string {

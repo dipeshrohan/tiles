@@ -24,6 +24,8 @@ const SIZES = [
   { width: 1280, height: 720 },
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
+  { width: 768, height: 1024 }, // a tablet held upright: below 960 px, a list and its record one at a time
+  { width: 390, height: 844 }, // a phone
 ];
 // Every page, a machine's sheet in Plant and a warning opened by its address too.
 const PAGES = [
@@ -73,7 +75,7 @@ after(async () => {
 
 // A site with enough on it that every page fills: signals with readings, warnings, a change
 // request, Warning performance's report, documents and batch tables.
-function seed(fake) {
+export function seed(fake) {
   const now = Date.now();
   const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString();
   const series = (base) => Array.from({ length: 30 }, (_, i) => ({ at: iso(30 - i), value: base + (i % 7) }));

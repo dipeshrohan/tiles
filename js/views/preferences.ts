@@ -48,7 +48,7 @@ const view: View = {
     ];
     return `
       ${pageHead({ eyebrow: t('preferences.eyebrow'), title: t('preferences.title'), lead: t('preferences.lead') })}
-      <p class="small soft mb-4" data-kept>${esc(kept)}</p>
+      <p class="small soft mb-4${ctx.api ? ' kept-api' : ''}" data-kept>${esc(kept)}</p>
       <form class="prefs-grid" id="preferences" novalidate>
         ${card(
           `<h2>${esc(t('preferences.look.title'))}</h2>

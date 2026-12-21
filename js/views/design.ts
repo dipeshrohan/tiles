@@ -202,9 +202,8 @@ function projectBar(ctx: Context, site: string | null): string {
             )
             .join('')}</select></label>`
         : `<span class="small soft">${esc(t('design.project.none', { canWrite: canWrite ? 'yes' : 'no' }))}</span>`;
-  const create = canWrite
-    ? `<form id="new-project" class="row gap-2"><input type="text" name="name" maxlength="200" placeholder="${esc(t('design.project.newName'))}" aria-label="${esc(t('design.project.newName'))}" required${off} /><button class="btn sm" type="submit"${off}>${esc(t('design.project.create'))}</button></form>`
-    : '';
+  // A viewer gets the form's place, unseen: the bar is the same height whoever opens it (U2.04).
+  const create = `<form${canWrite ? ' id="new-project" class="row gap-2"' : ' class="row gap-2 keep-place" aria-hidden="true" inert'}><input type="text" name="name" maxlength="200" placeholder="${esc(t('design.project.newName'))}" aria-label="${esc(t('design.project.newName'))}" required${off} /><button class="btn sm" type="submit"${off}>${esc(t('design.project.create'))}</button></form>`;
   return `<div class="card row gap-4 wrap justify-between mb-4" data-projects>
       <div class="row gap-4 wrap">${choose}${shown?.description ? `<span class="small soft">${esc(shown.description)}</span>` : ''}</div>
       ${create}
