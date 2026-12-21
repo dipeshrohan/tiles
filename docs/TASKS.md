@@ -163,7 +163,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 - [x] `T5.05` [#79](https://github.com/dipeshrohan/tiles/issues/79) **Single sign-on with the customer's identity provider** (Azure AD / Entra) and SCIM user provisioning ◇ · BE · 2d · T1.16
 - [x] `T5.06` [#80](https://github.com/dipeshrohan/tiles/issues/80) ★ **Encryption at rest, secrets manager, key rotation runbook** · BE · 2d
 - [x] `T5.07` [#81](https://github.com/dipeshrohan/tiles/issues/81) ★ **Threat model** (STRIDE) and IEC 62443 gap list for the edge agent and cloud · TL · 2d · T3.15
-- [ ] `T5.08` [#82](https://github.com/dipeshrohan/tiles/issues/82) **Dependency and container scanning in the automated checks**; SBOM generation · TL · 1d · T1.02 · Unticked 2026-12-20: scanning and the image SBOMs work but the source-tree SBOM is empty (0 components) and releases carry no SBOM, see audits/ticked-check-2026-12/2.md
+- [x] `T5.08` [#82](https://github.com/dipeshrohan/tiles/issues/82) **Dependency and container scanning in the automated checks**; SBOM generation · TL · 1d · T1.02
 
 ### Deployment
 - [x] `T5.09` [#83](https://github.com/dipeshrohan/tiles/issues/83) ★ **Helm charts** for API, workers, frontend and database (or managed database) · BE · 3d · T1.11
