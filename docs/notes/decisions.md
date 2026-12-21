@@ -6,6 +6,10 @@ wrong entry the same day and say so.
 
 ## 2026-12-21
 
+- **After U3.05** (merged in #591). Chosen: _form error placement_ (U2.07: the API's refusal of
+  a bad Teams webhook address shows only as a toast, not on its field; the lead's recommendation).
+  Turned down: audit log detail (T1.18); printing cut off (U6.05); the Ontology builder's selection
+  in the address (U1.06).
 - **The next half-done task** (U2.04 merged in #585). Chosen: _back button scroll_ (U3.05: on
   Signals, Back leaves the list at the top instead of where it was; the lead's recommendation).
   Turned down: form error placement (U2.07); audit log detail (T1.18); printing cut off (U6.05).

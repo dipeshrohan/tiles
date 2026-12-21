@@ -129,7 +129,7 @@ and Forward put a list scrolling in its own frame back too, held until the page 
 guards in e2e/smoke.test.js; UI 2 archived). The bundle is about 0.03 kB under its 200 kB gzip
 budget: the next PR adding code must make room. Found on the way, not started: #587 (the Data
 explorer shows the needs-API card when the API is unreachable). Left: T1.18, T2.11, T4.08, T5.08,
-T5.14, T8.03, T8.05, U1.06, U2.07, U6.05. Next: the user's choice.
+T5.14, T8.03, T8.05, U1.06, U6.05. Now (decisions, 2026-12-21): U2.07 with UI 3.
 Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
