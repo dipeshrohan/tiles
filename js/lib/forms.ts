@@ -215,25 +215,27 @@ function sentForm(): HTMLFormElement | null {
 
 function keepShown(form: HTMLFormElement, errors: FieldError[]): void {
   keeping?.stop();
-  if (!form.id || typeof MutationObserver === 'undefined') return;
+  if (typeof MutationObserver === 'undefined') return;
   let shownOn = form;
   const doc = form.ownerDocument;
   const key = keyOf(form);
-  const reshow = (again: HTMLFormElement | null) => {
-    if (!again || again.querySelector('.error-summary')) return;
-    shownOn = again;
-    showErrors(again, errors, { focus: false });
+  // By its id, or (a form without one, as a row's) the element itself while it is for the same record.
+  const again = () => sameForm(doc, key) ?? (form.isConnected && keyOf(form) === key ? form : null);
+  const reshow = (found: HTMLFormElement | null) => {
+    if (!found || found.querySelector('.error-summary')) return;
+    shownOn = found;
+    showErrors(found, errors, { focus: false });
   };
   // Another form element drawn in its place (a page's script redrew it).
   const observer = new MutationObserver(() => {
-    const again = sameForm(doc, key);
-    if (again !== shownOn) reshow(again);
+    const found = again();
+    if (found !== shownOn) reshow(found);
   });
   observer.observe(doc.body, { childList: true, subtree: true });
   const timer = setTimeout(() => keeping?.stop(), 5000);
   keeping = {
     // The page drawn again: the same form element, patched to its HTML, lost them (U3.03).
-    drawn: () => reshow(sameForm(doc, key)),
+    drawn: () => reshow(again()),
     stop: () => {
       observer.disconnect();
       clearTimeout(timer);

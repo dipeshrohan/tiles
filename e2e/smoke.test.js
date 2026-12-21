@@ -2949,19 +2949,269 @@ test('forms show errors on their fields: missing, in the wrong form, and refused
   );
 });
 
+// Forms their page draws once their data has come: a page drawn again whole starts them afresh,
+// sent or not, so what was typed isn't checked for there.
+const DRAWN_LATER = ['#signal-form', '#org-provider-form', '#scim-token-form'];
+
 // The next `method` `path` is refused about one field, as the API's own checks refuse it (errors.py:
 // a code, and the field by the API's name): said under the control named `name`, and in the summary,
-// with no toast. The form, filled in already, is sent by its button.
+// with no toast. The form, filled in already, is sent by its button, and keeps what was typed when the
+// page is drawn again.
 async function refusedOn(page, fake, form, method, path, field, name, status = 422) {
   const words = `Refused about ${field} (${status})`;
+  const typed = () =>
+    page.locator(form).evaluate((f) =>
+      [...f.elements]
+        // A file is kept by the page itself when it names the one chosen.
+        .filter((el) => el.name && !(el.type === 'file' && f.querySelector('[data-chosen-file]')))
+        .map((el) => [el.name, el.type, el.files?.length ?? (/checkbox|radio/.test(el.type) ? el.checked : el.value)]),
+    );
+  const before = await typed();
   fake.failNext(method, path, status, { detail: words, code: 'test.refused', params: {}, field });
   await page.locator(`${form} button[type=submit]`).last().click();
   const control = `${form} [name="${name}"][aria-invalid=true]`;
   await page.waitForSelector(control);
-  const id = (await page.locator(control).first().getAttribute('aria-describedby')).split(' ')[0];
-  assert.equal(await page.locator(`[id="${id}"]`).innerText(), words);
-  assert.equal(await page.locator(`${form} .error-summary a`).innerText(), words);
-  assert.equal(await page.locator(`.toast-item:has-text("${words}")`).count(), 0);
+  for (const drawnAgain of DRAWN_LATER.includes(form) ? [false] : [false, true]) {
+    if (drawnAgain) await refresh(page);
+    const id = (await page.locator(control).first().getAttribute('aria-describedby')).split(' ')[0];
+    assert.equal(await page.locator(`[id="${id}"]`).innerText(), words);
+    assert.equal(await page.locator(`${form} .error-summary a`).innerText(), words);
+    assert.equal(await page.locator(`.toast-item:has-text("${words}")`).count(), 0);
+    assert.deepEqual(await typed(), before, `${form} keeps what was typed${drawnAgain ? ', drawn again' : ''}`);
+  }
+}
+
+// Every field the API's own checks can refuse, on the form that sends it: the list is held to the API's
+// code by api/tests/test_errors.py, so a refusal added or renamed there needs its form here. Each form
+// is opened and filled in by its entry, as the person who sends it.
+const REFUSED_FIELDS = JSON.parse(
+  readFileSync(new URL('../test/fixtures/refused-fields.json', import.meta.url), 'utf8'),
+);
+const cutterTable = async (page) => {
+  const file = { name: 'cutter.csv', mimeType: 'text/csv', buffer: Buffer.from(cutterCsv()) };
+  await page.setInputFiles('#dataset-form [name=file]', file);
+  await page.waitForSelector('[data-chosen-file]:has-text("cutter.csv")');
+};
+const press = (fake) => fake.addSignal('press1.temperature', { source: 'edge:press-shop-edge' });
+const cell = (fake) =>
+  fake.commitAs(
+    'maria',
+    [
+      ['line-a', 'Line', 'Line A'],
+      ['dc1', 'Machine', 'Die-caster 1', { asset: 'DC-01' }],
+      ['plc1', 'PLC', 'PLC DC-01'],
+      ['sig1', 'Signal', 'Die temperature'],
+    ]
+      .map(([id, type, label, props = {}]) => ({ kind: 'addNode', node: { id, type, label, props } }))
+      .concat(
+        [
+          ['e1', 'line-a', 'contains', 'dc1'],
+          ['e2', 'dc1', 'controlledBy', 'plc1'],
+          ['e3', 'plc1', 'emits', 'sig1'],
+        ].map(([id, from, rel, to]) => ({ kind: 'addEdge', edge: { id, from, rel, to } })),
+      ),
+    'Line A',
+  );
+const FORMS = {
+  '#agent-form': {
+    route: 'settings',
+    sends: ['POST', /\/agents$/],
+    open: (page) => page.fill('#agent-form [name=name]', 'edge-01'),
+  },
+  '#teams-form': {
+    route: 'settings',
+    sends: ['PUT', /\/notifications\/teams$/],
+    open: (page) => page.fill('#teams-form [name=url]', 'https://example.com/hook'),
+  },
+  '#org-provider-form': {
+    route: 'settings',
+    sends: ['PUT', /\/org\/identity-provider$/],
+    async open(page) {
+      await page.fill('#org-provider-form [name=issuer]', 'https://idp.example.com/v2.0');
+      await page.fill('#org-provider-form [name=clientId]', 'spa-client');
+      await page.fill('#org-provider-form [name=audience]', 'api-app');
+    },
+  },
+  '#new-agent': {
+    route: 'onboarding',
+    sends: ['POST', /\/agents$/],
+    async open(page) {
+      await page.click('[data-step=agent]');
+      await page.fill('#new-agent [name=name]', 'edge-01');
+    },
+  },
+  '#new-site': {
+    route: 'onboarding',
+    sends: ['POST', /\/sites$/],
+    async open(page) {
+      await page.click('[data-step=site]');
+      await page.fill('#new-site [name=name]', 'Plant 2');
+    },
+  },
+  '#app-form': {
+    route: 'apps',
+    sends: ['POST', /\/apps$/],
+    seed: press,
+    async open(page) {
+      await page.click('[data-new-app]');
+      await page.click('[data-template="spc-limits"]');
+      await page.fill('#app-form [name=__name]', 'Press 1');
+      await page.selectOption('#app-form [name=signal]', { label: 'press1.temperature' });
+    },
+  },
+  '#dataset-form': { route: 'correlate', sends: ['POST', /\/datasets$/], open: cutterTable },
+  '#correlate-form': {
+    route: 'correlate',
+    sends: ['POST', /\/correlat[a-z]*$/],
+    async open(page) {
+      await cutterTable(page);
+      await page.click('#dataset-form button[type=submit]');
+      await page.waitForSelector('[data-analysis]:has-text("720 batches")');
+      await page.selectOption('#correlate-form [name=split]', 'material');
+      await page.uncheck('#correlate-form [name=variable][value=speed]');
+    },
+  },
+  '#insight-review': {
+    route: 'insights/1',
+    sends: ['POST', /\/insights\/1\/review$/],
+    as: 'eng2@example.com',
+    async seed(fake, t, apiUrl) {
+      const { page } = await openAs(t, apiUrl, null, 'correlate');
+      await cutterTable(page);
+      await page.click('#dataset-form button[type=submit]');
+      await page.waitForSelector('[data-analysis]:has-text("720 batches")');
+      await page.selectOption('#correlate-form [name=split]', 'material');
+      await page.click('#correlate-form button[type=submit]');
+      await page.waitForSelector('[data-explanations]');
+      await page.click('[data-save-insight]');
+      await page.click('#insight-save button[type=submit]');
+      await page.waitForSelector('#toast:has-text("Insight #1 saved")');
+    },
+    open: (page) => page.fill('#insight-review [name=note]', 'Matches the October trial'),
+  },
+  '#new-project': {
+    route: 'design',
+    sends: ['POST', /\/design-projects$/],
+    open: (page) => page.fill('#new-project [name=name]', 'Pack B'),
+  },
+  '#doc-upload': {
+    route: 'documents',
+    sends: ['POST', /\/documents$/],
+    async open(page) {
+      const file = { name: 'SOP.txt', mimeType: 'text/plain', buffer: Buffer.from('SOP 14') };
+      await page.setInputFiles('#doc-upload [name=file]', file);
+    },
+  },
+  '#planned-form': {
+    route: 'performance',
+    sends: ['POST', /\/planned-stops$/],
+    seed: (fake) => fake.setPerformance(performanceReport()),
+    async open(page) {
+      await page.fill('#planned-form [name=from]', '2026-06-02T08:00');
+      await page.fill('#planned-form [name=to]', '2026-06-02T10:00');
+    },
+  },
+  '#roi-form': {
+    route: 'performance',
+    sends: ['POST', /\/roi$/],
+    seed: (fake) => fake.setPerformance(performanceReport()),
+    open: (page) => page.fill('#roi-form [name=hoursPerStop]', '3'),
+  },
+  '#signal-form': {
+    route: 'signals',
+    sends: ['PATCH', /\/signals\/[^/]+$/],
+    seed: press,
+    async open(page) {
+      await page.locator('tr', { hasText: 'press1.temperature' }).first().locator('[data-edit]').click();
+      await page.fill('#signal-form [name=unit]', '°C');
+    },
+  },
+  '#rec-form': {
+    route: 'plant/dc1',
+    sends: ['POST', /\/recommendations$/],
+    seed(fake) {
+      cell(fake);
+      fake.addSignal('dc01.die_temp', { node_id: 'sig1' });
+    },
+    async open(page) {
+      await page.fill('#rec-limits [name="min:die_temp_set"]', '222');
+      await page.fill('#rec-limits [name="max:die_temp_set"]', '242');
+      await page.click('[data-limit-save="die_temp_set"]');
+      await page.click('[data-rec-new] summary');
+      await page.selectOption('#rec-form [name="signal:die_temp"]', { label: 'dc01.die_temp' });
+      await page.selectOption('#rec-form [name=outcome_signal]', { label: 'dc01.die_temp' });
+    },
+  },
+  '#template-form': {
+    route: 'plant/line-a',
+    sends: ['POST', /\/detector-templates$/],
+    seed: cell,
+    async open(page) {
+      await page.click('[data-template-new] summary');
+      await page.fill('#template-form [name=name]', 'dc-friction');
+      await page.fill('#template-form [name=kind]', 'die-caster');
+      await page.fill('#template-form [name=measure]', 'friction');
+    },
+  },
+  '#commit-form': {
+    route: 'ontology',
+    sends: ['POST', /\/ontology\/reviews$/],
+    async seed(fake, t, apiUrl) {
+      cell(fake);
+      const member = await openAs(t, apiUrl, 'eng2@example.com', 'reviews'); // so they can be asked
+      await member.page.waitForSelector('[data-review-list]:has-text("Nothing waits for a review")');
+      fake.requireReview();
+    },
+    async open(page) {
+      await page.waitForSelector('.source-bar:has-text("Every change needs a review")');
+      await page.fill('#node-form [name=label]', 'Die-caster 2');
+      await page.selectOption('#node-form [name=type]', 'Machine');
+      await page.focus('#node-form [name=from]');
+      await page.selectOption('#node-form [name=from]', 'line-a');
+      await page.click('#node-form button');
+      await page.fill('#commit-form [name=message]', 'add die-caster 2');
+      await page.selectOption('#commit-form [name=reviewer]', 'eng2@example.com');
+    },
+  },
+  '[data-save-view]': {
+    route: 'warnings',
+    sends: ['POST', /\/views$/],
+    async open(page) {
+      await page.click('[data-views-menu] summary');
+      await page.click('[data-view-save]');
+      await page.fill('[data-save-view] [name=name]', 'Night shift');
+      await page.check('[data-save-view] [name=shared]');
+    },
+  },
+};
+const refusals = Object.entries(REFUSED_FIELDS).flatMap(([code, fields]) => fields.map((f) => ({ code, ...f })));
+
+test('every field the API can refuse has its form here, or says why not (U2.07)', () => {
+  const listed = refusals.filter((r) => !r.why);
+  assert.deepEqual([...new Set(listed.map((r) => r.form))].sort(), Object.keys(FORMS).sort());
+  assert.deepEqual(
+    listed.filter((r) => !r.control),
+    [],
+  );
+});
+
+for (const [form, { route, sends, as = null, seed, open }] of Object.entries(FORMS)) {
+  test(`what the API refuses is said on its field: ${form} (U2.07)`, async (t) => {
+    const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+    const apiUrl = await fake.listen();
+    t.after(() => fake.close());
+    await seed?.(fake, t, apiUrl);
+    const { page, errors } = await openAs(t, apiUrl, as, route);
+    await open(page);
+    const fields = new Map(
+      refusals.filter((r) => r.form === form).map((r) => [r.example ?? r.field, r.control]), // each once
+    );
+    for (const [field, control] of fields) await refusedOn(page, fake, form, ...sends, field, control);
+    assert.deepEqual(
+      errors.filter((e) => !/422/.test(e)),
+      [],
+    );
+  });
 }
 
 test("the API's own refusals land on the field they name, on every page's form (U2.07)", async (t) => {
@@ -2990,6 +3240,9 @@ test("the API's own refusals land on the field they name, on every page's form (
     await refusedOn(page, fake, '#org-provider-form', 'PUT', /\/org\/identity-provider$/, field, name);
   await page.fill('#scim-token-form [name=name]', 'Entra ID');
   await refusedOn(page, fake, '#scim-token-form', 'POST', /\/org\/scim-tokens$/, 'name', 'name');
+
+  await page.fill('#teams-form [name=url]', 'https://example.com/hook');
+  await refusedOn(page, fake, '#teams-form', 'PUT', /\/notifications\/teams$/, 'webhook_url', 'url');
 
   // The signal form, drawn again while it saves: by the API's names for its fields.
   await go('signals');

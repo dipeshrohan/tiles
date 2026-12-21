@@ -97,7 +97,9 @@ def create_detector(ctx: Editor, body: DetectorIn) -> dict[str, Any]:
     if not ctx.conn.execute(
         "SELECT 1 FROM signals WHERE site_id = %s AND id = %s", [ctx.site_id, body.signal_id]
     ).fetchone():
-        raise Problem(status.HTTP_422_UNPROCESSABLE_CONTENT, "signal.not_on_site", "Not a signal of this site")
+        raise Problem(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "signal.not_on_site", "Not a signal of this site", field="signal_id"
+        )
     config = Config(**body.model_dump(include=set(SETTINGS))).as_json()
     made = insert(ctx, body.name, body.signal_id, config, body.lateness_seconds, body.asset)
     if made is None:  # also when another request took the name a moment ago

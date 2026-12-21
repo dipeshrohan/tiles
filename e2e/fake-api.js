@@ -24,16 +24,22 @@ import {
 // page has it from js/messages-en.js (U6.01).
 globalThis.TILES_MESSAGES ??= { en: JSON.parse(readFileSync(new URL('../js/i18n/en.json', import.meta.url), 'utf8')) };
 
+// A refusal about one field: its field comes from the list the API's own checks are held to
+// (test/fixtures/refused-fields.json, checked by api/tests/test_errors.py), so the two can't drift.
+const REFUSED_FIELDS = JSON.parse(
+  readFileSync(new URL('../test/fixtures/refused-fields.json', import.meta.url), 'utf8'),
+);
+function aboutField(code, detail, params) {
+  const [field, other] = new Set((REFUSED_FIELDS[code] ?? []).map((f) => f.field));
+  if (!field || other) throw new Error(`${code} must have one field in test/fixtures/refused-fields.json`);
+  return { detail, code, params, field };
+}
+
 // The API's refusal of a Teams webhook elsewhere (api_notifications.py, notify.teams_url_problem):
 // its words, code and field, as test_notifications.py checks the real one.
 const notTeams =
   'Not a Microsoft Teams webhook: its host must end with .webhook.office.com, .logic.azure.com, .api.powerplatform.com';
-const TEAMS_REFUSED = {
-  detail: notTeams,
-  code: 'notification.teams_url_invalid',
-  params: { reason: notTeams },
-  field: 'webhook_url',
-};
+const TEAMS_REFUSED = aboutField('notification.teams_url_invalid', notTeams, { reason: notTeams });
 
 // With `oidc`, it is also a tiny sign-in provider at /idp that approves every
 // request, checks PKCE, and issues opaque tokens the API accepts. With
@@ -722,12 +728,10 @@ export function createFakeApi({
         if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug ?? '') || !String(name ?? '').trim() || !timezone)
           return send(422, { detail: 'Give the site a name, a slug and a time zone' });
         if (sites.some((x) => x.slug === slug))
-          return send(409, {
-            detail: `Your organisation already has a site called ${slug}`,
-            code: 'site.slug_taken',
-            params: { slug },
-            field: 'slug',
-          });
+          return send(
+            409,
+            aboutField('site.slug_taken', `Your organisation already has a site called ${slug}`, { slug }),
+          );
         const made = { id: randomUUID(), slug, name: String(name).trim(), org: 'demo', timezone };
         sites.push(made);
         return send(201, made);
@@ -854,12 +858,7 @@ export function createFakeApi({
         if (req.method === 'POST') {
           const { name } = await body(req);
           if (agents.some((a) => a.name === name))
-            return send(409, {
-              detail: `An agent named ${name} already exists`,
-              code: 'agent.name_taken',
-              params: { name },
-              field: 'name',
-            });
+            return send(409, aboutField('agent.name_taken', `An agent named ${name} already exists`, { name }));
           const agent = { id: randomUUID(), name, token: `tla_${randomUUID()}`, created_at: new Date().toISOString() };
           Object.assign(agent, { last_seen_at: null, version: null, hostname: null });
           agents.push(agent);
@@ -1082,20 +1081,23 @@ export function createFakeApi({
         if (slowSaves) await new Promise((r) => setTimeout(r, slowSaves));
         if (change.node_id) {
           if (head.nodes[change.node_id]?.type !== 'Signal')
-            return send(422, {
-              detail: `${change.node_id} is not a Signal node of the committed ontology; commit it there first`,
-              code: 'signal.node_not_committed',
-              params: { node: change.node_id },
-              field: 'node_id',
-            });
+            return send(
+              422,
+              aboutField(
+                'signal.node_not_committed',
+                `${change.node_id} is not a Signal node of the committed ontology; commit it there first`,
+                { node: change.node_id },
+              ),
+            );
           const other = signals.find((x) => x !== sig && x.node_id === change.node_id);
           if (other)
-            return send(409, {
-              detail: `${change.node_id} is already linked to ${other.tag}`,
-              code: 'signal.node_linked',
-              params: { node: change.node_id, tag: other.tag },
-              field: 'node_id',
-            });
+            return send(
+              409,
+              aboutField('signal.node_linked', `${change.node_id} is already linked to ${other.tag}`, {
+                node: change.node_id,
+                tag: other.tag,
+              }),
+            );
         }
         if ('description' in change && change.description === null) change.description = '';
         Object.assign(sig, change);
@@ -1778,12 +1780,12 @@ export function createFakeApi({
         if (!m?.[1] && req.method === 'POST') {
           const { name, columns } = await body(req);
           if (datasets.some((x) => x.name === name))
-            return send(409, {
-              detail: `A batch table is already called ${name}. Choose another name.`,
-              code: 'dataset.name_taken',
-              params: { name },
-              field: 'name',
-            });
+            return send(
+              409,
+              aboutField('dataset.name_taken', `A batch table is already called ${name}. Choose another name.`, {
+                name,
+              }),
+            );
           const created = {
             id: randomUUID(),
             name,
@@ -2028,12 +2030,7 @@ export function createFakeApi({
           for (const p of b.settable) {
             const l = recLimits.find((x) => x.model === b.model && x.param === p);
             if (!l)
-              return send(422, {
-                detail: `${p} has no limit: set one first`,
-                code: 'recommendation.no_limit',
-                params: { param: p },
-                field: 'settable',
-              });
+              return send(422, aboutField('recommendation.no_limit', `${p} has no limit: set one first`, { param: p }));
             limits[p] = { min: l.min, max: l.max };
           }
           const state = Object.fromEntries(POROSITY.params.map((x) => [x.name, x.default]));
@@ -2115,12 +2112,10 @@ export function createFakeApi({
         if (req.method === 'POST' && url.pathname === `/sites/${site.id}/detector-templates`) {
           const b = await body(req);
           if (detectorTemplates.some((x) => x.name === b.name))
-            return send(409, {
-              detail: `A template is already called ${b.name}`,
-              code: 'template.name_taken',
-              params: { name: b.name },
-              field: 'name',
-            });
+            return send(
+              409,
+              aboutField('template.name_taken', `A template is already called ${b.name}`, { name: b.name }),
+            );
           const grid = {
             window: [200],
             k: [3, 4, 5],
@@ -2187,12 +2182,7 @@ export function createFakeApi({
         if (url.pathname === `/sites/${site.id}/planned-stops` && req.method === 'POST') {
           const b = await body(req);
           if (!(Date.parse(b.ends_at) > Date.parse(b.starts_at)))
-            return send(422, {
-              detail: 'A planned stop must end after it starts',
-              code: 'planned.order',
-              params: {},
-              field: 'ends_at',
-            });
+            return send(422, aboutField('planned.order', 'A planned stop must end after it starts', {}));
           const stop = {
             id: `stop-${plannedStops.length + 1}`,
             asset: b.asset ?? null,
@@ -2281,12 +2271,12 @@ export function createFakeApi({
         const { name: projectName = '', description = '' } = await body(req);
         const trimmed = projectName.trim();
         if (designProjects.some((p) => p.name.toLowerCase() === trimmed.toLowerCase()))
-          return send(409, {
-            detail: `There is already a project called '${trimmed}'`,
-            code: 'design_project.name_taken',
-            params: { name: trimmed },
-            field: 'name',
-          });
+          return send(
+            409,
+            aboutField('design_project.name_taken', `There is already a project called '${trimmed}'`, {
+              name: trimmed,
+            }),
+          );
         const p = {
           id: randomUUID(),
           name: trimmed,
@@ -2481,12 +2471,12 @@ export function createFakeApi({
           if (b.shared && !mayShare)
             return send(403, { detail: `Your role on this site is ${role}; sharing a view needs engineer or above` });
           if (savedViews.some((v) => v.owner === user && v.page === b.page && v.name === b.name.trim()))
-            return send(409, {
-              detail: `You already have a view named ${b.name.trim()} on this page`,
-              code: 'view.name_taken',
-              params: { name: b.name.trim() },
-              field: 'name',
-            });
+            return send(
+              409,
+              aboutField('view.name_taken', `You already have a view named ${b.name.trim()} on this page`, {
+                name: b.name.trim(),
+              }),
+            );
           const v = {
             id: `v${++viewIds}`,
             owner: user,
