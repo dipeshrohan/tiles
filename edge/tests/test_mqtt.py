@@ -224,6 +224,29 @@ def test_sparkplug_ignores_commands_and_unmapped_metrics() -> None:
     assert connector.read("plant/other", b"1") == []  # not mapped
 
 
+def test_units_a_message_states_go_with_the_signal() -> None:
+    topics = (
+        MqttTopic("plant/speed", "json", "press1.speed", "v", None, {}, "meta.unit"),
+        MqttTopic("spBv1.0/plant/#", "sparkplug", None, "value", None, {"Press1/Current": "press1.current"}),
+        MqttTopic("spBv1.0/other/#", "sparkplug", None, "value", None, {"Flow": "a.flow"}, unit_property="Units"),
+    )
+    config = dataclasses.replace(mqtt_config(TestBroker(Path("c"), Path("k")), None), topics=topics)
+    buffer = MemoryBuffer()
+    connector = MqttConnector(config, buffer)
+    # JSON: with its unit, without it, and with something that isn't one: the reading arrives each time.
+    for message in ({"v": 1, "meta": {"unit": "m/min"}}, {"v": 2}, {"v": 3, "meta": {"unit": 7}}):
+        assert len(connector.read("plant/speed", json.dumps(message).encode())) == 1
+    assert buffer.units == {"press1.speed": "m/min"}
+    # Sparkplug: from the BIRTH, also when the metric has no value yet; other properties don't matter.
+    birth = metric("Press1/Current", alias=3, properties={"engLow": 0, "engUnit": "A", "gone": None})
+    assert connector.read("spBv1.0/plant/DBIRTH/edge-1/press-1", payload(birth)) == []
+    assert buffer.units["press1.current"] == "A"
+    connector.read("spBv1.0/plant/DDATA/edge-1/press-1", payload(metric(alias=3, value=4.5)))
+    assert buffer.units["press1.current"] == "A"
+    connector.read("spBv1.0/other/NBIRTH/e", payload(metric("Flow", value=1.0, properties={"Units": "l/min"})))
+    assert buffer.units["a.flow"] == "l/min"
+
+
 # ---- config and commands ------------------------------------------------------------------------
 
 MQTT = """
@@ -290,6 +313,10 @@ def test_mqtt_settings_are_checked(tmp_path: Path, broker: str, extra: str, mess
         ('topic = "plant/#"\nformat = "sparkplug"\nmetrics = { a = "b" }', "start with spBv1.0/"),
         ('topic = "spBv1.0/plant/#/edge-1"\nformat = "sparkplug"\nmetrics = { a = "b" }', "misplaces a wildcard"),
         ('topic = "spBv1.0/plant/D+/edge-1"\nformat = "sparkplug"\nmetrics = { a = "b" }', "misplaces a wildcard"),
+        ('topic = "plant/x"\nformat = "value"\nsignal = "a"\nunit_path = "u"', "json topics only"),
+        ('topic = "plant/x"\nformat = "json"\nsignal = "a"\nunit_property = "u"', "sparkplug topics only"),
+        ('topic = "spBv1.0/#"\nformat = "sparkplug"\nunit_path = "u"\nmetrics = { a = "b" }', "don't apply"),
+        ('topic = "spBv1.0/#"\nformat = "sparkplug"\nunit_property = ""\nmetrics = { a = "b" }', "unit_property must"),
         ('topic = "plant/x"\nformat = "json"\nsignal = "Bad Signal"', "must be a Tiles signal ID"),
     ],
 )

@@ -6,10 +6,13 @@ A Sparkplug payload is a protobuf message:
     Metric  { string name = 1; uint64 alias = 2; uint64 timestamp = 3; uint32 datatype = 4;
               bool is_null = 7; uint32 int_value = 10; uint64 long_value = 11;
               float float_value = 12; double double_value = 13; bool boolean_value = 14;
-              string string_value = 15; … }
+              string string_value = 15; PropertySet properties = 9; … }
+    PropertySet { repeated string keys = 1; repeated PropertyValue values = 2; }
+    PropertyValue { uint32 type = 1; bool is_null = 2; string string_value = 8; … }
 
 Only scalar metrics are read (integers, floats, booleans, text and date-times);
-datasets, templates, bytes and the like are skipped. Rather than pull in a
+datasets, templates, bytes and the like are skipped, and of a metric's
+properties only the text ones are kept (one may hold its unit). Rather than pull in a
 protobuf library, this reads the wire format directly: it is small and stable.
 
 Devices may send a metric by alias only once its BIRTH message has named it,
@@ -18,7 +21,7 @@ so `AliasBook` remembers each edge node's and device's aliases.
 
 import struct
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Literal
 
@@ -41,6 +44,7 @@ class Metric:
     alias: int | None
     timestamp: datetime | None
     value: float | int | bool | str | None  # None: null, or a type this reader skips
+    properties: dict[str, str] = field(default_factory=dict)  # the text ones
 
 
 @dataclass(frozen=True)
@@ -154,6 +158,23 @@ def _value(datatype: int, f: dict[int, int | bytes]) -> float | int | bool | str
     return None  # datasets, templates, bytes, files…
 
 
+def _properties(data: bytes) -> dict[str, str]:
+    """A PropertySet's text properties: its keys and values go in step. One that can't be read has none:
+    a unit is an extra, and the metric's value and the rest of the payload count without it."""
+    try:
+        fields = _fields(data)
+        values = [dict((n, v) for n, _, v in _fields(raw)) for m, _, raw in fields if m == 2 and isinstance(raw, bytes)]
+    except SparkplugError:
+        return {}
+    keys = [v.decode("utf-8", errors="replace") for n, _, v in fields if n == 1 and isinstance(v, bytes)]
+    out: dict[str, str] = {}
+    for key, value in zip(keys, values, strict=False):
+        text = value.get(8)
+        if isinstance(text, bytes) and not value.get(2):
+            out[key] = text.decode("utf-8", errors="replace")
+    return out
+
+
 def _metric(data: bytes, payload_time: datetime | None) -> Metric:
     f: dict[int, int | bytes] = {}
     for number, _, raw in _fields(data):
@@ -169,6 +190,7 @@ def _metric(data: bytes, payload_time: datetime | None) -> Metric:
         alias=alias if isinstance(alias, int) else None,
         timestamp=_time(stamp) if isinstance(stamp, int) else payload_time,
         value=value,
+        properties=_properties(properties) if isinstance(properties := f.get(9), bytes) else {},
     )
 
 

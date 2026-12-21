@@ -6,8 +6,10 @@ Payload formats, per topic:
 - `value`: the payload is the value itself: a number, true/false, or text.
 - `json`: a JSON object; `value_path` (default "value") and `time_path` (optional)
   are dotted key paths into it. Times are epoch milliseconds or ISO 8601 text.
+  `unit_path` (optional) says where the message states the value's unit.
 - `sparkplug`: Sparkplug B (see sparkplug.py); each metric named in `metrics`
-  becomes its signal. Aliases are learned from BIRTH messages.
+  becomes its signal. Aliases are learned from BIRTH messages. A metric's unit
+  is its property named `unit_property`, which publishers mostly send with the BIRTH.
 
 Security: `mqtts://` with the broker's certificate verified (system CAs plus
 `ca_file`) and its host name checked; optionally a client certificate, and a
@@ -285,6 +287,9 @@ class MqttConnector:
         if value is None:
             raise ValueError(f"{t.value_path} is not a number, true/false or text")
         at = _time(_path(data, t.time_path)) if t.time_path else now
+        if t.unit_path:
+            with contextlib.suppress(KeyError):  # a message may leave its unit out
+                self.sink.unit(t.signal, _path(data, t.unit_path))
         return Sample(t.signal, at, value, "good")
 
     def _sparkplug_samples(self, t: MqttTopic, topic: str, payload: bytes) -> list[Sample]:
@@ -301,7 +306,10 @@ class MqttConnector:
                     self.awaiting_birth += 1
                 continue
             signal = t.metrics.get(name)
-            if signal is None or m.value is None:
+            if signal is None:
+                continue
+            self.sink.unit(signal, m.properties.get(t.unit_property))
+            if m.value is None:
                 continue
             samples.append(Sample(signal, m.timestamp or datetime.now(UTC), m.value, "good"))
         return samples
