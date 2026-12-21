@@ -2613,7 +2613,7 @@ test('site admins see the audit log in settings; others do not', async (t) => {
   await page.waitForSelector('#toast:has-text("Demo ontology imported")');
   await page.goto(`${home}#/settings`);
   await page.waitForSelector('#audit table');
-  assert.match(await page.locator('#audit').innerText(), /demo\s+Committed “Import demo ontology”/);
+  assert.match(await page.locator('#audit').innerText(), /Committed “Import demo ontology”\s+demo/);
   assert.deepEqual(errors, []);
 
   // When it fails: what and why, and Try again loads it.
@@ -2630,6 +2630,65 @@ test('site admins see the audit log in settings; others do not', async (t) => {
   await page.goto(`${httpBase}?api=${encodeURIComponent(engineerUrl)}#/settings`);
   await page.waitForSelector('#account');
   assert.equal(await page.locator('#audit').count(), 0);
+});
+
+test('an audit entry opens to its values before and after, by keyboard, and stays open as the table is sorted (T1.18)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const channel = { configured: true, host: 'acme.webhook.office.com', on_raised: true, problem: null };
+  fake.auditAs('notification.teams', channel, { ...channel, webhook_replaced: true });
+  const id = fake.auditAs(
+    'signal.update',
+    { tag: 'oven.temp', unit: '°C', range_max: null },
+    { tag: 'oven.temp', unit: 'K', range_max: 480 },
+  );
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+  const open = page.locator(`#audit [data-audit-entry="${id}"]`);
+  const detail = page.locator(`#audit [data-key="changes-${id}"]`);
+  await open.waitFor();
+  assert.equal(await open.getAttribute('aria-expanded'), 'false');
+  assert.equal(await detail.count(), 0);
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await detail.waitFor();
+  assert.equal(await open.getAttribute('aria-expanded'), 'true');
+  assert.equal(await open.evaluate((el) => el === document.activeElement), true);
+  const text = (await detail.innerText()).replace(/\s+/g, ' ');
+  assert.match(text, /unit Before °C After K expected maximum Before None After 480 Unchanged: tag: oven\.temp/);
+
+  // Sorted, it is still open under its row; a click anywhere in the row closes it.
+  await page.click('#audit [data-sort="what"]');
+  assert.equal(await detail.count(), 1);
+  assert.equal(await open.evaluate((el) => el.closest('tr').nextElementSibling.dataset.key), `changes-${id}`);
+  await page.click(`#audit [data-key="row-${id}"] td:first-child`);
+  await detail.waitFor({ state: 'detached' });
+
+  // The CSV has every entry's values, opened or not; the page's Columns doesn't offer them.
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#audit [data-table-csv]')]);
+  const rows = readFileSync(await csv.path(), 'utf8').split('\r\n');
+  assert.equal(rows[0], 'When,What,Who,Before and after,Request ID');
+  assert.ok(
+    rows.some((r) => r.includes('unit: °C → K; expected maximum: None → 480')),
+    rows.join('\n'),
+  );
+  assert.ok(rows.some((r) => r.includes('webhook address: Set, value not shown → Changed, value not shown')));
+  assert.equal(await page.locator('#audit [data-table-col="changes"]').count(), 0);
+
+  // On a phone the changes fit the card, however wide the table.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open.click();
+  await detail.waitFor();
+  const fit = await page.evaluate((key) => {
+    const frame = document.querySelector('#audit .table-frame');
+    const box = document.querySelector(`#audit [data-key="${key}"] .audit-detail`).getBoundingClientRect();
+    const { left, right } = frame.getBoundingClientRect();
+    return { inside: box.left >= left && box.right <= right, wide: frame.scrollWidth > frame.clientWidth };
+  }, `changes-${id}`);
+  assert.deepEqual(fit, { inside: true, wide: true });
+  assert.deepEqual(errors, []);
 });
 
 test('organisation admins set their own sign-in and SCIM tokens; people sign in through it', async (t) => {

@@ -240,7 +240,7 @@ test("an agent's buffer shows what waits and why", async () => {
 });
 
 test('audit summaries read as sentences', async () => {
-  const { describeAudit } = await import('../js/views/settings.ts');
+  const { describeAudit } = await import('../js/lib/audit.ts');
   const e = (action, before, after) => ({ action, before, after, entity_type: 'x', entity_id: 'y' });
   assert.equal(describeAudit(e('ontology.stage', null, { ops: [1, 2] })), 'Staged 2 changes');
   assert.equal(describeAudit(e('ontology.discard', { ops: [1] }, null)), 'Discarded 1 staged change');

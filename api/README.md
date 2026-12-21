@@ -155,12 +155,12 @@ Every write is recorded in `audit_log` in the same transaction as the change, so
 | `ontology.revert` | the new commit | `{"reverted": id}` | the new commit |
 | `ontology.review.request` | the change request (its number) | | message, ops, reviewer, the commit it reverts, `source` (person or copilot) and, from the copilot, `conversation_id` (T4.09) |
 | `ontology.review.comment` | the change request | | `{"body": …}` |
-| `ontology.review.approve` | the change request | | `{"commit": …}`, the commit it made |
-| `ontology.review.reject` | the change request | | `{"comment": …}`, the reason |
-| `ontology.review.rework` | the change request | | the ops staged again |
+| `ontology.review.approve` | the change request | its status | its status and `commit`, the commit it made |
+| `ontology.review.reject` | the change request | its status | its status and `comment`, the reason |
+| `ontology.review.rework` | the change request | its status | its status and the ops staged again |
 | `ontology.review_policy` | the site | `{"required": …}` | `{"required": …}` |
-| `model.bind`, `model.run`, `model.stop` | the model binding | `model.stop`: its name | `model.bind`: its model, inputs, params and outputs; `model.run`: windows run, readings written, `done_until`, error |
-| `detector.create`, `detector.run`, `detector.stop` | the detector | `detector.stop`: its name | `detector.create`: its signal and settings; `detector.run`: readings, warnings raised and ended |
+| `model.bind`, `model.run`, `model.stop` | the model binding | `model.stop`: its name, `enabled` true | `model.bind`: its model, inputs, params and outputs; `model.run`: windows run, readings written, `done_until`, error; `model.stop`: its name, `enabled` false |
+| `detector.create`, `detector.run`, `detector.stop` | the detector | `detector.stop`: its name, `enabled` true | `detector.create`: its signal and settings; `detector.run`: readings, warnings raised and ended; `detector.stop`: its name, `enabled` false |
 | `backtest.run` | the signal | | readings replayed, settings tried, events given |
 | `dataset.create`, `dataset.rows`, `dataset.delete` | the dataset | `dataset.delete`: its name and rows | its name and columns; the rows added and the total |
 | `copilot.conversation.create`, `copilot.ask`, `copilot.conversation.delete` | the conversation | | `copilot.ask`: the question's length (not its text: conversations are private) |
@@ -168,12 +168,12 @@ Every write is recorded in `audit_log` in the same transaction as the change, so
 | `run.create`, `run.restore` | the run's number | | its model, version, parent and project; the run restored and the parent |
 | `design_project.create` | the project | | its name |
 | `run.audit_export` | the run's number | | the format (json or pdf), the runs in it and its digest |
-| `sweep.start`, `sweep.cancel` | the sweep | `sweep.cancel`: its status and progress | `sweep.start`: its model, version, axes and points |
-| `insight.create`, `insight.update`, `insight.review`, `insight.reopen`, `insight.delete` | the insight's number | `insight.update`: the fields changed; `insight.reopen`: its status; `insight.delete`: its title and status | its title and kind; the fields changed; the decision and note |
+| `sweep.start`, `sweep.cancel` | the sweep | `sweep.cancel`: its status and progress | `sweep.start`: its model, version, axes and points; `sweep.cancel`: its status and progress, `cancel_requested` |
+| `insight.create`, `insight.update`, `insight.review`, `insight.reopen`, `insight.delete` | the insight's number | `insight.update`: the fields changed; `insight.review`, `insight.reopen`: its status; `insight.delete`: its title and status | its title and kind; the fields changed; `insight.review`: its status and the note; `insight.reopen`: its status |
 | `detector.update` | the detector | its asset | its asset |
 | `notification.preferences` | the user | their choices | their choices |
-| `notification.teams` | the site | the channel's host | the channel's host |
-| `warning.acknowledge`, `warning.assign`, `warning.resolve`, `warning.reopen`, `warning.comment` | the warning | `warning.assign`: the assignee before; `warning.reopen`: the outcome and note it had | the note; `warning.assign`: the assignee; `warning.resolve`: the outcome |
+| `notification.teams` | the site | the channel's host | the channel's host (never its URL), and `webhook_replaced` when another URL replaced it |
+| `warning.acknowledge`, `warning.assign`, `warning.resolve`, `warning.reopen`, `warning.comment` | the warning | `warning.acknowledge`: `acknowledged`; `warning.assign`: the assignee's name and id; `warning.resolve`, `warning.reopen`: `resolved` and the outcome (and the note it had) | the same after, and the note |
 | `ontology.import` | your staged ops | | the file's name, format, mode and the counts staged |
 | `member.role` | the member | old role | new role |
 | `agent.register` | the edge agent | | `{"name": …}` (never the token) |

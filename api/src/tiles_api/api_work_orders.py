@@ -383,7 +383,8 @@ def approve(ctx: Editor, number: int, body: WorkOrderNote) -> dict[str, Any]:
         " approved_at = clock_timestamp() WHERE site_id = %s AND number = %s",
         [ctx.user.id, ctx.user.name, ctx.site_id, number],
     )
-    ctx.audit("work_order.approve", "work_order", str(number), before={"status": "draft"}, after={"note": body.note})
+    after = {"status": "approved", "note": body.note}
+    ctx.audit("work_order.approve", "work_order", str(number), before={"status": "draft"}, after=after)
     return _out(ctx, get(ctx, number))
 
 
@@ -397,9 +398,8 @@ def cancel(ctx: Editor, number: int, body: WorkOrderNote) -> dict[str, Any]:
         " WHERE site_id = %s AND number = %s",
         [body.note, ctx.site_id, number],
     )
-    ctx.audit(
-        "work_order.cancel", "work_order", str(number), before={"status": row["status"]}, after={"note": body.note}
-    )
+    after = {"status": "cancelled", "note": body.note}
+    ctx.audit("work_order.cancel", "work_order", str(number), before={"status": row["status"]}, after=after)
     return _out(ctx, get(ctx, number))
 
 
@@ -419,7 +419,7 @@ def record_outcome(ctx: Editor, number: int, body: WorkOrderOutcome) -> dict[str
         "work_order",
         str(number),
         before={"status": row["status"]},
-        after={"outcome": body.outcome, "note": body.note},
+        after={"status": "done", "outcome": body.outcome, "note": body.note},
     )
     return _out(ctx, get(ctx, number))
 

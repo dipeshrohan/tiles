@@ -286,7 +286,8 @@ def review_insight(ctx: Editor, number: int, body: ReviewIn) -> dict[str, Any]:
         """,
         [body.decision, ctx.user.id, ctx.user.name, note, ctx.site_id, number],
     )
-    ctx.audit("insight.review", "insight", str(number), after={"decision": body.decision, "note": note})
+    before = {"status": insight["status"]}
+    ctx.audit("insight.review", "insight", str(number), before=before, after={"status": body.decision, "note": note})
     return _find(ctx, number)
 
 
@@ -316,7 +317,8 @@ def reopen_insight(ctx: Editor, number: int) -> dict[str, Any]:
         """,
         [ctx.site_id, number],
     )
-    ctx.audit("insight.reopen", "insight", str(number), before={"status": insight["status"]})
+    before = {"status": insight["status"]}
+    ctx.audit("insight.reopen", "insight", str(number), before=before, after={"status": "proposed"})
     return _find(ctx, number)
 
 

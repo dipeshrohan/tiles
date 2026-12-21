@@ -34,6 +34,7 @@ export interface Column<T> {
   csv?(row: T): string; // what it exports as; otherwise the text its cell shows
   fixed?: boolean; // always shown (the first column is, too)
   numeric?: boolean; // right-aligned
+  csvOnly?: boolean; // in the CSV, never on the page (what a row opens to show)
   width?: number; // px, before someone sets their own
 }
 
@@ -193,7 +194,7 @@ export function setTablePrefs(id: string, t: Pick<TablePrefs, 'sort' | 'hidden' 
 // ---- the pure parts ----
 
 export function visibleColumns<T>(columns: readonly Column<T>[], prefs: TablePrefs): Column<T>[] {
-  return columns.filter((c, i) => i === 0 || c.fixed || !prefs.hidden.includes(c.key));
+  return columns.filter((c, i) => !c.csvOnly && (i === 0 || c.fixed || !prefs.hidden.includes(c.key)));
 }
 
 const collator = (): Intl.Collator => textOrder({ numeric: true, sensitivity: 'base' });
@@ -316,12 +317,12 @@ function bodyHtml<T>(o: TableOptions<T>, s: Live, cols: Column<T>[], rows: reado
 function inner<T>(o: TableOptions<T>): string {
   const s = stateOf(o);
   const cols = visibleColumns(o.columns, s.prefs);
-  const choosable = o.columns.filter((c, i) => i > 0 && !c.fixed && !c.srOnly);
+  const choosable = o.columns.filter((c, i) => i > 0 && !c.fixed && !c.srOnly && !c.csvOnly);
   const tools = `<div class="table-tools">
       <div class="table-status">${o.status ?? ''}</div>
       ${
         choosable.length
-          ? `<details class="table-columns"><summary class="btn sm ghost">${icon('columns-3', { size: 14 })}${esc(t('dataTable.columns'))}</summary>
+          ? `<details class="table-columns no-print"><summary class="btn sm ghost">${icon('columns-3', { size: 14 })}${esc(t('dataTable.columns'))}</summary>
         <fieldset class="menu-panel"><legend class="sr-only">${esc(t('dataTable.columnsShown'))}</legend>${choosable
           .map(
             (c) =>
@@ -414,7 +415,9 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
         return;
       }
       if (t?.closest('[data-table-csv]')) {
-        const csv = toCsv(sorted(), visibleColumns(o.columns, s.prefs), textOf);
+        const shown = visibleColumns(o.columns, s.prefs);
+        const cols = o.columns.filter((c) => c.csvOnly || shown.includes(c));
+        const csv = toCsv(sorted(), cols, textOf);
         download(o.csv ?? `${o.id}.csv`, csv, 'text/csv;charset=utf-8');
         return;
       }

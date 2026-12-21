@@ -253,4 +253,5 @@ def stop(ctx: Editor, binding_id: uuid.UUID) -> None:
     binding = _get(ctx, binding_id)
     if binding["enabled"]:
         ctx.conn.execute("UPDATE model_bindings SET enabled = false WHERE id = %s", [binding_id])
-        ctx.audit("model.stop", "model_binding", str(binding_id), before={"name": binding["name"]})
+        before, after = {"name": binding["name"], "enabled": True}, {"name": binding["name"], "enabled": False}
+        ctx.audit("model.stop", "model_binding", str(binding_id), before=before, after=after)

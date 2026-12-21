@@ -170,6 +170,12 @@ def test_a_queued_sweep_is_cancelled_at_once(api: TestClient, site: str, databas
     assert api.post(f"/sites/{site}/sweeps/{sweep_id}/cancel", headers=VIEWER).status_code == 403
     cancelled = api.post(f"/sites/{site}/sweeps/{sweep_id}/cancel", headers=ENG).json()
     assert (cancelled["status"], cancelled["done"]) == ("cancelled", 0)
+    with psycopg.connect(database_url) as conn:
+        entry = conn.execute(
+            "SELECT before, after FROM audit_log WHERE entity_id = %s AND action = 'sweep.cancel'", [str(sweep_id)]
+        ).fetchone()
+    assert entry is not None  # the status before and after (T1.18)
+    assert (entry[0]["status"], entry[1]["status"]) == ("queued", "cancelled")
     assert sweeps.run(connect, sweep_id) is None  # nothing left to run
 
 

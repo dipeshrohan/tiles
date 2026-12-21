@@ -1450,6 +1450,19 @@ td {
   vertical-align: top;
   transition: background-color var(--dur-fast) var(--ease-out);
 }
+/* An audit entry's changes (T1.18), as wide as the card, not the table, on a phone. */
+#audit {
+  container-type: inline-size;
+}
+.audit-detail {
+  position: sticky;
+  left: var(--space-2_5);
+  max-width: calc(100cqi - 2 * var(--space-6));
+}
+.audit-detail dl > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
 td.num,
 th.num {
   text-align: right;

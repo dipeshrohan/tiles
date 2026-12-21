@@ -238,7 +238,8 @@ def _acknowledge(ctx: SiteContext, warning: dict[str, Any], note: str = "") -> b
         "UPDATE warnings SET acknowledged_at = now(), acknowledged_by = %s WHERE id = %s", [ctx.user.id, warning["id"]]
     )
     _step(ctx, warning["id"], "acknowledged", note)
-    ctx.audit("warning.acknowledge", "warning", str(warning["id"]), after={"note": note})
+    before, after = {"acknowledged": False}, {"acknowledged": True, "note": note}
+    ctx.audit("warning.acknowledge", "warning", str(warning["id"]), before=before, after=after)
     return True
 
 
@@ -254,6 +255,12 @@ def acknowledge(ctx: Editor, warning_id: uuid.UUID, body: NoteIn) -> dict[str, A
     if not _acknowledge(ctx, warning, body.note):
         raise Problem(status.HTTP_409_CONFLICT, "warning.already_acknowledged", "This warning is already acknowledged")
     return _detail(ctx, warning_id)
+
+
+def _assignee(ctx: SiteContext, user_id: uuid.UUID | None) -> dict[str, str | None]:
+    """Whom it is assigned to, for the audit log: by name, and by id (names change)."""
+    row = ctx.conn.execute("SELECT name FROM users WHERE id = %s", [user_id]).fetchone() if user_id else None
+    return {"assignee": row["name"] if row else None, "assignee_id": str(user_id) if user_id else None}
 
 
 @router.put("/sites/{site_id}/warnings/{warning_id}/assignee", response_model=WarningDetail)
@@ -278,8 +285,8 @@ def assign(ctx: Editor, warning_id: uuid.UUID, body: AssignIn) -> dict[str, Any]
     step = _step(ctx, warning_id, "assigned" if body.user_id else "unassigned", body.note, assignee=body.user_id)
     if body.user_id is not None:
         notify.queue_assigned(ctx.conn, warning_id, body.user_id, ctx.user.id, step)
-    before = {"assignee_id": str(warning["assignee_id"]) if warning["assignee_id"] else None}
-    after = {"assignee_id": str(body.user_id) if body.user_id else None, "note": body.note}
+    before = _assignee(ctx, warning["assignee_id"])
+    after = _assignee(ctx, body.user_id) | {"note": body.note}
     ctx.audit("warning.assign", "warning", str(warning_id), before=before, after=after)
     return _detail(ctx, warning_id)
 
@@ -298,7 +305,9 @@ def resolve(ctx: Editor, warning_id: uuid.UUID, body: ResolveIn) -> dict[str, An
         [ctx.user.id, body.outcome, body.note, warning_id],
     )
     _step(ctx, warning_id, "resolved", body.note, outcome=body.outcome)
-    ctx.audit("warning.resolve", "warning", str(warning_id), after={"outcome": body.outcome, "note": body.note})
+    before = {"resolved": False, "outcome": None}
+    after = {"resolved": True, "outcome": body.outcome, "note": body.note}
+    ctx.audit("warning.resolve", "warning", str(warning_id), before=before, after=after)
     return _detail(ctx, warning_id)
 
 
@@ -314,8 +323,9 @@ def reopen(ctx: Editor, warning_id: uuid.UUID, body: NoteIn) -> dict[str, Any]:
         [warning_id],
     )
     _step(ctx, warning_id, "reopened", body.note)
-    before = {"outcome": warning["outcome"], "note": warning["resolution_note"]}
-    ctx.audit("warning.reopen", "warning", str(warning_id), before=before, after={"note": body.note})
+    before = {"resolved": True, "outcome": warning["outcome"], "resolution_note": warning["resolution_note"]}
+    after = {"resolved": False, "outcome": None, "resolution_note": "", "note": body.note}
+    ctx.audit("warning.reopen", "warning", str(warning_id), before=before, after=after)
     return _detail(ctx, warning_id)
 
 

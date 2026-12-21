@@ -1024,6 +1024,8 @@ Questions asked on the site over the last 30 days: answered, failed, over budget
 
 Every change on the site: who, what and when. For example staged and committed ontology changes, role changes, agents registered and revoked, signal edits, quality checks and imports.
 
+Click a change, or press Enter on its name, to see what it changed: each field with its value before and after. Fields it recorded that stayed the same are listed below them. A token, password or webhook URL is never shown, only that it changed. **Export CSV** has the same details in its **Before and after** column.
+
 ### About and the style guide
 
 **About** says which way Tiles is running and how to find any page. Its **Style guide** button opens the style guide: every component the app is made of (buttons, fields, tables, dialogs, toasts, empty and loading states), each with the code that makes it, and the colours, spacing and type in light and dark. It is for people who build Tiles pages; it changes nothing.

@@ -196,7 +196,7 @@ You can't change your own role; ask another admin. The change is audited as `mem
 
 Every write is recorded in the audit log in the same transaction as the change. Each entry has the actor, the time, the action, the entity, the before and after values, and the request ID. The table refuses updates and deletes. Failed writes and no-ops leave no entry. The [API README](../../api/README.md#audit-log) lists every action.
 
-Site admins see the latest 50 entries under **Settings → Audit log**. To export the full log, page through `GET /sites/{site_id}/audit?limit=500&offset=0` (newest first, up to 500 per page), increasing `offset` until a page comes back empty. For example:
+Site admins see the latest 200 entries under **Settings → Audit log**; opening one shows each field's value before and after. Tokens and webhook URLs are never stored in the log: an entry says only that one was set, removed or replaced. To export the full log, page through `GET /sites/{site_id}/audit?limit=500&offset=0` (newest first, up to 500 per page), increasing `offset` until a page comes back empty. For example:
 
 ```bash
 offset=0

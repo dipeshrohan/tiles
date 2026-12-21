@@ -83,6 +83,39 @@ def test_every_ontology_write_is_recorded(api: TestClient, site: str) -> None:
     assert discard["after"] is None
 
 
+def test_a_step_is_recorded_with_the_status_before_and_after(api: TestClient, site: str) -> None:
+    # The page shows each changed field before and after, so a step names both (T1.18).
+    order = f"/sites/{site}/work-orders"
+    for title in ("Replace the tip", "Check the pump"):
+        made = api.post(order, json={"source": "manual", "asset": "DC-01", "title": title}, headers=ENG)
+        assert made.status_code == 201, made.text
+    assert api.post(f"{order}/1/approve", json={"note": ""}, headers=ADMIN).status_code == 200
+    done = api.post(f"{order}/1/outcome", json={"outcome": "done", "note": "Replaced"}, headers=ENG)
+    assert done.status_code == 200, done.text
+    assert api.post(f"{order}/2/cancel", json={"note": "Not needed"}, headers=ENG).status_code == 200
+    o = f"/sites/{site}/ontology"
+    for i in ("a", "b"):
+        api.post(f"{o}/staged", json=node(i), headers=ENG)
+        assert api.post(f"{o}/reviews", json={"message": f"Add {i}"}, headers=ENG).status_code == 201
+    assert api.post(f"{o}/reviews/1/approve", json={}, headers=ADMIN).status_code == 200
+    assert api.post(f"{o}/reviews/2/reject", json={"comment": "No"}, headers=ADMIN).status_code == 200
+    assert api.post(f"{o}/reviews/2/rework", headers=ENG).status_code == 200
+
+    steps = [
+        (e["action"], e["before"]["status"], e["after"]["status"])
+        for e in reversed(log(api, site))
+        if e["before"] and "status" in e["before"]
+    ]
+    assert steps == [
+        ("work_order.approve", "draft", "approved"),
+        ("work_order.outcome", "approved", "done"),
+        ("work_order.cancel", "draft", "cancelled"),
+        ("ontology.review.approve", "open", "approved"),
+        ("ontology.review.reject", "open", "rejected"),
+        ("ontology.review.rework", "rejected", "rejected"),
+    ]
+
+
 def test_failed_and_empty_writes_leave_no_entry(api: TestClient, site: str) -> None:
     o = f"/sites/{site}/ontology"
     api.post(f"{o}/staged", json=node("a"), headers=ENG)

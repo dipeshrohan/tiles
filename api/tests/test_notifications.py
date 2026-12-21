@@ -88,6 +88,25 @@ def test_admins_point_the_site_at_a_teams_channel_whose_url_stays_secret(
         audited = conn.execute("SELECT before, after FROM audit_log WHERE action = 'notification.teams'").fetchall()
     assert "webhookb2" not in str(audited)
     assert audited[0]["after"]["host"] == "acme.webhook.office.com"
+    assert not [a for a in audited if "webhook_replaced" in a["after"]]  # set, paused, removed: none replaced
+
+
+def test_a_webhook_replaced_on_the_same_host_is_audited_as_changed_without_its_url(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+) -> None:
+    path = f"/sites/{site}/notifications/teams"
+    for url in (TEAMS, TEAMS, TEAMS + "-new"):  # set, sent again as it was, another on the same host
+        assert api.put(path, json={"webhook_url": url}, headers=ADMIN).status_code == 200
+    with psycopg.connect(database_url, row_factory=dict_row) as conn:
+        audited = conn.execute(
+            "SELECT before, after FROM audit_log WHERE action = 'notification.teams' AND site_id = %s ORDER BY id",
+            [site],
+        ).fetchall()
+    assert [a["after"].get("webhook_replaced") for a in audited] == [None, None, True]
+    assert audited[2]["before"]["host"] == audited[2]["after"]["host"] == "acme.webhook.office.com"
+    assert "webhookb2" not in str(audited)
 
 
 def recent_warning(

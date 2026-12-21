@@ -183,4 +183,5 @@ def stop(ctx: Editor, detector_id: uuid.UUID) -> None:
             " WHERE detector_id = %s AND ended_at IS NULL",
             [detector_id],
         )
-        ctx.audit("detector.stop", "detector", str(detector_id), before={"name": detector["name"]})
+        before, after = {"name": detector["name"], "enabled": True}, {"name": detector["name"], "enabled": False}
+        ctx.audit("detector.stop", "detector", str(detector_id), before=before, after=after)
