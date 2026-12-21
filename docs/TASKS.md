@@ -385,12 +385,14 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
   *Done when:* the model is in the registry and its backtest report beats its target.
 - [x] `T8.03` [#339](https://github.com/dipeshrohan/tiles/issues/339) **Failure-mode model 2** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
+  *Update (2026-12-21):* the furnace heater beats its target on 7 stops, all warned of. The stops are simulated, and the two years (4 and 3 stops) are pooled: neither has the 5 a verdict needs ([failure modes](failure-modes.md#the-earlier-year)).
 - [x] `T8.04` [#340](https://github.com/dipeshrohan/tiles/issues/340) **Failure-mode model 3** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
 - [x] `T8.05` [#341](https://github.com/dipeshrohan/tiles/issues/341) **Bind the new models and go live** · FDE+ML · 2d · T8.02–T8.04
   *Done when:* the three models are bound on the line and their warnings reach the warning workflow.
   *Audit (T13.03, simulated):* held on die casting (2 of 3 models since T13.01), battery (1 model) and graphene (2 models): each loads, binds and raises warnings that take the workflow's first step. Did not hold on biologics: no model exists, nothing is bound. [stand-in audit](audits/stand-in-2026-12.md#t805-bind-the-new-models-and-go-live).
-  *Update (2026-12-21):* on die casting all 3 models are bound since T8.03's furnace heater beats its target on two years' stops ([failure modes](failure-modes.md#the-earlier-year)).
+  *Update (2026-12-21):* on die casting all 3 models are bound since T8.03's furnace heater beats its target. The stops are simulated and the two years are pooled ([failure modes](failure-modes.md#the-earlier-year)).
+
 ### Month 9: From warning to planned work (Jul 2027)
 
 - [x] `T9.01` [#342](https://github.com/dipeshrohan/tiles/issues/342) **Remaining life per component** · ML+FE · 4d · Re-ticked 2026-12-20 after #540 and #566, see audits/ticked-check-2026-12/566.md
