@@ -159,6 +159,29 @@ def test_a_models_verdict_is_its_years_unless_a_judged_held_out_half_misses() ->
     assert "| not judged (4 of 5 stops) |" in text
 
 
+def test_an_earlier_year_is_judged_with_the_year_and_can_make_a_model_miss() -> None:
+    # T8.03 (the user, 2026-12-21): the history decides, both years' stops pooled, unless a held-out
+    # period judged on its own misses; the earlier year is one, as no setting was chosen on it.
+    plan = fb.PLANS[0]
+
+    def result(year: fb.Pooled, earlier: fb.Pooled, held: fb.Pooled | None = None) -> fb.Result:
+        return fb.Result(plan, fb.RELATIVE[0], year, year, held or _pooled(1, 0), 0, earlier=earlier)
+
+    both = result(_pooled(4, 0), _pooled(3, 0))
+    assert (both.history.events, both.history.caught, both.verdict) == (7, 7, "beats")
+    assert result(_pooled(2, 0), _pooled(2, 0)).verdict == "not judged"  # 4 in both years
+    assert result(_pooled(11, 0), _pooled(3, 2)).verdict == "misses"  # 14 of 16, but 3 of 5 held out
+    assert result(_pooled(11, 0), _pooled(3, 1)).verdict == "beats"  # 3 of 4 isn't judged on its own
+    assert result(_pooled(11, 0), _pooled(5, 0), _pooled(2, 3)).verdict == "misses"  # the half still counts
+    assert result(_pooled(1, 4), _pooled(4, 0)).verdict == "misses"  # 5 of 9
+    assert [b["detector"]["asset"] for b in fb.bindings([both])] == [c.asset for c in PILOT]
+    text = fb.report(both)
+    assert "- **Result:** beats its target on 7 stops in the two years, recall 100.0% (7/7," in text
+    assert "| October 2024 to September 2025: the earlier year (held out) | 100.0% (3/3," in text
+    s = fb.summary([both])[plan.key]
+    assert (s["stops"], s["periods"]["year"]["stops"], s["periods"]["earlier"]["stops"]) == (7, 4, 3)
+
+
 def test_the_wilson_interval_ends_exactly_at_0_and_1() -> None:
     # At n/n and 0/n one end is exactly 1 or 0; the formula alone can give 1.0000000000000002.
     for n in range(1, 301):
