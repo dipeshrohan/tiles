@@ -1024,7 +1024,7 @@ Questions asked on the site over the last 30 days: answered, failed, over budget
 
 Every change on the site: who, what and when. For example staged and committed ontology changes, role changes, agents registered and revoked, signal edits, quality checks and imports.
 
-Click a change, or press Enter on its name, to see what it changed: each field with its value before and after. Fields it recorded that stayed the same are listed below them. A token, password or webhook URL is never shown, only that it changed. **Export CSV** has the same details in its **Before and after** column.
+Click a change, or press Enter on its name, to see what it changed: each field with its value before and after. Fields it recorded that stayed the same are listed below them, with the request ID to quote to support. A token, password or webhook URL is never shown, only that it changed. **Export CSV** has the same details in its **Before and after** column.
 
 ### About and the style guide
 
