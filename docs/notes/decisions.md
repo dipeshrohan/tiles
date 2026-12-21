@@ -6,6 +6,9 @@ wrong entry the same day and say so.
 
 ## 2026-12-21
 
+- **The next half-done task** (U2.04 merged in #585). Chosen: _back button scroll_ (U3.05: on
+  Signals, Back leaves the list at the top instead of where it was; the lead's recommendation).
+  Turned down: form error placement (U2.07); audit log detail (T1.18); printing cut off (U6.05).
 - **U2.04 on tablets and phones** (#585 was clean at desktop sizes, but on a 768×1024 tablet the
   Correlation finder shifted 0.349, Design 0.234 and Home 0.044, and Documents 0.120 on a phone).
   Chosen: _fix tablet and phone too_, in the same PR (the lead's recommendation). Turned down:
