@@ -20,7 +20,7 @@ import {
   kv,
 } from '../lib/ui.ts';
 import { GLOSSARY } from '../lib/glossary-data.ts';
-import { showErrors } from '../lib/forms.ts';
+import { checkOnSubmit, showErrors } from '../lib/forms.ts';
 import { dateTime, fromInput, month, number, percent } from '../lib/format.ts';
 import { bindReadsAs, datedField } from '../lib/date-fields.ts';
 import {
@@ -324,8 +324,8 @@ function plannedCard(ctx: Context): string {
   const addForm = canEdit
     ? `<form id="planned-form" class="roi-form no-print">
         ${field(t('performance.planned.asset'), input({ name: 'asset', value: d?.asset ?? '', placeholder: t('performance.planned.wholeSite'), attrs: { maxlength: '100' } }), { hint: t('performance.planned.assetHint') })}
-        ${datedField(t('performance.planned.from'), { name: 'from', kind: 'datetime-local', value: d?.from ?? '', required: true })}
-        ${datedField(t('performance.planned.to'), { name: 'to', kind: 'datetime-local', value: d?.to ?? '', required: true })}
+        ${datedField(t('performance.planned.from'), { name: 'from', kind: 'datetime-local', value: d?.from ?? '', required: true, api: 'starts_at' })}
+        ${datedField(t('performance.planned.to'), { name: 'to', kind: 'datetime-local', value: d?.to ?? '', required: true, api: 'ends_at' })}
         ${field(t('performance.planned.reason'), input({ name: 'reason', value: d?.reason ?? '', attrs: { maxlength: '200' } }))}
         <div>${button(t('performance.planned.add'), { type: 'submit', variant: 'primary' })}</div>
       </form>`
@@ -335,8 +335,8 @@ function plannedCard(ctx: Context): string {
 
 function roiCard(): string {
   const f: RoiForm = roi?.form ?? defaultPeriods(Date.now());
-  const date = (name: string, label: string) =>
-    datedField(label, { name, kind: 'date', value: f[name] ?? '', required: true });
+  const date = (name: string, api: string, label: string) =>
+    datedField(label, { name, kind: 'date', value: f[name] ?? '', required: true, api });
   const amount = (name: string, label: string, hint?: string) =>
     field(label, input({ name, type: 'number', value: f[name] ?? '', attrs: { min: '0', step: 'any' } }), { hint });
   return `<div class="card stack gap-3" id="roi">
@@ -344,10 +344,10 @@ function roiCard(): string {
       <p class="small soft">${esc(t('performance.roi.lead'))}</p>
       <form id="roi-form" class="stack gap-3 no-print">
         <div class="roi-form">
-          ${date('baselineFrom', t('performance.roi.baselineFrom'))}
-          ${date('baselineTo', t('performance.roi.baselineTo'))}
-          ${date('pilotFrom', t('performance.roi.pilotFrom'))}
-          ${date('pilotTo', t('performance.roi.pilotTo'))}
+          ${date('baselineFrom', 'baseline_start', t('performance.roi.baselineFrom'))}
+          ${date('baselineTo', 'baseline_end', t('performance.roi.baselineTo'))}
+          ${date('pilotFrom', 'pilot_start', t('performance.roi.pilotFrom'))}
+          ${date('pilotTo', 'pilot_end', t('performance.roi.pilotTo'))}
           ${amount('hoursPerStop', t('performance.roi.hoursPerStop'), t('performance.roi.hoursPerStopHint'))}
           ${field(t('performance.roi.hoursSource'), input({ name: 'hoursSource', value: f.hoursSource ?? '', attrs: { maxlength: '200' } }))}
           ${amount('costPerHour', t('performance.roi.costPerHour'))}
@@ -518,7 +518,7 @@ const view: View = {
       const api = ctx.api;
       const id = el.dataset.assetForm ?? '';
       const input = el.querySelector<HTMLInputElement>('[name=asset]');
-      if (!site || !api || !input) return;
+      if (!site || !api || !input || !checkOnSubmit(el as HTMLFormElement)) return;
       const asset = input.value.trim() || null;
       api.setDetectorAsset(site, id, asset).then(
         () => {

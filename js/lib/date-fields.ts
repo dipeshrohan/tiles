@@ -27,17 +27,25 @@ export const readsAsOutput = (name: string, value: string, kind: DateKind): stri
   `<span class="small soft reads-as" id="${outputId(name)}">${esc(readsAs(value, kind))}</span>`;
 
 // The field's input, tied to its line.
-export function datedInput(o: { name: string; kind: DateKind; value: string; required?: boolean }): string {
+export interface DatedField {
+  name: string;
+  kind: DateKind;
+  value: string;
+  required?: boolean;
+  api?: string; // the API's name for it, when it is another (js/lib/forms.ts)
+}
+
+export function datedInput(o: DatedField): string {
   return input({
     name: o.name,
     type: o.kind,
     value: o.value,
-    attrs: { required: o.required, 'aria-describedby': outputId(o.name), 'data-reads-as': o.name },
+    attrs: { required: o.required, 'aria-describedby': outputId(o.name), 'data-reads-as': o.name, 'data-api': o.api },
   });
 }
 
 // A labelled field with its line under it.
-export const datedField = (label: string, o: { name: string; kind: DateKind; value: string; required?: boolean }) =>
+export const datedField = (label: string, o: DatedField) =>
   `<div class="stack gap-1">${field(label, datedInput(o))}${readsAsOutput(o.name, o.value, o.kind)}</div>`;
 
 // Keeps each line in step with its field as it is typed in or picked: by delegation, so a field

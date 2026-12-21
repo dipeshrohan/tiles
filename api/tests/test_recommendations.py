@@ -159,6 +159,7 @@ def test_a_recommendation_needs_the_live_state_and_something_better(api: TestCli
     # No reading in the hour before: the state isn't known, so nothing is guessed.
     stale = propose(api, site, ids, status=422, at=(AT + timedelta(hours=2)).isoformat())
     assert (stale["code"], stale["params"]["tag"]) == ("recommendation.no_live_reading", "dc01.vacuum_level")
+    assert stale["field"] == "signals.vacuum"
     # On its set points already, with nothing else to move: no better setting.
     calm = propose(
         api,
@@ -273,7 +274,7 @@ def test_an_applied_recommendation_shows_its_expected_and_measured_outcome(
     assert out["before"]["readings"] == 72 and out["events_after"]["scrap"] == pytest.approx(1.0)
     assert call(api, "PUT", f"/sites/{site}/recommendations/1/outcome", who=VIEWER, status=403, days=3)
     other = call(api, "PUT", f"/sites/{site}/recommendations/1/outcome", status=422, signal_id=str(uuid.uuid4()))
-    assert other["code"] == "signal.not_on_site"
+    assert (other["code"], other["field"]) == ("signal.not_on_site", "signal_id")
     with psycopg.connect(database_url) as conn:
         audited = conn.execute(
             "SELECT count(*) FROM audit_log WHERE site_id = %s AND action = 'recommendation.outcome'", [site]
