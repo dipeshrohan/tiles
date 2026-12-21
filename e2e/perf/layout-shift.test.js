@@ -5,16 +5,16 @@
 // at or below MAX_CLS at three desktop sizes, a tablet and a phone, for a viewer, an engineer and an
 // admin (the pages differ by role). The healthy pages measure at most about 0.014; 0.02 catches a
 // skeleton that lost its shape (#585's planted bugs: 0.029 to 0.121). It takes about 9 minutes.
-// Run with `npm run test:e2e`.
+// Run with `npm run test:perf` (CI's Performance budget job): layout shift is a web vital.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { createTilesServer } from '../server.js';
-import { createFakeApi } from './fake-api.js';
-import { generateCutterBatches } from '../js/lib/data.ts';
+import { createTilesServer } from '../../server.js';
+import { createFakeApi } from '../fake-api.js';
+import { generateCutterBatches } from '../../js/lib/data.ts';
 
 export const MAX_CLS = 0.02;
 // The app's user in API mode without sign-in (the development identity), in each role.
@@ -239,7 +239,7 @@ async function shiftOnLoad(apiUrl, route, size) {
 }
 
 test('every page is measured', () => {
-  const views = join(import.meta.dirname, '../js/views');
+  const views = join(import.meta.dirname, '../../js/views');
   const ids = readdirSync(views)
     .flatMap((f) => [...readFileSync(join(views, f), 'utf8').matchAll(/^ {2}id: '([\w-]+)',$/gm)].map((m) => m[1]))
     .map((id) => (id === 'home' ? '' : id));
@@ -249,31 +249,35 @@ test('every page is measured', () => {
   );
 });
 
-test(`no page shifts more than ${MAX_CLS} as it loads from a slow API, in any role (U2.04)`, async (t) => {
-  const over = [];
-  const measured = [];
-  // A fake API per role, the roles measured side by side (one tab each), the sizes and pages in turn.
-  await Promise.all(
-    ROLES.map(async (role) => {
-      const fake = createFakeApi({ roles: { 'demo@example.com': role } });
-      const apiUrl = await fake.listen();
-      t.after(() => fake.close());
-      seed(fake);
-      for (const size of SIZES)
-        for (const route of PAGES) {
-          const { cls, shifts } = await shiftOnLoad(apiUrl, route, size);
-          const label = `${route || 'home'} as ${role} at ${size.width}×${size.height}`;
-          measured.push(`${label}: ${cls.toFixed(3)}`);
-          if (cls > MAX_CLS)
-            over.push(
-              `${label}: ${cls.toFixed(3)} (${shifts
-                .filter((s) => s.value >= 0.002)
-                .map((s) => `${s.value.toFixed(3)}: ${s.moved.join(', ')}`)
-                .join('; ')})`,
-            );
-        }
-    }),
-  );
-  if (process.env.TILES_CLS_REPORT) console.log(measured.sort().join('\n'));
-  assert.deepEqual(over.sort(), []);
-});
+test(
+  `no page shifts more than ${MAX_CLS} as it loads from a slow API, in any role (U2.04)`,
+  { timeout: 30 * 60_000 },
+  async (t) => {
+    const over = [];
+    const measured = [];
+    // A fake API per role, the roles measured side by side (one tab each), the sizes and pages in turn.
+    await Promise.all(
+      ROLES.map(async (role) => {
+        const fake = createFakeApi({ roles: { 'demo@example.com': role } });
+        const apiUrl = await fake.listen();
+        t.after(() => fake.close());
+        seed(fake);
+        for (const size of SIZES)
+          for (const route of PAGES) {
+            const { cls, shifts } = await shiftOnLoad(apiUrl, route, size);
+            const label = `${route || 'home'} as ${role} at ${size.width}×${size.height}`;
+            measured.push(`${label}: ${cls.toFixed(3)}`);
+            if (cls > MAX_CLS)
+              over.push(
+                `${label}: ${cls.toFixed(3)} (${shifts
+                  .filter((s) => s.value >= 0.002)
+                  .map((s) => `${s.value.toFixed(3)}: ${s.moved.join(', ')}`)
+                  .join('; ')})`,
+              );
+          }
+      }),
+    );
+    if (process.env.TILES_CLS_REPORT) console.log(measured.sort().join('\n'));
+    assert.deepEqual(over.sort(), []);
+  },
+);
