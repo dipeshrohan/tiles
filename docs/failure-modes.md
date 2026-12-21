@@ -18,6 +18,7 @@ score anything.
 - [How they were chosen](#how-they-were-chosen)
 - [The three](#the-three)
 - [The models](#the-models)
+- [The earlier year](#the-earlier-year)
 - [Targets and results](#targets-and-results)
 - [Going live](#going-live)
 - [Running the backtests again](#running-the-backtests-again)
@@ -97,6 +98,24 @@ level follows it up and never warns. Its window output beyond a limit is 0 while
 clean enough: the detector sees a flat baseline (its spread `flat_spread`, 0.01) and warns once the
 limit is passed. That is the physics-only threshold the roadmap's risk table names as the fallback,
 here as the model's own limit rather than a separate rule.
+
+## The earlier year
+
+The year holds 4 heater stops on the pilot cells, and a verdict needs 5. So the backtests alone get one
+more year of history (T8.03, the user's decision of 2026-12-21): Line 2 from October 2024 to September
+2025, simulated by the same generator. These rules were committed before that year was first run:
+
+- **Seed:** `aldermoor-kesselbach-2025` (`plant.EARLIER`; the year's is `aldermoor-kesselbach-2026`).
+  It is run once and its result stands, whatever it is.
+- **Nothing retuned:** the failure rates, the 5-stop rule, the targets and the 14-day horizon stay as
+  they were. The detector settings stay those chosen on October 2025 to March 2026.
+- **The year itself doesn't change:** no other file of the plant, and no loaded site, has the earlier
+  year. Each year is replayed on its own; the earlier one doesn't run on into the next.
+- **What is counted:** the stops in the MES's export of that year
+  (`backtests/earlier-stops.csv`), with the export's random errors.
+- **All three models are judged on both years.** The history decides: the verdict is on the stops of
+  both years pooled. The earlier year is held out (no setting was chosen on it), so with 5 stops or
+  more that miss the target it makes the model miss, as April to September does.
 
 ## Targets and results
 

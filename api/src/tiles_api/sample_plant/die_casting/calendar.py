@@ -8,7 +8,7 @@ import itertools
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from tiles_api.sample_plant.die_casting.plant import END, START, ZONE
+from tiles_api.sample_plant.die_casting.plant import END, START, YEAR, ZONE, Period
 
 SHIFTS = (("N", 22), ("E", 6), ("L", 14))  # night (from the evening before), early, late
 CREWS = ("A", "B", "C")
@@ -17,6 +17,12 @@ CREWS = ("A", "B", "C")
 # their production day's shifts runs (its night shift starts the evening before; the night shift
 # starting on the holiday's evening belongs to the next day, and runs).
 HOLIDAYS = {
+    date(2024, 10, 3): "German Unity Day",
+    date(2025, 4, 18): "Good Friday",
+    date(2025, 4, 21): "Easter Monday",
+    date(2025, 5, 1): "Labour Day",
+    date(2025, 5, 29): "Ascension Day",
+    date(2025, 6, 9): "Whit Monday",
     date(2025, 10, 3): "German Unity Day",
     date(2026, 4, 3): "Good Friday",
     date(2026, 4, 6): "Easter Monday",
@@ -25,6 +31,8 @@ HOLIDAYS = {
     date(2026, 5, 25): "Whit Monday",
 }
 SHUTDOWNS = (
+    (date(2024, 12, 23), date(2025, 1, 5), "Christmas shutdown"),
+    (date(2025, 8, 4), date(2025, 8, 17), "Summer shutdown"),
     (date(2025, 12, 23), date(2026, 1, 4), "Christmas shutdown"),  # the last day with no shift
     (date(2026, 8, 3), date(2026, 8, 16), "Summer shutdown"),
 )
@@ -65,18 +73,18 @@ def _worked(day: date, name: str) -> bool:
     return False
 
 
-def shifts() -> list[Shift]:
-    """Every shift worked in the year, in order."""
+def shifts(period: Period = YEAR) -> list[Shift]:
+    """Every shift worked in the period, in order."""
     out = []
-    day = START.date()
-    while _local(day, 0) < END:
+    day = period.start.date()
+    while _local(day, 0) < period.end:
         week = (day - date(2025, 9, 29)).days // 7  # crews rotate each week
         for i, (name, hour) in enumerate(SHIFTS):
             if not _worked(day, name):
                 continue
             start = _local(day - timedelta(days=1), hour) if name == "N" else _local(day, hour)
             end = _local(day, 6) if name == "N" else _local(day, hour + 8)
-            if start < START or end > END:
+            if start < period.start or end > period.end:
                 continue
             out.append(Shift(day, name, CREWS[(week + i) % 3], start, end))
         day += timedelta(days=1)
