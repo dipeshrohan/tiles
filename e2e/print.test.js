@@ -87,6 +87,23 @@ const RECORDS = [
   ['a machine sheet', () => `${httpBase}#/plant/m-dc02`, '.plant-sheet'],
 ];
 
+// The app asks for Inter, which it doesn't ship: most people print in their system's sans-serif. The
+// pages are read in DejaVu Sans, wider than Inter (Ubuntu's default, on CI's runner and here), as the
+// layout-shift guard reads them, so a page must fit when its words take more room.
+const FONT = 'DejaVu Sans';
+async function tab(options, font = FONT) {
+  const page = await browser.newPage({ bypassCSP: true, ...options });
+  if (font)
+    await page.addInitScript((name) => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style');
+        style.textContent = `:root { --font: '${name}', sans-serif; }`;
+        document.head.append(style);
+      });
+    }, font);
+  return page;
+}
+
 // Opens a record as it is on screen (with runs saved, for the Design Studio).
 async function open(page, url, ready) {
   await page.emulateMedia({ media: 'screen' });
@@ -127,6 +144,10 @@ async function cuts(page) {
       const r = el.getBoundingClientRect();
       if (r.width <= 1 || r.height <= 1) continue; // read by screen readers only
       if (r.right > width + 1 || r.left < -1) out.push(`${name(el)} runs off the paper (${r.left}–${r.right})`);
+      // A chart's words stay in their card, on nothing beside them.
+      const box = el.matches('.chart text') && el.closest('.card')?.getBoundingClientRect();
+      if (box && (r.left < box.left - 1 || r.right > box.right + 1))
+        out.push(`the chart's "${el.textContent}" runs out of its card`);
       const css = getComputedStyle(el);
       if (css.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1)
         out.push(`${name(el)} cuts ${el.scrollWidth - el.clientWidth} px of its content's width`);
@@ -222,8 +243,13 @@ test('every page is printed (U6.05)', () => {
 // No page count here: a page too wide is shrunk by Chromium to fit more on each sheet, so Warning
 // performance printed fewer pages cut off (10) than whole (14). What made it long, columns squeezed
 // to a few letters a line, is checked itself.
-for (const lang of ['en', 'de'])
-  test(`every page prints within A4 and Letter, nothing cut (${lang}, U6.05)`, async (t) => {
+for (const [lang, font] of [
+  ['en', FONT],
+  ['de', FONT],
+  ['en', null], // the machine's own
+  ['de', null],
+])
+  test(`every page prints within A4 and Letter, nothing cut (${lang}, ${font ?? 'own font'}, U6.05)`, async (t) => {
     const plant = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
     const apiUrl = await plant.listen();
     t.after(() => plant.close());
@@ -231,7 +257,7 @@ for (const lang of ['en', 'de'])
     await seedRecords(apiUrl, seeded);
     const found = [];
     const print = async (route, local) => {
-      const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
+      const page = await tab({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } }, font);
       const label = `${route || 'home'}${local ? ' (this browser)' : ''}`;
       // Columns someone dragged wider than any paper: Signals' widths are kept.
       if (route === 'signals')
@@ -295,7 +321,7 @@ test('a list prints its links without their addresses, which would fill its colu
   const apiUrl = await plant.listen();
   t.after(() => plant.close());
   seedPlant(plant);
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const page = await tab({ reducedMotion: 'reduce' });
   await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/signals`);
   await page.waitForSelector('.table-frame td a[href^="#"]');
   await printMedia(page);
@@ -310,7 +336,7 @@ test('a list prints its links without their addresses, which would fill its colu
 
 for (const format of ['A4', 'Letter'])
   test(`each record prints on ${format} without cut content, menu or controls (U6.05)`, async () => {
-    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
+    const page = await tab({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
     const found = [];
     for (const [label, url, ready] of RECORDS) {
       await open(page, url(), ready);
@@ -329,7 +355,7 @@ for (const format of ['A4', 'Letter'])
   });
 
 test('a printed warning: its chart in black and white with patterns, its payload open, light from the dark theme (U6.05)', async () => {
-  const page = await browser.newPage({ reducedMotion: 'reduce', colorScheme: 'dark' });
+  const page = await tab({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await open(page, `${apiBase}#/warnings?show=all&warning=${warningId}`, '[data-warning-detail] .chart');
   const payload = page.locator('[data-warning-detail] details');
   const unfolded = () => payload.evaluate((d) => d.querySelector(':scope > :not(summary)').checkVisibility());
@@ -369,7 +395,7 @@ test('a printed warning: its chart in black and white with patterns, its payload
 });
 
 test('a printed insight gives each link’s address after its text, once (U6.05)', async () => {
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const page = await tab({ reducedMotion: 'reduce' });
   await open(page, `${apiBase}#/insights/1`, '[data-insight-detail] [data-evidence-series]');
   await printMedia(page);
   // What the link reads as on paper: its text and what the stylesheet writes after it.
@@ -388,7 +414,7 @@ test('a printed insight gives each link’s address after its text, once (U6.05)
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 test('a chart with several lines prints each with its own dash, and its legend says which (U6.05)', async () => {
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const page = await tab({ reducedMotion: 'reduce' });
   // Printing from the start: Chromium 156 doesn't always restyle an SVG drawn on screen when the
   // media changes to print after it, though paper would get it fresh.
   await page.emulateMedia({ media: 'print' });

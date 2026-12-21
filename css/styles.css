@@ -4804,8 +4804,14 @@ td.sg-scheme {
   #view table:not(:has(tr > :nth-child(11))) :is(td, th) {
     min-width: 4rem;
   }
-  #view .table-frame th:is([data-col='assignee'], [data-col='source']) {
+  #view table:not(:has(tr > :nth-child(8))) :is(td, th) {
     min-width: 5rem;
+  }
+  #view thead th {
+    font-size: var(--text-2xs);
+  }
+  #view .table-frame th:is([data-col='assignee'], [data-col='source']) {
+    min-width: 5.5rem;
   }
   /* A file's own column names. */
   #view :is(#import-card, details, table:has(tr > :nth-child(11))) th {
@@ -4856,6 +4862,10 @@ td.sg-scheme {
   }
   .chart text {
     fill: var(--ink);
+  }
+  .chart .label {
+    font-size: var(--text-xs);
+    font-weight: 400;
   }
   .chart :is([data-part='line'], [data-part^='s']:not([data-part='spans']), .marker, .level) {
     stroke: var(--ink);
