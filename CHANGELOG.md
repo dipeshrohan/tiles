@@ -17,6 +17,7 @@ What comes after 1.0.0.
 
 ### Changed
 
+- **Tag suggestions measured on all four sample plants** (T2.11, #40): with the tags' units known, **Suggest mappings** picks the right node or PLC for at least 90% of the tags on each plant, and a test now fails below 70%. Set units first where you can: a tag without one often gets a new node with no unit, or a guessed one to check.
 - **Judging a model on few stops** (T13.01, #474): a backtest says a model beats (or misses) its target only on at least 5 stops, pooled across machines of the same kind watched for the same failure mode; with fewer its verdict is **not judged**. Every recall now comes with its 95% interval, in the backtest report, a detector template's report and the failure-mode backtests. On the die-casting sample plant this changes one published result: the holding furnace heater model (4 stops in the year) was "beats its target" and is now **not judged**, so it is no longer bound when the plant is loaded: only a model that beats its target goes live, and one not judged stays unbound until a backtest on 5 stops or more says it beats it. The shot accumulator and die cooling models still beat their targets and stay bound. See the model-author guide's "Judging on few events".
 
 ### Fixed
