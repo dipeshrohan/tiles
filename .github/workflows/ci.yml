@@ -298,6 +298,8 @@ jobs:
         run: DRILL_REPORT="$RUNNER_TEMP/drill.md" deploy/backup/pitr-drill.sh
       - name: The same with pgBackRest, by the runbook's own configuration and commands
         run: DRILL_REPORT="$RUNNER_TEMP/drill.md" deploy/backup/pitr-drill.sh --tool pgbackrest
+      - name: Stopped in the middle of its restore, it leaves nothing behind
+        run: deploy/backup/pitr-drill-stop.sh
       - name: Timing
         run: cat "$RUNNER_TEMP/drill.md" >> "$GITHUB_STEP_SUMMARY"
   helm:

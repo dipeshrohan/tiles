@@ -18,7 +18,7 @@ Edge agents need no backup. Their buffer only holds readings the API hasn't acce
 | | Target | How |
 |---|---|---|
 | Recovery point (data lost at most) | 5 minutes | WAL is archived every 5 minutes at the latest (`archive_timeout = 300`), or continuously with streaming archiving |
-| Recovery time | 1 hour for a site's first year of data | [Measured](#measured-a-sites-first-year): 7.1 seconds with pgBackRest for a made-up plant's year, 111 tags (15.7 million readings, a 996 MB database), without the download from object storage. A bigger site's isn't measured: note its restore time each month |
+| Recovery time | 1 hour for a site's first year of data | [Measured](#measured-a-sites-first-year): 7.1 and 12.0 seconds with pgBackRest, on two machines, for a made-up plant's year, 111 tags (15.7 million readings, a 996 MB database), without the download from object storage. A bigger site's isn't measured: note its restore time each month |
 | Retention | 35 days of point-in-time recovery, plus 12 monthly full backups (each restorable to when it was taken) | The first covers a mistake found weeks later; the second, one found months later, and the audit trail's needs |
 
 Backups are encrypted (see [secrets and encryption](secrets-and-encryption.md)), kept in another region or site than the database, and readable only by the backup role.
@@ -181,11 +181,13 @@ It has two options:
 | Option | Values |
 |---|---|
 | `--tool` | `basebackup` (the default): PostgreSQL's own `pg_basebackup` and a WAL archive. `pgbackrest`: the configuration and commands **of this page**, read from it and run, with both repositories on local volumes instead of object storage |
-| `--scale` | `small` (the default): 8,000 readings, in about 20 seconds with `pg_basebackup` and about 55 seconds with pgBackRest on a 4-core machine. `year`: the die-casting sample plant's year, about 7 minutes, nearly all of it loading, plus 3 to simulate the plant's files (`--plant <folder>` reuses files made before with `tiles-sample-plant generate die-casting --all --out <folder>`). It needs about 15 GB of free disk |
+| `--scale` | `small` (the default): 8,000 readings, in about 20 seconds with `pg_basebackup` and about 55 seconds with pgBackRest on a 4-core machine. `year`: the die-casting sample plant's year, 8 to 13 minutes for each tool, depending on the machine (8 to 9 at 2.3 GHz, 12 to 13 at 2.1 GHz), nearly all of it loading, plus 3 to simulate the plant's files (`--plant <folder>` reuses files made before with `tiles-sample-plant generate die-casting --all --out <folder>`). It needs about 15 GB of free disk |
 
 CI runs the small drill with both tools on every pull request (the **Restore drill** job), so a change to the schema, the image or this page's commands that breaks recovery is caught. The year's drill is a workflow run by hand (**Restore drill, a year of data**).
 
-With pgBackRest, the drill reads these from this page, and fails when one is missing or doesn't work: `pgbackrest.conf`, `pg1-user`, the PostgreSQL settings, the set-up, the weekly, daily and monthly backups, the restore, the `pg1-path` step, and the check and backup after the restore. It **doesn't** test the rest of the page:
+If it is stopped part-way, it ends as failed and removes its containers and volumes; `deploy/backup/pitr-drill-stop.sh` checks that, also in CI.
+
+With pgBackRest, the drill reads these from this page, and fails when one is missing or doesn't work: `pgbackrest.conf`, `pg1-user`, the PostgreSQL settings, the set-up, the weekly, daily and monthly backups, the restore, the `pg1-path` step, and the check and backup after the restore. It also fails when either repository isn't encrypted, or when `archive_timeout` is longer than the [recovery point](#targets). It **doesn't** test the rest of the page:
 
 - the object storage settings (`repo*-s3-*` and the Azure ones), which it replaces with local folders, and the retention settings' effect over weeks;
 - restoring from the monthly repository;
@@ -193,16 +195,25 @@ With pgBackRest, the drill reads these from this page, and fails when one is mis
 
 ### Measured: a site's first year
 
-| Tool | Full backup | WAL replayed | Files restored | Start and replay | Restore time |
-|---|---:|---:|---:|---:|---:|
-| pgBackRest | 9.3 s | up to 40 MB | 5.7 s | 1.4 s | **7.1 s** |
-| `pg_basebackup` | 2.2 s | up to 137 MB | 2.2 s | 1.5 s | **3.7 s** |
+The times depend on the machine: a second one, slower, took 1.5 to 1.7 times as long.
 
-Measured on 2026-12-21 on a cloud machine with 4 cores (Xeon, 2.3 GHz) and 15 GB of memory, with `timescale/timescaledb:2.30.2-pg17` and pgBackRest 2.57.0. pgBackRest also decrypts and decompresses, with one process (its `process-max` default).
+| Tool | Restore time, 2.3 GHz | Restore time, 2.1 GHz |
+|---|---:|---:|
+| pgBackRest | **7.1 s** | **12.0 s** |
+| `pg_basebackup` | **3.7 s** | **5.6 s** |
+
+On the 2.3 GHz machine, step by step:
+
+| Tool | Full backup | WAL replayed | Files restored | Start and replay |
+|---|---:|---:|---:|---:|
+| pgBackRest | 9.3 s | up to 40 MB | 5.7 s | 1.4 s |
+| `pg_basebackup` | 2.2 s | up to 137 MB | 2.2 s | 1.5 s |
+
+Measured on 2026-12-21 on cloud machines. The 2.3 GHz one (Xeon) has 4 cores and 15 GB of memory. Both used `timescale/timescaledb:2.30.2-pg17` and pgBackRest 2.57.0. pgBackRest also decrypts and decompresses, with one process (its `process-max` default).
 
 **What was restored:** the die-casting sample plant's year, a made-up plant. That is 111 tags and 15,658,279 readings (15,602,204 from the historian and the shot curves, 56,075 stops and scrapped parts), with its plant model, planned stops, documents and 845,525 batch-table rows. Readings older than 7 days are compressed, as Tiles' policy leaves them. Signals that Tiles' own models would derive aren't included.
 
-**How:** the full backup was a week old. With `pg_basebackup`, that week's WAL was replayed; with pgBackRest, a day's after the differential backup. Before the restore the machine's file cache was emptied, and the restored files were flushed to disk.
+**How:** a week's worth of readings was written after the full backup (loaded in minutes, not over a week). With `pg_basebackup`, the WAL of all of them was replayed; with pgBackRest, that of the last day's, after the differential backup. Before the restore the machine's file cache was emptied, and the restored files were flushed to disk.
 
 **What the time leaves out:**
 

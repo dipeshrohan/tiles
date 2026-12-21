@@ -59,11 +59,19 @@ ANONYMOUS= # volumes Docker made for the image's own VOLUME
 
 say() { printf '\n== %s\n' "$*"; }
 fail() { echo "$*" >&2; exit 1; }
-cleanup() {
-  local status=$? volume
-  docker rm -fv "$RUN-primary" "$RUN-restored" >/dev/null 2>&1 || true
-  for volume in "$RUN-data" "$RUN-archive" "$RUN-base" "$RUN-restore"; do
-    docker volume rm "$volume" >/dev/null 2>&1 || true
+cleanup() { # also when stopped by a signal, in the middle of any step
+  local status=$? volume left
+  trap '' INT TERM HUP
+  # What is still running would go on using the volumes, or make a container after the others are gone.
+  pkill -TERM -P $$ 2>/dev/null || true
+  for _ in $(seq 1 20); do
+    docker rm -fv "$RUN-primary" "$RUN-restored" "$RUN-once" >/dev/null 2>&1 || true
+    left=
+    for volume in "$RUN-data" "$RUN-archive" "$RUN-base" "$RUN-restore"; do
+      docker volume rm -f "$volume" >/dev/null 2>&1 || left=y
+    done
+    [ -n "$left" ] || break
+    sleep 0.5 # a container being removed still holds its volumes
   done
   for volume in "$RUN-data" "$RUN-archive" "$RUN-base" "$RUN-restore" $ANONYMOUS; do
     if docker volume inspect "$volume" >/dev/null 2>&1; then
@@ -78,6 +86,9 @@ cleanup() {
 trap cleanup EXIT
 started_server() { # container: remembers its volumes, to check that they go with it
   ANONYMOUS+=" $(docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' "$1")"
+}
+once() { # docker run's arguments: one command, in a container named so that cleanup finds it
+  docker run --rm --name "$RUN-once" "$@"
 }
 
 now_ms() { date +%s%3N; }
@@ -155,7 +166,8 @@ DOCKER
     | sed -E -e '/^repo[12]-s3-/d' -e 's/^(repo[12]-type)=s3$/\1=posix/' \
       -e 's#^repo1-path=.*#repo1-path=/backup/repo#' -e 's#^repo2-path=.*#repo2-path=/archive/repo#' \
       -e "s/^(repo[12]-cipher-pass)=.*/\1=$PASSWORD/" >"$CONF"
-  for line in '[tiles]' 'repo1-type=posix' 'repo2-type=posix' 'repo1-cipher-type=aes-256-cbc'; do
+  for line in '[tiles]' 'repo1-type=posix' 'repo2-type=posix' 'repo1-cipher-type=aes-256-cbc' \
+    'repo2-cipher-type=aes-256-cbc'; do
     grep -qxF -- "$line" "$CONF" || fail "The runbook's pgbackrest.conf has no $line"
   done
   chmod 755 "$WORK/pgbackrest" && chmod 644 "$CONF"
@@ -185,10 +197,12 @@ run_step() { # container, a step of the runbook: run as it is on the page, by th
   # Without start-fast a backup first waits minutes for the server's next checkpoint, spread out.
   docker exec -u postgres -e PGBACKREST_START_FAST=y -e PGBACKREST_LOG_LEVEL_CONSOLE=warn "$1" sh -euc "$2"
 }
-backed_up() { # container, repository, type: what the latest backup must be
-  local latest
-  latest=$(docker exec -u postgres "$1" pgbackrest --stanza=tiles --repo="$2" --output=json info \
-    | python3 -c 'import json, sys; b = json.load(sys.stdin)[0]["backup"]; print(len(b), b[-1]["type"] if b else "")')
+backed_up() { # container, repository, type: what the latest backup must be, in an encrypted repository
+  local info cipher latest
+  info=$(docker exec -u postgres "$1" pgbackrest --stanza=tiles --repo="$2" --output=json info \
+    | python3 -c 'import json, sys; i = json.load(sys.stdin)[0]; b = i["backup"]; print(i["cipher"], len(b), b[-1]["type"] if b else "")')
+  read -r cipher latest <<<"$info"
+  [ "$cipher" = aes-256-cbc ] || fail "Repository $2 isn't encrypted as the page says (cipher: $cipher)"
   [ "${latest#* }" = "$3" ] || fail "The latest backup in repository $2 should be $3, not: $latest"
 }
 
@@ -204,7 +218,7 @@ fi
 
 say "A server that archives its WAL ($IMAGE)"
 for v in data archive base restore; do docker volume create "$RUN-$v" >/dev/null; done
-docker run --rm "${VOLUMES[@]}" "$IMAGE" chown postgres:postgres /archive /backup
+once "${VOLUMES[@]}" "$IMAGE" chown postgres:postgres /archive /backup
 docker run -d --name "$RUN-primary" -p "127.0.0.1:$PORT:5432" --shm-size=1g \
   -e POSTGRES_USER=tiles -e POSTGRES_PASSWORD="$PASSWORD" -e POSTGRES_DB=tiles \
   -v "$RUN-data:/var/lib/postgresql/data" "${VOLUMES[@]}" "$SERVER_IMAGE" postgres "${SETTINGS[@]}" >/dev/null
@@ -212,6 +226,13 @@ started_server "$RUN-primary"
 wait_ready "$RUN-primary"
 if [ "$TOOL" = pgbackrest ]; then
   docker exec "$RUN-primary" pgbackrest version
+  # The page's recovery point holds only if WAL is archived at least that often (0 is never).
+  minutes=$(sed -nE 's/^\| Recovery point[^|]*\| ([0-9]+) minutes \|.*/\1/p' "$RUNBOOK")
+  [ -n "$minutes" ] || fail "The runbook has no recovery point in minutes"
+  timeout=$(psql_in "$RUN-primary" "SELECT setting FROM pg_settings WHERE name = 'archive_timeout'")
+  if [ "$timeout" -eq 0 ] || [ "$timeout" -gt $((minutes * 60)) ]; then
+    fail "The runbook promises to lose at most $minutes minutes, but its archive_timeout is $timeout seconds"
+  fi
   run_step "$RUN-primary" "$SETUP"
 fi
 
@@ -324,7 +345,7 @@ docker volume rm "$RUN-data" >/dev/null
 
 if [ "$SCALE" = year ]; then
   # A new server has none of the backup in memory: empty this machine's file cache, to time its disk.
-  docker run --rm --privileged "$IMAGE" sh -c 'sync && echo 3 >/proc/sys/vm/drop_caches'
+  once --privileged "$IMAGE" sh -c 'sync && echo 3 >/proc/sys/vm/drop_caches'
 fi
 
 say "Restore into a new server, to $GOOD"
@@ -334,14 +355,14 @@ if [ "$TOOL" = pgbackrest ]; then
   # The runbook's own command, for this target.
   RESTORE=$(sed -E "s/--target=\"[^\"]*\"/--target=\"$GOOD\"/" <<<"$RESTORE")
   grep -qF -- "--target=\"$GOOD\"" <<<"$RESTORE" || fail "The runbook's restore command has no --target"
-  docker run --rm -v "$RUN-restore:$DATA" "${VOLUMES[@]}" "$SERVER_IMAGE" sh -euc "
+  once -v "$RUN-restore:$DATA" "${VOLUMES[@]}" "$SERVER_IMAGE" sh -euc "
     chown postgres:postgres $DATA && chmod 700 $DATA
     exec gosu postgres sh -euc '$RESTORE'"
-  docker run --rm "${VOLUMES[@]}" "$SERVER_IMAGE" sh -euc "$NEW_PATH"
+  once "${VOLUMES[@]}" "$SERVER_IMAGE" sh -euc "$NEW_PATH"
 else
   DATA=/var/lib/postgresql/data
   SETTINGS=() # not archiving: the restored settings below say so
-  docker run --rm -v "$RUN-restore:$DATA" "${VOLUMES[@]}" "$IMAGE" sh -euc "
+  once -v "$RUN-restore:$DATA" "${VOLUMES[@]}" "$IMAGE" sh -euc "
     cp -a /backup/base/. $DATA/
     chown -R postgres:postgres $DATA && chmod 700 $DATA
     touch $DATA/recovery.signal
@@ -352,7 +373,7 @@ recovery_target_action = 'promote'
 archive_mode = off
 CONF"
 fi
-docker run --rm -v "$RUN-restore:$DATA" "$IMAGE" sync # on the disk, not only in memory
+once -v "$RUN-restore:$DATA" "$IMAGE" sync # on the disk, not only in memory
 COPY_S=$(since "$started")
 replay=$(now_ms)
 docker run -d --name "$RUN-restored" -p "127.0.0.1:$PORT:5432" --shm-size=1g -e PGDATA="$DATA" \
