@@ -4,6 +4,7 @@ import { detectDelimiter, parseCsv } from '../lib/csv.ts';
 import { forestPlot, freeName, inferColumns, parseNgValues, typedRows } from '../lib/datasets.ts';
 import {
   ApiError,
+  isGone,
   NAME_TAKEN,
   type CorrelationResult,
   type Dataset,
@@ -15,7 +16,7 @@ import { bindDraft, correlationDraft, draftForm, insightLink, readDraft, type Dr
 import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
-import { emptyState, needsApi, pageHead, skeleton, apiUnreachable, term } from '../lib/ui.ts';
+import { emptyState, errorState, needsApi, pageHead, skeleton, apiUnreachable, term } from '../lib/ui.ts';
 
 // The correlation finder (T3.11): which settings separate failed batches from good ones, on real
 // batch tables kept by the Tiles API. Upload a CSV (one row per batch), choose the outcome and what
@@ -35,7 +36,7 @@ const uiState = (ctx: Context) =>
 
 let listing: { site: string; items: Dataset[] | null } | null = null;
 let formFor: string | null = null; // the site whose upload form is drawn
-let detail: { id: string; data: DatasetDetail } | null = null;
+let detail: { id: string; data: DatasetDetail | null } | null = null;
 let result: { key: string; data: CorrelationResult; split: boolean; source: InsightSource; dataset: string } | null =
   null;
 let saving: { key: string; text: DraftText } | null = null; // the insight being saved from the result
@@ -88,14 +89,21 @@ async function loadList(ctx: Context): Promise<void> {
   ctx.rerender();
 }
 
+let asking: string | null = null; // the table being read: once, however often the page is drawn meanwhile
 async function loadDetail(ctx: Context, id: string): Promise<void> {
   const site = siteId(ctx);
-  if (!ctx.api || !site) return;
+  if (!ctx.api || !site || asking === `${site}|${id}`) return;
+  const key = (asking = `${site}|${id}`);
   try {
     const data = await ctx.api.datasets.get(site, id);
     if (uiState(ctx).selected === id) detail = { id, data };
-  } catch {
-    if (uiState(ctx).selected === id) uiState(ctx).selected = null;
+  } catch (e) {
+    if (uiState(ctx).selected === id) {
+      if (isGone(e)) uiState(ctx).selected = null;
+      else detail = { id, data: null }; // not read: kept, to try again
+    }
+  } finally {
+    if (asking === key) asking = null;
   }
   ctx.rerender();
 }
@@ -142,6 +150,8 @@ function analysisCard(ctx: Context, ui: Ui): string {
     // On a narrow screen the list alone, as split() shows one at a time (U2.04): nothing under it.
     return `<div class="card split-record">${emptyState({ illustration: 'chart', title: t('correlate.choose.title'), body: t('correlate.choose.body') })}</div>`;
   const d = detail?.id === ui.selected ? detail.data : null;
+  if (!d && detail?.id === ui.selected)
+    return `<div class="card split-record">${errorState({ title: t('correlate.loadFailed'), body: t('errors.notRead'), retry: 'dataset-retry', compact: true })}</div>`;
   if (!d) return `<div class="card">${skeleton.card(t('correlate.loadingEffects'), { chart: 200 })}</div>`;
   const numbers = d.columns.filter((c) => c.kind === 'number').map((c) => c.name);
   const outcome =
@@ -425,6 +435,10 @@ const view: View = {
     const site = siteId(ctx);
     if (site && listing?.site !== site) void loadList(ctx);
     if (ui.selected && detail?.id !== ui.selected) void loadDetail(ctx, ui.selected);
+    onAll(root, '[data-dataset-retry]', 'click', () => {
+      detail = null;
+      ctx.rerender();
+    });
     onAll(root, '[data-dataset]', 'click', (el) => {
       select(ctx, el.dataset.dataset ?? null);
       ctx.rerender();

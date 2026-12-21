@@ -893,7 +893,11 @@ function render(): void {
   // A query that came from outside (a link, a reload, back or forward) sets what the page shows; an
   // address without one keeps what this tab showed last (U3.05).
   const params = queryOf(location.hash);
-  if (view.query && location.hash !== addressed && [...params].length) view.query.read(params, ctx);
+  if (view.query && location.hash !== addressed && [...params].length) {
+    // Read once: a page that draws itself again as it binds must not get back what it just let go.
+    addressed = location.hash;
+    view.query.read(params, ctx);
+  }
   resetIds();
   const html = view.render(ctx);
   // Drawn again in place, what changed moves a little (U3.04): rows in and out, highlights, numbers.

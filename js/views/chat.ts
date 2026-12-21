@@ -13,7 +13,7 @@ import {
   type Answer,
   type Exchange,
 } from '../lib/copilot-chat.ts';
-import type { CopilotConversation } from '../lib/api.ts';
+import { isGone, type CopilotConversation } from '../lib/api.ts';
 import {
   esc,
   need,
@@ -29,7 +29,7 @@ import {
 } from '../lib/dom.ts';
 import type { Context, View } from './types.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
-import { emptyState, loadingState, button, pageHead, skeleton } from '../lib/ui.ts';
+import { emptyState, errorState, loadingState, button, pageHead, skeleton } from '../lib/ui.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { dateTime } from '../lib/format.ts';
 
@@ -57,7 +57,7 @@ let remote: {
   failed?: boolean; // the status couldn't be read (offline, an error): not the same as "not set up"
   conversations: CopilotConversation[] | null;
 } | null = null;
-let thread: { key: string; exchanges: Exchange[] } | null = null;
+let thread: { key: string; exchanges: Exchange[]; failed?: boolean } | null = null;
 let live: { key: string; question: string; answer: Answer } | null = null;
 let busy = false;
 let draft = ''; // the question being typed, kept across re-renders
@@ -73,6 +73,8 @@ let failure: { key: string; question: string; error: string } | null = null;
 // The conversation open in the tab's last load (U3.05) is opened again only once the list says it is
 // still there: one deleted meanwhile (here or elsewhere) is let go rather than asked for.
 let keptChecked = false;
+// The list one wasn't in: read again before saying so, as it may have been made since, in another tab.
+let lacking: CopilotConversation[] | null = null;
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
 const threadKey = (ctx: Context): string => `${siteId(ctx)}|${uiState(ctx).conversation}`;
@@ -104,18 +106,23 @@ async function loadRemote(ctx: Context): Promise<void> {
   ctx.rerender();
 }
 
+let asking: string | null = null; // the conversation being read: once, however often the page is drawn meanwhile
 async function loadThread(ctx: Context, id: string): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
   const key = `${site}|${id}`;
+  if (asking === key) return;
+  asking = key;
   try {
     const got = await ctx.api.copilot.get(site, id);
     if (threadKey(ctx) === key) thread = { key, exchanges: exchanges(got.history) };
-  } catch {
+  } catch (e) {
     if (threadKey(ctx) === key) {
-      uiState(ctx).conversation = null;
-      thread = null;
+      if (isGone(e)) uiState(ctx).conversation = null;
+      thread = isGone(e) ? null : { key, exchanges: [], failed: true };
     }
+  } finally {
+    if (asking === key) asking = null;
   }
   ctx.rerender();
 }
@@ -202,12 +209,19 @@ function remoteRender(ctx: Context): string {
         <div class="chat-log" id="chat-log">${
           loading
             ? loadingState()
-            : log ||
-              emptyState({
-                illustration: 'chat',
-                title: t('chat.emptyTitle'),
-                body: t('chat.emptyApi'),
-              })
+            : thread?.key === key && thread.failed && !live
+              ? errorState({
+                  title: t('chat.threadFailed'),
+                  body: t('errors.notRead'),
+                  retry: 'thread-retry',
+                  compact: true,
+                })
+              : log ||
+                emptyState({
+                  illustration: 'chat',
+                  title: t('chat.emptyTitle'),
+                  body: t('chat.emptyApi'),
+                })
         }</div>
         <div>
           <div class="chips mt-2_5 mb-2_5 m-0" data-tour="chat-examples">${API_SUGGESTIONS()
@@ -285,6 +299,7 @@ async function send(ctx: Context, question: string): Promise<void> {
     busy = false;
     if (live?.answer.error) failure = { key: live.key, question: text, error: live.answer.error };
     live = null;
+    asking = null; // one begun before the answer lacks it
     if (ui.conversation) await loadThread(ctx, ui.conversation);
     void loadRemote(ctx);
   }
@@ -345,8 +360,12 @@ function remoteBind(root: HTMLElement, ctx: Context): void {
   if (!keptChecked && ui.conversation) {
     const listed = remote?.site === site ? remote.conversations : null;
     if (listed) {
-      keptChecked = true;
-      if (!listed.some((c) => c.id === ui.conversation)) {
+      keptChecked = listed.some((c) => c.id === ui.conversation);
+      if (!keptChecked && !lacking) {
+        lacking = listed;
+        void loadRemote(ctx);
+      } else if (!keptChecked && listed !== lacking) {
+        lacking = null;
         ui.conversation = null;
         ctx.toast(t('chat.linkGone'), { type: 'info', duration: 8000 });
         ctx.rerender();
@@ -354,6 +373,7 @@ function remoteBind(root: HTMLElement, ctx: Context): void {
       }
     }
   } else keptChecked = true;
+  if (keptChecked) lacking = null;
   if (keptChecked && ui.conversation && thread?.key !== threadKey(ctx) && !live) void loadThread(ctx, ui.conversation);
   const logEl = root.querySelector<HTMLElement>('#chat-log');
   if (logEl) toEnd(logEl);
@@ -366,6 +386,10 @@ function remoteBind(root: HTMLElement, ctx: Context): void {
   );
   onSubmit(root, '#composer', (form) => send(ctx, field(form, 'q')));
   onAll(root, '[data-q]', 'click', (b) => void send(ctx, b.dataset.q ?? ''));
+  onAll(root, '[data-thread-retry]', 'click', () => {
+    thread = null;
+    ctx.rerender();
+  });
   onAll(root, '[data-new-conversation]', 'click', () => {
     ui.conversation = null;
     thread = null;
@@ -519,6 +543,7 @@ const view: View = {
       if (!id || id === ui.conversation) return;
       ui.conversation = id;
       keptChecked = false;
+      lacking = null;
     },
     write(ctx) {
       return { conversation: ctx.api ? uiState(ctx).conversation : null };

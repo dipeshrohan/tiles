@@ -2006,6 +2006,142 @@ test('a link that names a node, or a tab, of the ontology opens it there; one to
   assert.deepEqual(errors, []);
 });
 
+test('a conversation or batch table followed by its link on the page: gone, made since, or not read (U1.06)', async (t) => {
+  const fake = createFakeApi({ copilot: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
+  const made = async (path, body = {}) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111${path}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      })
+    ).json();
+  const first = await made('/copilot/conversations');
+  const { page, errors } = await openAs(t, apiUrl, null, `chat?conversation=${first.id}`);
+  const go = (hash) => page.evaluate((h) => (location.hash = h), hash);
+  const CHAT = 'Home › Copilot › New conversation';
+  await placed(page, `#/chat?conversation=${first.id}`, CHAT);
+  await page.waitForSelector('#chat-log:not(:has(.loading))');
+
+  // Gone: said once, a new conversation shown, and it is never asked for.
+  const gone = '22222222-2222-2222-2222-222222222222';
+  await go(`#/chat?conversation=${gone}`);
+  await page.waitForSelector('#toast:has-text("That conversation isn’t among yours")');
+  await placed(page, '#/chat', 'Home › Copilot');
+  await page.waitForSelector('#chat-log:has-text("Ask about your plant")');
+  assert.equal(await page.locator('.toast-item').count(), 1);
+  assert.equal(fake.requests.filter((r) => r.includes(gone)).length, 0);
+  assert.deepEqual(errors, []);
+  await page.locator('.toast-close').first().click();
+  await page.waitForSelector('.toast-item', { state: 'detached' });
+
+  // Made in another tab after this page read its list: opened, not called gone.
+  const since = await made('/copilot/conversations');
+  await go(`#/chat?conversation=${since.id}`);
+  await placed(page, `#/chat?conversation=${since.id}`, CHAT);
+  await page.waitForSelector('#chat-log:not(:has(.loading))');
+  assert.equal(await page.locator('.toast-item').count(), 0);
+  assert.deepEqual(errors, []);
+
+  // The API fails to read one: the address keeps it, and Try again (or a reload) opens it.
+  const table = await made('/datasets', { name: 'Cutter', columns: [{ name: 'ng', kind: 'bool' }] });
+  for (const [hash, path, retry, shown, crumbs] of [
+    [`#/chat?conversation=${first.id}`, /\/conversations\/[^/]+$/, '[data-thread-retry]', '#composer', CHAT],
+    [
+      `#/correlate?dataset=${table.id}`,
+      /\/datasets\/[^/]+$/,
+      '[data-dataset-retry]',
+      '[data-analysis]',
+      'Home › Correlation finder › Cutter',
+    ],
+  ]) {
+    fake.failNext('GET', path, 500, 'It broke');
+    await go(hash);
+    await page.waitForSelector(retry);
+    await placed(page, hash, crumbs);
+    const asked = fake.requests.length;
+    await page.waitForTimeout(300);
+    assert.ok(fake.requests.length - asked < 3, 'it is not asked for again and again');
+    await page.click(retry);
+    await page.waitForSelector(retry, { state: 'detached' });
+    await page.waitForSelector(shown);
+    await placed(page, hash, crumbs);
+  }
+  assert.deepEqual(
+    errors.filter((e) => !/500/.test(e)),
+    [],
+  );
+});
+
+test("a link's node stays in the address while the ontology loads, or fails to (U1.06)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'line-1', type: 'Line', label: 'Line 1', props: {} } }],
+    'add line 1',
+  );
+  const at = '#/ontology?node=line-1';
+  const graph = /\/ontology\/graph$/;
+  const held = fake.holdNext('GET', graph);
+  const { page } = await openAs(t, apiUrl, null, at.slice(2));
+  await held.arrived;
+  await page.waitForTimeout(400); // drawn, loading
+  assert.equal((await place(page)).hash, at);
+  held.release();
+  await placed(page, at, 'Home › Ontology builder › Line 1');
+  fake.failNext('GET', graph, 500, 'It broke');
+  await page.reload();
+  await page.locator('#view [data-reconnect]').waitFor();
+  assert.equal((await place(page)).hash, at);
+  await page.reload();
+  await placed(page, at, 'Home › Ontology builder › Line 1');
+});
+
+test("the design studio: another site has its own projects, and a gone project's message comes once (U1.06)", async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
+  const post = async (path, body) =>
+    (await fetch(`${apiUrl}${path}`, { method: 'POST', headers, body: JSON.stringify(body) })).json();
+  const one = '11111111-1111-1111-1111-111111111111';
+  const packA = await post(`/sites/${one}/design-projects`, { name: 'Pack A' });
+  const packB = await post(`/sites/${one}/design-projects`, { name: 'Pack B' });
+  const two = await post('/sites', { name: 'Plant 2', slug: 'plant-2', timezone: 'Europe/Berlin' });
+  const { page, errors } = await openAs(t, apiUrl, null, 'design?project=22222222-2222-2222-2222-222222222222');
+  const said = page.locator('.toast-item:has-text("That project isn’t on this site")');
+  await said.waitFor();
+  await said.locator('.toast-close').click();
+  await said.waitFor({ state: 'detached' });
+  await page.locator('[data-model]').last().click(); // drawn again
+  await page.locator('[data-model]').first().click();
+  await page.waitForTimeout(300);
+  assert.equal(await said.count(), 0);
+  await placed(page, `#/design?project=${packB.id}`, 'Home › Design studio › Pack B');
+
+  // The fake serves one site: the second is answered as the first, but for its own projects.
+  const other = { ...packB, id: '44444444-4444-4444-4444-444444444444', name: 'Other plant' };
+  await page.route(`${apiUrl}/sites/${two.id}/**`, (route) =>
+    route.request().url().endsWith('/design-projects')
+      ? route.fulfill({ json: [other], headers: { 'access-control-allow-origin': '*' } })
+      : route.continue({ url: route.request().url().replace(two.id, one) }),
+  );
+  await page.selectOption('#project', packA.id);
+  await placed(page, `#/design?project=${packA.id}`, 'Home › Design studio › Pack A');
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Switch to Plant 2');
+  await page.keyboard.press('Enter');
+  await placed(page, `#/design?project=${other.id}`, 'Home › Design studio › Other plant');
+  await page.waitForTimeout(300);
+  assert.equal(await said.count(), 0);
+  assert.deepEqual(errors, []);
+});
+
 test('undo in API mode drops the last staged change on the server', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
@@ -4279,6 +4415,7 @@ test('change reviews: request a review, reject it, rework it, approve it', async
   await a.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await a.page.waitForSelector('[data-waiting]', { state: 'detached' });
   await b.page.click('[data-history]');
+  await placed(b.page, '#/ontology?tab=history', 'Home › Ontology builder'); // (U1.06)
   await b.page.waitForSelector('.commit:has-text("add alarms node, named")');
   assert.match(await b.page.locator('.commit').first().innerText(), /demo · approved by eng2/);
   // Reverting it goes through a review too.
