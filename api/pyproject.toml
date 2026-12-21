@@ -81,7 +81,7 @@ files = ["src", "tests"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = "onnxruntime"  # has no type information
+module = "onnxruntime.*"  # has no type information
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

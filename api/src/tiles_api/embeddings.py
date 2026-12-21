@@ -18,9 +18,9 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from functools import lru_cache
 from pathlib import Path
+from time import monotonic
 
 import numpy as np
-from tokenizers import Tokenizer
 
 from tiles_api import embedding_files, telemetry
 from tiles_api.settings import get_settings
@@ -29,8 +29,6 @@ from tiles_api.store import Conn, connect_job
 # ONNX Runtime's official builds send usage events to Microsoft, from native code, unless this is
 # set before it loads. Set here whatever the environment says: nothing leaves the deployment.
 os.environ["ORT_DISABLE_TELEMETRY"] = "1"
-
-import onnxruntime
 
 log = logging.getLogger("tiles_api")
 
@@ -44,7 +42,11 @@ BATCH = 8  # chunks embedded, and committed, at a time
 Connect = Callable[[], AbstractContextManager[Conn]]
 
 
-class ModelMissing(RuntimeError):
+class ModelUnusable(RuntimeError):
+    """The model can't be loaded, or can't turn a text into a vector."""
+
+
+class ModelMissing(ModelUnusable):
     """The model's files aren't there, or aren't the ones expected."""
 
 
@@ -59,6 +61,16 @@ class Embedder:
             raise ModelMissing(
                 f"The embedding model can't be read ({e}): run tiles-fetch-embedding-model, or set TILES_EMBEDDING_DIR"
             ) from e
+        # Imported here, so a server they don't load on (a CPU, a system library) still starts and searches by words.
+        try:
+            self._load(directory)
+        except Exception as e:
+            raise ModelUnusable(f"The embedding model can't be loaded: {e!r}") from e
+
+    def _load(self, directory: Path) -> None:
+        import onnxruntime
+        from tokenizers import Tokenizer
+
         self._tokenizer = Tokenizer.from_file(str(directory / embedding_files.TOKENIZER.name))
         self._tokenizer.enable_truncation(MAX_TOKENS)
         self._tokenizer.enable_padding(pad_id=self._tokenizer.token_to_id("<pad>"), pad_token="<pad>")  # noqa: S106 - not a password
@@ -71,6 +83,16 @@ class Embedder:
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         """A vector of length 1 for each text: the mean of its tokens' vectors, as the model was trained."""
+        try:
+            vectors = self._vectors(texts)
+        except Exception as e:
+            raise ModelUnusable(f"The embedding model failed: {e!r}") from e
+        if not np.isfinite(vectors).all():
+            raise ModelUnusable("The embedding model gave a vector that isn't made of numbers")
+        found: list[list[float]] = vectors.tolist()
+        return found
+
+    def _vectors(self, texts: list[str]) -> np.typing.NDArray[np.float32]:
         read = self._tokenizer.encode_batch(texts)
         ids = np.array([r.ids for r in read], dtype=np.int64)
         mask = np.array([r.attention_mask for r in read], dtype=np.int64)
@@ -79,7 +101,7 @@ class Embedder:
         )[0]
         weights = mask[..., None]
         means = (tokens * weights).sum(axis=1) / weights.sum(axis=1)
-        vectors: list[list[float]] = (means / np.linalg.norm(means, axis=1, keepdims=True)).tolist()
+        vectors: np.typing.NDArray[np.float32] = means / np.linalg.norm(means, axis=1, keepdims=True)
         return vectors
 
 
@@ -91,10 +113,26 @@ def _load(directory: Path) -> Embedder:
     return Embedder(directory)
 
 
+# A model that didn't load isn't tried again for RETRY seconds: a try reads and hashes 127 MB, which
+# each search would otherwise wait for.
+RETRY = 300
+_failed: dict[Path, tuple[float, type[ModelUnusable], str]] = {}
+
+
 def embedder() -> Embedder:
-    """The process's embedder, loaded once; ModelMissing when its files can't be used."""
+    """The process's embedder, loaded once; ModelUnusable (ModelMissing for its files) when it can't be."""
+    directory = get_settings().embedding_dir
     with _loading:
-        return _load(get_settings().embedding_dir)
+        if directory in _failed:
+            when, kind, why = _failed[directory]
+            if monotonic() - when < RETRY:
+                raise kind(why)
+            del _failed[directory]
+        try:
+            return _load(directory)
+        except ModelUnusable as e:
+            _failed[directory] = (monotonic(), type(e), str(e))
+            raise
 
 
 def literal(vector: list[float]) -> str:
@@ -159,6 +197,6 @@ def main() -> None:
     try:
         while n := embed_batch(connect):
             done += n
-    except ModelMissing as e:
+    except ModelUnusable as e:
         sys.exit(str(e))
     print(f"{done} chunks embedded")

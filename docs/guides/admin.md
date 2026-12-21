@@ -481,7 +481,7 @@ Other commands you run by hand:
 - **Nothing leaves the deployment.** The model (`paraphrase-multilingual-MiniLM-L12-v2`, Apache 2.0) is in the API's image, downloaded from huggingface.co when the image is built and checked against its SHA-256. The running API downloads nothing, and the usage reports that the library running the model (ONNX Runtime) would send to Microsoft are switched off. No outside AI service is used.
 - **When vectors are made:** in the background after each upload, about 10 passages a second. `tiles-embed-documents` takes up the rest, such as every document you had before the upgrade to 1.1. Until then a passage is found by its words. Docker Compose has no cron: its `api` service runs the command in the background at each start.
 - **What it needs:** the [pgvector](https://github.com/pgvector/pgvector) extension, 0.7 or later, in the database ([installing it](../install.md#pgvector)), and memory: about 450 MiB more for each API process once it has searched or embedded ([sizing](../load-test.md#sizing)).
-- **If the model can't be read,** search goes on by words alone, the API's log says why, and `tiles-embed-documents` fails (and its alert fires).
+- **If the model can't be read, or fails,** search goes on by words alone, the API's log says why (a model that didn't load is tried again after 5 minutes), and `tiles-embed-documents` fails (and its alert fires).
 
 **How good it is.** We wrote 70 questions about the four sample plants' documents in other words than theirs, and measured with 70 more only once, after choosing the cutoff on the first set (`api/tests/document_questions.py`). By meaning alone, on the second set:
 

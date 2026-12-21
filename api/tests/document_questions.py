@@ -20,6 +20,11 @@ QUESTIONS = Path(__file__).parent / "fixtures" / "document-questions.json"
 PLANTS = Path(__file__).parents[2] / "data" / "sample-plants"
 Half = Literal["tuning", "held_out"]
 
+# A little below what the held-out half gave when the cutoff was set (26 of 38 in the first three,
+# 23 kept, 7 of 32 let through), as processors round differently: below it the model, its pooling or
+# the cutoff is broken. No promise of quality.
+IN_THREE, KEPT, LET_THROUGH = 24, 21, 9
+
 
 @dataclass(frozen=True)
 class Asked:
@@ -102,3 +107,5 @@ if __name__ == "__main__":
                 f"  asked in {name}: first {sum(r == 1 for r in ranks)}/{len(ranks)}, "
                 f"in the first 3 {sum(r <= 3 for r in ranks)}/{len(ranks)}"
             )
+        if third < IN_THREE or kept < KEPT or through > LET_THROUGH:
+            sys.exit(f"Below the floor: {IN_THREE} in the first 3, {KEPT} kept, {LET_THROUGH} let through")

@@ -248,7 +248,7 @@ def _query_vector(q: str) -> str | None:
         return None
     try:
         return embeddings.literal(embeddings.embedder().embed([q])[0])
-    except embeddings.ModelMissing as e:
+    except embeddings.ModelUnusable as e:  # missing, wrong or failing: a search never fails for it
         log.error("documents searched by their words only: %s", e)
         return None
 

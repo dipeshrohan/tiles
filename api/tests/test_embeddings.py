@@ -4,6 +4,7 @@ and what a search in other words finds, for people and for the copilot."""
 import hashlib
 import io
 import os
+import pkgutil
 import subprocess
 import sys
 import threading
@@ -13,13 +14,16 @@ from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
 from importlib import import_module
 from pathlib import Path
+from time import monotonic
 from typing import Any
 from urllib.parse import urlsplit
 
+import numpy as np
 import psycopg
 import pytest
-from document_questions import ask
+from document_questions import IN_THREE, KEPT, LET_THROUGH, ask
 from fastapi.testclient import TestClient
+from onnxruntime.capi.onnxruntime_pybind11_state import RuntimeException
 from psycopg import sql
 from psycopg.rows import dict_row
 from test_agents import ADMIN, ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
@@ -226,12 +230,21 @@ def test_an_upload_while_another_is_embedded_is_taken_up(monkeypatch: pytest.Mon
 
 
 @pytest.fixture
-def no_model(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+def fresh() -> Iterator[None]:
+    """The model as in a process that hasn't loaded it yet, and none left behind."""
+    embeddings._load.cache_clear()
+    embeddings._failed.clear()
+    yield
+    embeddings._load.cache_clear()
+    embeddings._failed.clear()
+
+
+@pytest.fixture
+def no_model(fresh: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     monkeypatch.setattr(
         embeddings, "get_settings", lambda: get_settings().model_copy(update={"embedding_dir": tmp_path})
     )
     yield tmp_path
-    embeddings._load.cache_clear()
 
 
 def test_without_its_model_search_goes_by_the_words(api: TestClient, site: str, no_model: Path) -> None:  # noqa: F811
@@ -246,6 +259,68 @@ def test_a_model_file_that_isnt_the_pinned_one_is_refused(no_model: Path) -> Non
     with pytest.raises(embeddings.ModelMissing, match="tiles-fetch-embedding-model") as e:
         embeddings.embedder()
     assert "SHA-256 is" in str(e.value)
+
+
+def broken(*_: Any, **__: Any) -> Any:
+    raise RuntimeException("Load model failed: unknown instruction")  # as ONNX Runtime raises
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        "onnxruntime.InferenceSession",  # on loading
+        "tokenizers.Tokenizer.from_file",
+        "tiles_api.embeddings.Embedder._vectors",  # on the query
+    ],
+)
+def test_a_failing_model_leaves_search_by_words(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    fresh: None,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    target: str,
+) -> None:
+    where = target.rsplit(".", 1)
+    monkeypatch.setattr(pkgutil.resolve_name(where[0]), where[1], broken)
+    text(api, site, MANUAL, title="Housing manual")  # stored, though it can't be embedded
+    caplog.clear()
+    res = find(api, site, "torque")
+    assert (res.status_code, found(res), res.json()["meaning"]) == (200, [(1, 3, "words")], False)
+    assert "searched by their words only" in caplog.text
+    assert "unknown instruction" in caplog.text
+
+
+def test_a_vector_that_isnt_numbers_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(embeddings.Embedder, "_vectors", lambda _self, texts: np.full((len(texts), 384), np.nan))
+    with pytest.raises(embeddings.ModelUnusable, match="numbers"):  # pgvector would refuse it: a 500
+        embeddings.embedder().embed(["torque"])
+
+
+def test_a_wrong_model_file_isnt_read_again_by_every_search(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    no_model: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for file in embedding_files.FILES:
+        (no_model / file.name).write_bytes(b"not the model")
+    read: list[Path] = []
+    check = embedding_files.check
+
+    def counted(file: embedding_files.ModelFile, path: Path) -> None:
+        read.append(path)
+        check(file, path)
+
+    monkeypatch.setattr(embedding_files, "check", counted)
+    for _ in range(3):
+        assert find(api, site, "torque").status_code == 200
+    assert len(read) == 1
+    # Later it is tried again: the file may have been put right.
+    now = monotonic()
+    monkeypatch.setattr(embeddings, "monotonic", lambda: now + embeddings.RETRY + 1)
+    assert find(api, site, "torque").status_code == 200
+    assert len(read) == 2
 
 
 def test_a_download_is_kept_only_if_its_checksum_is_right(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -334,13 +409,11 @@ def test_which_queries_go_by_words_only(query: str, words_only: bool) -> None:
 
 
 def test_how_well_it_answers_hasnt_got_worse() -> None:
-    """The held-out questions (document_questions.py), a little below what was measured when the
-    cutoff was set (26 of 38 in the first three, 23 kept, 7 of 32 let through), as processors round
-    differently: this catches a broken model, pooling or cutoff, and is no promise of quality."""
+    """The held-out questions, by the floor document_questions.py explains."""
     asked = ask("held_out", embeddings.embedder())
-    assert asked.within(3) >= 24
-    assert asked.kept(api_documents.MIN_SIMILARITY) >= 21
-    assert asked.let_through(api_documents.MIN_SIMILARITY) <= 9
+    assert asked.within(3) >= IN_THREE
+    assert asked.kept(api_documents.MIN_SIMILARITY) >= KEPT
+    assert asked.let_through(api_documents.MIN_SIMILARITY) <= LET_THROUGH
 
 
 # ---- pgvector in the database (migration 0050) ---------------------------------------------
