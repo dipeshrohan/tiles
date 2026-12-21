@@ -145,6 +145,7 @@ def test_a_warning_is_acknowledged_assigned_resolved_and_reopened(
     assert (resolved["before"]["resolved"], resolved["after"]["resolved"]) == (False, True)
     assert resolved["before"]["outcome"] is None and resolved["after"]["outcome"]
     assert (reopened["before"]["resolved"], reopened["after"]["resolved"]) == (True, False)
+    assert (reopened["before"]["resolution_note"], reopened["after"]["resolution_note"]) == ("Seized", "")
     assert reopened["before"]["outcome"] == resolved["after"]["outcome"] and reopened["after"]["outcome"] is None
     assert [e["action"] for e in entries] == [
         "warning.acknowledge",  # on the way to being assigned

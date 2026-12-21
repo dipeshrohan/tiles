@@ -100,6 +100,13 @@ def test_a_step_is_recorded_with_the_status_before_and_after(api: TestClient, si
     assert api.post(f"{o}/reviews/1/approve", json={}, headers=ADMIN).status_code == 200
     assert api.post(f"{o}/reviews/2/reject", json={"comment": "No"}, headers=ADMIN).status_code == 200
     assert api.post(f"{o}/reviews/2/rework", headers=ENG).status_code == 200
+    assert api.post(f"{o}/reviews", json={"message": "Add b again"}, headers=ENG).status_code == 201
+    assert api.post(f"{o}/reviews/3/rework", headers=ENG).status_code == 200  # while open: withdrawn
+    assert api.delete(f"{o}/staged", headers=ENG).status_code in (200, 204)
+    commit = api.get(f"{o}/commits", headers=ENG).json()[0]["id"]
+    asked = api.post(f"{o}/reviews", json={"message": "Undo a", "reverts": commit}, headers=ENG)
+    assert asked.status_code == 201, asked.text
+    assert api.post(f"{o}/reviews/4/rework", headers=ENG).status_code == 200  # a revert: only withdrawn
 
     steps = [
         (e["action"], e["before"]["status"], e["after"]["status"])
@@ -113,6 +120,8 @@ def test_a_step_is_recorded_with_the_status_before_and_after(api: TestClient, si
         ("ontology.review.approve", "open", "approved"),
         ("ontology.review.reject", "open", "rejected"),
         ("ontology.review.rework", "rejected", "rejected"),
+        ("ontology.review.rework", "open", "withdrawn"),
+        ("ontology.review.rework", "open", "withdrawn"),
     ]
 
 

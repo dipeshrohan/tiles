@@ -2892,7 +2892,7 @@ export function createFakeApi({
         entity_id,
         before,
         after,
-        request_id: 'req-audit-1',
+        request_id: '7d0c5a5e9b3f4c21a8e64f0b2d917c36',
       });
       return auditId;
     },

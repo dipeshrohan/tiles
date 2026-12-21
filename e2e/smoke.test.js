@@ -2658,7 +2658,7 @@ test('an audit entry opens to its values before and after, by keyboard, and stay
   assert.equal(await open.evaluate((el) => el === document.activeElement), true);
   const text = (await detail.innerText()).replace(/\s+/g, ' ');
   assert.match(text, /unit Before °C After K expected maximum Before None After 480 Unchanged: tag: oven\.temp/);
-  assert.match(text, /Action signal\.update, record x1 · Request ID req-audit-1/);
+  assert.match(text, /Action signal\.update, record x1 · Request ID 7d0c5a5e9b3f4c21a8e64f0b2d917c36/);
 
   // Sorted, it is still open under its row; a click anywhere in the row closes it.
   await page.click('#audit [data-sort="what"]');

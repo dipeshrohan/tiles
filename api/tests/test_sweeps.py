@@ -176,6 +176,7 @@ def test_a_queued_sweep_is_cancelled_at_once(api: TestClient, site: str, databas
         ).fetchone()
     assert entry is not None  # the status before and after (T1.18)
     assert (entry[0]["status"], entry[1]["status"]) == ("queued", "cancelled")
+    assert (entry[0]["cancel_requested"], entry[1]["cancel_requested"]) == (False, True)
     assert sweeps.run(connect, sweep_id) is None  # nothing left to run
 
 

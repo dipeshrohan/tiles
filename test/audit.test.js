@@ -165,6 +165,7 @@ test('a secret shows as set or changed, never with its value, whatever was store
 });
 
 test('a Teams webhook replaced on the same host shows as changed', () => {
+  assert.deepEqual(auditDetail(e('model.change', null, { token_replaced: false })).changes, []);
   const channel = { configured: true, host: 'acme.webhook.office.com', on_raised: true, problem: null };
   assert.deepEqual(auditDetail(e('notification.teams', channel, { ...channel, webhook_replaced: true })).changes, [
     { field: 'webhook address', before: 'Set, value not shown', after: 'Changed, value not shown' },
@@ -174,6 +175,16 @@ test('a Teams webhook replaced on the same host shows as changed', () => {
 test('the row escapes what was typed and says how many changes it leaves to the CSV', () => {
   const html = auditRow(e('app.update', { name: '<b>a' }, { name: '<img src=x>' }));
   assert.ok(!html.includes('<img') && !html.includes('<b>a'));
+  // Everything an entry holds: a field's name, what stayed the same, the record and the request.
+  const x = '<img src=x>';
+  const all = auditRow({
+    ...e('app.update', { [x]: 1, name: x, config: { [x]: 1 } }, { [x]: 2, name: x, config: { [x]: 2 } }),
+    action: x,
+    entity_id: x,
+    request_id: x,
+  });
+  assert.ok(!all.includes('<img'));
+  assert.equal(all.match(/&lt;img/g).length, 6);
   const ops = Array.from({ length: 130 }, (_, i) => ({ kind: 'removeEdge', id: `edge-${i}` }));
   const many = auditRow(e('ontology.stage', null, { ops }));
   assert.equal(many.match(/<dt>/g).length, 100);
@@ -205,6 +216,10 @@ test('every action the API audits on a site reads as a sentence, in English and 
       setLocale(code);
       const raw = actions.filter((a) => describeAudit(e(a, null, { name: 'N' })).startsWith(a));
       assert.deepEqual(raw, [], code);
+      const messages = JSON.parse(readFileSync(new URL(`../js/i18n/${code}.json`, import.meta.url), 'utf8'));
+      const own = actions.filter((a) => a !== 'signal.update' && a !== 'signal.quality_check');
+      const missing = own.filter((a) => !messages[`settings.audit.action.${a.replaceAll('.', '_')}`]);
+      assert.deepEqual(missing, [], code); // German's own, not English in its place
     }
     const role = e('member.role', { role: 'engineer' }, { role: 'viewer' });
     assert.equal(describeAudit(role), 'Rolle eines Mitglieds von engineer zu viewer geändert');
