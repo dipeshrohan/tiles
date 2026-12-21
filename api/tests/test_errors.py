@@ -17,6 +17,7 @@ from tiles_api.settings import Settings
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "tiles_api"
 CATALOGUE = Path(__file__).resolve().parents[2] / "js" / "i18n" / "en.json"
+REFUSED_FIELDS = Path(__file__).resolve().parents[2] / "test" / "fixtures" / "refused-fields.json"
 # A message's values: `{name}`, or `{name, plural|select, …}`.
 PLACEHOLDER = re.compile(r"\{(\w+)(?=[,}])")
 
@@ -54,7 +55,7 @@ def test_every_code_has_its_message_with_the_same_params() -> None:
         if message is None:
             problems.append(f"{where}: no api.{code.value} in js/i18n/en.json")
             continue
-        params = {k.arg for k in node.keywords if k.arg and k.arg != "headers"}
+        params = {k.arg for k in node.keywords if k.arg and k.arg not in ("headers", "field")}
         wanted = set(PLACEHOLDER.findall(message))
         if params != wanted:
             problems.append(f"{where}: api.{code.value} takes {sorted(wanted)}, given {sorted(params)}")
@@ -78,6 +79,64 @@ def test_answers_carry_code_params_and_headers() -> None:
     r = client.get("/nowhere")
     assert r.status_code == 404
     assert r.json()["code"] == "http.404"
+
+
+def test_an_error_about_one_field_names_it() -> None:
+    """The browser says it under that field of the form it sent (U2.07)."""
+    about = Problem(422, "thing.bad", "Not a thing", field="config.limit")
+    assert errors.body(about) == {"detail": "Not a thing", "code": "thing.bad", "params": {}, "field": "config.limit"}
+
+
+def fields_named(path: Path, call: ast.Call) -> set[str]:
+    """The fields a ``Problem`` call can name: ``field=`` as written, a value worked out as ``*``."""
+    value = next((k.value for k in call.keywords if k.arg == "field"), None)
+    if isinstance(value, ast.Name):  # the caller's: a helper's own `field`, given last
+        tree = ast.parse(path.read_text(), str(path))
+        helper = next(
+            f
+            for f in ast.walk(tree)
+            if isinstance(f, ast.FunctionDef) and any(n is value or same(n, value) for n in ast.walk(f))
+        )
+        given = [n.args[-1] for p, n in calls(helper.name) if p == path and len(n.args) == len(helper.args.args)]
+        return {str(a.value) for a in given if isinstance(a, ast.Constant)}
+    named: set[str] = set()
+    for node in ast.walk(value) if value else ():
+        if isinstance(node, ast.JoinedStr):
+            named.add("".join(str(v.value) if isinstance(v, ast.Constant) else "*" for v in node.values))
+    options = [value.body, value.orelse] if isinstance(value, ast.IfExp) else [value]
+    return named | {str(o.value) for o in options if isinstance(o, ast.Constant)}
+
+
+def same(a: ast.AST, b: ast.AST) -> bool:
+    return isinstance(a, ast.expr) and isinstance(b, ast.expr) and (a.lineno, a.col_offset) == (b.lineno, b.col_offset)
+
+
+# Also raised for a request without that field (a limit deleted, an app run as it was saved, a token's
+# claims), so nothing to say it under there.
+NO_FIELD = {
+    ("api_recommendations.py", "recommendation.no_limit"),
+    ("api_apps.py", "app.config_invalid"),
+    ("identity.py", "sign_in.provider_taken"),
+    ("identity.py", "sign_in.email_taken"),
+}
+
+
+def test_every_refusal_about_one_field_names_it() -> None:
+    """test/fixtures/refused-fields.json lists each code about one field with the fields it names. The
+    browser tests refuse each on the form that sends it, and the fake API answers with them (U2.07)."""
+    listed = {code: {f["field"] for f in fields} for code, fields in json.loads(REFUSED_FIELDS.read_text()).items()}
+    found: dict[str, set[str]] = {}
+    problems = []
+    for path, node in calls("Problem"):
+        code = str(ast.literal_eval(node.args[1])) if len(node.args) > 1 else ""
+        named = fields_named(path, node)
+        found.setdefault(code, set()).update(named)
+        if not named and (path.name, code) not in NO_FIELD and (code in listed or code.endswith("_taken")):
+            problems.append(f"{path.relative_to(SRC)}:{node.lineno}: {code} doesn't name its field (field=…)")
+    for code in sorted(listed.keys() | {c for c, named in found.items() if named}):
+        if listed.get(code, set()) != found.get(code, set()):
+            problems.append(f"{code} names {sorted(found.get(code, set()))}, listed {sorted(listed.get(code, set()))}")
+    assert not problems, "\n".join(problems)
 
 
 def test_the_app_answers_with_codes() -> None:

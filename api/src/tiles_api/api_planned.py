@@ -84,7 +84,12 @@ def add_planned_stop(ctx: Editor, body: StopIn) -> dict[str, Any]:
     """Enters a planned stop for an asset (or, without one, for the whole site). Engineers and
     admins; audited."""
     if body.ends_at <= body.starts_at:
-        raise Problem(status.HTTP_422_UNPROCESSABLE_CONTENT, "planned.order", "A planned stop must end after it starts")
+        raise Problem(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "planned.order",
+            "A planned stop must end after it starts",
+            field="ends_at",
+        )
     row = ctx.conn.execute(
         "INSERT INTO planned_stops (site_id, asset, starts_at, ends_at, reason, created_by)"
         " VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",

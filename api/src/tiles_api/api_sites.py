@@ -116,6 +116,7 @@ def create_site(body: NewSite, caller: OrgAdmin) -> dict[str, Any]:
             "site.slug_taken",
             f"Your organisation already has a site called {body.slug}",
             slug=body.slug,
+            field="slug",
         ) from e
     site_id: uuid.UUID = row["id"]
     scope_to_site(conn, site_id)  # its rows: the membership and the audit entry (T5.04)

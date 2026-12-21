@@ -57,10 +57,15 @@ export function morph(root: Element, html: string, withHooks: MorphHooks = {}): 
   remember(root);
 }
 
-// What each field of a form held when it was sent (onSubmit and app.ts note each form sent).
+// What each field of a form held when it was sent (onSubmit and app.ts note each form sent). Refused
+// for a field (`sent` false, forms.ts), it is still being filled in: what it holds is kept (U2.07).
 let sentWith = new WeakMap<Element, string>();
-export function noteSent(form: HTMLFormElement): void {
-  for (const el of form.elements) if (isField(el)) sentWith.set(el, current(el));
+export function noteSent(form: HTMLFormElement, sent = true): void {
+  for (const el of form.elements)
+    if (isField(el)) {
+      if (sent) sentWith.set(el, current(el));
+      else sentWith.delete(el);
+    }
 }
 
 // Forgets what every section was drawn as (tests).
@@ -70,8 +75,10 @@ export function resetMorph(): void {
   drawnFrom = new WeakMap();
 }
 
+// A `field-1` is an id forms.ts gave a field with an error, which the page's HTML never has: not a key,
+// or the field would be drawn new, losing the focus and what was typed (U2.07).
 const keyOf = (node: Node): string | null =>
-  node instanceof Element ? (node.getAttribute('data-key') ?? (node.id || null)) : null;
+  node instanceof Element ? (node.getAttribute('data-key') ?? (/^(field-\d+)?$/.test(node.id) ? null : node.id)) : null;
 
 const same = (a: Node, b: Node): boolean =>
   a.nodeType === b.nodeType &&
@@ -217,8 +224,8 @@ function unchanged(old: Element, next: Element): boolean {
   return false;
 }
 
-type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-const isField = (el: Element): el is Field =>
+export type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+export const isField = (el: unknown): el is Field =>
   el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
 
 const toggles = (el: Field): el is HTMLInputElement =>
@@ -267,15 +274,11 @@ function attributes(old: Element, next: Element): void {
 // A field shows what its HTML says (as a fresh one would). Setting a value it already has would
 // move the caret, so only a different one is set.
 function values(el: Field): void {
-  if (el instanceof HTMLInputElement) {
-    if (el.type === 'checkbox' || el.type === 'radio') {
-      if (el.checked !== el.defaultChecked) el.checked = el.defaultChecked;
-    } else if (el.value !== drawnAs(el)) el.value = drawnAs(el); // a file input can only be emptied
-  } else if (el instanceof HTMLTextAreaElement) {
-    if (el.value !== el.defaultValue) el.value = el.defaultValue;
+  if (toggles(el)) {
+    if (el.checked !== el.defaultChecked) el.checked = el.defaultChecked;
   } else if (el instanceof HTMLSelectElement) {
     for (const o of el.options) if (o.selected !== o.defaultSelected) o.selected = o.defaultSelected;
     if (!el.multiple && ![...el.options].some((o) => o.defaultSelected) && el.options.length && el.selectedIndex !== 0)
       el.selectedIndex = 0;
-  }
+  } else if (el.value !== drawnAs(el)) el.value = drawnAs(el); // a file input can only be emptied
 }

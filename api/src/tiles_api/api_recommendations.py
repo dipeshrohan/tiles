@@ -259,13 +259,15 @@ def remove_limit(ctx: Editor, model: str, param: str) -> None:
 # ---- recommendations (T11.02) ----------------------------------------------------------------
 
 
-def _signal_of_site(ctx: SiteContext, signal_id: uuid.UUID) -> str:
-    """The signal's tag; 422 when it isn't one of this site's."""
+def _signal_of_site(ctx: SiteContext, signal_id: uuid.UUID, field: str) -> str:
+    """The signal's tag; 422 on `field` when it isn't one of this site's."""
     row = ctx.conn.execute(
         "SELECT tag FROM signals WHERE site_id = %s AND id = %s", [ctx.site_id, signal_id]
     ).fetchone()
     if row is None:
-        raise Problem(status.HTTP_422_UNPROCESSABLE_CONTENT, "signal.not_on_site", "Not a signal of this site")
+        raise Problem(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "signal.not_on_site", "Not a signal of this site", field=field
+        )
     tag: str = row["tag"]
     return tag
 
@@ -278,7 +280,12 @@ def _live(ctx: SiteContext, signals: dict[str, uuid.UUID], at: datetime) -> dict
             "SELECT tag FROM signals WHERE site_id = %s AND id = %s", [ctx.site_id, signal_id]
         ).fetchone()
         if signal is None:
-            raise Problem(status.HTTP_422_UNPROCESSABLE_CONTENT, "signal.not_on_site", "Not a signal of this site")
+            raise Problem(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "signal.not_on_site",
+                "Not a signal of this site",
+                field=f"signals.{param}",
+            )
         rows = ctx.conn.execute(
             "SELECT at, value FROM site_samples WHERE signal_id = %s AND value IS NOT NULL"
             " AND at > %s AND at <= %s ORDER BY at",
@@ -290,6 +297,7 @@ def _live(ctx: SiteContext, signals: dict[str, uuid.UUID], at: datetime) -> dict
                 "recommendation.no_live_reading",
                 f"{signal['tag']} has no reading in the hour before {at.isoformat()}: the line's state isn't known",
                 tag=signal["tag"],
+                field=f"signals.{param}",
             )
         out[param] = {
             "value": statistics.median(r["value"] for r in rows),
@@ -301,8 +309,9 @@ def _live(ctx: SiteContext, signals: dict[str, uuid.UUID], at: datetime) -> dict
     return out
 
 
-def _refuse_breaches(found: list[str], limits: dict[str, recommend.Limit]) -> None:
-    """The guard rail's refusal: a parameter without a limit, or a value outside its limit."""
+def _refuse_breaches(found: list[str], limits: dict[str, recommend.Limit], field: str | None = None) -> None:
+    """The guard rail's refusal: a parameter without a limit (on `field`, when a request names the
+    parameters), or a value outside its limit."""
     missing = [p for p in found if p not in limits]
     if missing:
         raise Problem(
@@ -310,6 +319,7 @@ def _refuse_breaches(found: list[str], limits: dict[str, recommend.Limit]) -> No
             "recommendation.no_limit",
             f"{', '.join(missing)} has no limit: set one first",
             param=", ".join(missing),
+            field=field,
         )
     if found:
         raise Problem(
@@ -403,10 +413,10 @@ def propose(ctx: Editor, body: RecommendIn, request: Request) -> dict[str, Any]:
             param=", ".join(unknown),
         )
     if body.outcome_signal is not None:
-        _signal_of_site(ctx, body.outcome_signal)
+        _signal_of_site(ctx, body.outcome_signal, "outcome_signal")
     limits = limits_of(ctx, spec.key)
     settable = {p: limits[p] for p in body.settable if p in limits}
-    _refuse_breaches([p for p in body.settable if p not in limits], limits)
+    _refuse_breaches([p for p in body.settable if p not in limits], limits, "settable")
     at = body.at or datetime.now(UTC)
     live = _live(ctx, body.signals, at)
     state = {p.name: float(p.default) for p in spec.params}
@@ -630,7 +640,7 @@ def set_outcome(ctx: Editor, number: int, body: OutcomeIn) -> dict[str, Any]:
     (engineers), at any step. Audited."""
     row = get(ctx, number, lock=True)
     if body.signal_id is not None:
-        _signal_of_site(ctx, body.signal_id)
+        _signal_of_site(ctx, body.signal_id, "signal_id")
     ctx.conn.execute(
         "UPDATE recommendations SET outcome_signal_id = %s, outcome_days = %s WHERE id = %s",
         [body.signal_id, body.days, row["id"]],
