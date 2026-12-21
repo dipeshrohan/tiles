@@ -2,6 +2,8 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { detectDelimiter, parseCsv } from '../js/lib/csv.ts';
 import {
+  headerUnit,
+  statedUnits,
   guessTimeFormat,
   inBatches,
   isoTime,
@@ -101,6 +103,7 @@ test('times keep microseconds, so close readings stay apart', () => {
     decimalComma: false,
     keepText: false,
     columns: { 1: 'v' },
+    units: {},
     long: null,
   };
   assert.deepEqual(
@@ -142,6 +145,7 @@ test('a wide file maps each numeric column to a signal', () => {
       decimalComma: true,
       keepText: false,
       columns: { 1: 'press-1-temp', 2: 'press-1-state' },
+      units: {},
       long: null,
     },
   );
@@ -162,7 +166,7 @@ test('a historian export maps each row by its tag', () => {
     'TagName,TimeStamp,Value\nTT-101,2026-10-01T08:00:00Z,21.5\nPT-7,2026-10-01T08:00:00Z,3.5\nTT-101,2026-10-01T08:01:00Z,Bad\n???,2026-10-01T08:01:00Z,1\n',
   );
   const m = suggestMapping(header, rows, 'UTC');
-  assert.deepEqual(m.long, { tagColumn: 0, valueColumn: 2 });
+  assert.deepEqual(m.long, { tagColumn: 0, valueColumn: 2, unitColumn: null });
   assert.equal(m.timeColumn, 1);
   const stats = summarize(rows, m, NOW);
   assert.equal(stats.readings, 2);
@@ -170,6 +174,46 @@ test('a historian export maps each row by its tag', () => {
   assert.deepEqual(stats.skipped, { 'not a number': 1, 'unusable tag': 1 });
   assert.deepEqual(stats.examples[0], { row: 4, message: 'not a number: “Bad” in tt-101' });
   assert.equal(summarize(rows, { ...m, keepText: true }, NOW).readings, 3); // "Bad" kept as text
+});
+
+test('a unit at the end of a column name is taken, and other brackets are not', () => {
+  const units = {
+    'Temp [°C]': '°C',
+    'Druck [bar(g)]': 'bar(g)',
+    'Speed (m/min)': 'm/min',
+    'Load (%)': '%',
+    'Torque (N·m)': 'N·m',
+    'Flow (m³/h)': 'm³/h',
+    'Dew point (°C) ': '°C',
+    'Pressure (avg)': null,
+    'Press (2)': null,
+    'Zone [2]': null,
+    '[°C] temp': null,
+    Temp: null,
+    [`Temp [${'x'.repeat(41)}]`]: null,
+  };
+  for (const [name, unit] of Object.entries(units)) assert.equal(headerUnit(name), unit, name);
+  const m = suggestMapping(['time', 'Temp [°C]', 'State'], [['2026-10-01T08:00:00Z', '21.5', '1']], 'UTC');
+  assert.deepEqual(m.columns, { 1: 'temp-c', 2: 'state' }); // the signal's name is as it was
+  assert.deepEqual(m.units, { 1: '°C' });
+  const stats = summarize([['2026-10-01T08:00:00Z', '21.5', '1']], m, NOW);
+  assert.deepEqual(statedUnits(stats), { 'temp-c': '°C' });
+  // A column that isn't imported states nothing.
+  const without = summarize([['2026-10-01T08:00:00Z', '21.5', '1']], { ...m, columns: { 2: 'state' } }, NOW);
+  assert.deepEqual(statedUnits(without), {});
+});
+
+test('a unit column gives each tag its unit, and a tag with two gets none', () => {
+  const [header, ...rows] = parseCsv(
+    'Tag,Time,Value,EngUnits\nTT-1,2026-10-01T08:00:00Z,21.5,°C\nTT-1,2026-10-01T08:01:00Z,22,\nPT-1,2026-10-01T08:00:00Z,3,bar\nPT-1,2026-10-01T08:01:00Z,40,psi\nPT-1,2026-10-01T08:02:00Z,3,bar\nXT-1,2026-10-01T08:00:00Z,bad,mm\nST-1,2026-10-01T08:00:00Z,1,\n',
+  );
+  const m = suggestMapping(header, rows, 'UTC');
+  assert.equal(m.long.unitColumn, 3);
+  const stats = summarize(rows, m, NOW);
+  assert.equal(stats.units.get('pt-1'), null);
+  assert.deepEqual(statedUnits(stats), { 'tt-1': '°C' }); // xt-1 has no reading, so no signal
+  const none = summarize(rows, { ...m, long: { ...m.long, unitColumn: null } }, NOW);
+  assert.deepEqual(statedUnits(none), {});
 });
 
 test('two historian tags that become one signal name are not merged', () => {
@@ -187,10 +231,10 @@ test('two historian tags that become one signal name are not merged', () => {
     row: 3,
     message: 'tag that clashes with another: “TT-101” and “TT 101” both become tt-101',
   });
-  assert.deepEqual(mappingProblems(header, { ...m, long: { tagColumn: 0, valueColumn: -1 } }), [
+  assert.deepEqual(mappingProblems(header, { ...m, long: { tagColumn: 0, valueColumn: -1, unitColumn: null } }), [
     'Choose the tag column and the value column.',
   ]);
-  assert.deepEqual(mappingProblems(header, { ...m, long: { tagColumn: 0, valueColumn: 3 } }), [
+  assert.deepEqual(mappingProblems(header, { ...m, long: { tagColumn: 0, valueColumn: 3, unitColumn: null } }), [
     'Choose the tag column and the value column.',
   ]);
 });
@@ -211,6 +255,7 @@ test('rows that cannot be read are skipped and counted, not guessed', () => {
     decimalComma: false,
     keepText: false,
     columns: { 1: 'v' },
+    units: {},
     long: null,
   };
   const stats = summarize(rows, m, NOW);

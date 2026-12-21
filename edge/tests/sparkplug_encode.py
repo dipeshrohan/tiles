@@ -24,6 +24,19 @@ def field(number: int, wire: int, value: int | bytes) -> bytes:
     return key + (varint(len(value)) + value if wire == 2 else value)
 
 
+def property_set(properties: dict[str, str | int | None]) -> bytes:
+    """Text, whole-number and null properties."""
+    out = b"".join(field(1, 2, key.encode()) for key in properties)
+    for value in properties.values():
+        if isinstance(value, str):
+            out += field(2, 2, field(1, 0, sp.STRING) + field(8, 2, value.encode()))
+        elif value is None:
+            out += field(2, 2, field(1, 0, sp.STRING) + field(2, 0, 1))
+        else:
+            out += field(2, 2, field(1, 0, sp.INT32) + field(3, 0, value))
+    return out
+
+
 def metric(
     name: str | None = None,
     *,
@@ -31,8 +44,11 @@ def metric(
     datatype: int = sp.DOUBLE,
     value: float | int | bool | str | None = None,
     timestamp_ms: int | None = None,
+    properties: dict[str, str | int | None] | None = None,
 ) -> bytes:
     out = b""
+    if properties is not None:
+        out += field(9, 2, property_set(properties))
     if name is not None:
         out += field(1, 2, name.encode())
     if alias is not None:

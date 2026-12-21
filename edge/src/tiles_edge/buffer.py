@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from tiles_edge.samples import Sample
+from tiles_edge.samples import Sample, clean_unit
 
 log = logging.getLogger("tiles_edge.buffer")
 
@@ -36,6 +36,8 @@ CREATE TABLE IF NOT EXISTS samples (
 CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
 -- Where connectors that poll (SQL) got to, saved with the samples they read.
 CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- The unit each signal's source states, and whether this run of the agent has told Tiles.
+CREATE TABLE IF NOT EXISTS units (signal TEXT PRIMARY KEY, unit TEXT NOT NULL, sent INTEGER NOT NULL DEFAULT 0);
 """
 
 
@@ -69,6 +71,10 @@ class DiskBuffer:
             # moments, which is the usual trade for WAL and keeps writes fast.
             self._db.execute("PRAGMA synchronous=NORMAL")
             self._db.executescript(SCHEMA)
+            # Every unit goes once more after a start: it costs one small request, and reaches a Tiles
+            # that was upgraded or restored meanwhile. Some sources state theirs only now and then.
+            self._db.execute("UPDATE units SET sent = 0")
+            self._units: dict[str, str] = dict(self._db.execute("SELECT signal, unit FROM units").fetchall())
         except (sqlite3.Error, OSError) as e:
             raise BufferError(f"can't open the buffer {path}: {e}") from None
         self._lock = threading.Lock()
@@ -114,6 +120,33 @@ class DiskBuffer:
             with self._lock:
                 self.write_problem = ""
             log.info("the buffer is writable again", extra={"lost": self.lost})
+
+    def unit(self, signal: str, unit: object) -> None:
+        """Keeps what a source says a signal's unit is, to send when it is new. Never raises."""
+        text = clean_unit(unit)
+        if text is None or self._units.get(signal) == text:
+            return
+        with self._lock:
+            try:
+                self._db.execute(
+                    "INSERT INTO units (signal, unit) VALUES (?, ?)"
+                    " ON CONFLICT (signal) DO UPDATE SET unit = excluded.unit, sent = 0",
+                    (signal, text),
+                )
+            except sqlite3.Error as e:
+                log.warning("can't keep a signal's unit", extra={"signal": signal, "error": str(e)})
+                return
+            self._units[signal] = text
+
+    def units_waiting(self) -> dict[str, str]:
+        """The units Tiles hasn't been told since the agent started, or since they changed."""
+        with self._lock:
+            return dict(self._db.execute("SELECT signal, unit FROM units WHERE sent = 0 ORDER BY signal").fetchall())
+
+    def units_sent(self, units: dict[str, str]) -> None:
+        with self._lock:
+            # Only as they were sent: one that changed meanwhile still waits.
+            self._db.executemany("UPDATE units SET sent = 1 WHERE signal = ? AND unit = ?", list(units.items()))
 
     def _settle_in_flight(self, outcome: str) -> None:
         if self._evicted_in_flight:

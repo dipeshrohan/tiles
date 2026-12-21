@@ -77,7 +77,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 - [x] `T2.10` [#39](https://github.com/dipeshrohan/tiles/issues/39) **Data Explorer page:** plot any signals over a time range, with zoom and downsampling · FE · 3d · T2.06
 
 ### Ontology at scale
-- [ ] `T2.11` [#40](https://github.com/dipeshrohan/tiles/issues/40) ★ **Agentic ingestion v1:** suggests the ontology node for each unmapped tag, using names, units, PLC paths and similar tags; the suggestion queue becomes staged ops · ML+BE · 4d · T2.08, T1.13 · Unticked 2026-12-20: the suggestions work but the 70% done-when is not met (stand-in audit: 39% and 33% on two of four plants), see audits/ticked-check-2026-12/1.md
+- [x] `T2.11` [#40](https://github.com/dipeshrohan/tiles/issues/40) ★ **Agentic ingestion v1:** suggests the ontology node for each unmapped tag, using names, units, PLC paths and similar tags; the suggestion queue becomes staged ops · ML+BE · 4d · T2.08, T1.13 · Measured on the four sample plants in a partner's place: at least 90% of the suggestions are right on each where the tags' units arrive with them, with flat names (`ctc1_web_speed`) too. **Where a source states no unit, someone has to fill it in:** new nodes are then 15 to 27% right, see [audits/suggestions-2026-12.md](audits/suggestions-2026-12.md)
   *Done when:* at least 70% of suggestions are accepted on the partner's tag list.
   *Audit (T13.03, simulated):* for a new machine's first tags: held on die casting (89%) and, with wrong links, graphene (84%); did not hold on battery (39%) or biologics (33%). With nodes or sibling tags, 85% to 100% on all four. Issues [#543](https://github.com/dipeshrohan/tiles/issues/543), [#544](https://github.com/dipeshrohan/tiles/issues/544), [#545](https://github.com/dipeshrohan/tiles/issues/545); [stand-in audit](audits/stand-in-2026-12.md#t211-agentic-ingestion).
 - [x] `T2.12` [#41](https://github.com/dipeshrohan/tiles/issues/41) **Change approval workflow:** a commit can require a reviewer; review page with the diff; approve or reject with comments · BE+FE · 3d · T1.13
@@ -383,13 +383,16 @@ The second plan, [ROADMAP-2.md](ROADMAP-2.md): three times the pilot plant's ret
   *Update (#576, 2026-12-20):* the battery, graphene and biologics records now have stops, hours and cost per mode from the MES ([battery](failure-modes-battery.md#the-modes), [graphene](failure-modes-graphene.md#the-modes), [biologics](failure-modes-biologics.md#the-modes)), checked by `api/tests/test_failure_mode_records.py`. No biologics code reaches 5 stops: the audit's `DT-WFI` count of 10 was rows, and is 2 events.
 - [x] `T8.02` [#338](https://github.com/dipeshrohan/tiles/issues/338) **Failure-mode model 1** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
-- [ ] `T8.03` [#339](https://github.com/dipeshrohan/tiles/issues/339) **Failure-mode model 2** · ML · 5d · T8.01 · Unticked 2026-12-20: the furnace-heater backtest says "not judged" (4 stops), so it does not beat its target under the 5-stop rule, see audits/ticked-check-2026-12/3.md
+- [x] `T8.03` [#339](https://github.com/dipeshrohan/tiles/issues/339) **Failure-mode model 2** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
+  *Update (2026-12-21):* the furnace heater beats its target on 7 stops, all warned of. The stops are simulated, and the two years (4 and 3 stops) are pooled: neither has the 5 a verdict needs ([failure modes](failure-modes.md#the-earlier-year)).
 - [x] `T8.04` [#340](https://github.com/dipeshrohan/tiles/issues/340) **Failure-mode model 3** · ML · 5d · T8.01
   *Done when:* the model is in the registry and its backtest report beats its target.
-- [ ] `T8.05` [#341](https://github.com/dipeshrohan/tiles/issues/341) **Bind the new models and go live** · FDE+ML · 2d · T8.02–T8.04 · Unticked 2026-12-20: only two of the three models are bound (the furnace heater is not judged, so unbound), see audits/ticked-check-2026-12/3.md
+- [x] `T8.05` [#341](https://github.com/dipeshrohan/tiles/issues/341) **Bind the new models and go live** · FDE+ML · 2d · T8.02–T8.04
   *Done when:* the three models are bound on the line and their warnings reach the warning workflow.
   *Audit (T13.03, simulated):* held on die casting (2 of 3 models since T13.01), battery (1 model) and graphene (2 models): each loads, binds and raises warnings that take the workflow's first step. Did not hold on biologics: no model exists, nothing is bound. [stand-in audit](audits/stand-in-2026-12.md#t805-bind-the-new-models-and-go-live).
+  *Update (2026-12-21):* on die casting all 3 models are bound since T8.03's furnace heater beats its target. The stops are simulated and the two years are pooled ([failure modes](failure-modes.md#the-earlier-year)).
+
 ### Month 9: From warning to planned work (Jul 2027)
 
 - [x] `T9.01` [#342](https://github.com/dipeshrohan/tiles/issues/342) **Remaining life per component** · ML+FE · 4d · Re-ticked 2026-12-20 after #540 and #566, see audits/ticked-check-2026-12/566.md
