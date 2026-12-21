@@ -2076,6 +2076,126 @@ test('a conversation or batch table followed by its link on the page: gone, made
   );
 });
 
+test('the copilot and the correlation finder read a linked record once, and look up each link afresh (U1.06)', async (t) => {
+  const fake = createFakeApi({ copilot: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const made = async (path, body = {}) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111${path}`, {
+        method: 'POST',
+        headers: { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    ).json();
+  const CHAT = 'Home › Copilot › New conversation';
+  const first = await made('/copilot/conversations');
+  const second = await made('/copilot/conversations');
+  const { page, errors } = await openAs(t, apiUrl, null, `chat?conversation=${first.id}`);
+  const go = (hash) => page.evaluate((h) => (location.hash = h), hash);
+  const redraw = () => page.click('#theme');
+  const opened = async (id) => {
+    await placed(page, `#/chat?conversation=${id}`, CHAT);
+    await page.waitForSelector('#chat-log:has-text("Ask about your plant")');
+    assert.equal(await page.locator('.toast-item').count(), 0);
+  };
+  // The next answer from an address, as it is now, but delivered later. Held in the browser, which
+  // would otherwise queue a second read of the same address behind it.
+  const late = async (ending) => {
+    let deliver;
+    let took = null;
+    const wait = new Promise((r) => (deliver = r));
+    const taken = new Promise((r) => (took = r));
+    await page.route(
+      (url) => url.pathname.endsWith(ending),
+      async (route) => {
+        if (!took) return route.continue();
+        const arrived = took;
+        took = null;
+        const response = await route.fetch();
+        arrived();
+        await wait;
+        await route.fulfill({ response });
+      },
+    );
+    return { taken, deliver };
+  };
+  await opened(first.id);
+
+  // The page drawn again while a conversation is read: it is asked for once.
+  const reads = () => fake.requests.filter((r) => r.startsWith('GET ') && r.endsWith(second.id)).length;
+  const slow = fake.holdNext('GET', new RegExp(`${second.id}$`));
+  await go(`#/chat?conversation=${second.id}`);
+  await slow.arrived;
+  await redraw();
+  await redraw();
+  await page.waitForTimeout(300);
+  assert.equal(reads(), 1);
+  slow.release();
+  await opened(second.id);
+  await page.waitForTimeout(300);
+  assert.equal(reads(), 1);
+
+  // A question answered while the conversation, as it was before, is still on its way: read again, so
+  // the answer shows.
+  const before = await late(first.id);
+  await go(`#/chat?conversation=${first.id}`);
+  await before.taken;
+  await page.fill('#composer [name=q]', 'How hot is it?');
+  await page.press('#composer [name=q]', 'Enter');
+  await page.waitForSelector('#chat-log:has-text("Which press do you mean?") [data-rate]', { timeout: 5000 });
+
+  // Made since the list was read: not called gone while the list is read again, though the page is
+  // drawn meanwhile; and a second link followed meanwhile is looked up itself.
+  const third = await made('/copilot/conversations');
+  const list = await late('/copilot/conversations');
+  await go(`#/chat?conversation=${third.id}`);
+  await list.taken;
+  before.deliver();
+  await redraw();
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.toast-item').count(), 0);
+  assert.equal((await place(page)).hash, `#/chat?conversation=${third.id}`);
+  const fourth = await made('/copilot/conversations');
+  await go(`#/chat?conversation=${fourth.id}`);
+  await opened(fourth.id); // while the first reading is still held
+  list.deliver();
+  // And one after another was found that way.
+  const fifth = await made('/copilot/conversations');
+  await go(`#/chat?conversation=${fifth.id}`);
+  await opened(fifth.id);
+  const sixth = await made('/copilot/conversations');
+  await go(`#/chat?conversation=${sixth.id}`);
+  await opened(sixth.id);
+  assert.deepEqual(errors, []);
+
+  // Tables that aren't there (404), one of them followed twice, and an address that is no id (422):
+  // each is asked for, and let go.
+  const gone = (n) => `${n}`.repeat(8) + '-2222-2222-2222-222222222222';
+  for (const id of [gone(3), gone(4), gone(4), 'nonsense']) {
+    if (id === 'nonsense') fake.failNext('GET', /\/datasets\/nonsense$/, 422, 'Not an id');
+    const asked = fake.requests.length;
+    await go(`#/correlate?dataset=${id}`);
+    await placed(page, '#/correlate', 'Home › Correlation finder');
+    assert.equal(fake.requests.slice(asked).filter((r) => r.endsWith(`/datasets/${id}`)).length, 1);
+    assert.equal(await page.locator('[data-dataset-retry]').count(), 0);
+  }
+  // And a conversation deleted since the list was read, followed twice; and one that is no id.
+  await go(`#/chat?conversation=${first.id}`);
+  await page.waitForSelector('#chat-log [data-rate]');
+  for (const status of [404, 404, 422]) {
+    fake.failNext('GET', new RegExp(`${second.id}$`), status, 'No such conversation');
+    await go(`#/chat?conversation=${second.id}`);
+    await placed(page, '#/chat', 'Home › Copilot');
+    await page.waitForSelector('#chat-log:has-text("Ask about your plant")');
+    assert.equal(await page.locator('[data-thread-retry]').count(), 0);
+  }
+  assert.deepEqual(
+    errors.filter((e) => !/404|422/.test(e)),
+    [],
+  );
+});
+
 test("a link's node stays in the address while the ontology loads, or fails to (U1.06)", async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
