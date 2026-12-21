@@ -1,28 +1,36 @@
 """Document search (T4.08): a site's SOPs, manuals and lessons learned, uploaded as PDF, text or
-Markdown, searched by their words, with the page of each match to cite (documents.py reads and
-cuts them). Engineers upload and archive, audited; anyone on the site lists, searches and opens
-them; the copilot searches them too (copilot_tools.search_documents).
+Markdown, searched by their words and by meaning (embeddings.py), with the page of each match to
+cite (documents.py reads and cuts them). Engineers upload and archive, audited; anyone on the site
+lists, searches and opens them; the copilot searches them too (copilot_tools.search_documents).
 """
 
 import hashlib
+import logging
 import re
 import unicodedata
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Response, status
 from pydantic import BaseModel, Field
 
-from tiles_api import documents
+from tiles_api import documents, embeddings
 from tiles_api.api_ontology import Auth, Ctx, Editor, SiteContext
 from tiles_api.errors import Problem
-from tiles_api.store import one
+from tiles_api.store import one, side_pool
 
+log = logging.getLogger("tiles_api")
 router = APIRouter(tags=["documents"])
 
 MAX_RESULTS = 50
+CANDIDATES = 50  # of each ranking, before they are made one
+# How similar a chunk is at least (the cosine of its vector and the query's) to be found by meaning
+# alone, so a question the documents don't answer finds nothing. Chosen by the rule in
+# tests/document_questions.py on one half of a question set of ours, and reported on the other half
+# (docs/guides/admin.md); another model needs its own.
+MIN_SIMILARITY = 0.33
 # Around each match in a snippet (STX and ETX: characters a document's text never keeps).
 MARK_START, MARK_END = "\x02", "\x03"
 TITLE = r"^\S(.*\S)?$"
@@ -45,13 +53,23 @@ class Match(BaseModel):
     document: int = Field(description="The document's number")
     title: str
     page: int
-    snippet: str = Field(description="The words around the match; each match between \\u0002 and \\u0003")
-    rank: float
+    snippet: str = Field(
+        description="Found by its words: the text around them, each between \\u0002 and \\u0003. Found by meaning"
+        " alone: the whole passage"
+    )
+    found_by: Literal["words", "meaning"] = Field(
+        description="`words` when the query's words are in the passage, `meaning` when it only says something similar"
+    )
+    rank: float = Field(description="Higher is better; only for ordering these matches")
 
 
 class SearchOut(BaseModel):
     query: str
     matches: list[Match]
+    meaning: bool = Field(
+        description='Whether passages were also searched by meaning: not for a query with a "phrase", -word or OR,'
+        " nor when the server's embedding model can't be used"
+    )
 
 
 DOC_SQL = """
@@ -66,7 +84,7 @@ WITH q AS MATERIALIZED (
     SELECT language, websearch_to_tsquery(language, %(q)s) AS q
     FROM (SELECT DISTINCT language FROM documents WHERE site_id = %(site)s AND archived_at IS NULL) langs
 )
-SELECT d.number AS document, d.title, c.page,
+SELECT c.id, d.number AS document, d.title, c.page,
        ts_rank_cd(c.tsv, q.q) AS rank,
        ts_headline(c.language, c.text, q.q,
                    'MaxFragments=2, MaxWords=30, MinWords=12, FragmentDelimiter=" … ", '
@@ -76,6 +94,18 @@ JOIN document_chunks c ON c.site_id = %(site)s AND c.language = q.language AND c
 JOIN documents d ON d.site_id = c.site_id AND d.id = c.document_id
 WHERE d.archived_at IS NULL
 ORDER BY rank DESC, d.number, c.page, c.ordinal
+LIMIT %(limit)s
+"""
+
+# The site's chunks compared one by one with the query's vector (<=> is the cosine distance): exact,
+# and about 25 ms for 30,000 chunks. Only vectors of this version's model are comparable.
+MEANING_SQL = """
+SELECT c.id, d.number AS document, d.title, c.page, c.text AS snippet
+FROM document_chunks c
+JOIN documents d ON d.site_id = c.site_id AND d.id = c.document_id
+WHERE c.site_id = %(site)s AND d.archived_at IS NULL AND c.embedding_model = %(model)s
+  AND c.embedding <=> %(vector)s::halfvec <= %(distance)s
+ORDER BY c.embedding <=> %(vector)s::halfvec, d.number, c.page, c.ordinal
 LIMIT %(limit)s
 """
 
@@ -139,13 +169,16 @@ def upload_document(
     _principal: Auth,  # signed in before anything is read
     upload: Annotated[Parsed, Depends(parsed_upload)],
     ctx: Editor,  # then a connection, for the writes
+    request: Request,
+    background: BackgroundTasks,
     title: Annotated[str, Query(min_length=1, max_length=200, pattern=TITLE)],
     filename: Annotated[str, Query(max_length=300)] = "",
     language: Annotated[str, Query(description=f"One of {', '.join(documents.LANGUAGES)}")] = "english",
 ) -> dict[str, Any]:
     """Uploads a document: the body is the file (Content-Type `application/pdf`, `text/plain` or
-    `text/markdown`, up to 20 MB). Its text is read page by page and indexed for search; 422 says
-    why a file can't be read (encrypted, a scan without text, not UTF-8…)."""
+    `text/markdown`, up to 20 MB). Its text is read page by page and indexed for search: by its words
+    at once, by meaning shortly after, in the background. 422 says why a file can't be read
+    (encrypted, a scan without text, not UTF-8…)."""
     if language not in documents.LANGUAGES:
         raise Problem(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -198,6 +231,8 @@ def upload_document(
         str(number),
         after={"title": title, "filename": name, "pages": len(found), "chunks": len(chunks), "sha256": digest},
     )
+    # After the response, once this transaction is committed, on a connection of its own.
+    background.add_task(embeddings.drain, side_pool(request.app.state).connection)
     return _document(ctx, number)
 
 
@@ -207,12 +242,38 @@ def list_documents(ctx: Ctx) -> list[dict[str, Any]]:
     return ctx.conn.execute(f"{DOC_SQL} ORDER BY number DESC", [ctx.site_id]).fetchall()
 
 
-def search(ctx: SiteContext, q: str, limit: int = 10) -> list[dict[str, Any]]:
+def _query_vector(q: str) -> str | None:
+    """The query as a vector, or None when it is searched by its words only."""
+    if documents.by_words_only(q):
+        return None
+    try:
+        return embeddings.literal(embeddings.embedder().embed([q])[0])
+    except embeddings.ModelMissing as e:
+        log.error("documents searched by their words only: %s", e)
+        return None
+
+
+def search(ctx: SiteContext, q: str, limit: int = 10) -> dict[str, Any]:
     """The chunks that match the query best, as `GET …/documents/search` answers them."""
     q = q.replace("\x00", "").strip()[:500]
     if not q:
-        return []
-    return ctx.conn.execute(SEARCH_SQL, {"q": q, "site": ctx.site_id, "limit": limit}).fetchall()
+        return {"query": q, "matches": [], "meaning": False}
+    args = {"q": q, "site": ctx.site_id, "limit": CANDIDATES}
+    words = ctx.conn.execute(SEARCH_SQL, args).fetchall()
+    vector = _query_vector(q)
+    meaning: list[dict[str, Any]] = []
+    if vector is not None:
+        args |= {"vector": vector, "model": embeddings.MODEL, "distance": 1 - MIN_SIMILARITY}
+        meaning = ctx.conn.execute(MEANING_SQL, args).fetchall()
+    # A chunk both found keeps its words' row, with them marked.
+    rows = {r["id"]: r | {"found_by": "meaning"} for r in meaning}
+    rows |= {r["id"]: r | {"found_by": "words"} for r in words}
+    ranked = documents.fuse([r["id"] for r in words], [r["id"] for r in meaning])
+    return {
+        "query": q,
+        "matches": [rows[key] | {"rank": score} for key, score in ranked[:limit]],
+        "meaning": vector is not None,
+    }
 
 
 @router.get("/sites/{site_id}/documents/search", response_model=SearchOut)
@@ -221,10 +282,11 @@ def search_documents(
     q: Annotated[str, Query(min_length=1, max_length=500, description='Words, "a phrase", or -excluded')],
     limit: Annotated[int, Query(ge=1, le=MAX_RESULTS)] = 10,
 ) -> dict[str, Any]:
-    """The passages that match best, each with its document and page to cite. The query is read as
-    a web search: words (stemmed: "valves" finds "valve"), "quoted phrases", OR, and -words to
-    leave out."""
-    return {"query": q, "matches": search(ctx, q, limit)}
+    """The passages that match best, each with its document and page to cite: those with the
+    query's words (stemmed: "valves" finds "valve") and those that say something similar in other
+    words ("tighten bolts" finds a torque). A query with a "quoted phrase", OR or a -word to leave
+    out is read as a web search, by its words only."""
+    return search(ctx, q, limit)
 
 
 @router.get("/sites/{site_id}/documents/{number}/file")

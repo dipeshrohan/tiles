@@ -2796,7 +2796,7 @@ test('Documents: an engineer uploads an SOP, searches it, and opens the page a m
   await page.goto(`${home}#/documents`);
   await page.waitForSelector('[data-doc-list]:has-text("No documents yet")');
   const sop =
-    'SOP 14: die-casting start-up\fCheck the hydraulic pressure: 140 to 160 bar.\fReplace the plunger tip after 20000 shots.';
+    'SOP 14: die-casting start-up\fCheck the hydraulic pressure: 140 to 160 bar.\fReplace the plunger tip after 20000 shots. Torque: 45 Nm.';
   await page.setInputFiles('#doc-upload [name=file]', {
     name: 'SOP_14 start-up.txt',
     mimeType: 'text/plain',
@@ -2816,6 +2816,13 @@ test('Documents: an engineer uploads an SOP, searches it, and opens the page a m
   const popup = page.waitForEvent('popup');
   await page.click('[data-matches] [data-open]');
   await popup;
+  assert.equal(await page.locator('[data-by-meaning]').count(), 0);
+  // One found by its meaning says so, and marks nothing.
+  await page.fill('#doc-search [name=q]', 'tighten');
+  await page.click('#doc-search button[type=submit]');
+  await page.waitForSelector('[data-matches] [data-by-meaning]:has-text("Similar in meaning")');
+  assert.match(await page.locator('[data-matches]').innerText(), /Open page 3[\s\S]*Torque: 45 Nm/);
+  assert.equal(await page.locator('[data-matches] mark').count(), 0);
   await page.fill('#doc-search [name=q]', 'spindle');
   await page.click('#doc-search button[type=submit]');
   await page.waitForSelector('[data-no-matches]');

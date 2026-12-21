@@ -25,10 +25,10 @@ Backups are encrypted (see [secrets and encryption](secrets-and-encryption.md)),
 
 ## Managed PostgreSQL
 
-Use a service that offers TimescaleDB and point-in-time recovery:
+Use a service that offers TimescaleDB, pgvector (0.7 or later, for document search) and point-in-time recovery:
 
 - Timescale Cloud;
-- Azure Database for PostgreSQL Flexible Server, with the `timescaledb` extension allow-listed;
+- Azure Database for PostgreSQL Flexible Server, with the `timescaledb` and `vector` extensions allow-listed;
 - a self-managed server, below.
 
 Amazon RDS doesn't offer TimescaleDB.

@@ -1,0 +1,669 @@
+{
+  "about": "Questions in other words than the documents', written by Tiles' developers (not by a plant's people), for the cutoff of search by meaning (T4.08, api_documents.MIN_SIMILARITY). 'tuning' chose the cutoff: the one with the largest share of answerable questions kept less the share of unanswerable ones let through, in steps of 0.01, the higher of equals. 'held_out' was written before it was ever run and only reports. A question names the documents (by the start of their file name) that answer it, on one sample plant or among the passages below.",
+  "passages": {
+    "EN-TORQUE": "Torque the housing bolts to 45 Nm, in a cross pattern, then mark them.",
+    "EN-START": "Before start-up, check the hydraulic pressure of the shot cylinder. It must be 140 to 160 bar.",
+    "DE-TORQUE": "Die Gehäuseschrauben mit 45 Nm Drehmoment über Kreuz anziehen und markieren.",
+    "DE-LUBE": "Kolbenspitze alle 500 Schuss schmieren. Nach 20000 Schuss die Kolbenspitze austauschen.",
+    "DE-LOTO": "Vor Arbeiten an der Anlage den Hauptschalter ausschalten und gegen Wiedereinschalten sichern."
+  },
+  "tuning": {
+    "answerable": [
+      {
+        "site": "passages",
+        "q": "tighten bolts",
+        "documents": ["EN-TORQUE", "DE-TORQUE"]
+      },
+      {
+        "site": "passages",
+        "q": "how tight should the screws be",
+        "documents": ["EN-TORQUE", "DE-TORQUE"]
+      },
+      {
+        "site": "passages",
+        "q": "Schrauben festziehen",
+        "documents": ["DE-TORQUE", "EN-TORQUE"]
+      },
+      {
+        "site": "passages",
+        "q": "Strom abschalten vor der Reparatur",
+        "documents": ["DE-LOTO"]
+      },
+      {
+        "site": "passages",
+        "q": "Fett auf den Stempel geben",
+        "documents": ["DE-LUBE"]
+      },
+      {
+        "site": "passages",
+        "q": "power off before repair",
+        "documents": ["DE-LOTO"]
+      },
+      {
+        "site": "die-casting",
+        "q": "how to restart a machine after the weekend",
+        "documents": ["SOP-DC-01"]
+      },
+      {
+        "site": "die-casting",
+        "q": "when do I replace the piston head",
+        "documents": ["SOP-DC-04"]
+      },
+      {
+        "site": "die-casting",
+        "q": "jammed piston",
+        "documents": ["SOP-DC-04", "LL"]
+      },
+      {
+        "site": "die-casting",
+        "q": "clogged air filter bubbles in parts",
+        "documents": ["SOP-DC-07"]
+      },
+      {
+        "site": "die-casting",
+        "q": "limescale in the water channels",
+        "documents": ["SOP-DC-09"]
+      },
+      {
+        "site": "die-casting",
+        "q": "castings sticking to the mould",
+        "documents": ["SOP-DC-11", "SOP-DC-09"]
+      },
+      {
+        "site": "die-casting",
+        "q": "metal too cold",
+        "documents": ["SOP-HF-03"]
+      },
+      {
+        "site": "die-casting",
+        "q": "gas in the molten aluminium",
+        "documents": ["SOP-ML-02"]
+      },
+      {
+        "site": "die-casting",
+        "q": "radiography of components",
+        "documents": ["SOP-QA-05"]
+      },
+      {
+        "site": "die-casting",
+        "q": "Kolben klemmt",
+        "documents": ["SOP-DC-04", "LL"]
+      },
+      {
+        "site": "die-casting",
+        "q": "Düsen reinigen",
+        "documents": ["SOP-DC-11"]
+      },
+      {
+        "site": "die-casting",
+        "q": "Kühlwasser zu wenig Durchfluss",
+        "documents": ["SOP-DC-09"]
+      },
+      {
+        "site": "die-casting",
+        "q": "Ofen heizt nicht richtig",
+        "documents": ["SOP-HF-03"]
+      },
+      {
+        "site": "battery",
+        "q": "humidity in the assembly area",
+        "documents": ["SOP-DR-01"]
+      },
+      {
+        "site": "battery",
+        "q": "dull knives leave rough edges",
+        "documents": ["SOP-EL-04"]
+      },
+      {
+        "site": "battery",
+        "q": "liquid dosing too low",
+        "documents": ["SOP-AS-03"]
+      },
+      {
+        "site": "battery",
+        "q": "coating peels off the foil",
+        "documents": ["SOP-EL-02"]
+      },
+      {
+        "site": "battery",
+        "q": "Luftfeuchtigkeit im Trockenraum",
+        "documents": ["SOP-DR-01"]
+      },
+      {
+        "site": "battery",
+        "q": "Messer wechseln",
+        "documents": ["SOP-EL-04"]
+      },
+      {
+        "site": "graphene",
+        "q": "air getting into the tube",
+        "documents": ["SOP-CVD-02"]
+      },
+      {
+        "site": "graphene",
+        "q": "heating element worn out",
+        "documents": ["SOP-CVD-01"]
+      },
+      {
+        "site": "graphene",
+        "q": "dissolving the metal foil",
+        "documents": ["SOP-TR-02"]
+      },
+      {
+        "site": "graphene",
+        "q": "smoothing the surface of the metal",
+        "documents": ["SOP-EP-01"]
+      },
+      {
+        "site": "graphene",
+        "q": "emergency gas extraction failure",
+        "documents": ["SOP-EHS-01"]
+      },
+      {
+        "site": "graphene",
+        "q": "Undichtigkeit im Rohr",
+        "documents": ["SOP-CVD-02"]
+      },
+      {
+        "site": "biologics",
+        "q": "freeze drying",
+        "documents": ["SOP-FF-02"]
+      },
+      {
+        "site": "biologics",
+        "q": "killing viruses with acid",
+        "documents": ["SOP-DSP-03"]
+      },
+      {
+        "site": "biologics",
+        "q": "sterilising the tank between runs",
+        "documents": ["SOP-USP-04"]
+      },
+      {
+        "site": "biologics",
+        "q": "shaft leakage on the stirrer",
+        "documents": ["SOP-USP-03"]
+      },
+      {
+        "site": "biologics",
+        "q": "what to do when a rule was broken",
+        "documents": ["SOP-QA-01"]
+      },
+      {
+        "site": "biologics",
+        "q": "Gefriertrocknung",
+        "documents": ["SOP-FF-02"]
+      },
+      {
+        "site": "biologics",
+        "q": "Reinigung des Bioreaktors",
+        "documents": ["SOP-USP-04"]
+      }
+    ],
+    "unanswerable": [
+      {
+        "site": "die-casting",
+        "q": "spindle speed of the lathe"
+      },
+      {
+        "site": "die-casting",
+        "q": "holiday allowance and sick pay"
+      },
+      {
+        "site": "die-casting",
+        "q": "parking permit"
+      },
+      {
+        "site": "die-casting",
+        "q": "canteen menu"
+      },
+      {
+        "site": "die-casting",
+        "q": "wifi password"
+      },
+      {
+        "site": "die-casting",
+        "q": "Urlaubsantrag stellen"
+      },
+      {
+        "site": "die-casting",
+        "q": "forklift licence renewal"
+      },
+      {
+        "site": "die-casting",
+        "q": "asdfgh"
+      },
+      {
+        "site": "battery",
+        "q": "spindle speed of the lathe"
+      },
+      {
+        "site": "battery",
+        "q": "holiday allowance and sick pay"
+      },
+      {
+        "site": "battery",
+        "q": "parking permit"
+      },
+      {
+        "site": "battery",
+        "q": "canteen menu"
+      },
+      {
+        "site": "battery",
+        "q": "wifi password"
+      },
+      {
+        "site": "battery",
+        "q": "Urlaubsantrag stellen"
+      },
+      {
+        "site": "battery",
+        "q": "forklift licence renewal"
+      },
+      {
+        "site": "battery",
+        "q": "asdfgh"
+      },
+      {
+        "site": "graphene",
+        "q": "spindle speed of the lathe"
+      },
+      {
+        "site": "graphene",
+        "q": "holiday allowance and sick pay"
+      },
+      {
+        "site": "graphene",
+        "q": "parking permit"
+      },
+      {
+        "site": "graphene",
+        "q": "canteen menu"
+      },
+      {
+        "site": "graphene",
+        "q": "wifi password"
+      },
+      {
+        "site": "graphene",
+        "q": "Urlaubsantrag stellen"
+      },
+      {
+        "site": "graphene",
+        "q": "forklift licence renewal"
+      },
+      {
+        "site": "graphene",
+        "q": "asdfgh"
+      },
+      {
+        "site": "biologics",
+        "q": "spindle speed of the lathe"
+      },
+      {
+        "site": "biologics",
+        "q": "holiday allowance and sick pay"
+      },
+      {
+        "site": "biologics",
+        "q": "parking permit"
+      },
+      {
+        "site": "biologics",
+        "q": "canteen menu"
+      },
+      {
+        "site": "biologics",
+        "q": "wifi password"
+      },
+      {
+        "site": "biologics",
+        "q": "Urlaubsantrag stellen"
+      },
+      {
+        "site": "biologics",
+        "q": "forklift licence renewal"
+      },
+      {
+        "site": "biologics",
+        "q": "asdfgh"
+      }
+    ]
+  },
+  "held_out": {
+    "answerable": [
+      {
+        "site": "die-casting",
+        "q": "restarting production after a stoppage",
+        "documents": ["SOP-DC-01"]
+      },
+      {
+        "site": "die-casting",
+        "q": "how many parts to throw away when the tool is cold",
+        "documents": ["SOP-DC-01"]
+      },
+      {
+        "site": "die-casting",
+        "q": "friction of the injection cylinder too high",
+        "documents": ["SOP-DC-04"]
+      },
+      {
+        "site": "die-casting",
+        "german": true,
+        "q": "Kolbenspitze verschlissen",
+        "documents": ["SOP-DC-04"]
+      },
+      {
+        "site": "die-casting",
+        "q": "leak in the vacuum line",
+        "documents": ["SOP-DC-07"]
+      },
+      {
+        "site": "die-casting",
+        "german": true,
+        "q": "Unterdruck zu schlecht",
+        "documents": ["SOP-DC-07"]
+      },
+      {
+        "site": "die-casting",
+        "q": "tool overheating on one side",
+        "documents": ["SOP-DC-09"]
+      },
+      {
+        "site": "die-casting",
+        "german": true,
+        "q": "Kalk in den Kühlkanälen",
+        "documents": ["SOP-DC-09"]
+      },
+      {
+        "site": "die-casting",
+        "q": "blocked jets of the lubricant robot",
+        "documents": ["SOP-DC-11"]
+      },
+      {
+        "site": "die-casting",
+        "german": true,
+        "q": "Teile kleben in der Form",
+        "documents": ["SOP-DC-11", "SOP-DC-09"]
+      },
+      {
+        "site": "die-casting",
+        "q": "broken heating rod in the furnace",
+        "documents": ["SOP-HF-03"]
+      },
+      {
+        "site": "die-casting",
+        "german": true,
+        "q": "Wasserstoff in der Schmelze",
+        "documents": ["SOP-ML-02"]
+      },
+      {
+        "site": "die-casting",
+        "q": "how many pores are acceptable",
+        "documents": ["SOP-QA-05"]
+      },
+      {
+        "site": "die-casting",
+        "german": true,
+        "q": "Röntgenprüfung",
+        "documents": ["SOP-QA-05"]
+      },
+      {
+        "site": "die-casting",
+        "q": "oil gets too hot in summer",
+        "documents": ["MH-HYD-01"]
+      },
+      {
+        "site": "die-casting",
+        "q": "nitrogen pressure low",
+        "documents": ["MH-HYD-01"]
+      },
+      {
+        "site": "battery",
+        "q": "layers not lined up",
+        "documents": ["SOP-AS-01"]
+      },
+      {
+        "site": "battery",
+        "q": "poor joint between the tabs",
+        "documents": ["SOP-AS-02"]
+      },
+      {
+        "site": "battery",
+        "german": true,
+        "q": "Elektrolyt nachfüllen",
+        "documents": ["SOP-AS-03"]
+      },
+      {
+        "site": "battery",
+        "q": "streaks in the coating",
+        "documents": ["SOP-EL-01"]
+      },
+      {
+        "site": "battery",
+        "q": "fan bearing worn in the oven",
+        "documents": ["SOP-EL-02"]
+      },
+      {
+        "site": "battery",
+        "q": "roller vibration",
+        "documents": ["SOP-EL-03"]
+      },
+      {
+        "site": "battery",
+        "german": true,
+        "q": "Walzenlager tauschen",
+        "documents": ["SOP-EL-03"]
+      },
+      {
+        "site": "battery",
+        "q": "first charging of the cells",
+        "documents": ["SOP-FA-01"]
+      },
+      {
+        "site": "battery",
+        "q": "sorting cells by quality",
+        "documents": ["SOP-QA-01"]
+      },
+      {
+        "site": "graphene",
+        "q": "gas controller reading wrong",
+        "documents": ["SOP-CVD-03"]
+      },
+      {
+        "site": "graphene",
+        "q": "air bubbles under the film",
+        "documents": ["SOP-TR-01"]
+      },
+      {
+        "site": "graphene",
+        "german": true,
+        "q": "Ätzbad wechseln",
+        "documents": ["SOP-TR-02"]
+      },
+      {
+        "site": "graphene",
+        "q": "criteria for rejecting a roll",
+        "documents": ["SOP-QA-01"]
+      },
+      {
+        "site": "graphene",
+        "german": true,
+        "q": "Abluftwäscher ausgefallen",
+        "documents": ["SOP-EHS-01"]
+      },
+      {
+        "site": "biologics",
+        "q": "spinning the cells out of the broth",
+        "documents": ["SOP-DSP-01"]
+      },
+      {
+        "site": "biologics",
+        "q": "how long can the resin be used",
+        "documents": ["SOP-DSP-02"]
+      },
+      {
+        "site": "biologics",
+        "q": "under-filled bottles",
+        "documents": ["SOP-FF-01"]
+      },
+      {
+        "site": "biologics",
+        "q": "checking vials for defects",
+        "documents": ["SOP-FF-03"]
+      },
+      {
+        "site": "biologics",
+        "q": "purity of the water",
+        "documents": ["SOP-UT-01"]
+      },
+      {
+        "site": "biologics",
+        "german": true,
+        "q": "Luftfilter im Reinraum wechseln",
+        "documents": ["SOP-UT-02"]
+      },
+      {
+        "site": "biologics",
+        "q": "growing the cells up before the main tank",
+        "documents": ["SOP-USP-01"]
+      },
+      {
+        "site": "biologics",
+        "q": "storing the product frozen",
+        "documents": ["SOP-DSP-06"]
+      }
+    ],
+    "unanswerable": [
+      {
+        "site": "die-casting",
+        "q": "travel expense report"
+      },
+      {
+        "site": "die-casting",
+        "q": "company car"
+      },
+      {
+        "site": "die-casting",
+        "q": "birthday party"
+      },
+      {
+        "site": "die-casting",
+        "q": "tax declaration"
+      },
+      {
+        "site": "die-casting",
+        "q": "Gehaltsabrechnung"
+      },
+      {
+        "site": "die-casting",
+        "q": "printer out of toner"
+      },
+      {
+        "site": "die-casting",
+        "q": "football results"
+      },
+      {
+        "site": "die-casting",
+        "q": "qwertz"
+      },
+      {
+        "site": "battery",
+        "q": "travel expense report"
+      },
+      {
+        "site": "battery",
+        "q": "company car"
+      },
+      {
+        "site": "battery",
+        "q": "birthday party"
+      },
+      {
+        "site": "battery",
+        "q": "tax declaration"
+      },
+      {
+        "site": "battery",
+        "q": "Gehaltsabrechnung"
+      },
+      {
+        "site": "battery",
+        "q": "printer out of toner"
+      },
+      {
+        "site": "battery",
+        "q": "football results"
+      },
+      {
+        "site": "battery",
+        "q": "qwertz"
+      },
+      {
+        "site": "graphene",
+        "q": "travel expense report"
+      },
+      {
+        "site": "graphene",
+        "q": "company car"
+      },
+      {
+        "site": "graphene",
+        "q": "birthday party"
+      },
+      {
+        "site": "graphene",
+        "q": "tax declaration"
+      },
+      {
+        "site": "graphene",
+        "q": "Gehaltsabrechnung"
+      },
+      {
+        "site": "graphene",
+        "q": "printer out of toner"
+      },
+      {
+        "site": "graphene",
+        "q": "football results"
+      },
+      {
+        "site": "graphene",
+        "q": "qwertz"
+      },
+      {
+        "site": "biologics",
+        "q": "travel expense report"
+      },
+      {
+        "site": "biologics",
+        "q": "company car"
+      },
+      {
+        "site": "biologics",
+        "q": "birthday party"
+      },
+      {
+        "site": "biologics",
+        "q": "tax declaration"
+      },
+      {
+        "site": "biologics",
+        "q": "Gehaltsabrechnung"
+      },
+      {
+        "site": "biologics",
+        "q": "printer out of toner"
+      },
+      {
+        "site": "biologics",
+        "q": "football results"
+      },
+      {
+        "site": "biologics",
+        "q": "qwertz"
+      }
+    ]
+  }
+}

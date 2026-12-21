@@ -52,6 +52,8 @@ The API and its scheduled jobs connect out to these hosts only:
 | The OpenTelemetry Collector (`monitoring.otlpEndpoint`) | Usually 4318 | When monitoring is on |
 | The database and Redis | 5432, 6379 | In the cluster, or yours |
 
+**Building the images** is another matter: the API image's build downloads the document-search model from `huggingface.co` (which sends it on to its file hosts under `hf.co`), checked against its SHA-256. The published images contain it, and the running API never asks for it: its search by meaning runs inside the API, with the library's usage reports to Microsoft switched off.
+
 **Enforcing it.** With Cilium (and its DNS proxy), the chart turns this list into policy: set `networkPolicy.egressAllowlist.enabled=true`, or `egress_allowlist = { enabled = true }` in Terraform.
 
 - **The API and jobs** may reach only the hosts above, worked out from the settings, plus any you add: `hosts` for an external database's or Redis's host, `namespaces` for in-cluster services, `cidrs` for addresses. A host in the cluster can't be named this way, so the chart allows its namespace instead: write it as `name.namespace.svc` (as in `http://otel-collector.monitoring.svc:4318`), or a bare name for one in Tiles' own namespace; a two-part `name.namespace` would be taken for a host outside.

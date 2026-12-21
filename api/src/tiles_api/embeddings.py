@@ -1,0 +1,164 @@
+"""Text as vectors (T4.08), so a search finds passages that say the same in other words.
+
+A small multilingual model (embedding_files.py) runs in this process, on the CPU, through ONNX
+Runtime: a document's text never leaves the deployment, and nothing here opens a connection. The
+files come with the API's image; they are checked against their SHA-256 and loaded on first use
+(about 450 MB in each process that searches or embeds).
+
+Chunks are stored without a vector (api_documents.py) and embedded after: `drain`, in the
+background after an upload, or `tiles-embed-documents` (from cron), which also takes up what an
+interrupted upload, an upgrade or a change of model left. Until then a chunk is found by its words.
+"""
+
+import logging
+import os
+import sys
+import threading
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from tokenizers import Tokenizer
+
+from tiles_api import embedding_files, telemetry
+from tiles_api.settings import get_settings
+from tiles_api.store import Conn, connect_job
+
+# ONNX Runtime's official builds send usage events to Microsoft, from native code, unless this is
+# set before it loads. Set here whatever the environment says: nothing leaves the deployment.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+
+import onnxruntime
+
+log = logging.getLogger("tiles_api")
+
+# What a vector was made with, kept beside it: only vectors of the same model can be compared.
+MODEL = f"paraphrase-multilingual-MiniLM-L12-v2@{embedding_files.REVISION[:12]}"
+DIMENSIONS = 384
+MAX_TOKENS = 512  # the model reads no more; a chunk (documents.CHUNK_CHARS) is about 250
+THREADS = 2  # per call: a search takes a few milliseconds, and embedding leaves cores for requests
+BATCH = 8  # chunks embedded, and committed, at a time
+
+Connect = Callable[[], AbstractContextManager[Conn]]
+
+
+class ModelMissing(RuntimeError):
+    """The model's files aren't there, or aren't the ones expected."""
+
+
+class Embedder:
+    """The model, loaded. Safe to share between threads."""
+
+    def __init__(self, directory: Path) -> None:
+        try:
+            for file in embedding_files.FILES:
+                embedding_files.check(file, directory / file.name)
+        except (OSError, embedding_files.WrongFile) as e:
+            raise ModelMissing(
+                f"The embedding model can't be read ({e}): run tiles-fetch-embedding-model, or set TILES_EMBEDDING_DIR"
+            ) from e
+        self._tokenizer = Tokenizer.from_file(str(directory / embedding_files.TOKENIZER.name))
+        self._tokenizer.enable_truncation(MAX_TOKENS)
+        self._tokenizer.enable_padding(pad_id=self._tokenizer.token_to_id("<pad>"), pad_token="<pad>")  # noqa: S106 - not a password
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = THREADS
+        options.enable_cpu_mem_arena = False  # it would keep the largest batch's memory for good
+        self._session = onnxruntime.InferenceSession(
+            str(directory / embedding_files.MODEL.name), options, providers=["CPUExecutionProvider"]
+        )
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        """A vector of length 1 for each text: the mean of its tokens' vectors, as the model was trained."""
+        read = self._tokenizer.encode_batch(texts)
+        ids = np.array([r.ids for r in read], dtype=np.int64)
+        mask = np.array([r.attention_mask for r in read], dtype=np.int64)
+        tokens = self._session.run(
+            None, {"input_ids": ids, "attention_mask": mask, "token_type_ids": np.zeros_like(ids)}
+        )[0]
+        weights = mask[..., None]
+        means = (tokens * weights).sum(axis=1) / weights.sum(axis=1)
+        vectors: list[list[float]] = (means / np.linalg.norm(means, axis=1, keepdims=True)).tolist()
+        return vectors
+
+
+_loading = threading.Lock()
+
+
+@lru_cache(maxsize=1)
+def _load(directory: Path) -> Embedder:
+    return Embedder(directory)
+
+
+def embedder() -> Embedder:
+    """The process's embedder, loaded once; ModelMissing when its files can't be used."""
+    with _loading:
+        return _load(get_settings().embedding_dir)
+
+
+def literal(vector: list[float]) -> str:
+    """A vector as pgvector reads it."""
+    return "[" + ",".join(f"{v:.7g}" for v in vector) + "]"
+
+
+# The oldest chunks without a vector of this model. Each batch is its own transaction, its rows
+# locked: several processes share the work, and one that stops leaves its batch to the next.
+WAITING = """
+SELECT id, text FROM document_chunks WHERE embedding_model IS DISTINCT FROM %s
+ORDER BY id LIMIT %s FOR UPDATE SKIP LOCKED
+"""
+
+
+def embed_batch(connect: Connect) -> int:
+    """Embeds the next waiting chunks, of any site; how many."""
+    with connect() as conn:
+        conn.execute("SELECT set_config('tiles.site_id', '*', true)")  # every site's (row security, T5.04)
+        rows = conn.execute(WAITING, [MODEL, BATCH]).fetchall()
+        if not rows:
+            return 0
+        vectors = embedder().embed([r["text"] for r in rows])
+        with conn.cursor() as cur:
+            cur.executemany(
+                "UPDATE document_chunks SET embedding = %s::halfvec, embedding_model = %s WHERE id = %s",
+                [(literal(v), MODEL, r["id"]) for r, v in zip(rows, vectors, strict=True)],
+            )
+        return len(rows)
+
+
+_wanted = threading.Event()
+_busy = threading.Lock()
+
+
+def drain(connect: Connect) -> None:
+    """Embeds every waiting chunk: what the API does in the background after an upload. One at a
+    time in a process; an upload that comes while one is at work is taken up by it, also when it
+    was about to stop (`_wanted` is looked at again once `_busy` is free)."""
+    _wanted.set()
+    while _wanted.is_set() and _busy.acquire(blocking=False):
+        try:
+            _wanted.clear()
+            while embed_batch(connect):
+                pass
+        except Exception:  # the upload is stored and found by its words; tiles-embed-documents tries again
+            log.exception("documents not embedded")
+        finally:
+            _busy.release()
+
+
+@telemetry.job_main("tiles-embed-documents")
+def main() -> None:
+    """tiles-embed-documents: embeds every document chunk still without a vector of this version's
+    model; the exit code is 1 when the model can't be used."""
+    settings = get_settings()
+
+    def connect() -> AbstractContextManager[Conn]:
+        return connect_job(settings, autocommit=False)
+
+    done = 0
+    try:
+        while n := embed_batch(connect):
+            done += n
+    except ModelMissing as e:
+        sys.exit(str(e))
+    print(f"{done} chunks embedded")
