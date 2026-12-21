@@ -4749,7 +4749,6 @@ td.sg-scheme {
   .chart-actions,
   .col-resize,
   .select-col,
-  .table-columns,
   .menu-wrap,
   .no-print,
   #view .btn,
@@ -4786,9 +4785,6 @@ td.sg-scheme {
   .place-grid > * {
     break-inside: avoid;
   }
-  thead {
-    display: table-header-group;
-  }
   .table-wrap,
   .table-frame,
   .chat,
@@ -4797,7 +4793,7 @@ td.sg-scheme {
     height: auto;
     max-height: none;
   }
-  /* A table fits the paper, no column squeezed to a few letters. */
+  /* Tables fit the paper. */
   #view table {
     table-layout: auto;
   }
@@ -4815,7 +4811,7 @@ td.sg-scheme {
   #view :is(#import-card, details, table:has(tr > :nth-child(11))) th {
     overflow-wrap: anywhere;
   }
-  /* Chromium leaves buttons out of repeated headings. */
+  /* Else missing from repeated headings. */
   #view th button {
     display: contents;
   }
@@ -4837,20 +4833,19 @@ td.sg-scheme {
     white-space: pre-wrap !important;
   }
 
-  /* Each link's address after it (not in a list's rows): Tiles' own (#/…) after the app's, set by
-     js/lib/print.ts. A link that reads as its address is .print-plain. */
+  /* Each link's address after it: Tiles' own after the app's (js/lib/print.ts). */
   #view a[href]:not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     color: var(--soft);
     font-size: var(--text-xs);
     overflow-wrap: anywhere;
   }
-  #view a:is([href^='http:'], [href^='https:']):not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
+  #view a[href^='http']:not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     content: ' (' attr(href) ')';
   }
   #view a[href^='#']:not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     content: ' (' var(--print-base) attr(href) ')';
   }
-  /* Folded details print open (js/lib/print.ts where the browser can't). */
+  /* Folded details print open. */
   details::details-content {
     content-visibility: visible;
     display: contents;
@@ -4907,14 +4902,14 @@ td.sg-scheme {
     background: var(--ink);
   }
   .chart-key[data-chart-toggle='s1'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 6px, transparent 6px 9px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 9px);
   }
   .chart-key[data-chart-toggle='s2'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 1.5px, transparent 1.5px 4px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 4px);
   }
   .chart-key[data-chart-toggle='s3'] .chart-swatch {
     background: repeating-linear-gradient(
-      to right,
+      90deg,
       var(--ink) 0 8px,
       transparent 8px 11px,
       var(--ink) 11px 13px,
@@ -4922,14 +4917,14 @@ td.sg-scheme {
     );
   }
   .chart-key[data-chart-toggle='s4'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 12px, transparent 12px 16px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 12px 16px);
   }
   .chart-key[data-chart-toggle='s5'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 3px, transparent 3px 6px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px);
   }
   .chart-key[data-chart-toggle='s6'] .chart-swatch {
     background: repeating-linear-gradient(
-      to right,
+      90deg,
       var(--ink) 0 8px,
       transparent 8px 10px,
       var(--ink) 10px 12px,
@@ -4939,10 +4934,10 @@ td.sg-scheme {
     );
   }
   .chart-key[data-chart-toggle='s7'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 6px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 6px);
   }
   .chart-key[data-chart-toggle='levels'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 4px, transparent 4px 7px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 7px);
   }
   .chart-key:is([data-chart-toggle='band'], [data-chart-toggle='spans']) .chart-swatch {
     width: 14px;

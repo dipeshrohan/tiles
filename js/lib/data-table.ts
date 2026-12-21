@@ -321,7 +321,7 @@ function inner<T>(o: TableOptions<T>): string {
       <div class="table-status">${o.status ?? ''}</div>
       ${
         choosable.length
-          ? `<details class="table-columns"><summary class="btn sm ghost">${icon('columns-3', { size: 14 })}${esc(t('dataTable.columns'))}</summary>
+          ? `<details class="table-columns no-print"><summary class="btn sm ghost">${icon('columns-3', { size: 14 })}${esc(t('dataTable.columns'))}</summary>
         <fieldset class="menu-panel"><legend class="sr-only">${esc(t('dataTable.columnsShown'))}</legend>${choosable
           .map(
             (c) =>
