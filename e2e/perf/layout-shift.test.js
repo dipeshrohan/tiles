@@ -207,9 +207,25 @@ function observeShifts() {
 }
 
 // The page's layout shift as it loads: opened in a fresh tab, read once everything has arrived.
+// The app asks for Inter, which it doesn't ship: most people see their system's sans-serif, wider
+// or narrower, and text wraps where it will. The guard reads every page in DejaVu Sans (wider than
+// Inter; Ubuntu's default, on CI's runner and here), so local runs measure what CI does and a page
+// must hold its shape when its words take more room.
+const FONT = 'DejaVu Sans';
+function wideFont(font) {
+  document.addEventListener('DOMContentLoaded', () => {
+    const style = document.createElement('style');
+    style.textContent = `:root { --font: '${font}', sans-serif; }`;
+    document.head.append(style);
+  });
+}
+
 async function shiftOnLoad(apiUrl, route, size) {
-  const page = await browser.newPage({ viewport: size });
+  // The font goes in as an inline style, which the app's Content-Security-Policy refuses (as it
+  // should): these tabs bypass the policy, for the test's style only.
+  const page = await browser.newPage({ viewport: size, bypassCSP: true });
   try {
+    await page.addInitScript(wideFont, process.env.TILES_CLS_FONT ?? FONT);
     await page.addInitScript(observeShifts);
     await page.route(`${apiUrl}/**`, async (r) => {
       if (r.request().method() === 'GET') await new Promise((resolve) => setTimeout(resolve, SLOW_GET_MS));

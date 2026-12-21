@@ -791,6 +791,18 @@ const view: View = {
       title: t('explorer.title'),
       lead: t('explorer.lead'),
     });
+    // The search, then what is picked (or the hint), then the signals found: those found come last,
+    // so however many arrive they push nothing in the card down (U2.04).
+    const search = (between: string, off = '') =>
+      `<form id="explorer-search" class="row gap-3 wrap" role="search" data-tour="explorer-search">
+          <label class="field grow min-w-field">${esc(t('explorer.search.label'))}<input type="search" name="q" placeholder="${esc(t('explorer.search.placeholder'))}" autocomplete="off"${keyAttr('/')}${off}></label>
+        </form>
+        ${between}
+        <div class="row gap-1_5 wrap" data-explorer-found></div>`;
+    const hint = `<p class="small soft">${esc(t('explorer.pickHint'))}</p>`;
+    // While the site loads, the search card as it will be, not usable yet (U2.04).
+    if (ctx.api && !ctx.ontology.site && ctx.ontology.status === 'loading')
+      return `${head}<div class="card stack gap-3">${search(hint, ' disabled')}</div>`;
     if (!ctx.api || !ctx.ontology.site) return `${head}<div class="card">${needsApi(t('explorer.needsApi'))}</div>`;
     const u = ui(ctx);
     if (u.catalogue !== catalogue(ctx))
@@ -836,11 +848,7 @@ const view: View = {
       )
       .join('');
     return `${head}<div class="card stack gap-3">
-        <form id="explorer-search" class="row gap-3 wrap" role="search" data-tour="explorer-search">
-          <label class="field grow min-w-field">${esc(t('explorer.search.label'))}<input type="search" name="q" placeholder="${esc(t('explorer.search.placeholder'))}" autocomplete="off"${keyAttr('/')}></label>
-        </form>
-        <div class="row gap-1_5 wrap" data-explorer-found></div>
-        ${picked.length ? `<div class="row gap-1_5 wrap" data-picked>${chips}</div>` : `<p class="small soft">${esc(t('explorer.pickHint'))}</p>`}
+        ${search(picked.length ? `<div class="row gap-1_5 wrap" data-picked>${chips}</div>` : hint)}
         ${rangeBar}
       </div>
       <div class="stack gap-3 mt-3" data-charts data-tour="explorer-charts">${charts}</div>

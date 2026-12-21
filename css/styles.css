@@ -3892,10 +3892,13 @@ th .col-resize:focus-visible {
 .floor {
   font-size: var(--text-lg);
 }
+/* Too narrow for both on one line (a phone), the tools go above the headline, not under it: however
+   many lines the headline wraps to, in whatever font, it never pushes them (U2.04). With the lines
+   reversed, flex-end is their top. */
 .floor-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
   margin-bottom: var(--space-5);
