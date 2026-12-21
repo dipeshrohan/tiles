@@ -229,15 +229,20 @@ export function createFakeApi({
   const EVENT_WORDS = ['downtime', 'stop', 'stops', 'stoppage', 'scrap', 'reject', 'rejects'];
   const EVENT_EXTRA = ['code', 'codes', 'reason', 'reasons', 'event', 'events'];
   const looksLikeEvent = (tag) => {
-    const words = tag
-      .slice(Math.max(...['.', '/', ':'].map((c) => tag.lastIndexOf(c))) + 1)
-      .toLowerCase()
-      .split(/[^a-z]+/)
-      .filter(Boolean);
-    return (
-      words.some((w) => EVENT_WORDS.includes(w)) &&
-      words.every((w) => EVENT_WORDS.includes(w) || EVENT_EXTRA.includes(w))
-    );
+    const last = Math.max(...['.', '/', ':'].map((c) => tag.lastIndexOf(c))) + 1;
+    let words =
+      tag
+        .slice(last)
+        .toLowerCase()
+        .match(/[a-z]+|\d+/g) ?? [];
+    const isEvent = (w) => EVENT_WORDS.includes(w) || EVENT_EXTRA.includes(w);
+    // A flat name has no last part: the event words end it, straight after the equipment (`mes_dc01_downtime`).
+    if (!last) {
+      const k = words.findLastIndex((w) => !isEvent(w)) + 1;
+      if (k && !/^\d/.test(words[k - 1]) && words[0] !== 'mes') return false;
+      words = words.slice(k);
+    }
+    return words.some((w) => EVENT_WORDS.includes(w)) && words.every(isEvent);
   };
   // A tag of readings to map: not an event stream (its kind set, or reading as one) nor a model's derived signal.
   // Waiting for its kind: named like an event stream, its kind not set, and not marked as a sensor.

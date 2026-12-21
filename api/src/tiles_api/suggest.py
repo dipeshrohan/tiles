@@ -67,6 +67,11 @@ def prefix(tag: str) -> str:
     return tag[:cut] if cut > 0 else ""
 
 
+def flat(tag: str) -> bool:
+    """Whether a tag doesn't mark off its equipment part: 'ctc1_web_speed', not 'ctc1.web_speed'."""
+    return not any(c in tag for c in "./:")
+
+
 # The last part of a tag that names an event stream the MES reports (`mes.dc01.downtime`, `.scrap`): its
 # readings are codes, so it has no Signal node; the catalogue sets its `event_kind`.
 EVENT_WORDS = {"downtime", "stop", "stops", "stoppage", "scrap", "reject", "rejects"}
@@ -76,14 +81,24 @@ ANY_EVENT_WORD = re.compile("|".join(sorted(EVENT_WORDS)), re.IGNORECASE)
 
 def looks_like_event(tag: str) -> bool:
     """Whether a tag reads as an event stream: its last part is an event word, with at most 'code' or 'reason'
-    ('mes.cvd01.downtime', 'line1/scrap_code'), not a reading that mentions one ('lab.scrap_rate')."""
+    ('mes.cvd01.downtime', 'line1/scrap_code'), not a reading that mentions one ('lab.scrap_rate'). A flat name
+    has no last part: there the event words must end it, straight after the equipment ('mes_dc01_downtime',
+    'dc_01_stop_code'; not 'dc01_emergency_stop')."""
     last = tag[max(tag.rfind("."), tag.rfind("/"), tag.rfind(":")) + 1 :]
     # Most tags name no event word at all: seen without splitting them into words (onboarding asks it of
     # every tag of the site, #572).
     if not ANY_EVENT_WORD.search(last):
         return False
-    words = set(tokens(last))
-    return bool(words & EVENT_WORDS) and words <= EVENT_WORDS | EVENT_EXTRA
+    words = tokens(last)
+    if flat(tag):
+        k = len(words)
+        while k and words[k - 1] in EVENT_WORDS | EVENT_EXTRA:
+            k -= 1
+        # The word before says it is equipment: it ends in a number, or all of it comes from the MES.
+        if k and not (words[k - 1].isdigit() or words[0] == "mes"):
+            return False
+        words = words[k:]
+    return bool(set(words) & EVENT_WORDS) and set(words) <= EVENT_WORDS | EVENT_EXTRA
 
 
 def reads_as_event(signal: dict[str, Any]) -> bool:
@@ -99,12 +114,6 @@ def to_map(signal: dict[str, Any]) -> bool:
     return (
         signal["event_kind"] is None and not str(signal["source"]).startswith("model:") and not reads_as_event(signal)
     )
-
-
-def equipment(tag: str) -> list[str]:
-    """The words of a tag's equipment part ('dc02.shot_speed_1st' → ['dc', '2']), or of the whole tag when it
-    has none. A number in the quantity part ('1st', 'zone1', 'h2') is not the machine's."""
-    return tokens(prefix(tag) or tag)
 
 
 CODE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)+", re.IGNORECASE)
@@ -125,6 +134,24 @@ def code_numbers(label: str) -> set[str]:
 def code_key(text: str) -> str:
     """A code however it is separated: 'CT-C1', 'ct_c1' and 'ctc1' → 'ctc1'; 'BR-01' and 'br01' → 'br1'."""
     return "".join(tokens(text))
+
+
+def flat_prefix(tag: str, known: set[str]) -> str:
+    """The equipment part of a flat name: up to the end of the first run of its words that spells a known code,
+    the longest one there ('ctc1_web_speed' and 'a10_ct-c1_web_speed' name CT-C1 → 'ctc1', 'a10_ct-c1');
+    empty when there is none."""
+    words = [(m.start(), m.end()) for m in re.finditer(r"[^_-]+", tag)]
+    for i, (start, _) in enumerate(words):
+        for _, end in reversed(words[i : i + 4]):
+            if code_key(tag[start:end]) in known:
+                return tag[:end]
+    return ""
+
+
+def flat_keys(pre: str) -> set[str]:
+    """The code keys that end a flat name's equipment part ('a10_ct-c1' → 'a10ctc1', 'ctc1', 'c1')."""
+    starts = [m.start() for m in re.finditer(r"[^_-]+", pre)]
+    return {k for k in (code_key(pre[i:]) for i in starts) if any(c.isdigit() for c in k)}
 
 
 def equipment_keys(tag: str) -> set[str]:
@@ -206,11 +233,20 @@ class Suggester:
                 asset = n["props"].get("asset")
                 found = codes(n["label"]) + ([asset] if isinstance(asset, str) and asset.strip() else [])
                 self._codes[n["id"]] = {k for k in map(code_key, found) if k}
+        self._known = {k for keys in self._codes.values() for k in keys if any(c.isdigit() for c in k)}
         # Mapped tags by prefix, for the sibling rule.
         self.by_prefix: dict[str, list[dict[str, Any]]] = {}
         for s in signals:
             if s.get("node_id"):
-                self.by_prefix.setdefault(prefix(s["tag"]), []).append(s)
+                self.by_prefix.setdefault(self.prefix(s["tag"]), []).append(s)
+
+    def prefix(self, tag: str) -> str:
+        """A tag's equipment part; in a flat name, what ends with the code of a machine or PLC of the site."""
+        return flat_prefix(tag, self._known) if flat(tag) else prefix(tag)
+
+    def keys(self, tag: str) -> set[str]:
+        """The code keys of a tag's equipment part."""
+        return flat_keys(self.prefix(tag)) & self._known if flat(tag) else equipment_keys(tag)
 
     def node_tokens(self, node: o.Node) -> set[str]:
         return self._tokens[node["id"]]
@@ -218,7 +254,7 @@ class Suggester:
     def plc_for(self, tag: str, tag_tokens: list[str]) -> tuple[str | None, str | None]:
         """The PLC a tag most likely comes from, and why."""
         # 1. Sibling tags (same prefix) already mapped: the PLC that emits their signals.
-        pre = prefix(tag)
+        pre = self.prefix(tag)
         if pre:
             votes: dict[str, int] = {}
             for s in self.by_prefix.get(pre, []):
@@ -231,14 +267,14 @@ class Suggester:
                 return plc, f"{n} other tag(s) under {pre} come from {self.nodes[plc]['label']}"
         # 2. A machine (or PLC) whose code is the tag's equipment part, however either separates it: 'ctc1'
         # is Cathode coater CT-C1, 'br01' is BR-01 (its `asset` property counts too).
-        keys = equipment_keys(tag)
+        keys = self.keys(tag)
         best = [n for n in self.nodes.values() if self._codes.get(n["id"], set()) & keys] if keys else []
         # 3. Else a machine (or PLC) the tag names: the numbers of its code (or of its name, if it has no code;
         # a capacity such as '2,000 L' is not one) and a word of it ('DC-02' in 'dc02.metal_pressure' names
         # 'Die-caster DC-02'). Only the numbers of the tag's equipment part count ('1st' is not machine 1).
         # The most words matched wins, those of the equipment part first; machines tied on it that come from
         # different PLCs name none.
-        own = set(equipment(tag))
+        own = set(tokens(pre or tag))
         words = {w for w in tag_tokens if not w.isdigit()} | own
         most = (0, 0)
         for node in [] if best else self.nodes.values():
@@ -297,7 +333,7 @@ class Suggester:
             reasons.append(f"the names share {', '.join(sorted(name & words))}")
         # A number in the node's name the tag doesn't have names another one ('zone 1' is not 'zone2'), and so
         # does an equipment code in its name that isn't the tag's: 'CVD-01 zone 1' for 'cvd03.zone1_temp'.
-        keys = equipment_keys(tag)
+        keys = self.keys(tag)
         coded = {code_key(c) for c in codes(node["label"])}
         if {w for w in name if w.isdigit()} - words or (keys and coded and not coded & keys):
             score -= 0.5

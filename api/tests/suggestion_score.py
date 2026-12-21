@@ -142,7 +142,10 @@ def unseen(units: bool = True) -> tuple[Score, Score]:
     """The unseen tag list (a dairy, fixtures/suggestions-unseen.json) on a new site: its readings that get the
     right PLC and unit, and its event streams that are left out of the queue."""
     data = json.loads((Path(__file__).parent / "fixtures" / "suggestions-unseen.json").read_text())
-    edges = {f"{e['from']}-{e['to']}": {"id": f"{e['from']}-{e['to']}", **e} for e in data["graph"]["edges"]}
+    edges: dict[str, o.Edge] = {}
+    for e in data["graph"]["edges"]:
+        eid = f"{e['from']}-{e['to']}"
+        edges[eid] = {"id": eid, "from": e["from"], "rel": e["rel"], "to": e["to"]}
     graph: o.Graph = {"nodes": {n["id"]: n for n in data["graph"]["nodes"]}, "edges": edges}
     asked = [
         {"id": r["tag"], "tag": r["tag"], "unit": r["unit"] if units else None, "node_id": None}
