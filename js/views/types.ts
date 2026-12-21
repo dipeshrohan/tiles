@@ -46,7 +46,8 @@ export interface Context {
   ui<T extends object>(viewId: string, defaults: T): T;
   rerender(): void;
   // Puts what the page shows into its address (U3.05), for a change that doesn't draw it again.
-  address(): void;
+  // With `entry`, as a history entry of its own (U1.06): Back returns to what was shown before.
+  address(o?: { entry?: boolean }): void;
   // Whether the demo plant's shots and warnings are worked out (U3.07): made after the first page is
   // drawn, or at once when a page reads them. A page that can wait shows a placeholder until then.
   readonly demoReady: boolean;

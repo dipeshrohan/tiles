@@ -15,6 +15,7 @@ import {
   likelyRel,
   minimapPath,
   stepFrom,
+  trailTo,
   foldedCounts,
   hiddenByCollapse,
   hiddenUnder,
@@ -382,4 +383,40 @@ test('the relationship suggested under each parent is one the data model allows 
     assert.ok(ALLOWED[rel]?.(parent, child), `${parent} ${rel} ${child}`);
   }
   assert.equal(likelyRel('Enterprise', 'Site'), 'contains');
+});
+
+test('a node’s trail goes up while one place holds it: a shared PLC, or a loop, claims none (U1.06)', () => {
+  const ids = (graph, id) => trailTo(graph, id).map((n) => n.id);
+  const big = largePlantGraph();
+  assert.deepEqual(ids(big, 'wc2-line3-m4-plc-s5'), [
+    'site',
+    'wc2',
+    'wc2-line3',
+    'wc2-line3-m4',
+    'wc2-line3-m4-plc',
+    'wc2-line3-m4-plc-s5',
+  ]);
+  const shared = g(
+    [
+      ['line', 'Line'],
+      ['m1', 'Machine'],
+      ['m2', 'Machine'],
+      ['plc', 'PLC'],
+      ['s', 'Signal'],
+      ['a', 'Line'],
+      ['b', 'Cell'],
+    ],
+    [
+      ['line', 'contains', 'm1'],
+      ['line', 'contains', 'm2'],
+      ['m1', 'controlledBy', 'plc'],
+      ['m2', 'controlledBy', 'plc'],
+      ['plc', 'emits', 's'],
+      ['a', 'contains', 'b'],
+      ['b', 'contains', 'a'],
+    ],
+  );
+  assert.deepEqual(ids(shared, 's'), ['plc', 's']);
+  assert.deepEqual(ids(shared, 'b'), ['a', 'b']);
+  assert.deepEqual(ids(shared, 'gone'), []);
 });

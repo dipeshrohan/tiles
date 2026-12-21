@@ -30,6 +30,21 @@ export function showHash(hash: string): void {
   }
 }
 
+// Shows `hash` as a history entry of its own, without a navigation (U1.06): Back then returns to what
+// was shown before. The page stays where it is, so the new entry starts at the scroll of the last.
+export function pushHash(hash: string): void {
+  if (hash === location.hash) return;
+  settle();
+  const key = newKey();
+  try {
+    history.pushState({ key }, '', `${location.pathname}${location.search}${hash}`);
+  } catch {
+    return; // the next change writes it
+  }
+  positions.set(key, { ...positions.get(current), y: scrollY });
+  current = key;
+}
+
 // ---- scroll -------------------------------------------------------------------------------
 // Each history entry has a key (in its state, given once); how far each was scrolled is noted as it
 // is scrolled, in memory and in the tab's session storage, not in the history (no write per scroll):
@@ -70,11 +85,12 @@ export function readSpot(v: unknown): Spot | null {
   return kept.length ? { y: y as number, frames: Object.fromEntries(kept) } : { y: y as number };
 }
 
+const newKey = (): string => Math.random().toString(36).slice(2, 10);
 function entryKey(): string {
   const state: unknown = history.state;
   const key = state && typeof state === 'object' ? (state as { key?: unknown }).key : undefined;
   if (typeof key === 'string') return key;
-  const made = Math.random().toString(36).slice(2, 10);
+  const made = newKey();
   try {
     history.replaceState({ ...(state && typeof state === 'object' ? state : {}), key: made }, '');
   } catch {

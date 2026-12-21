@@ -1,5 +1,5 @@
 import { signedNumber } from '../lib/format.ts';
-import { esc, fmt, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
+import { esc, fmt, onAll, onSubmit, onNavigate, onPageItself, routeOf, bound } from '../lib/dom.ts';
 import { detectDelimiter, parseCsv } from '../lib/csv.ts';
 import { forestPlot, freeName, inferColumns, parseNgValues, typedRows } from '../lib/datasets.ts';
 import {
@@ -260,7 +260,7 @@ async function uploadFile(ctx: Context, file: File, name: string): Promise<void>
         batches: t('correlate.batches', { count: rows.length, n: fmt(rows.length, 0) }),
       }),
     );
-    Object.assign(uiState(ctx), { selected: d.id, outcome: '', ngText: '', variables: null, split: '' });
+    select(ctx, d.id);
     chosen = { ...NONE_CHOSEN };
     detail = null;
     listing = null;
@@ -331,14 +331,13 @@ async function saveInsight(ctx: Context): Promise<void> {
   }
 }
 
-// `#/correlate?dataset=<id>` (a saved insight links here) selects that dataset.
-function selectFromLink(ctx: Context): void {
-  const id = new URLSearchParams(location.hash.split('?')[1] ?? '').get('dataset');
-  if (!id) return;
-  history.replaceState(history.state, '', `${location.pathname}${location.search}#/correlate`);
+// Shows a batch table (null: the list alone), its form afresh.
+const select = (ctx: Context, id: string | null): void => {
   Object.assign(uiState(ctx), { selected: id, outcome: '', ngText: '', variables: null, split: '' });
-  detail = null;
-}
+};
+// The page itself asked for with a table open (the breadcrumb above it): none chosen.
+let closeOpen = false;
+onPageItself('correlate', (itself) => (closeOpen = itself));
 
 async function find(ctx: Context): Promise<void> {
   const site = siteId(ctx);
@@ -383,7 +382,24 @@ const view: View = {
     return t('correlate.title');
   },
   icon: 'chart-scatter',
+  // The batch table open: `#/correlate?dataset=<id>` (a saved insight links here too).
+  query: {
+    read(params, ctx) {
+      const id = params.get('dataset');
+      if (id && id !== uiState(ctx).selected) select(ctx, id);
+    },
+    write(ctx) {
+      return { dataset: ctx.api ? uiState(ctx).selected : null };
+    },
+  },
+  crumbs(ctx) {
+    const { selected } = uiState(ctx);
+    const table = selected && ctx.api ? listing?.items?.find((d) => d.id === selected) : null;
+    return table ? [{ label: table.name }] : [];
+  },
   render(ctx) {
+    if (closeOpen) select(ctx, null);
+    closeOpen = false;
     const head = pageHead({
       eyebrow: t('correlate.eyebrow'),
       title: t('correlate.title'),
@@ -405,13 +421,12 @@ const view: View = {
   },
   bind(root, ctx) {
     if (!ctx.api || ctx.ontology.status !== 'ready') return;
-    selectFromLink(ctx);
     const ui = uiState(ctx);
     const site = siteId(ctx);
     if (site && listing?.site !== site) void loadList(ctx);
     if (ui.selected && detail?.id !== ui.selected) void loadDetail(ctx, ui.selected);
     onAll(root, '[data-dataset]', 'click', (el) => {
-      Object.assign(ui, { selected: el.dataset.dataset ?? null, outcome: '', ngText: '', variables: null, split: '' });
+      select(ctx, el.dataset.dataset ?? null);
       ctx.rerender();
     });
     const uploadForm = root.querySelector<HTMLFormElement>('#dataset-form');

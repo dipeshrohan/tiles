@@ -14,7 +14,19 @@ import {
   type Exchange,
 } from '../lib/copilot-chat.ts';
 import type { CopilotConversation } from '../lib/api.ts';
-import { esc, need, onAction, onAll, onSubmit, field, onNavigate, routeOf, scrollBehavior, bound } from '../lib/dom.ts';
+import {
+  esc,
+  need,
+  onAction,
+  onAll,
+  onSubmit,
+  field,
+  onNavigate,
+  onPageItself,
+  routeOf,
+  scrollBehavior,
+  bound,
+} from '../lib/dom.ts';
 import type { Context, View } from './types.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
 import { emptyState, loadingState, button, pageHead, skeleton } from '../lib/ui.ts';
@@ -71,6 +83,10 @@ onNavigate((hash) => {
     thread = null;
   }
 });
+
+// The page itself asked for with a conversation open (the breadcrumb above it): a new one.
+let closeOpen = false;
+onPageItself('chat', (itself) => (closeOpen = itself));
 
 async function loadRemote(ctx: Context): Promise<void> {
   const site = siteId(ctx);
@@ -494,7 +510,27 @@ const view: View = {
     return t('chat.title');
   },
   icon: 'sparkles',
+  // Your conversation open: `#/chat?conversation=<id>`, let go when it isn't (or no longer) yours.
+  query: {
+    read(params, ctx) {
+      const id = params.get('conversation');
+      const ui = uiState(ctx);
+      if (!id || id === ui.conversation) return;
+      ui.conversation = id;
+      keptChecked = false;
+    },
+    write(ctx) {
+      return { conversation: ctx.api ? uiState(ctx).conversation : null };
+    },
+  },
+  crumbs(ctx) {
+    const { conversation } = uiState(ctx);
+    const c = conversation && remoteOn(ctx) ? remote?.conversations?.find((x) => x.id === conversation) : null;
+    return c ? [{ label: c.title || t('chat.newConversation') }] : [];
+  },
   render(ctx) {
+    if (closeOpen) uiState(ctx).conversation = null;
+    closeOpen = false;
     const on = remoteOn(ctx);
     const head = `
       ${pageHead({

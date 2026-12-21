@@ -14,6 +14,7 @@ import {
   likelyRel,
   minimapPath,
   stepFrom,
+  trailTo,
   type Direction,
   foldedCounts,
   hiddenByCollapse,
@@ -39,6 +40,7 @@ import {
   need,
   onAll,
   onNavigate,
+  onPageItself,
   onSubmit,
   routeOf,
   scrollBehavior,
@@ -54,9 +56,11 @@ import { pageHead, skeleton } from '../lib/ui.ts';
 import { keyAttr, typing } from '../lib/shortcuts.ts';
 import { currentLocale, t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { formatLocale } from '../lib/format.ts';
+import { oneOf, withQuery } from '../lib/url-state.ts';
 
+const TABS = ['canvas', 'history', 'health'] as const;
 interface OntologyUi {
-  tab: 'canvas' | 'history' | 'health';
+  tab: (typeof TABS)[number];
   selected: string | null; // the node inspected, or last picked of several
   selection: string[]; // several picked (shift-click, a box): with `selected`, the nodes selected
   linking: { from: string; to: string } | null; // a drag from one node to another: the relationship to add
@@ -499,7 +503,7 @@ function inspector(graph: Graph, id: string, folded: Map<string, number>, h: Hie
       </form>
       <h3 class="mb-1_5">${esc(t('ontology.inspector.relationships'))}</h3>
       <div class="rel-list">
-        ${rels.map((r) => `<div class="rel">${r.outgoing ? '' : '<span class="r">←</span>'}<span class="r">${esc(r.edge.rel)}</span><a href="#/ontology" data-goto="${esc(r.node.id)}">${esc(r.node.label)}</a><span class="spacer"></span><button class="btn sm" data-unlink="${esc(r.edge.id)}" aria-label="${esc(t('ontology.inspector.unlink'))}">✕</button></div>`).join('') || `<span class="muted small">${esc(t('ontology.inspector.orphan'))}</span>`}
+        ${rels.map((r) => `<div class="rel">${r.outgoing ? '' : '<span class="r">←</span>'}<span class="r">${esc(r.edge.rel)}</span><a href="${esc(nodeLink(r.node.id))}" data-goto="${esc(r.node.id)}">${esc(r.node.label)}</a><span class="spacer"></span><button class="btn sm" data-unlink="${esc(r.edge.id)}" aria-label="${esc(t('ontology.inspector.unlink'))}">✕</button></div>`).join('') || `<span class="muted small">${esc(t('ontology.inspector.orphan'))}</span>`}
       </div>
       <form class="row mt-2 mb-4 m-0" id="link-form">
         <select name="rel" aria-label="${esc(t('ontology.relationship'))}">${RELS.map((r) => `<option>${r}</option>`).join('')}</select>
@@ -544,7 +548,7 @@ function manyPanel(graph: Graph, ids: string[], editor: boolean): string {
     .map((id) => {
       const n = graph.nodes[id];
       return n
-        ? `<li data-key="pick-${esc(id)}"><a href="#/ontology" data-goto="${esc(id)}">${esc(n.label)}</a> <span class="small soft">${esc(n.type)}</span></li>`
+        ? `<li data-key="pick-${esc(id)}"><a href="${esc(nodeLink(id))}" data-goto="${esc(id)}">${esc(n.label)}</a> <span class="small soft">${esc(n.type)}</span></li>`
         : '';
     })
     .join('');
@@ -925,12 +929,14 @@ function bindCanvas(root: HTMLElement, ctx: Context, ui: OntologyUi): void {
       ui.selection = [...new Set([...selectedIds(ui, ctx.graph), ...ids])];
       ui.selected ??= ids[0] ?? null;
       ui.linking = null;
+      noteSelection(ctx);
       ctx.rerender();
     } else if (done.mode === 'link' && done.from) {
       const to = (nodeAt(e.clientX, e.clientY) as SVGGElement | null)?.dataset.node;
       if (!to || to === done.from) return;
       selectOnly(ui, done.from);
       ui.linking = { from: done.from, to };
+      noteSelection(ctx);
       ctx.rerender();
       document.querySelector<HTMLSelectElement>('#drag-link-form select')?.focus({ preventScroll: true });
     }
@@ -1043,6 +1049,7 @@ function bindCanvas(root: HTMLElement, ctx: Context, ui: OntologyUi): void {
     if (!id) return;
     reveal(ctx.graph, ui, id);
     selectOnly(ui, id);
+    noteSelection(ctx, `search ${ui.search}`);
     centerAfterRender = id;
     ctx.rerender();
     // Keep typing where you were.
@@ -1254,9 +1261,35 @@ let pressedNode: string | null = null; // the node a click began on: a double cl
 // A node a link opens (#/ontology?node=<id>, from the command palette, U4.02): selected, shown and
 // brought into view once the graph it is in has loaded; the address keeps it until then.
 let linkedNode: string | null = null;
+// Going from a node to the page itself (Back to before one was selected, or the breadcrumb above it)
+// shows it with none selected; coming from another page shows what this tab had last.
+let unselect = false;
+let run = ''; // the walk under way (arrow keys, a search's Next): its steps share a history entry
 onNavigate((hash) => {
+  run = '';
   if (routeOf(hash) !== 'ontology') linkedNode = null; // left before it loaded: not for a later visit
 });
+onPageItself('ontology', (itself) => (unselect = itself));
+
+// The node the page is on: the one inspected on the canvas (several selected are no one place).
+function shownNode(ctx: Context): string | null {
+  const ui = uiState(ctx);
+  const { graph } = ctx;
+  return ui.tab === 'canvas' && ui.selected && graph.nodes[ui.selected] && selectedIds(ui, graph).length === 1
+    ? ui.selected
+    : null;
+}
+const nodeLink = (id: string): string => withQuery('#/ontology', { node: id });
+
+// Puts a selection just made in the address, as a step Back returns from. A walk through nodes
+// (`walk` names it) is one step however many it passes, so Back leaves it at once.
+function noteSelection(ctx: Context, walk = ''): void {
+  const before = location.hash;
+  const entry = !walk || walk !== run;
+  ctx.address({ entry });
+  // A walk begins with the entry it made: one that starts on the node already shown made none yet.
+  if (!entry || location.hash !== before) run = walk;
+}
 
 const view: View = {
   id: 'ontology',
@@ -1264,13 +1297,23 @@ const view: View = {
     return t('ontology.title');
   },
   icon: 'network',
+  // The node selected, or the tab shown when it isn't the canvas: `#/ontology?node=<id>`.
   query: {
-    read(params) {
+    read(params, ctx) {
       linkedNode = params.get('node');
+      if (!linkedNode) uiState(ctx).tab = oneOf(params.get('tab'), TABS, 'canvas');
     },
-    write() {
-      return { node: linkedNode };
+    write(ctx) {
+      const { tab } = uiState(ctx);
+      return { node: linkedNode ?? shownNode(ctx), tab: linkedNode || tab === 'canvas' ? null : tab };
     },
+  },
+  // The node selected, under the places that contain it.
+  crumbs(ctx) {
+    const id = shownNode(ctx);
+    return id
+      ? trailTo(ctx.graph, id, hierarchyOf(ctx.graph)).map((n) => ({ label: n.label, href: nodeLink(n.id) }))
+      : [];
   },
   render(ctx) {
     const ui = uiState(ctx);
@@ -1281,12 +1324,17 @@ const view: View = {
     if (ctx.ontology.status === 'loading')
       return `${ontologyHead()}${source}${skeleton.chart(t('ontology.source.loading'), 480)}`;
     if (ctx.ontology.status === 'error') return ontologyHead() + source;
+    if (unselect) {
+      unselect = false;
+      ui.tab = 'canvas';
+      selectOnly(ui, null);
+    }
     if (linkedNode) {
       const id = linkedNode;
       linkedNode = null; // once: a node not in the graph is let go
+      ui.tab = 'canvas';
+      selectOnly(ui, graph.nodes[id] ? id : null);
       if (graph.nodes[id]) {
-        ui.tab = 'canvas';
-        selectOnly(ui, id);
         reveal(graph, ui, id);
         centerAfterRender = id;
       }
@@ -1565,6 +1613,7 @@ const view: View = {
     const select = (id: string | undefined, scroll = true) => {
       if (!id) return;
       selectOnly(ui, id);
+      noteSelection(ctx);
       ctx.rerender();
       if (scroll) toInspector();
     };
@@ -1583,6 +1632,7 @@ const view: View = {
       const id = el.dataset.node;
       if (e.shiftKey && id) {
         toggleSelected(ui, ctx.graph, id);
+        noteSelection(ctx);
         ctx.rerender();
         return;
       }
@@ -1606,6 +1656,7 @@ const view: View = {
         e.preventDefault();
         if (e.shiftKey) {
           toggleSelected(ui, ctx.graph, id);
+          noteSelection(ctx);
           ctx.rerender();
         } else select(id);
         return;
@@ -1619,6 +1670,7 @@ const view: View = {
           ui.selection = [...new Set([...selectedIds(ui, ctx.graph), next])];
           ui.selected = next;
         } else selectOnly(ui, next);
+        noteSelection(ctx, e.shiftKey ? '' : 'arrows');
         const p = drawn?.pos.get(next);
         const v = ui.view;
         if (p && v && (p.x < v.x || p.y < v.y || p.x + widthOf(p) > v.x + v.w || p.y + BOX.h > v.y + v.h))
@@ -1630,6 +1682,7 @@ const view: View = {
       if (e.key === 'Escape' && selectedIds(ui, ctx.graph).length) {
         e.preventDefault();
         selectOnly(ui, null);
+        noteSelection(ctx);
         ctx.rerender();
         document.querySelector<SVGGElement>(`#view [data-node="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -1646,11 +1699,13 @@ const view: View = {
       reveal(ctx.graph, ui, id);
       selectOnly(ui, id);
       ui.tab = 'canvas';
+      noteSelection(ctx);
       centerAfterRender = id;
       ctx.rerender();
     });
     onAll(root, '[data-deselect]', 'click', () => {
       selectOnly(ui, null);
+      noteSelection(ctx);
       ctx.rerender();
     });
     onAll(root, '[data-link-cancel]', 'click', () => {
@@ -1662,6 +1717,7 @@ const view: View = {
       if (!link) return;
       ui.linking = { from: link.to, to: link.from };
       ui.selected = link.to;
+      noteSelection(ctx);
       ctx.rerender();
     });
     onSubmit(root, '#drag-link-form', (form) => {
@@ -1800,6 +1856,7 @@ const view: View = {
       void stageOps(ops, t('ontology.toast.staged')).then((ok) => {
         if (ok) {
           selectOnly(ui, id);
+          noteSelection(ctx);
           ctx.rerender();
         }
       });

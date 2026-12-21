@@ -1290,7 +1290,7 @@ test('the palette searches the whole site, keeps the records picked, and starts 
     .locator('[role=group]:has(.palette-group:text-is("Ontology")) .palette-item:has-text("Friction PLC")')
     .click();
   await page.waitForSelector('#inspector h2:text-is("Friction PLC")');
-  assert.equal(await page.evaluate(() => location.hash), '#/ontology');
+  assert.match(await page.evaluate(() => location.hash), /^#\/ontology\?node=/); // it stays there (U1.06)
 
   // What is typed can be asked of the copilot: it waits in the box, Enter sends it.
   await open('why is DC-02 running hot');
@@ -1696,6 +1696,211 @@ test('the ontology builder: relate by dragging, several at once, keys, minimap, 
   await page.waitForSelector('.staged-bar', { state: 'detached' });
   assert.ok(await page.locator('[data-undo]').isDisabled());
   assert.deepEqual(errors, []);
+});
+
+// Where the page says it is: its address and its breadcrumbs (U1.06).
+const place = (page) =>
+  page.evaluate(() => ({
+    hash: location.hash,
+    crumbs: [...document.querySelectorAll('#crumbs li')].map((li) => li.textContent.trim()).join(' › '),
+  }));
+async function placed(page, hash, crumbs) {
+  await page
+    .waitForFunction(
+      ([h, c]) =>
+        location.hash === h &&
+        [...document.querySelectorAll('#crumbs li')].map((li) => li.textContent.trim()).join(' › ') === c,
+      [hash, crumbs],
+      { timeout: 5000 },
+    )
+    .catch(() => undefined);
+  assert.deepEqual(await place(page), { hash, crumbs });
+}
+
+test('the ontology builder: the node selected is in the address and the breadcrumb; Back and Forward step through (U1.06)', async (t) => {
+  const { page, errors } = await openPage({ viewport: { width: 1600, height: 1000 } });
+  t.after(() => page.close());
+  const HOME = 'Home › Ontology builder';
+  const LINE = `${HOME} › Demo Cell Plant › Electrode › Cutting Line 1`;
+  const CUTTER = `${LINE} › Notching Cutter C-01`;
+  const inspected = (label) => page.waitForSelector(`#inspector h2:text-is("${label}")`);
+  await page.goto(`${httpBase}#/ontology`);
+  await page.waitForSelector('#node-form');
+  await placed(page, '#/ontology', HOME);
+
+  // Each node clicked is a step of its own.
+  await page.click('[data-node="ln-cut1"]');
+  await placed(page, '#/ontology?node=ln-cut1', LINE);
+  await page.click('[data-node="m-cut01"]');
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+
+  // A walk with the arrow keys is one step, however many nodes it passes; the focus stays on the node.
+  const walked = [];
+  for (const key of ['ArrowRight', 'ArrowDown', 'ArrowDown']) {
+    await page.keyboard.press(key);
+    const id = await page.evaluate(() => document.activeElement?.getAttribute('data-node'));
+    assert.equal((await place(page)).hash, `#/ontology?node=${id}`);
+    walked.push(id);
+  }
+  assert.equal(new Set(walked).size, 3, `walked ${walked}`);
+  await page.goBack();
+  await inspected('Notching Cutter C-01');
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  // Another walk from here is another step.
+  await page.focus('[data-node="m-cut01"]');
+  await page.keyboard.press('ArrowRight');
+  assert.notEqual((await place(page)).hash, '#/ontology?node=m-cut01');
+  await page.goBack();
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  await page.goForward();
+  const end = await place(page);
+  await page.goBack();
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  await page.goBack();
+  await placed(page, '#/ontology?node=ln-cut1', LINE);
+  await page.goBack();
+  await page.waitForSelector('#node-form'); // before any was selected
+  await placed(page, '#/ontology', HOME);
+  for (let i = 0; i < 3; i++) await page.goForward();
+  await placed(page, end.hash, end.crumbs);
+
+  // So are a search's matches, one after another.
+  await page.fill('[data-onto-search]', 'line');
+  await page.press('[data-onto-search]', 'Enter');
+  const first = await place(page);
+  await page.press('[data-onto-search]', 'Enter');
+  const second = await place(page);
+  assert.notEqual(second.hash, first.hash);
+  assert.match(second.hash, /^#\/ontology\?node=/);
+  await page.goBack();
+  await placed(page, end.hash, end.crumbs);
+
+  // Closed, Back opens it again.
+  await page.click('[data-node="m-cut01"]');
+  await page.click('#inspector [data-deselect]');
+  await placed(page, '#/ontology', HOME);
+  await page.goBack();
+  await inspected('Notching Cutter C-01');
+
+  // Several nodes are no one place: neither names one; Back is the one before.
+  await page.locator('[data-node="ln-cut1"]').click({ modifiers: ['Shift'] });
+  await page.waitForSelector('#inspector h2:has-text("2 nodes selected")');
+  await placed(page, '#/ontology', HOME);
+  await page.goBack();
+  await inspected('Notching Cutter C-01');
+
+  // The places above are links; the page's own shows it with none selected.
+  await page.click('#crumbs a:text-is("Cutting Line 1")');
+  await inspected('Cutting Line 1');
+  await placed(page, '#/ontology?node=ln-cut1', LINE);
+  await page.click('#crumbs a:text-is("Ontology builder")');
+  await page.waitForSelector('#node-form');
+  await placed(page, '#/ontology', HOME);
+
+  // Another tab of the page is in the address instead, and a reload stays on it.
+  await page.click('[data-node="m-cut01"]');
+  await page.click('[data-tab=history]');
+  await placed(page, '#/ontology?tab=history', HOME);
+  await page.reload();
+  await page.waitForSelector('.commit');
+  await placed(page, '#/ontology?tab=history', HOME);
+  await page.click('[data-tab=canvas]');
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+
+  // Scrolled down, a selection leaves the page where it is, and so does Back to it.
+  await page.setViewportSize({ width: 1600, height: 500 });
+  await page.evaluate(() => scrollTo(0, 150));
+  await page.waitForFunction(() => scrollY === 150);
+  await page.locator('[data-node="ln-cut1"]').dispatchEvent('click', { detail: 1 });
+  await placed(page, '#/ontology?node=ln-cut1', LINE);
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#datasource');
+  await page.goBack();
+  await page.waitForFunction(() => scrollY === 150);
+  await page.goBack();
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+
+  // Come back from another page, it is still open; a node the ontology hasn't is let go.
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#datasource');
+  await page.evaluate(() => (location.hash = '#/ontology'));
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  await page.evaluate(() => (location.hash = '#/ontology?node=gone'));
+  await page.waitForSelector('#node-form');
+  await placed(page, '#/ontology', HOME);
+  assert.deepEqual(errors, []);
+});
+
+test('a node of a large ontology by its link: open, centred and with the same breadcrumb, reloaded too (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs('maria', largePlantOps(), 'import the big plant');
+  const a = await openAs(t, apiUrl, null, 'ontology');
+  await a.page.waitForSelector('.statusbar:has-text("Nodes: 2069 (277 shown)")');
+  await a.page.fill('[data-onto-search]', 'signal 2.3.4.5'); // folded into its PLC
+  await a.page.press('[data-onto-search]', 'Enter');
+  await a.page.waitForSelector('#inspector h2:has-text("Signal 2.3.4.5")');
+  const here = await place(a.page);
+  const id = 'wc2-line3-m4-plc-s5';
+  assert.deepEqual(here, {
+    hash: `#/ontology?node=${id}`,
+    crumbs: 'Home › Ontology builder › Big plant › Hall 2 › Hall 2 line 3 › Press 2.3.4 › PLC 2.3.4 › Signal 2.3.4.5',
+  });
+  // In the middle of the canvas, within its box.
+  const centred = async (page) => {
+    await page.waitForFunction((n) => {
+      const node = document.querySelector(`[data-node="${n}"].sel`)?.querySelector('rect')?.getBoundingClientRect();
+      const area = document.querySelector('svg[data-canvas]')?.getBoundingClientRect();
+      if (!node || !area) return false;
+      const off = (p, w, q, z) => Math.abs(p + w / 2 - (q + z / 2));
+      return off(node.x, node.width, area.x, area.width) < 5 && off(node.y, node.height, area.y, area.height) < 5;
+    }, id);
+  };
+  await centred(a.page);
+  await a.page.reload();
+  await centred(a.page);
+  await placed(a.page, here.hash, here.crumbs);
+  const b = await openAs(t, apiUrl, null, here.hash.slice(2)); // the link, in a new tab
+  await centred(b.page);
+  await placed(b.page, here.hash, here.crumbs);
+  assert.deepEqual([...a.errors, ...b.errors], []);
+});
+
+test('each page with a record says which in its breadcrumb, after a reload and by its link too; the place above closes it (U1.06)', async (t) => {
+  const fake = createFakeApi({ copilot: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  await seedLongLists(fake, apiUrl);
+  const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
+  const site = `${apiUrl}/sites/11111111-1111-1111-1111-111111111111`;
+  const sent = (path, body) => fetch(`${site}${path}`, { method: 'POST', headers, body: JSON.stringify(body) });
+  assert.ok((await sent('/copilot/conversations', {})).ok);
+  assert.ok((await sent('/datasets', { name: 'Cutter', columns: [{ name: 'ng', kind: 'bool' }] })).ok);
+  for (const [route, row, title] of [
+    ['warnings', '[data-warning-list] [data-warning] .row-open', 'Warnings'],
+    ['reviews', '[data-review-list] [data-review] .row-open', 'Change reviews'],
+    ['insights', '[data-insight-list] [data-insight] .row-open', 'Insights'],
+    ['documents', '[data-doc-list] [data-doc] .row-open', 'Documents'],
+    ['correlate', '[data-dataset]', 'Correlation finder'],
+    ['chat', '[data-conversation]', 'Copilot'],
+  ]) {
+    const a = await openAs(t, apiUrl, null, route);
+    await a.page.locator(row).first().click();
+    await a.page.waitForSelector('#crumbs li:nth-child(3)');
+    const here = await place(a.page);
+    assert.ok(here.hash.startsWith(`#/${route}`) && here.hash !== `#/${route}`, `${route}: ${here.hash}`);
+    assert.match(here.crumbs, new RegExp(`^Home › ${title} › .+`));
+    await a.page.reload();
+    await placed(a.page, here.hash, here.crumbs);
+    const b = await openAs(t, apiUrl, null, here.hash.slice(2));
+    await placed(b.page, here.hash, here.crumbs);
+    await b.page.click(`#crumbs a:text-is("${title}")`);
+    await placed(b.page, `#/${route}`, `Home › ${title}`);
+    assert.deepEqual([...a.errors, ...b.errors], [], route);
+    await Promise.all([a.page.close(), b.page.close()]);
+  }
 });
 
 test('undo in API mode drops the last staged change on the server', async (t) => {

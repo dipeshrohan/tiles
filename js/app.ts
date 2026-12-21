@@ -64,6 +64,7 @@ import {
   scrollToSaved,
   session,
   leaving,
+  pushHash,
   showHash,
   watchScroll,
   withQuery,
@@ -636,10 +637,10 @@ const ctx: Context = {
     return state.ui[viewId] as T;
   },
   rerender: () => render(),
-  address() {
+  address({ entry = false } = {}) {
     const view = currentView();
     if (!view.query) return;
-    showHash(withQuery(location.hash, view.query.write(ctx)));
+    (entry ? pushHash : showHash)(withQuery(location.hash, view.query.write(ctx)));
     addressed = location.hash;
   },
   toast,
