@@ -55,3 +55,11 @@ test("a page's kept state over its defaults: fields of another kind, nested ones
   });
   assert.deepEqual(mergeKept(defaults, 'junk'), defaults);
 });
+
+test('a kept scroll is the page and its lists; one kept before lists were, or junk, is read safely', async () => {
+  const { readSpot } = await import('../js/lib/url-state.ts');
+  assert.deepEqual(readSpot(1500), { y: 1500 });
+  assert.deepEqual(readSpot({ y: 20, frames: { signals: 1200, bad: 'x' } }), { y: 20, frames: { signals: 1200 } });
+  assert.deepEqual(readSpot({ y: 0, frames: {} }), { y: 0 });
+  for (const junk of [null, 'x', NaN, { frames: { signals: 1 } }, { y: 'top' }]) assert.equal(readSpot(junk), null);
+});
