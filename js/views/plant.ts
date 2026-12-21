@@ -14,6 +14,7 @@ import {
 } from '../lib/plant.ts';
 import { HIERARCHY } from '../lib/ontology.ts';
 import { unplaced, type FloorItem } from '../lib/shopfloor.ts';
+import { nodeHref } from '../lib/url-state.ts';
 import type { Graph, OntologyNode } from '../lib/types.ts';
 import { when } from '../lib/warnings.ts';
 import { ensureFloor, floorItems, linkedSignals, refreshFloor, STATE_LABEL } from './floor-data.ts';
@@ -299,7 +300,7 @@ function placePage(ctx: Context, graph: Graph, id: string, items: FloorItem[] | 
           compact: true,
           title: t('plant.emptyTitle'),
           body: t('plant.emptyBody'),
-          action: linkButton(t('plant.openOntology'), '#/ontology', { size: 'sm', icon: 'network' }),
+          action: linkButton(t('plant.openOntology'), nodeHref(id), { size: 'sm', icon: 'network' }),
         }),
       );
   // At the top of the plant, the open warnings no machine is found for, which belong to no place.

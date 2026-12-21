@@ -1827,6 +1827,7 @@ test('the ontology builder: the node selected is in the address and the breadcru
   await page.evaluate(() => (location.hash = '#/ontology'));
   await placed(page, '#/ontology?node=m-cut01', CUTTER);
   await page.evaluate(() => (location.hash = '#/ontology?node=gone'));
+  await page.waitForSelector('#toast:has-text("That node isn’t in this ontology")');
   await page.waitForSelector('#node-form');
   await placed(page, '#/ontology', HOME);
   assert.deepEqual(errors, []);
@@ -1901,6 +1902,108 @@ test('each page with a record says which in its breadcrumb, after a reload and b
     assert.deepEqual([...a.errors, ...b.errors], [], route);
     await Promise.all([a.page.close(), b.page.close()]);
   }
+});
+
+test('the design studio says which shared project is shown, in its breadcrumb and address; one that is gone is said plainly (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
+  const made = async (name) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111/design-projects`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ name }),
+      })
+    ).json();
+  const packA = await made('Pack A');
+  const packB = await made('Pack B'); // the latest: shown when none is chosen
+  const at = (p) => [`#/design?project=${p.id}`, `Home › Design studio › ${p.name}`];
+  const a = await openAs(t, apiUrl, null, 'design');
+  await placed(a.page, ...at(packB));
+  await a.page.selectOption('#project', packA.id);
+  await placed(a.page, ...at(packA));
+  await a.page.reload();
+  await a.page.waitForSelector('#run-form button:has-text("Save run to Pack A")');
+  await placed(a.page, ...at(packA));
+  const b = await openAs(t, apiUrl, null, at(packA)[0].slice(2)); // the link, in a new tab
+  await b.page.waitForSelector('#run-form button:has-text("Save run to Pack A")');
+  await placed(b.page, ...at(packA));
+  // Come back from another page, it is still the one shown.
+  await b.page.evaluate(() => (location.hash = '#/settings'));
+  await b.page.waitForSelector('#datasource');
+  await b.page.evaluate(() => (location.hash = '#/design'));
+  await placed(b.page, ...at(packA));
+  // A project that is gone, or another site's: the page opens on the latest and says so, both by a
+  // link opened afresh and by one followed on the page.
+  const said = '#toast:has-text("That project isn’t on this site")';
+  const gone = '#/design?project=22222222-2222-2222-2222-222222222222';
+  await b.page.evaluate((h) => (location.hash = h), gone);
+  await b.page.waitForSelector(said);
+  await placed(b.page, ...at(packB));
+  const c = await openAs(t, apiUrl, null, gone.slice(2));
+  await c.page.waitForSelector(said);
+  await placed(c.page, ...at(packB));
+  assert.equal(await c.page.locator('.toast-item').count(), 1);
+  // The list couldn't be read: nothing is said to be gone, and the address keeps the project.
+  fake.failNext('GET', /\/design-projects$/, 503, 'Busy');
+  const d = await openAs(t, apiUrl, null, at(packA)[0].slice(2));
+  await d.page.waitForSelector('[data-projects]:has-text("No projects yet")');
+  assert.equal((await place(d.page)).hash, at(packA)[0]);
+  assert.equal(await d.page.locator(said).count(), 0);
+  assert.deepEqual([...a.errors, ...b.errors, ...c.errors], []);
+});
+
+test('a link that names a node, or a tab, of the ontology opens it there; one to what is gone says so (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'line-1', type: 'Line', label: 'Line 1', props: {} } },
+      {
+        kind: 'addNode',
+        node: { id: 'sig-1', type: 'Signal', label: 'Weld power', props: { tag: 'w01.power', unit: 'W' } },
+      },
+    ],
+    'import',
+  );
+  fake.addSignal('w01.power', { node_id: 'sig-1' });
+  const a = await openAs(t, apiUrl, null, 'signals');
+  await a.page.click('#view a:text-is("Weld power")');
+  await a.page.waitForSelector('#inspector h2:text-is("Weld power")');
+  await placed(a.page, '#/ontology?node=sig-1', 'Home › Ontology builder › Weld power');
+  // A place with nothing in it.
+  await a.page.evaluate(() => (location.hash = '#/plant/line-1'));
+  await a.page.click('#view a:has-text("Open the Ontology")');
+  await placed(a.page, '#/ontology?node=line-1', 'Home › Ontology builder › Line 1');
+  // A node of another site, by a link opened afresh.
+  const b = await openAs(t, apiUrl, null, 'ontology?node=elsewhere');
+  await b.page.waitForSelector('#toast:has-text("That node isn’t in this ontology")');
+  await placed(b.page, '#/ontology', 'Home › Ontology builder');
+  assert.deepEqual([...a.errors, ...b.errors], []);
+  // A conversation deleted, or someone else's: a new one, and why.
+  const other = createFakeApi({ copilot: true });
+  t.after(() => other.close());
+  const c = await openAs(t, await other.listen(), null, 'chat?conversation=elsewhere');
+  await c.page.waitForSelector('#toast:has-text("That conversation isn’t among yours")');
+  await placed(c.page, '#/chat', 'Home › Copilot');
+  assert.deepEqual(c.errors, []);
+  // The demo's Home: the health score opens Health, a commit opens History.
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  for (const [link, tab] of [
+    ['a.kpi:has-text("Ontology health")', 'health'],
+    ['a.feed-item[href^="#/ontology"]', 'history'],
+  ]) {
+    await page.goto(`${httpBase}#/`);
+    await page.locator(link).first().click();
+    await placed(page, `#/ontology?tab=${tab}`, 'Home › Ontology builder');
+    await page.waitForSelector(`[data-tab=${tab}].active`);
+  }
+  assert.deepEqual(errors, []);
 });
 
 test('undo in API mode drops the last staged change on the server', async (t) => {

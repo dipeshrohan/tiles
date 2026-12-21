@@ -56,7 +56,7 @@ import { pageHead, skeleton } from '../lib/ui.ts';
 import { keyAttr, typing } from '../lib/shortcuts.ts';
 import { currentLocale, t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { formatLocale } from '../lib/format.ts';
-import { oneOf, withQuery } from '../lib/url-state.ts';
+import { nodeHref, oneOf } from '../lib/url-state.ts';
 
 const TABS = ['canvas', 'history', 'health'] as const;
 interface OntologyUi {
@@ -85,11 +85,6 @@ const uiState = (ctx: Context) =>
     search: '',
     match: -1,
   });
-
-// Opens the History tab next time the page shows (the Reviews page links to a commit).
-export function showHistory(ctx: Context): void {
-  uiState(ctx).tab = 'history';
-}
 
 // The nodes selected (U5.05): those picked, and the one inspected, that are still in the graph.
 function selectedIds(ui: OntologyUi, graph: Graph): string[] {
@@ -503,7 +498,7 @@ function inspector(graph: Graph, id: string, folded: Map<string, number>, h: Hie
       </form>
       <h3 class="mb-1_5">${esc(t('ontology.inspector.relationships'))}</h3>
       <div class="rel-list">
-        ${rels.map((r) => `<div class="rel">${r.outgoing ? '' : '<span class="r">←</span>'}<span class="r">${esc(r.edge.rel)}</span><a href="${esc(nodeLink(r.node.id))}" data-goto="${esc(r.node.id)}">${esc(r.node.label)}</a><span class="spacer"></span><button class="btn sm" data-unlink="${esc(r.edge.id)}" aria-label="${esc(t('ontology.inspector.unlink'))}">✕</button></div>`).join('') || `<span class="muted small">${esc(t('ontology.inspector.orphan'))}</span>`}
+        ${rels.map((r) => `<div class="rel">${r.outgoing ? '' : '<span class="r">←</span>'}<span class="r">${esc(r.edge.rel)}</span><a href="${esc(nodeHref(r.node.id))}" data-goto="${esc(r.node.id)}">${esc(r.node.label)}</a><span class="spacer"></span><button class="btn sm" data-unlink="${esc(r.edge.id)}" aria-label="${esc(t('ontology.inspector.unlink'))}">✕</button></div>`).join('') || `<span class="muted small">${esc(t('ontology.inspector.orphan'))}</span>`}
       </div>
       <form class="row mt-2 mb-4 m-0" id="link-form">
         <select name="rel" aria-label="${esc(t('ontology.relationship'))}">${RELS.map((r) => `<option>${r}</option>`).join('')}</select>
@@ -548,7 +543,7 @@ function manyPanel(graph: Graph, ids: string[], editor: boolean): string {
     .map((id) => {
       const n = graph.nodes[id];
       return n
-        ? `<li data-key="pick-${esc(id)}"><a href="${esc(nodeLink(id))}" data-goto="${esc(id)}">${esc(n.label)}</a> <span class="small soft">${esc(n.type)}</span></li>`
+        ? `<li data-key="pick-${esc(id)}"><a href="${esc(nodeHref(id))}" data-goto="${esc(id)}">${esc(n.label)}</a> <span class="small soft">${esc(n.type)}</span></li>`
         : '';
     })
     .join('');
@@ -1279,7 +1274,6 @@ function shownNode(ctx: Context): string | null {
     ? ui.selected
     : null;
 }
-const nodeLink = (id: string): string => withQuery('#/ontology', { node: id });
 
 // Puts a selection just made in the address, as a step Back returns from. A walk through nodes
 // (`walk` names it) is one step however many it passes, so Back leaves it at once.
@@ -1312,7 +1306,7 @@ const view: View = {
   crumbs(ctx) {
     const id = shownNode(ctx);
     return id
-      ? trailTo(ctx.graph, id, hierarchyOf(ctx.graph)).map((n) => ({ label: n.label, href: nodeLink(n.id) }))
+      ? trailTo(ctx.graph, id, hierarchyOf(ctx.graph)).map((n) => ({ label: n.label, href: nodeHref(n.id) }))
       : [];
   },
   render(ctx) {
@@ -1331,13 +1325,13 @@ const view: View = {
     }
     if (linkedNode) {
       const id = linkedNode;
-      linkedNode = null; // once: a node not in the graph is let go
+      linkedNode = null; // once: a node not in the graph is let go, and said so
       ui.tab = 'canvas';
       selectOnly(ui, graph.nodes[id] ? id : null);
       if (graph.nodes[id]) {
         reveal(graph, ui, id);
         centerAfterRender = id;
-      }
+      } else ctx.toast(t('ontology.linkGone'), { type: 'info', duration: 8000 });
     }
     const health = graphHealth(graph);
     if (ui.selected && !graph.nodes[ui.selected]) ui.selected = null;

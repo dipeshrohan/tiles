@@ -52,7 +52,7 @@ const uiState = (ctx: Context) =>
 // With the Tiles API, runs are stored on the site in shared projects (T4.11, T4.14); without it,
 // in this browser. Fetched afresh at each visit: others run designs meanwhile. `loaded` is false
 // until a fetch answers: a run saved before its project's history is known would lose its parent.
-let projects: { site: string; items: DesignProject[] } | null = null;
+let projects: { site: string; items: DesignProject[]; failed?: boolean } | null = null;
 let projectsFetching: string | null = null; // the site whose projects are being fetched
 let apiRuns: { key: string; items: DesignRun[]; loaded: boolean } | null = null;
 let saving = false;
@@ -145,7 +145,8 @@ const apiWaiting = (ctx: Context): boolean => ctx.api !== null && siteOf(ctx) ==
 function projectOf(ctx: Context, site: string): DesignProject | null {
   const ui = uiState(ctx);
   const items = projects?.site === site ? projects.items : [];
-  if (ui.projectSite !== site) Object.assign(ui, { project: null, projectSite: site });
+  // A project chosen on another site isn't this one's; one a link names (no site yet) is looked for here.
+  if (ui.projectSite !== site) Object.assign(ui, { project: ui.projectSite ? null : ui.project, projectSite: site });
   return items.find((p) => p.id === ui.project) ?? items[0] ?? null;
 }
 
@@ -156,14 +157,15 @@ async function fetchProjects(ctx: Context, site: string): Promise<void> {
   projectsFetching = site;
   const at = visit;
   let items: DesignProject[] = [];
+  let failed = false;
   try {
     items = await ctx.api!.designProjects.list(site);
   } catch {
-    // The client showed why; no projects are shown.
+    failed = true; // the client showed why; no projects are shown
   }
   if (at !== visit || projectsFetching !== site) return; // left meanwhile
   projectsFetching = null;
-  projects = { site, items };
+  projects = { site, items, failed };
   ctx.rerender();
 }
 
@@ -235,6 +237,22 @@ const view: View = {
     return t('design.title');
   },
   icon: 'drafting-compass',
+  // With the API, the shared project shown: `#/design?project=<id>`; a link's until the list is in.
+  query: {
+    read(params, ctx) {
+      const id = params.get('project');
+      if (id) Object.assign(uiState(ctx), { project: id, projectSite: null });
+    },
+    write(ctx) {
+      const site = siteOf(ctx);
+      return { project: ctx.api ? ((site && projectOf(ctx, site)?.id) ?? uiState(ctx).project) : null };
+    },
+  },
+  crumbs(ctx) {
+    const site = siteOf(ctx);
+    const project = site && projectOf(ctx, site);
+    return project ? [{ label: project.name }] : [];
+  },
   render(ctx) {
     const { ui, model, params, version } = current(ctx);
     const value = evaluate(model.id, version, params);
@@ -387,6 +405,11 @@ const view: View = {
     const site = siteOf(ctx);
     if (site && projects?.site !== site) void fetchProjects(ctx, site);
     const project = site ? projectOf(ctx, site) : null;
+    // The project a link names, or shown last, isn't here: said once, with the latest shown instead.
+    if (site && projects?.site === site && !projects.failed && ui.project && project?.id !== ui.project) {
+      ui.project = null;
+      ctx.toast(t('design.project.gone'), { type: 'info', duration: 8000 });
+    }
     if (site && project && apiRuns?.key !== runsKey(site, project.id, model.id))
       void fetchRuns(ctx, site, project.id, model.id);
     root.querySelector<HTMLSelectElement>('#sweep-steps')?.addEventListener(

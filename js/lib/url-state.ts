@@ -15,6 +15,9 @@ export function withQuery(hash: string, values: Record<string, string | null | u
   return q ? `${path}?${q}` : path;
 }
 
+// A node's place on the Ontology page.
+export const nodeHref = (id: string): string => withQuery('#/ontology', { node: id });
+
 // One of a query's allowed values, or the fallback (a link's nonsense is left out).
 export const oneOf = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
   (allowed as readonly string[]).includes(value ?? '') ? (value as T) : fallback;

@@ -862,6 +862,8 @@ In local mode, runs are saved in this browser. In API mode, runs belong to a sha
 2. Optionally type a **Note for this run**.
 3. Click **Save run**.
 
+The project shown is in the breadcrumb and in the page's address, so a link or a reload opens the same one. If a link's project isn't on your site, Tiles says so and shows the latest one.
+
 **Run history** lists the runs of this model, newest first, with author, time and what changed from the run before. Click a run to restore its exact parameters and version. If you then save, the new run records its parent, so the history shows the lineage.
 
 Runs are never changed after they are saved.

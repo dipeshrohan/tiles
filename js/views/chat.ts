@@ -348,6 +348,7 @@ function remoteBind(root: HTMLElement, ctx: Context): void {
       keptChecked = true;
       if (!listed.some((c) => c.id === ui.conversation)) {
         ui.conversation = null;
+        ctx.toast(t('chat.linkGone'), { type: 'info', duration: 8000 });
         ctx.rerender();
         return;
       }

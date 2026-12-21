@@ -5,6 +5,7 @@
 import { saidError, type CopilotGrounding, type CopilotMessage } from './api.ts';
 import { esc } from './dom.ts';
 import { t } from './i18n.ts';
+import { nodeHref } from './url-state.ts';
 
 export interface ToolTrace {
   n: number | null; // the number the answer cites it by
@@ -176,6 +177,18 @@ export function answerHtml(text: string, tools: ToolTrace[]): string {
     .replace(/\n/g, '<br>');
 }
 
+// The id a result starts with (its preview may be cut short after it): `{"machine": "dc-01"…`, or
+// `{"node": {"id": "m-1"…` for ('node', 'id').
+function named(preview = '', ...path: string[]): string | null {
+  const start = path.map((k) => `\\{"${k}":\\s*`).join('');
+  const text = new RegExp(`^${start}("(?:[^"\\\\]|\\\\.)*")`).exec(preview)?.[1];
+  try {
+    return text === undefined ? null : (JSON.parse(text) as string);
+  } catch {
+    return null;
+  }
+}
+
 // Where a tool's evidence can be seen in Tiles, from what it was asked.
 export function evidenceLink(
   tool: Pick<ToolTrace, 'name' | 'input'> & { preview?: string },
@@ -194,23 +207,20 @@ export function evidenceLink(
         : null;
     case 'find_signals':
       return { href: '#/signals', text: t('copilotChat.evidence.signals') };
-    case 'graph_query':
+    case 'graph_query': {
+      const node = named(tool.preview, 'node', 'id'); // the one asked for, not a list of matches
+      return { href: node === null ? '#/ontology' : nodeHref(node), text: t('copilotChat.evidence.ontology') };
+    }
     case 'ontology_health':
-      return { href: '#/ontology', text: t('copilotChat.evidence.ontology') };
+      return { href: '#/ontology?tab=health', text: t('copilotChat.evidence.ontology') };
     case 'events':
       return tool.input.kind === 'events'
         ? { href: '#/performance', text: t('copilotChat.evidence.performance') }
         : { href: '#/warnings', text: t('copilotChat.evidence.warnings') };
     case 'root_cause': {
       // The machine's timeline on the Plant page (T10.03), named at the start of its result.
-      const id = /^\{"machine":\s*"((?:[^"\\]|\\.)*)"/.exec(tool.preview ?? '')?.[1];
-      let machine: unknown;
-      try {
-        machine = id === undefined ? null : JSON.parse(`"${id}"`);
-      } catch {
-        machine = null;
-      }
-      return typeof machine === 'string'
+      const machine = named(tool.preview, 'machine');
+      return machine !== null
         ? { href: `#/plant/${encodeURIComponent(machine)}`, text: t('copilotChat.evidence.timeline') }
         : null;
     }
