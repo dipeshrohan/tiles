@@ -3,8 +3,10 @@
 # 1. checks the commit is on main and CI passed on it, every file states 1.2.3, and
 #    CHANGELOG.md has a dated section for it;
 # 2. publishes the images tagged 1.2.3 and 1.2 (the Images workflow);
-# 3. publishes a GitHub release with those notes, the Helm chart (its images pinned to 1.2.3) and
-#    the edge agent as one file.
+# 3. publishes a GitHub release with those notes, the Helm chart (its images pinned to 1.2.3), the
+#    edge agent as one file, and the SBOMs of the source and of each image (scripts/sbom.sh).
+# A dry run (by hand, from any branch) makes and checks the same files and keeps them as the run's
+# artifact: no tag, no images, no release. It skips the checks an unreleased commit can't pass.
 name: Release
 
 on:
@@ -17,9 +19,13 @@ on:
         type: string
         required: true
       commit:
-        description: the commit on main to release (its full SHA)
+        description: the commit on main to release (its full SHA; any commit for a dry run)
         type: string
         required: true
+      dry_run:
+        description: make and check the release's files, but publish nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +39,7 @@ jobs:
       contents: write # the tag, when run by hand
       actions: read # CI's runs on the commit
     env:
+      DRY_RUN: ${{ inputs.dry_run }}
       TAG: ${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}
       SHA: ${{ inputs.commit || github.sha }}
     outputs:
@@ -52,10 +59,13 @@ jobs:
         run: |
           version=$(node scripts/version.js check)
           test "v$version" = "$TAG" || { echo "The tag is $TAG but the files say $version"; exit 1; }
-          node scripts/version.js notes "$version" --released > /dev/null
+          released=--released
+          if [ "$DRY_RUN" = true ]; then released=; fi # its section has no date yet
+          node scripts/version.js notes "$version" $released > /dev/null
           sha=$(git rev-parse --verify "$SHA^{commit}")
           { echo "version=$version"; echo "tag=$TAG"; echo "sha=$sha"; } >> "$GITHUB_OUTPUT"
       - name: The commit is on main, and CI passed on it
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.version.outputs.sha }}
@@ -65,7 +75,7 @@ jobs:
           passed=$(gh run list --workflow CI --commit "$SHA" --status success --json databaseId --jq length)
           test "$passed" -gt 0 || { echo "CI hasn't passed on $SHA"; exit 1; }
       - name: Make the tag (when run by hand)
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
         env:
           SHA: ${{ steps.version.outputs.sha }}
         run: |
@@ -79,6 +89,7 @@ jobs:
 
   images:
     needs: check
+    if: ${{ !inputs.dry_run }}
     permissions:
       contents: read
       packages: write
@@ -88,13 +99,16 @@ jobs:
       version: ${{ needs.check.outputs.version }}
 
   release:
-    name: Release ${{ needs.check.outputs.tag }}
+    name: ${{ inputs.dry_run && 'Dry run of' || 'Release' }} ${{ needs.check.outputs.tag }}
     needs: [check, images]
+    # A dry run publishes no images, so that job is skipped.
+    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.images.result == 'success' || inputs.dry_run) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write # the release and its files
     env:
+      DRY_RUN: ${{ inputs.dry_run }}
       VERSION: ${{ needs.check.outputs.version }}
       TAG: ${{ needs.check.outputs.tag }}
     steps:
@@ -110,7 +124,9 @@ jobs:
       - name: The chart, its images pinned to this release, and the edge agent
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          node scripts/version.js notes "$VERSION" --released > "$RUNNER_TEMP/notes.md"
+          released=--released
+          if [ "$DRY_RUN" = true ]; then released=; fi
+          node scripts/version.js notes "$VERSION" $released > "$RUNNER_TEMP/notes.md"
           # The released chart installs this release, not whatever main has become.
           sed -i -E "s/^    tag: main$/    tag: '$VERSION'/; s/^    pullPolicy: Always$/    pullPolicy: IfNotPresent/" \
             deploy/helm/tiles/values.yaml
@@ -120,8 +136,34 @@ jobs:
           python3 -m zipapp edge/src -m tiles_edge.cli:entry -p "/usr/bin/env python3" \
             -o "$RUNNER_TEMP/out/tiles-edge-$VERSION.pyz"
           "$RUNNER_TEMP/out/tiles-edge-$VERSION.pyz" --version | grep -qx "tiles-edge $VERSION"
-          (cd "$RUNNER_TEMP/out" && sha256sum * > SHA256SUMS)
+      - name: The SBOMs of the source and of the images just published
+        env:
+          IMAGES: ghcr.io/${{ github.repository_owner }}
+          # A dry run publishes no images: it reads main's latest.
+          IMAGE_TAG: ${{ inputs.dry_run && 'main' || needs.check.outputs.version }}
+        run: |
+          npm ci --ignore-scripts # the npm packages' licences are read from node_modules
+          scripts/sbom.sh "$RUNNER_TEMP/sbom" \
+            "$IMAGES/tiles-api:$IMAGE_TAG" "$IMAGES/tiles-edge:$IMAGE_TAG" "$IMAGES/tiles-web:$IMAGE_TAG"
+          for sbom in tiles-source tiles-api-image tiles-edge-image tiles-web-image; do
+            cp "$RUNNER_TEMP/sbom/$sbom.cdx.json" "$RUNNER_TEMP/out/$sbom-$VERSION.cdx.json"
+          done
+      - name: Their checksums
+        run: |
+          cd "$RUNNER_TEMP/out"
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Keep the files (a dry run)
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-dry-run
+          path: |
+            ${{ runner.temp }}/out
+            ${{ runner.temp }}/notes.md
+          if-no-files-found: error
       - name: Publish the release
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
