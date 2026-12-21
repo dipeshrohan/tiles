@@ -6,6 +6,10 @@ wrong entry the same day and say so.
 
 ## 2026-12-21
 
+- **The bundle's size limit** (200 kB gzipped, set by the lead's U3.07 work, never by the user;
+  0.03 kB left, which blocked T1.18, U1.06 and #587). The user first asked who set it and why;
+  then chose _raise the limit to 210 kB_. Turned down: load rarely used pages later (the lead's
+  recommendation); drop the limit.
 - **After U3.05** (merged in #591). Chosen: _form error placement_ (U2.07: the API's refusal of
   a bad Teams webhook address shows only as a toast, not on its field; the lead's recommendation).
   Turned down: audit log detail (T1.18); printing cut off (U6.05); the Ontology builder's selection
