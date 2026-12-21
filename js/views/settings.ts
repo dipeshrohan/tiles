@@ -73,7 +73,7 @@ export function auditRow(e: AuditEntry): string {
     ? `<dl class="stack gap-2 m-0">${shown
         .map(
           (c) =>
-            `<div><dt><b>${esc(c.field)}</b></dt>${auditSide('settings.audit.before', c.before)}${auditSide('settings.audit.after', c.after)}</div>`,
+            `<div class="grid g3 gap-1"><dt><b>${esc(c.field)}</b></dt>${auditSide('settings.audit.before', c.before)}${auditSide('settings.audit.after', c.after)}</div>`,
         )
         .join('')}</dl>`
     : `<p class="m-0">${esc(t('settings.audit.noFields'))}</p>`;
@@ -84,7 +84,7 @@ export function auditRow(e: AuditEntry): string {
   }${about ? `<p class="soft m-0">${esc(t('settings.audit.same', { fields: about }))}</p>` : ''}<p class="soft m-0">${tHtml(
     'settings.audit.record',
     { action: `<code>${esc(e.action)}</code>`, id: `<code>${esc(e.entity_id)}</code>` },
-  )}</p></div></td></tr>`;
+  )}${e.request_id ? ` · ${esc(t('settings.audit.col.request'))} <code>${esc(e.request_id)}</code>` : ''}</p></div></td></tr>`;
 }
 
 function auditCard(): string {
@@ -128,10 +128,10 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
           cell: (e) => esc(auditText(e)),
         },
         {
-          key: 'request',
+          key: 'request', // shown in the opened entry, so that the table fits a phone
+          csvOnly: true,
           label: t('settings.audit.col.request'),
-          value: (e) => e.request_id ?? '',
-          cell: (e) => `<code>${esc(e.request_id ?? '—')}</code>`,
+          cell: (e) => esc(e.request_id ?? ''),
         },
       ],
       rows: entries,

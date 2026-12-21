@@ -23,8 +23,10 @@ const isFields = (v: unknown): v is Fields => typeof v === 'object' && v !== nul
 const isEmpty = (v: unknown): boolean =>
   v === null || v === undefined || v === '' || (Array.isArray(v) ? !v.length : isFields(v) && !Object.keys(v).length);
 
+// Anywhere in the name (token_hash, tokens), however it is written: props are named by people, in
+// German too. Better a harmless field hidden than a secret shown.
 const SECRET =
-  /(token|secret|passw(or)?d|passphrase|credentials?|webhook(_?url)?|(api|private|access|data)[_-]?key|authorization)$/i;
+  /token|secret|passw(or)?[dt]|passphrase|pwd|kennwort|credential|webhook|authorization|bearer|cookie|(api|private|access|data|signing|encryption|licen[cs]e|ssh)[\s._-]*key/i;
 const REPLACED = /_replaced$/;
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d.*(Z|[+-]\d\d:?\d\d)$/;
 

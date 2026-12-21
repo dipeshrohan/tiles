@@ -2892,7 +2892,7 @@ export function createFakeApi({
         entity_id,
         before,
         after,
-        request_id: null,
+        request_id: 'req-audit-1',
       });
       return auditId;
     },

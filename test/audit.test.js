@@ -119,6 +119,18 @@ test('a secret shows as set or changed, never with its value, whatever was store
     'clientSecret',
     'credentials',
     'private_key',
+    // Named with more after the secret's word, or as people name a property.
+    'token_hash',
+    'tokens',
+    'apiTokenV2',
+    'password_old',
+    'webhook_url_sealed',
+    'api_key_id',
+    'API key',
+    'Passwort',
+    'Kennwort HMI',
+    'authorization_header',
+    'secrets',
   ];
   for (const key of keys) {
     const out = [

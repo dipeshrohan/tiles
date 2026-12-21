@@ -2658,6 +2658,7 @@ test('an audit entry opens to its values before and after, by keyboard, and stay
   assert.equal(await open.evaluate((el) => el === document.activeElement), true);
   const text = (await detail.innerText()).replace(/\s+/g, ' ');
   assert.match(text, /unit Before °C After K expected maximum Before None After 480 Unchanged: tag: oven\.temp/);
+  assert.match(text, /Action signal\.update, record x1 · Request ID req-audit-1/);
 
   // Sorted, it is still open under its row; a click anywhere in the row closes it.
   await page.click('#audit [data-sort="what"]');
@@ -2677,7 +2678,7 @@ test('an audit entry opens to its values before and after, by keyboard, and stay
   assert.ok(rows.some((r) => r.includes('webhook address: Set, value not shown → Changed, value not shown')));
   assert.equal(await page.locator('#audit [data-table-col="changes"]').count(), 0);
 
-  // On a phone the changes fit the card, however wide the table.
+  // On a phone the table and the changes fit the card.
   await page.setViewportSize({ width: 390, height: 844 });
   await open.click();
   await detail.waitFor();
@@ -2687,7 +2688,7 @@ test('an audit entry opens to its values before and after, by keyboard, and stay
     const { left, right } = frame.getBoundingClientRect();
     return { inside: box.left >= left && box.right <= right, wide: frame.scrollWidth > frame.clientWidth };
   }, `changes-${id}`);
-  assert.deepEqual(fit, { inside: true, wide: true });
+  assert.deepEqual(fit, { inside: true, wide: false });
   assert.deepEqual(errors, []);
 });
 
