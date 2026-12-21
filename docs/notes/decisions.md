@@ -6,6 +6,12 @@ wrong entry the same day and say so.
 
 ## 2026-12-21
 
+- **T8.03's furnace heater, judged on 4 stops** (the die-casting year holds 4 heater failures on
+  Line 2, 4 of 4 warned, no false alarms; the rule needs 5). Chosen: _add an earlier year_ of
+  Line 2's history (October 2024 to September 2025, the same rates, seed fixed before the run),
+  all three models judged on both years, the rule and targets unchanged, "the year decides"
+  reworded to "the history decides" (the lead's recommendation). Turned down: accept "not
+  judged" and bind two models; wait for a pilot's real data.
 - **T4.08: where documents get their embeddings.** Chosen: _inside Tiles' own server_ (a small
   open-source model in the API; documents never leave the deployment; a new library and a
   database add-on; the lead's recommendation). Turned down: an outside AI service (text leaves to a
