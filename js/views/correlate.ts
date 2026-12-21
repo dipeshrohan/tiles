@@ -88,21 +88,25 @@ async function loadList(ctx: Context): Promise<void> {
   ctx.rerender();
 }
 
-let asking: string | null = null; // the table being read: once, however often the page is drawn meanwhile
+// The table being read: once, however often the page is drawn meanwhile. Only the latest read's answer
+// counts: one from before it may be out of date.
+let asking: { key: string } | null = null;
 async function loadDetail(ctx: Context, id: string): Promise<void> {
   const site = siteId(ctx);
-  if (!ctx.api || !site || asking === `${site}|${id}`) return;
-  const key = (asking = `${site}|${id}`);
+  const key = `${site}|${id}`;
+  if (!ctx.api || !site || asking?.key === key) return;
+  const mine = (asking = { key });
+  const counts = () => asking === mine && uiState(ctx).selected === id;
   try {
     const data = await ctx.api.datasets.get(site, id);
-    if (uiState(ctx).selected === id) detail = { id, data };
+    if (counts()) detail = { id, data };
   } catch (e) {
-    if (uiState(ctx).selected === id) {
+    if (counts()) {
       if (isGone(e)) uiState(ctx).selected = null;
       else detail = { id, data: null }; // not read: kept, to try again
     }
   } finally {
-    if (asking === key) asking = null;
+    if (asking === mine) asking = null;
   }
   ctx.rerender();
 }
@@ -393,7 +397,9 @@ const view: View = {
   query: {
     read(params, ctx) {
       const id = params.get('dataset');
-      if (id && id !== uiState(ctx).selected) select(ctx, id);
+      if (!id || id === uiState(ctx).selected) return;
+      select(ctx, id);
+      asking = null; // one begun before the link was followed doesn't answer it
     },
     write(ctx) {
       return { dataset: ctx.api ? uiState(ctx).selected : null };

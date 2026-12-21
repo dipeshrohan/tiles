@@ -2109,7 +2109,7 @@ test('the copilot and the correlation finder read a linked record once, and look
     await page.route(
       (url) => url.pathname.endsWith(ending),
       async (route) => {
-        if (!took) return route.continue();
+        if (!took) return route.fallback();
         const arrived = took;
         took = null;
         const response = await route.fetch();
@@ -2137,37 +2137,84 @@ test('the copilot and the correlation finder read a linked record once, and look
   assert.equal(reads(), 1);
 
   // A question answered while the conversation, as it was before, is still on its way: read again, so
-  // the answer shows.
+  // the answer shows, and stays when the older one arrives.
+  const LIST = '/copilot/conversations';
+  const settle = () => page.waitForTimeout(300);
   const before = await late(first.id);
   await go(`#/chat?conversation=${first.id}`);
   await before.taken;
+  const afterAnswer = await late(LIST);
   await page.fill('#composer [name=q]', 'How hot is it?');
   await page.press('#composer [name=q]', 'Enter');
-  await page.waitForSelector('#chat-log:has-text("Which press do you mean?") [data-rate]', { timeout: 5000 });
-
-  // Made since the list was read: not called gone while the list is read again, though the page is
-  // drawn meanwhile; and a second link followed meanwhile is looked up itself.
-  const third = await made('/copilot/conversations');
-  const list = await late('/copilot/conversations');
-  await go(`#/chat?conversation=${third.id}`);
-  await list.taken;
+  const answer = '#chat-log:has-text("Which press do you mean?") [data-rate]';
+  await page.waitForSelector(answer, { timeout: 5000 });
   before.deliver();
+  await settle();
+  assert.ok(await page.locator(answer).count(), 'the older reading replaced the answer');
+
+  // A link is judged only by a list asked for after it was followed. Here the list read after the
+  // answer, from before the conversation was made, arrives while the link's own is on its way, and
+  // the page is drawn meanwhile.
+  await afterAnswer.taken;
+  const waiting = async (id) => {
+    await settle();
+    assert.equal(await page.locator('.toast-item').count(), 0);
+    assert.equal((await place(page)).hash, `#/chat?conversation=${id}`);
+  };
+  const third = await made(LIST);
+  const thirds = await late(LIST);
+  await go(`#/chat?conversation=${third.id}`);
+  await thirds.taken;
+  afterAnswer.deliver();
+  await waiting(third.id);
   await redraw();
-  await page.waitForTimeout(300);
-  assert.equal(await page.locator('.toast-item').count(), 0);
-  assert.equal((await place(page)).hash, `#/chat?conversation=${third.id}`);
-  const fourth = await made('/copilot/conversations');
+  await waiting(third.id);
+  // A second link followed meanwhile is looked up itself; the first one's list, late, changes nothing.
+  const fourth = await made(LIST);
   await go(`#/chat?conversation=${fourth.id}`);
-  await opened(fourth.id); // while the first reading is still held
-  list.deliver();
-  // And one after another was found that way.
-  const fifth = await made('/copilot/conversations');
+  await opened(fourth.id);
+  thirds.deliver();
+  await settle();
+  await opened(fourth.id);
+  // Two links again, the first one's list first: it lacks the second, which isn't gone for that.
+  const fifth = await made(LIST);
+  const fifths = await late(LIST);
   await go(`#/chat?conversation=${fifth.id}`);
-  await opened(fifth.id);
-  const sixth = await made('/copilot/conversations');
+  await fifths.taken;
+  const sixth = await made(LIST);
+  const sixths = await late(LIST);
   await go(`#/chat?conversation=${sixth.id}`);
+  await sixths.taken;
+  fifths.deliver();
+  await waiting(sixth.id);
+  sixths.deliver();
   await opened(sixth.id);
-  assert.deepEqual(errors, []);
+
+  // A record not found by a reading from before its link was followed again: that one doesn't count.
+  const table = await made('/datasets', { name: 'Cutter', columns: [{ name: 'ng', kind: 'bool' }] });
+  for (const [route, param, id, shown] of [
+    ['chat', 'conversation', second.id, '#chat-log:has-text("Ask about your plant")'],
+    ['correlate', 'dataset', table.id, '[data-analysis]'],
+  ]) {
+    await go(`#/${route}`);
+    await placed(page, `#/${route}`, route === 'chat' ? 'Home › Copilot' : 'Home › Correlation finder');
+    fake.failNext('GET', new RegExp(`${id}$`), 404, 'Not found');
+    const old = await late(id);
+    await go(`#/${route}?${param}=${id}`);
+    await old.taken;
+    await go(`#/${route}`);
+    await page.waitForFunction((h) => location.hash === h, `#/${route}`);
+    await go(`#/${route}?${param}=${id}`);
+    await page.waitForSelector(shown);
+    old.deliver();
+    await settle();
+    assert.equal((await place(page)).hash, `#/${route}?${param}=${id}`);
+    assert.ok(await page.locator(shown).count());
+  }
+  assert.deepEqual(
+    errors.filter((e) => !/404/.test(e)),
+    [],
+  );
 
   // Tables that aren't there (404), one of them followed twice, and an address that is no id (422):
   // each is asked for, and let go.

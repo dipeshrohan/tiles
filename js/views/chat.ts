@@ -56,7 +56,9 @@ let remote: {
   enabled: boolean;
   failed?: boolean; // the status couldn't be read (offline, an error): not the same as "not set up"
   conversations: CopilotConversation[] | null;
+  read: number; // which reading this is, counted as they start (0: none answered yet)
 } | null = null;
+let reads = 0; // readings started so far
 let thread: { key: string; exchanges: Exchange[]; failed?: boolean } | null = null;
 let live: { key: string; question: string; answer: Answer } | null = null;
 let busy = false;
@@ -71,10 +73,10 @@ let rating: { key: string; comment: string } | null = null; // a thumbs-down com
 // An answer that failed (the error isn't stored), shown after the conversation reloads.
 let failure: { key: string; question: string; error: string } | null = null;
 // The conversation open in the tab's last load (U3.05) is opened again only once the list says it is
-// still there: one deleted meanwhile (here or elsewhere) is let go rather than asked for.
-let keptChecked = false;
-// The list one wasn't in: read again before saying so, as it may have been made since, in another tab.
-let lacking: CopilotConversation[] | null = null;
+// still there: one deleted meanwhile (here or elsewhere) is let go rather than asked for. So is one a
+// link names. Only a reading started after that may say it is gone, as it may have been made since the
+// one before, in another tab: this is how many had started by then (null: nothing left to look up).
+let sought: number | null = 0;
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
 const threadKey = (ctx: Context): string => `${siteId(ctx)}|${uiState(ctx).conversation}`;
@@ -95,34 +97,40 @@ async function loadRemote(ctx: Context): Promise<void> {
   if (!ctx.api || !site) return;
   // Checking again on the same site keeps what is shown meanwhile: a re-render (a click) must not
   // drop the page to the built-in skills until the answer comes.
-  if (remote?.site !== site) remote = { site, configured: null, enabled: false, conversations: null };
+  if (remote?.site !== site) remote = { site, configured: null, enabled: false, conversations: null, read: 0 };
+  const read = ++reads;
+  // Answers can come in another order than asked: an earlier reading never replaces a later one.
+  const latest = () => remote?.site === site && read > remote.read;
   try {
     const { configured, enabled } = await ctx.api.copilot.status(site);
     const conversations = configured && enabled ? await ctx.api.copilot.conversations(site) : [];
-    if (remote?.site === site) remote = { site, configured, enabled, conversations };
+    if (latest()) remote = { site, configured, enabled, conversations, read };
   } catch {
-    if (remote?.site === site) remote = { site, configured: false, enabled: false, failed: true, conversations: [] };
+    if (latest()) remote = { site, configured: false, enabled: false, failed: true, conversations: [], read };
   }
   ctx.rerender();
 }
 
-let asking: string | null = null; // the conversation being read: once, however often the page is drawn meanwhile
+// The conversation being read: once, however often the page is drawn meanwhile. Only the latest read's
+// answer counts: one from before it may be out of date.
+let asking: { key: string } | null = null;
 async function loadThread(ctx: Context, id: string): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
   const key = `${site}|${id}`;
-  if (asking === key) return;
-  asking = key;
+  if (asking?.key === key) return;
+  const mine = (asking = { key });
+  const counts = () => asking === mine && threadKey(ctx) === key;
   try {
     const got = await ctx.api.copilot.get(site, id);
-    if (threadKey(ctx) === key) thread = { key, exchanges: exchanges(got.history) };
+    if (counts()) thread = { key, exchanges: exchanges(got.history) };
   } catch (e) {
-    if (threadKey(ctx) === key) {
+    if (counts()) {
       if (isGone(e)) uiState(ctx).conversation = null;
       thread = isGone(e) ? null : { key, exchanges: [], failed: true };
     }
   } finally {
-    if (asking === key) asking = null;
+    if (asking === mine) asking = null;
   }
   ctx.rerender();
 }
@@ -357,24 +365,19 @@ async function rateNow(
 function remoteBind(root: HTMLElement, ctx: Context): void {
   const ui = uiState(ctx);
   const site = siteId(ctx);
-  if (!keptChecked && ui.conversation) {
-    const listed = remote?.site === site ? remote.conversations : null;
-    if (listed) {
-      keptChecked = listed.some((c) => c.id === ui.conversation);
-      if (!keptChecked && !lacking) {
-        lacking = listed;
-        void loadRemote(ctx);
-      } else if (!keptChecked && listed !== lacking) {
-        lacking = null;
-        ui.conversation = null;
-        ctx.toast(t('chat.linkGone'), { type: 'info', duration: 8000 });
-        ctx.rerender();
-        return;
-      }
-    }
-  } else keptChecked = true;
-  if (keptChecked) lacking = null;
-  if (keptChecked && ui.conversation && thread?.key !== threadKey(ctx) && !live) void loadThread(ctx, ui.conversation);
+  if (!ui.conversation) sought = null;
+  if (sought !== null && remote?.site === site && remote.conversations) {
+    if (remote.conversations.some((c) => c.id === ui.conversation)) sought = null;
+    else if (remote.read > sought) {
+      sought = null;
+      ui.conversation = null;
+      ctx.toast(t('chat.linkGone'), { type: 'info', duration: 8000 });
+      ctx.rerender();
+      return;
+    } else if (reads === sought) void loadRemote(ctx); // else one started since is on its way
+  }
+  if (sought === null && ui.conversation && thread?.key !== threadKey(ctx) && !live)
+    void loadThread(ctx, ui.conversation);
   const logEl = root.querySelector<HTMLElement>('#chat-log');
   if (logEl) toEnd(logEl);
   root.querySelector<HTMLInputElement>('#composer [name=q]')?.addEventListener(
@@ -542,8 +545,8 @@ const view: View = {
       const ui = uiState(ctx);
       if (!id || id === ui.conversation) return;
       ui.conversation = id;
-      keptChecked = false;
-      lacking = null;
+      sought = reads;
+      asking = null; // one begun before the link was followed doesn't answer it
     },
     write(ctx) {
       return { conversation: ctx.api ? uiState(ctx).conversation : null };
