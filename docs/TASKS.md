@@ -173,7 +173,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 
 ### Operations
 - [x] `T5.13` [#87](https://github.com/dipeshrohan/tiles/issues/87) **Monitoring:** OpenTelemetry traces, metrics and dashboards; alerts for ingest lag and job failures · BE · 3d
-- [ ] `T5.14` [#88](https://github.com/dipeshrohan/tiles/issues/88) ★ **Backups and a restore drill** (point-in-time recovery for Postgres) · BE · 1.5d · Unticked 2026-12-20: restore is timed only on a toy database (8,000 readings), the runbook's 1 hour for a year of data was never measured, its drill log is empty and the pgBackRest path was never run, see audits/ticked-check-2026-12/2.md
+- [x] `T5.14` [#88](https://github.com/dipeshrohan/tiles/issues/88) ★ **Backups and a restore drill** (point-in-time recovery for Postgres) · BE · 1.5d
   *Done when:* restoring into a fresh environment is documented and timed.
 - [x] `T5.15` [#89](https://github.com/dipeshrohan/tiles/issues/89) ★ **Load test:** 10k signals at 1 Hz, 50 concurrent users; fix bottlenecks · BE · 3d · T2.06
   *Done when:* p95 API latency < 500 ms and ingest lag < 10 s under load.

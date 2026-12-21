@@ -42,7 +42,7 @@ Behind a TLS-intercepting proxy (some corporate networks and sandboxes), the ima
 
 Add a line to the top section of `CHANGELOG.md` (the next version, marked Unreleased) for any change people will notice, and keep migrations reversible; see [releasing](docs/releasing.md).
 
-CI runs lint and typecheck, unit tests on Node 22 and 24, the browser tests, the API and edge agent checks (ruff, strict mypy, pytest; the API's against a TimescaleDB service), a point-in-time restore drill (`deploy/backup/pitr-drill.sh`), a full `docker compose up` smoke test, which also registers an edge agent and runs its container against the API, and the Helm chart (lint, kubeconform, then an install, a job run and an upgrade on a kind cluster; see `deploy/helm/tiles/README.md`), on every pull request. All must pass before merging.
+CI runs lint and typecheck, unit tests on Node 22 and 24, the browser tests, the API and edge agent checks (ruff, strict mypy, pytest; the API's against a TimescaleDB service), a point-in-time restore drill (`deploy/backup/pitr-drill.sh`, with `pg_basebackup` and with pgBackRest), a full `docker compose up` smoke test, which also registers an edge agent and runs its container against the API, and the Helm chart (lint, kubeconform, then an install, a job run and an upgrade on a kind cluster; see `deploy/helm/tiles/README.md`), on every pull request. All must pass before merging.
 
 ### Security scanning (T5.08)
 

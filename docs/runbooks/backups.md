@@ -18,7 +18,7 @@ Edge agents need no backup. Their buffer only holds readings the API hasn't acce
 | | Target | How |
 |---|---|---|
 | Recovery point (data lost at most) | 5 minutes | WAL is archived every 5 minutes at the latest (`archive_timeout = 300`), or continuously with streaming archiving |
-| Recovery time | 1 hour for a site's first year of data | Measured by the drill: note the restore time each month |
+| Recovery time | 1 hour for a site's first year of data | [Measured](#measured-a-sites-first-year): 7.4 seconds with pgBackRest for a plant of 111 tags (15.7 million readings, a 996 MB database), without the download from object storage. A bigger site's isn't measured: note its restore time each month |
 | Retention | 35 days of point-in-time recovery, plus 12 monthly full backups (each restorable to when it was taken) | The first covers a mistake found weeks later; the second, one found months later, and the audit trail's needs |
 
 Backups are encrypted (see [secrets and encryption](secrets-and-encryption.md)), kept in another region or site than the database, and readable only by the backup role.
@@ -90,6 +90,8 @@ archive_command = 'pgbackrest --stanza=tiles archive-push %p'
 archive_timeout = 300
 ```
 
+pgBackRest connects to the database as `postgres`. If your server's superuser has another name (the TimescaleDB image names it after `POSTGRES_USER`), add `pg1-user=<name>` under `[tiles]`.
+
 1. **Set up:** `pgbackrest --stanza=tiles stanza-create`, then `pgbackrest --stanza=tiles check`.
 2. **Schedule (cron):**
    - a full backup weekly (`backup --repo=1 --type=full`);
@@ -110,11 +112,14 @@ When something was lost (a mistaken bulk delete, a bad import, a failed migratio
    pgbackrest --stanza=tiles --type=time --target="2026-10-09 14:51:37+00" \
      --target-action=promote --pg1-path=/var/lib/postgresql/restore restore
    ```
-   Then start PostgreSQL on it and wait until `SELECT pg_is_in_recovery()` returns `false`.
+   Before you start PostgreSQL on it, set `pg1-path` in `pgbackrest.conf` to the new directory. Otherwise the restored server can't archive its WAL, and nothing after the restore is backed up.
+
+   Then start PostgreSQL and wait until `SELECT pg_is_in_recovery()` returns `false`.
 4. **Check it** before pointing Tiles at it:
    - `tiles-migrate current` shows the expected revision;
    - the data from before the target is there (a site's latest readings, the last ontology commit);
-   - the mistake is not.
+   - the mistake is not;
+   - `pgbackrest --stanza=tiles check` passes: the restored server archives its WAL. Then take a full backup.
 5. **Point Tiles at it.** Update `tiles_database_url` in the secrets, then bring the API and jobs back:
    - with the Helm chart, change `secrets.revision` in the same `helm upgrade`;
    - the API's start runs `tiles-migrate upgrade`, which does nothing when the database is already at head.
@@ -130,17 +135,49 @@ To copy a database to another server rather than restore it, use `pg_dump` and `
 
 ## The drill
 
-`deploy/backup/pitr-drill.sh` runs a full point-in-time recovery on Docker in under a minute:
+`deploy/backup/pitr-drill.sh` runs a full point-in-time recovery on Docker:
 
 1. A TimescaleDB server archives its WAL, and gets Tiles' schema and the demo site.
-2. Readings are written, a base backup is taken, and more readings are written.
+2. Readings are written, a full backup is taken, and more readings are written.
 3. A mistake deletes every reading, and the server is lost.
 4. A new server restores the backup and replays the archive to just before the mistake.
-5. The drill checks that every reading is back, that recovery stopped at the target, that the schema is at head with the API's role, and that the API reaches the server.
+5. The drill checks that:
+   - every table is back exactly as it was, the readings and all others: its count of rows and a digest of them;
+   - recovery stopped at the target;
+   - with pgBackRest, the restored server archives its own WAL;
+   - the schema is at head, and the API's role reads the whole site.
 
-CI runs it on every pull request (the **Restore drill** job), so a change to the schema or the image that breaks recovery is caught.
+It has two options:
 
-**Every month**, also restore the real backups into a scratch server:
+| Option | Values |
+|---|---|
+| `--tool` | `basebackup` (the default): PostgreSQL's own `pg_basebackup` and a WAL archive. `pgbackrest`: the configuration, PostgreSQL settings and restore command **of this page**, read from it, with both repositories on local volumes instead of object storage |
+| `--scale` | `small` (the default): 8,000 readings, about 20 seconds. `year`: the die-casting sample plant's year, about 7 minutes, nearly all of it loading, plus 3 to simulate the plant's files (`--plant <folder>` reuses files made before with `tiles-sample-plant generate die-casting --all --out <folder>`). It needs about 15 GB of free disk |
+
+CI runs the small drill with both tools on every pull request (the **Restore drill** job), so a change to the schema, the image or this page's commands that breaks recovery is caught. The year's drill is a workflow run by hand (**Restore drill, a year of data**).
+
+### Measured: a site's first year
+
+| Tool | Full backup | WAL replayed | Files restored | Start and replay | Restore time |
+|---|---:|---:|---:|---:|---:|
+| pgBackRest | 8.3 s | up to 45 MB | 6.0 s | 1.4 s | **7.4 s** |
+| `pg_basebackup` | 1.9 s | up to 140 MB | 2.0 s | 1.3 s | **3.4 s** |
+
+Measured on 2026-12-21 on a cloud machine with 4 cores (Xeon, 2.3 GHz) and 15 GB of memory, with `timescale/timescaledb:2.30.2-pg17` and pgBackRest 2.57.0. pgBackRest also decrypts and decompresses, with one process (its `process-max` default).
+
+**What was restored:** the die-casting sample plant's year, a made-up plant. That is 111 tags and 15,658,279 readings (15,602,204 from the historian and the shot curves, 56,075 stops and scrapped parts), with its plant model, planned stops, documents and 845,525 batch-table rows. Readings older than 7 days are compressed, as Tiles' policy leaves them. Signals that Tiles' own models would derive aren't included.
+
+**How:** the full backup was a week old. With `pg_basebackup`, that week's WAL was replayed; with pgBackRest, a day's after the differential backup. Before the restore the machine's file cache was emptied, and the restored files were flushed to disk.
+
+**What the time leaves out:**
+
+- **The download.** The backup was on the same machine's disk. From object storage, add the time to fetch the repository's size over your link.
+- **The people.** Finding the target time, stopping the writers, checking, and pointing Tiles at the new server come on top.
+- **Bigger sites.** The time holds for this size only. Restore time grows with the database: at the [load test's](../load-test.md) rate (10,000 readings a second), a year is about 3 TB, which has **not** been measured. Time such a site's own restore in the monthly drill before you rely on the 1-hour target.
+
+### Every month
+
+Also restore the real backups into a scratch server:
 
 1. Run steps 3 and 4 of [Restoring to a point in time](#restoring-to-a-point-in-time) with pgBackRest, or with your service's restore.
 2. Use a target time of yesterday.
@@ -148,4 +185,5 @@ CI runs it on every pull request (the **Restore drill** job), so a change to the
 
 | Date (UTC) | Backup | Restore time | Checked |
 |---|---|---|---|
-| | | | |
+| 2026-12-21 | pgBackRest, the drill's year (simulated plant, 996 MB) | 7.4 s | By the drill: every reading (count and digest), the other tables' row counts |
+| 2026-12-21 | `pg_basebackup`, the drill's year (simulated plant, 999 MB) | 3.4 s | By the drill: every table, the readings included (count and digest) |
