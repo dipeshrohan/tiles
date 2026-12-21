@@ -4411,6 +4411,27 @@ test('the notification centre: a review asked of me reaches my bell within a min
   assert.deepEqual(errors, []);
 });
 
+test('with the API the bell keeps its place while the site loads (U2.04)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const sites = fake.holdNext('GET', /^\/sites$/);
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/`);
+  await sites.arrived;
+  // Its place is kept, unseen and out of the tab order: the search box beside it doesn't move.
+  const bell = page.locator('#inbox-open');
+  await page.waitForSelector('#inbox-open.waiting:not([hidden])', { state: 'attached' });
+  assert.equal(await bell.evaluate((b) => getComputedStyle(b).visibility), 'hidden');
+  const search = await page.locator('#palette-open').boundingBox();
+  sites.release();
+  await page.waitForSelector('#inbox-open:not(.waiting)');
+  assert.ok(await bell.isVisible());
+  assert.deepEqual(await page.locator('#palette-open').boundingBox(), search);
+  assert.deepEqual(errors, []);
+});
+
 test('the bell stays away in local mode', async (t) => {
   const { page, errors } = await openPage();
   t.after(() => page.close());
@@ -8072,7 +8093,7 @@ test('with the API at 320 px, a long page name in the top bar takes a third line
   t.after(() => page.close());
   // Five controls in the bar (the bell with the API) leave the name the least room.
   await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/preferences`);
-  await page.waitForSelector('#inbox-open:not([hidden])');
+  await page.waitForSelector('#inbox-open:not([hidden]):not(.waiting)');
   const here = await page.locator('#crumbs b[aria-current=page]').evaluate((b) => ({
     cut: b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight + 1,
     inBar: b.getBoundingClientRect().bottom <= document.querySelector('.topbar').getBoundingClientRect().bottom,
@@ -8089,7 +8110,7 @@ test("on a phone with the API, the theme is switched in the menu and the page's 
   const { page, errors } = await openPage({ viewport: { width: 320, height: 700 } });
   t.after(() => page.close());
   await page.goto(`${httpBase}?lang=de&api=${encodeURIComponent(apiUrl)}#/reviews`);
-  await page.waitForSelector('#inbox-open:not([hidden])');
+  await page.waitForSelector('#inbox-open:not([hidden]):not(.waiting)');
   await page.waitForSelector('.card:has([data-reset]), #view h1');
   // No theme button in the top bar.
   assert.equal(await page.locator('.topbar #theme').isVisible(), false, 'the theme button is still in the top bar');
@@ -8114,7 +8135,7 @@ test("on a phone with the API, the theme is switched in the menu and the page's 
   assert.ok(await page.locator('#sidebar.open').isVisible(), 'the menu closed');
   await waitFor(() => fake.userPreferences.get('demo@example.com')?.preferences.theme === 'dark', 10_000);
   await page.reload();
-  await page.waitForSelector('#inbox-open:not([hidden])');
+  await page.waitForSelector('#inbox-open:not([hidden]):not(.waiting)');
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
   assert.equal(await page.getAttribute('#theme-menu', 'aria-pressed'), 'true');
   assert.deepEqual(errors, []);

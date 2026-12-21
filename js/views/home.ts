@@ -233,7 +233,8 @@ function cardHtml(ctx: Context, id: CardId, at: number, count: number, editing: 
   const failed = def.needs.some((n) => slot(ctx, n).failed);
   const body = failed
     ? loadFailed(def.title, 3)
-    : (cardBody(ctx, id, now) ?? skeleton.list(3, t('home.loadingCard', { card: def.title.toLowerCase() })));
+    : // As many rows as a card shows (U2.04): a full card arrives without moving the row below it.
+      (cardBody(ctx, id, now) ?? skeleton.list(MAX_ROWS, t('home.loadingCard', { card: def.title.toLowerCase() })));
   const [href, page] = CARD_LINKS[id];
   const controls = editing
     ? `<div class="home-card-edit row gap-1 wrap">
@@ -251,26 +252,26 @@ function cardHtml(ctx: Context, id: CardId, at: number, count: number, editing: 
 
 function roleHome(ctx: Context): string {
   const site = ctx.ontology.site;
+  // The head as it will be, its lead's lines and Customise kept while the site loads (U2.04).
+  const headOf = (lead: string, actionsHtml = button(t('home.customise'), { disabled: true })): string =>
+    pageHead({ title: t('home.title'), leadHtml: `<span class="home-lead">${esc(lead)}</span>`, actionsHtml });
   const lead = t('home.leadShort');
-  if (ctx.ontology.status === 'loading' || !site)
-    return `${pageHead({ title: t('home.title'), lead })}${skeleton.card(t('home.loadingApi'))}`;
+  if (ctx.ontology.status === 'loading' || !site) return `${headOf(lead)}${skeleton.card(t('home.loadingApi'))}`;
   if (ctx.ontology.status !== 'ready')
-    return `${pageHead({ title: t('home.title'), lead })}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+    return `${headOf(lead, '')}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
   const role = homeRole(ctx.workRole, ctx.ontology.role);
   const { cards: kept, loaded } = homeLayout(ctx);
   // Your cards are asked for first: until they come, nothing is fetched for the wrong ones.
-  if (!loaded)
-    return `${pageHead({ title: t('home.title'), lead })}<div class="home-cards">${skeleton.card(t('home.loadingHome'))}${skeleton.card()}</div>`;
+  if (!loaded) return `${headOf(lead)}<div class="home-cards">${skeleton.card(t('home.loadingHome'))}</div>`;
   const cards = kept ?? [...ROLE_CARDS[role]];
   const editing = uiState(ctx).editing;
   const now = Date.now();
-  const head = pageHead({
-    title: t('home.title'),
-    lead: t('home.lead', { site: site.name, kept: kept ? 'yes' : 'no', role: ROLE_LABELS[role] }),
-    actionsHtml: editing
+  const head = headOf(
+    t('home.lead', { site: site.name, kept: kept ? 'yes' : 'no', role: ROLE_LABELS[role] }),
+    editing
       ? button(t('home.done'), { variant: 'primary', attrs: { 'data-home-done': true } })
       : button(t('home.customise'), { attrs: { 'data-home-edit': true } }),
-  });
+  );
   const absent = CARDS.filter((c) => !cards.includes(c.id));
   const edit = editing
     ? `<div class="card home-edit stack gap-2">
@@ -292,8 +293,14 @@ function roleHome(ctx: Context): string {
         <p class="small soft">${kept ? `${button(t('home.useCards', { role: ROLE_LABELS[role] }), { size: 'sm', variant: 'ghost', attrs: { 'data-home-reset': true } })}` : esc(t('home.theseCards', { role: ROLE_LABELS[role] }))}</p>
       </div>`
     : '';
+  // Cards in order, each once those before it are in (U2.04): the one still loading is the last
+  // drawn, so nothing under it moves when it arrives. Customising shows them all.
+  const waiting = cards.findIndex(
+    (id) => cardBody(ctx, id, now) === null && !cardOf(id)!.needs.some((n) => slot(ctx, n).failed),
+  );
+  const shown = editing || waiting < 0 ? cards : cards.slice(0, waiting + 1);
   const grid = cards.length
-    ? `<div class="home-cards">${cards.map((id, i) => cardHtml(ctx, id, i, cards.length, editing, now)).join('')}</div>`
+    ? `<div class="home-cards">${shown.map((id, i) => cardHtml(ctx, id, i, cards.length, editing, now)).join('')}</div>`
     : `<div class="card">${nothing(t('home.noCards'), t('home.noCardsBody'))}</div>`;
   return `${head}${edit}${grid}`;
 }

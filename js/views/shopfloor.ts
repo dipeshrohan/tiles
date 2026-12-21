@@ -253,7 +253,7 @@ const view: View = {
     const site = ctx.ontology.site?.name ?? (ctx.api ? '' : t('shopfloor.demoPlant'));
     const fullLabel = t(ui.full ? 'shopfloor.showNav' : 'shopfloor.fullView');
     const head = (status: string) => `<div class="floor-head">
-        <div><div class="eyebrow">${esc(t('shopfloor.eyebrow', { site }))}</div>${status}</div>
+        <div class="floor-status"><div class="eyebrow">${esc(t('shopfloor.eyebrow', { site }))}</div>${status}</div>
         <div class="floor-tools">
           ${ctx.api ? `<button class="btn floor-btn" data-floor-refresh>${esc(t('shopfloor.refresh'))}</button>` : ''}
           ${systemContrast() ? '' : `<button class="btn floor-btn" data-floor-contrast aria-pressed="${contrast()}">${esc(t('shopfloor.contrast'))}</button>`}
@@ -277,9 +277,7 @@ const view: View = {
       ? `<div class="small ${fresh.tone ? 'floor-stale' : 'soft'}" data-floor-updated>${esc(fresh.text)}</div>${alert}`
       : ctx.api
         ? alert
-        : ctx.api
-          ? ''
-          : `<div class="small soft">${esc(t('shopfloor.demoData'))}</div>`;
+        : `<div class="small soft">${esc(t('shopfloor.demoData'))}</div>`;
     shownHeadline = { site: siteId(ctx), text };
     const status = `<h1 class="floor-headline ${tone}" tabindex="-1">${esc(text)}</h1>${updated}`;
     const open = list.filter((i) => i.state !== 'ok');

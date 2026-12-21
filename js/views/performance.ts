@@ -377,15 +377,19 @@ const view: View = {
     });
     if (!ctx.api) return `${head}<div class="card">${needsApi(t('performance.needsApi'))}</div>`;
     const o = ctx.ontology;
-    if (o.status === 'loading') return `${head}<div class="card">${skeleton.card(t('performance.loading'))}</div>`;
+    const u = uiState(ctx);
+    // While the site or the report loads: the form, the figures and the detectors' table in the
+    // places they will take (U2.04).
+    const waiting = (label: string): string =>
+      `${skeleton.cards(4, 'grid g4', 'card kpi', label)}<div class="card stack gap-2_5"><h2>${esc(t('performance.byDetector'))}</h2>${skeleton.table(6, 7, label)}</div>`;
+    if (o.status === 'loading')
+      return `${head}${controls(u)}<div class="stack gap-4 mt-4">${waiting(t('performance.loading'))}</div>`;
     if (o.status !== 'ready')
       return `${head}${apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
-    const u = uiState(ctx);
     const key = keyFor(ctx);
     let body: string;
     if (fetched?.key === `${key}|failed`) body = card(loadFailed(t('performance.report'), 2));
-    else if (fetched?.key !== key || !fetched.report)
-      body = `<div class="card">${skeleton.table(4, 6, t('performance.loadingReport'))}</div>`;
+    else if (fetched?.key !== key || !fetched.report) body = waiting(t('performance.loadingReport'));
     else {
       const r = fetched.report;
       const tiles = kpis(r.totals)

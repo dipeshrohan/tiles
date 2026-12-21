@@ -1714,6 +1714,7 @@ tr.selected td {
   padding: var(--space-5);
 }
 .loading-card,
+.loading-cards,
 .loading-chart,
 .loading-list,
 .loading-table {
@@ -1763,7 +1764,39 @@ tr.selected td {
   height: var(--h, 240px);
   border-radius: var(--radius-md);
 }
-.skeleton {
+/* The Design studio's projects, narrower: the project on a line of its own, so a long name arriving
+   doesn't push the new-project form down (U2.04). */
+@media (max-width: 959px) {
+  [data-projects] > .row:first-child {
+    flex-basis: 100%;
+  }
+}
+/* Import data for a viewer: the note takes the file field's height (U2.04). */
+.import-slot {
+  min-height: 2.8rem;
+}
+/* Key figures loading (U2.04): each the height of the card that replaces it, a line shimmering. */
+/* The Ontology builder loading: its canvas's place under the bar. */
+.source-bar + .loading-chart {
+  margin-top: var(--space-4);
+}
+.loading-cards .kpi {
+  height: 9rem;
+}
+@media (min-width: 640px) and (max-width: 959px) {
+  .loading-cards .kpi {
+    height: 7.875rem; /* two to a row: the labels on one line */
+  }
+}
+/* With the API, where it says your preferences are kept: two lines on a phone while it asks (U2.04). */
+@media (max-width: 639px) {
+  .kept-api {
+    min-height: 2lh;
+  }
+}
+.skeleton,
+.loading-cards .card::before {
+  content: '';
   display: block;
   width: var(--w, 100%);
   height: 12px;
@@ -1878,6 +1911,16 @@ tr.selected td {
 }
 
 /* ---- chat ---- */
+/* With the API: what the copilot service said, its two lines kept while it is asked (U2.04). */
+.chat-note {
+  min-height: calc(2lh + var(--space-2));
+  font-size: var(--text-sm);
+}
+@media (max-width: 639px) {
+  .chat-note {
+    min-height: calc(4lh + var(--space-2));
+  }
+}
 .chat {
   display: grid;
   grid-template-rows: 1fr auto;
@@ -2793,6 +2836,10 @@ kbd {
 #inbox-open {
   position: relative;
 }
+/* With the API, before the site is known: its place kept, nothing shown (U2.04). */
+#inbox-open.waiting {
+  visibility: hidden;
+}
 .bell-count {
   position: absolute;
   top: var(--space-0_5);
@@ -2970,6 +3017,18 @@ svg[data-chart]:focus-visible {
   box-shadow: var(--shadow-2);
 }
 /* The filter bar and saved views (U5.06). */
+/* Under a page's filters, always a row of its own: its count arriving never moves it (U2.04). */
+.source-bar > .filter-bar {
+  flex-basis: 100%;
+}
+/* The count's place kept while it is worked out (U2.04). */
+.filter-count {
+  min-width: 7em;
+}
+/* A control a role doesn't have, its place kept unseen so the rest doesn't reflow (U2.04). */
+.keep-place {
+  visibility: hidden;
+}
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -3071,6 +3130,15 @@ svg[data-chart]:focus-visible {
 }
 .table-frame table {
   table-layout: auto;
+}
+/* The signal catalogue loading: its rows outrun the table's frame, so the frame's whole height and
+   the tools above it are kept, framed like the table (U2.04). */
+[data-signal-results] > .loading-table {
+  height: calc(min(70vh, 720px) + 2.75rem);
+  overflow: hidden;
+  padding: 2.75rem var(--space-3) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 /* Once someone sets a column's width, the widths are what they set (narrower than the content too). */
 .table-frame table.sized {
@@ -3213,6 +3281,20 @@ th .col-resize:focus-visible {
 
 /* Home by role (U5.01): cards that each answer "what needs me now?", side by side as space allows
    (filling an ultrawide screen), with their figure and a short list. */
+/* Home's lead: the lines the site's name and your cards take, kept while they load (U2.04). */
+.home-lead {
+  display: block;
+  min-height: 2lh;
+}
+@media (max-width: 639px) {
+  .home-lead {
+    min-height: 3lh;
+  }
+  /* Customise under the lead from the start, however short the lead is while it loads. */
+  .page-head > :first-child:has(.home-lead) {
+    flex-basis: 100%;
+  }
+}
 .home-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -3810,13 +3892,25 @@ th .col-resize:focus-visible {
 .floor {
   font-size: var(--text-lg);
 }
+/* Too narrow for both on one line (a phone), the tools go above the headline, not under it: however
+   many lines the headline wraps to, in whatever font, it never pushes them (U2.04). With the lines
+   reversed, flex-end is their top. */
 .floor-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
   margin-bottom: var(--space-5);
+}
+/* The headline wraps in its own column: however long it is, the tools stay where they were drawn
+   while the page loaded (U2.04). */
+.floor-status {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.floor-tools {
+  flex: 0 1 auto;
 }
 .floor-headline {
   font-size: clamp(var(--text-2xl), 3.2vw, var(--text-5xl));

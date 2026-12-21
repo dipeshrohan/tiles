@@ -89,6 +89,11 @@ export const skeleton = {
       }`,
     );
   },
+  // Cards in a grid (key figures), each as tall as the card that replaces it (the stylesheet's
+  // .loading-cards).
+  cards(count: number, grid: string, card: string, label = t('ui.loading')): string {
+    return `<div class="loading loading-cards"><span class="sr-only">${esc(label)}</span><div class="${grid}" aria-hidden="true" aria-busy="true">${`<div class="${card}"></div>`.repeat(count)}</div></div>`;
+  },
   // A chart: a box the chart's height.
   chart(label = t('ui.loadingChart'), height = 240): string {
     return loading(label, 'chart', `<span class="skeleton skeleton-chart" style="--h:${height}px"></span>`);

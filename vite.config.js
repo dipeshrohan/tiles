@@ -4,6 +4,21 @@ import { messagesPlugin } from './scripts/messages.js';
 
 const outDir = process.env.TILES_OUT_DIR ?? 'js';
 
+// The indentation between tags in the app's HTML templates, collapsed to one space at build time:
+// the page renders the same (a run of white space between tags is one space), and the budgeted
+// bundle is about 0.7 kB smaller gzipped (U2.04). Not the style guide's code samples, whose
+// indentation is shown; build only, so tests read the sources as written.
+export function htmlSpacePlugin() {
+  return {
+    name: 'tiles-html-space',
+    apply: 'build',
+    transform(code, id) {
+      if (!/[\\/]js[\\/].*\.ts$/.test(id) || /styleguide\.ts$/.test(id)) return null;
+      return { code: code.replace(/>\n[ \t]+</g, '> <'), map: null };
+    },
+  };
+}
+
 // Builds the app into one classic (non-module) script, js/tiles.bundle.js.
 // index.html loads it with a plain <script>, so the app also works when the
 // file is opened straight from disk (file://), where browsers block module
@@ -11,7 +26,7 @@ const outDir = process.env.TILES_OUT_DIR ?? 'js';
 export default defineConfig({
   // The user guide, as each page's help (U4.04): js/help-data.js, beside the bundle; and the message
   // catalogues (U6.01): js/messages-<code>.js.
-  plugins: [helpPlugin(outDir), messagesPlugin(outDir)],
+  plugins: [helpPlugin(outDir), messagesPlugin(outDir), htmlSpacePlugin()],
   build: {
     outDir,
     emptyOutDir: false,

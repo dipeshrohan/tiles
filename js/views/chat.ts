@@ -435,7 +435,7 @@ function localRender(ctx: Context, note = ''): string {
         title: t('chat.emptyTitle'),
         body: t('chat.emptyLocal'),
       });
-  return `${note}
+  return `${ctx.api ? `<div class="chat-note">${note}</div>` : ''}
       <div class="chat">
         <div class="chat-log" id="chat-log">${messages}</div>
         <div>
@@ -515,9 +515,10 @@ const view: View = {
         : off?.why === 'unchecked'
           ? 'data-copilot-unchecked'
           : 'data-copilot-off';
+    // With the API the note's place is kept from the first frame (U2.04): checking, then what it found.
     const note = !key
-      ? checking && ctx.ontology.status === 'ready'
-        ? `<p class="small soft">${esc(t('chat.checking'))}</p>`
+      ? ctx.api
+        ? `<p class="small soft mb-2"${checking ? '' : ' hidden'}>${esc(t('chat.checking'))}</p>`
         : ''
       : key === 'serviceOff'
         ? `<p class="small soft mb-2" ${mark}>${esc(t('chat.serviceOff', { key: 'TILES_ANTHROPIC_API_KEY', model: 'TILES_COPILOT_MODEL' }))}</p>`

@@ -34,6 +34,7 @@ const uiState = (ctx: Context) =>
   ctx.ui<Ui>('correlate', { selected: null, outcome: '', ngText: '', variables: null, split: '' });
 
 let listing: { site: string; items: Dataset[] | null } | null = null;
+let formFor: string | null = null; // the site whose upload form is drawn
 let detail: { id: string; data: DatasetDetail } | null = null;
 let result: { key: string; data: CorrelationResult; split: boolean; source: InsightSource; dataset: string } | null =
   null;
@@ -104,9 +105,11 @@ function listCard(ctx: Context, ui: Ui): string {
   const removing = (id: string) =>
     isRemoving({ kind: 'dataset', api: ctx.api?.baseUrl ?? '', site: siteId(ctx) ?? '', id });
   const items = listing?.items?.filter((d) => !removing(d.id));
+  // The form comes below the list once the list is known, and stays while it is read again (U2.04).
+  if (items) formFor = siteId(ctx);
   const rows =
     items === null || items === undefined
-      ? skeleton.list(1)
+      ? skeleton.list(3)
       : items
           .map(
             (d) => `<button class="review-row ${ui.selected === d.id ? 'sel' : ''}" data-dataset="${esc(d.id)}">
@@ -115,9 +118,14 @@ function listCard(ctx: Context, ui: Ui): string {
             </button>`,
           )
           .join('') ||
-        emptyState({ compact: true, title: t('correlate.empty.title'), body: t('correlate.empty.body') });
-  const form = canEdit
-    ? `<form class="stack gap-2 mt-3" id="dataset-form">
+        emptyState({
+          compact: true,
+          title: t('correlate.empty.title'),
+          body: canEdit ? t('correlate.empty.body') : undefined,
+        });
+  const form =
+    canEdit && formFor === siteId(ctx)
+      ? `<form class="stack gap-2 mt-3" id="dataset-form">
         <h3>${esc(t('correlate.upload.title'))}</h3>
         <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
         <label class="field">${esc(t('correlate.upload.file'))}<input type="file" name="file" accept=".csv,text/csv,text/plain"></label>
@@ -125,13 +133,14 @@ function listCard(ctx: Context, ui: Ui): string {
         <label class="field">${esc(t('correlate.upload.name'))}<input type="text" name="name" maxlength="200" value="${esc(chosen.name)}" placeholder="${esc(t('correlate.upload.namePlaceholder'))}"></label>
         <div><button class="btn primary" type="submit" ${busy ? 'disabled' : ''}>${esc(upload ? t('correlate.upload.progress', { done: fmt(upload.done, 0), total: fmt(upload.total, 0) }) : t('correlate.upload.submit'))}</button></div>
       </form>`
-    : '';
+      : '';
   return `<div class="card"><div class="review-list" data-dataset-list>${rows}</div>${form}</div>`;
 }
 
 function analysisCard(ctx: Context, ui: Ui): string {
   if (!ui.selected)
-    return `<div class="card">${emptyState({ illustration: 'chart', title: t('correlate.choose.title'), body: t('correlate.choose.body') })}</div>`;
+    // On a narrow screen the list alone, as split() shows one at a time (U2.04): nothing under it.
+    return `<div class="card split-record">${emptyState({ illustration: 'chart', title: t('correlate.choose.title'), body: t('correlate.choose.body') })}</div>`;
   const d = detail?.id === ui.selected ? detail.data : null;
   if (!d) return `<div class="card">${skeleton.card(t('correlate.loadingEffects'), { chart: 200 })}</div>`;
   const numbers = d.columns.filter((c) => c.kind === 'number').map((c) => c.name);
@@ -389,8 +398,7 @@ const view: View = {
     if (!ctx.api)
       return `${head}<div class="card">${needsApi(tHtml('correlate.needsApi', { link: `<a href="#/quality">${esc(t('correlate.qualityLink'))}</a>` }))}</div>`;
     const o = ctx.ontology;
-    if (o.status === 'loading') return `${head}<div class="card">${skeleton.card(t('correlate.loading'))}</div>`;
-    if (o.status !== 'ready')
+    if (o.status !== 'ready' && o.status !== 'loading')
       return `${head}${apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const ui = uiState(ctx);
     return `${head}<div class="split">${listCard(ctx, ui)}${analysisCard(ctx, ui)}</div>`;

@@ -111,6 +111,7 @@ export function generate() {
     const body = svg
       .slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>'))
       .replace(/\s*\n\s*/g, '')
+      .replace(/ \/>/g, '/>') // the same element, a few bytes fewer in the budgeted bundle (U3.07)
       .trim();
     return `  '${name}': '${body.replace(/'/g, "\\'")}',`;
   });

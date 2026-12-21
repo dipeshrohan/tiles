@@ -249,7 +249,7 @@ A parallel track that turns the 20 pages into one consistent, quick and self-exp
   *Done when:* an API error stays on screen with its request ID until dismissed, and screen readers announce it once.
 - [x] `U2.03` [#215](https://github.com/dipeshrohan/tiles/issues/215) **Undo instead of confirm** · FE+BE · 3d · U2.02
   *Done when:* each of the four can be undone from the toast, and a test proves the row is back.
-- [ ] `U2.04` [#216](https://github.com/dipeshrohan/tiles/issues/216) **Skeletons and loading** · FE · 3d · U1.04 · Unticked 2026-12-20: layout shift on load is 0.06 to 0.16 on Home and five other pages (target 0.05) and Signals' skeleton is not table-shaped, see [audits/ticked-check-2026-12/4.md](audits/ticked-check-2026-12/4.md)
+- [x] `U2.04` [#216](https://github.com/dipeshrohan/tiles/issues/216) **Skeletons and loading** · FE · 3d · U1.04 · Unticked 2026-12-20 (layout shift 0.06 to 0.16, see [audits/ticked-check-2026-12/4.md](audits/ticked-check-2026-12/4.md)); re-ticked 2026-12-21: each page's skeleton has the shape of what arrives (Signals' filters and table frame, Warning performance's figures and table, the Ontology builder's canvas); layout shift on load at most 0.007 on every page with the demo plant at three sizes (was up to 0.338); `e2e/perf/layout-shift.test.js` fails any page above 0.02 as viewer, engineer or admin, on desktops, a tablet and a phone
   *Done when:* every page that loads from the API shows a skeleton in its shape; layout shift (CLS) < 0.05 on page load.
 - [x] `U2.05` [#217](https://github.com/dipeshrohan/tiles/issues/217) **Empty states with a next step** · PM+FE · 3d · U1.04, U1.05
   *Done when:* every list and chart in every page has a written empty state, reviewed against the copy guide (U2.09).

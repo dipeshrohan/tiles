@@ -846,12 +846,10 @@ const view: View = {
       lead: t('signals.lead'),
     });
     if (!ctx.api) return `${head}${card(needsApi(t('signals.needsApi')))}`;
-    if (!ctx.ontology.site)
-      return `${head}${
-        ctx.ontology.status === 'error'
-          ? apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })
-          : card(skeleton.card(t('signals.loadingSite')))
-      }`;
+    // While the site loads, the page as it will be (U2.04): the filters, the table's frame of
+    // skeleton rows and the mapping card; the search is wired once the site is known.
+    if (!ctx.ontology.site && ctx.ontology.status !== 'loading')
+      return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const { query } = ui(ctx);
     const search = `<form id="signal-search" class="row gap-3 wrap" role="search">
           ${labelled(t('signals.filter.search'), input({ type: 'search', name: 'q', value: query.q, placeholder: t('signals.filter.placeholder'), attrs: keyAttrs('/') }), { class: 'grow min-w-field' })}
@@ -904,7 +902,8 @@ const view: View = {
                     title: t('signals.check.hint'),
                   },
                 })
-              : ''
+              : // Its place kept for a viewer: the filters don't reflow once the role is known (U2.04).
+                `<span class="btn keep-place" aria-hidden="true">${esc(t('signals.check.button'))}</span>`
           }
         </form>`;
     return `${head}${card(`${search}${filterBar(ctx, barOptions(ctx))}<div data-signal-results aria-live="polite">${skeleton.table(6, 9, t('signals.loading'))}</div>`, { class: 'stack gap-3' })}
@@ -919,7 +918,7 @@ const view: View = {
   },
   bind(root, ctx) {
     const form = root.querySelector<HTMLFormElement>('#signal-search');
-    if (!form) return;
+    if (!form || !ctx.ontology.site) return;
     bar = bindFilterBar(root, ctx, barOptions(ctx));
     clearTimeout(searchTimer); // a search typed on the page this one replaces
     if (results && resultsFor === catalogue(ctx) && resultsQuery === JSON.stringify(ui(ctx).query))
