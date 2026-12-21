@@ -206,7 +206,7 @@ def test_documents_already_here_are_embedded_by_the_job(
 def test_an_upload_while_another_is_embedded_is_taken_up(monkeypatch: pytest.MonkeyPatch) -> None:
     waiting, done, at_work, go_on = [1], [], threading.Event(), threading.Event()
 
-    def batch(_connect: Any) -> int:
+    def batch(_connect: Any, _failed: set[int]) -> int:
         if not waiting:
             # The first drain has found nothing left, but hasn't stopped yet.
             if not at_work.is_set():
@@ -227,6 +227,67 @@ def test_an_upload_while_another_is_embedded_is_taken_up(monkeypatch: pytest.Mon
     go_on.set()
     first.join(5)
     assert done == [1, 2]
+
+
+@pytest.mark.parametrize("by", ["upload", "job"])
+def test_a_chunk_the_model_fails_on_doesnt_hold_up_the_others(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+    by: str,
+) -> None:
+    works, drain = embeddings.Embedder._vectors, embeddings.drain
+
+    def fails_on_some(self: embeddings.Embedder, texts: list[str]) -> Any:
+        if any("poison" in t for t in texts):
+            raise RuntimeException("Non-zero status code returned")
+        return works(self, texts)
+
+    monkeypatch.setattr(embeddings.Embedder, "_vectors", fails_on_some)
+    monkeypatch.setattr(embeddings, "drain", lambda _connect: None)
+    # More than a batch of them, the oldest that wait; in between, one that can be embedded.
+    bad = [f"poison {i}" for i in range(embeddings.BATCH + 2)]
+    text(api, site, "\f".join([*bad[:3], "Clean the filter weekly.", *bad[3:]]), title="Bad pages")
+    if by == "upload":
+        monkeypatch.setattr(embeddings, "drain", drain)
+    text(api, site, MANUAL, title="Housing manual")
+    if by == "job":
+        monkeypatch.setattr(embeddings, "get_settings", lambda: Settings(_env_file=None, database_url=database_url))
+        with pytest.raises(SystemExit, match=f"{len(bad)} chunks not embedded"):
+            embeddings.main()
+        assert "4 chunks embedded" in capsys.readouterr().out
+    assert found(find(api, site, "tighten bolts"))[0] == (2, 3, "meaning")
+    assert (1, 1, "words") in found(find(api, site, "poison"))
+    with psycopg.connect(database_url) as conn:
+        waiting = conn.execute(
+            "SELECT count(*) FROM document_chunks WHERE site_id = %s AND embedding IS NULL", [site]
+        ).fetchone()
+    assert waiting == (len(bad),)
+    assert caplog.text.count("not embedded, found by its words only") >= len(bad)
+
+
+def test_a_model_that_fails_on_everything_stops_the_job(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(embeddings, "drain", lambda _connect: None)
+    text(api, site, MANUAL, title="Housing manual")
+    tried: list[int] = []
+
+    def fails(_self: embeddings.Embedder, texts: list[str]) -> Any:
+        tried.append(len(texts))
+        raise RuntimeException("Non-zero status code returned")
+
+    monkeypatch.setattr(embeddings.Embedder, "_vectors", fails)
+    monkeypatch.setattr(embeddings, "get_settings", lambda: Settings(_env_file=None, database_url=database_url))
+    with pytest.raises(SystemExit, match="Non-zero status code"):
+        embeddings.main()
+    assert len(tried) == 2  # the batch, then a text known to be good: not every chunk in turn
 
 
 @pytest.fixture

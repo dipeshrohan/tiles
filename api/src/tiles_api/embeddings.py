@@ -14,7 +14,7 @@ import logging
 import os
 import sys
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from contextlib import AbstractContextManager
 from functools import lru_cache
 from pathlib import Path
@@ -143,23 +143,48 @@ def literal(vector: list[float]) -> str:
 # The oldest chunks without a vector of this model. Each batch is its own transaction, its rows
 # locked: several processes share the work, and one that stops leaves its batch to the next.
 WAITING = """
-SELECT id, text FROM document_chunks WHERE embedding_model IS DISTINCT FROM %s
+SELECT id, document_id, page, text FROM document_chunks
+WHERE embedding_model IS DISTINCT FROM %s AND id <> ALL(%s)
 ORDER BY id LIMIT %s FOR UPDATE SKIP LOCKED
 """
 
 
-def embed_batch(connect: Connect) -> int:
-    """Embeds the next waiting chunks, of any site; how many."""
+def _one_by_one(texts: list[str]) -> list[list[float] | None]:
+    """Each text's vector, None where the model fails on that text; ModelUnusable when it fails on
+    any text, so a broken model isn't taken for bad chunks."""
+    model = embedder()
+    model.embed(["a text it can read"])
+    found: list[list[float] | None] = []
+    for text in texts:
+        try:
+            found += model.embed([text])
+        except ModelUnusable:
+            found.append(None)
+    return found
+
+
+def embed_batch(connect: Connect, failed: set[int]) -> int:
+    """Embeds the next waiting chunks, of any site; how many it took. A chunk the model fails on is
+    added to `failed`, and those there are passed over: it mustn't hold up the ones after it."""
     with connect() as conn:
         conn.execute("SELECT set_config('tiles.site_id', '*', true)")  # every site's (row security, T5.04)
-        rows = conn.execute(WAITING, [MODEL, BATCH]).fetchall()
+        rows = conn.execute(WAITING, [MODEL, list(failed), BATCH]).fetchall()
         if not rows:
             return 0
-        vectors = embedder().embed([r["text"] for r in rows])
+        texts = [r["text"] for r in rows]
+        vectors: Sequence[list[float] | None]
+        try:
+            vectors = embedder().embed(texts)
+        except ModelUnusable:
+            vectors = _one_by_one(texts)
+        for r, v in zip(rows, vectors, strict=True):
+            if v is None:
+                failed.add(r["id"])
+                log.error("not embedded, found by its words only: document %s, page %s", r["document_id"], r["page"])
         with conn.cursor() as cur:
             cur.executemany(
                 "UPDATE document_chunks SET embedding = %s::halfvec, embedding_model = %s WHERE id = %s",
-                [(literal(v), MODEL, r["id"]) for r, v in zip(rows, vectors, strict=True)],
+                [(literal(v), MODEL, r["id"]) for r, v in zip(rows, vectors, strict=True) if v is not None],
             )
         return len(rows)
 
@@ -176,7 +201,8 @@ def drain(connect: Connect) -> None:
     while _wanted.is_set() and _busy.acquire(blocking=False):
         try:
             _wanted.clear()
-            while embed_batch(connect):
+            failed: set[int] = set()
+            while embed_batch(connect, failed):
                 pass
         except Exception:  # the upload is stored and found by its words; tiles-embed-documents tries again
             log.exception("documents not embedded")
@@ -187,16 +213,18 @@ def drain(connect: Connect) -> None:
 @telemetry.job_main("tiles-embed-documents")
 def main() -> None:
     """tiles-embed-documents: embeds every document chunk still without a vector of this version's
-    model; the exit code is 1 when the model can't be used."""
+    model; the exit code is 1 when the model can't be used, or failed on some of them."""
     settings = get_settings()
 
     def connect() -> AbstractContextManager[Conn]:
         return connect_job(settings, autocommit=False)
 
-    done = 0
+    taken, failed = 0, set[int]()
     try:
-        while n := embed_batch(connect):
-            done += n
+        while n := embed_batch(connect, failed):
+            taken += n
     except ModelUnusable as e:
         sys.exit(str(e))
-    print(f"{done} chunks embedded")
+    print(f"{taken - len(failed)} chunks embedded")
+    if failed:
+        sys.exit(f"{len(failed)} chunks not embedded: the model fails on them (the log names their documents)")
