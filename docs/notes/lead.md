@@ -129,7 +129,7 @@ and Forward put a list scrolling in its own frame back too, held until the page 
 guards in e2e/smoke.test.js; UI 2 archived). The bundle's budget is 210 kB gzipped since
 2026-12-21 (the user's choice; it was 200 kB with 0.03 kB left). Found on the way, not started: #587 (the Data
 explorer shows the needs-API card when the API is unreachable). Left: T1.18, T2.11, T4.08, T5.08,
-T5.14, T8.03, T8.05, U1.06, U6.05. Now (decisions, 2026-12-21): U2.07 with UI 7.
+T5.14, T8.03, T8.05, U1.06, U6.05. Now (decisions, 2026-12-21; the user: "resume all tasks that can be done in parallel"): U2.07 with UI 7 (#593), T2.11 with Ingest 3, T8.03 and T8.05 with Models 3, T5.08 with Ops 1, T5.14 with Ops 2, U6.05 with UI 8, T1.18 with UI 9, U1.06 with UI 10, #587 with Fix 6, T4.08 with Search 1 (embeddings in Tiles' own server; plan first). QA 1 and QA 2 share the checks.
 Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
