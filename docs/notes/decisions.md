@@ -4,6 +4,13 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-21
+
+- **U2.04 on tablets and phones** (#585 was clean at desktop sizes, but on a 768×1024 tablet the
+  Correlation finder shifted 0.349, Design 0.234 and Home 0.044, and Documents 0.120 on a phone).
+  Chosen: _fix tablet and phone too_, in the same PR (the lead's recommendation). Turned down:
+  merge now and tick U2.04 with a follow-up issue; merge now and keep U2.04 unticked.
+
 ## 2026-12-20
 
 - **A check of every ticked task.** The user found that ticked tasks were described as working
