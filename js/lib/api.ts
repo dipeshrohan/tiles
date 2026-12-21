@@ -306,6 +306,7 @@ export interface SignalInfo {
   id: string;
   tag: string;
   unit: string | null;
+  source_unit?: string | null; // the last unit its source stated (T2.11)
   sample_rate_hz: number | null;
   source: string; // edge:<agent>, import:<file> or manual
   description: string;
@@ -1214,7 +1215,7 @@ export interface FeedbackRow {
 export class ApiError extends Error {
   readonly status: number;
   readonly requestId: string | null;
-  readonly fields: FieldError[]; // the fields a 422 names (U2.07), shown on the form sent
+  readonly fields: FieldError[]; // the fields the API refused (U2.07), shown on the form sent
   // What went wrong, whatever the language (U6.01): the API's code (errors.py), or the client's own
   // (OFFLINE_WRITE, STREAM_CUT, UNREACHABLE, NOT_JSON); null when the API gave none.
   readonly code: string | null;
@@ -1257,7 +1258,7 @@ export const OFFLINE_WRITE = 'client.offline';
 export const STREAM_CUT = 'client.stream_cut';
 export const UNREACHABLE = 'client.unreachable';
 export const NOT_JSON = 'client.not_json';
-// A batch table's name already used on the site (409): said under the name, not as a toast.
+// A batch table's name already used on the site (409): the page offers a free one.
 export const NAME_TAKEN = 'dataset.name_taken';
 const offline = () => new ApiError(t('apiClient.offline'), 0, null, [], OFFLINE_WRITE);
 // The "can't reach" words said, in whatever language, with the address each names: pages keep an
@@ -1272,14 +1273,15 @@ const unreachable = (base: string) => {
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-// FastAPI errors are {"detail": "...", "code", "params"} or, for validation, {"detail": [{loc, msg,
-// type, ctx}, ...]}. Each carries a code (U6.01, the API's errors.py) that the catalogue may have
+// FastAPI errors are {"detail": "...", "code", "params"}, with "field" when about one field (U2.07),
+// or, for validation, {"detail": [{loc, msg, type, ctx}, ...]}. Each carries a code (U6.01, the API's errors.py) that the catalogue may have
 // words for, in this language, as `api.<code>` (a field's as `api.field.<type>`); the English the
 // API sent is the fallback.
 interface ErrorBody {
   detail?: unknown;
   code?: unknown;
   params?: unknown;
+  field?: unknown;
 }
 const paramsOf = (raw: unknown): Params =>
   Object.fromEntries(
@@ -1297,7 +1299,6 @@ const detailOf = (body: unknown): unknown => {
   const detail = (body as ErrorBody | null)?.detail;
   return Array.isArray(detail) ? detail.map(translated) : detail;
 };
-const fieldsOf = (body: unknown): FieldError[] => apiFieldErrors(detailOf(body));
 export const errorCode = (body: unknown): string | null => {
   const code = (body as ErrorBody | null)?.code;
   return typeof code === 'string' ? code : null;
@@ -1317,7 +1318,6 @@ export function errorMessage(body: unknown, status: number): string {
   const said = saidError(body);
   if (said !== null) return said;
   const detail = detailOf(body);
-  if (typeof detail === 'string' && detail) return detail;
   if (Array.isArray(detail) && detail.length) {
     return detail
       .map((d: { loc?: unknown[]; msg?: string }) => {
@@ -1327,6 +1327,21 @@ export function errorMessage(body: unknown, status: number): string {
       .join('; ');
   }
   return t('apiClient.answered', { status });
+}
+
+// A request the API refused, as an ApiError with the fields it names: one of the API's own checks its
+// `field`, a validation error each `loc`.
+async function refusal(res: Response): Promise<ApiError> {
+  const body: unknown = await res.json().catch(() => null); // null: no details
+  const message = errorMessage(body, res.status);
+  const field = (body as ErrorBody | null)?.field;
+  return new ApiError(
+    message,
+    res.status,
+    res.headers.get('x-request-id'),
+    typeof field === 'string' ? [{ name: field, message }] : apiFieldErrors(detailOf(body)),
+    errorCode(body),
+  );
 }
 
 export const isHttpUrl = (url: string): boolean => /^https?:\/\/[^\s/]+/i.test(url);
@@ -1372,14 +1387,14 @@ export function createApiClient(options: ApiOptions) {
       anonymous?: boolean;
       text?: boolean;
       blob?: boolean;
-      // The caller shows the error (every one, or those the function picks: a field's, U2.07).
-      quiet?: boolean | ((error: ApiError) => boolean);
+      quiet?: boolean; // the caller shows the error
       // Nothing said at all, success or failure (no toast, no offline banner): UX analytics (U1.09).
       silent?: boolean;
       file?: { body: Blob; type: string };
     } = {},
   ): Promise<T> {
-    if (method !== 'GET' && options.isOffline?.()) return (silent ? raise : fail)(offline());
+    const failed = silent ? raise : fail;
+    if (method !== 'GET' && options.isOffline?.()) return failed(offline());
     // `file`: sent as it is, with its own type (a document upload), instead of JSON.
     const headers = await headersFor(body, anonymous, 'application/json', file?.type);
     let res: Response;
@@ -1390,33 +1405,19 @@ export function createApiClient(options: ApiOptions) {
         body: file ? file.body : body === undefined ? undefined : JSON.stringify(body),
       });
     } catch {
-      return (silent ? raise : fail)(unreachable(base));
+      return failed(unreachable(base));
     }
     if (!silent) options.onAnswer?.(res.status);
-    const requestId = res.headers.get('x-request-id');
+    // With `quiet`, the caller shows it (e.g. a 403 that only means "not for you").
+    if (!res.ok) return (silent || quiet ? raise : fail)(await refusal(res));
     if (res.status === 204) return undefined as T;
-    if (text && res.ok) return (await res.text()) as T;
-    if (blob && res.ok) return (await res.blob()) as T;
-    let parsed: unknown = null;
+    if (text) return (await res.text()) as T;
+    if (blob) return (await res.blob()) as T;
     try {
-      parsed = await res.json();
+      return (await res.json()) as T;
     } catch {
-      if (res.ok)
-        return (silent ? raise : fail)(new ApiError(t('apiClient.notJson'), res.status, requestId, [], NOT_JSON));
+      return failed(new ApiError(t('apiClient.notJson'), res.status, res.headers.get('x-request-id'), [], NOT_JSON));
     }
-    if (!res.ok) {
-      const error = new ApiError(
-        errorMessage(parsed, res.status),
-        res.status,
-        requestId,
-        fieldsOf(parsed),
-        errorCode(parsed),
-      );
-      // The caller shows it (e.g. a 403 that only means "not for you", or a name taken under its field).
-      if (quiet === true || (quiet && quiet(error))) throw error;
-      return (silent ? raise : fail)(error);
-    }
-    return parsed as T;
   }
 
   function raise(error: ApiError): never {
@@ -1440,23 +1441,7 @@ export function createApiClient(options: ApiOptions) {
       return fail(unreachable(base));
     }
     options.onAnswer?.(res.status);
-    if (!res.ok || !res.body) {
-      let parsed: unknown = null;
-      try {
-        parsed = await res.json();
-      } catch {
-        // no details
-      }
-      return fail(
-        new ApiError(
-          errorMessage(parsed, res.status),
-          res.status,
-          res.headers.get('x-request-id'),
-          [],
-          errorCode(parsed),
-        ),
-      );
-    }
+    if (!res.ok || !res.body) return fail(await refusal(res));
     const parser = sseParser(onEvent);
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
@@ -1723,6 +1708,13 @@ export function createApiClient(options: ApiOptions) {
           `/sites/${encodeURIComponent(siteId)}/imports/${encodeURIComponent(importId)}/samples`,
           { samples },
         ),
+      // After the readings: a unit fills in a signal that has none, and never changes one (T2.11).
+      units: (siteId: string, importId: string, units: Record<string, string>) =>
+        request<{ received: number; filled: number; unknown: string[] }>(
+          'POST',
+          `/sites/${encodeURIComponent(siteId)}/imports/${encodeURIComponent(importId)}/units`,
+          { units },
+        ),
       finish: (siteId: string, importId: string) =>
         request<ImportRun>(
           'POST',
@@ -1920,14 +1912,8 @@ export function createApiClient(options: ApiOptions) {
       list: (siteId: string) => request<Dataset[]>('GET', `/sites/${encodeURIComponent(siteId)}/datasets`),
       get: (siteId: string, id: string) =>
         request<DatasetDetail>('GET', `/sites/${encodeURIComponent(siteId)}/datasets/${encodeURIComponent(id)}`),
-      // A name taken (409 dataset.name_taken) is the caller's to show, under the name (review H-10).
       create: (siteId: string, name: string, columns: DatasetColumn[]) =>
-        request<Dataset>(
-          'POST',
-          `/sites/${encodeURIComponent(siteId)}/datasets`,
-          { name, columns },
-          { quiet: (e) => e.code === NAME_TAKEN },
-        ),
+        request<Dataset>('POST', `/sites/${encodeURIComponent(siteId)}/datasets`, { name, columns }),
       // At most 5,000 rows a call, appended in order.
       addRows: (siteId: string, id: string, rows: Record<string, DatasetValue>[]) =>
         request<{ received: number; row_count: number }>(

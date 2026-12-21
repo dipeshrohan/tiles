@@ -4,12 +4,16 @@ For a tag that no Signal node is linked to yet, it suggests either
 
 - **link**: an existing Signal node that no tag is linked to, whose name (or its
   `tag` property) matches the tag and whose unit agrees; or
-- **create**: a new Signal node for the tag, with a label and unit read from the
-  tag, emitted by the PLC the tag most likely comes from. That PLC is the one
+- **create**: a new Signal node for the tag, with a label read from the tag and
+  the tag's unit (or a guess, said to be one, where a word such as `temperature`
+  nearly settles it), emitted by the PLC the tag most likely comes from. That PLC is the one
   that emits the signals of sibling tags (same prefix, already mapped), or else
   the one controlling the machine the tag names (`press1.temperature` →
   Machine "Press 1" → its PLC). The node carries the tag in its `tag` property,
   so once it is committed the tag links to it in one step.
+
+The equipment part of a tag is what comes before its last `.`, `/` or `:`; in a
+flat name (`ctc1_web_speed`), what spells the code of a machine of the site.
 
 Every suggestion has a score (0 to 1) and the reasons behind it, in words, so an
 engineer can judge it. Accepting a link sets the signal's node; accepting a
@@ -23,32 +27,37 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from tiles_api import ontology as o
+from tiles_api.units import same_unit
 
 LINK_THRESHOLD = 0.5  # below this a link is not suggested; a new node is
 # Words that say what kind of node it is, not which one.
 GENERIC = {"plc", "machine", "line", "cell", "signal", "the", "of", "and", "unit"}
 
-# Quantity words in tag names → the unit a reading usually has.
-QUANTITIES: list[tuple[tuple[str, ...], str, str]] = [
+# Quantity words in tag names → the unit, where the word nearly settles it. It is a guess all the same, and
+# shown as one. Most quantities come in several units (a speed in m/s, m/min or rpm; a pressure in bar, mbar
+# or kPa): there None, and the suggestion says that the unit has to be set.
+QUANTITIES: list[tuple[tuple[str, ...], str | None, str]] = [
     (("temperature", "temp", "tmp"), "°C", "temperature"),
     (("dewpoint", "dew"), "°C", "dew point"),
-    (("pressure", "pres", "psr"), "bar", "pressure"),
-    (("force",), "kN", "force"),
-    (("tension",), "N", "tension"),
-    (("torque",), "N·m", "torque"),
-    (("speed", "velocity", "vel"), "m/s", "speed"),
+    (("pressure", "pres", "psr"), None, "pressure"),
+    (("force",), None, "force"),
+    (("tension",), None, "tension"),
+    (("torque",), None, "torque"),
+    (("speed", "velocity", "vel"), None, "speed"),
     (("rpm",), "rpm", "rotational speed"),
-    (("current", "amps", "amp"), "A", "current"),
-    (("voltage", "volt", "volts"), "V", "voltage"),
-    (("power", "kw"), "kW", "power"),
-    (("energy", "kwh"), "kWh", "energy"),
-    (("flow", "flowrate"), "m³/h", "flow"),
-    (("level",), "%", "level"),
+    (("kw",), "kW", "power"),
+    (("kwh",), "kWh", "energy"),
+    (("current", "amps", "amp"), None, "current"),
+    (("voltage", "volt", "volts"), None, "voltage"),
+    (("power",), None, "power"),
+    (("energy",), None, "energy"),
+    (("flow", "flowrate"), None, "flow"),
+    (("level",), None, "level"),
     (("humidity", "rh"), "%RH", "humidity"),
-    (("vibration", "vib"), "mm/s", "vibration"),
-    (("position", "pos", "stroke"), "mm", "position"),
-    (("thickness",), "µm", "thickness"),
-    (("weight", "mass"), "kg", "weight"),
+    (("vibration", "vib"), None, "vibration"),
+    (("position", "pos", "stroke"), None, "position"),
+    (("thickness",), None, "thickness"),
+    (("weight", "mass"), None, "weight"),
     (("count", "counter", "cycles", "shots"), "count", "count"),
     (("state", "status", "mode", "alarm", "running"), "state", "state"),
 ]
@@ -67,6 +76,11 @@ def prefix(tag: str) -> str:
     return tag[:cut] if cut > 0 else ""
 
 
+def flat(tag: str) -> bool:
+    """Whether a tag doesn't mark off its equipment part: 'ctc1_web_speed', not 'ctc1.web_speed'."""
+    return not any(c in tag for c in "./:")
+
+
 # The last part of a tag that names an event stream the MES reports (`mes.dc01.downtime`, `.scrap`): its
 # readings are codes, so it has no Signal node; the catalogue sets its `event_kind`.
 EVENT_WORDS = {"downtime", "stop", "stops", "stoppage", "scrap", "reject", "rejects"}
@@ -76,14 +90,24 @@ ANY_EVENT_WORD = re.compile("|".join(sorted(EVENT_WORDS)), re.IGNORECASE)
 
 def looks_like_event(tag: str) -> bool:
     """Whether a tag reads as an event stream: its last part is an event word, with at most 'code' or 'reason'
-    ('mes.cvd01.downtime', 'line1/scrap_code'), not a reading that mentions one ('lab.scrap_rate')."""
+    ('mes.cvd01.downtime', 'line1/scrap_code'), not a reading that mentions one ('lab.scrap_rate'). A flat name
+    has no last part: there the event words must end it, straight after the equipment ('mes_dc01_downtime',
+    'dc_01_stop_code'; not 'dc01_emergency_stop')."""
     last = tag[max(tag.rfind("."), tag.rfind("/"), tag.rfind(":")) + 1 :]
     # Most tags name no event word at all: seen without splitting them into words (onboarding asks it of
     # every tag of the site, #572).
     if not ANY_EVENT_WORD.search(last):
         return False
-    words = set(tokens(last))
-    return bool(words & EVENT_WORDS) and words <= EVENT_WORDS | EVENT_EXTRA
+    words = tokens(last)
+    if flat(tag):
+        k = len(words)
+        while k and words[k - 1] in EVENT_WORDS | EVENT_EXTRA:
+            k -= 1
+        # The word before says it is equipment: it ends in a number, or all of it comes from the MES.
+        if k and not (words[k - 1].isdigit() or words[0] == "mes"):
+            return False
+        words = words[k:]
+    return bool(set(words) & EVENT_WORDS) and set(words) <= EVENT_WORDS | EVENT_EXTRA
 
 
 def reads_as_event(signal: dict[str, Any]) -> bool:
@@ -99,12 +123,6 @@ def to_map(signal: dict[str, Any]) -> bool:
     return (
         signal["event_kind"] is None and not str(signal["source"]).startswith("model:") and not reads_as_event(signal)
     )
-
-
-def equipment(tag: str) -> list[str]:
-    """The words of a tag's equipment part ('dc02.shot_speed_1st' → ['dc', '2']), or of the whole tag when it
-    has none. A number in the quantity part ('1st', 'zone1', 'h2') is not the machine's."""
-    return tokens(prefix(tag) or tag)
 
 
 CODE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)+", re.IGNORECASE)
@@ -127,6 +145,24 @@ def code_key(text: str) -> str:
     return "".join(tokens(text))
 
 
+def flat_prefix(tag: str, known: set[str]) -> str:
+    """The equipment part of a flat name: up to the end of the first run of its words that spells a known code,
+    the longest one there ('ctc1_web_speed' and 'a10_ct-c1_web_speed' name CT-C1 → 'ctc1', 'a10_ct-c1');
+    empty when there is none."""
+    words = [(m.start(), m.end()) for m in re.finditer(r"[^_-]+", tag)]
+    for i, (start, _) in enumerate(words):
+        for _, end in reversed(words[i : i + 4]):
+            if code_key(tag[start:end]) in known:
+                return tag[:end]
+    return ""
+
+
+def flat_keys(pre: str) -> set[str]:
+    """The code keys that end a flat name's equipment part ('a10_ct-c1' → 'a10ctc1', 'ctc1', 'c1')."""
+    starts = [m.start() for m in re.finditer(r"[^_-]+", pre)]
+    return {k for k in (code_key(pre[i:]) for i in starts) if any(c.isdigit() for c in k)}
+
+
 def equipment_keys(tag: str) -> set[str]:
     """The code keys of a tag's equipment part, each segment and the whole ('line2/press1.temp' → 'line2',
     'press1', 'line2press1'); only those with a number, as a code has one."""
@@ -135,8 +171,8 @@ def equipment_keys(tag: str) -> set[str]:
     return {k for k in (code_key(p) for p in parts) if any(c.isdigit() for c in k)}
 
 
-def quantity(tag_tokens: Iterable[str]) -> tuple[str, str] | None:
-    """The unit and the quantity a tag's words name, if any."""
+def quantity(tag_tokens: Iterable[str]) -> tuple[str | None, str] | None:
+    """The quantity a tag's words name, if any, with its unit when the word nearly settles it."""
     words = set(tag_tokens)
     for names, unit, what in QUANTITIES:
         if words & set(names):
@@ -152,10 +188,6 @@ def humanize(tag: str) -> str:
 
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60] or "signal"
-
-
-def same_unit(a: str | None, b: Any) -> bool:
-    return isinstance(b, str) and a is not None and a.strip().casefold() == b.strip().casefold()
 
 
 @dataclass
@@ -206,11 +238,20 @@ class Suggester:
                 asset = n["props"].get("asset")
                 found = codes(n["label"]) + ([asset] if isinstance(asset, str) and asset.strip() else [])
                 self._codes[n["id"]] = {k for k in map(code_key, found) if k}
+        self._known = {k for keys in self._codes.values() for k in keys if any(c.isdigit() for c in k)}
         # Mapped tags by prefix, for the sibling rule.
         self.by_prefix: dict[str, list[dict[str, Any]]] = {}
         for s in signals:
             if s.get("node_id"):
-                self.by_prefix.setdefault(prefix(s["tag"]), []).append(s)
+                self.by_prefix.setdefault(self.prefix(s["tag"]), []).append(s)
+
+    def prefix(self, tag: str) -> str:
+        """A tag's equipment part; in a flat name, what ends with the code of a machine or PLC of the site."""
+        return flat_prefix(tag, self._known) if flat(tag) else prefix(tag)
+
+    def keys(self, tag: str) -> set[str]:
+        """The code keys of a tag's equipment part."""
+        return flat_keys(self.prefix(tag)) & self._known if flat(tag) else equipment_keys(tag)
 
     def node_tokens(self, node: o.Node) -> set[str]:
         return self._tokens[node["id"]]
@@ -218,7 +259,7 @@ class Suggester:
     def plc_for(self, tag: str, tag_tokens: list[str]) -> tuple[str | None, str | None]:
         """The PLC a tag most likely comes from, and why."""
         # 1. Sibling tags (same prefix) already mapped: the PLC that emits their signals.
-        pre = prefix(tag)
+        pre = self.prefix(tag)
         if pre:
             votes: dict[str, int] = {}
             for s in self.by_prefix.get(pre, []):
@@ -231,14 +272,14 @@ class Suggester:
                 return plc, f"{n} other tag(s) under {pre} come from {self.nodes[plc]['label']}"
         # 2. A machine (or PLC) whose code is the tag's equipment part, however either separates it: 'ctc1'
         # is Cathode coater CT-C1, 'br01' is BR-01 (its `asset` property counts too).
-        keys = equipment_keys(tag)
+        keys = self.keys(tag)
         best = [n for n in self.nodes.values() if self._codes.get(n["id"], set()) & keys] if keys else []
         # 3. Else a machine (or PLC) the tag names: the numbers of its code (or of its name, if it has no code;
         # a capacity such as '2,000 L' is not one) and a word of it ('DC-02' in 'dc02.metal_pressure' names
         # 'Die-caster DC-02'). Only the numbers of the tag's equipment part count ('1st' is not machine 1).
         # The most words matched wins, those of the equipment part first; machines tied on it that come from
         # different PLCs name none.
-        own = set(equipment(tag))
+        own = set(tokens(pre or tag))
         words = {w for w in tag_tokens if not w.isdigit()} | own
         most = (0, 0)
         for node in [] if best else self.nodes.values():
@@ -297,7 +338,7 @@ class Suggester:
             reasons.append(f"the names share {', '.join(sorted(name & words))}")
         # A number in the node's name the tag doesn't have names another one ('zone 1' is not 'zone2'), and so
         # does an equipment code in its name that isn't the tag's: 'CVD-01 zone 1' for 'cvd03.zone1_temp'.
-        keys = equipment_keys(tag)
+        keys = self.keys(tag)
         coded = {code_key(c) for c in codes(node["label"])}
         if {w for w in name if w.isdigit()} - words or (keys and coded and not coded & keys):
             score -= 0.5
@@ -331,12 +372,15 @@ class Suggester:
 
         # A new Signal node for the tag.
         q = quantity(tag_tokens)
-        node_unit = unit or (q[0] if q else "")
+        guess = q[0] if q else None
+        node_unit = unit or guess
         reasons = []
         if unit:
             reasons.append(f"its unit is {unit}")
+        elif q and guess:
+            reasons.append(f"its unit isn't known: {guess} is a guess from '{q[1]}' in the name, so check it")
         elif q:
-            reasons.append(f"'{q[1]}' in the name suggests {q[0]}")
+            reasons.append(f"its unit isn't known, and '{q[1]}' can be in several: set it before committing")
         else:
             reasons.append("no unit found: set one before committing")
         node_id = f"signal-{slug(tag)}"
@@ -364,7 +408,7 @@ class Suggester:
         else:
             reasons.insert(0, why_plc or "no machine or PLC found in the tag: link the node yourself after creating it")
         if node_unit:
-            score += 0.2
+            score += 0.2 if unit else 0.1  # a guess counts for less
         return Suggestion(signal["id"], tag, "create", min(1.0, score), node_id, label, reasons, ops)
 
     def all(self, unmapped: Iterable[dict[str, Any]]) -> list[Suggestion]:

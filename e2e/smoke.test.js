@@ -2956,6 +2956,367 @@ test('forms show errors on their fields: missing, in the wrong form, and refused
   );
 });
 
+// Forms their page draws once their data has come: a page drawn again whole starts them afresh,
+// sent or not, so what was typed isn't checked for there.
+const DRAWN_LATER = ['#signal-form', '#org-provider-form', '#scim-token-form'];
+
+// The next `method` `path` is refused about one field, as the API's own checks refuse it (errors.py:
+// a code, and the field by the API's name): said under the control named `name`, and in the summary,
+// with no toast. The form, filled in already, is sent by its button, and keeps what was typed when the
+// page is drawn again.
+async function refusedOn(page, fake, form, method, path, field, name, status = 422) {
+  const words = `Refused about ${field} (${status})`;
+  const typed = () =>
+    page.locator(form).evaluate((f) =>
+      [...f.elements]
+        // A file is kept by the page itself when it names the one chosen.
+        .filter((el) => el.name && !(el.type === 'file' && f.querySelector('[data-chosen-file]')))
+        .map((el) => [el.name, el.type, el.files?.length ?? (/checkbox|radio/.test(el.type) ? el.checked : el.value)]),
+    );
+  const before = await typed();
+  fake.failNext(method, path, status, { detail: words, code: 'test.refused', params: {}, field });
+  await page.locator(`${form} button[type=submit]`).last().click();
+  const control = `${form} [name="${name}"][aria-invalid=true]`;
+  await page.waitForSelector(control);
+  for (const drawnAgain of DRAWN_LATER.includes(form) ? [false] : [false, true]) {
+    if (drawnAgain) await refresh(page);
+    const id = (await page.locator(control).first().getAttribute('aria-describedby')).split(' ')[0];
+    assert.equal(await page.locator(`[id="${id}"]`).innerText(), words);
+    assert.equal(await page.locator(`${form} .error-summary a`).innerText(), words);
+    assert.equal(await page.locator(`.toast-item:has-text("${words}")`).count(), 0);
+    assert.deepEqual(await typed(), before, `${form} keeps what was typed${drawnAgain ? ', drawn again' : ''}`);
+  }
+}
+
+// Every field the API's own checks can refuse, on the form that sends it: the list is held to the API's
+// code by api/tests/test_errors.py, so a refusal added or renamed there needs its form here. Each form
+// is opened and filled in by its entry, as the person who sends it.
+const REFUSED_FIELDS = JSON.parse(
+  readFileSync(new URL('../test/fixtures/refused-fields.json', import.meta.url), 'utf8'),
+);
+const cutterTable = async (page) => {
+  const file = { name: 'cutter.csv', mimeType: 'text/csv', buffer: Buffer.from(cutterCsv()) };
+  await page.setInputFiles('#dataset-form [name=file]', file);
+  await page.waitForSelector('[data-chosen-file]:has-text("cutter.csv")');
+};
+const press = (fake) => fake.addSignal('press1.temperature', { source: 'edge:press-shop-edge' });
+const cell = (fake) =>
+  fake.commitAs(
+    'maria',
+    [
+      ['line-a', 'Line', 'Line A'],
+      ['dc1', 'Machine', 'Die-caster 1', { asset: 'DC-01' }],
+      ['plc1', 'PLC', 'PLC DC-01'],
+      ['sig1', 'Signal', 'Die temperature'],
+    ]
+      .map(([id, type, label, props = {}]) => ({ kind: 'addNode', node: { id, type, label, props } }))
+      .concat(
+        [
+          ['e1', 'line-a', 'contains', 'dc1'],
+          ['e2', 'dc1', 'controlledBy', 'plc1'],
+          ['e3', 'plc1', 'emits', 'sig1'],
+        ].map(([id, from, rel, to]) => ({ kind: 'addEdge', edge: { id, from, rel, to } })),
+      ),
+    'Line A',
+  );
+const FORMS = {
+  '#agent-form': {
+    route: 'settings',
+    sends: ['POST', /\/agents$/],
+    open: (page) => page.fill('#agent-form [name=name]', 'edge-01'),
+  },
+  '#teams-form': {
+    route: 'settings',
+    sends: ['PUT', /\/notifications\/teams$/],
+    open: (page) => page.fill('#teams-form [name=url]', 'https://example.com/hook'),
+  },
+  '#org-provider-form': {
+    route: 'settings',
+    sends: ['PUT', /\/org\/identity-provider$/],
+    async open(page) {
+      await page.fill('#org-provider-form [name=issuer]', 'https://idp.example.com/v2.0');
+      await page.fill('#org-provider-form [name=clientId]', 'spa-client');
+      await page.fill('#org-provider-form [name=audience]', 'api-app');
+    },
+  },
+  '#new-agent': {
+    route: 'onboarding',
+    sends: ['POST', /\/agents$/],
+    async open(page) {
+      await page.click('[data-step=agent]');
+      await page.fill('#new-agent [name=name]', 'edge-01');
+    },
+  },
+  '#new-site': {
+    route: 'onboarding',
+    sends: ['POST', /\/sites$/],
+    async open(page) {
+      await page.click('[data-step=site]');
+      await page.fill('#new-site [name=name]', 'Plant 2');
+    },
+  },
+  '#app-form': {
+    route: 'apps',
+    sends: ['POST', /\/apps$/],
+    seed: press,
+    async open(page) {
+      await page.click('[data-new-app]');
+      await page.click('[data-template="spc-limits"]');
+      await page.fill('#app-form [name=__name]', 'Press 1');
+      await page.selectOption('#app-form [name=signal]', { label: 'press1.temperature' });
+    },
+  },
+  '#dataset-form': { route: 'correlate', sends: ['POST', /\/datasets$/], open: cutterTable },
+  '#correlate-form': {
+    route: 'correlate',
+    sends: ['POST', /\/correlat[a-z]*$/],
+    async open(page) {
+      await cutterTable(page);
+      await page.click('#dataset-form button[type=submit]');
+      await page.waitForSelector('[data-analysis]:has-text("720 batches")');
+      await page.selectOption('#correlate-form [name=split]', 'material');
+      await page.uncheck('#correlate-form [name=variable][value=speed]');
+    },
+  },
+  '#insight-review': {
+    route: 'insights/1',
+    sends: ['POST', /\/insights\/1\/review$/],
+    as: 'eng2@example.com',
+    async seed(fake, t, apiUrl) {
+      const { page } = await openAs(t, apiUrl, null, 'correlate');
+      await cutterTable(page);
+      await page.click('#dataset-form button[type=submit]');
+      await page.waitForSelector('[data-analysis]:has-text("720 batches")');
+      await page.selectOption('#correlate-form [name=split]', 'material');
+      await page.click('#correlate-form button[type=submit]');
+      await page.waitForSelector('[data-explanations]');
+      await page.click('[data-save-insight]');
+      await page.click('#insight-save button[type=submit]');
+      await page.waitForSelector('#toast:has-text("Insight #1 saved")');
+    },
+    open: (page) => page.fill('#insight-review [name=note]', 'Matches the October trial'),
+  },
+  '#new-project': {
+    route: 'design',
+    sends: ['POST', /\/design-projects$/],
+    open: (page) => page.fill('#new-project [name=name]', 'Pack B'),
+  },
+  '#doc-upload': {
+    route: 'documents',
+    sends: ['POST', /\/documents$/],
+    async open(page) {
+      const file = { name: 'SOP.txt', mimeType: 'text/plain', buffer: Buffer.from('SOP 14') };
+      await page.setInputFiles('#doc-upload [name=file]', file);
+    },
+  },
+  '#planned-form': {
+    route: 'performance',
+    sends: ['POST', /\/planned-stops$/],
+    seed: (fake) => fake.setPerformance(performanceReport()),
+    async open(page) {
+      await page.fill('#planned-form [name=from]', '2026-06-02T08:00');
+      await page.fill('#planned-form [name=to]', '2026-06-02T10:00');
+    },
+  },
+  '#roi-form': {
+    route: 'performance',
+    sends: ['POST', /\/roi$/],
+    seed: (fake) => fake.setPerformance(performanceReport()),
+    open: (page) => page.fill('#roi-form [name=hoursPerStop]', '3'),
+  },
+  '#signal-form': {
+    route: 'signals',
+    sends: ['PATCH', /\/signals\/[^/]+$/],
+    seed: press,
+    async open(page) {
+      await page.locator('tr', { hasText: 'press1.temperature' }).first().locator('[data-edit]').click();
+      await page.fill('#signal-form [name=unit]', '°C');
+    },
+  },
+  '#rec-form': {
+    route: 'plant/dc1',
+    sends: ['POST', /\/recommendations$/],
+    seed(fake) {
+      cell(fake);
+      fake.addSignal('dc01.die_temp', { node_id: 'sig1' });
+    },
+    async open(page) {
+      await page.fill('#rec-limits [name="min:die_temp_set"]', '222');
+      await page.fill('#rec-limits [name="max:die_temp_set"]', '242');
+      await page.click('[data-limit-save="die_temp_set"]');
+      await page.click('[data-rec-new] summary');
+      await page.selectOption('#rec-form [name="signal:die_temp"]', { label: 'dc01.die_temp' });
+      await page.selectOption('#rec-form [name=outcome_signal]', { label: 'dc01.die_temp' });
+    },
+  },
+  '#template-form': {
+    route: 'plant/line-a',
+    sends: ['POST', /\/detector-templates$/],
+    seed: cell,
+    async open(page) {
+      await page.click('[data-template-new] summary');
+      await page.fill('#template-form [name=name]', 'dc-friction');
+      await page.fill('#template-form [name=kind]', 'die-caster');
+      await page.fill('#template-form [name=measure]', 'friction');
+    },
+  },
+  '#commit-form': {
+    route: 'ontology',
+    sends: ['POST', /\/ontology\/reviews$/],
+    async seed(fake, t, apiUrl) {
+      cell(fake);
+      const member = await openAs(t, apiUrl, 'eng2@example.com', 'reviews'); // so they can be asked
+      await member.page.waitForSelector('[data-review-list]:has-text("Nothing waits for a review")');
+      fake.requireReview();
+    },
+    async open(page) {
+      await page.waitForSelector('.source-bar:has-text("Every change needs a review")');
+      await page.fill('#node-form [name=label]', 'Die-caster 2');
+      await page.selectOption('#node-form [name=type]', 'Machine');
+      await page.focus('#node-form [name=from]');
+      await page.selectOption('#node-form [name=from]', 'line-a');
+      await page.click('#node-form button');
+      await page.fill('#commit-form [name=message]', 'add die-caster 2');
+      await page.selectOption('#commit-form [name=reviewer]', 'eng2@example.com');
+    },
+  },
+  '[data-save-view]': {
+    route: 'warnings',
+    sends: ['POST', /\/views$/],
+    async open(page) {
+      await page.click('[data-views-menu] summary');
+      await page.click('[data-view-save]');
+      await page.fill('[data-save-view] [name=name]', 'Night shift');
+      await page.check('[data-save-view] [name=shared]');
+    },
+  },
+};
+const refusals = Object.entries(REFUSED_FIELDS).flatMap(([code, fields]) => fields.map((f) => ({ code, ...f })));
+
+test('every field the API can refuse has its form here, or says why not (U2.07)', () => {
+  const listed = refusals.filter((r) => !r.why);
+  assert.deepEqual([...new Set(listed.map((r) => r.form))].sort(), Object.keys(FORMS).sort());
+  assert.deepEqual(
+    listed.filter((r) => !r.control),
+    [],
+  );
+});
+
+for (const [form, { route, sends, as = null, seed, open }] of Object.entries(FORMS)) {
+  test(`what the API refuses is said on its field: ${form} (U2.07)`, async (t) => {
+    const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+    const apiUrl = await fake.listen();
+    t.after(() => fake.close());
+    await seed?.(fake, t, apiUrl);
+    const { page, errors } = await openAs(t, apiUrl, as, route);
+    await open(page);
+    const fields = new Map(
+      refusals.filter((r) => r.form === form).map((r) => [r.example ?? r.field, r.control]), // each once
+    );
+    for (const [field, control] of fields) await refusedOn(page, fake, form, ...sends, field, control);
+    assert.deepEqual(
+      errors.filter((e) => !/422/.test(e)),
+      [],
+    );
+  });
+}
+
+test("the API's own refusals land on the field they name, on every page's form (U2.07)", async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.addSignal('press1.temperature', { source: 'edge:press-shop-edge' });
+  const { page, errors } = await openAs(t, apiUrl, null, 'settings');
+  const go = (route) => page.evaluate((r) => (location.hash = `#/${r}`), route);
+
+  // Settings: a name taken (409), the organisation's sign-in, a SCIM token.
+  await page.fill('#agent-form [name=name]', 'edge-01');
+  await refusedOn(page, fake, '#agent-form', 'POST', /\/agents$/, 'name', 'name', 409);
+  await page.waitForSelector('#org-provider-form');
+  await page.fill('#org-provider-form [name=issuer]', 'https://idp.example.com/v2.0');
+  await page.fill('#org-provider-form [name=clientId]', 'spa-client');
+  await page.fill('#org-provider-form [name=audience]', 'api-app');
+  await page.fill('#org-provider-form [name=groupRoles]', 'g1 = engineer');
+  for (const [field, name] of [
+    ['issuer', 'issuer'],
+    ['client_id', 'clientId'],
+    ['jwks_url', 'jwksUrl'],
+    ['group_roles.g1', 'groupRoles'],
+    ['enforced', 'enforced'],
+  ])
+    await refusedOn(page, fake, '#org-provider-form', 'PUT', /\/org\/identity-provider$/, field, name);
+  await page.fill('#scim-token-form [name=name]', 'Entra ID');
+  await refusedOn(page, fake, '#scim-token-form', 'POST', /\/org\/scim-tokens$/, 'name', 'name');
+
+  await page.fill('#teams-form [name=url]', 'https://example.com/hook');
+  await refusedOn(page, fake, '#teams-form', 'PUT', /\/notifications\/teams$/, 'webhook_url', 'url');
+
+  // The signal form, drawn again while it saves: by the API's names for its fields.
+  await go('signals');
+  await page.locator('tr', { hasText: 'press1.temperature' }).first().locator('[data-edit]').click();
+  await page.fill('#signal-form [name=unit]', '°C');
+  for (const [field, name] of [
+    ['node_id', 'node'],
+    ['range_max', 'max'],
+    ['wear_limit', 'wearLimit'],
+    ['wear_direction', 'wearDirection'],
+  ])
+    await refusedOn(page, fake, '#signal-form', 'PATCH', /\/signals\/[^/]+$/, field, name);
+
+  // A work order, and how early Tiles drafts them.
+  await go('work-orders');
+  await page.waitForSelector('#auto-drafts');
+  await page.fill('#auto-drafts [name=leadDays]', '7');
+  await refusedOn(page, fake, '#auto-drafts', 'PUT', /\/work-orders\/policy$/, 'lead_days', 'leadDays');
+  await page.click('[data-draft-manual]');
+  await page.fill('#work-order-form [name=title]', 'Check the tip');
+  await refusedOn(page, fake, '#work-order-form', 'POST', /\/work-orders$/, 'due_at', 'due');
+
+  // A document's file and language.
+  await go('documents');
+  await page.setInputFiles('#doc-upload [name=file]', {
+    name: 'SOP.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('SOP 14'),
+  });
+  await refusedOn(page, fake, '#doc-upload', 'POST', /\/documents$/, 'file', 'file');
+  await refusedOn(page, fake, '#doc-upload', 'POST', /\/documents$/, 'language', 'language');
+
+  // Warning performance: planned stops and their codes, a detector's asset, the ROI report.
+  fake.setPerformance(performanceReport());
+  await go('performance');
+  await page.waitForSelector('#planned-form');
+  await page.fill('#planned-codes [name=codes]', 'PM');
+  await refusedOn(page, fake, '#planned-codes', 'PUT', /\/planned-codes$/, 'codes.0', 'codes');
+  await page.fill('#planned-form [name=from]', '2026-06-02T08:00');
+  await page.fill('#planned-form [name=to]', '2026-06-02T10:00');
+  await refusedOn(page, fake, '#planned-form', 'POST', /\/planned-stops$/, 'starts_at', 'from');
+  await refusedOn(page, fake, '#planned-form', 'POST', /\/planned-stops$/, 'ends_at', 'to');
+  await page.fill('[data-asset-form="d2"] [name=asset]', 'DC-02');
+  await refusedOn(page, fake, '[data-asset-form="d2"]', 'PATCH', /\/detectors\/d2$/, 'asset', 'asset');
+  for (const [field, name] of [
+    ['baseline_start', 'baselineFrom'],
+    ['baseline_end', 'baselineTo'],
+    ['pilot_start', 'pilotFrom'],
+    ['pilot_end', 'pilotTo'],
+    ['hours_per_stop', 'hoursPerStop'],
+    ['cost_per_scrap', 'costPerScrap'],
+  ])
+    await refusedOn(page, fake, '#roi-form', 'POST', /\/roi$/, field, name);
+
+  // Feedback, sent from a dialog after another form: on its own field, not on that form's.
+  await page.click('#help-open');
+  await page.locator('dialog.sheet[open] [data-feedback-open]').click();
+  await page.locator('dialog[open] label.mood').first().click();
+  await page.fill('dialog[open] [data-feedback-form] textarea[name=text]', 'Hard to read.');
+  await refusedOn(page, fake, '[data-feedback-form]', 'POST', /\/feedback$/, 'text', 'text');
+
+  assert.deepEqual(
+    errors.filter((e) => !/4(09|22)/.test(e)),
+    [],
+  );
+});
+
 test('a revealed agent token never follows you to another API', async (t) => {
   const first = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const second = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
@@ -3060,6 +3421,109 @@ test('a historian export with one row per reading maps each row by its tag', asy
     'tt-101|2026-10-01T08:00:00.000000Z',
   ]);
   assert.deepEqual(errors, []);
+});
+
+test("an import takes the file's units, and never changes one a person set", async (t) => {
+  const fake = createFakeApi();
+  fake.addSignal('press.speed', { unit: 'mm/s' });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  const upload = (name, csv) =>
+    page.setInputFiles('[data-import-file]', { name, mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await upload('units.csv', 'time,Temp [°C],press.speed (m/s),Load\n2026-10-01T08:00:00Z,21.5,3,40\n');
+  await page.waitForSelector('#import-mapping');
+  // The names stay as they were; the units are filled in, to correct or to add.
+  assert.equal(await page.inputValue('[name=tag-1]'), 'temp-c');
+  assert.equal(await page.inputValue('[name=unit-1]'), '°C');
+  assert.equal(await page.inputValue('[name=unit-3]'), '');
+  await page.fill('[name=tag-2]', 'press.speed');
+  await page.locator('[name=tag-2]').dispatchEvent('change');
+  await page.fill('[name=unit-3]', '%');
+  await page.locator('[name=unit-3]').dispatchEvent('change');
+  await page.waitForSelector('.badge:has-text("load · %")');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 3 new readings stored")');
+  const units = () => Object.fromEntries(fake.signals.map((s) => [s.tag, [s.unit, s.source_unit]]));
+  const taken = { load: ['%', '%'], 'press.speed': ['mm/s', 'm/s'], 'temp-c': ['°C', '°C'] };
+  assert.deepEqual(units(), taken);
+
+  // One row per reading: the unit column is found, can be turned off, and a tag with two units gets none.
+  await upload(
+    'long.csv',
+    'tag,time,value,unit\nTT-1,2026-10-01T08:00:00Z,1,bar\nPT-1,2026-10-01T08:00:00Z,1,bar\nPT-1,2026-10-01T08:01:00Z,1,psi\n',
+  );
+  await page.waitForSelector('[name=unitColumn]');
+  assert.equal(await page.inputValue('[name=unitColumn]'), '3');
+  await page.waitForSelector('text=1 signal has more than one unit in the file, so no unit is taken: pt-1');
+  await page.selectOption('[name=unitColumn]', '');
+  await page.waitForSelector('text=1 signal has more than one unit', { state: 'detached' });
+  await page.selectOption('[name=unitColumn]', '3');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 3 new readings stored")');
+  assert.deepEqual(units(), { ...taken, 'pt-1': [null, null], 'tt-1': ['bar', 'bar'] });
+
+  // The Signals page says where the two differ.
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/signals`);
+  await page.locator('tr:has-text("press.speed") [data-edit]').first().click();
+  await page.waitForSelector('#signal-form :text("Its source says m/s")');
+  assert.deepEqual(errors, []);
+});
+
+test("on a phone the import mapping's signal names can be read and edited", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  const csv = 'time,Presse 1 Temperatur [°C],Druck (bar)\n2026-10-01T08:00:00Z,21.5,3\n';
+  for (const lang of ['en', 'de'])
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}&lang=${lang}#/import`);
+      await page.setInputFiles('[data-import-file]', {
+        name: 'x.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(csv),
+      });
+      const where = `${lang}, ${width} px`;
+      for (const [name, least] of [
+        ['tag-1', 200],
+        ['tag-2', 200],
+        ['unit-1', 80],
+      ]) {
+        const field = page.locator(`[name=${name}]`);
+        const box = await field.boundingBox();
+        assert.ok(box.width >= least, `${name} is ${box.width} px wide (${where})`);
+        // Typed in, the whole field is on the screen, not only as wide as asked.
+        await field.focus();
+        await field.scrollIntoViewIfNeeded();
+        const at = await field.boundingBox();
+        assert.ok(at.x >= 0 && at.x + at.width <= width, `${name} is cut off (${where})`);
+      }
+      const page_ = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(page_ <= 0, `the page scrolls ${page_} px sideways (${where})`);
+    }
+  assert.deepEqual(errors, []);
+});
+
+test("an import whose units can't be stored keeps its readings and says so", async (t) => {
+  const fake = createFakeApi({ failImportUnits: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  const csv = 'time,temp [°C]\n2026-10-01T08:00:00Z,21.5\n';
+  await page.setInputFiles('[data-import-file]', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 1 new reading stored")');
+  assert.match(
+    await page.locator('[data-import-progress]').innerText(),
+    /The file's units weren't stored: Tiles is busy/,
+  );
 });
 
 test('an import that cannot be marked finished says so, rather than done', async (t) => {
@@ -3918,6 +4382,7 @@ test('change reviews: request a review, reject it, rework it, approve it', async
   assert.equal(await a.page.locator('#commit-form [value=commit]').count(), 0);
   await a.page.fill('#commit-form [name=message]', 'add alarms node');
   await a.page.selectOption('#commit-form [name=reviewer]', 'eng2@example.com');
+  await refusedOn(a.page, fake, '#commit-form', 'POST', /\/ontology\/reviews$/, 'reviewer_id', 'reviewer');
   await a.page.press('#commit-form [name=message]', 'Enter');
   // The request is named, the page says where it waits, and the toast opens it (review H-09).
   await a.page.waitForSelector('#toast:has-text("Sent change request #1 for review")');
@@ -3985,7 +4450,10 @@ test('change reviews: request a review, reject it, rework it, approve it', async
   await b.page.locator('[data-revert]').first().click();
   await b.page.waitForSelector('#toast:has-text("Sent the revert as change request #3 for review")');
 
-  assert.deepEqual([...a.errors, ...b.errors], []);
+  assert.deepEqual(
+    [...a.errors, ...b.errors].filter((e) => !/422/.test(e)),
+    [],
+  );
 });
 
 test('site admins require reviews; then nobody commits directly', async (t) => {
@@ -4499,7 +4967,8 @@ test('filter bar and saved views: chips, add filter, clear, save and share a vie
   await bar.locator('[data-view-save]').click();
   await dialog.locator('[name=name]').fill('Assigned to me');
   await dialog.locator('button[type=submit]').click();
-  await page.waitForSelector('#toast:has-text("already have a view named")');
+  await dialog.locator('.field-error:has-text("already have a view named")').waitFor(); // under the name
+  assert.equal(await dialog.locator('[name=name]').getAttribute('aria-invalid'), 'true');
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'detached' });
 
@@ -5384,7 +5853,8 @@ test('setting up a site: outline the plant, connect an agent, map a tag, open th
   await page.click('#new-site button[type=submit]');
   await page.fill('#new-site [name=name]', 'Plant 2');
   await page.click('#new-site button[type=submit]');
-  await page.waitForSelector('#toast:has-text("already has a site called plant-2")');
+  await page.waitForSelector('#new-site [name=slug][aria-invalid=true]'); // refused on the slug (U2.07)
+  await page.waitForSelector('#new-site .field-error:has-text("already has a site called plant-2")');
 
   // The plant outlined: a line of two machines, each with its PLC.
   await page.click('[data-step=outline]');
@@ -5658,7 +6128,23 @@ test('notifications: people choose their emails; admins set the Teams channel an
   await a.page.waitForSelector('[data-teams-status]:has-text("No channel yet")');
   await a.page.fill('#teams-form [name=url]', 'https://intranet.example.com/hook');
   await a.page.click('#teams-form button[type=submit]');
-  await a.page.waitForSelector('#toast:has-text("Not a Microsoft Teams webhook")');
+  // The API's refusal is under the field and in the summary, which has the focus; no toast (U2.07).
+  const urlBox = a.page.locator('#teams-form [name=url]');
+  await a.page.waitForSelector('#teams-form .field-error:has-text("Not a Microsoft Teams webhook: its host must end")');
+  assert.equal(await urlBox.getAttribute('aria-invalid'), 'true');
+  const refusedId = await a.page.locator('#teams-form .field-error').getAttribute('id');
+  assert.ok((await urlBox.getAttribute('aria-describedby')).split(' ').includes(refusedId));
+  await a.page.waitForSelector('#teams-form > .error-summary a:has-text("Not a Microsoft Teams webhook")');
+  assert.equal(await a.page.evaluate(() => document.activeElement?.className), 'error-summary');
+  assert.equal(await a.page.locator('.toast-item:has-text("Teams webhook")').count(), 0);
+  a.errors.length = 0; // the refusal: "Failed to load resource" (422)
+  // Drawn again, the form keeps what was typed, the focus and the error, to put right.
+  await urlBox.focus();
+  await refresh(a.page);
+  assert.equal(await urlBox.inputValue(), 'https://intranet.example.com/hook');
+  assert.equal(await urlBox.evaluate((el) => document.activeElement === el), true);
+  await a.page.waitForSelector('#teams-form .field-error:has-text("Not a Microsoft Teams webhook")');
+  assert.deepEqual(a.errors, []);
   const hook = 'https://acme.webhook.office.com/webhookb2/secret-part/IncomingWebhook/1/2';
   await a.page.fill('#teams-form [name=url]', hook);
   await rerender(a.page);
@@ -6285,6 +6771,9 @@ test('a setpoint recommendation is asked for within its limits, approved by some
   // Asked for: the machine's state as typed, lowering the scrap chance.
   await a.page.click('[data-rec-new] summary');
   await a.page.fill('#rec-form [name="value:die_temp"]', '214');
+  // The API's refusals land on the parameter they name (U2.07).
+  await refusedOn(a.page, fake, '#rec-form', 'POST', /\/recommendations$/, 'state.die_temp', 'value:die_temp');
+  await refusedOn(a.page, fake, '#rec-form', 'POST', /\/recommendations$/, 'settable', 'settable');
   await a.page.click('#rec-form button[type=submit]');
   await a.page.waitForSelector('[data-recs] tr[data-rec="1"]');
   const [rec] = fake.recommendations();
@@ -6330,7 +6819,10 @@ test('a setpoint recommendation is asked for within its limits, approved by some
   assert.match(followed, /Expected scrap_chance: 2\.0% to 0\.4% \(-80%\)/);
   assert.match(followed, /Measured dc01\.porosity: mean 0\.9 before, 0\.72 after \(-20%\)/);
   assert.match(followed, /Scrap a day: 2\.0 before, 1\.0 after\. Unplanned stops a day: 0\.5 before, 0\.0 after\./);
-  assert.deepEqual(a.errors, []);
+  assert.deepEqual(
+    a.errors.filter((e) => !/422/.test(e)), // the refusals above
+    [],
+  );
 
   // A viewer sees the recommendations and limits, not the actions or the form.
   fake.setRole('demo@example.com', 'viewer');
@@ -6407,6 +6899,13 @@ test('a detector template is applied to every die-caster on a line, each with it
   await a.page.fill('#template-form [name=unit]', 'N');
   await a.page.fill('#template-form [name=persist]', '2 3');
   await a.page.fill('#template-form [name=codes]', 'DT-SEIZURE');
+  for (const [field, name] of [
+    ['machine_kind', 'kind'],
+    ['horizon_seconds', 'horizon'],
+    ['grid.k.0', 'k'],
+    ['name', 'name'],
+  ])
+    await refusedOn(a.page, fake, '#template-form', 'POST', /\/detector-templates$/, field, name);
   await a.page.click('#template-form button[type=submit]');
   await a.page.waitForSelector('[data-template-apply]');
   const [tpl] = fake.detectorTemplates();
@@ -6431,7 +6930,10 @@ test('a detector template is applied to every die-caster on a line, each with it
   assert.equal(download.suggestedFilename(), 'backtest-dc-friction-dc-01.md');
   assert.equal(readFileSync(await download.path(), 'utf8'), '# Backtest: dc1.friction\n');
   assert.ok(fake.coverageQueries().length > asked); // the line's coverage asked again
-  assert.deepEqual(a.errors, []);
+  assert.deepEqual(
+    a.errors.filter((e) => !/422/.test(e)), // the refusals above
+    [],
+  );
 
   // A viewer sees the templates, not the actions.
   fake.setRole('demo@example.com', 'viewer');

@@ -74,11 +74,13 @@ def register(template: Template) -> Template:
 
 
 class ConfigError(ValueError):
-    """A configuration the template can't take: `problems` say what to fix, one per setting."""
+    """A configuration the template can't take: `problems` say what to fix, one per setting,
+    and `field` names the setting to change (the first, when there are several)."""
 
-    def __init__(self, problems: list[str]) -> None:
+    def __init__(self, problems: list[str], field: str | None) -> None:
         super().__init__("; ".join(problems))
         self.problems = problems
+        self.field = field
 
 
 def check_config(template: Template, config: dict[str, Any]) -> dict[str, Any]:
@@ -100,7 +102,7 @@ def check_config(template: Template, config: dict[str, Any]) -> dict[str, Any]:
         except ValueError as e:
             problems.append(f"{p.name}: {e}")
     if problems:
-        raise ConfigError(problems)
+        raise ConfigError(problems, problems[0].split(":")[0])  # each starts with its setting's name
     if template.check:
         template.check(clean)
     return clean
@@ -186,7 +188,8 @@ def wear_in(config: dict[str, Any]) -> WearIn:
             limit=config["limit"],
         )
     except ValidationError as e:
-        raise ConfigError([_wear_words(str(err["msg"])) for err in e.errors()]) from None
+        said = [str(err["msg"]) for err in e.errors()]
+        raise ConfigError([_wear_words(m) for m in said], _wear_field(said[0])) from None
 
 
 # The wear check's own messages, in the words of this template's settings.
@@ -202,6 +205,13 @@ def _wear_words(message: str) -> str:
     for said, meant in WEAR_WORDS:
         message = message.replace(said, meant)
     return message
+
+
+def _wear_field(message: str) -> str:
+    """The setting to change for one of `WearIn`'s refusals."""
+    if "longer buckets" in message:
+        return "bucket_minutes"
+    return "baseline_hours" if "baseline" in message else "recent_hours"
 
 
 def check_wear(config: dict[str, Any]) -> None:
@@ -280,14 +290,16 @@ MAX_SPC_POINTS = 5_000
 
 def check_spc(config: dict[str, Any]) -> None:
     problems = []
+    field = None
     for name, label in (("baseline_hours", "The baseline"), ("recent_hours", "The recent window")):
         buckets = config[name] * 60 / config["bucket_minutes"]
         if not math.isclose(buckets, round(buckets)):  # else a bucket would hold both
             problems.append(f"{name}: {label} must be a whole number of points")
+            field = field or name
     if (config["baseline_hours"] + config["recent_hours"]) * 60 / config["bucket_minutes"] > MAX_SPC_POINTS:
         problems.append(f"At most {MAX_SPC_POINTS} points: choose longer buckets or shorter windows")
     if problems:
-        raise ConfigError(problems)
+        raise ConfigError(problems, field or "bucket_minutes")
 
 
 def run_spc(ctx: SiteContext, config: dict[str, Any]) -> dict[str, Any]:

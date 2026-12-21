@@ -7,7 +7,7 @@ pgvector is part of the timescale/timescaledb images. On another server, an admi
 unlike TimescaleDB it isn't a "trusted" extension, so only a superuser can create it.
 
 Revision ID: 0050
-Revises: 0048
+Revises: 0049
 Create Date: 2026-12-21 21:00:00.000000
 """
 
@@ -19,7 +19,7 @@ from sqlalchemy.exc import DBAPIError
 from tiles_api.db import MigrationBlocked
 
 revision: str = "0050"
-down_revision: str | None = "0048"
+down_revision: str | None = "0049"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

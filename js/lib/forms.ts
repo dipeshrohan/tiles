@@ -5,13 +5,12 @@
 // (`loc`, `msg`); they are shown on the form that was sent last. onSubmit (dom.ts) does all of it.
 
 import { t } from './i18n.ts';
+import { isField, noteSent, type Field as Control } from './morph.ts';
 
 export interface FieldError {
   name: string; // the control's name (or the API's path to it, e.g. "config.limit")
   message: string;
 }
-
-type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 // The field names in a 422's `detail`: each `loc` without its leading "body" (or "query"), joined
 // by dots. A detail that names no field isn't one.
@@ -80,12 +79,7 @@ export function problemWith(el: Control): string | null {
 // A form's fields; `locked` ones too when an error is to be shown (a form is often drawn disabled
 // while what it sent is saved, and the API's answer comes then).
 const controls = (form: HTMLFormElement, locked = false): Control[] =>
-  [...form.elements].filter(
-    (el): el is Control =>
-      (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) &&
-      (locked || !el.disabled) &&
-      el.type !== 'hidden',
-  );
+  [...form.elements].filter((el): el is Control => isField(el) && (locked || !el.disabled) && el.type !== 'hidden');
 
 // Every control's problem, in the order they appear.
 export function validate(form: HTMLFormElement): FieldError[] {
@@ -99,21 +93,27 @@ export const isFieldError = (v: unknown): v is FieldError =>
   typeof v === 'object' && v !== null && typeof (v as Partial<FieldError>).message === 'string' && 'name' in v;
 
 // The control an error names: by its name, the API's name for it (`data-api`, when the form's
-// names differ from the API's) or its id, or for an API path ("config.limit", "config.rules.0") by
-// its last part that isn't a list index.
+// names differ from the API's), its name as the API writes it (hoursPerStop: hours_per_stop) or its
+// id; for an API path ("config.limit", "codes.0", "group_roles.g1"), by its last part that has one.
 function controlFor(form: HTMLFormElement, name: string): Control | null {
   const all = controls(form, true);
-  const last =
-    name
-      .split('.')
-      .filter((p) => !/^\d+$/.test(p))
-      .pop() ?? name;
-  const named = (n: string) => all.find((el) => el.name === n || el.dataset.api === n || el.id === n);
-  return named(name) ?? named(last) ?? null;
+  for (const n of [name, ...name.split('.').reverse()]) {
+    const el = all.find((el) =>
+      [el.name, el.dataset.api, el.name.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), el.id].includes(n),
+    );
+    if (el) return el;
+  }
+  return null;
 }
 
 let ids = 0;
-const idFor = (el: HTMLElement): string => el.id || (el.id = `field-${++ids}`);
+const idFor = (el: HTMLElement): string => el.id || (el.id = `field-${++ids}`); // morph.ts knows the form of it
+
+const make = <K extends keyof HTMLElementTagNameMap>(
+  form: Element,
+  tag: K,
+  props: Partial<HTMLElementTagNameMap[K]>,
+): HTMLElementTagNameMap[K] => Object.assign(form.ownerDocument.createElement(tag), props);
 
 function describe(el: Control, id: string, on: boolean): void {
   const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((x) => x && x !== id);
@@ -134,9 +134,7 @@ export function setFieldError(el: Control, message: string | null, checked = fal
     describe(el, id, false);
     return;
   }
-  const note = old ?? el.ownerDocument.createElement('span');
-  note.id = id;
-  note.className = 'field-error';
+  const note = old ?? make(el, 'span', { id, className: 'field-error' });
   note.textContent = message; // its icon is drawn by the stylesheet
   note.dataset.checked = String(checked);
   note.dataset.value = el.value;
@@ -161,38 +159,30 @@ export function showErrors(
   clearErrors(form);
   if (!errors.length) return 0;
   let placed = 0;
-  const doc = form.ownerDocument;
-  const summary = doc.createElement('div');
-  summary.className = 'error-summary';
-  summary.setAttribute('role', 'alert');
-  summary.tabIndex = -1;
-  const title = doc.createElement('p');
-  title.className = 'error-summary-title';
-  title.textContent = t('forms.summary', { count: errors.length });
-  const list = doc.createElement('ul');
+  const summary = make(form, 'div', { className: 'error-summary', tabIndex: -1 });
+  if (focus) summary.setAttribute('role', 'alert'); // else said already
+  const title = make(form, 'p', {
+    className: 'error-summary-title',
+    textContent: t('forms.summary', { count: errors.length }),
+  });
+  const list = make(form, 'ul', {});
   for (const e of errors) {
-    const li = doc.createElement('li');
+    const li = make(form, 'li', {});
     const el = controlFor(form, e.name);
     if (el) {
       placed++;
       setFieldError(el, e.message, checked);
-      const a = doc.createElement('a');
-      a.href = `#${idFor(el)}`;
-      a.dataset.errorFor = el.id;
-      a.textContent = e.message;
+      const a = make(form, 'a', { href: `#${idFor(el)}`, textContent: e.message });
+      // It moves to its field (not the URL: the hash is the app's route).
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        el.focus();
+      });
       li.append(a);
     } else li.textContent = e.message;
     list.append(li);
   }
   summary.append(title, list);
-  // A link moves to its field (not the URL: the hash is the app's route).
-  summary.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-error-for]');
-    if (!a) return;
-    e.preventDefault();
-    form.ownerDocument.getElementById(a.dataset.errorFor ?? '')?.focus();
-  });
-  if (!focus) summary.removeAttribute('role'); // said already
   form.prepend(summary);
   if (focus) summary.focus();
   return placed;
@@ -225,25 +215,27 @@ function sentForm(): HTMLFormElement | null {
 
 function keepShown(form: HTMLFormElement, errors: FieldError[]): void {
   keeping?.stop();
-  if (!form.id || typeof MutationObserver === 'undefined') return;
+  if (typeof MutationObserver === 'undefined') return;
   let shownOn = form;
   const doc = form.ownerDocument;
   const key = keyOf(form);
-  const reshow = (again: HTMLFormElement | null) => {
-    if (!again || again.querySelector('.error-summary')) return;
-    shownOn = again;
-    showErrors(again, errors, { focus: false });
+  // By its id, or (a form without one, as a row's) the element itself while it is for the same record.
+  const again = () => sameForm(doc, key) ?? (form.isConnected && keyOf(form) === key ? form : null);
+  const reshow = (found: HTMLFormElement | null) => {
+    if (!found || found.querySelector('.error-summary')) return;
+    shownOn = found;
+    showErrors(found, errors, { focus: false });
   };
   // Another form element drawn in its place (a page's script redrew it).
   const observer = new MutationObserver(() => {
-    const again = sameForm(doc, key);
-    if (again !== shownOn) reshow(again);
+    const found = again();
+    if (found !== shownOn) reshow(found);
   });
   observer.observe(doc.body, { childList: true, subtree: true });
   const timer = setTimeout(() => keeping?.stop(), 5000);
   keeping = {
     // The page drawn again: the same form element, patched to its HTML, lost them (U3.03).
-    drawn: () => reshow(sameForm(doc, key)),
+    drawn: () => reshow(again()),
     stop: () => {
       observer.disconnect();
       clearTimeout(timer);
@@ -270,8 +262,7 @@ export function checkOnSubmit(form: HTMLFormElement): boolean {
       // errors now would move the button from under the pointer before the click lands.
       if (e.relatedTarget instanceof HTMLButtonElement && e.relatedTarget.form === form) return;
       const el = e.target;
-      if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement))
-        return;
+      if (!isField(el)) return;
       const problem = problemWith(el);
       const note = el.id ? el.ownerDocument.getElementById(`${el.id}-error`) : null;
       // The browser's own problem is said again or cleared; another stays until the value changes.
@@ -301,6 +292,7 @@ export function showApiErrors(errors: FieldError[]): boolean {
   if (!form || !errors.length) return false;
   if (!errors.some((e) => controlFor(form, e.name))) return false;
   showErrors(form, errors);
+  noteSent(form, false); // not taken: what was typed stays, to put right
   keepShown(form, errors);
   return true;
 }

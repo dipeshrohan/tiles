@@ -146,7 +146,9 @@ def parsed_upload(request: Request, content: Upload) -> Parsed:
     try:
         found = documents.pages(content, content_type)
     except documents.DocumentError as e:
-        raise Problem(status.HTTP_422_UNPROCESSABLE_CONTENT, "document.unreadable", str(e), reason=str(e)) from e
+        raise Problem(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "document.unreadable", str(e), reason=str(e), field="file"
+        ) from e
     return Parsed(content, content_type, found, documents.chunk(found))
 
 
@@ -185,6 +187,7 @@ def upload_document(
             "document.language_unknown",
             f"language: one of {', '.join(documents.LANGUAGES)}",
             languages=", ".join(documents.LANGUAGES),
+            field="language",
         )
     content, content_type, found, chunks = upload.content, upload.content_type, upload.pages, upload.chunks
     digest = hashlib.sha256(content).hexdigest()

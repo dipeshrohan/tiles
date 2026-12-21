@@ -47,6 +47,7 @@ class Signal(BaseModel):
     id: uuid.UUID
     tag: str
     unit: str | None
+    source_unit: str | None  # what its source says the unit is, as it writes it (T2.11)
     sample_rate_hz: float | None
     source: str  # edge:<agent>, import:<file> or manual
     description: str
@@ -110,8 +111,9 @@ class QualityCheckOut(BaseModel):
 
 
 SELECT: LiteralString = """
-SELECT g.id, g.tag, g.unit, g.sample_rate_hz, g.source, g.description, g.node_id, g.range_min, g.range_max,
-       g.stuck_after_s, g.event_kind, g.asset, g.wear_limit, g.wear_direction, g.sensor, g.created_at,
+SELECT g.id, g.tag, g.unit, g.source_unit, g.sample_rate_hz, g.source, g.description, g.node_id,
+       g.range_min, g.range_max, g.stuck_after_s, g.event_kind, g.asset,
+       g.wear_limit, g.wear_direction, g.sensor, g.created_at,
        n.label AS node_label, l.at AS last_at,
        coalesce(to_jsonb(l.value), to_jsonb(l.value_text), to_jsonb(l.value_bool)) AS last_value,
        q.report AS quality
@@ -217,6 +219,7 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
                 "signal.node_not_committed",
                 f"{node_id} is not a Signal node of the committed ontology; commit it there first",
                 node=node_id,
+                field="node_id",
             )
     low = changes.get("range_min", before.range_min)
     high = changes.get("range_max", before.range_max)
@@ -225,6 +228,7 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "signal.range_inverted",
             "The expected range's minimum must be below its maximum",
+            field="range_max",
         )
     limit = changes.get("wear_limit", before.wear_limit)
     direction = changes.get("wear_direction", before.wear_direction)
@@ -233,10 +237,13 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "signal.wear_direction",
             "A wear limit needs the way wear moves the signal (up or down), and only a wear limit has one",
+            field="wear_direction" if direction is None else "wear_limit",
         )
     if not changes:
         return before
     assignments = sql.SQL(", ").join(sql.SQL("{} = %s").format(sql.Identifier(k)) for k in changes)
+    if "unit" in changes:  # from now on no source fills it in, even when it was cleared (api_units.py)
+        assignments += sql.SQL(", unit_by_person = true")
     try:
         with ctx.conn.transaction():  # a savepoint, so a clash doesn't abort the request's transaction
             ctx.conn.execute(
@@ -254,12 +261,14 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
                 f"{node_id} is already linked to {other['tag']}",
                 node=str(node_id),
                 tag=other["tag"],
+                field="node_id",
             ) from None
         raise Problem(
             status.HTTP_409_CONFLICT,
             "signal.node_linked_elsewhere",
             f"{node_id} is already linked to another signal",
             node=str(node_id),
+            field="node_id",
         ) from None
     ctx.audit(
         "signal.update",

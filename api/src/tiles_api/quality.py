@@ -12,7 +12,8 @@ data. It finds:
   longer than the signal's `stuck_after_s` (one hour by default);
 - out-of-range values: numbers outside the signal's expected range, when set;
 - readings the source itself marked bad or uncertain (e.g. an OPC UA status);
-- a unit that differs from the `unit` of the linked ontology node;
+- a unit that differs from the `unit` of the linked ontology node, or from the one the signal's source
+  states (T2.11); spelling doesn't count (degC is °C, `units.same_unit`);
 - silence: an edge agent's signal with no reading for three periods (at least
   five minutes) before the check.
 
@@ -37,6 +38,7 @@ from pydantic import BaseModel
 from tiles_api import telemetry
 from tiles_api.settings import get_settings
 from tiles_api.store import connect_job
+from tiles_api.units import same_unit
 
 Badge = Literal["good", "warn", "bad", "unknown"]
 Check = Literal["gaps", "stuck", "range", "source", "unit", "silent"]
@@ -122,8 +124,8 @@ SELECT
 """
 
 SIGNAL: LiteralString = """
-SELECT g.id, g.site_id, g.tag, g.unit, g.sample_rate_hz, g.source, g.range_min, g.range_max, g.stuck_after_s,
-       g.node_id, n.label AS node_label, n.props ->> 'unit' AS node_unit
+SELECT g.id, g.site_id, g.tag, g.unit, g.source_unit, g.sample_rate_hz, g.source, g.range_min, g.range_max,
+       g.stuck_after_s, g.node_id, n.label AS node_label, n.props ->> 'unit' AS node_unit
 FROM signals g LEFT JOIN ontology_nodes n ON n.site_id = g.site_id AND n.id = g.node_id AND n.type = 'Signal'
 """
 
@@ -146,10 +148,6 @@ def number(x: float) -> str:
 def percent(share: float) -> str:
     """A share as a percentage, rounded down so that one just below a limit doesn't read as on it."""
     return f"{math.floor(share * 1000) / 10:.1f}%"
-
-
-def same_unit(a: str, b: str) -> bool:
-    return a.strip().casefold() == b.strip().casefold()
 
 
 def assess(signal: dict[str, Any], stats: dict[str, Any], now: datetime, hours: float) -> Report:
@@ -175,6 +173,12 @@ def assess(signal: dict[str, Any], stats: dict[str, Any], now: datetime, hours: 
                     message=f"The unit is {unit} but the ontology node {node} says {node_unit}",
                 )
             )
+
+    source_unit = signal["source_unit"]
+    if unit and source_unit and not same_unit(unit, source_unit):
+        issues.append(
+            Issue(check="unit", severity="bad", message=f"The unit is {unit} but its source says {source_unit}")
+        )
 
     coverage: float | None = None
     longest_stuck: dict[str, Any] | None = stats["longest_stuck"]

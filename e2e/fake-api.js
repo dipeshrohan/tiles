@@ -24,13 +24,31 @@ import {
 // page has it from js/messages-en.js (U6.01).
 globalThis.TILES_MESSAGES ??= { en: JSON.parse(readFileSync(new URL('../js/i18n/en.json', import.meta.url), 'utf8')) };
 
+// A refusal about one field: its field comes from the list the API's own checks are held to
+// (test/fixtures/refused-fields.json, checked by api/tests/test_errors.py), so the two can't drift.
+const REFUSED_FIELDS = JSON.parse(
+  readFileSync(new URL('../test/fixtures/refused-fields.json', import.meta.url), 'utf8'),
+);
+function aboutField(code, detail, params) {
+  const [field, other] = new Set((REFUSED_FIELDS[code] ?? []).map((f) => f.field));
+  if (!field || other) throw new Error(`${code} must have one field in test/fixtures/refused-fields.json`);
+  return { detail, code, params, field };
+}
+
+// The API's refusal of a Teams webhook elsewhere (api_notifications.py, notify.teams_url_problem):
+// its words, code and field, as test_notifications.py checks the real one.
+const notTeams =
+  'Not a Microsoft Teams webhook: its host must end with .webhook.office.com, .logic.azure.com, .api.powerplatform.com';
+const TEAMS_REFUSED = aboutField('notification.teams_url_invalid', notTeams, { reason: notTeams });
+
 // With `oidc`, it is also a tiny sign-in provider at /idp that approves every
 // request, checks PKCE, and issues opaque tokens the API accepts. With
 // `requireSignIn`, requests without a token get 401, as in production.
 // `slowWritesMs` delays batch staging, to test answers that arrive late.
 // `roles` maps a user's email to their site role (engineer by default).
 // `slowAuthConfigMs` delays /auth/config, to test background re-renders.
-// `failImportFinish` makes finishing an import fail, as a dropped connection would.
+// `failImportFinish` makes finishing an import fail, as a dropped connection would, and
+// `failImportUnits` storing its units.
 // Like the API's ontology_io.plan: the ops that bring `head` to the file's graph (merge: no removals).
 function planImport(head, file, mode) {
   const list = (x) => (Array.isArray(x) ? x : Object.values(x ?? {}));
@@ -145,6 +163,7 @@ export function createFakeApi({
   slowAuthConfigMs = 0,
   timezone = 'UTC', // the site's (U6.02): its times are shown in it
   failImportFinish = false,
+  failImportUnits = false,
   copilot = false, // whether the copilot service is on (T4.01)
   copilotEnabled = true, // whether the site's admins turned it on (threat model G-A4)
   endSession = true, // whether the provider has a sign-out page (end_session_endpoint)
@@ -175,6 +194,7 @@ export function createFakeApi({
         id: randomUUID(),
         tag,
         unit: null,
+        source_unit: null,
         sample_rate_hz: null,
         source: 'manual',
         description: '',
@@ -229,15 +249,20 @@ export function createFakeApi({
   const EVENT_WORDS = ['downtime', 'stop', 'stops', 'stoppage', 'scrap', 'reject', 'rejects'];
   const EVENT_EXTRA = ['code', 'codes', 'reason', 'reasons', 'event', 'events'];
   const looksLikeEvent = (tag) => {
-    const words = tag
-      .slice(Math.max(...['.', '/', ':'].map((c) => tag.lastIndexOf(c))) + 1)
-      .toLowerCase()
-      .split(/[^a-z]+/)
-      .filter(Boolean);
-    return (
-      words.some((w) => EVENT_WORDS.includes(w)) &&
-      words.every((w) => EVENT_WORDS.includes(w) || EVENT_EXTRA.includes(w))
-    );
+    const last = Math.max(...['.', '/', ':'].map((c) => tag.lastIndexOf(c))) + 1;
+    let words =
+      tag
+        .slice(last)
+        .toLowerCase()
+        .match(/[a-z]+|\d+/g) ?? [];
+    const isEvent = (w) => EVENT_WORDS.includes(w) || EVENT_EXTRA.includes(w);
+    // A flat name has no last part: the event words end it, straight after the equipment (`mes_dc01_downtime`).
+    if (!last) {
+      const k = words.findLastIndex((w) => !isEvent(w)) + 1;
+      if (k && !/^\d/.test(words[k - 1]) && words[0] !== 'mes') return false;
+      words = words.slice(k);
+    }
+    return words.some((w) => EVENT_WORDS.includes(w)) && words.every(isEvent);
   };
   // A tag of readings to map: not an event stream (its kind set, or reading as one) nor a model's derived signal.
   // Waiting for its kind: named like an event stream, its kind not set, and not marked as a sensor.
@@ -606,7 +631,8 @@ export function createFakeApi({
     const planned = plannedFailures.findIndex((f) => f.method === req.method && f.path.test(url.pathname));
     if (planned >= 0) {
       const [f] = plannedFailures.splice(planned, 1);
-      return send(f.status, { detail: f.detail });
+      // A string or a list is the `detail`; an object is the whole answer (a code, params, a field).
+      return send(f.status, typeof f.detail === 'object' && !Array.isArray(f.detail) ? f.detail : { detail: f.detail });
     }
 
     // ---- the sign-in provider -------------------------------------------------
@@ -710,7 +736,10 @@ export function createFakeApi({
         if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug ?? '') || !String(name ?? '').trim() || !timezone)
           return send(422, { detail: 'Give the site a name, a slug and a time zone' });
         if (sites.some((x) => x.slug === slug))
-          return send(409, { detail: `Your organisation already has a site called ${slug}` });
+          return send(
+            409,
+            aboutField('site.slug_taken', `Your organisation already has a site called ${slug}`, { slug }),
+          );
         const made = { id: randomUUID(), slug, name: String(name).trim(), org: 'demo', timezone };
         sites.push(made);
         return send(201, made);
@@ -732,7 +761,15 @@ export function createFakeApi({
           if (req.method === 'GET') return send(200, orgProvider);
           if (req.method === 'PUT') {
             const p = await body(req);
-            if (!/^https?:\/\//.test(p.issuer ?? '')) return send(422, { detail: 'The issuer is an https URL' });
+            // As Pydantic refuses it: the fields in a list.
+            if (!/^https?:\/\//.test(p.issuer ?? ''))
+              return send(422, {
+                detail: [
+                  { type: 'value_error', loc: ['body', 'issuer'], msg: 'Value error, The issuer is an https URL' },
+                ],
+                code: 'validation',
+                params: {},
+              });
             const same = orgProvider?.issuer === p.issuer;
             orgProvider = { ...p, verified: same && orgProvider.verified, updated_at: new Date().toISOString() };
             return send(200, orgProvider);
@@ -829,7 +866,7 @@ export function createFakeApi({
         if (req.method === 'POST') {
           const { name } = await body(req);
           if (agents.some((a) => a.name === name))
-            return send(409, { detail: `An agent named ${name} already exists` });
+            return send(409, aboutField('agent.name_taken', `An agent named ${name} already exists`, { name }));
           const agent = { id: randomUUID(), name, token: `tla_${randomUUID()}`, created_at: new Date().toISOString() };
           Object.assign(agent, { last_seen_at: null, version: null, hostname: null });
           agents.push(agent);
@@ -860,7 +897,7 @@ export function createFakeApi({
           imports.unshift(run);
           return send(201, run);
         }
-        const m = url.pathname.slice(importsPath.length).match(/^\/([^/]+)\/(samples|finish)$/);
+        const m = url.pathname.slice(importsPath.length).match(/^\/([^/]+)\/(samples|units|finish)$/);
         const run = m && imports.find((r) => r.id === m[1]);
         if (!run) return send(404, { detail: 'No such import on this site' });
         if (run.finished_at) return send(409, { detail: 'This import is finished; start a new one' });
@@ -868,6 +905,23 @@ export function createFakeApi({
         if (m[2] === 'finish') {
           run.finished_at = new Date().toISOString();
           return send(200, run);
+        }
+        if (m[2] === 'units') {
+          // Like the API: a unit fills in a signal that has none and that no person cleared, and changes none.
+          if (failImportUnits) return send(503, { detail: 'Tiles is busy' });
+          const units = Object.entries((await body(req)).units);
+          const unknown = units.map(([tag]) => tag).filter((tag) => !signals.some((x) => x.tag === tag));
+          let filled = 0;
+          for (const [tag, unit] of units) {
+            const sig = signals.find((x) => x.tag === tag);
+            if (!sig) continue;
+            if (!sig.unit && !sig.unit_by_person) {
+              sig.unit = unit;
+              filled++;
+            }
+            sig.source_unit = unit;
+          }
+          return send(200, { received: units.length, filled, unknown });
         }
         const batch = (await body(req)).samples;
         let stored = 0;
@@ -1052,14 +1106,26 @@ export function createFakeApi({
         if (slowSaves) await new Promise((r) => setTimeout(r, slowSaves));
         if (change.node_id) {
           if (head.nodes[change.node_id]?.type !== 'Signal')
-            return send(422, {
-              detail: `${change.node_id} is not a Signal node of the committed ontology; commit it there first`,
-            });
+            return send(
+              422,
+              aboutField(
+                'signal.node_not_committed',
+                `${change.node_id} is not a Signal node of the committed ontology; commit it there first`,
+                { node: change.node_id },
+              ),
+            );
           const other = signals.find((x) => x !== sig && x.node_id === change.node_id);
-          if (other) return send(409, { detail: `${change.node_id} is already linked to ${other.tag}` });
+          if (other)
+            return send(
+              409,
+              aboutField('signal.node_linked', `${change.node_id} is already linked to ${other.tag}`, {
+                node: change.node_id,
+                tag: other.tag,
+              }),
+            );
         }
         if ('description' in change && change.description === null) change.description = '';
-        Object.assign(sig, change);
+        Object.assign(sig, change, 'unit' in change ? { unit_by_person: true } : {});
         return send(200, signalView(sig));
       }
       if (url.pathname === `/sites/${site.id}/audit`)
@@ -1757,11 +1823,12 @@ export function createFakeApi({
         if (!m?.[1] && req.method === 'POST') {
           const { name, columns } = await body(req);
           if (datasets.some((x) => x.name === name))
-            return send(409, {
-              detail: `A batch table is already called ${name}. Choose another name.`,
-              code: 'dataset.name_taken',
-              params: { name },
-            });
+            return send(
+              409,
+              aboutField('dataset.name_taken', `A batch table is already called ${name}. Choose another name.`, {
+                name,
+              }),
+            );
           const created = {
             id: randomUUID(),
             name,
@@ -2006,7 +2073,7 @@ export function createFakeApi({
           for (const p of b.settable) {
             const l = recLimits.find((x) => x.model === b.model && x.param === p);
             if (!l)
-              return send(422, { detail: `${p} has no limit`, code: 'recommendation.no_limit', params: { param: p } });
+              return send(422, aboutField('recommendation.no_limit', `${p} has no limit: set one first`, { param: p }));
             limits[p] = { min: l.min, max: l.max };
           }
           const state = Object.fromEntries(POROSITY.params.map((x) => [x.name, x.default]));
@@ -2088,11 +2155,10 @@ export function createFakeApi({
         if (req.method === 'POST' && url.pathname === `/sites/${site.id}/detector-templates`) {
           const b = await body(req);
           if (detectorTemplates.some((x) => x.name === b.name))
-            return send(409, {
-              detail: `A template is already called ${b.name}`,
-              code: 'template.name_taken',
-              params: { name: b.name },
-            });
+            return send(
+              409,
+              aboutField('template.name_taken', `A template is already called ${b.name}`, { name: b.name }),
+            );
           const grid = {
             window: [200],
             k: [3, 4, 5],
@@ -2159,7 +2225,7 @@ export function createFakeApi({
         if (url.pathname === `/sites/${site.id}/planned-stops` && req.method === 'POST') {
           const b = await body(req);
           if (!(Date.parse(b.ends_at) > Date.parse(b.starts_at)))
-            return send(422, { detail: 'A planned stop must end after it starts', code: 'planned.order', params: {} });
+            return send(422, aboutField('planned.order', 'A planned stop must end after it starts', {}));
           const stop = {
             id: `stop-${plannedStops.length + 1}`,
             asset: b.asset ?? null,
@@ -2224,10 +2290,8 @@ export function createFakeApi({
             hook &&
             !/^https:\/\/[^/]+\.(webhook\.office\.com|logic\.azure\.com|api\.powerplatform\.com)(:\d+)?\//.test(hook)
           )
-            return send(422, {
-              detail:
-                'Not a Microsoft Teams webhook: its host must end with .webhook.office.com, .logic.azure.com, .api.powerplatform.com',
-            });
+            // As api_notifications.py answers it (test_notifications.py checks the same shape).
+            return send(422, TEAMS_REFUSED);
           // Like the API: left out, the URL stays.
           teams = { url: hook === undefined ? teams.url : hook || null, on_raised: onRaised ?? true };
           return send(200, shownTeams());
@@ -2250,7 +2314,12 @@ export function createFakeApi({
         const { name: projectName = '', description = '' } = await body(req);
         const trimmed = projectName.trim();
         if (designProjects.some((p) => p.name.toLowerCase() === trimmed.toLowerCase()))
-          return send(409, { detail: `There is already a project called '${trimmed}'` });
+          return send(
+            409,
+            aboutField('design_project.name_taken', `There is already a project called '${trimmed}'`, {
+              name: trimmed,
+            }),
+          );
         const p = {
           id: randomUUID(),
           name: trimmed,
@@ -2445,7 +2514,12 @@ export function createFakeApi({
           if (b.shared && !mayShare)
             return send(403, { detail: `Your role on this site is ${role}; sharing a view needs engineer or above` });
           if (savedViews.some((v) => v.owner === user && v.page === b.page && v.name === b.name.trim()))
-            return send(409, { detail: `You already have a view named ${b.name.trim()} on this page` });
+            return send(
+              409,
+              aboutField('view.name_taken', `You already have a view named ${b.name.trim()} on this page`, {
+                name: b.name.trim(),
+              }),
+            );
           const v = {
             id: `v${++viewIds}`,
             owner: user,
@@ -2961,6 +3035,8 @@ export function createFakeApi({
     },
     // The readings imports have stored, as "signal|at" -> value.
     samples,
+    // The catalogue, by tag.
+    signals,
     // Adds a signal to the catalogue (or changes one), as an agent or an engineer would.
     addSignal,
     // Sets what the next quality check finds for a tag (part of a report; the rest as for a good one).

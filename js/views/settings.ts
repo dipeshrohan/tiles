@@ -105,6 +105,10 @@ export function describeAudit(e: AuditEntry): string {
     }
     case 'import.start':
       return t('settings.audit.importStarted', { name: (e.after as { name?: string } | null)?.name ?? '' });
+    case 'import.units':
+      return t('settings.audit.importUnits', {
+        count: Object.keys((e.after as { units?: object } | null)?.units ?? {}).length,
+      });
     case 'import.finish': {
       const a = e.after as { received?: number; stored?: number } | null;
       return t('settings.audit.importFinished', { stored: a?.stored ?? 0, received: a?.received ?? 0 });
@@ -311,7 +315,7 @@ function notificationsCard(ctx: Context): string {
       ? `<form class="stack gap-2" id="teams-form">
         <h3>${esc(t('settings.teams.title'))}</h3>
         <p class="small soft" data-teams-status>${esc(t('settings.loading'))}</p>
-        <label class="field">${esc(t('settings.teams.urlLabel'))}<input type="url" name="url" placeholder="${esc(TEAMS_EXAMPLE)}" autocomplete="off" /></label>
+        <label class="field">${esc(t('settings.teams.urlLabel'))}<input type="url" name="url" data-api="webhook_url" placeholder="${esc(TEAMS_EXAMPLE)}" autocomplete="off" /></label>
         <label class="row gap-2"><input type="checkbox" name="on_raised" checked /> ${esc(t('settings.teams.onRaised'))}</label>
         <div class="row gap-2"><button class="btn primary" type="submit">${esc(t('settings.save'))}</button><button class="btn" type="button" data-teams-remove>${esc(t('settings.teams.remove'))}</button></div>
       </form>

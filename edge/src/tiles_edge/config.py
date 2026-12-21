@@ -85,6 +85,8 @@ class OpcUaConfig:
 
 
 MQTT_FORMATS = ("value", "json", "sparkplug")
+# The name some Sparkplug publishers give the property that holds a metric's unit.
+UNIT_PROPERTY = "engUnit"
 
 
 @dataclass(frozen=True)
@@ -98,6 +100,8 @@ class MqttTopic:
     value_path: str  # json: where the value is, e.g. "value" or "data.temp"
     time_path: str | None  # json: where the timestamp is (epoch milliseconds or ISO 8601)
     metrics: dict[str, str]  # sparkplug: metric name -> signal
+    unit_path: str | None = None  # json: where the value's unit is, if the message says
+    unit_property: str = UNIT_PROPERTY  # sparkplug: the metric property that holds its unit
 
 
 @dataclass(frozen=True)
@@ -144,6 +148,7 @@ class SqlQuery:
     signal_column: str | None  # long
     value_column: str | None
     signals: dict[str, str]  # long: value of signal_column -> signal
+    unit_column: str | None = None  # long: the column holding each reading's unit
 
     @property
     def mapped(self) -> list[str]:
@@ -470,7 +475,20 @@ def _mqtt(raw: object, base: Path, need_topics: bool) -> tuple[MqttConfig, ...]:
         for t in raw_topics:
             if not isinstance(t, dict):
                 raise ConfigError(f"{where}: each [[mqtt.topics]] must be a table")
-            _known(t, f"{where} [[mqtt.topics]]", {"topic", "format", "signal", "value_path", "time_path", "metrics"})
+            _known(
+                t,
+                f"{where} [[mqtt.topics]]",
+                {
+                    "topic",
+                    "format",
+                    "signal",
+                    "value_path",
+                    "time_path",
+                    "unit_path",
+                    "metrics",
+                    "unit_property",
+                },
+            )
             topic, fmt = t.get("topic"), t.get("format", "json")
             if not isinstance(topic, str) or not topic or len(topic) > 1024 or "\0" in topic:
                 raise ConfigError(f'{where}: each topic needs a topic, e.g. topic = "plant/press1/temperature"')
@@ -484,12 +502,15 @@ def _mqtt(raw: object, base: Path, need_topics: bool) -> tuple[MqttConfig, ...]:
                     raise ConfigError(
                         f'{where}: a sparkplug topic needs metrics = {{ "Press1/Temperature" = "press1.temperature" }}'
                     )
-                if "signal" in t or "value_path" in t or "time_path" in t:
+                if t.keys() & {"signal", "value_path", "time_path", "unit_path"}:
                     raise ConfigError(f"{where}: a sparkplug topic maps metrics; signal and paths don't apply")
                 if not topic.startswith("spBv1.0/"):
                     raise ConfigError(f"{where}: sparkplug topics start with spBv1.0/, e.g. spBv1.0/plant/+/edge-1/#")
                 mapped = {str(k): _signal(v, where) for k, v in metrics.items()}
-                topics.append(MqttTopic(topic, fmt, None, "value", None, mapped))
+                unit_property = t.get("unit_property", UNIT_PROPERTY)
+                if not isinstance(unit_property, str) or not unit_property:
+                    raise ConfigError(f"{where}: unit_property must be the name of a metric property")
+                topics.append(MqttTopic(topic, fmt, None, "value", None, mapped, unit_property=unit_property))
                 continue
             if wildcard:
                 raise ConfigError(
@@ -498,12 +519,18 @@ def _mqtt(raw: object, base: Path, need_topics: bool) -> tuple[MqttConfig, ...]:
                 )
             if "metrics" in t:
                 raise ConfigError(f"{where}: metrics apply to sparkplug topics only")
-            for key in ("value_path", "time_path"):
+            if "unit_property" in t:
+                raise ConfigError(
+                    f"{where}: unit_property applies to sparkplug topics only; a json topic has unit_path"
+                )
+            for key in ("value_path", "time_path", "unit_path"):
                 v = t.get(key)
                 if v is not None and (not isinstance(v, str) or not v or fmt == "value"):
                     raise ConfigError(f"{where}: {key} must be a dotted key path, e.g. data.temp (json topics only)")
             value_path, time_path = t.get("value_path", "value"), t.get("time_path")
-            topics.append(MqttTopic(topic, fmt, _signal(t.get("signal"), where), value_path, time_path, {}))
+            topics.append(
+                MqttTopic(topic, fmt, _signal(t.get("signal"), where), value_path, time_path, {}, t.get("unit_path"))
+            )
         _unique([t.topic for t in topics], f"{where} topic")
         connectors.append(
             MqttConfig(
@@ -587,7 +614,18 @@ def _sql_queries(raw: object, where: str, need: bool) -> tuple[SqlQuery, ...]:
         _known(
             q,
             here,
-            {"name", "query", "watermark", "start", "time", "columns", "signal_column", "value_column", "signals"},
+            {
+                "name",
+                "query",
+                "watermark",
+                "start",
+                "time",
+                "columns",
+                "signal_column",
+                "value_column",
+                "unit_column",
+                "signals",
+            },
         )
         watermark = _column(q.get("watermark"), "watermark", here)
         start = q.get("start")
@@ -606,6 +644,9 @@ def _sql_queries(raw: object, where: str, need: bool) -> tuple[SqlQuery, ...]:
         signals = q.get("signals", {})
         if long_keys and (len(long_keys) != 3 or not isinstance(signals, dict) or not signals):
             raise ConfigError(f"{here}: set signal_column, value_column and signals together")
+        unit_column = q.get("unit_column")
+        if unit_column is not None and not long_keys:
+            raise ConfigError(f"{here}: unit_column goes with signal_column: a unit in each row, for that row's signal")
         query = _read_only_query(q.get("query"), here)
         _ordered_by(query, watermark, here)
         queries.append(
@@ -619,6 +660,7 @@ def _sql_queries(raw: object, where: str, need: bool) -> tuple[SqlQuery, ...]:
                 signal_column=_column(q["signal_column"], "signal_column", here) if long_keys else None,
                 value_column=_column(q["value_column"], "value_column", here) if long_keys else None,
                 signals={str(k): _signal(v, here) for k, v in signals.items()},
+                unit_column=None if unit_column is None else _column(unit_column, "unit_column", here),
             )
         )
     _unique([q.name for q in queries], f"{where} query name")

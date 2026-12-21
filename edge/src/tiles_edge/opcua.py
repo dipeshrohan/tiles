@@ -14,6 +14,9 @@ server's fingerprint and saves it once someone has checked it.
 Each connector runs its own asyncio loop in a thread, so a slow or dead server
 never holds up the heartbeat. It reconnects with a growing delay, and its
 status (ok, degraded or down, with a reason) goes out with every heartbeat.
+
+Once a node is subscribed, its EngineeringUnits property is read, if the server
+has one: the unit goes to Tiles as the server displays it.
 """
 
 import asyncio
@@ -32,6 +35,8 @@ from asyncua import ua
 from asyncua.client.client import Client
 from asyncua.common.node import Node
 from asyncua.crypto import cert_gen, security_policies
+from asyncua.ua.attribute_ids import AttributeIds
+from asyncua.ua.object_ids import ObjectIds
 from asyncua.ua.uaerrors import UaStatusCodeError
 from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding
@@ -45,6 +50,19 @@ log = logging.getLogger("tiles_edge.opcua")
 logging.getLogger("asyncua").setLevel(logging.CRITICAL)
 
 Status = Literal["ok", "degraded", "down"]
+
+UNITS_AT_ONCE = 100  # nodes in one request: servers limit it
+# From a variable to its property EngineeringUnits (OPC UA Part 8).
+ENGINEERING_UNITS = ua.RelativePath(
+    Elements=[
+        ua.RelativePathElement(
+            ReferenceTypeId=ua.NodeId(ua.Int32(ObjectIds.HasProperty)),
+            IsInverse=False,  # type: ignore[arg-type]  # asyncua types them as its marker class
+            IncludeSubtypes=True,  # type: ignore[arg-type]
+            TargetName=ua.QualifiedName("EngineeringUnits", 0),
+        )
+    ]
+)
 
 
 class ConnectorError(Exception):
@@ -336,6 +354,7 @@ class OpcUaConnector:
             if isinstance(r, ua.StatusCode)
         ]
         self._subscribed += len(nodes) - len(pending)
+        subscribed = [n for n, r in zip(nodes, results, strict=True) if not isinstance(r, ua.StatusCode)]
         total = len(self.config.signals)
         if not pending:
             self._set("ok", f"subscribed to {total} nodes at {self.config.endpoint}")
@@ -345,7 +364,35 @@ class OpcUaConnector:
             self._set(
                 state, f"subscribed to {self._subscribed} of {total} nodes; failed (retrying): {', '.join(failed)}"
             )
+        try:
+            await self._read_units(subscribed)
+        except Exception as e:  # an extra: the readings don't wait for it, and a lost server shows soon enough
+            log.info("can't read the units", extra={"connector": self.name, "error": explain(e)})
         return pending
+
+    async def _read_units(self, nodes: list[Node]) -> None:
+        """Passes on the EngineeringUnits of `nodes`, for those that have them."""
+        for i in range(0, len(nodes), UNITS_AT_ONCE):
+            part = nodes[i : i + UNITS_AT_ONCE]
+            session = part[0].session
+            found = await session.translate_browsepaths_to_nodeids(
+                [ua.BrowsePath(StartingNode=n.nodeid, RelativePath=ENGINEERING_UNITS) for n in part]
+            )
+            properties = [
+                (n, r.Targets[0].TargetId)
+                for n, r in zip(part, found, strict=True)
+                if r.StatusCode.is_good() and r.Targets
+            ]
+            if not properties:
+                continue
+            read = await session.read(
+                ua.ReadParameters(NodesToRead=[ua.ReadValueId(p, AttributeIds.Value) for _, p in properties])
+            )
+            for (node, _), answer in zip(properties, read, strict=True):
+                info = answer.Value.Value if answer.Value is not None else None
+                signal = self._signals.get(node.nodeid.to_string())
+                if signal is not None and isinstance(info, ua.EUInformation):
+                    self.sink.unit(signal, info.DisplayName.Text)
 
     def on_value(self, node: Node, data: Any) -> None:
         signal = self._signals.get(node.nodeid.to_string())

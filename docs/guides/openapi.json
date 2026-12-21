@@ -9357,6 +9357,17 @@
             "title": "Source",
             "type": "string"
           },
+          "source_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Unit"
+          },
           "stuck_after_s": {
             "anyOf": [
               {
@@ -9414,6 +9425,7 @@
           "id",
           "tag",
           "unit",
+          "source_unit",
           "sample_rate_hz",
           "source",
           "description",
@@ -11148,6 +11160,55 @@
           "outcome"
         ],
         "title": "TimelineWarning",
+        "type": "object"
+      },
+      "UnitsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "units": {
+            "maxProperties": 1000,
+            "patternProperties": {
+              "^[a-z0-9][a-z0-9._-]{0,127}$": {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+                "type": "string"
+              }
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "units"
+        ],
+        "title": "UnitsIn",
+        "type": "object"
+      },
+      "UnitsOut": {
+        "properties": {
+          "filled": {
+            "title": "Filled",
+            "type": "integer"
+          },
+          "received": {
+            "title": "Received",
+            "type": "integer"
+          },
+          "unknown": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknown",
+            "type": "array"
+          }
+        },
+        "required": [
+          "received",
+          "filled",
+          "unknown"
+        ],
+        "title": "UnitsOut",
         "type": "object"
       },
       "UnstageIn": {
@@ -13971,6 +14032,60 @@
           }
         },
         "summary": "Ingest",
+        "tags": [
+          "edge agents"
+        ]
+      }
+    },
+    "/agent/units": {
+      "post": {
+        "description": "The units an edge agent's sources state for its tags (at most 1,000), as the sources write them. Fills\nin the unit of a signal that has none, and never changes one; tags the site doesn't have are listed.",
+        "operationId": "agent_units_agent_units_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Authorization",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agent Units",
         "tags": [
           "edge agents"
         ]
@@ -18319,6 +18434,70 @@
           }
         },
         "summary": "Import Samples",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/sites/{site_id}/imports/{import_id}/units": {
+      "post": {
+        "description": "The units an import's file states for its tags (at most 1,000), sent after their readings. Fills in\nthe unit of a signal that has none, and never changes one; tags the site doesn't have are listed.",
+        "operationId": "import_units_sites__site_id__imports__import_id__units_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Units",
         "tags": [
           "imports"
         ]
