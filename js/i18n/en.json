@@ -865,7 +865,7 @@
   "floor.links": "The linked signals",
   "floor.linksBody": "A warning may be on a machine that doesn’t show it, and readings may be missing.",
   "floor.noneAt": "No warnings at {at}",
-  "floor.notPlaced": "Machine not known until the linked signals are read",
+  "floor.notPlaced": "Machine not known yet",
   "floor.state.new": "Nobody has it",
   "floor.state.ok": "OK",
   "floor.state.out": "Signal still out",

@@ -865,7 +865,7 @@
   "floor.links": "Die verknüpften Signale",
   "floor.linksBody": "Eine Warnung kann zu einer Maschine gehören, die sie nicht anzeigt, und Messwerte können fehlen.",
   "floor.noneAt": "Keine Warnungen um {at}",
-  "floor.notPlaced": "Maschine erst bekannt, wenn die verknüpften Signale gelesen sind",
+  "floor.notPlaced": "Maschine noch nicht bekannt",
   "floor.state.new": "Niemand zuständig",
   "floor.state.ok": "OK",
   "floor.state.out": "Signal noch außerhalb",
