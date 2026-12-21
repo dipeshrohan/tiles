@@ -12,6 +12,16 @@ anything.
 | TILES · Lead (product manager) | `session_01UPWFCtJ41TYMJrwEyic6Pe` | coordination, reviews, merges | — | context past 80 % (user: /compact) |
 | TILES · Deps 1 | `session_01AqW5DDZuMfWj1tgTbi9Ni9` | the open Dependabot PRs: cross-spawn 7.1.1 on 2026-12-12 (its own `send_later`, 08:37 CET), then #439 and #445 from 2026-12-15; #169 checked only | `deps-*` | started 2026-12-08; idle until 2026-12-12 |
 | TILES · QA 1 | `session_01AqW5DHCtRuZug414TpkzKM` | independent quality check of each reported PR head (three-fold check) | — | started 2026-11-25 |
+| TILES · QA 2 | `session_01AqW5DHyiSKBqH5ZdqzMvjX` | as QA 1 | — | started 2026-12-21 |
+| TILES · QA 3 | `session_01AqW5DDaZJTzxV496vb4vvv` | as QA 1 | — | started 2026-12-21 |
+| TILES · QA 4 | `session_01AqW5DDywEZQMHmuYdo8Epv` | as QA 1 | — | started 2026-12-21 |
+| TILES · UI 10 | `session_01AqW5DEKNmGqZqZhnnpNKKV` | U1.06 (#596) | `claude/*` | started 2026-12-21 |
+| TILES · Ingest 3 | `session_01AqW5DJDyvyWqWp72XLCHBY` | T2.11 (#598) | `claude/*` | started 2026-12-21 |
+| TILES · UI 8 | `session_01AqW5DFkbbzuJP9aRPyMKgE` | U6.05 (#599) | `claude/*` | started 2026-12-21 |
+| TILES · UI 9 | `session_01AqW5DFz2jf7Mir5vLNhiUw` | T1.18 (#600) | `claude/*` | started 2026-12-21 |
+| TILES · Fix 6 | `session_01AqW5DEn87BP6aDyPyEogL6` | #587 (#601) | `claude/*` | started 2026-12-21 |
+| TILES · Ops 2 | `session_01AqW5DFX5FruQ2etru8C8tG` | T5.14 (#602) | `claude/*` | started 2026-12-21 |
+| TILES · Search 1 | `session_01AqW5DGpkA9h26UuwcV7Mxs` | T4.08 (#604) | `claude/*` | started 2026-12-21 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -129,7 +139,13 @@ and Forward put a list scrolling in its own frame back too, held until the page 
 guards in e2e/smoke.test.js; UI 2 archived). The bundle's budget is 210 kB gzipped since
 2026-12-21 (the user's choice; it was 200 kB with 0.03 kB left). Found on the way, not started: #587 (the Data
 explorer shows the needs-API card when the API is unreachable). Left: T1.18, T2.11, T4.08, T5.08,
-T5.14, T8.03, T8.05, U1.06, U6.05. Now (decisions, 2026-12-21; the user: "resume all tasks that can be done in parallel"): U2.07 with UI 7 (#593), T2.11 with Ingest 3, T8.03 and T8.05 with Models 3, T5.08 with Ops 1, T5.14 with Ops 2, U6.05 with UI 8, T1.18 with UI 9, U1.06 with UI 10, #587 with Fix 6, T4.08 with Search 1 (embeddings in Tiles' own server; plan first). QA 1 and QA 2 share the checks.
+T5.14, T8.03, T8.05, U1.06, U6.05. Now (decisions, 2026-12-21; the user: "resume all tasks that can be done in parallel"): U2.07 with UI 7 (#593), T2.11 with Ingest 3, T8.03 and T8.05 with Models 3, T5.08 with Ops 1, T5.14 with Ops 2, U6.05 with UI 8, T1.18 with UI 9, U1.06 with UI 10, #587 with Fix 6, T4.08 with Search 1 (embeddings in Tiles' own server; plan first). QA 1 to QA 4 share the checks.
+Done of these (2026-12-21): #595 (T5.08), #593 (U2.07) and #603 (T8.03, T8.05; the furnace heater judged on two
+simulated years, all three models bound); Ops 1, UI 7 and Models 3 archived. In progress: #596 (U1.06), #598 (T2.11),
+#599 (U6.05), #600 (T1.18), #601 (#587), #602 (T5.14), #604 (T4.08). Migrations: #598 has 0049 and #604 0050; the one
+merged second takes the other's number as its `down_revision`. Found on the way, not started: #605 (a machine's
+page on a phone), #606 (two forms emptied when drawn again), #607 (chart labels too long on screen in a wider font),
+#608 (a model's first run over a year of history: 71 minutes to load the die-casting year).
 Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
