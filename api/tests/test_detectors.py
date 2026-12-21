@@ -135,6 +135,7 @@ def test_a_detector_is_checked(api: TestClient, site: str) -> None:  # noqa: F81
     nowhere = "00000000-0000-0000-0000-000000000000"
     bad = create(api, site, nowhere)
     assert (bad.status_code, bad.json()["detail"]) == (422, "Not a signal of this site")
+    assert bad.json()["field"] == "signal_id"
     for changes in (
         {"window": 5},
         {"k": 0},

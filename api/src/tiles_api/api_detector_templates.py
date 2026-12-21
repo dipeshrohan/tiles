@@ -173,7 +173,11 @@ def create_template(ctx: Editor, body: TemplateIn) -> dict[str, Any]:
     ).fetchone()
     if row is None:
         raise Problem(
-            status.HTTP_409_CONFLICT, "template.name_taken", f"A template is already called {body.name}", name=body.name
+            status.HTTP_409_CONFLICT,
+            "template.name_taken",
+            f"A template is already called {body.name}",
+            name=body.name,
+            field="name",
         )
     ctx.audit("detector_template.create", "detector_template", str(row["id"]), after=body.model_dump(mode="json"))
     return _template(ctx, row["id"])

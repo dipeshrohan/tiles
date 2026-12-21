@@ -143,7 +143,11 @@ def set_teams(ctx: Admin, request: Request, body: TeamsIn) -> dict[str, Any]:
             problem = notify.teams_url_problem(url)
             if problem:
                 raise Problem(
-                    status.HTTP_422_UNPROCESSABLE_CONTENT, "notification.teams_url_invalid", problem, reason=problem
+                    status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    "notification.teams_url_invalid",
+                    problem,
+                    reason=problem,
+                    field="webhook_url",
                 )
         stored = sealed.seal(keys, url, sealed.teams_context(ctx.site_id)) if url else None
     before = _teams(ctx, keys)

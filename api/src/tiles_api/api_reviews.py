@@ -251,7 +251,10 @@ def request_review(ctx: Editor, body: ReviewIn) -> dict[str, Any]:
             )
         if not message:
             raise Problem(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, "review.message_missing", "A change request needs a message"
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "review.message_missing",
+                "A change request needs a message",
+                field="message",
             )
     number = open_request(ctx, ops, message, body.reviewer_id, body.reverts)
     if body.reverts is None:
@@ -278,13 +281,17 @@ def open_request(
     if reviewer_id is not None:
         if reviewer_id == ctx.user.id:
             raise Problem(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, "review.self_reviewer", "Ask someone else to review your change"
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "review.self_reviewer",
+                "Ask someone else to review your change",
+                field="reviewer_id",
             )
         if not can_edit(ctx.conn, ctx.site_id, ctx.org_id, reviewer_id):
             raise Problem(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "review.reviewer_not_editor",
                 "The reviewer must be an engineer or admin of this site",
+                field="reviewer_id",
             )
     number: int = one(
         ctx.conn.execute(

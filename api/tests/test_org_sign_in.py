@@ -66,9 +66,8 @@ def test_a_provider_is_pending_until_the_admin_who_saved_it_signs_in_through_it(
     assert prod.put("/org/identity-provider", headers=acme_admin(), json=PROVIDER).status_code == 200
     # Until confirmed, the tenant takes no one else, and can't be enforced.
     assert prod.get("/me", headers=entra()).status_code == 401
-    assert (
-        prod.put("/org/identity-provider", headers=acme_admin(), json={**PROVIDER, "enforced": True}).status_code == 409
-    )
+    refused = prod.put("/org/identity-provider", headers=acme_admin(), json={**PROVIDER, "enforced": True})
+    assert (refused.status_code, refused.json()["field"]) == (409, "enforced")
     # Lee, who saved it, signs in through it as lee@acme.example: confirmed.
     assert prod.get("/sites", headers=lee_in_entra()).status_code == 200
     assert prod.get("/org/identity-provider", headers=acme_admin()).json()["verified"] is True
@@ -81,7 +80,8 @@ def test_a_provider_is_pending_until_the_admin_who_saved_it_signs_in_through_it(
 def test_no_organisation_can_hold_another_organisations_tenant(acme: TestClient) -> None:
     beta = acme_admin(sub="beta-admin", email="kim@beta.example", tiles_org="beta")
     # Acme's confirmed tenant is acme's.
-    assert acme.put("/org/identity-provider", headers=beta, json=PROVIDER).status_code == 409
+    taken = acme.put("/org/identity-provider", headers=beta, json=PROVIDER)
+    assert (taken.status_code, taken.json()["field"]) == (409, "issuer")
     # A tenant beta merely claims takes none of its people, and doesn't stop its owner.
     other = "https://login.microsoftonline.com/00000000-0000-4000-8000-0000000000b2/v2.0"
     assert acme.put("/org/identity-provider", headers=beta, json={**PROVIDER, "issuer": other}).status_code == 200

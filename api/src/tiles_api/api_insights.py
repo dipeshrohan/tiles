@@ -277,7 +277,12 @@ def review_insight(ctx: Editor, number: int, body: ReviewIn) -> dict[str, Any]:
         )
     note = body.note.strip()
     if body.decision == "rejected" and not note:
-        raise Problem(status.HTTP_422_UNPROCESSABLE_CONTENT, "insight.reason_needed", "Say why the insight is rejected")
+        raise Problem(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "insight.reason_needed",
+            "Say why the insight is rejected",
+            field="note",
+        )
     ctx.conn.execute(
         """
         UPDATE insights SET status = %s, reviewer_id = %s, reviewer_name = %s, reviewed_at = now(),

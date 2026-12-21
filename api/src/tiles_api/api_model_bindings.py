@@ -175,6 +175,7 @@ def bind(ctx: Editor, body: BindingIn, request: Request) -> dict[str, Any]:
             "model_binding.name_taken",
             f"A model binding is already called {body.name}",
             name=body.name,
+            field="name",
         )
 
     source = f"model:{spec.key}@{spec.version}"
@@ -189,7 +190,13 @@ def bind(ctx: Editor, body: BindingIn, request: Request) -> dict[str, Any]:
             [ctx.site_id, tag, source, port.unit or None, port.description],
         ).fetchone()
         if row is None:
-            raise Problem(status.HTTP_409_CONFLICT, "signal.tag_taken", f"The site already has a signal {tag}", tag=tag)
+            raise Problem(
+                status.HTTP_409_CONFLICT,
+                "signal.tag_taken",
+                f"The site already has a signal {tag}",
+                tag=tag,
+                field="name",
+            )
         outputs[port.name] = str(row["id"])
     try:
         model_id = store.model_id(ctx.conn, ctx.org_id, model)

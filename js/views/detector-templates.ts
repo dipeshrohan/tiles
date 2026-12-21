@@ -114,14 +114,14 @@ function form(): string {
       <summary>${esc(t('plant.templates.new'))}</summary>
       <form id="template-form" class="roi-form mt-3">
         ${field(t('plant.templates.name'), input({ name: 'name', value: v('name'), placeholder: EXAMPLE.name, attrs: { required: true, pattern: '[a-z0-9][a-z0-9._\\-]{0,39}', title: t('plant.templates.nameHint') } }), { hint: t('plant.templates.nameHint') })}
-        ${field(t('plant.templates.kind'), input({ name: 'kind', value: v('kind'), placeholder: EXAMPLE.kind, attrs: { required: true, maxlength: '100' } }), { hint: t('plant.templates.kindHint') })}
+        ${field(t('plant.templates.kind'), input({ name: 'kind', value: v('kind'), placeholder: EXAMPLE.kind, attrs: { required: true, maxlength: '100', 'data-api': 'machine_kind' } }), { hint: t('plant.templates.kindHint') })}
         ${field(t('plant.templates.measure'), input({ name: 'measure', value: v('measure'), placeholder: EXAMPLE.measure, attrs: { required: true, maxlength: '100' } }), { hint: t('plant.templates.measureHint') })}
         ${field(t('plant.templates.unit'), input({ name: 'unit', value: v('unit'), placeholder: EXAMPLE.unit, attrs: { maxlength: '40' } }), { hint: t('plant.templates.unitHint') })}
         ${field(t('plant.templates.k'), input({ name: 'k', value: v('k', '3 4 5'), attrs: { required: true } }), { hint: t('plant.templates.valuesHint') })}
         ${field(t('plant.templates.persist'), input({ name: 'persist', value: v('persist', '3'), attrs: { required: true } }))}
         ${field(t('plant.templates.window'), input({ name: 'window', value: v('window', '200'), attrs: { required: true } }))}
         ${field(t('plant.templates.directionLabel'), select('direction', directions, v('direction', 'above')))}
-        ${field(t('plant.templates.horizon'), input({ name: 'horizon', type: 'number', value: v('horizon', '8'), attrs: { required: true, min: '0.1', max: '2160', step: '0.1' } }))}
+        ${field(t('plant.templates.horizon'), input({ name: 'horizon', type: 'number', value: v('horizon', '8'), attrs: { required: true, min: '0.1', max: '2160', step: '0.1', 'data-api': 'horizon_seconds' } }))}
         ${field(t('plant.templates.codes'), input({ name: 'codes', value: v('codes'), placeholder: 'DT-SEIZURE' }), { hint: t('plant.templates.codesHint') })}
         <div>${button(t('plant.templates.add'), { type: 'submit', variant: 'primary' })}</div>
       </form>

@@ -1161,7 +1161,7 @@ function reviewControls(ctx: Context): string {
     .filter((m) => m.user_id !== o.userId && m.role !== 'viewer')
     .sort((a, b) => a.name.localeCompare(b.name));
   return `${o.reviewRequired ? '' : commit}
-          <select name="reviewer" aria-label="${esc(t('ontology.reviewer'))}"><option value="">${esc(t('ontology.anyEngineer'))}</option>${reviewers
+          <select name="reviewer" data-api="reviewer_id" aria-label="${esc(t('ontology.reviewer'))}"><option value="">${esc(t('ontology.anyEngineer'))}</option>${reviewers
             .map((m) => `<option value="${esc(m.user_id)}">${esc(m.name)}</option>`)
             .join('')}</select>
           <button class="btn ${o.reviewRequired ? 'primary' : ''}" type="submit" value="review" data-request-review>${esc(t('ontology.requestReview'))}</button>`;

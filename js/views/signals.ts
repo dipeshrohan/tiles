@@ -279,7 +279,7 @@ function editRow(ctx: Context, s: SignalInfo): string {
             name: 'wearLimit',
             value: String(s.wear_limit ?? ''),
             class: 'w-7em',
-            attrs: { inputmode: 'decimal', 'data-api': 'wear_limit' },
+            attrs: { inputmode: 'decimal' },
           }),
           { title: t('signals.edit.wearLimitHint') },
         )}
@@ -293,7 +293,6 @@ function editRow(ctx: Context, s: SignalInfo): string {
               ['down', t('signals.edit.wearDown')],
             ],
             s.wear_direction ?? '',
-            { attrs: { 'data-api': 'wear_direction' } },
           ),
         )}
         ${button(t('signals.edit.save'), { variant: 'primary', type: 'submit', busy: saving === s.id })}

@@ -703,3 +703,34 @@ test('an API error is said in the catalogue’s words for its code, the API’s 
     setLocale('en');
   }
 });
+
+test("a refusal from the API's own checks names its field, said in the page's words; a stream's too (U2.07)", async () => {
+  const detail = 'Not a Microsoft Teams webhook: its host must end with .webhook.office.com';
+  const body = { detail, code: 'test.refused', params: {}, field: 'webhook_url' };
+  const shown = [];
+  const refusing = (answer) =>
+    createApiClient({
+      baseUrl: 'http://api',
+      onError: (e) => shown.push(e.fields),
+      fetch: async () => new Response(answer, { status: 422 }),
+    });
+  const refused = await refusing(JSON.stringify(body))
+    .sites()
+    .catch((e) => e);
+  assert.equal(refused.message, detail);
+  assert.deepEqual(refused.fields, [{ name: 'webhook_url', message: detail }]);
+  await refusing(JSON.stringify(body))
+    .copilot.ask('s', 'c', 'Hello', () => {})
+    .catch(() => {});
+  assert.deepEqual(shown, [refused.fields, refused.fields]);
+  // One that names no field, and one that isn't JSON: none.
+  for (const answer of [JSON.stringify({ detail, code: 'test.refused', params: {} }), '<h1>Bad gateway</h1>'])
+    assert.deepEqual(
+      (
+        await refusing(answer)
+          .sites()
+          .catch((e) => e)
+      ).fields,
+      [],
+    );
+});
