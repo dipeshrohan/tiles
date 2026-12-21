@@ -124,9 +124,12 @@ onboarding at 10,000 signals from 20 s to about 0.1 s), #580 (#565, the browser'
 and #582 (#574, the Remaining life card's wording, German too). Tests 1, Ingest 2 and Coverage 2 archived.
 Now (decisions, 2026-12-20): the 12 half-done tasks, one at a time. Done (2026-12-21): U2.04 by #585
 (no layout shift on load at desktop, tablet and phone sizes in every role; the guard
-`e2e/perf/layout-shift.test.js` in test:perf, at most 0.02; UI 1 archived). Found on the way, not
-started: #587 (the Data explorer shows the needs-API card when the API is unreachable). Left:
-T1.18, T2.11, T4.08, T5.08, T5.14, T8.03, T8.05, U1.06, U2.07, U3.05, U6.05. Next: the user's choice.
+`e2e/perf/layout-shift.test.js` in test:perf, at most 0.02; UI 1 archived); U3.05 by #591 (Back
+and Forward put a list scrolling in its own frame back too, held until the page stops loading;
+guards in e2e/smoke.test.js; UI 2 archived). The bundle is about 0.03 kB under its 200 kB gzip
+budget: the next PR adding code must make room. Found on the way, not started: #587 (the Data
+explorer shows the needs-API card when the API is unreachable). Left: T1.18, T2.11, T4.08, T5.08,
+T5.14, T8.03, T8.05, U1.06, U2.07, U6.05. Next: the user's choice.
 Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
