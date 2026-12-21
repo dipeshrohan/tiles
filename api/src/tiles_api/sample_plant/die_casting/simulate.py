@@ -33,12 +33,11 @@ from tiles_api.sample_plant.common import Episode, Maintenance, Stop, Working
 from tiles_api.sample_plant.die_casting import calendar as cal
 from tiles_api.sample_plant.die_casting.plant import (
     CELLS,
-    END,
     PRODUCT,
-    SEED,
-    START,
+    YEAR,
     ZONE,
     Cell,
+    Period,
     Product,
 )
 
@@ -172,9 +171,9 @@ def seasonal(t: float) -> float:
     return math.sin(2 * math.pi * (doy - 116) / 365.25)
 
 
-def site_series(working: Working, shifts: list[cal.Shift]) -> SiteSeries:
-    rng = random.Random(f"{SEED}/site")
-    t0, t1 = START.timestamp(), END.timestamp()
+def site_series(working: Working, shifts: list[cal.Shift], period: Period = YEAR) -> SiteSeries:
+    rng = random.Random(f"{period.seed}/site")
+    t0, t1 = period.start.timestamp(), period.end.timestamp()
     n = int((t1 - t0) // GRID)
     ambient, water, melt, gas, air = [], [], [], [], []
     a_noise = w_noise = 0.0
@@ -223,9 +222,9 @@ def site_series(working: Working, shifts: list[cal.Shift]) -> SiteSeries:
     return SiteSeries(t0, ambient, water, melt, gas, air, lab_times, lab_h2, degas)
 
 
-def melting_stops(working: Working) -> list[Stop]:
+def melting_stops(working: Working, period: Period = YEAR) -> list[Stop]:
     """MF-01's stops: Line 2's cells run out of metal when one lasts more than 20 minutes."""
-    rng = random.Random(f"{SEED}/MF-01")
+    rng = random.Random(f"{period.seed}/MF-01")
     out = []
     w = rng.expovariate(1 / (140 * 3600))
     while w < working.cum[-1]:
@@ -245,7 +244,7 @@ def melting_stops(working: Working) -> list[Stop]:
 
 def other_stops(asset: str, working: Working, mean_h: float, median_min: float, codes: tuple[str, ...]) -> list[Stop]:
     """Stops of a machine outside the die-casting cells, from the MES (no sensor data)."""
-    rng = random.Random(f"{SEED}/{asset}")
+    rng = random.Random(f"{YEAR.seed}/{asset}")
     out = []
     w = rng.expovariate(1 / (mean_h * 3600))
     while w < working.cum[-1]:
@@ -301,7 +300,9 @@ class CellSim:
         shot: Callable[[Cell, ShotRecord], None],
         trace: Callable[[float, float], None] | None,
         trace_window: tuple[float, float] | None,
+        period: Period = YEAR,
     ) -> None:
+        self.period = period
         self.c = cell
         self.w = working
         self.shifts = shifts
@@ -314,10 +315,10 @@ class CellSim:
         self.trace_window = trace_window
         self.full = cell.historian == "full"
         tag = cell.asset
-        self.r_ep = random.Random(f"{SEED}/{tag}/episodes")
-        self.r_stop = random.Random(f"{SEED}/{tag}/stops")
-        self.r_shot = random.Random(f"{SEED}/{tag}/shots")
-        self.r_grid = random.Random(f"{SEED}/{tag}/grid")
+        self.r_ep = random.Random(f"{period.seed}/{tag}/episodes")
+        self.r_stop = random.Random(f"{period.seed}/{tag}/stops")
+        self.r_shot = random.Random(f"{period.seed}/{tag}/shots")
+        self.r_grid = random.Random(f"{period.seed}/{tag}/grid")
         self.res = CellResult(cell)
         self.scale = OLDER_CELLS if not self.full else 1.0
         # State
@@ -328,11 +329,11 @@ class CellSim:
         self.tip_life = TIP_LIFE + self.r_shot.randint(-1500, 1500)
         self.counter = 1_200_000 + 250_000 * cell.number + self.r_shot.randint(0, 99_999)
         self.t_fixed = self.t_moving = 25.0
-        self.last_shot = START.timestamp() - 86400
+        self.last_shot = period.start.timestamp() - 86400
         self.warm_left = 0
         self.oil = 32.0
         self.recent_por: list[int] = []
-        self.next_grid = START.timestamp()
+        self.next_grid = period.start.timestamp()
         self.bucket: dict[str, list[float]] = {}  # an older cell's 5-minute averages
         self.pm_count = 0
         self.tip_due: float | None = None
@@ -391,8 +392,8 @@ class CellSim:
         # Die changes: two products alternate every two to three weeks; one product's die goes for
         # maintenance every eight to ten weeks (the spare die comes in).
         weeks = (2, 3) if len(self.c.dies) > 1 else (8, 10)
-        t = START.timestamp() + self.r_ep.uniform(5, 15) * 86400
-        while t < END.timestamp():
+        t = self.period.start.timestamp() + self.r_ep.uniform(5, 15) * 86400
+        while t < self.period.end.timestamp():
             i = bisect.bisect_left(self.shift_starts, t)
             if i >= len(self.shifts):
                 break
@@ -496,7 +497,7 @@ class CellSim:
             t += cycle
             if self.hold_until > t:  # a quality hold: the cell waits for QA
                 t = self.hold_until
-        self._advance(END.timestamp(), "off")
+        self._advance(self.period.end.timestamp(), "off")
         for ep in self.res.episodes:
             if ep.resolved_at is None and ep.failed_at is None:
                 ep.outcome = "Still building up at the end of the year"
@@ -708,7 +709,7 @@ class CellSim:
         self.die_shots += 1
         if self.tip_shots >= self.tip_life and self.tip_due is None:
             nxt = bisect.bisect_right(self.shift_starts, t)
-            self.tip_due = self.shift_starts[nxt] if nxt < len(self.shift_starts) else END.timestamp()
+            self.tip_due = self.shift_starts[nxt] if nxt < len(self.shift_starts) else self.period.end.timestamp()
         shot_id = f"{self.c.asset.replace('-', '')}-{self.counter:07d}"
         values = {
             "cycle_time": round(cycle, 1),
@@ -822,7 +823,7 @@ class CellSim:
         while self.next_grid < to:
             g = self.next_grid
             self.next_grid += GRID
-            if g < START.timestamp():
+            if g < self.period.start.timestamp():
                 continue
             w = self.w.seconds(g)
             ambient = self.site.at(self.site.ambient, g)

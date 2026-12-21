@@ -169,8 +169,7 @@ This loads:
    and its scrap (as scrap events).
 4. **The signal catalogue:** each signal described and linked to its Signal node.
 5. **The failure-mode models:** each of [backtests/bindings.json](backtests/bindings.json)'s bindings
-   (the models that beat their targets, today two, on each Line 2 cell; the furnace heater, not
-   judged on 4 stops, stays unbound) with its detector, run over the year, so their warnings are in
+   (the models that beat their targets, today all three, on each Line 2 cell) with its detector, run over the year, so their warnings are in
    the warnings inbox ([docs/failure-modes.md](../../../docs/failure-modes.md#going-live)).
 6. **Planned stops:** the planned codes and every planned stop, including the time without shifts.
 7. **Documents:** every document, for search.
@@ -226,7 +225,9 @@ uv run tiles-evaluate --cases ../data/sample-plants/die-casting/copilot/question
 - **Choosing failure modes (T8.01):** stops, hours and cost per mode and machine, with the history
   each needs.
 - **The failure-mode models (T8.02 to T8.04):** [backtests/](backtests/) has each model's backtest on
-  Line 2's year (`tiles-sample-plant backtest die-casting`), against the target it was set
+  Line 2's year and on [an earlier one](../../../docs/failure-modes.md#the-earlier-year) simulated for
+  the backtests alone, its MES stops in [earlier-stops.csv](backtests/earlier-stops.csv)
+  (`tiles-sample-plant backtest die-casting`), against the target it was set
   ([docs/failure-modes.md](../../../docs/failure-modes.md)).
 - **The process model (T11.01):** X-ray grades from known physics, to fit and to check against;
   [process-model/](process-model/) has the fit (`tiles-sample-plant fit die-casting`,
