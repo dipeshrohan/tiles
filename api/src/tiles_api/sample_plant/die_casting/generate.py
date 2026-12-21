@@ -14,6 +14,7 @@ import bisect
 import json
 import random
 from collections import defaultdict
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -289,16 +290,23 @@ def simulate(out: Path, big: bool) -> Year:
 # ---- the committed files -------------------------------------------------------------------------
 
 
+STOP_COLUMNS = ("stop_id", "asset", "start", "end", "code", "planned", "shift", "crew", "comment")
+
+
 def mes_stops(year: Year) -> list[list[Any]]:
     """The MES's stop log as it is exported: its code changes, mix-ups, duplicates and blanks."""
-    rng = random.Random(f"{SEED}/mes")
-    starts = [s.start.timestamp() for s in year.shifts]
-    stops = [s for r in year.cells.values() for s in r.stops] + year.other_stops
-    stops.sort(key=lambda s: (s.start, s.asset))
+    return mes_export(year.shifts, [s for r in year.cells.values() for s in r.stops] + year.other_stops, SEED)
+
+
+def mes_export(shifts: Sequence[cal.Shift], logged: Iterable[sim.Stop], seed: str) -> list[list[Any]]:
+    """A period's stops as the MES exports them, its errors drawn from the period's seed."""
+    rng = random.Random(f"{seed}/mes")
+    starts = [s.start.timestamp() for s in shifts]
+    stops = sorted(logged, key=lambda s: (s.start, s.asset))
     rows = []
     mixed = 0
     for s in stops:
-        sh = year.shifts[max(0, bisect.bisect_right(starts, s.start) - 1)]
+        sh = shifts[max(0, bisect.bisect_right(starts, s.start) - 1)]
         code = s.code
         old = OLD_CODES.get(code)
         if old and s.start < old[1].timestamp():
@@ -573,11 +581,7 @@ def write_committed(out: Path, year: Year) -> dict[str, int]:
         [(c.code, c.description, c.category, "downtime", "yes" if c.planned else "no") for c in DOWNTIME_CODES]
         + [(c.code, c.description, c.category, "scrap", "no") for c in SCRAP_CODES],
     )
-    n["mes/stops.csv"] = write_csv(
-        out / "mes" / "stops.csv",
-        ("stop_id", "asset", "start", "end", "code", "planned", "shift", "crew", "comment"),
-        mes_stops(year),
-    )
+    n["mes/stops.csv"] = write_csv(out / "mes" / "stops.csv", STOP_COLUMNS, mes_stops(year))
     scrap = sorted((t, asset, prod, part, code) for asset, r in year.cells.items() for t, prod, code, part in r.scrap)
     n["mes/scrap.csv"] = write_csv(
         out / "mes" / "scrap.csv",

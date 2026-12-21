@@ -22,6 +22,21 @@ SEED = "aldermoor-kesselbach-2026"
 
 
 @dataclass(frozen=True)
+class Period:
+    """A stretch of the plant's history the simulation runs, from its own seed."""
+
+    start: datetime
+    end: datetime
+    seed: str
+
+
+YEAR = Period(START, END, SEED)  # the year of history every file is made from
+# The year before, for the failure-mode backtests only (T8.03; docs/failure-modes.md, "The earlier
+# year"): Line 2 again at the same rates. Its seed was committed before the year was first run.
+EARLIER = Period(datetime(2024, 10, 1, tzinfo=ZONE), START, "aldermoor-kesselbach-2025")
+
+
+@dataclass(frozen=True)
 class Product:
     code: str
     name: str
