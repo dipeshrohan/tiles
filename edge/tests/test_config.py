@@ -273,6 +273,7 @@ def test_a_sqlite_database_is_a_file(tmp_path: Path) -> None:
         (("ORDER BY id", "ORDER BY quality.id ASC, measured_at"), None),
         (("start = 0\n", ""), "start is where the first poll begins"),
         (("columns = {{ temperature", 'signal_column = "tag"\ncolumns = {{ temperature'), "map columns to signals"),
+        (("columns = {{ temperature", 'unit_column = "u"\ncolumns = {{ temperature'), "goes with signal_column"),
         (("columns = {{ temperature", 'signal_column = "tag"\nzz = {{ temperature'), "unknown setting"),
         (('"line1.temperature"', '"Line 1"'), "must be a Tiles signal ID"),
         (('name = "quality"', 'name = "quality"\nspeed = 1'), r"unknown setting\(s\) in \[\[sql\]\] mes query quality"),

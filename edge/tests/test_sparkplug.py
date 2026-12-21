@@ -10,6 +10,27 @@ from sparkplug_encode import field, metric, payload
 from tiles_edge import sparkplug as sp
 
 
+@pytest.mark.parametrize(
+    "properties",
+    [
+        b"\x0a\x05ab",  # a key that ends early
+        b"\x0a",  # a length missing
+        b"\xff" * 11,  # a number too long
+        field(1, 2, b"engUnit") + field(2, 2, b"\x42\x05b"),  # a value that ends early
+        field(1, 2, b"engUnit") + field(2, 2, b"\xff" * 11),
+        b"\x0f",  # a wire type protobuf doesn't have
+    ],
+)
+def test_a_property_set_that_cannot_be_read_costs_no_reading(properties: bytes) -> None:
+    good = metric("A", value=1.5, properties={"engUnit": "bar"})
+    _, metrics = sp.decode(payload(good, metric("B", value=2.5) + field(9, 2, properties), metric("C", value=3.5)))
+    assert [(m.name, m.value, m.properties) for m in metrics] == [
+        ("A", 1.5, {"engUnit": "bar"}),
+        ("B", 2.5, {}),
+        ("C", 3.5, {}),
+    ]
+
+
 def test_scalar_types_decode() -> None:
     raw = payload(
         metric("i8", datatype=sp.INT8, value=-5),

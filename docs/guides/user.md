@@ -349,7 +349,7 @@ Every matching signal is in one table (up to 10,000; it fills as they arrive), a
 
 1. Click **Edit** at the end of the row.
 2. Fill in what you know:
-   - **Unit**, for example °C.
+   - **Unit**, for example °C. If the tag's source states one, Tiles has filled it in; where the two differ, the source's is shown under the field. Where the source states none, you have to fill it in.
    - **Sample rate (Hz)**.
    - **Description**.
    - **Ontology node**: the committed Signal node this tag belongs to. Each node can have one tag.
@@ -364,7 +364,7 @@ Every matching signal is in one table (up to 10,000; it fills as they arrive), a
 
 Each signal has a quality badge: **Good**, **Warnings**, **Problems**, **No data** or **Not checked**. Click the badge to see the report: how many readings were checked, how often readings are expected, how much of the time is covered, and each problem found.
 
-The check looks for gaps, stuck values, out-of-range values, readings the source flagged as bad, unit mismatches and edge tags that went silent.
+The check looks for gaps, stuck values, out-of-range values, readings the source flagged as bad, unit mismatches (with the linked node, or with the unit the source states; another spelling of the same unit, such as `degC` for °C, isn't one) and edge tags that went silent.
 
 To run it now (engineers and admins):
 
@@ -380,6 +380,7 @@ The **Map tags to the ontology** card suggests a Signal node for each tag that h
 1. Click **Suggest mappings**.
 2. Each suggestion is either **Link to** an existing free Signal node, or **New node** under the PLC the tag comes from (or the machine the tag names). It shows how sure Tiles is and why.
 3. For each one, click **Link** (or **Stage node** for a new node), or **Skip**. **Link all N** links every link suggestion at once.
+   Check the unit of a new node. If the tag has none, Tiles offers one only where its name can hardly mean another (°C for a temperature, for example) and says it is a guess to check. For a name that can be in several units, such as a speed or a pressure, it says to set the unit before you commit. It is quicker to set the tags' units first, by **Edit** above.
 4. New nodes are staged. Commit them on the Ontology page, then click **Suggest mappings** again to link them.
 
 ---
@@ -394,13 +395,15 @@ The file is read in your browser. Readings Tiles already has (same signal and ti
 
 1. Under **Import readings**, choose the **File** (CSV, TSV or text).
 2. Tiles shows the first rows and guesses the layout. Check it:
-   - **One column per signal**: a time column, then one column per signal. Tick the columns to import and check the signal name for each.
-   - **One row per reading (tag, time, value)**: choose the **Tag column** and **Value column**. Tags become signal names in lower case (TT-101 becomes tt-101).
+   - **One column per signal**: a time column, then one column per signal. Tick the columns to import and check the signal name for each, and its **Unit**. A unit at the end of the column's name is filled in (`Temp [°C]`, `Speed (m/min)`); correct it, or type the ones you know.
+   - **One row per reading (tag, time, value)**: choose the **Tag column** and **Value column**. Tags become signal names in lower case (TT-101 becomes tt-101). If the file has a **Unit column**, each tag gets its unit from it; a tag with more than one unit in the file gets none, and the summary names it.
 3. Choose the **Time column** and **Time format**: ISO 8601, day first, month first, seconds since 1970 or milliseconds since 1970.
 4. Set the **Time zone** for times that don't include one. It starts as your browser's zone.
 5. Tick **Decimal comma (21,5)** if your numbers use commas. Tick **Keep text cells as text readings** to keep non-numeric values.
 6. Read the summary: how many readings, for which signals, over what time range, and any rows skipped (with example lines).
 7. Click **Import**. A progress bar shows readings sent and how many were new. Click **Stop** to stop early; what was sent is kept.
+
+Tiles stores a unit as the file writes it, and only for a signal that has none. It never changes a unit a person set, nor fills in one a person cleared. Where the file states no unit, someone has to fill it in: here before importing, or later on the Signals page.
 
 **Past imports** lists each import with its file, who ran it, when, readings sent, new readings and status.
 

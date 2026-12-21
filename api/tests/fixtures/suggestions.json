@@ -92,8 +92,8 @@
     { "tag": "press1.temperature", "unit": null, "expect": { "kind": "create", "plc": "plc-press1", "unit": "°C" } },
     { "tag": "dc02.metal_pressure", "unit": "bar", "expect": { "kind": "create", "plc": "plc-dc02", "unit": "bar" } },
     { "tag": "oven3.zone2_temp", "unit": "°C", "expect": { "kind": "create", "plc": "plc-oven3", "unit": "°C" } },
-    { "tag": "w03.current", "unit": null, "expect": { "kind": "create", "plc": null, "unit": "A" } },
-    { "tag": "line_speed", "unit": null, "expect": { "kind": "create", "plc": null, "unit": "m/s" } },
+    { "tag": "w03.current", "unit": null, "expect": { "kind": "create", "plc": null, "unit": null } },
+    { "tag": "line_speed", "unit": null, "expect": { "kind": "create", "plc": null, "unit": null } },
     { "tag": "press1.state", "unit": null, "expect": { "kind": "create", "plc": "plc-press1", "unit": "state" } },
     { "tag": "c01.blade_age", "unit": null, "expect": { "kind": "create", "plc": "plc-c01", "unit": null } },
     { "tag": "dc02.shot_speed_1st", "unit": "m/s", "expect": { "kind": "create", "plc": "plc-dc02", "unit": "m/s" } },
@@ -103,7 +103,7 @@
       "unit": "m/min",
       "expect": { "kind": "create", "plc": "plc-cathode-line", "unit": "m/min" }
     },
-    { "tag": "mxc1.torque", "unit": null, "expect": { "kind": "create", "plc": "plc-cathode-line", "unit": "N·m" } },
+    { "tag": "mxc1.torque", "unit": null, "expect": { "kind": "create", "plc": "plc-cathode-line", "unit": null } },
     { "tag": "br01.temperature", "unit": "°C", "expect": { "kind": "create", "plc": "dcs-upstream", "unit": "°C" } }
   ]
 }

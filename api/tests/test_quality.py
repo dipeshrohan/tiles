@@ -255,6 +255,7 @@ NO_READINGS = {
 
 def test_a_signal_without_readings_is_unknown_unless_its_unit_is_wrong() -> None:
     signal = {"unit": "bar", "source": "manual", "node_id": None, "node_label": None, "node_unit": None}
+    signal["source_unit"] = None
     assert assess(signal, NO_READINGS, T0, 24).badge == "unknown"
     linked = {**signal, "node_id": "sig-p", "node_label": None, "node_unit": "kPa"}
     r = assess(linked, NO_READINGS, T0, 24)
