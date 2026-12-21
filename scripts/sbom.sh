@@ -13,6 +13,8 @@ TRIVY=mirror.gcr.io/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b5
 root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
+# Never check an earlier run's.
+rm -f "$out"/tiles-{source,api-image,edge-image,web-image}.cdx.json
 
 sbom() { # <name> <trivy arguments>
   local name=$1

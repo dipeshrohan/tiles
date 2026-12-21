@@ -38,6 +38,12 @@ const LOCKS = {
   },
 };
 
+// A lockfile's packages, as type/name@version.
+export function locked(path, text) {
+  const { type, read } = LOCKS[basename(path)];
+  return read(text).map((p) => `${type}/${p}`);
+}
+
 // An SBOM's packages as type/name@version, from their package URLs.
 export function packages(sbom) {
   return new Set(
@@ -62,9 +68,8 @@ export function sourceProblems(sbom, locks) {
   const found = [];
   const types = new Set();
   for (const [path, text] of Object.entries(locks)) {
-    const { type, read } = LOCKS[basename(path)];
-    types.add(type);
-    const want = read(text).map((p) => `${type}/${p}`);
+    types.add(LOCKS[basename(path)].type);
+    const want = locked(path, text);
     if (!want.length) found.push(`${path}: no packages read from it`);
     const missing = want.filter((p) => !has.has(p));
     if (missing.length)

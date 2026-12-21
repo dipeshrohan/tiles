@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { IMAGES, SOURCE, counts, lockfiles, problems } from '../scripts/check-sbom.js';
+import { IMAGES, SOURCE, counts, lockfiles, locked, problems } from '../scripts/check-sbom.js';
 
 // The SBOMs a scanner writes for the repository's own lockfiles and images, small.
 const locks = {
@@ -108,47 +109,119 @@ test("the repository's lockfiles are found and read, both kinds needed", () => {
   assert.match(problems(dir, { 'package-lock.json': locks['package-lock.json'] }).join(), /no pypi lockfile/);
 });
 
-// The workflows, step by step: a step starts at "      - ".
-const steps = (file) =>
-  readFileSync(file, 'utf8')
-    .split(/^(?= {6}- )/m)
-    .slice(1);
-
-test('CI and the release write the SBOMs with the script that checks them', () => {
-  const script = readFileSync('scripts/sbom.sh', 'utf8');
-  assert.match(script, /^TRIVY=\S+:\d+\.\d+\.\d+@sha256:[0-9a-f]{64}$/m, 'the scanner is pinned');
-  assert.match(script.trimEnd().split('\n').pop(), /check-sbom\.js/);
-  assert.ok(steps('.github/workflows/ci.yml').some((s) => /run: scripts\/sbom\.sh/.test(s)));
-});
-
-test('a release attaches the four SBOMs, with their checksums', () => {
-  const all = steps('.github/workflows/release.yml');
-  const at = (pattern) => {
-    const i = all.findIndex((s) => pattern.test(s));
-    assert.notEqual(i, -1, `no step matches ${pattern}`);
-    return i;
-  };
-  const sbom = at(/scripts\/sbom\.sh/);
-  assert.doesNotMatch(
-    all[sbom],
-    /^ {8}(if|continue-on-error):/m,
-    'the step always runs, and its failure stops the job',
+// The commands themselves, on the repository's own lockfiles.
+const run = (command, args, env = {}) =>
+  spawnSync(command, args, { encoding: 'utf8', env: { ...process.env, ...env } }).status;
+const writeGood = () =>
+  write(
+    SOURCE,
+    Object.entries(lockfiles()).flatMap(([path, text]) => locked(path, text).map((p) => `pkg:${p}`)),
   );
-  for (const file of [SOURCE, ...Object.keys(IMAGES)])
-    assert.match(all[sbom], new RegExp(`for sbom in[^;]*\\b${file.replace('.cdx.json', '')}\\b[^;]*;`));
-  assert.match(all[sbom], /cp "\$RUNNER_TEMP\/sbom\/\$sbom\.cdx\.json" "\$RUNNER_TEMP\/out\//);
-  for (const image of ['api', 'edge', 'web']) assert.ok(all[sbom].includes(`tiles-${image}:$IMAGE_TAG`));
-  assert.match(all[sbom], /IMAGE_TAG: \$\{\{ inputs\.dry_run && 'main' \|\| needs\.check\.outputs\.version \}\}/);
-  const sums = at(/sha256sum \*/);
-  const publish = at(/gh release create/);
-  assert.ok(sbom < sums && sums < publish);
-  assert.match(all[publish], /"\$RUNNER_TEMP"\/out\/\*/);
+
+test('check-sbom.js exits 0 on good SBOMs, 1 on an empty one and 2 without a folder', () => {
+  writeGood();
+  assert.equal(run('node', ['scripts/check-sbom.js', dir]), 0);
+  write(SOURCE, []);
+  assert.equal(run('node', ['scripts/check-sbom.js', dir]), 1);
+  assert.equal(run('node', ['scripts/check-sbom.js']), 2);
 });
 
-test('a dry run of the release publishes nothing: no tag, no images, no release', () => {
-  const text = readFileSync('.github/workflows/release.yml', 'utf8');
-  const publishing = steps('.github/workflows/release.yml').filter((s) => /git push|gh release create/.test(s));
-  assert.equal(publishing.length, 2);
-  for (const s of publishing) assert.match(s, /^ {8}if: \$\{\{ (.* && )?!inputs\.dry_run \}\}$/m);
-  assert.match(text, /^ {2}images:\n {4}needs: check\n {4}if: \$\{\{ !inputs\.dry_run \}\}$/m);
+test("sbom.sh fails when the scanner does, when an SBOM is empty, and never passes an earlier run's", () => {
+  writeGood();
+  const bin = join(dir, 'bin');
+  const good = join(dir, 'good');
+  const out = join(dir, 'out');
+  for (const d of [bin, good, out]) mkdirSync(d);
+  const files = [SOURCE, ...Object.keys(IMAGES)];
+  const fill = (to) => files.forEach((f) => copyFileSync(join(dir, f), join(to, f)));
+  fill(good);
+  // A stand-in for Docker: `body` is what the scanner does, with $file the SBOM it was asked for.
+  const sbom = (body) => {
+    fill(out); // left by an earlier run
+    const find = 'for a in "$@"; do case "$a" in /out/*) file=${a#/out/} ;; esac; done';
+    writeFileSync(join(bin, 'docker'), `#!/usr/bin/env bash\n${find}\n${body}\n`, { mode: 0o755 });
+    return run('bash', ['scripts/sbom.sh', out, 'api', 'edge', 'web'], { PATH: `${bin}:${process.env.PATH}` });
+  };
+  const copy = `cp "${good}/$file" "${out}/$file"`;
+  assert.equal(sbom(copy), 0);
+  assert.notEqual(sbom('exit 1'), 0, 'the scanner fails');
+  assert.notEqual(sbom(`${copy}; exit 1`), 0, 'the scanner fails after writing');
+  assert.notEqual(sbom('exit 0'), 0, 'the scanner writes nothing');
+  assert.notEqual(sbom(`echo '{"bomFormat":"CycloneDX"}' > "${out}/$file"`), 0, 'the scanner writes empty SBOMs');
+});
+
+// The workflows, step by step: a step starts at "      - ".
+const read = (file) => readFileSync(file, 'utf8');
+const steps = (text) => text.split(/^(?= {6}- )/m).slice(1);
+const step = (text, pattern) => {
+  const found = steps(text).filter((s) => pattern.test(s));
+  assert.equal(found.length, 1, `one step matches ${pattern}`);
+  return found[0];
+};
+const release = read('.github/workflows/release.yml');
+const job = (name) => release.split(/^(?= {2}[a-z]+:$)/m).find((j) => j.startsWith(`  ${name}:\n`));
+const condition = (text, indent) => text.match(new RegExp(`^ {${indent}}if: (.*)$`, 'm'))?.[1];
+
+test("CI writes the SBOMs with the script that checks them, and a failure is the job's", () => {
+  assert.match(read('scripts/sbom.sh'), /^TRIVY=\S+:\d+\.\d+\.\d+@sha256:[0-9a-f]{64}$/m, 'the scanner is pinned');
+  assert.equal(
+    step(read('.github/workflows/ci.yml'), /scripts\/sbom\.sh/)
+      .trimEnd()
+      .split('\n')
+      .slice(1)
+      .join('\n'),
+    [
+      "        if: ${{ !cancelled() && steps.build.outcome == 'success' }}",
+      '        run: scripts/sbom.sh "$RUNNER_TEMP/sbom" tiles-api:scan tiles-edge:scan tiles-web:scan',
+    ].join('\n'),
+  );
+});
+
+test('a release attaches the four SBOMs of its own images, with their checksums', () => {
+  const sbom = step(release, /scripts\/sbom\.sh/);
+  assert.equal(condition(sbom, 8), undefined, 'the step always runs');
+  assert.doesNotMatch(release, /continue-on-error/);
+  assert.match(sbom, /^ {10}IMAGE_TAG: \$\{\{ inputs\.dry_run && 'main' \|\| needs\.check\.outputs\.version \}\}$/m);
+  assert.equal(
+    sbom.slice(sbom.indexOf('        run: |')).trimEnd(),
+    `        run: |
+          npm ci --ignore-scripts # the npm packages' licences are read from node_modules
+          scripts/sbom.sh "$RUNNER_TEMP/sbom" \\
+            "$IMAGES/tiles-api:$IMAGE_TAG" "$IMAGES/tiles-edge:$IMAGE_TAG" "$IMAGES/tiles-web:$IMAGE_TAG"
+          for sbom in tiles-source tiles-api-image tiles-edge-image tiles-web-image; do
+            cp "$RUNNER_TEMP/sbom/$sbom.cdx.json" "$RUNNER_TEMP/out/$sbom-$VERSION.cdx.json"
+          done`,
+  );
+  const sums = step(release, /sha256sum \*/);
+  const publish = step(release, /gh release create/);
+  assert.ok(release.indexOf(sbom) < release.indexOf(sums) && release.indexOf(sums) < release.indexOf(publish));
+  assert.match(publish, /"\$RUNNER_TEMP"\/out\/\*/);
+});
+
+test('what a release needs, and that a dry run publishes nothing', () => {
+  // Word for word: a looser condition would release without its images, or publish in a dry run.
+  assert.equal(condition(job('check'), 4), undefined);
+  assert.equal(condition(job('images'), 4), '${{ !inputs.dry_run }}');
+  assert.equal(
+    condition(job('release'), 4),
+    "${{ !cancelled() && needs.check.result == 'success' && (needs.images.result == 'success' || inputs.dry_run) }}",
+  );
+  assert.match(job('images'), /^ {4}needs: check$/m);
+  assert.match(job('release'), /^ {4}needs: \[check, images\]$/m);
+  assert.equal(condition(step(release, /gh release create/), 8), '${{ !inputs.dry_run }}');
+  assert.equal(condition(step(release, /CI hasn't passed/), 8), '${{ !inputs.dry_run }}');
+  assert.equal(
+    condition(step(release, /git push/), 8),
+    "${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}",
+  );
+  // The changelog's section must be dated, but in a dry run: where it is checked, and for the notes.
+  for (const name of ['check', 'release']) {
+    assert.match(job(name), /^ {6}DRY_RUN: \$\{\{ inputs\.dry_run \}\}$/m);
+    const notes = step(job(name), /version\.js notes/);
+    assert.match(
+      notes,
+      /^ {10}released=--released\n {10}if \[ "\$DRY_RUN" = true \]; then released=; fi( #.*)?\n {10}node scripts\/version\.js notes "\$(version|VERSION)" \$released > \S+$/m,
+    );
+    assert.equal(notes.match(/released=/g).length, 2);
+  }
 });

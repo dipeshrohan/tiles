@@ -94,6 +94,8 @@ CI's API job runs it from `main` on every pull request, and from the latest rele
       - the edge agent as one file (`tiles-edge-X.Y.Z.pyz`);
       - the software bills of materials (CycloneDX) of the source (`tiles-source-X.Y.Z.cdx.json`) and of each published image (`tiles-api-image-X.Y.Z.cdx.json`, and the same for `edge` and `web`), written and checked by `scripts/sbom.sh`;
       - their `SHA256SUMS`.
+
+   If the last job fails (an SBOM couldn't be written, say), the tag and the images are already out, and a new run by hand stops at "already exists". Open the failed run and choose **Re-run failed jobs**: it makes the files again and publishes the release. If the released commit itself is at fault, fix it on `main` and release the next patch version.
 4. **Start the next version** in the next pull request: run `node scripts/version.js set` with the planned version (usually the next minor), and add its `## [X.Y.Z] - Unreleased` section above. Until that section has entries, What's new shows the release's.
 5. **Deploy** the released chart, or the repository's chart with the image tags pinned (`images.api.tag=X.Y.Z`, `images.web.tag=X.Y.Z`), with `helm upgrade`. The API migrates as it starts. Take a backup first ([backups](runbooks/backups.md)).
 

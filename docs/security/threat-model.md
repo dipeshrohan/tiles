@@ -84,7 +84,7 @@ The trust boundaries, from the inside out:
 | CR 1.5 Authenticator management | Partial | Token rotation is documented; there's no expiry (G-E1) |
 | CR 2.1 Authorisation enforcement | Done | Read-only connectors; no inbound interface |
 | CR 3.1 Communication integrity | Done | TLS for the API and MQTT; OPC UA signed and encrypted by default (Basic256Sha256, SignAndEncrypt); an unsecured session only with `allow_unsecured = true` |
-| CR 3.4 Software and information integrity | Partial | The image's dependencies are scanned and it has a CycloneDX SBOM in CI and with each release from 1.1.0 (T5.08); no signature on releases (G-E4) |
+| CR 3.4 Software and information integrity | Partial | The image's dependencies are scanned and it has a CycloneDX SBOM in CI; releases will carry it from 1.1.0, the next one (T5.08); no signature on releases (G-E4) |
 | CR 3.9 Protection of audit information | Partial | JSON logs on stderr (journald under systemd); collecting them is the site's |
 | CR 4.1 Information confidentiality | Partial | Buffer and token on the host disk (encrypt the disk: [the runbook](../runbooks/secrets-and-encryption.md)) |
 | CR 7.1 / 7.2 DoS protection, resource management | Done | Bounded buffer, batch limits, backoff |
