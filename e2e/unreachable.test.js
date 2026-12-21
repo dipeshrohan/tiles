@@ -237,6 +237,95 @@ test('warnings never read are not counted, nor called clear, and machines are no
   await floor.page.close();
 });
 
+// A warning whose machine is known only by the catalogue's link from its tag to a Signal node.
+async function linkedPlant(t) {
+  const plant = createFakeApi();
+  t.after(() => plant.close());
+  const url = await plant.listen();
+  const node = (id, type, label) => ({ kind: 'addNode', node: { id, type, label, props: {} } });
+  const has = (from, to) => ({ kind: 'addEdge', edge: { id: `${from}-${to}`, from, rel: 'contains', to } });
+  plant.commitAs(
+    'maria',
+    [
+      node('l1', 'Line', 'Line 1'),
+      node('m1', 'Machine', 'Press 1'),
+      node('s1', 'Signal', 'Force'),
+      has('l1', 'm1'),
+      has('m1', 's1'),
+    ],
+    'add line 1',
+  );
+  plant.addSignal('plc7.db4', { node_id: 's1' });
+  plant.raiseWarning('plc7.db4', [], {
+    started_at: new Date(Date.now() - 600_000).toISOString(),
+    last_at: new Date().toISOString(),
+    peak: 9,
+    baseline: 1,
+    threshold: 3,
+    readings: 5,
+  });
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  const links = { down: true };
+  await page.route(
+    (u) => u.href.startsWith(url) && u.searchParams.get('linked') === 'yes',
+    (r) => (links.down ? r.abort('connectionrefused') : r.continue()),
+  );
+  const open = (route) => page.goto(`${httpBase}?api=${encodeURIComponent(url)}${route}`);
+  return { page, links, open };
+}
+const PRESS = {
+  '#/shopfloor': '.floor-tile:has(b:text-is("Press 1"))',
+  '#/plant/l1': '.place-card:has(b:text-is("Press 1"))',
+};
+
+test('a machine is not marked OK while a warning can’t be placed for want of the linked signals (#587)', async (t) => {
+  for (const [route, machine] of Object.entries(PRESS)) {
+    const { page, links, open } = await linkedPlant(t);
+    await open(route);
+    const note = page.locator(`${ALERT}:has-text("The linked signals could not be loaded")`);
+    await note.waitFor({ timeout: 5000 });
+    assert.match(await page.locator(machine).innerText(), /Not known/, route);
+    const said = await page.locator('#view').innerText();
+    assert.doesNotMatch(said, /not on a machine/i, `${route}: says there is no machine`);
+    assert.match(said, /plc7\.db4/, `${route}: the warning itself is shown`);
+    if (route === '#/shopfloor') {
+      const size = await note.locator('[data-reconnect]').boundingBox();
+      assert.ok((size?.height ?? 0) >= 64, 'a button for gloves (U5.08)');
+    }
+    links.down = false;
+    await note.locator('[data-reconnect]').click();
+    await page.waitForSelector(`${machine}:has-text("Signal still out"), ${machine}:has-text("signal still out")`);
+    await note.waitFor({ state: 'detached' });
+  }
+});
+
+test('a machine keeps its warning when a refresh of the linked signals fails (#587)', async (t) => {
+  for (const [route, machine] of Object.entries(PRESS)) {
+    const { page, links, open } = await linkedPlant(t);
+    links.down = false;
+    await open(route);
+    const tile = page.locator(machine);
+    await tile.locator(':text("still out")').waitFor({ timeout: 5000 });
+    links.down = true;
+    const failed = page.waitForEvent('requestfailed', (r) => r.url().includes('linked=yes'));
+    await page.click('[data-floor-refresh], [data-plant-refresh]');
+    await failed;
+    await page.waitForLoadState('networkidle');
+    assert.match(await tile.innerText(), /still out/i, route);
+  }
+});
+
+test('the Shopfloor asks again by itself for linked signals it could not read (#587)', async (t) => {
+  const { page, links, open } = await linkedPlant(t);
+  await page.clock.install();
+  await open('#/shopfloor');
+  await page.waitForSelector(`${ALERT}:has-text("The linked signals could not be loaded")`);
+  links.down = false;
+  await page.clock.runFor(31_000);
+  await page.locator(PRESS['#/shopfloor']).locator(':text("still out")').waitFor({ timeout: 5000 });
+});
+
 test('the banner’s Try again asks again for what failed too', async () => {
   const { page, api } = await openTab();
   api.down = false;

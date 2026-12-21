@@ -8,8 +8,11 @@ import {
   ensureFloor,
   fetchWarnings,
   floorItems,
+  linksFailed,
+  linksUnread,
   warningsUnread,
   listed,
+  pollFloor,
   PAGE,
   refreshFloor,
   STATE_LABEL,
@@ -148,13 +151,13 @@ function actions(ctx: Context, item: FloorItem, ui: Ui): string {
     </div>`;
 }
 
-function card(ctx: Context, item: FloorItem, ui: Ui, now: number): string {
+function card(ctx: Context, item: FloorItem, ui: Ui, now: number, unread: boolean): string {
   const [cls, label] = STATE_LABEL[item.state];
   // Where it is; a warning no machine is found for says so, under its tag as the title.
   const where = item.path.length
     ? `<div class="floor-where">${esc(item.path.join(' › '))}</div>`
     : item.machineId === null && !item.id.startsWith('demo-')
-      ? `<div class="floor-where">${esc(t('shopfloor.unplaced'))}</div>`
+      ? `<div class="floor-where">${esc(t(unread ? 'floor.notPlaced' : 'shopfloor.unplaced'))}</div>`
       : '';
   const sub = subtitleOf(item);
   // Who has it, unless the badge already says nobody does.
@@ -177,7 +180,7 @@ function card(ctx: Context, item: FloorItem, ui: Ui, now: number): string {
     </article>`;
 }
 
-function board(graph: Graph, list: FloorItem[]): string {
+function board(graph: Graph, list: FloorItem[], unread: boolean): string {
   // Every machine, and the open warnings no machine is found for as a tile of their own, so the
   // board doesn't read as all clear while they are open; worst first.
   const tiles = floorBoard(graph, list);
@@ -186,12 +189,19 @@ function board(graph: Graph, list: FloorItem[]): string {
     ? `<div class="floor-board">${tiles
         .map((tile) => {
           const [cls, label] = STATE_LABEL[tile.state];
+          // An open warning may be this machine's, its link not read: not OK, nor "0 warnings".
+          if (unread && tile.state === 'ok' && list.length)
+            return `<div class="floor-tile">
+          <div class="floor-where">${esc(tile.path.join(' › '))}</div>
+          <b>${esc(tile.label)}</b>
+          <span><span class="badge">${esc(t('floor.state.unknown'))}</span></span>
+        </div>`;
           const count = esc(t('shopfloor.warnings', { count: tile.warnings }));
           const badge = `<span class="badge ${cls}">${esc(tile.state === 'ok' ? t('floor.state.ok') : label)}</span>`;
           return tile.id === null
             ? `<div class="floor-tile s-${tile.state}" data-floor-unplaced>
-          <div class="floor-where">${esc(t('shopfloor.unplacedWhere'))}</div>
-          <b>${esc(t('shopfloor.unplaced'))}</b>
+          <div class="floor-where">${esc(t(unread ? 'floor.notPlaced' : 'shopfloor.unplacedWhere'))}</div>
+          <b>${esc(t(unread ? 'floor.state.unknown' : 'shopfloor.unplaced'))}</b>
           <span>${badge} <span class="small">${count}</span></span>
         </div>`
             : `<div class="floor-tile s-${tile.state}">
@@ -291,11 +301,16 @@ const view: View = {
     if (ui.resolving && !open.some((i) => i.id === ui.resolving)) ui.resolving = null;
     if (ui.taking && !open.some((i) => i.id === ui.taking)) ui.taking = null;
     const more = listed().more ? `<p class="small soft">${esc(t('shopfloor.more', { count: PAGE }))}</p>` : '';
+    const unread = linksUnread(ctx);
+    const failed =
+      open.length && linksFailed(ctx)
+        ? `<div class="card mb-4">${errorState({ title: t('ui.couldNotBeLoaded', { what: t('floor.links') }), body: t('floor.linksBody'), retry: 'reconnect', compact: true, size: 'lg' })}</div>`
+        : '';
     const cards = open.length
-      ? `<div class="floor-cards">${open.map((i) => card(ctx, i, ui, now)).join('')}</div>${more}`
+      ? `<div class="floor-cards">${open.map((i) => card(ctx, i, ui, now, unread)).join('')}</div>${more}`
       : '';
     return `<div class="floor">${head(status)}${cards}
-        <h2 class="floor-section">${esc(t('shopfloor.machines'))}</h2>${board(graph, list)}</div>`;
+        <h2 class="floor-section">${esc(t('shopfloor.machines'))}</h2>${failed}${board(graph, list, unread)}</div>`;
   },
   bind(root, ctx) {
     const ui = uiState(ctx);
@@ -325,7 +340,7 @@ const view: View = {
     // its warning has gone.
     timer ??= setInterval(() => {
       if (routeOf(location.hash) !== 'shopfloor') return stop();
-      if (!busy && !document.hidden && !offline()) void fetchWarnings(ctx, true);
+      if (!busy && !document.hidden && !offline()) pollFloor(ctx);
     }, REFRESH_MS);
 
     onAll(root, '[data-floor-refresh]', 'click', () => refreshFloor(ctx));
