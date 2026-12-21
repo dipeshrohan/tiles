@@ -2,7 +2,9 @@
 // (the fake API's GETs answered late, as a busy site's are), holds its shape while it loads: what
 // arrives takes the place its skeleton kept, so nothing on screen jumps. Cumulative Layout Shift is
 // summed over the whole load (every shift without input, not only the worst window) and must stay
-// at or below 0.05 at each of three desktop sizes. Run with `npm run test:e2e`.
+// at or below MAX_CLS at each of three desktop sizes, for a viewer, an engineer and an admin (the
+// pages differ by role). The healthy pages measure at most about 0.011; 0.02 catches a skeleton
+// that lost its shape (#585's planted bugs: 0.027 to 0.040). Run with `npm run test:e2e`.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +15,9 @@ import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
 import { generateCutterBatches } from '../js/lib/data.ts';
 
-export const MAX_CLS = 0.05;
+export const MAX_CLS = 0.02;
+// The app's user in API mode without sign-in (the development identity), in each role.
+const ROLES = ['viewer', 'engineer', 'admin'];
 // How late each GET is answered: long enough that every skeleton is drawn (they show after 300 ms).
 const SLOW_GET_MS = 600;
 const SIZES = [
@@ -147,8 +151,9 @@ function seed(fake) {
   });
   const keys = ['id', 'material', 'tension', 'speed', 'humidity', 'bladeAge', 'rollDiameter', 'ng'];
   const rows = generateCutterBatches().map((r) => Object.fromEntries(keys.map((k) => [k, r[k]])));
-  // A dozen batch tables, as a plant's monthly exports make: the list is taller than the screen.
-  for (let i = 0; i < 12; i++)
+  // Forty batch tables, as a plant's monthly exports per line make: the list is far taller than the
+  // screen (with a dozen, a list pushing what is under it stays under the threshold).
+  for (let i = 0; i < 40; i++)
     fake.datasets.push({
       id: `22222222-2222-2222-2222-2222222222${String(i).padStart(2, '0')}`,
       name: `Cutter batches ${i + 1}`,
@@ -225,26 +230,31 @@ test('every page is measured', () => {
   );
 });
 
-test(`no page shifts more than ${MAX_CLS} as it loads from a slow API (U2.04)`, async (t) => {
-  const fake = createFakeApi({ roles: { 'ana@example.com': 'admin' } });
-  const apiUrl = await fake.listen();
-  t.after(() => fake.close());
-  seed(fake);
+test(`no page shifts more than ${MAX_CLS} as it loads from a slow API, in any role (U2.04)`, async (t) => {
   const over = [];
   const measured = [];
-  for (const size of SIZES)
-    for (const route of PAGES) {
-      const { cls, shifts } = await shiftOnLoad(apiUrl, route, size);
-      const label = `${route || 'home'} at ${size.width}×${size.height}`;
-      measured.push(`${label}: ${cls.toFixed(3)}`);
-      if (cls > MAX_CLS)
-        over.push(
-          `${label}: ${cls.toFixed(3)} (${shifts
-            .filter((s) => s.value >= 0.005)
-            .map((s) => `${s.value.toFixed(3)}: ${s.moved.join(', ')}`)
-            .join('; ')})`,
-        );
-    }
-  if (process.env.TILES_CLS_REPORT) console.log(measured.join('\n'));
-  assert.deepEqual(over, []);
+  // A fake API per role, the roles measured side by side (one tab each), the sizes and pages in turn.
+  await Promise.all(
+    ROLES.map(async (role) => {
+      const fake = createFakeApi({ roles: { 'demo@example.com': role } });
+      const apiUrl = await fake.listen();
+      t.after(() => fake.close());
+      seed(fake);
+      for (const size of SIZES)
+        for (const route of PAGES) {
+          const { cls, shifts } = await shiftOnLoad(apiUrl, route, size);
+          const label = `${route || 'home'} as ${role} at ${size.width}×${size.height}`;
+          measured.push(`${label}: ${cls.toFixed(3)}`);
+          if (cls > MAX_CLS)
+            over.push(
+              `${label}: ${cls.toFixed(3)} (${shifts
+                .filter((s) => s.value >= 0.002)
+                .map((s) => `${s.value.toFixed(3)}: ${s.moved.join(', ')}`)
+                .join('; ')})`,
+            );
+        }
+    }),
+  );
+  if (process.env.TILES_CLS_REPORT) console.log(measured.sort().join('\n'));
+  assert.deepEqual(over.sort(), []);
 });

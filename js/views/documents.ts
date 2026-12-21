@@ -44,6 +44,7 @@ interface Ui {
 const uiState = (ctx: Context) => ctx.ui<Ui>('documents', { query: '' });
 
 let listing: { key: string; items: SiteDocument[] | null; failed?: boolean } | null = null;
+let formFor: string | null = null; // the site whose upload form is drawn
 let found: { key: string; matches: DocumentMatch[] | null; failed?: boolean } | null = null;
 let uploading = false;
 // What is chosen in the upload form, kept across re-renders (a list arriving re-draws the page).
@@ -338,20 +339,19 @@ function listCard(ctx: Context): string {
             title: t('documents.none'),
             body: canEdit(ctx) ? t('documents.noneBody') : undefined,
           });
-  // While the site loads the form is drawn as an engineer will see it, not yet usable (U2.04).
-  const waiting = ctx.ontology.status === 'loading';
+  // The form comes below the list once the list is known, and stays while it is read again (U2.04).
+  if (items || listing?.failed) formFor = siteId(ctx);
   const upload =
-    canEdit(ctx) || waiting
-      ? `<form class="stack gap-2 mb-3" id="doc-upload">
+    canEdit(ctx) && formFor === siteId(ctx)
+      ? `<form class="stack gap-2" id="doc-upload">
         <h3>${esc(t('documents.upload'))}</h3>
         ${labelled(t('documents.fileLabel'), input({ type: 'file', name: 'file', attrs: { accept: '.pdf,.txt,.md,application/pdf,text/plain,text/markdown', required: true } }))}
         ${labelled(t('documents.col.title'), input({ name: 'title', value: draft?.title ?? '', placeholder: t('documents.titlePlaceholder'), attrs: { maxlength: 200 } }))}
         ${labelled(t('documents.field.language'), select('language', languages(), draft?.language ?? ''))}
-        <div>${button(t('documents.upload'), { variant: 'primary', type: 'submit', busy: uploading, disabled: waiting })}</div>
+        <div>${button(t('documents.upload'), { variant: 'primary', type: 'submit', busy: uploading })}</div>
       </form>`
       : '';
-  // The form above the list: however many documents arrive, it stays where it was drawn (U2.04).
-  return card(`<h2>${esc(t('documents.title'))}</h2>${upload}<div data-doc-list>${rows}</div>`, {
+  return card(`<h2>${esc(t('documents.title'))}</h2><div data-doc-list>${rows}</div>${upload}`, {
     class: 'stack gap-2',
   });
 }

@@ -134,8 +134,7 @@ async function fillScim(root: HTMLElement, ctx: Context): Promise<void> {
   });
 }
 
-// `me`: who you are in the organisation, when the page asked once for this card and the next.
-export async function bindOrgSignIn(root: HTMLElement, ctx: Context, me?: Promise<{ admin: boolean }>): Promise<void> {
+export async function bindOrgSignIn(root: HTMLElement, ctx: Context): Promise<void> {
   const card = root.querySelector<HTMLElement>('#org-sign-in');
   const box = root.querySelector('[data-org-provider]');
   const api = ctx.api;
@@ -143,7 +142,7 @@ export async function bindOrgSignIn(root: HTMLElement, ctx: Context, me?: Promis
   let provider: IdentityProvider | null;
   try {
     // Only organisation admins see the card: shown as soon as that is known, its form to follow.
-    if (!(await (me ?? api.org.me())).admin) return card.remove();
+    if (!(await api.org.me()).admin) return card.remove();
     shownTo.add(viewer(ctx));
     card.hidden = false;
     provider = await api.org.identityProvider();

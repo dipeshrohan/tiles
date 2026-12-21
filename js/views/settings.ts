@@ -807,13 +807,8 @@ const view: View = {
     onAll(root, '[data-sign-in]', 'click', () => void ctx.auth.signIn());
     onSubmit(root, '#org-sign-in-form', (form) => ctx.auth.signIn(field(form, 'org')));
     onAll(root, '[data-sign-out]', 'click', () => void ctx.auth.signOut());
-    // Asked once for both organisation cards: they appear together, neither pushing the other (U2.04).
-    if (ctx.api) {
-      const orgMe = ctx.api.org.me();
-      orgMe.catch(() => undefined); // each card says what failed
-      void bindOrgSignIn(root, ctx, orgMe);
-      void bindUx(root, ctx, orgMe);
-    }
+    void bindOrgSignIn(root, ctx);
+    void bindUx(root, ctx);
     onAll(root, '[data-reset]', 'click', async () => {
       // What it says about preferences is what it does: asked again if that changed meanwhile (a
       // site opening while the dialog was up).

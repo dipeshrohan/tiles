@@ -42,8 +42,7 @@ export function countsHtml(s: UxSummary): string {
     ${table({ headers: [t('ux.head.kind'), t('ux.head.name'), t('ux.head.events'), t('ux.head.sessions')], rowsHtml: rows })}`;
 }
 
-// `me`: who you are in the organisation, asked once for this card and the one above it.
-export async function bindUx(root: HTMLElement, ctx: Context, me: Promise<{ admin: boolean }>): Promise<void> {
+export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
   const card = root.querySelector<HTMLElement>('#ux-analytics');
   const setting = root.querySelector<HTMLElement>('[data-ux-setting]');
   const counts = root.querySelector<HTMLElement>('[data-ux-counts]');
@@ -51,7 +50,7 @@ export async function bindUx(root: HTMLElement, ctx: Context, me: Promise<{ admi
   const site = ctx.ontology.site;
   if (!card || !setting || !counts || !api) return;
   const siteAdmin = ctx.ontology.role === 'admin' && site !== null;
-  const orgAdmin = await me.then(
+  const orgAdmin = await api.org.me().then(
     (o) => o.admin,
     () => false,
   );

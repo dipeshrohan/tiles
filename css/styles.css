@@ -761,12 +761,6 @@ button.nav-group .icon {
     display: none;
   }
 }
-/* Until the app has drawn the menu and the page's name (U2.04): what follows them keeps its
-   place unseen, so nothing jumps as they arrive. */
-#nav:empty ~ *,
-.crumbs:empty ~ * {
-  visibility: hidden;
-}
 .user {
   display: flex;
   align-items: center;
@@ -1769,6 +1763,14 @@ tr.selected td {
 .skeleton.skeleton-chart {
   height: var(--h, 240px);
   border-radius: var(--radius-md);
+}
+/* The Design studio's projects: as tall for a viewer as with the new-project form beside (U2.04). */
+[data-projects] > .row:first-child {
+  min-height: 2.25rem;
+}
+/* Import data for a viewer: the note takes the file field's height (U2.04). */
+.import-slot {
+  min-height: 2.8rem;
 }
 /* Key figures loading (U2.04): each the height of the card that replaces it, a line shimmering. */
 /* The Ontology builder loading: its canvas's place under the bar. */
