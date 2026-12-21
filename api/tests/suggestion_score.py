@@ -138,6 +138,37 @@ class Plant:
         return Score(len(suggestions) - len(misses), misses)
 
 
+def unseen(units: bool = True) -> tuple[Score, Score]:
+    """The unseen tag list (a dairy, fixtures/suggestions-unseen.json) on a new site: its readings that get the
+    right PLC and unit, and its event streams that are left out of the queue."""
+    data = json.loads((Path(__file__).parent / "fixtures" / "suggestions-unseen.json").read_text())
+    edges = {f"{e['from']}-{e['to']}": {"id": f"{e['from']}-{e['to']}", **e} for e in data["graph"]["edges"]}
+    graph: o.Graph = {"nodes": {n["id"]: n for n in data["graph"]["nodes"]}, "edges": edges}
+    asked = [
+        {"id": r["tag"], "tag": r["tag"], "unit": r["unit"] if units else None, "node_id": None}
+        for r in data["readings"]
+    ]
+    got = {s.tag: s for s in Suggester(graph, asked).all(asked)}
+    readings = Score(0, [])
+    for r in data["readings"]:
+        s = got[r["tag"]]
+        emits = [op["edge"]["from"] for op in s.ops[1:]]
+        if emits != [r["plc"]]:
+            readings.misses.append((f"{'wrong' if emits else 'no'} PLC, not {r['plc']}", s))
+        elif s.ops[0]["node"]["props"].get("unit") != r["unit"]:
+            readings.misses.append((f"no or wrong unit, not {r['unit']}", s))
+        else:
+            readings.right += 1
+    events = Score(0, [])
+    for tag in data["events"]:
+        signal = {"id": tag, "tag": tag, "unit": None, "node_id": None, "event_kind": None, "source": "x"}
+        if to_map(signal):
+            events.misses.append(("not seen as an event stream", Suggester(graph, [signal]).suggest(signal)))
+        else:
+            events.right += 1
+    return readings, events
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score the tag suggestions (T2.11) on the sample plants.")
     parser.add_argument("plants", nargs="*", metavar="plant", help=f"any of {', '.join(PLANTS)} (default: all)")
@@ -162,6 +193,14 @@ def main() -> None:
             missed += [
                 f"{name}, {scenario}: {g.tag}: {why} ({g.reasons[0] if g.reasons else ''})" for why, g in s.misses
             ]
+    if not args.plants and not args.flat_names:
+        readings, events = unseen(units=not args.no_units)
+        print(
+            f"\nUnseen list: readings {readings.right} of {readings.total} ({readings.share:.0%}), "
+            f"event streams left out {events.right} of {events.total}"
+        )
+        for s in (readings, events):
+            missed += [f"unseen: {g.tag}: {why} ({g.reasons[0]})" for why, g in s.misses]
     if args.misses:
         print("\n" + "\n".join(missed))
 
