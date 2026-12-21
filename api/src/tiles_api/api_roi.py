@@ -119,10 +119,18 @@ def roi_report(ctx: Ctx, body: RoiIn) -> dict[str, Any]:
     warnings' recall, precision, false warnings per day and warning time in each period. Reads only;
     the same data gives the same `digest`."""
     if body.baseline_end <= body.baseline_start or body.pilot_end <= body.pilot_start:
-        raise Problem(status.HTTP_422_UNPROCESSABLE_CONTENT, "roi.empty", "A period must end after it starts")
+        raise Problem(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "roi.empty",
+            "A period must end after it starts",
+            field="baseline_end" if body.baseline_end <= body.baseline_start else "pilot_end",
+        )
     if body.baseline_end > body.pilot_start:
         raise Problem(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, "roi.order", "The baseline must end before the pilot period starts"
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "roi.order",
+            "The baseline must end before the pilot period starts",
+            field="baseline_end",
         )
     inputs = body.model_dump(
         exclude={"baseline_start", "baseline_end", "pilot_start", "pilot_end", "horizon_hours", "codes"}

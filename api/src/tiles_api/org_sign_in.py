@@ -192,7 +192,12 @@ def set_provider(body: ProviderIn, caller: OrgAdmin, request: Request) -> dict[s
     that doesn't work can't lock everyone out; then no other sign-in reaches your organisation."""
     settings = request.app.state.settings
     if settings.oidc_issuer and body.issuer == settings.oidc_issuer.rstrip("/"):
-        raise Problem(status.HTTP_409_CONFLICT, "identity_provider.own_issuer", "That is this deployment's own issuer")
+        raise Problem(
+            status.HTTP_409_CONFLICT,
+            "identity_provider.own_issuer",
+            "That is this deployment's own issuer",
+            field="issuer",
+        )
     conn = caller.conn
     before: dict[str, Any] | None = conn.execute(f"{PROVIDER_SQL} WHERE p.org_id = %s", [caller.org_id]).fetchone()
     same = before is not None and before["issuer"] == body.issuer
@@ -201,6 +206,7 @@ def set_provider(body: ProviderIn, caller: OrgAdmin, request: Request) -> dict[s
             status.HTTP_409_CONFLICT,
             "identity_provider.unconfirmed",
             "Save the provider, sign in through it to confirm it, then turn enforcement on: that shows it works",
+            field="enforced",
         )
     taken = conn.execute(
         "SELECT 1 FROM org_identity_providers WHERE issuer = %s AND verified_at IS NOT NULL AND org_id <> %s",
@@ -208,7 +214,10 @@ def set_provider(body: ProviderIn, caller: OrgAdmin, request: Request) -> dict[s
     ).fetchone()
     if taken:
         raise Problem(
-            status.HTTP_409_CONFLICT, "identity_provider.issuer_taken", "Another organisation signs in with that issuer"
+            status.HTTP_409_CONFLICT,
+            "identity_provider.issuer_taken",
+            "Another organisation signs in with that issuer",
+            field="issuer",
         )
     try:
         with conn.transaction():
@@ -243,7 +252,10 @@ def set_provider(body: ProviderIn, caller: OrgAdmin, request: Request) -> dict[s
             )
     except psycopg.errors.UniqueViolation as e:
         raise Problem(
-            status.HTTP_409_CONFLICT, "identity_provider.issuer_taken", "Another organisation signs in with that issuer"
+            status.HTTP_409_CONFLICT,
+            "identity_provider.issuer_taken",
+            "Another organisation signs in with that issuer",
+            field="issuer",
         ) from e
     row: dict[str, Any] = conn.execute(f"{PROVIDER_SQL} WHERE p.org_id = %s", [caller.org_id]).fetchone() or {}
     audit.record_org(

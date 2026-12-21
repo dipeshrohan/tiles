@@ -51,6 +51,7 @@ generated from the code (`tiles-apidoc`, T6.05); the machine-readable descriptio
   English words meant for people, `code` naming what went wrong whatever the language
   (`warning.not_found`; `http.404` for a path the API doesn't serve), and `params` the values in the
   words, so a client can say it in its own language (the browser's catalogue has `api.<code>`). A
+  refusal about one field of what was sent names it too, as `field` (`"field": "webhook_url"`). A
   `422` for an invalid body has `code` `validation` and lists each problem with its `type`. By status:
   - `401`: sign in;
   - `403`: your role isn't enough;

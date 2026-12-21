@@ -1,0 +1,291 @@
+{
+  "agent.name_taken": [
+    {
+      "field": "name",
+      "form": "#agent-form",
+      "control": "name"
+    },
+    {
+      "field": "name",
+      "form": "#new-agent",
+      "control": "name"
+    }
+  ],
+  "app.config_invalid": [
+    {
+      "field": "config.*",
+      "example": "config.sigmas",
+      "form": "#app-form",
+      "control": "sigmas"
+    }
+  ],
+  "dataset.name_taken": [
+    {
+      "field": "name",
+      "form": "#dataset-form",
+      "control": "name"
+    }
+  ],
+  "dataset.ng_values_missing": [
+    {
+      "field": "ng_values",
+      "form": "#correlate-form",
+      "control": "ng"
+    }
+  ],
+  "dataset.no_number_columns": [
+    {
+      "field": "variables",
+      "form": "#correlate-form",
+      "control": "variable"
+    }
+  ],
+  "dataset.not_number_column": [
+    {
+      "field": "variables",
+      "form": "#correlate-form",
+      "control": "variable"
+    }
+  ],
+  "dataset.too_many_segments": [
+    {
+      "field": "split",
+      "form": "#correlate-form",
+      "control": "split"
+    }
+  ],
+  "dataset.too_much_work": [
+    {
+      "field": "variables",
+      "form": "#correlate-form",
+      "control": "variable"
+    }
+  ],
+  "design_project.name_taken": [
+    {
+      "field": "name",
+      "form": "#new-project",
+      "control": "name"
+    }
+  ],
+  "detector.name_taken": [
+    {
+      "field": "name",
+      "why": "No form in the browser: set through the API"
+    }
+  ],
+  "document.language_unknown": [
+    {
+      "field": "language",
+      "form": "#doc-upload",
+      "control": "language"
+    }
+  ],
+  "document.unreadable": [
+    {
+      "field": "file",
+      "form": "#doc-upload",
+      "control": "file"
+    }
+  ],
+  "identity_provider.issuer_taken": [
+    {
+      "field": "issuer",
+      "form": "#org-provider-form",
+      "control": "issuer"
+    }
+  ],
+  "identity_provider.own_issuer": [
+    {
+      "field": "issuer",
+      "form": "#org-provider-form",
+      "control": "issuer"
+    }
+  ],
+  "identity_provider.unconfirmed": [
+    {
+      "field": "enforced",
+      "form": "#org-provider-form",
+      "control": "enforced"
+    }
+  ],
+  "insight.reason_needed": [
+    {
+      "field": "note",
+      "form": "#insight-review",
+      "control": "note"
+    }
+  ],
+  "model_binding.name_taken": [
+    {
+      "field": "name",
+      "why": "No form in the browser: set through the API"
+    }
+  ],
+  "notification.teams_url_invalid": [
+    {
+      "field": "webhook_url",
+      "form": "#teams-form",
+      "control": "url"
+    }
+  ],
+  "org_model.version_taken": [
+    {
+      "field": "version",
+      "why": "No form in the browser: set through the API"
+    }
+  ],
+  "planned.order": [
+    {
+      "field": "ends_at",
+      "form": "#planned-form",
+      "control": "to"
+    }
+  ],
+  "recommendation.no_limit": [
+    {
+      "field": "settable",
+      "form": "#rec-form",
+      "control": "settable"
+    }
+  ],
+  "recommendation.no_live_reading": [
+    {
+      "field": "signals.*",
+      "example": "signals.die_temp",
+      "form": "#rec-form",
+      "control": "signal:die_temp"
+    }
+  ],
+  "review.message_missing": [
+    {
+      "field": "message",
+      "form": "#commit-form",
+      "control": "message"
+    }
+  ],
+  "review.reviewer_not_editor": [
+    {
+      "field": "reviewer_id",
+      "form": "#commit-form",
+      "control": "reviewer"
+    }
+  ],
+  "review.self_reviewer": [
+    {
+      "field": "reviewer_id",
+      "form": "#commit-form",
+      "control": "reviewer"
+    }
+  ],
+  "roi.empty": [
+    {
+      "field": "baseline_end",
+      "form": "#roi-form",
+      "control": "baselineTo"
+    },
+    {
+      "field": "pilot_end",
+      "form": "#roi-form",
+      "control": "pilotTo"
+    }
+  ],
+  "roi.order": [
+    {
+      "field": "baseline_end",
+      "form": "#roi-form",
+      "control": "baselineTo"
+    }
+  ],
+  "signal.node_linked": [
+    {
+      "field": "node_id",
+      "form": "#signal-form",
+      "control": "node"
+    }
+  ],
+  "signal.node_linked_elsewhere": [
+    {
+      "field": "node_id",
+      "form": "#signal-form",
+      "control": "node"
+    }
+  ],
+  "signal.node_not_committed": [
+    {
+      "field": "node_id",
+      "form": "#signal-form",
+      "control": "node"
+    }
+  ],
+  "signal.not_on_site": [
+    {
+      "field": "outcome_signal",
+      "form": "#rec-form",
+      "control": "outcome_signal"
+    },
+    {
+      "field": "signal_id",
+      "why": "No form in the browser: set through the API"
+    },
+    {
+      "field": "signals.*",
+      "example": "signals.die_temp",
+      "form": "#rec-form",
+      "control": "signal:die_temp"
+    }
+  ],
+  "signal.range_inverted": [
+    {
+      "field": "range_max",
+      "form": "#signal-form",
+      "control": "max"
+    }
+  ],
+  "signal.tag_taken": [
+    {
+      "field": "name",
+      "why": "No form in the browser: set through the API"
+    }
+  ],
+  "signal.wear_direction": [
+    {
+      "field": "wear_direction",
+      "form": "#signal-form",
+      "control": "wearDirection"
+    },
+    {
+      "field": "wear_limit",
+      "form": "#signal-form",
+      "control": "wearLimit"
+    }
+  ],
+  "site.slug_taken": [
+    {
+      "field": "slug",
+      "form": "#new-site",
+      "control": "slug"
+    }
+  ],
+  "template.name_taken": [
+    {
+      "field": "name",
+      "form": "#template-form",
+      "control": "name"
+    }
+  ],
+  "view.name_missing": [
+    {
+      "field": "name",
+      "form": "[data-save-view]",
+      "control": "name"
+    }
+  ],
+  "view.name_taken": [
+    {
+      "field": "name",
+      "form": "[data-save-view]",
+      "control": "name"
+    }
+  ]
+}
