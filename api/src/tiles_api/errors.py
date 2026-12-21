@@ -2,7 +2,9 @@
 
 Every error the API answers carries ``code`` next to its English ``detail``: the browser shows the
 message ``api.<code>`` from its catalogue (``js/i18n/en.json``) with ``params`` filled in, and the
-English ``detail`` only when it has no such message. Raise :class:`Problem` (a stream's ``error``
+English ``detail`` only when it has no such message. An error about one field of the request also names it,
+as ``field`` (its path in the body, ``config.limit``), so the browser says it under that field of the
+form it sent (U2.07). Raise :class:`Problem` (a stream's ``error``
 event says a :class:`Refusal`), never a bare ``HTTPException``; ``tests/test_errors.py`` checks
 that, and that every code has its message with the same params. An error the API didn't raise
 itself (FastAPI's 404 for an unknown path, 405…) gets the code ``http.<status>``. Validation errors
@@ -24,6 +26,7 @@ class Problem(HTTPException):
 
     ``message`` is the catalogue's English with the params filled in (an f-string over the same
     values); the code names what went wrong (``warning.not_found``), never how it is worded.
+    ``field`` is the field of the request it is about, when it is about one.
     """
 
     def __init__(
@@ -33,10 +36,12 @@ class Problem(HTTPException):
         message: str,
         *,
         headers: Mapping[str, str] | None = None,
+        field: str | None = None,
         **params: Param,
     ) -> None:
         super().__init__(status_code, message, dict(headers) if headers else None)
         self.code = code
+        self.field = field
         self.params = params
 
 
@@ -55,7 +60,8 @@ class Refusal:
 
 def body(exc: StarletteHTTPException) -> dict[str, object]:
     if isinstance(exc, Problem):
-        return {"detail": exc.detail, "code": exc.code, "params": exc.params}
+        named = {"field": exc.field} if exc.field else {}
+        return {"detail": exc.detail, "code": exc.code, "params": exc.params, **named}
     return {"detail": exc.detail, "code": f"http.{exc.status_code}", "params": {}}
 
 

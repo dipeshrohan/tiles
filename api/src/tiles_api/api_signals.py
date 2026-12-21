@@ -217,6 +217,7 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
                 "signal.node_not_committed",
                 f"{node_id} is not a Signal node of the committed ontology; commit it there first",
                 node=node_id,
+                field="node_id",
             )
     low = changes.get("range_min", before.range_min)
     high = changes.get("range_max", before.range_max)
@@ -225,6 +226,7 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "signal.range_inverted",
             "The expected range's minimum must be below its maximum",
+            field="range_max",
         )
     limit = changes.get("wear_limit", before.wear_limit)
     direction = changes.get("wear_direction", before.wear_direction)
@@ -233,6 +235,7 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "signal.wear_direction",
             "A wear limit needs the way wear moves the signal (up or down), and only a wear limit has one",
+            field="wear_direction" if direction is None else "wear_limit",
         )
     if not changes:
         return before
@@ -254,12 +257,14 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
                 f"{node_id} is already linked to {other['tag']}",
                 node=str(node_id),
                 tag=other["tag"],
+                field="node_id",
             ) from None
         raise Problem(
             status.HTTP_409_CONFLICT,
             "signal.node_linked_elsewhere",
             f"{node_id} is already linked to another signal",
             node=str(node_id),
+            field="node_id",
         ) from None
     ctx.audit(
         "signal.update",

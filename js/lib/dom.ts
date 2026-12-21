@@ -1,5 +1,5 @@
 import { number, relative } from './format.ts';
-import { noteSent } from './morph.ts';
+import { isField, noteSent } from './morph.ts';
 import { checkOnSubmit } from './forms.ts';
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -38,7 +38,7 @@ export function need<E extends Element = HTMLElement>(root: ParentNode, sel: str
 // Value of a named control in a form (input, select or textarea).
 export function field(form: HTMLFormElement, name: string): string {
   const el = form.elements.namedItem(name);
-  if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
+  if (isField(el)) {
     return el.value;
   }
   throw new Error(`Form has no field ${name}`);
