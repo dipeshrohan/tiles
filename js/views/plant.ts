@@ -1,4 +1,4 @@
-import { esc, fmt, onAll, bound, onNavigate, routeOf } from '../lib/dom.ts';
+import { onRetry, esc, fmt, onAll, bound, onNavigate, routeOf } from '../lib/dom.ts';
 import type { Coverage, CoverageGap, SignalInfo } from '../lib/api.ts';
 import {
   findPlaces,
@@ -16,7 +16,7 @@ import { HIERARCHY } from '../lib/ontology.ts';
 import { unplaced, type FloorItem } from '../lib/shopfloor.ts';
 import type { Graph, OntologyNode } from '../lib/types.ts';
 import { when } from '../lib/warnings.ts';
-import { ensureFloor, floorItems, linkedSignals, refreshFloor, STATE_LABEL } from './floor-data.ts';
+import { ensureFloor, floorItems, linkedSignals, refreshFloor, STATE_LABEL, warningsUnread } from './floor-data.ts';
 import type { Context, Crumb, View } from './types.ts';
 import {
   button,
@@ -62,6 +62,10 @@ const coverageKey = (ctx: Context, place: string): string => `${ctx.ontology.sit
 // Tags are linked and detectors added on other pages: coming back asks again.
 onNavigate((hash) => {
   if (routeOf(hash) !== 'plant') coverage = null;
+});
+
+onRetry(() => {
+  if (coverage?.data === 'failed') coverage = null;
 });
 
 async function loadCoverage(ctx: Context, place: string, redraw = false): Promise<void> {
@@ -364,7 +368,7 @@ const view: View = {
       return `${head}<div class="card">${skeleton.card(t('plant.loading'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
-    const results = searchResults(graph, ui.query);
+    const results = `${searchResults(graph, ui.query)}${warningsUnread() ? card(loadFailed(t('warnings.title'), 2), { class: 'mb-4' }) : ''}`;
     if (!tops.length)
       return `${head}${results}<div class="card"><p>${tHtml('plant.noPlaces', { link: `<a href="#/ontology">${esc(t('plant.ontology'))}</a>` })}</p></div>`;
     const items = floorItems(ctx, graph);

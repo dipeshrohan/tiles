@@ -4,7 +4,7 @@
 // and say when the line applied it by hand. Tiles never writes to a PLC. The limits per parameter
 // (T11.04) are set here too; the API refuses anything outside them.
 import type { ModelInfo, Recommendation, RecommendationLimit, RecommendationOutcome, SignalInfo } from '../lib/api.ts';
-import { esc, onAction, onAll, onNavigate, onSubmit, routeOf } from '../lib/dom.ts';
+import { onRetry, esc, onAction, onAll, onNavigate, onSubmit, routeOf } from '../lib/dom.ts';
 import { dateTime, number, percent, significant } from '../lib/format.ts';
 import { showErrors, type FieldError } from '../lib/forms.ts';
 import { t } from '../lib/i18n.ts';
@@ -43,6 +43,10 @@ onNavigate((hash) => {
 const siteOf = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
 const canEdit = (ctx: Context): boolean => ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
 const keyOf = (site: string, asset: string): string => `${site}|${asset}`;
+
+onRetry(() => {
+  if (shown && [shown.models, shown.recs, shown.limits].includes('failed')) shown = null;
+});
 
 async function loadAll(ctx: Context, site: string, asset: string): Promise<void> {
   const api = ctx.api;

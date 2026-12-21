@@ -2,7 +2,7 @@
 // by someone other than their drafter, exported as CSV for the plant's CMMS, and closed with their
 // outcome. Tiles only sends them out. `#/work-orders?from=warning&id=…&title=…` opens a draft.
 import type { WorkOrder, WorkOrderIn } from '../lib/api.ts';
-import { download, esc, onAction, onAll, onNavigate, onSubmit, routeOf } from '../lib/dom.ts';
+import { onRetry, download, esc, onAction, onAll, onNavigate, onSubmit, routeOf } from '../lib/dom.ts';
 import { dateTime, fromInput } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 import { confirmDialog } from '../lib/overlay.ts';
@@ -76,6 +76,10 @@ function draftHere(ctx: Context): Draft | null {
   if (draft.site === null && site) draft.site = site;
   return draft.site === site ? draft : null;
 }
+
+onRetry(() => {
+  if (listing?.items === 'failed') listing = null;
+});
 
 async function load(ctx: Context): Promise<void> {
   const site = siteId(ctx);

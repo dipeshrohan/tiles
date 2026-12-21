@@ -1,0 +1,263 @@
+// With the Tiles API set but not answering (#587), every page that needs it says so, with a Try again
+// that works: down from the start, and gone down after the site loaded. The pages are read from
+// js/views/, so a new one is tried too: it needs the API unless it is named here as one that doesn't.
+// Run with `npm run test:e2e`.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { createTilesServer } from '../server.js';
+import { createFakeApi } from './fake-api.js';
+
+const VIEWS = join(import.meta.dirname, '../js/views');
+const SOURCES = readdirSync(VIEWS)
+  .map((f) => readFileSync(join(VIEWS, f), 'utf8'))
+  .filter((source) => /^export default /m.test(source)); // a page; the other files are parts of one
+const ALL = SOURCES.map((source) => ({
+  id: /^ {2}id: '([\w-]+)',$/m.exec(source)?.[1],
+  needsApi: /^ {2}needsApi: true,$/m.test(source),
+}));
+
+// Pages that show the same without the API, and why.
+const WITHOUT_API = {
+  quality: 'the built-in demo plant',
+  physics: 'the built-in demo plant',
+  settings: 'where the API is set; a site card is drawn only once there is a site',
+  preferences: 'kept in this browser too',
+  help: 'the user guide',
+  glossary: 'the glossary',
+  styleguide: 'examples of the components',
+};
+// Pages that ask for nothing more once the site has loaded: what loaded stays shown.
+const NOTHING_MORE = { ontology: 'the graph comes with the site' };
+
+const PAGES = ALL.map((v) => v.id).filter((id) => !(id in WITHOUT_API));
+
+// Warning performance's report, with nothing in it.
+const NO_SCORES = {
+  warnings: 0,
+  true_warnings: 0,
+  false_warnings: 0,
+  pending_warnings: 0,
+  events: 0,
+  caught: 0,
+  recall: null,
+  precision: null,
+  false_per_day: 0,
+  warning_seconds: { count: 0, min: null, p10: null, median: null, p90: null, max: null },
+  confirmed: { true_alarm: 0, false_alarm: 0, unknown: 0, unresolved: 0 },
+};
+const REPORT = {
+  start: '2026-11-01T00:00:00Z',
+  end: '2026-12-01T00:00:00Z',
+  horizon_seconds: 28_800,
+  totals: NO_SCORES,
+  detectors: [],
+  unwatched: [],
+  events: [],
+  time_to_cause: [],
+};
+
+let browser;
+let server;
+let httpBase;
+let fake;
+let apiUrl;
+
+before(async () => {
+  server = createTilesServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  httpBase = `http://127.0.0.1:${server.address().port}/`;
+  fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  apiUrl = await fake.listen();
+  const node = (id, type, label) => ({ kind: 'addNode', node: { id, type, label, props: {} } });
+  fake.commitAs(
+    'maria',
+    [
+      node('l1', 'Line', 'Line 1'),
+      node('m1', 'Machine', 'Press 1'),
+      { kind: 'addEdge', edge: { id: 'e1', from: 'l1', rel: 'contains', to: 'm1' } },
+    ],
+    'add line 1',
+  );
+  fake.requestReviewAs('maria@example.com', [node('m2', 'Machine', 'Press 2')], 'Add press 2');
+  fake.setPerformance(REPORT);
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  server?.close();
+  fake?.close();
+});
+
+// A tab whose API answers, or doesn't (`api.down`), as with nothing at its address.
+async function openTab() {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const api = { down: true };
+  await page.route(`${apiUrl}/**`, (r) => (api.down ? r.abort('connectionrefused') : r.continue()));
+  return { page, api };
+}
+const address = (id) => `${httpBase}?api=${encodeURIComponent(apiUrl)}#/${id === 'home' ? '' : id}`;
+
+// Tries each page in a tab of its own, a few side by side, and gives what is wrong with each.
+async function problems(ids, check) {
+  const left = [...ids];
+  const wrong = [];
+  const worker = async () => {
+    for (let id = left.shift(); id !== undefined; id = left.shift()) {
+      const tab = await openTab();
+      try {
+        await check(id, tab);
+      } catch (e) {
+        wrong.push(`${id}: ${String(e.message).split('\n')[0]}`);
+      } finally {
+        await tab.page.close();
+      }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  return wrong.sort();
+}
+
+const ALERT = '#view [role=alert]';
+const UNREACHABLE = `${ALERT}:has-text("Can't reach the Tiles API"):has-text("Nothing answered at")`;
+// Nothing left failed, loading, or saying to connect to an API that is already set.
+async function filled(page) {
+  await page.waitForFunction(
+    () => !document.querySelector('#view [role=alert], #view [aria-busy=true]') && document.querySelector('#view h1'),
+    null,
+    { timeout: 10_000 },
+  );
+  assert.equal(await page.locator('#view :text("Connect to the Tiles API")').count(), 0, 'says to connect');
+}
+
+test('the pages are found, and those named as working without the API are pages', () => {
+  const ids = ALL.map((v) => v.id);
+  assert.ok(ids.includes('explorer') && !ids.includes(undefined), `a page without its id: ${ids}`);
+  for (const id of [...Object.keys(WITHOUT_API), ...Object.keys(NOTHING_MORE)]) assert.ok(ids.includes(id), id);
+  // One marked `needsApi` can't be left out.
+  assert.deepEqual(
+    ALL.filter((v) => v.needsApi && v.id in WITHOUT_API).map((v) => v.id),
+    [],
+  );
+});
+
+test("every page that needs the API says it can't reach it, and Try again fills it once it answers (#587)", async () => {
+  const wrong = await problems(PAGES, async (id, { page, api }) => {
+    await page.goto(address(id));
+    const card = page.locator(UNREACHABLE);
+    await card.waitFor({ timeout: 5000 });
+    assert.equal(await page.locator('#view [aria-busy=true]').count(), 0, 'still loading');
+    assert.equal(await page.locator('#view :text("Connect to the Tiles API")').count(), 0, 'says to connect');
+    // Still down: Try again says so again.
+    await card.locator('[data-reconnect]').click();
+    await card.waitFor({ timeout: 5000 });
+    api.down = false;
+    await card.locator('[data-reconnect]').click();
+    await filled(page);
+  });
+  assert.deepEqual(wrong, []);
+});
+
+test('pages that work without the API show as they are while it is down', async () => {
+  const wrong = await problems(Object.keys(WITHOUT_API), async (id, { page }) => {
+    await page.goto(address(id));
+    await page.waitForSelector('#offline:not([hidden])'); // the connection has failed
+    assert.ok((await page.locator('#view h1').innerText()).trim());
+    assert.equal(await page.locator(UNREACHABLE).count(), 0);
+  });
+  assert.deepEqual(wrong, []);
+});
+
+test('the API gone down after the site loaded: a page says what it could not load, never that there is none, and Try again loads it (#587)', async () => {
+  const wrong = await problems(
+    PAGES.filter((id) => !(id in NOTHING_MORE)),
+    async (id, { page, api }) => {
+      api.down = false;
+      await page.goto(address('glossary'));
+      await page.waitForFunction(() => document.querySelector('#inbox-open')?.checkVisibility());
+      await page.waitForLoadState('networkidle');
+      api.down = true;
+      await page.evaluate((hash) => (location.hash = hash), `#/${id === 'home' ? '' : id}`);
+      const again = page.locator(`${ALERT} button:not([data-copy-details])`).first();
+      await again.waitFor({ timeout: 5000 });
+      assert.equal(await page.locator('#view .empty:has-text("Nothing"), #view :text("All clear")').count(), 0);
+      await page.waitForLoadState('networkidle');
+      api.down = false;
+      await again.click();
+      await filled(page);
+    },
+  );
+  assert.deepEqual(wrong, []);
+});
+
+// Goes down with the site loaded, then opens a page: what failed, and what Try again brings.
+async function openedLate(route) {
+  const { page, api } = await openTab();
+  api.down = false;
+  await page.goto(address('glossary'));
+  await page.waitForFunction(() => document.querySelector('#inbox-open')?.checkVisibility());
+  await page.waitForLoadState('networkidle');
+  api.down = true;
+  await page.evaluate((hash) => (location.hash = hash), route);
+  return { page, api };
+}
+
+test('each part of a page that failed says so, and one Try again brings them all (#587)', async () => {
+  const parts = {
+    '#/plant/l1': ['Warnings', 'Coverage', 'Detector templates', 'Remaining life'],
+    '#/plant/m1': ['Warnings', 'Remaining life', 'Setpoint recommendations', 'Timeline'],
+    '#/reviews/1': ['Change reviews', 'The change request'],
+  };
+  for (const [route, names] of Object.entries(parts)) {
+    const { page, api } = await openedLate(route);
+    for (const name of names) await page.waitForSelector(`${ALERT}:has-text("${name}")`, { timeout: 5000 });
+    await page.waitForLoadState('networkidle');
+    api.down = false;
+    await page.locator('#view [data-reconnect]').first().click();
+    await filled(page);
+    await page.close();
+  }
+});
+
+test('warnings never read are not counted, nor called clear, and machines are not marked OK (#587)', async () => {
+  const warnings = await openedLate('#/warnings');
+  await warnings.page.waitForSelector(`${ALERT}:has-text("Warnings could not be loaded")`);
+  assert.equal(await warnings.page.locator('#view :text("0 warnings")').count(), 0);
+  await warnings.page.close();
+  const floor = await openedLate('#/shopfloor');
+  await floor.page.waitForSelector(`${ALERT}:has-text("trying again in 30 seconds")`);
+  const said = await floor.page.locator('#view').innerText();
+  assert.doesNotMatch(said, /All clear|Press 1/);
+  const button = await floor.page.locator(`${ALERT} button`).boundingBox();
+  assert.ok((button?.height ?? 0) >= 64, 'a button for gloves (U5.08)');
+  await floor.page.close();
+});
+
+test('the banner’s Try again asks again for what failed too', async () => {
+  const { page, api } = await openTab();
+  api.down = false;
+  await page.goto(address('glossary'));
+  await page.waitForLoadState('networkidle');
+  api.down = true;
+  await page.evaluate(() => (location.hash = '#/work-orders'));
+  await page.waitForSelector(ALERT);
+  api.down = false;
+  await page.click('#offline [data-offline-retry]');
+  await filled(page);
+  await page.close();
+});
+
+test('without an API set, the Data explorer and Import data still say to connect one (#587)', async () => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.goto(`${httpBase}?api=local#/explorer`);
+  await page.waitForSelector('#view :text("Connect to the Tiles API")');
+  assert.equal(await page.locator('#view [data-reconnect]').count(), 0);
+  await page.goto(`${httpBase}?api=local#/import`);
+  await page.waitForSelector('#view :text("Imports go into the Tiles API")');
+  assert.equal(await page.locator('#view [data-reconnect]').count(), 0);
+  await page.close();
+});

@@ -8,6 +8,7 @@ import {
   ensureFloor,
   fetchWarnings,
   floorItems,
+  warningsUnread,
   listed,
   PAGE,
   refreshFloor,
@@ -16,7 +17,7 @@ import {
 } from './floor-data.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
-import { apiUnreachable, clockTime } from '../lib/ui.ts';
+import { apiUnreachable, clockTime, errorState } from '../lib/ui.ts';
 import { openWarning } from './warnings.ts';
 import { skeleton } from '../lib/ui.ts';
 
@@ -264,6 +265,11 @@ const view: View = {
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.loadingPage'))}</h1>`)}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn), size: 'lg' })}</div>`;
+    // Never read: neither "all clear" nor machines marked OK (#587). It tries again by itself too.
+    if (warningsUnread()) {
+      const why = freshness({ ...listed(), offline: offline() }, clockTime)?.text ?? '';
+      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${errorState({ title: t('ui.couldNotBeLoaded', { what: t('warnings.title') }), body: why, retry: 'reconnect', size: 'lg' })}</div></div>`;
+    }
     const graph = ctx.graph; // made afresh at each read: once for the whole page
     const list = floorItems(ctx, graph);
     if (list === null)

@@ -2059,7 +2059,7 @@ test('ontology page explains when the API is unreachable, and local mode is unto
   const { page } = await openPage();
   t.after(() => page.close());
   await page.goto(`${httpBase}?api=http://127.0.0.1:1#/ontology`);
-  await page.waitForSelector('.source-bar:has-text("Can\'t load the ontology from the Tiles API")');
+  await page.waitForSelector('#view [role=alert]:has-text("Can\'t reach the Tiles API") [data-reconnect]');
   await page.goto(`${httpBase}?api=local#/ontology`);
   await page.waitForSelector('#node-form');
   assert.equal(await page.locator('.source-bar').count(), 0);
@@ -2079,7 +2079,7 @@ test('switching back to local after a failed API connection restores this browse
   await page.check('#datasource [name=mode][value=api]');
   await page.click('#datasource button[type=submit]');
   await page.goto(`${httpBase}#/ontology`);
-  await page.waitForSelector('.source-bar:has-text("Can\'t load the ontology")');
+  await page.waitForSelector('#view [role=alert]:has-text("Can\'t reach the Tiles API")');
 
   // ...and going back to local shows the local history again, without a reload.
   await page.goto(`${httpBase}#/settings`);
@@ -2104,7 +2104,7 @@ test('signing in to the Tiles API (OIDC with PKCE), using it, and signing out', 
   // API mode only through ?api=, so the sign-in round trip must bring it back.
   const home = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
   await page.goto(`${home}#/ontology`);
-  await page.waitForSelector('.source-bar [data-sign-in]'); // the API refuses us until we sign in
+  await page.waitForSelector('#view [role=alert] [data-app-sign-in]'); // the API refuses us until we sign in
   await page.goto(`${home}#/settings`);
   await page.waitForSelector('#account:has-text("Sign in to use this Tiles API")');
   await page.click('#account [data-sign-in]');

@@ -196,3 +196,11 @@ export function onNavigate(fn: (hash: string) => void): void {
   if (typeof window !== 'undefined')
     window.addEventListener('hashchange', (e) => fn(e.newURL ? new URL(e.newURL).hash : location.hash));
 }
+
+/** Calls `fn` when the API is connected again (Try again, the network back; `retryFailed`), before the
+ * page is drawn: a page that keeps a failed load, so as not to ask at every render, drops it here,
+ * and asks again as it is drawn (#587). What did load stays. */
+export function onRetry(fn: () => void): void {
+  if (typeof document !== 'undefined') document.addEventListener('tiles:retry', fn);
+}
+export const retryFailed = (): void => void document.dispatchEvent(new CustomEvent('tiles:retry'));

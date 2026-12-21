@@ -256,8 +256,8 @@ function roleHome(ctx: Context): string {
   const headOf = (lead: string, actionsHtml = button(t('home.customise'), { disabled: true })): string =>
     pageHead({ title: t('home.title'), leadHtml: `<span class="home-lead">${esc(lead)}</span>`, actionsHtml });
   const lead = t('home.leadShort');
-  if (ctx.ontology.status === 'loading' || !site) return `${headOf(lead)}${skeleton.card(t('home.loadingApi'))}`;
-  if (ctx.ontology.status !== 'ready')
+  if (ctx.ontology.status === 'loading') return `${headOf(lead)}${skeleton.card(t('home.loadingApi'))}`;
+  if (ctx.ontology.status !== 'ready' || !site)
     return `${headOf(lead, '')}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
   const role = homeRole(ctx.workRole, ctx.ontology.role);
   const { cards: kept, loaded } = homeLayout(ctx);

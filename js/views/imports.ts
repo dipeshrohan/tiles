@@ -17,7 +17,7 @@ import type { ImportRun } from '../lib/api.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { setFieldError } from '../lib/forms.ts';
-import { emptyState, pageHead, skeleton, loadFailed } from '../lib/ui.ts';
+import { apiUnreachable, emptyState, pageHead, skeleton, loadFailed } from '../lib/ui.ts';
 import { dateTime } from '../lib/format.ts';
 
 // Bulk import (T2.07): backfill readings from a CSV file or historian export. The file is
@@ -205,7 +205,7 @@ function preview(l: Loaded): string {
 
 function importCard(ctx: Context): string {
   // While the site loads, the form's shape with nothing to pick yet (U2.04): it doesn't jump in.
-  if (!ctx.api || (!ctx.ontology.site && ctx.ontology.status !== 'loading'))
+  if (!ctx.api)
     return `<div class="card stack gap-2"><h2>${esc(t('imports.card.title'))}</h2><p class="small soft">${tHtml('imports.card.noApi', { link: `<a href="#/settings">${esc(t('imports.card.settings'))}</a>` })}</p></div>`;
   const top = `<div class="card stack gap-3" id="import-card"><h2>${esc(t('imports.card.title'))}</h2><p class="small soft">${esc(t('imports.card.lead'))}</p>`;
   // A viewer's card as tall as the form drawn while the site loaded (U2.04): its note in the file's place.
@@ -339,7 +339,10 @@ const view: View = {
   },
   icon: 'upload',
   render(ctx) {
-    return `${pageHead({ eyebrow: t('imports.eyebrow'), title: t('imports.title'), lead: t('imports.lead') })}
+    const head = pageHead({ eyebrow: t('imports.eyebrow'), title: t('imports.title'), lead: t('imports.lead') });
+    if (ctx.ontology.status === 'error')
+      return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+    return `${head}
       <div class="stack gap-4">${importCard(ctx)}${historyCard()}</div>`;
   },
   bind(root, ctx) {

@@ -1,7 +1,7 @@
 // Home's data with the Tiles API (U5.01): the cards you keep, and what they read (open warnings,
 // reviews, signals, agents…), fetched when Home shows and only for the cards on it; afresh on each
 // visit, the last shown meanwhile.
-import { onNavigate, routeOf } from '../lib/dom.ts';
+import { onRetry, onNavigate, routeOf } from '../lib/dom.ts';
 import type { EdgeAgent, InsightSummary, ReviewSummary, SignalInfo, WarningInfo } from '../lib/api.ts';
 import { cleanCards, type CardId, type Need } from '../lib/home-cards.ts';
 import type { Context } from './types.ts';
@@ -37,6 +37,12 @@ let seq = 0;
 
 onNavigate((hash) => {
   if (routeOf(hash) !== 'home') fresh = true;
+});
+
+// What failed is asked for again: the visit starts afresh, what did load shown meanwhile.
+onRetry(() => {
+  fresh = true;
+  for (const need of Object.keys(data?.slots ?? {}) as Need[]) if (data?.slots[need]?.failed) delete data.slots[need];
 });
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;

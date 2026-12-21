@@ -1,4 +1,4 @@
-import { fmt, onNavigate, routeOf } from '../lib/dom.ts';
+import { onRetry, fmt, onNavigate, routeOf } from '../lib/dom.ts';
 import type { SignalInfo, WarningInfo } from '../lib/api.ts';
 import { floorOrder, machineOf, pathOf, placeWarning, type FloorItem, type FloorState } from '../lib/shopfloor.ts';
 import { howFar } from '../lib/warnings.ts';
@@ -49,6 +49,12 @@ export const listed = (): { at: number | null; more: boolean; stale: boolean } =
   at: listing?.at ?? null,
   stale: listing?.stale ?? false,
   more: listing?.more ?? false,
+});
+
+// The open warnings asked for and never read: not "none", which would say all is clear (#587).
+export const warningsUnread = (): boolean => Boolean(listing?.stale && listing.at === null);
+onRetry(() => {
+  stale = true; // both fetched again, what is shown kept meanwhile
 });
 
 // The open warnings, newest first. A quiet refresh keeps what is shown until the answer comes.
@@ -157,7 +163,7 @@ export function floorItems(ctx: Context, graph: Graph): FloorItem[] | null {
     }));
   }
   const site = siteId(ctx);
-  if (!site || listing?.site !== site || listing.items === null) return null;
+  if (!site || listing?.site !== site || listing.items === null || warningsUnread()) return null;
   const map = links(ctx);
   return listing.items.map((w) => placeWarning(graph, w, map, howFar(w))).sort(floorOrder);
 }

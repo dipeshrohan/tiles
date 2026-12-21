@@ -39,7 +39,7 @@ import {
   type OntologyStore,
   type RemoteStore,
 } from './lib/ontology-store.ts';
-import { announce, esc, lessMotion, need, rebind, routeOf, setBusy } from './lib/dom.ts';
+import { retryFailed, announce, esc, lessMotion, need, rebind, routeOf, setBusy } from './lib/dom.ts';
 import { morph, noteSent, replace } from './lib/morph.ts';
 import {
   cleanPrefs,
@@ -339,6 +339,7 @@ async function connectOntology(): Promise<void> {
     state.repo = repo;
     setPeople(people);
     ontologyStatus = 'ready';
+    retryFailed();
     void startUx(api, site.id);
     setTimeout(firstRun, 0); // once the person is known: their start page, and the welcome
   } catch (e) {
@@ -1059,7 +1060,10 @@ window.addEventListener('offline', () => showOffline('offline'));
 function reconnect(): void {
   if (!api) return;
   if (ontologyStatus === 'error') void connectOntology();
-  else renderSoon();
+  else {
+    retryFailed();
+    renderSoon();
+  }
 }
 window.addEventListener('online', () => {
   hideOffline('offline');
