@@ -343,12 +343,14 @@ def test_how_well_it_answers_hasnt_got_worse() -> None:
     assert asked.let_through(api_documents.MIN_SIMILARITY) <= 9
 
 
-# ---- pgvector in the database (migration 0049) ---------------------------------------------
+# ---- pgvector in the database (migration 0050) ---------------------------------------------
+
+MIGRATION = import_module("tiles_api.migrations.versions.0050_document_embeddings")
 
 
 @pytest.fixture
-def before_0049() -> Iterator[tuple[str, str]]:
-    """A database migrated up to 0048, as its administrator's URL and as that of a login without
+def before_0050() -> Iterator[tuple[str, str]]:
+    """A database migrated up to the revision before, as its administrator's URL and as that of a login without
     superuser rights, as a customer's own server gives Tiles."""
     admin_url = os.environ.get("TILES_TEST_DATABASE_URL")
     if not admin_url:
@@ -362,7 +364,7 @@ def before_0049() -> Iterator[tuple[str, str]]:
     parts = urlsplit(admin_url)._replace(path=f"/{name}")
     plain = parts._replace(netloc=f"{name}:plain@{parts.hostname}:{parts.port or 5432}").geturl()
     try:
-        db.upgrade(Settings(_env_file=None, database_url=parts.geturl()), "0048")
+        db.upgrade(Settings(_env_file=None, database_url=parts.geturl()), MIGRATION.down_revision)
         with psycopg.connect(parts.geturl()) as conn:
             conn.execute(sql.SQL("GRANT ALL ON ALL TABLES IN SCHEMA public TO {}").format(sql.Identifier(name)))
         yield parts.geturl(), plain
@@ -373,9 +375,9 @@ def before_0049() -> Iterator[tuple[str, str]]:
 
 
 def test_a_login_that_cant_add_pgvector_is_told_what_to_run(
-    before_0049: tuple[str, str], monkeypatch: pytest.MonkeyPatch
+    before_0050: tuple[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    admin, plain = before_0049
+    admin, plain = before_0050
     name = urlsplit(admin).path[1:]
     monkeypatch.setattr(db, "get_settings", lambda: Settings(_env_file=None, database_url=plain))
     with pytest.raises(SystemExit) as e:  # tiles-migrate, as the API's pod runs it
@@ -385,7 +387,7 @@ def test_a_login_that_cant_add_pgvector_is_told_what_to_run(
     assert f"As a database administrator (a superuser), run in the database {name}: CREATE EXTENSION vector;" in message
     assert "Then start Tiles (or run tiles-migrate upgrade) again." in message
     with psycopg.connect(admin) as conn:
-        assert conn.execute("SELECT version_num FROM alembic_version").fetchone() == ("0048",)
+        assert conn.execute("SELECT version_num FROM alembic_version").fetchone() == (MIGRATION.down_revision,)
         conn.execute("CREATE EXTENSION vector")  # what it said
     db.upgrade(Settings(_env_file=None, database_url=admin))
     with psycopg.connect(admin) as conn:
@@ -421,7 +423,7 @@ class _Database:
 def test_a_server_without_pgvector_or_with_an_old_one(
     database: _Database, says: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    migration = import_module("tiles_api.migrations.versions.0049_document_embeddings")
+    migration = MIGRATION
     monkeypatch.setattr(migration.op, "get_bind", lambda: database)
     with pytest.raises(db.MigrationBlocked, match=says):
         migration._pgvector()
