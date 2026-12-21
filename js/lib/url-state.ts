@@ -40,12 +40,16 @@ export function showHash(hash: string): void {
 // where it is.
 
 const RESTORE_FOR_MS = 3000;
+// Put back, the page is held there until nothing has changed for this long: what arrives after (a
+// chart replacing its skeleton) can still move it. Scroll anchoring is off meanwhile (css/styles.css,
+// `html[data-restoring]`), or the browser would move it to keep what is above in view.
+const QUIET_MS = 600;
 const SCROLL_KEY = 'tiles:scroll';
 // Where an entry was: the page's scroll, and its lists' own (by table id).
 export type Spot = { y: number; frames?: Record<string, number> };
 const positions = new Map<string, Spot>();
 let current = '';
-let pending: { spot: Spot; until: number } | null = null;
+let pending: { spot: Spot; end: ReturnType<typeof setTimeout>; quiet?: ReturnType<typeof setTimeout> } | null = null;
 let growing: ResizeObserver | null = null;
 let changing: MutationObserver | null = null;
 
@@ -60,14 +64,10 @@ const frameOf = (key: string): HTMLElement | null =>
 
 // A kept position: a number from before lists were kept, or a spot; anything else is none.
 export function readSpot(v: unknown): Spot | null {
-  if (typeof v === 'number' && Number.isFinite(v)) return { y: v };
-  if (!v || typeof v !== 'object') return null;
-  const { y, frames } = v as { y?: unknown; frames?: unknown };
-  if (typeof y !== 'number' || !Number.isFinite(y)) return null;
-  const kept: Record<string, number> = {};
-  if (frames && typeof frames === 'object')
-    for (const [k, top] of Object.entries(frames)) if (typeof top === 'number' && Number.isFinite(top)) kept[k] = top;
-  return Object.keys(kept).length ? { y, frames: kept } : { y };
+  const { y, frames } = (typeof v === 'number' ? { y: v } : (v ?? {})) as Partial<Spot>;
+  if (!Number.isFinite(y)) return null;
+  const kept = Object.entries(frames ?? {}).filter(([, top]) => Number.isFinite(top));
+  return kept.length ? { y: y as number, frames: Object.fromEntries(kept) } : { y: y as number };
 }
 
 function entryKey(): string {
@@ -152,29 +152,41 @@ export function scrollToSaved(): void {
   settle();
   current = entryKey();
   const spot = positions.get(current) ?? { y: 0 };
-  if (putBack(spot)) return;
-  pending = { spot, until: Date.now() + RESTORE_FOR_MS };
-  if (typeof ResizeObserver === 'function') {
-    growing = new ResizeObserver(() => restoreScroll());
-    growing.observe(document.body);
-  }
+  const there = putBack(spot);
+  if (there && spot.y < 2 && !spot.frames) return; // the top: nothing to hold
+  // Given up after a few seconds, changes or not.
+  pending = { spot, end: setTimeout(settle, RESTORE_FOR_MS) };
+  document.documentElement.setAttribute('data-restoring', '');
+  if (there) holdQuiet();
+  growing = new ResizeObserver(() => restoreScroll());
+  growing.observe(document.body);
   // A list drawn into its box (not by drawing the page) doesn't always change the page's height.
-  if (typeof MutationObserver === 'function') {
-    changing = new MutationObserver(() => restoreScroll());
-    changing.observe(document.body, { childList: true, subtree: true });
-  }
+  changing = new MutationObserver(() => restoreScroll());
+  changing.observe(document.body, { childList: true, subtree: true });
 }
 
-// Tries again after a drawing (or the page growing); stops once there, or after a few seconds.
+// Tries again after a drawing (or the page growing); held once there (holdQuiet), given up after a
+// few seconds (its `end`).
 export function restoreScroll(): void {
   if (!pending) return;
-  if (Date.now() > pending.until) return settle();
-  if (putBack(pending.spot)) settle();
+  if (putBack(pending.spot)) holdQuiet();
+  else clearTimeout(pending.quiet);
+}
+
+// There: done once the page has stopped loading (no skeleton left: what replaces one changes the
+// height above) and nothing has changed for a while; each change put back starts the wait again.
+function holdQuiet(): void {
+  if (!pending) return;
+  clearTimeout(pending.quiet);
+  pending.quiet = document.querySelector('#view .loading') ? undefined : setTimeout(settle, QUIET_MS);
 }
 
 // Leaves the page where it is (arrived, given up, or the person took over).
 export function settle(): void {
+  clearTimeout(pending?.end);
+  clearTimeout(pending?.quiet);
   pending = null;
+  document.documentElement.removeAttribute('data-restoring');
   growing?.disconnect();
   growing = null;
   changing?.disconnect();

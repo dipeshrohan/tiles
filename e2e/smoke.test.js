@@ -7027,10 +7027,9 @@ for (const size of [
     assert.deepEqual(errors, []);
   });
 
-test('back puts every long list where it was, in its frame or the page, its rows arriving late (U3.05)', async (t) => {
-  const fake = createFakeApi();
-  const apiUrl = await fake.listen();
-  t.after(() => fake.close());
+// Long lists on every page that has one (60 warnings, reviews, insights, documents and work orders)
+// and 4 signals of 2 hours to plot; gives the signals' ids.
+async function seedLongLists(fake, apiUrl) {
   const site = '11111111-1111-1111-1111-111111111111';
   const post = (path, body, type = 'application/json') =>
     fetch(`${apiUrl}/sites/${site}${path}`, {
@@ -7074,56 +7073,160 @@ test('back puts every long list where it was, in its frame or the page, its rows
     );
     await post('/work-orders', JSON.stringify({ source: 'manual', title: `Check press ${i}`, priority: 'medium' }));
   }
-  const pages = [
-    { id: 'warnings', rows: '[data-warning-list] [data-warning]', list: /\/warnings$/ },
-    { id: 'reviews', rows: '[data-review-list] [data-review]', list: /\/reviews$/ },
-    { id: 'insights', rows: '[data-insight-list] [data-insight]', list: /\/insights$/ },
-    { id: 'documents', rows: '[data-doc-list] [data-doc]', list: /\/documents$/ },
-    { id: 'work-orders', rows: '[data-work-order-act]', list: /\/work-orders$/ },
-    { id: `explorer?signals=${ids.join(',')}`, rows: '[data-series-note]', list: /\/series$/ },
-  ];
-  const { page, errors } = await openPage({ viewport: { width: 1280, height: 600 } });
-  t.after(() => page.close());
-  const home = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
-  // Where the page and its list (if it scrolls in a frame) are scrolled to.
-  const place = () =>
-    page.evaluate(() => ({
-      y: Math.round(scrollY),
-      frame: document.querySelector('#view .table-frame')?.scrollTop ?? 0,
-    }));
-  for (const p of pages) {
-    await page.goto(`${home}#/${p.id}`);
-    await page.locator(p.rows).first().waitFor();
-    // The list's own frame when it scrolls, else the page: scrolled by the wheel, as a person does.
-    const framed = await page.evaluate(() => {
-      const f = document.querySelector('#view .table-frame');
-      return !!f && f.scrollHeight > f.clientHeight + 200;
-    });
-    if (framed) await page.locator('#view .table-frame').first().hover();
-    else await page.mouse.move(640, 300);
+  return ids;
+}
+
+for (const size of [
+  { name: 'desktop', viewport: { width: 1280, height: 600 } },
+  { name: 'phone', viewport: { width: 390, height: 844 } },
+])
+  test(`back puts every long list where it was, in its frame or the page, its rows arriving late (U3.05, ${size.name})`, async (t) => {
+    const fake = createFakeApi();
+    const apiUrl = await fake.listen();
+    t.after(() => fake.close());
+    const ids = await seedLongLists(fake, apiUrl);
+    const pages = [
+      { id: 'warnings', rows: '[data-warning-list] [data-warning]', list: /\/warnings$/ },
+      { id: 'reviews', rows: '[data-review-list] [data-review]', list: /\/reviews$/ },
+      { id: 'insights', rows: '[data-insight-list] [data-insight]', list: /\/insights$/ },
+      { id: 'documents', rows: '[data-doc-list] [data-doc]', list: /\/documents$/ },
+      { id: 'work-orders', rows: '[data-work-order-act]', list: /\/work-orders$/ },
+      { id: `explorer?signals=${ids.join(',')}`, rows: '[data-series-note]', list: /\/series$/, many: 4 },
+    ];
+    const { page, errors } = await openPage({ viewport: size.viewport });
+    t.after(() => page.close());
+    const home = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
+    // Where the page and its list (if it scrolls in a frame) are scrolled to.
+    const place = () =>
+      page.evaluate(() => ({
+        y: Math.round(scrollY),
+        frame: document.querySelector('#view .table-frame')?.scrollTop ?? 0,
+      }));
+    for (const p of pages) {
+      await page.goto(`${home}#/${p.id}`);
+      await page.locator(p.rows).first().waitFor();
+      // The list's own frame when it scrolls, else the page: scrolled by the wheel, as a person does.
+      const framed = await page.evaluate(() => {
+        const f = document.querySelector('#view .table-frame');
+        return !!f && f.scrollHeight > f.clientHeight + 200;
+      });
+      if (framed) await page.locator('#view .table-frame').first().hover();
+      else await page.mouse.move(size.viewport.width / 2, size.viewport.height / 2);
+      for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 200);
+      await scrollSettled(page);
+      const was = await place();
+      assert.ok(framed ? was.frame > 300 : was.y > 300, `${p.id}: scrolled (${JSON.stringify(was)})`);
+      await page.evaluate(() => (location.hash = '#/settings'));
+      await page.waitForSelector('#view h1:has-text("Settings")');
+      // Its list late (every plot's readings, on the explorer).
+      for (let i = 0; i < (p.many ?? 1); i++) fake.slowNext('GET', p.list, 600);
+      await page.goBack();
+      await page.locator(p.rows).first().waitFor();
+      try {
+        await page.waitForFunction(
+          (w) => {
+            const frame = document.querySelector('#view .table-frame')?.scrollTop ?? 0;
+            return Math.abs(scrollY - w.y) < 3 && Math.abs(frame - w.frame) < 3;
+          },
+          was,
+          { timeout: 5000 },
+        );
+      } catch (e) {
+        throw new Error(`${p.id}: back put it at ${JSON.stringify(await place())}, not ${JSON.stringify(was)}`, {
+          cause: e,
+        });
+      }
+      // And it stays there once everything has arrived and settled (charts drawn, skeletons gone: the
+      // browser's scroll anchoring may move the page as what is above changes height).
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(1500);
+      await scrollSettled(page);
+      const now = await place();
+      assert.ok(
+        Math.abs(now.y - was.y) < 3 && Math.abs(now.frame - was.frame) < 3,
+        `${p.id}: moved after being put back, to ${JSON.stringify(now)}, not ${JSON.stringify(was)}`,
+      );
+    }
+    assert.deepEqual(errors, []);
+  });
+
+// QA's planted bugs (PR #591): the person's own scroll must win over a restore still waiting, and a
+// reload in between must keep the lists' places (kept in the tab's session storage as it is left).
+for (const how of ['wheel', 'PageDown'])
+  test(`a scroll of one's own while Back waits for the list wins over putting it back (U3.05, ${how})`, async (t) => {
+    const fake = createFakeApi();
+    const apiUrl = await fake.listen();
+    t.after(() => fake.close());
+    const now = Date.now();
+    const at = (m) => new Date(now - m * 60_000).toISOString();
+    for (let i = 0; i < 60; i++)
+      fake.raiseWarning(`line${i}.friction`, [], { started_at: at(600 + i), last_at: at(590 + i), peak: 2600 });
+    const { page, errors } = await openPage({ viewport: { width: 1280, height: 600 } });
+    t.after(() => page.close());
+    await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/warnings`);
+    const rows = page.locator('[data-warning-list] [data-warning]');
+    await rows.first().waitFor();
+    const frame = page.locator('#view .table-frame');
+    await frame.hover();
     for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 200);
     await scrollSettled(page);
-    const was = await place();
-    assert.ok(framed ? was.frame > 300 : was.y > 300, `${p.id}: scrolled (${JSON.stringify(was)})`);
+    const was = await frame.evaluate((f) => f.scrollTop);
+    assert.ok(was > 1000, `scrolled (${was})`);
     await page.evaluate(() => (location.hash = '#/settings'));
     await page.waitForSelector('#view h1:has-text("Settings")');
-    fake.slowNext('GET', p.list, 600);
+    const held = fake.holdNext('GET', /\/warnings$/);
     await page.goBack();
-    await page.locator(p.rows).first().waitFor();
-    try {
-      await page.waitForFunction(
-        (w) => {
-          const frame = document.querySelector('#view .table-frame')?.scrollTop ?? 0;
-          return Math.abs(scrollY - w.y) < 3 && Math.abs(frame - w.frame) < 3;
-        },
-        was,
-        { timeout: 5000 },
-      );
-    } catch (e) {
-      throw new Error(`${p.id}: back put it at ${JSON.stringify(await place())}, not ${JSON.stringify(was)}`, {
-        cause: e,
-      });
-    }
+    await held.arrived;
+    // While the list is on its way and its place is still to be put back, the person scrolls.
+    await page.waitForSelector('html[data-restoring]', { state: 'attached' });
+    assert.equal(await rows.count(), 0);
+    if (how === 'wheel') {
+      await page.mouse.move(640, 300);
+      await page.mouse.wheel(0, 120);
+    } else await page.keyboard.press('PageDown');
+    await page.waitForTimeout(100); // the input reaches the page before the list does
+    held.release();
+    await rows.first().waitFor();
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(1000);
+    const top = await frame.evaluate((f) => f.scrollTop);
+    assert.ok(top < was - 500, `the list was put back to ${top} after the person scrolled (saved ${was})`);
+    assert.deepEqual(errors, []);
+  });
+
+test("a reload on the page left keeps the list's place for Back (U3.05)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.addSignals(
+    Array.from({ length: 300 }, (_, i) => ({ tag: `press${String(i).padStart(3, '0')}.temp`, unit: 'bar' })),
+  );
+  const { page, errors } = await openPage({ viewport: { width: 1280, height: 800 } });
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/signals`);
+  const frame = page.locator('[data-table="signals"] .table-frame');
+  await frame.locator('tbody tr[data-row]').first().waitFor();
+  await frame.hover();
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 300);
+  await scrollSettled(page);
+  const was = await frame.evaluate((f) => f.scrollTop);
+  assert.ok(was > 1000, `scrolled (${was})`);
+  await page.evaluate(() => (location.hash = '#/documents'));
+  await page.waitForSelector('#view h1:has-text("Documents")');
+  await page.reload();
+  await page.waitForSelector('#view h1:has-text("Documents")');
+  await page.goBack();
+  await frame.locator('tbody tr[data-row]').first().waitFor();
+  try {
+    await page.waitForFunction(
+      (y) => Math.abs(document.querySelector('[data-table="signals"] .table-frame').scrollTop - y) < 2,
+      was,
+      { timeout: 5000 },
+    );
+  } catch (e) {
+    throw new Error(`back after a reload put the list at ${await frame.evaluate((f) => f.scrollTop)}, not ${was}`, {
+      cause: e,
+    });
   }
   assert.deepEqual(errors, []);
 });

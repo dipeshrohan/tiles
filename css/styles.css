@@ -3122,6 +3122,12 @@ svg[data-chart]:focus-visible {
 .views-list a[aria-current='true'] {
   font-weight: 650;
 }
+/* Back or forward putting the page and its lists where they were (U3.05, js/lib/url-state.ts): the
+   browser doesn't move them to keep what is above in view as late content arrives. */
+html[data-restoring],
+html[data-restoring] .table-frame {
+  overflow-anchor: none;
+}
 .table-frame {
   max-height: min(70vh, 720px);
   overflow: auto;
