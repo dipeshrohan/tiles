@@ -1,6 +1,7 @@
 """The rest of the die-casting sample plant's year, for the restore drill's `year` scale (pitr-drill.sh):
-everything a site holds beside its readings, loaded through the API as a site's own data arrives. The
-drill copies the 15.6 million readings in itself, since through the API they take most of an hour.
+the plant model, the MES's 56,075 stops and scrapped parts, the catalogue, planned stops, documents and
+batch tables, loaded through the API as a site's own data arrives. The drill copies the historian's and
+shot curves' 15.6 million readings in itself, since through the API they take most of an hour.
 
     TILES_DATABASE_URL=… python deploy/backup/drill_plant.py <plant folder> <site id> <shift, seconds>
 """

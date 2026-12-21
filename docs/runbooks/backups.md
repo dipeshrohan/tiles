@@ -18,7 +18,7 @@ Edge agents need no backup. Their buffer only holds readings the API hasn't acce
 | | Target | How |
 |---|---|---|
 | Recovery point (data lost at most) | 5 minutes | WAL is archived every 5 minutes at the latest (`archive_timeout = 300`), or continuously with streaming archiving |
-| Recovery time | 1 hour for a site's first year of data | [Measured](#measured-a-sites-first-year): 7.4 seconds with pgBackRest for a plant of 111 tags (15.7 million readings, a 996 MB database), without the download from object storage. A bigger site's isn't measured: note its restore time each month |
+| Recovery time | 1 hour for a site's first year of data | [Measured](#measured-a-sites-first-year): 7.1 seconds with pgBackRest for a made-up plant's year, 111 tags (15.7 million readings, a 996 MB database), without the download from object storage. A bigger site's isn't measured: note its restore time each month |
 | Retention | 35 days of point-in-time recovery, plus 12 monthly full backups (each restorable to when it was taken) | The first covers a mistake found weeks later; the second, one found months later, and the audit trail's needs |
 
 Backups are encrypted (see [secrets and encryption](secrets-and-encryption.md)), kept in another region or site than the database, and readable only by the backup role.
@@ -90,13 +90,31 @@ archive_command = 'pgbackrest --stanza=tiles archive-push %p'
 archive_timeout = 300
 ```
 
-pgBackRest connects to the database as `postgres`. If your server's superuser has another name (the TimescaleDB image names it after `POSTGRES_USER`), add `pg1-user=<name>` under `[tiles]`.
+pgBackRest connects to the database as `postgres`. If your server's superuser has another name (the TimescaleDB image names it after `POSTGRES_USER`), name it at the end of `pgbackrest.conf`, under `[tiles]`:
 
-1. **Set up:** `pgbackrest --stanza=tiles stanza-create`, then `pgbackrest --stanza=tiles check`.
+```ini
+# The superuser, when it isn't postgres
+pg1-user=tiles
+```
+
+Run the commands below as the `postgres` system user.
+
+1. **Set up:**
+   ```sh
+   # Set up the repositories, and check that WAL reaches them
+   pgbackrest --stanza=tiles stanza-create
+   pgbackrest --stanza=tiles check
+   ```
 2. **Schedule (cron):**
-   - a full backup weekly (`backup --repo=1 --type=full`);
-   - a differential one daily (`backup --repo=1 --type=diff`);
-   - a full backup monthly to the second repository (`backup --repo=2 --type=full`). It keeps the twelve latest and the WAL each one needs to be consistent, so these restore to the moment their backup ended, not to any point in between.
+   ```sh
+   # Weekly: a full backup
+   pgbackrest --stanza=tiles --repo=1 --type=full backup
+   # Daily: a differential backup
+   pgbackrest --stanza=tiles --repo=1 --type=diff backup
+   # Monthly: a full backup to the second repository
+   pgbackrest --stanza=tiles --repo=2 --type=full backup
+   ```
+   The second repository keeps the twelve latest and the WAL each one needs to be consistent, so these restore to the moment their backup ended, not to any point in between.
 3. **Monitor:** alert when `pgbackrest info` shows no backup in the last 26 hours, or when `pg_stat_archiver.failed_count` grows.
 
 The Helm chart's bundled database is for evaluation and has no backups. In production, set `database.bundled=false` and point Tiles at a database backed up as described here.
@@ -109,17 +127,26 @@ When something was lost (a mistaken bulk delete, a bad import, a failed migratio
 2. **Stop the writers.** Scale the API and the jobs to zero (`kubectl scale deploy/tiles-api --replicas=0`, and suspend the CronJobs). Edge agents keep buffering on site meanwhile.
 3. **Restore into a new data directory or server.** Keep the damaged one until the restore is checked.
    ```sh
+   # Restore to just before the mistake
    pgbackrest --stanza=tiles --type=time --target="2026-10-09 14:51:37+00" \
      --target-action=promote --pg1-path=/var/lib/postgresql/restore restore
    ```
-   Before you start PostgreSQL on it, set `pg1-path` in `pgbackrest.conf` to the new directory. Otherwise the restored server can't archive its WAL, and nothing after the restore is backed up.
-
+   Before you start PostgreSQL on it, set `pg1-path` in `pgbackrest.conf` to the new directory (as root). Otherwise the restored server can't archive its WAL, and nothing after the restore is backed up:
+   ```sh
+   # The new directory is the stanza's from now on
+   sed -i 's#^pg1-path=.*#pg1-path=/var/lib/postgresql/restore#' /etc/pgbackrest/pgbackrest.conf
+   ```
    Then start PostgreSQL and wait until `SELECT pg_is_in_recovery()` returns `false`.
 4. **Check it** before pointing Tiles at it:
    - `tiles-migrate current` shows the expected revision;
    - the data from before the target is there (a site's latest readings, the last ontology commit);
    - the mistake is not;
-   - `pgbackrest --stanza=tiles check` passes: the restored server archives its WAL. Then take a full backup.
+   - the restored server archives its WAL, and has a full backup of its own:
+     ```sh
+     # After the restore
+     pgbackrest --stanza=tiles check
+     pgbackrest --stanza=tiles --repo=1 --type=full backup
+     ```
 5. **Point Tiles at it.** Update `tiles_database_url` in the secrets, then bring the API and jobs back:
    - with the Helm chart, change `secrets.revision` in the same `helm upgrade`;
    - the API's start runs `tiles-migrate upgrade`, which does nothing when the database is already at head.
@@ -143,25 +170,33 @@ To copy a database to another server rather than restore it, use `pg_dump` and `
 4. A new server restores the backup and replays the archive to just before the mistake.
 5. The drill checks that:
    - every table is back exactly as it was, the readings and all others: its count of rows and a digest of them;
+   - the schema is back too: tables, indexes, row security, functions, roles and grants;
    - recovery stopped at the target;
-   - with pgBackRest, the restored server archives its own WAL;
-   - the schema is at head, and the API's role reads the whole site.
+   - with pgBackRest, the restored server archives its own WAL and can be backed up;
+   - the schema is at head, and the API's role reads the whole site, and nothing when no site is named.
+6. Last, it changes a reading, drops an index and turns one table's row security off on the restored server, and fails if its own comparison misses any of them.
 
 It has two options:
 
 | Option | Values |
 |---|---|
-| `--tool` | `basebackup` (the default): PostgreSQL's own `pg_basebackup` and a WAL archive. `pgbackrest`: the configuration, PostgreSQL settings and restore command **of this page**, read from it, with both repositories on local volumes instead of object storage |
-| `--scale` | `small` (the default): 8,000 readings, about 20 seconds. `year`: the die-casting sample plant's year, about 7 minutes, nearly all of it loading, plus 3 to simulate the plant's files (`--plant <folder>` reuses files made before with `tiles-sample-plant generate die-casting --all --out <folder>`). It needs about 15 GB of free disk |
+| `--tool` | `basebackup` (the default): PostgreSQL's own `pg_basebackup` and a WAL archive. `pgbackrest`: the configuration and commands **of this page**, read from it and run, with both repositories on local volumes instead of object storage |
+| `--scale` | `small` (the default): 8,000 readings, in about 20 seconds with `pg_basebackup` and about 55 seconds with pgBackRest on a 4-core machine. `year`: the die-casting sample plant's year, about 7 minutes, nearly all of it loading, plus 3 to simulate the plant's files (`--plant <folder>` reuses files made before with `tiles-sample-plant generate die-casting --all --out <folder>`). It needs about 15 GB of free disk |
 
 CI runs the small drill with both tools on every pull request (the **Restore drill** job), so a change to the schema, the image or this page's commands that breaks recovery is caught. The year's drill is a workflow run by hand (**Restore drill, a year of data**).
+
+With pgBackRest, the drill reads these from this page, and fails when one is missing or doesn't work: `pgbackrest.conf`, `pg1-user`, the PostgreSQL settings, the set-up, the weekly, daily and monthly backups, the restore, the `pg1-path` step, and the check and backup after the restore. It **doesn't** test the rest of the page:
+
+- the object storage settings (`repo*-s3-*` and the Azure ones), which it replaces with local folders, and the retention settings' effect over weeks;
+- restoring from the monthly repository;
+- the monitoring, and the steps outside the database (stopping the writers, pointing Tiles at the new server).
 
 ### Measured: a site's first year
 
 | Tool | Full backup | WAL replayed | Files restored | Start and replay | Restore time |
 |---|---:|---:|---:|---:|---:|
-| pgBackRest | 8.3 s | up to 45 MB | 6.0 s | 1.4 s | **7.4 s** |
-| `pg_basebackup` | 1.9 s | up to 140 MB | 2.0 s | 1.3 s | **3.4 s** |
+| pgBackRest | 9.3 s | up to 40 MB | 5.7 s | 1.4 s | **7.1 s** |
+| `pg_basebackup` | 2.2 s | up to 137 MB | 2.2 s | 1.5 s | **3.7 s** |
 
 Measured on 2026-12-21 on a cloud machine with 4 cores (Xeon, 2.3 GHz) and 15 GB of memory, with `timescale/timescaledb:2.30.2-pg17` and pgBackRest 2.57.0. pgBackRest also decrypts and decompresses, with one process (its `process-max` default).
 
@@ -185,5 +220,5 @@ Also restore the real backups into a scratch server:
 
 | Date (UTC) | Backup | Restore time | Checked |
 |---|---|---|---|
-| 2026-12-21 | pgBackRest, the drill's year (simulated plant, 996 MB) | 7.4 s | By the drill: every reading (count and digest), the other tables' row counts |
-| 2026-12-21 | `pg_basebackup`, the drill's year (simulated plant, 999 MB) | 3.4 s | By the drill: every table, the readings included (count and digest) |
+| 2026-12-21 | pgBackRest, the drill's year (simulated plant, 996 MB) | 7.1 s | By the drill: every table, the readings included (count and digest), and the schema |
+| 2026-12-21 | `pg_basebackup`, the drill's year (simulated plant, 998 MB) | 3.7 s | By the drill: every table, the readings included (count and digest), and the schema |

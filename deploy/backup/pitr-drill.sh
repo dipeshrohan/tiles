@@ -7,8 +7,8 @@
 # (from the repository root; needs Docker and uv)
 #
 # --tool   basebackup: pg_basebackup and a WAL archive, PostgreSQL's own (the default).
-#          pgbackrest: pgBackRest with the configuration, PostgreSQL settings and restore command of
-#          docs/runbooks/backups.md, read from it, on a local repository instead of object storage.
+#          pgbackrest: pgBackRest with the configuration, PostgreSQL settings and commands of
+#          docs/runbooks/backups.md, read from it, on local repositories instead of object storage.
 # --scale  small: 8,000 readings, in seconds (the default; CI).
 #          year: the die-casting sample plant's year (15.6 million readings, with its plant model,
 #          events, documents and batch tables), ending now, compressed as Tiles' policy leaves it.
@@ -21,7 +21,8 @@
 # 3. A mistake: every reading deleted. The server is then lost, volume and all.
 # 4. A new server restores the backup and replays the archive to just before the mistake.
 # 5. Checks: every reading is back, the same as it was (count and digest), so is every other table,
-#    the mistake isn't there, the schema is at head and the API's role reads the site.
+#    and the schema; the mistake isn't there, the schema is at head and the API's role reads the site.
+#    Then the comparison itself: it must notice a reading changed, an index dropped, row security off.
 #    Timings are printed (and kept in $DRILL_REPORT, a Markdown table).
 #
 # The same steps, with your backup tool's commands, are the monthly drill in
@@ -40,7 +41,9 @@ while [ $# -gt 0 ]; do
 done
 
 IMAGE=${TILES_DB_IMAGE:-timescale/timescaledb:2.30.2-pg17}
-PGBACKREST=${DRILL_PGBACKREST:-2.57.0} # Alpine's package, of the image's own release
+# Alpine's package, from the image's own release: 2.57 and any patch of it, since Alpine keeps only
+# the newest build of a package and an exact version would stop installing.
+PGBACKREST=${DRILL_PGBACKREST:-2.57}
 PORT=${DRILL_PORT:-55433}
 REPORT=${DRILL_REPORT:-}
 # Seconds to wait for a server to be ready (a restore replays its WAL first) or for WAL to be archived.
@@ -52,16 +55,30 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 RUNBOOK=$ROOT/docs/runbooks/backups.md
 WORK=$(mktemp -d)
 SERVER_IMAGE=$IMAGE
+ANONYMOUS= # volumes Docker made for the image's own VOLUME
 
 say() { printf '\n== %s\n' "$*"; }
 fail() { echo "$*" >&2; exit 1; }
 cleanup() {
-  docker rm -f "$RUN-primary" "$RUN-restored" >/dev/null 2>&1 || true
-  docker volume rm "$RUN-data" "$RUN-archive" "$RUN-base" "$RUN-restore" >/dev/null 2>&1 || true
+  local status=$? volume
+  docker rm -fv "$RUN-primary" "$RUN-restored" >/dev/null 2>&1 || true
+  for volume in "$RUN-data" "$RUN-archive" "$RUN-base" "$RUN-restore"; do
+    docker volume rm "$volume" >/dev/null 2>&1 || true
+  done
+  for volume in "$RUN-data" "$RUN-archive" "$RUN-base" "$RUN-restore" $ANONYMOUS; do
+    if docker volume inspect "$volume" >/dev/null 2>&1; then
+      echo "The drill left its volume $volume behind" >&2
+      status=1
+    fi
+  done
   [ "$SERVER_IMAGE" = "$IMAGE" ] || docker rmi "$SERVER_IMAGE" >/dev/null 2>&1 || true
   rm -rf "$WORK"
+  exit "$status"
 }
 trap cleanup EXIT
+started_server() { # container: remembers its volumes, to check that they go with it
+  ANONYMOUS+=" $(docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' "$1")"
+}
 
 now_ms() { date +%s%3N; }
 since() { awk -v ms="$(($(now_ms) - $1))" 'BEGIN { printf "%.1f", ms / 1000 }'; } # start: seconds since
@@ -94,13 +111,30 @@ wait_archived() { # the WAL so far is in the archive
 tiles() { # a Tiles command against the drill's server; run from an empty directory, so no .env applies
   (cd "$WORK" && TILES_ENV=development TILES_DATABASE_URL="$URL" uv run --quiet --project "$ROOT/api" "$@")
 }
-state() { # container: what must come back: each table's rows, counted, and a digest of them
+state() { # container: what must come back: the schema, and each table's rows, counted, with a digest
+  # pg_dump's \restrict lines hold a new random word each time.
+  docker exec "$1" sh -euc 'pg_dump -U tiles -d tiles --schema-only --schema=public
+    pg_dumpall -U tiles --globals-only --no-role-passwords' 2>"$WORK/dump.err" \
+    | sed -E '/^\\(un)?restrict /d; /^--/d; /^$/d' || { cat "$WORK/dump.err" >&2; return 1; }
   psql_in "$1" "
-    SELECT table_name, (xpath('/row/n/text()', query_to_xml(format(
+    SELECT 'rows', table_name, (xpath('/row/n/text()', query_to_xml(format(
       'SELECT concat(count(*), ''|'', coalesce(sum(hashtextextended(x::text, 0)::numeric), 0)) AS n FROM public.%I x',
       table_name), false, true, '')))[1]::text
     FROM information_schema.tables
-    WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY 1"
+    WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY 2"
+}
+compare() { # the restored server against the good state: what differs is printed, and fails
+  state "$RUN-restored" >"$WORK/restored" && diff "$WORK/good" "$WORK/restored"
+}
+page() { # the comment a block of the runbook starts with: the block, after it
+  awk -v key="$1" '{ line = $0; sub(/^ +/, "", line) } on && line ~ /^```/ { exit }
+    on { print line } index(line, key) == 1 { on = 1 }' "$RUNBOOK" | grep . || fail "The runbook has no block \"$1\""
+}
+step() { # the comment a step of the runbook starts with: its commands, up to the next comment
+  page "$1" | sed '/^#/,$d' | grep . || fail "The runbook has no commands for \"$1\""
+}
+on_page() { # commands, what one of them must be
+  grep -qE "$2" <<<"$1" || fail "The runbook's commands no longer include: $2"
 }
 lsn() { psql_in "$RUN-primary" 'SELECT pg_current_wal_insert_lsn()'; }
 
@@ -115,25 +149,48 @@ FROM $IMAGE
 RUN apk add --no-cache 'pgbackrest=~$PGBACKREST'
 DOCKER
   # The runbook's configuration, its two repositories on local volumes instead of object storage.
-  awk '/^# \/etc\/pgbackrest\/pgbackrest.conf/ { on = 1 } on && /^```/ { exit } on' "$RUNBOOK" \
+  mkdir "$WORK/pgbackrest"
+  CONF=$WORK/pgbackrest/pgbackrest.conf
+  { page '# /etc/pgbackrest/pgbackrest.conf' && page "# The superuser, when it isn't postgres"; } \
     | sed -E -e '/^repo[12]-s3-/d' -e 's/^(repo[12]-type)=s3$/\1=posix/' \
       -e 's#^repo1-path=.*#repo1-path=/backup/repo#' -e 's#^repo2-path=.*#repo2-path=/archive/repo#' \
-      -e "s/^(repo[12]-cipher-pass)=.*/\1=$PASSWORD/" >"$WORK/pgbackrest.conf"
+      -e "s/^(repo[12]-cipher-pass)=.*/\1=$PASSWORD/" >"$CONF"
   for line in '[tiles]' 'repo1-type=posix' 'repo2-type=posix' 'repo1-cipher-type=aes-256-cbc'; do
-    grep -qxF "$line" "$WORK/pgbackrest.conf" || fail "The runbook's pgbackrest.conf has no $line"
+    grep -qxF -- "$line" "$CONF" || fail "The runbook's pgbackrest.conf has no $line"
   done
-  echo 'pg1-user=tiles' >>"$WORK/pgbackrest.conf" # this server's superuser (the runbook's note)
-  chmod 644 "$WORK/pgbackrest.conf"
-  VOLUMES+=(-v "$WORK/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro")
+  chmod 755 "$WORK/pgbackrest" && chmod 644 "$CONF"
+  VOLUMES+=(-v "$WORK/pgbackrest:/etc/pgbackrest")
+  # Every command the page gives, before any runs.
+  SETUP=$(step '# Set up the repositories')
+  WEEKLY=$(step '# Weekly: a full backup')
+  DAILY=$(step '# Daily: a differential backup')
+  MONTHLY=$(step '# Monthly: a full backup')
+  RESTORE=$(step '# Restore to just before the mistake')
+  NEW_PATH=$(step "# The new directory is the stanza's from now on")
+  AFTER=$(step '# After the restore')
+  for commands in "$SETUP" "$AFTER"; do on_page "$commands" ' check$'; done
+  on_page "$SETUP" ' stanza-create$'
+  on_page "$AFTER" ' backup$'
+  # pgBackRest makes a repository's first backup a full one whatever is asked, so the page is what tells.
+  for commands in "$WEEKLY" "$MONTHLY"; do on_page "$commands" ' --type=full backup$'; done
   SETTINGS=()
   while IFS= read -r line; do SETTINGS+=(-c "$(sed -E "s/ = /=/; s/='(.*)'\$/=\1/" <<<"$line")"); done \
-    < <(awk '/^# postgresql.conf/ { on = 1; next } on && /^```/ { exit } on' "$RUNBOOK")
+    < <(page '# postgresql.conf')
   [ "${#SETTINGS[@]}" = 8 ] || fail "The runbook's postgresql.conf isn't its four settings"
 else
   SETTINGS=(-c wal_level=replica -c archive_mode=on -c archive_timeout=60
     -c 'archive_command=test ! -f /archive/%f && cp %p /archive/%f')
 fi
-pgbackrest() { docker exec -u postgres "$RUN-primary" pgbackrest --stanza=tiles --log-level-console=warn "$@"; }
+run_step() { # container, a step of the runbook: run as it is on the page, by the postgres user
+  # Without start-fast a backup first waits minutes for the server's next checkpoint, spread out.
+  docker exec -u postgres -e PGBACKREST_START_FAST=y -e PGBACKREST_LOG_LEVEL_CONSOLE=warn "$1" sh -euc "$2"
+}
+backed_up() { # container, repository, type: what the latest backup must be
+  local latest
+  latest=$(docker exec -u postgres "$1" pgbackrest --stanza=tiles --repo="$2" --output=json info \
+    | python3 -c 'import json, sys; b = json.load(sys.stdin)[0]["backup"]; print(len(b), b[-1]["type"] if b else "")')
+  [ "${latest#* }" = "$3" ] || fail "The latest backup in repository $2 should be $3, not: $latest"
+}
 
 if [ "$SCALE" = year ]; then
   if [ -z "$PLANT" ]; then
@@ -151,10 +208,11 @@ docker run --rm "${VOLUMES[@]}" "$IMAGE" chown postgres:postgres /archive /backu
 docker run -d --name "$RUN-primary" -p "127.0.0.1:$PORT:5432" --shm-size=1g \
   -e POSTGRES_USER=tiles -e POSTGRES_PASSWORD="$PASSWORD" -e POSTGRES_DB=tiles \
   -v "$RUN-data:/var/lib/postgresql/data" "${VOLUMES[@]}" "$SERVER_IMAGE" postgres "${SETTINGS[@]}" >/dev/null
+started_server "$RUN-primary"
 wait_ready "$RUN-primary"
 if [ "$TOOL" = pgbackrest ]; then
-  pgbackrest stanza-create
-  pgbackrest check
+  docker exec "$RUN-primary" pgbackrest version
+  run_step "$RUN-primary" "$SETUP"
 fi
 
 say "Tiles' schema and the demo site"
@@ -223,13 +281,17 @@ say "Full backup of $SIZE"
 FROM=$(lsn)
 started=$(now_ms)
 if [ "$TOOL" = pgbackrest ]; then
-  # Without --start-fast it first waits minutes for the server's next checkpoint, spread out.
-  pgbackrest backup --repo=1 --type=full --start-fast
+  run_step "$RUN-primary" "$WEEKLY"
 else
   docker exec "$RUN-primary" pg_basebackup -U tiles -D /backup/base -X stream -c fast
 fi
 BACKUP_S=$(since "$started")
 echo "took ${BACKUP_S}s"
+if [ "$TOOL" = pgbackrest ]; then
+  backed_up "$RUN-primary" 1 full
+  run_step "$RUN-primary" "$MONTHLY"
+  backed_up "$RUN-primary" 2 full
+fi
 
 say "More readings after the backup: the good state"
 # shellcheck disable=SC2086
@@ -237,14 +299,15 @@ write ${PARTS[1]}
 if [ "$TOOL" = pgbackrest ]; then
   FROM=$(lsn)
   started=$(now_ms)
-  pgbackrest backup --repo=1 --type=diff --start-fast
+  run_step "$RUN-primary" "$DAILY"
   echo "differential backup took $(since "$started")s"
+  backed_up "$RUN-primary" 1 diff
 fi
 # shellcheck disable=SC2086
 write ${PARTS[2]}
 [ "$SCALE" = small ] || psql_in "$RUN-primary" 'DROP TABLE drill_staged'
 state "$RUN-primary" >"$WORK/good"
-READINGS=$(awk -F'|' '$1 == "samples" { print $2 }' "$WORK/good")
+READINGS=$(awk -F'|' '$1 == "rows" && $2 == "samples" { print $3 }' "$WORK/good")
 echo "$READINGS readings"
 if [ "$SCALE" = small ]; then [ "$READINGS" = 8000 ] || fail "8000 were written"; fi
 WAL=$(psql_in "$RUN-primary" "SELECT pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_insert_lsn(), '$FROM'))")
@@ -256,7 +319,7 @@ say "The mistake, then the server is lost"
 psql_in "$RUN-primary" "DELETE FROM samples"
 [ "$(psql_in "$RUN-primary" 'SELECT count(*) FROM samples')" = 0 ] || fail "The mistake deleted nothing"
 wait_archived # recovery has to see past the target, to the mistake
-docker rm -f "$RUN-primary" >/dev/null
+docker rm -fv "$RUN-primary" >/dev/null
 docker volume rm "$RUN-data" >/dev/null
 
 if [ "$SCALE" = year ]; then
@@ -269,15 +332,12 @@ started=$(now_ms)
 if [ "$TOOL" = pgbackrest ]; then
   DATA=/var/lib/postgresql/restore
   # The runbook's own command, for this target.
-  RESTORE=$(awk '/pgbackrest --stanza=tiles --type=time/ { on = 1 } on { print } on && !/\\$/ { exit }' "$RUNBOOK" \
-    | sed -E "s/--target=\"[^\"]*\"/--target=\"$GOOD\"/")
-  grep -qF -- "--target=\"$GOOD\"" <<<"$RESTORE" || fail "The runbook's restore command wasn't found"
-  # The new directory is the stanza's from now on, or the restored server can't archive its WAL.
-  conf=$(sed "s#^pg1-path=.*#pg1-path=$DATA#" "$WORK/pgbackrest.conf")
-  echo "$conf" >"$WORK/pgbackrest.conf"
+  RESTORE=$(sed -E "s/--target=\"[^\"]*\"/--target=\"$GOOD\"/" <<<"$RESTORE")
+  grep -qF -- "--target=\"$GOOD\"" <<<"$RESTORE" || fail "The runbook's restore command has no --target"
   docker run --rm -v "$RUN-restore:$DATA" "${VOLUMES[@]}" "$SERVER_IMAGE" sh -euc "
     chown postgres:postgres $DATA && chmod 700 $DATA
     exec gosu postgres sh -euc '$RESTORE'"
+  docker run --rm "${VOLUMES[@]}" "$SERVER_IMAGE" sh -euc "$NEW_PATH"
 else
   DATA=/var/lib/postgresql/data
   SETTINGS=() # not archiving: the restored settings below say so
@@ -297,22 +357,23 @@ COPY_S=$(since "$started")
 replay=$(now_ms)
 docker run -d --name "$RUN-restored" -p "127.0.0.1:$PORT:5432" --shm-size=1g -e PGDATA="$DATA" \
   -v "$RUN-restore:$DATA" "${VOLUMES[@]}" "$SERVER_IMAGE" postgres "${SETTINGS[@]}" >/dev/null
+started_server "$RUN-restored"
 wait_ready "$RUN-restored"
 REPLAY_S=$(since "$replay")
 RESTORE_S=$(since "$started")
 echo "took ${RESTORE_S}s: ${COPY_S}s to restore the files, ${REPLAY_S}s to start and replay the WAL"
 
 say "Checks"
-state "$RUN-restored" >"$WORK/restored"
-diff "$WORK/good" "$WORK/restored" || fail "The restored database isn't the good state (< good, > restored)"
-echo "all $READINGS readings are back as they were, and so is every row of the other $(($(wc -l <"$WORK/good") - 1)) tables"
+compare || fail "The restored database isn't the good state (< good, > restored)"
+echo "all $READINGS readings are back as they were, and so is every row of the other $(($(grep -c '^rows|' "$WORK/good") - 1)) tables; so is the schema"
 # Whole outputs first: `cmd | grep -q` can fail under pipefail when grep stops reading early.
 log=$(docker logs "$RUN-restored" 2>&1)
 grep -q 'recovery stopping before commit' <<<"$log" || fail "recovery didn't stop at the target"
 if [ "$TOOL" = pgbackrest ]; then
-  docker exec -u postgres "$RUN-restored" pgbackrest --stanza=tiles --log-level-console=warn check \
-    || fail "The restored server doesn't archive its WAL: nothing after the restore would be backed up"
-  echo "the restored server archives its WAL"
+  run_step "$RUN-restored" "$AFTER" \
+    || fail "The restored server doesn't archive its WAL, or can't be backed up"
+  backed_up "$RUN-restored" 1 full
+  echo "the restored server archives its WAL and has a full backup"
 fi
 revision=$(tiles tiles-migrate current | grep '^Rev:')
 echo "$revision"
@@ -327,15 +388,33 @@ import psycopg
 from psycopg.rows import dict_row
 
 from tiles_api.settings import Settings
-from tiles_api.store import act_as_app, scope_to_site
+from tiles_api.store import APP_ROLE, act_as_app, scope_to_site
 
 with psycopg.connect(Settings(_env_file=None).database_url.get_secret_value(), row_factory=dict_row) as conn:
     act_as_app(conn)
+    role = conn.execute("SELECT current_user::text AS role").fetchone()
+    assert role == {"role": APP_ROLE}, role
+    row = conn.execute("SELECT count(*) FROM site_samples").fetchone()
+    assert row == {"count": 0}, f"with no site named, the API's role reads {row}"
     scope_to_site(conn, uuid.UUID(sys.argv[1]))
     row = conn.execute("SELECT count(*) FROM site_samples").fetchone()
     assert row == {"count": int(sys.argv[2])}, row
-    print(f"the API's role reads all {sys.argv[2]} readings of the site")
+    print(f"the API's role reads all {sys.argv[2]} readings of the site, and none with no site named")
 PY
+
+say "The comparison itself: it notices a reading changed, an index dropped and row security off"
+# Named by its values, so that TimescaleDB decompresses no more than it must (it refuses a year's).
+LATEST=$(psql_in "$RUN-restored" \
+  "SELECT format('signal_id = %L AND at = %L', signal_id, at) FROM samples ORDER BY at DESC LIMIT 1")
+psql_in "$RUN-restored" "
+  UPDATE samples SET value = value + 1 WHERE $LATEST;
+  DROP INDEX warnings_site_time;
+  ALTER TABLE warnings DISABLE ROW LEVEL SECURITY"
+if compare >"$WORK/planted"; then fail "The comparison finds no difference where there are three"; fi
+for planted in '^> rows\|samples\|' "^< CREATE .*INDEX warnings_site_time " '^< ALTER TABLE public.warnings ENABLE ROW LEVEL SECURITY'; do
+  grep -qE "$planted" "$WORK/planted" || fail "The comparison misses a planted difference: $planted"
+done
+echo "all three noticed"
 
 say "Restored to $GOOD in ${RESTORE_S}s: every reading of the good state is back, the mistake isn't"
 if [ -n "$REPORT" ]; then

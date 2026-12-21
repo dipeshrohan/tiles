@@ -6,6 +6,23 @@ wrong entry the same day and say so.
 
 ## 2026-12-21
 
+- **T2.11: when tag suggestions count as done** (90% or more right on each sample plant with the
+  tags' units known; on a new site without units 21% to 61%, with flat names such as
+  `ctc1_web_speed` 25% to 73%). Chosen: _fix both first_: units come in with the tags and flat names
+  are read, the task open until then (the lead's recommendation). Turned down: fix names only; call
+  it done with the limits written beside it.
+- **T4.08: a customer's server memory** (the search model adds about 450 MB to each API process, two
+  a pod, against a 1.5 GB limit). Chosen: _raise the limit to 2.5 GB_, the real use measured first
+  (the lead's recommendation). Turned down: a separate search service; one API process instead of
+  two.
+- **T4.08: a customer's own database without pgvector** (only a superuser can create it). Chosen:
+  _the update stops with a clear message_ saying what the administrator must run (the lead's
+  recommendation). Turned down: carry on with word search only; search by meaning only on the
+  database we ship.
+- **T4.08: the search model.** The user first asked what "small" meant; then chose _MiniLM, 118
+  million parameters_ (right document in the first 3 for 27 of the session's own 38 questions; the
+  lead's recommendation). Turned down: Arctic, 305 million (29 of 38, a 311 MB file); test more
+  first.
 - **T8.03's furnace heater, judged on 4 stops** (the die-casting year holds 4 heater failures on
   Line 2, 4 of 4 warned, no false alarms; the rule needs 5). Chosen: _add an earlier year_ of
   Line 2's history (October 2024 to September 2025, the same rates, seed fixed before the run),
