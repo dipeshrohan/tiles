@@ -51,8 +51,8 @@ nowhere at all ([hybrid mode](../hybrid.md#in-the-cloud)).
 
 | Data | Where it comes from | Where it is kept | How it is protected | How long |
 | --- | --- | --- | --- | --- |
-| Machine readings | The edge agent, or file imports | The site's database (TimescaleDB) | TLS in transit; encryption at rest, which the deployment enables (in our managed cloud, Azure's encrypted disks and backup storage; on the plant's own cluster, its storage must be: see the [runbook](../runbooks/secrets-and-encryption.md)); row security per site | 5 years, compressed after 7 days |
-| Readings not yet sent | The edge agent | The agent's disk buffer on the plant's host | The host's own disk encryption; the agent's sandbox | Until the API accepts them (bounded) |
+| Machine readings, and the unit each source states for its signals | The edge agent, or file imports | The site's database (TimescaleDB) | TLS in transit; encryption at rest, which the deployment enables (in our managed cloud, Azure's encrypted disks and backup storage; on the plant's own cluster, its storage must be: see the [runbook](../runbooks/secrets-and-encryption.md)); row security per site | 5 years, compressed after 7 days |
+| Readings and units not yet sent | The edge agent | The agent's disk buffer on the plant's host | The host's own disk encryption; the agent's sandbox | Until the API accepts them (bounded) |
 | The plant model (ontology), warnings, analyses, documents | People, through the app | The site's database | As above; every change in the audit log | For the contract's term |
 | Credentials Tiles keeps (Teams webhooks, model endpoints' tokens) | Admins | The database, sealed (AES-256-GCM) with a data key kept outside it | Never shown again after they are set | Until removed |
 | People's identity | The plant's identity provider (or SCIM) | Name, e-mail and role in the database | Deactivated and deleted users can't sign in | Until deleted |
