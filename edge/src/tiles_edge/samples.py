@@ -4,6 +4,9 @@ Connectors only see the `SampleSink` protocol. `tiles-edge run` gives them the
 disk buffer (buffer.py); `tiles-edge check` gives them a `MemoryBuffer`, which
 holds samples in memory, bounded, counting what it dropped. Connectors that
 poll (SQL) also save their position with the samples (`StateSink`).
+
+Where a source states a signal's unit, the connector passes it on as the source
+writes it (`sink.unit`); Tiles gets the units after the readings (forwarder.py).
 """
 
 import threading
@@ -24,8 +27,23 @@ class Sample:
     quality: Quality
 
 
+MAX_UNIT = 40  # characters; what Tiles takes
+
+
+def clean_unit(unit: object) -> str | None:
+    """A unit as Tiles takes it, or None for what isn't one: empty, too long, with control characters, not text."""
+    if not isinstance(unit, str):
+        return None
+    text = unit.strip()
+    return text if 0 < len(text) <= MAX_UNIT and text.isprintable() else None
+
+
 class SampleSink(Protocol):
     def put(self, sample: Sample) -> None: ...
+
+    def unit(self, signal: str, unit: object) -> None:
+        """What the source says the signal's unit is. Never raises; what isn't a unit is ignored."""
+        ...
 
 
 class StateSink(SampleSink, Protocol):
@@ -44,12 +62,18 @@ class MemoryBuffer:
         self._lock = threading.Lock()
         self.dropped = 0
         self._state: dict[str, str] = {}
+        self.units: dict[str, str] = {}
 
     def put(self, sample: Sample) -> None:
         with self._lock:
             if len(self._samples) == self._samples.maxlen:
                 self.dropped += 1
             self._samples.append(sample)
+
+    def unit(self, signal: str, unit: object) -> None:
+        text = clean_unit(unit)
+        if text is not None:
+            self.units[signal] = text
 
     def put_many(self, samples: list[Sample], *, state: tuple[str, str] | None = None) -> None:
         for sample in samples:

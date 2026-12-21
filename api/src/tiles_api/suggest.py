@@ -4,12 +4,16 @@ For a tag that no Signal node is linked to yet, it suggests either
 
 - **link**: an existing Signal node that no tag is linked to, whose name (or its
   `tag` property) matches the tag and whose unit agrees; or
-- **create**: a new Signal node for the tag, with a label and unit read from the
-  tag, emitted by the PLC the tag most likely comes from. That PLC is the one
+- **create**: a new Signal node for the tag, with a label read from the tag and
+  the tag's unit (or a guess, said to be one, where a word such as `temperature`
+  nearly settles it), emitted by the PLC the tag most likely comes from. That PLC is the one
   that emits the signals of sibling tags (same prefix, already mapped), or else
   the one controlling the machine the tag names (`press1.temperature` →
   Machine "Press 1" → its PLC). The node carries the tag in its `tag` property,
   so once it is committed the tag links to it in one step.
+
+The equipment part of a tag is what comes before its last `.`, `/` or `:`; in a
+flat name (`ctc1_web_speed`), what spells the code of a machine of the site.
 
 Every suggestion has a score (0 to 1) and the reasons behind it, in words, so an
 engineer can judge it. Accepting a link sets the signal's node; accepting a
@@ -23,32 +27,37 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from tiles_api import ontology as o
+from tiles_api.units import same_unit
 
 LINK_THRESHOLD = 0.5  # below this a link is not suggested; a new node is
 # Words that say what kind of node it is, not which one.
 GENERIC = {"plc", "machine", "line", "cell", "signal", "the", "of", "and", "unit"}
 
-# Quantity words in tag names → the unit a reading usually has.
-QUANTITIES: list[tuple[tuple[str, ...], str, str]] = [
+# Quantity words in tag names → the unit, where the word nearly settles it. It is a guess all the same, and
+# shown as one. Most quantities come in several units (a speed in m/s, m/min or rpm; a pressure in bar, mbar
+# or kPa): there None, and the suggestion says that the unit has to be set.
+QUANTITIES: list[tuple[tuple[str, ...], str | None, str]] = [
     (("temperature", "temp", "tmp"), "°C", "temperature"),
     (("dewpoint", "dew"), "°C", "dew point"),
-    (("pressure", "pres", "psr"), "bar", "pressure"),
-    (("force",), "kN", "force"),
-    (("tension",), "N", "tension"),
-    (("torque",), "N·m", "torque"),
-    (("speed", "velocity", "vel"), "m/s", "speed"),
+    (("pressure", "pres", "psr"), None, "pressure"),
+    (("force",), None, "force"),
+    (("tension",), None, "tension"),
+    (("torque",), None, "torque"),
+    (("speed", "velocity", "vel"), None, "speed"),
     (("rpm",), "rpm", "rotational speed"),
-    (("current", "amps", "amp"), "A", "current"),
-    (("voltage", "volt", "volts"), "V", "voltage"),
-    (("power", "kw"), "kW", "power"),
-    (("energy", "kwh"), "kWh", "energy"),
-    (("flow", "flowrate"), "m³/h", "flow"),
-    (("level",), "%", "level"),
+    (("kw",), "kW", "power"),
+    (("kwh",), "kWh", "energy"),
+    (("current", "amps", "amp"), None, "current"),
+    (("voltage", "volt", "volts"), None, "voltage"),
+    (("power",), None, "power"),
+    (("energy",), None, "energy"),
+    (("flow", "flowrate"), None, "flow"),
+    (("level",), None, "level"),
     (("humidity", "rh"), "%RH", "humidity"),
-    (("vibration", "vib"), "mm/s", "vibration"),
-    (("position", "pos", "stroke"), "mm", "position"),
-    (("thickness",), "µm", "thickness"),
-    (("weight", "mass"), "kg", "weight"),
+    (("vibration", "vib"), None, "vibration"),
+    (("position", "pos", "stroke"), None, "position"),
+    (("thickness",), None, "thickness"),
+    (("weight", "mass"), None, "weight"),
     (("count", "counter", "cycles", "shots"), "count", "count"),
     (("state", "status", "mode", "alarm", "running"), "state", "state"),
 ]
@@ -162,8 +171,8 @@ def equipment_keys(tag: str) -> set[str]:
     return {k for k in (code_key(p) for p in parts) if any(c.isdigit() for c in k)}
 
 
-def quantity(tag_tokens: Iterable[str]) -> tuple[str, str] | None:
-    """The unit and the quantity a tag's words name, if any."""
+def quantity(tag_tokens: Iterable[str]) -> tuple[str | None, str] | None:
+    """The quantity a tag's words name, if any, with its unit when the word nearly settles it."""
     words = set(tag_tokens)
     for names, unit, what in QUANTITIES:
         if words & set(names):
@@ -179,10 +188,6 @@ def humanize(tag: str) -> str:
 
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60] or "signal"
-
-
-def same_unit(a: str | None, b: Any) -> bool:
-    return isinstance(b, str) and a is not None and a.strip().casefold() == b.strip().casefold()
 
 
 @dataclass
@@ -367,12 +372,15 @@ class Suggester:
 
         # A new Signal node for the tag.
         q = quantity(tag_tokens)
-        node_unit = unit or (q[0] if q else "")
+        guess = q[0] if q else None
+        node_unit = unit or guess
         reasons = []
         if unit:
             reasons.append(f"its unit is {unit}")
+        elif q and guess:
+            reasons.append(f"its unit isn't known: {guess} is a guess from '{q[1]}' in the name, so check it")
         elif q:
-            reasons.append(f"'{q[1]}' in the name suggests {q[0]}")
+            reasons.append(f"its unit isn't known, and '{q[1]}' can be in several: set it before committing")
         else:
             reasons.append("no unit found: set one before committing")
         node_id = f"signal-{slug(tag)}"
@@ -400,7 +408,7 @@ class Suggester:
         else:
             reasons.insert(0, why_plc or "no machine or PLC found in the tag: link the node yourself after creating it")
         if node_unit:
-            score += 0.2
+            score += 0.2 if unit else 0.1  # a guess counts for less
         return Suggestion(signal["id"], tag, "create", min(1.0, score), node_id, label, reasons, ops)
 
     def all(self, unmapped: Iterable[dict[str, Any]]) -> list[Suggestion]:

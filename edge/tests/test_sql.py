@@ -188,6 +188,30 @@ signals = {{ "TT-101" = "press1.temperature", "PT-7" = "press1.pressure" }}
     assert "1 rows of unmapped signals" in connector.status()["detail"]
 
 
+def test_a_unit_column_states_each_signals_unit(db: Db, tmp_path: Path) -> None:
+    db.run(f"CREATE TABLE {db.table} (seq INTEGER PRIMARY KEY, at {db.ts}, tag VARCHAR(20), val FLOAT, eu VARCHAR(20))")
+    db.run(
+        f"INSERT INTO {db.table} VALUES (1, '{at(9)}', 'TT-101', 20.5, 'degC'), (2, '{at(9)}', 'PT-7', 3.5, NULL),"
+        f" (3, '{at(9)}', 'XX-999', 1, 'bar'), (4, '{at(9, 1)}', 'TT-101', 21, NULL)"
+    )
+    queries = f"""
+[[sql.queries]]
+name = "historian"
+query = "SELECT seq, at, tag, val, eu FROM {db.table} WHERE seq > :watermark ORDER BY seq"
+watermark = "seq"
+start = 0
+time = "at"
+signal_column = "tag"
+value_column = "val"
+unit_column = "EU"
+signals = {{ "TT-101" = "press1.temperature", "PT-7" = "press1.pressure" }}
+"""
+    buffer = MemoryBuffer()
+    poll_all(SqlConnector(sql_config(db, tmp_path, queries), buffer))
+    assert [s.value for s in buffer.take()] == [20.5, 3.5, 21]
+    assert buffer.units == {"press1.temperature": "degC"}
+
+
 def test_big_backlogs_go_in_batches_without_losing_rows_that_share_a_time(db: Db, tmp_path: Path) -> None:
     # 25 rows; rows 8 to 12 share one time, across the first batch's end (max_rows = 10)
     times = [at(10, i) for i in range(8)] + [at(10, 8)] * 5 + [at(10, i) for i in range(13, 25)]
