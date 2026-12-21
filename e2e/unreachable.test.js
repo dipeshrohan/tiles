@@ -158,6 +158,7 @@ test("every page that needs the API says it can't reach it, and Try again fills 
     api.down = false;
     await card.locator('[data-reconnect]').click();
     await filled(page);
+    assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1', 'Try again lost the focus');
   });
   assert.deepEqual(wrong, []);
 });
@@ -189,6 +190,7 @@ test('the API gone down after the site loaded: a page says what it could not loa
       api.down = false;
       await again.click();
       await filled(page);
+      assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1', 'Try again lost the focus');
     },
   );
   assert.deepEqual(wrong, []);
@@ -235,6 +237,12 @@ test('warnings never read are not counted, nor called clear, and machines are no
   const button = await floor.page.locator(`${ALERT} button`).boundingBox();
   assert.ok((button?.height ?? 0) >= 64, 'a button for gloves (U5.08)');
   await floor.page.close();
+  const plant = await openedLate('#/plant/l1');
+  await plant.page.waitForSelector(`${ALERT}:has-text("Warnings could not be loaded")`);
+  const press = plant.page.locator('.place-card:has(b:text-is("Press 1"))');
+  await press.waitFor();
+  assert.equal(await press.locator('.badge').count(), 0, 'nothing is known of the machine: it has no state');
+  await plant.page.close();
 });
 
 // A warning whose machine is known only by the catalogue's link from its tag to a Signal node.
@@ -313,6 +321,10 @@ test('a machine keeps its warning when a refresh of the linked signals fails (#5
     await failed;
     await page.waitForLoadState('networkidle');
     assert.match(await tile.innerText(), /still out/i, route);
+    if (route === '#/shopfloor') continue;
+    // The machine's own page lists it too.
+    await page.evaluate(() => (location.hash = '#/plant/m1'));
+    await page.waitForSelector('.plant-warning:has-text("plc7.db4")');
   }
 });
 
@@ -326,6 +338,128 @@ test('the Shopfloor asks again by itself for linked signals it could not read (#
   await page.locator(PRESS['#/shopfloor']).locator(':text("still out")').waitFor({ timeout: 5000 });
 });
 
+// Ways the API stops answering after a page has loaded: nothing there, or an answer that is a refusal.
+const FAILURES = {
+  down: (r) => r.abort('connectionrefused'),
+  500: (r) => r.fulfill({ status: 500, json: { detail: 'broken' } }),
+  403: (r) => r.fulfill({ status: 403, json: { detail: 'not allowed' } }),
+  401: (r) => r.fulfill({ status: 401, json: { detail: 'sign in' } }),
+};
+// A tab on a plant with no warnings; `api.fail` answers the requests whose address matches `api.only`.
+async function quietPlant(t, options = {}) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  if (options.clock) await page.clock.install();
+  const api = { fail: null, only: /./ };
+  await page.route(`${apiUrl}/**`, (r) => (api.fail && api.only.test(r.request().url()) ? api.fail(r) : r.continue()));
+  // Home with every card that can say nothing is wrong, whatever the role.
+  await page.route(`${apiUrl}/**/me/home`, (r) => r.fulfill({ json: { cards: HOME_CARDS } }));
+  const go = (route) => page.evaluate((hash) => (location.hash = hash), route);
+  await page.goto(address(options.route ?? 'shopfloor'));
+  return { page, api, go };
+}
+const HOME_CARDS = ['my-warnings', 'untaken', 'machines-out', 'shift', 'agents', 'quality'];
+const CLEAR = /All clear|\bOK\b|Every open warning has someone|No review waits|Nothing assigned|No machine is out/;
+const SHOWN = '#view .badge.good, #view .floor-headline.good, #view .home-figure.good, #view :is(.s-ok)';
+
+test('once a refresh fails, the Shopfloor and Plant no longer say all is well, but what was last known and when (#587)', async (t) => {
+  const pages = {
+    '#/shopfloor': ['[data-floor-refresh]', '.floor-tile'],
+    '#/plant/l1': ['[data-plant-refresh]', '.place-card'],
+  };
+  for (const [route, [refresh, tile]] of Object.entries(pages))
+    for (const [how, fail] of Object.entries(FAILURES)) {
+      const { page, api } = await quietPlant(t, { route: route.slice(2) });
+      const press = page.locator(`${tile}:has(b:text-is("Press 1"))`);
+      await press.locator('.badge.good').waitFor();
+      Object.assign(api, { fail, only: /\/warnings/ });
+      await page.click(refresh);
+      await press.locator(':text("Not known")').waitFor({ timeout: 5000 });
+      assert.match(await press.innerText(), /No warnings at \d\d:\d\d/, `${route} ${how}`);
+      const said = await page.locator('#view').innerText();
+      assert.doesNotMatch(said, CLEAR, `${route} ${how}`);
+      assert.equal(await page.locator(SHOWN).count(), 0, `${route} ${how}: green`);
+      assert.match(said, route === '#/shopfloor' ? /Not known now: no open warnings at \d\d:\d\d/ : /as of \d\d:\d\d/i);
+      api.fail = null;
+      await page.click(route === '#/shopfloor' ? refresh : `${ALERT} [data-reconnect]`);
+      await press.locator('.badge.good').waitFor({ timeout: 5000 });
+      await page.close();
+    }
+});
+
+test('a refresh that never answers counts as failed after 12 seconds, on the Shopfloor, Plant and Home (#587)', async (t) => {
+  for (const route of ['shopfloor', 'plant/l1', 'home']) {
+    const { page, api, go } = await quietPlant(t, { route, clock: true });
+    await page
+      .locator(route === 'home' ? '#view [data-card="untaken"]' : '#view .badge.good')
+      .first()
+      .waitFor();
+    await page.waitForLoadState('networkidle');
+    api.fail = () => undefined; // held for good
+    if (route === 'home') {
+      await go('#/glossary');
+      await go('#/');
+    } else await page.click('[data-floor-refresh], [data-plant-refresh]');
+    await page.clock.runFor(13_000);
+    await page.locator('#view :text("last refresh failed")').first().waitFor({ timeout: 5000 });
+    const said = (await page.locator('#view').innerText()).replace(/^At \d\d:\d\d: .*$/gm, ''); // what was last known
+    assert.doesNotMatch(said, CLEAR, route);
+    assert.equal(await page.locator(SHOWN).count(), 0, route);
+    await page.close();
+  }
+});
+
+test('Home, left and returned to while the API fails, says what each card last knew and when (#587)', async (t) => {
+  for (const [how, fail] of Object.entries(FAILURES)) {
+    const { page, api, go } = await quietPlant(t, { route: 'home' });
+    await page.waitForSelector('#view :text("Every open warning has someone")');
+    await page.waitForLoadState('networkidle');
+    api.fail = fail;
+    await go('#/glossary');
+    await go('#/');
+    const card = page.locator('#view [data-card="untaken"]');
+    await card.locator(':text("could not be loaded")').waitFor({ timeout: 5000 });
+    assert.match(await card.innerText(), /At \d\d:\d\d: Every open warning has someone/, how);
+    await page.waitForLoadState('networkidle');
+    // Every card says so: none states a good outcome as if it were now.
+    for (const c of await page.locator('#view [data-card]').all()) assert.match(await c.innerText(), /\d\d:\d\d/, how);
+    assert.equal(await page.locator(SHOWN).count(), 0, how);
+    api.fail = null;
+    await card.locator('[data-reconnect]').click();
+    await page.waitForSelector('#view [data-card="untaken"] .empty-title:text-is("Every open warning has someone")');
+    await page.close();
+  }
+});
+
+test('Home keeps the warnings it showed when a refresh fails, marked as of then (#587)', async (t) => {
+  const { page, open } = await linkedPlant(t);
+  await open('#/');
+  const card = page.locator('#view [data-card="untaken"]');
+  await card.locator('a:text("plc7.db4")').waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.route('**/sites/*/**', (r) => r.fulfill({ status: 500, json: { detail: 'broken' } }));
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  await page.evaluate(() => (location.hash = '#/'));
+  await card.locator(':text("As of ")').waitFor({ timeout: 5000 });
+  assert.match(await card.innerText(), /plc7\.db4/);
+  assert.equal(await card.locator('[data-reconnect]').count(), 1);
+});
+
+test('a Shopfloor tablet started while the API is down comes up by itself (#587)', async (t) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  await page.clock.install();
+  const api = { down: true };
+  await page.route(`${apiUrl}/**`, (r) => (api.down ? r.abort('connectionrefused') : r.continue()));
+  await page.goto(address('shopfloor'));
+  await page.waitForSelector(UNREACHABLE);
+  await page.clock.runFor(31_000); // still down: it says so again
+  await page.waitForSelector(UNREACHABLE);
+  api.down = false;
+  await page.clock.runFor(31_000);
+  await page.waitForSelector('#view :text("All clear")', { timeout: 5000 });
+});
+
 test('the banner’s Try again asks again for what failed too', async () => {
   const { page, api } = await openTab();
   api.down = false;
@@ -337,6 +471,7 @@ test('the banner’s Try again asks again for what failed too', async () => {
   api.down = false;
   await page.click('#offline [data-offline-retry]');
   await filled(page);
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1', 'Try again lost the focus');
   await page.close();
 });
 

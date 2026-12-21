@@ -22,8 +22,10 @@ import {
   linkedSignals,
   linksFailed,
   linksUnread,
+  notKnown,
   refreshFloor,
   STATE_LABEL,
+  warningsAsOf,
   warningsUnread,
 } from './floor-data.ts';
 import type { Context, Crumb, View } from './types.ts';
@@ -167,12 +169,11 @@ function placeCard(ctx: Context, graph: Graph, node: OntologyNode, items: FloorI
       ? 'Machine'
       : `${node.type} · ${machines ? t('plant.machines', { count: machines }) : t('plant.noMachines')}`;
   const { state, warnings } = items ? rollUp(graph, items, node.id, under) : { state: 'ok' as const, warnings: [] };
-  // An open warning may be under here, its link not read: not OK.
-  const unknown = Boolean(items?.length) && !warnings.length && linksUnread(ctx);
-  return `<a class="place-card s-${items && !unknown ? state : 'none'}" href="${placeLink(node.id)}" data-place="${esc(node.id)}">
+  const doubt = items && !warnings.length ? notKnown(ctx, items) : null;
+  return `<a class="place-card s-${items && doubt === null ? state : 'none'}" href="${placeLink(node.id)}" data-place="${esc(node.id)}">
       <span class="small soft">${esc(what)}</span>
       <b>${esc(node.label)}</b>
-      ${unknown ? `<span class="badge">${esc(t('floor.state.unknown'))}</span>` : items ? badge(state, warnings.length) : ''}
+      ${doubt !== null ? `<span class="badge">${esc(t('floor.state.unknown'))}</span> <span class="small soft">${esc(doubt)}</span>` : items ? badge(state, warnings.length) : ''}
     </a>`;
 }
 
@@ -380,7 +381,21 @@ const view: View = {
       return `${head}<div class="card">${skeleton.card(t('plant.loading'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
-    const results = `${searchResults(graph, ui.query)}${warningsUnread() ? card(loadFailed(t('warnings.title'), 2), { class: 'mb-4' }) : ''}${linksFailed(ctx) ? card(errorState({ title: t('ui.couldNotBeLoaded', { what: t('floor.links') }), body: t('floor.linksBody'), retry: 'reconnect', compact: true, level: 2 }), { class: 'mb-4' }) : ''}`;
+    const asOf = warningsAsOf(ctx);
+    const notice = (what: string, body: string) =>
+      card(
+        errorState({ title: t('ui.couldNotBeLoaded', { what }), body, retry: 'reconnect', compact: true, level: 2 }),
+        { class: 'mb-4' },
+      );
+    // One at a time, the warnings' first, so the machines stay near the top.
+    const failed = warningsUnread()
+      ? notice(t('warnings.title'), t('ui.loadFailedBody'))
+      : asOf !== null
+        ? notice(t('warnings.title'), t('ui.asOf', { at: asOf }))
+        : linksFailed(ctx)
+          ? notice(t('floor.links'), t('floor.linksBody'))
+          : '';
+    const results = `${searchResults(graph, ui.query)}${failed}`;
     if (!tops.length)
       return `${head}${results}<div class="card"><p>${tHtml('plant.noPlaces', { link: `<a href="#/ontology">${esc(t('plant.ontology'))}</a>` })}</p></div>`;
     const items = floorItems(ctx, graph);

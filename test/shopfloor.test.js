@@ -245,6 +245,9 @@ test('the headline says what needs someone', () => {
   const links = new Map();
   const place = (over) => placeWarning(graph, warning(over), links, '');
   assert.deepEqual(headline([]), { tone: 'good', text: 'All clear: no open warnings' });
+  // Read too long ago to stand as current: what was last known, never that all is clear (#587).
+  assert.deepEqual(headline([], '14:02'), { tone: 'warn', text: 'Not known now: no open warnings at 14:02' });
+  assert.equal(headline([place({})], '14:02').tone, 'bad');
   assert.deepEqual(headline([place({ status: 'acknowledged', ended_at: '2026-10-09T10:10:00Z' })]), {
     tone: 'warn',
     text: '1 open warning',

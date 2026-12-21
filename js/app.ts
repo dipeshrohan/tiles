@@ -370,6 +370,7 @@ function setPeople({ membership, members, policy }: Awaited<ReturnType<typeof lo
 }
 
 const ontologyCtx: OntologyContext = {
+  reconnect: () => void connectOntology(),
   get status() {
     return ontologyStatus;
   },
@@ -899,6 +900,7 @@ function render(): void {
   // Drawn again in place, what changed moves a little (U3.04): rows in and out, highlights, numbers.
   const again = view.id === shownView;
   const was = again ? before(root) : null;
+  const retry = again && document.activeElement?.closest('#view :is([role="alert"], [data-reconnect])');
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
   rebind();
@@ -906,6 +908,7 @@ function render(): void {
   if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
+  if (retry) keepFocus();
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
   need(document, '#crumbs').innerHTML = breadcrumbs([
@@ -926,6 +929,15 @@ function render(): void {
 need(document, '#view').addEventListener('submit', (e) => {
   if (e.target instanceof HTMLFormElement && !e.target.noValidate) noteSent(e.target);
 });
+
+// "Try again" goes once pressed, and the focus with it: the page's heading takes it (#587), unless
+// the person has moved on. (A hidden button keeps the focus until the next frame.)
+function keepFocus(): void {
+  const active = document.activeElement;
+  if (active && active !== document.body && active.checkVisibility()) return;
+  const view = need(document, '#view');
+  (view.querySelector<HTMLElement>('h1[tabindex="-1"]') ?? view).focus({ preventScroll: true });
+}
 
 // Re-render after something finished in the background (a fetch, a sign-in check). The page is
 // patched in place (js/lib/morph.ts), so what is being typed, and where, stays. A focused field the
@@ -1074,6 +1086,7 @@ need(document, '#offline').addEventListener('click', (e) => {
   hideOffline('unreachable');
   if (navigator.onLine) reconnect();
   else showOffline('offline');
+  if (navigator.onLine) keepFocus(); // the banner has gone, with its button
 });
 if (!navigator.onLine) showOffline('offline');
 

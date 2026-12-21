@@ -200,11 +200,16 @@ export function floorBoard(graph: Graph, items: readonly FloorItem[]): BoardTile
 export const subtitleOf = (item: Pick<FloorItem, 'machine' | 'tag'>): string | null =>
   item.machine === item.tag ? null : item.tag;
 
-// The page's headline: what needs someone now.
-export function headline(items: readonly FloorItem[]): { tone: 'bad' | 'warn' | 'good'; text: string } {
+// The page's headline: what needs someone now. `asOf`: when the list was read, if it no longer stands
+// as current; then an empty one is not "all clear" (#587).
+export function headline(
+  items: readonly FloorItem[],
+  asOf: string | null = null,
+): { tone: 'bad' | 'warn' | 'good'; text: string } {
   const open = items.filter((i) => i.state !== 'ok');
   const out = open.filter((i) => i.state === 'out').length;
   const untaken = open.filter((i) => i.status === 'raised').length;
+  if (!open.length && asOf !== null) return { tone: 'warn', text: t('shopfloor.headline.unknown', { at: asOf }) };
   if (!open.length) return { tone: 'good', text: t('shopfloor.headline.clear') };
   const parts = [
     out ? t('shopfloor.headline.out', { count: out }) : '',

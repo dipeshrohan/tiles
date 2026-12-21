@@ -10,8 +10,10 @@ import {
   floorItems,
   linksFailed,
   linksUnread,
+  warningsAsOf,
   warningsUnread,
   listed,
+  notKnown,
   pollFloor,
   PAGE,
   refreshFloor,
@@ -20,7 +22,7 @@ import {
 } from './floor-data.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
-import { apiUnreachable, clockTime, errorState } from '../lib/ui.ts';
+import { apiUnreachable, knownAt, errorState } from '../lib/ui.ts';
 import { openWarning } from './warnings.ts';
 import { skeleton } from '../lib/ui.ts';
 
@@ -180,7 +182,9 @@ function card(ctx: Context, item: FloorItem, ui: Ui, now: number, unread: boolea
     </article>`;
 }
 
-function board(graph: Graph, list: FloorItem[], unread: boolean): string {
+function board(ctx: Context, graph: Graph, list: FloorItem[]): string {
+  const unread = linksUnread(ctx);
+  const doubt = notKnown(ctx, list);
   // Every machine, and the open warnings no machine is found for as a tile of their own, so the
   // board doesn't read as all clear while they are open; worst first.
   const tiles = floorBoard(graph, list);
@@ -189,12 +193,11 @@ function board(graph: Graph, list: FloorItem[], unread: boolean): string {
     ? `<div class="floor-board">${tiles
         .map((tile) => {
           const [cls, label] = STATE_LABEL[tile.state];
-          // An open warning may be this machine's, its link not read: not OK, nor "0 warnings".
-          if (unread && tile.state === 'ok' && list.length)
+          if (doubt !== null && tile.state === 'ok')
             return `<div class="floor-tile">
           <div class="floor-where">${esc(tile.path.join(' › '))}</div>
           <b>${esc(tile.label)}</b>
-          <span><span class="badge">${esc(t('floor.state.unknown'))}</span></span>
+          <span><span class="badge">${esc(t('floor.state.unknown'))}</span> <span class="small">${esc(doubt)}</span></span>
         </div>`;
           const count = esc(t('shopfloor.warnings', { count: tile.warnings }));
           const badge = `<span class="badge ${cls}">${esc(tile.state === 'ok' ? t('floor.state.ok') : label)}</span>`;
@@ -277,7 +280,7 @@ const view: View = {
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn), size: 'lg' })}</div>`;
     // Never read: neither "all clear" nor machines marked OK (#587). It tries again by itself too.
     if (warningsUnread()) {
-      const why = freshness({ ...listed(), offline: offline() }, clockTime)?.text ?? '';
+      const why = freshness({ ...listed(), offline: offline() }, knownAt)?.text ?? '';
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${errorState({ title: t('ui.couldNotBeLoaded', { what: t('warnings.title') }), body: why, retry: 'reconnect', size: 'lg' })}</div></div>`;
     }
     const graph = ctx.graph; // made afresh at each read: once for the whole page
@@ -285,8 +288,8 @@ const view: View = {
     if (list === null)
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
     const now = Date.now();
-    const { tone, text } = headline(list);
-    const fresh = ctx.api ? freshness({ ...listed(), offline: offline() }, clockTime) : null;
+    const { tone, text } = headline(list, warningsAsOf(ctx));
+    const fresh = ctx.api ? freshness({ ...listed(), offline: offline() }, knownAt) : null;
     // Read out when it turns old or offline (a live region there from the start), not every refresh.
     const alert = `<span class="sr-only" role="status" data-floor-alert>${fresh?.tone ? esc(fresh.text) : ''}</span>`;
     const updated = fresh
@@ -310,7 +313,7 @@ const view: View = {
       ? `<div class="floor-cards">${open.map((i) => card(ctx, i, ui, now, unread)).join('')}</div>${more}`
       : '';
     return `<div class="floor">${head(status)}${cards}
-        <h2 class="floor-section">${esc(t('shopfloor.machines'))}</h2>${failed}${board(graph, list, unread)}</div>`;
+        <h2 class="floor-section">${esc(t('shopfloor.machines'))}</h2>${failed}${board(ctx, graph, list)}</div>`;
   },
   bind(root, ctx) {
     const ui = uiState(ctx);
@@ -334,14 +337,18 @@ const view: View = {
       ctx.rerender();
     });
     if (!ctx.api) return;
-    if (ctx.ontology.status !== 'ready') return;
-    ensureFloor(ctx);
     // Polls while the page is shown. An open question survives the refresh (it is UI state), unless
     // its warning has gone.
     timer ??= setInterval(() => {
       if (routeOf(location.hash) !== 'shopfloor') return stop();
-      if (!busy && !document.hidden && !offline()) pollFloor(ctx);
+      if (busy || document.hidden || offline()) return;
+      if (ctx.ontology.status === 'ready') pollFloor(ctx);
+      // Started while the API was down (#587): the tablet comes up by itself, unless someone must sign in.
+      else if (ctx.ontology.status === 'error' && !(ctx.auth.config?.enabled && !ctx.auth.signedIn))
+        ctx.ontology.reconnect();
     }, REFRESH_MS);
+    if (ctx.ontology.status !== 'ready') return;
+    ensureFloor(ctx);
 
     onAll(root, '[data-floor-refresh]', 'click', () => refreshFloor(ctx));
     onAll(root, '[data-take]', 'click', (el) => void take(ctx, el.dataset.take ?? ''));

@@ -92,6 +92,8 @@ export interface AuthContext {
 
 // The ontology repository shown in state.repo, and how to change it.
 export interface OntologyContext {
+  // Connects to the API afresh, as Try again does (the Shopfloor, by itself).
+  reconnect(): void;
   // "local": this browser. In API mode: "loading" until the first fetch,
   // then "ready", or "error" (with `error`) if the API can't be used.
   readonly status: 'local' | 'loading' | 'ready' | 'error';

@@ -9,7 +9,7 @@ import { illustration, type IllustrationName } from './illustrations.ts';
 import { GLOSSARY, type GlossaryKey } from './glossary-data.ts';
 import { termTip } from './glossary.ts';
 import { t } from './i18n.ts';
-import { time } from './format.ts';
+import { dateTime, time } from './format.ts';
 
 // setBusy lives in dom.ts (onSubmit and onAction use it); it is offered here with the components.
 export { setBusy } from './dom.ts';
@@ -374,6 +374,8 @@ export function apiUnreachable(reason: string | null, o: { signIn?: boolean; siz
 
 // A time of day as pages show it ("09:05"), for "as of" and "updated" lines.
 export const clockTime = (at: number | Date): string => time(at);
+// The same for what was last known, which may be from another day: then with its date.
+export const knownAt = (at: number): string => (Date.now() - at < 12 * 3_600_000 ? time(at) : dateTime(at));
 
 // When a failure was first shown: a page drawn again for the same failure (every render) keeps the
 // time it happened, so the copied details point support at the right moment.

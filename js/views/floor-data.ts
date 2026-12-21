@@ -1,4 +1,5 @@
-import { onRetry, fmt, onNavigate, routeOf } from '../lib/dom.ts';
+import { LATE_MS, onRetry, fmt, onNavigate, routeOf } from '../lib/dom.ts';
+import { knownAt } from '../lib/ui.ts';
 import type { SignalInfo, WarningInfo } from '../lib/api.ts';
 import { floorOrder, machineOf, pathOf, placeWarning, type FloorItem, type FloorState } from '../lib/shopfloor.ts';
 import { howFar } from '../lib/warnings.ts';
@@ -17,7 +18,7 @@ const MAX_LINKS = 10_000; // a site's linked tags fetched; beyond, warnings are 
 
 const ROUTES = new Set(['shopfloor', 'plant']);
 
-// `stale`: the last refresh failed, so the list is as of `at` (kept, rather than emptied).
+// `stale`: the last refresh failed (or hasn't answered in LATE_MS), so the list is as of `at` (kept, rather than emptied).
 let listing: { site: string; items: WarningInfo[] | null; at: number | null; more: boolean; stale?: boolean } | null =
   null;
 // `links`: tag → Signal node, made once per fetch. `read`: all of it has been read (once: a failed
@@ -61,11 +62,26 @@ export const listed = (): { at: number | null; more: boolean; stale: boolean } =
 
 // The open warnings asked for and never read: not "none", which would say all is clear (#587).
 export const warningsUnread = (): boolean => Boolean(listing?.stale && listing.at === null);
-// The links that place warnings, not all read (still loading, or failed): a warning may then be on
-// a machine that shows none, so no machine can be called OK while one is open (#587).
+const offline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+// When the warnings shown were read, if they no longer stand as current: the last refresh failed, or
+// the network is gone. Then nothing may say that all is well (#587). Null while they do.
+export const warningsAsOf = (ctx: Context): string | null =>
+  ctx.api && listing && listing.at !== null && (listing.stale || offline()) ? knownAt(listing.at) : null;
+
+// The links that place warnings, not all read (still loading, or the last fetch failed): a warning
+// may then be on a machine that shows none.
+export const linksFailed = (ctx: Context): boolean =>
+  Boolean(ctx.api && catalogue?.site === siteId(ctx) && catalogue.failed);
 export const linksUnread = (ctx: Context): boolean =>
-  Boolean(ctx.api) && !(catalogue?.site === siteId(ctx) && catalogue.read);
-export const linksFailed = (ctx: Context): boolean => linksUnread(ctx) && Boolean(catalogue?.failed);
+  Boolean(ctx.api) && (linksFailed(ctx) || !(catalogue?.site === siteId(ctx) && catalogue.read));
+
+// Why a machine (or place) without a warning can't be called OK now: what was last known of it, or
+// '' when an open warning may be its own, the links unread. Null when it is OK.
+export function notKnown(ctx: Context, items: readonly FloorItem[]): string | null {
+  if (items.length && linksUnread(ctx)) return '';
+  const at = warningsAsOf(ctx);
+  return at === null ? null : t('floor.noneAt', { at });
+}
 onRetry(() => {
   stale = true; // both fetched again, what is shown kept meanwhile
 });
@@ -76,17 +92,24 @@ export async function fetchWarnings(ctx: Context, quiet = false): Promise<void> 
   if (!ctx.api || !site) return;
   const seq = ++listSeq;
   if (!quiet || listing?.site !== site) listing = { site, items: null, at: null, more: false };
+  // Nothing to show yet (a first load, or a quiet one for another site): show none, as a loud failure
+  // does, rather than load for ever; otherwise keep the list, marked as stale.
+  const failed = () => {
+    if (listing?.items) listing.stale = true;
+    else listing = { site, items: [], at: null, more: false, stale: true };
+  };
+  const late = setTimeout(() => {
+    if (seq !== listSeq) return;
+    failed();
+    if (shown()) ctx.rerender();
+  }, LATE_MS);
   try {
     const items = await ctx.api.warnings.list(site, { status: 'unresolved', limit: PAGE });
     if (seq === listSeq) listing = { site, items, at: Date.now(), more: items.length === PAGE };
   } catch {
-    // The client showed why. A quiet refresh keeps the last list; otherwise nothing to show.
-    // Nothing shown yet (a first load, or a quiet one for another site): show none, as a loud failure
-    // does, rather than load for ever; otherwise keep the list, marked as stale.
-    if (seq === listSeq && (!quiet || !listing?.items))
-      listing = { site, items: [], at: null, more: false, stale: true };
-    else if (seq === listSeq && listing) listing.stale = true;
+    if (seq === listSeq) failed(); // the client showed why
   }
+  clearTimeout(late);
   if (seq === listSeq && shown()) ctx.rerender();
 }
 
@@ -98,6 +121,11 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
   if (catalogue?.site !== site) catalogue = { site, signals: null, links: new Map() };
   const signals: SignalInfo[] = [];
   let failed = false;
+  const late = setTimeout(() => {
+    if (seq !== catalogueSeq || !catalogue) return;
+    catalogue.failed = true;
+    if (shown()) ctx.rerender();
+  }, LATE_MS);
   try {
     for (let offset = 0; offset < MAX_LINKS; offset += LINKS_PAGE) {
       const page = await ctx.api.signals.list(site, { linked: 'yes', limit: LINKS_PAGE, offset });
@@ -108,10 +136,13 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
   } catch {
     if (seq !== catalogueSeq) return; // the client showed why
     failed = true;
-    if (catalogue.read) {
-      catalogue.failed = true; // what was read still stands
-      return;
-    }
+  } finally {
+    clearTimeout(late);
+  }
+  if (failed && catalogue.read) {
+    catalogue.failed = true; // the links read before still place warnings
+    if (shown()) ctx.rerender();
+    return;
   }
   const links = new Map(signals.flatMap((s) => (s.node_id ? [[s.tag, s.node_id] as const] : [])));
   catalogue = { site, signals, links, read: !failed, failed }; // the pages fetched serve meanwhile
@@ -124,7 +155,7 @@ let offlineSeen = false;
 export function ensureFloor(ctx: Context): void {
   if (!ctx.api || ctx.ontology.status !== 'ready') return;
   const site = siteId(ctx);
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) offlineSeen = true;
+  if (offline()) offlineSeen = true;
   else if (offlineSeen) {
     offlineSeen = false;
     stale = true;

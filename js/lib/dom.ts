@@ -203,4 +203,11 @@ export function onNavigate(fn: (hash: string) => void): void {
 export function onRetry(fn: () => void): void {
   if (typeof document !== 'undefined') document.addEventListener('tiles:retry', fn);
 }
+
+/** A read that has had no answer for this long counts as failed (#587): what was last read stays, but
+ * no longer as current; an answer that comes later is still taken. Longer than the API's own wait for
+ * a database connection (10 s, then a 503), so its answer comes first; well within the Shopfloor's
+ * 30-second refresh. */
+export const LATE_MS = 12_000;
+
 export const retryFailed = (): void => void document.dispatchEvent(new CustomEvent('tiles:retry'));
