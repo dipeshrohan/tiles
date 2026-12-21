@@ -6947,6 +6947,18 @@ test('a view is in its address: a reload or a copied link shows the same, and ba
   assert.deepEqual(b.errors, []);
 });
 
+// A restore over: the page left as it is, and the browser's scroll anchoring on again (U3.05: the
+// restore marks <html data-restoring> while it runs, at most 3 s).
+async function restoreEnded(page) {
+  try {
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-restoring'), null, {
+      timeout: 4000,
+    });
+  } catch (e) {
+    throw new Error('the restore never ended: <html> still has data-restoring', { cause: e });
+  }
+}
+
 // Waits until the page and its lists stop moving (a wheel's scroll is smooth: it goes on a while).
 async function scrollSettled(page) {
   await page.waitForFunction(
@@ -7003,6 +7015,7 @@ for (const size of [
       throw new Error(`back put the list at ${await top()}, not ${was}`, { cause: e });
     }
     assert.ok(Math.abs((await page.evaluate(() => scrollY)) - pageWas) < 2, 'the page where it was too');
+    await restoreEnded(page);
     // The rows in view are drawn (virtual rows follow the frame put back), not the first ones.
     assert.notEqual(
       await frame.locator('tbody tr[data-row] code').first().innerText(),
@@ -7024,6 +7037,7 @@ for (const size of [
     await frame.locator('tbody tr[data-row]').first().waitFor();
     await page.waitForTimeout(300);
     assert.equal(await top(), 0, 'a new visit starts at the top');
+    await restoreEnded(page);
     assert.deepEqual(errors, []);
   });
 
@@ -7146,6 +7160,7 @@ for (const size of [
         Math.abs(now.y - was.y) < 3 && Math.abs(now.frame - was.frame) < 3,
         `${p.id}: moved after being put back, to ${JSON.stringify(now)}, not ${JSON.stringify(was)}`,
       );
+      await restoreEnded(page);
     }
     assert.deepEqual(errors, []);
   });
@@ -7191,6 +7206,7 @@ for (const how of ['wheel', 'PageDown'])
     await page.waitForTimeout(1000);
     const top = await frame.evaluate((f) => f.scrollTop);
     assert.ok(top < was - 500, `the list was put back to ${top} after the person scrolled (saved ${was})`);
+    await restoreEnded(page);
     assert.deepEqual(errors, []);
   });
 
@@ -7228,6 +7244,54 @@ test("a reload on the page left keeps the list's place for Back (U3.05)", async 
       cause: e,
     });
   }
+  await restoreEnded(page);
+  assert.deepEqual(errors, []);
+});
+
+// QA's plant (PR #591): the restore gives up after 3 s; a list arriving later is left at its top.
+test('back gives up putting a list back after 3 seconds (U3.05)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const now = Date.now();
+  const at = (m) => new Date(now - m * 60_000).toISOString();
+  for (let i = 0; i < 60; i++)
+    fake.raiseWarning(`line${i}.friction`, [], { started_at: at(600 + i), last_at: at(590 + i), peak: 2600 });
+  const { page, errors } = await openPage({ viewport: { width: 1280, height: 600 } });
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/warnings`);
+  const rows = page.locator('[data-warning-list] [data-warning]');
+  await rows.first().waitFor();
+  const frame = page.locator('#view .table-frame');
+  await frame.hover();
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 200);
+  await scrollSettled(page);
+  const was = await frame.evaluate((f) => f.scrollTop);
+  assert.ok(was > 1000, `scrolled (${was})`);
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#view h1:has-text("Settings")');
+  const held = fake.holdNext('GET', /\/warnings$/);
+  const back = Date.now();
+  await page.goBack();
+  await held.arrived;
+  await page.waitForSelector('html[data-restoring]', { state: 'attached' });
+  // Given up by about 3 s, the list still on its way.
+  try {
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-restoring'), null, {
+      timeout: Math.max(1, 3400 - (Date.now() - back)),
+    });
+  } catch (e) {
+    throw new Error(`still putting the list back ${Date.now() - back} ms after Back`, { cause: e });
+  }
+  assert.equal(await rows.count(), 0);
+  // The rows at about 4 s: drawn at the top, and left there.
+  await page.waitForTimeout(Math.max(0, 4000 - (Date.now() - back)));
+  held.release();
+  await rows.first().waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1000);
+  const top = await frame.evaluate((f) => f.scrollTop);
+  assert.ok(top < 50, `the list was put back to ${top} after the restore gave up (saved ${was})`);
   assert.deepEqual(errors, []);
 });
 
