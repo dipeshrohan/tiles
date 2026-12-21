@@ -6,6 +6,24 @@ wrong entry the same day and say so.
 
 ## 2026-12-21
 
+- **T8.03's furnace heater, judged on 4 stops** (the die-casting year holds 4 heater failures on
+  Line 2, 4 of 4 warned, no false alarms; the rule needs 5). Chosen: _add an earlier year_ of
+  Line 2's history (October 2024 to September 2025, the same rates, seed fixed before the run),
+  all three models judged on both years, the rule and targets unchanged, "the year decides"
+  reworded to "the history decides" (the lead's recommendation). Turned down: accept "not
+  judged" and bind two models; wait for a pilot's real data.
+- **T4.08: where documents get their embeddings.** Chosen: _inside Tiles' own server_ (a small
+  open-source model in the API; documents never leave the deployment; a new library and a
+  database add-on; the lead's recommendation). Turned down: an outside AI service (text leaves to a
+  third party, an API key); no embeddings, a synonyms list (the task stays partly done).
+- **The bundle's size limit** (200 kB gzipped, set by the lead's U3.07 work, never by the user;
+  0.03 kB left, which blocked T1.18, U1.06 and #587). The user first asked who set it and why;
+  then chose _raise the limit to 210 kB_. Turned down: load rarely used pages later (the lead's
+  recommendation); drop the limit.
+- **After U3.05** (merged in #591). Chosen: _form error placement_ (U2.07: the API's refusal of
+  a bad Teams webhook address shows only as a toast, not on its field; the lead's recommendation).
+  Turned down: audit log detail (T1.18); printing cut off (U6.05); the Ontology builder's selection
+  in the address (U1.06).
 - **The next half-done task** (U2.04 merged in #585). Chosen: _back button scroll_ (U3.05: on
   Signals, Back leaves the list at the top instead of where it was; the lead's recommendation).
   Turned down: form error placement (U2.07); audit log detail (T1.18); printing cut off (U6.05).
