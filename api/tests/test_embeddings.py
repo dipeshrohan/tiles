@@ -256,9 +256,10 @@ def test_a_chunk_the_model_fails_on_doesnt_hold_up_the_others(
     text(api, site, MANUAL, title="Housing manual")
     if by == "job":
         monkeypatch.setattr(embeddings, "get_settings", lambda: Settings(_env_file=None, database_url=database_url))
-        with pytest.raises(SystemExit, match=f"{len(bad)} chunks not embedded"):
-            embeddings.main()
-        assert "4 chunks embedded" in capsys.readouterr().out
+        embeddings.main()  # no failure of the job: an administrator couldn't clear its alert
+        out = capsys.readouterr().out
+        assert "4 chunks embedded" in out
+        assert f"{len(bad)} chunks not embedded" in out
     assert found(find(api, site, "tighten bolts"))[0] == (2, 3, "meaning")
     assert (1, 1, "words") in found(find(api, site, "poison"))
     with psycopg.connect(database_url) as conn:

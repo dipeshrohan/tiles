@@ -213,7 +213,8 @@ def drain(connect: Connect) -> None:
 @telemetry.job_main("tiles-embed-documents")
 def main() -> None:
     """tiles-embed-documents: embeds every document chunk still without a vector of this version's
-    model; the exit code is 1 when the model can't be used, or failed on some of them."""
+    model; the exit code is 1 when the model can't be used. Chunks it fails on are
+    counted and logged, no failure of the job: nobody could clear that alert."""
     settings = get_settings()
 
     def connect() -> AbstractContextManager[Conn]:
@@ -227,4 +228,4 @@ def main() -> None:
         sys.exit(str(e))
     print(f"{taken - len(failed)} chunks embedded")
     if failed:
-        sys.exit(f"{len(failed)} chunks not embedded: the model fails on them (the log names their documents)")
+        print(f"{len(failed)} chunks not embedded, found by their words only: the model fails on them (logged above)")
