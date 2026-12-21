@@ -305,6 +305,7 @@ export interface SignalInfo {
   id: string;
   tag: string;
   unit: string | null;
+  source_unit?: string | null; // the last unit its source stated (T2.11)
   sample_rate_hz: number | null;
   source: string; // edge:<agent>, import:<file> or manual
   description: string;
@@ -1721,6 +1722,13 @@ export function createApiClient(options: ApiOptions) {
           'POST',
           `/sites/${encodeURIComponent(siteId)}/imports/${encodeURIComponent(importId)}/samples`,
           { samples },
+        ),
+      // After the readings: a unit fills in a signal that has none, and never changes one (T2.11).
+      units: (siteId: string, importId: string, units: Record<string, string>) =>
+        request<{ received: number; filled: number; unknown: string[] }>(
+          'POST',
+          `/sites/${encodeURIComponent(siteId)}/imports/${encodeURIComponent(importId)}/units`,
+          { units },
         ),
       finish: (siteId: string, importId: string) =>
         request<ImportRun>(

@@ -30,7 +30,8 @@ globalThis.TILES_MESSAGES ??= { en: JSON.parse(readFileSync(new URL('../js/i18n/
 // `slowWritesMs` delays batch staging, to test answers that arrive late.
 // `roles` maps a user's email to their site role (engineer by default).
 // `slowAuthConfigMs` delays /auth/config, to test background re-renders.
-// `failImportFinish` makes finishing an import fail, as a dropped connection would.
+// `failImportFinish` makes finishing an import fail, as a dropped connection would, and
+// `failImportUnits` storing its units.
 // Like the API's ontology_io.plan: the ops that bring `head` to the file's graph (merge: no removals).
 function planImport(head, file, mode) {
   const list = (x) => (Array.isArray(x) ? x : Object.values(x ?? {}));
@@ -145,6 +146,7 @@ export function createFakeApi({
   slowAuthConfigMs = 0,
   timezone = 'UTC', // the site's (U6.02): its times are shown in it
   failImportFinish = false,
+  failImportUnits = false,
   copilot = false, // whether the copilot service is on (T4.01)
   copilotEnabled = true, // whether the site's admins turned it on (threat model G-A4)
   endSession = true, // whether the provider has a sign-out page (end_session_endpoint)
@@ -175,6 +177,7 @@ export function createFakeApi({
         id: randomUUID(),
         tag,
         unit: null,
+        source_unit: null,
         sample_rate_hz: null,
         source: 'manual',
         description: '',
@@ -865,7 +868,7 @@ export function createFakeApi({
           imports.unshift(run);
           return send(201, run);
         }
-        const m = url.pathname.slice(importsPath.length).match(/^\/([^/]+)\/(samples|finish)$/);
+        const m = url.pathname.slice(importsPath.length).match(/^\/([^/]+)\/(samples|units|finish)$/);
         const run = m && imports.find((r) => r.id === m[1]);
         if (!run) return send(404, { detail: 'No such import on this site' });
         if (run.finished_at) return send(409, { detail: 'This import is finished; start a new one' });
@@ -873,6 +876,23 @@ export function createFakeApi({
         if (m[2] === 'finish') {
           run.finished_at = new Date().toISOString();
           return send(200, run);
+        }
+        if (m[2] === 'units') {
+          // Like the API: a unit fills in a signal whose source never stated one, and changes none.
+          if (failImportUnits) return send(503, { detail: 'Tiles is busy' });
+          const units = Object.entries((await body(req)).units);
+          const unknown = units.map(([tag]) => tag).filter((tag) => !signals.some((x) => x.tag === tag));
+          let filled = 0;
+          for (const [tag, unit] of units) {
+            const sig = signals.find((x) => x.tag === tag);
+            if (!sig) continue;
+            if (!sig.unit && !sig.source_unit) {
+              sig.unit = unit;
+              filled++;
+            }
+            sig.source_unit = unit;
+          }
+          return send(200, { received: units.length, filled, unknown });
         }
         const batch = (await body(req)).samples;
         let stored = 0;
@@ -2948,6 +2968,8 @@ export function createFakeApi({
     },
     // The readings imports have stored, as "signal|at" -> value.
     samples,
+    // The catalogue, by tag.
+    signals,
     // Adds a signal to the catalogue (or changes one), as an agent or an engineer would.
     addSignal,
     // Sets what the next quality check finds for a tag (part of a report; the rest as for a good one).

@@ -110,6 +110,8 @@ With several `[[opcua]]` sections, choose one with `--connector <name>`.
 
 Numbers, booleans and text become readings, with the server's source timestamp and quality (good, uncertain or bad). Arrays and structures are skipped and counted.
 
+**Units.** Once a node is subscribed, the agent reads its `EngineeringUnits` property and passes on the unit's display name ([Units](#units)). Nodes without the property have no unit to pass on.
+
 ## Read an MQTT broker
 
 Each `[[mqtt]]` section is one broker, and each `[[mqtt.topics]]` says how to read one topic:
@@ -137,16 +139,20 @@ format = "json"
 signal = "press1.speed"
 value_path = "data.speed"                    # dotted key path; default "value"
 time_path = "data.ts"                        # optional: epoch milliseconds or ISO 8601 with a time zone
+unit_path = "data.unit"                      # optional: where the message states the value's unit
 
 [[mqtt.topics]]                              # Sparkplug B: many metrics per message
 topic = "spBv1.0/plant/+/edge-1/#"           # wildcards allowed here
 format = "sparkplug"
 metrics = { "Press1/Current" = "press1.current", "Press1/Running" = "press1.running" }
+# unit_property = "engUnit"                  # the metric property that holds its unit
 ```
 
 `value` and `json` topics carry one signal each, so they can't use wildcards. In Sparkplug topics, `+` must be a whole level and `#` the whole last level. Sparkplug metrics keep their own timestamps.
 
 Metrics sent by alias are matched to their names from the edge node's or device's BIRTH message. The aliases are forgotten on its DEATH, and also whenever the agent reconnects to the broker: a node may have restarted with new aliases in the meantime. Until the next BIRTH, metrics sent by alias are counted in the status, not guessed. Compressed payloads (DEFLATE or GZIP) are unpacked, up to 16 MiB. Scalar metrics are read: integers, floats, booleans, text and date-times. Datasets and templates are skipped. NCMD, DCMD and STATE messages carry no measurements and are ignored.
+
+**Units.** A `json` topic states its unit where `unit_path` points; a Sparkplug metric in the text property named by `unit_property`, usually sent with the BIRTH ([Units](#units)). The Sparkplug specification names no property for a unit: `engUnit` is what we have seen publishers use and is not confirmed by the specification, so check a BIRTH message of yours. A `value` topic has nowhere to state one.
 
 **Security.** `mqtt://` without TLS needs `allow_unsecured = true` as well, and never takes a password.
 
@@ -192,6 +198,7 @@ start = 0
 time = "at"
 signal_column = "tag"
 value_column = "value"
+# unit_column = "eu"                   # optional: the column with each reading's unit
 signals = { "TT-101" = "press1.temperature", "PT-7" = "press1.pressure" }
 ```
 
@@ -221,9 +228,30 @@ Then, on the Signals page, mark each such signal as a downtime (or scrap) event 
 
 **Values.** Numbers, booleans and text become readings; date-times become text. NULL is skipped. Values that can't be readings (such as binary data or infinite numbers) are skipped and counted. Rows whose `signal_column` value isn't in `signals` are counted as unmapped. Times stored without a time zone are taken to be in `timezone`.
 
+**Units.** A query with `signal_column` can name the column that holds each reading's unit (`unit_column`) ([Units](#units)). A query with one column per signal has nowhere to state one.
+
 **Security.** PostgreSQL and SQL Server connections use TLS, and the server's certificate must chain to a trusted CA and name the host. `tls = false` needs `allow_unsecured = true` as well. PostgreSQL trusts the system's CAs, or `ca_file` instead. The SQL Server driver trusts the system's CAs and checks `host` against the certificate's DNS names, so give the server's name, not its address. If the database's certificate comes from the plant's own CA, add that CA to the system's trusted certificates. In the container, mount a bundle of the public CAs plus the plant's (`cat /etc/ssl/certs/ca-certificates.crt plant-ca.pem > bundle.pem`) and set `SSL_CERT_FILE` to it; the connection to Tiles uses the same bundle.
 
 **Running.** The connector reports `ok`, `degraded` (some queries fail; the status says which and why) or `down` (it can't connect, or no query works). If the database goes away, the connector reconnects with a growing delay, up to a minute. `tiles-edge check` connects, runs each query once and checks its columns, without reading any rows.
+
+## Units
+
+Where a source states a signal's unit, the agent passes it on, as the source writes it:
+
+| Source | Where the unit comes from |
+| --- | --- |
+| OPC UA | The node's `EngineeringUnits` property |
+| MQTT, `json` | The field at `unit_path` |
+| MQTT, `sparkplug` | The metric's `unit_property` (default `engUnit`) |
+| MQTT, `value` | Nowhere: the payload is the value |
+| SQL, `signal_column` | The `unit_column` |
+| SQL, `columns` | Nowhere: a column has no unit |
+
+**Where a source states no unit, someone has to fill it in**, on the Signals page. The agent never works one out from a name.
+
+Tiles fills in a signal's unit the first time its source states one, and only when the signal has none. It never changes a unit that a person set or cleared: where the two differ, the data-quality check says so.
+
+Units go to `POST /agent/units` after the readings, once no readings wait, and again after each start. An older Tiles doesn't have that address: the agent logs it, tries again after an hour, and the readings go on as before. An older agent sends no units, and works with a newer Tiles as it did.
 
 ## Install
 

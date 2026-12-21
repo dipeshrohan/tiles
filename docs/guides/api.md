@@ -793,6 +793,14 @@ Stores a batch of readings from an edge agent (at most 10,000), skipping ones al
 
 **Body:** SamplesIn (see [openapi.json](openapi.json)).
 
+### `POST /agent/units`
+
+**Who:** edge agent. **Answers:** 200, 422.
+
+The units an edge agent's sources state for its tags (at most 1,000), as the sources write them. Fills in the unit of a signal that has none, and never changes one; tags the site doesn't have are listed.
+
+**Body:** UnitsIn (see [openapi.json](openapi.json)).
+
 ### `GET /sites/{site_id}/agents`
 
 **Who:** site member. **Answers:** 200, 422.
@@ -873,6 +881,19 @@ One batch of an import's readings (at most 10,000). All or nothing: one invalid 
 | `site_id` | path | uuid | yes |
 
 **Body:** SamplesIn (see [openapi.json](openapi.json)).
+
+### `POST /sites/{site_id}/imports/{import_id}/units`
+
+**Who:** engineer. **Answers:** 200, 422.
+
+The units an import's file states for its tags (at most 1,000), sent after their readings. Fills in the unit of a signal that has none, and never changes one; tags the site doesn't have are listed.
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `import_id` | path | uuid | yes |
+| `site_id` | path | uuid | yes |
+
+**Body:** UnitsIn (see [openapi.json](openapi.json)).
 
 ## insights
 

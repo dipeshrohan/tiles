@@ -5,8 +5,10 @@ import {
   inBatches,
   mappingFieldProblems,
   mappingProblems,
+  MAX_UNIT,
   readings,
   slugTag,
+  statedUnits,
   suggestMapping,
   summarize,
   type ImportMapping,
@@ -25,6 +27,7 @@ import { dateTime } from '../lib/format.ts';
 // until the mapping has been checked.
 
 const BATCH = 5000;
+const UNITS_BATCH = 1000;
 const PREVIEW_ROWS = 5;
 
 interface Loaded {
@@ -83,14 +86,16 @@ function mappingForm(l: Loaded): string {
     ? `<div class="row gap-3 wrap">
         <label class="field">${esc(t('imports.map.tagColumn'))}<select name="tagColumn">${options(l.header, m.long?.tagColumn ?? -1, [m.timeColumn])}</select></label>
         <label class="field">${esc(t('imports.map.valueColumn'))}<select name="valueColumn">${options(l.header, m.long?.valueColumn ?? -1, [m.timeColumn])}</select></label>
+        <label class="field">${esc(t('imports.map.unitColumn'))}<select name="unitColumn"><option value="">${esc(t('imports.map.noUnitColumn'))}</option>${options(l.header, m.long?.unitColumn ?? -1, [m.timeColumn])}</select></label>
       </div>
       <p class="small soft">${esc(t('imports.map.longHint'))}</p>`
-    : `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.map.import'))}</th><th>${esc(t('imports.map.column'))}</th><th>${esc(t('imports.map.signal'))}</th></tr></thead><tbody>${l.header
+    : `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.map.import'))}</th><th>${esc(t('imports.map.column'))}</th><th>${esc(t('imports.map.signal'))}</th><th>${esc(t('signals.edit.unit'))}</th></tr></thead><tbody>${l.header
         .map((h, i) =>
           i === m.timeColumn
             ? ''
             : `<tr><td><input type="checkbox" name="use-${i}" ${m.columns[i] ? 'checked' : ''} aria-label="${esc(t('imports.map.importColumn', { name: h }))}"></td><td>${esc(h)}</td>
-               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full"></td></tr>`,
+               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full"></td>
+               <td><input type="text" name="unit-${i}" value="${esc(m.units[i] ?? '')}" maxlength="${MAX_UNIT}" aria-label="${esc(t('imports.map.unitFor', { name: h }))}" class="w-7em"></td></tr>`,
         )
         .join('')}</tbody></table></div>`;
   return `<form id="import-mapping" class="stack gap-3">
@@ -109,6 +114,11 @@ function mappingForm(l: Loaded): string {
       </div>
       ${columns}
     </form>`;
+}
+
+function pickUnit(form: HTMLFormElement): number | null {
+  const v = field(form, 'unitColumn');
+  return v === '' ? null : Number(v);
 }
 
 export function readMapping(form: HTMLFormElement, header: string[], before: ImportMapping): ImportMapping {
@@ -130,15 +140,21 @@ export function readMapping(form: HTMLFormElement, header: string[], before: Imp
     return {
       ...base,
       columns: {},
+      units: {},
       long: {
         tagColumn: pick('tagColumn', before.long?.tagColumn ?? others[0] ?? -1),
         valueColumn: pick('valueColumn', before.long?.valueColumn ?? others[1] ?? -1),
+        unitColumn: form.elements.namedItem('unitColumn') ? pickUnit(form) : (before.long?.unitColumn ?? null),
       },
     };
   }
   const columns: Record<number, string> = {};
+  const units: Record<number, string> = {};
   header.forEach((h, i) => {
     if (i === timeColumn) return;
+    const unit = form.elements.namedItem(`unit-${i}`);
+    const stated = unit instanceof HTMLInputElement ? unit.value.trim() : before.units[i];
+    if (stated) units[i] = stated;
     const use = form.elements.namedItem(`use-${i}`);
     const tag = form.elements.namedItem(`tag-${i}`);
     // Switching from the long shape: suggest the numeric columns again.
@@ -148,7 +164,7 @@ export function readMapping(form: HTMLFormElement, header: string[], before: Imp
     }
     if (use.checked) columns[i] = tag instanceof HTMLInputElement ? tag.value.trim() : (slugTag(h) ?? '');
   });
-  return { ...base, columns, long: null };
+  return { ...base, columns, units, long: null };
 }
 
 export function describeStats(s: ImportStats): string {
@@ -190,10 +206,11 @@ function summaryBox(l: Loaded): string {
     : '';
   const signals = [...stats.signals]
     .slice(0, 12)
-    .map((tag) => `<span class="badge">${esc(tag)}</span>`)
+    .map((tag) => `<span class="badge">${esc([tag, stats.units.get(tag)].filter(Boolean).join(' · '))}</span>`)
     .join(' ');
+  const several = [...stats.units].filter(([, unit]) => unit === null).map(([tag]) => tag);
   return `<p data-import-summary>${esc(describeStats(stats))}</p>
-    ${signals ? `<p>${signals}${stats.signals.size > 12 ? ' …' : ''}</p>` : ''}${examples}`;
+    ${signals ? `<p>${signals}${stats.signals.size > 12 ? ' …' : ''}</p>` : ''}${several.length ? `<p class="small text-warn">${esc(t('imports.check.severalUnits', { count: several.length, names: several.slice(0, 5).join(', ') }))}</p>` : ''}${examples}`;
 }
 
 function preview(l: Loaded): string {
@@ -278,7 +295,8 @@ async function runImport(ctx: Context): Promise<void> {
   const site = ctx.ontology.site;
   const api = ctx.api;
   if (!l || !site || !api || running) return;
-  const total = summarize(l.rows, l.mapping).readings;
+  const planned = summarize(l.rows, l.mapping);
+  const total = planned.readings;
   let run: ImportRun;
   try {
     run = await api.imports.start(site.id, l.fileName);
@@ -303,6 +321,15 @@ async function runImport(ctx: Context): Promise<void> {
     const box = document.querySelector('[data-import-progress]');
     if (box) box.innerHTML = progress(state);
   }
+  // The units go after the readings, which is when Tiles has the signals. Without them the import still stands.
+  let noUnits: string | null = null;
+  const units = failure ? [] : Object.entries(statedUnits(planned));
+  try {
+    for (const part of inBatches(units.values(), UNITS_BATCH))
+      await api.imports.units(site.id, run.id, Object.fromEntries(part));
+  } catch (e) {
+    noUnits = e instanceof Error ? e.message : String(e);
+  }
   let unfinished: string | null = null;
   try {
     await api.imports.finish(site.id, run.id);
@@ -321,6 +348,7 @@ async function runImport(ctx: Context): Promise<void> {
       : unfinished
         ? `${t('imports.result.notFinished')} ${what}${open}`
         : `${t('imports.result.done')} ${what}`;
+  if (noUnits) lastResult += ` ${t('imports.result.noUnits', { why: noUnits })}`;
   ctx.toast(
     failure || unfinished
       ? t('imports.toast.error')

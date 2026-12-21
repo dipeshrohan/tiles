@@ -15,9 +15,10 @@ under the PLC the model has, with the tag's unit. The rest are not. Scenarios:
 The tags asked about are those the queue offers (`to_map`), so an event stream offered would count as wrong.
 `test_suggest_plants.py` fails when any plant is under 70% in any scenario.
 
-Two harder conditions are reported on request and not held to the bar (docs/audits/suggestions-2026-12.md):
-`--no-units` asks as Tiles stores a tag that arrives with its readings, its unit not known yet, and
-`--flat-names` writes each tag without a separator before its quantity (`ctc1_web_speed`).
+Units are compared letter for letter, stricter than the data-quality check, which knows other spellings.
+`--flat-names` writes each tag without separators (`ctc1_web_speed`) and is held to the bar too. `--no-units`
+asks as for tags whose source states no unit, before anyone has set it: that one is reported, not held to
+the bar, as a new node's unit can't be known from a name (docs/audits/suggestions-2026-12.md).
 """
 
 import argparse

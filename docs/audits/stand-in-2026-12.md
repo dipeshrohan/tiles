@@ -61,7 +61,7 @@ With the plants' own `tag` property on the nodes, every tag links (89, 76, 86 an
 
 Evidence: the script in [Running it again](#running-it-again), one run per plant; the numbers above are its output. The minimal reproductions are in the issues.
 
-Measured again after #568 fixed #543 and #544: [suggestions-2026-12.md](suggestions-2026-12.md).
+Measured again after #568 fixed #543 and #544, and after units came to arrive with the tags and flat names were read: [suggestions-2026-12.md](suggestions-2026-12.md), which also says what stays under 70% (a source that states no unit).
 
 ## T6.06: new-site onboarding
 

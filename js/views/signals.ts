@@ -239,7 +239,7 @@ function editRow(ctx: Context, s: SignalInfo): string {
   return `<tr class="edit-row"><td colspan="100">
       <form id="signal-form" data-signal="${esc(s.id)}" class="row gap-3 wrap items-end">
         <fieldset class="contents" ${saving === s.id ? 'disabled' : ''}>
-        ${labelled(t('signals.edit.unit'), input({ name: 'unit', value: s.unit ?? '', class: 'w-7em', attrs: { placeholder: t('signals.edit.unitPlaceholder'), maxlength: 40 } }))}
+        ${labelled(t('signals.edit.unit'), input({ name: 'unit', value: s.unit ?? '', class: 'w-7em', attrs: { placeholder: t('signals.edit.unitPlaceholder'), maxlength: 40 } }), s.source_unit && s.source_unit !== s.unit ? { hint: t('signals.edit.sourceUnit', { unit: s.source_unit }) } : {})}
         ${labelled(t('signals.edit.rate'), input({ name: 'rate', value: String(s.sample_rate_hz ?? ''), class: 'w-7em', attrs: { inputmode: 'decimal', 'data-api': 'sample_rate_hz' } }))}
         ${labelled(t('signals.edit.description'), input({ name: 'description', value: s.description, attrs: { maxlength: 1000 } }), { class: 'grow min-w-field' })}
         ${labelled(t('signals.edit.node'), select('node', nodeOptions, s.node_id ?? '', { attrs: { 'data-api': 'node_id' } }))}
