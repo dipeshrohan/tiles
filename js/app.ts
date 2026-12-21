@@ -98,7 +98,7 @@ import type { Graph, Repo, ShotHistory } from './lib/types.ts';
 import { rowTarget, shown } from './lib/split.ts';
 import { icon } from './lib/icons.ts';
 import { describeApiError } from './lib/errors.ts';
-import { afterRender, clearErrors, setFieldError, showApiErrors, showErrors } from './lib/forms.ts';
+import { afterRender, checkOnSubmit, setFieldError, showApiErrors, showErrors } from './lib/forms.ts';
 import { keepWaiting, saveWaiting, takeSaved } from './lib/undo.ts';
 import { createTracker, keepLeft, newSession, takeLeft, ux, type UxEvent } from './lib/analytics.ts';
 import { breadcrumbs, button, clockTime, loadingState, resetIds } from './lib/ui.ts';
@@ -450,7 +450,7 @@ function makeApi(): ApiClient | null {
             : `api.${e.status || 'unreachable'}`,
       );
       // Fields the API refused, shown on the form that sent them (which takes the focus): no toast.
-      if (e.status === 422 && showApiErrors(e.fields)) return;
+      if (showApiErrors(e.fields)) return;
       const d = describeApiError(e);
       const action =
         // Only where there is somewhere to go back to.
@@ -1720,7 +1720,7 @@ async function openFeedback(): Promise<void> {
             if (note) form.querySelector('.moods > div')?.after(note);
             return;
           }
-          clearErrors(form);
+          if (!checkOnSubmit(form)) return; // notes it as sent, for the API's errors
           const named = form.querySelector<HTMLInputElement>('input[name="named"]')?.checked ?? false;
           const button = need<HTMLButtonElement>(form, 'button[type="submit"]');
           sending = true;

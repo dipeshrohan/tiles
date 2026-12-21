@@ -43,7 +43,7 @@ def test_engineers_enter_and_remove_planned_stops(api: TestClient, site: str) ->
 
 def test_viewers_read_only_and_a_stop_must_end_after_it_starts(api: TestClient, site: str) -> None:  # noqa: F811
     backwards = add(api, site, 422, starts_at="2026-05-01T08:00:00Z", ends_at="2026-05-01T06:00:00Z")
-    assert backwards["code"] == "planned.order"
+    assert (backwards["code"], backwards["field"]) == ("planned.order", "ends_at")
     add(api, site, 403, who=VIEWER, starts_at="2026-05-01T06:00:00Z", ends_at="2026-05-01T08:00:00Z")
     assert api.put(f"/sites/{site}/planned-codes", json={"codes": ["PM"]}, headers=VIEWER).status_code == 403
     assert add(api, site, 422, starts_at="2026-05-01T06:00:00", ends_at="2026-05-01T08:00:00")["detail"]  # no zone

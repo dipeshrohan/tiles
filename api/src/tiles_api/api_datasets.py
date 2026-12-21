@@ -165,6 +165,7 @@ def create_dataset(ctx: Editor, body: DatasetIn) -> dict[str, Any]:
             "dataset.name_taken",
             f"A batch table is already called {body.name}. Choose another name.",
             name=body.name,
+            field="name",
         )
     ctx.audit("dataset.create", "dataset", str(row["id"]), after={"name": body.name, "columns": len(body.columns)})
     return find_dataset(ctx, row["id"])
@@ -349,6 +350,7 @@ def run(ctx: SiteContext, d: dict[str, Any], body: CorrelateIn, min_effect: floa
             "dataset.ng_values_missing",
             f"Say which values of {body.outcome} mean a failed batch (ng_values)",
             column=body.outcome,
+            field="ng_values",
         )
     ng_values = body.ng_values if body.ng_values is not None else [True]
     variables = body.variables or [
@@ -359,6 +361,7 @@ def run(ctx: SiteContext, d: dict[str, Any], body: CorrelateIn, min_effect: floa
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "dataset.no_number_columns",
             "This dataset has no number columns to compare",
+            field="variables",
         )
     if not_numbers := [v for v in variables if kinds[v] != "number"]:
         raise Problem(
@@ -366,6 +369,7 @@ def run(ctx: SiteContext, d: dict[str, Any], body: CorrelateIn, min_effect: floa
             "dataset.not_number_column",
             f"{not_numbers[0]} is not a number column",
             column=not_numbers[0],
+            field="variables",
         )
     work = d["row_count"] * len(variables)
     if work > MAX_WORK:
@@ -375,6 +379,7 @@ def run(ctx: SiteContext, d: dict[str, Any], body: CorrelateIn, min_effect: floa
             f"{d['row_count']} rows x {len(variables)} variables is too much at once: choose fewer variables",
             rows=d["row_count"],
             variables=len(variables),
+            field="variables",
         )
     # The splits a pooled run may try: each is another run over the same rows, so within MAX_WORK.
     room = MAX_WORK // work - 1 if work else MAX_HINTS
@@ -397,6 +402,7 @@ def run(ctx: SiteContext, d: dict[str, Any], body: CorrelateIn, min_effect: floa
             f"{body.split} has more than {MAX_SEGMENTS} values to split by",
             column=body.split,
             max=MAX_SEGMENTS,
+            field="split",
         )
 
     def is_ng(value: Any) -> bool:

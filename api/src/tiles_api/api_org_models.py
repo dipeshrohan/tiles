@@ -229,6 +229,7 @@ def _insert(caller: OrgCaller, spec: ModelSpec, columns: dict[str, Any]) -> dict
             f"{spec.key} {spec.version} is registered already: a version never changes, so give a new one",
             key=spec.key,
             version=spec.version,
+            field="version",
         ) from None
 
 

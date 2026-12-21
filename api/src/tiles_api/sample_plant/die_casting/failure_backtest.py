@@ -17,8 +17,13 @@ are current and each model's verdict (docs/failure-modes.md).
 
 The verdict follows the few-events rule (T13.01, backtest.verdict): the stops are pooled across the
 pilot cells, like machines (die casters, kind `die-caster` in the plant model, on one failure mode's
-code), and a period with fewer than 5 of them is "not judged". The model's verdict is the year's; a
-held-out half with 5 stops or more that misses makes it miss, and one with fewer is shown, not judged.
+code), and a period with fewer than 5 of them is "not judged".
+
+The history goes back one more year for these backtests only (T8.03, the user, 2026-12-21): Line 2
+from October 2024, simulated at the same rates from its own seed (`plant.EARLIER`), its stops as the
+MES would export them in backtests/earlier-stops.csv. The model's verdict is on both years' stops; a
+held-out period (April to September, or the earlier year) with 5 stops or more that misses makes it
+miss, and one with fewer is shown, not judged. No other file or loaded site has the earlier year.
 """
 
 from array import array
@@ -33,13 +38,14 @@ from tiles_api.sample_plant import failure_backtest as fb
 from tiles_api.sample_plant.die_casting import calendar as cal
 from tiles_api.sample_plant.die_casting import generate
 from tiles_api.sample_plant.die_casting import simulate as sim
-from tiles_api.sample_plant.die_casting.plant import PILOT, ZONE, Cell
+from tiles_api.sample_plant.die_casting.plant import EARLIER, PILOT, YEAR, ZONE, Cell, Period
 from tiles_api.sample_plant.failure_backtest import (
     HORIZON,
     LIMIT,
     RELATIVE,
     RESULT,
     WINDOW_S,
+    Earlier,
     Machine,
     Plan,
     Pooled,
@@ -61,7 +67,7 @@ from tiles_api.sample_plant.failure_backtest import (
 SPLIT = datetime(2026, 4, 1, tzinfo=ZONE)  # chosen on what came before, judged on what came after
 # The MES's older names for a code (README: Known gaps): hydraulic faults were HYD until December.
 OLD_CODES = {"DT-HYD": ("HYD",)}
-SITE = Site(ZONE, SPLIT, "October to March", "April to September", OLD_CODES)
+SITE = Site(ZONE, SPLIT, "October to March", "April to September", OLD_CODES, earlier="October 2024 to September 2025")
 
 
 def machine(c: Cell) -> Machine:
@@ -125,10 +131,24 @@ def tags_for(plan: Plan, cell: Cell) -> list[str]:
 
 def readings(wanted: set[str], cells: Sequence[Cell] = PILOT) -> Readings:
     """The cells' readings of `wanted` tags for the year, as the historian holds them."""
-    shifts = cal.shifts()
+    return simulated(wanted, cells, YEAR)[0]
+
+
+def earlier(wanted: set[str]) -> Earlier:
+    """The pilot cells' year before, its stops as the MES exports them (its random errors drawn at
+    the same rates; the year's dated gaps, such as the historian's outage, are the year's)."""
+    source, stops = simulated(wanted, PILOT, EARLIER)
+    rows = generate.mes_export(cal.shifts(EARLIER), stops, EARLIER.seed)
+    return Earlier(source, [dict(zip(generate.STOP_COLUMNS, map(str, r), strict=True)) for r in rows])
+
+
+def simulated(wanted: set[str], cells: Sequence[Cell], period: Period) -> tuple[Readings, list[sim.Stop]]:
+    """The cells run through a period: their readings of `wanted` tags, and every stop."""
+    shifts = cal.shifts(period)
     working = sim.Working(cal.working_intervals(shifts))
-    site = sim.site_series(working, shifts)
-    mf = sim.melting_stops(working)
+    site = sim.site_series(working, shifts, period)
+    mf = sim.melting_stops(working, period)
+    stops: list[sim.Stop] = []
     out: Readings = {t: (array("d"), array("d")) for t in wanted}
 
     def reading(tag: str, t: float, value: float | str) -> None:
@@ -140,16 +160,17 @@ def readings(wanted: set[str], cells: Sequence[Cell] = PILOT) -> Readings:
             out[tag][1].append(v)
 
     for c in cells:
-        sim.CellSim(c, working, shifts, site, mf, reading, lambda *a: None, None, None).run()
-    return out
+        cell = sim.CellSim(c, working, shifts, site, mf, reading, lambda *a: None, None, None, period)
+        stops += cell.run().stops
+    return out, stops
 
 
-def run(plan: Plan, source: Readings, data: Path) -> Result:
-    return fb.run(plan, source, data)
+def run(plan: Plan, source: Readings, data: Path, before: Earlier | None = None) -> Result:
+    return fb.run(plan, source, data, before)
 
 
 def all_results(data: Path) -> list[Result]:
-    return fb.all_results(PLANS, readings, data)
+    return fb.all_results(PLANS, readings, data, earlier)
 
 
 __all__ = [

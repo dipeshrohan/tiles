@@ -180,6 +180,7 @@ def test_requests_are_checked(api: TestClient, site: str) -> None:  # noqa: F811
     assert res.status_code == 403
     bad = make(api, site, "x", "spc-limits", signal=signal, sigmas=12)
     assert (bad.status_code, bad.json()["detail"]) == (422, "sigmas: Limits at (sigma) must be from 1 to 6")
+    assert bad.json()["field"] == "config.sigmas"
     assert make(api, site, "x", "no-such-template", signal=signal).status_code == 422
     # Another site's signal, or none at all.
     assert make(api, site, "x", "spc-limits", signal="00000000-0000-4000-8000-000000000000").status_code == 404
