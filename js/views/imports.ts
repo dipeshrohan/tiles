@@ -94,7 +94,7 @@ function mappingForm(l: Loaded): string {
           i === m.timeColumn
             ? ''
             : `<tr><td><input type="checkbox" name="use-${i}" ${m.columns[i] ? 'checked' : ''} aria-label="${esc(t('imports.map.importColumn', { name: h }))}"></td><td>${esc(h)}</td>
-               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full"></td>
+               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full min-w-field"></td>
                <td><input type="text" name="unit-${i}" value="${esc(m.units[i] ?? '')}" maxlength="${MAX_UNIT}" aria-label="${esc(t('imports.map.unitFor', { name: h }))}" class="w-7em"></td></tr>`,
         )
         .join('')}</tbody></table></div>`;

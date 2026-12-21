@@ -3,8 +3,8 @@
 An edge agent passes on the unit its plant system states for a tag, and a file import the one in its unit
 column or header. They come after the readings, on their own endpoints, as the source writes them: an older
 Tiles answers 404 and its agents' readings still go in. `signals.source_unit` keeps what the source said
-last; `unit` stays the site's own. A source fills it in once, while it is empty, and never changes it: where
-the two differ, the data-quality check says so.
+last; `unit` stays the site's own. A source fills it in once, while it is empty and no person has set or
+cleared it (`unit_by_person`), and never changes it: where the two differ, the data-quality check says so.
 """
 
 import uuid
@@ -41,7 +41,7 @@ def take_units(conn: Any, site_id: uuid.UUID, units: dict[str, str]) -> tuple[di
     a person set or cleared stays as they left it. Returns the units filled in, and the tags the site
     doesn't have. A model's derived signals have their model's unit, so what a source says of one is ignored."""
     rows = conn.execute(
-        "SELECT id, tag, unit, source, source_unit FROM signals WHERE site_id = %s AND tag = ANY(%s)"
+        "SELECT id, tag, unit, source, source_unit, unit_by_person FROM signals WHERE site_id = %s AND tag = ANY(%s)"
         " ORDER BY tag FOR UPDATE",
         [site_id, list(units)],
     ).fetchall()
@@ -51,8 +51,8 @@ def take_units(conn: Any, site_id: uuid.UUID, units: dict[str, str]) -> tuple[di
         unit = units[r["tag"]]
         if r["source"].startswith("model:") or r["source_unit"] == unit:
             continue
-        # Said for the first time: a unit empty after that is one someone cleared.
-        if r["unit"] is None and r["source_unit"] is None:
+        # Empty, and not because a person cleared it.
+        if r["unit"] is None and not r["unit_by_person"]:
             filled[r["tag"]] = unit
         changed.append((r["id"], unit, r["tag"] in filled))
     if changed:

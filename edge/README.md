@@ -249,7 +249,7 @@ Where a source states a signal's unit, the agent passes it on, as the source wri
 
 **Where a source states no unit, someone has to fill it in**, on the Signals page. The agent never works one out from a name.
 
-Tiles fills in a signal's unit the first time its source states one, and only when the signal has none. It never changes a unit that a person set or cleared: where the two differ, the data-quality check says so.
+Tiles fills in a signal's unit when the signal has none. It never changes a unit that a person set, nor fills in one that a person cleared: where the two differ, the data-quality check says so.
 
 Units go to `POST /agent/units` after the readings, once no readings wait, and again after each start. An older Tiles doesn't have that address: the agent logs it, tries again after an hour, and the readings go on as before. An older agent sends no units, and works with a newer Tiles as it did.
 

@@ -159,10 +159,14 @@ def _value(datatype: int, f: dict[int, int | bytes]) -> float | int | bool | str
 
 
 def _properties(data: bytes) -> dict[str, str]:
-    """A PropertySet's text properties: its keys and values go in step."""
-    fields = _fields(data)
+    """A PropertySet's text properties: its keys and values go in step. One that can't be read has none:
+    a unit is an extra, and the metric's value and the rest of the payload count without it."""
+    try:
+        fields = _fields(data)
+        values = [dict((n, v) for n, _, v in _fields(raw)) for m, _, raw in fields if m == 2 and isinstance(raw, bytes)]
+    except SparkplugError:
+        return {}
     keys = [v.decode("utf-8", errors="replace") for n, _, v in fields if n == 1 and isinstance(v, bytes)]
-    values = [dict((n, v) for n, _, v in _fields(raw)) for m, _, raw in fields if m == 2 and isinstance(raw, bytes)]
     out: dict[str, str] = {}
     for key, value in zip(keys, values, strict=False):
         text = value.get(8)

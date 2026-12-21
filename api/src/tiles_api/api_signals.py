@@ -242,6 +242,8 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
     if not changes:
         return before
     assignments = sql.SQL(", ").join(sql.SQL("{} = %s").format(sql.Identifier(k)) for k in changes)
+    if "unit" in changes:  # from now on no source fills it in, even when it was cleared (api_units.py)
+        assignments += sql.SQL(", unit_by_person = true")
     try:
         with ctx.conn.transaction():  # a savepoint, so a clash doesn't abort the request's transaction
             ctx.conn.execute(

@@ -3,6 +3,7 @@ changes one a person set; and comparing units ignores their spelling, never thei
 
 from typing import Any
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from test_agents import ADMIN, ENG, VIEWER, agent_auth, api, register, site  # noqa: F401 - api and site are fixtures
@@ -12,6 +13,8 @@ from test_quality import patch
 from test_samples import T0, post, reading
 from test_signals import by_tag
 
+from tiles_api.db import downgrade, upgrade
+from tiles_api.settings import Settings
 from tiles_api.units import SPELLINGS, same_unit
 
 
@@ -62,6 +65,10 @@ def test_one_unit_spelled_two_ways_is_the_same(a: str, b: str) -> None:
         ("rpm", "1/s"),
         ("h", "min"),
         ("µm", "mm"),
+        ("mM", "MM"),
+        ("mM", "mm"),
+        ("ns", "Ns"),
+        ("ns", "nS"),
     ],
 )
 def test_units_of_different_size_are_never_the_same(a: str, b: str) -> None:
@@ -114,6 +121,51 @@ def test_a_unit_a_person_set_or_cleared_stays(api: TestClient, site: str) -> Non
     assert send(api, token, {"press1.pressure": "mbar"}).json()["filled"] == 0
     assert send(api, token, {"press1.pressure": "kPa"}).json()["filled"] == 0
     assert by_tag(api, site, "press1.pressure")["unit"] is None
+
+
+def test_a_unit_a_person_cleared_before_any_source_spoke_stays_empty(api: TestClient, site: str) -> None:  # noqa: F811
+    token = register(api, site)["token"]
+    post(api, token, [reading("press1.pressure", T0, 1.0), reading("press1.temp", T0, 2.0)])
+    patch(api, site, "press1.pressure", {"unit": "bar"})
+    patch(api, site, "press1.pressure", {"unit": None})
+    patch(api, site, "press1.temp", {"description": "the die's"})  # an edit of something else isn't one of the unit
+    assert send(api, token, {"press1.pressure": "mbar", "press1.temp": "°C"}).json()["filled"] == 1
+    pressure = by_tag(api, site, "press1.pressure")
+    assert (pressure["unit"], pressure["source_unit"]) == (None, "mbar")
+    assert by_tag(api, site, "press1.temp")["unit"] == "°C"
+    # An import is no different.
+    imp = start(api, site)
+    units = {"units": {"press1.pressure": "kPa"}}
+    assert api.post(f"/sites/{site}/imports/{imp['id']}/units", json=units, headers=ENG).json()["filled"] == 0
+    assert by_tag(api, site, "press1.pressure")["unit"] is None
+
+
+def test_a_unit_cleared_before_the_upgrade_stays_empty(api: TestClient, site: str, database_url: str) -> None:  # noqa: F811
+    token = register(api, site)["token"]
+    post(api, token, [reading("press1.pressure", T0, 1.0), reading("press1.temp", T0, 2.0)])
+    patch(api, site, "press1.pressure", {"unit": "bar"})
+    patch(api, site, "press1.pressure", {"unit": None})
+    patch(api, site, "press1.temp", {"description": "the die's"})
+    settings = Settings(database_url=database_url)
+    downgrade(settings, "0048")
+    upgrade(settings)
+    assert send(api, token, {"press1.pressure": "mbar", "press1.temp": "°C"}).json()["filled"] == 1
+    assert by_tag(api, site, "press1.pressure")["unit"] is None
+
+
+def test_what_a_source_says_of_a_models_derived_signal_is_ignored(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+) -> None:
+    token = register(api, site)["token"]
+    post(api, token, [reading("press1.wear", T0, 1.0)])
+    with psycopg.connect(database_url) as conn:
+        conn.execute("UPDATE signals SET source = 'model:die-wear@1.0.0' WHERE tag = 'press1.wear'")
+    # Known, so not listed as unknown; but its unit is its model's to give, and this one gives none.
+    assert send(api, token, {"press1.wear": "mm"}).json() == {"received": 1, "filled": 0, "unknown": []}
+    wear = by_tag(api, site, "press1.wear")
+    assert (wear["unit"], wear["source_unit"]) == (None, None)
 
 
 def test_an_agent_reaches_its_own_sites_tags_only(

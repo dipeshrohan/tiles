@@ -3465,6 +3465,43 @@ test("an import takes the file's units, and never changes one a person set", asy
   assert.deepEqual(errors, []);
 });
 
+test("on a phone the import mapping's signal names can be read and edited", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  const csv = 'time,Presse 1 Temperatur [°C],Druck (bar)\n2026-10-01T08:00:00Z,21.5,3\n';
+  for (const lang of ['en', 'de'])
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}&lang=${lang}#/import`);
+      await page.setInputFiles('[data-import-file]', {
+        name: 'x.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(csv),
+      });
+      const where = `${lang}, ${width} px`;
+      for (const [name, least] of [
+        ['tag-1', 200],
+        ['tag-2', 200],
+        ['unit-1', 80],
+      ]) {
+        const field = page.locator(`[name=${name}]`);
+        const box = await field.boundingBox();
+        assert.ok(box.width >= least, `${name} is ${box.width} px wide (${where})`);
+        // Typed in, the whole field is on the screen, not only as wide as asked.
+        await field.focus();
+        await field.scrollIntoViewIfNeeded();
+        const at = await field.boundingBox();
+        assert.ok(at.x >= 0 && at.x + at.width <= width, `${name} is cut off (${where})`);
+      }
+      const page_ = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(page_ <= 0, `the page scrolls ${page_} px sideways (${where})`);
+    }
+  assert.deepEqual(errors, []);
+});
+
 test("an import whose units can't be stored keeps its readings and says so", async (t) => {
   const fake = createFakeApi({ failImportUnits: true });
   const apiUrl = await fake.listen();

@@ -907,7 +907,7 @@ export function createFakeApi({
           return send(200, run);
         }
         if (m[2] === 'units') {
-          // Like the API: a unit fills in a signal whose source never stated one, and changes none.
+          // Like the API: a unit fills in a signal that has none and that no person cleared, and changes none.
           if (failImportUnits) return send(503, { detail: 'Tiles is busy' });
           const units = Object.entries((await body(req)).units);
           const unknown = units.map(([tag]) => tag).filter((tag) => !signals.some((x) => x.tag === tag));
@@ -915,7 +915,7 @@ export function createFakeApi({
           for (const [tag, unit] of units) {
             const sig = signals.find((x) => x.tag === tag);
             if (!sig) continue;
-            if (!sig.unit && !sig.source_unit) {
+            if (!sig.unit && !sig.unit_by_person) {
               sig.unit = unit;
               filled++;
             }
@@ -1125,7 +1125,7 @@ export function createFakeApi({
             );
         }
         if ('description' in change && change.description === null) change.description = '';
-        Object.assign(sig, change);
+        Object.assign(sig, change, 'unit' in change ? { unit_by_person: true } : {});
         return send(200, signalView(sig));
       }
       if (url.pathname === `/sites/${site.id}/audit`)

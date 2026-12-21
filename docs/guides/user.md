@@ -402,7 +402,7 @@ The file is read in your browser. Readings Tiles already has (same signal and ti
 6. Read the summary: how many readings, for which signals, over what time range, and any rows skipped (with example lines).
 7. Click **Import**. A progress bar shows readings sent and how many were new. Click **Stop** to stop early; what was sent is kept.
 
-Tiles stores a unit as the file writes it, and only for a signal that has none and whose source never stated one. It never changes a unit a person set. Where the file states no unit, someone has to fill it in: here before importing, or later on the Signals page.
+Tiles stores a unit as the file writes it, and only for a signal that has none. It never changes a unit a person set, nor fills in one a person cleared. Where the file states no unit, someone has to fill it in: here before importing, or later on the Signals page.
 
 **Past imports** lists each import with its file, who ran it, when, readings sent, new readings and status.
 

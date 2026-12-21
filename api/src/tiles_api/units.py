@@ -30,8 +30,8 @@ SPELLINGS = (
     ("kg", "kgs"),
 )
 KEYS = {s: names[0] for names in SPELLINGS for s in names}
-# Case usually means nothing (Bar, BAR), except where it makes another unit: Nm and nm, mS and ms, Pa and pA…
-CASED = {"nm", "ms", "pa", "s", "g", "k", "t"}
+# Case usually means nothing (Bar, BAR), except where it makes another unit: Nm and nm, mS and ms, mM and mm…
+CASED = {"nm", "ms", "ns", "mm", "pa", "s", "g", "k", "t"}
 # …and in the prefix: m is a thousandth, M a million.
 MILLI_OR_MEGA = re.compile(r"m(w|pa|n|v|a|j|hz|bar|g|s|l|ω|ohm)")
 
