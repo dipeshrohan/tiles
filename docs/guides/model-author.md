@@ -464,10 +464,12 @@ verdict against a target:
 - **Below 5, "not judged".** The numbers are still shown, the recall with its count and interval, but
   the verdict is "not judged", whether they meet the target or not: 4 of 4 warned of is not a pass,
   and 0 of 2 is not a miss.
-- **The year decides, unless a judged held-out half misses** (the user's decision, 2026-12-11). A
-  model's verdict is its year's, on the stops pooled over the whole year. A held-out half (the
-  months the setting was not chosen on) with fewer than 5 stops is shown as not judged and doesn't
-  change it; one with 5 or more that misses makes the model miss. `tiles-sample-plant backtest`
+- **The history decides, unless a judged held-out period misses** (the user's decisions, 2026-12-11
+  and 2026-12-21). A model's verdict is on the stops pooled over the whole history: one year, or on
+  the die-casting plant both years (its backtests have
+  [an earlier year](../failure-modes.md#the-earlier-year)). A held-out period (months the setting was
+  not chosen on: the year's second half, or the earlier year) with fewer than 5 stops is shown as not
+  judged and doesn't change it; one with 5 or more that misses makes the model miss. `tiles-sample-plant backtest`
   exits with 1 only on a miss.
 - **Only a model that beats its target goes live** (the user's decision, 2026-12-11: "unbind until
   judged"). `failure_backtest.bindings` writes to `bindings.json` only the models whose verdict is
