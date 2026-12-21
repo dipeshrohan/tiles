@@ -6,6 +6,10 @@ wrong entry the same day and say so.
 
 ## 2026-12-21
 
+- **T4.08: where documents get their embeddings.** Chosen: _inside Tiles' own server_ (a small
+  open-source model in the API; documents never leave the deployment; a new library and a
+  database add-on; the lead's recommendation). Turned down: an outside AI service (text leaves to a
+  third party, an API key); no embeddings, a synonyms list (the task stays partly done).
 - **The bundle's size limit** (200 kB gzipped, set by the lead's U3.07 work, never by the user;
   0.03 kB left, which blocked T1.18, U1.06 and #587). The user first asked who set it and why;
   then chose _raise the limit to 210 kB_. Turned down: load rarely used pages later (the lead's
