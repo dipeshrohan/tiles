@@ -14,56 +14,56 @@
     {
       "from": "2025-11-01T00:00:00+01:00",
       "to": "2026-02-01T00:00:00+01:00",
-      "warnings": 4,
-      "warnings_last_days": 2,
+      "warnings": 11,
+      "warnings_last_days": 9,
       "unplanned_stops": 812,
-      "model_stops": 3,
-      "warned_first": 2
+      "model_stops": 4,
+      "warned_first": 3
     },
     {
       "from": "2025-12-01T00:00:00+01:00",
       "to": "2026-03-01T00:00:00+01:00",
-      "warnings": 4,
-      "warnings_last_days": 0,
+      "warnings": 14,
+      "warnings_last_days": 3,
       "unplanned_stops": 814,
-      "model_stops": 3,
-      "warned_first": 2
+      "model_stops": 4,
+      "warned_first": 3
     },
     {
       "from": "2026-01-01T00:00:00+01:00",
       "to": "2026-04-01T00:00:00+02:00",
-      "warnings": 4,
-      "warnings_last_days": 2,
+      "warnings": 12,
+      "warnings_last_days": 6,
       "unplanned_stops": 938,
-      "model_stops": 3,
-      "warned_first": 3
+      "model_stops": 6,
+      "warned_first": 6
     },
     {
       "from": "2026-02-01T00:00:00+01:00",
       "to": "2026-05-01T00:00:00+02:00",
-      "warnings": 3,
-      "warnings_last_days": 1,
+      "warnings": 12,
+      "warnings_last_days": 3,
       "unplanned_stops": 964,
-      "model_stops": 4,
-      "warned_first": 4
+      "model_stops": 7,
+      "warned_first": 7
     },
     {
       "from": "2026-03-01T00:00:00+01:00",
       "to": "2026-06-01T00:00:00+02:00",
-      "warnings": 6,
+      "warnings": 8,
       "warnings_last_days": 3,
       "unplanned_stops": 942,
-      "model_stops": 8,
-      "warned_first": 8
+      "model_stops": 9,
+      "warned_first": 9
     },
     {
       "from": "2026-04-01T00:00:00+02:00",
       "to": "2026-07-01T00:00:00+02:00",
-      "warnings": 6,
+      "warnings": 8,
       "warnings_last_days": 2,
       "unplanned_stops": 962,
-      "model_stops": 5,
-      "warned_first": 5
+      "model_stops": 6,
+      "warned_first": 6
     },
     {
       "from": "2026-05-01T00:00:00+02:00",

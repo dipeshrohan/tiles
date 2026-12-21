@@ -24,7 +24,7 @@ from tiles_api.models.plunger import PlungerFriction
 from tiles_api.sample_plant import common
 from tiles_api.sample_plant import failure_backtest as fb
 from tiles_api.sample_plant.die_casting import documents, failure_backtest, generate, process_fit, questions, simulate
-from tiles_api.sample_plant.die_casting.plant import PILOT, ZONE
+from tiles_api.sample_plant.die_casting.plant import EARLIER, END, PILOT, SEED, START, YEAR, ZONE
 from tiles_api.sample_plant.load import Loader, historian_readings
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "sample-plants" / "die-casting"
@@ -66,35 +66,64 @@ def test_the_lessons_learned_state_only_what_the_files_show(built: tuple[Path, g
 
 
 def test_the_failure_mode_models_verdicts_follow_the_few_events_rule_and_their_reports_are_current() -> None:
-    # T8.02 to T8.04: each model's backtest on the year, as `tiles-sample-plant backtest die-casting`
-    # writes it to backtests/. T13.01: a verdict needs 5 stops pooled over the pilot cells. The
-    # accumulator (11 stops, 7 held out) beats its target on the year and on the half it wasn't
-    # tuned on; the die cooling (6) beats it on the year, its 2 held-out stops not judged; the
-    # furnace's 4 stops are too few, so it is not judged, though its numbers meet the target.
+    # T8.02 to T8.04: each model's backtest, as `tiles-sample-plant backtest die-casting` writes it to
+    # backtests/. T13.01: a verdict needs 5 stops pooled over the pilot cells. T8.03 (the user,
+    # 2026-12-21): the history decides, the year and the year before (stops of each below); the
+    # furnace's 4 stops in the year are too few on their own, its 7 in both years are judged.
     results = {r.plan.key: r for r in failure_backtest.all_results(DATA)}
-    target = {k: r.plan.target for k, r in results.items()}
-    got = {k: (r.verdict, r.year.events, r.held_out.events, r.held_out.verdict(target[k])) for k, r in results.items()}
+    got = {}
+    for k, r in results.items():
+        assert r.earlier is not None
+        periods = (r.held_out, r.year, r.earlier, r.history)
+        got[k] = (r.verdict, [(p.events, p.verdict(r.plan.target)) for p in periods])
     assert got == {
-        "accumulator-charge": ("beats", 11, 7, "beats"),
-        "die-cooling": ("beats", 6, 2, "not judged"),
-        "furnace-heater": ("not judged", 4, 1, "not judged"),
+        "accumulator-charge": ("beats", [(7, "beats"), (11, "beats"), (7, "beats"), (18, "beats")]),
+        "die-cooling": ("beats", [(2, "not judged"), (6, "beats"), (10, "beats"), (16, "beats")]),
+        "furnace-heater": ("beats", [(1, "not judged"), (4, "not judged"), (3, "not judged"), (7, "beats")]),
     }, {k: failure_backtest.report(r) for k, r in results.items()}
-    assert all(r.year.meets(r.plan.target) and r.held_out.meets(r.plan.target) for r in results.values())
+    # The settings are the ones October 2025 to March 2026 chose before the earlier year existed.
+    chosen = {k: (r.chosen.window, r.chosen.k, r.chosen.persist, r.chosen.cooldown) for k, r in results.items()}
+    assert chosen == {
+        "accumulator-charge": (120, 3.0, 3, 0),
+        "die-cooling": (120, 1.0, 4, 0),
+        "furnace-heater": (240, 3.0, 2, 0),
+    }
     made = failure_backtest.files(list(results.values()))
     # The demo's window of readings (sample_plant/demo.py), measured on the same replays.
     made["windows.json"] = fb.window_file(list(results.values()), DATA)
     stale = [n for n, text in made.items() if (DATA / "backtests" / n).read_text() != text]
     assert stale == [], "run `uv run tiles-sample-plant backtest die-casting` and commit data/sample-plants/die-casting"
+    assert set(made) == {p.name for p in (DATA / "backtests").iterdir()}
+
+
+def test_the_earlier_year_is_the_seed_fixed_before_it_ran_at_the_years_own_rates() -> None:
+    # T8.03: the rules in docs/failure-modes.md, "The earlier year". Neither the seed nor a rate may
+    # be changed to move a verdict: both years run on the same MODES.
+    assert (EARLIER.seed, EARLIER.end) == ("aldermoor-kesselbach-2025", START)
+    assert (YEAR.start, YEAR.end, YEAR.seed) == (START, END, SEED)
+    assert {m.code: (m.per_year, m.ramp_days, m.caught) for m in simulate.MODES.values()} == {
+        "DT-PLG": (3.0, (2.0, 6.0), 0.3),
+        "DT-HYD": (2.5, (1.0, 4.0), 0.25),
+        "DT-DIE": (3.5, (6.0, 18.0), 0.2),
+        "DT-VAC": (4.5, (3.0, 9.0), 0.5),
+        "DT-SPR": (5.0, (0.8, 2.5), 0.4),
+        "DT-FUR": (1.0, (6.0, 25.0), 0.1),
+        "DT-OIL": (1.5, (2.0, 7.0), 0.3),
+    }
+    with (DATA / "backtests" / "earlier-stops.csv").open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert {r["asset"] for r in rows} == {c.asset for c in PILOT}
+    starts = [datetime.fromisoformat(r["start"]) for r in rows]
+    assert EARLIER.start <= min(starts) and max(starts) < EARLIER.end
 
 
 def test_only_models_that_beat_their_target_are_bound() -> None:
     # T13.01 (the user, 2026-12-11: "Unbind until judged"): bindings.json, what goes live, holds the
-    # models summary.json says beat their targets, on every pilot cell, and no other; the furnace
-    # heater, not judged on 4 stops, stays unbound until a backtest on 5 stops or more says it beats.
+    # models summary.json says beat their targets, on every pilot cell, and no other: today all three.
     summary = json.loads((DATA / "backtests" / "summary.json").read_text())
     bound = json.loads((DATA / "backtests" / "bindings.json").read_text())
     beats = {(k, s["version"]) for k, s in summary.items() if s["verdict"] == "beats"}
-    assert beats == {("accumulator-charge", "1.0.0"), ("die-cooling", "1.0.0")}
+    assert beats == {("accumulator-charge", "1.0.0"), ("furnace-heater", "1.0.0"), ("die-cooling", "1.0.0")}
     assert sorted((b["model"], b["version"], b["detector"]["asset"]) for b in bound) == sorted(
         (k, v, c.asset) for k, v in beats for c in PILOT
     )
@@ -112,52 +141,73 @@ def test_the_process_model_meets_its_error_on_held_out_shots_and_its_files_are_c
     assert stale == [], "run `uv run tiles-sample-plant fit die-casting` and commit data/sample-plants/die-casting"
 
 
-def test_a_failure_mode_model_goes_live_and_its_warning_reaches_the_inbox(
+# T8.05: DC-01's run-up to one stop of each mode in the year: the code, the plan, from when its
+# readings are loaded, and the stop.
+RUN_UPS = {
+    "furnace-heater": (datetime(2026, 2, 9, tzinfo=ZONE), datetime(2026, 3, 9, 12, 49, tzinfo=ZONE)),
+    "die-cooling": (datetime(2026, 3, 9, tzinfo=ZONE), datetime(2026, 4, 8, 20, 57, tzinfo=ZONE)),
+    "accumulator-charge": (datetime(2026, 4, 1, tzinfo=ZONE), datetime(2026, 4, 24, 15, 56, tzinfo=ZONE)),
+}
+
+
+def test_the_three_failure_mode_models_go_live_and_their_warnings_reach_the_workflow(
     api: TestClient,  # noqa: F811
     site: str,  # noqa: F811
     tmp_path: Path,
 ) -> None:
-    # T8.05: DC-04's accumulator readings from April to its stop on 13 May, loaded into a site; the
-    # loader binds what backtests/bindings.json says it can (only DC-04's accumulator here), runs
-    # it and its detector, and the warning is in the inbox before the stop, as in the backtest.
-    cell = next(c for c in PILOT if c.asset == "DC-04")
-    tags = {"dc04.pressure_buildup_time", "dc04.accumulator_pressure"}
-    start, stop = datetime(2026, 4, 1, tzinfo=ZONE), datetime(2026, 5, 13, 8, 46, tzinfo=ZONE)
-    source = failure_backtest.readings(tags, [cell])
+    # T8.05: DC-01's readings before one stop of each mode, loaded into a site; the loader binds what
+    # backtests/bindings.json says it can (DC-01's three models here), runs each and its detector, and
+    # each model's warning is in the inbox before its stop and goes through the workflow.
+    cell = next(c for c in PILOT if c.asset == "DC-01")
+    plans = {p.key: p for p in failure_backtest.PLANS}
+    assert set(plans) == set(RUN_UPS)
+    tags = {k: failure_backtest.tags_for(p, cell) for k, p in plans.items()}
+    source = failure_backtest.readings({t for ts in tags.values() for t in ts}, [cell])
     loader = Loader(api, site, ENG)
-    loader.readings(
-        "DC-04's accumulator",
-        (
-            (tag, common.iso(t), v)
-            for tag in sorted(tags)
-            for t, v in zip(*source[tag], strict=True)
-            if start.timestamp() <= t < stop.timestamp()
-        ),
-    )
+    for key, (start, stop) in RUN_UPS.items():
+        loader.readings(
+            f"DC-01's {key}",
+            (
+                (tag, common.iso(t), v)
+                for tag in sorted(tags[key])
+                for t, v in zip(*source[tag], strict=True)
+                if start.timestamp() <= t < stop.timestamp()
+            ),
+        )
     # T13.01: a model whose verdict isn't "beats" isn't bound, even if bindings.json names it.
     (tmp_path / "backtests").mkdir()
-    for name in ("bindings.json", "summary.json"):
-        (tmp_path / "backtests" / name).write_bytes((DATA / "backtests" / name).read_bytes())
-    summary = json.loads((tmp_path / "backtests" / "summary.json").read_text())
-    summary["accumulator-charge"]["verdict"] = "not judged"
+    (tmp_path / "backtests" / "bindings.json").write_bytes((DATA / "backtests" / "bindings.json").read_bytes())
+    summary = json.loads((DATA / "backtests" / "summary.json").read_text())
+    for s in summary.values():
+        s["verdict"] = "not judged"
     (tmp_path / "backtests" / "summary.json").write_text(json.dumps(summary))
     assert loader.failure_models(tmp_path) == 0
-    assert loader.failure_models(DATA) == 1
+    assert loader.failure_models(DATA) == 3
+    names = {k: f"dc01-{k}" for k in plans}
     bound = api.get(f"/sites/{site}/model-bindings", headers=ENG).json()
-    assert [(b["name"], b["model"], b["window"]) for b in bound] == [
-        ("dc04-accumulator-charge", "accumulator-charge", {"kind": "fixed", "seconds": 3600})
-    ]
+    assert {(b["name"], b["model"]) for b in bound} == {(names[k], k) for k in plans}
+    assert all(b["window"] == {"kind": "fixed", "seconds": 3600} for b in bound)
     detectors = api.get(f"/sites/{site}/detectors", headers=ENG).json()
-    assert [(d["name"], d["signal_tag"], d["asset"]) for d in detectors] == [
-        ("dc04-accumulator-charge", "dc04-accumulator-charge.sag", "DC-04")
-    ]
+    assert {(d["name"], d["signal_tag"], d["asset"]) for d in detectors} == {
+        (names[k], f"{names[k]}.{p.output}", "DC-01") for k, p in plans.items()
+    }
     warnings = api.get(f"/sites/{site}/warnings", headers=ENG).json()
-    started = [datetime.fromisoformat(w["started_at"]) for w in warnings]
-    assert any(stop - timedelta(days=14) < s <= stop for s in started), started
-    first = warnings[-1]
-    assert first["status"] == "raised" and first["detector"] == "dc04-accumulator-charge"
-    acked = api.post(f"/sites/{site}/warnings/{first['id']}/acknowledge", json={}, headers=ENG)
-    assert acked.status_code == 200 and acked.json()["status"] == "acknowledged"  # the workflow takes it
+    for key, (_, stop) in RUN_UPS.items():
+        ahead = [
+            w
+            for w in warnings
+            if w["detector"] == names[key]
+            and stop - timedelta(days=14) < datetime.fromisoformat(w["started_at"]) <= stop
+        ]
+        assert ahead, (key, [(w["detector"], w["started_at"]) for w in warnings])
+        first = min(ahead, key=lambda w: datetime.fromisoformat(w["started_at"]))
+        assert first["status"] == "raised"
+        at = f"/sites/{site}/warnings/{first['id']}"
+        acked = api.post(f"{at}/acknowledge", json={}, headers=ENG)
+        assert acked.status_code == 200 and acked.json()["status"] == "acknowledged"
+        done = api.post(f"{at}/resolve", json={"outcome": "true_alarm"}, headers=ENG)
+        assert done.status_code == 200, done.text
+        assert (done.json()["status"], done.json()["outcome"]) == ("resolved", "true_alarm")
     # Loaded again: nothing bound twice, no new warnings.
     assert loader.failure_models(DATA) == 0
     assert len(api.get(f"/sites/{site}/warnings", headers=ENG).json()) == len(warnings)
