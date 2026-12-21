@@ -102,7 +102,7 @@ Nothing goes anywhere else.
 | Who can see a site's data? | Members of that site, by role; the database enforces it with row-level security | [Threat model](threat-model.md#tiles-api-and-jobs) |
 | Is there an audit trail? | Every change, with who, when, before and after, and a request ID; the log can't be edited | [Admin guide](../guides/admin.md#the-audit-log) |
 | How are secrets handled? | Sealed in the database with a data key outside it, or mounted from a secret store; rotation documented | [Secrets runbook](../runbooks/secrets-and-encryption.md) |
-| How are vulnerabilities found? | Dependency and image scanning with SBOMs in CI; a penetration test before v1.0 (T6.07) | [Readiness plan](compliance-readiness.md) |
+| How are vulnerabilities found? | Dependency and image scanning in CI, with SBOMs of the source and the images, which releases will carry from 1.1.0, the next one; a penetration test before v1.0 (T6.07) | [Readiness plan](compliance-readiness.md) |
 | Is the AI grounded? | Its answers must cite tool results; numbers and names it can't support are withdrawn and asked again. An evaluation harness scores it against expected answers, and runs in CI once the copilot's key is set there (T4.06) | [ADR 005](../adr/005-ai-copilot.md) |
 | Does document search use an outside AI service? | No. A small model in the API's own image turns passages and searches into vectors; the image is run without any network in CI to prove it | [Admin guide](../guides/admin.md#document-search-by-meaning) |
 | Can the plant run its own code in Tiles? | Only in a sandbox with no network and no credentials, or on its own endpoint | [Model-author guide](../guides/model-author.md#11-models-from-github-run-in-the-sandbox) |

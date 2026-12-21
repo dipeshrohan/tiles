@@ -299,27 +299,15 @@ jobs:
               --no-progress "$image" || status=1
           done
           exit $status
-      - name: Software bills of materials (CycloneDX)
-        if: ${{ !cancelled() }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/trivy" "$RUNNER_TEMP/sbom"
-          trivy() {
-            docker run --rm -e TRIVY_DB_REPOSITORY -v /var/run/docker.sock:/var/run/docker.sock \
-              -v "$RUNNER_TEMP/trivy:/root/.cache" -v "$GITHUB_WORKSPACE:/src:ro" -v "$RUNNER_TEMP/sbom:/out" \
-              "$TRIVY_IMAGE" "$@"
-          }
-          trivy fs --format cyclonedx --output /out/tiles-source.cdx.json /src
-          if [ "${{ steps.build.outcome }}" = success ]; then
-            trivy image --format cyclonedx --output /out/tiles-api-image.cdx.json tiles-api:scan
-            trivy image --format cyclonedx --output /out/tiles-edge-image.cdx.json tiles-edge:scan
-            trivy image --format cyclonedx --output /out/tiles-web-image.cdx.json tiles-web:scan
-          fi
+      - name: Software bills of materials, and that none is empty or missing packages (scripts/check-sbom.js)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: scripts/sbom.sh "$RUNNER_TEMP/sbom" tiles-api:scan tiles-edge:scan tiles-web:scan
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: sbom
           path: ${{ runner.temp }}/sbom
-          if-no-files-found: warn
+          if-no-files-found: error
 
   restore:
     name: Restore drill

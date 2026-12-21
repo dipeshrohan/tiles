@@ -86,7 +86,7 @@ The references are SOC 2's criteria (CC, A, C) and the ISO 27001:2022 clauses an
 |---|---|---|---|---|---|---|
 | VM-1 | Dependencies and images scanned; findings fixed within set times | CC7.1 | A.8.8 | Tech lead | Partial | Trivy on every image and Dependabot (T5.08), failing on high and critical findings that have a fix. Action: write the deadlines (critical 7 days, high 30 days), triage the open Dependabot pull requests, and keep a record |
 | VM-2 | A penetration test yearly, and before certification; its high and critical findings fixed | CC4.1, CC7.1 | A.8.8 | Security lead | Gap | T6.07 |
-| VM-3 | Software bills of materials, and signed images verified at install | CC7.1, CC8.1 | A.5.21, A.8.28 | Tech lead | Partial | CycloneDX SBOMs for the images and the source (T5.08). Action: sign images and releases with cosign, and verify at install (G-E4, G-S2) |
+| VM-3 | Software bills of materials, and signed images verified at install | CC7.1, CC8.1 | A.5.21, A.8.28 | Tech lead | Partial | CycloneDX SBOMs for the images and the source, checked for missing packages in CI; releases will carry them from 1.1.0, the next one (T5.08). Action: sign images and releases with cosign, and verify at install (G-E4, G-S2) |
 
 ### Data protection
 

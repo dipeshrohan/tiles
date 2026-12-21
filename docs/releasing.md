@@ -89,11 +89,32 @@ CI's API job runs it from `main` on every pull request, and from the latest rele
       - every file states `X.Y.Z`;
       - the changelog section for it has a date.
    2. It publishes the images `tiles-api`, `tiles-web` and `tiles-edge`, tagged `X.Y.Z` and `X.Y`.
-   3. It publishes a GitHub release with the changelog section as its notes and three files: the Helm chart (`tiles-X.Y.Z.tgz`, its images pinned to `X.Y.Z`), the edge agent as one file (`tiles-edge-X.Y.Z.pyz`) and their `SHA256SUMS`.
+   3. It publishes a GitHub release with the changelog section as its notes and these files:
+      - the Helm chart (`tiles-X.Y.Z.tgz`, its images pinned to `X.Y.Z`);
+      - the edge agent as one file (`tiles-edge-X.Y.Z.pyz`);
+      - the software bills of materials (CycloneDX) of the source (`tiles-source-X.Y.Z.cdx.json`) and of each published image (`tiles-api-image-X.Y.Z.cdx.json`, and the same for `edge` and `web`), written and checked by `scripts/sbom.sh`;
+      - their `SHA256SUMS`.
+
+   If the last job fails (an SBOM couldn't be written, say), the tag and the images are already out, and a new run by hand stops at "already exists". Open the failed run and choose **Re-run failed jobs**: it makes the files again and publishes the release. If the released commit itself is at fault, fix it on `main` and release the next patch version.
 4. **Start the next version** in the next pull request: run `node scripts/version.js set` with the planned version (usually the next minor), and add its `## [X.Y.Z] - Unreleased` section above. Until that section has entries, What's new shows the release's.
 5. **Deploy** the released chart, or the repository's chart with the image tags pinned (`images.api.tag=X.Y.Z`, `images.web.tag=X.Y.Z`), with `helm upgrade`. The API migrates as it starts. Take a backup first ([backups](runbooks/backups.md)).
 
 **Pre-releases** (`X.Y.Z-rc.1`) follow the same steps and are marked as pre-releases on GitHub.
+
+## Testing a release without publishing it
+
+Run the **Release** workflow by hand with **dry_run** ticked, from the branch to test: Actions, Release, Run workflow, or
+
+```sh
+gh workflow run release.yml --ref <branch> -f version=X.Y.Z -f commit=<full SHA> -f dry_run=true
+```
+
+`X.Y.Z` is the version the files state on that commit. The run makes and checks the same files a release has and keeps them, with the notes, as its `release-dry-run` artifact. It makes no tag, no images and no release. What differs from a release:
+
+- the commit needn't be on `main` or have passed CI, and its changelog section may still say Unreleased;
+- the images' SBOMs are read from the latest `main` images, as this commit's are not published.
+
+So a dry run doesn't test pushing the tag, publishing the images or creating the release.
 
 ## Rolling back
 
