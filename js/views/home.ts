@@ -233,7 +233,8 @@ function cardHtml(ctx: Context, id: CardId, at: number, count: number, editing: 
   const failed = def.needs.some((n) => slot(ctx, n).failed);
   const body = failed
     ? loadFailed(def.title, 3)
-    : (cardBody(ctx, id, now) ?? skeleton.list(3, t('home.loadingCard', { card: def.title.toLowerCase() })));
+    : // As many rows as a card shows (U2.04): a full card arrives without moving the row below it.
+      (cardBody(ctx, id, now) ?? skeleton.list(MAX_ROWS, t('home.loadingCard', { card: def.title.toLowerCase() })));
   const [href, page] = CARD_LINKS[id];
   const controls = editing
     ? `<div class="home-card-edit row gap-1 wrap">

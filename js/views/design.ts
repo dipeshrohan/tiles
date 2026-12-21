@@ -182,12 +182,17 @@ async function fetchRuns(ctx: Context, site: string, project: string, model: str
   if (at === visit) ctx.rerender();
 }
 
-function projectBar(ctx: Context, site: string): string {
-  const items = projects?.site === site ? projects.items : null;
-  const shown = projectOf(ctx, site);
-  const canWrite = ctx.ontology.role !== null && ctx.ontology.role !== 'viewer';
-  const choose =
-    items === null
+// The site's projects; while the site loads (`site` null), the same bar saying so, with the form as an
+// engineer will have it, not yet usable: nothing moves when the site arrives (U2.04).
+function projectBar(ctx: Context, site: string | null): string {
+  const items = site && projects?.site === site ? projects.items : null;
+  const shown = site ? projectOf(ctx, site) : null;
+  const waiting = site === null;
+  const off = waiting ? ' disabled' : '';
+  const canWrite = waiting || (ctx.ontology.role !== null && ctx.ontology.role !== 'viewer');
+  const choose = waiting
+    ? `<span class="small soft" aria-busy="true">${esc(t('design.api.connecting'))}</span>`
+    : items === null
       ? `<span class="small soft" aria-busy="true">${esc(t('design.project.loading'))}</span>`
       : items.length
         ? `<label class="row gap-2">${esc(t('design.project.label'))} <select id="project" aria-label="${esc(t('design.project.aria'))}">${items
@@ -198,7 +203,7 @@ function projectBar(ctx: Context, site: string): string {
             .join('')}</select></label>`
         : `<span class="small soft">${esc(t('design.project.none', { canWrite: canWrite ? 'yes' : 'no' }))}</span>`;
   const create = canWrite
-    ? `<form id="new-project" class="row gap-2"><input type="text" name="name" maxlength="200" placeholder="${esc(t('design.project.newName'))}" aria-label="${esc(t('design.project.newName'))}" required /><button class="btn sm" type="submit">${esc(t('design.project.create'))}</button></form>`
+    ? `<form id="new-project" class="row gap-2"><input type="text" name="name" maxlength="200" placeholder="${esc(t('design.project.newName'))}" aria-label="${esc(t('design.project.newName'))}" required${off} /><button class="btn sm" type="submit"${off}>${esc(t('design.project.create'))}</button></form>`
     : '';
   return `<div class="card row gap-4 wrap justify-between mb-4" data-projects>
       <div class="row gap-4 wrap">${choose}${shown?.description ? `<span class="small soft">${esc(shown.description)}</span>` : ''}</div>
@@ -272,7 +277,7 @@ const view: View = {
           )
           .join('')}</div>`,
       })}
-      ${site ? projectBar(ctx, site) : apiWaiting(ctx) ? `<div class="card mb-4" data-projects><span class="small soft">${esc(t(ctx.ontology.status === 'error' ? 'design.api.unreachable' : 'design.api.connecting'))}</span>${ctx.ontology.status === 'error' ? ` <button class="btn sm" type="button" data-reconnect>${esc(t('design.api.tryAgain'))}</button>` : ''}</div>` : ''}
+      ${site || (apiWaiting(ctx) && ctx.ontology.status === 'loading') ? projectBar(ctx, site) : apiWaiting(ctx) ? `<div class="card mb-4" data-projects><span class="small soft">${esc(t(ctx.ontology.status === 'error' ? 'design.api.unreachable' : 'design.api.connecting'))}</span>${ctx.ontology.status === 'error' ? ` <button class="btn sm" type="button" data-reconnect>${esc(t('design.api.tryAgain'))}</button>` : ''}</div>` : ''}
 
       <div class="grid g3 mb-4">
         <div class="card">

@@ -329,7 +329,7 @@ loadFailed('The audit log')   // the same, for a part of a page; Try again loads
   },
   {
     title: 'Loading',
-    code: `skeleton.table(3, 4, 'Loading the signals…')   // after 300 ms; also .list(), .card(), .chart(), .text()
+    code: `skeleton.table(3, 4, 'Loading the signals…')   // after 300 ms; also .list(), .card(), .chart(), .text(), .cards()
 skeleton.card('Loading the effects…', { chart: 120 })
 button('Save', { variant: 'primary', busy: true })   // or setBusy(el, true) on one already shown`,
     html: () =>

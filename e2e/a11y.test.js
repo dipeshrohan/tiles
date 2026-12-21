@@ -430,7 +430,7 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
     await page.waitForSelector('dialog[open]', { state: 'detached' });
     // Notifications (U5.07): the bell's count and its sheet with an unread item.
     await page.evaluate(() => (location.hash = '#/warnings'));
-    await page.waitForSelector('#inbox-open:not([hidden])');
+    await page.waitForSelector('#inbox-open:not([hidden]):not(.waiting)');
     await page.click('#inbox-open');
     await page.waitForSelector('dialog.sheet[open] .inbox-item.unread');
     await check('notifications');

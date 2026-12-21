@@ -6,7 +6,7 @@ import { esc, field, onAll, onSubmit } from '../lib/dom.ts';
 import type { IdentityProvider, ScimToken } from '../lib/api.ts';
 import { groupRolesText, providerFromForm, scimBaseUrl } from '../lib/org-sign-in.ts';
 import type { Context } from './types.ts';
-import { loadFailed } from '../lib/ui.ts';
+import { loadFailed, skeleton } from '../lib/ui.ts';
 import { confirmDialog } from '../lib/overlay.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { dateTime } from '../lib/format.ts';
@@ -21,13 +21,19 @@ const angled = (words: string): string => `&lt;${esc(words)}&gt;`; // i18n-ok
 
 let revealed: { name: string; token: string; apiUrl: string; user: string } | null = null;
 
-export function orgSignInCard(): string {
-  return `<div class="card stack gap-3 span-all" id="org-sign-in" hidden>
+// The organisation's cards (this one, UX analytics) shown to this person on this API: drawn again,
+// one stays shown with what it holds while the API is asked once more, rather than hiding and
+// jumping back (U2.04).
+export const shownTo = new Set<string>();
+export const viewer = (ctx: Context, card = 'org'): string => `${card}|${ctx.api?.baseUrl}|${ctx.state.user.email}`;
+
+export function orgSignInCard(ctx: Context): string {
+  return `<div class="card stack gap-3 span-all" id="org-sign-in"${shownTo.has(viewer(ctx)) ? '' : ' hidden'}>
       <h2>${esc(t('orgSignIn.title'))}</h2>
       <p class="small soft">${tHtml('orgSignIn.lead', { guide: GUIDE })}</p>
-      <div data-org-provider aria-live="polite"></div>
+      <div data-org-provider aria-live="polite" data-morph="if-changed">${skeleton.text(2)}</div>
       <h3>${esc(t('orgSignIn.scim.title'))}</h3>
-      <div data-scim aria-live="polite"></div>
+      <div data-scim aria-live="polite" data-morph="if-changed"></div>
     </div>`;
 }
 
@@ -128,21 +134,26 @@ async function fillScim(root: HTMLElement, ctx: Context): Promise<void> {
   });
 }
 
-export async function bindOrgSignIn(root: HTMLElement, ctx: Context): Promise<void> {
+// `me`: who you are in the organisation, when the page asked once for this card and the next.
+export async function bindOrgSignIn(root: HTMLElement, ctx: Context, me?: Promise<{ admin: boolean }>): Promise<void> {
   const card = root.querySelector<HTMLElement>('#org-sign-in');
   const box = root.querySelector('[data-org-provider]');
   const api = ctx.api;
   if (!card || !box || !api) return;
   let provider: IdentityProvider | null;
   try {
-    // Only organisation admins see the card.
-    if (!(await api.org.me()).admin) return card.remove();
+    // Only organisation admins see the card: shown as soon as that is known, its form to follow.
+    if (!(await (me ?? api.org.me())).admin) return card.remove();
+    shownTo.add(viewer(ctx));
+    card.hidden = false;
     provider = await api.org.identityProvider();
   } catch {
+    shownTo.add(viewer(ctx));
     card.hidden = false;
     box.innerHTML = `<p class="small soft">${esc(t('orgSignIn.loadFailed'))}</p>`;
     return;
   }
+  shownTo.add(viewer(ctx));
   card.hidden = false;
   const viaProvider = !!provider && ctx.auth.signedIn && ctx.auth.signInOrg !== '';
   box.innerHTML = providerForm(provider, viaProvider);

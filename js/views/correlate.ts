@@ -100,13 +100,15 @@ async function loadDetail(ctx: Context, id: string): Promise<void> {
 }
 
 function listCard(ctx: Context, ui: Ui): string {
-  const canEdit = ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
+  // While the site loads the form is drawn as an engineer will see it, not yet usable (U2.04).
+  const waiting = ctx.ontology.status === 'loading';
+  const canEdit = waiting || ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
   const removing = (id: string) =>
     isRemoving({ kind: 'dataset', api: ctx.api?.baseUrl ?? '', site: siteId(ctx) ?? '', id });
   const items = listing?.items?.filter((d) => !removing(d.id));
   const rows =
     items === null || items === undefined
-      ? skeleton.list(1)
+      ? skeleton.list(3)
       : items
           .map(
             (d) => `<button class="review-row ${ui.selected === d.id ? 'sel' : ''}" data-dataset="${esc(d.id)}">
@@ -117,16 +119,17 @@ function listCard(ctx: Context, ui: Ui): string {
           .join('') ||
         emptyState({ compact: true, title: t('correlate.empty.title'), body: t('correlate.empty.body') });
   const form = canEdit
-    ? `<form class="stack gap-2 mt-3" id="dataset-form">
+    ? `<form class="stack gap-2 mb-3" id="dataset-form">
         <h3>${esc(t('correlate.upload.title'))}</h3>
         <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
         <label class="field">${esc(t('correlate.upload.file'))}<input type="file" name="file" accept=".csv,text/csv,text/plain"></label>
         ${chosen.file ? `<p class="small" data-chosen-file>${esc(t('correlate.upload.chosen', { name: chosen.file.name }))}</p>` : ''}
         <label class="field">${esc(t('correlate.upload.name'))}<input type="text" name="name" maxlength="200" value="${esc(chosen.name)}" placeholder="${esc(t('correlate.upload.namePlaceholder'))}"></label>
-        <div><button class="btn primary" type="submit" ${busy ? 'disabled' : ''}>${esc(upload ? t('correlate.upload.progress', { done: fmt(upload.done, 0), total: fmt(upload.total, 0) }) : t('correlate.upload.submit'))}</button></div>
+        <div><button class="btn primary" type="submit" ${busy || waiting ? 'disabled' : ''}>${esc(upload ? t('correlate.upload.progress', { done: fmt(upload.done, 0), total: fmt(upload.total, 0) }) : t('correlate.upload.submit'))}</button></div>
       </form>`
     : '';
-  return `<div class="card"><div class="review-list" data-dataset-list>${rows}</div>${form}</div>`;
+  // The form above the tables: however many arrive, it stays where it was drawn (U2.04).
+  return `<div class="card">${form}<div class="review-list" data-dataset-list>${rows}</div></div>`;
 }
 
 function analysisCard(ctx: Context, ui: Ui): string {
@@ -389,8 +392,7 @@ const view: View = {
     if (!ctx.api)
       return `${head}<div class="card">${needsApi(tHtml('correlate.needsApi', { link: `<a href="#/quality">${esc(t('correlate.qualityLink'))}</a>` }))}</div>`;
     const o = ctx.ontology;
-    if (o.status === 'loading') return `${head}<div class="card">${skeleton.card(t('correlate.loading'))}</div>`;
-    if (o.status !== 'ready')
+    if (o.status !== 'ready' && o.status !== 'loading')
       return `${head}${apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const ui = uiState(ctx);
     return `${head}<div class="split">${listCard(ctx, ui)}${analysisCard(ctx, ui)}</div>`;

@@ -1,0 +1,250 @@
+// Layout shift on load (U2.04): every page, opened in a fresh tab with the API's data on its way
+// (the fake API's GETs answered late, as a busy site's are), holds its shape while it loads: what
+// arrives takes the place its skeleton kept, so nothing on screen jumps. Cumulative Layout Shift is
+// summed over the whole load (every shift without input, not only the worst window) and must stay
+// at or below 0.05 at each of three desktop sizes. Run with `npm run test:e2e`.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { createTilesServer } from '../server.js';
+import { createFakeApi } from './fake-api.js';
+import { generateCutterBatches } from '../js/lib/data.ts';
+
+export const MAX_CLS = 0.05;
+// How late each GET is answered: long enough that every skeleton is drawn (they show after 300 ms).
+const SLOW_GET_MS = 600;
+const SIZES = [
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+];
+// Every page, a machine's sheet in Plant and a warning opened by its address too.
+const PAGES = [
+  '',
+  'chat',
+  'shopfloor',
+  'plant',
+  'plant/m-dc02',
+  'ontology',
+  'reviews',
+  'warnings',
+  'performance',
+  'work-orders',
+  'quality',
+  'physics',
+  'design',
+  'signals',
+  'explorer',
+  'correlate',
+  'insights',
+  'apps',
+  'documents',
+  'import',
+  'onboarding',
+  'settings',
+  'preferences',
+  'styleguide',
+  'help',
+  'glossary',
+];
+
+let browser;
+let server;
+let httpBase;
+
+before(async () => {
+  server = createTilesServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  httpBase = `http://127.0.0.1:${server.address().port}/`;
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+// A site with enough on it that every page fills: signals with readings, warnings, a change
+// request, Warning performance's report, a batch table, a machine's coverage and remaining life.
+function seed(fake) {
+  const now = Date.now();
+  const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString();
+  const series = (base) => Array.from({ length: 30 }, (_, i) => ({ at: iso(30 - i), value: base + (i % 7) }));
+  fake.addSignals(
+    Array.from({ length: 150 }, (_, i) => ({
+      tag: `dc0${1 + (i % 4)}.sensor_${String(i).padStart(3, '0')}`,
+      unit: i % 2 ? 'bar' : '°C',
+      description: `Sensor ${i}`,
+      readings: series(100 + i),
+    })),
+  );
+  for (const [i, tag] of [
+    'dc1.friction',
+    'dc2.friction',
+    'dc3.pressure',
+    'dc4.temp',
+    'dc1.flow',
+    'dc2.flow',
+  ].entries()) {
+    const readings = series(1800 + i * 10);
+    fake.raiseWarning(tag, readings, {
+      started_at: readings[5].at,
+      last_at: readings[29].at,
+      peak: 1830 + i * 10,
+      baseline: 1800 + i * 10,
+      threshold: 1820 + i * 10,
+      readings: 24,
+    });
+  }
+  const press = { id: 'machine-press-9', type: 'Machine', label: 'Press 9', props: {} };
+  fake.requestReviewAs('maria@example.com', [{ kind: 'addNode', node: press }], 'Add press 9');
+  const scores = (extra = {}) => ({
+    warnings: 3,
+    true_warnings: 3,
+    false_warnings: 0,
+    pending_warnings: 0,
+    events: 4,
+    caught: 3,
+    recall: 0.75,
+    precision: 1,
+    false_per_day: 0,
+    warning_seconds: { count: 3, min: 6080, p10: 6175, median: 6555, p90: 7543, max: 7790 },
+    confirmed: { true_alarm: 1, false_alarm: 0, unknown: 0, unresolved: 2 },
+    ...extra,
+  });
+  fake.setPerformance({
+    start: iso(30 * 24 * 60),
+    end: iso(0),
+    horizon_seconds: 28_800,
+    totals: scores(),
+    detectors: Array.from({ length: 8 }, (_, i) => ({
+      id: `d${i}`,
+      name: `dc${i}-friction`,
+      signal_tag: `dc${i}.friction`,
+      asset: `DC-0${i}`,
+      matched: true,
+      ...scores(),
+    })),
+    unwatched: [{ asset: 'DC-09', events: 1 }],
+    events: Array.from({ length: 12 }, (_, i) => ({
+      at: iso(30 + i * 60),
+      asset: 'DC-01',
+      kind: i % 2 ? 'scrap' : 'downtime',
+      signal_tag: 'mes.dc1.downtime',
+      code: 'DT-SEIZURE',
+      warned_at: iso(229 + i * 60),
+      warning_seconds: 6555,
+      detector: 'dc1-friction',
+      cause_seconds: 2700,
+    })),
+    time_to_cause: [
+      { month: '2026-09', stops: 3, median_seconds: 5400 },
+      { month: '2026-10', stops: 1, median_seconds: 2700 },
+    ],
+  });
+  const keys = ['id', 'material', 'tension', 'speed', 'humidity', 'bladeAge', 'rollDiameter', 'ng'];
+  const rows = generateCutterBatches().map((r) => Object.fromEntries(keys.map((k) => [k, r[k]])));
+  // A dozen batch tables, as a plant's monthly exports make: the list is taller than the screen.
+  for (let i = 0; i < 12; i++)
+    fake.datasets.push({
+      id: `22222222-2222-2222-2222-2222222222${String(i).padStart(2, '0')}`,
+      name: `Cutter batches ${i + 1}`,
+      description: '',
+      columns: keys.map((name) => ({
+        name,
+        kind: name === 'ng' ? 'bool' : name === 'id' || name === 'material' ? 'text' : 'number',
+      })),
+      rows,
+      created_by: 'ana',
+      created_at: iso(60 + i),
+    });
+}
+
+// From the first script: every layout shift that no input caused, with what moved.
+function observeShifts() {
+  window.layoutShifts = [];
+  new PerformanceObserver((list) => {
+    for (const e of list.getEntries())
+      if (!e.hadRecentInput)
+        window.layoutShifts.push({
+          value: e.value,
+          moved: e.sources.map((s) => {
+            const n = s.node instanceof Element ? s.node : s.node?.parentElement;
+            const what = n
+              ? `${n.tagName.toLowerCase()}${n.className ? `.${String(n.className).split(' ').join('.')}` : ''}`
+              : '?';
+            return `${what} y${Math.round(s.previousRect.y)}→${Math.round(s.currentRect.y)}`;
+          }),
+        });
+  }).observe({ type: 'layout-shift', buffered: true });
+}
+
+// The page's layout shift as it loads: opened in a fresh tab, read once everything has arrived.
+async function shiftOnLoad(apiUrl, route, size) {
+  const page = await browser.newPage({ viewport: size });
+  try {
+    await page.addInitScript(observeShifts);
+    await page.route(`${apiUrl}/**`, async (r) => {
+      if (r.request().method() === 'GET') await new Promise((resolve) => setTimeout(resolve, SLOW_GET_MS));
+      await r.continue().catch(() => {}); // the tab may close while a late answer waits
+    });
+    await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/${route}`);
+    await page.waitForSelector('#view h1');
+    await page.waitForLoadState('networkidle');
+    // The style guide shows skeletons as examples: they never finish.
+    if (route !== 'styleguide')
+      await page
+        .waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'), null, { timeout: 15_000 })
+        .catch(async () => {
+          const busy = await page.evaluate(() =>
+            document.querySelector('#view [aria-busy="true"]')?.outerHTML.slice(0, 200),
+          );
+          throw new Error(`${route || 'home'} at ${size.width}×${size.height} still loading: ${busy}`);
+        });
+    // Answers that start other requests (a page's second step), and the frames that draw them.
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(SLOW_GET_MS + 400);
+    const shifts = await page.evaluate(() => window.layoutShifts);
+    return { cls: shifts.reduce((sum, s) => sum + s.value, 0), shifts };
+  } finally {
+    await page.close();
+  }
+}
+
+test('every page is measured', () => {
+  const views = join(import.meta.dirname, '../js/views');
+  const ids = readdirSync(views)
+    .flatMap((f) => [...readFileSync(join(views, f), 'utf8').matchAll(/^ {2}id: '([\w-]+)',$/gm)].map((m) => m[1]))
+    .map((id) => (id === 'home' ? '' : id));
+  assert.deepEqual(
+    ids.filter((id) => !PAGES.includes(id)),
+    [],
+  );
+});
+
+test(`no page shifts more than ${MAX_CLS} as it loads from a slow API (U2.04)`, async (t) => {
+  const fake = createFakeApi({ roles: { 'ana@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  seed(fake);
+  const over = [];
+  const measured = [];
+  for (const size of SIZES)
+    for (const route of PAGES) {
+      const { cls, shifts } = await shiftOnLoad(apiUrl, route, size);
+      const label = `${route || 'home'} at ${size.width}×${size.height}`;
+      measured.push(`${label}: ${cls.toFixed(3)}`);
+      if (cls > MAX_CLS)
+        over.push(
+          `${label}: ${cls.toFixed(3)} (${shifts
+            .filter((s) => s.value >= 0.005)
+            .map((s) => `${s.value.toFixed(3)}: ${s.moved.join(', ')}`)
+            .join('; ')})`,
+        );
+    }
+  if (process.env.TILES_CLS_REPORT) console.log(measured.join('\n'));
+  assert.deepEqual(over, []);
+});

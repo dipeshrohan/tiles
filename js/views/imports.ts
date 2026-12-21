@@ -204,7 +204,8 @@ function preview(l: Loaded): string {
 }
 
 function importCard(ctx: Context): string {
-  if (!ctx.api || !ctx.ontology.site)
+  // While the site loads, the form's shape with nothing to pick yet (U2.04): it doesn't jump in.
+  if (!ctx.api || (!ctx.ontology.site && ctx.ontology.status !== 'loading'))
     return `<div class="card stack gap-2"><h2>${esc(t('imports.card.title'))}</h2><p class="small soft">${tHtml('imports.card.noApi', { link: `<a href="#/settings">${esc(t('imports.card.settings'))}</a>` })}</p></div>`;
   if (ctx.ontology.role === 'viewer')
     return `<div class="card stack gap-2"><h2>${esc(t('imports.card.title'))}</h2><p class="small soft">${esc(t('imports.card.viewer'))}</p></div>`;
@@ -213,7 +214,7 @@ function importCard(ctx: Context): string {
   return `<div class="card stack gap-3" id="import-card">
       <h2>${esc(t('imports.card.title'))}</h2>
       <p class="small soft">${esc(t('imports.card.lead'))}</p>
-      <label class="field">${esc(t('imports.card.file'))}<input type="file" accept=".csv,.tsv,.txt,text/csv" data-import-file ${busy ? 'disabled' : ''}></label>
+      <label class="field">${esc(t('imports.card.file'))}<input type="file" accept=".csv,.tsv,.txt,text/csv" data-import-file ${busy || !ctx.ontology.site ? 'disabled' : ''}></label>
       ${
         l
           ? `<p class="small">${tHtml('imports.card.loaded', { name: `<b>${esc(l.fileName)}</b>`, rows: l.rows.length, columns: l.header.length })}</p>

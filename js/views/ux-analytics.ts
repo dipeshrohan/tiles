@@ -3,6 +3,7 @@
 import { esc, fmt, bound } from '../lib/dom.ts';
 import type { UxSummary } from '../lib/api.ts';
 import type { Context } from './types.ts';
+import { shownTo, viewer } from './org-sign-in.ts';
 import { emptyState, loadFailed, skeleton, table } from '../lib/ui.ts';
 import { t, type MessageKey } from '../lib/i18n.ts';
 
@@ -14,12 +15,12 @@ const KIND_LABELS: Record<UxSummary['counts'][number]['kind'], MessageKey> = {
   error: 'ux.kind.error',
 };
 
-export function uxCard(): string {
-  return `<div class="card stack gap-3 span-all" id="ux-analytics" hidden>
+export function uxCard(ctx: Context): string {
+  return `<div class="card stack gap-3 span-all" id="ux-analytics"${shownTo.has(viewer(ctx, 'ux')) ? '' : ' hidden'}>
       <h2>${esc(t('ux.title'))}</h2>
       <p class="small soft">${esc(t('ux.lead'))}</p>
-      <div data-ux-setting aria-live="polite">${skeleton.text(1, t('ux.loading'))}</div>
-      <div data-ux-counts aria-live="polite"></div>
+      <div data-ux-setting aria-live="polite" data-morph="if-changed">${skeleton.text(1, t('ux.loading'))}</div>
+      <div data-ux-counts aria-live="polite" data-morph="if-changed"></div>
     </div>`;
 }
 
@@ -41,7 +42,8 @@ export function countsHtml(s: UxSummary): string {
     ${table({ headers: [t('ux.head.kind'), t('ux.head.name'), t('ux.head.events'), t('ux.head.sessions')], rowsHtml: rows })}`;
 }
 
-export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
+// `me`: who you are in the organisation, asked once for this card and the one above it.
+export async function bindUx(root: HTMLElement, ctx: Context, me: Promise<{ admin: boolean }>): Promise<void> {
   const card = root.querySelector<HTMLElement>('#ux-analytics');
   const setting = root.querySelector<HTMLElement>('[data-ux-setting]');
   const counts = root.querySelector<HTMLElement>('[data-ux-counts]');
@@ -49,17 +51,18 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
   const site = ctx.ontology.site;
   if (!card || !setting || !counts || !api) return;
   const siteAdmin = ctx.ontology.role === 'admin' && site !== null;
-  const orgAdmin = await api.org.me().then(
+  const orgAdmin = await me.then(
     (o) => o.admin,
     () => false,
   );
   if (!card.isConnected) return;
   if (!orgAdmin && !siteAdmin) return card.remove();
+  shownTo.add(viewer(ctx, 'ux'));
   card.hidden = false;
 
   const showCounts = async () => {
     if (!siteAdmin || !site) return;
-    counts.innerHTML = skeleton.table(3, 4, t('ux.loadingCounts'));
+    if (!counts.childElementCount) counts.innerHTML = skeleton.table(3, 4, t('ux.loadingCounts')); // else kept while asked again
     try {
       counts.innerHTML = countsHtml(await api.ux.summary(site.id, 30));
     } catch {

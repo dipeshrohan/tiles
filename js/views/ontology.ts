@@ -50,7 +50,7 @@ import { clearErrors, showErrors } from '../lib/forms.ts';
 import type { OntologyImport, ReviewSummary } from '../lib/api.ts';
 import type { DiffStats, Graph, HealthIssue, HealthReport, NodeType, Op, Repo } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
-import { pageHead } from '../lib/ui.ts';
+import { pageHead, skeleton } from '../lib/ui.ts';
 import { keyAttr, typing } from '../lib/shortcuts.ts';
 import { currentLocale, t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { formatLocale } from '../lib/format.ts';
@@ -1277,7 +1277,10 @@ const view: View = {
     const { repo } = ctx.state;
     const graph = ctx.graph;
     const source = sourceBar(ctx);
-    if (ctx.ontology.status === 'loading' || ctx.ontology.status === 'error') return ontologyHead() + source;
+    // Loading: the canvas's place kept under the bar, in its shape (U2.04).
+    if (ctx.ontology.status === 'loading')
+      return `${ontologyHead()}${source}${skeleton.chart(t('ontology.source.loading'), 480)}`;
+    if (ctx.ontology.status === 'error') return ontologyHead() + source;
     if (linkedNode) {
       const id = linkedNode;
       linkedNode = null; // once: a node not in the graph is let go

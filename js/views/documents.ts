@@ -338,16 +338,20 @@ function listCard(ctx: Context): string {
             title: t('documents.none'),
             body: canEdit(ctx) ? t('documents.noneBody') : undefined,
           });
-  const upload = canEdit(ctx)
-    ? `<form class="stack gap-2" id="doc-upload">
+  // While the site loads the form is drawn as an engineer will see it, not yet usable (U2.04).
+  const waiting = ctx.ontology.status === 'loading';
+  const upload =
+    canEdit(ctx) || waiting
+      ? `<form class="stack gap-2 mb-3" id="doc-upload">
         <h3>${esc(t('documents.upload'))}</h3>
         ${labelled(t('documents.fileLabel'), input({ type: 'file', name: 'file', attrs: { accept: '.pdf,.txt,.md,application/pdf,text/plain,text/markdown', required: true } }))}
         ${labelled(t('documents.col.title'), input({ name: 'title', value: draft?.title ?? '', placeholder: t('documents.titlePlaceholder'), attrs: { maxlength: 200 } }))}
         ${labelled(t('documents.field.language'), select('language', languages(), draft?.language ?? ''))}
-        <div>${button(t('documents.upload'), { variant: 'primary', type: 'submit', busy: uploading })}</div>
+        <div>${button(t('documents.upload'), { variant: 'primary', type: 'submit', busy: uploading, disabled: waiting })}</div>
       </form>`
-    : '';
-  return card(`<h2>${esc(t('documents.title'))}</h2><div data-doc-list>${rows}</div>${upload}`, {
+      : '';
+  // The form above the list: however many documents arrive, it stays where it was drawn (U2.04).
+  return card(`<h2>${esc(t('documents.title'))}</h2>${upload}<div data-doc-list>${rows}</div>`, {
     class: 'stack gap-2',
   });
 }
@@ -383,8 +387,7 @@ const view: View = {
     });
     if (!ctx.api) return `${head}${card(needsApi(esc(t('documents.needsApi'))))}`;
     const o = ctx.ontology;
-    if (o.status === 'loading') return `${head}${card(skeleton.card(t('documents.loadingApi')))}`;
-    if (o.status !== 'ready')
+    if (o.status !== 'ready' && o.status !== 'loading')
       return `${head}${apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     return `${head}${searchCard(ctx)}${split(listCard(ctx), recordCard(ctx), {
       open: opened() !== null,

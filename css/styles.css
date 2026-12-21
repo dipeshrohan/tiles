@@ -761,6 +761,12 @@ button.nav-group .icon {
     display: none;
   }
 }
+/* Until the app has drawn the menu and the page's name (U2.04): what follows them keeps its
+   place unseen, so nothing jumps as they arrive. */
+#nav:empty ~ *,
+.crumbs:empty ~ * {
+  visibility: hidden;
+}
 .user {
   display: flex;
   align-items: center;
@@ -1714,6 +1720,7 @@ tr.selected td {
   padding: var(--space-5);
 }
 .loading-card,
+.loading-cards,
 .loading-chart,
 .loading-list,
 .loading-table {
@@ -1763,7 +1770,17 @@ tr.selected td {
   height: var(--h, 240px);
   border-radius: var(--radius-md);
 }
-.skeleton {
+/* Key figures loading (U2.04): each the height of the card that replaces it, a line shimmering. */
+/* The Ontology builder loading: its canvas's place under the bar. */
+.source-bar + .loading-chart {
+  margin-top: var(--space-4);
+}
+.loading-cards .kpi {
+  height: 9rem;
+}
+.skeleton,
+.loading-cards .card::before {
+  content: '';
   display: block;
   width: var(--w, 100%);
   height: 12px;
@@ -1878,6 +1895,11 @@ tr.selected td {
 }
 
 /* ---- chat ---- */
+/* With the API: what the copilot service said, its two lines kept while it is asked (U2.04). */
+.chat-note {
+  min-height: calc(2lh + var(--space-2));
+  font-size: var(--text-sm);
+}
 .chat {
   display: grid;
   grid-template-rows: 1fr auto;
@@ -2793,6 +2815,10 @@ kbd {
 #inbox-open {
   position: relative;
 }
+/* With the API, before the site is known: its place kept, nothing shown (U2.04). */
+#inbox-open.waiting {
+  visibility: hidden;
+}
 .bell-count {
   position: absolute;
   top: var(--space-0_5);
@@ -2970,6 +2996,10 @@ svg[data-chart]:focus-visible {
   box-shadow: var(--shadow-2);
 }
 /* The filter bar and saved views (U5.06). */
+/* Under a page's filters, always a row of its own: its count arriving never moves it (U2.04). */
+.source-bar > .filter-bar {
+  flex-basis: 100%;
+}
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -3071,6 +3101,15 @@ svg[data-chart]:focus-visible {
 }
 .table-frame table {
   table-layout: auto;
+}
+/* The signal catalogue loading: its rows outrun the table's frame, so the frame's whole height and
+   the tools above it are kept, framed like the table (U2.04). */
+[data-signal-results] > .loading-table {
+  height: calc(min(70vh, 720px) + 2.75rem);
+  overflow: hidden;
+  padding: 2.75rem var(--space-3) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 /* Once someone sets a column's width, the widths are what they set (narrower than the content too). */
 .table-frame table.sized {
@@ -3817,6 +3856,15 @@ th .col-resize:focus-visible {
   justify-content: space-between;
   gap: var(--space-4);
   margin-bottom: var(--space-5);
+}
+/* The headline wraps in its own column: however long it is, the tools stay where they were drawn
+   while the page loaded (U2.04). */
+.floor-status {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.floor-tools {
+  flex: 0 1 auto;
 }
 .floor-headline {
   font-size: clamp(var(--text-2xl), 3.2vw, var(--text-5xl));

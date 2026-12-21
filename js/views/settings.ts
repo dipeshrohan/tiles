@@ -698,6 +698,9 @@ const view: View = {
     const ds = ctx.dataSource;
     // The form shows what is being typed; the page follows what is saved.
     const typed = sourceDraft?.base === sourceKey(ds) ? sourceDraft : ds;
+    // Cards drawn from the first frame come first; those shown only once the API says who you are
+    // (an organisation admin, the site and your role on it) come last, so arriving they move nothing
+    // above them (U2.04).
     return `
       ${pageHead({ eyebrow: t('settings.eyebrow'), title: t('settings.title') })}
       <div class="grid g2">
@@ -728,19 +731,19 @@ const view: View = {
           <p class="small soft" data-api-status aria-live="polite">${esc(apiCheck)}</p>
         </form>
         ${ds.mode === 'api' ? accountCard(ctx) : ''}
-        ${ds.mode === 'api' ? orgSignInCard() : ''}
-        ${ctx.ontology.site ? notificationsCard(ctx) : ''}
-        ${ctx.ontology.site ? agentsCard(ctx.ontology.role === 'admin') : ''}
-        ${ctx.ontology.role === 'admin' && ctx.ontology.site ? copilotPolicyCard() : ''}
-        ${ctx.ontology.role === 'admin' ? copilotUsageCard() : ''}
-        ${ds.mode === 'api' ? uxCard() : ''}
-        ${ctx.api && ctx.ontology.role === 'admin' && ctx.ontology.site ? feedbackCard() : ''}
-        ${ctx.ontology.role === 'admin' ? auditCard() : ''}
         <div class="card stack gap-3" id="about">
           <h2>${esc(t('settings.about.title'))}</h2>
           <p class="small soft">${esc(t('settings.about.lead'))}</p>
           <div>${linkButton(t('settings.about.styleguide'), '#/styleguide', { icon: 'palette' })}</div>
         </div>
+        ${ds.mode === 'api' ? orgSignInCard(ctx) : ''}
+        ${ds.mode === 'api' ? uxCard(ctx) : ''}
+        ${ctx.ontology.site ? notificationsCard(ctx) : ''}
+        ${ctx.ontology.site ? agentsCard(ctx.ontology.role === 'admin') : ''}
+        ${ctx.ontology.role === 'admin' && ctx.ontology.site ? copilotPolicyCard() : ''}
+        ${ctx.ontology.role === 'admin' ? copilotUsageCard() : ''}
+        ${ctx.api && ctx.ontology.role === 'admin' && ctx.ontology.site ? feedbackCard() : ''}
+        ${ctx.ontology.role === 'admin' ? auditCard() : ''}
       </div>`;
   },
   bind(root, ctx) {
@@ -804,8 +807,13 @@ const view: View = {
     onAll(root, '[data-sign-in]', 'click', () => void ctx.auth.signIn());
     onSubmit(root, '#org-sign-in-form', (form) => ctx.auth.signIn(field(form, 'org')));
     onAll(root, '[data-sign-out]', 'click', () => void ctx.auth.signOut());
-    void bindOrgSignIn(root, ctx);
-    void bindUx(root, ctx);
+    // Asked once for both organisation cards: they appear together, neither pushing the other (U2.04).
+    if (ctx.api) {
+      const orgMe = ctx.api.org.me();
+      orgMe.catch(() => undefined); // each card says what failed
+      void bindOrgSignIn(root, ctx, orgMe);
+      void bindUx(root, ctx, orgMe);
+    }
     onAll(root, '[data-reset]', 'click', async () => {
       // What it says about preferences is what it does: asked again if that changed meanwhile (a
       // site opening while the dialog was up).

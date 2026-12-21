@@ -1477,7 +1477,9 @@ const inboxKey = (): string =>
   api && ctx.ontology.site ? `${api.baseUrl}|${ctx.ontology.site.id}|${ctx.ontology.userId}` : '';
 function drawBell(): void {
   const key = inboxKey();
-  bell.hidden = !key || ctx.ontology.status !== 'ready';
+  // With the API its place is kept while the site loads (U2.04): the search box beside it doesn't move.
+  bell.hidden = !api;
+  bell.classList.toggle('waiting', !key || ctx.ontology.status !== 'ready');
   const unread = inbox?.key === key ? inbox.data.unread : 0;
   bell.querySelector('.bell-count')?.remove();
   if (unread)
