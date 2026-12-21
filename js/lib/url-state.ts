@@ -32,17 +32,43 @@ export function showHash(hash: string): void {
 
 // ---- scroll -------------------------------------------------------------------------------
 // Each history entry has a key (in its state, given once); how far each was scrolled is noted as it
-// is scrolled, in memory and in the tab's session storage, not in the history (no write per scroll).
-// Back or forward to an entry scrolls there again, and keeps trying as the page grows (its data may
-// come later) for a few seconds; a new entry starts at the top. Scrolling, a key or a touch first
-// leaves the page where it is.
+// is scrolled, in memory and in the tab's session storage, not in the history (no write per scroll):
+// the page, and each list that scrolls in its own frame (a data table's `.table-frame`, by its
+// table's id). Back or forward to an entry scrolls there again, and keeps trying as the page grows
+// or its lists arrive (their data may come later, drawn into a box without the page being drawn) for
+// a few seconds; a new entry starts at the top. Scrolling, a key or a touch first leaves the page
+// where it is.
 
 const RESTORE_FOR_MS = 3000;
 const SCROLL_KEY = 'tiles:scroll';
-let positions = new Map<string, number>();
+// Where an entry was: the page's scroll, and its lists' own (by table id).
+export type Spot = { y: number; frames?: Record<string, number> };
+const positions = new Map<string, Spot>();
 let current = '';
-let pending: { y: number; until: number } | null = null;
+let pending: { spot: Spot; until: number } | null = null;
 let growing: ResizeObserver | null = null;
+let changing: MutationObserver | null = null;
+
+// The key of a list scrolling in its own frame, or null for anything else that scrolls.
+export function frameKey(el: Element): string | null {
+  if (!el.classList.contains('table-frame')) return null;
+  return el.closest<HTMLElement>('[data-table]')?.dataset.table ?? null;
+}
+
+const frameOf = (key: string): HTMLElement | null =>
+  document.querySelector<HTMLElement>(`[data-table="${CSS.escape(key)}"] .table-frame`);
+
+// A kept position: a number from before lists were kept, or a spot; anything else is none.
+export function readSpot(v: unknown): Spot | null {
+  if (typeof v === 'number' && Number.isFinite(v)) return { y: v };
+  if (!v || typeof v !== 'object') return null;
+  const { y, frames } = v as { y?: unknown; frames?: unknown };
+  if (typeof y !== 'number' || !Number.isFinite(y)) return null;
+  const kept: Record<string, number> = {};
+  if (frames && typeof frames === 'object')
+    for (const [k, top] of Object.entries(frames)) if (typeof top === 'number' && Number.isFinite(top)) kept[k] = top;
+  return Object.keys(kept).length ? { y, frames: kept } : { y };
+}
 
 function entryKey(): string {
   const state: unknown = history.state;
@@ -62,18 +88,30 @@ export function watchScroll(): void {
   const kept = session();
   try {
     const raw = kept?.getItem(SCROLL_KEY);
-    if (raw) positions = new Map(Object.entries(JSON.parse(raw) as Record<string, number>));
+    if (raw)
+      for (const [k, v] of Object.entries(JSON.parse(raw) as Record<string, unknown>)) {
+        const spot = readSpot(v);
+        if (spot) positions.set(k, spot);
+      }
   } catch {
     // none kept
   }
   current = entryKey();
+  // The person's own scroll on the entry showing (the page's or a list's: a frame's scroll doesn't
+  // bubble, so it is caught on its way down); not one being put back, nor one while leaving.
   addEventListener(
     'scroll',
-    () => {
-      // The person's own scroll on the entry showing; not one being put back, nor one while leaving.
-      if (!pending && current) positions.set(current, scrollY);
+    (e) => {
+      if (pending || !current) return;
+      const spot = positions.get(current) ?? { y: scrollY };
+      const el = e.target instanceof Element ? e.target : null;
+      const key = el ? frameKey(el) : null;
+      if (key && el) spot.frames = { ...spot.frames, [key]: el.scrollTop };
+      else if (!el) spot.y = scrollY;
+      else return;
+      positions.set(current, spot);
     },
-    { passive: true },
+    { passive: true, capture: true },
   );
   const stop = () => settle();
   for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown'] as const)
@@ -94,21 +132,36 @@ export function leaving(): void {
 }
 
 // Where the entry now showing was scrolled to (0 for a new one).
-export const savedScroll = (): number => positions.get(entryKey()) ?? 0;
+export const savedScroll = (): number => positions.get(entryKey())?.y ?? 0;
+
+// Puts the page and its lists where the spot says, as far as they are there yet; true once all are.
+function putBack(spot: Spot): boolean {
+  if (Math.abs(scrollY - spot.y) >= 2) scrollTo(0, spot.y);
+  let there = Math.abs(scrollY - spot.y) < 2;
+  for (const [key, top] of Object.entries(spot.frames ?? {})) {
+    const frame = frameOf(key);
+    if (frame && Math.abs(frame.scrollTop - top) >= 2) frame.scrollTop = top;
+    if (!frame || Math.abs(frame.scrollTop - top) >= 2) there = false;
+  }
+  return there;
+}
 
 // Arriving at an entry (a link, back or forward): the last one's place is already noted; this one
-// scrolls to its own, now and as the page grows.
+// scrolls to its own, now and as the page grows or its lists arrive.
 export function scrollToSaved(): void {
   settle();
   current = entryKey();
-  const y = positions.get(current) ?? 0;
-  scrollTo(0, y);
-  if (y > 0 && Math.abs(scrollY - y) >= 2) {
-    pending = { y, until: Date.now() + RESTORE_FOR_MS };
-    if (typeof ResizeObserver === 'function') {
-      growing = new ResizeObserver(() => restoreScroll());
-      growing.observe(document.body);
-    }
+  const spot = positions.get(current) ?? { y: 0 };
+  if (putBack(spot)) return;
+  pending = { spot, until: Date.now() + RESTORE_FOR_MS };
+  if (typeof ResizeObserver === 'function') {
+    growing = new ResizeObserver(() => restoreScroll());
+    growing.observe(document.body);
+  }
+  // A list drawn into its box (not by drawing the page) doesn't always change the page's height.
+  if (typeof MutationObserver === 'function') {
+    changing = new MutationObserver(() => restoreScroll());
+    changing.observe(document.body, { childList: true, subtree: true });
   }
 }
 
@@ -116,8 +169,7 @@ export function scrollToSaved(): void {
 export function restoreScroll(): void {
   if (!pending) return;
   if (Date.now() > pending.until) return settle();
-  scrollTo(0, pending.y);
-  if (Math.abs(scrollY - pending.y) < 2) settle();
+  if (putBack(pending.spot)) settle();
 }
 
 // Leaves the page where it is (arrived, given up, or the person took over).
@@ -125,6 +177,8 @@ export function settle(): void {
   pending = null;
   growing?.disconnect();
   growing = null;
+  changing?.disconnect();
+  changing = null;
 }
 
 // ---- the rest of a page's state -----------------------------------------------------------

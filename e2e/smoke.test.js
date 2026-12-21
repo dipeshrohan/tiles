@@ -6947,6 +6947,187 @@ test('a view is in its address: a reload or a copied link shows the same, and ba
   assert.deepEqual(b.errors, []);
 });
 
+// Waits until the page and its lists stop moving (a wheel's scroll is smooth: it goes on a while).
+async function scrollSettled(page) {
+  await page.waitForFunction(
+    () => {
+      const now = JSON.stringify([scrollY, ...[...document.querySelectorAll('.table-frame')].map((f) => f.scrollTop)]);
+      const same = window.lastScrollSeen === now;
+      window.lastScrollSeen = now;
+      return same;
+    },
+    null,
+    { polling: 250 },
+  );
+}
+
+// The audit of 2026-12 (docs/audits/ticked-check-2026-12/4.md): a list that scrolls in its own frame
+// (Signals' 300 rows) was back at the top after Back, its rows drawn again from the API.
+for (const size of [
+  { name: 'desktop', viewport: { width: 1280, height: 800 } },
+  { name: 'phone', viewport: { width: 390, height: 844 } },
+])
+  test(`back and forward put a list's own scroll back, its rows arriving late (U3.05, ${size.name})`, async (t) => {
+    const fake = createFakeApi();
+    const apiUrl = await fake.listen();
+    t.after(() => fake.close());
+    fake.addSignals(
+      Array.from({ length: 300 }, (_, i) => ({ tag: `press${String(i).padStart(3, '0')}.temp`, unit: 'bar' })),
+    );
+    const { page, errors } = await openPage({ viewport: size.viewport });
+    t.after(() => page.close());
+    await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/signals`);
+    const frame = page.locator('[data-table="signals"] .table-frame');
+    await frame.locator('tbody tr[data-row]').first().waitFor();
+    const top = () => frame.evaluate((f) => f.scrollTop);
+    // Scrolled by the wheel over the list, as a person does (the page itself may scroll a little too).
+    await frame.hover();
+    for (let i = 0; i < 12 && (await top()) < 1200; i++) await page.mouse.wheel(0, 300);
+    await page.waitForFunction(() => document.querySelector('[data-table="signals"] .table-frame').scrollTop >= 1200);
+    await scrollSettled(page);
+    const was = await top();
+    const pageWas = await page.evaluate(() => scrollY);
+    // Left by a link, then Back: the rows come from the API again, late.
+    await page.evaluate(() => (location.hash = '#/documents'));
+    await page.waitForSelector('#view h1:has-text("Documents")');
+    fake.slowNext('GET', /\/signals$/, 800);
+    await page.goBack();
+    await frame.locator('tbody tr[data-row]').first().waitFor();
+    try {
+      await page.waitForFunction(
+        (y) => Math.abs(document.querySelector('[data-table="signals"] .table-frame').scrollTop - y) < 2,
+        was,
+        { timeout: 5000 },
+      );
+    } catch (e) {
+      throw new Error(`back put the list at ${await top()}, not ${was}`, { cause: e });
+    }
+    assert.ok(Math.abs((await page.evaluate(() => scrollY)) - pageWas) < 2, 'the page where it was too');
+    // The rows in view are drawn (virtual rows follow the frame put back), not the first ones.
+    assert.notEqual(
+      await frame.locator('tbody tr[data-row] code').first().innerText(),
+      'press000.temp',
+      'the rows drawn are those scrolled to',
+    );
+    // Forward and Back again: the same. A new visit by a link starts at the top.
+    await page.goForward();
+    await page.waitForSelector('#view h1:has-text("Documents")');
+    await page.goBack();
+    await page.waitForFunction(
+      (y) => Math.abs(document.querySelector('[data-table="signals"] .table-frame')?.scrollTop - y) < 2,
+      was,
+      { timeout: 5000 },
+    );
+    await page.evaluate(() => (location.hash = '#/documents'));
+    await page.waitForSelector('#view h1:has-text("Documents")');
+    await page.evaluate(() => (location.hash = '#/signals'));
+    await frame.locator('tbody tr[data-row]').first().waitFor();
+    await page.waitForTimeout(300);
+    assert.equal(await top(), 0, 'a new visit starts at the top');
+    assert.deepEqual(errors, []);
+  });
+
+test('back puts every long list where it was, in its frame or the page, its rows arriving late (U3.05)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const site = '11111111-1111-1111-1111-111111111111';
+  const post = (path, body, type = 'application/json') =>
+    fetch(`${apiUrl}/sites/${site}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': type, 'x-tiles-user': 'demo@example.com' },
+      body,
+    });
+  const now = Date.now();
+  const at = (m) => new Date(now - m * 60_000).toISOString();
+  const tags = Array.from({ length: 4 }, (_, i) => `press${i}.temp`);
+  fake.addSignals(
+    tags.map((tag, n) => ({
+      tag,
+      unit: 'bar',
+      readings: Array.from({ length: 120 }, (_, i) => ({ at: at(120 - i), value: 10 + n + (i % 7) })),
+    })),
+  );
+  const ids = (
+    await (
+      await fetch(`${apiUrl}/sites/${site}/signals?q=press`, { headers: { 'x-tiles-user': 'demo@example.com' } })
+    ).json()
+  ).signals.map((s) => s.id);
+  for (let i = 0; i < 60; i++) {
+    fake.raiseWarning(`line${i}.friction`, [], { started_at: at(600 + i), last_at: at(590 + i), peak: 2600 });
+    fake.requestReviewAs(
+      'maria@example.com',
+      [{ kind: 'addNode', node: { id: `line-${i}`, type: 'Line', label: `Line ${i}`, props: {} } }],
+      `add line ${i}`,
+    );
+    await post(
+      '/insights',
+      JSON.stringify({
+        title: `Finding ${i}`,
+        source: { kind: 'signals', signals: [ids[0]], start: at(120), end: at(0) },
+      }),
+    );
+    await post(
+      `/documents?title=${encodeURIComponent(`SOP ${i}`)}&filename=sop.txt`,
+      `The text of SOP ${i}.`,
+      'text/plain',
+    );
+    await post('/work-orders', JSON.stringify({ source: 'manual', title: `Check press ${i}`, priority: 'medium' }));
+  }
+  const pages = [
+    { id: 'warnings', rows: '[data-warning-list] [data-warning]', list: /\/warnings$/ },
+    { id: 'reviews', rows: '[data-review-list] [data-review]', list: /\/reviews$/ },
+    { id: 'insights', rows: '[data-insight-list] [data-insight]', list: /\/insights$/ },
+    { id: 'documents', rows: '[data-doc-list] [data-doc]', list: /\/documents$/ },
+    { id: 'work-orders', rows: '[data-work-order-act]', list: /\/work-orders$/ },
+    { id: `explorer?signals=${ids.join(',')}`, rows: '[data-series-note]', list: /\/series$/ },
+  ];
+  const { page, errors } = await openPage({ viewport: { width: 1280, height: 600 } });
+  t.after(() => page.close());
+  const home = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
+  // Where the page and its list (if it scrolls in a frame) are scrolled to.
+  const place = () =>
+    page.evaluate(() => ({
+      y: Math.round(scrollY),
+      frame: document.querySelector('#view .table-frame')?.scrollTop ?? 0,
+    }));
+  for (const p of pages) {
+    await page.goto(`${home}#/${p.id}`);
+    await page.locator(p.rows).first().waitFor();
+    // The list's own frame when it scrolls, else the page: scrolled by the wheel, as a person does.
+    const framed = await page.evaluate(() => {
+      const f = document.querySelector('#view .table-frame');
+      return !!f && f.scrollHeight > f.clientHeight + 200;
+    });
+    if (framed) await page.locator('#view .table-frame').first().hover();
+    else await page.mouse.move(640, 300);
+    for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 200);
+    await scrollSettled(page);
+    const was = await place();
+    assert.ok(framed ? was.frame > 300 : was.y > 300, `${p.id}: scrolled (${JSON.stringify(was)})`);
+    await page.evaluate(() => (location.hash = '#/settings'));
+    await page.waitForSelector('#view h1:has-text("Settings")');
+    fake.slowNext('GET', p.list, 600);
+    await page.goBack();
+    await page.locator(p.rows).first().waitFor();
+    try {
+      await page.waitForFunction(
+        (w) => {
+          const frame = document.querySelector('#view .table-frame')?.scrollTop ?? 0;
+          return Math.abs(scrollY - w.y) < 3 && Math.abs(frame - w.frame) < 3;
+        },
+        was,
+        { timeout: 5000 },
+      );
+    } catch (e) {
+      throw new Error(`${p.id}: back put it at ${JSON.stringify(await place())}, not ${JSON.stringify(was)}`, {
+        cause: e,
+      });
+    }
+  }
+  assert.deepEqual(errors, []);
+});
+
 test('split view: a record beside its list, j and k move through it and the address names it; one at a time on a narrow screen (U3.08)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
