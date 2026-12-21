@@ -156,7 +156,11 @@ def register_agent(ctx: Admin, body: AgentIn) -> NewAgent:
             )
     except errors.UniqueViolation:
         raise Problem(
-            status.HTTP_409_CONFLICT, "agent.name_taken", f"An agent named {body.name} already exists", name=body.name
+            status.HTTP_409_CONFLICT,
+            "agent.name_taken",
+            f"An agent named {body.name} already exists",
+            name=body.name,
+            field="name",
         ) from None
     ctx.audit("agent.register", "edge_agent", str(row["id"]), after={"name": body.name})
     return NewAgent(agent=agent_view(row, db_now(ctx.conn)), token=token)

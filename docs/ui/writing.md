@@ -101,7 +101,7 @@ Every word a page shows comes from the message catalogue, `js/i18n/en.json` (U6.
 - **Real plurals.** Never "signal(s)": `{count, plural, one {# signal} other {# signals}}`, chosen by the language's own rules (`=0 {No warnings}` first when nothing has its own words). `#` writes the number as the language does (1,430).
 - **Never at load.** Library code keeps keys (typed `MessageKey`) or getters, and translates where the words are shown, so a change of language reaches every page.
 - **What isn't words stays in code**: units, codes (`DT-SEIZURE`), tags, commands and paths. `scripts/check-i18n.js` (in `npm run lint`) finds text written straight into `js/app.ts`, `js/views` and `js/lib`; a line that holds something that only looks like words ends with `// i18n-ok`. The glossary, the demo plant's data and the style guide's code samples are content, not messages.
-- **The API's errors** carry a `code` and `params` next to their English (`api/src/tiles_api/errors.py`: raise `Problem(status, "warning.not_found", "No such warning")`); the catalogue's `api.<code>` says them, with the same `{params}` (`api/tests/test_errors.py` checks both sides).
+- **The API's errors** carry a `code` and `params` next to their English (`api/src/tiles_api/errors.py`: raise `Problem(status, "warning.not_found", "No such warning")`, with `field="name"` when it is about one field of a form, which then shows it there); the catalogue's `api.<code>` says them, with the same `{params}` (`api/tests/test_errors.py` checks both sides).
 
 ### Translating Tiles
 

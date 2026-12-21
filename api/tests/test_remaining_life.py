@@ -102,8 +102,10 @@ def test_a_wear_limit_is_set_on_the_signal_and_cleared(api: TestClient, site: st
     sid2 = signal_id(api, site, "w2.coolant")
     alone = api.patch(f"/sites/{site}/signals/{sid2}", json={"wear_limit": 30}, headers=ENG)
     assert (alone.status_code, alone.json()["code"]) == (422, "signal.wear_direction")
+    assert alone.json()["field"] == "wear_direction"
     alone = api.patch(f"/sites/{site}/signals/{sid}", json={"wear_limit": None}, headers=ENG)
     assert (alone.status_code, alone.json()["code"]) == (422, "signal.wear_direction")
+    assert alone.json()["field"] == "wear_limit"
     assert api.patch(f"/sites/{site}/signals/{sid}", json={"wear_limit": 1}, headers=VIEWER).status_code == 403
     res = api.patch(f"/sites/{site}/signals/{sid}", json={"wear_limit": None, "wear_direction": None}, headers=ENG)
     assert (res.json()["wear_limit"], res.json()["wear_direction"]) == (None, None)
