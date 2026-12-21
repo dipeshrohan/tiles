@@ -103,10 +103,13 @@ async function open(page, url, ready) {
   await page.waitForLoadState('networkidle');
 }
 
-// Shows the page as printed, and waits until it is drawn so.
+// Shows the page as printed, and waits until it is drawn so. Less motion makes every change of style
+// a transition of 0.01 ms, and one still pending (on a busy machine) reads as the screen's colours.
 async function printMedia(page, options = {}) {
   await page.emulateMedia({ media: 'print', ...options });
-  await page.waitForFunction(() => matchMedia('print').matches);
+  await page.waitForFunction(
+    () => matchMedia('print').matches && document.getAnimations().every((a) => a.playState !== 'running'),
+  );
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 }
 
