@@ -1,4 +1,4 @@
-import { onRetry, esc, fmt, onAll, bound, onNavigate, routeOf } from '../lib/dom.ts';
+import { isOffline, onRetry, esc, fmt, onAll, bound, onNavigate, onShown, routeOf } from '../lib/dom.ts';
 import type { Coverage, CoverageGap, SignalInfo } from '../lib/api.ts';
 import {
   findPlaces,
@@ -391,7 +391,7 @@ const view: View = {
     const failed = warningsUnread()
       ? notice(t('warnings.title'), t('ui.loadFailedBody'))
       : asOf !== null
-        ? notice(t('warnings.title'), t('ui.asOf', { at: asOf }))
+        ? notice(t('warnings.title'), t('ui.asOf', { at: asOf, offline: isOffline() ? 'yes' : 'no' }))
         : linksFailed(ctx)
           ? notice(t('floor.links'), t('floor.linksBody'))
           : '';
@@ -415,6 +415,7 @@ const view: View = {
   bind(root, ctx) {
     const ui = uiState(ctx);
     ensureFloor(ctx);
+    onShown(() => isOffline() || refreshFloor(ctx));
     const form = root.querySelector<HTMLFormElement>('[data-plant-search]');
     const input = form?.querySelector<HTMLInputElement>('input');
     // The page renders again when the warnings or readings arrive: typing carries on in the new box.

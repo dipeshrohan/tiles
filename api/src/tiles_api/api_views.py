@@ -197,6 +197,7 @@ def create_view(ctx: Ctx, body: ViewIn) -> dict[str, Any]:
             "view.name_taken",
             f"You already have a view named {body.name} on this page",
             name=body.name,
+            field="name",
         )
     view = _one(ctx, row["id"])
     ctx.audit("view.create", "saved_view", str(row["id"]), after=_audited(view))
@@ -218,7 +219,7 @@ def update_view(ctx: Ctx, view_id: uuid.UUID, body: ViewPatch) -> dict[str, Any]
         return before
     name = changes["name"].strip() if changes.get("name") is not None else None
     if "name" in changes and not name:
-        raise Problem(status.HTTP_422_UNPROCESSABLE_ENTITY, "view.name_missing", "A view needs a name")
+        raise Problem(status.HTTP_422_UNPROCESSABLE_ENTITY, "view.name_missing", "A view needs a name", field="name")
     if name is not None:
         taken = ctx.conn.execute(
             "SELECT 1 FROM saved_views WHERE site_id = %s AND owner_id = %s AND page = %s AND name = %s AND id <> %s",
@@ -230,6 +231,7 @@ def update_view(ctx: Ctx, view_id: uuid.UUID, body: ViewPatch) -> dict[str, Any]
                 "view.name_taken",
                 f"You already have a view named {name} on this page",
                 name=name,
+                field="name",
             )
     ctx.conn.execute(
         """

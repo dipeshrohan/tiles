@@ -39,11 +39,20 @@ import {
   untakenWarnings,
   type CardId,
 } from '../lib/home-cards.ts';
-import { ensureLayout, ensureNeeds, homeLayout, keepCards, slot, SIGNALS_PAGE, WARNINGS_PAGE } from './home-data.ts';
+import {
+  ensureLayout,
+  ensureNeeds,
+  homeLayout,
+  keepCards,
+  refreshHome,
+  slot,
+  SIGNALS_PAGE,
+  WARNINGS_PAGE,
+} from './home-data.ts';
 import { machineBoard, placeWarning } from '../lib/shopfloor.ts';
 import { when } from '../lib/warnings.ts';
 import { placeLink } from '../lib/plant.ts';
-import { onAll } from '../lib/dom.ts';
+import { isOffline, onAll, onShown } from '../lib/dom.ts';
 import { ux } from '../lib/analytics.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { duration, time } from '../lib/format.ts';
@@ -269,12 +278,13 @@ function cardHtml(ctx: Context, id: CardId, at: number, count: number, editing: 
     // The last read failed: what is wrong stays, as of when it was read; that nothing is, is only
     // what was last known (#587).
     const at = knownAt(Math.min(...failed.map((s) => s.at)));
+    const offline = isOffline() ? 'yes' : 'no';
     body =
       typeof made === 'string'
-        ? `${made}<p class="small soft row gap-2 wrap">${esc(t('ui.asOf', { at }))} ${button(t('ui.tryAgain'), { size: 'sm', attrs: { 'data-reconnect': true } })}</p>`
+        ? `${made}<p class="small soft row gap-2 wrap">${esc(t('ui.asOf', { at, offline }))} ${button(t('ui.tryAgain'), { size: 'sm', attrs: { 'data-reconnect': true } })}</p>`
         : errorState({
             title: t('ui.couldNotBeLoaded', { what: def.title }),
-            body: t('home.lastKnown', { at, said: made.said }),
+            body: t('home.lastKnown', { at, said: made.said, offline }),
             retry: 'reconnect',
             compact: true,
             level: 3,
@@ -505,6 +515,7 @@ const view: View = {
     const role = homeRole(ctx.workRole, ctx.ontology.role);
     const cards = (): CardId[] => homeLayout(ctx).cards ?? [...ROLE_CARDS[role]];
     ensureLayout(ctx);
+    onShown(() => refreshHome(ctx));
     if (homeLayout(ctx).loaded) ensureNeeds(ctx, needsOf(cards()));
     const ui = uiState(ctx);
     // Shown at once (the page is drawn again before this returns), then kept by the API.

@@ -498,6 +498,7 @@ def create_project(ctx: Editor, body: ProjectIn) -> dict[str, Any]:
             "design_project.name_taken",
             f"There is already a project called '{name}'",
             name=name,
+            field="name",
         )
     ctx.audit("design_project.create", "design_project", str(row["id"]), after={"name": name})
     return _project(ctx, row["id"])

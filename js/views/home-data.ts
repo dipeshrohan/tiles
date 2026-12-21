@@ -1,7 +1,7 @@
 // Home's data with the Tiles API (U5.01): the cards you keep, and what they read (open warnings,
 // reviews, signals, agents…), fetched when Home shows and only for the cards on it; afresh on each
 // visit, the last shown meanwhile.
-import { LATE_MS, onRetry, onNavigate, routeOf } from '../lib/dom.ts';
+import { isOffline, LATE_MS, onRetry, onNavigate, routeOf } from '../lib/dom.ts';
 import type { EdgeAgent, InsightSummary, ReviewSummary, SignalInfo, WarningInfo } from '../lib/api.ts';
 import { cleanCards, type CardId, type Need } from '../lib/home-cards.ts';
 import type { Context } from './types.ts';
@@ -98,10 +98,11 @@ function fetcher(ctx: Context, site: string, need: Need): Promise<NeedData[Need]
   }
 }
 
-// What a card's need holds: its value, or null while it loads; `failed` when the last read was.
+// What a card's need holds: its value, or null while it loads; `failed` when the last read was, or
+// the network is gone (what was read before is then what was last known).
 export function slot<N extends Need>(ctx: Context, need: N): Slot<N> {
   const s = data?.site === siteId(ctx) ? (data.slots[need] as Slot<N> | undefined) : undefined;
-  return { value: s?.value ?? null, failed: s?.failed ?? false, at: s?.at ?? 0 };
+  return { value: s?.value ?? null, failed: s ? s.failed || isOffline() : false, at: s?.at ?? 0 };
 }
 
 export function homeLayout(ctx: Context): { cards: CardId[] | null; loaded: boolean } {
@@ -111,10 +112,19 @@ export function homeLayout(ctx: Context): { cards: CardId[] | null; loaded: bool
 
 const shown = (): boolean => routeOf(location.hash) === 'home';
 
+// Everything read again, what is shown kept meanwhile (the tab shown again).
+export function refreshHome(ctx: Context): void {
+  if (isOffline() || !data) return;
+  fresh = true;
+  ctx.rerender();
+}
+
 // Asks for the cards kept (once a visit); the page waits for them before fetching what cards need.
 export function ensureLayout(ctx: Context): void {
   const site = siteId(ctx);
   if (!ctx.api || !site || ctx.ontology.status !== 'ready') return;
+  // Offline: until read again, also once the network is back, nothing read before stands as current.
+  if (isOffline() && data?.site === site) for (const s of Object.values(data.slots)) s.failed = true;
   if (!fresh && data?.site === site) return;
   fresh = false;
   ++seq;

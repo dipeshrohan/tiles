@@ -140,6 +140,7 @@ def _config(ctx: SiteContext, template: Template, config: dict[str, Any]) -> dic
             "app.config_invalid",
             "; ".join(e.problems),
             problems="; ".join(e.problems),
+            field=e.field and f"config.{e.field}",
         ) from e
     for p in template.params:
         if p.kind == "signal" and clean[p.name] is not None:

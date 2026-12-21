@@ -124,10 +124,14 @@ async function problems(ids, check) {
 
 const ALERT = '#view [role=alert]';
 const UNREACHABLE = `${ALERT}:has-text("Can't reach the Tiles API"):has-text("Nothing answered at")`;
-// Nothing left failed, loading, or saying to connect to an API that is already set.
+// Nothing left failed, loading, or saying to connect to an API that is already set. The Shopfloor's
+// heading is its headline once the warnings are in, another while it loads.
 async function filled(page) {
   await page.waitForFunction(
-    () => !document.querySelector('#view [role=alert], #view [aria-busy=true]') && document.querySelector('#view h1'),
+    () =>
+      !document.querySelector('#view [role=alert], #view [aria-busy=true]') &&
+      document.querySelector('#view h1') &&
+      (!document.querySelector('#view .floor') || document.querySelector('#view h1.floor-headline')),
     null,
     { timeout: 10_000 },
   );
@@ -458,6 +462,243 @@ test('a Shopfloor tablet started while the API is down comes up by itself (#587)
   api.down = false;
   await page.clock.runFor(31_000);
   await page.waitForSelector('#view :text("All clear")', { timeout: 5000 });
+});
+
+// ---- what stands as current, and for how long ---------------------------------------------------
+
+const TAB = '#view [data-card="untaken"]';
+// Where each page says how things stand: the page, its refresh, what it says when all is well, and
+// what it says once that is only what was last known.
+const STANDING = {
+  shopfloor: ['[data-floor-refresh]', '.floor-headline:text("All clear")', '.floor-headline:text("Not known now")'],
+  'plant/l1': ['[data-plant-refresh]', '.place-card .badge.good', `${ALERT}:has-text("Warnings could not be loaded")`],
+  home: [null, `${TAB} .empty-title:text("Every open warning has someone")`, `${TAB} :text("Not known since")`],
+};
+// Reads the page's data again: its button, or, on Home, a new visit.
+async function again(page, refresh) {
+  if (refresh) return page.click(refresh);
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  await page.waitForSelector('#view h1:text("Glossary")');
+  await page.evaluate(() => (location.hash = '#/'));
+}
+const seen = (page, selector) => page.locator(selector).first().waitFor({ timeout: 5000 });
+// Holds the requests whose address matches, to be answered later in any order, or let go (and those
+// after them).
+async function hold(page, only) {
+  const held = [];
+  let holding = true;
+  await page.route(
+    (u) => only.test(u.href),
+    (r) => (holding ? void held.push(r) : r.continue()),
+  );
+  const until = async (n) => {
+    for (let i = 0; held.length < n; i++) {
+      assert.ok(i < 100, `${held.length} of ${n} requests came`);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  };
+  const letGo = async () => {
+    holding = false;
+    for (const r of held.splice(0)) await r.continue();
+  };
+  return { held, until, letGo };
+}
+// The answer has reached the page, and the page has had time to draw it.
+const settled = (page) =>
+  page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+async function answer(page, route, with_) {
+  const done = page.waitForEvent(with_ ? 'requestfinished' : 'requestfailed', (r) => r === route.request());
+  await (with_ ? route.fulfill(with_) : route.abort('connectionrefused'));
+  await done;
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  await settled(page);
+}
+const showTab = (page, shown) =>
+  page.evaluate((v) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => !v });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, shown);
+
+test('Try again on the Shopfloor keeps the focus on the heading, through the loading one to the headline (#587)', async (t) => {
+  for (const only of [/./, /\/warnings/]) {
+    const { page, api, go } = await quietPlant(t, { route: 'glossary' });
+    await page.waitForLoadState('networkidle');
+    Object.assign(api, { fail: FAILURES.down, only });
+    if (only.source === '.') await page.goto('about:blank').then(() => page.goto(address('shopfloor')));
+    else await go('#/shopfloor');
+    const button = page.locator(`${ALERT} [data-reconnect]`);
+    await button.waitFor();
+    api.fail = null;
+    const { until, letGo } = await hold(page, /\/warnings\?/); // the loading state is drawn for sure
+    await button.click();
+    await until(1);
+    await settled(page);
+    assert.equal(await page.locator('#view h1.floor-headline').count(), 0, 'the headline is there already');
+    assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1', 'lost while loading');
+    await letGo();
+    await seen(page, '#view h1.floor-headline');
+    const on = await page.evaluate(() => document.activeElement?.className);
+    assert.match(String(on), /floor-headline/, 'the focus is lost when the headline comes');
+    await page.close();
+  }
+});
+
+test('what was read stays current while nothing fails: no late answer is made up (#587)', async (t) => {
+  for (const [route, [refresh, well, last]] of Object.entries(STANDING)) {
+    const { page } = await quietPlant(t, { route, clock: true });
+    await seen(page, well);
+    await page.waitForLoadState('networkidle');
+    await again(page, refresh);
+    await page.waitForLoadState('networkidle');
+    await page.clock.runFor(13_000);
+    await settled(page);
+    assert.equal(await page.locator(last).count(), 0, `${route}: a good read turned old`);
+    assert.equal(await page.locator(ALERT).count(), 0, `${route}: says something failed`);
+    await seen(page, well);
+    await page.close();
+  }
+});
+
+test('the newest read stands, whatever becomes of an older one: late, answered or failed (#587)', async (t) => {
+  // The older read would say that nothing is wrong; the newest has a warning.
+  const warned = {
+    '#/shopfloor': [
+      '[data-floor-refresh]',
+      '.floor-headline:text("1 open")',
+      `${ALERT}, #view :text("last refresh failed")`,
+    ],
+    '#/plant/l1': ['[data-plant-refresh]', '.plant-warning:has-text("plc7.db4")', ALERT],
+    '#/': [null, `${TAB} a:text("plc7.db4")`, `${TAB} :text("As of ")`],
+  };
+  const none = (r) => ({ json: r.request().url().includes('linked=yes') ? { signals: [], total: 0 } : [] });
+  for (const [route, [refresh, shown, last]] of Object.entries(warned))
+    for (const older of ['late', 'answered', 'failed']) {
+      const { page, links, open } = await linkedPlant(t);
+      links.down = false;
+      await page.clock.install();
+      await open(route);
+      await seen(page, shown);
+      await page.waitForLoadState('networkidle');
+      const { held, until, letGo } = await hold(page, /\/warnings\?|linked=yes/);
+      await again(page, refresh);
+      await until(refresh ? 2 : 1);
+      await new Promise((resolve) => setTimeout(resolve, 200)); // Home's other cards ask for warnings too
+      const old = held.splice(0);
+      await page.clock.runFor(5000);
+      await again(page, refresh);
+      await until(refresh ? 2 : 1);
+      await letGo();
+      await settled(page);
+      if (older === 'late')
+        await page.clock.runFor(8000); // 13 s after the older, 8 s after the newest
+      else for (const r of old) await answer(page, r, older === 'answered' ? none(r) : null);
+      // Drawn again for another reason, the page shows what it holds.
+      if (route === '#/shopfloor') await page.click('[data-floor-contrast]');
+      if (route === '#/plant/l1') await page.fill('.plant-search input', 'press');
+      await page.clock.runFor(300);
+      await settled(page);
+      await seen(page, shown);
+      if (PRESS[route]) assert.match(await page.locator(PRESS[route]).innerText(), /still out/i, `${route}: ${older}`);
+      assert.equal(await page.locator(last).count(), 0, `${route}, the older ${older}: the newest is called old`);
+      await page.close();
+    }
+});
+
+test('going offline with a page open, nothing it says stands as current, until read again (#587)', async (t) => {
+  for (const [route, [, well]] of Object.entries(STANDING)) {
+    const { page } = await quietPlant(t, { route });
+    await seen(page, well);
+    await page.waitForLoadState('networkidle');
+    await page.context().setOffline(true);
+    await page.waitForFunction(() => /offline/i.test(document.querySelector('#view').innerText), null, {
+      timeout: 5000,
+    });
+    const now = async (when) => {
+      const said = (await page.locator('#view').innerText()).replace(/^At \d\d:\d\d: .*$/gm, '');
+      assert.doesNotMatch(said, CLEAR, `${route}: ${when}`);
+      assert.equal(await page.locator(SHOWN).count(), 0, `${route}, ${when}: green`);
+    };
+    await now('offline');
+    // Back: still only what was last known, until the API has answered.
+    const { until, letGo } = await hold(page, /\/warnings\?/);
+    await page.context().setOffline(false);
+    await until(1);
+    await settled(page);
+    if (route !== 'home') await now('back, not read yet');
+    else assert.equal(await page.locator(`${TAB} .empty-title:text("Every open")`).count(), 0, 'Home: back');
+    await letGo();
+    await seen(page, well);
+    await page.close();
+  }
+});
+
+test('a tab shown again reads how things stand at once (#587)', async (t) => {
+  for (const [route, [, well, last]] of Object.entries(STANDING)) {
+    const { page, api } = await quietPlant(t, { route });
+    await seen(page, well);
+    await page.waitForLoadState('networkidle');
+    await showTab(page, false);
+    api.fail = FAILURES.down;
+    await showTab(page, true);
+    await seen(page, last); // well before the Shopfloor's next 30 seconds
+    await page.close();
+  }
+});
+
+test('linked signals still loading, or with no answer, are not taken as read (#587)', async (t) => {
+  for (const [route, machine] of Object.entries(PRESS)) {
+    const { page, links, open } = await linkedPlant(t);
+    links.down = false;
+    await page.clock.install();
+    await hold(page, /linked=yes/);
+    await open(route);
+    await seen(page, '#view :text("plc7.db4")');
+    assert.match(await page.locator(machine).innerText(), /Not known/, `${route}: loading`);
+    assert.doesNotMatch(await page.locator('#view').innerText(), /not on a machine/i, `${route}: loading`);
+    await page.clock.runFor(13_000);
+    await seen(page, `${ALERT}:has-text("The linked signals could not be loaded")`);
+    await page.close();
+  }
+});
+
+test('Home shows its cards when what they are has no answer, and takes only the last visit’s (#587)', async (t) => {
+  const { page } = await quietPlant(t, { route: 'glossary', clock: true });
+  await page.waitForLoadState('networkidle');
+  const { held, until } = await hold(page, /\/me\/home$/);
+  await page.evaluate(() => (location.hash = '#/'));
+  await until(1);
+  assert.equal(await page.locator('#view [data-card]').count(), 0);
+  await page.clock.runFor(13_000);
+  await seen(page, '#view [data-card]'); // the role's
+  // Visited again: the newest answer is the one kept, though the older comes after it.
+  await again(page, null);
+  await until(2);
+  await answer(page, held[1], { json: { cards: ['agents'] } });
+  await seen(page, '#view [data-card="agents"]');
+  await answer(page, held[0], { json: { cards: ['quality'] } });
+  assert.deepEqual(
+    await page.locator('#view [data-card]').evaluateAll((els) => els.map((e) => e.dataset.card)),
+    ['agents'],
+    'an older visit’s cards',
+  );
+});
+
+test('Home’s Try again keeps what was last known until the answer comes (#587)', async (t) => {
+  const { page, api } = await quietPlant(t, { route: 'home' });
+  await seen(page, STANDING.home[1]);
+  await page.waitForLoadState('networkidle');
+  api.fail = FAILURES.down;
+  await again(page, null);
+  const card = page.locator(TAB);
+  await seen(page, STANDING.home[2]);
+  await page.waitForLoadState('networkidle');
+  api.fail = null;
+  const { until } = await hold(page, /\/warnings\?/);
+  await card.locator('[data-reconnect]').click();
+  await until(1);
+  await settled(page);
+  assert.match(await card.innerText(), /At \d\d:\d\d: Every open warning has someone/);
 });
 
 test('the banner’s Try again asks again for what failed too', async () => {

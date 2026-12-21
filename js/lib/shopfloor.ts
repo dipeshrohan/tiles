@@ -7,7 +7,7 @@ import { incoming, machineByAsset, outgoing, signalByLabel, signalByTag } from '
 import { ownerOf } from './machine-signals.ts';
 import type { Graph, OntologyNode } from './types.ts';
 import { t } from './i18n.ts';
-import { textOrder } from './format.ts';
+import { dateTime, duration, textOrder } from './format.ts';
 
 // How a warning stands on the floor, worst first.
 export type FloorState = 'out' | 'new' | 'taken' | 'ok';
@@ -221,6 +221,15 @@ export function headline(
       ? t('shopfloor.headline.openWith', { count: open.length, parts: parts.join(', ') })
       : t('shopfloor.headline.open', { count: open.length }),
   };
+}
+
+// How long a signal has been out: "Out for 5 min"; from 12 hours (as `when` in warnings.ts), or by a
+// clock ahead of this one, since when.
+export function outSince(startedAt: string, now: number): string {
+  const ago = now - Date.parse(startedAt);
+  if (!(ago >= 0 && ago < 12 * 3_600_000))
+    return t('shopfloor.outSince', { when: dateTime(startedAt, { zone: false }) });
+  return t('shopfloor.outFor', { time: duration(ago < 60_000 ? ago : Math.floor(ago / 60_000) * 60_000) });
 }
 
 // ---- the field round (U5.08): how fresh the floor is, said for the line ------------------------

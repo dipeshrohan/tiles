@@ -1,4 +1,4 @@
-import { LATE_MS, onRetry, fmt, onNavigate, routeOf } from '../lib/dom.ts';
+import { isOffline, LATE_MS, onRetry, fmt, onNavigate, routeOf } from '../lib/dom.ts';
 import { knownAt } from '../lib/ui.ts';
 import type { SignalInfo, WarningInfo } from '../lib/api.ts';
 import { floorOrder, machineOf, pathOf, placeWarning, type FloorItem, type FloorState } from '../lib/shopfloor.ts';
@@ -62,11 +62,10 @@ export const listed = (): { at: number | null; more: boolean; stale: boolean } =
 
 // The open warnings asked for and never read: not "none", which would say all is clear (#587).
 export const warningsUnread = (): boolean => Boolean(listing?.stale && listing.at === null);
-const offline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
 // When the warnings shown were read, if they no longer stand as current: the last refresh failed, or
 // the network is gone. Then nothing may say that all is well (#587). Null while they do.
 export const warningsAsOf = (ctx: Context): string | null =>
-  ctx.api && listing && listing.at !== null && (listing.stale || offline()) ? knownAt(listing.at) : null;
+  ctx.api && listing && listing.at !== null && (listing.stale || isOffline()) ? knownAt(listing.at) : null;
 
 // The links that place warnings, not all read (still loading, or the last fetch failed): a warning
 // may then be on a machine that shows none.
@@ -155,8 +154,10 @@ let offlineSeen = false;
 export function ensureFloor(ctx: Context): void {
   if (!ctx.api || ctx.ontology.status !== 'ready') return;
   const site = siteId(ctx);
-  if (offline()) offlineSeen = true;
-  else if (offlineSeen) {
+  if (isOffline()) {
+    offlineSeen = true;
+    if (listing?.items) listing.stale = true; // until read again, also once the network is back
+  } else if (offlineSeen) {
     offlineSeen = false;
     stale = true;
   }

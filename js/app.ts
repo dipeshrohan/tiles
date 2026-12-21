@@ -98,7 +98,7 @@ import type { Graph, Repo, ShotHistory } from './lib/types.ts';
 import { rowTarget, shown } from './lib/split.ts';
 import { icon } from './lib/icons.ts';
 import { describeApiError } from './lib/errors.ts';
-import { afterRender, clearErrors, setFieldError, showApiErrors, showErrors } from './lib/forms.ts';
+import { afterRender, checkOnSubmit, setFieldError, showApiErrors, showErrors } from './lib/forms.ts';
 import { keepWaiting, saveWaiting, takeSaved } from './lib/undo.ts';
 import { createTracker, keepLeft, newSession, takeLeft, ux, type UxEvent } from './lib/analytics.ts';
 import { breadcrumbs, button, clockTime, loadingState, resetIds } from './lib/ui.ts';
@@ -452,7 +452,7 @@ function makeApi(): ApiClient | null {
             : `api.${e.status || 'unreachable'}`,
       );
       // Fields the API refused, shown on the form that sent them (which takes the focus): no toast.
-      if (e.status === 422 && showApiErrors(e.fields)) return;
+      if (showApiErrors(e.fields)) return;
       const d = describeApiError(e);
       const action =
         // Only where there is somewhere to go back to.
@@ -900,7 +900,9 @@ function render(): void {
   // Drawn again in place, what changed moves a little (U3.04): rows in and out, highlights, numbers.
   const again = view.id === shownView;
   const was = again ? before(root) : null;
-  const retry = again && document.activeElement?.closest('#view :is([role="alert"], [data-reconnect])');
+  // What may go with this drawing while it has the focus: a failure's button, or the heading that took
+  // the focus from one (a page that loads may have another heading than when it has).
+  const held = again && document.activeElement?.closest('#view :is([role="alert"], [data-reconnect], h1)');
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
   rebind();
@@ -908,7 +910,7 @@ function render(): void {
   if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
-  if (retry) keepFocus();
+  if (held) keepFocus();
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
   need(document, '#crumbs').innerHTML = breadcrumbs([
@@ -1066,7 +1068,10 @@ async function sendSaved(): Promise<void> {
     await sent.catch(() => undefined); // the client showed why
   }
 }
-window.addEventListener('offline', () => showOffline('offline'));
+window.addEventListener('offline', () => {
+  showOffline('offline');
+  if (api) renderSoon(); // what the page says of now is no longer known (#587)
+});
 // Back again: connect afresh only if the site never loaded; otherwise keep what is on screen and
 // draw the page again, which fetches its data.
 function reconnect(): void {
@@ -1737,7 +1742,7 @@ async function openFeedback(): Promise<void> {
             if (note) form.querySelector('.moods > div')?.after(note);
             return;
           }
-          clearErrors(form);
+          if (!checkOnSubmit(form)) return; // notes it as sent, for the API's errors
           const named = form.querySelector<HTMLInputElement>('input[name="named"]')?.checked ?? false;
           const button = need<HTMLButtonElement>(form, 'button[type="submit"]');
           sending = true;

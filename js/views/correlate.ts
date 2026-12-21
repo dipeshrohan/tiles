@@ -10,7 +10,6 @@ import {
   type DatasetDetail,
   type InsightSource,
 } from '../lib/api.ts';
-import { showApiErrors } from '../lib/forms.ts';
 import { bindDraft, correlationDraft, draftForm, insightLink, readDraft, type DraftText } from '../lib/insights.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
@@ -174,7 +173,7 @@ function analysisCard(ctx: Context, ui: Ui): string {
       <form class="stack gap-2_5" id="correlate-form">
         <div class="row gap-3 wrap items-end">
           <label class="field">${esc(t('correlate.form.outcome'))}<select name="outcome">${d.columns.map((c) => option(c.name, outcome?.name ?? '')).join('')}</select></label>
-          <label class="field">${esc(t(outcome?.kind === 'bool' ? 'correlate.form.failedWhenBool' : 'correlate.form.failedWhen'))}<input type="text" name="ng" value="${esc(ui.ngText)}" placeholder="${outcome?.kind === 'bool' ? TRUE : esc(t('correlate.form.ngPlaceholder'))}" class="w-12em"></label>
+          <label class="field">${esc(t(outcome?.kind === 'bool' ? 'correlate.form.failedWhenBool' : 'correlate.form.failedWhen'))}<input type="text" name="ng" data-api="ng_values" value="${esc(ui.ngText)}" placeholder="${outcome?.kind === 'bool' ? TRUE : esc(t('correlate.form.ngPlaceholder'))}" class="w-12em"></label>
           <label class="field">${esc(t('correlate.form.splitBy'))}<select name="split"><option value="">${esc(t('correlate.form.pooled'))}</option>${splitsOf(
             d,
             outcome?.name,
@@ -187,7 +186,7 @@ function analysisCard(ctx: Context, ui: Ui): string {
           .filter((n) => n !== outcome?.name)
           .map(
             (n) =>
-              `<label class="row small gap-1"><input type="checkbox" name="variable" value="${esc(n)}" ${checked.has(n) ? 'checked' : ''}> ${esc(n)}</label>`,
+              `<label class="row small gap-1"><input type="checkbox" name="variable" data-api="variables" value="${esc(n)}" ${checked.has(n) ? 'checked' : ''}> ${esc(n)}</label>`,
           )
           .join('')}</fieldset>
       </form>
@@ -272,13 +271,11 @@ async function uploadFile(ctx: Context, file: File, name: string): Promise<void>
     listing = null;
     created = null;
   } catch (e) {
-    // A name taken is said under the name, the file kept to send again (review H-10); anything
-    // else the client showed. A half-uploaded table would mislead: remove it.
-    if (e instanceof ApiError && e.code === NAME_TAKEN) {
-      // The first free name after it is offered in its place, under the error.
+    // The client showed why. A name taken (review H-10), said under the name: the file is kept to
+    // send again. A half-uploaded table would mislead: remove it.
+    // The first free name after it is offered in its place, under the error.
+    if (e instanceof ApiError && e.code === NAME_TAKEN)
       chosen.name = freeName(name, [...(listing?.items ?? []).map((d) => d.name), name]);
-      showApiErrors([{ name: 'name', message: e.message }]);
-    }
     if (created) await api.datasets.remove(site, created).catch(() => undefined);
     listing = null;
   } finally {

@@ -6,7 +6,7 @@
 import type { ModelInfo, Recommendation, RecommendationLimit, RecommendationOutcome, SignalInfo } from '../lib/api.ts';
 import { onRetry, esc, onAction, onAll, onNavigate, onSubmit, routeOf } from '../lib/dom.ts';
 import { dateTime, number, percent, significant } from '../lib/format.ts';
-import { showErrors, type FieldError } from '../lib/forms.ts';
+import { checkOnSubmit, showErrors, type FieldError } from '../lib/forms.ts';
 import { t } from '../lib/i18n.ts';
 import {
   MAX_SETTABLE,
@@ -296,8 +296,8 @@ function recommendForm(model: ModelInfo, limits: RecommendationLimit[], signals:
     .map(
       (p) => `<tr data-key="${esc(p.name)}">
         <td>${esc(p.description || p.name)}${p.unit ? ` <span class="small soft">${esc(p.unit)}</span>` : ''}</td>
-        <td>${input({ name: `value:${p.name}`, type: 'number', placeholder: number(p.default, 2), attrs: { step: 'any', 'aria-label': t('plant.recs.valueOf', { param: p.description || p.name }) } })}</td>
-        <td>${signals.length ? select(`signal:${p.name}`, signalOptions, '', { attrs: { 'aria-label': t('plant.recs.signalOf', { param: p.description || p.name }) } }) : ''}</td>
+        <td>${input({ name: `value:${p.name}`, type: 'number', placeholder: number(p.default, 2), attrs: { step: 'any', 'data-api': `state.${p.name}`, 'aria-label': t('plant.recs.valueOf', { param: p.description || p.name }) } })}</td>
+        <td>${signals.length ? select(`signal:${p.name}`, signalOptions, '', { attrs: { 'data-api': `signals.${p.name}`, 'aria-label': t('plant.recs.signalOf', { param: p.description || p.name }) } }) : ''}</td>
       </tr>`,
     )
     .join('');
@@ -412,6 +412,7 @@ export function bindRecs(root: ParentNode, ctx: Context): void {
     const high = form.querySelector<HTMLInputElement>(`[name="max:${CSS.escape(param)}"]`);
     const min = Number(low?.value ?? '');
     const max = Number(high?.value ?? '');
+    if (!checkOnSubmit(form)) return; // within the model's own range, as the API checks it
     const errors: FieldError[] = [];
     if (!low?.value.trim() || !Number.isFinite(min))
       errors.push({ name: `min:${param}`, message: t('plant.recs.error.number') });

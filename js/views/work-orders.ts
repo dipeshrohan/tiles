@@ -126,7 +126,7 @@ function draftCard(ctx: Context): string {
       ${d.from === 'manual' ? field(t('workOrders.field.asset'), input({ name: 'asset', value: d.asset, attrs: { maxlength: '100' } }), { hint: t('workOrders.field.assetHint') }) : ''}
       <div class="row gap-3 wrap">
         ${field(t('workOrders.field.priority'), select('priority', PRIORITIES(), d.priority))}
-        ${field(t('workOrders.field.due'), input({ name: 'due', type: 'datetime-local', value: d.due }))}
+        ${field(t('workOrders.field.due'), input({ name: 'due', type: 'datetime-local', value: d.due, attrs: { 'data-api': 'due_at' } }))}
       </div>
       <div class="row gap-2">
         ${button(t('workOrders.draft.submit'), { type: 'submit', variant: 'primary' })}

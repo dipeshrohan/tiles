@@ -1,5 +1,5 @@
 import { number, relative } from './format.ts';
-import { noteSent } from './morph.ts';
+import { isField, noteSent } from './morph.ts';
 import { checkOnSubmit } from './forms.ts';
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -38,7 +38,7 @@ export function need<E extends Element = HTMLElement>(root: ParentNode, sel: str
 // Value of a named control in a form (input, select or textarea).
 export function field(form: HTMLFormElement, name: string): string {
   const el = form.elements.namedItem(name);
-  if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
+  if (isField(el)) {
     return el.value;
   }
   throw new Error(`Form has no field ${name}`);
@@ -209,5 +209,14 @@ export function onRetry(fn: () => void): void {
  * a database connection (10 s, then a 503), so its answer comes first; well within the Shopfloor's
  * 30-second refresh. */
 export const LATE_MS = 12_000;
+
+/** The network is gone: what is on screen is what was last known, not how things stand now. */
+export const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+/** Calls `fn` when the tab is shown again, until the page is next drawn: nothing was refreshed while
+ * it was hidden, so a page that says how things stand reads them again (#587). */
+export function onShown(fn: () => void): void {
+  document.addEventListener('visibilitychange', () => document.hidden || fn(), { signal: bound() });
+}
 
 export const retryFailed = (): void => void document.dispatchEvent(new CustomEvent('tiles:retry'));

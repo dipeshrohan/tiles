@@ -1,7 +1,15 @@
-import { announce, bound, esc, onAll, onNavigate, routeOf } from '../lib/dom.ts';
+import { announce, bound, esc, isOffline, onAll, onNavigate, onShown, routeOf } from '../lib/dom.ts';
 import type { WarningOutcome } from '../lib/api.ts';
 import { OUTCOMES, when } from '../lib/warnings.ts';
-import { CONTRAST_KEY, freshness, headline, floorBoard, subtitleOf, type FloorItem } from '../lib/shopfloor.ts';
+import {
+  CONTRAST_KEY,
+  freshness,
+  headline,
+  floorBoard,
+  outSince,
+  subtitleOf,
+  type FloorItem,
+} from '../lib/shopfloor.ts';
 import { load, save } from '../lib/store.ts';
 import type { Graph } from '../lib/types.ts';
 import {
@@ -77,7 +85,6 @@ async function keepAwake(): Promise<void> {
   }
 }
 
-const offline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
 const contrast = (): boolean => load<boolean>(CONTRAST_KEY, false) === true;
 // The system asks for more contrast: the page has it always, and no button to turn it off.
 const systemContrast = (): boolean =>
@@ -102,7 +109,7 @@ onNavigate((hash) => {
 function since(item: FloorItem, now: number): string {
   if (!item.startedAt) return '';
   return item.out
-    ? esc(t('shopfloor.outSince', { when: when(item.startedAt, now) }))
+    ? esc(outSince(item.startedAt, now))
     : esc(
         t('shopfloor.startedBack', {
           started: when(item.startedAt, now),
@@ -118,7 +125,7 @@ function actions(ctx: Context, item: FloorItem, ui: Ui): string {
   // Offline, a step can't be sent: its buttons wait (the line under the headline says why); Back
   // sends nothing, so it never waits for the network.
   const wait = busy !== null ? 'disabled' : '';
-  const send = busy !== null || offline() ? 'disabled' : '';
+  const send = busy !== null || isOffline() ? 'disabled' : '';
   const label = (verb: MessageKey) =>
     t('shopfloor.actionLabel', { verb: t(verb), machine: item.machine, tag: item.tag });
   if (ui.resolving === item.id) {
@@ -280,7 +287,7 @@ const view: View = {
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn), size: 'lg' })}</div>`;
     // Never read: neither "all clear" nor machines marked OK (#587). It tries again by itself too.
     if (warningsUnread()) {
-      const why = freshness({ ...listed(), offline: offline() }, knownAt)?.text ?? '';
+      const why = freshness({ ...listed(), offline: isOffline() }, knownAt)?.text ?? '';
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${errorState({ title: t('ui.couldNotBeLoaded', { what: t('warnings.title') }), body: why, retry: 'reconnect', size: 'lg' })}</div></div>`;
     }
     const graph = ctx.graph; // made afresh at each read: once for the whole page
@@ -289,7 +296,7 @@ const view: View = {
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
     const now = Date.now();
     const { tone, text } = headline(list, warningsAsOf(ctx));
-    const fresh = ctx.api ? freshness({ ...listed(), offline: offline() }, knownAt) : null;
+    const fresh = ctx.api ? freshness({ ...listed(), offline: isOffline() }, knownAt) : null;
     // Read out when it turns old or offline (a live region there from the start), not every refresh.
     const alert = `<span class="sr-only" role="status" data-floor-alert>${fresh?.tone ? esc(fresh.text) : ''}</span>`;
     const updated = fresh
@@ -325,8 +332,6 @@ const view: View = {
       save(CONTRAST_KEY, !contrast());
       ctx.rerender();
     });
-    // The network gone: said at once. Back: app.ts draws the page again, and ensureFloor fetches.
-    window.addEventListener('offline', () => ctx.rerender(), { signal: bound() });
     // The first headline is the page's heading, read as the page opens; later ones are news.
     if (shownHeadline && shownHeadline.text !== toldHeadline?.text) {
       if (toldHeadline && toldHeadline.site === shownHeadline.site) announce(shownHeadline.text);
@@ -339,14 +344,16 @@ const view: View = {
     if (!ctx.api) return;
     // Polls while the page is shown. An open question survives the refresh (it is UI state), unless
     // its warning has gone.
-    timer ??= setInterval(() => {
+    const refresh = () => {
       if (routeOf(location.hash) !== 'shopfloor') return stop();
-      if (busy || document.hidden || offline()) return;
+      if (busy || document.hidden || isOffline()) return;
       if (ctx.ontology.status === 'ready') pollFloor(ctx);
       // Started while the API was down (#587): the tablet comes up by itself, unless someone must sign in.
       else if (ctx.ontology.status === 'error' && !(ctx.auth.config?.enabled && !ctx.auth.signedIn))
         ctx.ontology.reconnect();
-    }, REFRESH_MS);
+    };
+    timer ??= setInterval(refresh, REFRESH_MS);
+    onShown(refresh); // hidden, it wasn't polled
     if (ctx.ontology.status !== 'ready') return;
     ensureFloor(ctx);
 
