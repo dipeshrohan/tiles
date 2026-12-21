@@ -203,6 +203,52 @@ def test_documents_already_here_are_embedded_by_the_job(
     assert "0 chunks embedded" in capsys.readouterr().out
 
 
+def test_what_is_stored_is_the_models_vector(api: TestClient, site: str, database_url: str) -> None:  # noqa: F811
+    text(api, site, MANUAL, title="Housing manual")
+    with psycopg.connect(database_url) as conn:
+        rows = conn.execute(
+            "SELECT text, embedding::text FROM document_chunks WHERE site_id = %s ORDER BY id", [site]
+        ).fetchall()
+    made = embeddings.embedder().embed([t for t, _ in rows])  # together, as they were: a batch is padded to its longest
+    stored = [[float(v) for v in vector.strip("[]").split(",")] for _, vector in rows]
+    # As near as a halfvec's 11 bits hold them (its smallest numbers are 6e-8 apart).
+    np.testing.assert_allclose(stored, made, rtol=2**-10, atol=1e-7)
+
+
+def test_two_jobs_share_the_chunks(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(embeddings, "drain", lambda _connect: None)
+    pages = [f"Step {i}: clean filter {i}." for i in range(embeddings.BATCH + 3)]
+    text(api, site, "\f".join(pages), title="Filters")
+    settings = Settings(_env_file=None, database_url=database_url)
+
+    @contextmanager
+    def connect() -> Iterator[store.Conn]:
+        with store.connect_job(settings, autocommit=False) as conn:
+            conn.execute("SET lock_timeout = '2s'")  # a job that waits for the other fails here, not hangs
+            yield conn
+
+    works = embeddings.Embedder._vectors
+    taken: list[list[str]] = []
+    second: list[int] = []
+
+    def meanwhile(self: embeddings.Embedder, texts: list[str]) -> Any:
+        taken.append(texts)
+        if len(taken) == 1:  # the first job is at work on its batch: a second one starts
+            second.append(embeddings.embed_batch(connect, set()))
+        return works(self, texts)
+
+    monkeypatch.setattr(embeddings.Embedder, "_vectors", meanwhile)
+    assert embeddings.embed_batch(connect, set()) == embeddings.BATCH
+    assert second == [3]
+    assert taken == [pages[: embeddings.BATCH], pages[embeddings.BATCH :]]
+    assert embeddings.embed_batch(connect, set()) == 0
+
+
 def test_an_upload_while_another_is_embedded_is_taken_up(monkeypatch: pytest.MonkeyPatch) -> None:
     waiting, done, at_work, go_on = [1], [], threading.Event(), threading.Event()
 
@@ -412,6 +458,28 @@ def test_a_download_is_kept_only_if_its_checksum_is_right(tmp_path: Path, monkey
     assert len(asked) == 4
     embedding_files.main(["--dir", str(tmp_path)])
     assert len(asked) == 4
+
+
+def test_a_download_stops_at_the_size_expected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A server that keeps sending can't fill the disk: the checksum alone would only tell at the end."""
+    file = embedding_files.ModelFile("model.onnx", "onnx/m.onnx", 3 << 20, "0" * 64)
+    monkeypatch.setattr(embedding_files, "FILES", (file,))
+    sent: list[int] = []
+
+    class Endless(io.BytesIO):
+        def read(self, size: int | None = -1) -> bytes:
+            if len(sent) == 50:  # so that a download without the limit ends too
+                return b""
+            assert size is not None
+            assert size > 0
+            sent.append(size)
+            return bytes(size)
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda _url, timeout: Endless())
+    with pytest.raises(SystemExit, match=f"larger than the {file.size} bytes expected"):
+        embedding_files.main(["--dir", str(tmp_path)])
+    assert sum(sent) <= file.size + (1 << 20)  # no more than one read past it
+    assert list(tmp_path.iterdir()) == []
 
 
 OFFLINE = """
