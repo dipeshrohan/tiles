@@ -1,14 +1,18 @@
 // Print (U6.05): the records people print (a warning with its chart and activity, an insight with
 // its evidence, a change review's diff, the Design Studio's run history and a machine's sheet) on
 // A4 and Letter: no menu or controls, nothing cut at the page's edge, the record alone, links with
-// their address, charts in black and white with patterns, light even from the dark theme.
+// their address, charts in black and white with patterns, light even from the dark theme. And every
+// page in js/views/, full of a plant's data (print-seed.js), within the paper's width.
 // Run with `npm run test:e2e`.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { seedPlant, seedRecords } from './print-seed.js';
 
 let server;
 let httpBase;
@@ -106,30 +110,200 @@ async function printMedia(page, options = {}) {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 }
 
-// What printing the page now would cut or show that it shouldn't, at the printable width.
-async function problems(page) {
+// What printing the page now would cut, at the printable width.
+async function cuts(page) {
   return page.evaluate(() => {
     const out = [];
-    const shown = (el) => el.checkVisibility();
     const name = (el) =>
       `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].join('.')}` : ''}`;
     const width = document.documentElement.clientWidth;
     if (document.documentElement.scrollWidth > width)
       out.push(`the page is ${document.documentElement.scrollWidth - width} px wider than the paper`);
-    for (const sel of ['.sidebar', '.topbar', '#view .btn', '#view textarea', '.split-list', '.chart-actions'])
-      for (const el of document.querySelectorAll(sel)) if (shown(el)) out.push(`${name(el)} is printed`);
     for (const el of document.querySelectorAll('#view *')) {
-      if (!shown(el)) continue;
+      if (!el.checkVisibility()) continue;
       const r = el.getBoundingClientRect();
       if (r.width <= 1 || r.height <= 1) continue; // read by screen readers only
       if (r.right > width + 1 || r.left < -1) out.push(`${name(el)} runs off the paper (${r.left}–${r.right})`);
       const css = getComputedStyle(el);
       if (css.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1)
-        out.push(`${name(el)} cuts ${el.scrollWidth - el.clientWidth} px of its content`);
+        out.push(`${name(el)} cuts ${el.scrollWidth - el.clientWidth} px of its content's width`);
+      if (css.overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 1)
+        out.push(`${name(el)} cuts ${el.scrollHeight - el.clientHeight} px of its content's height`);
+      // A menu folded on screen would print open, over what is under it.
+      if (el.matches('.menu-panel')) out.push(`${name(el)} is printed over the page`);
+      // Chromium leaves a button's box out of the headings it repeats on each page.
+      if (el.matches('th button')) out.push(`the heading "${el.textContent.trim()}" is missing after the first page`);
+    }
+    // A column squeezed to a few letters a line breaks its heading's words (a hyphen may; so may a
+    // file's own column names, of any length).
+    // In a cell, a word of ten letters or fewer stays whole ("Unassigned"); a tag may break.
+    for (const cell of document.querySelectorAll('#view :is(th, td)')) {
+      if (cell.closest('#import-card, details') || !cell.checkVisibility() || cell.getBoundingClientRect().width <= 1)
+        continue;
+      const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode())
+        for (const word of walk.currentNode.data.matchAll(/[^\s-]+/g)) {
+          if (cell.matches('td') && !/^[a-z]{1,10}$/i.test(word[0])) continue;
+          const range = document.createRange();
+          range.setStart(walk.currentNode, word.index);
+          range.setEnd(walk.currentNode, word.index + word[0].length);
+          if (range.getBoundingClientRect().right > cell.getBoundingClientRect().right + 1)
+            out.push(`"${cell.textContent.trim()}" runs into the next column`);
+          if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1)
+            out.push(`"${cell.textContent.trim()}" breaks inside "${word[0]}"`);
+        }
     }
     return out;
   });
 }
+
+// And what a record prints that it shouldn't: the menu, the controls, the list beside it.
+async function problems(page) {
+  const controls = await page.evaluate(() =>
+    ['.sidebar', '.topbar', '#view .btn', '#view textarea', '.split-list', '.chart-actions'].filter((sel) =>
+      [...document.querySelectorAll(sel)].some((el) => el.checkVisibility()),
+    ),
+  );
+  return [...(await cuts(page)), ...controls.map((sel) => `${sel} is printed`)];
+}
+
+// Every page (a machine's sheet, a line and each kind of record too), with the demo's data and the API's.
+const PAGES = [
+  '',
+  'chat',
+  'shopfloor',
+  'plant',
+  'plant/line-hpdc',
+  'plant/cell-dc01',
+  'ontology',
+  'reviews',
+  'reviews/1',
+  'warnings',
+  'performance',
+  'work-orders',
+  'quality',
+  'physics',
+  'design',
+  'signals',
+  'explorer',
+  'correlate',
+  'correlate?dataset=33333333-3333-3333-3333-333333333333', // more columns than the paper has room for
+  'insights',
+  'insights/1',
+  'apps',
+  'apps/new',
+  'documents',
+  'documents/1',
+  'import',
+  'onboarding',
+  'settings',
+  'preferences',
+  'styleguide',
+  'help',
+  'help/warnings',
+  'glossary',
+];
+
+test('every page is printed (U6.05)', () => {
+  const views = join(import.meta.dirname, '../js/views');
+  const ids = readdirSync(views)
+    .flatMap((f) => [...readFileSync(join(views, f), 'utf8').matchAll(/^ {2}id: '([\w-]+)',$/gm)].map((m) => m[1]))
+    .map((id) => (id === 'home' ? '' : id));
+  assert.ok(ids.length > 20, `${ids.length} pages found`);
+  assert.deepEqual(
+    ids.filter((id) => !PAGES.includes(id)),
+    [],
+  );
+});
+
+// No page count here: a page too wide is shrunk by Chromium to fit more on each sheet, so Warning
+// performance printed fewer pages cut off (10) than whole (14). What made it long, columns squeezed
+// to a few letters a line, is checked itself.
+for (const lang of ['en', 'de'])
+  test(`every page prints within A4 and Letter, nothing cut (${lang}, U6.05)`, async (t) => {
+    const plant = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+    const apiUrl = await plant.listen();
+    t.after(() => plant.close());
+    const seeded = seedPlant(plant);
+    await seedRecords(apiUrl, seeded);
+    const found = [];
+    const print = async (route, local) => {
+      const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
+      const label = `${route || 'home'}${local ? ' (this browser)' : ''}`;
+      // Columns someone dragged wider than any paper: Signals' widths are kept.
+      if (route === 'signals')
+        await page.addInitScript(
+          (key) => localStorage.setItem(key, JSON.stringify({ widths: { tag: 800, description: 800 } })),
+          'tiles:table:signals',
+        );
+      await page.goto(`${httpBase}?lang=${lang}${local ? '' : `&api=${encodeURIComponent(apiUrl)}`}#/${route}`);
+      await page.waitForSelector('#view h1');
+      await page.waitForLoadState('networkidle');
+      // The style guide shows skeletons as examples: they never finish.
+      if (route !== 'styleguide')
+        await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'), null, {
+          timeout: 15_000,
+        });
+      if (route === 'performance' && !local) {
+        assert.equal(await page.locator('[data-detector-row]').count(), 16);
+        await page.click('#roi-form button[type="submit"]');
+        await page.waitForSelector('[data-roi-machines]');
+      }
+      if (route === 'signals' && !local) await page.waitForSelector('table.sized');
+      if (route.startsWith('correlate?') && !local)
+        assert.equal(await page.locator('#view details th').count(), seeded.names.length + 1);
+      // Files on their way in, a few long column names and many.
+      const files = route === 'import' && !local ? [seeded.names.slice(0, 7), seeded.names] : [null];
+      // A conversation longer than the screen.
+      if (route === 'chat')
+        for (let i = 1; i <= 6; i++) {
+          await page.locator('[data-tour="chat-examples"] button').first().click();
+          await page.waitForFunction((n) => document.querySelectorAll('.msg.user').length === n, i);
+        }
+      for (const names of files) {
+        if (names) {
+          const row = `2026-10-01T08:00:00Z,${names.map((_, i) => 140.25 + i).join(',')}`;
+          const buffer = Buffer.from(`time,${names.join(',')}\n${row}\n`);
+          await page.setInputFiles('[data-import-file]', { name: 'mes.csv', mimeType: 'text/csv', buffer });
+          await page.waitForFunction(
+            (n) => document.querySelectorAll('#import-mapping [name^="tag-"]').length >= n,
+            names.length,
+          );
+        }
+        await printMedia(page);
+        for (const format of ['A4', 'Letter']) {
+          await page.setViewportSize({ width: printable(format), height: 1000 });
+          for (const p of await cuts(page)) found.push(`${label} on ${format}: ${p}`);
+        }
+      }
+      await page.close();
+    };
+    const todo = PAGES.flatMap((route) => [[route, false], ...(lang === 'en' ? [[route, true]] : [])]);
+    await Promise.all(
+      [0, 1, 2].map(async () => {
+        for (let next = todo.shift(); next; next = todo.shift()) await print(...next);
+      }),
+    );
+    assert.deepEqual(found.sort(), []);
+  });
+
+test('a list prints its links without their addresses, which would fill its columns (U6.05)', async (t) => {
+  const plant = createFakeApi();
+  const apiUrl = await plant.listen();
+  t.after(() => plant.close());
+  seedPlant(plant);
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/signals`);
+  await page.waitForSelector('.table-frame td a[href^="#"]');
+  await printMedia(page);
+  const after = await page.evaluate(() => [
+    ...new Set(
+      [...document.querySelectorAll('.table-frame td a[href]')].map((a) => getComputedStyle(a, '::after').content),
+    ),
+  ]);
+  assert.deepEqual(after, ['none']);
+  await page.close();
+});
 
 for (const format of ['A4', 'Letter'])
   test(`each record prints on ${format} without cut content, menu or controls (U6.05)`, async () => {

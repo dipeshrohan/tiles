@@ -343,7 +343,7 @@ A parallel track that turns the 20 pages into one consistent, quick and self-exp
   *Done when:* the pilot's users can use Tiles in German, and no layout breaks in the pseudo-locale.
 - [ ] `U6.04` [#252](https://github.com/dipeshrohan/tiles/issues/252) **Accessibility round 2** · FE · 3d
   *Done when:* the report is merged, and the five flows work with both screen readers.
-- [ ] `U6.05` [#253](https://github.com/dipeshrohan/tiles/issues/253) **Print styles** · FE · 2d · Unticked 2026-12-20: Warning performance prints 20 pages with its last table column cut off, see [audits/ticked-check-2026-12/4.md](audits/ticked-check-2026-12/4.md)
+- [x] `U6.05` [#253](https://github.com/dipeshrohan/tiles/issues/253) **Print styles** · FE · 2d
   *Done when:* each prints on A4 and Letter without cut content.
 - [x] `U6.06` [#254](https://github.com/dipeshrohan/tiles/issues/254) **Preferences** · FE+BE · 2d · U6.01
   *Done when:* each preference applies at once and survives sign-out and sign-in.

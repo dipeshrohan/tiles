@@ -4720,11 +4720,9 @@ td.sg-scheme {
 
 /* ---- Print (U6.05) ----
    A page prints as a document: no menu, top bar or controls, light colours, the record open alone
-   (not the list beside it), nothing cut at the page's edge (tables and charts fit its width, long
-   words wrap), rows, comments and charts kept whole across pages, each link's address after it,
-   folded details open, and charts in black and white: each line its own dash (s0 to s7, the
-   legend drawn the same), shaded stretches hatched (the pattern is in index.html). A list prints
-   the rows on screen. e2e/print.test.js prints each record on A4 and Letter. */
+   (not the list beside it), nothing cut, rows, comments and charts kept whole, and charts in black
+   and white: each line its own dash (s0 to s7), shaded stretches hatched (the pattern is in
+   index.html). A list prints the rows on screen. e2e/print.test.js prints every page. */
 .print-defs {
   position: absolute;
 }
@@ -4751,6 +4749,8 @@ td.sg-scheme {
   .chart-actions,
   .col-resize,
   .select-col,
+  .table-columns,
+  .menu-wrap,
   .no-print,
   #view .btn,
   #view input[type='search'],
@@ -4787,41 +4787,75 @@ td.sg-scheme {
     break-inside: avoid;
   }
   thead {
-    display: table-header-group; /* each page of a long table has its headings */
+    display: table-header-group;
   }
   .table-wrap,
-  .table-frame {
+  .table-frame,
+  .chat,
+  .chat-log {
     overflow: visible;
+    height: auto;
     max-height: none;
   }
+  /* A table fits the paper, no column squeezed to a few letters. */
   #view table {
-    width: 100%;
+    table-layout: auto;
   }
-  #view :is(td, th, dd, p, li, code) {
+  #view :is(td, th) {
+    padding: var(--space-1);
+    font-size: var(--text-xs);
+  }
+  #view table:not(:has(tr > :nth-child(11))) :is(td, th) {
+    min-width: 4rem;
+  }
+  #view .table-frame th:is([data-col='assignee'], [data-col='source']) {
+    min-width: 5rem;
+  }
+  /* A file's own column names. */
+  #view :is(#import-card, details, table:has(tr > :nth-child(11))) th {
     overflow-wrap: anywhere;
   }
+  /* Chromium leaves buttons out of repeated headings. */
+  #view th button {
+    display: contents;
+  }
+  .table-frame td a {
+    line-height: var(--leading);
+  }
+  th svg {
+    display: none;
+  }
+  #view :is(td, dd, p, li, code) {
+    overflow-wrap: anywhere;
+  }
+  #view :is(th, .badge) {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  #view pre,
+  pre code {
+    white-space: pre-wrap !important;
+  }
 
-  /* Each link's address after it: another site's as written; Tiles' own (#/…) after the app's
-     address, which js/lib/print.ts sets (not from file://, whose address is a local path). A link
-     that reads as its address already is .print-plain. */
-  #view a[href]:not(.btn, .row-open, .print-plain, .chart-tools a)::after {
+  /* Each link's address after it (not in a list's rows): Tiles' own (#/…) after the app's, set by
+     js/lib/print.ts. A link that reads as its address is .print-plain. */
+  #view a[href]:not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     color: var(--soft);
     font-size: var(--text-xs);
     overflow-wrap: anywhere;
   }
-  #view a:is([href^='http:'], [href^='https:']):not(.btn, .row-open, .print-plain, .chart-tools a)::after {
+  #view a:is([href^='http:'], [href^='https:']):not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     content: ' (' attr(href) ')';
   }
-  #view a[href^='#']:not(.btn, .row-open, .print-plain, .chart-tools a)::after {
+  #view a[href^='#']:not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     content: ' (' var(--print-base) attr(href) ')';
   }
-  /* Folded details print open, where the browser can (js/lib/print.ts opens them elsewhere). */
+  /* Folded details print open (js/lib/print.ts where the browser can't). */
   details::details-content {
     content-visibility: visible;
     display: contents;
   }
 
-  /* Charts in black and white. */
   .chart {
     print-color-adjust: exact;
   }

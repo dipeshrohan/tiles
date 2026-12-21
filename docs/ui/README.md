@@ -118,7 +118,7 @@ A new page replaces `#view`; the same page drawn again is patched in place by `j
 
 ## Print
 
-A page prints as a document (U6.05, the `@media print` block at the end of `css/styles.css`): no menu or controls, the record alone, nothing cut, light, links with their address, charts in black and white with patterns. Hide a record's action form or tools on paper with the `no-print` class; mark a link that reads as its address `print-plain`. `e2e/print.test.js` prints the records on A4 and Letter.
+A page prints as a document (U6.05, the `@media print` block at the end of `css/styles.css`): no menu or controls, the record alone, nothing cut, light, links with their address, charts in black and white with patterns. Hide a record's action form or tools on paper with the `no-print` class; mark a link that reads as its address `print-plain`. `e2e/print.test.js` checks every page in `js/views/` at A4's and Letter's width, full of a plant's data (`e2e/print-seed.js`), in English and German: a new page goes in its `PAGES`.
 
 ## Preferences
 
