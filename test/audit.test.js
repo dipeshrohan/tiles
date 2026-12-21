@@ -45,7 +45,7 @@ test('nested settings are named by their path, lists and times are readable', ()
     ),
   );
   assert.deepEqual(changes.slice(0, 2), [
-    { field: 'settings › k', before: '6', after: '8' },
+    { field: 'settings › k value', before: '6', after: '8' },
     { field: 'settings › codes', before: 'A', after: 'A, B' },
   ]);
   assert.match(changes[2].before, /^1 Dec 2026, 08:00:00/);
@@ -59,7 +59,7 @@ test('something made or removed, or an old entry without one side, shows only th
     { field: 'title', before: 'SOP 14' },
   ]);
   assert.deepEqual(auditDetail(e('work_order.approve', { status: 'draft' }, { note: 'ok' })).changes, [
-    { field: 'status', before: 'draft' },
+    { field: 'status', before: 'Draft' },
     { field: 'note', after: 'ok' },
   ]);
   assert.deepEqual(auditDetail(e('copilot.conversation.create', null, null)), { changes: [], same: [] });
@@ -96,15 +96,133 @@ test('a commit lists each ontology change with the value it replaced', () => {
   // Approving a request keeps the commit it made whole: read the same.
   assert.deepEqual(
     auditDetail(e('ontology.review.approve', { status: 'open' }, { status: 'approved', commit })).changes,
-    [{ field: 'status', before: 'open', after: 'approved' }, { field: 'message', after: 'Tidy up' }, ...want],
+    [
+      { field: 'status', before: 'Waiting for review', after: 'Approved' },
+      { field: 'message', after: 'Tidy up' },
+      ...want,
+    ],
   );
   // Staged ops keep no inverses: the value before isn't made up.
   assert.deepEqual(auditDetail(e('ontology.stage', null, { ops: [commit.ops[0]] })).changes, [
     { field: 'm2 › speed', before: undefined, after: '12' },
   ]);
   assert.deepEqual(auditDetail(e('ontology.discard', { ops: [commit.ops[3]] }, null)).changes, [
-    { field: 'Line Line 9', after: 'Added' },
+    { field: 'Line Line 9', after: 'Discarded: Added' },
   ]);
+});
+
+test('staged changes thrown away say so, and what an op names by id is named', () => {
+  const ops = [
+    { kind: 'setProp', id: 'm2', key: 'speed', value: 12 },
+    { kind: 'removeNode', id: 'm3' },
+    { kind: 'removeEdge', id: 'e1' },
+    { kind: 'addEdge', edge: { id: 'e2', from: 'l2', rel: 'contains', to: 'm2' } },
+    { kind: 'removeEdge', id: 'e2' },
+    { kind: 'removeNode', id: 'gone' }, // nothing knows its label: its id
+  ];
+  const names = { m2: 'Press 2', m3: 'Press 3', l2: 'Line 2', e1: 'Line 1 —contains→ Press 1' };
+  const fields = ['Press 2 › speed', 'Press 3', names.e1, 'Line 2 —contains→ Press 2', 'Line 2 —contains→ Press 2'];
+  const values = ['12', 'Removed', 'Removed', 'Added', 'Removed', 'Removed'];
+  const said = (action, before, after) =>
+    auditDetail(e(action, before, after)).changes.map((c) => [c.field, c.before, c.after]);
+  const want = (say) => [...fields, 'gone'].map((f, i) => [f, undefined, say(values[i])]);
+  assert.deepEqual(said('ontology.stage', null, { ops, names }), want(String));
+  for (const action of ['ontology.discard', 'ontology.unstage'])
+    assert.deepEqual(
+      said(action, { ops, names }, null),
+      want((v) => `Discarded: ${v}`),
+    );
+  // A commit has the relationship in its inverses, by ids: the label recorded stands.
+  const commit = { ops: [ops[2]], inverses: [{ kind: 'addEdge', edge: { ...ops[3].edge, id: 'e1' } }], names };
+  assert.deepEqual(said('ontology.commit', null, commit), [[names.e1, undefined, 'Removed']]);
+  // Taken back to rework, a request's changes are staged again, not thrown away.
+  const rework = said('ontology.review.rework', { status: 'open' }, { status: 'withdrawn', ops, names });
+  assert.deepEqual(rework, [['status', 'Waiting for review', 'Withdrawn'], ...want(String)]);
+});
+
+test('codes read as the words their page uses', () => {
+  const said = (action, before, after) =>
+    Object.fromEntries(auditDetail(e(action, before, after)).changes.map((c) => [c.field, c.after]));
+  const config = { window: 200, direction: 'both', flat_spread: 1, cooldown: 0, k: 4, persist: 3 };
+  assert.deepEqual(said('detector.create', null, { config }), {
+    'settings › baseline readings': '200',
+    'settings › direction': 'Either way',
+    'settings › spread of a flat baseline': '1',
+    'settings › readings before the next warning': '0',
+    'settings › k value': '4',
+    'settings › readings in a row': '3',
+  });
+  assert.equal(said('warning.resolve', { outcome: null }, { outcome: 'false_alarm' }).outcome, 'False alarm');
+  assert.equal(said('insight.review', null, { decision: 'accepted' }).decision, 'Accepted');
+  assert.equal(said('ontology.review.request', null, { source: 'person' }).source, 'A person');
+  assert.equal(said('ontology.review.request', null, { source: 'copilot' }).source, 'Copilot');
+  assert.equal(said('sweep.cancel', { status: 'queued' }, { status: 'cancelled' }).status, 'Cancelled');
+  assert.equal(said('recommendation.approve', { status: 'proposed' }, { status: 'approved' }).status, 'Approved');
+  assert.deepEqual(
+    said(
+      'preferences.update',
+      { theme: 'system', language: 'auto', start: null, numbers: 'auto' },
+      { theme: 'dark', language: 'de', start: 'work-orders', numbers: 'en-GB' },
+    ),
+    { theme: 'Dark', language: 'Deutsch', 'start page': 'Work orders', 'number format': 'en-GB' },
+  );
+  assert.deepEqual(said('detector_template.create', null, { grid: { direction: ['above', 'below'] } }), {
+    'settings to try › direction': 'Above its baseline, Below its baseline',
+  });
+  // What people typed is no code: a description, or a model's own input.
+  assert.equal(said('insight.update', { title: 'a' }, { title: 'open' }).title, 'open');
+  assert.deepEqual(said('model.bind', null, { params: { window: 3 } }), { 'parameters › window': '3' });
+});
+
+// Each status the API's sources can write in an entry has its word (CODES in audit.ts).
+test('every status and outcome of the API has a word', () => {
+  const api = (f) => readFileSync(new URL(`../api/src/tiles_api/${f}.py`, import.meta.url), 'utf8');
+  const literal = (f, re) => [...(api(f).match(re)?.[1] ?? '').matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  const kinds = [
+    ['ontology.review.approve', 'status', literal('api_reviews', /^Status = Literal\[(.*)\]/m)],
+    ['insight.review', 'status', literal('api_insights', /^Status = Literal\[(.*)\]/m)],
+    ['recommendation.approve', 'status', literal('api_recommendations', /^Status = Literal\[(.*)\]/m)],
+    ['work_order.approve', 'status', literal('api_work_orders', /^Status = Literal\[(.*)\]/m)],
+    ['work_order.draft', 'source', literal('api_work_orders', /source: Literal\[(.*)\]/)],
+    ['work_order.draft', 'priority', literal('api_work_orders', /priority: Literal\[(.*)\] =/)],
+    ['work_order.outcome', 'outcome', literal('api_work_orders', /outcome: Literal\[(.*?)\]/)],
+    ['warning.resolve', 'outcome', literal('api_warnings', /^Outcome = Literal\[(.*)\]/m)],
+    ['member.role', 'role', literal('api_members', /^RoleName = Literal\[(.*)\]/m)],
+    ['feedback.send', 'mood', literal('api_feedback', /^Mood = Literal\[(.*)\]/m)],
+    ['view.create', 'page', literal('api_views', /^Page = Literal\[(.*)\]/m)],
+    ['detector.create', 'direction', literal('api_detectors', /direction: Literal\[(.*?)\]/)],
+    ['signal.update', 'event_kind', literal('api_signals', /event_kind: Literal\[(.*?)\]/)],
+    ['preferences.update', 'theme', literal('api_preferences', /theme: Literal\[(.*?)\]/)],
+    ['preferences.update', 'motion', literal('api_preferences', /motion: Literal\[(.*?)\]/)],
+    ['preferences.update', 'density', literal('api_preferences', /density: Literal\[(.*?)\]/)],
+    ['preferences.update', 'time_zone', literal('api_preferences', /time_zone: Literal\[(.*?)\]/)],
+  ];
+  const messages = JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8'));
+  addCatalogue('de', messages);
+  try {
+    setLocale('de');
+    const known = new Set(Object.values(messages));
+    for (const [action, field, codes] of kinds) {
+      assert.ok(codes.length > 1, `${action} ${field}: no codes found`);
+      for (const code of codes) {
+        const [c] = auditDetail(e(action, null, { [field]: code })).changes;
+        assert.ok(c.after !== code && known.has(c.after), `${action} ${field}: ${code} reads ${c.after}`);
+      }
+    }
+  } finally {
+    setLocale('en');
+  }
+});
+
+test('a page kept as the start page reads by its title', () => {
+  const views = readdirSync(new URL('../js/views/', import.meta.url)).map((f) => f.replace('.ts', ''));
+  const start = (id) => auditDetail(e('preferences.update', null, { start: id })).changes[0].after;
+  const raw = views.filter((id) => {
+    const src = readFileSync(new URL(`../js/views/${id}.ts`, import.meta.url), 'utf8');
+    const page = src.match(/^ {2}id: '([\w-]+)'/m)?.[1];
+    return page && start(page) === page;
+  });
+  assert.deepEqual(raw, []);
 });
 
 test('a secret shows as set or changed, never with its value, whatever was stored', () => {
@@ -160,8 +278,58 @@ test('a secret shows as set or changed, never with its value, whatever was store
     const [{ before, after }] = auditDetail(out[0]).changes;
     assert.deepEqual([before, after], ['Set, value not shown', 'Changed, value not shown']);
   }
+  // A property set to another secret changed; one set as it was didn't.
+  const set = (was, value) =>
+    auditDetail(
+      e('ontology.commit', null, {
+        ops: [{ kind: 'setProp', id: 'plc', key: 'key', value }],
+        inverses: [{ kind: 'setProp', id: 'plc', key: 'key', value: was }],
+      }),
+    ).changes.map((c) => [c.before, c.after]);
+  assert.deepEqual(set('hunter-old', 'hunter-new'), [['Set, value not shown', 'Changed, value not shown']]);
+  assert.deepEqual(set('hunter', 'hunter'), [['Set, value not shown', 'Set, value not shown']]);
+  assert.deepEqual(set(null, ''), [['Not set', 'Not set']]);
+  assert.deepEqual(set(null, 'hunter'), [['Not set', 'Set, value not shown']]);
   const [first] = auditDetail(e('x.y', { token: false }, { token: true })).changes;
   assert.deepEqual([first.before, first.after], ['Not set', 'Set, value not shown']);
+});
+
+test('a secret inside a value, a name or a label is hidden on the page, in the sentence and in the CSV', () => {
+  const url = (secret) => `https://ana:${secret}@example.com/x?token=${secret}`;
+  const hook = 'https://acme.webhook.office.com/webhookb2/hunter/IncomingWebhook/hunter';
+  const commit = {
+    message: `Set ${url('hunter')}`,
+    names: { plc: url('hunter') },
+    ops: [
+      { kind: 'setProp', id: 'plc', key: 'url', value: url('hunter-new') },
+      { kind: 'addNode', node: { ...NODE, label: hook, props: { url: hook } } },
+    ],
+    inverses: [
+      { kind: 'removeNode', id: 'm1' },
+      { kind: 'setProp', id: 'plc', key: 'url', value: url('hunter') },
+    ],
+  };
+  const entries = [
+    e('ontology.commit', null, commit),
+    e('ontology.discard', { ops: commit.ops }, null),
+    e('app.update', { name: hook, config: { url: url('hunter') } }, { name: hook, config: { hosts: [{ url: hook }] } }),
+  ];
+  for (const entry of entries)
+    for (const text of [auditRow(entry), auditText(entry), describeAudit(entry)])
+      assert.ok(!text.includes('hunter'), text);
+  // Only the hidden part differs: it says it changed.
+  const [, set] = auditDetail(entries[0]).changes;
+  assert.deepEqual([set.before, set.after], ['https://ana:•••@example.com/x?token=•••', 'Changed, value not shown']);
+});
+
+test('a record is named by its entry, and an entry from before that still reads', () => {
+  const said = (action, after) => describeAudit(e(action, null, after));
+  assert.equal(said('warning.resolve', { tag: 'dc1.friction' }), 'Resolved a warning on dc1.friction');
+  assert.equal(said('warning.resolve', {}), 'Resolved a warning');
+  assert.equal(said('detector.run', { name: 'friction' }), 'Ran the detector friction');
+  assert.equal(said('sweep.cancel', { model: 'cell-swelling' }), 'Cancelled a sweep of cell-swelling');
+  const role = e('member.role', { name: 'Eva', role: 'engineer' }, { name: 'Eva', role: 'viewer' });
+  assert.equal(describeAudit(role), 'Changed the role of Eva from Engineer to Viewer');
 });
 
 test('a Teams webhook replaced on the same host shows as changed', () => {
@@ -222,8 +390,8 @@ test('every action the API audits on a site reads as a sentence, in English and 
       assert.deepEqual(missing, [], code); // German's own, not English in its place
     }
     const role = e('member.role', { role: 'engineer' }, { role: 'viewer' });
-    assert.equal(describeAudit(role), 'Rolle eines Mitglieds von engineer zu viewer geändert');
-    assert.match(auditRow(role), /Vorher<\/span> engineer.*Nachher<\/span> viewer/s);
+    assert.equal(describeAudit(role), 'Rolle eines Mitglieds von Engineer zu Betrachter geändert');
+    assert.match(auditRow(role), /Vorher<\/span> Engineer.*Nachher<\/span> Betrachter/s);
   } finally {
     setLocale('en');
   }

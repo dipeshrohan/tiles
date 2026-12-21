@@ -338,6 +338,7 @@ def audit_request(
         "reverts": reverts,
         "source": source,
         "conversation_id": conversation_id and str(conversation_id),
+        **store.names(ctx.conn, ctx.site_id, ops),
     }
     ctx.audit("ontology.review.request", "change_request", str(number), after=after)
 
@@ -381,6 +382,7 @@ def approve(ctx: Editor, number: int, body: DecisionIn) -> dict[str, Any]:
     _close(ctx, number, "approved", entry["id"])
     _note(ctx, number, body.comment.strip(), "approved")
     before, after = {"status": req["status"]}, {"status": "approved", "commit": entry}
+    after |= store.commit_names(ctx.conn, ctx.site_id, entry)
     ctx.audit("ontology.review.approve", "change_request", str(number), before=before, after=after)
     return _review(ctx, number)
 
@@ -448,5 +450,6 @@ def rework(ctx: Editor, number: int) -> dict[str, Any]:
         _close(ctx, number, "withdrawn")
         _note(ctx, number, "", "withdrawn")
     after = {"status": "withdrawn" if req["status"] == "open" else req["status"], "ops": req["ops"]}
+    after |= store.names(ctx.conn, ctx.site_id, req["ops"])
     ctx.audit("ontology.review.rework", "change_request", str(number), before=before, after=after)
     return _review(ctx, number)

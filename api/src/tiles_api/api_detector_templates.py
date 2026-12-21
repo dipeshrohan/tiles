@@ -396,7 +396,8 @@ def apply_template(ctx: Editor, template_id: uuid.UUID, body: ApplyIn) -> dict[s
         "detector_template.apply",
         "detector_template",
         str(template_id),
-        after={"place": body.place, "machines": len(results), "created": made},
+        before={"name": t["name"]},
+        after={"name": t["name"], "place": body.place, "machines": len(results), "created": made},
     )
     return {"template": t["name"], "place": body.place, "machines": results}
 

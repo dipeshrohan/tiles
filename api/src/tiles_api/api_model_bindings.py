@@ -236,7 +236,8 @@ def bind(ctx: Editor, body: BindingIn, request: Request) -> dict[str, Any]:
 def run_now(ctx: Editor, binding_id: uuid.UUID, request: Request) -> dict[str, Any]:
     """Run the binding on its new data now (one batch of readings: `caught_up` says whether more
     is left, for the next call or the scheduled runs)."""
-    if not _get(ctx, binding_id)["enabled"]:
+    binding = _get(ctx, binding_id)
+    if not binding["enabled"]:
         raise Problem(status.HTTP_409_CONFLICT, "model_binding.stopped", "This model binding is stopped")
     result = runner.run(
         ctx.conn, binding_id, batches=1, settings=request.app.state.settings, remote_windows=runner.REMOTE_WINDOWS_NOW
@@ -250,7 +251,8 @@ def run_now(ctx: Editor, binding_id: uuid.UUID, request: Request) -> dict[str, A
         "caught_up": result.caught_up,
     }
     done = result.done_until.isoformat() if result.done_until else None
-    ctx.audit("model.run", "model_binding", str(binding_id), after=out | {"done_until": done})
+    name = {"name": binding["name"]}
+    ctx.audit("model.run", "model_binding", str(binding_id), name, name | out | {"done_until": done})
     return out
 
 

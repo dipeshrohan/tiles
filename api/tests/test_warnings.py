@@ -140,6 +140,9 @@ def test_a_warning_is_acknowledged_assigned_resolved_and_reopened(
         ).fetchall()
     # Each step names what it changed, before and after, people by name (T1.18).
     acknowledged, assigned, _, resolved, reopened, _ = entries
+    which = ("dc1.friction", entries[0]["after"]["detector"])
+    assert which[1]
+    assert {(side["tag"], side["detector"]) for e in entries for side in (e["before"], e["after"])} == {which}
     assert (acknowledged["before"]["acknowledged"], acknowledged["after"]["acknowledged"]) == (False, True)
     assert assigned["before"]["assignee"] is None and assigned["after"]["assignee"]
     assert (resolved["before"]["resolved"], resolved["after"]["resolved"]) == (False, True)

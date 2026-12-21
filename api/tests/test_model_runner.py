@@ -157,6 +157,7 @@ def test_a_bound_model_writes_derived_signals_from_the_history_then_only_new_dat
         ).fetchall()
     assert [e["action"] for e in entries] == ["model.bind", "model.run", "model.run", "model.run", "model.stop"]
     assert (entries[-1]["before"]["enabled"], entries[-1]["after"]["enabled"]) == (True, False)  # T1.18
+    assert [e["after"]["name"] for e in entries] == [binding["name"]] * 5
     assert len(readings(database_url, site, "dc1-plunger.friction")) == 4
 
 

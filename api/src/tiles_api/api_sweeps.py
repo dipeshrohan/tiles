@@ -199,7 +199,13 @@ def cancel_sweep(ctx: Editor, sweep_id: uuid.UUID) -> dict[str, Any]:
         """,
         [sweep_id],
     )
-    before = {"status": row["status"], "done": row["done"], "cancel_requested": False}
+    before = {
+        "model": row["model"],
+        "version": row["version"],
+        "status": row["status"],
+        "done": row["done"],
+        "cancel_requested": False,
+    }
     after = {"status": "cancelled" if row["status"] == "queued" else row["status"], "cancel_requested": True}
     ctx.audit("sweep.cancel", "sweep", str(sweep_id), before=before, after=before | after)
     return _sweep(ctx, sweep_id, result=False)

@@ -88,6 +88,8 @@ def test_a_detector_raises_the_browsers_warnings_on_the_stored_history(
         ).fetchall()
     assert [e["action"] for e in entries] == ["detector.create", "detector.run", "detector.run", "detector.stop"]
     assert (entries[-1]["before"]["enabled"], entries[-1]["after"]["enabled"]) == (True, False)  # T1.18
+    assert {side["name"] for e in entries for side in (e["before"], e["after"]) if side} == {detector["name"]}
+    assert entries[1]["before"] == {"name": detector["name"]}
 
 
 def test_runs_of_small_batches_give_the_same_warnings_and_keep_one_open_across_runs(

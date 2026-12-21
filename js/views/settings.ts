@@ -99,8 +99,10 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
   const box = root.querySelector('[data-audit-rows]');
   const site = ctx.ontology.site;
   if (!box || !site || !ctx.api) return;
+  const drawn = bound();
   try {
     const entries = await ctx.api.audit(site.id, { limit: AUDIT_ROWS });
+    if (drawn.aborted) return; // drawn again meanwhile: that drawing fills the box, and listens on it once
     // A table of the latest changes (U5.02): sorted, in pages, exported as CSV.
     const o: TableOptions<AuditEntry> = {
       id: 'audit',
@@ -162,6 +164,7 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
       { signal: bound() },
     );
   } catch {
+    if (drawn.aborted) return;
     box.innerHTML = loadFailed(t('settings.audit.failed'));
   }
 }
@@ -266,9 +269,13 @@ async function bindCopilotPolicy(root: HTMLElement, ctx: Context): Promise<void>
     box.disabled = false;
     note.textContent = `${t(s.enabled ? 'settings.policy.on' : 'settings.policy.off')}${s.configured ? '' : ` ${t('settings.policy.notSetUp')}`}`;
   };
+  const drawn = bound();
   try {
-    show(await api.copilot.status(site.id));
+    const s = await api.copilot.status(site.id);
+    if (drawn.aborted) return; // drawn again meanwhile: that drawing listens on the box
+    show(s);
   } catch {
+    if (drawn.aborted) return;
     note.textContent = t('settings.policy.failed');
     return;
   }

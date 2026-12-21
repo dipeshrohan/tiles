@@ -248,7 +248,7 @@ test('audit summaries read as sentences', async () => {
   assert.equal(describeAudit(e('ontology.revert', { reverted: 'c1' }, {})), 'Reverted commit c1');
   assert.equal(
     describeAudit(e('member.role', { role: 'engineer' }, { role: 'viewer' })),
-    "Changed a member's role from engineer to viewer",
+    "Changed a member's role from Engineer to Viewer",
   );
   assert.equal(describeAudit(e('agent.register', null, { name: 'edge-01' })), 'Registered edge agent edge-01');
   assert.equal(describeAudit(e('agent.revoke', { name: 'edge-01' }, null)), 'Revoked edge agent edge-01');

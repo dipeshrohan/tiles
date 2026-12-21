@@ -154,8 +154,8 @@ def update_detector(ctx: Editor, detector_id: uuid.UUID, body: DetectorPatch) ->
             "detector.update",
             "detector",
             str(detector_id),
-            before={"asset": before["asset"]},
-            after={"asset": body.asset},
+            before={"name": before["name"], "asset": before["asset"]},
+            after={"name": before["name"], "asset": body.asset},
         )
     return _get(ctx, detector_id)
 
@@ -163,7 +163,8 @@ def update_detector(ctx: Editor, detector_id: uuid.UUID, body: DetectorPatch) ->
 @router.post("/sites/{site_id}/detectors/{detector_id}/run", response_model=RunOut)
 def run_now(ctx: Editor, detector_id: uuid.UUID) -> dict[str, Any]:
     """Run the detector on one batch of its new readings now (`caught_up`: nothing more waiting)."""
-    if not _get(ctx, detector_id)["enabled"]:
+    detector = _get(ctx, detector_id)
+    if not detector["enabled"]:
         raise Problem(status.HTTP_409_CONFLICT, "detector.stopped", "This detector is stopped")
     r = detector_job.run(ctx.conn, detector_id, batches=1)
     out = {
@@ -174,7 +175,8 @@ def run_now(ctx: Editor, detector_id: uuid.UUID) -> dict[str, Any]:
         "caught_up": r.caught_up,
     }
     done = r.done_until.isoformat() if r.done_until else None
-    ctx.audit("detector.run", "detector", str(detector_id), after=out | {"done_until": done})
+    name = {"name": detector["name"]}
+    ctx.audit("detector.run", "detector", str(detector_id), name, name | out | {"done_until": done})
     return out
 
 

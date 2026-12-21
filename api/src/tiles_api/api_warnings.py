@@ -230,6 +230,16 @@ def _step(
     return int(one(row)["id"])
 
 
+def _about(ctx: SiteContext, warning_id: uuid.UUID) -> dict[str, str]:
+    """Which warning it is, for the audit log: its signal and detector."""
+    row = ctx.conn.execute(
+        "SELECT s.tag, d.name AS detector FROM warnings w JOIN signals s ON s.id = w.signal_id"
+        " JOIN detectors d ON d.id = w.detector_id WHERE w.id = %s",
+        [warning_id],
+    ).fetchone()
+    return dict(one(row))
+
+
 def _acknowledge(ctx: SiteContext, warning: dict[str, Any], note: str = "") -> bool:
     """Acknowledges the warning (and audits it) if nobody has yet; True if this did."""
     if warning["acknowledged_at"] is not None:
@@ -238,14 +248,16 @@ def _acknowledge(ctx: SiteContext, warning: dict[str, Any], note: str = "") -> b
         "UPDATE warnings SET acknowledged_at = now(), acknowledged_by = %s WHERE id = %s", [ctx.user.id, warning["id"]]
     )
     _step(ctx, warning["id"], "acknowledged", note)
-    before, after = {"acknowledged": False}, {"acknowledged": True, "note": note}
+    about = _about(ctx, warning["id"])
+    before, after = about | {"acknowledged": False}, about | {"acknowledged": True, "note": note}
     ctx.audit("warning.acknowledge", "warning", str(warning["id"]), before=before, after=after)
     return True
 
 
 def _comment(ctx: SiteContext, warning_id: uuid.UUID, note: str) -> None:
     _step(ctx, warning_id, "commented", note)
-    ctx.audit("warning.comment", "warning", str(warning_id), after={"note": note})
+    about = _about(ctx, warning_id)
+    ctx.audit("warning.comment", "warning", str(warning_id), before=about, after=about | {"note": note})
 
 
 @router.post("/sites/{site_id}/warnings/{warning_id}/acknowledge", response_model=WarningDetail)
@@ -285,8 +297,9 @@ def assign(ctx: Editor, warning_id: uuid.UUID, body: AssignIn) -> dict[str, Any]
     step = _step(ctx, warning_id, "assigned" if body.user_id else "unassigned", body.note, assignee=body.user_id)
     if body.user_id is not None:
         notify.queue_assigned(ctx.conn, warning_id, body.user_id, ctx.user.id, step)
-    before = _assignee(ctx, warning["assignee_id"])
-    after = _assignee(ctx, body.user_id) | {"note": body.note}
+    about = _about(ctx, warning_id)
+    before = about | _assignee(ctx, warning["assignee_id"])
+    after = about | _assignee(ctx, body.user_id) | {"note": body.note}
     ctx.audit("warning.assign", "warning", str(warning_id), before=before, after=after)
     return _detail(ctx, warning_id)
 
@@ -305,8 +318,9 @@ def resolve(ctx: Editor, warning_id: uuid.UUID, body: ResolveIn) -> dict[str, An
         [ctx.user.id, body.outcome, body.note, warning_id],
     )
     _step(ctx, warning_id, "resolved", body.note, outcome=body.outcome)
-    before = {"resolved": False, "outcome": None}
-    after = {"resolved": True, "outcome": body.outcome, "note": body.note}
+    about = _about(ctx, warning_id)
+    before = about | {"resolved": False, "outcome": None}
+    after = about | {"resolved": True, "outcome": body.outcome, "note": body.note}
     ctx.audit("warning.resolve", "warning", str(warning_id), before=before, after=after)
     return _detail(ctx, warning_id)
 
@@ -323,8 +337,9 @@ def reopen(ctx: Editor, warning_id: uuid.UUID, body: NoteIn) -> dict[str, Any]:
         [warning_id],
     )
     _step(ctx, warning_id, "reopened", body.note)
-    before = {"resolved": True, "outcome": warning["outcome"], "resolution_note": warning["resolution_note"]}
-    after = {"resolved": False, "outcome": None, "resolution_note": "", "note": body.note}
+    about = _about(ctx, warning_id)
+    before = about | {"resolved": True, "outcome": warning["outcome"], "resolution_note": warning["resolution_note"]}
+    after = about | {"resolved": False, "outcome": None, "resolution_note": "", "note": body.note}
     ctx.audit("warning.reopen", "warning", str(warning_id), before=before, after=after)
     return _detail(ctx, warning_id)
 

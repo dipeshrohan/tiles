@@ -2692,6 +2692,52 @@ test('an audit entry opens to its values before and after, by keyboard, and stay
   assert.deepEqual(errors, []);
 });
 
+// Someone with preferences kept in their account sees Settings drawn twice as it loads, and both
+// drawings can wait for slow answers: one listener all the same, or a click opens an entry and closes
+// it again (QA of #600).
+test("a click acts once when the audit log and the copilot's setting are answered late (T1.18)", async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const id = fake.auditAs('signal.update', { tag: 'oven.temp', unit: '°C' }, { tag: 'oven.temp', unit: 'K' });
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light', density: 'comfortable', time_zone: 'site', motion: 'system', start: null },
+    updated_at: '2026-12-01T08:00:00Z',
+  });
+  for (const ms of [100, 300, 1000]) {
+    const { page, errors } = await openPage();
+    t.after(() => page.close());
+    for (let i = 0; i < 2; i++) {
+      fake.slowNext('GET', /\/audit$/, ms);
+      fake.slowNext('GET', /\/copilot$/, ms);
+    }
+    const from = fake.requests.length;
+    await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+    const open = page.locator(`#audit [data-audit-entry="${id}"]`);
+    const detail = page.locator(`#audit [data-key="changes-${id}"]`);
+    await open.waitFor();
+    await page.waitForLoadState('networkidle');
+    const loads = fake.requests.slice(from).filter((r) => r.endsWith('/audit')).length;
+    assert.equal(loads, 2, `${ms} ms: drawn twice, or this tests nothing`);
+    await open.click();
+    assert.equal(await detail.count(), 1, `${ms} ms: opened by a click`);
+    await open.press('Enter');
+    assert.equal(await detail.count(), 0, `${ms} ms: closed by Enter`);
+    await page.click(`#audit [data-key="row-${id}"] td:first-child`);
+    assert.equal(await detail.count(), 1, `${ms} ms: opened by its row`);
+    await open.press('Enter');
+
+    const sent = () => fake.requests.filter((r) => /^(PUT|POST|PATCH) .*\/copilot/.test(r)).length;
+    const before = sent();
+    await page.click('[data-copilot-enabled]');
+    await page.waitForSelector('[data-copilot-enabled]:not(:disabled)');
+    await page.waitForLoadState('networkidle');
+    assert.equal(sent() - before, 1, `${ms} ms: the copilot's setting sent once`);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});
+
 test('organisation admins set their own sign-in and SCIM tokens; people sign in through it', async (t) => {
   const admins = { 'demo@example.com': 'admin', 'ana@example.com': 'admin' };
   const fake = createFakeApi({ oidc: true, roles: admins });

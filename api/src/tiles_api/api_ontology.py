@@ -264,6 +264,11 @@ def get_staged(ctx: Ctx) -> list[o.Op]:
     return store.load_staged(ctx.conn, ctx.site_id, ctx.user)
 
 
+def _named(ctx: SiteContext, ops: list[o.Op], known: list[o.Op]) -> dict[str, Any]:
+    """An audit entry's staged ops, with the labels of what they name by id."""
+    return {"ops": ops} | store.names(ctx.conn, ctx.site_id, ops, known)
+
+
 @router.post(
     "/sites/{site_id}/ontology/staged",
     response_model=list[dict[str, Any]],
@@ -273,7 +278,7 @@ def get_staged(ctx: Ctx) -> list[o.Op]:
 def stage_op(ctx: Editor, op: OpIn) -> list[o.Op]:
     """Stage one change. It is checked against your working graph; returns all your staged ops."""
     staged: list[o.Op] = _run(store.stage, ctx.conn, ctx.site_id, ctx.user, _op_dict(op))
-    ctx.audit("ontology.stage", "staged_ops", str(ctx.user.id), after={"ops": [_op_dict(op)]})
+    ctx.audit("ontology.stage", "staged_ops", str(ctx.user.id), after=_named(ctx, [_op_dict(op)], staged))
     return staged
 
 
@@ -287,7 +292,7 @@ def stage_ops(ctx: Editor, ops: Annotated[list[OpIn], Body(min_length=1, max_len
     """Stage several changes, all or none (e.g. a node and its relationship). Returns all your staged ops."""
     added = [_op_dict(op) for op in ops]
     staged: list[o.Op] = _run(store.stage, ctx.conn, ctx.site_id, ctx.user, *added)
-    ctx.audit("ontology.stage", "staged_ops", str(ctx.user.id), after={"ops": added})
+    ctx.audit("ontology.stage", "staged_ops", str(ctx.user.id), after=_named(ctx, added, staged))
     return staged
 
 
@@ -296,7 +301,7 @@ def discard_staged(ctx: Ctx) -> None:
     """Throw away your staged changes. Open to every member, so a user demoted to viewer can drop old work."""
     dropped = store.discard(ctx.conn, ctx.site_id, ctx.user)
     if dropped:
-        ctx.audit("ontology.discard", "staged_ops", str(ctx.user.id), before={"ops": dropped})
+        ctx.audit("ontology.discard", "staged_ops", str(ctx.user.id), before=_named(ctx, dropped, dropped))
 
 
 class UnstageIn(BaseModel):
@@ -311,8 +316,9 @@ def unstage_ops(ctx: Ctx, body: UnstageIn) -> list[o.Op]:
     discarded elsewhere since you saw `of` of them. Open to every member, like discarding. Returns
     the ops still staged."""
     dropped: list[o.Op] = _run(store.unstage, ctx.conn, ctx.site_id, ctx.user, body.count, body.of)
-    ctx.audit("ontology.unstage", "staged_ops", str(ctx.user.id), before={"ops": dropped})
-    return store.load_staged(ctx.conn, ctx.site_id, ctx.user)
+    left = store.load_staged(ctx.conn, ctx.site_id, ctx.user)
+    ctx.audit("ontology.unstage", "staged_ops", str(ctx.user.id), before=_named(ctx, dropped, left))
+    return left
 
 
 @router.get("/sites/{site_id}/ontology/commits", response_model=list[Commit], tags=["ontology"])
@@ -329,7 +335,7 @@ def get_history(
 def commit_staged(ctx: Editor, body: CommitIn) -> o.Commit:
     """Commit your staged changes."""
     entry: o.Commit = _run(store.commit, ctx.conn, ctx.site_id, ctx.user, body.message)
-    ctx.audit("ontology.commit", "commit", entry["id"], after=entry)
+    ctx.audit("ontology.commit", "commit", entry["id"], after=entry | store.commit_names(ctx.conn, ctx.site_id, entry))
     return entry
 
 
@@ -342,5 +348,6 @@ def commit_staged(ctx: Editor, body: CommitIn) -> o.Commit:
 def revert_commit(ctx: Editor, commit_id: str) -> o.Commit:
     """Undo a commit by committing its inverse operations."""
     entry: o.Commit = _run(store.revert, ctx.conn, ctx.site_id, ctx.user, commit_id)
-    ctx.audit("ontology.revert", "commit", entry["id"], before={"reverted": commit_id}, after=entry)
+    after = entry | store.commit_names(ctx.conn, ctx.site_id, entry)
+    ctx.audit("ontology.revert", "commit", entry["id"], before={"reverted": commit_id}, after=after)
     return entry
