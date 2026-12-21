@@ -19,7 +19,7 @@ export const BUDGET = {
   longTaskMs: 50, // the longest task once a page is loaded
   inpMs: 200, // the slowest interaction, from input to the next paint
   lighthouse: 0.9, // Home's performance score (mobile, Lighthouse's default throttling)
-  bundleKb: 200, // js/tiles.bundle.js, gzipped
+  bundleKb: 210, // js/tiles.bundle.js, gzipped (the user raised it from 200 on 2026-12-21)
   stylesKb: 24, // css/styles.css, gzipped
 };
 
