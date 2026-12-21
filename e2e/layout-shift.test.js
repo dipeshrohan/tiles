@@ -72,7 +72,7 @@ after(async () => {
 });
 
 // A site with enough on it that every page fills: signals with readings, warnings, a change
-// request, Warning performance's report, a batch table, a machine's coverage and remaining life.
+// request, Warning performance's report, documents and batch tables.
 function seed(fake) {
   const now = Date.now();
   const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString();
@@ -151,6 +151,22 @@ function seed(fake) {
   });
   const keys = ['id', 'material', 'tension', 'speed', 'humidity', 'bladeAge', 'rollDiameter', 'ng'];
   const rows = generateCutterBatches().map((r) => Object.fromEntries(keys.map((k) => [k, r[k]])));
+  // Thirty documents: the list that arrives is taller than the screen, so whatever is drawn under
+  // it before it comes would be pushed down.
+  for (let i = 1; i <= 30; i++)
+    fake.siteDocuments.push({
+      number: i,
+      title: `SOP ${String(i).padStart(2, '0')}: die-casting cell changeover`,
+      filename: `sop-${i}.md`,
+      content_type: 'text/markdown',
+      language: 'english',
+      pages: ['Changeover steps for the die-casting cell.'],
+      size: 42,
+      sha256: '0'.repeat(64),
+      uploaded_by: 'ana@example.com',
+      created_at: iso(120 + i),
+      content: Buffer.from('Changeover steps for the die-casting cell.'),
+    });
   // Forty batch tables, as a plant's monthly exports per line make: the list is far taller than the
   // screen (with a dozen, a list pushing what is under it stays under the threshold).
   for (let i = 0; i < 40; i++)
