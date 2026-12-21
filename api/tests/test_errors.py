@@ -54,7 +54,7 @@ def test_every_code_has_its_message_with_the_same_params() -> None:
         if message is None:
             problems.append(f"{where}: no api.{code.value} in js/i18n/en.json")
             continue
-        params = {k.arg for k in node.keywords if k.arg and k.arg != "headers"}
+        params = {k.arg for k in node.keywords if k.arg and k.arg not in ("headers", "field")}
         wanted = set(PLACEHOLDER.findall(message))
         if params != wanted:
             problems.append(f"{where}: api.{code.value} takes {sorted(wanted)}, given {sorted(params)}")
@@ -78,6 +78,26 @@ def test_answers_carry_code_params_and_headers() -> None:
     r = client.get("/nowhere")
     assert r.status_code == 404
     assert r.json()["code"] == "http.404"
+
+
+def test_an_error_about_one_field_names_it() -> None:
+    """The browser says it under that field of the form it sent (U2.07)."""
+    about = Problem(422, "thing.bad", "Not a thing", field="config.limit")
+    assert errors.body(about) == {"detail": "Not a thing", "code": "thing.bad", "params": {}, "field": "config.limit"}
+
+
+def test_a_name_taken_names_its_field() -> None:
+    """What a form can put right by one field is said there, so its `Problem` names the field."""
+    bare = [
+        f"{path.relative_to(SRC)}:{node.lineno}"
+        for path, node in calls("Problem")
+        if len(node.args) > 1
+        and isinstance(node.args[1], ast.Constant)
+        and str(node.args[1].value).endswith("_taken")
+        and path.name.startswith("api_")
+        and "field" not in {k.arg for k in node.keywords}
+    ]
+    assert not bare, f"name the field that is taken (field=…): {bare}"
 
 
 def test_the_app_answers_with_codes() -> None:

@@ -75,6 +75,13 @@ def test_admins_point_the_site_at_a_teams_channel_whose_url_stays_secret(
     }
     bad = api.put(path, json={"webhook_url": "https://intranet.example.com/x"}, headers=ADMIN)
     assert (bad.status_code, bad.json()["detail"].split(":")[0]) == (422, "Not a Microsoft Teams webhook")
+    # Said under the field of the form that sent it (U2.07); e2e/fake-api.js answers the same.
+    assert bad.json() == {
+        "detail": bad.json()["detail"],
+        "code": "notification.teams_url_invalid",
+        "params": {"reason": bad.json()["detail"]},
+        "field": "webhook_url",
+    }
     res = api.put(path, json={"webhook_url": f"  {TEAMS} "}, headers=ADMIN)
     assert res.json() == {"configured": True, "host": "acme.webhook.office.com", "on_raised": True, "problem": None}
     assert "webhookb2" not in res.text

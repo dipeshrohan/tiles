@@ -68,6 +68,31 @@ test('a field follows the page when the page changes it, or once its form is sen
   await page.close();
 });
 
+test('a field with an error keeps its focus and what was typed; so does a form whose sending was refused (U2.07)', async () => {
+  const page = await blank();
+  const html = (n) => `<p>${n}</p><form><label>URL<input name="url" value=""></label><button>Send</button></form>`;
+  await draw(page, html(0), 'replace');
+  await page.fill('input[name=url]', 'https://intranet.example.com/hook');
+  // Sent, refused, and the error put on the field as js/lib/forms.ts does: an id, a note, a summary.
+  await page.evaluate(() => {
+    const form = document.forms[0];
+    window.morphing.noteSent(form);
+    window.morphing.noteSent(form, false);
+    form.url.id = 'field-1';
+    form.url.insertAdjacentHTML('afterend', '<span id="field-1-error" class="field-error">Not a webhook</span>');
+    form.insertAdjacentHTML('afterbegin', '<div class="error-summary" tabindex="-1">Correct this</div>');
+    window.input = form.url;
+  });
+  await page.focus('input[name=url]');
+  await draw(page, html(1));
+  const state = await page.evaluate(() => {
+    const input = document.forms[0].url;
+    return [input === window.input, document.activeElement === input, input.value, document.forms[0].children.length];
+  });
+  assert.deepEqual(state, [true, true, 'https://intranet.example.com/hook', 2]);
+  await page.close();
+});
+
 test('ticked boxes and a chosen option stay through a refresh', async () => {
   const page = await blank();
   const html = (n) =>

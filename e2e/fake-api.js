@@ -24,6 +24,17 @@ import {
 // page has it from js/messages-en.js (U6.01).
 globalThis.TILES_MESSAGES ??= { en: JSON.parse(readFileSync(new URL('../js/i18n/en.json', import.meta.url), 'utf8')) };
 
+// The API's refusal of a Teams webhook elsewhere (api_notifications.py, notify.teams_url_problem):
+// its words, code and field, as test_notifications.py checks the real one.
+const notTeams =
+  'Not a Microsoft Teams webhook: its host must end with .webhook.office.com, .logic.azure.com, .api.powerplatform.com';
+const TEAMS_REFUSED = {
+  detail: notTeams,
+  code: 'notification.teams_url_invalid',
+  params: { reason: notTeams },
+  field: 'webhook_url',
+};
+
 // With `oidc`, it is also a tiny sign-in provider at /idp that approves every
 // request, checks PKCE, and issues opaque tokens the API accepts. With
 // `requireSignIn`, requests without a token get 401, as in production.
@@ -606,7 +617,8 @@ export function createFakeApi({
     const planned = plannedFailures.findIndex((f) => f.method === req.method && f.path.test(url.pathname));
     if (planned >= 0) {
       const [f] = plannedFailures.splice(planned, 1);
-      return send(f.status, { detail: f.detail });
+      // A string or a list is the `detail`; an object is the whole answer (a code, params, a field).
+      return send(f.status, typeof f.detail === 'object' && !Array.isArray(f.detail) ? f.detail : { detail: f.detail });
     }
 
     // ---- the sign-in provider -------------------------------------------------
@@ -710,7 +722,12 @@ export function createFakeApi({
         if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug ?? '') || !String(name ?? '').trim() || !timezone)
           return send(422, { detail: 'Give the site a name, a slug and a time zone' });
         if (sites.some((x) => x.slug === slug))
-          return send(409, { detail: `Your organisation already has a site called ${slug}` });
+          return send(409, {
+            detail: `Your organisation already has a site called ${slug}`,
+            code: 'site.slug_taken',
+            params: { slug },
+            field: 'slug',
+          });
         const made = { id: randomUUID(), slug, name: String(name).trim(), org: 'demo', timezone };
         sites.push(made);
         return send(201, made);
@@ -732,7 +749,15 @@ export function createFakeApi({
           if (req.method === 'GET') return send(200, orgProvider);
           if (req.method === 'PUT') {
             const p = await body(req);
-            if (!/^https?:\/\//.test(p.issuer ?? '')) return send(422, { detail: 'The issuer is an https URL' });
+            // As Pydantic refuses it: the fields in a list.
+            if (!/^https?:\/\//.test(p.issuer ?? ''))
+              return send(422, {
+                detail: [
+                  { type: 'value_error', loc: ['body', 'issuer'], msg: 'Value error, The issuer is an https URL' },
+                ],
+                code: 'validation',
+                params: {},
+              });
             const same = orgProvider?.issuer === p.issuer;
             orgProvider = { ...p, verified: same && orgProvider.verified, updated_at: new Date().toISOString() };
             return send(200, orgProvider);
@@ -829,7 +854,12 @@ export function createFakeApi({
         if (req.method === 'POST') {
           const { name } = await body(req);
           if (agents.some((a) => a.name === name))
-            return send(409, { detail: `An agent named ${name} already exists` });
+            return send(409, {
+              detail: `An agent named ${name} already exists`,
+              code: 'agent.name_taken',
+              params: { name },
+              field: 'name',
+            });
           const agent = { id: randomUUID(), name, token: `tla_${randomUUID()}`, created_at: new Date().toISOString() };
           Object.assign(agent, { last_seen_at: null, version: null, hostname: null });
           agents.push(agent);
@@ -1054,9 +1084,18 @@ export function createFakeApi({
           if (head.nodes[change.node_id]?.type !== 'Signal')
             return send(422, {
               detail: `${change.node_id} is not a Signal node of the committed ontology; commit it there first`,
+              code: 'signal.node_not_committed',
+              params: { node: change.node_id },
+              field: 'node_id',
             });
           const other = signals.find((x) => x !== sig && x.node_id === change.node_id);
-          if (other) return send(409, { detail: `${change.node_id} is already linked to ${other.tag}` });
+          if (other)
+            return send(409, {
+              detail: `${change.node_id} is already linked to ${other.tag}`,
+              code: 'signal.node_linked',
+              params: { node: change.node_id, tag: other.tag },
+              field: 'node_id',
+            });
         }
         if ('description' in change && change.description === null) change.description = '';
         Object.assign(sig, change);
@@ -1743,6 +1782,7 @@ export function createFakeApi({
               detail: `A batch table is already called ${name}. Choose another name.`,
               code: 'dataset.name_taken',
               params: { name },
+              field: 'name',
             });
           const created = {
             id: randomUUID(),
@@ -1988,7 +2028,12 @@ export function createFakeApi({
           for (const p of b.settable) {
             const l = recLimits.find((x) => x.model === b.model && x.param === p);
             if (!l)
-              return send(422, { detail: `${p} has no limit`, code: 'recommendation.no_limit', params: { param: p } });
+              return send(422, {
+                detail: `${p} has no limit: set one first`,
+                code: 'recommendation.no_limit',
+                params: { param: p },
+                field: 'settable',
+              });
             limits[p] = { min: l.min, max: l.max };
           }
           const state = Object.fromEntries(POROSITY.params.map((x) => [x.name, x.default]));
@@ -2074,6 +2119,7 @@ export function createFakeApi({
               detail: `A template is already called ${b.name}`,
               code: 'template.name_taken',
               params: { name: b.name },
+              field: 'name',
             });
           const grid = {
             window: [200],
@@ -2141,7 +2187,12 @@ export function createFakeApi({
         if (url.pathname === `/sites/${site.id}/planned-stops` && req.method === 'POST') {
           const b = await body(req);
           if (!(Date.parse(b.ends_at) > Date.parse(b.starts_at)))
-            return send(422, { detail: 'A planned stop must end after it starts', code: 'planned.order', params: {} });
+            return send(422, {
+              detail: 'A planned stop must end after it starts',
+              code: 'planned.order',
+              params: {},
+              field: 'ends_at',
+            });
           const stop = {
             id: `stop-${plannedStops.length + 1}`,
             asset: b.asset ?? null,
@@ -2206,10 +2257,8 @@ export function createFakeApi({
             hook &&
             !/^https:\/\/[^/]+\.(webhook\.office\.com|logic\.azure\.com|api\.powerplatform\.com)(:\d+)?\//.test(hook)
           )
-            return send(422, {
-              detail:
-                'Not a Microsoft Teams webhook: its host must end with .webhook.office.com, .logic.azure.com, .api.powerplatform.com',
-            });
+            // As api_notifications.py answers it (test_notifications.py checks the same shape).
+            return send(422, TEAMS_REFUSED);
           // Like the API: left out, the URL stays.
           teams = { url: hook === undefined ? teams.url : hook || null, on_raised: onRaised ?? true };
           return send(200, shownTeams());
@@ -2232,7 +2281,12 @@ export function createFakeApi({
         const { name: projectName = '', description = '' } = await body(req);
         const trimmed = projectName.trim();
         if (designProjects.some((p) => p.name.toLowerCase() === trimmed.toLowerCase()))
-          return send(409, { detail: `There is already a project called '${trimmed}'` });
+          return send(409, {
+            detail: `There is already a project called '${trimmed}'`,
+            code: 'design_project.name_taken',
+            params: { name: trimmed },
+            field: 'name',
+          });
         const p = {
           id: randomUUID(),
           name: trimmed,
@@ -2427,7 +2481,12 @@ export function createFakeApi({
           if (b.shared && !mayShare)
             return send(403, { detail: `Your role on this site is ${role}; sharing a view needs engineer or above` });
           if (savedViews.some((v) => v.owner === user && v.page === b.page && v.name === b.name.trim()))
-            return send(409, { detail: `You already have a view named ${b.name.trim()} on this page` });
+            return send(409, {
+              detail: `You already have a view named ${b.name.trim()} on this page`,
+              code: 'view.name_taken',
+              params: { name: b.name.trim() },
+              field: 'name',
+            });
           const v = {
             id: `v${++viewIds}`,
             owner: user,

@@ -311,7 +311,7 @@ function notificationsCard(ctx: Context): string {
       ? `<form class="stack gap-2" id="teams-form">
         <h3>${esc(t('settings.teams.title'))}</h3>
         <p class="small soft" data-teams-status>${esc(t('settings.loading'))}</p>
-        <label class="field">${esc(t('settings.teams.urlLabel'))}<input type="url" name="url" placeholder="${esc(TEAMS_EXAMPLE)}" autocomplete="off" /></label>
+        <label class="field">${esc(t('settings.teams.urlLabel'))}<input type="url" name="url" data-api="webhook_url" placeholder="${esc(TEAMS_EXAMPLE)}" autocomplete="off" /></label>
         <label class="row gap-2"><input type="checkbox" name="on_raised" checked /> ${esc(t('settings.teams.onRaised'))}</label>
         <div class="row gap-2"><button class="btn primary" type="submit">${esc(t('settings.save'))}</button><button class="btn" type="button" data-teams-remove>${esc(t('settings.teams.remove'))}</button></div>
       </form>

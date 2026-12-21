@@ -102,7 +102,11 @@ def create_detector(ctx: Editor, body: DetectorIn) -> dict[str, Any]:
     made = insert(ctx, body.name, body.signal_id, config, body.lateness_seconds, body.asset)
     if made is None:  # also when another request took the name a moment ago
         raise Problem(
-            status.HTTP_409_CONFLICT, "detector.name_taken", f"A detector is already called {body.name}", name=body.name
+            status.HTTP_409_CONFLICT,
+            "detector.name_taken",
+            f"A detector is already called {body.name}",
+            name=body.name,
+            field="name",
         )
     return _get(ctx, made)
 
