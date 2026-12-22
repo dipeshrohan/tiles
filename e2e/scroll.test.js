@@ -123,3 +123,20 @@ test('taken over by the person, the site coming neither holds the page again nor
   await page.clock.runFor(1600);
   assert.equal(await holding(), false);
 });
+
+test('a site that comes while a later place is held starts no count of its own (#626)', async (t) => {
+  const { page, holding, answer } = await reloaded(t);
+  const go = () => page.evaluate(() => window.scrollToSaved());
+  await page.evaluate(() => (document.getElementById('late').className = 'loading'));
+  await page.keyboard.press('Shift');
+  await go(); // held before the site has answered
+  await answer(true);
+  await page.clock.runFor(2000);
+  assert.equal(await holding(), true);
+  // A count started by the answer would end 3 seconds after it: in the middle of this one's.
+  await go();
+  await page.clock.runFor(1500);
+  assert.equal(await holding(), true, 'ended by a count the site started for a place left');
+  await page.clock.runFor(1600);
+  assert.equal(await holding(), false);
+});
