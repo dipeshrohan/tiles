@@ -938,7 +938,14 @@ const view: View = {
       quality: field(form, 'quality') as Ui['query']['quality'],
     });
     if (ctx.ontology.site) {
-      if (early) ui(ctx).query = read(); // what was typed while the site loaded (#617)
+      if (early)
+        ui(ctx).query = read(); // what was typed while the site loaded (#617)
+      // Else the fields show the search: the morph would keep what was typed (Clear all, a saved view, #620).
+      else
+        for (const [name, value] of Object.entries(ui(ctx).query)) {
+          const el = need<HTMLInputElement | HTMLSelectElement>(form, `[name=${name}]`);
+          if (el.value !== value) el.value = value;
+        }
       bar = bindFilterBar(root, ctx, barOptions(ctx));
       bar.redraw();
     }

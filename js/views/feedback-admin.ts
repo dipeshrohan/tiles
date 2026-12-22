@@ -10,11 +10,13 @@ import { infoDialog } from '../lib/overlay.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
 import { t } from '../lib/i18n.ts';
 
+// The list is drawn empty and filled in bindFeedback: a skeleton in the page's HTML is never drawn the
+// same twice, so the list was emptied as the page was drawn again (#620).
 export function feedbackCard(): string {
   return `<div class="card stack gap-3 span-all" id="feedback">
       <h2>${esc(t('feedbackAdmin.title'))}</h2>
       <p class="small soft">${esc(t('feedbackAdmin.lead'))}</p>
-      <div data-feedback-list data-morph="if-changed" tabindex="-1">${skeleton.list(3, t('feedbackAdmin.loading'))}</div>
+      <div data-feedback-list data-morph="if-changed" tabindex="-1"></div>
     </div>`;
 }
 
@@ -95,5 +97,6 @@ export async function bindFeedback(root: HTMLElement, ctx: Context): Promise<voi
   );
   if (lists.has(box)) return; // drawn already, and kept
   lists.set(box, []);
+  box.innerHTML = skeleton.list(3, t('feedbackAdmin.loading'));
   await fetch();
 }

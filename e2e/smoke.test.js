@@ -9340,6 +9340,159 @@ test('back gives up putting a list back after 3 seconds (U3.05)', async (t) => {
   assert.deepEqual(errors, []);
 });
 
+// #626: only Back and Forward put the scroll back; a reload started every page at the top.
+const isAt = (page, y, what) =>
+  page
+    .waitForFunction((v) => Math.abs(scrollY - v) < 3, y, { timeout: 5000 })
+    .catch(async (cause) => {
+      throw new Error(`${what}: at ${await page.evaluate(() => scrollY)}, not ${y}`, { cause });
+    });
+
+test('a reload keeps the scroll, on pages drawn at once and those with a file of their own (#626)', async (t) => {
+  const { page, errors } = await openPage({ viewport: { width: 1000, height: 400 } });
+  t.after(() => page.close());
+  for (const [route, ready] of [
+    ['settings', '#about'],
+    ['styleguide', '#sg-sec-motion'],
+    ['help/warnings', '.help-article h2'],
+    ['glossary/median', '#term-median'], // scrolled away from the term its address names
+  ]) {
+    await page.goto('about:blank');
+    await page.goto(`${httpBase}#/${route}`);
+    await page.waitForSelector(ready);
+    await page.waitForTimeout(200); // the term scrolled to
+    await page.evaluate(() => scrollTo(0, 420));
+    await isAt(page, 420, route);
+    // Twice: the place put back is the one kept for the next reload.
+    for (const time of ['first', 'second']) {
+      await page.waitForTimeout(100);
+      await page.reload();
+      await page.waitForSelector(ready);
+      await isAt(page, 420, `${route}, ${time} reload`);
+      await restoreEnded(page);
+      await isAt(page, 420, `${route}, ${time} reload, settled`);
+    }
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('a reload keeps the scroll of pages that load their data, and of their lists, from a slow API too (#626)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const ids = await seedLongLists(fake, apiUrl);
+  const { page, errors } = await openPage({ viewport: { width: 1280, height: 600 } });
+  t.after(() => page.close());
+  const place = () =>
+    page.evaluate(() => [Math.round(scrollY), document.querySelector('#view .table-frame')?.scrollTop ?? 0]);
+  for (const p of [
+    // The site itself after longer than a restore lasts (3 s): counted from when the site is there.
+    { id: 'warnings', rows: '[data-warning-list] [data-warning]', slow: [/\/sites$/, 3500], framed: true },
+    { id: 'work-orders', rows: '[data-work-order-act]', slow: [/\/work-orders$/, 600] },
+    { id: `explorer?signals=${ids.join(',')}`, rows: '[data-series-note]', slow: [/\/series$/, 600] },
+  ]) {
+    await page.goto('about:blank');
+    await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/${p.id}`);
+    await page.locator(p.rows).first().waitFor();
+    await page.waitForLoadState('networkidle');
+    if (p.framed) await page.locator('#view .table-frame').first().hover();
+    else await page.mouse.move(640, 300);
+    for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 200);
+    await scrollSettled(page);
+    const was = await place();
+    assert.ok(was[p.framed ? 1 : 0] > 300, `${p.id}: scrolled (${was})`);
+    fake.slowNext('GET', ...p.slow);
+    await page.reload();
+    await page.locator(p.rows).first().waitFor();
+    await page.waitForLoadState('networkidle');
+    await restoreEnded(page);
+    const now = await place();
+    assert.ok(
+      now.every((v, i) => Math.abs(v - was[i]) < 3),
+      `${p.id}: a reload put it at ${now}, not ${was}`,
+    );
+  }
+  assert.deepEqual(errors, []);
+});
+
+test("a scroll of one's own while a reload waits for the site wins over putting it back (#626)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  await seedLongLists(fake, apiUrl);
+  const { page, errors } = await openPage({ viewport: { width: 1280, height: 600 } });
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/work-orders`);
+  const rows = page.locator('[data-work-order-act]');
+  await rows.first().waitFor();
+  await page.evaluate(() => scrollTo(0, 1500));
+  await isAt(page, 1500, 'work orders');
+  await page.waitForTimeout(100);
+  const held = fake.holdNext('GET', /\/sites$/);
+  await page.reload();
+  await held.arrived;
+  await page.waitForSelector('html[data-restoring]', { state: 'attached' });
+  await page.mouse.move(640, 300);
+  await page.mouse.wheel(0, 50);
+  await page.waitForSelector('html:not([data-restoring])', { state: 'attached' });
+  held.release();
+  await rows.first().waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(500);
+  assert.ok((await page.evaluate(() => scrollY)) < 1000, 'put back after the person scrolled');
+  assert.deepEqual(errors, []);
+});
+
+test('a link to a section opened anew goes to it, a new visit starts at the top, and so does the start page (#626)', async (t) => {
+  const { page, errors } = await openPage({ viewport: { width: 1000, height: 400 } });
+  t.after(() => page.close());
+  // The same tab, scrolled elsewhere on that very address before.
+  for (const [route, target] of [
+    ['help/roles', '#help-roles'],
+    ['glossary/median', '#term-median'],
+  ]) {
+    for (const visit of ['first', 'second']) {
+      await page.goto('about:blank');
+      await page.goto(`${httpBase}#/${route}`);
+      await page.waitForFunction((id) => document.activeElement?.matches(id), target);
+      await page.waitForFunction((id) => {
+        const { top } = document.querySelector(id).getBoundingClientRect();
+        return scrollY > 0 && top >= 0 && top < 150; // under the top bar
+      }, target);
+      await page.waitForTimeout(700); // and stays there
+      const top = await page.evaluate((id) => document.querySelector(id).getBoundingClientRect().top, target);
+      assert.ok(top >= 0 && top < 150, `${route}, ${visit} visit: its section is at ${top}`);
+      await page.evaluate(() => scrollTo(0, 30));
+      await page.waitForTimeout(100);
+    }
+  }
+  for (const visit of ['first', 'second']) {
+    await page.goto('about:blank');
+    await page.goto(`${httpBase}#/settings`);
+    await page.waitForSelector('#about');
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => scrollY), 0, `${visit} visit`);
+    await page.evaluate(() => scrollTo(0, 300));
+    await page.waitForTimeout(100);
+  }
+  // Home scrolled, then loaded again: the start page opens in its place, at the top.
+  await page.goto(`${httpBase}#/preferences`);
+  await page.selectOption('[name=start]', 'physics');
+  await page.click('#nav a[href="#/"]');
+  await page.waitForFunction(() => location.hash === '#/');
+  await page.waitForTimeout(200);
+  await page.evaluate(() => scrollTo(0, 200));
+  await isAt(page, 200, 'home');
+  await page.waitForTimeout(100);
+  await page.reload();
+  await page.waitForFunction(() => location.hash === '#/physics');
+  await page.waitForSelector('#view h1:has-text("Factory physics")');
+  await page.waitForTimeout(700);
+  assert.equal(await page.evaluate(() => scrollY), 0, 'the start page');
+  assert.equal(await page.locator('html[data-restoring]').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
 test('split view: a record beside its list, j and k move through it and the address names it; one at a time on a narrow screen (U3.08)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
