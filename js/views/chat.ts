@@ -308,6 +308,10 @@ async function send(ctx: Context, question: string): Promise<void> {
   try {
     if (!ui.conversation) {
       const created = await api.copilot.create(site);
+      if (ctx.api !== api) {
+        draft = text; // another site opened meanwhile (#610): it isn't asked there, but back in the box
+        return;
+      }
       ui.conversation = created.id;
       thread = { key: threadKey(ctx), exchanges: [] };
     }
@@ -596,6 +600,7 @@ const view: View = {
       return { conversation: ctx.api ? uiState(ctx).conversation : null };
     },
   },
+  leaveSite: (ctx) => void (uiState(ctx).conversation = null),
   crumbs(ctx) {
     const { conversation } = uiState(ctx);
     const c = conversation && remoteOn(ctx) ? remote?.conversations?.find((x) => x.id === conversation) : null;
