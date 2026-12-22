@@ -360,6 +360,15 @@ const view: View = {
     );
     const form = root.querySelector<HTMLFormElement>('#import-mapping');
     if (form && loaded) markFields(form, loaded);
+    // Paper shows a signal's name whole, beside the field that would cut it, as it is typed.
+    form?.addEventListener(
+      'input',
+      (e) => {
+        const name = (e.target as HTMLInputElement | null)?.name ?? '';
+        if (name.startsWith('tag-')) need(form, `[name="${name}"] + .on-paper`).innerHTML = escTag(field(form, name));
+      },
+      { signal: bound() },
+    );
     form?.addEventListener(
       'change',
       (e) => {
@@ -367,8 +376,6 @@ const view: View = {
         if (!l) return;
         l.mapping = readMapping(form, l.header, l.mapping);
         const name = (e.target as HTMLInputElement | null)?.name ?? '';
-        // Paper shows a signal's name whole, beside the field that would cut it.
-        if (name.startsWith('tag-')) need(form, `[name="${name}"] + .on-paper`).innerHTML = escTag(field(form, name));
         // A new shape or time column changes the form itself; anything else only the check.
         if (name === 'shape' || name === 'timeColumn') {
           if (name === 'shape' && l.mapping.long === null && !Object.keys(l.mapping.columns).length)

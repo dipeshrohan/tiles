@@ -489,9 +489,8 @@ test('a file whose columns are full tags prints within the paper, few or many (U
       const buffer = Buffer.from(`${names.join(',')}\n${Object.values(row).join(',')}\n`);
       await load.setInputFiles('[data-import-file]', { name: 'historian.csv', mimeType: 'text/csv', buffer });
       await load.waitForSelector('#import-card .file');
-      // A signal renamed prints as it was typed.
+      // A signal renamed prints as it is typed, before its field is left.
       await load.fill('[name="tag-1"]', 'dc01.renamed');
-      await load.press('[name="tag-1"]', 'Tab');
       assert.equal(await load.locator('[name="tag-1"] + .on-paper').textContent(), 'dc01.renamed');
       await check(load, `the import, ${label}`);
     }
