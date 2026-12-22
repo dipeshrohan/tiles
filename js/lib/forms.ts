@@ -28,29 +28,23 @@ const sentence = (s: string): string => {
   return t ? t[0]!.toUpperCase() + t.slice(1) : t;
 };
 
-// The words a control's label gives it: the label's own text, without the control, its hint or the
-// help beside it (elements inside the label), or the aria-label.
+// What an error calls a control: its `data-label` (when the label isn't its name: "Or with your
+// organisation's own sign-in"), its aria-label, or the label's own text with the code and names
+// inside it, without the control, its hint or the help beside it (other elements inside the label).
 export function labelOf(el: Control): string {
   const label = el.labels?.[0];
-  let text = el.getAttribute('aria-label') ?? '';
+  let text = el.dataset.label ?? el.getAttribute('aria-label') ?? '';
   if (!text && label)
-    text = [...label.childNodes]
-      .filter((n) => n.nodeType === 3) // text
-      .map((n) => n.textContent)
-      .join(' ');
+    text = [...label.childNodes].map((n) => (/^(#text|CODE|B|I)$/.test(n.nodeName) ? n.textContent : ' ')).join('');
   return text.replace(/\s+/g, ' ').trim();
 }
-
-// "Enter the unit": the label as a thing to give, lower case unless it starts with an abbreviation
-// ("the SMTP host").
-const lower = (s: string): string => (/^[A-Z][A-Z]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
 // What is wrong with a control, by the browser's own checks, in the writing guide's words: what to
 // do, not "invalid". Null when it is fine.
 export function problemWith(el: Control): string | null {
   const v = el.validity;
   if (v.valid) return null;
-  const label = labelOf(el) ? t('forms.theLabel', { label: lower(labelOf(el)) }) : t('forms.aValue');
+  const label = labelOf(el) ? t('forms.theLabel', { label: labelOf(el) }) : t('forms.aValue');
   if (v.valueMissing) {
     if (el instanceof HTMLSelectElement) return t('forms.choose', { label });
     if (el instanceof HTMLInputElement && el.type === 'file') return t('forms.chooseFile');

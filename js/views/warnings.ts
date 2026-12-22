@@ -831,9 +831,7 @@ async function act(ctx: Context, action: string, note: string, form: HTMLFormEle
           ? t('warnings.done.assignedTo', { name: warning.assignee })
           : t('warnings.done.unassigned'),
       'assign-me': same ? t('warnings.done.alreadyYours', { note: kept }) : t('warnings.done.assignedToYou'),
-      resolve: t('warnings.done.resolvedAs', {
-        outcome: warning.outcome ? OUTCOMES[warning.outcome].toLowerCase() : t('warnings.done.done'),
-      }),
+      resolve: t('warnings.done.resolvedAs', { outcome: warning.outcome ?? '' }),
       reopen: t('warnings.done.reopened'),
       comment: t('warnings.done.comment'),
     };

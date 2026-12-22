@@ -4186,15 +4186,12 @@ async function refusedOn(page, fake, form, method, path, field, name, status = 4
   await page.waitForSelector(control);
   for (const drawnAgain of [false, true]) {
     if (drawnAgain) await refresh(page);
-    // Read in one go: the page drawn again gives its errors new ids.
-    const said = await page
-      .locator(control)
-      .first()
-      .evaluate((el) => {
-        const id = el.getAttribute('aria-describedby').split(' ')[0];
-        return document.getElementById(id)?.innerText;
-      });
-    assert.equal(said, words);
+    // Found and read in one go: the page drawn again makes the field and its error's id anew.
+    const said = await page.waitForFunction((control) => {
+      const el = document.querySelector(control);
+      return el && { words: document.getElementById(el.getAttribute('aria-describedby').split(' ')[0])?.innerText };
+    }, control);
+    assert.equal((await said.jsonValue()).words, words);
     assert.equal(await page.locator(`${form} .error-summary a`).innerText(), words);
     assert.equal(await page.locator(`.toast-item:has-text("${words}")`).count(), 0);
     assert.deepEqual(await typed(), before, `${form} keeps what was typed${drawnAgain ? ', drawn again' : ''}`);
@@ -7118,6 +7115,138 @@ test('a place’s warnings keep a German noun’s capital, and English reads as 
       await badge.waitFor({ timeout: 5000 });
       assert.equal(await badge.innerText(), `${one}: ${states[id][lang]}`);
     }
+    assert.deepEqual(errors, []);
+  }
+});
+
+// German writes its nouns with a capital, also in a sentence (#613): each place that put a label into
+// one, read on its page.
+test('labels put into a German sentence keep their nouns’ capitals (#613)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { out, over } = raiseFrictionWarnings(fake);
+  const signal = fake.addSignal('dc1.friction', { source: 'edge:edge-01', unit: 'N' });
+  const end = Date.parse('2026-09-08T00:00:00Z');
+  const day = 86_400_000;
+  for (let i = 0; i < 8 * 96; i++)
+    fake.samples.set(`dc1.friction|${new Date(end - (i + 1) * 900_000).toISOString().replace('Z', '000Z')}`, i % 7);
+  signal.last_at = new Date(end - 900_000).toISOString();
+  for (let i = 0; i < 30; i++) fake.auditAs('site.review_policy', { required: false }, { required: true });
+
+  let page;
+  const failed = [];
+  const open = async (hash) => {
+    const opened = await openPage(); // its own, so no page keeps what another chose
+    t.after(() => opened.page.close());
+    failed.push(opened.errors);
+    page = opened.page;
+    await page.goto(`${httpBase}?lang=de&api=${encodeURIComponent(apiUrl)}#/${hash}`);
+  };
+  const toast = async (start) =>
+    (await page.locator(`.toast-item .toast-title:has-text("${start}")`).first().innerText()).trim();
+  const said = {};
+
+  await open(`warnings?warning=${out}`);
+  await page.selectOption('#warning-form [name=outcome]', 'true_alarm');
+  await page.click('[data-act=resolve]');
+  said.warning = await toast('Abgeschlossen als');
+  await page.waitForSelector('[data-warning-detail] .thread:has-text("abgeschlossen:")');
+  said.activity = (await page.locator('[data-warning-detail] .thread').innerText()).match(
+    /abgeschlossen: .*?larm/i,
+  )?.[0];
+
+  await open('shopfloor');
+  await page.click(`[data-resolve="${over}"]`);
+  await page.click(`[data-outcome=false_alarm][data-id="${over}"]`);
+  said.shopfloor = await toast('Abgeschlossen als');
+
+  const held = fake.holdNext('GET', /\/agents$/);
+  await open('home');
+  said.home = (await page.locator('[aria-labelledby=home-agents] .loading').textContent()).trim();
+  held.release();
+
+  await open('onboarding');
+  await page.click('.wizard [data-step=outline]');
+  said.wizard = await page.locator('.wizard-panel p.mt-4 [data-step=agent]').innerText();
+
+  const range = `from=${new Date(end - day).toISOString()}&to=${new Date(end).toISOString()}`;
+  await open(`explorer?signals=${signal.id}&${range}`);
+  await page.click('[data-compare-mode=ranges]');
+  await page.selectOption('#compare-form [name=against]', 'week');
+  said.compare = (await page.locator('[data-compare] svg.chart').first().getAttribute('aria-label')).match(
+    /^dc1\.friction: .*? früher/,
+  )?.[0];
+
+  await open('settings');
+  said.table = await page.locator('#audit .table-paging').getAttribute('aria-label');
+  await page.click('#agent-form [type=submit]');
+  said.form = await page.locator('#agent-form .field-error').innerText();
+
+  assert.deepEqual(said, {
+    warning: 'Abgeschlossen als echter Alarm',
+    activity: 'abgeschlossen: echter Alarm',
+    shopfloor: 'Abgeschlossen als Fehlalarm',
+    home: 'Wird geladen: Edge-Agents…',
+    wizard: 'Weiter: Edge-Agent verbinden',
+    compare: 'dc1.friction: dieser Zeitraum und dieselbe Zeit eine Woche früher',
+    table: 'Seiten von Audit-Log',
+    form: 'Name des neuen Agents eingeben',
+  });
+  assert.deepEqual(failed.flat(), []);
+});
+
+// An error names its field, also where the label isn't the field's name or has code inside (#613).
+test('errors name the fields whose labels are a sentence or hold code (#613)', async (t) => {
+  const fake = createFakeApi({ oidc: true, roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const example = (tenant) => `https://login.microsoftonline.com/<${tenant}>/v2.0`;
+  for (const [lang, label, said] of [
+    [
+      'en',
+      "Or with your organisation's own sign-in",
+      {
+        orgFormat: 'Check the format of the organisation’s short name',
+        org: 'Enter the organisation’s short name',
+        issuer: `Enter the issuer (the tokens’ iss; Entra ID: ${example('tenant ID')})`,
+        audience: 'Enter the audience (the API app’s ID, as the tokens’ aud names it)',
+        token: 'Enter the new token’s name',
+      },
+    ],
+    [
+      'de',
+      'Oder mit der eigenen Anmeldung Ihrer Organisation',
+      {
+        orgFormat: 'Format von Kurznamen der Organisation prüfen',
+        org: 'Kurznamen der Organisation eingeben',
+        issuer: `Issuer (iss der Tokens; Entra ID: ${example('Mandanten-ID')}) eingeben`,
+        audience: 'Audience (die ID der API-App, wie aud in den Tokens sie nennt) eingeben',
+        token: 'Namen des neuen Tokens eingeben',
+      },
+    ],
+  ]) {
+    const { page, errors } = await openPage();
+    t.after(() => page.close());
+    await page.goto(`${httpBase}?lang=${lang}&api=${encodeURIComponent(apiUrl)}#/settings`);
+    await page.waitForSelector('#scim-token-form');
+    const refused = async (form, name, value) => {
+      await page.fill(`${form} [name=${name}]`, value);
+      await page.click(`${form} [type=submit]`);
+      return page.locator(`${form} label:has([name=${name}]) .field-error`).innerText();
+    };
+    const org = page.locator('#org-sign-in-form').getByRole('textbox', { name: label, exact: true });
+    assert.equal(await org.getAttribute('name'), 'org'); // still called what its label says
+    assert.deepEqual(
+      {
+        orgFormat: await refused('#org-sign-in-form', 'org', 'a b'),
+        org: await refused('#org-sign-in-form', 'org', ''),
+        issuer: await refused('#org-provider-form', 'issuer', ''),
+        audience: await refused('#org-provider-form', 'audience', ''),
+        token: await refused('#scim-token-form', 'name', ''),
+      },
+      said,
+    );
     assert.deepEqual(errors, []);
   }
 });
