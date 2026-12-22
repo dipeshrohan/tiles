@@ -369,7 +369,7 @@ function setPeople({ membership, members, policy }: Awaited<ReturnType<typeof lo
   reviewRequired = policy.required;
 }
 
-// Counts each change to the ontology as it is sent and as it is answered.
+// Counts the changes made to the ontology here, as each is answered.
 let changes = 0;
 let reloads = 0; // readings of it started, and the latest one shown: an earlier never replaces a later
 let reloadShown = 0;
@@ -402,7 +402,6 @@ const ontologyCtx: OntologyContext = {
       return false;
     }
     const seq = connectSeq; // a data-source switch while we wait makes the result stale
-    changes++;
     try {
       const next = await change(store, state.repo);
       changes++;

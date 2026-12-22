@@ -6,7 +6,7 @@ import { esc, field, fmt, need, onAll, onSubmit, onNavigate, routeOf, timeAgo, b
 import type { ApiSweep, DesignProject, DesignRun } from '../lib/api.ts';
 import type { DesignModel, ParamSpec, Params, Run } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
-import { emptyState, pageHead, skeleton } from '../lib/ui.ts';
+import { button, emptyState, pageHead, skeleton } from '../lib/ui.ts';
 import { percent, signedNumber } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 
@@ -52,8 +52,18 @@ const uiState = (ctx: Context) =>
 // With the Tiles API, runs are stored on the site in shared projects (T4.11, T4.14); without it,
 // in this browser. Fetched afresh at each visit: others run designs meanwhile. `loaded` is false
 // until a fetch answers: a run saved before its project's history is known would lose its parent.
-let projects: { site: string; items: DesignProject[]; failed?: boolean } | null = null;
+// `due`: to be read again (a link names one not among them, or they changed here while being read),
+// until a reading asked for since is in; `failed`: that one didn't work, so these are from before it.
+let projects: { site: string; items: DesignProject[]; due?: boolean; failed?: boolean } | null = null;
 let projectsFetching: { site: string } | null = null; // the reading under way: only the latest counts
+// Whether the projects are what a finished reading gave: only then is one that isn't among them gone.
+const projectsRead = (site: string): boolean => projects?.site === site && !projects.due && !projects.failed;
+// Projects changed here (one created, a run saved). A reading under way may be from before that: it no
+// longer counts, and they are read again.
+function changeProjects(site: string, change: (items: DesignProject[]) => DesignProject[]): void {
+  projects = { site, items: change(projects?.site === site ? projects.items : []), due: !projectsRead(site) };
+  projectsFetching = null;
+}
 let apiRuns: { key: string; items: DesignRun[]; loaded: boolean } | null = null;
 let saving = false;
 // A sweep run on the API (T4.12) for the design's settings (`key`), followed until it ends.
@@ -141,13 +151,15 @@ const siteOf = (ctx: Context): string | null =>
   ctx.api && ctx.ontology.status === 'ready' ? (ctx.ontology.site?.id ?? null) : null;
 const apiWaiting = (ctx: Context): boolean => ctx.api !== null && siteOf(ctx) === null;
 
-// The project shown on this site: the one chosen, if it is still there, or the latest.
+// The project shown on this site: the one chosen, if it is still there, or the latest. None while one a
+// link names is looked for, or couldn't be: runs would be saved in another.
 function projectOf(ctx: Context, site: string): DesignProject | null {
   const ui = uiState(ctx);
   const items = projects?.site === site ? projects.items : [];
   // A project chosen on another site isn't this one's; one a link names (no site yet) is looked for here.
   if (ui.projectSite !== site) Object.assign(ui, { project: ui.projectSite ? null : ui.project, projectSite: site });
-  return items.find((p) => p.id === ui.project) ?? items[0] ?? null;
+  const chosen = items.find((p) => p.id === ui.project);
+  return chosen ?? (ui.project && !projectsRead(site) ? null : (items[0] ?? null));
 }
 
 const runsKey = (site: string, project: string, model: string) => `${site}|${project}|${model}`;
@@ -155,14 +167,14 @@ const runsKey = (site: string, project: string, model: string) => `${site}|${pro
 async function fetchProjects(ctx: Context, site: string): Promise<void> {
   if (projectsFetching?.site === site) return; // one at a time
   const mine = (projectsFetching = { site });
-  let items: DesignProject[] = [];
+  let items = projects?.site === site ? projects.items : []; // what is known stays, if this fails
   let failed = false;
   try {
     items = await ctx.api!.designProjects.list(site);
   } catch {
-    failed = true; // the client showed why; no projects are shown
+    failed = true; // the client showed why
   }
-  if (projectsFetching !== mine) return; // left meanwhile, or a link asked for them again
+  if (projectsFetching !== mine) return; // left, changed here or asked for again meanwhile
   projectsFetching = null;
   projects = { site, items, failed };
   ctx.rerender();
@@ -186,8 +198,10 @@ async function fetchRuns(ctx: Context, site: string, project: string, model: str
 // The site's projects; while the site loads (`site` null), the same bar saying so, with the form as an
 // engineer will have it, not yet usable: nothing moves when the site arrives (U2.04).
 function projectBar(ctx: Context, site: string | null): string {
-  const items = site && projects?.site === site ? projects.items : null;
+  const known = site && projects?.site === site ? projects : null;
+  const items = known && (known.items.length || known.failed || projectsRead(known.site)) ? known.items : null;
   const shown = site ? projectOf(ctx, site) : null;
+  const failed = Boolean(known?.failed) && !shown;
   const waiting = site === null;
   const off = waiting ? ' disabled' : '';
   const canWrite = waiting || (ctx.ontology.role !== null && ctx.ontology.role !== 'viewer');
@@ -196,17 +210,22 @@ function projectBar(ctx: Context, site: string | null): string {
     : items === null
       ? `<span class="small soft" aria-busy="true">${esc(t('design.project.loading'))}</span>`
       : items.length
-        ? `<label class="row gap-2">${esc(t('design.project.label'))} <select id="project" aria-label="${esc(t('design.project.aria'))}">${items
+        ? `<label class="row gap-2">${esc(t('design.project.label'))} <select id="project" aria-label="${esc(t('design.project.aria'))}">${shown ? '' : `<option value="" selected disabled>${esc(t(failed ? 'design.project.choose' : 'design.project.loading'))}</option>`}${items
             .map(
               (p) =>
                 `<option value="${esc(p.id)}" ${p.id === shown?.id ? 'selected' : ''}>${esc(t('design.project.option', { name: p.name, count: p.runs }))}</option>`,
             )
             .join('')}</select></label>`
-        : `<span class="small soft">${esc(t('design.project.none', { canWrite: canWrite ? 'yes' : 'no' }))}</span>`;
+        : failed
+          ? ''
+          : `<span class="small soft">${esc(t('design.project.none', { canWrite: canWrite ? 'yes' : 'no' }))}</span>`;
+  const again = failed
+    ? `<span class="row gap-2" role="alert"><span class="small">${esc(t('design.project.failed'))}</span>${button(t('ui.tryAgain'), { size: 'sm', attrs: { 'data-projects-retry': true } })}</span>`
+    : '';
   // A viewer gets the form's place, unseen: the bar is the same height whoever opens it (U2.04).
   const create = `<form${canWrite ? ' id="new-project" class="row gap-2"' : ' class="row gap-2 keep-place" aria-hidden="true" inert'}><input type="text" name="name" maxlength="200" placeholder="${esc(t('design.project.newName'))}" aria-label="${esc(t('design.project.newName'))}" required${off} /><button class="btn sm" type="submit"${off}>${esc(t('design.project.create'))}</button></form>`;
   return `<div class="card row gap-4 wrap justify-between mb-4" data-projects>
-      <div class="row gap-4 wrap">${choose}${shown?.description ? `<span class="small soft">${esc(shown.description)}</span>` : ''}</div>
+      <div class="row gap-4 wrap">${choose}${again}${shown?.description ? `<span class="small soft">${esc(shown.description)}</span>` : ''}</div>
       ${create}
       <span class="small soft basis-full">${esc(t('design.project.shared'))}</span>
     </div>`;
@@ -243,7 +262,9 @@ const view: View = {
       if (!id) return;
       Object.assign(uiState(ctx), { project: id, projectSite: null });
       // Not among those read: it may have been made since, so only a reading from now on can say it is gone.
-      if (!projects?.items.some((p) => p.id === id)) projects = projectsFetching = null;
+      if (projects?.items.some((p) => p.id === id)) return;
+      if (projects) projects.due = true;
+      projectsFetching = null;
     },
     write(ctx) {
       const site = siteOf(ctx);
@@ -333,7 +354,7 @@ const view: View = {
           <form id="run-form" class="stack gap-2 no-print">
             <input type="text" name="note" maxlength="500" placeholder="${esc(t('design.run.note'))}" aria-label="${esc(t('design.run.noteLabel'))}" />
             <button class="btn primary" type="submit" ${canSave && !saving ? '' : 'disabled'}>${esc(site && project ? t('design.run.saveTo', { project: project.name }) : t('design.run.save'))}</button>
-            ${site && !project ? `<span class="small soft">${esc(t('design.run.needProject'))}</span>` : ''}
+            ${site && !project && !projects?.items.length && !projects?.failed ? `<span class="small soft">${esc(t('design.run.needProject'))}</span>` : ''}
           </form>
         </div>
         <div class="card">
@@ -405,10 +426,10 @@ const view: View = {
   bind(root, ctx) {
     const { ui, model, params } = current(ctx);
     const site = siteOf(ctx);
-    if (site && projects?.site !== site) void fetchProjects(ctx, site);
+    if (site && (projects?.site !== site || projects.due)) void fetchProjects(ctx, site);
     const project = site ? projectOf(ctx, site) : null;
     // The project a link names, or shown last, isn't here: said once, with the latest shown instead.
-    if (site && projects?.site === site && !projects.failed && ui.project && project?.id !== ui.project) {
+    if (site && projectsRead(site) && ui.project && project?.id !== ui.project) {
       ui.project = null;
       ctx.toast(t('design.project.gone'), { type: 'info', duration: 8000 });
     }
@@ -465,13 +486,17 @@ const view: View = {
       },
       { signal: bound() },
     );
+    onAll(root, '[data-projects-retry]', 'click', () => {
+      if (projects) projects.due = true;
+      ctx.rerender();
+    });
     onSubmit(root, '#new-project', async (form) => {
       const name = field(form, 'name').trim();
       if (!site || !ctx.api || !name) return;
       try {
         const created = await ctx.api.designProjects.create(site, name);
         ui.project = created.id;
-        projects = { site, items: [created, ...(projects?.site === site ? projects.items : [])] };
+        changeProjects(site, (items) => [created, ...items]);
         ctx.toast(t('design.project.created', { name: created.name }));
         ctx.rerender();
       } catch {
@@ -547,12 +572,9 @@ const view: View = {
           ctx.toast(t('design.run.savedTo', { project: project.name }));
           if (apiRuns?.key === key) apiRuns = { key, items: [created, ...items], loaded: true };
           if (projects?.site === site)
-            projects = {
-              site,
-              items: projects.items.map((p) =>
-                p.id === project.id ? { ...p, runs: p.runs + 1, last_run_at: created.created_at } : p,
-              ),
-            };
+            changeProjects(site, (items) =>
+              items.map((p) => (p.id === project.id ? { ...p, runs: p.runs + 1, last_run_at: created.created_at } : p)),
+            );
         } catch {
           // The client showed why.
         } finally {

@@ -77,12 +77,13 @@ onNavigate((hash) => {
 async function loadList(ctx: Context): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
-  listing = { site, items: null };
+  // Only the latest reading counts: one from before an upload lacks its table.
+  const mine = (listing = { site, items: null });
   try {
     const items = await ctx.api.datasets.list(site);
-    if (listing?.site === site) listing = { site, items };
+    if (listing === mine) listing = { site, items };
   } catch {
-    if (listing?.site === site) listing = { site, items: [] };
+    if (listing === mine) listing = { site, items: [] };
   }
   suggestName();
   ctx.rerender();

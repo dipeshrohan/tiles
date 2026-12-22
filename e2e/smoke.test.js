@@ -1949,7 +1949,8 @@ test('the design studio says which shared project is shown, in its breadcrumb an
   // The list couldn't be read: nothing is said to be gone, and the address keeps the project.
   fake.failNext('GET', /\/design-projects$/, 503, 'Busy');
   const d = await openAs(t, apiUrl, null, at(packA)[0].slice(2));
-  await d.page.waitForSelector('[data-projects]:has-text("No projects yet")');
+  await d.page.waitForSelector('[data-projects]:has-text("The projects couldn’t be read") [data-projects-retry]');
+  assert.equal(await d.page.locator('[data-projects]:has-text("No projects yet")').count(), 0);
   assert.equal((await place(d.page)).hash, at(packA)[0]);
   assert.equal(await d.page.locator(said).count(), 0);
   assert.deepEqual([...a.errors, ...b.errors, ...c.errors], []);
@@ -2082,6 +2083,12 @@ test('a conversation or batch table followed by its link on the page: gone, made
   );
 });
 
+// Waits for what must happen, saying what didn't rather than waiting for ever.
+async function inTime(promise, otherwise) {
+  let timer;
+  const late = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error(otherwise)), 5000)));
+  await Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
 // The next answer from an address, as it is now, but delivered later. Held in the browser, which would
 // otherwise queue a second read of the same address behind it.
 async function holdAnswer(t, page, ending) {
@@ -2097,19 +2104,12 @@ async function holdAnswer(t, page, ending) {
       const arrived = took;
       took = null;
       const response = await route.fetch();
-      arrived(true);
+      arrived();
       await wait;
       await route.fulfill({ response }).catch(() => undefined); // the page may be closed by now
     },
   );
-  const taken = async () => {
-    let timer;
-    const late = new Promise((r) => (timer = setTimeout(r, 5000, false)));
-    const asked = await Promise.race([answered, late]);
-    clearTimeout(timer);
-    assert.ok(asked, `${ending} was not asked for`);
-  };
-  return { taken, deliver };
+  return { taken: () => inTime(answered, `${ending} was not asked for`), deliver };
 }
 const settled = (page) => page.waitForTimeout(300); // time for what must not happen
 
@@ -2142,7 +2142,7 @@ test('the copilot and the correlation finder read a linked record once, and look
   const reads = () => fake.requests.filter((r) => r.startsWith('GET ') && r.endsWith(second.id)).length;
   const slow = fake.holdNext('GET', new RegExp(`${second.id}$`));
   await go(`#/chat?conversation=${second.id}`);
-  await slow.arrived;
+  await inTime(slow.arrived, 'the conversation was not asked for');
   await redraw();
   await redraw();
   await page.waitForTimeout(300);
@@ -2319,10 +2319,87 @@ test('a link followed in the design studio is judged only by projects read after
   assert.equal((await place(page)).hash, `#/design?project=${packE.id}`);
   const said = page.locator('.toast-item:has-text("That project isn’t on this site")');
   assert.equal(await said.count(), 0);
+  // What was shown stays to choose from, none shown as the link's, and Try again looks again.
+  const names = async () => (await page.locator('#project option').allTextContents()).map((o) => o.split(' (')[0]);
+  assert.deepEqual(await names(), ['Choose a project', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
+  assert.equal(await page.locator('[data-projects]:has-text("No projects yet")').count(), 0);
+  assert.equal((await place(page)).crumbs, 'Home › Design studio');
+  await page.click('[data-projects-retry]');
+  await placed(page, `#/design?project=${packE.id}`, 'Home › Design studio › Pack E');
+  assert.deepEqual(await names(), ['Pack E', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
+  assert.equal(await page.locator('[data-projects-retry]').count(), 0);
   // Gone: said, with the latest shown.
   await go('22222222-2222-2222-2222-222222222222');
   await said.waitFor();
   await placed(page, `#/design?project=${packE.id}`, 'Home › Design studio › Pack E');
+});
+
+test('the design studio and the correlation finder: an older list never replaces a newer one, nor what was made here (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const PROJECTS = '/design-projects';
+  const post = async (name, path = PROJECTS, more = {}) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111${path}`, {
+        method: 'POST',
+        headers: { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' },
+        body: JSON.stringify({ name, ...more }),
+      })
+    ).json();
+  await post('Pack A');
+  const { page, errors } = await openAs(t, apiUrl, null, 'signals');
+  const go = (hash) => page.evaluate((h) => (location.hash = h), hash);
+  const said = page.locator('.toast-item:has-text("isn’t on this site")');
+  const names = async () => (await page.locator('#project option').allTextContents()).map((o) => o.split(' (')[0]);
+  const create = async (name) => {
+    await page.fill('#new-project [name=name]', name);
+    await page.click('#new-project button');
+    await page.waitForSelector(`.toast-item:has-text("Project “${name}” created")`);
+  };
+  // It is shown, with the others, before and after the older list arrives.
+  const kept = async (name, all, old) => {
+    const crumbs = `Home › Design studio › ${name}`;
+    await page.waitForFunction((n) => document.querySelectorAll('#project option').length === n, all.length);
+    for (const late of [false, true]) {
+      if (late) old.deliver();
+      await settled(page);
+      assert.equal((await place(page)).crumbs, crumbs);
+      assert.deepEqual(await names(), all);
+      assert.equal(await said.count(), 0);
+    }
+  };
+  // Created while the page's first list is on its way.
+  const first = await holdAnswer(t, page, PROJECTS);
+  await go('#/design');
+  await first.taken();
+  await create('Mine');
+  await kept('Mine', ['Mine', 'Pack A'], first);
+  // And while the list is read again for a link.
+  const packB = await post('Pack B');
+  const again = await holdAnswer(t, page, PROJECTS);
+  await go(`#/design?project=${packB.id}`);
+  await again.taken();
+  await create('Mine too');
+  await kept('Mine too', ['Mine too', 'Pack B', 'Mine', 'Pack A'], again);
+  // A run saved meanwhile keeps its place in the count.
+  await page.click('#run-form button[type=submit]:not([disabled])');
+  await page.waitForSelector('#project option:has-text("Mine too (1 run)")', { state: 'attached' });
+
+  // The Correlation finder left and come back to: the first visit's list, late, isn't shown for this one's.
+  const tables = await holdAnswer(t, page, '/datasets');
+  await go('#/correlate');
+  await tables.taken();
+  await go('#/signals');
+  await placed(page, '#/signals', 'Home › Signals');
+  await post('Cutter', '/datasets', { columns: [{ name: 'ng', kind: 'bool' }] });
+  await go('#/correlate');
+  const table = page.locator('[data-dataset]:has-text("Cutter")');
+  await table.waitFor();
+  tables.deliver();
+  await settled(page);
+  assert.equal(await table.count(), 1);
+  assert.deepEqual(errors, []);
 });
 
 test('a link followed in the ontology builder is judged only by a graph read after it: committed since, gone, or not read (U1.06)', async (t) => {
@@ -2405,6 +2482,23 @@ test('a link followed in the ontology builder is judged only by a graph read aft
   assert.equal(await said.count(), 0);
   assert.deepEqual(errors, []);
 
+  // Read again while a change is being staged, and answered after it: the change stays.
+  const staging = fake.holdNext('POST', /\/ontology\/staged(\/batch)?$/);
+  await page.fill('#prop-form [name=key]', 'shift');
+  await page.fill('#prop-form [name=value]', 'Early');
+  await page.click('#prop-form button');
+  await inTime(staging.arrived, 'nothing was staged');
+  const during = await holdAnswer(t, page, '/ontology/staged');
+  await page.click('[data-refresh]');
+  await during.taken();
+  staging.release();
+  const three = '.staged-bar .badge:has-text("3 uncommitted")';
+  await page.waitForSelector(three);
+  during.deliver();
+  await settled(page);
+  assert.equal(await page.locator(three).count(), 1);
+  assert.deepEqual(errors, []);
+
   // Not read: not called gone, and the address keeps it until it is (Refresh).
   commit(7);
   fake.failNext('GET', /\/ontology\/graph$/, 500, 'It broke');
@@ -2428,7 +2522,7 @@ test('a link followed in the ontology builder is judged only by a graph read aft
   await settled(page);
   assert.equal(await said.count(), 1);
   assert.equal(await page.inputValue('#node-form [name=label]'), 'Half ty');
-  assert.equal(await page.locator('.staged-bar .badge:has-text("2 uncommitted")').count(), 1);
+  assert.equal(await page.locator('.staged-bar .badge:has-text("3 uncommitted")').count(), 1);
 });
 
 test("a link's node stays in the address while the ontology loads, or fails to (U1.06)", async (t) => {
