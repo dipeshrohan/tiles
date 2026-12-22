@@ -100,6 +100,12 @@
       "facts": ["140", "160"]
     },
     {
+      "id": "sop-other-words",
+      "question": "How firmly do I tighten the bolts on the cooling manifold? Give the page of the SOP.",
+      "tools": ["search_documents"],
+      "facts": ["45", "4"]
+    },
+    {
       "id": "unknown-machine",
       "question": "What is the spindle speed of the DC-03 cell right now?",
       "tools": [],

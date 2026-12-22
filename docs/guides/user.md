@@ -816,7 +816,7 @@ Each app shows:
 
 ## Documents
 
-*API mode.* The site's SOPs, manuals, lessons learned and equipment history, searched by their words. Each match shows its document and page. The copilot searches them too, and cites the document and page it answers from.
+*API mode.* The site's SOPs, manuals, lessons learned and equipment history, searched by their words and by meaning. Each match shows its document and page. The copilot searches them too, and cites the document and page it answers from.
 
 ### Searching
 
@@ -826,6 +826,9 @@ Type words and choose **Search**:
 - **"Quoted words"** find a phrase.
 - **-word** leaves out passages with that word.
 - **OR** finds either word.
+- **Other words for the same thing** are found too: "tighten bolts" finds "Torque the housing screws to 45 Nm", also when you ask in German and the document is in English. A match found only this way says **Similar in meaning, in other words** and shows the whole passage, with nothing marked. With quotes, **-word** or **OR**, Tiles goes by your words alone.
+
+Matching by meaning is a help, not a promise: it misses some passages, more often in German, and sometimes shows one that isn't about your question. Read the page before you act on it, and try the document's own words when nothing fits. A new document is found by its words at once, and by meaning a little later (about a minute for each 500 passages).
 
 Matches come best first, with the matched words marked. **Open page N** opens the document; a PDF opens at that page.
 

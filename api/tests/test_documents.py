@@ -78,7 +78,9 @@ def test_an_upload_is_searched_and_cited_by_page(api: TestClient, site: str, dat
     assert (doc["number"], doc["pages"], doc["filename"], doc["language"]) == (1, 3, "SOP-14 _rev B_.pdf", "english")
     # Stemmed words: "lubricating" finds "lubricate"; the page to cite comes with each match.
     out = find(api, site, "lubricating plunger").json()
-    assert [(m["document"], m["page"]) for m in out["matches"]] == [(1, 3)]
+    # First, and the only page with the words; pages that only say something close come after (T4.08).
+    assert (out["matches"][0]["document"], out["matches"][0]["page"]) == (1, 3)
+    assert [m["page"] for m in out["matches"] if m["found_by"] == "words"] == [3]
     assert "\x02lubricate\x03" in out["matches"][0]["snippet"].lower()
     assert find(api, site, '"hydraulic pressure"').json()["matches"][0]["page"] == 2
     assert find(api, site, "hydraulic -pressure").json()["matches"] == []

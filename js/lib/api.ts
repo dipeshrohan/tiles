@@ -137,7 +137,8 @@ export interface DocumentMatch {
   document: number;
   title: string;
   page: number;
-  snippet: string; // each match between \u0002 and \u0003
+  snippet: string; // by words: each match between \u0002 and \u0003; by meaning: the passage
+  found_by: 'words' | 'meaning';
   rank: number;
 }
 
