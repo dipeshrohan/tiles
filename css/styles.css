@@ -4781,17 +4781,22 @@ td.sg-scheme {
   h3,
   dt,
   .card-head,
-  .row:has(> h2) {
+  .row:has(> h2),
+  .card p:has(~ * .table-wrap),
+  #view :has(+ :is(.table-wrap, .data-table, ul)) {
     break-inside: avoid;
     break-after: avoid;
   }
   tr,
   li,
+  p,
+  a,
   .comment,
   .change,
   .chart-box,
   [data-evidence-series],
   .place-card,
+  .floor-tile,
   .card:not(:has(table), .split-record *, .page-head + * > :first-child, .home-card) {
     break-inside: avoid;
   }
@@ -4802,6 +4807,9 @@ td.sg-scheme {
     overflow: visible;
     height: auto;
     max-height: none;
+  }
+  tbody tr:first-child {
+    break-before: avoid;
   }
   /* Tables fit the paper. */
   #view table {
@@ -4824,7 +4832,7 @@ td.sg-scheme {
   .file th {
     overflow-wrap: anywhere !important;
   }
-  /* Many columns: a block per row, each value under its column's name. */
+  /* Many columns: a block per row. */
   .many,
   .many tbody {
     display: block;
@@ -4848,7 +4856,7 @@ td.sg-scheme {
     display: block;
     color: var(--soft);
   }
-  /* Else missing from repeated headings. */
+  /* So they repeat. */
   #view th button {
     display: contents;
   }
@@ -4870,7 +4878,7 @@ td.sg-scheme {
     white-space: pre-wrap !important;
   }
 
-  /* Each link's address after it: Tiles' own after the app's (js/lib/print.ts). */
+  /* Links' addresses (js/lib/print.ts). */
   #view a[href]:not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     color: var(--soft);
     font-size: var(--text-xs);

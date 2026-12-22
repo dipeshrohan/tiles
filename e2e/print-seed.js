@@ -99,7 +99,7 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
       unit,
       description,
       source: i % 2 ? 'edge:edge-kesselbach-hall-2-die-casting' : 'import:historian_export_kesselbach_2026-09.csv',
-      sample_rate_hz: i % 3 ? 1 / 300 : null, // a reading every five minutes
+      sample_rate_hz: i === 9 ? 11025 : i % 3 ? 1 / 300 : null, // a reading every five minutes
       node_id: NODES.find((n) => n.props.tag === tag)?.id ?? null,
       readings: series(140.123456 + i * 97, 5),
     })),
@@ -441,6 +441,12 @@ export async function seedRecords(apiUrl, { start, end }) {
       description: 'Friction force is 1,200 N above its baseline and rising 48 N a day.',
       priority: i % 2 ? 'high' : 'medium',
       due_at: end,
+    });
+  for (const s of dc01.signals.slice(0, 6))
+    await call('POST', `${site}/apps`, {
+      name: `Limits of ${s.tag}`,
+      template: 'spc-limits',
+      config: { signal: s.id },
     });
   await call('POST', `${site}/agents`, { name: 'edge-kesselbach-hall-2-die-casting' });
   await call('POST', `${site}/imports`, {

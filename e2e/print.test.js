@@ -229,8 +229,8 @@ async function cuts(page) {
 }
 
 // Where the sheets split a page: its content laid out in columns the size of the paper, which
-// Chromium breaks by the same rules (`break-inside`, `break-after`). Twelve times, started lower each
-// time, so that a break falls in different places.
+// Chromium breaks by the same rules (`break-inside`, `break-after`), started a line lower each time,
+// so that a break falls at every line of the page.
 async function splits(page, format) {
   const height = Math.floor(({ A4: 297, Letter: 279 }[format] - 28) * (96 / 25.4));
   return page.evaluate((height) => {
@@ -244,7 +244,7 @@ async function splits(page, format) {
     view.prepend(above);
     const out = new Set();
     const WHOLE =
-      'tbody tr:not(.spacer), li, .comment, .change, .chart-box, [data-evidence-series], .place-card, .card:not(:has(table), .split-record *, .page-head + * > :first-child, .home-card)';
+      'tbody tr:not(.spacer), li, p, a, .comment, .change, .chart-box, [data-evidence-series], .place-card, .floor-tile, .card:not(:has(table), .split-record *, .page-head + * > :first-child, .home-card)';
     const start = (px) => {
       above.style.cssText = `height: ${px}px; padding: 0; margin: 0; transition: none !important`;
     };
@@ -255,30 +255,46 @@ async function splits(page, format) {
     const all = [...view.querySelectorAll('*')].filter(
       (el) => el !== above && el.checkVisibility() && rects(el).length,
     );
-    let last = 0;
-    for (let i = 0; i < 12; i++) {
-      start((i * height) / 12);
-      for (const el of all) {
-        const on = new Set(rects(el).map(sheet));
-        last = Math.max(last, ...on);
-        if (on.size > 1 && el.matches(WHOLE) && !tall(el)) out.add(`${name(el)} is split between two sheets`);
-      }
-      // A page starts under its title, not on the next sheet.
-      const first = all.find((el) => !el.closest('.page-head') && view.querySelector('.page-head h1'));
-      if (i === 0 && first && sheet(rects(first)[0]) > 0) out.add('the title has a sheet to itself');
-    }
-    // A heading, or a term, stands on the sheet of what follows it: each is put at a sheet's foot, cut
-    // through (a card's has its link's address under it), or with room for nothing, a line, or a few.
+    // What a reader sees first of an element: its first words, picture or field.
+    const says = (el) =>
+      el.matches('svg, img, input, select, textarea') ||
+      [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+    const said = all.filter((el) => says(el) && !el.closest('svg svg, svg *'));
+    const whole = all.filter((el) => el.matches(WHOLE) && !el.parentElement.closest('tbody tr') && !tall(el));
+    // A heading or a term stands on the sheet of what follows it, and so does the line that leads a
+    // table or a list, with its first row (a row of filter buttons isn't a line).
+    const pairs = new Map();
     for (const h of all.filter((el) => el.matches('h1, h2, h3, dt'))) {
       const head = h.closest('.card-head') ?? h;
-      const next = all.find((el) => head.compareDocumentPosition(el) & 4 && !head.contains(el));
-      if (!next) continue;
-      start(0);
-      const foot = rects(head).at(-1).bottom - view.getBoundingClientRect().top;
-      for (const room of [-45, -20, 4, 30, 60]) {
-        start((((height - room - foot) % height) + height) % height);
-        if (sheet(rects(next)[0]) !== sheet(rects(h)[0])) out.add(`${name(head)} is left at the foot of a sheet`);
-      }
+      const next = said.find((el) => head.compareDocumentPosition(el) & 4 && !head.contains(el));
+      if (next) pairs.set(h, next.closest('tbody') ? next.closest('tr') : next);
+    }
+    for (const list of all.filter((el) => el.matches('table, ul, ol') && !el.closest('tr, li'))) {
+      const first = all.find((el) => list.contains(el) && el.matches('tbody tr:not(.spacer), li'));
+      const lead = said.findLast((el) => el.compareDocumentPosition(list) & 4 && !el.contains(list));
+      const thead = said.find((el) => list.contains(el) && el.closest('thead'));
+      if (first && lead && !lead.closest('tr, li, button') && lead.closest('.card') === list.closest('.card'))
+        pairs.set(lead, first);
+      if (first && thead) pairs.set(thead, first);
+    }
+    // The title, and what comes first under it, are always at the top of a sheet: nothing prints above.
+    const opening = said.find((el) => !el.closest('.page-head'))?.parentElement;
+    for (const head of pairs.keys())
+      if (view.querySelector('.page-head h1') && (head.closest('.page-head') || opening.contains(head)))
+        pairs.delete(head);
+    // A page starts under its title, not on the next sheet.
+    start(0);
+    const top = all.find((el) => !el.closest('.page-head') && view.querySelector('.page-head h1'));
+    if (top && sheet(rects(top)[0]) > 0) out.add('the title has a sheet to itself');
+    let last = 0;
+    for (let px = 0; px < height; px += 14) {
+      start(px);
+      last = Math.max(last, sheet(rects(all.at(-1)).at(-1)));
+      for (const el of whole)
+        if (new Set(rects(el).map(sheet)).size > 1) out.add(`${name(el)} is split between two sheets`);
+      for (const [head, next] of pairs)
+        if (sheet(rects(next)[0]) !== sheet(rects(head)[0]))
+          out.add(`${name(head)} is left at the foot of a sheet, without ${name(next)} @${px}`);
     }
     above.remove();
     style.remove();
@@ -322,6 +338,7 @@ const PAGES = [
   'insights/1',
   'apps',
   'apps/new',
+  'apps/1',
   'documents',
   'documents/1',
   'import',
@@ -394,6 +411,8 @@ for (const [lang, font] of [
         // And one being edited: its rate is read rounded, and edited and exported as it is.
         const row = page.locator('tr[data-row]', { hasText: 'Hz' }).first();
         assert.match(await row.innerText(), lang === 'de' ? /0,003333 Hz/ : /0\.003333 Hz/);
+        const whole = lang === 'de' ? '11.025 Hz' : '11,025 Hz';
+        assert.ok((await page.locator('[data-table]').first().innerText()).includes(whole));
         const id = await row.getAttribute('data-row');
         await page.locator(`[data-edit="${id}"]`).dispatchEvent('click');
         assert.equal(await page.inputValue('#signal-form [name="rate"]'), String(1 / 300));

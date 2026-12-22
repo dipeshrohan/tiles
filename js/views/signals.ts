@@ -34,7 +34,7 @@ import {
 import { keyAttrs } from '../lib/shortcuts.ts';
 import { bindTable, dataTable, type Column, type TableOptions } from '../lib/data-table.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
-import { dateTime, percent as percentOf, significant } from '../lib/format.ts';
+import { dateTime, percent as percentOf, significant, upTo } from '../lib/format.ts';
 
 // Signal catalogue (T2.08): every tag the site has readings for, searchable, with what is known
 // about it. Engineers add the unit, sample rate and a description, and link each tag to its
@@ -224,6 +224,9 @@ function linkCell(s: SignalInfo): string {
     : badge(t('signals.missingNode'), 'warn', { title: t('signals.missingNodeHint', { node: s.node_id }) });
 }
 
+// A rate to four figures, a whole number whole: 0.003333, 11,025.
+const shownRate = (hz: number): string => (hz >= 1000 ? upTo(hz, 0) : significant(hz, 4));
+
 function editRow(ctx: Context, s: SignalInfo): string {
   const nodes = Object.values(ctx.state.repo.head.nodes)
     .filter((n) => n.type === 'Signal')
@@ -364,7 +367,7 @@ export function tableOptions(
       numeric: true,
       value: (s) => s.sample_rate_hz,
       csv: (s) => (s.sample_rate_hz === null ? '—' : `${s.sample_rate_hz} Hz`), // exact, where the page rounds
-      cell: (s) => (s.sample_rate_hz === null ? '—' : `${esc(significant(s.sample_rate_hz, 4))} Hz`),
+      cell: (s) => (s.sample_rate_hz === null ? '—' : `${esc(shownRate(s.sample_rate_hz))} Hz`),
     },
     {
       key: 'source',
