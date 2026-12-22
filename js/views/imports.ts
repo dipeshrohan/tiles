@@ -308,8 +308,12 @@ async function runImport(ctx: Context): Promise<void> {
   ctx.rerender();
   const state = running;
   let failure: string | null = null;
+  let stopped = false; // Stop left something unsent; pressed when all of it was on its way, it didn't
   for (const batch of inBatches(readings(l.rows, l.mapping), BATCH)) {
-    if (state.cancelled) break;
+    if (state.cancelled) {
+      stopped = true;
+      break;
+    }
     try {
       const answer = await api.imports.send(site.id, run.id, batch);
       state.sent += answer.received;
@@ -322,13 +326,22 @@ async function runImport(ctx: Context): Promise<void> {
     if (box) box.innerHTML = progress(state);
   }
   // The units go after the readings, which is when Tiles has the signals. Without them the import still stands.
+  // Nothing starts after Stop, so they go only once every reading was accepted (#616).
   let noUnits: string | null = null;
+  let unitsSent = 0;
   const units = failure ? [] : Object.entries(statedUnits(planned));
   try {
-    for (const part of inBatches(units.values(), UNITS_BATCH))
+    for (const part of inBatches(units.values(), UNITS_BATCH)) {
+      if (state.cancelled) {
+        stopped = true;
+        break;
+      }
       await api.imports.units(site.id, run.id, Object.fromEntries(part));
+      unitsSent += part.length;
+    }
   } catch (e) {
     noUnits = e instanceof Error ? e.message : String(e);
+    stopped = state.cancelled && unitsSent + UNITS_BATCH < units.length; // batches Stop held back
   }
   let unfinished: string | null = null;
   try {
@@ -343,16 +356,19 @@ async function runImport(ctx: Context): Promise<void> {
   const open = unfinished ? ` ${t('imports.result.unfinished', { why: unfinished })}` : '';
   lastResult = failure
     ? `${t('imports.result.failed', { sent: state.sent, why: failure })} ${what}${open}`
-    : state.cancelled
+    : stopped
       ? `${t('imports.result.stopped')} ${what}${open}`
       : unfinished
         ? `${t('imports.result.notFinished')} ${what}${open}`
         : `${t('imports.result.done')} ${what}`;
-  if (noUnits) lastResult += ` ${t('imports.result.noUnits', { why: noUnits })}`;
+  if (unitsSent ? unitsSent < units.length : stopped && units.length && !noUnits)
+    lastResult += ` ${t('imports.result.someUnits', { sent: unitsSent, count: fmt(units.length, 0) })}`;
+  if (noUnits)
+    lastResult += ` ${t(unitsSent ? 'imports.result.restUnits' : 'imports.result.noUnits', { why: noUnits })}`;
   ctx.toast(
     failure || unfinished
       ? t('imports.toast.error')
-      : state.cancelled
+      : stopped
         ? t('imports.toast.stopped')
         : t('imports.toast.done', { name: l.fileName }),
   );

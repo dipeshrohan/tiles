@@ -14039,7 +14039,7 @@
     },
     "/agent/units": {
       "post": {
-        "description": "The units an edge agent's sources state for its tags (at most 1,000), as the sources write them. Fills\nin the unit of a signal that has none, and never changes one; tags the site doesn't have are listed.",
+        "description": "The units an edge agent's sources state for its tags (at most 1,000), as the sources write them. Fills\nin the unit of a signal that has none, and never changes one; tags the site doesn't have are listed. The\nunits filled in are audited under the agent's name.",
         "operationId": "agent_units_agent_units_post",
         "parameters": [
           {
