@@ -310,6 +310,8 @@ let siteMembers: Membership[] = [];
 let reviewRequired = false;
 let connectSeq = 0;
 let knownSites: Site[] = []; // the API's sites, as last listed
+// The site last opened, whose records the pages have open, and the one its API opens when none is named.
+let opened: { url: string; id: string; first?: string } | null = null;
 
 // Switches the ontology between this browser and the API. A slow earlier
 // connection attempt can't overwrite a newer one (connectSeq).
@@ -351,6 +353,7 @@ async function connectOntology(): Promise<void> {
     state.repo = repo;
     setPeople(people);
     ontologyStatus = 'ready';
+    opened = { url: api.baseUrl, id: site.id, first: sites[0]?.id };
     retryFailed();
     void startUx(api, site.id);
     setTimeout(firstRun, 0); // once the person is known: their start page, and the welcome
@@ -743,6 +746,9 @@ const ctx: Context = {
     dataSource = source;
     save('datasource', source);
     api = makeApi();
+    // Another site than the last one opened: its records are let go (#610).
+    if (api && opened && (api.baseUrl !== opened.url || (source.siteId ?? opened.first) !== opened.id))
+      for (const v of VIEWS) v.leaveSite?.(ctx);
     void refreshAuth();
     void connectOntology();
     render();
