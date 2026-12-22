@@ -1,7 +1,7 @@
 // Remaining life on the Plant page (T9.01): each component at or under a place, its time to its
 // wear limit with an interval, soonest first. Asked once per site and place, again on Refresh.
 import type { ComponentLife, RemainingLife } from '../lib/api.ts';
-import { esc, escTag, onNavigate, routeOf } from '../lib/dom.ts';
+import { onRetry, esc, onNavigate, routeOf, escTag } from '../lib/dom.ts';
 import { dateTime, duration, number } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 import { card, linkButton, loadFailed, skeleton, table } from '../lib/ui.ts';
@@ -15,6 +15,10 @@ const keyOf = (ctx: Context, place: string): string => `${ctx.ontology.site?.id 
 // Readings come in all the time: coming back asks again.
 onNavigate((hash) => {
   if (routeOf(hash) !== 'plant') life = null;
+});
+
+onRetry(() => {
+  if (life?.data === 'failed') life = null;
 });
 
 export async function loadLife(ctx: Context, place: string, redraw = false): Promise<void> {

@@ -4869,7 +4869,7 @@ td.sg-scheme {
   #view :is(dd, p, li, code) {
     overflow-wrap: anywhere;
   }
-  #view :is(td, th, .badge, td *) {
+  #view :is(td, th, .badge, td :not(.break-anywhere, .break-anywhere *)) {
     white-space: normal;
     overflow-wrap: break-word;
   }

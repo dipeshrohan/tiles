@@ -432,7 +432,7 @@ def search_documents(ctx: SiteContext, args: dict[str, Any]) -> dict[str, Any]:
     query = _text(args, "query", limit=500)
     if not query:
         raise ToolError("Give the words to look for in the site's documents")
-    matches = api_documents.search(ctx, query, _int(args, "limit", 5, 1, 10))
+    matches = api_documents.search(ctx, query, _int(args, "limit", 5, 1, 10))["matches"]
     if not matches:
         titles = [r["title"] for r in ctx.conn.execute(f"{api_documents.DOC_SQL} ORDER BY number", [ctx.site_id])]
         if not titles:
@@ -442,7 +442,13 @@ def search_documents(ctx: SiteContext, args: dict[str, Any]) -> dict[str, Any]:
     return {
         "query": query,
         "matches": [
-            {"document": m["title"], "number": m["document"], "page": m["page"], "text": m["snippet"].translate(plain)}
+            {
+                "document": m["title"],
+                "number": m["document"],
+                "page": m["page"],
+                "found_by": m["found_by"],
+                "text": m["snippet"].translate(plain),
+            }
             for m in matches
         ],
     }
@@ -660,9 +666,11 @@ def tools_for(open_ctx: OpenCtx, *, can_propose: bool = False, conversation_id: 
         ),
         tool(
             "search_documents",
-            "Search the site's documents (SOPs, manuals, lessons learned, equipment history) by their words: the "
-            "passages that match best, each with its document and page. Cite the document and page. The query is "
-            'a web search: words (stemmed), "quoted phrases", OR, -excluded words.',
+            "Search the site's documents (SOPs, manuals, lessons learned, equipment history): the passages that "
+            "match best, each with its document and page. Cite the document and page. A passage is found by the "
+            "query's words (stemmed), or by meaning, when it says something similar in other words (found_by): "
+            "check that one does answer the question, as it may only be close to it. A query with a "
+            '"quoted phrase", OR or an -excluded word is searched by its words only.',
             {
                 "query": {"type": "string"},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 10},

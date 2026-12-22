@@ -154,7 +154,7 @@ for (const colorScheme of ['light', 'dark']) {
     const problems = [];
     for (const route of PAGES) {
       await page.goto(`${httpBase}#/${route}`);
-      await page.waitForSelector('#view h1');
+      await page.waitForSelector('#view:not(:has([data-page-loading])) h1');
       problems.push(...(await audit(page)).map((p) => `#/${route} ${p}`));
     }
     await page.close();
@@ -183,7 +183,7 @@ test('the audit reads a section opened just now only after its late toggle and i
     );
   });
   await page.goto(`${httpBase}#/styleguide`);
-  await page.waitForSelector('#view h1');
+  await page.waitForSelector('#view:not(:has([data-page-loading])) h1');
   await page.addScriptTag({ path: AXE });
   // When axe first starts, and how many animations are still moving then.
   await page.evaluate(() => {
@@ -308,6 +308,7 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
     [{ kind: 'addNode', node: { id: 'dc-rec', type: 'Machine', label: 'Die-caster R', props: { asset: 'DC-R' } } }],
     'Die-caster R',
   );
+  fake.auditAs('signal.update', { tag: 'oven.temp', unit: '°C' }, { tag: 'oven.temp', unit: 'K' });
   // Feedback for the admins' list in Settings (U4.09).
   fake.appFeedback.push({
     id: 1,
@@ -347,6 +348,11 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
     ]) {
       await page.evaluate((r) => (location.hash = r), `#/${route}`);
       await settled(page);
+      // An entry of the audit log opened to its values before and after (T1.18).
+      if (route === 'settings') {
+        await page.click('#audit .row-open');
+        await page.waitForSelector('#audit .audit-detail');
+      }
       await check(route);
     }
     // A machine's setpoint recommendations: its limits, the form, one waiting for approval (T11.02).
@@ -613,7 +619,7 @@ async function eachPage(t, options, check) {
   for (const [label, url] of routes) {
     await page.goto('about:blank');
     await page.goto(url);
-    await page.waitForSelector('#view > *');
+    await page.waitForSelector('#view:not(:has([data-page-loading])) > *');
     // With the API, its answers in: nothing in the page still loading, and the menu drawn again.
     if (label.endsWith('(API)')) {
       await page.waitForLoadState('networkidle');

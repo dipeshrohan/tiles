@@ -137,7 +137,8 @@ export interface DocumentMatch {
   document: number;
   title: string;
   page: number;
-  snippet: string; // each match between \u0002 and \u0003
+  snippet: string; // by words: each match between \u0002 and \u0003; by meaning: the passage
+  found_by: 'words' | 'meaning';
   rank: number;
 }
 
@@ -305,6 +306,7 @@ export interface SignalInfo {
   id: string;
   tag: string;
   unit: string | null;
+  source_unit?: string | null; // the last unit its source stated (T2.11)
   sample_rate_hz: number | null;
   source: string; // edge:<agent>, import:<file> or manual
   description: string;
@@ -1233,6 +1235,10 @@ export class ApiError extends Error {
   }
 }
 
+// Whether a record asked for isn't there (its id unknown here, or no id at all), as opposed to the API
+// failing: that one is kept, to be asked for again.
+export const isGone = (e: unknown): boolean => e instanceof ApiError && (e.status === 404 || e.status === 422);
+
 export interface ApiOptions {
   baseUrl: string;
   // Until single sign-on (T1.16) the API identifies users by this header.
@@ -1705,6 +1711,13 @@ export function createApiClient(options: ApiOptions) {
           'POST',
           `/sites/${encodeURIComponent(siteId)}/imports/${encodeURIComponent(importId)}/samples`,
           { samples },
+        ),
+      // After the readings: a unit fills in a signal that has none, and never changes one (T2.11).
+      units: (siteId: string, importId: string, units: Record<string, string>) =>
+        request<{ received: number; filled: number; unknown: string[] }>(
+          'POST',
+          `/sites/${encodeURIComponent(siteId)}/imports/${encodeURIComponent(importId)}/units`,
+          { units },
         ),
       finish: (siteId: string, importId: string) =>
         request<ImportRun>(

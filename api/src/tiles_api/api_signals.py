@@ -47,6 +47,7 @@ class Signal(BaseModel):
     id: uuid.UUID
     tag: str
     unit: str | None
+    source_unit: str | None  # what its source says the unit is, as it writes it (T2.11)
     sample_rate_hz: float | None
     source: str  # edge:<agent>, import:<file> or manual
     description: str
@@ -110,8 +111,9 @@ class QualityCheckOut(BaseModel):
 
 
 SELECT: LiteralString = """
-SELECT g.id, g.tag, g.unit, g.sample_rate_hz, g.source, g.description, g.node_id, g.range_min, g.range_max,
-       g.stuck_after_s, g.event_kind, g.asset, g.wear_limit, g.wear_direction, g.sensor, g.created_at,
+SELECT g.id, g.tag, g.unit, g.source_unit, g.sample_rate_hz, g.source, g.description, g.node_id,
+       g.range_min, g.range_max, g.stuck_after_s, g.event_kind, g.asset,
+       g.wear_limit, g.wear_direction, g.sensor, g.created_at,
        n.label AS node_label, l.at AS last_at,
        coalesce(to_jsonb(l.value), to_jsonb(l.value_text), to_jsonb(l.value_bool)) AS last_value,
        q.report AS quality
@@ -240,6 +242,8 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
     if not changes:
         return before
     assignments = sql.SQL(", ").join(sql.SQL("{} = %s").format(sql.Identifier(k)) for k in changes)
+    if "unit" in changes:  # from now on no source fills it in, even when it was cleared (api_units.py)
+        assignments += sql.SQL(", unit_by_person = true")
     try:
         with ctx.conn.transaction():  # a savepoint, so a clash doesn't abort the request's transaction
             ctx.conn.execute(

@@ -27,7 +27,7 @@ helm install tiles deploy/helm/tiles \
 
 The bundled database is one pod with one volume. It has no replica, no point-in-time recovery and no tuning. For production:
 
-1. **Database:** use a managed PostgreSQL 17 with the TimescaleDB extension and backups (T5.14). The login needs to create a role, because migration 0024 adds `tiles_app` for row security.
+1. **Database:** use a managed PostgreSQL 17 with the TimescaleDB extension and backups (T5.14). The login needs to create a role, because migration 0024 adds `tiles_app` for row security. From Tiles 1.1 it also needs the pgvector extension, 0.7 or later ([how](../../../docs/install.md#pgvector)).
 2. **Secrets:** create a Secret from your secret manager (External Secrets, Vault, Sealed Secrets). Each key is a setting's variable name in lower case:
 
    | Key | Holds |
@@ -88,6 +88,7 @@ Each job is a CronJob that runs one command over every site, then exits. A run t
 | `notify` | `tiles-notify` | every minute |
 | `draftWorkOrders` | `tiles-draft-work-orders` | every 15 minutes |
 | `runSweeps` | `tiles-run-sweeps` | every 2 minutes |
+| `embedDocuments` | `tiles-embed-documents` | every 5 minutes |
 
 To run a job now: `kubectl create job check-now --from=cronjob/tiles-check-quality`.
 

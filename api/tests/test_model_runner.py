@@ -152,11 +152,12 @@ def test_a_bound_model_writes_derived_signals_from_the_history_then_only_new_dat
     assert api.delete(f"/sites/{site}/model-bindings/{binding['id']}", headers=ENG).status_code == 204
     with psycopg.connect(database_url, row_factory=dict_row, options=UNSCOPED) as conn:  # as a job connects
         assert binding["id"] not in [str(b) for b in runner.due(conn)]
-        actions = [
-            r["action"]
-            for r in conn.execute("SELECT action FROM audit_log WHERE entity_id = %s ORDER BY id", [binding["id"]])
-        ]
-    assert actions == ["model.bind", "model.run", "model.run", "model.run", "model.stop"]
+        entries = conn.execute(
+            "SELECT action, before, after FROM audit_log WHERE entity_id = %s ORDER BY id", [binding["id"]]
+        ).fetchall()
+    assert [e["action"] for e in entries] == ["model.bind", "model.run", "model.run", "model.run", "model.stop"]
+    assert (entries[-1]["before"]["enabled"], entries[-1]["after"]["enabled"]) == (True, False)  # T1.18
+    assert [e["after"]["name"] for e in entries] == [binding["name"]] * 5
     assert len(readings(database_url, site, "dc1-plunger.friction")) == 4
 
 

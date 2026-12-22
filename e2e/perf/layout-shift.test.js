@@ -231,8 +231,14 @@ async function shiftOnLoad(apiUrl, route, size) {
       if (r.request().method() === 'GET') await new Promise((resolve) => setTimeout(resolve, SLOW_GET_MS));
       await r.continue().catch(() => {}); // the tab may close while a late answer waits
     });
+    // A page's own file (js/lib/pages.ts) late too, so its loading state is what it replaces.
+    await page.route('**/js/page-*.js*', async (r) => {
+      await new Promise((resolve) => setTimeout(resolve, SLOW_GET_MS));
+      await r.continue().catch(() => {});
+    });
     await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/${route}`);
     await page.waitForSelector('#view h1');
+    await page.waitForSelector('#view:not(:has([data-page-loading]))');
     await page.waitForLoadState('networkidle');
     // The style guide shows skeletons as examples: they never finish.
     if (route !== 'styleguide')

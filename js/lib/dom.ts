@@ -145,6 +145,24 @@ export function onSubmit(
   );
 }
 
+// What was used before its page could act on it (#617, #614): a form sent, or a `data-early` button
+// clicked, while the site loads. It waits, its button busy (app.ts catches both), and is sent or
+// clicked again when the page is drawn again; if it still can't be acted on it is caught and waits
+// again. Gone from the page, it is dropped: the page shows something else.
+const early = new Map<HTMLElement, HTMLButtonElement | null>();
+export function holdEarly(el: HTMLElement, button: HTMLButtonElement | null): void {
+  early.set(el, button);
+  if (button) setBusy(button, true);
+}
+export function sendEarly(): void {
+  for (const [el, button] of [...early]) {
+    early.delete(el);
+    if (button?.classList.contains('busy')) setBusy(button, false);
+    if (el instanceof HTMLFormElement) el.requestSubmit(button?.form === el ? button : null);
+    else el.click();
+  }
+}
+
 // A button's click handler that returns a promise holds the button the same way: busy, and not
 // pressed twice (a double click sends one request).
 export function onAction(root: ParentNode, sel: string, handler: (el: HTMLButtonElement) => unknown): void {
@@ -205,3 +223,39 @@ export function onNavigate(fn: (hash: string) => void): void {
   if (typeof window !== 'undefined')
     window.addEventListener('hashchange', (e) => fn(e.newURL ? new URL(e.newURL).hash : location.hash));
 }
+
+/** Tells `fn` of every navigation whether it goes from something a page shows to the page itself
+ * (`#/warnings?warning=12` to `#/warnings`: the breadcrumb above a record, or Back to before one was
+ * open), so the page lets it go. Coming from another page, a page shows what the tab had there last. */
+export function onPageItself(page: string, fn: (itself: boolean) => void): void {
+  let last = typeof location === 'undefined' ? '' : location.hash;
+  onNavigate((hash) => {
+    const from = last;
+    last = hash;
+    fn(routeOf(hash) === page && routeOf(from) === page && !hash.includes('?'));
+  });
+}
+
+/** Calls `fn` when the API is connected again (Try again, the network back; `retryFailed`), before the
+ * page is drawn: a page that keeps a failed load, so as not to ask at every render, drops it here,
+ * and asks again as it is drawn (#587). What did load stays. */
+export function onRetry(fn: () => void): void {
+  if (typeof document !== 'undefined') document.addEventListener('tiles:retry', fn);
+}
+
+/** A read that has had no answer for this long counts as failed (#587): what was last read stays, but
+ * no longer as current; an answer that comes later is still taken. Longer than the API's own wait for
+ * a database connection (10 s, then a 503), so its answer comes first; well within the Shopfloor's
+ * 30-second refresh. */
+export const LATE_MS = 12_000;
+
+/** The network is gone: what is on screen is what was last known, not how things stand now. */
+export const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+/** Calls `fn` when the tab is shown again, until the page is next drawn: nothing was refreshed while
+ * it was hidden, so a page that says how things stand reads them again (#587). */
+export function onShown(fn: () => void): void {
+  document.addEventListener('visibilitychange', () => document.hidden || fn(), { signal: bound() });
+}
+
+export const retryFailed = (): void => void document.dispatchEvent(new CustomEvent('tiles:retry'));

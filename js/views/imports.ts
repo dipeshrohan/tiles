@@ -5,8 +5,10 @@ import {
   inBatches,
   mappingFieldProblems,
   mappingProblems,
+  MAX_UNIT,
   readings,
   slugTag,
+  statedUnits,
   suggestMapping,
   summarize,
   type ImportMapping,
@@ -17,7 +19,7 @@ import type { ImportRun } from '../lib/api.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { setFieldError } from '../lib/forms.ts';
-import { fileTable, emptyState, pageHead, skeleton, loadFailed } from '../lib/ui.ts';
+import { apiUnreachable, emptyState, pageHead, skeleton, loadFailed, fileTable } from '../lib/ui.ts';
 import { dateTime } from '../lib/format.ts';
 
 // Bulk import (T2.07): backfill readings from a CSV file or historian export. The file is
@@ -25,6 +27,7 @@ import { dateTime } from '../lib/format.ts';
 // until the mapping has been checked.
 
 const BATCH = 5000;
+const UNITS_BATCH = 1000;
 const PREVIEW_ROWS = 5;
 
 interface Loaded {
@@ -83,14 +86,16 @@ function mappingForm(l: Loaded): string {
     ? `<div class="row gap-3 wrap">
         <label class="field">${esc(t('imports.map.tagColumn'))}<select name="tagColumn">${options(l.header, m.long?.tagColumn ?? -1, [m.timeColumn])}</select></label>
         <label class="field">${esc(t('imports.map.valueColumn'))}<select name="valueColumn">${options(l.header, m.long?.valueColumn ?? -1, [m.timeColumn])}</select></label>
+        <label class="field">${esc(t('imports.map.unitColumn'))}<select name="unitColumn"><option value="">${esc(t('imports.map.noUnitColumn'))}</option>${options(l.header, m.long?.unitColumn ?? -1, [m.timeColumn])}</select></label>
       </div>
       <p class="small soft">${esc(t('imports.map.longHint'))}</p>`
-    : `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.map.import'))}</th><th>${esc(t('imports.map.column'))}</th><th>${esc(t('imports.map.signal'))}</th></tr></thead><tbody>${l.header
+    : `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.map.import'))}</th><th>${esc(t('imports.map.column'))}</th><th>${esc(t('imports.map.signal'))}</th><th>${esc(t('signals.edit.unit'))}</th></tr></thead><tbody>${l.header
         .map((h, i) =>
           i === m.timeColumn
             ? ''
             : `<tr><td><input type="checkbox" name="use-${i}" ${m.columns[i] ? 'checked' : ''} aria-label="${esc(t('imports.map.importColumn', { name: h }))}"></td><td>${escTag(h)}</td>
-               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full no-print"><span class="on-paper">${escTag(m.columns[i] ?? slugTag(h) ?? '')}</span></td></tr>`,
+               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full min-w-field no-print"><span class="on-paper">${escTag(m.columns[i] ?? slugTag(h) ?? '')}</span></td>
+               <td><input type="text" name="unit-${i}" value="${esc(m.units[i] ?? '')}" maxlength="${MAX_UNIT}" aria-label="${esc(t('imports.map.unitFor', { name: h }))}" class="w-7em no-print"><span class="on-paper">${escTag(m.units[i] ?? '')}</span></td></tr>`,
         )
         .join('')}</tbody></table></div>`;
   return `<form id="import-mapping" class="stack gap-3">
@@ -109,6 +114,11 @@ function mappingForm(l: Loaded): string {
       </div>
       ${columns}
     </form>`;
+}
+
+function pickUnit(form: HTMLFormElement): number | null {
+  const v = field(form, 'unitColumn');
+  return v === '' ? null : Number(v);
 }
 
 export function readMapping(form: HTMLFormElement, header: string[], before: ImportMapping): ImportMapping {
@@ -130,15 +140,21 @@ export function readMapping(form: HTMLFormElement, header: string[], before: Imp
     return {
       ...base,
       columns: {},
+      units: {},
       long: {
         tagColumn: pick('tagColumn', before.long?.tagColumn ?? others[0] ?? -1),
         valueColumn: pick('valueColumn', before.long?.valueColumn ?? others[1] ?? -1),
+        unitColumn: form.elements.namedItem('unitColumn') ? pickUnit(form) : (before.long?.unitColumn ?? null),
       },
     };
   }
   const columns: Record<number, string> = {};
+  const units: Record<number, string> = {};
   header.forEach((h, i) => {
     if (i === timeColumn) return;
+    const unit = form.elements.namedItem(`unit-${i}`);
+    const stated = unit instanceof HTMLInputElement ? unit.value.trim() : before.units[i];
+    if (stated) units[i] = stated;
     const use = form.elements.namedItem(`use-${i}`);
     const tag = form.elements.namedItem(`tag-${i}`);
     // Switching from the long shape: suggest the numeric columns again.
@@ -148,7 +164,7 @@ export function readMapping(form: HTMLFormElement, header: string[], before: Imp
     }
     if (use.checked) columns[i] = tag instanceof HTMLInputElement ? tag.value.trim() : (slugTag(h) ?? '');
   });
-  return { ...base, columns, long: null };
+  return { ...base, columns, units, long: null };
 }
 
 export function describeStats(s: ImportStats): string {
@@ -190,17 +206,18 @@ function summaryBox(l: Loaded): string {
     : '';
   const signals = [...stats.signals]
     .slice(0, 12)
-    .map((tag) => `<span class="badge">${esc(tag)}</span>`)
+    .map((tag) => `<span class="badge">${esc([tag, stats.units.get(tag)].filter(Boolean).join(' · '))}</span>`)
     .join(' ');
+  const several = [...stats.units].filter(([, unit]) => unit === null).map(([tag]) => tag);
   return `<p data-import-summary>${esc(describeStats(stats))}</p>
-    ${signals ? `<p>${signals}${stats.signals.size > 12 ? ' …' : ''}</p>` : ''}${examples}`;
+    ${signals ? `<p>${signals}${stats.signals.size > 12 ? ' …' : ''}</p>` : ''}${several.length ? `<p class="small text-warn">${esc(t('imports.check.severalUnits', { count: several.length, names: several.slice(0, 5).join(', ') }))}</p>` : ''}${examples}`;
 }
 
 const preview = (l: Loaded): string => fileTable(l.header, l.rows.slice(0, PREVIEW_ROWS));
 
 function importCard(ctx: Context): string {
   // While the site loads, the form's shape with nothing to pick yet (U2.04): it doesn't jump in.
-  if (!ctx.api || (!ctx.ontology.site && ctx.ontology.status !== 'loading'))
+  if (!ctx.api)
     return `<div class="card stack gap-2"><h2>${esc(t('imports.card.title'))}</h2><p class="small soft">${tHtml('imports.card.noApi', { link: `<a href="#/settings">${esc(t('imports.card.settings'))}</a>` })}</p></div>`;
   const top = `<div class="card stack gap-3" id="import-card"><h2>${esc(t('imports.card.title'))}</h2><p class="small soft">${esc(t('imports.card.lead'))}</p>`;
   // A viewer's card as tall as the form drawn while the site loaded (U2.04): its note in the file's place.
@@ -273,7 +290,8 @@ async function runImport(ctx: Context): Promise<void> {
   const site = ctx.ontology.site;
   const api = ctx.api;
   if (!l || !site || !api || running) return;
-  const total = summarize(l.rows, l.mapping).readings;
+  const planned = summarize(l.rows, l.mapping);
+  const total = planned.readings;
   let run: ImportRun;
   try {
     run = await api.imports.start(site.id, l.fileName);
@@ -285,8 +303,12 @@ async function runImport(ctx: Context): Promise<void> {
   ctx.rerender();
   const state = running;
   let failure: string | null = null;
+  let stopped = false; // Stop left something unsent; pressed when all of it was on its way, it didn't
   for (const batch of inBatches(readings(l.rows, l.mapping), BATCH)) {
-    if (state.cancelled) break;
+    if (state.cancelled) {
+      stopped = true;
+      break;
+    }
     try {
       const answer = await api.imports.send(site.id, run.id, batch);
       state.sent += answer.received;
@@ -297,6 +319,24 @@ async function runImport(ctx: Context): Promise<void> {
     }
     const box = document.querySelector('[data-import-progress]');
     if (box) box.innerHTML = progress(state);
+  }
+  // The units go after the readings, which is when Tiles has the signals. Without them the import still stands.
+  // Nothing starts after Stop, so they go only once every reading was accepted (#616).
+  let noUnits: string | null = null;
+  let unitsSent = 0;
+  const units = failure ? [] : Object.entries(statedUnits(planned));
+  try {
+    for (const part of inBatches(units.values(), UNITS_BATCH)) {
+      if (state.cancelled) {
+        stopped = true;
+        break;
+      }
+      await api.imports.units(site.id, run.id, Object.fromEntries(part));
+      unitsSent += part.length;
+    }
+  } catch (e) {
+    noUnits = e instanceof Error ? e.message : String(e);
+    stopped = state.cancelled && unitsSent + UNITS_BATCH < units.length; // batches Stop held back
   }
   let unfinished: string | null = null;
   try {
@@ -311,15 +351,19 @@ async function runImport(ctx: Context): Promise<void> {
   const open = unfinished ? ` ${t('imports.result.unfinished', { why: unfinished })}` : '';
   lastResult = failure
     ? `${t('imports.result.failed', { sent: state.sent, why: failure })} ${what}${open}`
-    : state.cancelled
+    : stopped
       ? `${t('imports.result.stopped')} ${what}${open}`
       : unfinished
         ? `${t('imports.result.notFinished')} ${what}${open}`
         : `${t('imports.result.done')} ${what}`;
+  if (unitsSent ? unitsSent < units.length : stopped && units.length && !noUnits)
+    lastResult += ` ${t('imports.result.someUnits', { sent: unitsSent, count: fmt(units.length, 0) })}`;
+  if (noUnits)
+    lastResult += ` ${t(unitsSent ? 'imports.result.restUnits' : 'imports.result.noUnits', { why: noUnits })}`;
   ctx.toast(
     failure || unfinished
       ? t('imports.toast.error')
-      : state.cancelled
+      : stopped
         ? t('imports.toast.stopped')
         : t('imports.toast.done', { name: l.fileName }),
   );
@@ -334,7 +378,10 @@ const view: View = {
   },
   icon: 'upload',
   render(ctx) {
-    return `${pageHead({ eyebrow: t('imports.eyebrow'), title: t('imports.title'), lead: t('imports.lead') })}
+    const head = pageHead({ eyebrow: t('imports.eyebrow'), title: t('imports.title'), lead: t('imports.lead') });
+    if (ctx.ontology.status === 'error')
+      return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+    return `${head}
       <div class="stack gap-4">${importCard(ctx)}${historyCard()}</div>`;
   },
   bind(root, ctx) {
@@ -365,7 +412,7 @@ const view: View = {
       'input',
       (e) => {
         const name = (e.target as HTMLInputElement | null)?.name ?? '';
-        if (name.startsWith('tag-')) need(form, `[name="${name}"] + .on-paper`).innerHTML = escTag(field(form, name));
+        if (/^(tag|unit)-/.test(name)) need(form, `[name="${name}"] + .on-paper`).innerHTML = escTag(field(form, name));
       },
       { signal: bound() },
     );

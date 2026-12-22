@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   clampWidth,
   cleanPrefs,
+  dataTable,
   sortRows,
   toCsv,
   VIRTUAL_AFTER,
@@ -74,6 +75,17 @@ test('columns shown: the first and fixed ones always', () => {
     visibleColumns(cols, prefs).map((c) => c.key),
     ['tag', 'n', 'act'],
   );
+});
+
+test('a column for the CSV only is never on the page, nor offered among the columns (T1.18)', () => {
+  const only = { key: 'more', label: 'Everything', csvOnly: true, cell: () => 'x' };
+  const columns = [{ key: 'tag', label: 'Tag', cell: (r) => r.tag }, { key: 'n', label: 'N', cell: () => '1' }, only];
+  assert.deepEqual(
+    visibleColumns(columns, { sort: null, hidden: [], widths: {}, density: null }).map((c) => c.key),
+    ['tag', 'n'],
+  );
+  const html = dataTable({ id: 'csv-only', columns, rows: [{ tag: 'a' }], key: (r) => r.tag });
+  assert.ok(html.includes('data-table-col="n"') && !html.includes('Everything'));
 });
 
 test('virtual rows: the window in view, with some above and below; every row when few', () => {

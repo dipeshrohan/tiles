@@ -121,15 +121,22 @@ class TestServer:
         await server.start()
         self._server = server
 
-    def add_variable(self, name: str, value: Any) -> None:
-        """Adds Press1.<name>, e.g. a tag that appears after the agent has connected."""
-        self._call(self._add_variable(name, value))
+    def add_variable(self, name: str, value: Any, unit: str | None = None) -> None:
+        """Adds Press1.<name>, e.g. a tag that appears after the agent has connected; with a unit, its
+        EngineeringUnits property says so."""
+        self._call(self._add_variable(name, value, unit))
 
-    async def _add_variable(self, name: str, value: Any) -> None:
+    async def _add_variable(self, name: str, value: Any, unit: str | None) -> None:
         assert self._server is not None
         press = self._server.get_node(ua.NodeId.from_string(f"ns={self.ns};s=Press1"))
         node_id = ua.NodeId.from_string(f"ns={self.ns};s=Press1.{name}")
         self._vars[name] = await press.add_variable(node_id, name, value)
+        if unit is not None:
+            info = ua.EUInformation(NamespaceUri="http://www.opcfoundation.org/UA/units/un/cefact", UnitId=1)
+            info.DisplayName = ua.LocalizedText(unit)
+            await self._vars[name].add_property(
+                ua.NodeId.from_string(f"ns={self.ns};s=Press1.{name}.EU"), ua.QualifiedName("EngineeringUnits", 0), info
+            )
 
     def write(self, name: str, value: Any) -> None:
         self._call(self._vars[name].write_value(value))

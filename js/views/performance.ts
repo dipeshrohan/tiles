@@ -1,4 +1,4 @@
-import { esc, escTag, onAll, onSubmit, onNavigate, routeOf, bound, onAction, download } from '../lib/dom.ts';
+import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound, onAction, download, escTag } from '../lib/dom.ts';
 import type { PerformanceReport, PlannedStops } from '../lib/api.ts';
 import { duration, HORIZONS, kpis, parseCodes, PERIODS, share, spread, type Kpi } from '../lib/performance.ts';
 import { when } from '../lib/warnings.ts';
@@ -76,6 +76,10 @@ onNavigate((hash) => {
     plannedSeq++;
     plannedDraft = null;
   }
+});
+
+onRetry(() => {
+  if (fetched?.key.endsWith('|failed') || planned === 'failed') fetched = null;
 });
 
 async function loadPlanned(ctx: Context): Promise<void> {

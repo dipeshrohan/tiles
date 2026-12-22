@@ -10,7 +10,8 @@ import {
   suggestionRow,
   untouched,
 } from '../js/views/signals.ts';
-import { deliveryState, describeAudit } from '../js/views/settings.ts';
+import { deliveryState } from '../js/views/settings.ts';
+import { describeAudit } from '../js/lib/audit.ts';
 
 const SIG = {
   id: 's1',
@@ -167,8 +168,11 @@ test('signal changes read as sentences in the audit log', () => {
 test('the ontology link: the node, a node with an empty label, or one that is gone', () => {
   const ctx = { ui: (_id, defaults) => defaults, state: { repo: { head: { nodes: {} } } } };
   const row = (extra) => resultsTable(ctx, { total: 1, signals: [{ ...SIG, ...extra }] }, false);
-  assert.match(row({ node_id: 'sig-1', node_label: 'Platen <b>' }), /<a href="#\/ontology">Platen &lt;b&gt;<\/a>/);
-  assert.match(row({ node_id: 'sig-1', node_label: '' }), /<a href="#\/ontology">sig-1<\/a>/);
+  assert.match(
+    row({ node_id: 'sig-1', node_label: 'Platen <b>' }),
+    /<a href="#\/ontology\?node=sig-1">Platen &lt;b&gt;<\/a>/,
+  );
+  assert.match(row({ node_id: 'sig-1', node_label: '' }), /<a href="#\/ontology\?node=sig-1">sig-1<\/a>/);
   assert.match(row({ node_id: 'sig-1', node_label: null }), /missing node/);
 });
 

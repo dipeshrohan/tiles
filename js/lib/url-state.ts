@@ -15,6 +15,9 @@ export function withQuery(hash: string, values: Record<string, string | null | u
   return q ? `${path}?${q}` : path;
 }
 
+// A node's place on the Ontology page.
+export const nodeHref = (id: string): string => withQuery('#/ontology', { node: id });
+
 // One of a query's allowed values, or the fallback (a link's nonsense is left out).
 export const oneOf = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
   (allowed as readonly string[]).includes(value ?? '') ? (value as T) : fallback;
@@ -28,6 +31,21 @@ export function showHash(hash: string): void {
   } catch {
     // the next change writes it
   }
+}
+
+// Shows `hash` as a history entry of its own, without a navigation (U1.06): Back then returns to what
+// was shown before. The page stays where it is, so the new entry starts at the scroll of the last.
+export function pushHash(hash: string): void {
+  if (hash === location.hash) return;
+  settle();
+  const key = newKey();
+  try {
+    history.pushState({ key }, '', `${location.pathname}${location.search}${hash}`);
+  } catch {
+    return; // the next change writes it
+  }
+  positions.set(key, { ...positions.get(current), y: scrollY });
+  current = key;
 }
 
 // ---- scroll -------------------------------------------------------------------------------
@@ -49,7 +67,8 @@ const SCROLL_KEY = 'tiles:scroll';
 export type Spot = { y: number; frames?: Record<string, number> };
 const positions = new Map<string, Spot>();
 let current = '';
-let pending: { spot: Spot; end: ReturnType<typeof setTimeout>; quiet?: ReturnType<typeof setTimeout> } | null = null;
+// `end` is unset while the page waits for its site (a reload, below).
+let pending: { spot: Spot; end?: ReturnType<typeof setTimeout>; quiet?: ReturnType<typeof setTimeout> } | null = null;
 let growing: ResizeObserver | null = null;
 let changing: MutationObserver | null = null;
 
@@ -70,11 +89,12 @@ export function readSpot(v: unknown): Spot | null {
   return kept.length ? { y: y as number, frames: Object.fromEntries(kept) } : { y: y as number };
 }
 
+const newKey = (): string => Math.random().toString(36).slice(2, 10);
 function entryKey(): string {
   const state: unknown = history.state;
   const key = state && typeof state === 'object' ? (state as { key?: unknown }).key : undefined;
   if (typeof key === 'string') return key;
-  const made = Math.random().toString(36).slice(2, 10);
+  const made = newKey();
   try {
     history.replaceState({ ...(state && typeof state === 'object' ? state : {}), key: made }, '');
   } catch {
@@ -146,18 +166,25 @@ function putBack(spot: Spot): boolean {
   return there;
 }
 
-// Arriving at an entry (a link, back or forward): the last one's place is already noted; this one
-// scrolls to its own, now and as the page grows or its lists arrive.
-export function scrollToSaved(): void {
+// Arriving at an entry (a link, back or forward, a reload): the last one's place is already noted; this
+// one scrolls to its own, now and as the page grows or its lists arrive. A reload loads the site first
+// (`site`): the few seconds are counted from then, or a slow API would leave the page at its top (#626).
+export function scrollToSaved(site?: Promise<unknown>): void {
   settle();
   current = entryKey();
   const spot = positions.get(current) ?? { y: 0 };
   const there = putBack(spot);
   if (there && spot.y < 2 && !spot.frames) return; // the top: nothing to hold
   // Given up after a few seconds, changes or not.
-  pending = { spot, end: setTimeout(settle, RESTORE_FOR_MS) };
+  const mine: NonNullable<typeof pending> = (pending = { spot });
+  const count = () => {
+    if (pending !== mine) return; // over already: the person scrolled, or left
+    mine.end = setTimeout(settle, RESTORE_FOR_MS);
+    restoreScroll();
+  };
   document.documentElement.setAttribute('data-restoring', '');
-  if (there) holdQuiet();
+  if (site) void site.then(count, count);
+  else count();
   growing = new ResizeObserver(() => restoreScroll());
   growing.observe(document.body);
   // A list drawn into its box (not by drawing the page) doesn't always change the page's height.
@@ -178,7 +205,8 @@ export function restoreScroll(): void {
 function holdQuiet(): void {
   if (!pending) return;
   clearTimeout(pending.quiet);
-  pending.quiet = document.querySelector('#view .loading') ? undefined : setTimeout(settle, QUIET_MS);
+  const loading = pending.end === undefined || document.querySelector('#view .loading');
+  pending.quiet = loading ? undefined : setTimeout(settle, QUIET_MS);
 }
 
 // Leaves the page where it is (arrived, given up, or the person took over).

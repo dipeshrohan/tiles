@@ -1,7 +1,7 @@
 // Home's data with the Tiles API (U5.01): the cards you keep, and what they read (open warnings,
 // reviews, signals, agents…), fetched when Home shows and only for the cards on it; afresh on each
 // visit, the last shown meanwhile.
-import { onNavigate, routeOf } from '../lib/dom.ts';
+import { isOffline, LATE_MS, onRetry, onNavigate, routeOf } from '../lib/dom.ts';
 import type { EdgeAgent, InsightSummary, ReviewSummary, SignalInfo, WarningInfo } from '../lib/api.ts';
 import { cleanCards, type CardId, type Need } from '../lib/home-cards.ts';
 import type { Context } from './types.ts';
@@ -24,7 +24,9 @@ export const SIGNALS_PAGE = 500;
 const REVIEWS_PAGE = 200;
 const MAX_LINKS = 10_000;
 
-type Slot<N extends Need> = { value: NeedData[N] | null; failed: boolean };
+// `at`: when the value was read; `failed`: the last read failed, or hasn't answered in LATE_MS (the
+// value, if any, is then what was last known: #587).
+type Slot<N extends Need> = { value: NeedData[N] | null; failed: boolean; at: number };
 
 let data: { site: string; slots: { [N in Need]?: Slot<N> }; asked: Set<Need> } | null = null;
 // `cards`: null for the role's; `loaded`: answered (or failed: the role's are shown).
@@ -37,6 +39,15 @@ let seq = 0;
 
 onNavigate((hash) => {
   if (routeOf(hash) !== 'home') fresh = true;
+});
+
+// What failed is asked for again: the visit starts afresh, what was read shown meanwhile.
+onRetry(() => {
+  fresh = true;
+  for (const need of Object.keys(data?.slots ?? {}) as Need[]) {
+    const s = data?.slots[need];
+    if (s?.failed && s.value === null) delete data?.slots[need];
+  }
 });
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
@@ -87,10 +98,11 @@ function fetcher(ctx: Context, site: string, need: Need): Promise<NeedData[Need]
   }
 }
 
-// What a card's need holds: its value, or null while it loads; `failed` when it couldn't be had.
-export function slot<N extends Need>(ctx: Context, need: N): { value: NeedData[N] | null; failed: boolean } {
+// What a card's need holds: its value, or null while it loads; `failed` when the last read was, or
+// the network is gone (what was read before is then what was last known).
+export function slot<N extends Need>(ctx: Context, need: N): Slot<N> {
   const s = data?.site === siteId(ctx) ? (data.slots[need] as Slot<N> | undefined) : undefined;
-  return { value: s?.value ?? null, failed: s?.failed ?? false };
+  return { value: s?.value ?? null, failed: s ? s.failed || isOffline() : false, at: s?.at ?? 0 };
 }
 
 export function homeLayout(ctx: Context): { cards: CardId[] | null; loaded: boolean } {
@@ -100,10 +112,19 @@ export function homeLayout(ctx: Context): { cards: CardId[] | null; loaded: bool
 
 const shown = (): boolean => routeOf(location.hash) === 'home';
 
+// Everything read again, what is shown kept meanwhile (the tab shown again).
+export function refreshHome(ctx: Context): void {
+  if (isOffline() || !data) return;
+  fresh = true;
+  ctx.rerender();
+}
+
 // Asks for the cards kept (once a visit); the page waits for them before fetching what cards need.
 export function ensureLayout(ctx: Context): void {
   const site = siteId(ctx);
   if (!ctx.api || !site || ctx.ontology.status !== 'ready') return;
+  // Offline: until read again, also once the network is back, nothing read before stands as current.
+  if (isOffline() && data?.site === site) for (const s of Object.values(data.slots)) s.failed = true;
   if (!fresh && data?.site === site) return;
   fresh = false;
   ++seq;
@@ -111,20 +132,22 @@ export function ensureLayout(ctx: Context): void {
   if (layout?.site !== site) layout = { site, cards: null, loaded: false };
   const mine = seq;
   const before = edits;
-  ctx.api.home.get(site).then(
-    (r) => {
-      // A change made here since it was asked for wins (its PUT is on its way, or done).
-      if (mine !== seq || before !== edits) return;
-      confirmed = cleanCards(r.cards);
-      layout = { site, cards: confirmed, loaded: true };
-      if (shown()) ctx.rerender();
-    },
-    () => {
-      if (mine !== seq || before !== edits) return;
-      layout = { site, cards: layout?.site === site ? layout.cards : null, loaded: true };
-      if (shown()) ctx.rerender();
-    },
-  );
+  // Refused, or no answer yet: the cards kept before, or the role's.
+  const failed = () => {
+    clearTimeout(late);
+    if (mine !== seq || before !== edits) return;
+    layout = { site, cards: layout?.site === site ? layout.cards : null, loaded: true };
+    if (shown()) ctx.rerender();
+  };
+  const late = setTimeout(failed, LATE_MS);
+  ctx.api.home.get(site).then((r) => {
+    clearTimeout(late);
+    // A change made here since it was asked for wins (its PUT is on its way, or done).
+    if (mine !== seq || before !== edits) return;
+    confirmed = cleanCards(r.cards);
+    layout = { site, cards: confirmed, loaded: true };
+    if (shown()) ctx.rerender();
+  }, failed);
 }
 
 // Fetches what Home's cards need and haven't this visit.
@@ -136,20 +159,16 @@ export function ensureNeeds(ctx: Context, needs: readonly Need[]): void {
     if (current.asked.has(need)) continue;
     current.asked.add(need);
     const mine = seq;
-    fetcher(ctx, site, need).then(
-      (value) => {
-        if (mine !== seq || data !== current) return;
-        (current.slots as Record<Need, Slot<Need>>)[need] = { value, failed: false };
-        if (shown()) ctx.rerender();
-      },
-      () => {
-        if (mine !== seq || data !== current) return;
-        const before = current.slots[need];
-        // Shown before (an earlier visit): keep it; else say it failed.
-        (current.slots as Record<Need, Slot<Need>>)[need] = before?.value ? before : { value: null, failed: true };
-        if (shown()) ctx.rerender();
-      },
-    );
+    const keep = (s: Slot<Need>) => {
+      clearTimeout(late);
+      if (mine !== seq || data !== current) return;
+      (current.slots as Record<Need, Slot<Need>>)[need] = s;
+      if (shown()) ctx.rerender();
+    };
+    // What was shown before stays, as last known.
+    const failed = () => keep({ value: null, at: 0, ...(current.slots[need] as Slot<Need> | undefined), failed: true });
+    const late = setTimeout(failed, LATE_MS);
+    fetcher(ctx, site, need).then((value) => keep({ value, failed: false, at: Date.now() }), failed);
   }
 }
 

@@ -1,4 +1,4 @@
-import { esc, escTag, fmt, onAll, bound, onNavigate, routeOf } from '../lib/dom.ts';
+import { isOffline, onRetry, esc, fmt, onAll, bound, onNavigate, onShown, routeOf, escTag } from '../lib/dom.ts';
 import type { Coverage, CoverageGap, SignalInfo } from '../lib/api.ts';
 import {
   findPlaces,
@@ -14,14 +14,29 @@ import {
 } from '../lib/plant.ts';
 import { HIERARCHY } from '../lib/ontology.ts';
 import { unplaced, type FloorItem } from '../lib/shopfloor.ts';
+import { nodeHref } from '../lib/url-state.ts';
 import type { Graph, OntologyNode } from '../lib/types.ts';
 import { when } from '../lib/warnings.ts';
-import { ensureFloor, floorItems, linkedSignals, refreshFloor, STATE_LABEL } from './floor-data.ts';
+import {
+  ensureFloor,
+  floorItems,
+  linkedSignals,
+  linksFailed,
+  linksUnread,
+  notKnown,
+  refreshFloor,
+  STATE_LABEL,
+  warningsAsOf,
+  warningsUnread,
+} from './floor-data.ts';
+import { lookAgain, type LinkedNode } from './linked-node.ts';
+import { closeRecord } from '../lib/split.ts';
 import type { Context, Crumb, View } from './types.ts';
 import {
   button,
   card,
   emptyState,
+  errorState,
   linkButton,
   pageHead,
   skeleton,
@@ -49,6 +64,13 @@ interface Ui {
 
 const uiState = (ctx: Context) => ctx.ui<Ui>('plant', { query: '' });
 
+// The place a link names that the graph lacks, being looked for again.
+let looked: LinkedNode | null = null;
+onNavigate(() => (looked = null));
+onRetry(() => {
+  if (looked?.asked === 'failed') looked = null;
+});
+
 let searching = false; // the search box has the focus
 let typing: ReturnType<typeof setTimeout> | undefined;
 
@@ -62,6 +84,10 @@ const coverageKey = (ctx: Context, place: string): string => `${ctx.ontology.sit
 // Tags are linked and detectors added on other pages: coming back asks again.
 onNavigate((hash) => {
   if (routeOf(hash) !== 'plant') coverage = null;
+});
+
+onRetry(() => {
+  if (coverage?.data === 'failed') coverage = null;
 });
 
 async function loadCoverage(ctx: Context, place: string, redraw = false): Promise<void> {
@@ -141,11 +167,10 @@ function coverageCard(ctx: Context, place: string): string {
 
 const badge = (state: FloorItem['state'], count: number): string => {
   if (!count) return `<span class="badge good">${esc(t('plant.ok'))}</span>`;
-  const [cls, label] = STATE_LABEL[state];
-  return `<span class="badge ${cls}">${esc(t('plant.badge', { count, state: label.toLowerCase() }))}</span>`;
+  return `<span class="badge ${STATE_LABEL[state][0]}">${esc(t('plant.badge', { count, state }))}</span>`;
 };
 
-function placeCard(graph: Graph, node: OntologyNode, items: FloorItem[] | null): string {
+function placeCard(ctx: Context, graph: Graph, node: OntologyNode, items: FloorItem[] | null): string {
   const under = machinesUnder(graph, node.id);
   const machines = under.length;
   const what =
@@ -153,10 +178,11 @@ function placeCard(graph: Graph, node: OntologyNode, items: FloorItem[] | null):
       ? 'Machine'
       : `${node.type} · ${machines ? t('plant.machines', { count: machines }) : t('plant.noMachines')}`;
   const { state, warnings } = items ? rollUp(graph, items, node.id, under) : { state: 'ok' as const, warnings: [] };
-  return `<a class="place-card s-${items ? state : 'none'}" href="${placeLink(node.id)}" data-place="${esc(node.id)}">
+  const doubt = items && !warnings.length ? notKnown(ctx, items) : null;
+  return `<a class="place-card s-${items && doubt === null ? state : 'none'}" href="${placeLink(node.id)}" data-place="${esc(node.id)}">
       <span class="small soft">${esc(what)}</span>
       <b>${esc(node.label)}</b>
-      ${items ? badge(state, warnings.length) : ''}
+      ${doubt !== null ? `<span class="badge">${esc(t('floor.state.unknown'))}</span> <span class="small soft">${esc(doubt)}</span>` : items ? badge(state, warnings.length) : ''}
     </a>`;
 }
 
@@ -292,19 +318,19 @@ function placePage(ctx: Context, graph: Graph, id: string, items: FloorItem[] | 
   const inside = placesIn(graph, id);
   const warnings = items ? rollUp(graph, items, id).warnings : [];
   const cards = inside.length
-    ? `<div class="place-grid">${inside.map((c) => placeCard(graph, graph.nodes[c] as OntologyNode, items)).join('')}</div>`
+    ? `<div class="place-grid">${inside.map((c) => placeCard(ctx, graph, graph.nodes[c] as OntologyNode, items)).join('')}</div>`
     : card(
         emptyState({
           illustration: 'launch',
           compact: true,
           title: t('plant.emptyTitle'),
           body: t('plant.emptyBody'),
-          action: linkButton(t('plant.openOntology'), '#/ontology', { size: 'sm', icon: 'network' }),
+          action: linkButton(t('plant.openOntology'), nodeHref(id), { size: 'sm', icon: 'network' }),
         }),
       );
   // At the top of the plant, the open warnings no machine is found for, which belong to no place.
   const lost = items && parentPlace(graph, id) === null ? unplaced(items).warnings : [];
-  return `${cards}${warningsCard(warnings, now)}${warningsCard(lost, now, true, t('plant.unplaced'))}${ctx.api && inside.length ? coverageCard(ctx, id) + lifeCard(ctx, id) + templatesCard(ctx, id) : ''}`;
+  return `${cards}${warningsCard(warnings, now)}${warningsCard(lost, now, true, t(linksUnread(ctx) ? 'floor.notPlaced' : 'plant.unplaced'))}${ctx.api && inside.length ? coverageCard(ctx, id) + lifeCard(ctx, id) + templatesCard(ctx, id) : ''}`;
 }
 
 function searchResults(graph: Graph, query: string): string {
@@ -340,6 +366,7 @@ const view: View = {
     return t('plant.title');
   },
   icon: 'factory',
+  leaveSite: () => closeRecord('plant'),
   crumbs: () => shownTrail,
   render(ctx) {
     const ui = uiState(ctx);
@@ -364,18 +391,47 @@ const view: View = {
       return `${head}<div class="card">${skeleton.card(t('plant.loading'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
-    const results = searchResults(graph, ui.query);
+    const asOf = warningsAsOf(ctx);
+    const notice = (what: string, body: string) =>
+      card(
+        errorState({ title: t('ui.couldNotBeLoaded', { what }), body, retry: 'reconnect', compact: true, level: 2 }),
+        { class: 'mb-4' },
+      );
+    // One at a time, the warnings' first, so the machines stay near the top.
+    const failed = warningsUnread()
+      ? notice(t('warnings.title'), t('ui.loadFailedBody'))
+      : asOf !== null
+        ? notice(t('warnings.title'), t('ui.asOf', { at: asOf, offline: isOffline() ? 'yes' : 'no' }))
+        : linksFailed(ctx)
+          ? notice(t('floor.links'), t('floor.linksBody'))
+          : '';
+    const results = `${searchResults(graph, ui.query)}${failed}`;
+    if (asked && !node) {
+      const found = ctx.ontology.status === 'local' ? 'read' : looked?.id === asked ? looked.asked : 'not';
+      return `${head}${results}${
+        found === 'read'
+          ? `<div class="card" role="alert"><p>${tHtml('plant.gone', { link: `<a href="#/plant">${esc(t('plant.startFromTop'))}</a>` })}</p></div>`
+          : found === 'failed'
+            ? card(
+                errorState({
+                  title: t('plant.placeFailed'),
+                  body: t('errors.notRead'),
+                  retry: 'place-retry',
+                  level: 2,
+                }),
+              )
+            : card(skeleton.card(t('plant.loading')))
+      }`;
+    }
     if (!tops.length)
       return `${head}${results}<div class="card"><p>${tHtml('plant.noPlaces', { link: `<a href="#/ontology">${esc(t('plant.ontology'))}</a>` })}</p></div>`;
     const items = floorItems(ctx, graph);
     const now = Date.now();
-    if (asked && !node)
-      return `${head}${results}<div class="card" role="alert"><p>${tHtml('plant.gone', { link: `<a href="#/plant">${esc(t('plant.startFromTop'))}</a>` })}</p></div>`;
     if (!node) {
-      const cards = tops.map((top) => placeCard(graph, graph.nodes[top] as OntologyNode, items)).join('');
+      const cards = tops.map((top) => placeCard(ctx, graph, graph.nodes[top] as OntologyNode, items)).join('');
       // Open warnings no machine is found for belong to no place: listed at the top, on their own.
       const lost = items ? unplaced(items).warnings : [];
-      return `${head}${results}<div class="place-grid">${cards}</div>${warningsCard(lost, now, true, t('plant.unplaced'))}`;
+      return `${head}${results}<div class="place-grid">${cards}</div>${warningsCard(lost, now, true, t(linksUnread(ctx) ? 'floor.notPlaced' : 'plant.unplaced'))}`;
     }
     const body =
       node.type === 'Machine' ? machinePage(ctx, graph, node, items, now) : placePage(ctx, graph, node.id, items, now);
@@ -384,6 +440,16 @@ const view: View = {
   bind(root, ctx) {
     const ui = uiState(ctx);
     ensureFloor(ctx);
+    const asked = placeFromHash(location.hash);
+    if (asked && ctx.ontology.status === 'ready' && !ctx.graph.nodes[asked]) {
+      if (looked?.id !== asked) looked = { id: asked, asked: 'not' };
+      if (looked.asked === 'not') void lookAgain(ctx, looked, () => looked);
+    }
+    onAll(root, '[data-place-retry]', 'click', () => {
+      looked = null;
+      ctx.rerender();
+    });
+    onShown(() => isOffline() || refreshFloor(ctx));
     const form = root.querySelector<HTMLFormElement>('[data-plant-search]');
     const input = form?.querySelector<HTMLInputElement>('input');
     // The page renders again when the warnings or readings arrive: typing carries on in the new box.

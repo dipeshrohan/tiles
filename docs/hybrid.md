@@ -16,7 +16,7 @@ This page is for plant IT and OT, and for whoever approves the firewall change.
 ## What the agent does, and doesn't
 
 - **It reads.** OPC UA, MQTT (Sparkplug B too) and SQL databases, as its configuration lists. It never writes to them: SQL polls are rolled back, and OPC UA and MQTT are only read and subscribed. See the [edge agent](../edge/README.md).
-- **It sends** readings in batches, and a heartbeat with its status, to the API: one HTTPS host, port 443.
+- **It sends** readings in batches, the signals' units, and a heartbeat with its status, to the API: one HTTPS host, port 443.
 - **It keeps** what it couldn't send in a bounded buffer on disk, and sends it in order once Tiles can be reached again. By default the buffer holds 20 million readings, about a day at 230 readings a second; raise `buffer_max_samples` for more. When the buffer is full, the oldest readings go, and the agent counts them ([the buffer](../edge/README.md#the-buffer-no-readings-lost)).
 - **It listens on nothing,** accepts no commands from outside, and loads no plugins.
 - **It authenticates** with its own token, which only a site admin can make, which Tiles stores only as a hash, and which an admin can revoke. It verifies Tiles' certificate on every connection, against the system's CAs and, if you give one, your proxy's.
@@ -27,7 +27,7 @@ This page is for plant IT and OT, and for whoever approves the firewall change.
 
 | From | To | Port | Why |
 |---|---|---|---|
-| The agent's host | The Tiles API host, for example `api.tiles.example.com` | TCP 443 (HTTPS) | Readings and heartbeats. Allow the host name if your firewall can; its addresses may change |
+| The agent's host | The Tiles API host, for example `api.tiles.example.com` | TCP 443 (HTTPS) | Readings, units and heartbeats. Allow the host name if your firewall can; its addresses may change |
 | The agent's host | Your HTTP proxy, if all traffic leaves through one | The proxy's port | Instead of the rule above: the agent honours `HTTPS_PROXY` and `NO_PROXY`. If the proxy inspects TLS, give the agent its CA (`ca_file`) |
 | The agent's host | The OPC UA servers, MQTT brokers and SQL databases it reads | Their ports: OPC UA 4840 (or the server's), MQTT over TLS 8883, PostgreSQL 5432, SQL Server 1433 | Reading the plant's data, inside the plant network |
 | The agent's host | Your time servers | UDP 123 (NTP) | Readings carry their time; a drifting clock shifts them. The service waits for the clock to be synchronised once `systemd-time-wait-sync` (or `chrony-wait`) is enabled |
@@ -51,6 +51,8 @@ The API and its scheduled jobs connect out to these hosts only:
 | Model endpoints' hosts (`models.endpointHosts`, `TILES_MODEL_HOSTS`) | 443, or the endpoint's port | When an organisation runs its own models over HTTP: each evaluation sends the model's inputs (a window of readings) and parameters. Tiles refuses an endpoint on any other host |
 | The OpenTelemetry Collector (`monitoring.otlpEndpoint`) | Usually 4318 | When monitoring is on |
 | The database and Redis | 5432, 6379 | In the cluster, or yours |
+
+**Building the images** is another matter: the API image's build downloads the document-search model from `huggingface.co` (which sends it on to its file hosts under `hf.co`), checked against its SHA-256. The published images contain it, and the running API never asks for it: its search by meaning runs inside the API, with the library's usage reports to Microsoft switched off.
 
 **Enforcing it.** With Cilium (and its DNS proxy), the chart turns this list into policy: set `networkPolicy.egressAllowlist.enabled=true`, or `egress_allowlist = { enabled = true }` in Terraform.
 
@@ -101,4 +103,4 @@ The unit runs the agent with no privileges and as little of the system as it nee
 
 - **The design is outbound only:** see the [threat model](security/threat-model.md) (STRIDE for the agent, and the IEC 62443-4-2 gap list).
 - **The cloud side's controls:** see the [readiness plan](security/compliance-readiness.md).
-- **What the agent sends:** readings (signal, time, value, quality) and its status: version, host name, connector states and buffer counts. Its config file and token never leave the host. The token is sent only in the `Authorization` header, over TLS.
+- **What the agent sends:** readings (signal, time, value, quality), the units its sources state for their signals, and its status: version, host name, connector states and buffer counts. Its config file and token never leave the host. The token is sent only in the `Authorization` header, over TLS.

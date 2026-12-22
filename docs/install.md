@@ -35,7 +35,7 @@ The [admin guide](guides/admin.md#1-architecture-at-a-glance) explains each part
 | **A storage class on SSDs** | For the database. With `Retain`, deleting the claim keeps the disk. |
 | **Two host names and a certificate for both** | For example `tiles.plant.example.com` (the app) and `tiles-api.plant.example.com` (the API). Either create the `tiles` namespace and the certificate's Secret (`tls_secret`) before you install, and set `create_namespace = false`: Terraform then labels your namespace. Or let Terraform create the namespace, and have cert-manager issue the certificate into it. |
 | **An OpenID Connect provider** | Entra ID, Keycloak, ADFS… See [Sign-in](#1-sign-in). |
-| **Capacity** | For one site's plant (10,000 readings a second, 50 people): two API pods of up to 1 CPU and 1.5 GB each, and a database with 4 CPUs, 16 GB and fast SSDs. Storage: about 850 GB for the readings' first, uncompressed week, then 8 GB a day. [The load test](load-test.md) has the details. Smaller plants need proportionally less. |
+| **Capacity** | For one site's plant (10,000 readings a second, 50 people): two API pods of up to 1 CPU and 2.5 GB each, and a database with 4 CPUs, 16 GB and fast SSDs. Storage: about 850 GB for the readings' first, uncompressed week, then 8 GB a day. [The load test](load-test.md) has the details. Smaller plants need proportionally less. |
 | **The images** | From `ghcr.io/dipeshrohan`, or your mirror of them (see [Images](#2-images)). |
 | **Terraform 1.9 or later, and a kubeconfig** | For someone allowed to create namespaces, Secrets and the chart's resources. |
 | **A place for the Terraform state** | Encrypted, and readable by the operators only: it holds the data key unless you bring your own Secret. |
@@ -127,6 +127,9 @@ export TF_VAR_database_url=…         # only for your own TimescaleDB (see belo
 Choices:
 
 - **Your own TimescaleDB** (2.x, with its columnstore and retention policies: not a managed service's Apache edition). Give `database_url`, `postgresql://…?sslmode=require`; the chart then runs no database pod. Its `max_connections` must be above API pods × workers × 14 (with the chart's pool sizes), plus the jobs'.
+  <a id="pgvector"></a>**pgvector**, 0.7 or later, must be there too (from Tiles 1.1, for document search by meaning). Tiles' migration creates the extension when its login may, which takes a superuser on most servers. Otherwise the upgrade stops at that migration, the database still fit for the version before, and says what to run; start it again afterwards. To do it beforehand:
+  1. Install pgvector on the server (the `postgresql-17-pgvector` package from PostgreSQL's own repositories; `timescale/timescaledb:2.30.2-pg17`, the chart's image, has it). On Azure's managed server, add `vector` to `azure.extensions`.
+  2. As a superuser, in Tiles' database: `CREATE EXTENSION IF NOT EXISTS vector;` (an older one: `ALTER EXTENSION vector UPDATE;`).
 - **Keeping secrets out of Terraform.** Create the Secret yourself, with External Secrets or Vault, under the keys the chart lists (`tiles_data_keys`, `tiles_database_url`, …). Then set:
   - `existing_secret`, naming it;
   - `database_bundled` and `redis_bundled`: `false` when your Secret holds `tiles_database_url` (or `tiles_redis_url`), `true` for the chart's own pod.

@@ -196,7 +196,7 @@ You can't change your own role; ask another admin. The change is audited as `mem
 
 Every write is recorded in the audit log in the same transaction as the change. Each entry has the actor, the time, the action, the entity, the before and after values, and the request ID. The table refuses updates and deletes. Failed writes and no-ops leave no entry. The [API README](../../api/README.md#audit-log) lists every action.
 
-Site admins see the latest 50 entries under **Settings → Audit log**. To export the full log, page through `GET /sites/{site_id}/audit?limit=500&offset=0` (newest first, up to 500 per page), increasing `offset` until a page comes back empty. For example:
+Site admins see the latest 200 entries under **Settings → Audit log**; opening one shows each field's value before and after. Tiles' own tokens and webhook URLs are never stored in the log: an entry says only that one was set, removed or replaced. What people type, such as ontology properties, is stored as typed: the page and its CSV hide what looks like a secret, but this API returns it as it is, and so can an export. To export the full log, page through `GET /sites/{site_id}/audit?limit=500&offset=0` (newest first, up to 500 per page), increasing `offset` until a page comes back empty. For example:
 
 ```bash
 offset=0
@@ -449,6 +449,7 @@ Each job is a command from the API package. It runs over every site, then exits.
 | `tiles-detect` | Feeds every enabled detector its new readings and raises or ends warnings (`--site`) | `detect` | every 5 minutes |
 | `tiles-notify` | Sends due notifications by email and to Teams | `notify` | every minute |
 | `tiles-run-sweeps` | Runs sweeps left queued, or left running by a worker with no heartbeat for 2 minutes | `runSweeps` | every 2 minutes |
+| `tiles-embed-documents` | Makes the vectors that search by meaning needs, for document passages without one: after an upgrade, or an upload the API didn't finish ([below](#document-search-by-meaning)) | `embedDocuments` | every 5 minutes |
 | `tiles-draft-work-orders` | Drafts a work order for each component predicted to reach its wear limit within the site's lead time (set on the Work orders page), if it has none open (`--site`) | `draftWorkOrders` | every 15 minutes |
 
 To run a job now with Helm: `kubectl create job check-now --from=cronjob/tiles-check-quality`. To turn one off, set `jobs.<name>.enabled=false`.
@@ -461,6 +462,7 @@ Other commands you run by hand:
 | `tiles-seed` | Creates the demo organisation and site if they don't exist. |
 | `tiles-rotate-keys` | Makes a new data key (`--new-key <id>`) or re-seals stored credentials with the first key. |
 | `tiles-backtest` | Replays a signal's history with detector settings and scores the warnings against a CSV of events. |
+| `tiles-fetch-embedding-model` | Downloads the document-search model and checks it (only outside the images, which contain it). |
 | `tiles-loadtest` | Runs the load test (see [load-test.md](../load-test.md)). |
 
 ### When a job fails
@@ -471,6 +473,30 @@ Other commands you run by hand:
 - `tiles-notify` keeps failed messages for retry (see [The outbox and retries](#the-outbox-and-retries)) and tells you to read `GET /sites/{id}/notifications` for why.
 - A binding's or detector's last error is shown with it in the app (`GET /sites/{id}/model-bindings`, `GET /sites/{id}/detectors`).
 - Detectors and bindings hold back readings newer than `lateness_seconds` (default 5 minutes) for late data. Readings that arrive later than that, for a time a detector has passed, are not fed to it. Set the allowance to cover how late your data can be.
+
+### Document search by meaning
+
+[Documents](user.md#documents) are searched by their words and by meaning, by people and by the copilot. For the second, the API turns each passage into a vector with a small model that runs inside it, and keeps the vector beside the passage, in the site's database.
+
+- **Nothing leaves the deployment.** The model (`paraphrase-multilingual-MiniLM-L12-v2`, Apache 2.0) is in the API's image, downloaded from huggingface.co when the image is built and checked against its SHA-256. The running API downloads nothing, and the usage reports that the library running the model (ONNX Runtime) would send to Microsoft are switched off. No outside AI service is used.
+- **When vectors are made:** in the background after each upload, about 10 passages a second. `tiles-embed-documents` takes up the rest, such as every document you had before the upgrade to 1.1. Until then a passage is found by its words. Docker Compose has no cron: its `api` service runs the command in the background at each start.
+- **While documents are taken in, search is slower.** With eight 150-page documents (3,244 passages by the end) being embedded and 8 people searching, on 4 shared cores, a search took 1.8 s (median) and at most 10.3 s. For an idea of a quiet server, though not a like-for-like comparison: one search, with a single document of 1,092 passages, took 0.16 s.
+- **What it needs:** the [pgvector](https://github.com/pgvector/pgvector) extension, 0.7 or later, in the database ([installing it](../install.md#pgvector)), and memory: about 450 MiB more for each API process once it has searched or embedded ([sizing](../load-test.md#sizing)).
+- **If the model can't be read, or fails,** search goes on by words alone, the API's log says why (a model that didn't load is tried again after 5 minutes), and `tiles-embed-documents` fails (and its alert fires).
+- **A passage the model fails on** is passed over, and doesn't fail the job. It is still found by its words. Each run tries it again, prints how many it passed over, and logs each with its document's ID and page: in the output of the `embedDocuments` job (`kubectl logs job/…`), or in the API's log right after the upload.
+
+**How good it is.** We wrote 70 questions about the four sample plants' documents in other words than theirs, and measured with 70 more only once, after choosing the cutoff on the first set (`api/tests/document_questions.py`). By meaning alone, on the second set:
+
+| | Result |
+|---|---|
+| The right document comes first | 18 of 38 (47%) |
+| The right document is in the first three | 26 of 38 (68%) |
+| … asked in English | 20 of 27 |
+| … asked in German, about English documents | 6 of 11 |
+| The right passage is similar enough to be shown | 23 of 38 (61%) |
+| A question the documents don't answer still shows something | 7 of 32 (22%) |
+
+The questions are ours, not a plant's, and few, so expect other figures on your documents. Search by words adds to these, and is unchanged.
 
 ## 9. Security operations
 
@@ -518,7 +544,7 @@ Read the release notes before upgrading. For example, the upgrade that introduce
 
 ### Capacity
 
-The [load test](../load-test.md) met 10,000 readings a second and 50 people with 2 API pods of 2 workers each, 0.5 to 1 CPU and up to 1.5 GB each, and a 4-CPU, 16 GB database.
+The [load test](../load-test.md) met 10,000 readings a second and 50 people with 2 API pods of 2 workers each, 0.5 to 1 CPU and up to 2.5 GB each, and a 4-CPU, 16 GB database.
 
 - Each API process opens up to `TILES_DB_POOL_MAX` (10) connections for requests plus `TILES_DB_SIDE_POOL_MAX` (4) for streaming copilot answers and sweeps. Keep the database's `max_connections` above replicas × workers × 14, plus the jobs.
 - At the full rate, plan about 850 GB for the first 7 days of uncompressed readings, then about 8 GB a day compressed.

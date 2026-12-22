@@ -59,7 +59,7 @@ To switch the data source yourself:
 2. Under **Data source**, choose **This browser only** or **Tiles API**.
 3. For the API, type the **API address** your admin gives you, for example `https://tiles.example.com`.
 4. Click **Test connection**. You should see "Connected: Tiles API" with its version. "Not reachable" means the address is wrong or the server is down.
-5. Click **Save**.
+5. Click **Save**. If you have more than one site, the one that is open stays open; another API address opens that API's first site.
 
 You can also add `?api=<address>` to the app's web address to use that API for the visit, for example `…/index.html?api=https://tiles.example.com`. Use `?api=local` to force local mode.
 
@@ -113,7 +113,7 @@ The app hides controls you can't use. If you think you need more rights, ask a s
 - **Search and actions:** press **Ctrl K** (**⌘K** on a Mac) or **/** (on a page with its own search box, **/** goes there instead), or the search box at the top, and type. You find pages and actions (triage warnings, plot a signal, change the ontology, run a correlation, set up a site…), and with the Tiles API the site's signals, ontology nodes, warnings, insights, documents and apps; Enter opens what is chosen. What you open last comes first next time. **Ask the copilot** takes what you typed to the Copilot page, ready to send.
 - **Tables** (signals, warnings, change reviews, insights, documents, edge agents, the audit log) sort by a column's header, choose their columns and widths, show compact rows, select rows for an action, and export what they show as CSV; see [Finding signals](#finding-signals).
 - **Filters and saved views** (Warnings, Signals, Documents, with the Tiles API): under a list's filters, a bar shows each filter set as a chip (its **×** takes it off), **Add filter** (goes to that filter), **Clear all**, and how many match. **Saved views** keeps the filters with the table's sort, columns and row size under a name: choose **Save this view**, name it, and (engineers and admins) tick **Share it with everyone on** the site. Your views and those shared with you are listed there and under **Saved views** in the menu; choosing one puts it all back. **Share** or **Stop sharing** changes who sees yours; the bin deletes it (with **Undo**). A site admin may delete a shared view too.
-- **Lists with records** (Warnings, Change reviews, Insights, Documents) are tables: click a row to open it. On a wide screen the record you open shows beside its list; press **j** and **k** to open the next or previous one. The address names the record, so a link or a reload shows the same one. On a narrow screen the record takes the list's place, with **Back to the list** above it.
+- **Lists with records** (Warnings, Change reviews, Insights, Documents) are tables: click a row to open it. On a wide screen the record you open shows beside its list; press **j** and **k** to open the next or previous one. The address names the record, so a link or a reload shows the same one; the page's name in the breadcrumb goes back to the list. One made since you opened the page is read first; Tiles says a record isn't there only once your site has answered, and if it can't be read the link stays, with **Try again**. Switching to another site goes back to the list. On a narrow screen the record takes the list's place, with **Back to the list** above it.
 - **The welcome:** the first time you open Tiles, it asks what you mostly do: engineer, maintenance, shift lead or admin. Your answer sets the page Tiles opens at (the Data explorer, Warnings, the Shopfloor or Settings) and pins that role's pages at the top of the menu. Then it offers where to go next: the site wizard (an admin of a new site), the page itself, or its help. **Just look around** skips all that. To see it again, open **Help** and choose **Show the welcome**. In local mode it says that the plant is a demo.
 - **Notifications** (with the Tiles API): the bell at the top shows how many things wait for you on the site: warnings someone assigned to you, change requests and insights waiting for your review, and imports of yours that didn't finish. Tiles checks every minute and tells a screen reader when something new arrives. Click the bell to see them, each linked to its page; opening one, **Mark read** or **Mark all read** clears the count. An item goes away by itself once it no longer waits for you (the warning resolved, the request decided).
 - **What's new:** after Tiles is updated, a dot on the help button says there is something new. **What's new** (in a page's help, on the Help page, or with Ctrl K) lists what the version brings, each entry with a link to its page; opening it clears the dot.
@@ -122,6 +122,7 @@ The app hides controls you can't use. If you think you need more rights, ask a s
 - **Help on every page:** the **?** button at the top shows the part of this guide about the page you are on, beside it; **Open the full guide** opens the whole guide on the **Help** page (in the menu, at the bottom), at that part. Ctrl K finds the guide's headings too. The help is part of the app: it works offline.
 - **Keyboard shortcuts:** press **?** to see them all. **g** then a letter goes to a page (**g w** Warnings, **g s** Signals, **g e** Data explorer, **g o** Ontology builder…); on a page, **a** acknowledges the warning open (**s** assigns it to you, **r** goes to its outcome, **n** opens the next), **e** edits the insight or app open and **/** goes to its search box. A button with a key shows it when you point at it. Keys do nothing while you type in a field. If single keys get in the way of your screen reader or speech input, turn them off in the **?** list (find it again with Ctrl K, "Keyboard shortcuts").
 - **Printing:** print a page from your browser (Ctrl P, ⌘P on a Mac). Tiles prints the page as a document, on A4 or Letter, light even in the dark theme: without the menu, the buttons and the forms; with a record open, the record alone (not the list beside it); each link's address after its text (not in a list's rows); folded details opened; and charts in black and white, each line with its own dash and shaded stretches hatched. A list prints the rows on screen. **Signals**, and a file's first rows when it has more than six columns, print one block per row with each value under its column's name. A warning prints with its chart and activity, an insight with its evidence, a change request with its changes, the Design studio with its run history, and a machine's page with its signals.
+- **Back**, **Forward** and reloading a page put it back where you had scrolled to.
 - The button at the top switches between light and dark themes. On a phone it is in the menu instead, as the **Dark theme** switch, so the top bar has room for the page's name. On a phone, the menu button opens the left menu over the page; tap beside it, swipe it to the left or press Escape to close it. At the top, a phone shows the page you are on, with an arrow back to the page above it.
 - Short messages ("toasts") appear at the bottom of the screen when something is saved or fails.
 - **Times and numbers:** with the Tiles API, times are the site's own clock (the time zone it was created with), named beside them where a date is shown (15 Oct 2026, 09:30 CEST), so people in other countries read the plant's time; without it, this computer's. Recent moments say how long ago ("3 minutes ago", "yesterday"). Numbers, dates and the order of lists follow the language Tiles is shown in.
@@ -180,6 +181,7 @@ Relationships: `contains`, `runs`, `consumes`, `controlledBy`, `emits`, `describ
 - **Fold or open a node**: double-click it. A folded node shows "+N" for the nodes hidden below it.
 - **Fold a whole level**: use the fold list: **Show everything**, **Fold signals into their PLC**, **Fold into machines**, **Fold into lines** or **Fold into workcenters**. Large ontologies (over 400 nodes) open with signals folded into their PLC.
 - **Find a node**: type in **Find a node**. Matches light up. Press Enter or **Next** to go to each one; Tiles opens any folds above it.
+- **Share a node**: the node selected is in the page's address and in the breadcrumb at the top, under the places that hold it, so a link or a reload opens the same node. Back and Forward go through the nodes you opened; moving with the arrow keys, or from match to match, counts as one step.
 - **Hide a type**: click a type chip under the canvas to hide or show that type.
 
 Each column is as wide as its longest name, up to a limit. A longer name shows its first words and "…"; point at the node or move to it with Tab to read the whole name.
@@ -348,7 +350,7 @@ Every matching signal is in one table (up to 10,000; it fills as they arrive), a
 
 1. Click **Edit** at the end of the row.
 2. Fill in what you know:
-   - **Unit**, for example °C.
+   - **Unit**, for example °C. If the tag's source states one, Tiles has filled it in; where the two differ, the source's is shown under the field. Where the source states none, you have to fill it in.
    - **Sample rate (Hz)**.
    - **Description**.
    - **Ontology node**: the committed Signal node this tag belongs to. Each node can have one tag.
@@ -363,7 +365,7 @@ Every matching signal is in one table (up to 10,000; it fills as they arrive), a
 
 Each signal has a quality badge: **Good**, **Warnings**, **Problems**, **No data** or **Not checked**. Click the badge to see the report: how many readings were checked, how often readings are expected, how much of the time is covered, and each problem found.
 
-The check looks for gaps, stuck values, out-of-range values, readings the source flagged as bad, unit mismatches and edge tags that went silent.
+The check looks for gaps, stuck values, out-of-range values, readings the source flagged as bad, unit mismatches (with the linked node, or with the unit the source states; another spelling of the same unit, such as `degC` for °C, isn't one) and edge tags that went silent.
 
 To run it now (engineers and admins):
 
@@ -379,6 +381,7 @@ The **Map tags to the ontology** card suggests a Signal node for each tag that h
 1. Click **Suggest mappings**.
 2. Each suggestion is either **Link to** an existing free Signal node, or **New node** under the PLC the tag comes from (or the machine the tag names). It shows how sure Tiles is and why.
 3. For each one, click **Link** (or **Stage node** for a new node), or **Skip**. **Link all N** links every link suggestion at once.
+   Check the unit of a new node. If the tag has none, Tiles offers one only where its name can hardly mean another (°C for a temperature, for example) and says it is a guess to check. For a name that can be in several units, such as a speed or a pressure, it says to set the unit before you commit. It is quicker to set the tags' units first, by **Edit** above.
 4. New nodes are staged. Commit them on the Ontology page, then click **Suggest mappings** again to link them.
 
 ---
@@ -393,13 +396,15 @@ The file is read in your browser. Readings Tiles already has (same signal and ti
 
 1. Under **Import readings**, choose the **File** (CSV, TSV or text).
 2. Tiles shows the first rows and guesses the layout. Check it:
-   - **One column per signal**: a time column, then one column per signal. Tick the columns to import and check the signal name for each.
-   - **One row per reading (tag, time, value)**: choose the **Tag column** and **Value column**. Tags become signal names in lower case (TT-101 becomes tt-101).
+   - **One column per signal**: a time column, then one column per signal. Tick the columns to import and check the signal name for each, and its **Unit**. A unit at the end of the column's name is filled in (`Temp [°C]`, `Speed (m/min)`); correct it, or type the ones you know.
+   - **One row per reading (tag, time, value)**: choose the **Tag column** and **Value column**. Tags become signal names in lower case (TT-101 becomes tt-101). If the file has a **Unit column**, each tag gets its unit from it; a tag with more than one unit in the file gets none, and the summary names it.
 3. Choose the **Time column** and **Time format**: ISO 8601, day first, month first, seconds since 1970 or milliseconds since 1970.
 4. Set the **Time zone** for times that don't include one. It starts as your browser's zone.
 5. Tick **Decimal comma (21,5)** if your numbers use commas. Tick **Keep text cells as text readings** to keep non-numeric values.
 6. Read the summary: how many readings, for which signals, over what time range, and any rows skipped (with example lines).
-7. Click **Import**. A progress bar shows readings sent and how many were new. Click **Stop** to stop early; what was sent is kept.
+7. Click **Import**. A progress bar shows readings sent and how many were new. Click **Stop** to stop early; what was sent is kept. The file's units go after its readings, so after **Stop** the ones not sent yet stay out, and the result says so. Import the file again to send them.
+
+Tiles stores a unit as the file writes it, and only for a signal that has none. It never changes a unit a person set, nor fills in one a person cleared. Where the file states no unit, someone has to fill it in: here before importing, or later on the Signals page.
 
 **Past imports** lists each import with its file, who ran it, when, readings sent, new readings and status.
 
@@ -525,7 +530,7 @@ Admins can also post every new warning to a Microsoft Teams channel.
 
 The Shopfloor page is the warnings page for a tablet on the line: large type, read at arm's length, with buttons big enough to press with gloves on. It is the first page under **Operations**.
 
-- **The headline** says what needs someone: how many warnings are open, how many signals are still out, and how many nobody has taken. Green means all clear.
+- **The headline** says what needs someone: how many warnings are open, how many signals are still out, and how many nobody has taken. Green means all clear. When the last refresh failed, or had no answer after 12 seconds, it says what was last known and when instead, and machines without a warning show **Not known**.
 - **The warnings come first, worst first:** signals still out, then warnings nobody has taken, then the rest; newest first within each. Each card names the machine, with its line above it, and the signal.
   - Tiles finds the machine from the ontology: the signal's `Signal` node (linked on the Signals page, or carrying the tag in its `tag` property), the PLC that emits it, and the machine that PLC controls. When the signal has no `Signal` node, the machine is the one its detector watches: the detector's asset (else the signal's) matched to a `Machine` node's `asset` property, else to its name, exactly as written.
   - A warning Tiles still can't place is titled by its signal's tag and marked **Not on a machine**.
@@ -813,7 +818,7 @@ Each app shows:
 
 ## Documents
 
-*API mode.* The site's SOPs, manuals, lessons learned and equipment history, searched by their words. Each match shows its document and page. The copilot searches them too, and cites the document and page it answers from.
+*API mode.* The site's SOPs, manuals, lessons learned and equipment history, searched by their words and by meaning. Each match shows its document and page. The copilot searches them too, and cites the document and page it answers from.
 
 ### Searching
 
@@ -823,6 +828,9 @@ Type words and choose **Search**:
 - **"Quoted words"** find a phrase.
 - **-word** leaves out passages with that word.
 - **OR** finds either word.
+- **Other words for the same thing** are found too: "tighten bolts" finds "Torque the housing screws to 45 Nm", also when you ask in German and the document is in English. A match found only this way says **Similar in meaning, in other words** and shows the whole passage, with nothing marked. With quotes, **-word** or **OR**, Tiles goes by your words alone.
+
+Matching by meaning is a help, not a promise: it misses some passages, more often in German, and sometimes shows one that isn't about your question. Read the page before you act on it, and try the document's own words when nothing fits. A new document is found by its words at once, and by meaning a little later (about a minute for each 500 passages).
 
 Matches come best first, with the matched words marked. **Open page N** opens the document; a PDF opens at that page.
 
@@ -860,6 +868,8 @@ In local mode, runs are saved in this browser. In API mode, runs belong to a sha
 1. (API mode) Choose a **Project**, or type a **New project name** and click **Create project**.
 2. Optionally type a **Note for this run**.
 3. Click **Save run**.
+
+The project shown is in the breadcrumb and in the page's address, so a link or a reload opens the same one. If a link's project isn't on your site, Tiles says so and shows the latest one; one made since you opened the page is read first. If the projects can't be read, the ones already shown stay to choose from, with **Try again**.
 
 **Run history** lists the runs of this model, newest first, with author, time and what changed from the run before. Click a run to restore its exact parameters and version. If you then save, the new run records its parent, so the history shows the lineage.
 
@@ -1023,6 +1033,10 @@ Questions asked on the site over the last 30 days: answered, failed, over budget
 ### Audit log (admins)
 
 Every change on the site: who, what and when. For example staged and committed ontology changes, role changes, agents registered and revoked, signal edits, quality checks and imports.
+
+Click a change, or press Enter on its name, to see what it changed: each field with its value before and after. Fields it recorded that stayed the same are listed below them, with the request ID to quote to support. **Export CSV** has the same details in its **Before and after** column.
+
+Tiles' own secrets (agents' tokens, the Teams webhook address, model endpoints' tokens) are never in the log: an entry says only that one was set, changed or removed. What people type, such as an ontology node's properties, is in the log as they typed it. The page and its CSV hide a value whose name looks like a secret's (for example `password`, `API-Schlüssel`, `client_key` or `pin`), and in any value a password or token inside a URL and a Microsoft webhook address. A secret typed under another name, or in the middle of a text, can show, so don't keep secrets in properties.
 
 ### About and the style guide
 

@@ -722,7 +722,7 @@ The site's documents, newest first.
 
 **Who:** engineer. **Answers:** 201, 422.
 
-Uploads a document: the body is the file (Content-Type `application/pdf`, `text/plain` or `text/markdown`, up to 20 MB). Its text is read page by page and indexed for search; 422 says why a file can't be read (encrypted, a scan without text, not UTF-8…).
+Uploads a document: the body is the file (Content-Type `application/pdf`, `text/plain` or `text/markdown`, up to 20 MB). Its text is read page by page and indexed for search: by its words at once, by meaning shortly after, in the background. 422 says why a file can't be read (encrypted, a scan without text, not UTF-8…).
 
 | Parameter | In | Type | Required |
 |---|---|---|---|
@@ -735,7 +735,7 @@ Uploads a document: the body is the file (Content-Type `application/pdf`, `text/
 
 **Who:** site member. **Answers:** 200, 422.
 
-The passages that match best, each with its document and page to cite. The query is read as a web search: words (stemmed: "valves" finds "valve"), "quoted phrases", OR, and -words to leave out.
+The passages that match best, each with its document and page to cite: those with the query's words (stemmed: "valves" finds "valve") and those that say something similar in other words ("tighten bolts" finds a torque). A query with a "quoted phrase", OR or a -word to leave out is read as a web search, by its words only.
 
 | Parameter | In | Type | Required |
 |---|---|---|---|
@@ -793,6 +793,14 @@ Called by an edge agent every `heartbeat_seconds`, with its own token.
 Stores a batch of readings from an edge agent (at most 10,000), skipping ones already stored.
 
 **Body:** SamplesIn (see [openapi.json](openapi.json)).
+
+### `POST /agent/units`
+
+**Who:** edge agent. **Answers:** 200, 422.
+
+The units an edge agent's sources state for its tags (at most 1,000), as the sources write them. Fills in the unit of a signal that has none, and never changes one; tags the site doesn't have are listed. The units filled in are audited under the agent's name.
+
+**Body:** UnitsIn (see [openapi.json](openapi.json)).
 
 ### `GET /sites/{site_id}/agents`
 
@@ -874,6 +882,19 @@ One batch of an import's readings (at most 10,000). All or nothing: one invalid 
 | `site_id` | path | uuid | yes |
 
 **Body:** SamplesIn (see [openapi.json](openapi.json)).
+
+### `POST /sites/{site_id}/imports/{import_id}/units`
+
+**Who:** engineer. **Answers:** 200, 422.
+
+The units an import's file states for its tags (at most 1,000), sent after their readings. Fills in the unit of a signal that has none, and never changes one; tags the site doesn't have are listed.
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `import_id` | path | uuid | yes |
+| `site_id` | path | uuid | yes |
+
+**Body:** UnitsIn (see [openapi.json](openapi.json)).
 
 ## insights
 

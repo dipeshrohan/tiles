@@ -1,6 +1,7 @@
 """Database migrations (Alembic) and the `tiles-migrate` command."""
 
 import argparse
+import sys
 from importlib.resources import files
 
 from alembic import command
@@ -14,6 +15,11 @@ MIGRATION_LOCK = 7_412_850_001  # the pg_advisory_lock key migrations hold (migr
 GRANT_APP = (
     "DO $$ BEGIN IF to_regprocedure('tiles_grant_app()') IS NOT NULL THEN PERFORM tiles_grant_app(); END IF; END $$"
 )
+
+
+class MigrationBlocked(RuntimeError):
+    """A migration that needs an administrator first: the message says what to run. The schema is as
+    it was before that migration."""
 
 
 def sqlalchemy_url(database_url: str) -> str:
@@ -63,7 +69,10 @@ def main(argv: list[str] | None = None) -> None:
 
     cfg = alembic_config()
     if args.action == "upgrade":
-        command.upgrade(migrating(cfg), args.revision)
+        try:
+            command.upgrade(migrating(cfg), args.revision)
+        except MigrationBlocked as e:
+            sys.exit(f"tiles-migrate: {e}")
     elif args.action == "downgrade":
         command.downgrade(migrating(cfg), args.revision)
     elif args.action == "current":

@@ -30,7 +30,7 @@ before(async () => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   httpBase = `http://127.0.0.1:${server.address().port}/`;
   browser = await chromium.launch();
-  fake = createFakeApi();
+  fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const apiUrl = await fake.listen();
   apiBase = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
   const now = Date.now();
@@ -54,6 +54,11 @@ before(async () => {
       { kind: 'addNode', node: { id: 'plc-press-9', type: 'PLC', label: long, props: {} } },
     ],
     'Add press 9',
+  );
+  fake.auditAs(
+    'signal.update',
+    { tag: 'oven.temp', description: 'Zone 1' },
+    { tag: 'oven.temp', description: `Zone1:${'x'.repeat(300)}` },
   );
   // An insight on the warning's signal, saved as the Data explorer saves one.
   const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
@@ -84,6 +89,7 @@ const RECORDS = [
   ['an insight', () => `${apiBase}#/insights/1`, '[data-insight-detail] [data-evidence-series]'],
   ['a change review', () => `${apiBase}#/reviews/1`, '[data-review-detail] .review-diff'],
   ['the run history', () => `${httpBase}#/design`, '[data-run]'],
+  ['an audit entry', () => `${apiBase}#/settings`, '#audit [data-key^="changes-"]'],
   ['a machine sheet', () => `${httpBase}#/plant/m-dc02`, '.plant-sheet'],
 ];
 
@@ -116,6 +122,7 @@ async function open(page, url, ready) {
       await page.click('#run-form button[type="submit"]');
       await page.waitForSelector(`[data-run]:nth-child(${note === 'Baseline' ? 2 : 1})`);
     }
+  if (url.endsWith('#/settings')) await page.click('#audit .row-open');
   await page.waitForSelector(ready);
   await page.waitForLoadState('networkidle');
 }
@@ -305,8 +312,8 @@ async function splits(page, format) {
 // And what a record prints that it shouldn't: the menu, the controls, the list beside it.
 async function problems(page) {
   const controls = await page.evaluate(() =>
-    ['.sidebar', '.topbar', '#view .btn', '#view textarea', '.split-list', '.chart-actions'].filter((sel) =>
-      [...document.querySelectorAll(sel)].some((el) => el.checkVisibility()),
+    ['.sidebar', '.topbar', '#view .btn', '#view textarea', '.split-list', '.chart-actions', '.table-columns'].filter(
+      (sel) => [...document.querySelectorAll(sel)].some((el) => el.checkVisibility()),
     ),
   );
   return [...(await cuts(page)), ...controls.map((sel) => `${sel} is printed`)];
@@ -391,7 +398,7 @@ for (const [lang, font] of [
       if (route === 'home')
         await page.route('**/me/home', (r) => r.fulfill({ json: { cards: null, updated_at: null } }));
       await page.goto(`${httpBase}?lang=${lang}${local ? '' : `&api=${encodeURIComponent(apiUrl)}`}#/${route}`);
-      await page.waitForSelector('#view h1');
+      await page.waitForSelector('#view:not(:has([data-page-loading])) h1');
       await page.waitForLoadState('networkidle');
       // The style guide shows skeletons as examples: they never finish.
       if (route !== 'styleguide')
@@ -527,9 +534,14 @@ test('a file whose columns are full tags prints within the paper, few or many (U
       const buffer = Buffer.from(`${names.join(',')}\n${Object.values(row).join(',')}\n`);
       await load.setInputFiles('[data-import-file]', { name: 'historian.csv', mimeType: 'text/csv', buffer });
       await load.waitForSelector('#import-card .file');
-      // A signal renamed prints as it is typed, before its field is left.
-      await load.fill('[name="tag-1"]', 'dc01.renamed');
-      assert.equal(await load.locator('[name="tag-1"] + .on-paper').textContent(), 'dc01.renamed');
+      // A signal renamed prints as it is typed, before its field is left, and so does its unit, whole.
+      for (const [field, typed] of [
+        ['tag-1', 'dc01.renamed'],
+        ['unit-1', 'bar, absolute, at the accumulator'],
+      ]) {
+        await load.fill(`[name="${field}"]`, typed);
+        assert.equal(await load.locator(`[name="${field}"] + .on-paper`).textContent(), typed);
+      }
       await check(load, `the import, ${label}`);
     }
   assert.deepEqual(found.sort(), []);

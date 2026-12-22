@@ -39,7 +39,18 @@ import {
   type OntologyStore,
   type RemoteStore,
 } from './lib/ontology-store.ts';
-import { announce, esc, lessMotion, need, rebind, routeOf, setBusy } from './lib/dom.ts';
+import {
+  retryFailed,
+  announce,
+  esc,
+  holdEarly,
+  lessMotion,
+  need,
+  rebind,
+  routeOf,
+  sendEarly,
+  setBusy,
+} from './lib/dom.ts';
 import { morph, noteSent, replace } from './lib/morph.ts';
 import {
   cleanPrefs,
@@ -64,6 +75,7 @@ import {
   scrollToSaved,
   session,
   leaving,
+  pushHash,
   showHash,
   watchScroll,
   withQuery,
@@ -298,6 +310,8 @@ let siteMembers: Membership[] = [];
 let reviewRequired = false;
 let connectSeq = 0;
 let knownSites: Site[] = []; // the API's sites, as last listed
+// The site last opened, whose records the pages have open, and the one its API opens when none is named.
+let opened: { url: string; id: string; first?: string } | null = null;
 
 // Switches the ontology between this browser and the API. A slow earlier
 // connection attempt can't overwrite a newer one (connectSeq).
@@ -339,6 +353,8 @@ async function connectOntology(): Promise<void> {
     state.repo = repo;
     setPeople(people);
     ontologyStatus = 'ready';
+    opened = { url: api.baseUrl, id: site.id, first: sites[0]?.id };
+    retryFailed();
     void startUx(api, site.id);
     setTimeout(firstRun, 0); // once the person is known: their start page, and the welcome
   } catch (e) {
@@ -368,7 +384,12 @@ function setPeople({ membership, members, policy }: Awaited<ReturnType<typeof lo
   reviewRequired = policy.required;
 }
 
+// Counts the changes made to the ontology here, as each is answered.
+let changes = 0;
+let reloads = 0; // readings of it started, and the latest one shown: an earlier never replaces a later
+let reloadShown = 0;
 const ontologyCtx: OntologyContext = {
+  reconnect: () => void connectOntology(),
   get status() {
     return ontologyStatus;
   },
@@ -399,6 +420,7 @@ const ontologyCtx: OntologyContext = {
     const seq = connectSeq; // a data-source switch while we wait makes the result stale
     try {
       const next = await change(store, state.repo);
+      changes++;
       if (seq !== connectSeq) return false;
       state.repo = next;
       persist();
@@ -414,18 +436,27 @@ const ontologyCtx: OntologyContext = {
     }
   },
   async reload() {
-    if (!remote || !api) return;
+    if (!api) return true;
+    if (!remote) return false;
     const seq = connectSeq;
+    const before = changes;
+    const reading = ++reloads;
     try {
       // The role and review policy are fetched again too, so an admin's change to them shows here.
       const [repo, people] = await Promise.all([remote.load(), loadPeople(api, remote.site.id)]);
-      if (seq !== connectSeq) return;
+      if (seq !== connectSeq) return false;
+      // Something was staged or committed meanwhile: this may be from before it, so read again.
+      if (before !== changes) return await ontologyCtx.reload();
+      if (reading < reloadShown) return true;
+      reloadShown = reading;
       state.repo = repo;
       setPeople(people);
     } catch {
-      // the client already showed why
+      renderSoon();
+      return false; // the client already showed why
     }
     renderSoon();
+    return true;
   },
 };
 
@@ -636,10 +667,10 @@ const ctx: Context = {
     return state.ui[viewId] as T;
   },
   rerender: () => render(),
-  address() {
+  address({ entry = false } = {}) {
     const view = currentView();
     if (!view.query) return;
-    showHash(withQuery(location.hash, view.query.write(ctx)));
+    (entry ? pushHash : showHash)(withQuery(location.hash, view.query.write(ctx)));
     addressed = location.hash;
   },
   toast,
@@ -715,6 +746,9 @@ const ctx: Context = {
     dataSource = source;
     save('datasource', source);
     api = makeApi();
+    // Another site than the last one opened: its records are let go (#610).
+    if (api && opened && (api.baseUrl !== opened.url || (source.siteId ?? opened.first) !== opened.id))
+      for (const v of VIEWS) v.leaveSite?.(ctx);
     void refreshAuth();
     void connectOntology();
     render();
@@ -892,12 +926,19 @@ function render(): void {
   // A query that came from outside (a link, a reload, back or forward) sets what the page shows; an
   // address without one keeps what this tab showed last (U3.05).
   const params = queryOf(location.hash);
-  if (view.query && location.hash !== addressed && [...params].length) view.query.read(params, ctx);
+  if (view.query && location.hash !== addressed && [...params].length) {
+    // Read once: a page that draws itself again as it binds must not get back what it just let go.
+    addressed = location.hash;
+    view.query.read(params, ctx);
+  }
   resetIds();
   const html = view.render(ctx);
   // Drawn again in place, what changed moves a little (U3.04): rows in and out, highlights, numbers.
   const again = view.id === shownView;
   const was = again ? before(root) : null;
+  // What may go with this drawing while it has the focus: a failure's button, or the heading that took
+  // the focus from one (a page that loads may have another heading than when it has).
+  const held = again && document.activeElement?.closest('#view :is([role="alert"], [data-reconnect], h1)');
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
   rebind();
@@ -905,6 +946,7 @@ function render(): void {
   if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
+  if (held) keepFocus();
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
   need(document, '#crumbs').innerHTML = breadcrumbs([
@@ -918,13 +960,30 @@ function render(): void {
   ctx.address();
   addressed = location.hash;
   restoreScroll(); // back or forward: the page put back where it was, once it is tall enough
+  sendEarly(); // last: what it sends may draw the page again
 }
 
 // A form sent without onSubmit (which notes its own once it is checked) is sent once the browser's
 // checks pass: drawn again, its fields show what the page says, not what was sent (js/lib/morph.ts).
+// One no handler took is never left to the browser, which would load the app afresh and lose what was
+// typed: it waits for its page (#617).
 need(document, '#view').addEventListener('submit', (e) => {
-  if (e.target instanceof HTMLFormElement && !e.target.noValidate) noteSent(e.target);
+  const form = e.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  if (!e.defaultPrevented) {
+    e.preventDefault();
+    holdEarly(form, e.submitter instanceof HTMLButtonElement ? e.submitter : null);
+  } else if (!form.noValidate) noteSent(form);
 });
+
+// "Try again" goes once pressed, and the focus with it: the page's heading takes it (#587), unless
+// the person has moved on. (A hidden button keeps the focus until the next frame.)
+function keepFocus(): void {
+  const active = document.activeElement;
+  if (active && active !== document.body && active.checkVisibility()) return;
+  const view = need(document, '#view');
+  (view.querySelector<HTMLElement>('h1[tabindex="-1"]') ?? view).focus({ preventScroll: true });
+}
 
 // Re-render after something finished in the background (a fetch, a sign-in check). The page is
 // patched in place (js/lib/morph.ts), so what is being typed, and where, stays. A focused field the
@@ -949,6 +1008,9 @@ function renderSoon(): void {
 need(document, '#view').addEventListener('click', (e) => {
   const el = e.target instanceof Element ? e.target : null;
   if (!el || el.closest('.sg-pair')) return;
+  // A button drawn while the site loads, wired once it has (#614).
+  const waits = ontologyStatus === 'loading' && el.closest<HTMLButtonElement>('button[data-early]');
+  if (waits) return holdEarly(waits, waits);
   if (el.closest('[data-reconnect]')) void connectOntology();
   else if (el.closest('[data-app-sign-in]')) void ctx.auth.signIn();
   else {
@@ -1053,13 +1115,19 @@ async function sendSaved(): Promise<void> {
     await sent.catch(() => undefined); // the client showed why
   }
 }
-window.addEventListener('offline', () => showOffline('offline'));
+window.addEventListener('offline', () => {
+  showOffline('offline');
+  if (api) renderSoon(); // what the page says of now is no longer known (#587)
+});
 // Back again: connect afresh only if the site never loaded; otherwise keep what is on screen and
 // draw the page again, which fetches its data.
 function reconnect(): void {
   if (!api) return;
   if (ontologyStatus === 'error') void connectOntology();
-  else renderSoon();
+  else {
+    retryFailed();
+    renderSoon();
+  }
 }
 window.addEventListener('online', () => {
   hideOffline('offline');
@@ -1070,6 +1138,7 @@ need(document, '#offline').addEventListener('click', (e) => {
   hideOffline('unreachable');
   if (navigator.onLine) reconnect();
   else showOffline('offline');
+  if (navigator.onLine) keepFocus(); // the banner has gone, with its button
 });
 if (!navigator.onLine) showOffline('offline');
 
@@ -2199,12 +2268,13 @@ function start(): void {
   render();
   if (!api) firstRun(); // in local mode the person is this browser's profile, known at once
   setTimeout(makeDemoSoon, 0);
-  void (async () => {
+  const site = (async () => {
     await finishSignIn(); // so the first API calls carry the new token
     await refreshAuth();
     await sendSaved();
     await connectOntology();
   })();
+  scrollToSaved(api ? site : undefined); // a reload: the page where it was (#626)
 }
 // In the language chosen (U6.03): another than English first loads its messages, then draws; the
 // page is drawn whatever happens on the way.

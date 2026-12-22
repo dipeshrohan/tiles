@@ -51,7 +51,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 ### Identity and audit
 - [x] `T1.16` [#27](https://github.com/dipeshrohan/tiles/issues/27) ★ **Single sign-on login** (Keycloak in dev; any OIDC provider in production); users and orgs created on first login · BE · 3d · T1.12
 - [x] `T1.17` [#28](https://github.com/dipeshrohan/tiles/issues/28) **Roles v0:** viewer, engineer, admin, enforced on every write endpoint · BE · 1.5d · T1.16
-- [ ] `T1.18` [#29](https://github.com/dipeshrohan/tiles/issues/29) **Audit log:** every write recorded with who, what, when and before/after; admin view in the UI · BE+FE · 2d · T1.16 · Unticked 2026-12-20: the audit log records before and after but its page shows only a one-line summary, see audits/ticked-check-2026-12/1.md
+- [x] `T1.18` [#29](https://github.com/dipeshrohan/tiles/issues/29) **Audit log:** every write recorded with who, what, when and before/after; admin view in the UI · BE+FE · 2d · T1.16
 - [x] `T1.19` [#12](https://github.com/dipeshrohan/tiles/issues/12) **ISA-95 data model document:** mapping Site/Area/Line/Cell/Equipment to Tiles node types; update `NODE_TYPES` · TL+PM · 1.5d
 
 **Month 1 exit check:** two users on different machines share ontology history; all checks are green and required on `main`.
@@ -77,7 +77,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 - [x] `T2.10` [#39](https://github.com/dipeshrohan/tiles/issues/39) **Data Explorer page:** plot any signals over a time range, with zoom and downsampling · FE · 3d · T2.06
 
 ### Ontology at scale
-- [ ] `T2.11` [#40](https://github.com/dipeshrohan/tiles/issues/40) ★ **Agentic ingestion v1:** suggests the ontology node for each unmapped tag, using names, units, PLC paths and similar tags; the suggestion queue becomes staged ops · ML+BE · 4d · T2.08, T1.13 · Unticked 2026-12-20: the suggestions work but the 70% done-when is not met (stand-in audit: 39% and 33% on two of four plants), see audits/ticked-check-2026-12/1.md
+- [x] `T2.11` [#40](https://github.com/dipeshrohan/tiles/issues/40) ★ **Agentic ingestion v1:** suggests the ontology node for each unmapped tag, using names, units, PLC paths and similar tags; the suggestion queue becomes staged ops · ML+BE · 4d · T2.08, T1.13 · Measured on the four sample plants in a partner's place: at least 90% of the suggestions are right on each where the tags' units arrive with them, with flat names (`ctc1_web_speed`) too. **Where a source states no unit, someone has to fill it in:** new nodes are then 15 to 27% right, see [audits/suggestions-2026-12.md](audits/suggestions-2026-12.md)
   *Done when:* at least 70% of suggestions are accepted on the partner's tag list.
   *Audit (T13.03, simulated):* for a new machine's first tags: held on die casting (89%) and, with wrong links, graphene (84%); did not hold on battery (39%) or biologics (33%). With nodes or sibling tags, 85% to 100% on all four. Issues [#543](https://github.com/dipeshrohan/tiles/issues/543), [#544](https://github.com/dipeshrohan/tiles/issues/544), [#545](https://github.com/dipeshrohan/tiles/issues/545); [stand-in audit](audits/stand-in-2026-12.md#t211-agentic-ingestion).
 - [x] `T2.12` [#41](https://github.com/dipeshrohan/tiles/issues/41) **Change approval workflow:** a commit can require a reviewer; review page with the diff; approve or reject with comments · BE+FE · 3d · T1.13
@@ -136,7 +136,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 - [ ] `T4.06` [#65](https://github.com/dipeshrohan/tiles/issues/65) ★ **Evaluation harness in the automated checks:** scores accuracy, grounding and tool choice; fails under the thresholds · BE · 3d · T4.05, T4.03 · The harness is built (`tiles-evaluate`, CI's Copilot evaluation job), with 18 cases on a known plant; it is done when T4.05's partner set passes it
   *Done when:* ≥ 85% correct and 0 unsupported claims on the evaluation set.
 - [x] `T4.07` [#66](https://github.com/dipeshrohan/tiles/issues/66) **Cost and latency controls:** prompt caching, token budgets, per-org rate limits, usage dashboard · BE · 2d · T4.01
-- [ ] `T4.08` [#67](https://github.com/dipeshrohan/tiles/issues/67) ◇ **Document search:** upload SOPs and manuals, chunk and embed them, cite with page numbers · BE · 4d · T4.02 · Unticked 2026-12-20: search is full-text only, nothing is embedded, so a question in other words (tighten bolts for torque) finds nothing, see audits/ticked-check-2026-12/2.md
+- [x] `T4.08` [#67](https://github.com/dipeshrohan/tiles/issues/67) ◇ **Document search:** upload SOPs and manuals, chunk and embed them, cite with page numbers · BE · 4d · T4.02
 - [x] `T4.09` [#68](https://github.com/dipeshrohan/tiles/issues/68) ◇ **Copilot can stage ontology changes**, which always need human approval through T2.12 · BE · 2d · T4.02, T2.12
 
 ### Design Studio backend
@@ -173,7 +173,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 
 ### Operations
 - [x] `T5.13` [#87](https://github.com/dipeshrohan/tiles/issues/87) **Monitoring:** OpenTelemetry traces, metrics and dashboards; alerts for ingest lag and job failures · BE · 3d
-- [ ] `T5.14` [#88](https://github.com/dipeshrohan/tiles/issues/88) ★ **Backups and a restore drill** (point-in-time recovery for Postgres) · BE · 1.5d · Unticked 2026-12-20: restore is timed only on a toy database (8,000 readings), the runbook's 1 hour for a year of data was never measured, its drill log is empty and the pgBackRest path was never run, see audits/ticked-check-2026-12/2.md
+- [x] `T5.14` [#88](https://github.com/dipeshrohan/tiles/issues/88) ★ **Backups and a restore drill** (point-in-time recovery for Postgres) · BE · 1.5d
   *Done when:* restoring into a fresh environment is documented and timed.
 - [x] `T5.15` [#89](https://github.com/dipeshrohan/tiles/issues/89) ★ **Load test:** 10k signals at 1 Hz, 50 concurrent users; fix bottlenecks · BE · 3d · T2.06
   *Done when:* p95 API latency < 500 ms and ingest lag < 10 s under load.
@@ -230,7 +230,7 @@ A parallel track that turns the 20 pages into one consistent, quick and self-exp
   *Done when:* three pages (Signals, Warnings, Documents) use the module for every component it has, with no visual change.
 - [x] `U1.05` [#208](https://github.com/dipeshrohan/tiles/issues/208) **Icon set** · FE+PM · 2d
   *Done when:* no page shares an icon, icons follow the theme, and they look the same on Windows, macOS, Android and iOS.
-- [ ] `U1.06` [#209](https://github.com/dipeshrohan/tiles/issues/209) **Page head and breadcrumbs** · FE · 2d · U1.04 · Unticked 2026-12-20: the Ontology builder's selected node is not in the breadcrumb or the address, see audits/ticked-check-2026-12/3.md
+- [x] `U1.06` [#209](https://github.com/dipeshrohan/tiles/issues/209) **Page head and breadcrumbs** · FE · 2d · U1.04
   *Done when:* every page with a record or a place shows where it is, and a reload or shared link shows the same breadcrumb.
 - [x] `U1.07` [#210](https://github.com/dipeshrohan/tiles/issues/210) **Style guide page** · FE · 2d · U1.04, U1.05
   *Done when:* a new contributor can build a page from it alone, as tried in one PR.

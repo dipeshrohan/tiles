@@ -36,30 +36,38 @@ declare global {
 type Kept = 'tilesHelp' | 'tilesGlossary';
 const loading = new Map<Kept, Promise<unknown>>();
 
-// A classic script beside the bundle that sets window[name] (help-data.js, glossary-data.js), added
-// once, so it loads from file:// too; a failure (a missing file) can be tried again.
+// Adds a classic script beside the bundle, which works from file:// too; refused when it can't be loaded.
+export function addScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      script.remove();
+      reject(new Error(src));
+    };
+    document.head.append(script);
+  });
+}
+
+// A script that sets window[name] (help-data.js, glossary-data.js), added once; a failure (a missing
+// file) can be tried again.
 export function loadKept<K extends Kept>(name: K, src: string, failed: MessageKey): Promise<NonNullable<Window[K]>> {
   const now = window[name];
   if (now) return Promise.resolve(now);
   let p = loading.get(name) as Promise<NonNullable<Window[K]>> | undefined;
   if (!p) {
-    p = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = src;
-      script.async = true;
-      const fail = (): void => {
-        loading.delete(name); // tried again next time
-        script.remove();
-        reject(new Error(t(failed)));
-      };
-      script.onload = () => {
+    p = addScript(src)
+      .then(() => {
         const kept = window[name];
-        if (kept) resolve(kept);
-        else fail();
-      };
-      script.onerror = fail;
-      document.head.append(script);
-    });
+        if (!kept) throw new Error(src);
+        return kept;
+      })
+      .catch(() => {
+        loading.delete(name); // tried again next time
+        throw new Error(t(failed));
+      });
     loading.set(name, p);
   }
   return p;
