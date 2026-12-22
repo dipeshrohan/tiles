@@ -387,7 +387,7 @@ function demoHome(ctx: Context): string {
       date: c.date,
       icon: 'git-commit-horizontal' as const,
       text: `<b>${esc(c.message)}</b> <span class="muted">· ${esc(c.author)}</span>`,
-      href: '#/ontology',
+      href: '#/ontology?tab=history',
     })),
     ...state.runs.map((r) => ({
       date: r.date,
@@ -442,7 +442,7 @@ function demoHome(ctx: Context): string {
           <div class="value">${fmt((100 * ng) / state.batches.length, 1)}%</div>
           <div class="note">${esc(t('home.demo.batches', { ng, total: state.batches.length }))}</div>
         </a>
-        <a class="card kpi text-inherit no-underline ${health.score < 100 ? '' : 'good'}" href="#/ontology">
+        <a class="card kpi text-inherit no-underline ${health.score < 100 ? '' : 'good'}" href="#/ontology?tab=health">
           <div class="label">${esc(t('home.demo.health'))}</div>
           <div class="value">${health.score}</div>
           <div class="note">${esc(t('home.demo.healthNote', { nodes: health.counts.nodes, edges: health.counts.edges, count: health.issues.length }))}</div>

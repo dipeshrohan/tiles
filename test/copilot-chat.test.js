@@ -142,6 +142,12 @@ test('each tool links to where its evidence is, and its call reads plainly', () 
   assert.equal(evidenceLink({ name: 'events', input: { kind: 'events' } }).href, '#/performance');
   assert.equal(evidenceLink({ name: 'events', input: {} }).href, '#/warnings');
   assert.equal(evidenceLink({ name: 'site_overview', input: {} }), null);
+  // The node asked for, not the page alone (U1.06); a list of matches names none.
+  const graph = { name: 'graph_query', input: { node: 'DC-01' } };
+  assert.equal(evidenceLink({ ...graph, preview: '{"node": {"id": "m/1", "type"' }).href, '#/ontology?node=m%2F1');
+  assert.equal(evidenceLink({ ...graph, preview: '{"total": 2, "nodes": [{"id": "m1"' }).href, '#/ontology');
+  assert.equal(evidenceLink(graph).href, '#/ontology'); // still running
+  assert.equal(evidenceLink({ name: 'ontology_health', input: {} }).href, '#/ontology?tab=health');
   // A root cause links to the machine's timeline, named at the start of its result (T10.03).
   const why = { name: 'root_cause', input: { machine: 'DC-01' } };
   assert.deepEqual(evidenceLink({ ...why, preview: '{"machine": "dc 01/\\"a\\"", "label": "DC-01"' }), {

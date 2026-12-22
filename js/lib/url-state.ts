@@ -15,6 +15,9 @@ export function withQuery(hash: string, values: Record<string, string | null | u
   return q ? `${path}?${q}` : path;
 }
 
+// A node's place on the Ontology page.
+export const nodeHref = (id: string): string => withQuery('#/ontology', { node: id });
+
 // One of a query's allowed values, or the fallback (a link's nonsense is left out).
 export const oneOf = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
   (allowed as readonly string[]).includes(value ?? '') ? (value as T) : fallback;
@@ -28,6 +31,21 @@ export function showHash(hash: string): void {
   } catch {
     // the next change writes it
   }
+}
+
+// Shows `hash` as a history entry of its own, without a navigation (U1.06): Back then returns to what
+// was shown before. The page stays where it is, so the new entry starts at the scroll of the last.
+export function pushHash(hash: string): void {
+  if (hash === location.hash) return;
+  settle();
+  const key = newKey();
+  try {
+    history.pushState({ key }, '', `${location.pathname}${location.search}${hash}`);
+  } catch {
+    return; // the next change writes it
+  }
+  positions.set(key, { ...positions.get(current), y: scrollY });
+  current = key;
 }
 
 // ---- scroll -------------------------------------------------------------------------------
@@ -70,11 +88,12 @@ export function readSpot(v: unknown): Spot | null {
   return kept.length ? { y: y as number, frames: Object.fromEntries(kept) } : { y: y as number };
 }
 
+const newKey = (): string => Math.random().toString(36).slice(2, 10);
 function entryKey(): string {
   const state: unknown = history.state;
   const key = state && typeof state === 'object' ? (state as { key?: unknown }).key : undefined;
   if (typeof key === 'string') return key;
-  const made = Math.random().toString(36).slice(2, 10);
+  const made = newKey();
   try {
     history.replaceState({ ...(state && typeof state === 'object' ? state : {}), key: made }, '');
   } catch {

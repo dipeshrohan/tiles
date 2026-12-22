@@ -35,8 +35,8 @@ after(async () => {
 
 // A tab on `route` of a site with two signals. `held`: the site's answer waits for `release()`.
 // `holdReads()` holds every read from then on, until `release()`. `loads` counts the app loading.
-async function open(t, route, { held = true, seed } = {}) {
-  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+async function open(t, route, { held = true, seed, ...options } = {}) {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' }, ...options });
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
   fake.addSignal('press1.temperature', { source: 'edge:shop' });
@@ -45,7 +45,8 @@ async function open(t, route, { held = true, seed } = {}) {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   t.after(() => page.close());
   page.setDefaultTimeout(5000);
-  const tab = { fake, page, loads: 0 };
+  const tab = { fake, page, loads: 0, errors: [] };
+  page.on('pageerror', (e) => tab.errors.push(e.message));
   page.on('load', () => tab.loads++);
   const waiting = [];
   let holding = (r) => held && new URL(r.url()).pathname.endsWith('/sites');
@@ -147,6 +148,186 @@ for (const enter of [true, false])
     assert.equal(await page.locator('[data-filter-remove=q]').count(), 1, 'the filter bar shows it too');
     assert.equal(tab.loads, 1);
   });
+
+const question = '#composer [name=q]';
+const SITE = '11111111-1111-1111-1111-111111111111';
+const askButton = '#composer [type=submit]';
+
+test('Copilot: a question sent while the site loads waits, then goes to the site’s copilot once (#617)', async (t) => {
+  const tab = await open(t, 'chat', { copilot: true });
+  const { page, fake } = tab;
+  await page.fill(question, 'Which warnings are open?');
+  await page.press(question, 'Enter');
+  await busy(page, askButton);
+  await redraw(page);
+  await busy(page, askButton);
+  assert.equal(await page.inputValue(question), 'Which warnings are open?');
+  assert.equal(await page.locator('.msg').count(), 0, 'the built-in skills have not answered');
+  // The site is there, but not yet whether its copilot is on: it goes on waiting.
+  const status = fake.holdNext('GET', /\/copilot$/);
+  await tab.release();
+  await status.arrived;
+  await busy(page, askButton);
+  assert.equal(await page.locator('.msg').count(), 0);
+  status.release();
+  await page.waitForSelector('.copilot-answer:has-text("Which press do you mean?")');
+  await page.waitForSelector(`${question}:enabled`);
+  assert.deepEqual(fake.copilotQuestions, ['Which warnings are open?']);
+  assert.equal(await page.locator('.msg.user').count(), 1);
+  assert.equal(await page.inputValue(question), '');
+  await oneConversation(page);
+});
+
+test('Copilot: an example clicked while the site loads is asked of the site’s copilot (#617)', async (t) => {
+  const tab = await open(t, 'chat', { copilot: true });
+  const { page, fake } = tab;
+  const example = page.locator('[data-q]').first();
+  const words = await example.innerText();
+  await example.click();
+  await busy(page, askButton);
+  await tab.release();
+  await page.waitForSelector('.copilot-answer:has-text("Which press do you mean?")');
+  assert.deepEqual(fake.copilotQuestions, [words]);
+});
+
+test('Copilot: a question sent while the site loads is answered by the built-in skills where there is no copilot (#617)', async (t) => {
+  const tab = await open(t, 'chat');
+  const { page } = tab;
+  await page.fill(question, 'Check the ontology health');
+  await page.click(askButton);
+  await busy(page, askButton);
+  assert.equal(await page.locator('.msg').count(), 0);
+  await tab.release();
+  await page.waitForSelector('.msg.bot');
+  await idle(page, askButton);
+  assert.equal(await page.locator('.msg.user').count(), 1);
+  assert.equal(await page.inputValue(question), '');
+});
+
+test('Copilot: a question stays in the box when who answers could not be found out, or the page is left (#617)', async (t) => {
+  const tab = await open(t, 'chat', { copilot: true });
+  const { page, fake } = tab;
+  await page.fill(question, 'Which warnings are open?');
+  await page.click(askButton);
+  await busy(page, askButton);
+  // Left, and come back to: not asked meanwhile.
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  await page.waitForSelector('#view h1:has-text("Glossary")');
+  await page.evaluate(() => (location.hash = '#/chat'));
+  await page.waitForSelector(question);
+  await idle(page, askButton);
+  assert.equal(await page.inputValue(question), 'Which warnings are open?');
+  // An example clicked instead, and the copilot's status can't be read.
+  const example = page.locator('[data-q]').first();
+  const words = await example.innerText();
+  await example.click();
+  await busy(page, askButton);
+  fake.failNext('GET', /\/copilot$/, 500, 'down');
+  await tab.release();
+  await page.waitForSelector('[data-copilot-unchecked]');
+  await idle(page, askButton);
+  assert.equal(await page.inputValue(question), words);
+  assert.equal(await page.locator('.msg').count(), 0);
+  assert.deepEqual(fake.copilotQuestions, []);
+});
+
+test('Copilot: what is typed while the site loads stays when its copilot takes over the page (#617)', async (t) => {
+  const tab = await open(t, 'chat', { copilot: true });
+  const { page } = tab;
+  await page.fill(question, 'Which warn');
+  await tab.release();
+  await page.waitForSelector('[data-new-conversation]');
+  assert.equal(await page.inputValue(question), 'Which warn');
+});
+
+// Makes a conversation of the page's user, as another tab would, with a question asked before.
+async function conversation(tab, before) {
+  const url = new URL(tab.page.url()).searchParams.get('api') + '/sites/' + SITE + '/copilot/conversations';
+  const send = (path, body) =>
+    fetch(url + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-tiles-user': 'demo@example.com' },
+      body: JSON.stringify(body),
+    });
+  const { id } = await (await send('', {})).json();
+  if (before) await (await send(`/${id}/messages`, { text: before })).text();
+  return id;
+}
+// The list is read again after an answer.
+const oneConversation = (page) =>
+  page.waitForFunction(() => document.querySelectorAll('[data-conversation]').length === 1);
+const inConversation = (page, id) => page.waitForFunction((x) => location.hash === `#/chat?conversation=${x}`, id);
+
+test('Copilot: a question sent while the site loads goes to the conversation the link names (#617)', async (t) => {
+  const tab = await open(t, 'glossary', { copilot: true });
+  const { page, fake } = tab;
+  const id = await conversation(tab, 'How hot is it?');
+  await page.evaluate((x) => (location.hash = `#/chat?conversation=${x}`), id);
+  await page.fill(question, 'And the oil?');
+  await page.press(question, 'Enter');
+  await busy(page, askButton);
+  await tab.release();
+  await page.waitForFunction(() => document.querySelectorAll('.copilot-answer [data-rate=up]').length === 2);
+  assert.deepEqual(await page.locator('.msg.user').allInnerTexts(), ['How hot is it?', 'And the oil?']);
+  await inConversation(page, id);
+  assert.deepEqual(fake.copilotQuestions, ['How hot is it?', 'And the oil?']);
+  await oneConversation(page);
+});
+
+test('Copilot: a question sent while the site loads goes to a new conversation when the one linked is gone (#617)', async (t) => {
+  const tab = await open(t, 'chat?conversation=gone', { copilot: true });
+  const { page, fake } = tab;
+  await page.fill(question, 'And the oil?');
+  await page.press(question, 'Enter');
+  await busy(page, askButton);
+  await tab.release();
+  await page.waitForSelector('.copilot-answer [data-rate=up]');
+  await page.waitForSelector('.toast-item:has-text("That conversation isn’t among yours")');
+  assert.deepEqual(await page.locator('.msg.user').allInnerTexts(), ['And the oil?']);
+  assert.deepEqual(fake.copilotQuestions, ['And the oil?']);
+  await oneConversation(page);
+  assert.equal(tab.sent('POST', /\/conversations\/gone/), 0);
+});
+
+for (const there of [true, false])
+  test(`Copilot: a question sent while a linked conversation is looked up waits for it${there ? '' : ', gone by then'} (#617)`, async (t) => {
+    const tab = await open(t, 'chat', { copilot: true, held: false });
+    const { page, fake } = tab;
+    await page.waitForSelector('[data-new-conversation]');
+    await page.waitForLoadState('networkidle');
+    const id = there ? await conversation(tab) : 'gone';
+    const list = fake.holdNext('GET', /\/copilot\/conversations$/);
+    await page.evaluate((x) => (location.hash = `#/chat?conversation=${x}`), id);
+    await list.arrived;
+    await page.fill(question, 'And the oil?');
+    await page.press(question, 'Enter');
+    await page.waitForSelector(`${question}:disabled`);
+    await redraw(page);
+    assert.equal(await page.inputValue(question), 'And the oil?');
+    assert.deepEqual(fake.copilotQuestions, []);
+    list.release();
+    await page.waitForSelector('.copilot-answer [data-rate=up]');
+    assert.deepEqual(fake.copilotQuestions, ['And the oil?']);
+    assert.equal(tab.sent('POST', /\/conversations\/gone/), 0);
+    if (there) await inConversation(page, id);
+    await oneConversation(page);
+    assert.equal(await page.inputValue(question), '');
+    assert.deepEqual(tab.errors, []);
+  });
+
+test('Copilot: a question for a linked conversation that could not be looked up stays in the box (#617)', async (t) => {
+  const tab = await open(t, 'chat?conversation=unknown', { copilot: true });
+  const { page, fake } = tab;
+  await page.fill(question, 'And the oil?');
+  await page.press(question, 'Enter');
+  await busy(page, askButton);
+  fake.failNext('GET', /\/copilot\/conversations$/, 500, 'down');
+  await tab.release();
+  await page.waitForSelector('[data-copilot-unchecked]');
+  await idle(page, askButton);
+  assert.equal(await page.inputValue(question), 'And the oil?');
+  assert.deepEqual(fake.copilotQuestions, []);
+});
 
 test('Signals: Suggest clicked while the site loads waits, then suggests once (#614)', async (t) => {
   const tab = await open(t, 'signals');

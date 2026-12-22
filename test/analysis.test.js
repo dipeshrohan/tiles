@@ -60,6 +60,9 @@ test('every copilot evidence link points at a page that exists', async () => {
   };
   for (const q of suggestions()) {
     const { link } = ask(q, ctx);
-    assert.ok(routes.has(link), `"${q}" links to ${link}, which is not a page`);
+    assert.ok(routes.has(link.split('?')[0]), `"${q}" links to ${link}, which is not a page`);
   }
+  // Where the answer is about a node, or a tab, of the ontology, the link opens that (U1.06).
+  assert.equal(ask('Where is Tab Welder W-03?', ctx).link, '#/ontology?node=m-weld03');
+  assert.equal(ask('Is the ontology healthy?', ctx).link, '#/ontology?tab=health');
 });

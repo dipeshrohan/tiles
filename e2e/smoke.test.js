@@ -1290,7 +1290,7 @@ test('the palette searches the whole site, keeps the records picked, and starts 
     .locator('[role=group]:has(.palette-group:text-is("Ontology")) .palette-item:has-text("Friction PLC")')
     .click();
   await page.waitForSelector('#inspector h2:text-is("Friction PLC")');
-  assert.equal(await page.evaluate(() => location.hash), '#/ontology');
+  assert.match(await page.evaluate(() => location.hash), /^#\/ontology\?node=/); // it stays there (U1.06)
 
   // What is typed can be asked of the copilot: it waits in the box, Enter sends it.
   await open('why is DC-02 running hot');
@@ -1695,6 +1695,991 @@ test('the ontology builder: relate by dragging, several at once, keys, minimap, 
   await page.click('#commit-form button[type=submit]');
   await page.waitForSelector('.staged-bar', { state: 'detached' });
   assert.ok(await page.locator('[data-undo]').isDisabled());
+  assert.deepEqual(errors, []);
+});
+
+// Where the page says it is: its address and its breadcrumbs (U1.06).
+const place = (page) =>
+  page.evaluate(() => ({
+    hash: location.hash,
+    crumbs: [...document.querySelectorAll('#crumbs li')].map((li) => li.textContent.trim()).join(' › '),
+  }));
+async function placed(page, hash, crumbs) {
+  await page
+    .waitForFunction(
+      ([h, c]) =>
+        location.hash === h &&
+        [...document.querySelectorAll('#crumbs li')].map((li) => li.textContent.trim()).join(' › ') === c,
+      [hash, crumbs],
+      { timeout: 5000 },
+    )
+    .catch(() => undefined);
+  assert.deepEqual(await place(page), { hash, crumbs });
+}
+
+test('the ontology builder: the node selected is in the address and the breadcrumb; Back and Forward step through (U1.06)', async (t) => {
+  const { page, errors } = await openPage({ viewport: { width: 1600, height: 1000 } });
+  t.after(() => page.close());
+  const HOME = 'Home › Ontology builder';
+  const LINE = `${HOME} › Demo Cell Plant › Electrode › Cutting Line 1`;
+  const CUTTER = `${LINE} › Notching Cutter C-01`;
+  const inspected = (label) => page.waitForSelector(`#inspector h2:text-is("${label}")`);
+  await page.goto(`${httpBase}#/ontology`);
+  await page.waitForSelector('#node-form');
+  await placed(page, '#/ontology', HOME);
+
+  // Each node clicked is a step of its own.
+  await page.click('[data-node="ln-cut1"]');
+  await placed(page, '#/ontology?node=ln-cut1', LINE);
+  await page.click('[data-node="m-cut01"]');
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+
+  // A walk with the arrow keys is one step, however many nodes it passes; the focus stays on the node.
+  const walked = [];
+  for (const key of ['ArrowRight', 'ArrowDown', 'ArrowDown']) {
+    await page.keyboard.press(key);
+    const id = await page.evaluate(() => document.activeElement?.getAttribute('data-node'));
+    assert.equal((await place(page)).hash, `#/ontology?node=${id}`);
+    walked.push(id);
+  }
+  assert.equal(new Set(walked).size, 3, `walked ${walked}`);
+  await page.goBack();
+  await inspected('Notching Cutter C-01');
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  // Another walk from here is another step.
+  await page.focus('[data-node="m-cut01"]');
+  await page.keyboard.press('ArrowRight');
+  assert.notEqual((await place(page)).hash, '#/ontology?node=m-cut01');
+  await page.goBack();
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  await page.goForward();
+  const end = await place(page);
+  await page.goBack();
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  await page.goBack();
+  await placed(page, '#/ontology?node=ln-cut1', LINE);
+  await page.goBack();
+  await page.waitForSelector('#node-form'); // before any was selected
+  await placed(page, '#/ontology', HOME);
+  for (let i = 0; i < 3; i++) await page.goForward();
+  await placed(page, end.hash, end.crumbs);
+
+  // So are a search's matches, one after another.
+  await page.fill('[data-onto-search]', 'line');
+  await page.press('[data-onto-search]', 'Enter');
+  const first = await place(page);
+  await page.press('[data-onto-search]', 'Enter');
+  const second = await place(page);
+  assert.notEqual(second.hash, first.hash);
+  assert.match(second.hash, /^#\/ontology\?node=/);
+  await page.goBack();
+  await placed(page, end.hash, end.crumbs);
+
+  // Closed, Back opens it again.
+  await page.click('[data-node="m-cut01"]');
+  await page.click('#inspector [data-deselect]');
+  await placed(page, '#/ontology', HOME);
+  await page.goBack();
+  await inspected('Notching Cutter C-01');
+
+  // Several nodes are no one place: neither names one; Back is the one before.
+  await page.locator('[data-node="ln-cut1"]').click({ modifiers: ['Shift'] });
+  await page.waitForSelector('#inspector h2:has-text("2 nodes selected")');
+  await placed(page, '#/ontology', HOME);
+  await page.goBack();
+  await inspected('Notching Cutter C-01');
+
+  // The places above are links; the page's own shows it with none selected.
+  await page.click('#crumbs a:text-is("Cutting Line 1")');
+  await inspected('Cutting Line 1');
+  await placed(page, '#/ontology?node=ln-cut1', LINE);
+  await page.click('#crumbs a:text-is("Ontology builder")');
+  await page.waitForSelector('#node-form');
+  await placed(page, '#/ontology', HOME);
+
+  // Another tab of the page is in the address instead, and a reload stays on it.
+  await page.click('[data-node="m-cut01"]');
+  await page.click('[data-tab=history]');
+  await placed(page, '#/ontology?tab=history', HOME);
+  await page.reload();
+  await page.waitForSelector('.commit');
+  await placed(page, '#/ontology?tab=history', HOME);
+  await page.click('[data-tab=canvas]');
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+
+  // Scrolled down, a selection leaves the page where it is, and so does Back to it.
+  await page.setViewportSize({ width: 1600, height: 500 });
+  await page.evaluate(() => scrollTo(0, 150));
+  await page.waitForFunction(() => scrollY === 150);
+  await page.locator('[data-node="ln-cut1"]').dispatchEvent('click', { detail: 1 });
+  await placed(page, '#/ontology?node=ln-cut1', LINE);
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#datasource');
+  await page.goBack();
+  await page.waitForFunction(() => scrollY === 150);
+  await page.goBack();
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+
+  // Come back from another page, it is still open; a node the ontology hasn't is let go.
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#datasource');
+  await page.evaluate(() => (location.hash = '#/ontology'));
+  await placed(page, '#/ontology?node=m-cut01', CUTTER);
+  await page.evaluate(() => (location.hash = '#/ontology?node=gone'));
+  await page.waitForSelector('#toast:has-text("That node isn’t in this ontology")');
+  await page.waitForSelector('#node-form');
+  await placed(page, '#/ontology', HOME);
+  assert.deepEqual(errors, []);
+});
+
+test('a node of a large ontology by its link: open, centred and with the same breadcrumb, reloaded too (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs('maria', largePlantOps(), 'import the big plant');
+  const a = await openAs(t, apiUrl, null, 'ontology');
+  await a.page.waitForSelector('.statusbar:has-text("Nodes: 2069 (277 shown)")');
+  await a.page.fill('[data-onto-search]', 'signal 2.3.4.5'); // folded into its PLC
+  await a.page.press('[data-onto-search]', 'Enter');
+  await a.page.waitForSelector('#inspector h2:has-text("Signal 2.3.4.5")');
+  const here = await place(a.page);
+  const id = 'wc2-line3-m4-plc-s5';
+  assert.deepEqual(here, {
+    hash: `#/ontology?node=${id}`,
+    crumbs: 'Home › Ontology builder › Big plant › Hall 2 › Hall 2 line 3 › Press 2.3.4 › PLC 2.3.4 › Signal 2.3.4.5',
+  });
+  // In the middle of the canvas, within its box.
+  const centred = async (page) => {
+    await page.waitForFunction((n) => {
+      const node = document.querySelector(`[data-node="${n}"].sel`)?.querySelector('rect')?.getBoundingClientRect();
+      const area = document.querySelector('svg[data-canvas]')?.getBoundingClientRect();
+      if (!node || !area) return false;
+      const off = (p, w, q, z) => Math.abs(p + w / 2 - (q + z / 2));
+      return off(node.x, node.width, area.x, area.width) < 5 && off(node.y, node.height, area.y, area.height) < 5;
+    }, id);
+  };
+  await centred(a.page);
+  await a.page.reload();
+  await centred(a.page);
+  await placed(a.page, here.hash, here.crumbs);
+  const b = await openAs(t, apiUrl, null, here.hash.slice(2)); // the link, in a new tab
+  await centred(b.page);
+  await placed(b.page, here.hash, here.crumbs);
+  assert.deepEqual([...a.errors, ...b.errors], []);
+});
+
+test('each page with a record says which in its breadcrumb, after a reload and by its link too; the place above closes it (U1.06)', async (t) => {
+  const fake = createFakeApi({ copilot: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  await seedLongLists(fake, apiUrl);
+  const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
+  const site = `${apiUrl}/sites/11111111-1111-1111-1111-111111111111`;
+  const sent = (path, body) => fetch(`${site}${path}`, { method: 'POST', headers, body: JSON.stringify(body) });
+  assert.ok((await sent('/copilot/conversations', {})).ok);
+  assert.ok((await sent('/datasets', { name: 'Cutter', columns: [{ name: 'ng', kind: 'bool' }] })).ok);
+  for (const [route, row, title] of [
+    ['warnings', '[data-warning-list] [data-warning] .row-open', 'Warnings'],
+    ['reviews', '[data-review-list] [data-review] .row-open', 'Change reviews'],
+    ['insights', '[data-insight-list] [data-insight] .row-open', 'Insights'],
+    ['documents', '[data-doc-list] [data-doc] .row-open', 'Documents'],
+    ['correlate', '[data-dataset]', 'Correlation finder'],
+    ['chat', '[data-conversation]', 'Copilot'],
+  ]) {
+    const a = await openAs(t, apiUrl, null, route);
+    await a.page.locator(row).first().click();
+    await a.page.waitForSelector('#crumbs li:nth-child(3)');
+    const here = await place(a.page);
+    assert.ok(here.hash.startsWith(`#/${route}`) && here.hash !== `#/${route}`, `${route}: ${here.hash}`);
+    assert.match(here.crumbs, new RegExp(`^Home › ${title} › .+`));
+    await a.page.reload();
+    await placed(a.page, here.hash, here.crumbs);
+    const b = await openAs(t, apiUrl, null, here.hash.slice(2));
+    await placed(b.page, here.hash, here.crumbs);
+    await b.page.click(`#crumbs a:text-is("${title}")`);
+    await placed(b.page, `#/${route}`, `Home › ${title}`);
+    assert.deepEqual([...a.errors, ...b.errors], [], route);
+    await Promise.all([a.page.close(), b.page.close()]);
+  }
+});
+
+test('the design studio says which shared project is shown, in its breadcrumb and address; one that is gone is said plainly (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
+  const made = async (name) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111/design-projects`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ name }),
+      })
+    ).json();
+  const packA = await made('Pack A');
+  const packB = await made('Pack B'); // the latest: shown when none is chosen
+  const at = (p) => [`#/design?project=${p.id}`, `Home › Design studio › ${p.name}`];
+  const a = await openAs(t, apiUrl, null, 'design');
+  await placed(a.page, ...at(packB));
+  await a.page.selectOption('#project', packA.id);
+  await placed(a.page, ...at(packA));
+  await a.page.reload();
+  await a.page.waitForSelector('#run-form button:has-text("Save run to Pack A")');
+  await placed(a.page, ...at(packA));
+  const b = await openAs(t, apiUrl, null, at(packA)[0].slice(2)); // the link, in a new tab
+  await b.page.waitForSelector('#run-form button:has-text("Save run to Pack A")');
+  await placed(b.page, ...at(packA));
+  // Come back from another page, it is still the one shown.
+  await b.page.evaluate(() => (location.hash = '#/settings'));
+  await b.page.waitForSelector('#datasource');
+  await b.page.evaluate(() => (location.hash = '#/design'));
+  await placed(b.page, ...at(packA));
+  // A project that is gone, or another site's: the page opens on the latest and says so, both by a
+  // link opened afresh and by one followed on the page.
+  const said = '#toast:has-text("That project isn’t on this site")';
+  const gone = '#/design?project=22222222-2222-2222-2222-222222222222';
+  await b.page.evaluate((h) => (location.hash = h), gone);
+  await b.page.waitForSelector(said);
+  await placed(b.page, ...at(packB));
+  const c = await openAs(t, apiUrl, null, gone.slice(2));
+  await c.page.waitForSelector(said);
+  await placed(c.page, ...at(packB));
+  assert.equal(await c.page.locator('.toast-item').count(), 1);
+  // The list couldn't be read: nothing is said to be gone, and the address keeps the project.
+  fake.failNext('GET', /\/design-projects$/, 503, 'Busy');
+  const d = await openAs(t, apiUrl, null, at(packA)[0].slice(2));
+  await d.page.waitForSelector('[data-projects]:has-text("The projects could not be loaded") [data-reconnect]');
+  assert.equal(await d.page.locator('[data-projects]:has-text("No projects yet")').count(), 0);
+  assert.equal((await place(d.page)).hash, at(packA)[0]);
+  assert.equal(await d.page.locator(said).count(), 0);
+  assert.deepEqual([...a.errors, ...b.errors, ...c.errors], []);
+});
+
+test('a link that names a node, or a tab, of the ontology opens it there; one to what is gone says so (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'line-1', type: 'Line', label: 'Line 1', props: {} } },
+      {
+        kind: 'addNode',
+        node: { id: 'sig-1', type: 'Signal', label: 'Weld power', props: { tag: 'w01.power', unit: 'W' } },
+      },
+    ],
+    'import',
+  );
+  fake.addSignal('w01.power', { node_id: 'sig-1' });
+  const a = await openAs(t, apiUrl, null, 'signals');
+  await a.page.click('#view a:text-is("Weld power")');
+  await a.page.waitForSelector('#inspector h2:text-is("Weld power")');
+  await placed(a.page, '#/ontology?node=sig-1', 'Home › Ontology builder › Weld power');
+  // A place with nothing in it.
+  await a.page.evaluate(() => (location.hash = '#/plant/line-1'));
+  await a.page.click('#view a:has-text("Open the Ontology")');
+  await placed(a.page, '#/ontology?node=line-1', 'Home › Ontology builder › Line 1');
+  // A node of another site, by a link opened afresh.
+  const b = await openAs(t, apiUrl, null, 'ontology?node=elsewhere');
+  await b.page.waitForSelector('#toast:has-text("That node isn’t in this ontology")');
+  await placed(b.page, '#/ontology', 'Home › Ontology builder');
+  assert.deepEqual([...a.errors, ...b.errors], []);
+  // A conversation deleted, or someone else's: a new one, and why.
+  const other = createFakeApi({ copilot: true });
+  t.after(() => other.close());
+  const c = await openAs(t, await other.listen(), null, 'chat?conversation=elsewhere');
+  await c.page.waitForSelector('#toast:has-text("That conversation isn’t among yours")');
+  await placed(c.page, '#/chat', 'Home › Copilot');
+  assert.deepEqual(c.errors, []);
+  // The demo's Home: the health score opens Health, a commit opens History.
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  for (const [link, tab] of [
+    ['a.kpi:has-text("Ontology health")', 'health'],
+    ['a.feed-item[href^="#/ontology"]', 'history'],
+  ]) {
+    await page.goto(`${httpBase}#/`);
+    await page.locator(link).first().click();
+    await placed(page, `#/ontology?tab=${tab}`, 'Home › Ontology builder');
+    await page.waitForSelector(`[data-tab=${tab}].active`);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('a conversation or batch table followed by its link on the page: gone, made since, or not read (U1.06)', async (t) => {
+  const fake = createFakeApi({ copilot: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
+  const made = async (path, body = {}) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111${path}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      })
+    ).json();
+  const first = await made('/copilot/conversations');
+  const { page, errors } = await openAs(t, apiUrl, null, `chat?conversation=${first.id}`);
+  const go = (hash) => page.evaluate((h) => (location.hash = h), hash);
+  const CHAT = 'Home › Copilot › New conversation';
+  await placed(page, `#/chat?conversation=${first.id}`, CHAT);
+  await page.waitForSelector('#chat-log:not(:has(.loading))');
+
+  // Gone: said once, a new conversation shown, and it is never asked for.
+  const gone = '22222222-2222-2222-2222-222222222222';
+  await go(`#/chat?conversation=${gone}`);
+  await page.waitForSelector('#toast:has-text("That conversation isn’t among yours")');
+  await placed(page, '#/chat', 'Home › Copilot');
+  await page.waitForSelector('#chat-log:has-text("Ask about your plant")');
+  assert.equal(await page.locator('.toast-item').count(), 1);
+  assert.equal(fake.requests.filter((r) => r.includes(gone)).length, 0);
+  assert.deepEqual(errors, []);
+  await page.locator('.toast-close').first().click();
+  await page.waitForSelector('.toast-item', { state: 'detached' });
+
+  // Made in another tab after this page read its list: opened, not called gone.
+  const since = await made('/copilot/conversations');
+  await go(`#/chat?conversation=${since.id}`);
+  await placed(page, `#/chat?conversation=${since.id}`, CHAT);
+  await page.waitForSelector('#chat-log:not(:has(.loading))');
+  assert.equal(await page.locator('.toast-item').count(), 0);
+  assert.deepEqual(errors, []);
+
+  // The API fails to read one: the address keeps it, and Try again (or a reload) opens it.
+  const table = await made('/datasets', { name: 'Cutter', columns: [{ name: 'ng', kind: 'bool' }] });
+  for (const [hash, path, retry, shown, crumbs] of [
+    [
+      `#/chat?conversation=${first.id}`,
+      /\/conversations\/[^/]+$/,
+      '[data-thread-retry]',
+      '#chat-log:has-text("Ask about your plant")',
+      CHAT,
+    ],
+    [
+      `#/correlate?dataset=${table.id}`,
+      /\/datasets\/[^/]+$/,
+      '[data-dataset-retry]',
+      '[data-analysis]',
+      'Home › Correlation finder › Cutter',
+    ],
+  ]) {
+    fake.failNext('GET', path, 500, 'It broke');
+    await go(hash);
+    await page.waitForSelector(retry);
+    await placed(page, hash, crumbs);
+    const asked = fake.requests.length;
+    await page.waitForTimeout(300);
+    assert.ok(fake.requests.length - asked < 3, 'it is not asked for again and again');
+    // Drawn again, the button there keeps the focus.
+    await page.focus(retry);
+    const focused = (sel) => page.evaluate((q) => document.activeElement?.matches(q), sel);
+    await page.evaluate(() => document.querySelector('#theme').click()); // without moving the focus
+    await settled(page);
+    assert.equal(await focused(retry), true, `the focus left ${retry} when the page was drawn again`);
+    // It goes once pressed: the focus goes to the page's heading, and stays there as the record comes.
+    await page.keyboard.press('Enter');
+    await page.waitForSelector(retry, { state: 'detached' });
+    await page.waitForSelector(shown);
+    await placed(page, hash, crumbs);
+    await settled(page);
+    assert.equal(await focused('#view h1'), true, `focus after ${retry}`);
+    // Moved elsewhere before the answer comes, it stays there.
+    await go('#/signals');
+    await placed(page, '#/signals', 'Home › Signals');
+    fake.failNext('GET', path, 500, 'It broke');
+    await go(hash);
+    await page.waitForSelector(retry);
+    const answer = await holdAnswer(t, page, hash.split('=')[1]);
+    await page.focus(retry);
+    await page.keyboard.press('Enter');
+    await answer.taken();
+    await page.focus('#palette-open');
+    answer.deliver();
+    await page.waitForSelector(shown);
+    await settled(page);
+    assert.equal(await focused('#palette-open'), true, `the focus was taken back after ${retry}`);
+  }
+  assert.deepEqual(
+    errors.filter((e) => !/500/.test(e)),
+    [],
+  );
+});
+
+// Waits for what must happen, saying what didn't rather than waiting for ever.
+async function inTime(promise, otherwise) {
+  let timer;
+  const late = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error(otherwise)), 5000)));
+  await Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+// The next answer from an address, as it is now, but delivered later. Held in the browser, which would
+// otherwise queue a second read of the same address behind it.
+async function holdAnswer(t, page, ending, method = 'GET') {
+  let deliver;
+  let took = null;
+  const wait = new Promise((r) => (deliver = r));
+  const answered = new Promise((r) => (took = r));
+  t.after(() => deliver()); // a test that fails doesn't leave it held
+  await page.route(
+    (url) => url.pathname.endsWith(ending),
+    async (route) => {
+      if (!took || route.request().method() !== method) return route.fallback();
+      const arrived = took;
+      took = null;
+      const response = await route.fetch();
+      arrived();
+      await wait;
+      await route.fulfill({ response }).catch(() => undefined); // the page may be closed by now
+    },
+  );
+  return { taken: () => inTime(answered, `${ending} was not asked for`), deliver };
+}
+const settled = (page) => page.waitForTimeout(300); // time for what must not happen
+
+test('the copilot and the correlation finder read a linked record once, and look up each link afresh (U1.06)', async (t) => {
+  const fake = createFakeApi({ copilot: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const made = async (path, body = {}) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111${path}`, {
+        method: 'POST',
+        headers: { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    ).json();
+  const CHAT = 'Home › Copilot › New conversation';
+  const first = await made('/copilot/conversations');
+  const second = await made('/copilot/conversations');
+  const { page, errors } = await openAs(t, apiUrl, null, `chat?conversation=${first.id}`);
+  const go = (hash) => page.evaluate((h) => (location.hash = h), hash);
+  const redraw = () => page.click('#theme');
+  const opened = async (id) => {
+    await placed(page, `#/chat?conversation=${id}`, CHAT);
+    await page.waitForSelector('#chat-log:has-text("Ask about your plant")');
+    assert.equal(await page.locator('.toast-item').count(), 0);
+  };
+  await opened(first.id);
+
+  // The page drawn again while a conversation is read: it is asked for once.
+  const reads = () => fake.requests.filter((r) => r.startsWith('GET ') && r.endsWith(second.id)).length;
+  const slow = fake.holdNext('GET', new RegExp(`${second.id}$`));
+  await go(`#/chat?conversation=${second.id}`);
+  await inTime(slow.arrived, 'the conversation was not asked for');
+  await redraw();
+  await redraw();
+  await page.waitForTimeout(300);
+  assert.equal(reads(), 1);
+  slow.release();
+  await opened(second.id);
+  await page.waitForTimeout(300);
+  assert.equal(reads(), 1);
+
+  // A question answered while the conversation, as it was before, is still on its way: read again, so
+  // the answer shows, and stays when the older one arrives.
+  const LIST = '/copilot/conversations';
+  const before = await holdAnswer(t, page, first.id);
+  await go(`#/chat?conversation=${first.id}`);
+  await before.taken();
+  const afterAnswer = await holdAnswer(t, page, LIST);
+  await page.fill('#composer [name=q]', 'How hot is it?');
+  await page.press('#composer [name=q]', 'Enter');
+  const answer = '#chat-log:has-text("Which press do you mean?") [data-rate]';
+  await page.waitForSelector(answer, { timeout: 5000 });
+  before.deliver();
+  await settled(page);
+  assert.ok(await page.locator(answer).count(), 'the older reading replaced the answer');
+
+  // A link is judged only by a list asked for after it was followed. Here the list read after the
+  // answer, from before the conversation was made, arrives while the link's own is on its way, and
+  // the page is drawn meanwhile.
+  await afterAnswer.taken();
+  const waiting = async (id) => {
+    await settled(page);
+    assert.equal(await page.locator('.toast-item').count(), 0);
+    assert.equal((await place(page)).hash, `#/chat?conversation=${id}`);
+  };
+  const third = await made(LIST);
+  const thirds = await holdAnswer(t, page, LIST);
+  await go(`#/chat?conversation=${third.id}`);
+  await thirds.taken();
+  const lists = () => fake.requests.filter((q) => q.startsWith('GET ') && q.endsWith(LIST)).length;
+  const asked = lists();
+  afterAnswer.deliver();
+  await waiting(third.id);
+  await redraw();
+  await waiting(third.id);
+  assert.equal(lists(), asked); // its own is on its way: not asked for at each draw
+  // A second link followed meanwhile is looked up itself; the first one's list, late, changes nothing.
+  const fourth = await made(LIST);
+  await go(`#/chat?conversation=${fourth.id}`);
+  await opened(fourth.id);
+  thirds.deliver();
+  await settled(page);
+  await opened(fourth.id);
+  // Two links again, the first one's list first: it lacks the second, which isn't gone for that.
+  const fifth = await made(LIST);
+  const fifths = await holdAnswer(t, page, LIST);
+  await go(`#/chat?conversation=${fifth.id}`);
+  await fifths.taken();
+  const sixth = await made(LIST);
+  const sixths = await holdAnswer(t, page, LIST);
+  await go(`#/chat?conversation=${sixth.id}`);
+  await sixths.taken();
+  fifths.deliver();
+  await waiting(sixth.id);
+  sixths.deliver();
+  await opened(sixth.id);
+
+  // A record not found by a reading from before its link was followed again: that one doesn't count.
+  const table = await made('/datasets', { name: 'Cutter', columns: [{ name: 'ng', kind: 'bool' }] });
+  for (const [route, param, id, shown] of [
+    ['chat', 'conversation', second.id, '#chat-log:has-text("Ask about your plant")'],
+    ['correlate', 'dataset', table.id, '[data-analysis]'],
+  ]) {
+    await go(`#/${route}`);
+    await placed(page, `#/${route}`, route === 'chat' ? 'Home › Copilot' : 'Home › Correlation finder');
+    fake.failNext('GET', new RegExp(`${id}$`), 404, 'Not found');
+    const old = await holdAnswer(t, page, id);
+    await go(`#/${route}?${param}=${id}`);
+    await old.taken();
+    await go(`#/${route}`);
+    await page.waitForFunction((h) => location.hash === h, `#/${route}`);
+    await go(`#/${route}?${param}=${id}`);
+    await page.waitForSelector(shown);
+    old.deliver();
+    await settled(page);
+    assert.equal((await place(page)).hash, `#/${route}?${param}=${id}`);
+    assert.ok(await page.locator(shown).count());
+  }
+  assert.deepEqual(
+    errors.filter((e) => !/404/.test(e)),
+    [],
+  );
+
+  // A table made since the list was read: named by its own record.
+  const newer = await made('/datasets', { name: 'Welder', columns: [{ name: 'ng', kind: 'bool' }] });
+  await go(`#/correlate?dataset=${newer.id}`);
+  await placed(page, `#/correlate?dataset=${newer.id}`, 'Home › Correlation finder › Welder');
+
+  // Tables that aren't there (404), one of them followed twice, and an address that is no id (422):
+  // each is asked for, and let go.
+  const gone = (n) => `${n}`.repeat(8) + '-2222-2222-2222-222222222222';
+  for (const id of [gone(3), gone(4), gone(4), 'nonsense']) {
+    if (id === 'nonsense') fake.failNext('GET', /\/datasets\/nonsense$/, 422, 'Not an id');
+    const asked = fake.requests.length;
+    await go(`#/correlate?dataset=${id}`);
+    await placed(page, '#/correlate', 'Home › Correlation finder');
+    assert.equal(fake.requests.slice(asked).filter((r) => r.endsWith(`/datasets/${id}`)).length, 1);
+    assert.equal(await page.locator('[data-dataset-retry]').count(), 0);
+  }
+  // And a conversation deleted since the list was read, followed twice; and one that is no id.
+  await go(`#/chat?conversation=${first.id}`);
+  await page.waitForSelector('#chat-log [data-rate]');
+  for (const status of [404, 404, 422]) {
+    fake.failNext('GET', new RegExp(`${second.id}$`), status, 'No such conversation');
+    await go(`#/chat?conversation=${second.id}`);
+    await placed(page, '#/chat', 'Home › Copilot');
+    await page.waitForSelector('#chat-log:has-text("Ask about your plant")');
+    assert.equal(await page.locator('[data-thread-retry]').count(), 0);
+  }
+  assert.deepEqual(
+    errors.filter((e) => !/404|422/.test(e)),
+    [],
+  );
+});
+
+test('a link followed in the design studio is judged only by projects read after it: made since, gone, or not read (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const PROJECTS = '/design-projects';
+  const made = async (name) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111${PROJECTS}`, {
+        method: 'POST',
+        headers: { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' },
+        body: JSON.stringify({ name }),
+      })
+    ).json();
+  const packA = await made('Pack A');
+  const { page, errors } = await openAs(t, apiUrl, null, 'design');
+  const go = (id) => page.evaluate((h) => (location.hash = h), `#/design?project=${id}`);
+  const shown = async (p) => {
+    await placed(page, `#/design?project=${p.id}`, `Home › Design studio › ${p.name}`);
+    assert.equal(await page.locator('.toast-item').count(), 0);
+  };
+  await shown(packA);
+  const packB = await made('Pack B');
+  await go(packB.id);
+  await shown(packB);
+
+  // Two links, the second to one made after the first's projects were read: those arrive first.
+  const packC = await made('Pack C');
+  const first = await holdAnswer(t, page, PROJECTS);
+  await go(packC.id);
+  await first.taken();
+  const packD = await made('Pack D');
+  const second = await holdAnswer(t, page, PROJECTS);
+  await go(packD.id);
+  await second.taken();
+  first.deliver();
+  await settled(page);
+  await page.click('#theme'); // drawn meanwhile
+  await settled(page);
+  assert.equal(await page.locator('.toast-item').count(), 0);
+  assert.equal((await place(page)).hash, `#/design?project=${packD.id}`);
+  second.deliver();
+  await shown(packD);
+  assert.deepEqual(errors, []);
+
+  // Not read: not called gone, and the address keeps it.
+  const packE = await made('Pack E');
+  fake.failNext('GET', /\/design-projects$/, 500, 'It broke');
+  await go(packE.id);
+  await page.waitForSelector('.toast-item:has-text("It broke")');
+  await settled(page);
+  assert.equal((await place(page)).hash, `#/design?project=${packE.id}`);
+  const said = page.locator('.toast-item:has-text("That project isn’t on this site")');
+  assert.equal(await said.count(), 0);
+  // What was shown stays to choose from, none shown as the link's, and Try again looks again.
+  const names = async () => (await page.locator('#project option').allTextContents()).map((o) => o.split(' (')[0]);
+  assert.deepEqual(await names(), ['Choose a project', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
+  assert.equal(await page.locator('[data-projects]:has-text("No projects yet")').count(), 0);
+  assert.equal((await place(page)).crumbs, 'Home › Design studio');
+  // Failing once more, they still do, with the form to create one.
+  fake.failNext('GET', /\/design-projects$/, 500, 'Still broken');
+  await page.click('[data-projects] [data-reconnect]');
+  await page.waitForSelector('.toast-item:has-text("Still broken")');
+  await page.waitForSelector('[data-projects] [data-reconnect]');
+  await settled(page);
+  assert.deepEqual(await names(), ['Choose a project', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
+  assert.equal(await page.locator('[data-projects]:has-text("The projects couldn’t be read")').count(), 1);
+  assert.equal(await page.locator('#new-project').count(), 1);
+  assert.equal((await place(page)).hash, `#/design?project=${packE.id}`);
+  await page.click('[data-projects] [data-reconnect]');
+  await placed(page, `#/design?project=${packE.id}`, 'Home › Design studio › Pack E');
+  assert.deepEqual(await names(), ['Pack E', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
+  assert.equal(await page.locator('[data-projects] [data-reconnect]').count(), 0);
+  // Gone: said, with the latest shown.
+  await go('22222222-2222-2222-2222-222222222222');
+  await said.waitFor();
+  await placed(page, `#/design?project=${packE.id}`, 'Home › Design studio › Pack E');
+});
+
+test('the design studio and the correlation finder: an older list never replaces a newer one, nor what was made here (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const PROJECTS = '/design-projects';
+  const post = async (name, path = PROJECTS, more = {}) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111${path}`, {
+        method: 'POST',
+        headers: { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' },
+        body: JSON.stringify({ name, ...more }),
+      })
+    ).json();
+  await post('Pack A');
+  const { page, errors } = await openAs(t, apiUrl, null, 'signals');
+  const go = (hash) => page.evaluate((h) => (location.hash = h), hash);
+  const said = page.locator('.toast-item:has-text("isn’t on this site")');
+  const names = async () => (await page.locator('#project option').allTextContents()).map((o) => o.split(' (')[0]);
+  const create = async (name) => {
+    await page.fill('#new-project [name=name]', name);
+    await page.click('#new-project button');
+    await page.waitForSelector(`.toast-item:has-text("Project “${name}” created")`);
+  };
+  // It is shown, with the others, before and after the older list arrives.
+  const kept = async (name, all, old) => {
+    const crumbs = `Home › Design studio › ${name}`;
+    await page.waitForFunction((n) => document.querySelectorAll('#project option').length === n, all.length);
+    for (const late of [false, true]) {
+      if (late) old.deliver();
+      await settled(page);
+      assert.equal((await place(page)).crumbs, crumbs);
+      assert.deepEqual(await names(), all);
+      assert.equal(await said.count(), 0);
+    }
+  };
+  // Created while the page's first list is on its way.
+  const first = await holdAnswer(t, page, PROJECTS);
+  await go('#/design');
+  await first.taken();
+  await create('Mine');
+  await kept('Mine', ['Mine', 'Pack A'], first);
+  // And while the list is read again for a link.
+  const packB = await post('Pack B');
+  const again = await holdAnswer(t, page, PROJECTS);
+  await go(`#/design?project=${packB.id}`);
+  await again.taken();
+  await create('Mine too');
+  await kept('Mine too', ['Mine too', 'Pack B', 'Mine', 'Pack A'], again);
+  // A run saved is counted once, also when a list read before its answer has it.
+  const option = (text) => page.waitForSelector(`#project option:has-text("${text}")`, { state: 'attached' });
+  const save = () => page.click('#run-form button[type=submit]:not([disabled])');
+  await save();
+  await option('Mine too (1 run)');
+  const run = await holdAnswer(t, page, '/runs', 'POST');
+  await save();
+  await run.taken();
+  const packC = await post('Pack C');
+  await go(`#/design?project=${packC.id}`);
+  await option('Mine too (2 runs)');
+  run.deliver();
+  await page.waitForSelector('.toast-item:has-text("Run saved") >> nth=0');
+  await settled(page);
+  await option('Mine too (2 runs)');
+  // So is a project created.
+  const creating = await holdAnswer(t, page, PROJECTS, 'POST');
+  await page.fill('#new-project [name=name]', 'Once');
+  await page.click('#new-project button');
+  await creating.taken();
+  const packD = await post('Pack D');
+  await go(`#/design?project=${packD.id}`);
+  await option('Once');
+  // The reading after it fails: it is still listed once, and the page says what it shows may be old.
+  fake.failNext('GET', /\/design-projects$/, 500, 'It broke');
+  creating.deliver();
+  await page.waitForSelector('[data-projects]:has-text("The projects couldn’t be read") [data-reconnect]');
+  const everyone = ['Once', 'Pack D', 'Pack C', 'Mine too', 'Pack B', 'Mine', 'Pack A'];
+  assert.deepEqual(await names(), everyone);
+  assert.equal((await place(page)).crumbs, 'Home › Design studio › Once');
+  // Created while the first list is late, the reading after it failing: the same, and Try again reads them all.
+  await go('#/signals');
+  await placed(page, '#/signals', 'Home › Signals');
+  const slow = await holdAnswer(t, page, PROJECTS);
+  await go('#/design');
+  await slow.taken();
+  fake.failNext('GET', /\/design-projects$/, 500, 'It broke');
+  await create('Late');
+  await page.waitForSelector('[data-projects]:has-text("The projects couldn’t be read")');
+  assert.deepEqual(await names(), ['Late']);
+  await page.click('[data-projects] [data-reconnect]');
+  await page.waitForSelector('[data-projects] [data-reconnect]', { state: 'detached' });
+  await kept('Late', ['Late', 'Pack D', 'Once', 'Pack C', 'Mine too', 'Pack B', 'Mine', 'Pack A'], slow);
+
+  // The Correlation finder left and come back to: the first visit's list, late, isn't shown for this one's.
+  const tables = await holdAnswer(t, page, '/datasets');
+  await go('#/correlate');
+  await tables.taken();
+  await go('#/signals');
+  await placed(page, '#/signals', 'Home › Signals');
+  await post('Cutter', '/datasets', { columns: [{ name: 'ng', kind: 'bool' }] });
+  await go('#/correlate');
+  const table = page.locator('[data-dataset]:has-text("Cutter")');
+  await table.waitFor();
+  tables.deliver();
+  await settled(page);
+  assert.equal(await table.count(), 1);
+  // Nor is its failure: the tables read since stay.
+  await go('#/signals');
+  await placed(page, '#/signals', 'Home › Signals');
+  fake.failNext('GET', /\/datasets$/, 500, 'It broke');
+  const failing = await holdAnswer(t, page, '/datasets');
+  await go('#/correlate');
+  await failing.taken();
+  await go('#/signals');
+  await placed(page, '#/signals', 'Home › Signals');
+  await go('#/correlate');
+  await table.waitFor();
+  failing.deliver();
+  await page.waitForSelector('.toast-item:has-text("It broke")');
+  await settled(page);
+  assert.equal(await table.count(), 1);
+  assert.equal(await page.locator('#view:has-text("could not be loaded")').count(), 0);
+  // Only the three readings made to fail are in the console.
+  assert.equal(errors.length, 3);
+  assert.ok(errors.every((e) => e.includes('status of 500')));
+});
+
+test('a link followed in the ontology builder is judged only by a graph read after it: committed since, gone, or not read (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const GRAPH = '/ontology/graph';
+  const HOME = 'Home › Ontology builder';
+  const commit = (n) =>
+    fake.commitAs(
+      'maria',
+      [{ kind: 'addNode', node: { id: `line-${n}`, type: 'Line', label: `Line ${n}`, props: {} } }],
+      `add line ${n}`,
+    );
+  commit(1);
+  const { page, errors } = await openAs(t, apiUrl, null, 'ontology');
+  await page.waitForSelector('[data-node="line-1"]');
+  const go = (id) => page.evaluate((h) => (location.hash = h), `#/ontology?node=${id}`);
+  const said = page.locator('.toast-item:has-text("That node isn’t in this ontology")');
+  const uncommitted = '.staged-bar .badge:has-text("1 uncommitted")';
+  // A change staged.
+  await page.selectOption('#node-form [name=type]', 'Line');
+  await page.fill('#node-form [name=label]', 'Line A');
+  await page.click('#node-form button[type=submit]');
+  await page.waitForSelector(uncommitted);
+
+  // Committed since the graph was read: opened, with the staged change kept.
+  commit(2);
+  await go('line-2');
+  await placed(page, '#/ontology?node=line-2', `${HOME} › Line 2`);
+  assert.equal(await page.locator(uncommitted).count(), 1);
+
+  // Two links, the second to one committed after the first's graph was read: that one arrives first.
+  commit(3);
+  const first = await holdAnswer(t, page, GRAPH);
+  await go('line-3');
+  await first.taken();
+  commit(4);
+  const second = await holdAnswer(t, page, GRAPH);
+  await go('line-4');
+  await second.taken();
+  first.deliver();
+  await settled(page);
+  await page.click('#theme'); // drawn meanwhile
+  await settled(page);
+  assert.equal(await said.count(), 0);
+  assert.equal((await place(page)).hash, '#/ontology?node=line-4');
+  second.deliver();
+  await placed(page, '#/ontology?node=line-4', `${HOME} › Line 4`);
+
+  // The other way round: the older graph, late, doesn't take the node away.
+  commit(5);
+  const older = await holdAnswer(t, page, GRAPH);
+  await go('line-5');
+  await older.taken();
+  commit(6);
+  await go('line-6');
+  await placed(page, '#/ontology?node=line-6', `${HOME} › Line 6`);
+  older.deliver();
+  await settled(page);
+  await placed(page, '#/ontology?node=line-6', `${HOME} › Line 6`);
+
+  // Gone on to another node meanwhile, with something typed and a change staged: all are kept, though
+  // the graph that was on its way is from before the change.
+  const slow = await holdAnswer(t, page, '/ontology/staged');
+  await go('line-9');
+  await slow.taken();
+  await page.click('[data-node="line-1"]');
+  await placed(page, '#/ontology?node=line-1', `${HOME} › Line 1`);
+  await page.fill('#prop-form [name=key]', 'owner');
+  await page.fill('#prop-form [name=value]', 'Maria');
+  await page.click('#prop-form button');
+  await page.waitForSelector('.staged-bar .badge:has-text("2 uncommitted")');
+  await page.fill('#prop-form [name=value]', 'Half');
+  slow.deliver();
+  await settled(page);
+  await placed(page, '#/ontology?node=line-1', `${HOME} › Line 1`);
+  assert.equal(await page.locator('.staged-bar .badge:has-text("2 uncommitted")').count(), 1);
+  assert.equal(await page.inputValue('#prop-form [name=value]'), 'Half');
+  assert.equal(await said.count(), 0);
+  assert.deepEqual(errors, []);
+
+  // Read again while a change is being staged, and answered after it: the change stays.
+  const staging = fake.holdNext('POST', /\/ontology\/staged(\/batch)?$/);
+  await page.fill('#prop-form [name=key]', 'shift');
+  await page.fill('#prop-form [name=value]', 'Early');
+  await page.click('#prop-form button');
+  await inTime(staging.arrived, 'nothing was staged');
+  const during = await holdAnswer(t, page, '/ontology/staged');
+  await page.click('[data-refresh]');
+  await during.taken();
+  staging.release();
+  const three = '.staged-bar .badge:has-text("3 uncommitted")';
+  await page.waitForSelector(three);
+  during.deliver();
+  await settled(page);
+  assert.equal(await page.locator(three).count(), 1);
+  assert.deepEqual(errors, []);
+
+  // Not read: not called gone, and the address keeps it until it is (Refresh).
+  commit(7);
+  fake.failNext('GET', /\/ontology\/graph$/, 500, 'It broke');
+  await go('line-7');
+  await page.waitForSelector('.toast-item:has-text("It broke")');
+  await settled(page);
+  assert.equal(await said.count(), 0);
+  await placed(page, '#/ontology?node=line-7', HOME);
+  await page.click('[data-refresh]');
+  await placed(page, '#/ontology?node=line-7', `${HOME} › Line 7`);
+  // Gone: said once, by a graph that was read, with what was half typed kept.
+  await page.click('#inspector [data-deselect]');
+  await page.fill('#node-form [name=label]', 'Half ty');
+  fake.failNext('GET', /\/ontology\/graph$/, 500, 'It broke');
+  await go('line-9');
+  await settled(page);
+  assert.equal(await said.count(), 0);
+  await page.click('[data-refresh]');
+  await said.waitFor();
+  await placed(page, '#/ontology', HOME);
+  await settled(page);
+  assert.equal(await said.count(), 1);
+  assert.equal(await page.inputValue('#node-form [name=label]'), 'Half ty');
+  assert.equal(await page.locator('.staged-bar .badge:has-text("3 uncommitted")').count(), 1);
+});
+
+test("a link's node stays in the address while the ontology loads, or fails to (U1.06)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'line-1', type: 'Line', label: 'Line 1', props: {} } }],
+    'add line 1',
+  );
+  const at = '#/ontology?node=line-1';
+  const graph = /\/ontology\/graph$/;
+  const held = fake.holdNext('GET', graph);
+  const { page } = await openAs(t, apiUrl, null, at.slice(2));
+  await held.arrived;
+  await page.waitForTimeout(400); // drawn, loading
+  assert.equal((await place(page)).hash, at);
+  held.release();
+  await placed(page, at, 'Home › Ontology builder › Line 1');
+  fake.failNext('GET', graph, 500, 'It broke');
+  await page.reload();
+  await page.locator('#view [data-reconnect]').waitFor();
+  assert.equal((await place(page)).hash, at);
+  await page.reload();
+  await placed(page, at, 'Home › Ontology builder › Line 1');
+});
+
+test("the design studio: another site has its own projects, and a gone project's message comes once (U1.06)", async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
+  const post = async (path, body) =>
+    (await fetch(`${apiUrl}${path}`, { method: 'POST', headers, body: JSON.stringify(body) })).json();
+  const one = '11111111-1111-1111-1111-111111111111';
+  const packA = await post(`/sites/${one}/design-projects`, { name: 'Pack A' });
+  const packB = await post(`/sites/${one}/design-projects`, { name: 'Pack B' });
+  const two = await post('/sites', { name: 'Plant 2', slug: 'plant-2', timezone: 'Europe/Berlin' });
+  const { page, errors } = await openAs(t, apiUrl, null, 'design?project=22222222-2222-2222-2222-222222222222');
+  const said = page.locator('.toast-item:has-text("That project isn’t on this site")');
+  await said.waitFor();
+  await said.locator('.toast-close').click();
+  await said.waitFor({ state: 'detached' });
+  await page.locator('[data-model]').last().click(); // drawn again
+  await page.locator('[data-model]').first().click();
+  await page.waitForTimeout(300);
+  assert.equal(await said.count(), 0);
+  await placed(page, `#/design?project=${packB.id}`, 'Home › Design studio › Pack B');
+
+  // The fake serves one site: the second is answered as the first, but for its own projects.
+  const other = { ...packB, id: '44444444-4444-4444-4444-444444444444', name: 'Other plant' };
+  await page.route(`${apiUrl}/sites/${two.id}/**`, (route) =>
+    route.request().url().endsWith('/design-projects')
+      ? route.fulfill({ json: [other], headers: { 'access-control-allow-origin': '*' } })
+      : route.continue({ url: route.request().url().replace(two.id, one) }),
+  );
+  await page.selectOption('#project', packA.id);
+  await placed(page, `#/design?project=${packA.id}`, 'Home › Design studio › Pack A');
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Switch to Plant 2');
+  await page.keyboard.press('Enter');
+  await placed(page, `#/design?project=${other.id}`, 'Home › Design studio › Other plant');
+  await page.waitForTimeout(300);
+  assert.equal(await said.count(), 0);
   assert.deepEqual(errors, []);
 });
 
@@ -4552,6 +5537,7 @@ test('change reviews: request a review, reject it, rework it, approve it', async
   await a.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await a.page.waitForSelector('[data-waiting]', { state: 'detached' });
   await b.page.click('[data-history]');
+  await placed(b.page, '#/ontology?tab=history', 'Home › Ontology builder'); // (U1.06)
   await b.page.waitForSelector('.commit:has-text("add alarms node, named")');
   assert.match(await b.page.locator('.commit').first().innerText(), /demo · approved by eng2/);
   // Reverting it goes through a review too.

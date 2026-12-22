@@ -215,6 +215,18 @@ export function onNavigate(fn: (hash: string) => void): void {
     window.addEventListener('hashchange', (e) => fn(e.newURL ? new URL(e.newURL).hash : location.hash));
 }
 
+/** Tells `fn` of every navigation whether it goes from something a page shows to the page itself
+ * (`#/warnings?warning=12` to `#/warnings`: the breadcrumb above a record, or Back to before one was
+ * open), so the page lets it go. Coming from another page, a page shows what the tab had there last. */
+export function onPageItself(page: string, fn: (itself: boolean) => void): void {
+  let last = typeof location === 'undefined' ? '' : location.hash;
+  onNavigate((hash) => {
+    const from = last;
+    last = hash;
+    fn(routeOf(hash) === page && routeOf(from) === page && !hash.includes('?'));
+  });
+}
+
 /** Calls `fn` when the API is connected again (Try again, the network back; `retryFailed`), before the
  * page is drawn: a page that keeps a failed load, so as not to ask at every render, drops it here,
  * and asks again as it is drawn (#587). What did load stays. */

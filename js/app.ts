@@ -75,6 +75,7 @@ import {
   scrollToSaved,
   session,
   leaving,
+  pushHash,
   showHash,
   watchScroll,
   withQuery,
@@ -380,6 +381,10 @@ function setPeople({ membership, members, policy }: Awaited<ReturnType<typeof lo
   reviewRequired = policy.required;
 }
 
+// Counts the changes made to the ontology here, as each is answered.
+let changes = 0;
+let reloads = 0; // readings of it started, and the latest one shown: an earlier never replaces a later
+let reloadShown = 0;
 const ontologyCtx: OntologyContext = {
   reconnect: () => void connectOntology(),
   get status() {
@@ -412,6 +417,7 @@ const ontologyCtx: OntologyContext = {
     const seq = connectSeq; // a data-source switch while we wait makes the result stale
     try {
       const next = await change(store, state.repo);
+      changes++;
       if (seq !== connectSeq) return false;
       state.repo = next;
       persist();
@@ -427,18 +433,27 @@ const ontologyCtx: OntologyContext = {
     }
   },
   async reload() {
-    if (!remote || !api) return;
+    if (!api) return true;
+    if (!remote) return false;
     const seq = connectSeq;
+    const before = changes;
+    const reading = ++reloads;
     try {
       // The role and review policy are fetched again too, so an admin's change to them shows here.
       const [repo, people] = await Promise.all([remote.load(), loadPeople(api, remote.site.id)]);
-      if (seq !== connectSeq) return;
+      if (seq !== connectSeq) return false;
+      // Something was staged or committed meanwhile: this may be from before it, so read again.
+      if (before !== changes) return await ontologyCtx.reload();
+      if (reading < reloadShown) return true;
+      reloadShown = reading;
       state.repo = repo;
       setPeople(people);
     } catch {
-      // the client already showed why
+      renderSoon();
+      return false; // the client already showed why
     }
     renderSoon();
+    return true;
   },
 };
 
@@ -649,10 +664,10 @@ const ctx: Context = {
     return state.ui[viewId] as T;
   },
   rerender: () => render(),
-  address() {
+  address({ entry = false } = {}) {
     const view = currentView();
     if (!view.query) return;
-    showHash(withQuery(location.hash, view.query.write(ctx)));
+    (entry ? pushHash : showHash)(withQuery(location.hash, view.query.write(ctx)));
     addressed = location.hash;
   },
   toast,
@@ -905,7 +920,11 @@ function render(): void {
   // A query that came from outside (a link, a reload, back or forward) sets what the page shows; an
   // address without one keeps what this tab showed last (U3.05).
   const params = queryOf(location.hash);
-  if (view.query && location.hash !== addressed && [...params].length) view.query.read(params, ctx);
+  if (view.query && location.hash !== addressed && [...params].length) {
+    // Read once: a page that draws itself again as it binds must not get back what it just let go.
+    addressed = location.hash;
+    view.query.read(params, ctx);
+  }
   resetIds();
   const html = view.render(ctx);
   // Drawn again in place, what changed moves a little (U3.04): rows in and out, highlights, numbers.
