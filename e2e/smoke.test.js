@@ -2072,14 +2072,34 @@ test('a conversation or batch table followed by its link on the page: gone, made
     const asked = fake.requests.length;
     await page.waitForTimeout(300);
     assert.ok(fake.requests.length - asked < 3, 'it is not asked for again and again');
-    // The button goes once pressed: the focus goes to the page's heading, and stays there as the record comes.
+    // Drawn again, the button there keeps the focus.
     await page.focus(retry);
+    const focused = (sel) => page.evaluate((q) => document.activeElement?.matches(q), sel);
+    await page.evaluate(() => document.querySelector('#theme').click()); // without moving the focus
+    await settled(page);
+    assert.equal(await focused(retry), true, `the focus left ${retry} when the page was drawn again`);
+    // It goes once pressed: the focus goes to the page's heading, and stays there as the record comes.
     await page.keyboard.press('Enter');
     await page.waitForSelector(retry, { state: 'detached' });
     await page.waitForSelector(shown);
     await placed(page, hash, crumbs);
     await settled(page);
-    assert.equal(await page.evaluate(() => document.activeElement?.matches('#view h1')), true, `focus after ${retry}`);
+    assert.equal(await focused('#view h1'), true, `focus after ${retry}`);
+    // Moved elsewhere before the answer comes, it stays there.
+    await go('#/signals');
+    await placed(page, '#/signals', 'Home › Signals');
+    fake.failNext('GET', path, 500, 'It broke');
+    await go(hash);
+    await page.waitForSelector(retry);
+    const answer = await holdAnswer(t, page, hash.split('=')[1]);
+    await page.focus(retry);
+    await page.keyboard.press('Enter');
+    await answer.taken();
+    await page.focus('#palette-open');
+    answer.deliver();
+    await page.waitForSelector(shown);
+    await settled(page);
+    assert.equal(await focused('#palette-open'), true, `the focus was taken back after ${retry}`);
   }
   assert.deepEqual(
     errors.filter((e) => !/500/.test(e)),
@@ -2443,8 +2463,24 @@ test('the design studio and the correlation finder: an older list never replaces
   tables.deliver();
   await settled(page);
   assert.equal(await table.count(), 1);
-  // Only the two readings made to fail are in the console.
-  assert.equal(errors.length, 2);
+  // Nor is its failure: the tables read since stay.
+  await go('#/signals');
+  await placed(page, '#/signals', 'Home › Signals');
+  fake.failNext('GET', /\/datasets$/, 500, 'It broke');
+  const failing = await holdAnswer(t, page, '/datasets');
+  await go('#/correlate');
+  await failing.taken();
+  await go('#/signals');
+  await placed(page, '#/signals', 'Home › Signals');
+  await go('#/correlate');
+  await table.waitFor();
+  failing.deliver();
+  await page.waitForSelector('.toast-item:has-text("It broke")');
+  await settled(page);
+  assert.equal(await table.count(), 1);
+  assert.equal(await page.locator('#view:has-text("could not be loaded")').count(), 0);
+  // Only the three readings made to fail are in the console.
+  assert.equal(errors.length, 3);
   assert.ok(errors.every((e) => e.includes('status of 500')));
 });
 
