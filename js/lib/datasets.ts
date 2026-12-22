@@ -5,6 +5,7 @@ import type { CorrelationFinding, DatasetColumn, DatasetValue } from './api.ts';
 import { esc } from './dom.ts';
 import { signedNumber } from './format.ts';
 import { parseNumber } from './importer.ts';
+import { rowLabel, rowLabels, rowTops } from './svg.ts';
 import { t } from './i18n.ts';
 
 const TRUE = new Set(['true', 'yes']);
@@ -79,31 +80,32 @@ export function parseNgValues(text: string, kind: DatasetColumn['kind']): Datase
 export function forestPlot(findings: CorrelationFinding[], split: boolean, width = 760): string {
   const shown = findings.filter((f) => f.ci_low !== null && f.ci_high !== null).slice(0, 24);
   if (!shown.length) return `<p class="small soft">${esc(t('datasets.noEffect'))}</p>`;
-  const label = 220;
+  const title = (f: CorrelationFinding) => (split ? `${f.segment} · ${f.variable}` : f.variable);
+  // Column names come from a file: room for the longest, at most half the plot, then more lines (#607).
+  const { room: label, lines } = rowLabels(shown.map(title), 'tick', 220, width / 2);
   const pad = 16;
   const rowH = 24;
-  const height = shown.length * rowH + 30;
+  const tops = rowTops(lines, rowH);
+  const height = tops.at(-1)! + 30;
   const reach = Math.max(1, ...shown.flatMap((f) => [Math.abs(f.ci_low!), Math.abs(f.ci_high!)]));
   const x = (d: number) => label + pad + ((d + reach) / (2 * reach)) * (width - label - 2 * pad);
   const rows = shown
     .map((f, i) => {
-      const y = 20 + i * rowH + rowH / 2;
+      const y = 20 + (tops[i]! + tops[i + 1]!) / 2;
       const cls = f.clear ? (f.effect > 0 ? 'bad' : 'good') : 'muted';
-      const name = split ? `${f.segment} · ${f.variable}` : f.variable;
-      return `<text class="tick" x="${label}" y="${y + 4}" text-anchor="end">${esc(name)}</text>
+      return `${rowLabel(lines[i]!, 'tick', label, y + 4)}
         <line class="ci ${cls}" x1="${x(f.ci_low!).toFixed(1)}" x2="${x(f.ci_high!).toFixed(1)}" y1="${y}" y2="${y}"/>
         <circle class="ci ${cls}" cx="${x(f.effect).toFixed(1)}" cy="${y}" r="4"><title>${esc(t('datasets.pointTitle', { d: signedNumber(f.effect, 2), low: signedNumber(f.ci_low!, 2), high: signedNumber(f.ci_high!, 2) }))}</title></circle>`;
     })
     .join('');
   // For screen readers: the effects whose interval misses 0, as the plot makes them stand out.
   const clear = shown.filter((f) => f.clear);
-  const name = (f: CorrelationFinding) => (split ? `${f.segment} · ${f.variable}` : f.variable);
   const detail = clear.length
     ? t('datasets.clearEffects', {
         list: clear
           .map((f) =>
             t('datasets.clearEffect', {
-              name: name(f),
+              name: title(f),
               d: signedNumber(f.effect, 2),
               low: signedNumber(f.ci_low!, 2),
               high: signedNumber(f.ci_high!, 2),

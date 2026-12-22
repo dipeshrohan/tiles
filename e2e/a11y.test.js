@@ -642,7 +642,40 @@ test('every page reflows at 320 px and at 200% zoom: nothing scrolls sideways (U
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       if (over > 0) wide.push(`${label} at ${width} px: ${over} px too wide`);
+      // A table's header for screen readers only stays in the table's own scrolling box (#605): placed
+      // against anything outside it, it widens the page as soon as the table is wider than a phone.
+      const out = await page.evaluate(() =>
+        [...document.querySelectorAll('#view .table-wrap .sr-only')]
+          .filter((el) => el.offsetParent && !el.closest('.table-wrap').contains(el.offsetParent))
+          .map((el) => el.textContent),
+      );
+      if (out.length) wide.push(`${label} at ${width} px: ${out.join(', ')} outside its table`);
     });
+  assert.deepEqual(wide, []);
+});
+
+// A machine's page with its limits table, whose last header is for screen readers only (#605: 318 px
+// too wide at 320 px, 248 px at 390 px).
+test('a machine’s page with its limits table doesn’t scroll sideways on a phone (#605)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'dc-rec', type: 'Machine', label: 'Die-caster R', props: { asset: 'DC-R' } } }],
+    'Die-caster R',
+  );
+  const wide = [];
+  for (const width of [320, 390, 640]) {
+    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width, height: 800 } });
+    await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/dc-rec`);
+    await page.waitForSelector('[data-rec-limits][open] th .sr-only', { state: 'attached' });
+    await page.waitForLoadState('networkidle');
+    await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'));
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (over > 0) wide.push(`${width} px: ${over} px too wide`);
+    await page.close();
+  }
   assert.deepEqual(wide, []);
 });
 

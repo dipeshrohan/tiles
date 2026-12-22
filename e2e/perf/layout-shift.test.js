@@ -4,7 +4,7 @@
 // summed over the whole load (every shift without input, not only the worst window) and must stay
 // at or below MAX_CLS at three desktop sizes, a tablet and a phone, for a viewer, an engineer and an
 // admin (the pages differ by role). The healthy pages measure at most about 0.014; 0.02 catches a
-// skeleton that lost its shape (#585's planted bugs: 0.029 to 0.121). It takes about 9 minutes.
+// skeleton that lost its shape (#585's planted bugs: 0.029 to 0.121). It takes about 10 minutes.
 // Run with `npm run test:perf` (CI's Performance budget job): layout shift is a web vital.
 
 import { test, before, after } from 'node:test';
@@ -303,3 +303,30 @@ test(
     assert.deepEqual(over.sort(), []);
   },
 );
+
+// Signals keeps the height of a full table (#618): a site with three signals, or none, has the card
+// under it where it was while they loaded.
+test(`Signals shifts at most ${MAX_CLS} when few or no signals arrive (#618)`, { timeout: 5 * 60_000 }, async (t) => {
+  const over = [];
+  await Promise.all(
+    ROLES.map(async (role) => {
+      for (const count of [0, 3]) {
+        const fake = createFakeApi({ roles: { 'demo@example.com': role } });
+        const apiUrl = await fake.listen();
+        t.after(() => fake.close());
+        const at = new Date(Date.now() - 60_000).toISOString();
+        fake.addSignals(
+          Array.from({ length: count }, (_, i) => ({ tag: `dc01.sensor_${i}`, readings: [{ at, value: i }] })),
+        );
+        for (const size of SIZES) {
+          const { cls, shifts } = await shiftOnLoad(apiUrl, 'signals', size);
+          if (cls > MAX_CLS)
+            over.push(
+              `${count} signals as ${role} at ${size.width}×${size.height}: ${cls.toFixed(3)} (${shifts.map((s) => s.moved.join(', ')).join('; ')})`,
+            );
+        }
+      }
+    }),
+  );
+  assert.deepEqual(over.sort(), []);
+});

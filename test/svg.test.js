@@ -1,6 +1,17 @@
 import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { dumbbell, fitWidth, hbars, heatmap, lineChart, listed, timeChart } from '../js/lib/svg.ts';
+import {
+  dumbbell,
+  fitWidth,
+  hbars,
+  heatmap,
+  lineChart,
+  listed,
+  rowLabel,
+  rowLabels,
+  rowTops,
+  timeChart,
+} from '../js/lib/svg.ts';
 
 afterEach(() => {
   delete globalThis.document;
@@ -86,6 +97,59 @@ test('a time chart gives its span, its values and latest, its levels and shaded 
   assert.match(label(timeChart({ points: flat, from: t0, to: t0 + 120_000, gap: 1e6 })), /values 5; latest 5/);
   const empty = timeChart({ points: [], from: t0, to: t0 + 1, gap: 1, yLabel: 'N' });
   assert.equal(label(empty), 'N. No readings from 2026-10-09 10:00 UTC to 2026-10-09 10:00 UTC');
+});
+
+// The browser's measuring, played: every letter 7 wide.
+function measured(run) {
+  const real = globalThis.document;
+  globalThis.document = {
+    createElement: () => {
+      let drawn = [];
+      return {
+        set innerHTML(html) {
+          drawn = [...html.matchAll(/<text[^>]*>/g)].map(() => ({ getSubStringLength: (_, n) => n * 7 }));
+        },
+        querySelectorAll: () => drawn,
+        remove() {},
+      };
+    },
+    body: { append() {} },
+  };
+  try {
+    return run();
+  } finally {
+    globalThis.document = real;
+  }
+}
+
+test('row labels get the room they need, then more lines, and are never cut (#607)', () => {
+  // Nothing to measure outside a browser: the chart's own room, each label on a line.
+  assert.deepEqual(rowLabels(['Anode · tension'], 'label', 100, 200), { room: 100, lines: [['Anode · tension']] });
+  measured(() => {
+    assert.deepEqual(rowLabels(['Speed', ''], 'label', 100, 200), { room: 100, lines: [['Speed'], ['']] });
+    assert.deepEqual(rowLabels(['x'.repeat(20)], 'label', 100, 200).room, 140);
+    // Broken after a space, an underscore or a dot; within a word only when it is too long by itself.
+    const { room, lines } = rowLabels(
+      ['Vorspannung  des Stapels', 'dry_room_dew_point', 'y'.repeat(25)],
+      'tick',
+      50,
+      84,
+    );
+    assert.deepEqual(lines, [
+      ['Vorspannung', 'des Stapels'],
+      ['dry_room_', 'dew_point'],
+      ['y'.repeat(12), 'y'.repeat(12), 'y'],
+    ]);
+    assert.equal(room, 84);
+    // An emoji isn't cut in half.
+    assert.deepEqual(rowLabels(['abc😀😀'], 'tick', 10, 28).lines, [['abc', '😀😀']]);
+  });
+  assert.equal(rowLabel(['a<b'], 'label', 90, 20), '<text class="label" x="90" y="20" text-anchor="end">a&lt;b</text>');
+  assert.equal(
+    rowLabel(['one', 'two'], 'tick', 90, 20),
+    '<text class="tick" x="90" y="13" text-anchor="end"><tspan x="90">one</tspan><tspan x="90" dy="14">two</tspan></text>',
+  );
+  assert.deepEqual(rowTops([['a'], ['b', 'c'], ['d']], 24), [0, 24, 62, 86]);
 });
 
 test('bars, dumbbells and heatmaps list their values', () => {

@@ -28,6 +28,9 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **A machine's page fits a phone** (#605): on **Plant**, a machine's page scrolled sideways on a phone when its setpoint limits were shown. No table with a header for screen readers only widens its page any more.
+- **Chart labels stay in their charts** (#607): on **Process & quality**, **Design studio** and the **Correlation finder**, a long label ran out of its chart, over the card or the menu beside it, in German and on computers without the Inter font. The chart now makes room for its labels, and a very long one takes more lines.
+- **Signals no longer jumps when few signals arrive** (#618): the page keeps the height of a full table while it loads and after, so **Map tags to the ontology** stays where it is with three signals, none, or a search that finds few.
 - **A reload keeps your place on the page** (#626): reloading a page started it at the top; it now comes back where it was scrolled to, as Back and Forward already did, its lists included, also when the API is slow to answer. Scrolling while it loads leaves the page where you put it. A link opened anew starts at the top, or at the section it names.
 - **Save in Settings keeps the site you are on** (#627): with more than one site, **Save** under **Data source** moved you to the API's first site, also when nothing had changed. The site now stays open, also after a turn in **This browser only**; another API address opens that API's own first site.
 - **Clear all on Signals empties the search box** (#620): the filter went but the words stayed in the box, and so they did when you took off the search's chip or opened a saved view from the menu.

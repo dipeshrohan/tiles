@@ -1468,6 +1468,9 @@ tr.selected td {
 .table-wrap {
   overflow-x: auto;
 }
+th:has(> .sr-only) {
+  position: relative; /* else it widens the page (#605) */
+}
 
 .chart {
   width: 100%;
@@ -3137,10 +3140,14 @@ html[data-restoring] .table-frame {
 .table-frame table {
   table-layout: auto;
 }
-/* The signal catalogue loading: its rows outrun the table's frame, so the frame's whole height and
-   the tools above it are kept, framed like the table (U2.04). */
+/* The signal catalogue keeps a full table's height, whatever arrives (U2.04, #618). */
+@media screen {
+  [data-signal-results] {
+    min-height: calc(min(70vh, 720px) + 2.75rem);
+  }
+}
 [data-signal-results] > .loading-table {
-  height: calc(min(70vh, 720px) + 2.75rem);
+  min-height: inherit;
   overflow: hidden;
   padding: 2.75rem var(--space-3) 0;
   border: 1px solid var(--line);
