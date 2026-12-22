@@ -7,15 +7,16 @@ PAGE_CHARS characters do, so a citation can still point somewhere. Chunks are ab
 long, cut at word boundaries, overlapping by OVERLAP_CHARS so a phrase across a cut is found in
 one of them; a chunk never spans two pages, so its page is the one to cite.
 
-Search itself is PostgreSQL's full-text search over the chunks (api_documents.py): stemmed words
-in the document's language, ranked by how close together the query's words are. It needs no
-embedding model, and gives exact pages to cite; meaning-based search would add one later.
+Search (api_documents.py) ranks the chunks twice: by their words, with PostgreSQL's full-text search
+in the document's language, and by meaning, with each chunk's vector (embeddings.py); `fuse` makes
+one list of both.
 """
 
 import io
 import logging
 import re
 import zlib
+from collections.abc import Hashable
 from dataclasses import dataclass
 
 from pypdf import PdfReader
@@ -131,3 +132,29 @@ def chunk(found: list[str]) -> list[Chunk]:
             back = text.find(" ", max(start + 1, end - OVERLAP_CHARS), end)
             start = back + 1 if back > start else end
     return chunks
+
+
+# Reciprocal rank fusion's constant: how little the first places count over the next (60, as in the
+# paper that proposed it: Cormack, Clarke and Büttcher, 2009).
+FUSION_K = 60
+
+
+def fuse[K: Hashable](words: list[K], meaning: list[K]) -> list[tuple[K, float]]:
+    """Two rankings of the same things as one, best first, each with its score: the sum of
+    1 / (FUSION_K + its place) in each. Only the places count, as a word rank and a similarity
+    can't be compared. Of equals, one found by its words comes first."""
+    scores: dict[K, float] = {}
+    for ranking in (words, meaning):
+        for place, key in enumerate(ranking, 1):
+            scores[key] = scores.get(key, 0.0) + 1 / (FUSION_K + place)
+    return sorted(scores.items(), key=lambda s: -s[1])  # stable: words were added first
+
+
+# What only the words can answer: a "phrase", a -word left out, OR.
+_OPERATORS = re.compile(r'"|(^|\s)-\w|\sOR\s')
+
+
+def by_words_only(query: str) -> bool:
+    """Whether a query uses the search's operators, or has no letter or digit: meaning can't keep to
+    a phrase or leave a word out."""
+    return bool(_OPERATORS.search(query)) or not re.search(r"\w", query)

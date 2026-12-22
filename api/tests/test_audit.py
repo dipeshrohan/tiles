@@ -83,6 +83,106 @@ def test_every_ontology_write_is_recorded(api: TestClient, site: str) -> None:
     assert discard["after"] is None
 
 
+def test_ops_keep_the_labels_of_what_they_name_by_id(api: TestClient, site: str) -> None:
+    # An op names a node by its id: the entry keeps the label it had, for the page to show (T1.18).
+    o = f"/sites/{site}/ontology"
+    line = {"kind": "addNode", "node": {"id": "l1", "type": "Line", "label": "Line 1", "props": {}}}
+    press = {"kind": "addNode", "node": {"id": "m1", "type": "Machine", "label": "Press 1", "props": {}}}
+    link = {"kind": "addEdge", "edge": {"id": "e1", "from": "l1", "rel": "contains", "to": "m1"}}
+    speed = {"kind": "setProp", "id": "m1", "key": "speed", "value": 12}
+    cut, gone = {"kind": "removeEdge", "id": "e1"}, {"kind": "removeNode", "id": "m1"}
+    edge = "Line 1 —contains→ Press 1"
+
+    def newest() -> tuple[str, Any, Any]:
+        entry = log(api, site)[0]
+        return entry["action"], (entry["before"] or {}).get("names"), (entry["after"] or {}).get("names")
+
+    def stage(*ops: dict[str, Any]) -> None:
+        res = api.post(f"{o}/staged/batch", json=list(ops), headers=ENG)
+        assert res.status_code == 201, res.text
+
+    stage(line, press)
+    assert newest() == ("ontology.stage", None, None)  # each op names itself
+    stage(link)  # both nodes only staged so far
+    assert newest() == ("ontology.stage", None, {"l1": "Line 1", "m1": "Press 1"})
+    assert api.post(f"{o}/staged/undo", json={"count": 1, "of": 3}, headers=ENG).status_code == 200
+    assert newest() == ("ontology.unstage", {"l1": "Line 1", "m1": "Press 1"}, None)
+    stage(link)
+    assert api.post(f"{o}/commits", json={"message": "Add"}, headers=ENG).status_code == 201
+
+    stage(speed, cut, gone)
+    names = {"m1": "Press 1", "e1": edge}
+    assert newest() == ("ontology.stage", None, names)
+    assert api.delete(f"{o}/staged", headers=ENG).status_code == 204
+    assert newest() == ("ontology.discard", names, None)
+    stage(speed, cut, gone)
+    assert api.post(f"{o}/reviews", json={"message": "Take out"}, headers=ENG).status_code == 201
+    assert newest() == ("ontology.review.request", None, names)
+    assert api.post(f"{o}/reviews/1/rework", headers=ENG).status_code == 200
+    assert newest() == ("ontology.review.rework", None, names)
+    assert api.post(f"{o}/reviews", json={"message": "Take out"}, headers=ENG).status_code == 201
+    assert api.post(f"{o}/reviews/2/approve", json={}, headers=ADMIN).status_code == 200
+    assert newest() == ("ontology.review.approve", None, names)  # gone by now: from the inverses
+    head = api.get(f"{o}/commits", headers=ENG).json()[0]
+    assert "names" not in head  # the log's own, not the commit's
+    assert api.post(f"{o}/commits/{head['id']}/revert", headers=ENG).status_code == 201
+    assert newest() == ("ontology.revert", None, {"l1": "Line 1"})  # Press 1 is added back, named by its op
+
+    stage(speed)  # set on its own
+    assert newest() == ("ontology.stage", None, {"m1": "Press 1"})
+    assert api.delete(f"{o}/staged", headers=ENG).status_code == 204
+
+    # Removed on its own, and committed without a review: gone from the graph, named all the same.
+    stage(cut)
+    stage(gone)
+    assert newest() == ("ontology.stage", None, {"m1": "Press 1"})
+    res = api.post(f"{o}/commits", json={"message": "Take out"}, headers=ENG)
+    assert res.status_code == 201 and "names" not in res.json()
+    assert newest() == ("ontology.commit", None, names)
+
+
+def test_a_step_is_recorded_with_the_status_before_and_after(api: TestClient, site: str) -> None:
+    # The page shows each changed field before and after, so a step names both (T1.18).
+    order = f"/sites/{site}/work-orders"
+    for title in ("Replace the tip", "Check the pump"):
+        made = api.post(order, json={"source": "manual", "asset": "DC-01", "title": title}, headers=ENG)
+        assert made.status_code == 201, made.text
+    assert api.post(f"{order}/1/approve", json={"note": ""}, headers=ADMIN).status_code == 200
+    done = api.post(f"{order}/1/outcome", json={"outcome": "done", "note": "Replaced"}, headers=ENG)
+    assert done.status_code == 200, done.text
+    assert api.post(f"{order}/2/cancel", json={"note": "Not needed"}, headers=ENG).status_code == 200
+    o = f"/sites/{site}/ontology"
+    for i in ("a", "b"):
+        api.post(f"{o}/staged", json=node(i), headers=ENG)
+        assert api.post(f"{o}/reviews", json={"message": f"Add {i}"}, headers=ENG).status_code == 201
+    assert api.post(f"{o}/reviews/1/approve", json={}, headers=ADMIN).status_code == 200
+    assert api.post(f"{o}/reviews/2/reject", json={"comment": "No"}, headers=ADMIN).status_code == 200
+    assert api.post(f"{o}/reviews/2/rework", headers=ENG).status_code == 200
+    assert api.post(f"{o}/reviews", json={"message": "Add b again"}, headers=ENG).status_code == 201
+    assert api.post(f"{o}/reviews/3/rework", headers=ENG).status_code == 200  # while open: withdrawn
+    assert api.delete(f"{o}/staged", headers=ENG).status_code in (200, 204)
+    commit = api.get(f"{o}/commits", headers=ENG).json()[0]["id"]
+    asked = api.post(f"{o}/reviews", json={"message": "Undo a", "reverts": commit}, headers=ENG)
+    assert asked.status_code == 201, asked.text
+    assert api.post(f"{o}/reviews/4/rework", headers=ENG).status_code == 200  # a revert: only withdrawn
+
+    steps = [
+        (e["action"], e["before"]["status"], e["after"]["status"])
+        for e in reversed(log(api, site))
+        if e["before"] and "status" in e["before"]
+    ]
+    assert steps == [
+        ("work_order.approve", "draft", "approved"),
+        ("work_order.outcome", "approved", "done"),
+        ("work_order.cancel", "draft", "cancelled"),
+        ("ontology.review.approve", "open", "approved"),
+        ("ontology.review.reject", "open", "rejected"),
+        ("ontology.review.rework", "rejected", "rejected"),
+        ("ontology.review.rework", "open", "withdrawn"),
+        ("ontology.review.rework", "open", "withdrawn"),
+    ]
+
+
 def test_failed_and_empty_writes_leave_no_entry(api: TestClient, site: str) -> None:
     o = f"/sites/{site}/ontology"
     api.post(f"{o}/staged", json=node("a"), headers=ENG)
@@ -99,7 +199,10 @@ def test_role_changes_are_recorded(api: TestClient, site: str) -> None:
     api.put(f"/sites/{site}/members/{eng_id}", json={"role": "viewer"}, headers=ADMIN)  # no change: not recorded
     [entry] = log(api, site)
     assert (entry["action"], entry["entity_id"], entry["actor_name"]) == ("member.role", eng_id, "admin")
-    assert (entry["before"], entry["after"]) == ({"role": "engineer"}, {"role": "viewer"})
+    assert (entry["before"], entry["after"]) == (
+        {"name": "eng", "role": "engineer"},
+        {"name": "eng", "role": "viewer"},
+    )
 
 
 def test_only_admins_read_the_log(api: TestClient, site: str) -> None:

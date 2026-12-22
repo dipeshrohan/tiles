@@ -134,13 +134,23 @@ def test_a_warning_is_acknowledged_assigned_resolved_and_reopened(
     assert detail["detector_config"]["window"] == 200 and detail["signal_tag"] == "dc1.friction"
     assert api.get(f"{path}/00000000-0000-0000-0000-000000000000", headers=VIEWER).status_code == 404
     with psycopg.connect(database_url, row_factory=dict_row) as conn:
-        actions = [
-            r["action"]
-            for r in conn.execute(
-                "SELECT action FROM audit_log WHERE entity_type = 'warning' AND entity_id = %s ORDER BY id", [second]
-            )
-        ]
-    assert actions == [
+        entries = conn.execute(
+            "SELECT action, before, after FROM audit_log WHERE entity_type = 'warning' AND entity_id = %s ORDER BY id",
+            [second],
+        ).fetchall()
+    # Each step names what it changed, before and after, people by name (T1.18).
+    acknowledged, assigned, _, resolved, reopened, _ = entries
+    which = ("dc1.friction", entries[0]["after"]["detector"])
+    assert which[1]
+    assert {(side["tag"], side["detector"]) for e in entries for side in (e["before"], e["after"])} == {which}
+    assert (acknowledged["before"]["acknowledged"], acknowledged["after"]["acknowledged"]) == (False, True)
+    assert assigned["before"]["assignee"] is None and assigned["after"]["assignee"]
+    assert (resolved["before"]["resolved"], resolved["after"]["resolved"]) == (False, True)
+    assert resolved["before"]["outcome"] is None and resolved["after"]["outcome"]
+    assert (reopened["before"]["resolved"], reopened["after"]["resolved"]) == (True, False)
+    assert (reopened["before"]["resolution_note"], reopened["after"]["resolution_note"]) == ("Seized", "")
+    assert reopened["before"]["outcome"] == resolved["after"]["outcome"] and reopened["after"]["outcome"] is None
+    assert [e["action"] for e in entries] == [
         "warning.acknowledge",  # on the way to being assigned
         "warning.assign",
         "warning.comment",

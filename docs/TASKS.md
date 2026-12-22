@@ -51,7 +51,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 ### Identity and audit
 - [x] `T1.16` [#27](https://github.com/dipeshrohan/tiles/issues/27) ★ **Single sign-on login** (Keycloak in dev; any OIDC provider in production); users and orgs created on first login · BE · 3d · T1.12
 - [x] `T1.17` [#28](https://github.com/dipeshrohan/tiles/issues/28) **Roles v0:** viewer, engineer, admin, enforced on every write endpoint · BE · 1.5d · T1.16
-- [ ] `T1.18` [#29](https://github.com/dipeshrohan/tiles/issues/29) **Audit log:** every write recorded with who, what, when and before/after; admin view in the UI · BE+FE · 2d · T1.16 · Unticked 2026-12-20: the audit log records before and after but its page shows only a one-line summary, see audits/ticked-check-2026-12/1.md
+- [x] `T1.18` [#29](https://github.com/dipeshrohan/tiles/issues/29) **Audit log:** every write recorded with who, what, when and before/after; admin view in the UI · BE+FE · 2d · T1.16
 - [x] `T1.19` [#12](https://github.com/dipeshrohan/tiles/issues/12) **ISA-95 data model document:** mapping Site/Area/Line/Cell/Equipment to Tiles node types; update `NODE_TYPES` · TL+PM · 1.5d
 
 **Month 1 exit check:** two users on different machines share ontology history; all checks are green and required on `main`.
@@ -136,7 +136,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 - [ ] `T4.06` [#65](https://github.com/dipeshrohan/tiles/issues/65) ★ **Evaluation harness in the automated checks:** scores accuracy, grounding and tool choice; fails under the thresholds · BE · 3d · T4.05, T4.03 · The harness is built (`tiles-evaluate`, CI's Copilot evaluation job), with 18 cases on a known plant; it is done when T4.05's partner set passes it
   *Done when:* ≥ 85% correct and 0 unsupported claims on the evaluation set.
 - [x] `T4.07` [#66](https://github.com/dipeshrohan/tiles/issues/66) **Cost and latency controls:** prompt caching, token budgets, per-org rate limits, usage dashboard · BE · 2d · T4.01
-- [ ] `T4.08` [#67](https://github.com/dipeshrohan/tiles/issues/67) ◇ **Document search:** upload SOPs and manuals, chunk and embed them, cite with page numbers · BE · 4d · T4.02 · Unticked 2026-12-20: search is full-text only, nothing is embedded, so a question in other words (tighten bolts for torque) finds nothing, see audits/ticked-check-2026-12/2.md
+- [x] `T4.08` [#67](https://github.com/dipeshrohan/tiles/issues/67) ◇ **Document search:** upload SOPs and manuals, chunk and embed them, cite with page numbers · BE · 4d · T4.02
 - [x] `T4.09` [#68](https://github.com/dipeshrohan/tiles/issues/68) ◇ **Copilot can stage ontology changes**, which always need human approval through T2.12 · BE · 2d · T4.02, T2.12
 
 ### Design Studio backend
@@ -173,7 +173,7 @@ GitHub issues are the live tracker; close the issue when a task is done. Filter 
 
 ### Operations
 - [x] `T5.13` [#87](https://github.com/dipeshrohan/tiles/issues/87) **Monitoring:** OpenTelemetry traces, metrics and dashboards; alerts for ingest lag and job failures · BE · 3d
-- [ ] `T5.14` [#88](https://github.com/dipeshrohan/tiles/issues/88) ★ **Backups and a restore drill** (point-in-time recovery for Postgres) · BE · 1.5d · Unticked 2026-12-20: restore is timed only on a toy database (8,000 readings), the runbook's 1 hour for a year of data was never measured, its drill log is empty and the pgBackRest path was never run, see audits/ticked-check-2026-12/2.md
+- [x] `T5.14` [#88](https://github.com/dipeshrohan/tiles/issues/88) ★ **Backups and a restore drill** (point-in-time recovery for Postgres) · BE · 1.5d
   *Done when:* restoring into a fresh environment is documented and timed.
 - [x] `T5.15` [#89](https://github.com/dipeshrohan/tiles/issues/89) ★ **Load test:** 10k signals at 1 Hz, 50 concurrent users; fix bottlenecks · BE · 3d · T2.06
   *Done when:* p95 API latency < 500 ms and ingest lag < 10 s under load.

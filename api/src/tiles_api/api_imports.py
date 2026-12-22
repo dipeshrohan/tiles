@@ -106,9 +106,10 @@ def import_units(ctx: Editor, import_id: uuid.UUID, body: UnitsIn) -> UnitsOut:
     """The units an import's file states for its tags (at most 1,000), sent after their readings. Fills in
     the unit of a signal that has none, and never changes one; tags the site doesn't have are listed."""
     _lock_open(ctx, import_id)
+    name = _get(ctx, import_id).name
     filled, unknown = take_units(ctx.conn, ctx.site_id, body.units)
     if filled:
-        ctx.audit("import.units", "import", str(import_id), after={"units": filled})
+        ctx.audit("import.units", "import", str(import_id), after={"name": name, "units": filled})
     return UnitsOut(received=len(body.units), filled=len(filled), unknown=unknown)
 
 
@@ -117,11 +118,11 @@ def finish_import(ctx: Editor, import_id: uuid.UUID) -> Import:
     """Marks the import done; its counts are final."""
     row = ctx.conn.execute(
         "UPDATE imports SET finished_at = clock_timestamp()"
-        " WHERE id = %s AND site_id = %s AND finished_at IS NULL RETURNING received, stored",
+        " WHERE id = %s AND site_id = %s AND finished_at IS NULL RETURNING name, received, stored",
         [import_id, ctx.site_id],
     ).fetchone()
     if row is None:
         _get(ctx, import_id)  # 404 if there is no such import
         raise Problem(status.HTTP_409_CONFLICT, "import.already_finished", "This import is already finished")
-    ctx.audit("import.finish", "import", str(import_id), after={"received": row["received"], "stored": row["stored"]})
+    ctx.audit("import.finish", "import", str(import_id), before={"name": row["name"]}, after=dict(row))
     return _get(ctx, import_id)

@@ -284,7 +284,9 @@ def add_rows(ctx: Editor, dataset_id: uuid.UUID, body: RowsIn) -> dict[str, Any]
     ctx.conn.execute(
         "UPDATE datasets SET row_count = %s, segments = %s WHERE id = %s", [count, Jsonb(segments), dataset_id]
     )
-    ctx.audit("dataset.rows", "dataset", str(dataset_id), after={"rows": len(rows), "row_count": count})
+    before = {"name": d["name"], "row_count": first}
+    after = {"name": d["name"], "row_count": count, "rows": len(rows)}
+    ctx.audit("dataset.rows", "dataset", str(dataset_id), before=before, after=after)
     return {"received": len(rows), "row_count": count}
 
 

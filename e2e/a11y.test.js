@@ -308,6 +308,7 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
     [{ kind: 'addNode', node: { id: 'dc-rec', type: 'Machine', label: 'Die-caster R', props: { asset: 'DC-R' } } }],
     'Die-caster R',
   );
+  fake.auditAs('signal.update', { tag: 'oven.temp', unit: '°C' }, { tag: 'oven.temp', unit: 'K' });
   // Feedback for the admins' list in Settings (U4.09).
   fake.appFeedback.push({
     id: 1,
@@ -347,6 +348,11 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
     ]) {
       await page.evaluate((r) => (location.hash = r), `#/${route}`);
       await settled(page);
+      // An entry of the audit log opened to its values before and after (T1.18).
+      if (route === 'settings') {
+        await page.click('#audit .row-open');
+        await page.waitForSelector('#audit .audit-detail');
+      }
       await check(route);
     }
     // A machine's setpoint recommendations: its limits, the form, one waiting for approval (T11.02).

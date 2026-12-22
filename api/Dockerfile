@@ -24,6 +24,12 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --locked --no-dev --no-install-project
 
+# The embedding model documents are searched with (T4.08): from huggingface.co, at one commit, each
+# file checked against its SHA-256 (a wrong one fails the build). The running API never downloads
+# anything. Before the code, so a code change doesn't fetch it again.
+COPY src/tiles_api/embedding_files.py /tmp/embedding_files.py
+RUN python /tmp/embedding_files.py --dir /app/embedding && rm /tmp/embedding_files.py
+
 COPY src ./src
 RUN uv sync --locked --no-dev
 
@@ -31,6 +37,9 @@ RUN useradd --system --uid 10001 tiles
 USER tiles
 
 ENV PATH="/app/.venv/bin:$PATH" \
+    TILES_EMBEDDING_DIR=/app/embedding \
+    HF_HUB_OFFLINE=1 \
+    ORT_DISABLE_TELEMETRY=1 \
     TILES_HOST=0.0.0.0 \
     TILES_PORT=8000
 

@@ -47,7 +47,7 @@ function providerForm(p: IdentityProvider | null, viaProvider: boolean): string 
       : `<p class="small" data-org-provider-pending><span class="badge warn">${esc(t('orgSignIn.notConfirmed'))}</span> ${tHtml('orgSignIn.confirm', { issuer: `<b>${esc(p.issuer)}</b>`, account: `<i>${esc(t('orgSignIn.account'))}</i>` })}${updated}</p>`;
   const enforceHint = viaProvider ? t('orgSignIn.enforce') : t('orgSignIn.enforceFirst');
   return `${status}
-    <form class="stack gap-2" id="org-provider-form">
+    <form class="stack gap-2 no-print" id="org-provider-form">
       <label class="field">${tHtml('orgSignIn.form.issuer', { iss: ISS, example: `https://login.microsoftonline.com/${angled(t('orgSignIn.form.tenantId'))}/v2.0` })}<input type="url" name="issuer" value="${v(p?.issuer)}" required autocomplete="off" /></label>
       <div class="grid g2 gap-2">
         <label class="field">${esc(t('orgSignIn.form.clientId'))}<input type="text" name="clientId" value="${v(p?.client_id)}" required autocomplete="off" /></label>
@@ -83,7 +83,7 @@ function scimHtml(ctx: Context, tokens: ScimToken[]): string {
     : `<p class="small soft">${esc(t('orgSignIn.scim.none'))}</p>`;
   return `<p class="small">${tHtml('orgSignIn.scim.tenant', { url: `<code>${esc(scimBaseUrl(api.baseUrl))}</code>` })}</p>
     ${shown}${rows}
-    <form class="row gap-2 wrap" id="scim-token-form">
+    <form class="row gap-2 wrap no-print" id="scim-token-form">
       <label class="field grow min-w-field">${esc(t('orgSignIn.scim.newFor'))}<input type="text" name="name" placeholder="${esc(t('orgSignIn.scim.placeholder'))}" maxlength="120" required /></label>
       <div class="self-end"><button class="btn primary" type="submit">${esc(t('orgSignIn.scim.make'))}</button></div>
     </form>`;

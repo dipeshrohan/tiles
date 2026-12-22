@@ -102,13 +102,15 @@ def test_a_correlation_is_saved_with_its_evidence_and_reviewed_by_another_engine
     assert api.delete(path, headers=ADMIN).status_code == 204
     assert api.get(path, headers=VIEWER).status_code == 404
     with psycopg.connect(database_url, row_factory=dict_row) as conn:
-        actions = [
-            r["action"]
-            for r in conn.execute(
-                "SELECT action FROM audit_log WHERE site_id = %s AND entity_type = 'insight' ORDER BY id", [site]
-            )
-        ]
-    assert actions == [
+        entries = conn.execute(
+            "SELECT action, before, after FROM audit_log WHERE site_id = %s AND entity_type = 'insight' ORDER BY id",
+            [site],
+        ).fetchall()
+    # Who decided what: the status before and after each decision (T1.18).
+    first, reopened = entries[1], entries[2]
+    assert first["before"]["status"] == "proposed" and first["after"]["status"] in ("accepted", "rejected")
+    assert (reopened["before"]["status"], reopened["after"]["status"]) == (first["after"]["status"], "proposed")
+    assert [e["action"] for e in entries] == [
         "insight.create",
         "insight.review",
         "insight.reopen",

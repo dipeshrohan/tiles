@@ -9,6 +9,8 @@ dependencies = [
     "anthropic>=2.9.0",
     "cryptography>=50.0.2",
     "fastapi>=0.142.2",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
     "opentelemetry-exporter-otlp-proto-http>=1.45",
     "opentelemetry-instrumentation-fastapi>=0.66b1",
     "opentelemetry-instrumentation-psycopg>=0.66b1",
@@ -20,6 +22,7 @@ dependencies = [
     "pyjwt[crypto]>=2.15.1",
     "redis>=8.1.0",
     "sqlalchemy>=2.1.3",
+    "tokenizers>=0.23.3,<1",
     "uvicorn[standard]>=0.54.0",
 ]
 
@@ -30,6 +33,8 @@ tiles-seed = "tiles_api.seed:main"
 tiles-check-quality = "tiles_api.quality:main"
 tiles-run-models = "tiles_api.models.runner:main"
 tiles-detect = "tiles_api.detector_job:main"
+tiles-embed-documents = "tiles_api.embeddings:main"
+tiles-fetch-embedding-model = "tiles_api.embedding_files:main"
 tiles-draft-work-orders = "tiles_api.work_order_job:main"
 tiles-backtest = "tiles_api.api_backtest:main"
 tiles-notify = "tiles_api.notify:main"
@@ -74,6 +79,10 @@ python_version = "3.12"
 plugins = ["pydantic.mypy"]
 files = ["src", "tests"]
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = "onnxruntime.*"  # has no type information
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

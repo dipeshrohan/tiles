@@ -1,0 +1,35 @@
+# The restore drill on a site's first year of data (T5.14, docs/runbooks/backups.md): the die-casting
+# sample plant's 15.6 million readings, restored and timed with each tool. Run by hand, since loading
+# the year takes minutes; the small drill runs on every pull request (ci.yml, Restore drill).
+name: Restore drill, a year of data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    name: Restore drill, a year (${{ matrix.tool }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [basebackup, pgbackrest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/docker-hub-mirror
+        with:
+          images: >-
+            timescale/timescaledb:2.30.2-pg17
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+      - run: uv sync --locked --project api
+      - name: Restore the year to a point in time
+        run: DRILL_REPORT="$RUNNER_TEMP/drill.md" deploy/backup/pitr-drill.sh --scale year --tool ${{ matrix.tool }}
+      - name: Timing
+        run: cat "$RUNNER_TEMP/drill.md" >> "$GITHUB_STEP_SUMMARY"
