@@ -7,7 +7,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const dir = resolve(import.meta.dirname, '../js/views');
-const files = [...readdirSync(dir).map((f) => resolve(dir, f)), resolve(import.meta.dirname, '../js/lib/insights.ts')];
+const files = [
+  ...readdirSync(dir).map((f) => resolve(dir, f)),
+  ...['insights', 'pages', 'styleguide-page'].map((f) => resolve(import.meta.dirname, `../js/lib/${f}.ts`)),
+];
 
 // The arguments of each call, found by matching brackets (strings skipped).
 function calls(source, name) {

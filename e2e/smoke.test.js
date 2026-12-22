@@ -98,7 +98,7 @@ for (const variant of VARIANTS) {
     const { page, errors } = await openPage({ colorScheme: variant.colorScheme, viewport: variant.viewport });
     for (const route of PAGES) {
       await page.goto(`${httpBase}#/${route}`);
-      await page.waitForSelector('#view > *');
+      await page.waitForSelector('#view:not(:has([data-page-loading])) > *');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overflow <= 0, `#/${route} scrolls sideways by ${overflow}px`);
     }
@@ -111,7 +111,7 @@ test('works when index.html is opened from disk', async () => {
   const { page, errors } = await openPage();
   for (const route of PAGES) {
     await page.goto(`${fileBase}#/${route}`);
-    await page.waitForSelector('#view > *');
+    await page.waitForSelector('#view:not(:has([data-page-loading])) > *');
   }
   assert.deepEqual(errors, []);
   assert.ok(fileURLToPath(fileBase).endsWith('index.html'));
@@ -538,6 +538,123 @@ test('the style guide: from Settings, not in the menu, every section shown', asy
   await page.click('[data-sg-dialog]');
   await page.locator('dialog.dialog [value=cancel]').click();
   await page.waitForSelector('#toast:has-text("You cancelled")');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+// The style guide's content is in a file of its own (js/lib/pages.ts), loaded as it is opened.
+const PAGE_FILE = '**/js/page-styleguide.js*';
+
+test('the style guide: a loading state while its file loads, then the page; asked for once, the head and focus kept', async () => {
+  const { page, errors } = await openPage();
+  const asked = [];
+  let release;
+  const held = new Promise((done) => (release = done));
+  await page.route(PAGE_FILE, async (r) => {
+    asked.push(new URL(r.request().url()).search);
+    await held;
+    await r.continue();
+  });
+  await page.goto(`${httpBase}#/settings`);
+  await page.click('#about a:has-text("Style guide")');
+  await page.waitForSelector('[data-page-loading] .loading-table [aria-busy=true]', { state: 'attached' });
+  assert.equal(await page.title(), 'Style guide · Tiles');
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1');
+  await page.click('#theme'); // drawn again meanwhile: not asked for again
+  await page.focus('#view h1');
+  await page.evaluate(() => (document.querySelector('#view h1').kept = true));
+  // Left before it is here: the page then shown isn't drawn again or changed.
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  await page.waitForSelector('#view h1:has-text("Glossary")');
+  await page.goBack();
+  await page.waitForSelector('[data-page-loading]');
+  await page.focus('#view h1');
+  await page.evaluate(() => (document.querySelector('#view h1').kept = true));
+  release();
+  await page.waitForSelector('#sg-sec-illustrations');
+  assert.ok(await page.evaluate(() => document.activeElement?.tagName === 'H1' && document.activeElement.kept));
+  // Here from now on: opened again, it is drawn at once.
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#view h1:has-text("Settings")');
+  await page.goBack();
+  await page.waitForSelector('#sg-sec-tokens');
+  // The browser makes one request of two for the same file, so the scripts are counted too.
+  assert.equal(await page.locator('script[src*="page-styleguide"]').count(), 1);
+  assert.equal(asked.length, 1);
+  assert.match(asked[0], /^\?v=[0-9a-f]{12}$/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the style guide: its file missing says so, and Try again or the network back asks again', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  let asked = 0;
+  let missing = true;
+  await page.route(PAGE_FILE, (r) => (asked++, missing ? r.abort() : r.continue()));
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+  await page.waitForLoadState('networkidle'); // connecting asks again too
+  await page.evaluate(() => (location.hash = '#/styleguide'));
+  const said = page.locator('#view [role=alert]:has-text("This page couldn’t be loaded")');
+  await said.waitFor();
+  await page.click('#theme'); // drawn again: not asked for again
+  await page.waitForTimeout(200);
+  assert.equal(asked, 1);
+  await page.click('[data-page-retry]');
+  await waitFor(() => asked === 2);
+  await said.waitFor();
+  missing = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.waitForSelector('#sg-sec-tokens');
+  assert.equal(asked, 3);
+  await page.close();
+});
+
+test('the style guide: a file of another build is not run; the page asks for a reload', async () => {
+  // Either way round: an old bundle beside a new file, or a new bundle beside an old one.
+  const { page, errors } = await openPage();
+  let old = true;
+  await page.route(PAGE_FILE, async (r) => {
+    if (!old) return r.continue();
+    const body = await (await r.fetch()).text();
+    const other = body.replace(/build: '\w+', make\(kit\) \{/, "build: '000000000000', make(kit) { window.ran = true;");
+    assert.notEqual(other, body);
+    return r.fulfill({ body: other, contentType: 'text/javascript' });
+  });
+  await page.goto(`${httpBase}#/styleguide`);
+  await page.waitForSelector('#view [role=alert]:has-text("Tiles has been updated")');
+  assert.equal(await page.evaluate(() => window.ran), undefined);
+  // The rest of the app goes on.
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#view h1:has-text("Settings")');
+  await page.goBack();
+  old = false;
+  await page.click('[data-page-reload]');
+  await page.waitForSelector('#sg-sec-tokens');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the style guide: from disk, in German, and Back to where it was scrolled with its file to load again', async () => {
+  const { page, errors } = await openPage();
+  await page.goto(`${fileBase}?lang=de#/styleguide`);
+  const heading = page.locator('#sg-sec-components');
+  await heading.waitFor();
+  assert.equal(await heading.innerText(), 'Komponenten');
+  await page.goto(`${httpBase}?lang=en#/styleguide`);
+  await heading.waitFor();
+  assert.equal(await heading.innerText(), 'Components');
+  await page.evaluate(() => scrollTo(0, 1500));
+  await page.waitForTimeout(300);
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#view h1:has-text("Settings")');
+  await page.reload();
+  await page.waitForSelector('#view h1:has-text("Settings")');
+  await page.goBack();
+  await heading.waitFor();
+  await page.waitForFunction(() => Math.abs(scrollY - 1500) < 2);
   assert.deepEqual(errors, []);
   await page.close();
 });

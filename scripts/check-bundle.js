@@ -10,17 +10,20 @@ import { build } from 'vite';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-export async function freshBundle() {
+// What a fresh build writes for these files of js/.
+export async function freshBuild(names) {
   const outDir = mkdtempSync(join(tmpdir(), 'tiles-bundle-'));
   try {
     process.env.TILES_OUT_DIR = outDir;
     await build({ root, logLevel: 'silent', configFile: join(root, 'vite.config.js') });
-    return readFileSync(join(outDir, 'tiles.bundle.js'), 'utf8');
+    return names.map((name) => readFileSync(join(outDir, name), 'utf8'));
   } finally {
     delete process.env.TILES_OUT_DIR;
     rmSync(outDir, { recursive: true, force: true });
   }
 }
+
+export const freshBundle = async () => (await freshBuild(['tiles.bundle.js']))[0];
 
 export function committedBundle() {
   return readFileSync(join(root, 'js/tiles.bundle.js'), 'utf8');
