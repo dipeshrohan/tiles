@@ -15,11 +15,24 @@ const KIND_LABELS: Record<UxSummary['counts'][number]['kind'], MessageKey> = {
   error: 'ux.kind.error',
 };
 
+// The person and API each setting was drawn for: for another it is asked again. Drawn empty and filled
+// in bindUx: a skeleton in the page's HTML is never drawn the same twice, so it was emptied as the page
+// was drawn again (#620).
+const drawnFor = new WeakMap<HTMLElement, string>();
+// Each reading of the setting takes the next number, and each change of the switch once it is sent: an
+// answer is shown on the switch only while its number is the last, so never over a later one or a click.
+const turns = new WeakMap<HTMLElement, number>();
+function nextTurn(setting: HTMLElement): number {
+  const n = (turns.get(setting) ?? 0) + 1;
+  turns.set(setting, n);
+  return n;
+}
+
 export function uxCard(ctx: Context): string {
   return `<div class="card stack gap-3 span-all" id="ux-analytics"${shownTo.has(viewer(ctx, 'ux')) ? '' : ' hidden'}>
       <h2>${esc(t('ux.title'))}</h2>
       <p class="small soft">${esc(t('ux.lead'))}</p>
-      <div data-ux-setting aria-live="polite" data-morph="if-changed">${skeleton.text(1, t('ux.loading'))}</div>
+      <div data-ux-setting aria-live="polite" data-morph="if-changed"></div>
       <div data-ux-counts aria-live="polite" data-morph="if-changed"></div>
     </div>`;
 }
@@ -50,15 +63,11 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
   const site = ctx.ontology.site;
   if (!card || !setting || !counts || !api) return;
   const siteAdmin = ctx.ontology.role === 'admin' && site !== null;
-  const orgAdmin = await api.org.me().then(
-    (o) => o.admin,
-    () => false,
-  );
-  if (!card.isConnected) return;
-  if (!orgAdmin && !siteAdmin) return card.remove();
-  shownTo.add(viewer(ctx, 'ux'));
-  card.hidden = false;
-
+  const who = viewer(ctx, 'ux');
+  if (drawnFor.get(setting) !== who) {
+    drawnFor.set(setting, who);
+    setting.innerHTML = skeleton.text(1, t('ux.loading'));
+  }
   const showCounts = async () => {
     if (!siteAdmin || !site) return;
     if (!counts.childElementCount) counts.innerHTML = skeleton.table(3, 4, t('ux.loadingCounts')); // else kept while asked again
@@ -68,27 +77,13 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
       counts.innerHTML = loadFailed(t('ux.countsName'));
     }
   };
-
-  if (!orgAdmin) {
-    // Site admins see whether it is on; their organisation's admins decide.
-    const on = site ? (await api.ux.enabled(site.id).catch(() => ({ enabled: false }))).enabled : false;
-    setting.innerHTML = `<p class="small">${esc(t(on ? 'ux.on' : 'ux.off'))} ${esc(t('ux.orgDecides'))}</p>`;
-    return showCounts();
-  }
-  let on: boolean;
-  try {
-    on = (await api.org.uxAnalytics()).enabled;
-  } catch {
-    setting.innerHTML = loadFailed(t('ux.settingName'), 3);
-    return showCounts();
-  }
-  setting.innerHTML = `<label class="row gap-2"><input type="checkbox" name="ux-enabled" data-ux-enabled ${on ? 'checked' : ''} /> ${esc(t('ux.toggle'))}</label>`;
-  const box = setting.querySelector<HTMLInputElement>('[data-ux-enabled]');
-  box?.addEventListener(
+  // On the setting, before anything is awaited: the switch is kept as the page is drawn again.
+  setting.addEventListener(
     'change',
-    () => {
+    (e) => {
+      const box = e.target as HTMLInputElement;
       const wanted = box.checked;
-      box.disabled = true;
+      box.disabled = true; // while it is sent, no answer is shown on it
       api.org
         .setUxAnalytics(wanted)
         .then(
@@ -103,9 +98,43 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
           },
           () => (box.checked = !wanted), // the client showed why
         )
-        .finally(() => (box.disabled = false));
+        .finally(() => {
+          box.disabled = false;
+          nextTurn(setting); // what was read meanwhile may be from before it
+        });
     },
     { signal: bound() },
   );
+
+  const orgAdmin = await api.org.me().then(
+    (o) => o.admin,
+    () => false,
+  );
+  if (!card.isConnected || drawnFor.get(setting) !== who) return;
+  if (!orgAdmin && !siteAdmin) return card.remove();
+  shownTo.add(who);
+  card.hidden = false;
+
+  if (!orgAdmin) {
+    // Site admins see whether it is on; their organisation's admins decide.
+    const on = site ? (await api.ux.enabled(site.id).catch(() => ({ enabled: false }))).enabled : false;
+    setting.innerHTML = `<p class="small">${esc(t(on ? 'ux.on' : 'ux.off'))} ${esc(t('ux.orgDecides'))}</p>`;
+    return showCounts();
+  }
+  // Asked again each time the page is drawn: it may have been changed in another tab. The switch there is
+  // kept (its focus too) and only follows the answer.
+  const turn = nextTurn(setting);
+  const on = await api.org.uxAnalytics().then(
+    (r) => r.enabled,
+    () => null,
+  );
+  if (drawnFor.get(setting) !== who) return;
+  const box = setting.querySelector<HTMLInputElement>('[data-ux-enabled]');
+  if (!box)
+    setting.innerHTML =
+      on === null
+        ? loadFailed(t('ux.settingName'), 3)
+        : `<label class="row gap-2"><input type="checkbox" name="ux-enabled" data-ux-enabled ${on ? 'checked' : ''} /> ${esc(t('ux.toggle'))}</label>`;
+  else if (on !== null && !box.disabled && turns.get(setting) === turn) box.checked = on;
   return showCounts();
 }
