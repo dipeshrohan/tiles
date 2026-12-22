@@ -13,9 +13,10 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Header
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from tiles_api import audit
 from tiles_api.api_agents import calling_agent
 from tiles_api.api_samples import SignalTag
-from tiles_api.store import DbConn
+from tiles_api.store import DbConn, one
 
 router = APIRouter(tags=["edge agents"])
 
@@ -69,7 +70,22 @@ def take_units(conn: Any, site_id: uuid.UUID, units: dict[str, str]) -> tuple[di
 @router.post("/agent/units", response_model=UnitsOut)
 def agent_units(body: UnitsIn, conn: DbConn, authorization: Annotated[str, Header()] = "") -> UnitsOut:
     """The units an edge agent's sources state for its tags (at most 1,000), as the sources write them. Fills
-    in the unit of a signal that has none, and never changes one; tags the site doesn't have are listed."""
+    in the unit of a signal that has none, and never changes one; tags the site doesn't have are listed. The
+    units filled in are audited under the agent's name."""
     agent = calling_agent(conn, authorization)
-    filled, unknown = take_units(conn, agent["site_id"], body.units)
+    site_id = agent["site_id"]
+    filled, unknown = take_units(conn, site_id, body.units)
+    if filled:
+        site = one(conn.execute("SELECT org_id FROM sites WHERE id = %s", [site_id]).fetchone())
+        audit.record(
+            conn,
+            org_id=site["org_id"],
+            site_id=site_id,
+            actor_id=None,
+            actor_name=agent["name"],
+            action="agent.units",
+            entity_type="edge_agent",
+            entity_id=str(agent["id"]),
+            after={"name": agent["name"], "units": filled},
+        )
     return UnitsOut(received=len(body.units), filled=len(filled), unknown=unknown)

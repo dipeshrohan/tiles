@@ -602,3 +602,52 @@ test('a node looked for as the site is switched is looked for on the new one, no
   await page.waitForSelector('.toast-item:has-text("isn’t in this ontology")', { timeout: 5000 });
   assert.equal(await hashOf(page), '#/ontology');
 });
+
+test('a question whose new conversation is being made as the site is switched goes back to the box, unsent (#610)', async (t) => {
+  const { page, here, other, switchTo } = await twoSites(t, 'chat');
+  const box = '#composer [name=q]';
+  const question = 'How hot is the oven?';
+  await page.waitForSelector('[data-conversations]');
+  const making = await holdAnswer(t, page, '/copilot/conversations', 'POST');
+  await page.fill(box, question);
+  await page.press(box, 'Enter');
+  await making.taken();
+  await switchTo('Plant 2');
+  await page.waitForSelector('[data-conversations]');
+  const asked = other.fake.requests.length;
+  making.deliver();
+  await page.waitForFunction((b) => document.querySelector(b)?.disabled === false, box, { timeout: 5000 });
+  await settled(page);
+  assert.equal(await page.inputValue(box), question);
+  assert.equal(await page.locator('.toast-item').count(), 0);
+  assert.equal(await hashOf(page), '#/chat');
+  const since = other.fake.requests.slice(asked).filter((r) => /conversations\//.test(r));
+  assert.deepEqual(since, [], 'the new site is asked for the other’s conversation');
+  assert.equal(here.fake.requests.filter((r) => /messages/.test(r)).length, 0, 'asked of the site left');
+  // Sent again, it is the new site's.
+  await page.press(box, 'Enter');
+  await page.waitForSelector('#crumbs :has-text("oven"), .msg.user:has-text("oven")', { timeout: 5000 });
+  assert.equal(other.fake.requests.filter((r) => /POST .*messages/.test(r)).length, 1);
+});
+
+test('a question waiting for a linked conversation goes back to the box, unsent, as the site is switched (#610, #617)', async (t) => {
+  const { page, here, other, go, switchTo } = await twoSites(t, 'help');
+  const box = '#composer [name=q]';
+  const talk = await here.post('/copilot/conversations', {});
+  const list = await holdAnswer(t, page, '/copilot/conversations');
+  await go(`#/chat?conversation=${talk.id}`);
+  await list.taken();
+  await page.fill(box, 'And the oil?');
+  await page.press(box, 'Enter');
+  await page.waitForSelector(`${box}:disabled, ${box}[readonly]`);
+  await switchTo('Plant 2');
+  await page.waitForSelector('[data-conversations]');
+  list.deliver();
+  await settled(page);
+  assert.equal(await page.inputValue(box), 'And the oil?');
+  assert.equal(await page.isEnabled(box), true);
+  assert.equal(await page.locator('.toast-item').count(), 0);
+  assert.equal(await hashOf(page), '#/chat');
+  for (const s of [here, other])
+    assert.equal(s.fake.requests.filter((r) => /POST .*messages/.test(r)).length, 0, 'asked');
+});
