@@ -2,7 +2,9 @@
 // (a customer's Entra ID tenant, say) and the SCIM tokens its provisioning client uses. Shown in
 // API mode; the card hides itself for anyone who isn't an organisation admin.
 
-import { esc, field, onAll, onSubmit } from '../lib/dom.ts';
+import { bound, esc, field, need, onSubmit } from '../lib/dom.ts';
+import { afterRender } from '../lib/forms.ts';
+import { morph } from '../lib/morph.ts';
 import type { IdentityProvider, ScimToken } from '../lib/api.ts';
 import { groupRolesText, providerFromForm, scimBaseUrl } from '../lib/org-sign-in.ts';
 import type { Context } from './types.ts';
@@ -27,11 +29,13 @@ let revealed: { name: string; token: string; apiUrl: string; user: string } | nu
 export const shownTo = new Set<string>();
 export const viewer = (ctx: Context, card = 'org'): string => `${card}|${ctx.api?.baseUrl}|${ctx.state.user.email}`;
 
+// Its parts are filled once drawn (bindOrgSignIn), a skeleton at first: drawn into the page's HTML, a
+// skeleton is never the same twice (it counts down to showing), so each redraw emptied the form (#606).
 export function orgSignInCard(ctx: Context): string {
   return `<div class="card stack gap-3 span-all" id="org-sign-in"${shownTo.has(viewer(ctx)) ? '' : ' hidden'}>
       <h2>${esc(t('orgSignIn.title'))}</h2>
       <p class="small soft">${tHtml('orgSignIn.lead', { guide: GUIDE })}</p>
-      <div data-org-provider aria-live="polite" data-morph="if-changed">${skeleton.text(2)}</div>
+      <div data-org-provider aria-live="polite" data-morph="if-changed"></div>
       <h3>${esc(t('orgSignIn.scim.title'))}</h3>
       <div data-scim aria-live="polite" data-morph="if-changed"></div>
     </div>`;
@@ -89,40 +93,69 @@ function scimHtml(ctx: Context, tokens: ScimToken[]): string {
     </form>`;
 }
 
+// The person and API the card's parts were filled for: for another, they start afresh.
+let filledFor = '';
+
+// Fills a part in place: what is being typed in its form stays, and the API's errors on it (#606).
+function fill(box: Element, html: string): void {
+  morph(box, html);
+  afterRender();
+}
+
+// A part that couldn't be read says so; its form, with what is being typed, stays below.
+function failed(box: Element, html: string): void {
+  for (const el of [...box.children]) if (!el.matches('form')) el.remove();
+  box.insertAdjacentHTML('afterbegin', html);
+}
+
 async function fillScim(root: HTMLElement, ctx: Context): Promise<void> {
   const box = root.querySelector('[data-scim]');
   const api = ctx.api;
   if (!box || !api) return;
+  const who = viewer(ctx);
   let tokens: ScimToken[];
   try {
     tokens = await api.org.scimTokens();
   } catch {
-    box.innerHTML = loadFailed(t('orgSignIn.scim.loadName'), 4);
+    if (filledFor === who) failed(box, loadFailed(t('orgSignIn.scim.loadName'), 4));
     return;
   }
-  box.innerHTML = scimHtml(ctx, tokens);
-  onAll(box, '[data-scim-token-done]', 'click', () => {
-    revealed = null;
-    void fillScim(root, ctx);
-  });
-  onAll(box, '[data-revoke-scim]', 'click', async (el) => {
-    const name = el.dataset.scimName ?? '';
-    const yes = await confirmDialog({
-      title: t('orgSignIn.scim.revokeTitle', { name }),
-      body: t('orgSignIn.scim.revokeBody'),
-      confirm: t('orgSignIn.scim.revoke'),
-      tone: 'danger',
-    });
-    if (!yes) return;
-    api.org.revokeScimToken(el.dataset.revokeScim ?? '').then(
-      () => {
-        ctx.toast(t('orgSignIn.scim.revoked', { name }));
-        return fillScim(root, ctx);
-      },
-      () => undefined, // the client already showed why
-    );
-  });
-  onSubmit(box, '#scim-token-form', (form) => {
+  if (filledFor !== who) return;
+  fill(box, scimHtml(ctx, tokens));
+  wireForms(root, ctx);
+}
+
+async function fillProvider(root: HTMLElement, ctx: Context): Promise<void> {
+  const card = root.querySelector<HTMLElement>('#org-sign-in');
+  const box = root.querySelector('[data-org-provider]');
+  const api = ctx.api;
+  if (!card || !box || !api) return;
+  const who = viewer(ctx);
+  let provider: IdentityProvider | null;
+  try {
+    // Only organisation admins see the card: shown as soon as that is known, its form to follow.
+    if (!(await api.org.me()).admin) return card.remove();
+    shownTo.add(who);
+    card.hidden = false;
+    provider = await api.org.identityProvider();
+  } catch {
+    if (filledFor !== who) return;
+    shownTo.add(who);
+    card.hidden = false;
+    failed(box, `<p class="small soft">${esc(t('orgSignIn.loadFailed'))}</p>`);
+    return;
+  }
+  if (filledFor !== who) return;
+  const viaProvider = !!provider && ctx.auth.signedIn && ctx.auth.signInOrg !== '';
+  fill(box, providerForm(provider, viaProvider));
+  wireForms(root, ctx);
+  await fillScim(root, ctx);
+}
+
+function wireForms(root: HTMLElement, ctx: Context): void {
+  const api = ctx.api;
+  if (!api) return;
+  onSubmit(root, '#scim-token-form', (form) => {
     const name = field(form, 'name').trim();
     return api.org.createScimToken(name).then(
       ({ token }) => {
@@ -132,31 +165,7 @@ async function fillScim(root: HTMLElement, ctx: Context): Promise<void> {
       () => undefined,
     );
   });
-}
-
-export async function bindOrgSignIn(root: HTMLElement, ctx: Context): Promise<void> {
-  const card = root.querySelector<HTMLElement>('#org-sign-in');
-  const box = root.querySelector('[data-org-provider]');
-  const api = ctx.api;
-  if (!card || !box || !api) return;
-  let provider: IdentityProvider | null;
-  try {
-    // Only organisation admins see the card: shown as soon as that is known, its form to follow.
-    if (!(await api.org.me()).admin) return card.remove();
-    shownTo.add(viewer(ctx));
-    card.hidden = false;
-    provider = await api.org.identityProvider();
-  } catch {
-    shownTo.add(viewer(ctx));
-    card.hidden = false;
-    box.innerHTML = `<p class="small soft">${esc(t('orgSignIn.loadFailed'))}</p>`;
-    return;
-  }
-  shownTo.add(viewer(ctx));
-  card.hidden = false;
-  const viaProvider = !!provider && ctx.auth.signedIn && ctx.auth.signInOrg !== '';
-  box.innerHTML = providerForm(provider, viaProvider);
-  onSubmit(box, '#org-provider-form', (form) => {
+  onSubmit(root, '#org-provider-form', (form) => {
     const { provider: body, errors } = providerFromForm({
       issuer: field(form, 'issuer'),
       clientId: field(form, 'clientId'),
@@ -170,12 +179,56 @@ export async function bindOrgSignIn(root: HTMLElement, ctx: Context): Promise<vo
     return api.org.setIdentityProvider(body).then(
       () => {
         ctx.toast(t('orgSignIn.saved'));
-        return bindOrgSignIn(root, ctx);
+        return fillProvider(root, ctx);
       },
       () => undefined,
     );
   });
-  onAll(box, '[data-org-provider-remove]', 'click', async () => {
+}
+
+// The page drawn again keeps the card's parts as they are (`data-morph`), so they are wired at once,
+// not only when the API has answered again (#617).
+export function bindOrgSignIn(root: HTMLElement, ctx: Context): void {
+  const card = root.querySelector<HTMLElement>('#org-sign-in');
+  const api = ctx.api;
+  if (!card || !api) return;
+  const box = need(card, '[data-org-provider]');
+  if (filledFor !== viewer(ctx) || !box.firstChild) {
+    box.innerHTML = skeleton.text(2);
+    need(card, '[data-scim]').innerHTML = '';
+    filledFor = viewer(ctx);
+  }
+  wireForms(root, ctx);
+  card.addEventListener(
+    'click',
+    (e) => {
+      const button = e.target instanceof Element ? e.target.closest<HTMLElement>('button') : null;
+      if (button?.matches('[data-scim-token-done]')) {
+        revealed = null;
+        void fillScim(root, ctx);
+      } else if (button?.matches('[data-revoke-scim]')) void revoke(button);
+      else if (button?.matches('[data-org-provider-remove]')) void remove();
+    },
+    { signal: bound() },
+  );
+  const revoke = async (el: HTMLElement): Promise<void> => {
+    const { scimName: name = '', revokeScim: id = '' } = el.dataset;
+    const yes = await confirmDialog({
+      title: t('orgSignIn.scim.revokeTitle', { name }),
+      body: t('orgSignIn.scim.revokeBody'),
+      confirm: t('orgSignIn.scim.revoke'),
+      tone: 'danger',
+    });
+    if (!yes) return;
+    api.org.revokeScimToken(id).then(
+      () => {
+        ctx.toast(t('orgSignIn.scim.revoked', { name }));
+        return fillScim(root, ctx);
+      },
+      () => undefined, // the client already showed why
+    );
+  };
+  const remove = async (): Promise<void> => {
     const yes = await confirmDialog({
       title: t('orgSignIn.removeTitle'),
       body: t('orgSignIn.removeBody'),
@@ -186,10 +239,10 @@ export async function bindOrgSignIn(root: HTMLElement, ctx: Context): Promise<vo
     api.org.removeIdentityProvider().then(
       () => {
         ctx.toast(t('orgSignIn.removed'));
-        return bindOrgSignIn(root, ctx);
+        return fillProvider(root, ctx);
       },
       () => undefined,
     );
-  });
-  await fillScim(root, ctx);
+  };
+  void fillProvider(root, ctx);
 }

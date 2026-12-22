@@ -57,6 +57,7 @@ import { keyAttr, typing } from '../lib/shortcuts.ts';
 import { currentLocale, t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { formatLocale } from '../lib/format.ts';
 import { nodeHref, oneOf } from '../lib/url-state.ts';
+import { lookAgain, type LinkedNode } from './linked-node.ts';
 
 const TABS = ['canvas', 'history', 'health'] as const;
 interface OntologyUi {
@@ -1255,7 +1256,8 @@ let pressedNode: string | null = null; // the node a click began on: a double cl
 // brought into view once the graph it is in has loaded; the address keeps it until then. One the graph
 // lacks may have been committed since it was read: only a reading asked for after the link was followed
 // can say it is gone (`read`), and one that failed says nothing, so the address keeps it (`failed`).
-let linkedNode: { id: string; asked: 'not' | 'waiting' | 'read' | 'failed' } | null = null;
+let linkedNode: LinkedNode | null = null;
+const findLinked = (ctx: Context, linked: LinkedNode): Promise<void> => lookAgain(ctx, linked, () => linkedNode);
 // Whether the person has gone on to something else on the page while a linked node was looked for.
 const movedOn = (ui: OntologyUi): boolean =>
   linkedNode !== null && linkedNode.asked !== 'not' && (ui.tab !== 'canvas' || selectedAny(ui));
@@ -1269,16 +1271,6 @@ onNavigate((hash) => {
   if (routeOf(hash) !== 'ontology') linkedNode = null; // left before it loaded: not for a later visit
 });
 onPageItself('ontology', (itself) => (unselect = itself));
-
-// Reads the ontology again for a linked node it lacks.
-async function findLinked(ctx: Context, linked: NonNullable<typeof linkedNode>): Promise<void> {
-  const site = ctx.ontology.site?.id;
-  linked.asked = 'waiting';
-  const read = await ctx.ontology.reload();
-  // Another site opened meanwhile: looked for there instead.
-  linked.asked = ctx.ontology.site?.id !== site ? 'not' : read ? 'read' : 'failed';
-  if (linkedNode === linked) ctx.rerender();
-}
 
 // The node the page is on: the one inspected on the canvas (several selected are no one place).
 function shownNode(ctx: Context): string | null {

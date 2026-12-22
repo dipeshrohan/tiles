@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { holdAnswer, inTime, settled } from './held.js';
 import { largePlantOps } from '../test/fixtures/large-plant.js';
 import { generateCutterBatches } from '../js/lib/data.ts';
 
@@ -2107,36 +2108,6 @@ test('a conversation or batch table followed by its link on the page: gone, made
   );
 });
 
-// Waits for what must happen, saying what didn't rather than waiting for ever.
-async function inTime(promise, otherwise) {
-  let timer;
-  const late = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error(otherwise)), 5000)));
-  await Promise.race([promise, late]).finally(() => clearTimeout(timer));
-}
-// The next answer from an address, as it is now, but delivered later. Held in the browser, which would
-// otherwise queue a second read of the same address behind it.
-async function holdAnswer(t, page, ending, method = 'GET') {
-  let deliver;
-  let took = null;
-  const wait = new Promise((r) => (deliver = r));
-  const answered = new Promise((r) => (took = r));
-  t.after(() => deliver()); // a test that fails doesn't leave it held
-  await page.route(
-    (url) => url.pathname.endsWith(ending),
-    async (route) => {
-      if (!took || route.request().method() !== method) return route.fallback();
-      const arrived = took;
-      took = null;
-      const response = await route.fetch();
-      arrived();
-      await wait;
-      await route.fulfill({ response }).catch(() => undefined); // the page may be closed by now
-    },
-  );
-  return { taken: () => inTime(answered, `${ending} was not asked for`), deliver };
-}
-const settled = (page) => page.waitForTimeout(300); // time for what must not happen
-
 test('the copilot and the correlation finder read a linked record once, and look up each link afresh (U1.06)', async (t) => {
   const fake = createFakeApi({ copilot: true });
   const apiUrl = await fake.listen();
@@ -2804,9 +2775,13 @@ test('errors say what happened and the way out: no access, a conflict, not found
   );
   // 404: a way back.
   fake.failNext('GET', new RegExp(`/warnings/${out}$`), 404, 'No such warning');
+  // The page then reads the warning again: before going offline below, that has to have come.
+  const readAgain = a.page.waitForResponse((r) => r.url().endsWith(`/warnings/${out}`) && r.ok());
   await a.page.click('[data-refresh-warnings]');
   await toast('Not found').waitFor();
   assert.equal(await toast('Not found').locator('[data-toast-action]').innerText(), 'Go back');
+  await readAgain;
+  await a.page.waitForSelector('[data-act=acknowledge]');
 
   // Offline: a banner says so, and a change isn't sent but says why.
   await a.page.context().setOffline(true);
@@ -4047,10 +4022,6 @@ test('forms show errors on their fields: missing, in the wrong form, and refused
   );
 });
 
-// Forms their page draws once their data has come: a page drawn again whole starts them afresh,
-// sent or not, so what was typed isn't checked for there.
-const DRAWN_LATER = ['#signal-form', '#org-provider-form', '#scim-token-form'];
-
 // The next `method` `path` is refused about one field, as the API's own checks refuse it (errors.py:
 // a code, and the field by the API's name): said under the control named `name`, and in the summary,
 // with no toast. The form, filled in already, is sent by its button, and keeps what was typed when the
@@ -4069,7 +4040,7 @@ async function refusedOn(page, fake, form, method, path, field, name, status = 4
   await page.locator(`${form} button[type=submit]`).last().click();
   const control = `${form} [name="${name}"][aria-invalid=true]`;
   await page.waitForSelector(control);
-  for (const drawnAgain of DRAWN_LATER.includes(form) ? [false] : [false, true]) {
+  for (const drawnAgain of [false, true]) {
     if (drawnAgain) await refresh(page);
     // Read in one go: the page drawn again gives its errors new ids.
     const said = await page
@@ -9165,6 +9136,7 @@ test('split view: a record beside its list, j and k move through it and the addr
     assert.match(await page.evaluate(() => location.hash), p.at, `${p.id}: the address names the record`);
     addresses[p.id] = await page.evaluate(() => location.hash);
     assert.ok(await page.locator('.split-list').isVisible());
+    await page.waitForSelector(p.record); // an insight is read first
     assert.ok(await page.locator(p.record).isVisible());
     assert.equal(await page.locator('.split-back').isVisible(), false);
     // The focus moves with it, on the row (or its link), once the page has drawn it (the next frame).

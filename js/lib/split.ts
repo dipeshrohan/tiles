@@ -2,10 +2,11 @@
 // one at a time on a narrow one (the record, with a way back to the list); j and k move through the
 // list (keyboard shortcuts, U4.03: not while typing, and not when turned off). Used by Warnings, Change reviews, Insights and Documents.
 
-import { bound, esc, scrollBehavior } from './dom.ts';
+import { bound, esc, routeOf, scrollBehavior } from './dom.ts';
 import { icon } from './icons.ts';
 import { forShortcut } from './shortcuts.ts';
 import { t } from './i18n.ts';
+import { showHash } from './url-state.ts';
 
 export interface SplitOptions {
   open: boolean; // a record is open (on a narrow screen it takes the list's place)
@@ -25,6 +26,11 @@ export function split(listHtml: string, recordHtml: string, o: SplitOptions): st
 export function recordFromHash(page: string, hash: string): number | null {
   const m = new RegExp(`^#/${page}/(\\d+)(?:[?/]|$)`, 'i').exec(hash);
   return m ? Number(m[1]) : null;
+}
+
+// Another site is opening: its records have numbers of their own, so the page goes back to its list.
+export function closeRecord(page: string): void {
+  if (routeOf(location.hash) === page && location.hash.split('/').length > 2) showHash(`#/${page}`);
 }
 
 // What of a row takes a click and the focus: the row, when it is a link or a button, or its first link.

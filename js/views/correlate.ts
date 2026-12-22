@@ -412,6 +412,7 @@ const view: View = {
       return { dataset: ctx.api ? uiState(ctx).selected : null };
     },
   },
+  leaveSite: (ctx) => select(ctx, null),
   crumbs(ctx) {
     const { selected } = uiState(ctx);
     if (!selected || !ctx.api) return [];

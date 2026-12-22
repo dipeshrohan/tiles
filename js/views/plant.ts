@@ -29,6 +29,8 @@ import {
   warningsAsOf,
   warningsUnread,
 } from './floor-data.ts';
+import { lookAgain, type LinkedNode } from './linked-node.ts';
+import { closeRecord } from '../lib/split.ts';
 import type { Context, Crumb, View } from './types.ts';
 import {
   button,
@@ -61,6 +63,13 @@ interface Ui {
 }
 
 const uiState = (ctx: Context) => ctx.ui<Ui>('plant', { query: '' });
+
+// The place a link names that the graph lacks, being looked for again.
+let looked: LinkedNode | null = null;
+onNavigate(() => (looked = null));
+onRetry(() => {
+  if (looked?.asked === 'failed') looked = null;
+});
 
 let searching = false; // the search box has the focus
 let typing: ReturnType<typeof setTimeout> | undefined;
@@ -357,6 +366,7 @@ const view: View = {
     return t('plant.title');
   },
   icon: 'factory',
+  leaveSite: () => closeRecord('plant'),
   crumbs: () => shownTrail,
   render(ctx) {
     const ui = uiState(ctx);
@@ -396,12 +406,27 @@ const view: View = {
           ? notice(t('floor.links'), t('floor.linksBody'))
           : '';
     const results = `${searchResults(graph, ui.query)}${failed}`;
+    if (asked && !node) {
+      const found = ctx.ontology.status === 'local' ? 'read' : looked?.id === asked ? looked.asked : 'not';
+      return `${head}${results}${
+        found === 'read'
+          ? `<div class="card" role="alert"><p>${tHtml('plant.gone', { link: `<a href="#/plant">${esc(t('plant.startFromTop'))}</a>` })}</p></div>`
+          : found === 'failed'
+            ? card(
+                errorState({
+                  title: t('plant.placeFailed'),
+                  body: t('errors.notRead'),
+                  retry: 'place-retry',
+                  level: 2,
+                }),
+              )
+            : card(skeleton.card(t('plant.loading')))
+      }`;
+    }
     if (!tops.length)
       return `${head}${results}<div class="card"><p>${tHtml('plant.noPlaces', { link: `<a href="#/ontology">${esc(t('plant.ontology'))}</a>` })}</p></div>`;
     const items = floorItems(ctx, graph);
     const now = Date.now();
-    if (asked && !node)
-      return `${head}${results}<div class="card" role="alert"><p>${tHtml('plant.gone', { link: `<a href="#/plant">${esc(t('plant.startFromTop'))}</a>` })}</p></div>`;
     if (!node) {
       const cards = tops.map((top) => placeCard(ctx, graph, graph.nodes[top] as OntologyNode, items)).join('');
       // Open warnings no machine is found for belong to no place: listed at the top, on their own.
@@ -415,6 +440,15 @@ const view: View = {
   bind(root, ctx) {
     const ui = uiState(ctx);
     ensureFloor(ctx);
+    const asked = placeFromHash(location.hash);
+    if (asked && ctx.ontology.status === 'ready' && !ctx.graph.nodes[asked]) {
+      if (looked?.id !== asked) looked = { id: asked, asked: 'not' };
+      if (looked.asked === 'not') void lookAgain(ctx, looked, () => looked);
+    }
+    onAll(root, '[data-place-retry]', 'click', () => {
+      looked = null;
+      ctx.rerender();
+    });
     onShown(() => isOffline() || refreshFloor(ctx));
     const form = root.querySelector<HTMLFormElement>('[data-plant-search]');
     const input = form?.querySelector<HTMLInputElement>('input');
