@@ -156,6 +156,21 @@ test('the numbers of a work order export are its orders, not a number format', (
   }
 });
 
+test('an import that filled in units lists them by tag', () => {
+  const units = { 'oven.temp': '°C', unit: 'mm' }; // a tag is a name, not one of Tiles' own fields
+  const entry = e('import.units', null, { name: 'line-2.csv', units });
+  assert.equal(describeAudit(entry), 'Took the units of 2 signals from the imported file line-2.csv');
+  assert.equal(
+    describeAudit(e('import.units', null, { units: { a: 'K' } })),
+    'Took the units of 1 signal from an imported file',
+  );
+  const listed = auditDetail(entry).changes.map((c) => [c.field, c.after]);
+  assert.deepEqual(listed.slice(1), [
+    ['units › oven.temp', '°C'],
+    ['units › unit', 'mm'],
+  ]);
+});
+
 test('codes read as the words their page uses', () => {
   const said = (action, before, after) =>
     Object.fromEntries(auditDetail(e(action, before, after)).changes.map((c) => [c.field, c.after]));

@@ -159,7 +159,7 @@ interface Leaf {
 }
 
 const OPS = new Set(['ops', 'inverses', 'names']);
-const TYPED = new Set(['params', 'inputs', 'outputs', 'state', 'proposal']); // what is in them has its own names
+const TYPED = new Set(['params', 'inputs', 'outputs', 'state', 'proposal', 'units']); // what is in them has its own names
 
 // An entry's side as single values: {config: {k: 6}} is "config › k". Ops are described on their own.
 function leaves(
@@ -326,6 +326,7 @@ export function describeAudit(e: AuditEntry): string {
       reverted: text(before.reverted),
       from: role(before.role),
       to: role(after.role),
+      units: isFields(after.units) ? Object.keys(after.units).length : 0,
       stored: num('stored'),
       received: num('received'),
     }) ?? `${e.action} ${e.entity_type} ${e.entity_id}`

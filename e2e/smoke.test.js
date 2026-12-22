@@ -2902,7 +2902,7 @@ test('Documents: an engineer uploads an SOP, searches it, and opens the page a m
   await page.goto(`${home}#/documents`);
   await page.waitForSelector('[data-doc-list]:has-text("No documents yet")');
   const sop =
-    'SOP 14: die-casting start-up\fCheck the hydraulic pressure: 140 to 160 bar.\fReplace the plunger tip after 20000 shots.';
+    'SOP 14: die-casting start-up\fCheck the hydraulic pressure: 140 to 160 bar.\fReplace the plunger tip after 20000 shots. Torque: 45 Nm.';
   await page.setInputFiles('#doc-upload [name=file]', {
     name: 'SOP_14 start-up.txt',
     mimeType: 'text/plain',
@@ -2922,6 +2922,13 @@ test('Documents: an engineer uploads an SOP, searches it, and opens the page a m
   const popup = page.waitForEvent('popup');
   await page.click('[data-matches] [data-open]');
   await popup;
+  assert.equal(await page.locator('[data-by-meaning]').count(), 0);
+  // One found by its meaning says so, and marks nothing.
+  await page.fill('#doc-search [name=q]', 'tighten');
+  await page.click('#doc-search button[type=submit]');
+  await page.waitForSelector('[data-matches] [data-by-meaning]:has-text("Similar in meaning")');
+  assert.match(await page.locator('[data-matches]').innerText(), /Open page 3[\s\S]*Torque: 45 Nm/);
+  assert.equal(await page.locator('[data-matches] mark').count(), 0);
   await page.fill('#doc-search [name=q]', 'spindle');
   await page.click('#doc-search button[type=submit]');
   await page.waitForSelector('[data-no-matches]');
@@ -3520,6 +3527,109 @@ test('a historian export with one row per reading maps each row by its tag', asy
     'tt-101|2026-10-01T08:00:00.000000Z',
   ]);
   assert.deepEqual(errors, []);
+});
+
+test("an import takes the file's units, and never changes one a person set", async (t) => {
+  const fake = createFakeApi();
+  fake.addSignal('press.speed', { unit: 'mm/s' });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  const upload = (name, csv) =>
+    page.setInputFiles('[data-import-file]', { name, mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await upload('units.csv', 'time,Temp [°C],press.speed (m/s),Load\n2026-10-01T08:00:00Z,21.5,3,40\n');
+  await page.waitForSelector('#import-mapping');
+  // The names stay as they were; the units are filled in, to correct or to add.
+  assert.equal(await page.inputValue('[name=tag-1]'), 'temp-c');
+  assert.equal(await page.inputValue('[name=unit-1]'), '°C');
+  assert.equal(await page.inputValue('[name=unit-3]'), '');
+  await page.fill('[name=tag-2]', 'press.speed');
+  await page.locator('[name=tag-2]').dispatchEvent('change');
+  await page.fill('[name=unit-3]', '%');
+  await page.locator('[name=unit-3]').dispatchEvent('change');
+  await page.waitForSelector('.badge:has-text("load · %")');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 3 new readings stored")');
+  const units = () => Object.fromEntries(fake.signals.map((s) => [s.tag, [s.unit, s.source_unit]]));
+  const taken = { load: ['%', '%'], 'press.speed': ['mm/s', 'm/s'], 'temp-c': ['°C', '°C'] };
+  assert.deepEqual(units(), taken);
+
+  // One row per reading: the unit column is found, can be turned off, and a tag with two units gets none.
+  await upload(
+    'long.csv',
+    'tag,time,value,unit\nTT-1,2026-10-01T08:00:00Z,1,bar\nPT-1,2026-10-01T08:00:00Z,1,bar\nPT-1,2026-10-01T08:01:00Z,1,psi\n',
+  );
+  await page.waitForSelector('[name=unitColumn]');
+  assert.equal(await page.inputValue('[name=unitColumn]'), '3');
+  await page.waitForSelector('text=1 signal has more than one unit in the file, so no unit is taken: pt-1');
+  await page.selectOption('[name=unitColumn]', '');
+  await page.waitForSelector('text=1 signal has more than one unit', { state: 'detached' });
+  await page.selectOption('[name=unitColumn]', '3');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 3 new readings stored")');
+  assert.deepEqual(units(), { ...taken, 'pt-1': [null, null], 'tt-1': ['bar', 'bar'] });
+
+  // The Signals page says where the two differ.
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/signals`);
+  await page.locator('tr:has-text("press.speed") [data-edit]').first().click();
+  await page.waitForSelector('#signal-form :text("Its source says m/s")');
+  assert.deepEqual(errors, []);
+});
+
+test("on a phone the import mapping's signal names can be read and edited", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  const csv = 'time,Presse 1 Temperatur [°C],Druck (bar)\n2026-10-01T08:00:00Z,21.5,3\n';
+  for (const lang of ['en', 'de'])
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}&lang=${lang}#/import`);
+      await page.setInputFiles('[data-import-file]', {
+        name: 'x.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(csv),
+      });
+      const where = `${lang}, ${width} px`;
+      for (const [name, least] of [
+        ['tag-1', 200],
+        ['tag-2', 200],
+        ['unit-1', 80],
+      ]) {
+        const field = page.locator(`[name=${name}]`);
+        const box = await field.boundingBox();
+        assert.ok(box.width >= least, `${name} is ${box.width} px wide (${where})`);
+        // Typed in, the whole field is on the screen, not only as wide as asked.
+        await field.focus();
+        await field.scrollIntoViewIfNeeded();
+        const at = await field.boundingBox();
+        assert.ok(at.x >= 0 && at.x + at.width <= width, `${name} is cut off (${where})`);
+      }
+      const page_ = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(page_ <= 0, `the page scrolls ${page_} px sideways (${where})`);
+    }
+  assert.deepEqual(errors, []);
+});
+
+test("an import whose units can't be stored keeps its readings and says so", async (t) => {
+  const fake = createFakeApi({ failImportUnits: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  const csv = 'time,temp [°C]\n2026-10-01T08:00:00Z,21.5\n';
+  await page.setInputFiles('[data-import-file]', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 1 new reading stored")');
+  assert.match(
+    await page.locator('[data-import-progress]').innerText(),
+    /The file's units weren't stored: Tiles is busy/,
+  );
 });
 
 test('an import that cannot be marked finished says so, rather than done', async (t) => {

@@ -22,6 +22,7 @@ SOP = (
     "It must be between 140 and 160 bar. Below 140 bar, call maintenance.",
     "Plunger tip: lubricate every 500 shots and replace the plunger tip after 20000 shots.\n"
     "Record each replacement in the maintenance log.",
+    "Cooling manifold: torque the flange screws crosswise to 45 Nm, then mark them with paint.",
 )
 
 

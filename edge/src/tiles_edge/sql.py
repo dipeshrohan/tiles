@@ -305,6 +305,8 @@ class SqlConnector:
         wanted = [q.watermark, q.time, *q.columns]
         if q.signal_column and q.value_column:
             wanted += [q.signal_column, q.value_column]
+        if q.unit_column:
+            wanted.append(q.unit_column)
         missing = [c for c in wanted if c.casefold() not in index]
         if missing:
             raise ConnectorError(
@@ -379,6 +381,7 @@ class SqlConnector:
         self, q: SqlQuery, col: dict[str, int], rows: list[Sequence[Any]]
     ) -> tuple[list[Sample], int, int, str]:
         samples: list[Sample] = []
+        units: dict[str, Any] = {}  # by signal: the latest the rows state
         unreadable = unmapped = 0
         problem = ""
         for row in rows:
@@ -397,6 +400,8 @@ class SqlConnector:
                 if pairs[0][0] is None:
                     unmapped += 1
                     continue
+                if q.unit_column and row[col[q.unit_column]] is not None:
+                    units[pairs[0][0]] = row[col[q.unit_column]]
             else:
                 pairs = [(signal, row[col[column]]) for column, signal in q.columns.items()]
             for signal, raw in pairs:
@@ -408,6 +413,8 @@ class SqlConnector:
                     continue
                 if value is not None and signal is not None:
                     samples.append(Sample(signal, at, value, "good"))
+        for signal, unit in units.items():
+            self.sink.unit(signal, unit)
         return samples, unreadable, unmapped, problem
 
     def _run(self) -> None:

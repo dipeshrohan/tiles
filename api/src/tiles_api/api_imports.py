@@ -2,7 +2,7 @@
 
 The browser reads the file and maps its columns to signals (js/lib/importer.ts),
 then calls these endpoints: start an import, send its readings in batches of up
-to 10,000, and finish it. Batches go through the same storing step as edge
+to 10,000, the units the file states (T2.11), and finish it. Batches go through the same storing step as edge
 agents' readings, so a reading already stored (same signal and time) is skipped,
 and importing the same file twice stores nothing new. New tags join the site's
 signals with the import as their source. Starting and finishing are audited;
@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from tiles_api.api_ontology import Ctx, Editor
 from tiles_api.api_samples import SamplesIn, SamplesOut, store_samples
+from tiles_api.api_units import UnitsIn, UnitsOut, take_units
 from tiles_api.errors import Problem
 from tiles_api.store import one
 
@@ -45,6 +46,18 @@ IMPORT_SQL = """
 SELECT i.id, i.name, u.name AS created_by, i.created_at, i.received, i.stored, i.finished_at
 FROM imports i LEFT JOIN users u ON u.id = i.created_by
 """
+
+
+def _lock_open(ctx: Any, import_id: uuid.UUID) -> None:
+    """Locks an import's row until this request is done, so finishing waits for it (and what arrives after
+    the finish is refused): the counts the finish records are final. 404 and 409 when it can't take more."""
+    row = ctx.conn.execute(
+        "SELECT finished_at FROM imports WHERE id = %s AND site_id = %s FOR UPDATE", [import_id, ctx.site_id]
+    ).fetchone()
+    if row is None:
+        raise Problem(status.HTTP_404_NOT_FOUND, "import.not_found", "No such import on this site")
+    if row["finished_at"] is not None:
+        raise Problem(status.HTTP_409_CONFLICT, "import.finished_start_new", "This import is finished; start a new one")
 
 
 def _get(ctx: Any, import_id: uuid.UUID) -> Import:
@@ -78,15 +91,7 @@ def start_import(ctx: Editor, body: ImportIn) -> Import:
 def import_samples(ctx: Editor, import_id: uuid.UUID, body: SamplesIn) -> SamplesOut:
     """One batch of an import's readings (at most 10,000). All or nothing: one invalid reading
     and the batch is refused (422), naming it."""
-    # Locks the import's row until this batch is stored, so finishing waits for it (and a batch
-    # that arrives after the finish is refused): the counts the finish records are final.
-    row = ctx.conn.execute(
-        "SELECT finished_at FROM imports WHERE id = %s AND site_id = %s FOR UPDATE", [import_id, ctx.site_id]
-    ).fetchone()
-    if row is None:
-        raise Problem(status.HTTP_404_NOT_FOUND, "import.not_found", "No such import on this site")
-    if row["finished_at"] is not None:
-        raise Problem(status.HTTP_409_CONFLICT, "import.finished_start_new", "This import is finished; start a new one")
+    _lock_open(ctx, import_id)
     imp = _get(ctx, import_id)
     stored = store_samples(ctx.conn, ctx.site_id, f"import:{imp.name}", body.samples)
     ctx.conn.execute(
@@ -94,6 +99,18 @@ def import_samples(ctx: Editor, import_id: uuid.UUID, body: SamplesIn) -> Sample
         [len(body.samples), stored, import_id],
     )
     return SamplesOut(received=len(body.samples), stored=stored)
+
+
+@router.post("/sites/{site_id}/imports/{import_id}/units", response_model=UnitsOut)
+def import_units(ctx: Editor, import_id: uuid.UUID, body: UnitsIn) -> UnitsOut:
+    """The units an import's file states for its tags (at most 1,000), sent after their readings. Fills in
+    the unit of a signal that has none, and never changes one; tags the site doesn't have are listed."""
+    _lock_open(ctx, import_id)
+    name = _get(ctx, import_id).name
+    filled, unknown = take_units(ctx.conn, ctx.site_id, body.units)
+    if filled:
+        ctx.audit("import.units", "import", str(import_id), after={"name": name, "units": filled})
+    return UnitsOut(received=len(body.units), filled=len(filled), unknown=unknown)
 
 
 @router.post("/sites/{site_id}/imports/{import_id}/finish", response_model=Import)

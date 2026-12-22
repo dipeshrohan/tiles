@@ -97,8 +97,19 @@ Each process has its own pools, so an upgrade to this chart doubles the API's da
 
 | Load | API | Database |
 |---|---|---|
-| Up to 10,000 readings/s and 50 people (one site's plant) | 2 pods × 2 workers, 0.5 to 1 CPU and up to 1.5 GB each | 4 CPUs, 16 GB, SSD storage (see storage below) |
+| Up to 10,000 readings/s and 50 people (one site's plant) | 2 pods × 2 workers, 0.5 to 1 CPU and up to 2.5 GB each (see memory below) | 4 CPUs, 16 GB, SSD storage (see storage below) |
 | More | Add API pods; each opens up to `workers × (TILES_DB_POOL_MAX + TILES_DB_SIDE_POOL_MAX)` connections | Keep `max_connections` above the total of all pods, plus the jobs. Readings are compressed after 7 days (migration 0004) |
+
+**Memory** of an API pod with 2 workers, measured on 2026-12-21 (the image, a 2,560 MiB limit, a 4-core machine shared with the database and the load generator). From Tiles 1.1 each worker loads the document-search model the first time it searches or embeds:
+
+| Doing | MiB |
+|---|---|
+| Nothing yet | 290 |
+| 8 document searches at once | 1,130 to 1,240 |
+| The same, while embedding 8 uploads (4,464 passages) | 1,560 to 1,970, 2,033 at the most |
+| The same, with 10,000 readings/s and 50 people as well | 1,540 to 2,000, 2,094 at the most |
+
+The highest seen in any run was 2,142 MiB, and nothing was killed. The chart asks for 1,536 MiB and allows 2,560.
 
 **Storage** at the full rate, measured on the test's readings:
 

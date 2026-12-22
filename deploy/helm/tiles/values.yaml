@@ -100,8 +100,11 @@ api:
   workers: 2
   dbPoolMax: 10
   resources:
-    requests: { cpu: 500m, memory: 512Mi }
-    limits: { memory: 1536Mi }
+    # Each worker loads the document-search model (T4.08) once it searches or embeds. Measured with 2
+    # workers: 0.3 GiB idle, 1.2 searching, 1.5 to 2.0 embedding uploads as well, 2.1 at the most
+    # (docs/load-test.md). With more workers, add about 1 GiB each.
+    requests: { cpu: 500m, memory: 1536Mi }
+    limits: { memory: 2560Mi }
   podAnnotations: {}
   nodeSelector: {}
   tolerations: []
@@ -122,6 +125,8 @@ jobs:
   runModels: { enabled: true, schedule: '*/5 * * * *', command: tiles-run-models }
   detect: { enabled: true, schedule: '*/5 * * * *', command: tiles-detect }
   notify: { enabled: true, schedule: '* * * * *', command: tiles-notify }
+  # Documents left without vectors by an upgrade or an interrupted upload (T4.08).
+  embedDocuments: { enabled: true, schedule: '*/5 * * * *', command: tiles-embed-documents }
   draftWorkOrders: { enabled: true, schedule: '*/15 * * * *', command: tiles-draft-work-orders }
   runSweeps: { enabled: true, schedule: '*/2 * * * *', command: tiles-run-sweeps }
 jobDefaults:
