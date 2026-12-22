@@ -13,11 +13,23 @@ import {
   type Answer,
   type Exchange,
 } from '../lib/copilot-chat.ts';
-import type { CopilotConversation } from '../lib/api.ts';
-import { esc, need, onAction, onAll, onSubmit, field, onNavigate, routeOf, scrollBehavior, bound } from '../lib/dom.ts';
+import { isGone, type CopilotConversation } from '../lib/api.ts';
+import {
+  esc,
+  need,
+  onAction,
+  onAll,
+  onSubmit,
+  field,
+  onNavigate,
+  onPageItself,
+  routeOf,
+  scrollBehavior,
+  bound,
+} from '../lib/dom.ts';
 import type { Context, View } from './types.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
-import { apiUnreachable, emptyState, loadingState, button, pageHead, skeleton } from '../lib/ui.ts';
+import { apiUnreachable, emptyState, errorState, loadingState, button, pageHead, skeleton } from '../lib/ui.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { dateTime } from '../lib/format.ts';
 
@@ -44,8 +56,10 @@ let remote: {
   enabled: boolean;
   failed?: boolean; // the status couldn't be read (offline, an error): not the same as "not set up"
   conversations: CopilotConversation[] | null;
+  read: number; // which reading this is, counted as they start (0: none answered yet)
 } | null = null;
-let thread: { key: string; exchanges: Exchange[] } | null = null;
+let reads = 0; // readings started so far
+let thread: { key: string; exchanges: Exchange[]; failed?: boolean } | null = null;
 let live: { key: string; question: string; answer: Answer } | null = null;
 let busy = false;
 let draft = ''; // the question being typed, kept across re-renders
@@ -59,8 +73,10 @@ let rating: { key: string; comment: string } | null = null; // a thumbs-down com
 // An answer that failed (the error isn't stored), shown after the conversation reloads.
 let failure: { key: string; question: string; error: string } | null = null;
 // The conversation open in the tab's last load (U3.05) is opened again only once the list says it is
-// still there: one deleted meanwhile (here or elsewhere) is let go rather than asked for.
-let keptChecked = false;
+// still there: one deleted meanwhile (here or elsewhere) is let go rather than asked for. So is one a
+// link names. Only a reading started after that may say it is gone, as it may have been made since the
+// one before, in another tab: this is how many had started by then (null: nothing left to look up).
+let sought: number | null = 0;
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
 const threadKey = (ctx: Context): string => `${siteId(ctx)}|${uiState(ctx).conversation}`;
@@ -72,34 +88,49 @@ onNavigate((hash) => {
   }
 });
 
+// The page itself asked for with a conversation open (the breadcrumb above it): a new one.
+let closeOpen = false;
+onPageItself('chat', (itself) => (closeOpen = itself));
+
 async function loadRemote(ctx: Context): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
   // Checking again on the same site keeps what is shown meanwhile: a re-render (a click) must not
   // drop the page to the built-in skills until the answer comes.
-  if (remote?.site !== site) remote = { site, configured: null, enabled: false, conversations: null };
+  if (remote?.site !== site) remote = { site, configured: null, enabled: false, conversations: null, read: 0 };
+  const read = ++reads;
+  // Answers can come in another order than asked: an earlier reading never replaces a later one.
+  const latest = () => remote?.site === site && read > remote.read;
   try {
     const { configured, enabled } = await ctx.api.copilot.status(site);
     const conversations = configured && enabled ? await ctx.api.copilot.conversations(site) : [];
-    if (remote?.site === site) remote = { site, configured, enabled, conversations };
+    if (latest()) remote = { site, configured, enabled, conversations, read };
   } catch {
-    if (remote?.site === site) remote = { site, configured: false, enabled: false, failed: true, conversations: [] };
+    if (latest()) remote = { site, configured: false, enabled: false, failed: true, conversations: [], read };
   }
   ctx.rerender();
 }
 
+// The conversation being read: once, however often the page is drawn meanwhile. Only the latest read's
+// answer counts: one from before it may be out of date.
+let asking: { key: string } | null = null;
 async function loadThread(ctx: Context, id: string): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
   const key = `${site}|${id}`;
+  if (asking?.key === key) return;
+  const mine = (asking = { key });
+  const counts = () => asking === mine && threadKey(ctx) === key;
   try {
     const got = await ctx.api.copilot.get(site, id);
-    if (threadKey(ctx) === key) thread = { key, exchanges: exchanges(got.history) };
-  } catch {
-    if (threadKey(ctx) === key) {
-      uiState(ctx).conversation = null;
-      thread = null;
+    if (counts()) thread = { key, exchanges: exchanges(got.history) };
+  } catch (e) {
+    if (counts()) {
+      if (isGone(e)) uiState(ctx).conversation = null;
+      thread = isGone(e) ? null : { key, exchanges: [], failed: true };
     }
+  } finally {
+    if (asking === mine) asking = null;
   }
   ctx.rerender();
 }
@@ -186,12 +217,19 @@ function remoteRender(ctx: Context): string {
         <div class="chat-log" id="chat-log">${
           loading
             ? loadingState()
-            : log ||
-              emptyState({
-                illustration: 'chat',
-                title: t('chat.emptyTitle'),
-                body: t('chat.emptyApi'),
-              })
+            : thread?.key === key && thread.failed && !live
+              ? errorState({
+                  title: t('chat.threadFailed'),
+                  body: t('errors.notRead'),
+                  retry: 'thread-retry',
+                  compact: true,
+                })
+              : log ||
+                emptyState({
+                  illustration: 'chat',
+                  title: t('chat.emptyTitle'),
+                  body: t('chat.emptyApi'),
+                })
         }</div>
         <div>
           <div class="chips mt-2_5 mb-2_5 m-0" data-tour="chat-examples">${API_SUGGESTIONS()
@@ -269,6 +307,7 @@ async function send(ctx: Context, question: string): Promise<void> {
     busy = false;
     if (live?.answer.error) failure = { key: live.key, question: text, error: live.answer.error };
     live = null;
+    asking = null; // one begun before the answer lacks it
     if (ui.conversation) await loadThread(ctx, ui.conversation);
     void loadRemote(ctx);
   }
@@ -326,18 +365,19 @@ async function rateNow(
 function remoteBind(root: HTMLElement, ctx: Context): void {
   const ui = uiState(ctx);
   const site = siteId(ctx);
-  if (!keptChecked && ui.conversation) {
-    const listed = remote?.site === site ? remote.conversations : null;
-    if (listed) {
-      keptChecked = true;
-      if (!listed.some((c) => c.id === ui.conversation)) {
-        ui.conversation = null;
-        ctx.rerender();
-        return;
-      }
-    }
-  } else keptChecked = true;
-  if (keptChecked && ui.conversation && thread?.key !== threadKey(ctx) && !live) void loadThread(ctx, ui.conversation);
+  if (!ui.conversation) sought = null;
+  if (sought !== null && remote?.site === site && remote.conversations) {
+    if (remote.conversations.some((c) => c.id === ui.conversation)) sought = null;
+    else if (remote.read > sought) {
+      sought = null;
+      ui.conversation = null;
+      ctx.toast(t('chat.linkGone'), { type: 'info', duration: 8000 });
+      ctx.rerender();
+      return;
+    } else if (reads === sought) void loadRemote(ctx); // else one started since is on its way
+  }
+  if (sought === null && ui.conversation && thread?.key !== threadKey(ctx) && !live)
+    void loadThread(ctx, ui.conversation);
   const logEl = root.querySelector<HTMLElement>('#chat-log');
   if (logEl) toEnd(logEl);
   root.querySelector<HTMLInputElement>('#composer [name=q]')?.addEventListener(
@@ -349,6 +389,10 @@ function remoteBind(root: HTMLElement, ctx: Context): void {
   );
   onSubmit(root, '#composer', (form) => send(ctx, field(form, 'q')));
   onAll(root, '[data-q]', 'click', (b) => void send(ctx, b.dataset.q ?? ''));
+  onAll(root, '[data-thread-retry]', 'click', () => {
+    thread = null;
+    ctx.rerender();
+  });
   onAll(root, '[data-new-conversation]', 'click', () => {
     ui.conversation = null;
     thread = null;
@@ -494,7 +538,28 @@ const view: View = {
     return t('chat.title');
   },
   icon: 'sparkles',
+  // Your conversation open: `#/chat?conversation=<id>`, let go when it isn't (or no longer) yours.
+  query: {
+    read(params, ctx) {
+      const id = params.get('conversation');
+      const ui = uiState(ctx);
+      if (!id || id === ui.conversation) return;
+      ui.conversation = id;
+      sought = reads;
+      asking = null; // one begun before the link was followed doesn't answer it
+    },
+    write(ctx) {
+      return { conversation: ctx.api ? uiState(ctx).conversation : null };
+    },
+  },
+  crumbs(ctx) {
+    const { conversation } = uiState(ctx);
+    const c = conversation && remoteOn(ctx) ? remote?.conversations?.find((x) => x.id === conversation) : null;
+    return c ? [{ label: c.title || t('chat.newConversation') }] : [];
+  },
   render(ctx) {
+    if (closeOpen) uiState(ctx).conversation = null;
+    closeOpen = false;
     const on = remoteOn(ctx);
     const head = `
       ${pageHead({

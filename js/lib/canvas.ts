@@ -289,6 +289,23 @@ export function revealPath(graph: Graph, id: string, collapsed: ReadonlySet<stri
   return [...out];
 }
 
+// The nodes from the top down to `id`, itself last, for the breadcrumb (U1.06): a signal under its
+// PLC, machine and line. A node under several (a PLC its machines share) starts the trail, as none of
+// them is the one place it is in.
+export function trailTo(graph: Graph, id: string, h = hierarchy(graph)): OntologyNode[] {
+  const trail: OntologyNode[] = [];
+  const seen = new Set<string>();
+  for (let at: string | undefined = id; at !== undefined && !seen.has(at);) {
+    const node: OntologyNode | undefined = graph.nodes[at];
+    if (!node) break;
+    seen.add(at);
+    trail.unshift(node);
+    const above: Set<string> = new Set(h.parents.get(at));
+    at = above.size === 1 ? [...above][0] : undefined;
+  }
+  return trail;
+}
+
 // ---- the builder (U5.05): keyboard moves, box selection, focus, the minimap, drag to relate --------
 
 export type Direction = 'left' | 'right' | 'up' | 'down';

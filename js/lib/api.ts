@@ -1235,6 +1235,10 @@ export class ApiError extends Error {
   }
 }
 
+// Whether a record asked for isn't there (its id unknown here, or no id at all), as opposed to the API
+// failing: that one is kept, to be asked for again.
+export const isGone = (e: unknown): boolean => e instanceof ApiError && (e.status === 404 || e.status === 422);
+
 export interface ApiOptions {
   baseUrl: string;
   // Until single sign-on (T1.16) the API identifies users by this header.

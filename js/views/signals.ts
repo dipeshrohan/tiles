@@ -10,7 +10,7 @@ import {
   type SignalInfo,
   type SignalQuery,
 } from '../lib/api.ts';
-import { oneOf } from '../lib/url-state.ts';
+import { nodeHref, oneOf } from '../lib/url-state.ts';
 import type { Context, View } from './types.ts';
 import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts';
 import { isFieldError, showErrors, type FieldError } from '../lib/forms.ts';
@@ -220,7 +220,7 @@ function eventBadge(s: SignalInfo): string {
 function linkCell(s: SignalInfo): string {
   if (!s.node_id) return '<span class="soft">—</span>';
   return s.node_label !== null // a label may be empty: the node is still there
-    ? `<a href="#/ontology">${esc(s.node_label || s.node_id)}</a>`
+    ? `<a href="${esc(nodeHref(s.node_id))}">${esc(s.node_label || s.node_id)}</a>`
     : badge(t('signals.missingNode'), 'warn', { title: t('signals.missingNodeHint', { node: s.node_id }) });
 }
 
