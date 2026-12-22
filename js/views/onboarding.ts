@@ -1,4 +1,4 @@
-import { esc, field, onAction, onAll, onNavigate, onSubmit, routeOf, bound } from '../lib/dom.ts';
+import { esc, escTag, field, onAction, onAll, onNavigate, onSubmit, routeOf, bound } from '../lib/dom.ts';
 import type { EdgeAgent, Onboarding } from '../lib/api.ts';
 import { placeLink } from '../lib/plant.ts';
 import {
@@ -161,7 +161,7 @@ function localMappingStep(ctx: Context): string {
               size: 'sm',
               attrs: { 'data-map-tag': tag.tag, 'aria-label': t('onboarding.mapNamed', { tag: tag.tag }) },
             });
-      return `<tr data-key="tag-${esc(tag.tag)}"><td><code>${esc(tag.tag)}</code></td><td>${esc(tag.unit)}</td><td>${cell}</td><td>${act}</td></tr>`;
+      return `<tr data-key="tag-${esc(tag.tag)}"><td><code>${escTag(tag.tag)}</code></td><td>${esc(tag.unit)}</td><td>${cell}</td><td class="no-print">${act}</td></tr>`;
     })
     .join('');
   const left = tags.some(({ to, s }) => !to && s.kind !== 'none');
@@ -297,7 +297,7 @@ function leftTags(data: Onboarding, signalsLink: string): string {
         : t(l.suggestion === 'link' ? 'onboarding.mapping.todo.link' : 'onboarding.mapping.todo.create', {
             node: l.node_label,
           });
-      return `<tr data-key="left-${esc(l.tag)}"><td><a href="#/signals?q=${encodeURIComponent(l.tag)}"><code>${esc(l.tag)}</code></a></td><td>${esc(l.last_at ? dateTime(l.last_at) : t('onboarding.mapping.never'))}</td><td>${esc(todo)}</td></tr>`;
+      return `<tr data-key="left-${esc(l.tag)}"><td><a href="#/signals?q=${encodeURIComponent(l.tag)}"><code>${escTag(l.tag)}</code></a></td><td>${esc(l.last_at ? dateTime(l.last_at) : t('onboarding.mapping.never'))}</td><td>${esc(todo)}</td></tr>`;
     })
     .join('');
   const more = data.tags - data.mapped - left.length;

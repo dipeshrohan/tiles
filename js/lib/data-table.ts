@@ -286,7 +286,7 @@ function rowHtml<T>(o: TableOptions<T>, s: Live, cols: Column<T>[], row: T, inde
     : '';
   const extra = o.rowAttrs?.(row) ?? {};
   return `<tr${attrs({ ...extra, 'data-key': `row-${key}`, 'aria-rowindex': index + 2, 'aria-selected': o.select ? picked : undefined })}>${check}${cols
-    .map((c) => `<td${attrs({ class: c.numeric ? 'num' : undefined })}>${c.cell(row)}</td>`)
+    .map((c) => `<td${attrs({ class: c.numeric ? 'num' : c.srOnly ? 'no-print' : undefined })}>${c.cell(row)}</td>`)
     .join('')}</tr>${o.after?.(row) ?? ''}`;
 }
 

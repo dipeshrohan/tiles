@@ -1,10 +1,42 @@
 // A plant with enough on it that every page prints full (U6.05), its names as long as a real one's:
 // the die-casting sample plant's detectors ("dc01-accumulator-charge"), tags and stops, and a month
 // of Warning performance as the ticked-task check of 2026-12-20 printed it. Used by print.test.js.
+import { readFileSync } from 'node:fs';
 import { generateCutterBatches } from '../js/lib/data.ts';
+import { parseCsv } from '../js/lib/csv.ts';
+
+const plant = (path) => readFileSync(new URL(`../data/sample-plants/die-casting/${path}`, import.meta.url), 'utf8');
 
 const MODES = ['accumulator-charge', 'die-cooling', 'furnace-heater', 'plunger-friction'];
 const OUTPUTS = ['sag', 'over_limit', 'power_residual', 'friction_force_n'];
+
+// A shot in the plant's X-ray tables (tiles_api's sample_plant/die_casting/generate.py).
+const XRAY = {
+  shot_id: 'DC01-184220',
+  time: '2026-05-04T06:12:44+02:00',
+  asset: 'DC-01',
+  product: 'TH-410',
+  cycle_time: 112.4,
+  shot_speed_1st: 0.312,
+  shot_speed_2nd: 4.21,
+  fill_time: 48.6,
+  intensification_pressure: 812.5,
+  pressure_buildup_time: 21.4,
+  biscuit_length: 38.2,
+  vacuum_level: 62.1,
+  die_temp_fixed: 214.6,
+  die_temp_moving: 208.3,
+  plunger_pressure_1st: 41.87,
+  spray_pressure: 5.2,
+  bath_temp: 678.4,
+  hydrogen: 0.112,
+  porosity: 1.84,
+  xray_grade: 2,
+  parts: 1,
+  scrapped: 0,
+  defect: '',
+  result: 'OK',
+};
 
 export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
   const now = Date.now();
@@ -13,6 +45,8 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
   const machineId = (i) => `cell-dc0${i}`;
   const node = (id, type, label, props = {}) => ({ kind: 'addNode', node: { id, type, label, props } });
   const edge = (from, rel, to) => ({ kind: 'addEdge', edge: { id: `${from}-${rel}-${to}`, from, rel, to } });
+
+  const catalogue = parseCsv(plant('plant/tags.csv')).slice(1);
 
   // A line of four machines, each with a PLC and its signals.
   fake.commitAs(
@@ -44,10 +78,11 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
         readings: series(100 * i + k),
       })),
     ),
-    ...Array.from({ length: 60 }, (_, i) => ({
-      tag: `kesselbach.hall2.dc0${1 + (i % 4)}.hydraulics.accumulator_pressure_${i}`,
-      unit: i % 2 ? 'bar' : '°C',
-      description: `Hydraulic accumulator pressure before the intensification phase, position ${i}`,
+    // Its own catalogue, whose words a narrow column must hold ("recharged", "Hydrogen").
+    ...catalogue.map(([tag, unit, , , description], i) => ({
+      tag,
+      unit,
+      description,
       readings: series(140 + i, 5),
     })),
   ]);
@@ -109,7 +144,7 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
         id: `d${i}`,
         name,
         signal_tag: `${name}.${OUTPUTS[i % 4]}`,
-        asset: i === 5 ? null : `DC-0${1 + (i >> 2)}`,
+        asset: i === 5 ? null : i === 7 ? 'TRIM-PRESS-07' : `DC-0${1 + (i >> 2)}`,
         matched: i !== 5,
         ...scores(),
       };
@@ -291,17 +326,14 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
       created_by: 'ana',
       created_at: iso(60 + i),
     });
-  // A file's own column names, as an MES writes them: more columns than any page of the app's has.
-  const names = Array.from({ length: 14 }, (_, i) => `accumulator_pressure_${i}_bar`);
+  // The plant's X-ray results: a file's own 24 columns, more than any page of the app's has.
+  const names = Object.keys(XRAY);
   fake.datasets.push({
     id: '33333333-3333-3333-3333-333333333333',
-    name: 'A wide MES export',
-    description: '',
-    columns: [{ name: 'ng', kind: 'bool' }, ...names.map((name) => ({ name, kind: 'number' }))],
-    rows: Array.from({ length: 40 }, (_, k) => ({
-      ng: k % 5 === 0,
-      ...Object.fromEntries(names.map((n, i) => [n, 140.25 + i + k])),
-    })),
+    name: 'X-ray results DC-01 2026-05',
+    description: 'Every shot of DC-01 in 2026-05: its process values and X-ray result',
+    columns: names.map((name) => ({ name, kind: typeof XRAY[name] === 'number' ? 'number' : 'text' })),
+    rows: Array.from({ length: 40 }, (_, k) => ({ ...XRAY, shot_id: `DC01-${184_220 + k}` })),
     created_by: 'ana',
     created_at: iso(10),
   });
@@ -321,16 +353,18 @@ export async function seedRecords(apiUrl, { start, end }) {
   const site = `/sites/${(sites.sites ?? sites)[0].id}`;
   const found = await call('GET', `${site}/signals?q=dc01-plunger-friction`);
   const signal = found.signals[0];
+  const dc01 = await call('GET', `${site}/signals?q=dc01`);
+  // With more charts than a sheet holds.
   await call('POST', `${site}/insights`, {
     title: 'Friction rises before scrap on the cold-chamber machines',
     summary: 'Friction on DC-01 rose for 25 minutes before the scrap.',
     actions: ['Check the plunger tip'],
-    source: { kind: 'signals', signals: [signal.id], start, end },
+    source: { kind: 'series', signals: dc01.signals.slice(0, 8).map((s) => s.id), start, end },
   });
   for (let i = 0; i < 6; i++)
     await call('POST', `${site}/work-orders`, {
-      source: 'component',
-      signal_id: signal.id,
+      // One open work order per component: the rest are by hand.
+      ...(i ? { source: 'manual' } : { source: 'remaining_life', signal_id: signal.id }),
       asset: 'DC-01',
       title: 'Replace the plunger tip and hone the shot sleeve on DC-01',
       description: 'Friction force is 1,200 N above its baseline and rising 48 N a day.',

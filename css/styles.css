@@ -4719,15 +4719,19 @@ td.sg-scheme {
 }
 
 /* ---- Print (U6.05) ----
-   A page prints as a document: no menu, top bar or controls, light colours, the record open alone
-   (not the list beside it), nothing cut, rows, comments and charts kept whole, and charts in black
-   and white: each line its own dash (s0 to s7), shaded stretches hatched (the pattern is in
-   index.html). A list prints the rows on screen. e2e/print.test.js prints every page. */
+   See docs/ui/README.md. A chart's shaded stretches are hatched with index.html's pattern. */
 .print-defs {
   position: absolute;
 }
 @page {
   margin: 14mm 12mm;
+}
+@media not print {
+  wbr,
+  .many b,
+  .on-paper {
+    display: none;
+  }
 }
 @media print {
   :root,
@@ -4751,6 +4755,8 @@ td.sg-scheme {
   .select-col,
   .menu-wrap,
   .no-print,
+  .help-toc,
+  th:has(> .sr-only),
   #view .btn,
   #view input[type='search'],
   #view:has(.split.has-record) > :not(.page-head, .split),
@@ -4759,7 +4765,8 @@ td.sg-scheme {
     display: none !important;
   }
   .shell,
-  .split {
+  .split,
+  .glossary dl {
     display: block;
   }
   #view {
@@ -4773,6 +4780,7 @@ td.sg-scheme {
   h1,
   h2,
   h3,
+  dt,
   .card-head {
     break-after: avoid;
   }
@@ -4781,8 +4789,9 @@ td.sg-scheme {
   .comment,
   .change,
   .chart-box,
-  .plant-sheet > .card,
-  .place-grid > * {
+  [data-evidence-series],
+  .place-card,
+  .card:not(:has(table), .split-record *) {
     break-inside: avoid;
   }
   .table-wrap,
@@ -4807,15 +4816,33 @@ td.sg-scheme {
   #view table:not(:has(tr > :nth-child(8))) :is(td, th) {
     min-width: 5rem;
   }
+  td :is(code, .mono) {
+    font-size: inherit;
+  }
   #view thead th {
     font-size: var(--text-2xs);
   }
-  #view .table-frame th:is([data-col='assignee'], [data-col='source']) {
-    min-width: 5.5rem;
+  #view th:is(.select-col + th, [data-col='node'], [data-col='assignee'], [data-col='source']) {
+    min-width: 6rem !important;
   }
-  /* A file's own column names. */
-  #view :is(#import-card, details, table:has(tr > :nth-child(11))) th {
-    overflow-wrap: anywhere;
+  #view table:not(.sm) th:first-child {
+    min-width: 6.5rem;
+  }
+  /* A file's many columns: each value under its own name. */
+  .many thead {
+    display: none;
+  }
+  .many tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    border-bottom: 1px solid;
+  }
+  .many td {
+    border: 0;
+  }
+  .many b {
+    display: block;
+    color: var(--soft);
   }
   /* Else missing from repeated headings. */
   #view th button {
@@ -4830,7 +4857,7 @@ td.sg-scheme {
   #view :is(td, dd, p, li, code) {
     overflow-wrap: anywhere;
   }
-  #view :is(th, .badge) {
+  #view :is(th, .badge, .whole) {
     white-space: normal;
     overflow-wrap: break-word;
   }

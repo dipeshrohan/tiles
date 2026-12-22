@@ -262,6 +262,6 @@ test('the import page loads a file, describes what it would import, and lists pa
       finished_at: null,
     },
   ]);
-  assert.match(html, /&lt;b&gt;x&lt;\/b&gt;\.csv/); // escaped
+  assert.match(html, /&lt;b&gt;x&lt;\/b&gt;\.<wbr>csv/); // escaped
   assert.match(html, /not finished/);
 });

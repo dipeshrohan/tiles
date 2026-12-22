@@ -1,5 +1,5 @@
 import { ux } from '../lib/analytics.ts';
-import { esc, field, fmt, need, onAll, bound } from '../lib/dom.ts';
+import { esc, escTag, field, fmt, need, onAll, bound } from '../lib/dom.ts';
 import { detectDelimiter, parseCsv } from '../lib/csv.ts';
 import {
   inBatches,
@@ -17,7 +17,7 @@ import type { ImportRun } from '../lib/api.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { setFieldError } from '../lib/forms.ts';
-import { emptyState, pageHead, skeleton, loadFailed } from '../lib/ui.ts';
+import { fileTable, emptyState, pageHead, skeleton, loadFailed } from '../lib/ui.ts';
 import { dateTime } from '../lib/format.ts';
 
 // Bulk import (T2.07): backfill readings from a CSV file or historian export. The file is
@@ -196,12 +196,7 @@ function summaryBox(l: Loaded): string {
     ${signals ? `<p>${signals}${stats.signals.size > 12 ? ' …' : ''}</p>` : ''}${examples}`;
 }
 
-function preview(l: Loaded): string {
-  return `<div class="table-wrap"><table><thead><tr>${l.header.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${l.rows
-    .slice(0, PREVIEW_ROWS)
-    .map((r) => `<tr>${l.header.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`)
-    .join('')}</tbody></table></div>`;
-}
+const preview = (l: Loaded): string => fileTable(l.header, l.rows.slice(0, PREVIEW_ROWS));
 
 function importCard(ctx: Context): string {
   // While the site loads, the form's shape with nothing to pick yet (U2.04): it doesn't jump in.
@@ -253,7 +248,7 @@ export function historyTable(runs: ImportRun[]): string {
   return `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.card.file'))}</th><th>${esc(t('imports.history.by'))}</th><th>${esc(t('imports.history.started'))}</th><th>${esc(t('imports.history.readings'))}</th><th>${esc(t('imports.history.new'))}</th><th>${esc(t('imports.history.status'))}</th></tr></thead><tbody>${runs
     .map(
       (r) =>
-        `<tr><td>${esc(r.name)}</td><td>${esc(r.created_by ?? '—')}</td><td>${esc(dateTime(r.created_at))}</td><td>${esc(fmt(r.received, 0))}</td><td>${esc(fmt(r.stored, 0))}</td><td>${r.finished_at ? `<span class="badge good">${esc(t('imports.history.finished'))}</span>` : `<span class="badge warn">${esc(t('imports.history.notFinished'))}</span>`}</td></tr>`,
+        `<tr><td>${escTag(r.name)}</td><td>${escTag(r.created_by ?? '—')}</td><td>${esc(dateTime(r.created_at))}</td><td>${esc(fmt(r.received, 0))}</td><td>${esc(fmt(r.stored, 0))}</td><td>${r.finished_at ? `<span class="badge good">${esc(t('imports.history.finished'))}</span>` : `<span class="badge warn">${esc(t('imports.history.notFinished'))}</span>`}</td></tr>`,
     )
     .join('')}</tbody></table></div>`;
 }

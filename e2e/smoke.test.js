@@ -7476,7 +7476,7 @@ async function seedLongLists(fake, apiUrl) {
       '/insights',
       JSON.stringify({
         title: `Finding ${i}`,
-        source: { kind: 'signals', signals: [ids[0]], start: at(120), end: at(0) },
+        source: { kind: 'series', signals: [ids[0]], start: at(120), end: at(0) },
       }),
     );
     await post(
@@ -7720,7 +7720,7 @@ test('split view: a record beside its list, j and k move through it and the addr
   const end = new Date().toISOString();
   const start = new Date(Date.now() - 3_600_000).toISOString();
   for (const title of ['Friction climbs', 'Friction settles'])
-    await post('/insights', JSON.stringify({ title, source: { kind: 'signals', signals: [signal], start, end } }));
+    await post('/insights', JSON.stringify({ title, source: { kind: 'series', signals: [signal], start, end } }));
   for (const title of ['SOP 1', 'SOP 2'])
     await post(`/documents?title=${encodeURIComponent(title)}&filename=sop.txt`, `The text of ${title}.`, 'text/plain');
 

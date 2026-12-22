@@ -6,6 +6,10 @@ const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;
 
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"']/g, (c) => ENTITIES[c] ?? c);
 
+// A tag, a file's name or an email, escaped, that may break after its dots and underscores where a
+// printed column is narrow (U6.05; on screen the stylesheet hides the break points).
+export const escTag = (v: unknown): string => esc(v).replace(/[._@]/g, '$&<wbr>');
+
 // A number as the person's language writes it, with `digits` decimals (format.ts, U6.02).
 export const fmt = (n: number, digits = 0): string => number(n, digits);
 

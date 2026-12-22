@@ -67,7 +67,7 @@ before(async () => {
       title: 'Friction rises before scrap',
       summary: 'Friction on DC-01 rose for 25 minutes before the scrap.',
       actions: ['Check the plunger tip'],
-      source: { kind: 'signals', signals: [found.signals[0].id], start: readings[0].at, end: readings[29].at },
+      source: { kind: 'series', signals: [found.signals[0].id], start: readings[0].at, end: readings[29].at },
     }),
   });
   assert.equal(res.status, 201);
@@ -158,16 +158,16 @@ async function cuts(page) {
       // Chromium leaves a button's box out of the headings it repeats on each page.
       if (el.matches('th button')) out.push(`the heading "${el.textContent.trim()}" is missing after the first page`);
     }
-    // A column squeezed to a few letters a line breaks its heading's words (a hyphen may; so may a
-    // file's own column names, of any length).
-    // In a cell, a word of ten letters or fewer stays whole ("Unassigned"); a tag may break.
+    // A column squeezed to a few letters a line breaks its words. A heading's stay whole; so do a
+    // cell's of twelve letters or fewer, a tag's or a name's parts among them ("accumulator-charge"
+    // breaks at its hyphen, "power_residual" after its underscore).
     for (const cell of document.querySelectorAll('#view :is(th, td)')) {
-      if (cell.closest('#import-card, details') || !cell.checkVisibility() || cell.getBoundingClientRect().width <= 1)
-        continue;
+      if (!cell.checkVisibility() || cell.getBoundingClientRect().width <= 1) continue;
       const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
       while (walk.nextNode())
-        for (const word of walk.currentNode.data.matchAll(/[^\s-]+/g)) {
-          if (cell.matches('td') && !/^[a-z]{1,10}$/i.test(word[0])) continue;
+        for (const word of walk.currentNode.data.matchAll(cell.matches('td') ? /[\p{L}\p{N}]+-?/gu : /[^\s-]+/g)) {
+          if (cell.matches('td') && word[0].length > 13) continue;
+          if (!walk.currentNode.parentElement.checkVisibility()) continue;
           const range = document.createRange();
           range.setStart(walk.currentNode, word.index);
           range.setEnd(walk.currentNode, word.index + word[0].length);
@@ -176,9 +176,70 @@ async function cuts(page) {
           if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1)
             out.push(`"${cell.textContent.trim()}" breaks inside "${word[0]}"`);
         }
+      // A column with nothing in it (its buttons left out) takes room the others need.
+      if (cell.matches('th') && !cell.innerText.trim()) out.push('an empty column is printed');
+    }
+    // A file's columns are all there, each value under its name.
+    for (const table of document.querySelectorAll('#view .many')) {
+      const names = [...table.querySelectorAll('th')].map((th) => th.textContent);
+      for (const tr of table.querySelectorAll('tbody tr')) {
+        const shown = [...tr.querySelectorAll('td > b')].filter((b) => b.checkVisibility()).map((b) => b.textContent);
+        if (shown.join() !== names.join())
+          out.push(`a file's row prints ${shown.length} of its ${names.length} columns`);
+      }
     }
     return out;
   });
+}
+
+// Where the sheets split a page: its content laid out in columns the size of the paper, which
+// Chromium breaks by the same rules (`break-inside`, `break-after`). Twelve times, started lower each
+// time, so that a break falls in different places.
+async function splits(page, format) {
+  const height = Math.floor(({ A4: 297, Letter: 279 }[format] - 28) * (96 / 25.4));
+  return page.evaluate((height) => {
+    const view = document.querySelector('#view');
+    const width = view.clientWidth;
+    const style = document.createElement('style');
+    style.textContent = `#view { display: block; width: ${width}px; height: ${height}px; columns: ${width}px auto; column-gap: 100px; column-fill: auto; }`;
+    document.head.append(style);
+    const above = document.createElement('div');
+    above.className = 'page-head'; // which prints above a record too
+    view.prepend(above);
+    const out = new Set();
+    const WHOLE =
+      'tbody tr:not(.spacer), li, .comment, .change, .chart-box, [data-evidence-series], .place-card, .card:not(:has(table), .split-record *)';
+    let last = 0;
+    for (let i = 0; i < 12; i++) {
+      above.style.cssText = `height: ${(i * height) / 12}px; padding: 0; margin: 0; transition: none !important`;
+      const left = view.getBoundingClientRect().left;
+      const sheet = (r) => Math.floor((r.left - left + 50) / (width + 100));
+      const rects = (el) => [...el.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+      const tall = (el) => rects(el).reduce((sum, r) => sum + r.height, 0) > height * 0.9;
+      const name = (el) => `${el.tagName.toLowerCase()} "${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
+      const all = [...view.querySelectorAll('*')].filter(
+        (el) => el !== above && el.checkVisibility() && rects(el).length,
+      );
+      for (const el of all) {
+        const on = new Set(rects(el).map(sheet));
+        last = Math.max(last, ...on);
+        if (on.size > 1 && el.matches(WHOLE) && !tall(el)) out.add(`${name(el)} is split between two sheets`);
+      }
+      // A page starts under its title, not on the next sheet.
+      const first = all.find((el) => !el.closest('.page-head') && view.querySelector('.page-head h1'));
+      if (i === 0 && first && sheet(rects(first)[0]) > 0) out.add('the title has a sheet to itself');
+      // A heading, or a term, stands on the sheet of what follows it.
+      for (const h of all.filter((el) => el.matches('h1, h2, h3, dt'))) {
+        const head = h.closest('.card-head') ?? h;
+        const next = all.find((el) => head.compareDocumentPosition(el) === Node.DOCUMENT_POSITION_FOLLOWING);
+        if (next && sheet(rects(next)[0]) !== sheet(rects(head).at(-1)))
+          out.add(`${name(head)} is left at the foot of a sheet`);
+      }
+    }
+    above.remove();
+    style.remove();
+    return { out: [...out], sheets: last + 1 };
+  }, height);
 }
 
 // And what a record prints that it shouldn't: the menu, the controls, the list beside it.
@@ -211,7 +272,7 @@ const PAGES = [
   'signals',
   'explorer',
   'correlate',
-  'correlate?dataset=33333333-3333-3333-3333-333333333333', // more columns than the paper has room for
+  'correlate?dataset=33333333-3333-3333-3333-333333333333', // 24 columns, more than the paper has room for
   'insights',
   'insights/1',
   'apps',
@@ -280,7 +341,7 @@ for (const [lang, font] of [
       }
       if (route === 'signals' && !local) await page.waitForSelector('table.sized');
       if (route.startsWith('correlate?') && !local)
-        assert.equal(await page.locator('#view details th').count(), seeded.names.length + 1);
+        assert.equal(await page.locator('#view details th').count(), seeded.names.length);
       // Files on their way in, a few long column names and many.
       const files = route === 'import' && !local ? [seeded.names.slice(0, 7), seeded.names] : [null];
       // A conversation longer than the screen.
@@ -303,6 +364,9 @@ for (const [lang, font] of [
         for (const format of ['A4', 'Letter']) {
           await page.setViewportSize({ width: printable(format), height: 1000 });
           for (const p of await cuts(page)) found.push(`${label} on ${format}: ${p}`);
+          const split = await splits(page, format);
+          for (const p of split.out) found.push(`${label} on ${format}: ${p}`);
+          if (route === 'performance' && !local) assert.ok(split.sheets > 3, `${split.sheets} sheets`);
         }
       }
       await page.close();
@@ -343,7 +407,7 @@ for (const format of ['A4', 'Letter'])
       await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
       await page.setViewportSize({ width: printable(format), height: 1000 });
       await printMedia(page);
-      for (const p of await problems(page)) found.push(`${label}: ${p}`);
+      for (const p of [...(await problems(page)), ...(await splits(page, format)).out]) found.push(`${label}: ${p}`);
       // And it prints: Chromium's own layout of the paper.
       const pdf = await page.pdf({ format, printBackground: true });
       assert.ok((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length >= 1, `${label} printed no page`);

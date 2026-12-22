@@ -14,7 +14,7 @@ import { bindDraft, correlationDraft, draftForm, insightLink, readDraft, type Dr
 import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
-import { emptyState, needsApi, pageHead, skeleton, apiUnreachable, term } from '../lib/ui.ts';
+import { fileTable, emptyState, needsApi, pageHead, skeleton, apiUnreachable, term } from '../lib/ui.ts';
 
 // The correlation finder (T3.11): which settings separate failed batches from good ones, on real
 // batch tables kept by the Tiles API. Upload a CSV (one row per batch), choose the outcome and what
@@ -149,12 +149,11 @@ function analysisCard(ctx: Context, ui: Ui): string {
   const option = (name: string, current: string) =>
     `<option value="${esc(name)}" ${name === current ? 'selected' : ''}>${esc(name)}</option>`;
   const preview = d.preview.length
-    ? `<details><summary class="small">${esc(t('correlate.preview', { count: d.preview.length }))}</summary><div class="table-wrap"><table class="small"><thead><tr>${d.columns.map((c) => `<th>${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${d.preview
-        .map(
-          (r) =>
-            `<tr>${d.columns.map((c) => `<td>${esc(r[c.name] === null || r[c.name] === undefined ? '' : String(r[c.name]))}</td>`).join('')}</tr>`,
-        )
-        .join('')}</tbody></table></div></details>`
+    ? `<details><summary class="small">${esc(t('correlate.preview', { count: d.preview.length }))}</summary>${fileTable(
+        d.columns.map((c) => c.name),
+        d.preview.map((r) => d.columns.map((c) => String(r[c.name] ?? ''))),
+        'small',
+      )}</details>`
     : '';
   const r = result?.key === resultKey(ctx) ? result : null;
   const canEdit = ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';

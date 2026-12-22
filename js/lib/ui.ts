@@ -1,6 +1,6 @@
 // Shared page components (U1.04), as HTML strings like the views. Text is escaped here; `*Html`
 // options and `action` take markup the caller has built (with esc() on anything interpolated).
-import { esc } from './dom.ts';
+import { esc, escTag } from './dom.ts';
 import { unreachableAddress } from './api.ts';
 import { errorDetails } from './errors.ts';
 import { VERSION } from './version.ts';
@@ -307,6 +307,16 @@ export function table(o: {
     .map((h) => `<th scope="col">${h.srOnly ? `<span class="sr-only">${esc(h.label)}</span>` : esc(h.label)}</th>`)
     .join('');
   return `<div class="table-wrap"><table${attrs({ class: o.class })}><thead><tr>${th}</tr></thead><tbody>${o.rowsHtml}</tbody></table></div>`;
+}
+
+// A file's table. With more columns than paper holds side by side it prints as a block per row, each
+// value under its column's name (U6.05), which the stylesheet hides on screen.
+export function fileTable(names: readonly string[], rows: readonly (readonly string[])[], cls = ''): string {
+  const many = names.length > 6;
+  const name = (i: number): string => (many ? `<b>${escTag(names[i])}</b>` : '');
+  return `<div class="table-wrap"><table class="${cls}${many ? ' many' : ''}"><thead><tr>${names.map((n) => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${rows
+    .map((r) => `<tr>${names.map((_, i) => `<td>${name(i)}${esc(r[i] ?? '')}</td>`).join('')}</tr>`)
+    .join('')}</tbody></table></div>`;
 }
 
 // Name and value pairs, each name a row header.

@@ -1,5 +1,5 @@
 import { ux } from '../lib/analytics.ts';
-import { esc, field, fmt, need, onAll, onSubmit, bound } from '../lib/dom.ts';
+import { esc, escTag, field, fmt, need, onAll, onSubmit, bound } from '../lib/dom.ts';
 import {
   LINKED,
   QUALITY_FILTERS,
@@ -220,7 +220,7 @@ function eventBadge(s: SignalInfo): string {
 function linkCell(s: SignalInfo): string {
   if (!s.node_id) return '<span class="soft">—</span>';
   return s.node_label !== null // a label may be empty: the node is still there
-    ? `<a href="#/ontology">${esc(s.node_label || s.node_id)}</a>`
+    ? `<a href="#/ontology">${escTag(s.node_label || s.node_id)}</a>`
     : badge(t('signals.missingNode'), 'warn', { title: t('signals.missingNodeHint', { node: s.node_id }) });
 }
 
@@ -349,7 +349,7 @@ export function tableOptions(
       label: t('signals.table.tag'),
       value: (s) => s.tag,
       cell: (s) =>
-        `<a href="#/explorer?signal=${esc(encodeURIComponent(s.id))}" title="${esc(t('signals.table.plotIt'))}"><code>${esc(s.tag)}</code></a>${eventBadge(s)}`,
+        `<a href="#/explorer?signal=${esc(encodeURIComponent(s.id))}" title="${esc(t('signals.table.plotIt'))}"><code>${escTag(s.tag)}</code></a>${eventBadge(s)}`,
     },
     {
       key: 'description',
