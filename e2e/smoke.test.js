@@ -2049,7 +2049,13 @@ test('a conversation or batch table followed by its link on the page: gone, made
   // The API fails to read one: the address keeps it, and Try again (or a reload) opens it.
   const table = await made('/datasets', { name: 'Cutter', columns: [{ name: 'ng', kind: 'bool' }] });
   for (const [hash, path, retry, shown, crumbs] of [
-    [`#/chat?conversation=${first.id}`, /\/conversations\/[^/]+$/, '[data-thread-retry]', '#composer', CHAT],
+    [
+      `#/chat?conversation=${first.id}`,
+      /\/conversations\/[^/]+$/,
+      '[data-thread-retry]',
+      '#chat-log:has-text("Ask about your plant")',
+      CHAT,
+    ],
     [
       `#/correlate?dataset=${table.id}`,
       /\/datasets\/[^/]+$/,
@@ -2076,6 +2082,37 @@ test('a conversation or batch table followed by its link on the page: gone, made
   );
 });
 
+// The next answer from an address, as it is now, but delivered later. Held in the browser, which would
+// otherwise queue a second read of the same address behind it.
+async function holdAnswer(t, page, ending) {
+  let deliver;
+  let took = null;
+  const wait = new Promise((r) => (deliver = r));
+  const answered = new Promise((r) => (took = r));
+  t.after(() => deliver()); // a test that fails doesn't leave it held
+  await page.route(
+    (url) => url.pathname.endsWith(ending),
+    async (route) => {
+      if (!took) return route.fallback();
+      const arrived = took;
+      took = null;
+      const response = await route.fetch();
+      arrived(true);
+      await wait;
+      await route.fulfill({ response }).catch(() => undefined); // the page may be closed by now
+    },
+  );
+  const taken = async () => {
+    let timer;
+    const late = new Promise((r) => (timer = setTimeout(r, 5000, false)));
+    const asked = await Promise.race([answered, late]);
+    clearTimeout(timer);
+    assert.ok(asked, `${ending} was not asked for`);
+  };
+  return { taken, deliver };
+}
+const settled = (page) => page.waitForTimeout(300); // time for what must not happen
+
 test('the copilot and the correlation finder read a linked record once, and look up each link afresh (U1.06)', async (t) => {
   const fake = createFakeApi({ copilot: true });
   const apiUrl = await fake.listen();
@@ -2099,27 +2136,6 @@ test('the copilot and the correlation finder read a linked record once, and look
     await page.waitForSelector('#chat-log:has-text("Ask about your plant")');
     assert.equal(await page.locator('.toast-item').count(), 0);
   };
-  // The next answer from an address, as it is now, but delivered later. Held in the browser, which
-  // would otherwise queue a second read of the same address behind it.
-  const late = async (ending) => {
-    let deliver;
-    let took = null;
-    const wait = new Promise((r) => (deliver = r));
-    const taken = new Promise((r) => (took = r));
-    await page.route(
-      (url) => url.pathname.endsWith(ending),
-      async (route) => {
-        if (!took) return route.fallback();
-        const arrived = took;
-        took = null;
-        const response = await route.fetch();
-        arrived();
-        await wait;
-        await route.fulfill({ response });
-      },
-    );
-    return { taken, deliver };
-  };
   await opened(first.id);
 
   // The page drawn again while a conversation is read: it is asked for once.
@@ -2139,52 +2155,54 @@ test('the copilot and the correlation finder read a linked record once, and look
   // A question answered while the conversation, as it was before, is still on its way: read again, so
   // the answer shows, and stays when the older one arrives.
   const LIST = '/copilot/conversations';
-  const settle = () => page.waitForTimeout(300);
-  const before = await late(first.id);
+  const before = await holdAnswer(t, page, first.id);
   await go(`#/chat?conversation=${first.id}`);
-  await before.taken;
-  const afterAnswer = await late(LIST);
+  await before.taken();
+  const afterAnswer = await holdAnswer(t, page, LIST);
   await page.fill('#composer [name=q]', 'How hot is it?');
   await page.press('#composer [name=q]', 'Enter');
   const answer = '#chat-log:has-text("Which press do you mean?") [data-rate]';
   await page.waitForSelector(answer, { timeout: 5000 });
   before.deliver();
-  await settle();
+  await settled(page);
   assert.ok(await page.locator(answer).count(), 'the older reading replaced the answer');
 
   // A link is judged only by a list asked for after it was followed. Here the list read after the
   // answer, from before the conversation was made, arrives while the link's own is on its way, and
   // the page is drawn meanwhile.
-  await afterAnswer.taken;
+  await afterAnswer.taken();
   const waiting = async (id) => {
-    await settle();
+    await settled(page);
     assert.equal(await page.locator('.toast-item').count(), 0);
     assert.equal((await place(page)).hash, `#/chat?conversation=${id}`);
   };
   const third = await made(LIST);
-  const thirds = await late(LIST);
+  const thirds = await holdAnswer(t, page, LIST);
   await go(`#/chat?conversation=${third.id}`);
-  await thirds.taken;
+  await thirds.taken();
+  const lists = () => fake.requests.filter((q) => q.startsWith('GET ') && q.endsWith(LIST)).length;
+  const asked = lists();
   afterAnswer.deliver();
   await waiting(third.id);
   await redraw();
   await waiting(third.id);
+  assert.equal(lists(), asked); // its own is on its way: not asked for at each draw
   // A second link followed meanwhile is looked up itself; the first one's list, late, changes nothing.
   const fourth = await made(LIST);
   await go(`#/chat?conversation=${fourth.id}`);
   await opened(fourth.id);
   thirds.deliver();
-  await settle();
+  await settled(page);
   await opened(fourth.id);
   // Two links again, the first one's list first: it lacks the second, which isn't gone for that.
   const fifth = await made(LIST);
-  const fifths = await late(LIST);
+  const fifths = await holdAnswer(t, page, LIST);
   await go(`#/chat?conversation=${fifth.id}`);
-  await fifths.taken;
+  await fifths.taken();
   const sixth = await made(LIST);
-  const sixths = await late(LIST);
+  const sixths = await holdAnswer(t, page, LIST);
   await go(`#/chat?conversation=${sixth.id}`);
-  await sixths.taken;
+  await sixths.taken();
   fifths.deliver();
   await waiting(sixth.id);
   sixths.deliver();
@@ -2199,15 +2217,15 @@ test('the copilot and the correlation finder read a linked record once, and look
     await go(`#/${route}`);
     await placed(page, `#/${route}`, route === 'chat' ? 'Home › Copilot' : 'Home › Correlation finder');
     fake.failNext('GET', new RegExp(`${id}$`), 404, 'Not found');
-    const old = await late(id);
+    const old = await holdAnswer(t, page, id);
     await go(`#/${route}?${param}=${id}`);
-    await old.taken;
+    await old.taken();
     await go(`#/${route}`);
     await page.waitForFunction((h) => location.hash === h, `#/${route}`);
     await go(`#/${route}?${param}=${id}`);
     await page.waitForSelector(shown);
     old.deliver();
-    await settle();
+    await settled(page);
     assert.equal((await place(page)).hash, `#/${route}?${param}=${id}`);
     assert.ok(await page.locator(shown).count());
   }
@@ -2215,6 +2233,11 @@ test('the copilot and the correlation finder read a linked record once, and look
     errors.filter((e) => !/404/.test(e)),
     [],
   );
+
+  // A table made since the list was read: named by its own record.
+  const newer = await made('/datasets', { name: 'Welder', columns: [{ name: 'ng', kind: 'bool' }] });
+  await go(`#/correlate?dataset=${newer.id}`);
+  await placed(page, `#/correlate?dataset=${newer.id}`, 'Home › Correlation finder › Welder');
 
   // Tables that aren't there (404), one of them followed twice, and an address that is no id (422):
   // each is asked for, and let go.
@@ -2241,6 +2264,171 @@ test('the copilot and the correlation finder read a linked record once, and look
     errors.filter((e) => !/404|422/.test(e)),
     [],
   );
+});
+
+test('a link followed in the design studio is judged only by projects read after it: made since, gone, or not read (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const PROJECTS = '/design-projects';
+  const made = async (name) =>
+    (
+      await fetch(`${apiUrl}/sites/11111111-1111-1111-1111-111111111111${PROJECTS}`, {
+        method: 'POST',
+        headers: { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' },
+        body: JSON.stringify({ name }),
+      })
+    ).json();
+  const packA = await made('Pack A');
+  const { page, errors } = await openAs(t, apiUrl, null, 'design');
+  const go = (id) => page.evaluate((h) => (location.hash = h), `#/design?project=${id}`);
+  const shown = async (p) => {
+    await placed(page, `#/design?project=${p.id}`, `Home › Design studio › ${p.name}`);
+    assert.equal(await page.locator('.toast-item').count(), 0);
+  };
+  await shown(packA);
+  const packB = await made('Pack B');
+  await go(packB.id);
+  await shown(packB);
+
+  // Two links, the second to one made after the first's projects were read: those arrive first.
+  const packC = await made('Pack C');
+  const first = await holdAnswer(t, page, PROJECTS);
+  await go(packC.id);
+  await first.taken();
+  const packD = await made('Pack D');
+  const second = await holdAnswer(t, page, PROJECTS);
+  await go(packD.id);
+  await second.taken();
+  first.deliver();
+  await settled(page);
+  await page.click('#theme'); // drawn meanwhile
+  await settled(page);
+  assert.equal(await page.locator('.toast-item').count(), 0);
+  assert.equal((await place(page)).hash, `#/design?project=${packD.id}`);
+  second.deliver();
+  await shown(packD);
+  assert.deepEqual(errors, []);
+
+  // Not read: not called gone, and the address keeps it.
+  const packE = await made('Pack E');
+  fake.failNext('GET', /\/design-projects$/, 500, 'It broke');
+  await go(packE.id);
+  await page.waitForSelector('.toast-item:has-text("It broke")');
+  await settled(page);
+  assert.equal((await place(page)).hash, `#/design?project=${packE.id}`);
+  const said = page.locator('.toast-item:has-text("That project isn’t on this site")');
+  assert.equal(await said.count(), 0);
+  // Gone: said, with the latest shown.
+  await go('22222222-2222-2222-2222-222222222222');
+  await said.waitFor();
+  await placed(page, `#/design?project=${packE.id}`, 'Home › Design studio › Pack E');
+});
+
+test('a link followed in the ontology builder is judged only by a graph read after it: committed since, gone, or not read (U1.06)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const GRAPH = '/ontology/graph';
+  const HOME = 'Home › Ontology builder';
+  const commit = (n) =>
+    fake.commitAs(
+      'maria',
+      [{ kind: 'addNode', node: { id: `line-${n}`, type: 'Line', label: `Line ${n}`, props: {} } }],
+      `add line ${n}`,
+    );
+  commit(1);
+  const { page, errors } = await openAs(t, apiUrl, null, 'ontology');
+  await page.waitForSelector('[data-node="line-1"]');
+  const go = (id) => page.evaluate((h) => (location.hash = h), `#/ontology?node=${id}`);
+  const said = page.locator('.toast-item:has-text("That node isn’t in this ontology")');
+  const uncommitted = '.staged-bar .badge:has-text("1 uncommitted")';
+  // A change staged.
+  await page.selectOption('#node-form [name=type]', 'Line');
+  await page.fill('#node-form [name=label]', 'Line A');
+  await page.click('#node-form button[type=submit]');
+  await page.waitForSelector(uncommitted);
+
+  // Committed since the graph was read: opened, with the staged change kept.
+  commit(2);
+  await go('line-2');
+  await placed(page, '#/ontology?node=line-2', `${HOME} › Line 2`);
+  assert.equal(await page.locator(uncommitted).count(), 1);
+
+  // Two links, the second to one committed after the first's graph was read: that one arrives first.
+  commit(3);
+  const first = await holdAnswer(t, page, GRAPH);
+  await go('line-3');
+  await first.taken();
+  commit(4);
+  const second = await holdAnswer(t, page, GRAPH);
+  await go('line-4');
+  await second.taken();
+  first.deliver();
+  await settled(page);
+  await page.click('#theme'); // drawn meanwhile
+  await settled(page);
+  assert.equal(await said.count(), 0);
+  assert.equal((await place(page)).hash, '#/ontology?node=line-4');
+  second.deliver();
+  await placed(page, '#/ontology?node=line-4', `${HOME} › Line 4`);
+
+  // The other way round: the older graph, late, doesn't take the node away.
+  commit(5);
+  const older = await holdAnswer(t, page, GRAPH);
+  await go('line-5');
+  await older.taken();
+  commit(6);
+  await go('line-6');
+  await placed(page, '#/ontology?node=line-6', `${HOME} › Line 6`);
+  older.deliver();
+  await settled(page);
+  await placed(page, '#/ontology?node=line-6', `${HOME} › Line 6`);
+
+  // Gone on to another node meanwhile, with something typed and a change staged: all are kept, though
+  // the graph that was on its way is from before the change.
+  const slow = await holdAnswer(t, page, '/ontology/staged');
+  await go('line-9');
+  await slow.taken();
+  await page.click('[data-node="line-1"]');
+  await placed(page, '#/ontology?node=line-1', `${HOME} › Line 1`);
+  await page.fill('#prop-form [name=key]', 'owner');
+  await page.fill('#prop-form [name=value]', 'Maria');
+  await page.click('#prop-form button');
+  await page.waitForSelector('.staged-bar .badge:has-text("2 uncommitted")');
+  await page.fill('#prop-form [name=value]', 'Half');
+  slow.deliver();
+  await settled(page);
+  await placed(page, '#/ontology?node=line-1', `${HOME} › Line 1`);
+  assert.equal(await page.locator('.staged-bar .badge:has-text("2 uncommitted")').count(), 1);
+  assert.equal(await page.inputValue('#prop-form [name=value]'), 'Half');
+  assert.equal(await said.count(), 0);
+  assert.deepEqual(errors, []);
+
+  // Not read: not called gone, and the address keeps it until it is (Refresh).
+  commit(7);
+  fake.failNext('GET', /\/ontology\/graph$/, 500, 'It broke');
+  await go('line-7');
+  await page.waitForSelector('.toast-item:has-text("It broke")');
+  await settled(page);
+  assert.equal(await said.count(), 0);
+  await placed(page, '#/ontology?node=line-7', HOME);
+  await page.click('[data-refresh]');
+  await placed(page, '#/ontology?node=line-7', `${HOME} › Line 7`);
+  // Gone: said once, by a graph that was read, with what was half typed kept.
+  await page.click('#inspector [data-deselect]');
+  await page.fill('#node-form [name=label]', 'Half ty');
+  fake.failNext('GET', /\/ontology\/graph$/, 500, 'It broke');
+  await go('line-9');
+  await settled(page);
+  assert.equal(await said.count(), 0);
+  await page.click('[data-refresh]');
+  await said.waitFor();
+  await placed(page, '#/ontology', HOME);
+  await settled(page);
+  assert.equal(await said.count(), 1);
+  assert.equal(await page.inputValue('#node-form [name=label]'), 'Half ty');
+  assert.equal(await page.locator('.staged-bar .badge:has-text("2 uncommitted")').count(), 1);
 });
 
 test("a link's node stays in the address while the ontology loads, or fails to (U1.06)", async (t) => {

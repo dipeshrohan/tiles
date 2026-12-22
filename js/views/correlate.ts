@@ -407,7 +407,9 @@ const view: View = {
   },
   crumbs(ctx) {
     const { selected } = uiState(ctx);
-    const table = selected && ctx.api ? listing?.items?.find((d) => d.id === selected) : null;
+    if (!selected || !ctx.api) return [];
+    // One made since the list was read is named by its own record.
+    const table = listing?.items?.find((d) => d.id === selected) ?? (detail?.id === selected ? detail.data : undefined);
     return table ? [{ label: table.name }] : [];
   },
   render(ctx) {

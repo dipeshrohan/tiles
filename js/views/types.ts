@@ -107,8 +107,9 @@ export interface OntologyContext {
   // Runs a change against the current store and shows its result. Failures
   // become a toast; resolves to whether the change worked.
   act(change: (store: OntologyStore, repo: Repo) => Promise<Repo>, ok?: string): Promise<boolean>;
-  // Fetches the latest repository from the API (no-op in local mode).
-  reload(): Promise<void>;
+  // Fetches the latest repository from the API; resolves to whether what is shown is now what the API
+  // has (in local mode it always is). A failure is shown as a toast.
+  reload(): Promise<boolean>;
 }
 
 export interface View {

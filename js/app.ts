@@ -369,6 +369,10 @@ function setPeople({ membership, members, policy }: Awaited<ReturnType<typeof lo
   reviewRequired = policy.required;
 }
 
+// Counts each change to the ontology as it is sent and as it is answered.
+let changes = 0;
+let reloads = 0; // readings of it started, and the latest one shown: an earlier never replaces a later
+let reloadShown = 0;
 const ontologyCtx: OntologyContext = {
   get status() {
     return ontologyStatus;
@@ -398,8 +402,10 @@ const ontologyCtx: OntologyContext = {
       return false;
     }
     const seq = connectSeq; // a data-source switch while we wait makes the result stale
+    changes++;
     try {
       const next = await change(store, state.repo);
+      changes++;
       if (seq !== connectSeq) return false;
       state.repo = next;
       persist();
@@ -415,18 +421,27 @@ const ontologyCtx: OntologyContext = {
     }
   },
   async reload() {
-    if (!remote || !api) return;
+    if (!api) return true;
+    if (!remote) return false;
     const seq = connectSeq;
+    const before = changes;
+    const reading = ++reloads;
     try {
       // The role and review policy are fetched again too, so an admin's change to them shows here.
       const [repo, people] = await Promise.all([remote.load(), loadPeople(api, remote.site.id)]);
-      if (seq !== connectSeq) return;
+      if (seq !== connectSeq) return false;
+      // Something was staged or committed meanwhile: this may be from before it, so read again.
+      if (before !== changes) return await ontologyCtx.reload();
+      if (reading < reloadShown) return true;
+      reloadShown = reading;
       state.repo = repo;
       setPeople(people);
     } catch {
-      // the client already showed why
+      renderSoon();
+      return false; // the client already showed why
     }
     renderSoon();
+    return true;
   },
 };
 

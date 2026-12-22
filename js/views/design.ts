@@ -53,7 +53,7 @@ const uiState = (ctx: Context) =>
 // in this browser. Fetched afresh at each visit: others run designs meanwhile. `loaded` is false
 // until a fetch answers: a run saved before its project's history is known would lose its parent.
 let projects: { site: string; items: DesignProject[]; failed?: boolean } | null = null;
-let projectsFetching: string | null = null; // the site whose projects are being fetched
+let projectsFetching: { site: string } | null = null; // the reading under way: only the latest counts
 let apiRuns: { key: string; items: DesignRun[]; loaded: boolean } | null = null;
 let saving = false;
 // A sweep run on the API (T4.12) for the design's settings (`key`), followed until it ends.
@@ -153,9 +153,8 @@ function projectOf(ctx: Context, site: string): DesignProject | null {
 const runsKey = (site: string, project: string, model: string) => `${site}|${project}|${model}`;
 
 async function fetchProjects(ctx: Context, site: string): Promise<void> {
-  if (projectsFetching === site) return; // one at a time
-  projectsFetching = site;
-  const at = visit;
+  if (projectsFetching?.site === site) return; // one at a time
+  const mine = (projectsFetching = { site });
   let items: DesignProject[] = [];
   let failed = false;
   try {
@@ -163,7 +162,7 @@ async function fetchProjects(ctx: Context, site: string): Promise<void> {
   } catch {
     failed = true; // the client showed why; no projects are shown
   }
-  if (at !== visit || projectsFetching !== site) return; // left meanwhile
+  if (projectsFetching !== mine) return; // left meanwhile, or a link asked for them again
   projectsFetching = null;
   projects = { site, items, failed };
   ctx.rerender();
@@ -241,7 +240,10 @@ const view: View = {
   query: {
     read(params, ctx) {
       const id = params.get('project');
-      if (id) Object.assign(uiState(ctx), { project: id, projectSite: null });
+      if (!id) return;
+      Object.assign(uiState(ctx), { project: id, projectSite: null });
+      // Not among those read: it may have been made since, so only a reading from now on can say it is gone.
+      if (!projects?.items.some((p) => p.id === id)) projects = projectsFetching = null;
     },
     write(ctx) {
       const site = siteOf(ctx);

@@ -1254,8 +1254,14 @@ let inspectorTimer: ReturnType<typeof setTimeout> | undefined;
 let pressedNode: string | null = null; // the node a click began on: a double click opens that one
 
 // A node a link opens (#/ontology?node=<id>, from the command palette, U4.02): selected, shown and
-// brought into view once the graph it is in has loaded; the address keeps it until then.
-let linkedNode: string | null = null;
+// brought into view once the graph it is in has loaded; the address keeps it until then. One the graph
+// lacks may have been committed since it was read: only a reading asked for after the link was followed
+// can say it is gone (`read`), and one that failed says nothing, so the address keeps it (`failed`).
+let linkedNode: { id: string; asked: 'not' | 'waiting' | 'read' | 'failed' } | null = null;
+// Whether the person has gone on to something else on the page while a linked node was looked for.
+const movedOn = (ui: OntologyUi): boolean =>
+  linkedNode !== null && linkedNode.asked !== 'not' && (ui.tab !== 'canvas' || selectedAny(ui));
+const selectedAny = (ui: OntologyUi): boolean => ui.selected !== null || ui.selection.length > 0;
 // Going from a node to the page itself (Back to before one was selected, or the breadcrumb above it)
 // shows it with none selected; coming from another page shows what this tab had last.
 let unselect = false;
@@ -1265,6 +1271,16 @@ onNavigate((hash) => {
   if (routeOf(hash) !== 'ontology') linkedNode = null; // left before it loaded: not for a later visit
 });
 onPageItself('ontology', (itself) => (unselect = itself));
+
+// Reads the ontology again for a linked node it lacks.
+async function findLinked(ctx: Context, linked: NonNullable<typeof linkedNode>): Promise<void> {
+  const site = ctx.ontology.site?.id;
+  linked.asked = 'waiting';
+  const read = await ctx.ontology.reload();
+  // Another site opened meanwhile: looked for there instead.
+  linked.asked = ctx.ontology.site?.id !== site ? 'not' : read ? 'read' : 'failed';
+  if (linkedNode === linked) ctx.rerender();
+}
 
 // The node the page is on: the one inspected on the canvas (several selected are no one place).
 function shownNode(ctx: Context): string | null {
@@ -1294,12 +1310,14 @@ const view: View = {
   // The node selected, or the tab shown when it isn't the canvas: `#/ontology?node=<id>`.
   query: {
     read(params, ctx) {
-      linkedNode = params.get('node');
+      const id = params.get('node');
+      linkedNode = id ? { id, asked: 'not' } : null;
       if (!linkedNode) uiState(ctx).tab = oneOf(params.get('tab'), TABS, 'canvas');
     },
     write(ctx) {
-      const { tab } = uiState(ctx);
-      return { node: linkedNode ?? shownNode(ctx), tab: linkedNode || tab === 'canvas' ? null : tab };
+      const ui = uiState(ctx);
+      const linked = movedOn(ui) ? null : linkedNode;
+      return { node: linked?.id ?? shownNode(ctx), tab: linked || ui.tab === 'canvas' ? null : ui.tab };
     },
   },
   // The node selected, under the places that contain it.
@@ -1320,18 +1338,21 @@ const view: View = {
     if (ctx.ontology.status === 'error') return ontologyHead() + source;
     if (unselect) {
       unselect = false;
+      linkedNode = null;
       ui.tab = 'canvas';
       selectOnly(ui, null);
     }
+    if (movedOn(ui)) linkedNode = null;
     if (linkedNode) {
-      const id = linkedNode;
-      linkedNode = null; // once: a node not in the graph is let go, and said so
+      const { id, asked } = linkedNode;
+      // Once: opened, or let go and said so. In this browser the graph shown is the only one.
+      if (graph.nodes[id] || asked === 'read' || ctx.ontology.status === 'local') linkedNode = null;
       ui.tab = 'canvas';
       selectOnly(ui, graph.nodes[id] ? id : null);
       if (graph.nodes[id]) {
         reveal(graph, ui, id);
         centerAfterRender = id;
-      } else ctx.toast(t('ontology.linkGone'), { type: 'info', duration: 8000 });
+      } else if (!linkedNode) ctx.toast(t('ontology.linkGone'), { type: 'info', duration: 8000 });
     }
     const health = graphHealth(graph);
     if (ui.selected && !graph.nodes[ui.selected]) ui.selected = null;
@@ -1391,6 +1412,7 @@ const view: View = {
     if (ctx.ontology.role === 'viewer') root.querySelectorAll(EDIT_CONTROLS).forEach((el) => el.remove());
     const author = ctx.state.user.email;
     askWaiting(ctx);
+    if (linkedNode?.asked === 'not' && ctx.ontology.status === 'ready') void findLinked(ctx, linkedNode);
     document.addEventListener(
       'visibilitychange',
       () => {
@@ -1518,7 +1540,10 @@ const view: View = {
       );
     };
     onAll(root, '[data-delete-many]', 'click', deleteSelected);
-    onAll(root, '[data-refresh]', 'click', () => void ctx.ontology.reload());
+    onAll(root, '[data-refresh]', 'click', () => {
+      if (linkedNode?.asked === 'failed') void findLinked(ctx, linkedNode);
+      else void ctx.ontology.reload();
+    });
     onAll(root, '[data-export]', 'click', async (el) => {
       const site = ctx.ontology.site;
       const format = el.dataset.export === 'csv' ? 'csv' : 'json';
