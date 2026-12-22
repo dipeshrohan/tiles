@@ -38,9 +38,11 @@ The Preferences page (`js/views/preferences.ts`, U6.06) was built this way; read
 8. **The tests.** Add the page to the lists in `e2e/smoke.test.js`, `e2e/a11y.test.js` and `e2e/visual/visual.test.js` (a page in `js/views/` missing from the visual list fails it), write what it does into an e2e test with the fake API (`e2e/fake-api.js`), unit-test its logic in `test/`, and make its visual baselines ([Tests](#tests)).
 9. **The changelog.** A line in the top section of `CHANGELOG.md`, and `npm run build` again (the What's new sheet is made from it).
 
+A page few people open can keep its content out of the bundle, whose size is budgeted: `pageOnDemand` in `js/lib/pages.ts`, as the style guide does.
+
 ## Design tokens
 
-Every colour, space, type size, radius, shadow, layer and duration is a token on `:root` in `css/styles.css` (U1.02): `--space-*`, `--text-*`, `--radius-*`, `--shadow-*`, `--z-*`, `--dur*` and `--ease-*`, `--target-min` (the smallest control, 24 px), and colours as `light-dark()` pairs, so the theme is `color-scheme` alone. The [style guide](../../js/views/styleguide.ts) page (`#/styleguide`, from Settings → About) shows them all in light and dark.
+Every colour, space, type size, radius, shadow, layer and duration is a token on `:root` in `css/styles.css` (U1.02): `--space-*`, `--text-*`, `--radius-*`, `--shadow-*`, `--z-*`, `--dur*` and `--ease-*`, `--target-min` (the smallest control, 24 px), and colours as `light-dark()` pairs, so the theme is `color-scheme` alone. The [style guide](../../js/lib/styleguide-page.ts) page (`#/styleguide`, from Settings → About) shows them all in light and dark.
 
 - Use a token, never a raw value: `test/css-tokens.test.js` fails on raw px for spacing, type or radius, and on a colour that isn't a token.
 - A new token goes on `:root` (a colour also in the fallback for browsers without `light-dark()`) and in `js/lib/styleguide.ts` (`test/styleguide.test.js` keeps it in step).

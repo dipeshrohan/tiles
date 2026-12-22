@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { holdAnswer, inTime, settled } from './held.js';
 import { largePlantOps } from '../test/fixtures/large-plant.js';
 import { generateCutterBatches } from '../js/lib/data.ts';
 
@@ -98,7 +99,7 @@ for (const variant of VARIANTS) {
     const { page, errors } = await openPage({ colorScheme: variant.colorScheme, viewport: variant.viewport });
     for (const route of PAGES) {
       await page.goto(`${httpBase}#/${route}`);
-      await page.waitForSelector('#view > *');
+      await page.waitForSelector('#view:not(:has([data-page-loading])) > *');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overflow <= 0, `#/${route} scrolls sideways by ${overflow}px`);
     }
@@ -111,7 +112,7 @@ test('works when index.html is opened from disk', async () => {
   const { page, errors } = await openPage();
   for (const route of PAGES) {
     await page.goto(`${fileBase}#/${route}`);
-    await page.waitForSelector('#view > *');
+    await page.waitForSelector('#view:not(:has([data-page-loading])) > *');
   }
   assert.deepEqual(errors, []);
   assert.ok(fileURLToPath(fileBase).endsWith('index.html'));
@@ -538,6 +539,150 @@ test('the style guide: from Settings, not in the menu, every section shown', asy
   await page.click('[data-sg-dialog]');
   await page.locator('dialog.dialog [value=cancel]').click();
   await page.waitForSelector('#toast:has-text("You cancelled")');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+// The style guide's content is in a file of its own (js/lib/pages.ts), loaded as it is opened.
+const PAGE_FILE = '**/js/page-styleguide.js*';
+
+test('the style guide: a loading state while its file loads, then the page; asked for once, the head and focus kept', async () => {
+  const { page, errors } = await openPage();
+  const asked = [];
+  let release;
+  const held = new Promise((done) => (release = done));
+  await page.route(PAGE_FILE, async (r) => {
+    asked.push(new URL(r.request().url()).search);
+    await held;
+    await r.continue();
+  });
+  await page.goto(`${httpBase}#/settings`);
+  await page.click('#about a:has-text("Style guide")');
+  await page.waitForSelector('[data-page-loading] .loading-table [aria-busy=true]', { state: 'attached' });
+  assert.equal(await page.title(), 'Style guide · Tiles');
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1');
+  await page.click('#theme'); // drawn again meanwhile: not asked for again
+  await page.focus('#view h1');
+  await page.evaluate(() => (document.querySelector('#view h1').kept = true));
+  // Left before it is here: the page then shown isn't drawn again or changed.
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  await page.waitForSelector('#view h1:has-text("Glossary")');
+  await page.goBack();
+  await page.waitForSelector('[data-page-loading]');
+  await page.focus('#view h1');
+  await page.evaluate(() => (document.querySelector('#view h1').kept = true));
+  release();
+  await page.waitForSelector('#sg-sec-illustrations');
+  assert.ok(await page.evaluate(() => document.activeElement?.tagName === 'H1' && document.activeElement.kept));
+  // Here from now on: opened again, it is drawn at once.
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#view h1:has-text("Settings")');
+  await page.goBack();
+  await page.waitForSelector('#sg-sec-tokens');
+  // The browser makes one request of two for the same file, so the scripts are counted too.
+  assert.equal(await page.locator('script[src*="page-styleguide"]').count(), 1);
+  assert.equal(asked.length, 1);
+  assert.match(asked[0], /^\?v=[0-9a-f]{12}$/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the style guide: its file missing says so, and Try again or the network back asks again', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  let asked = 0;
+  let missing = true;
+  await page.route(PAGE_FILE, (r) => (asked++, missing ? r.abort() : r.continue()));
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+  await page.waitForLoadState('networkidle'); // connecting asks again too
+  await page.evaluate(() => (location.hash = '#/styleguide'));
+  const said = page.locator('#view [role=alert]:has-text("This page couldn’t be loaded")');
+  await said.waitFor();
+  await page.click('#theme'); // drawn again: not asked for again
+  await page.waitForTimeout(200);
+  assert.equal(asked, 1);
+  await page.click('[data-page-retry]');
+  await waitFor(() => asked === 2);
+  await said.waitFor();
+  missing = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.waitForSelector('#sg-sec-tokens');
+  assert.equal(asked, 3);
+  await page.close();
+});
+
+test('the style guide: its file broken on the way says it couldn’t be loaded, not that Tiles was updated', async () => {
+  const { page } = await openPage(); // the browser reports the broken script itself, as it should
+  const whole = readFileSync(new URL('../js/page-styleguide.js', import.meta.url), 'utf8');
+  const cut = { body: whole.slice(0, whole.length / 2), contentType: 'text/javascript' };
+  const signIn = { body: '<!doctype html><title>Sign in</title><form></form>', contentType: 'text/html' };
+  let answer = cut;
+  const asked = [];
+  await page.route(PAGE_FILE, (r) => {
+    asked.push(r.request().url());
+    return answer ? r.fulfill(answer) : r.continue();
+  });
+  await page.goto(`${httpBase}#/styleguide`);
+  const said = page.locator('#view [role=alert]:has-text("This page couldn’t be loaded")');
+  await said.waitFor();
+  answer = signIn;
+  await page.click('[data-page-retry]');
+  await waitFor(() => asked.length === 2);
+  await said.waitFor();
+  assert.equal(await page.locator('[data-page-reload]').count(), 0);
+  answer = null;
+  await page.click('[data-page-retry]');
+  await page.waitForSelector('#sg-sec-tokens');
+  // Each at an address of its own, or a browser that kept the broken file would give it again.
+  assert.equal(new Set(asked).size, 3);
+  await page.close();
+});
+
+test('the style guide: a file of another build is not run; the page asks for a reload', async () => {
+  // Either way round: an old bundle beside a new file, or a new bundle beside an old one.
+  const { page, errors } = await openPage();
+  let old = true;
+  await page.route(PAGE_FILE, async (r) => {
+    if (!old) return r.continue();
+    const body = await (await r.fetch()).text();
+    const other = body.replace(/build: '\w+', make\(kit\) \{/, "build: '000000000000', make(kit) { window.ran = true;");
+    assert.notEqual(other, body);
+    return r.fulfill({ body: other, contentType: 'text/javascript' });
+  });
+  await page.goto(`${httpBase}#/styleguide`);
+  await page.waitForSelector('#view [role=alert]:has-text("Tiles has been updated")');
+  assert.equal(await page.evaluate(() => window.ran), undefined);
+  // The rest of the app goes on.
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#view h1:has-text("Settings")');
+  await page.goBack();
+  old = false;
+  await page.click('[data-page-reload]');
+  await page.waitForSelector('#sg-sec-tokens');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the style guide: from disk, in German, and Back to where it was scrolled with its file to load again', async () => {
+  const { page, errors } = await openPage();
+  await page.goto(`${fileBase}?lang=de#/styleguide`);
+  const heading = page.locator('#sg-sec-components');
+  await heading.waitFor();
+  assert.equal(await heading.innerText(), 'Komponenten');
+  await page.goto(`${httpBase}?lang=en#/styleguide`);
+  await heading.waitFor();
+  assert.equal(await heading.innerText(), 'Components');
+  await page.evaluate(() => scrollTo(0, 1500));
+  await page.waitForTimeout(300);
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.waitForSelector('#view h1:has-text("Settings")');
+  await page.reload();
+  await page.waitForSelector('#view h1:has-text("Settings")');
+  await page.goBack();
+  await heading.waitFor();
+  await page.waitForFunction(() => Math.abs(scrollY - 1500) < 2);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -2107,36 +2252,6 @@ test('a conversation or batch table followed by its link on the page: gone, made
   );
 });
 
-// Waits for what must happen, saying what didn't rather than waiting for ever.
-async function inTime(promise, otherwise) {
-  let timer;
-  const late = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error(otherwise)), 5000)));
-  await Promise.race([promise, late]).finally(() => clearTimeout(timer));
-}
-// The next answer from an address, as it is now, but delivered later. Held in the browser, which would
-// otherwise queue a second read of the same address behind it.
-async function holdAnswer(t, page, ending, method = 'GET') {
-  let deliver;
-  let took = null;
-  const wait = new Promise((r) => (deliver = r));
-  const answered = new Promise((r) => (took = r));
-  t.after(() => deliver()); // a test that fails doesn't leave it held
-  await page.route(
-    (url) => url.pathname.endsWith(ending),
-    async (route) => {
-      if (!took || route.request().method() !== method) return route.fallback();
-      const arrived = took;
-      took = null;
-      const response = await route.fetch();
-      arrived();
-      await wait;
-      await route.fulfill({ response }).catch(() => undefined); // the page may be closed by now
-    },
-  );
-  return { taken: () => inTime(answered, `${ending} was not asked for`), deliver };
-}
-const settled = (page) => page.waitForTimeout(300); // time for what must not happen
-
 test('the copilot and the correlation finder read a linked record once, and look up each link afresh (U1.06)', async (t) => {
   const fake = createFakeApi({ copilot: true });
   const apiUrl = await fake.listen();
@@ -2804,9 +2919,13 @@ test('errors say what happened and the way out: no access, a conflict, not found
   );
   // 404: a way back.
   fake.failNext('GET', new RegExp(`/warnings/${out}$`), 404, 'No such warning');
+  // The page then reads the warning again: before going offline below, that has to have come.
+  const readAgain = a.page.waitForResponse((r) => r.url().endsWith(`/warnings/${out}`) && r.ok());
   await a.page.click('[data-refresh-warnings]');
   await toast('Not found').waitFor();
   assert.equal(await toast('Not found').locator('[data-toast-action]').innerText(), 'Go back');
+  await readAgain;
+  await a.page.waitForSelector('[data-act=acknowledge]');
 
   // Offline: a banner says so, and a change isn't sent but says why.
   await a.page.context().setOffline(true);
@@ -4047,10 +4166,6 @@ test('forms show errors on their fields: missing, in the wrong form, and refused
   );
 });
 
-// Forms their page draws once their data has come: a page drawn again whole starts them afresh,
-// sent or not, so what was typed isn't checked for there.
-const DRAWN_LATER = ['#signal-form', '#org-provider-form', '#scim-token-form'];
-
 // The next `method` `path` is refused about one field, as the API's own checks refuse it (errors.py:
 // a code, and the field by the API's name): said under the control named `name`, and in the summary,
 // with no toast. The form, filled in already, is sent by its button, and keeps what was typed when the
@@ -4069,7 +4184,7 @@ async function refusedOn(page, fake, form, method, path, field, name, status = 4
   await page.locator(`${form} button[type=submit]`).last().click();
   const control = `${form} [name="${name}"][aria-invalid=true]`;
   await page.waitForSelector(control);
-  for (const drawnAgain of DRAWN_LATER.includes(form) ? [false] : [false, true]) {
+  for (const drawnAgain of [false, true]) {
     if (drawnAgain) await refresh(page);
     // Read in one go: the page drawn again gives its errors new ids.
     const said = await page
@@ -9297,6 +9412,7 @@ test('split view: a record beside its list, j and k move through it and the addr
     assert.match(await page.evaluate(() => location.hash), p.at, `${p.id}: the address names the record`);
     addresses[p.id] = await page.evaluate(() => location.hash);
     assert.ok(await page.locator('.split-list').isVisible());
+    await page.waitForSelector(p.record); // an insight is read first
     assert.ok(await page.locator(p.record).isVisible());
     assert.equal(await page.locator('.split-back').isVisible(), false);
     // The focus moves with it, on the row (or its link), once the page has drawn it (the next frame).

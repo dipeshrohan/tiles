@@ -9,6 +9,7 @@ export default [
       'js/help-data.js',
       'js/glossary-data.js',
       'js/messages-*.js',
+      'js/page-*.js',
       'node_modules/**',
       'api/**',
       'edge/**',

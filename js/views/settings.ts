@@ -808,7 +808,7 @@ const view: View = {
     onAll(root, '[data-sign-in]', 'click', () => void ctx.auth.signIn());
     onSubmit(root, '#org-sign-in-form', (form) => ctx.auth.signIn(field(form, 'org')));
     onAll(root, '[data-sign-out]', 'click', () => void ctx.auth.signOut());
-    void bindOrgSignIn(root, ctx);
+    bindOrgSignIn(root, ctx);
     void bindUx(root, ctx);
     onAll(root, '[data-reset]', 'click', async () => {
       // What it says about preferences is what it does: asked again if that changed meanwhile (a

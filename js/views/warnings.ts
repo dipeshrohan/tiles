@@ -2,7 +2,7 @@ import { ux } from '../lib/analytics.ts';
 import { onRetry, esc, need, onAll, onNavigate, onPageItself, routeOf, bound, scrollBehavior } from '../lib/dom.ts';
 import { fitBox, gapFor, TIME_CHART, timeChart, toPoints } from '../lib/svg.ts';
 import {
-  ApiError,
+  isGone,
   type Membership,
   type SignalSeries,
   type SimilarWarnings,
@@ -703,7 +703,7 @@ async function fetchDetail(ctx: Context): Promise<void> {
   } catch (e) {
     if (seq !== detailSeq) return;
     // Gone (or another site's): let it go. Otherwise keep it selected, to try again.
-    if (e instanceof ApiError && e.status === 404) uiState(ctx).selected = null;
+    if (isGone(e)) uiState(ctx).selected = null;
     else detailFailed = key;
   }
   ctx.rerender();

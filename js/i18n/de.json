@@ -1190,8 +1190,10 @@
   "insights.empty.proposed": "Nichts wartet auf Prüfung",
   "insights.evidence": "Belege",
   "insights.eyebrow": "Daten · Analyse",
-  "insights.failed.body": "Vielleicht gibt es sie an diesem Standort nicht, oder die Tiles-API hat nicht geantwortet (der Hinweis nennt den Grund). Wählen Sie eine andere aus oder aktualisieren Sie.",
   "insights.failed.title": "Erkenntnis #{number} konnte nicht geladen werden",
+  "insights.missing.all": "Alle Erkenntnisse",
+  "insights.missing.body": "Sie wurde vielleicht gelöscht, oder der Link gehört zu einem anderen Standort.",
+  "insights.missing.title": "An diesem Standort gibt es keine Erkenntnis #{number}",
   "insights.form.actions": "Vorgeschlagene Maßnahmen",
   "insights.form.actionsPlaceholder": "z. B. Anodenspannung eine Woche lang auf 1.000 N senken",
   "insights.form.cancel": "Abbrechen",
@@ -1858,6 +1860,7 @@
   "plant.fedBy": "Beliefert von",
   "plant.feeds": "Beliefert",
   "plant.gone": "Dieser Ort ist nicht mehr in der Ontologie. {link}.",
+  "plant.placeFailed": "Dieser Ort konnte nicht geladen werden",
   "plant.hasIt": "{name} hat es",
   "plant.hierarchy": "Standort → Linie → Maschine",
   "plant.latestReading": "Letzter Messwert",
@@ -3376,5 +3379,10 @@
   "whatsNew.helpNews": "Hilfe zu dieser Seite und Neues in {version}",
   "whatsNew.title": "Version {version}",
   "whatsNew.titleDated": "Version {version}, {date}",
-  "whatsNew.unreleased": "Noch nicht veröffentlicht: Das bringt die nächste Version."
+  "whatsNew.unreleased": "Noch nicht veröffentlicht: Das bringt die nächste Version.",
+  "pages.failed": "Diese Seite konnte nicht geladen werden",
+  "pages.failedBody": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  "pages.outdated": "Tiles wurde aktualisiert",
+  "pages.outdatedBody": "In diesem Tab läuft noch die Version von vorher. Laden Sie ihn neu, um diese Seite zu öffnen.",
+  "pages.reload": "Neu laden"
 }

@@ -193,6 +193,7 @@ const COMPARES = new Set(['includes', 'startsWith', 'endsWith', 'indexOf', 'has'
 const SAME_TEXT = /^(?:trim\w*|slice|substring|replace(?:All)?|concat|join|map|normalize|toString)$/;
 
 export function findLowered(source, file = 'x.ts') {
+  if (!/LowerCase|inSentence/.test(source)) return []; // parsing is slow
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const lines = source.split('\n');
   const nameOf = (e) => (ts.isIdentifier(e) ? e.text : ts.isPropertyAccessExpression(e) ? e.name.text : '');
@@ -405,12 +406,15 @@ export function check(css = read('css/styles.css')) {
   }
   // Every key is used somewhere (a key named whole, or a family named by its prefix: `t(`warnings.status.${s}`)`).
   const code = walk('js')
-    .filter((f) => f !== 'js/tiles.bundle.js' && !/^js\/(messages-[\w-]+|help-data|glossary-data)\.js$/.test(f))
+    .filter(
+      (f) => f !== 'js/tiles.bundle.js' && !/^js\/(messages-[\w-]+|page-[\w-]+|help-data|glossary-data)\.js$/.test(f),
+    )
     .map(read)
     .join('\n');
   const fromHtml = htmlKeys(read('index.html'));
+  const quoted = new Set([...code.matchAll(/(['"])([\w.-]+)\1/g)].map((m) => m[2])); // most keys, at once
   for (const k of keys) {
-    if (fromHtml.has(k)) continue;
+    if (fromHtml.has(k) || quoted.has(k)) continue;
     // `api.*` are the API's error codes (errors.py), checked by api/tests/test_errors.py.
     if (k.startsWith('api.')) continue;
     const family = k.slice(0, k.lastIndexOf('.') + 1);

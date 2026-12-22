@@ -15,6 +15,8 @@ import {
   type SignalOption,
 } from '../lib/apps.ts';
 import { fitWidth, TIME_CHART, timeChart } from '../lib/svg.ts';
+import { closeRecord } from '../lib/split.ts';
+import { recordList } from './record-list.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { showErrors } from '../lib/forms.ts';
@@ -36,7 +38,7 @@ interface Draft {
 
 // `failed`: the last fetch failed; the page offers to try again rather than look empty.
 let templates: { api: string; list: AppTemplate[] | null; failed?: boolean } | null = null;
-let listing: { key: string; items: StudioApp[] | null; failed?: boolean } | null = null;
+const apps = recordList<StudioApp>('apps', (api, site) => api.apps.list(site));
 let signals: { key: string; list: SignalOption[] } | null = null;
 let result: { key: string; result: AppResult | null } | null = null; // null result: couldn't run
 let draft: Draft | null = null;
@@ -49,16 +51,12 @@ const EDIT = /^#\/apps\/\d+\/edit(?:[?/]|$)/;
 const isNew = (): boolean => NEW.test(hash());
 const editKey = (): boolean => EDIT.test(hash());
 const selected = (): number | null => appNumberFromHash(hash());
-const listKey = (ctx: Context): string => `${siteId(ctx)}`;
 const resultKey = (ctx: Context, app: StudioApp): string => `${siteId(ctx)}|${app.number}|${app.updated_at}`;
 const canEdit = (ctx: Context): boolean => ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
 
 // Each visit fetches afresh: others change apps, and the readings move on.
 onNavigate((h) => {
-  if (routeOf(h) !== 'apps') {
-    listing = null;
-    result = null;
-  } else if (appNumberFromHash(h) === null) result = null;
+  if (routeOf(h) !== 'apps' || appNumberFromHash(h) === null) result = null;
   // Leaving a form (Cancel, or anywhere else) drops what was typed in it, and the signals it
   // listed: the next form starts from the app's settings and today's catalogue.
   if (!NEW.test(h) && !EDIT.test(h)) {
@@ -67,10 +65,10 @@ onNavigate((h) => {
   }
 });
 
-async function load(ctx: Context): Promise<void> {
+function load(ctx: Context): void {
   const api = ctx.api;
-  const site = siteId(ctx);
-  if (!api || !site) return;
+  if (!api) return;
+  apps.load(ctx);
   if (templates?.api !== api.baseUrl) {
     templates = { api: api.baseUrl, list: null };
     api.appTemplates().then(
@@ -83,17 +81,6 @@ async function load(ctx: Context): Promise<void> {
         ctx.rerender();
       },
     );
-  }
-  if (listing?.key !== listKey(ctx)) {
-    const key = listKey(ctx);
-    listing = { key, items: null };
-    try {
-      const items = await api.apps.list(site);
-      if (listing?.key === key) listing.items = items;
-    } catch {
-      if (listing?.key === key) listing.failed = true;
-    }
-    ctx.rerender();
   }
 }
 
@@ -136,29 +123,28 @@ const retry = (title: MessageKey, attr: string): string =>
   });
 
 function listCard(ctx: Context): string {
-  const items = listing?.key === listKey(ctx) ? listing.items : null;
+  const items = apps.items(ctx);
   const n = selected();
-  const rows =
-    listing?.key === listKey(ctx) && listing.failed
-      ? retry('apps.failed.apps', 'data-retry-apps')
-      : items === null
-        ? skeleton.list()
-        : items
-            .map(
-              (
-                a,
-              ) => `<a class="review-row ${n === a.number ? 'sel' : ''}" href="${appLink(a.number)}" data-app="${a.number}">
+  const rows = apps.failed(ctx)
+    ? retry('apps.failed.apps', 'data-retry-apps')
+    : items === null
+      ? skeleton.list()
+      : items
+          .map(
+            (
+              a,
+            ) => `<a class="review-row ${n === a.number ? 'sel' : ''}" href="${appLink(a.number)}" data-app="${a.number}">
               <b>#${a.number} ${esc(a.name)}</b>
               <span class="small muted">${esc(a.template_title)} · ${esc(a.signal_tag ?? t('apps.signalGone'))}</span>
             </a>`,
-            )
-            .join('') ||
-          emptyState({
-            illustration: 'inbox',
-            compact: true,
-            title: t('apps.empty.title'),
-            body: t(canEdit(ctx) ? 'apps.empty.engineer' : 'apps.empty.viewer'),
-          });
+          )
+          .join('') ||
+        emptyState({
+          illustration: 'inbox',
+          compact: true,
+          title: t('apps.empty.title'),
+          body: t(canEdit(ctx) ? 'apps.empty.engineer' : 'apps.empty.viewer'),
+        });
   const make = canEdit(ctx)
     ? `<a class="btn primary sm" href="#/apps/new" data-new-app>${esc(t('apps.newApp'))}</a>`
     : '';
@@ -202,15 +188,16 @@ function newCard(ctx: Context): string {
 }
 
 function detailCard(ctx: Context): string {
-  const n = selected();
-  const items = listing?.key === listKey(ctx) ? listing.items : null;
-  if (n === null)
+  const o = apps.opened(ctx);
+  if (!o)
     return `<div class="card">${emptyState({ illustration: 'select', title: t('apps.choose.title'), body: t('apps.choose.body') })}</div>`;
+  const { n, record: app } = o;
   // The list beside it says what failed, with Try again: not a second alert here.
-  if (listing?.failed)
+  if (apps.failed(ctx) && o.state === 'failed')
     return `<div class="card">${emptyState({ illustration: 'error', compact: true, title: t('apps.notLoaded.title', { number: n }), body: t('apps.notLoaded.body') })}</div>`;
-  if (items === null) return `<div class="card">${skeleton.card()}</div>`;
-  const app = items.find((a) => a.number === n);
+  if (o.state === 'failed')
+    return `<div class="card">${errorState({ title: t('apps.notLoaded.title', { number: n }), body: t('errors.notRead'), retry: 'retry-apps', compact: true })}</div>`;
+  if (o.state === 'waiting') return `<div class="card">${skeleton.card()}</div>`;
   if (!app)
     return `<div class="card">${emptyState({ illustration: 'search', title: t('apps.missing.title', { number: n }), body: t('apps.missing.body'), action: `<a class="btn" href="#/apps">${esc(t('apps.missing.all'))}</a>` })}</div>`;
   const template = templates?.list?.find((tpl) => tpl.id === app.template);
@@ -281,7 +268,7 @@ async function save(ctx: Context, form: HTMLFormElement): Promise<void> {
     ctx.toast(editing ? t('apps.toast.saved') : t('apps.toast.made', { number: saved.number }));
     ux('task', editing ? 'app.changed' : 'app.made');
     draft = null;
-    listing = null;
+    apps.drop();
     result = null;
     location.hash = appLink(saved.number);
   } catch {
@@ -299,14 +286,20 @@ const view: View = {
     return t('apps.title');
   },
   icon: 'layout-grid',
+  leaveSite() {
+    if (selected() === null) return; // the form for a new one stays
+    draft = null;
+    closeRecord('apps');
+  },
   crumbs(ctx) {
     if (!ctx.api || ctx.ontology.status !== 'ready') return [];
     if (isNew()) return canEdit(ctx) ? [{ label: t('apps.newApp') }] : [];
-    const n = selected();
-    // Not one the list says is gone.
-    if (n === null || (listing?.key === listKey(ctx) && listing.items && !listing.items.some((a) => a.number === n)))
-      return [];
-    return [{ label: `#${n}`, href: appLink(n) }, ...(editKey() && canEdit(ctx) ? [{ label: t('apps.change') }] : [])];
+    const o = apps.opened(ctx);
+    if (!o || o.state === 'gone') return [];
+    return [
+      { label: `#${o.n}`, href: appLink(o.n) },
+      ...(editKey() && canEdit(ctx) ? [{ label: t('apps.change') }] : []),
+    ];
   },
   render(ctx) {
     const head = pageHead({
@@ -323,9 +316,8 @@ const view: View = {
   },
   bind(root, ctx) {
     if (!ctx.api || ctx.ontology.status !== 'ready') return;
-    void load(ctx);
-    const items = listing?.key === listKey(ctx) ? listing.items : null;
-    const app = items?.find((a) => a.number === selected()) ?? null;
+    load(ctx);
+    const app = apps.opened(ctx)?.record ?? null;
     if (isNew() || editKey()) void loadSignals(ctx);
     else if (app && result?.key !== resultKey(ctx, app)) void run(ctx, app);
     onAll(root, '[data-template]', 'click', (el) => {
@@ -351,7 +343,7 @@ const view: View = {
       ctx.rerender();
     });
     onAll(root, '[data-retry-apps]', 'click', () => {
-      listing = null;
+      apps.retry();
       ctx.rerender();
     });
     onAll(root, '[data-rerun]', 'click', () => {
@@ -368,12 +360,12 @@ const view: View = {
         message: t('apps.toast.archived', { number: n, name: app.name }),
         send: () =>
           api.apps.archive(site, n).then(() => {
-            listing = null;
+            apps.drop();
             location.hash = '#/apps';
           }),
         undo: () => api.apps.restore(site, n),
         restored: () => {
-          listing = null;
+          apps.drop();
           ctx.rerender();
         },
         restoredMessage: t('apps.toast.restored', { number: n, name: app.name }),

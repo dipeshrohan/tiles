@@ -1190,8 +1190,10 @@
   "insights.empty.proposed": "Nothing waits for review",
   "insights.evidence": "Evidence",
   "insights.eyebrow": "Data · Analysis",
-  "insights.failed.body": "It may not exist on this site, or the Tiles API didn’t answer (the notice says why). Choose another, or refresh.",
   "insights.failed.title": "Insight #{number} could not be loaded",
+  "insights.missing.all": "All insights",
+  "insights.missing.body": "It may have been deleted, or the link is for another site.",
+  "insights.missing.title": "There is no insight #{number} on this site",
   "insights.form.actions": "Proposed actions",
   "insights.form.actionsPlaceholder": "e.g. Lower anode tension to 1,000 N for a week",
   "insights.form.cancel": "Cancel",
@@ -1858,6 +1860,7 @@
   "plant.fedBy": "Fed by",
   "plant.feeds": "Feeds",
   "plant.gone": "This place isn’t in the ontology any more. {link}.",
+  "plant.placeFailed": "This place couldn’t be loaded",
   "plant.hasIt": "{name} has it",
   "plant.hierarchy": "Site → line → machine",
   "plant.latestReading": "Latest reading",
@@ -3376,5 +3379,10 @@
   "whatsNew.helpNews": "Help for this page, and what’s new in {version}",
   "whatsNew.title": "Version {version}",
   "whatsNew.titleDated": "Version {version}, {date}",
-  "whatsNew.unreleased": "Not yet released: this is what the next version will bring."
+  "whatsNew.unreleased": "Not yet released: this is what the next version will bring.",
+  "pages.failed": "This page couldn’t be loaded",
+  "pages.failedBody": "Check your connection and try again.",
+  "pages.outdated": "Tiles has been updated",
+  "pages.outdatedBody": "This tab still has the version from before. Reload it to open this page.",
+  "pages.reload": "Reload"
 }

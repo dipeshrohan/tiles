@@ -1,6 +1,6 @@
 import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
 import { forestPlot } from '../lib/datasets.ts';
-import type { Insight, InsightStatus, InsightSummary } from '../lib/api.ts';
+import { isGone, type Insight, type InsightStatus, type InsightSummary } from '../lib/api.ts';
 import {
   bindDraft,
   draftForm,
@@ -18,9 +18,9 @@ import {
 import { fitWidth, gapFor, TIME_CHART, timeChart, toPoints } from '../lib/svg.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
-import { listKeys, rowClicks, split } from '../lib/split.ts';
+import { closeRecord, listKeys, rowClicks, split } from '../lib/split.ts';
 import { confirmDialog } from '../lib/overlay.ts';
-import { loadFailed, emptyState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
+import { loadFailed, emptyState, errorState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
 
@@ -35,7 +35,8 @@ interface Ui {
 const uiState = (ctx: Context) => ctx.ui<Ui>('insights', { status: 'proposed' });
 
 let listing: { key: string; items: InsightSummary[] | null; total: number; failed?: boolean } | null = null;
-let detail: { key: string; insight: Insight | null } | null = null; // null insight: not found
+// `without`: why there is none (null insight, neither: on its way).
+let detail: { key: string; insight: Insight | null; without?: 'gone' | 'failed' } | null = null;
 let busy = false;
 let editing: { key: string; text: DraftText } | null = null; // the edit form, kept across re-renders
 let note = { key: '', text: '' }; // the review note being written
@@ -64,13 +65,14 @@ async function loadList(ctx: Context): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
   const key = listKey(ctx);
-  listing = { key, items: null, total: 0 };
+  // Only the latest reading counts, of the list and of an insight: an older one, late, says less.
+  const mine = (listing = { key, items: null, total: 0 });
   const status = uiState(ctx).status || undefined;
   try {
     const got = await ctx.api.insights.list(site, { status });
-    if (listing?.key === key) listing = { key, items: got.insights, total: got.total };
+    if (listing === mine) listing = { key, items: got.insights, total: got.total };
   } catch {
-    if (listing?.key === key) listing = { key, items: [], total: 0, failed: true }; // the client showed why
+    if (listing === mine) listing = { key, items: [], total: 0, failed: true }; // the client showed why
   }
   ctx.rerender();
 }
@@ -79,14 +81,14 @@ async function loadDetail(ctx: Context, n: number): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
   const key = detailKey(ctx);
-  detail = { key, insight: null };
-  let insight: Insight | null = null;
+  const mine = (detail = { key, insight: null });
+  let got: NonNullable<typeof detail>;
   try {
-    insight = await ctx.api.insights.get(site, n);
-  } catch {
-    // the client showed why
+    got = { key, insight: await ctx.api.insights.get(site, n) };
+  } catch (e) {
+    got = { key, insight: null, without: isGone(e) ? 'gone' : 'failed' }; // the client showed why
   }
-  if (detail?.key === key) detail = { key, insight };
+  if (detail === mine) detail = got;
   ctx.rerender();
 }
 
@@ -205,10 +207,13 @@ function detailCard(ctx: Context): string {
   const n = selected();
   if (n === null)
     return `<div class="card">${emptyState({ illustration: 'select', title: t('insights.choose.title'), body: t('insights.choose.body') })}</div>`;
-  if (detail?.key !== detailKey(ctx)) return `<div class="card">${skeleton.card()}</div>`;
-  const i = detail.insight;
-  if (!i)
-    return `<div class="card">${emptyState({ illustration: 'error', alert: true, title: t('insights.failed.title', { number: n }), body: t('insights.failed.body') })}</div>`;
+  const here = detail?.key === detailKey(ctx) ? detail : null;
+  if (here?.without === 'gone')
+    return `<div class="card">${emptyState({ illustration: 'search', title: t('insights.missing.title', { number: n }), body: t('insights.missing.body'), action: `<a class="btn" href="#/insights">${esc(t('insights.missing.all'))}</a>` })}</div>`;
+  if (here?.without)
+    return `<div class="card">${errorState({ title: t('insights.failed.title', { number: n }), body: t('errors.notRead'), retry: 'insight-retry', compact: true })}</div>`;
+  const i = here?.insight;
+  if (!i) return `<div class="card">${skeleton.card()}</div>`;
   const may = mayDo(i, ctx.ontology.userId, ctx.ontology.role);
   const key = `${detailKey(ctx)}|${i.updated_at}`;
   const link = sourceLink(i);
@@ -301,6 +306,7 @@ const view: View = {
     return t('insights.title');
   },
   icon: 'lightbulb',
+  leaveSite: () => closeRecord('insights'),
   crumbs(ctx) {
     const n = selected();
     return ctx.api && ctx.ontology.status === 'ready' && n !== null ? [{ label: `#${n}`, href: insightLink(n) }] : [];
@@ -341,6 +347,10 @@ const view: View = {
       '[data-insight-list] [data-insight]',
       (row) => row.getAttribute('data-insight') === String(selected()),
     );
+    onAll(root, '[data-insight-retry]', 'click', () => {
+      detail = null;
+      ctx.rerender();
+    });
     const i = detail?.key === detailKey(ctx) ? detail.insight : null;
     if (!i) return;
     const key = `${detailKey(ctx)}|${i.updated_at}`;
