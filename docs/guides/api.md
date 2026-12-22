@@ -798,7 +798,7 @@ Stores a batch of readings from an edge agent (at most 10,000), skipping ones al
 
 **Who:** edge agent. **Answers:** 200, 422.
 
-The units an edge agent's sources state for its tags (at most 1,000), as the sources write them. Fills in the unit of a signal that has none, and never changes one; tags the site doesn't have are listed.
+The units an edge agent's sources state for its tags (at most 1,000), as the sources write them. Fills in the unit of a signal that has none, and never changes one; tags the site doesn't have are listed. The units filled in are audited under the agent's name.
 
 **Body:** UnitsIn (see [openapi.json](openapi.json)).
 

@@ -4624,6 +4624,144 @@ test("an import whose units can't be stored keeps its readings and says so", asy
   );
 });
 
+test('an import whose later units fail says how many went, and why the rest did not', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  // 1,001 units go in two batches; the second is refused.
+  const rows = Array.from({ length: 1001 }, (_, i) => `d${i},2026-10-01T08:00:00Z,1,bar`);
+  const csv = ['tag,time,value,unit', ...rows].join('\n');
+  await page.setInputFiles('[data-import-file]', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  let batch = 0;
+  fake.failNext('POST', { test: (path) => path.endsWith('/units') && ++batch === 2 }, 503, 'Tiles is busy');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 1,001 new readings stored")');
+  const said = await page.locator('[data-import-progress]').innerText();
+  assert.match(
+    said,
+    /The file's units were sent for 1,000 of 1,001 signals\. The other units weren't stored: Tiles is busy\.$/,
+  );
+  assert.ok(!said.includes("The file's units weren't stored"), said);
+  const unitOf = (tag) => fake.signals.find((s) => s.tag === tag)?.unit;
+  assert.deepEqual([unitOf('d999'), unitOf('d1000')], ['bar', null]);
+  assert.equal(errors.filter((e) => !/503/.test(e)).length, 0, errors.join());
+});
+
+test("Stop ends an import's units with its readings, and the page says what went", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  // One row per reading, of `tags` in turn: 5,000 readings go in a batch, and 1,000 units.
+  const at = (i) => new Date(Date.UTC(2026, 9, 1) + i * 1000).toISOString();
+  const csv = (tags, unit) => ['tag,time,value,unit', ...tags.map((tag, i) => `${tag},${at(i)},1,${unit}`)].join('\n');
+  // Imports `tags`, presses Stop while the `nth` request to `path` is on its way (`fail`: then refused), and gives
+  // the result and what was sent, once the toast is shown.
+  const stopAt = async (tags, path, { nth = 1, unit = 'bar', fail = false, toast = 'Import stopped' } = {}) => {
+    await page.setInputFiles('[data-import-file]', {
+      name: `${tags[0]}.csv`,
+      mimeType: 'text/csv',
+      buffer: Buffer.from(csv(tags, unit)),
+    });
+    await page.waitForSelector('[data-import-progress]:empty', { state: 'attached' });
+    const from = fake.requests.length;
+    let seen = 0;
+    const request = fake.holdNext('POST', { test: (p) => p.endsWith(`/${path}`) && ++seen === nth });
+    await page.click('[data-import-run]');
+    await request.arrived;
+    await page.click('[data-import-cancel]');
+    if (fail) fake.failNext('POST', new RegExp(`/${path}$`), 503, 'Tiles is busy');
+    request.release();
+    await page.waitForSelector('[data-import-progress]:has-text("stored (")');
+    await page.waitForSelector(`#toast:has-text("${toast}")`);
+    const sent = fake.requests.slice(from).filter((r) => /^POST .*\/imports\/[^/]+\//.test(r));
+    return {
+      said: await page.locator('[data-import-progress]').innerText(),
+      sent: sent.map((r) => r.split('/').at(-1)),
+    };
+  };
+  const unitOf = (tag) => fake.signals.find((s) => s.tag === tag)?.unit;
+
+  // Half-way through the readings: no unit goes, not even of a signal Tiles knew before.
+  fake.addSignal('b1');
+  const half = await stopAt([...Array(5000).fill('a1'), 'b1'], 'samples');
+  assert.deepEqual(half.sent, ['samples', 'finish']);
+  assert.match(half.said, /^Stopped\. 5,000 new readings stored \(5,000 sent.*None of the file's units were sent\.$/);
+  assert.deepEqual([unitOf('a1'), unitOf('b1')], [null, null]);
+
+  // During the last readings: they are all in, and the units still don't start.
+  const last = await stopAt(['c1'], 'samples');
+  assert.deepEqual(last.sent, ['samples', 'finish']);
+  assert.match(last.said, /^Stopped\. 1 new reading stored .*None of the file's units were sent\.$/);
+  assert.equal(unitOf('c1'), null);
+
+  // Between two batches of units: the first stands, the second doesn't start.
+  const many = Array.from({ length: 1001 }, (_, i) => `d${i}`);
+  const units = await stopAt(many, 'units');
+  assert.deepEqual(units.sent, ['samples', 'units', 'finish']);
+  assert.match(units.said, /^Stopped\. 1,001 new .*The file's units were sent for 1,000 of 1,001 signals\.$/);
+  assert.deepEqual([unitOf('d999'), unitOf('d1000')], ['bar', null]);
+
+  // Pressed when nothing was left to send, it stopped nothing.
+  const late = await stopAt(['e1'], 'finish', { toast: 'Imported e1.csv' });
+  assert.deepEqual(late.sent, ['samples', 'units', 'finish']);
+  assert.match(late.said, /^Done\. 1 new reading stored \(1 sent; [^.]*\)\.$/);
+  assert.equal(unitOf('e1'), 'bar');
+
+  // The units on their way are refused: Stop still held back the second batch...
+  const refused = await stopAt([...many].reverse(), 'units', { fail: true });
+  assert.deepEqual(refused.sent, ['samples', 'units', 'finish']);
+  assert.match(refused.said, /^Stopped\. .*\)\. The file's units weren't stored: Tiles is busy\.$/);
+  // ...but not when they were the last.
+  const only = await stopAt(['f1'], 'units', { fail: true, toast: 'Imported f1.csv' });
+  assert.match(only.said, /^Done\. .*\)\. The file's units weren't stored: Tiles is busy\.$/);
+  // The same when they fill their batches exactly.
+  const full = Array.from({ length: 2000 }, (_, i) => `h${i}`);
+  const second = await stopAt(full, 'units', { nth: 2, fail: true, toast: 'Imported h0.csv' });
+  assert.deepEqual(second.sent, ['samples', 'units', 'units', 'finish']);
+  assert.match(
+    second.said,
+    /^Done\. .*The file's units were sent for 1,000 of 2,000 signals\. The other units weren't stored: Tiles is busy\.$/,
+  );
+
+  // A file without units: nothing is said of them.
+  const none = await stopAt([...Array(5000).fill('g1'), 'g2'], 'samples', { unit: '' });
+  assert.deepEqual(none.sent, ['samples', 'finish']);
+  assert.match(none.said, /^Stopped\. 5,000 new readings stored \([^)]*\)\.$/);
+  assert.equal(errors.filter((e) => !/503/.test(e)).length, 0, errors.join());
+});
+
+test('an import whose readings fail part-way sends none of its units', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  // 5,001 readings go in two batches; the second is refused.
+  const at = (i) => new Date(Date.UTC(2026, 9, 1) + i * 1000).toISOString();
+  const rows = Array.from({ length: 5001 }, (_, i) => `${i < 5000 ? 'a1' : 'b1'},${at(i)},1,bar`);
+  const csv = ['tag,time,value,unit', ...rows].join('\n');
+  fake.addSignal('b1'); // known, without a unit
+  await page.setInputFiles('[data-import-file]', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  let batch = 0;
+  fake.failNext('POST', { test: (path) => path.endsWith('/samples') && ++batch === 2 }, 503, 'Tiles is busy');
+  await page.click('[data-import-run]');
+  await page.waitForSelector(
+    '[data-import-progress]:has-text("Stopped by an error after 5,000 readings: Tiles is busy.")',
+  );
+  assert.ok(!fake.requests.some((r) => r.endsWith('/units')));
+  assert.deepEqual(fake.signals.map((s) => [s.tag, s.unit]).sort(), [
+    ['a1', null],
+    ['b1', null],
+  ]);
+});
+
 test('an import that cannot be marked finished says so, rather than done', async (t) => {
   const fake = createFakeApi({ failImportFinish: true });
   const apiUrl = await fake.listen();

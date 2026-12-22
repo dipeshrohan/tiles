@@ -171,6 +171,38 @@ test('an import that filled in units lists them by tag', () => {
   ]);
 });
 
+test('an edge agent that filled in units reads as a sentence, and lists them by tag', () => {
+  const entry = e('agent.units', null, { name: 'edge-01', units: { 'oven.temp': '°C', 'oven.speed': 'm/min' } });
+  const one = e('agent.units', null, { name: 'edge-01', units: { 'oven.temp': '°C' } });
+  assert.equal(describeAudit(entry), 'Took the units of 2 signals from edge agent edge-01');
+  assert.equal(describeAudit(one), 'Took the units of 1 signal from edge agent edge-01');
+  assert.equal(auditText(entry), 'name: edge-01; units › oven.temp: °C; units › oven.speed: m/min');
+  addCatalogue('de', JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8')));
+  try {
+    setLocale('de');
+    assert.equal(describeAudit(entry), 'Einheiten von 2 Signalen vom Edge-Agent edge-01 übernommen');
+    assert.equal(describeAudit(one), 'Einheiten von 1 Signal vom Edge-Agent edge-01 übernommen');
+  } finally {
+    setLocale('en');
+  }
+});
+
+test('a tag or parameter named like a flag of a replaced secret keeps its value', () => {
+  const units = { oil_replaced: 'l', 'press1.filter_replaced': 'h' };
+  for (const action of ['agent.units', 'import.units'])
+    assert.equal(auditText(e(action, null, { units })), 'units › oil_replaced: l; units › press1.filter_replaced: h');
+  const params = (n) => ({ params: { oil_replaced: n } });
+  assert.deepEqual(auditDetail(e('model.bind', params(1), params(2))).changes, [
+    { field: 'parameters › oil_replaced', before: '1', after: '2' },
+  ]);
+  // Tiles' own flag beside them still reads as a secret that was replaced.
+  assert.deepEqual(auditDetail(e('model.change', null, { token_replaced: true, units })).changes, [
+    { field: 'token', before: 'Set, value not shown', after: 'Changed, value not shown' },
+    { field: 'units › oil_replaced', after: 'l' },
+    { field: 'units › press1.filter_replaced', after: 'h' },
+  ]);
+});
+
 test('codes read as the words their page uses', () => {
   const said = (action, before, after) =>
     Object.fromEntries(auditDetail(e(action, before, after)).changes.map((c) => [c.field, c.after]));

@@ -101,6 +101,34 @@ def test_an_agents_units_fill_the_signals_that_have_none(api: TestClient, site: 
     assert send(api, token, {"press1.speed": "m/min"}).json()["filled"] == 0  # said again: nothing to do
 
 
+def test_the_units_an_agent_filled_in_are_audited(api: TestClient, site: str) -> None:  # noqa: F811
+    agent = register(api, site, "edge-07")
+    token = agent["token"]
+    post(
+        api, token, [reading("press1.speed", T0, 1.0), reading("press1.gap", T0, 2.0), reading("press1.flow", T0, 3.0)]
+    )
+    patch(api, site, "press1.gap", {"unit": "mm"})
+
+    def logged() -> list[dict[str, Any]]:
+        entries: list[dict[str, Any]] = api.get(f"/sites/{site}/audit", headers=ADMIN).json()
+        return [e for e in entries if e["action"] == "agent.units"]
+
+    # Nothing filled in, nothing logged: an unknown tag, and a unit that differs from the person's.
+    assert send(api, token, {"press1.gone": "bar", "press1.gap": "µm"}).json()["filled"] == 0
+    assert logged() == []
+    res = send(api, token, {"press1.speed": "m/min", "press1.gap": "cm", "press1.gone": "bar"})
+    assert res.json()["filled"] == 1
+    (entry,) = logged()
+    assert (entry["actor_id"], entry["actor_name"]) == (None, "edge-07")
+    assert (entry["entity_type"], entry["entity_id"]) == ("edge_agent", agent["agent"]["id"])
+    assert (entry["before"], entry["after"]) == (None, {"name": "edge-07", "units": {"press1.speed": "m/min"}})
+    assert entry["request_id"] == res.headers["X-Request-ID"]
+    # Said again, or as something else: the unit stays, and so does the log.
+    send(api, token, {"press1.speed": "m/min"})
+    send(api, token, {"press1.speed": "m/s"})
+    assert len(logged()) == 1
+
+
 def test_a_unit_a_person_set_or_cleared_stays(api: TestClient, site: str) -> None:  # noqa: F811
     token = register(api, site)["token"]
     post(api, token, [reading("press1.pressure", T0, 1.0), reading("press1.temp", T0, 2.0)])
