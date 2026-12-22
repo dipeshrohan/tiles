@@ -125,7 +125,7 @@ function kpiLabel(k: Kpi): string {
   const name = GLOSSARY[k.term].term;
   if (k.label.toLowerCase().startsWith(name.toLowerCase()))
     return `${term(k.term, k.label.slice(0, name.length))}${esc(k.label.slice(name.length))}`;
-  return `${esc(k.label)} (${term(k.term, inSentence(name))})`;
+  return `${esc(k.label)} (${term(k.term, inSentence(name))})`; // i18n-ok: the glossary is English
 }
 
 function controls(shown: Ui): string {

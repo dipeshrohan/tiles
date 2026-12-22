@@ -4,6 +4,8 @@
 //   "Hello {name}"                                            a value put in
 //   "{count, plural, one {# warning} other {# warnings}}"     by Intl.PluralRules (=0, =1… first)
 //   "{role, select, viewer {Read only} other {Can edit}}"     by a value's text
+//   "Enter the {label, lower}"                                a label as a language writes it inside
+//                                                             a sentence (#613; German keeps {label})
 // A key missing from a locale falls back to English. Keys are typed from en.json: a key that
 // isn't there doesn't compile. `scripts/check-i18n.js` (in `npm run lint`) keeps the locales in
 // step and finds text written straight into a view.
@@ -100,6 +102,9 @@ function cases(text: string): [string, string][] {
   return out;
 }
 
+// A label inside a sentence: lower case unless it starts with an abbreviation ("the SMTP host").
+const lower = (s: string): string => (/^[A-Z][A-Z]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+
 export function formatMessage(message: string, params: Params, code = locale, html = false): string {
   const words = (text: string): string => (html ? esc(text) : text);
   let out = '';
@@ -120,6 +125,7 @@ export function formatMessage(message: string, params: Params, code = locale, ht
     const [name = '', kind, ...rest] = inner.split(',');
     const value = params[name.trim()];
     if (kind === undefined) out += value === undefined ? `{${inner}}` : String(value);
+    else if (kind.trim() === 'lower') out += lower(String(value ?? ''));
     else {
       const body = rest.join(',');
       const options = cases(body);
