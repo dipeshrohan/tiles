@@ -3518,7 +3518,7 @@ test('tables v2: sort, choose columns, compact rows, select to plot, export CSV,
   };
   await scrollTo(true, 'press299.temp');
   // A row drawn as the table scrolled works like the first ones: its Edit opens the form.
-  await table.locator('tr[data-row]:has(code:text-is("press299.temp")) [data-edit]').click();
+  await table.locator('tr[data-row]:has(code:text("press299.temp")) [data-edit]').click();
   await page.waitForSelector('#signal-form');
   await page.click('[data-cancel-edit]');
   await scrollTo(false, 'press000.temp');
