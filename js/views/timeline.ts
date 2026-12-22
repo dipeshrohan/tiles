@@ -2,7 +2,7 @@
 // changes as lanes over its readings, on one time axis, and the list of them, newest first. Asked
 // once per site, machine and range, again on Refresh.
 import type { MachineTimeline } from '../lib/api.ts';
-import { bound, esc, onNavigate, routeOf } from '../lib/dom.ts';
+import { onRetry, bound, esc, onNavigate, routeOf } from '../lib/dom.ts';
 import { dateTime } from '../lib/format.ts';
 import { t, type MessageKey } from '../lib/i18n.ts';
 import { gapFor, laneChart, timeChart, toPoints } from '../lib/svg.ts';
@@ -27,6 +27,10 @@ const keyOf = (ctx: Context, machine: string): string =>
 // Readings come in all the time: coming back asks again.
 onNavigate((hash) => {
   if (routeOf(hash) !== 'plant') shown = null;
+});
+
+onRetry(() => {
+  if (shown?.data === 'failed') shown = null;
 });
 
 export async function loadTimeline(ctx: Context, machine: string, redraw = false): Promise<void> {

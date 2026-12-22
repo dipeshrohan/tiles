@@ -2,11 +2,11 @@ import { MODELS, evaluate, sweep, sensitivity, makeRun, runDiff, auditRecord, ge
 import type { RunChange } from '../lib/design.ts';
 import { API_MODEL, asRun, changesOf, headOf, sweepGrid, sweepKey } from '../lib/design-runs.ts';
 import { heatmap, hbars } from '../lib/svg.ts';
-import { esc, field, fmt, need, onAll, onSubmit, onNavigate, routeOf, timeAgo, bound } from '../lib/dom.ts';
+import { onRetry, esc, field, fmt, need, onAll, onSubmit, onNavigate, routeOf, timeAgo, bound } from '../lib/dom.ts';
 import type { ApiSweep, DesignProject, DesignRun } from '../lib/api.ts';
 import type { DesignModel, ParamSpec, Params, Run } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
-import { emptyState, pageHead, skeleton } from '../lib/ui.ts';
+import { apiUnreachable, loadFailed, emptyState, pageHead, skeleton } from '../lib/ui.ts';
 import { percent, signedNumber } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 
@@ -52,7 +52,7 @@ const uiState = (ctx: Context) =>
 // With the Tiles API, runs are stored on the site in shared projects (T4.11, T4.14); without it,
 // in this browser. Fetched afresh at each visit: others run designs meanwhile. `loaded` is false
 // until a fetch answers: a run saved before its project's history is known would lose its parent.
-let projects: { site: string; items: DesignProject[] } | null = null;
+let projects: { site: string; items: DesignProject[]; failed?: boolean } | null = null;
 let projectsFetching: string | null = null; // the site whose projects are being fetched
 let apiRuns: { key: string; items: DesignRun[]; loaded: boolean } | null = null;
 let saving = false;
@@ -151,19 +151,24 @@ function projectOf(ctx: Context, site: string): DesignProject | null {
 
 const runsKey = (site: string, project: string, model: string) => `${site}|${project}|${model}`;
 
+onRetry(() => {
+  if (projects?.failed) projects = null;
+});
+
 async function fetchProjects(ctx: Context, site: string): Promise<void> {
   if (projectsFetching === site) return; // one at a time
   projectsFetching = site;
   const at = visit;
   let items: DesignProject[] = [];
+  let failed = false;
   try {
     items = await ctx.api!.designProjects.list(site);
   } catch {
-    // The client showed why; no projects are shown.
+    failed = true; // the client showed why
   }
   if (at !== visit || projectsFetching !== site) return; // left meanwhile
   projectsFetching = null;
-  projects = { site, items };
+  projects = { site, items, failed };
   ctx.rerender();
 }
 
@@ -185,6 +190,8 @@ async function fetchRuns(ctx: Context, site: string, project: string, model: str
 // The site's projects; while the site loads (`site` null), the same bar saying so, with the form as an
 // engineer will have it, not yet usable: nothing moves when the site arrives (U2.04).
 function projectBar(ctx: Context, site: string | null): string {
+  if (site && projects?.site === site && projects.failed)
+    return `<div class="card mb-4" data-projects>${loadFailed(t('design.project.loadName'), 2)}</div>`;
   const items = site && projects?.site === site ? projects.items : null;
   const shown = site ? projectOf(ctx, site) : null;
   const waiting = site === null;
@@ -276,7 +283,13 @@ const view: View = {
           )
           .join('')}</div>`,
       })}
-      ${site || (apiWaiting(ctx) && ctx.ontology.status === 'loading') ? projectBar(ctx, site) : apiWaiting(ctx) ? `<div class="card mb-4" data-projects><span class="small soft">${esc(t(ctx.ontology.status === 'error' ? 'design.api.unreachable' : 'design.api.connecting'))}</span>${ctx.ontology.status === 'error' ? ` <button class="btn sm" type="button" data-reconnect>${esc(t('design.api.tryAgain'))}</button>` : ''}</div>` : ''}
+      ${
+        ctx.ontology.status === 'error'
+          ? `<div class="stack gap-2 mb-4" data-projects>${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}<p class="small soft">${esc(t('design.api.unreachable'))}</p></div>`
+          : ctx.api
+            ? projectBar(ctx, site)
+            : ''
+      }
 
       <div class="grid g3 mb-4">
         <div class="card">

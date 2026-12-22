@@ -2059,7 +2059,7 @@ test('ontology page explains when the API is unreachable, and local mode is unto
   const { page } = await openPage();
   t.after(() => page.close());
   await page.goto(`${httpBase}?api=http://127.0.0.1:1#/ontology`);
-  await page.waitForSelector('.source-bar:has-text("Can\'t load the ontology from the Tiles API")');
+  await page.waitForSelector('#view [role=alert]:has-text("Can\'t reach the Tiles API") [data-reconnect]');
   await page.goto(`${httpBase}?api=local#/ontology`);
   await page.waitForSelector('#node-form');
   assert.equal(await page.locator('.source-bar').count(), 0);
@@ -2079,7 +2079,7 @@ test('switching back to local after a failed API connection restores this browse
   await page.check('#datasource [name=mode][value=api]');
   await page.click('#datasource button[type=submit]');
   await page.goto(`${httpBase}#/ontology`);
-  await page.waitForSelector('.source-bar:has-text("Can\'t load the ontology")');
+  await page.waitForSelector('#view [role=alert]:has-text("Can\'t reach the Tiles API")');
 
   // ...and going back to local shows the local history again, without a reload.
   await page.goto(`${httpBase}#/settings`);
@@ -2104,7 +2104,7 @@ test('signing in to the Tiles API (OIDC with PKCE), using it, and signing out', 
   // API mode only through ?api=, so the sign-in round trip must bring it back.
   const home = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
   await page.goto(`${home}#/ontology`);
-  await page.waitForSelector('.source-bar [data-sign-in]'); // the API refuses us until we sign in
+  await page.waitForSelector('#view [role=alert] [data-app-sign-in]'); // the API refuses us until we sign in
   await page.goto(`${home}#/settings`);
   await page.waitForSelector('#account:has-text("Sign in to use this Tiles API")');
   await page.click('#account [data-sign-in]');
@@ -3086,8 +3086,15 @@ async function refusedOn(page, fake, form, method, path, field, name, status = 4
   await page.waitForSelector(control);
   for (const drawnAgain of DRAWN_LATER.includes(form) ? [false] : [false, true]) {
     if (drawnAgain) await refresh(page);
-    const id = (await page.locator(control).first().getAttribute('aria-describedby')).split(' ')[0];
-    assert.equal(await page.locator(`[id="${id}"]`).innerText(), words);
+    // Read in one go: the page drawn again gives its errors new ids.
+    const said = await page
+      .locator(control)
+      .first()
+      .evaluate((el) => {
+        const id = el.getAttribute('aria-describedby').split(' ')[0];
+        return document.getElementById(id)?.innerText;
+      });
+    assert.equal(said, words);
     assert.equal(await page.locator(`${form} .error-summary a`).innerText(), words);
     assert.equal(await page.locator(`.toast-item:has-text("${words}")`).count(), 0);
     assert.deepEqual(await typed(), before, `${form} keeps what was typed${drawnAgain ? ', drawn again' : ''}`);
@@ -5819,6 +5826,61 @@ test('the plant navigator: drill from the workcenter to a machine, with its warn
   await page.evaluate(() => (location.hash = '#/plant/gone'));
   await page.waitForSelector('[role=alert]:has-text("isn’t in the ontology any more")');
   assert.deepEqual(errors, []);
+});
+
+test('a place’s warnings keep a German noun’s capital, and English reads as a sentence', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label) => ({ kind: 'addNode', node: { id, type, label, props: {} } });
+  const has = (from, to) => ({ kind: 'addEdge', edge: { id: `${from}-${to}`, from, rel: 'contains', to } });
+  const now = new Date().toISOString();
+  // A machine for each state a warning can be in.
+  const states = {
+    out: { is: {}, en: 'signal still out', de: 'Signal noch außerhalb' },
+    new: { is: { ended_at: now }, en: 'nobody has it', de: 'niemand zuständig' },
+    taken: { is: { ended_at: now, acknowledged_at: now }, en: 'being handled', de: 'in Bearbeitung' },
+  };
+  const ids = Object.keys(states);
+  fake.commitAs(
+    'maria',
+    [
+      node('l1', 'Line', 'Line 1'),
+      ...ids.flatMap((id) => [
+        node(id, 'Machine', `Press ${id}`),
+        node(`${id}-s`, 'Signal', 'Force'),
+        has('l1', id),
+        has(id, `${id}-s`),
+      ]),
+    ],
+    'add line 1',
+  );
+  for (const id of ids) {
+    fake.addSignal(`${id}.force`, { node_id: `${id}-s` });
+    fake.raiseWarning(`${id}.force`, [], {
+      started_at: new Date(Date.now() - 600_000).toISOString(),
+      last_at: now,
+      peak: 9,
+      baseline: 1,
+      threshold: 3,
+      readings: 5,
+      ...states[id].is,
+    });
+  }
+  for (const [lang, one] of [
+    ['en', '1 warning'],
+    ['de', '1 Warnung'],
+  ]) {
+    const { page, errors } = await openPage();
+    t.after(() => page.close());
+    await page.goto(`${httpBase}?lang=${lang}&api=${encodeURIComponent(apiUrl)}#/plant/l1`);
+    for (const id of ids) {
+      const badge = page.locator(`.place-card[data-place="${id}"] .badge:has-text("${one}")`);
+      await badge.waitFor({ timeout: 5000 });
+      assert.equal(await badge.innerText(), `${one}: ${states[id][lang]}`);
+    }
+    assert.deepEqual(errors, []);
+  }
 });
 
 test('the plant navigator in local mode walks the demo plant', async (t) => {

@@ -1,4 +1,5 @@
-import { fmt, onNavigate, routeOf } from '../lib/dom.ts';
+import { isOffline, LATE_MS, onRetry, fmt, onNavigate, routeOf } from '../lib/dom.ts';
+import { knownAt } from '../lib/ui.ts';
 import type { SignalInfo, WarningInfo } from '../lib/api.ts';
 import { floorOrder, machineOf, pathOf, placeWarning, type FloorItem, type FloorState } from '../lib/shopfloor.ts';
 import { howFar } from '../lib/warnings.ts';
@@ -17,11 +18,19 @@ const MAX_LINKS = 10_000; // a site's linked tags fetched; beyond, warnings are 
 
 const ROUTES = new Set(['shopfloor', 'plant']);
 
-// `stale`: the last refresh failed, so the list is as of `at` (kept, rather than emptied).
+// `stale`: the last refresh failed (or hasn't answered in LATE_MS), so the list is as of `at` (kept, rather than emptied).
 let listing: { site: string; items: WarningInfo[] | null; at: number | null; more: boolean; stale?: boolean } | null =
   null;
-// `links`: tag → Signal node, made once per fetch.
-let catalogue: { site: string; signals: SignalInfo[] | null; links: Map<string, string> } | null = null;
+// `links`: tag → Signal node, made once per fetch. `read`: all of it has been read (once: a failed
+// refresh keeps it); `failed`: the last fetch did.
+interface Catalogue {
+  site: string;
+  signals: SignalInfo[] | null;
+  links: Map<string, string>;
+  read?: boolean;
+  failed?: boolean;
+}
+let catalogue: Catalogue | null = null;
 let stale = false; // moved between the two pages: fetch again, showing the last meanwhile
 let lastRoute = typeof location === 'undefined' ? '' : routeOf(location.hash);
 let listSeq = 0;
@@ -51,23 +60,55 @@ export const listed = (): { at: number | null; more: boolean; stale: boolean } =
   more: listing?.more ?? false,
 });
 
+// The open warnings asked for and never read: not "none", which would say all is clear (#587).
+export const warningsUnread = (): boolean => Boolean(listing?.stale && listing.at === null);
+// When the warnings shown were read, if they no longer stand as current: the last refresh failed, or
+// the network is gone. Then nothing may say that all is well (#587). Null while they do.
+export const warningsAsOf = (ctx: Context): string | null =>
+  ctx.api && listing && listing.at !== null && (listing.stale || isOffline()) ? knownAt(listing.at) : null;
+
+// The links that place warnings, not all read (still loading, or the last fetch failed): a warning
+// may then be on a machine that shows none.
+export const linksFailed = (ctx: Context): boolean =>
+  Boolean(ctx.api && catalogue?.site === siteId(ctx) && catalogue.failed);
+export const linksUnread = (ctx: Context): boolean =>
+  Boolean(ctx.api) && (linksFailed(ctx) || !(catalogue?.site === siteId(ctx) && catalogue.read));
+
+// Why a machine (or place) without a warning can't be called OK now: what was last known of it, or
+// '' when an open warning may be its own, the links unread. Null when it is OK.
+export function notKnown(ctx: Context, items: readonly FloorItem[]): string | null {
+  if (items.length && linksUnread(ctx)) return '';
+  const at = warningsAsOf(ctx);
+  return at === null ? null : t('floor.noneAt', { at });
+}
+onRetry(() => {
+  stale = true; // both fetched again, what is shown kept meanwhile
+});
+
 // The open warnings, newest first. A quiet refresh keeps what is shown until the answer comes.
 export async function fetchWarnings(ctx: Context, quiet = false): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
   const seq = ++listSeq;
   if (!quiet || listing?.site !== site) listing = { site, items: null, at: null, more: false };
+  // Nothing to show yet (a first load, or a quiet one for another site): show none, as a loud failure
+  // does, rather than load for ever; otherwise keep the list, marked as stale.
+  const failed = () => {
+    if (listing?.items) listing.stale = true;
+    else listing = { site, items: [], at: null, more: false, stale: true };
+  };
+  const late = setTimeout(() => {
+    if (seq !== listSeq) return;
+    failed();
+    if (shown()) ctx.rerender();
+  }, LATE_MS);
   try {
     const items = await ctx.api.warnings.list(site, { status: 'unresolved', limit: PAGE });
     if (seq === listSeq) listing = { site, items, at: Date.now(), more: items.length === PAGE };
   } catch {
-    // The client showed why. A quiet refresh keeps the last list; otherwise nothing to show.
-    // Nothing shown yet (a first load, or a quiet one for another site): show none, as a loud failure
-    // does, rather than load for ever; otherwise keep the list, marked as stale.
-    if (seq === listSeq && (!quiet || !listing?.items))
-      listing = { site, items: [], at: null, more: false, stale: true };
-    else if (seq === listSeq && listing) listing.stale = true;
+    if (seq === listSeq) failed(); // the client showed why
   }
+  clearTimeout(late);
   if (seq === listSeq && shown()) ctx.rerender();
 }
 
@@ -78,6 +119,12 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
   const seq = ++catalogueSeq;
   if (catalogue?.site !== site) catalogue = { site, signals: null, links: new Map() };
   const signals: SignalInfo[] = [];
+  let failed = false;
+  const late = setTimeout(() => {
+    if (seq !== catalogueSeq || !catalogue) return;
+    catalogue.failed = true;
+    if (shown()) ctx.rerender();
+  }, LATE_MS);
   try {
     for (let offset = 0; offset < MAX_LINKS; offset += LINKS_PAGE) {
       const page = await ctx.api.signals.list(site, { linked: 'yes', limit: LINKS_PAGE, offset });
@@ -86,10 +133,18 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
       if (page.signals.length < LINKS_PAGE || offset + LINKS_PAGE >= page.total) break;
     }
   } catch {
-    if (seq !== catalogueSeq) return; // the client showed why; the pages fetched still serve
+    if (seq !== catalogueSeq) return; // the client showed why
+    failed = true;
+  } finally {
+    clearTimeout(late);
+  }
+  if (failed && catalogue.read) {
+    catalogue.failed = true; // the links read before still place warnings
+    if (shown()) ctx.rerender();
+    return;
   }
   const links = new Map(signals.flatMap((s) => (s.node_id ? [[s.tag, s.node_id] as const] : [])));
-  catalogue = { site, signals, links };
+  catalogue = { site, signals, links, read: !failed, failed }; // the pages fetched serve meanwhile
   if (shown()) ctx.rerender();
 }
 
@@ -99,8 +154,10 @@ let offlineSeen = false;
 export function ensureFloor(ctx: Context): void {
   if (!ctx.api || ctx.ontology.status !== 'ready') return;
   const site = siteId(ctx);
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) offlineSeen = true;
-  else if (offlineSeen) {
+  if (isOffline()) {
+    offlineSeen = true;
+    if (listing?.items) listing.stale = true; // until read again, also once the network is back
+  } else if (offlineSeen) {
     offlineSeen = false;
     stale = true;
   }
@@ -111,6 +168,12 @@ export function ensureFloor(ctx: Context): void {
   }
   if (listing?.site !== site) void fetchWarnings(ctx);
   if (catalogue?.site !== site) void fetchCatalogue(ctx);
+}
+
+// The Shopfloor's own refresh: the warnings, and the links if they could not be read.
+export function pollFloor(ctx: Context): void {
+  void fetchWarnings(ctx, true);
+  if (catalogue?.failed) void fetchCatalogue(ctx);
 }
 
 // Fetches both again, keeping what is shown meanwhile.
@@ -157,7 +220,7 @@ export function floorItems(ctx: Context, graph: Graph): FloorItem[] | null {
     }));
   }
   const site = siteId(ctx);
-  if (!site || listing?.site !== site || listing.items === null) return null;
+  if (!site || listing?.site !== site || listing.items === null || warningsUnread()) return null;
   const map = links(ctx);
   return listing.items.map((w) => placeWarning(graph, w, map, howFar(w))).sort(floorOrder);
 }

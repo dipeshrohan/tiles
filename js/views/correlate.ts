@@ -1,5 +1,5 @@
 import { signedNumber } from '../lib/format.ts';
-import { esc, fmt, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
+import { onRetry, esc, fmt, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
 import { detectDelimiter, parseCsv } from '../lib/csv.ts';
 import { forestPlot, freeName, inferColumns, parseNgValues, typedRows } from '../lib/datasets.ts';
 import {
@@ -14,7 +14,7 @@ import { bindDraft, correlationDraft, draftForm, insightLink, readDraft, type Dr
 import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
-import { emptyState, needsApi, pageHead, skeleton, apiUnreachable, term } from '../lib/ui.ts';
+import { loadFailed, emptyState, needsApi, pageHead, skeleton, apiUnreachable, term } from '../lib/ui.ts';
 
 // The correlation finder (T3.11): which settings separate failed batches from good ones, on real
 // batch tables kept by the Tiles API. Upload a CSV (one row per batch), choose the outcome and what
@@ -32,7 +32,7 @@ interface Ui {
 const uiState = (ctx: Context) =>
   ctx.ui<Ui>('correlate', { selected: null, outcome: '', ngText: '', variables: null, split: '' });
 
-let listing: { site: string; items: Dataset[] | null } | null = null;
+let listing: { site: string; items: Dataset[] | null; failed?: boolean } | null = null;
 let formFor: string | null = null; // the site whose upload form is drawn
 let detail: { id: string; data: DatasetDetail } | null = null;
 let result: { key: string; data: CorrelationResult; split: boolean; source: InsightSource; dataset: string } | null =
@@ -73,6 +73,10 @@ onNavigate((hash) => {
   }
 });
 
+onRetry(() => {
+  if (listing?.failed) listing = null;
+});
+
 async function loadList(ctx: Context): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
@@ -81,7 +85,7 @@ async function loadList(ctx: Context): Promise<void> {
     const items = await ctx.api.datasets.list(site);
     if (listing?.site === site) listing = { site, items };
   } catch {
-    if (listing?.site === site) listing = { site, items: [] };
+    if (listing?.site === site) listing = { site, items: [], failed: true }; // the client showed why
   }
   suggestName();
   ctx.rerender();
@@ -117,11 +121,13 @@ function listCard(ctx: Context, ui: Ui): string {
             </button>`,
           )
           .join('') ||
-        emptyState({
-          compact: true,
-          title: t('correlate.empty.title'),
-          body: canEdit ? t('correlate.empty.body') : undefined,
-        });
+        (listing?.failed
+          ? loadFailed(t('correlate.loadName'), 2)
+          : emptyState({
+              compact: true,
+              title: t('correlate.empty.title'),
+              body: canEdit ? t('correlate.empty.body') : undefined,
+            }));
   const form =
     canEdit && formFor === siteId(ctx)
       ? `<form class="stack gap-2 mt-3" id="dataset-form">

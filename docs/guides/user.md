@@ -528,7 +528,7 @@ Admins can also post every new warning to a Microsoft Teams channel.
 
 The Shopfloor page is the warnings page for a tablet on the line: large type, read at arm's length, with buttons big enough to press with gloves on. It is the first page under **Operations**.
 
-- **The headline** says what needs someone: how many warnings are open, how many signals are still out, and how many nobody has taken. Green means all clear.
+- **The headline** says what needs someone: how many warnings are open, how many signals are still out, and how many nobody has taken. Green means all clear. When the last refresh failed, or had no answer after 12 seconds, it says what was last known and when instead, and machines without a warning show **Not known**.
 - **The warnings come first, worst first:** signals still out, then warnings nobody has taken, then the rest; newest first within each. Each card names the machine, with its line above it, and the signal.
   - Tiles finds the machine from the ontology: the signal's `Signal` node (linked on the Signals page, or carrying the tag in its `tag` property), the PLC that emits it, and the machine that PLC controls. When the signal has no `Signal` node, the machine is the one its detector watches: the detector's asset (else the signal's) matched to a `Machine` node's `asset` property, else to its name, exactly as written.
   - A warning Tiles still can't place is titled by its signal's tag and marked **Not on a machine**.

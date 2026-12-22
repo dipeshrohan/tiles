@@ -2,7 +2,7 @@
 // their kind under it, each detector tuned by a backtest on its own history, with its report.
 import type { DetectorTemplate, TemplateApplied, AppliedMachine } from '../lib/api.ts';
 import { appliedOrder, combinations, parseValues, reportFile, valuesText } from '../lib/detector-templates.ts';
-import { esc, onAction, onSubmit, onNavigate, routeOf, download } from '../lib/dom.ts';
+import { onRetry, esc, onAction, onSubmit, onNavigate, routeOf, download } from '../lib/dom.ts';
 import { number, percent } from '../lib/format.ts';
 import { showErrors, type FieldError } from '../lib/forms.ts';
 import { t } from '../lib/i18n.ts';
@@ -30,6 +30,10 @@ onNavigate((hash) => {
 const siteOf = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
 const placeKey = (site: string, place: string): string => `${site}|${place}`;
 const canEdit = (ctx: Context): boolean => ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
+
+onRetry(() => {
+  if (templates?.list === 'failed') templates = null;
+});
 
 async function load(ctx: Context, site: string): Promise<void> {
   if (!ctx.api) return;
