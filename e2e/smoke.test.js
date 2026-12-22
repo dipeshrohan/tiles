@@ -3062,10 +3062,6 @@ test('forms show errors on their fields: missing, in the wrong form, and refused
   );
 });
 
-// Forms their page draws once their data has come: a page drawn again whole starts them afresh,
-// sent or not, so what was typed isn't checked for there.
-const DRAWN_LATER = ['#signal-form', '#org-provider-form', '#scim-token-form'];
-
 // The next `method` `path` is refused about one field, as the API's own checks refuse it (errors.py:
 // a code, and the field by the API's name): said under the control named `name`, and in the summary,
 // with no toast. The form, filled in already, is sent by its button, and keeps what was typed when the
@@ -3084,7 +3080,7 @@ async function refusedOn(page, fake, form, method, path, field, name, status = 4
   await page.locator(`${form} button[type=submit]`).last().click();
   const control = `${form} [name="${name}"][aria-invalid=true]`;
   await page.waitForSelector(control);
-  for (const drawnAgain of DRAWN_LATER.includes(form) ? [false] : [false, true]) {
+  for (const drawnAgain of [false, true]) {
     if (drawnAgain) await refresh(page);
     // Read in one go: the page drawn again gives its errors new ids.
     const said = await page

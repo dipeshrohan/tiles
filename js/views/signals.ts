@@ -10,6 +10,7 @@ import {
   type SignalInfo,
   type SignalQuery,
 } from '../lib/api.ts';
+import { morph } from '../lib/morph.ts';
 import { oneOf } from '../lib/url-state.ts';
 import type { Context, View } from './types.ts';
 import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts';
@@ -66,6 +67,7 @@ let saving: string | null = null; // the signal whose change is being saved
 // Which catalogue is shown: the API, the site and who is asking. Results from another are never shown.
 export const catalogue = (ctx: Context): string =>
   [ctx.api?.baseUrl ?? '', ctx.ontology.site?.id ?? '', ctx.state.user.email, ctx.auth.signedIn].join('|');
+let early = false; // last drawn before the site had loaded
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
 const ui = (ctx: Context): Ui =>
@@ -550,6 +552,8 @@ function barOptions(ctx: Context): BarOptions {
   };
 }
 
+const waiting = (): string => skeleton.table(6, 9, t('signals.loading'));
+
 function fill(root: HTMLElement, ctx: Context): void {
   const box = root.querySelector('[data-signal-results]');
   if (!box) return;
@@ -575,7 +579,7 @@ function fill(root: HTMLElement, ctx: Context): void {
     ? loadFailed(t('signals.loadFailed'))
     : results
       ? resultsTable(ctx, results, canEdit)
-      : skeleton.table(6, 9, t('signals.loading'));
+      : waiting();
   const frameAfter = box.querySelector('.table-frame');
   if (frameAfter && scrolled) {
     frameAfter.scrollTop = scrolled.top;
@@ -596,7 +600,6 @@ function fill(root: HTMLElement, ctx: Context): void {
 // The rows' buttons, wired once per binding on the box that holds the table (the table draws rows
 // again as it scrolls and sorts), and the edit form each time one is drawn.
 const delegated = new WeakMap<Element, AbortSignal>();
-const formsBound = new WeakMap<Element, AbortSignal>();
 
 function bindResults(root: HTMLElement, ctx: Context): void {
   const box = root.querySelector<HTMLElement>('[data-signal-results]');
@@ -623,9 +626,6 @@ function bindResults(root: HTMLElement, ctx: Context): void {
       { signal: bound() },
     );
   }
-  const form = root.querySelector('#signal-form');
-  if (!form || formsBound.get(form) === bound()) return;
-  formsBound.set(form, bound());
   onSubmit(root, '#signal-form', (form) => {
     const site = ctx.ontology.site;
     const sig = results?.signals.find((s) => s.id === form.dataset.signal);
@@ -743,7 +743,12 @@ function fillMapping(root: HTMLElement, ctx: Context): void {
 async function suggest(root: HTMLElement, ctx: Context): Promise<void> {
   const site = ctx.ontology.site;
   if (!ctx.api || !site || suggesting) return;
-  suggesting = true;
+  const show = (busy: boolean) => {
+    suggesting = busy;
+    const button = root.querySelector<HTMLButtonElement>('[data-suggest]');
+    if (button) setBusy(button, busy);
+  };
+  show(true);
   const from = catalogue(ctx);
   try {
     const out = await ctx.api.signals.suggestions(site.id);
@@ -752,7 +757,7 @@ async function suggest(root: HTMLElement, ctx: Context): Promise<void> {
   } catch {
     // the client showed why
   } finally {
-    suggesting = false;
+    show(false);
   }
   if (root.querySelector('[data-mapping]')) fillMapping(root, ctx);
 }
@@ -898,6 +903,7 @@ const view: View = {
                   busy: checking,
                   attrs: {
                     'data-check-quality': true,
+                    'data-early': true,
                     title: t('signals.check.hint'),
                   },
                 })
@@ -905,11 +911,11 @@ const view: View = {
                 `<span class="btn keep-place" aria-hidden="true">${esc(t('signals.check.button'))}</span>`
           }
         </form>`;
-    return `${head}${card(`${search}${filterBar(ctx, barOptions(ctx))}<div data-signal-results aria-live="polite">${skeleton.table(6, 9, t('signals.loading'))}</div>`, { class: 'stack gap-3' })}
+    return `${head}${card(`${search}${filterBar(ctx, barOptions(ctx))}<div data-signal-results aria-live="polite" data-morph="if-changed"></div>`, { class: 'stack gap-3' })}
       ${card(
         `<div class="row justify-between wrap gap-2">
           <div><h2>${esc(t('signals.map.title'))}</h2><p class="small soft">${esc(t('signals.map.hint'))}</p></div>
-          ${button(t('signals.map.suggest'), { attrs: { 'data-suggest': true } })}
+          ${button(t('signals.map.suggest'), { busy: suggesting, attrs: { 'data-suggest': true, 'data-early': true } })}
         </div>
         <div data-mapping-results aria-live="polite">${mappingHtml(ctx)}</div>`,
         { class: 'stack gap-2_5 mt-3', attrs: { 'data-mapping': true } },
@@ -917,21 +923,33 @@ const view: View = {
   },
   bind(root, ctx) {
     const form = root.querySelector<HTMLFormElement>('#signal-search');
-    if (!form || !ctx.ontology.site) return;
-    bar = bindFilterBar(root, ctx, barOptions(ctx));
+    if (!form) return;
+    const read = (): Ui['query'] => ({
+      q: field(form, 'q'),
+      source: field(form, 'source') as Ui['query']['source'],
+      linked: field(form, 'linked') as Ui['query']['linked'],
+      quality: field(form, 'quality') as Ui['query']['quality'],
+    });
+    if (ctx.ontology.site) {
+      if (early) ui(ctx).query = read(); // what was typed while the site loaded (#617)
+      bar = bindFilterBar(root, ctx, barOptions(ctx));
+      bar.redraw();
+    }
+    early = !ctx.ontology.site;
     clearTimeout(searchTimer); // a search typed on the page this one replaces
-    if (results && resultsFor === catalogue(ctx) && resultsQuery === JSON.stringify(ui(ctx).query))
-      fill(root, ctx); // show the last answer at once, then refresh it
-    else results = null;
+    // The page's HTML has them empty (a skeleton is never drawn the same twice, which would empty them).
+    // The results stay as the page is drawn again, with an edit in progress (#606), while they answer
+    // this site and search: shown at once, then refreshed. Any others go.
+    if (results && resultsFor === catalogue(ctx) && resultsQuery === JSON.stringify(ui(ctx).query)) fill(root, ctx);
+    else {
+      results = null;
+      morph(need(root, '[data-signal-results]'), waiting());
+    }
+    if (!ctx.ontology.site) return;
     void search(root, ctx);
     const update = () => {
       const u = ui(ctx);
-      u.query = {
-        q: field(form, 'q'),
-        source: field(form, 'source') as Ui['query']['source'],
-        linked: field(form, 'linked') as Ui['query']['linked'],
-        quality: field(form, 'quality') as Ui['query']['quality'],
-      };
+      u.query = read();
       u.editing = null;
       ctx.address(); // the search and filters, in the address as they change
       bar?.redraw();

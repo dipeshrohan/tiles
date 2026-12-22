@@ -1,0 +1,359 @@
+// Pages used before the API has answered (#617, #614, #606): a form sent or a button clicked while
+// the site loads waits and is then acted on, never left to the browser (which would load the app
+// afresh) nor lost, and what is typed stays when the page is drawn again. The pages are read from
+// js/views/, so a new one is tried too. Run with `npm run test:e2e`.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { createTilesServer } from '../server.js';
+import { createFakeApi } from './fake-api.js';
+
+const VIEWS = join(import.meta.dirname, '../js/views');
+const PAGES = readdirSync(VIEWS)
+  .map((f) => readFileSync(join(VIEWS, f), 'utf8'))
+  .filter((source) => /^export default /m.test(source))
+  .map((source) => /^ {2}id: '([\w-]+)',$/m.exec(source)?.[1]);
+
+let browser;
+let server;
+let httpBase;
+
+before(async () => {
+  server = createTilesServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  httpBase = `http://127.0.0.1:${server.address().port}/`;
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+// A tab on `route` of a site with two signals. `held`: the site's answer waits for `release()`.
+// `holdReads()` holds every read from then on, until `release()`. `loads` counts the app loading.
+async function open(t, route, { held = true, seed } = {}) {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.addSignal('press1.temperature', { source: 'edge:shop' });
+  fake.addSignal('oven.pressure', { source: 'edge:shop' });
+  seed?.(fake);
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  page.setDefaultTimeout(5000);
+  const tab = { fake, page, loads: 0 };
+  page.on('load', () => tab.loads++);
+  const waiting = [];
+  let holding = (r) => held && new URL(r.url()).pathname.endsWith('/sites');
+  await page.route(`${apiUrl}/**`, (r) =>
+    r.request().method() === 'GET' && holding(r.request()) ? void waiting.push(r) : r.continue(),
+  );
+  tab.holdReads = () => (holding = () => true);
+  tab.release = async () => {
+    holding = () => false;
+    for (const r of waiting.splice(0)) await r.continue();
+  };
+  tab.sent = (method, path) => fake.requests.filter((r) => r.startsWith(`${method} `) && path.test(r)).length;
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/${route}`);
+  await page.waitForSelector('#view > *');
+  return tab;
+}
+
+// The page drawn again, as when the connection comes back; done when the call returns.
+const redraw = (page) => page.evaluate(() => void window.dispatchEvent(new Event('online')));
+const busy = (page, sel) => page.waitForSelector(`${sel}[aria-busy=true]`);
+const idle = (page, sel) => page.waitForSelector(`${sel}:not([aria-busy])`);
+
+test('no form on any page is left to the browser while the site loads (#617)', async (t) => {
+  const native = [];
+  const found = [];
+  const left = [...PAGES];
+  const worker = async () => {
+    for (let id = left.shift(); id !== undefined; id = left.shift()) {
+      const { page } = await open(t, id === 'home' ? '' : id);
+      const forms = await page.evaluate(() => {
+        const seen = [];
+        // Last of all: whether anything in the app took it.
+        window.addEventListener('submit', (e) => {
+          seen.push([e.target.id, e.defaultPrevented]);
+          e.preventDefault();
+        });
+        for (const f of document.querySelectorAll('#view form')) {
+          if (!f.checkVisibility() || f.closest('[inert]')) continue;
+          f.noValidate = true;
+          f.requestSubmit();
+        }
+        return seen;
+      });
+      for (const [form, taken] of forms) (taken ? found : native).push(`${id} #${form}`);
+      await page.close();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  assert.deepEqual(native, []);
+  for (const form of ['documents #doc-search', 'signals #signal-search', 'performance #performance-form'])
+    assert.ok(found.includes(form), `${form} is on screen while the site loads`);
+});
+
+test('Documents: a search sent while the site loads waits, then searches once (#617)', async (t) => {
+  const tab = await open(t, 'documents');
+  const { page } = tab;
+  await page.fill('#doc-search [name=q]', 'torque');
+  await page.click('#doc-search [type=submit]');
+  await busy(page, '#doc-search [type=submit]');
+  // Drawn again, still without its site: it goes on waiting.
+  await redraw(page);
+  await busy(page, '#doc-search [type=submit]');
+  assert.equal(await page.inputValue('#doc-search [name=q]'), 'torque');
+  await tab.release();
+  await page.waitForSelector('#view :text("No matches"), #view .empty:has-text("torque")');
+  await idle(page, '#doc-search [type=submit]');
+  assert.equal(await page.inputValue('#doc-search [name=q]'), 'torque');
+  assert.equal(tab.sent('GET', /\/documents\/search/), 1);
+  assert.equal(tab.loads, 1);
+});
+
+test('Warning performance: Show pressed while the site loads waits, then asks with what was typed (#617)', async (t) => {
+  const tab = await open(t, 'performance');
+  const { page } = tab;
+  const asked = page.waitForRequest((r) => /\/performance\?/.test(r.url()) && /E12/.test(r.url()));
+  await page.fill('#performance-form [name=codes]', 'E12');
+  await page.selectOption('#performance-form [name=days]', '90');
+  await page.click('#performance-form [type=submit]');
+  await busy(page, '#performance-form [type=submit]');
+  await tab.release();
+  await asked;
+  await idle(page, '#performance-form [type=submit]');
+  assert.equal(await page.inputValue('#performance-form [name=codes]'), 'E12');
+  assert.equal(await page.inputValue('#performance-form [name=days]'), '90');
+  assert.equal(tab.loads, 1);
+});
+
+for (const enter of [true, false])
+  test(`Signals: a search typed while the site loads${enter ? ', and sent with Enter,' : ''} is made once it has (#617)`, async (t) => {
+    const tab = await open(t, 'signals');
+    const { page } = tab;
+    await page.fill('#signal-search [name=q]', 'press1');
+    if (enter) await page.press('#signal-search [name=q]', 'Enter');
+    await tab.release();
+    await page.waitForSelector('[data-signal-results] tr:has-text("press1.temperature")');
+    assert.equal(await page.locator('[data-signal-results] tr:has-text("oven.pressure")').count(), 0);
+    assert.equal(await page.inputValue('#signal-search [name=q]'), 'press1');
+    assert.match(page.url(), /#\/signals\?q=press1$/);
+    assert.equal(await page.locator('[data-filter-remove=q]').count(), 1, 'the filter bar shows it too');
+    assert.equal(tab.loads, 1);
+  });
+
+test('Signals: Suggest clicked while the site loads waits, then suggests once (#614)', async (t) => {
+  const tab = await open(t, 'signals');
+  const { page } = tab;
+  await page.click('[data-suggest]');
+  await busy(page, '[data-suggest]');
+  await redraw(page);
+  await busy(page, '[data-suggest]');
+  assert.equal(tab.sent('GET', /suggestions/), 0);
+  await tab.release();
+  await page.waitForSelector('[data-mapping-results] > *');
+  await idle(page, '[data-suggest]');
+  assert.equal(tab.sent('GET', /suggestions/), 1);
+});
+
+test('Signals: Suggest shows it is at work until its answer comes, also on a page drawn again (#614)', async (t) => {
+  const tab = await open(t, 'signals', { held: false });
+  const { page } = tab;
+  await page.waitForSelector('[data-signal-results] tr:has-text("oven.pressure")');
+  tab.holdReads();
+  await page.click('[data-suggest]');
+  await busy(page, '[data-suggest]');
+  await redraw(page);
+  await busy(page, '[data-suggest]');
+  await tab.release();
+  await page.waitForSelector('[data-mapping-results] > *');
+  await idle(page, '[data-suggest]');
+});
+
+test('Signals: Check quality clicked while the site loads gets an answer in words (#614)', async (t) => {
+  const tab = await open(t, 'signals');
+  const { page } = tab;
+  await page.click('[data-check-quality]');
+  await busy(page, '[data-check-quality]');
+  await tab.release();
+  await page.waitForSelector('.toast-item');
+  await idle(page, '[data-check-quality]');
+});
+
+test('what waits goes with its page: left while the site loads, nothing is sent later (#617)', async (t) => {
+  const tab = await open(t, 'signals');
+  const { page } = tab;
+  await page.click('[data-suggest]');
+  await busy(page, '[data-suggest]');
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  await page.waitForSelector('#view h1:has-text("Glossary")');
+  await tab.release();
+  await page.waitForFunction(() => document.querySelector('#inbox-open')?.checkVisibility());
+  await page.evaluate(() => (location.hash = '#/signals'));
+  await page.waitForSelector('[data-signal-results] tr:has-text("oven.pressure")');
+  await idle(page, '[data-suggest]');
+  assert.equal(tab.sent('GET', /suggestions/), 0);
+});
+
+test('Settings: the sign-in forms keep what is typed when drawn again, and work before the API answers again (#606, #617)', async (t) => {
+  const tab = await open(t, 'settings', { held: false });
+  const { page } = tab;
+  const provider = (name) => `#org-provider-form [name=${name}]`;
+  await page.waitForSelector('#scim-token-form');
+  await page.fill(provider('issuer'), 'https://idp.example.com/v2.0');
+  await page.fill(provider('clientId'), 'spa-client');
+  await page.fill(provider('audience'), 'api-app');
+  await page.fill(provider('groupRoles'), 'g1 = engineer');
+  await page.check(provider('enforced'));
+  await page.fill('#scim-token-form [name=name]', 'Entra ID');
+  const typed = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#org-provider-form [name], #scim-token-form [name]')].map((el) =>
+        el.type === 'checkbox' ? el.checked : el.value,
+      ),
+    );
+  const was = await typed();
+  assert.deepEqual(was.slice(-3), ['g1 = engineer', true, 'Entra ID']);
+  tab.holdReads();
+  await redraw(page);
+  await redraw(page); // twice: a skeleton in the page's HTML would differ between the two
+  assert.deepEqual(await typed(), was, 'at once');
+  // The one being typed in keeps the focus.
+  assert.equal(await page.evaluate(() => document.activeElement?.closest('form')?.id), 'scim-token-form');
+  await tab.release();
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(await typed(), was, 'once the API has answered');
+
+  // Sent while the page asks the API again.
+  tab.holdReads();
+  await redraw(page);
+  await page.click('#scim-token-form [type=submit]');
+  await page.click('#org-provider-form [type=submit]');
+  await page.waitForSelector('.toast-item:has-text("Organisation sign-in saved")');
+  await tab.release();
+  await page.waitForSelector('[data-scim-token]');
+  await page.waitForSelector('[data-org-provider-remove]');
+  assert.equal(tab.sent('PUT', /\/org\/identity-provider/), 1);
+  assert.equal(tab.sent('POST', /\/org\/scim-tokens/), 1);
+  assert.equal(await page.inputValue(provider('issuer')), 'https://idp.example.com/v2.0');
+  assert.equal(await page.inputValue('#scim-token-form [name=name]'), '', 'made: ready for another');
+
+  // So are its buttons, once each.
+  await page.waitForLoadState('networkidle');
+  tab.holdReads();
+  await redraw(page);
+  await page.click('[data-org-provider-remove]');
+  await page.click('dialog[open] [data-confirm]');
+  await page.waitForSelector('dialog', { state: 'detached' });
+  await page.click('[data-revoke-scim]');
+  await page.click('dialog[open] [data-confirm]');
+  await page.waitForSelector('dialog', { state: 'detached' });
+  await tab.release();
+  await page.waitForSelector('[data-org-provider-remove]', { state: 'detached' });
+  await page.waitForSelector('[data-revoke-scim]', { state: 'detached' });
+  assert.equal(await page.inputValue(provider('issuer')), '');
+  assert.equal(tab.sent('DELETE', /\/org\/identity-provider/), 1);
+  assert.equal(tab.loads, 1);
+});
+
+test('Settings: a sign-in card that could not be read again says so, and keeps what is typed (#606)', async (t) => {
+  const tab = await open(t, 'settings', { held: false });
+  const { page, fake } = tab;
+  await page.waitForSelector('#scim-token-form');
+  await page.waitForLoadState('networkidle');
+  await page.fill('#org-provider-form [name=issuer]', 'https://idp.example.com/v2.0');
+  await page.fill('#scim-token-form [name=name]', 'Entra ID');
+  fake.failNext('GET', /\/org\/scim-tokens$/, 500, 'down');
+  await redraw(page);
+  await page.waitForSelector('[data-scim] [role=alert]');
+  assert.equal(await page.inputValue('#scim-token-form [name=name]'), 'Entra ID');
+  fake.failNext('GET', /\/org\/identity-provider$/, 500, 'down');
+  await redraw(page);
+  await page.waitForSelector('[data-org-provider]:has-text("could not")');
+  assert.equal(await page.inputValue('#org-provider-form [name=issuer]'), 'https://idp.example.com/v2.0');
+  // Read again, the note goes.
+  await redraw(page);
+  await page.waitForSelector('[data-org-provider]:not(:has-text("could not"))');
+  await page.waitForSelector('[data-scim] [role=alert]', { state: 'detached' });
+  assert.equal(await page.inputValue('#scim-token-form [name=name]'), 'Entra ID');
+});
+
+test('Settings: what is typed for one API’s organisation is not kept for another’s (#606)', async (t) => {
+  const other = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const otherUrl = await other.listen();
+  t.after(() => other.close());
+  const { page } = await open(t, 'settings', { held: false });
+  await page.waitForSelector('#scim-token-form');
+  await page.fill('#org-provider-form [name=issuer]', 'https://idp.example.com/v2.0');
+  await page.fill('#scim-token-form [name=name]', 'Entra ID');
+  await page.fill('#datasource [name=apiUrl]', otherUrl);
+  const read = page.waitForResponse((r) => r.url() === `${otherUrl}/org/scim-tokens`);
+  await page.click('#datasource [type=submit]');
+  await read;
+  await page.waitForSelector('#scim-token-form');
+  assert.equal(await page.inputValue('#org-provider-form [name=issuer]'), '');
+  assert.equal(await page.inputValue('#scim-token-form [name=name]'), '');
+});
+
+test('Signals: an edit in progress stays when the page is drawn again, and is saved before the list answers (#606)', async (t) => {
+  // Enough signals that the table draws only the rows in view, with the edited one far down.
+  const seed = (fake) => {
+    for (let i = 0; i < 300; i++) fake.addSignal(`tag.${String(i).padStart(3, '0')}`, { source: 'edge:shop' });
+  };
+  const tab = await open(t, 'signals', { held: false, seed });
+  const { page } = tab;
+  await page.waitForSelector('[data-signal-results] tbody tr [data-edit]');
+  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => {
+    const f = document.querySelector('.table-frame');
+    f.scrollTop = f.scrollHeight - (f.scrollTop % 2); // moved each time, or it says nothing
+    return f.innerText.includes('tag.299');
+  });
+  const row = page.locator('tr', { hasText: 'tag.299' });
+  await row.locator('[data-edit]').click();
+  await page.fill('#signal-form [name=description]', 'Zone 3');
+  await page.fill('#signal-form [name=unit]', '°C');
+  tab.holdReads();
+  await redraw(page);
+  await redraw(page);
+  const check = async (when) => {
+    assert.equal(await page.inputValue('#signal-form [name=unit]'), '°C', when);
+    assert.equal(await page.inputValue('#signal-form [name=description]'), 'Zone 3', when);
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('name')), 'unit', when);
+  };
+  await check('at once');
+  await tab.release();
+  await page.waitForLoadState('networkidle');
+  await check('once the list has answered');
+  tab.holdReads();
+  await redraw(page);
+  await page.click('#signal-form [type=submit]');
+  await page.waitForSelector('.toast-item:has-text("tag.299")');
+  await tab.release();
+  await page.waitForSelector('#signal-form', { state: 'detached' });
+  assert.equal(tab.sent('PATCH', /\/signals\//), 1);
+});
+
+test('a refusal is shown on the record it is about, not on another opened meanwhile (#606)', async (t) => {
+  const tab = await open(t, 'signals', { held: false });
+  const { page, fake } = tab;
+  const edit = (tag) => page.locator('tr', { hasText: tag }).first().locator('[data-edit]').click();
+  await edit('press1.temperature');
+  await page.fill('#signal-form [name=unit]', 'bad');
+  const refused = fake.holdNext('PATCH', /\/signals\//);
+  const body = { detail: 'Not a unit', code: 'test.refused', params: {}, field: 'unit' };
+  fake.failNext('PATCH', /\/signals\//, 422, body);
+  await page.click('#signal-form [type=submit]');
+  await refused.arrived;
+  await edit('oven.pressure');
+  await page.waitForSelector('#signal-form:has([name=unit]:not([disabled]))');
+  refused.release();
+  await page.waitForSelector('.toast-item:has-text("Not a unit")');
+  assert.equal(await page.locator('#signal-form [aria-invalid=true], #signal-form .error-summary').count(), 0);
+});
