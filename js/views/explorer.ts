@@ -677,7 +677,7 @@ function loadCompare(root: HTMLElement, ctx: Context): void {
         xLabel: ranges ? t('explorer.compare.sinceStart') : '',
         yLabel: unit,
         title: ranges
-          ? t('explorer.compare.rangesTitle', { tag: one.tag, against: t(AGAINST[c.against]).toLowerCase() })
+          ? t('explorer.compare.rangesTitle', { tag: one.tag, against: c.against })
           : t('explorer.compare.signalsTitle', { a: one.tag, b: two.tag }),
         width,
         height: TIME_CHART.height,

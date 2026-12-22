@@ -78,7 +78,7 @@ export function explain(findings: readonly Finding[], { minEffect = 0.8 } = {}):
       delta: f.ngMean - f.okMean,
       text: t('analysis.explain', {
         segment: cap(f.segment),
-        label: f.label.toLowerCase(),
+        label: f.label,
         direction: f.ngMean > f.okMean ? 'high' : 'low',
         ng: fmt(f.ngMean),
         ok: fmt(f.okMean),

@@ -272,7 +272,7 @@ function cardHtml(ctx: Context, id: CardId, at: number, count: number, editing: 
   if (failed.length && made === null) body = loadFailed(def.title, 3);
   else if (made === null)
     // As many rows as a card shows (U2.04): a full card arrives without moving the row below it.
-    body = skeleton.list(MAX_ROWS, t('home.loadingCard', { card: def.title.toLowerCase() }));
+    body = skeleton.list(MAX_ROWS, t('home.loadingCard', { card: id }));
   else if (!failed.length) body = typeof made === 'string' ? made : made.html;
   else {
     // The last read failed: what is wrong stays, as of when it was read; that nothing is, is only

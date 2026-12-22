@@ -41,16 +41,12 @@ export function labelOf(el: Control): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
-// "Enter the unit": the label as a thing to give, lower case unless it starts with an abbreviation
-// ("the SMTP host").
-const lower = (s: string): string => (/^[A-Z][A-Z]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
-
 // What is wrong with a control, by the browser's own checks, in the writing guide's words: what to
 // do, not "invalid". Null when it is fine.
 export function problemWith(el: Control): string | null {
   const v = el.validity;
   if (v.valid) return null;
-  const label = labelOf(el) ? t('forms.theLabel', { label: lower(labelOf(el)) }) : t('forms.aValue');
+  const label = labelOf(el) ? t('forms.theLabel', { label: labelOf(el) }) : t('forms.aValue');
   if (v.valueMissing) {
     if (el instanceof HTMLSelectElement) return t('forms.choose', { label });
     if (el instanceof HTMLInputElement && el.type === 'file') return t('forms.chooseFile');

@@ -560,7 +560,7 @@ const authCtx: AuthContext = {
     if (!canRedirect()) return toast(t('app.signInNeedsHttp'));
     // An organisation's own provider (T5.05), or the API's.
     let config = authConfig;
-    const slug = org?.trim().toLowerCase();
+    const slug = org?.trim().toLowerCase(); // i18n-ok: a short name typed, not words
     if (slug && api) {
       try {
         config = await api.authConfig(slug);

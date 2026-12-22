@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { check, findText, htmlKeys, pieces } from '../scripts/check-i18n.js';
+import { check, findLowered, findText, htmlKeys, pieces } from '../scripts/check-i18n.js';
 
 const found = (src) => findText(src).map((f) => f.text);
 
@@ -33,6 +33,48 @@ test("index.html's data-i18n attributes count as using their keys", () => {
   assert.deepEqual([...htmlKeys(html)], ['app.static.skip', 'app.static.pages', 'x.y']);
 });
 
+const lowered = (src) => findLowered(src).map((f) => f.line);
+
+test('words lower-cased on their way to the page are found (#613)', () => {
+  for (const src of [
+    // A translated text, whatever becomes of it.
+    "const a = t('x.y').toLowerCase();",
+    'say(t(KEYS[k]).toLocaleLowerCase());',
+    // Into a message's values, esc(), markup or a component.
+    "t('done.as', { outcome: OUTCOMES[o].toLowerCase() });",
+    "t('done.as', { outcome: o ? OUTCOMES[o]?.toLowerCase() : '' });",
+    'const a = `<p>${esc(def.title.toLowerCase())}</p>`;',
+    'const a = `<p>${def.title.toLowerCase()}</p>`;',
+    'badge(status.label.toLowerCase());',
+    'ctx.toast(`${what.toLowerCase()}: ${n}`);',
+    'el.textContent = o.label.toLowerCase();',
+    // Only the first letter, or by a replacement.
+    "t('x.y', { label: s.charAt(0).toLowerCase() + s.slice(1) });",
+    "t('x.y', { label: s.replace(/^./, (c) => c.toLowerCase()) });",
+    "t('x.y', { label: inSentence(s) });",
+    // Through a const, a let or a function of the file.
+    "function f(o) { const word = OUTCOMES[o].toLowerCase(); return t('x.y', { word }); }",
+    "function f(o) { let word = ''; word = OUTCOMES[o].toLowerCase(); return t('x.y', { word }); }",
+    "const lower = (s) => s.toLowerCase(); t('x.y', { label: lower(a) });",
+    "function lower(s) { return s.toLowerCase(); } t('x.y', { label: lower(a) });",
+  ])
+    assert.deepEqual(lowered(src), [1], src);
+});
+
+test('text lower-cased to search, compare or name something is left alone (#613)', () => {
+  for (const src of [
+    'const hits = all.filter((n) => n.label.toLowerCase().includes(q.toLowerCase()));',
+    "const same = t('x.y').toLowerCase() === typed.toLowerCase();",
+    "if (t('x.y').toLowerCase().startsWith(q)) go();",
+    'const yes = TRUE.has(cell.toLowerCase());',
+    "const id = label.toLowerCase().replace(/[^a-z]+/g, '-'); save({ id });",
+    "const q = s.toLowerCase(); const f = (q) => t('x.y', { q }); list.filter((n) => n.includes(q));",
+    "function a() { const w = s.toLowerCase(); return w === x; } function b() { const w = s; return t('x.y', { w }); }",
+    "t('x.y', { slug: typed.toLowerCase() }); // i18n-ok: typed, not words",
+  ])
+    assert.deepEqual(lowered(src), [], src);
+});
+
 test('the repository passes its own check', () => {
   assert.deepEqual(check(), []);
 });
@@ -55,6 +97,8 @@ test('a translation keeps English’s values, plurals and selects (U6.03)', asyn
   assert.notEqual(shape('{n, plural, one {# Signal für {name}} other {# Signale für {name}}}'), shape(en));
   assert.notEqual(shape('{count, plural, one {# Signal} other {# Signale}}'), shape(en)); // {name} dropped
   assert.notEqual(shape('Signale für {wer}'), shape('Signals for {name}'));
+  // Each language says for itself whether a label is lower-cased in its sentence (#613).
+  assert.equal(shape('{label} eingeben'), shape('Enter the {label, lower}'));
   // Moved within the sentence is fine.
   assert.equal(shape('{b} und {a}'), shape('{a} and {b}'));
 });

@@ -3,10 +3,13 @@
 // - a view moved to the catalogue writes no words of its own: a text node between tags, or a
 //   quoted phrase (a capital, then words), is reported with its file and line. Views not moved yet
 //   are listed in scripts/i18n-pending.json; the list only shrinks.
+// - no code lower-cases words on their way to the page (#613): German nouns keep their capital, so a
+//   message writes them itself (whole, by `select`, or `{label, lower}` where the language does).
 // `// i18n-ok` at the end of a line lets that line through (a tag name, a unit, a format).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import ts from 'typescript';
 
 const root = join(import.meta.dirname, '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -175,6 +178,105 @@ export function findText(src) {
   return found;
 }
 
+// Lower-casing (#613), found with TypeScript's parser: words from `t()`, or any text on its way to the
+// page: into a message's values, `esc()`, markup or a component, also through a const or a function of
+// the same file. Text lower-cased to search or compare is fine.
+const LOWER = new Set(['toLowerCase', 'toLocaleLowerCase']);
+const SAYS = new Set(['t', 'tHtml', 'tKnown']);
+const SHOWS = new Set(
+  [...SAYS, 'esc', 'toast', 'button', 'iconButton', 'linkButton', 'badge', 'chip', 'card', 'pageHead', 'field'].concat(
+    ['input', 'select', 'options', 'table', 'kv', 'tabs', 'emptyState', 'errorState', 'loadingState', 'term'],
+    ['confirmDialog', 'loadFailed', 'textContent', 'innerHTML', 'innerText'],
+  ),
+);
+const COMPARES = new Set(['includes', 'startsWith', 'endsWith', 'indexOf', 'has', 'get', 'match', 'search', 'test']);
+const SAME_TEXT = /^(?:trim\w*|slice|substring|replace(?:All)?|concat|join|map|normalize|toString)$/;
+
+export function findLowered(source, file = 'x.ts') {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  const lines = source.split('\n');
+  const nameOf = (e) => (ts.isIdentifier(e) ? e.text : ts.isPropertyAccessExpression(e) ? e.name.text : '');
+  const all = (node, test, out = []) => {
+    if (test(node)) out.push(node);
+    ts.forEachChild(node, (n) => void all(n, test, out));
+    return out;
+  };
+  const says = (node) => all(node, (n) => ts.isCallExpression(n) && SAYS.has(nameOf(n.expression))).length > 0;
+  const seen = new Set();
+  // Where a value goes: 'shown', 'compared', or null when it is neither here.
+  const goes = (node) => {
+    let at = node;
+    for (let up = at.parent; up; at = up, up = up.parent) {
+      if (ts.isPropertyAccessExpression(up) && ts.isCallExpression(up.parent) && up.parent.expression === up) {
+        if (COMPARES.has(up.name.text)) return 'compared';
+        if (!SAME_TEXT.test(up.name.text)) return null;
+        up = up.parent; // the text it gives
+      } else if (ts.isCallExpression(up)) {
+        const name = nameOf(up.expression);
+        if (SHOWS.has(name)) return 'shown';
+        if (COMPARES.has(name)) return 'compared';
+        if (!SAME_TEXT.test(name)) return null;
+      } else if (ts.isBinaryExpression(up)) {
+        const op = up.operatorToken.getText(sf);
+        if (/^[!=]==?$|^[<>]=?$/.test(op)) return 'compared';
+        if (op === '=' && at === up.right) return SHOWS.has(nameOf(up.left)) ? 'shown' : uses(up.left);
+      } else if (ts.isTemplateExpression(up)) {
+        if (/<\/?[a-z]/i.test(up.getText(sf))) return 'shown';
+      } else if (ts.isVariableDeclaration(up)) return uses(up.name);
+      else if (ts.isFunctionLike(up)) {
+        if (up.name) return uses(up.name);
+        // An unnamed one: `const lower = (s) => …`, or what `.replace()` and `.map()` are given.
+      } else if (ts.isConditionalExpression(up) && up.condition === at) return null;
+      else if (ts.isBlock(up) && !ts.isReturnStatement(at)) return null;
+      else if (ts.isSourceFile(up)) return null;
+    }
+    return null;
+  };
+  // The block (or file) that declares a name, seen from where it is written.
+  const scopeOf = (name) => {
+    for (let up = name.parent; up; up = up.parent) {
+      if (up.parameters?.some((p) => ts.isIdentifier(p.name) && p.name.text === name.text)) return up;
+      if (!ts.isBlock(up) && !ts.isSourceFile(up)) continue;
+      const declares = up.statements.some((x) =>
+        ts.isVariableStatement(x)
+          ? x.declarationList.declarations.some((d) => ts.isIdentifier(d.name) && d.name.text === name.text)
+          : ts.isFunctionDeclaration(x) && x.name?.text === name.text,
+      );
+      if (declares) return up;
+    }
+    return null;
+  };
+  // Where the uses of a name take it.
+  const uses = (name) => {
+    const scope = ts.isIdentifier(name) ? scopeOf(name) : null;
+    if (!scope || seen.has(name.text)) return null;
+    seen.add(name.text);
+    const found = all(
+      scope,
+      (n) =>
+        ts.isIdentifier(n) &&
+        n !== name &&
+        n.text === name.text &&
+        !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) &&
+        !(ts.isPropertyAssignment(n.parent) && n.parent.name === n) &&
+        scopeOf(n) === scope,
+    ).map((n) => goes(ts.isCallExpression(n.parent) && n.parent.expression === n ? n.parent : n));
+    return found.includes('shown') ? 'shown' : (found.find(Boolean) ?? null);
+  };
+  return all(
+    sf,
+    (n) => ts.isCallExpression(n) && (LOWER.has(nameOf(n.expression)) || nameOf(n.expression) === 'inSentence'),
+  ).flatMap((call) => {
+    seen.clear();
+    const { line } = sf.getLineAndCharacterOfPosition(
+      (ts.isPropertyAccessExpression(call.expression) ? call.expression.name : call).getStart(sf),
+    );
+    const to = goes(call);
+    if (to !== 'shown' && (to === 'compared' || !says(call))) return [];
+    return /\/\/ i18n-ok\b/.test(lines[line]) ? [] : [{ line: line + 1, text: call.getText(sf) }];
+  });
+}
+
 // The keys index.html names for its fixed words (`data-i18n`, `data-i18n-label`…), put in by
 // js/lib/static-text.ts at start-up.
 export function htmlKeys(html) {
@@ -201,7 +303,8 @@ export function shape(message) {
     const end = closing(message, open);
     if (end < 0) return 'unbalanced';
     const [name, kind, ...rest] = message.slice(open + 1, end).split(',');
-    if (kind === undefined) parts.push(`{${name.trim()}}`);
+    if (kind === undefined || kind.trim() === 'lower')
+      parts.push(`{${name.trim()}}`); // `lower` is the language's own
     else {
       const body = rest.join(',');
       const options = [];
@@ -314,8 +417,19 @@ export function check() {
   const pending = new Set(JSON.parse(read('scripts/i18n-pending.json')));
   for (const f of ['js/app.ts', ...walk('js/views'), ...walk('js/lib')].filter(
     (f) => !pending.has(f) && !CONTENT.has(f),
-  ))
-    for (const { line, text } of findText(read(f))) problems.push(`${f}:${line}: "${text}" is not from the catalogue`);
+  )) {
+    const src = read(f);
+    for (const { line, text } of findText(src)) problems.push(`${f}:${line}: "${text}" is not from the catalogue`);
+    for (const { line, text } of findLowered(src, f))
+      problems.push(`${f}:${line}: ${text} lower-cases words a page shows: the message writes them (#613)`);
+  }
+  // Nor does the stylesheet.
+  read('css/styles.css')
+    .split('\n')
+    .forEach((row, i) => {
+      if (/text-transform:\s*(?:lowercase|capitalize)/.test(row))
+        problems.push(`css/styles.css:${i + 1}: changes the case of translated words (#613)`);
+    });
   for (const f of pending)
     if (!statSync(join(root, f), { throwIfNoEntry: false })) problems.push(`${f}: listed as pending, but gone`);
   return problems;
