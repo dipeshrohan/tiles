@@ -133,15 +133,24 @@ def test_a_read_is_planned_for_its_own_times_however_often_it_runs(conn: Conn) -
     assert not [s for s in kept if "site_samples" in s]
 
 
-def test_the_alignment_is_the_same_where_the_databases_clock_changes(conn: Conn) -> None:
-    """Berlin's clock goes back at 01:00 UTC on 25 October: 02:59 and 02:01 there are 2 minutes apart."""
-    change = (datetime(2026, 10, 25, 1, 0, tzinfo=UTC) - T0).total_seconds()
-    first = signal(conn, "z.first", [(change + s, s) for s in (60, 1800, 3600)])
-    other = signal(conn, "z.other", [(change - 60, 1.0), (change + 60 - 3600, 2.0), (change + 1799, 3.0)])
-    inputs = {"a": first, "b": other}
-    conn.execute("SET LOCAL TIME ZONE 'Europe/Berlin'")
-    got = [(t.astimezone(UTC), *rest) for t, *rest in runner._read(conn, inputs, None, 10, 120)]
-    assert got == [(at(change + 60), 60.0, 1.0), (at(change + 1800), 1800.0, 3.0)]
+@pytest.mark.parametrize("zone", ["Europe/Berlin", "Europe/London"])
+@pytest.mark.parametrize("change", [datetime(2026, 3, 29, 1, tzinfo=UTC), datetime(2026, 10, 25, 1, tzinfo=UTC)])
+def test_the_alignment_is_the_same_where_the_databases_clock_changes(conn: Conn, zone: str, change: datetime) -> None:
+    """Both clocks change at 01:00 UTC. In March 2 minutes look like 62 there, and a reading in time
+    would be lost; in October 61 minutes look like 1, and one far too old would be taken."""
+    c = (change - T0).total_seconds()
+    first = signal(conn, "z.first", [(c + s, s) for s in (60, 1860, 5400)])
+    other = signal(conn, "z.other", [(c - 1800, 1.0), (c - 60, 2.0), (c + 5399, 3.0)])
+    lone = signal(conn, "z.lone", [(c - 1800, 4.0)])  # 61 minutes before the reading at 1860 s
+    conn.execute(sql.SQL("SET LOCAL TIME ZONE {}").format(sql.Literal(zone)))
+
+    def read(second: str, after: datetime | None = None) -> list[Row]:
+        rows = runner._read(conn, {"a": first, "b": second}, after, 10, 120)
+        return [(t.astimezone(UTC), *rest) for t, *rest in rows]
+
+    assert read(other) == [(at(c + 60), 60.0, 2.0), (at(c + 5400), 5400.0, 3.0)]
+    assert read(lone) == []
+    assert read(other, at(c + 60)) == [(at(c + 5400), 5400.0, 3.0)]
 
 
 def random_readings(rng: random.Random, spans: list[int]) -> list[Reading]:
@@ -360,6 +369,16 @@ def test_a_page_of_a_slow_signal_doesnt_read_the_rest_of_the_history(
         assert row
         total += scans_of_readings(row["QUERY PLAN"])
     assert 0 < total <= 7 + 14 + 4, f"{total} reads of the days' chunks for a page of 9 days"
+
+
+def test_a_page_has_the_readings_on_either_side_of_a_stretchs_end(conn: Conn) -> None:
+    """The stretches meet: the last reading of one and the first after it are both in the page, once."""
+    start, week = 0.0, 7 * 86_400
+    ends = [start + week, start + 3 * week]  # a week, then two more
+    seconds = [end + s for end in ends for s in (-1, -1e-6, 0, 1e-6, 1, 30)]
+    slow = signal(conn, "b.slow", [(start, 0), *((s, i) for i, s in enumerate(seconds))])
+    for limit in (len(seconds), 100):
+        assert runner._page(conn, slow, at(start), limit) == [(at(s), float(i)) for i, s in enumerate(seconds)]
 
 
 def test_pages_miss_nothing_over_a_long_gap_or_after_today(conn: Conn) -> None:
