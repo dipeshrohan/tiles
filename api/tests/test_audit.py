@@ -128,6 +128,18 @@ def test_ops_keep_the_labels_of_what_they_name_by_id(api: TestClient, site: str)
     assert api.post(f"{o}/commits/{head['id']}/revert", headers=ENG).status_code == 201
     assert newest() == ("ontology.revert", None, {"l1": "Line 1"})  # Press 1 is added back, named by its op
 
+    stage(speed)  # set on its own
+    assert newest() == ("ontology.stage", None, {"m1": "Press 1"})
+    assert api.delete(f"{o}/staged", headers=ENG).status_code == 204
+
+    # Removed on its own, and committed without a review: gone from the graph, named all the same.
+    stage(cut)
+    stage(gone)
+    assert newest() == ("ontology.stage", None, {"m1": "Press 1"})
+    res = api.post(f"{o}/commits", json={"message": "Take out"}, headers=ENG)
+    assert res.status_code == 201 and "names" not in res.json()
+    assert newest() == ("ontology.commit", None, names)
+
 
 def test_a_step_is_recorded_with_the_status_before_and_after(api: TestClient, site: str) -> None:
     # The page shows each changed field before and after, so a step names both (T1.18).

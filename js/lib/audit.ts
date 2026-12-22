@@ -28,7 +28,13 @@ const isEmpty = (v: unknown): boolean =>
 const REPLACED = /_replaced$/;
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d.*(Z|[+-]\d\d:?\d\d)$/;
 
-const named = (key: string): string => tKnown(`settings.audit.field.${key}`) ?? key;
+// A field whose word depends on the action: a work order export's `numbers` are the orders'.
+const OWN: Readonly<Record<string, MessageKey>> = { 'work_order.numbers': 'settings.audit.field.work_order.numbers' };
+
+const named = (key: string, action = ''): string => {
+  const own = OWN[`${action.split('.')[0]}.${key}`];
+  return own ? t(own) : (tKnown(`settings.audit.field.${key}`) ?? key);
+};
 
 // A code in the words its page uses for it: by the action's first part and the field, else the field.
 const CODES: Record<string, Readonly<Record<string, MessageKey>>> = {
@@ -156,18 +162,26 @@ const OPS = new Set(['ops', 'inverses', 'names']);
 const TYPED = new Set(['params', 'inputs', 'outputs', 'state', 'proposal']); // what is in them has its own names
 
 // An entry's side as single values: {config: {k: 6}} is "config › k". Ops are described on their own.
-function leaves(side: Fields, into = new Map<string, Leaf>(), path = '', label = '', secret = false, typed = false) {
+function leaves(
+  action: string,
+  side: Fields,
+  into = new Map<string, Leaf>(),
+  path = '',
+  label = '',
+  secret = false,
+  typed = false,
+) {
   for (const [key, value] of Object.entries(side)) {
     if (!path && OPS.has(key)) continue;
     const own = key.replace(REPLACED, '');
     const leaf = {
       key,
-      field: label + (typed ? own : named(own)),
+      field: label + (typed ? own : named(own, action)),
       value,
       secret: secret || secretName(own),
     };
     if (isFields(value) && !isEmpty(value))
-      leaves(value, into, `${path}${key}\n`, `${leaf.field} › `, leaf.secret, TYPED.has(key));
+      leaves(action, value, into, `${path}${key}\n`, `${leaf.field} › `, leaf.secret, TYPED.has(key));
     else into.set(path + key, leaf);
   }
   return into;
@@ -241,8 +255,8 @@ type Recorded = Pick<AuditEntry, 'action' | 'before' | 'after'>;
 
 export function auditDetail(e: Recorded): AuditDetail {
   const [before, after] = [sideOf(e.before), sideOf(e.after)];
-  const was = leaves(before ?? {});
-  const is = leaves(after ?? {});
+  const was = leaves(e.action, before ?? {});
+  const is = leaves(e.action, after ?? {});
   const changes: FieldChange[] = [];
   const same: FieldChange[] = [];
   for (const key of new Set([...was.keys(), ...is.keys()])) {
@@ -289,7 +303,7 @@ export function describeAudit(e: AuditEntry): string {
       return t('settings.audit.signal', {
         fields: Object.keys(after)
           .filter((k) => k !== 'tag')
-          .map(named)
+          .map((k) => named(k))
           .join(', '),
         tag: text(after.tag),
       });

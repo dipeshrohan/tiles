@@ -2413,6 +2413,7 @@
   "settings.audit.field.now": "now",
   "settings.audit.field.number": "number",
   "settings.audit.field.numbers": "number format",
+  "settings.audit.field.work_order.numbers": "work orders",
   "settings.audit.field.objective": "objective",
   "settings.audit.field.on_assigned": "told of warnings assigned",
   "settings.audit.field.on_raised": "told of new warnings",

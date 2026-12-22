@@ -12,7 +12,10 @@ test('names of secrets are known, in English and German, however they are writte
     client_key clientKey private_key ssh_key access-keys session_key cipher_pass smtp_pass smtppass SMTPPass pass
     connection_string connectionString conn_str dsn DB_DSN session_id sessionID psk wifi_psk pin PIN hmi_pin userPin
     pin_code PIN-Code sas sas_url jwt otp`.split(/\s+/);
-  const missed = [...secret, 'API key', 'Kennwort HMI', 'privater Schlüssel', 'Passwo\u0308rter'].filter(
+  const codes =
+    `SPS-PIN,sps_pin,PIN SPS,PIN der SPS,PIN für die SPS,PLC PIN,PIN of the PLC,PIN PLC,Sicherheitscode,Security code,
+security_code,Unlock code,unlockCode,Entsperrcode,PUK,sim_puk,Access code,Passcode`.split(/,\s*/);
+  const missed = [...secret, 'API key', 'Kennwort HMI', 'privater Schlüssel', 'Passwo\u0308rter', ...codes].filter(
     (n) => !secretName(n),
   );
   assert.deepEqual(missed, []);
@@ -23,7 +26,8 @@ test('ordinary names are not', () => {
     keyboard monkey material_key Schlüsselweite Schlüsselnummer Drehmomentschlüssel Verteilerschlüssel pass_count
     pass_rate first_pass_yield weld_pass bypass passes compass passport author authority auto mass_kg sash session
     session_count connection strings compressor asset unit speed serial Kennlinie Kennzahl Zugang Geheimhaltung
-    description host url email`.split(/\s+/);
+    Barcode Fehlercode error_code postcode code_reader scrap_code Sicherheitsabstand security unlock Entsperrung puck
+    spuk SPS sps_name guide_pin_of_mould description host url email`.split(/\s+/);
   assert.deepEqual(ordinary.filter(secretName), []);
   // Nor any field Tiles itself records, but the two that are secrets.
   const messages = JSON.parse(readFileSync(new URL('../js/i18n/en.json', import.meta.url), 'utf8'));

@@ -140,6 +140,22 @@ test('staged changes thrown away say so, and what an op names by id is named', (
   assert.deepEqual(rework, [['status', 'Waiting for review', 'Withdrawn'], ...want(String)]);
 });
 
+test('the numbers of a work order export are its orders, not a number format', () => {
+  const said = (action, after) => auditDetail(e(action, null, after)).changes.map((c) => [c.field, c.after]);
+  const exported = { file: 'orders.csv', numbers: [8, 9] };
+  for (const action of ['work_order.export', 'work_order.export_again'])
+    assert.deepEqual(said(action, exported)[1], ['work orders', '8, 9']);
+  assert.deepEqual(said('preferences.update', { numbers: 'en-GB' }), [['number format', 'en-GB']]);
+  addCatalogue('de', JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8')));
+  try {
+    setLocale('de');
+    assert.deepEqual(said('work_order.export', exported)[1], ['Arbeitsaufträge', '8, 9']);
+    assert.deepEqual(said('preferences.update', { numbers: 'en-GB' }), [['Zahlenformat', 'en-GB']]);
+  } finally {
+    setLocale('en');
+  }
+});
+
 test('codes read as the words their page uses', () => {
   const said = (action, before, after) =>
     Object.fromEntries(auditDetail(e(action, before, after)).changes.map((c) => [c.field, c.after]));
