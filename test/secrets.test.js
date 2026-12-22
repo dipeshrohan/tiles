@@ -1,7 +1,7 @@
 // What the audit log hides of what people typed (T1.18, QA of #600), and what it must not hide.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { maskSecrets, secretName } from '../js/lib/secrets.ts';
 
 test('names of secrets are known, in English and German, however they are written', () => {
@@ -13,8 +13,10 @@ test('names of secrets are known, in English and German, however they are writte
     connection_string connectionString conn_str dsn DB_DSN session_id sessionID psk wifi_psk pin PIN hmi_pin userPin
     pin_code PIN-Code sas sas_url jwt otp`.split(/\s+/);
   const codes =
-    `SPS-PIN,sps_pin,PIN SPS,PIN der SPS,PIN für die SPS,PLC PIN,PIN of the PLC,PIN PLC,Sicherheitscode,Security code,
-security_code,Unlock code,unlockCode,Entsperrcode,PUK,sim_puk,Access code,Passcode`.split(/,\s*/);
+    `SPS-PIN,sps_pin,PIN SPS,PIN der SPS,PIN für die SPS,PLC PIN,PIN of the PLC,PIN PLC,PIN des Bedieners,PIN des Benutzers,PIN für den Benutzer,Benutzer-PIN,PIN_SPS,Sicherheitscode,Security code,
+security_code,Unlock code,unlockCode,Entsperrcode,PUK,sim_puk,Access code,Passcode,pass_code,passCode,user pass code`.split(
+      /,\s*/,
+    );
   const missed = [...secret, 'API key', 'Kennwort HMI', 'privater Schlüssel', 'Passwo\u0308rter', ...codes].filter(
     (n) => !secretName(n),
   );
@@ -28,7 +30,10 @@ test('ordinary names are not', () => {
     session_count connection strings compressor asset unit speed serial Kennlinie Kennzahl Zugang Geheimhaltung
     Barcode Fehlercode error_code postcode code_reader scrap_code Sicherheitsabstand security unlock Entsperrung puck
     spuk SPS sps_name guide_pin_of_mould description host url email`.split(/\s+/);
-  assert.deepEqual(ordinary.filter(secretName), []);
+  const phrases = `guide pin operator side,ejector pin operator side,pin plc_1_position,locating pin for operator,
+    dowel pin of the user station,Pin admin side,pin user count,pin sps side,guide pin of the plc,bypass code,
+    compass code,weld pass code,first pass code,trespass codes,insecurity code,pass code count`.split(/,\s*/);
+  assert.deepEqual([...ordinary, ...phrases].filter(secretName), []);
   // Nor any field Tiles itself records, but the two that are secrets.
   const messages = JSON.parse(readFileSync(new URL('../js/i18n/en.json', import.meta.url), 'utf8'));
   const own = Object.keys(messages)
@@ -36,6 +41,25 @@ test('ordinary names are not', () => {
     .map((k) => k.slice('settings.audit.field.'.length));
   assert.ok(own.length > 100);
   assert.deepEqual(own.filter(secretName), ['token', 'webhook']);
+});
+
+test('no tag, node, property or column of the sample plants and the evaluation plant is hidden', () => {
+  const root = new URL('../data/sample-plants/', import.meta.url);
+  const text = (path) => readFileSync(new URL(path, root), 'utf8');
+  const files = readdirSync(root, { recursive: true }).filter((f) => !f.includes('generated'));
+  const names = new Set();
+  let plants = 0;
+  for (const f of files) {
+    if (f.endsWith('.csv')) for (const c of text(f).split(/\r?\n/, 1)[0].split(',')) names.add(c);
+    if (f.endsWith('plant/tags.csv')) for (const line of text(f).trim().split('\n')) names.add(line.split(',')[0]);
+    if (!f.endsWith('plant/ontology.json')) continue;
+    plants += 1;
+    for (const n of JSON.parse(text(f)).nodes) for (const name of [n.label, ...Object.keys(n.props)]) names.add(name);
+  }
+  assert.ok(plants >= 4 && names.size > 500, `${plants} plants, ${names.size} names`);
+  const evaluation = readFileSync(new URL('../api/src/tiles_api/evaluation/plant.py', import.meta.url), 'utf8');
+  for (const m of evaluation.matchAll(/"([^"\n]{1,60})"/g)) names.add(m[1]);
+  assert.deepEqual([...names].filter(secretName), []);
 });
 
 test('in a value, a URL loses its password, its secret query values and a webhook its address', () => {

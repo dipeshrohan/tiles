@@ -18,17 +18,19 @@ const words = (name: string): string =>
 const NAMES: readonly RegExp[] = [
   // Anywhere in the name (token_hash, tokens, Passwörter).
   /token|secret|passw(?:or|ör|oer)?[dt]|passphrase|pwd|kennw(?:o|ö|oe)rt|credential|webhook|authori[sz]ation|bearer|cookie/,
-  /geheim(?:nis|schl|code|wort|zahl)|zugangs ?(?:daten|code|kenn)|(?:sicherheits|entsperr|freischalt|security|unlock|access|pass) ?codes? |anmeldedaten|verbindungszeichen/,
+  /geheim(?:nis|schl|code|wort|zahl)|zugangs ?(?:daten|code|kenn)|anmeldedaten|verbindungszeichen/,
   // As a word of its own.
   / (?:o?auth|psk|dsn|sas|otp|totp|puk|jwt|creds?|pw|geheim|schl(?:ü|ue)ssel) /,
   // A key by what it opens: not key_figure, a torque key (Drehmomentschlüssel) or Schlüsselweite.
   /api ?key|(?:private|shared|client|server|master|session|access|account|storage|data|signing|encryption|licen[cs]e|ssh|security|service|admin|root|user|device|host|network|wifi|wlan|aes|hmac) ?keys? /,
   /(?:api|zugangs|zugriffs|lizenz|sitzungs|signatur|sicherheits|verschlüsselungs|privat) ?schl(?:ü|ue)ssel /,
   / (?:conn|connection) ?(?:string|str) | (?:session|sitzungs) ?id /,
-  // A PIN, not a guide pin; a pass that ends the name, not a pass count or a weld pass.
-  /^ pin $| pin ?(?:code|nummer) |(?:hmi|plc|sps|user|admin|operator|login|access|security|sim|device|door|card|web|panel|app|unlock|zugangs|bediener|geräte) ?pin /,
-  / pin (?:(?:der|des|für|die|das|den|of|for|the) ){0,2}(?:hmi|plc|sps|user|admin|operator|login|bediener) /,
-  /(?:smtp|imap|ftp|mail|db|sql|user|admin|root)pass $| (?<! (?:first|second|third|last|final|single|double|multi|weld|welding|roll|rolling|grinding|high|low|band|by|through|one|per) )pass $/,
+  / (?:(?:sicherheits|entsperr|freischalt|security|unlock|access) ?codes?|passcodes?) /,
+  // A PIN, not a guide pin; a pass (or its code) that ends the name, not a pass count or a weld pass.
+  /^ pin $| pin ?(?:code|nummer) |(?:hmi|plc|sps|user|admin|operator|login|access|security|sim|device|door|card|web|panel|app|unlock|zugangs|bediener|benutzer|geräte) ?pin /,
+  // The PIN of something, as the whole name: not a pin on the operator's side.
+  /^ pin (?:(?:der|des|für|die|das|den|of|for|the) ){0,2}(?:hmi|plc|sps|user|admin|operator|login|bedieners?|benutzers?) $/,
+  /(?:smtp|imap|ftp|mail|db|sql|user|admin|root)pass $| (?<! (?:first|second|third|last|final|single|double|multi|weld|welding|roll|rolling|grinding|high|low|band|by|through|one|per) )pass (?:codes? )?$/,
 ];
 export const secretName = (name: string): boolean => {
   const said = words(name);
