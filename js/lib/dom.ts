@@ -136,6 +136,24 @@ export function onSubmit(
   );
 }
 
+// What was used before its page could act on it (#617, #614): a form sent, or a `data-early` button
+// clicked, while the site loads. It waits, its button busy (app.ts catches both), and is sent or
+// clicked again when the page is drawn again; if it still can't be acted on it is caught and waits
+// again. Gone from the page, it is dropped: the page shows something else.
+const early = new Map<HTMLElement, HTMLButtonElement | null>();
+export function holdEarly(el: HTMLElement, button: HTMLButtonElement | null): void {
+  early.set(el, button);
+  if (button) setBusy(button, true);
+}
+export function sendEarly(): void {
+  for (const [el, button] of [...early]) {
+    early.delete(el);
+    if (button?.classList.contains('busy')) setBusy(button, false);
+    if (el instanceof HTMLFormElement) el.requestSubmit(button?.form === el ? button : null);
+    else el.click();
+  }
+}
+
 // A button's click handler that returns a promise holds the button the same way: busy, and not
 // pressed twice (a double click sends one request).
 export function onAction(root: ParentNode, sel: string, handler: (el: HTMLButtonElement) => unknown): void {

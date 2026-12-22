@@ -68,6 +68,14 @@ export function prefill(text: string): void {
   draft = text;
   focusComposer = true;
 }
+// Asked before it is known who answers (undecided), or whether the conversation a link names is there
+// (sought): it waits in the box, and is asked once that is (#617).
+// It is for the site chosen and the conversation open (or none) then: gone to another, it isn't sent.
+let asked: { text: string; site: string | undefined; conversation: string | null } | null = null;
+function waitWith(ctx: Context, text: string): void {
+  asked = { text, site: ctx.dataSource.siteId, conversation: uiState(ctx).conversation };
+  ctx.rerender();
+}
 let focusComposer = false; // once drawn, the box takes the focus (so Enter sends what was put in it)
 let rating: { key: string; comment: string } | null = null; // a thumbs-down comment being written
 // An answer that failed (the error isn't stored), shown after the conversation reloads.
@@ -83,10 +91,18 @@ const threadKey = (ctx: Context): string => `${siteId(ctx)}|${uiState(ctx).conve
 
 onNavigate((hash) => {
   if (routeOf(hash) !== 'chat') {
+    keepAsked(); // not asked behind your back: it is in the box when you come back
     remote = null;
     thread = null;
   }
 });
+
+// A question that waits goes back to being typed.
+function keepAsked(): void {
+  if (asked === null) return;
+  draft = asked.text;
+  asked = null;
+}
 
 // The page itself asked for with a conversation open (the breadcrumb above it): a new one.
 let closeOpen = false;
@@ -208,6 +224,7 @@ function remoteRender(ctx: Context): string {
       : []),
   ].join('');
   const loading = ui.conversation && thread?.key !== key && !live;
+  const waits = busy || asked !== null;
   return `<div class="copilot">
       <div class="card stack gap-2">
         <button class="btn primary" type="button" data-new-conversation>${esc(t('chat.newConversation'))}</button>
@@ -236,9 +253,9 @@ function remoteRender(ctx: Context): string {
             .map((s) => `<button class="chip" type="button" data-q="${esc(s)}">${esc(s)}</button>`)
             .join('')}</div>
           <form class="composer" id="composer" data-tour="chat-ask">
-            <input type="text" name="q" value="${esc(draft)}" placeholder="${esc(t('chat.placeholderApi'))}" autocomplete="off" aria-label="${esc(t('chat.question'))}" ${busy ? 'disabled' : ''} />
-            <button class="btn primary" type="submit" ${busy ? 'disabled' : ''}>${esc(t('chat.ask'))}</button>
-            ${ui.conversation ? `<button class="btn" type="button" data-delete-conversation ${busy ? 'disabled' : ''}>${esc(t('chat.delete'))}</button>` : ''}
+            <input type="text" name="q" value="${esc(asked?.text ?? draft)}" placeholder="${esc(t('chat.placeholderApi'))}" autocomplete="off" aria-label="${esc(t('chat.question'))}" ${waits ? 'disabled' : ''} />
+            <button class="btn primary" type="submit" ${waits ? 'disabled' : ''}>${esc(t('chat.ask'))}</button>
+            ${ui.conversation ? `<button class="btn" type="button" data-delete-conversation ${waits ? 'disabled' : ''}>${esc(t('chat.delete'))}</button>` : ''}
           </form>
           <p class="small soft mt-1_5">${esc(t('chat.privacy'))}</p>
         </div>
@@ -277,7 +294,11 @@ async function send(ctx: Context, question: string): Promise<void> {
   const site = siteId(ctx);
   const api = ctx.api;
   const text = question.trim();
-  if (!api || !site || !text || busy) return;
+  if (!api || !site || !text || busy || asked !== null) return;
+  if (sought !== null) {
+    waitWith(ctx, question); // for the conversation a link names, once it is known to be there (askWaiting)
+    return;
+  }
   ux('task', 'copilot.asked');
   busy = true;
   draft = '';
@@ -371,6 +392,7 @@ function remoteBind(root: HTMLElement, ctx: Context): void {
     else if (remote.read > sought) {
       sought = null;
       ui.conversation = null;
+      if (asked) asked.conversation = null; // let go by the page, not by the person: asked in a new one
       ctx.toast(t('chat.linkGone'), { type: 'info', duration: 8000 });
       ctx.rerender();
       return;
@@ -380,13 +402,6 @@ function remoteBind(root: HTMLElement, ctx: Context): void {
     void loadThread(ctx, ui.conversation);
   const logEl = root.querySelector<HTMLElement>('#chat-log');
   if (logEl) toEnd(logEl);
-  root.querySelector<HTMLInputElement>('#composer [name=q]')?.addEventListener(
-    'input',
-    (e) => {
-      draft = (e.target as HTMLInputElement).value;
-    },
-    { signal: bound() },
-  );
   onSubmit(root, '#composer', (form) => send(ctx, field(form, 'q')));
   onAll(root, '[data-q]', 'click', (b) => void send(ctx, b.dataset.q ?? ''));
   onAll(root, '[data-thread-retry]', 'click', () => {
@@ -466,6 +481,7 @@ function remoteBind(root: HTMLElement, ctx: Context): void {
 
 function localRender(ctx: Context, note = ''): string {
   const log = ctx.state.chat;
+  const waits = asked !== null;
   const messages = log.length
     ? log
         .map((m) =>
@@ -485,11 +501,11 @@ function localRender(ctx: Context, note = ''): string {
         <div>
           ${ctx.api ? `<p class="small soft mt-2_5" id="chat-demo-label" data-demo-questions>${esc(t('chat.demoQuestions'))}</p>` : ''}
           <div class="chips mt-2_5 mb-2_5 m-0" data-tour="chat-examples"${ctx.api ? ' role="group" aria-labelledby="chat-demo-label"' : ''}>${suggestions()
-            .map((s) => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`)
+            .map((s) => `<button class="chip" data-q="${esc(s)}"${waits ? ' disabled' : ''}>${esc(s)}</button>`)
             .join('')}</div>
           <form class="composer" id="composer" data-tour="chat-ask">
-            <input type="text" name="q" value="${esc(draft)}" placeholder="${esc(t('chat.placeholderLocal'))}" autocomplete="off" aria-label="${esc(t('chat.question'))}" />
-            <button class="btn primary" type="submit">${esc(t('chat.ask'))}</button>
+            <input type="text" name="q" value="${esc(asked?.text ?? draft)}" placeholder="${esc(t('chat.placeholderLocal'))}" autocomplete="off" aria-label="${esc(t('chat.question'))}"${waits ? ' readonly' : ''} />
+            ${button(t('chat.ask'), { variant: 'primary', type: 'submit', busy: waits })}
           </form>
         </div>
       </div>`;
@@ -503,27 +519,33 @@ function takeFocus(root: HTMLElement): void {
   requestAnimationFrame(() => root.querySelector<HTMLInputElement>('#composer [name=q]')?.focus());
 }
 
+function sendLocal(ctx: Context, q: string): void {
+  if (!q.trim()) return;
+  const answer = ask(q, {
+    graph: ctx.graph,
+    batches: ctx.state.batches,
+    weld: ctx.state.weld,
+    shots: ctx.state.shots,
+  });
+  if (!answer) return;
+  draft = ''; // asked: a question the palette put in the box (prefill) is done with
+  ctx.update((s) => {
+    s.chat.push({ role: 'user', text: q.trim() });
+    s.chat.push({ role: 'bot', text: answer.text, steps: answer.steps, link: answer.link, skill: answer.skill });
+  });
+  document.querySelector<HTMLInputElement>('#composer input')?.focus();
+}
+
 function localBind(root: HTMLElement, ctx: Context): void {
   const logEl = need(root, '#chat-log');
   toEnd(logEl);
-  const sendLocal = (q: string) => {
-    if (!q.trim()) return;
-    const answer = ask(q, {
-      graph: ctx.graph,
-      batches: ctx.state.batches,
-      weld: ctx.state.weld,
-      shots: ctx.state.shots,
-    });
-    if (!answer) return;
-    draft = ''; // asked: a question the palette put in the box (prefill) is done with
-    ctx.update((s) => {
-      s.chat.push({ role: 'user', text: q.trim() });
-      s.chat.push({ role: 'bot', text: answer.text, steps: answer.steps, link: answer.link, skill: answer.skill });
-    });
-    document.querySelector<HTMLInputElement>('#composer input')?.focus();
+  const send = (q: string): void => {
+    if (!undecided(ctx)) return sendLocal(ctx, q);
+    if (!q.trim() || asked !== null) return;
+    waitWith(ctx, q);
   };
-  onSubmit(root, '#composer', (form) => sendLocal(field(form, 'q')));
-  onAll(root, '[data-q]', 'click', (b) => sendLocal(b.dataset.q ?? ''));
+  onSubmit(root, '#composer', (form) => send(field(form, 'q')));
+  onAll(root, '[data-q]', 'click', (b) => send(b.dataset.q ?? ''));
   onAll(root, '[data-clear]', 'click', () => ctx.update((s) => (s.chat = [])));
 }
 
@@ -531,6 +553,28 @@ const remoteOn = (ctx: Context): boolean =>
   Boolean(
     ctx.api && ctx.ontology.status === 'ready' && remote?.site === siteId(ctx) && remote?.configured && remote.enabled,
   );
+
+// With the API, whether its copilot answers isn't known until the site has loaded and said so. Without
+// it, or when it can't be reached, the built-in skills do.
+const undecided = (ctx: Context): boolean => {
+  const { status } = ctx.ontology;
+  const site = siteId(ctx);
+  if (!ctx.api || status === 'error') return false;
+  return status === 'loading' || (site !== null && (remote?.site !== site || remote.configured === null));
+};
+
+// The question that waited, now that it is known who answers: the site's copilot, or the built-in
+// skills where there is none. When that couldn't be found out it stays in the box, to ask again.
+function askWaiting(ctx: Context): void {
+  if (asked === null || undecided(ctx)) return;
+  const on = remoteOn(ctx);
+  if (on && (busy || sought !== null)) return; // an answer on its way, or the linked conversation looked up
+  const question = asked.text;
+  keepAsked();
+  if (on) void send(ctx, question);
+  else if (ctx.ontology.status === 'error' || remote?.failed) ctx.rerender();
+  else sendLocal(ctx, question);
+}
 
 const view: View = {
   id: 'chat',
@@ -560,6 +604,8 @@ const view: View = {
   render(ctx) {
     if (closeOpen) uiState(ctx).conversation = null;
     closeOpen = false;
+    if (asked && (asked.site !== ctx.dataSource.siteId || asked.conversation !== uiState(ctx).conversation))
+      keepAsked();
     const on = remoteOn(ctx);
     const head = `
       ${pageHead({
@@ -602,12 +648,20 @@ const view: View = {
     if (ctx.api && ctx.ontology.status === 'ready' && site && remote?.site !== site) void loadRemote(ctx);
     if (remoteOn(ctx)) remoteBind(root, ctx);
     else localBind(root, ctx);
+    root.querySelector<HTMLInputElement>('#composer [name=q]')?.addEventListener(
+      'input',
+      (e) => {
+        draft = (e.target as HTMLInputElement).value;
+      },
+      { signal: bound() },
+    );
     onAll(root, '[data-copilot-retry]', 'click', () => {
       remote = null; // check again from the start
       void loadRemote(ctx);
       ctx.rerender();
     });
     takeFocus(root);
+    askWaiting(ctx); // last: it draws the page again
   },
 };
 

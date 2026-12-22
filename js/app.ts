@@ -39,7 +39,18 @@ import {
   type OntologyStore,
   type RemoteStore,
 } from './lib/ontology-store.ts';
-import { retryFailed, announce, esc, lessMotion, need, rebind, routeOf, setBusy } from './lib/dom.ts';
+import {
+  retryFailed,
+  announce,
+  esc,
+  holdEarly,
+  lessMotion,
+  need,
+  rebind,
+  routeOf,
+  sendEarly,
+  setBusy,
+} from './lib/dom.ts';
 import { morph, noteSent, replace } from './lib/morph.ts';
 import {
   cleanPrefs,
@@ -943,12 +954,20 @@ function render(): void {
   ctx.address();
   addressed = location.hash;
   restoreScroll(); // back or forward: the page put back where it was, once it is tall enough
+  sendEarly(); // last: what it sends may draw the page again
 }
 
 // A form sent without onSubmit (which notes its own once it is checked) is sent once the browser's
 // checks pass: drawn again, its fields show what the page says, not what was sent (js/lib/morph.ts).
+// One no handler took is never left to the browser, which would load the app afresh and lose what was
+// typed: it waits for its page (#617).
 need(document, '#view').addEventListener('submit', (e) => {
-  if (e.target instanceof HTMLFormElement && !e.target.noValidate) noteSent(e.target);
+  const form = e.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  if (!e.defaultPrevented) {
+    e.preventDefault();
+    holdEarly(form, e.submitter instanceof HTMLButtonElement ? e.submitter : null);
+  } else if (!form.noValidate) noteSent(form);
 });
 
 // "Try again" goes once pressed, and the focus with it: the page's heading takes it (#587), unless
@@ -983,6 +1002,9 @@ function renderSoon(): void {
 need(document, '#view').addEventListener('click', (e) => {
   const el = e.target instanceof Element ? e.target : null;
   if (!el || el.closest('.sg-pair')) return;
+  // A button drawn while the site loads, wired once it has (#614).
+  const waits = ontologyStatus === 'loading' && el.closest<HTMLButtonElement>('button[data-early]');
+  if (waits) return holdEarly(waits, waits);
   if (el.closest('[data-reconnect]')) void connectOntology();
   else if (el.closest('[data-app-sign-in]')) void ctx.auth.signIn();
   else {
