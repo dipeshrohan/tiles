@@ -67,7 +67,8 @@ const SCROLL_KEY = 'tiles:scroll';
 export type Spot = { y: number; frames?: Record<string, number> };
 const positions = new Map<string, Spot>();
 let current = '';
-let pending: { spot: Spot; end: ReturnType<typeof setTimeout>; quiet?: ReturnType<typeof setTimeout> } | null = null;
+// `end` is unset while the page waits for its site (a reload, below).
+let pending: { spot: Spot; end?: ReturnType<typeof setTimeout>; quiet?: ReturnType<typeof setTimeout> } | null = null;
 let growing: ResizeObserver | null = null;
 let changing: MutationObserver | null = null;
 
@@ -165,18 +166,25 @@ function putBack(spot: Spot): boolean {
   return there;
 }
 
-// Arriving at an entry (a link, back or forward): the last one's place is already noted; this one
-// scrolls to its own, now and as the page grows or its lists arrive.
-export function scrollToSaved(): void {
+// Arriving at an entry (a link, back or forward, a reload): the last one's place is already noted; this
+// one scrolls to its own, now and as the page grows or its lists arrive. A reload loads the site first
+// (`site`): the few seconds are counted from then, or a slow API would leave the page at its top (#626).
+export function scrollToSaved(site?: Promise<unknown>): void {
   settle();
   current = entryKey();
   const spot = positions.get(current) ?? { y: 0 };
   const there = putBack(spot);
   if (there && spot.y < 2 && !spot.frames) return; // the top: nothing to hold
   // Given up after a few seconds, changes or not.
-  pending = { spot, end: setTimeout(settle, RESTORE_FOR_MS) };
+  const mine: NonNullable<typeof pending> = (pending = { spot });
+  const count = () => {
+    if (pending !== mine) return; // over already: the person scrolled, or left
+    mine.end = setTimeout(settle, RESTORE_FOR_MS);
+    restoreScroll();
+  };
   document.documentElement.setAttribute('data-restoring', '');
-  if (there) holdQuiet();
+  if (site) void site.then(count, count);
+  else count();
   growing = new ResizeObserver(() => restoreScroll());
   growing.observe(document.body);
   // A list drawn into its box (not by drawing the page) doesn't always change the page's height.
@@ -197,7 +205,8 @@ export function restoreScroll(): void {
 function holdQuiet(): void {
   if (!pending) return;
   clearTimeout(pending.quiet);
-  pending.quiet = document.querySelector('#view .loading') ? undefined : setTimeout(settle, QUIET_MS);
+  const loading = pending.end === undefined || document.querySelector('#view .loading');
+  pending.quiet = loading ? undefined : setTimeout(settle, QUIET_MS);
 }
 
 // Leaves the page where it is (arrived, given up, or the person took over).

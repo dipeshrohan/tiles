@@ -688,3 +688,129 @@ test('a refusal is shown on the record it is about, not on another opened meanwh
   await page.waitForSelector('.toast-item:has-text("Not a unit")');
   assert.equal(await page.locator('#signal-form [aria-invalid=true], #signal-form .error-summary').count(), 0);
 });
+
+test('Signals: Clear all, a filter taken off and a saved view put what they say in the search box (#620)', async (t) => {
+  const tab = await open(t, 'signals', { held: false });
+  const { page } = tab;
+  const q = '#signal-search [name=q]';
+  const linked = '#signal-search [name=linked]';
+  const bar = page.locator('[data-filter-bar=signals]');
+  const count = (n) => page.waitForSelector(`[data-signal-count]:has-text("${n} signal")`);
+  const shown = async () => [await page.inputValue(q), await page.inputValue(linked)];
+  await count(2);
+  // A view without a search, to open over one that is typed.
+  await page.selectOption(linked, 'no');
+  await bar.locator('[data-views-menu] summary').click();
+  await bar.locator('[data-view-save]').click();
+  await page.fill('dialog [name=name]', 'To map');
+  await page.click('dialog:has([data-save-view]) button[type=submit]');
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+
+  await page.fill(q, 'oven');
+  await count(1);
+  await bar.locator('[data-filter-clear]').click();
+  assert.deepEqual(await shown(), ['', '']);
+  await count(2);
+  assert.equal(await page.evaluate(() => location.hash), '#/signals');
+
+  await page.fill(q, 'oven');
+  await bar.locator('[data-filter-remove=q]').click();
+  assert.deepEqual(await shown(), ['', '']);
+
+  await page.fill(q, 'oven');
+  await page.click('#nav [data-nav-view]:has-text("To map")');
+  await bar.locator('[data-filter-remove=linked]').waitFor();
+  assert.deepEqual(await shown(), ['', 'no']);
+
+  // Drawn again while typing: the words, the focus and the caret stay.
+  await page.fill(q, 'ove ');
+  await page.evaluate((sel) => document.querySelector(sel).setSelectionRange(2, 2), q);
+  await redraw(page);
+  assert.deepEqual(await shown(), ['ove ', 'no']);
+  assert.deepEqual(await page.evaluate(() => [document.activeElement.name, document.activeElement.selectionStart]), [
+    'q',
+    2,
+  ]);
+  assert.deepEqual(tab.errors, []);
+});
+
+test('Settings: the feedback list and the usage switch stay as the page is drawn again (#620)', async (t) => {
+  const tab = await open(t, 'settings', {
+    held: false,
+    seed: (fake) =>
+      fake.appFeedback.push({
+        id: 1,
+        created_at: '2026-10-01T08:00:00Z',
+        mood: 'happy',
+        text: 'The tours helped.',
+        page: 'home',
+        version: '1.1.0',
+        browser: 'x',
+        user: null,
+        screenshot: null,
+      }),
+  });
+  const { page, fake } = tab;
+  const item = page.locator('#feedback [data-feedback]:has-text("The tours helped.")');
+  const box = page.locator('[data-ux-enabled]');
+  await item.waitFor();
+  await box.waitFor();
+  await page.waitForLoadState('networkidle');
+  await box.focus();
+  // A skeleton counts down as it is drawn: one drawn a while later differs from one drawn at once.
+  for (const wait of [0, 1200]) {
+    await page.waitForTimeout(wait);
+    tab.holdReads();
+    await redraw(page);
+    const at = `${wait} ms later`;
+    assert.equal(await item.count(), 1, `the feedback list went, drawn again ${at}`);
+    assert.equal(await box.evaluate((el) => el === document.activeElement), true, `the switch lost the focus ${at}`);
+    await tab.release();
+    await page.waitForLoadState('networkidle');
+    assert.equal(await item.count(), 1, `the feedback list went once the API answered, ${at}`);
+    assert.equal(await box.evaluate((el) => el === document.activeElement), true, `the switch was replaced ${at}`);
+  }
+  // Drawn again, both still work: once each.
+  await box.check();
+  await page.waitForSelector('#toast:has-text("UX analytics on")');
+  assert.equal(tab.sent('PUT', /\/org\/ux-analytics$/), 1);
+  await redraw(page);
+  await page.waitForLoadState('networkidle');
+  assert.equal(await box.isChecked(), true);
+  await item.locator('[data-feedback-delete]').click();
+  await page.waitForSelector('#toast:has-text("Feedback deleted")');
+  assert.equal(await item.count(), 0);
+  await page.locator('#toast button:has-text("Undo")').click();
+  await item.waitFor();
+  assert.equal(fake.appFeedback.length, 1);
+  assert.deepEqual(tab.errors, []);
+});
+
+test('Settings: the usage switch is asked again for another API, and an earlier answer never puts it back (#620)', async (t) => {
+  const tab = await open(t, 'settings', { held: false });
+  const { page, fake } = tab;
+  const box = page.locator('[data-ux-enabled]');
+  await box.waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  // Read twice (the page drawn again before the first answer): the second answers once it is switched.
+  const [first, second] = [0, 0].map(() => fake.holdNext('GET', /\/org\/ux-analytics$/));
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await first.arrived;
+  await redraw(page);
+  await second.arrived;
+  first.release();
+  await box.check();
+  second.release(); // "off", as it was (Chrome sends the change once this has answered)
+  await page.waitForSelector('#toast:has-text("UX analytics on")');
+  await page.waitForLoadState('networkidle');
+  assert.equal(await box.isChecked(), true);
+  // Another API, where it is off.
+  const other = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const otherUrl = await other.listen();
+  t.after(() => other.close());
+  await page.fill('#datasource [name=apiUrl]', otherUrl);
+  await page.click('#datasource button[type=submit]');
+  await page.waitForSelector('[data-ux-enabled]:not(:checked)');
+  assert.deepEqual(tab.errors, []);
+});

@@ -556,7 +556,7 @@ test('saving the data source keeps the records open while the site stays the sam
   await save('local'); // this browser's own data, and back
   await save('api');
   await kept();
-  // Saved without naming a site, it opens the API's first: another than the one shown.
+  // On the second site too: it stays the one open (#627).
   await go('#/help');
   await switchTo('Plant 2');
   const there = await page.evaluate(
@@ -581,14 +581,49 @@ test('saving the data source keeps the records open while the site stays the sam
     assert.equal(await hashOf(page), '#/chat');
     assert.deepEqual(asked, [], 'the other site’s conversation is asked for');
   };
-  await save('api');
-  await letGo();
+  const source = () => page.evaluate(() => JSON.parse(localStorage.getItem('tiles:datasource')));
+  for (const modes of [['api'], ['local', 'api']]) {
+    for (const mode of modes) await save(mode);
+    assert.equal((await source()).siteId, OTHER, `saved as ${modes}`);
+    await go('#/chat');
+    await page.waitForSelector('#crumbs:has-text("New conversation")', { timeout: 5000 });
+    assert.equal(await hashOf(page), `#/chat?conversation=${there.id}`);
+  }
   // Another API, whose first site has the same id.
+  await go('#/help');
+  await switchTo('Plant 1');
   await open();
   await go('#/settings');
   await page.fill('#datasource [name=apiUrl]', other.url);
   await save('api');
+  assert.equal((await source()).siteId, undefined, 'its own site, not the last API’s');
   await letGo();
+});
+
+test('Save in Settings keeps the site that is open, changed or not; another API opens its own first (#627)', async (t) => {
+  const { page, here, other, switchTo } = await twoSites(t, 'settings');
+  await page.waitForSelector('#notifications');
+  await switchTo('Plant 2');
+  // What the site's own request and the palette's offers say is open.
+  const save = async (url, site) => {
+    const opened = page.waitForRequest((r) => r.url().endsWith('/ontology/review-policy'));
+    await page.click('#datasource button[type=submit]');
+    assert.equal((await opened).url(), `${url}/sites/${site}/ontology/review-policy`);
+    await settled(page);
+  };
+  await save(here.url, OTHER);
+  await page.click('#palette-open');
+  const palette = page.locator('dialog.palette[open]');
+  await palette.locator('input[role=combobox]').fill('Switch to Plant');
+  await palette.locator('[role=option]:has-text("Switch to Plant 1")').waitFor();
+  assert.equal(await palette.locator('[role=option]:has-text("Switch to Plant 2")').count(), 0);
+  await page.keyboard.press('Escape');
+  await palette.waitFor({ state: 'detached' });
+  // The same address written another way is the same API.
+  await page.fill('#datasource [name=apiUrl]', `${here.url}/`);
+  await save(here.url, OTHER);
+  await page.fill('#datasource [name=apiUrl]', other.url);
+  await save(other.url, SITE);
 });
 
 test('a node looked for as the site is switched is looked for on the new one, not judged by the old (#612)', async (t) => {

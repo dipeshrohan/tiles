@@ -2268,12 +2268,13 @@ function start(): void {
   render();
   if (!api) firstRun(); // in local mode the person is this browser's profile, known at once
   setTimeout(makeDemoSoon, 0);
-  void (async () => {
+  const site = (async () => {
     await finishSignIn(); // so the first API calls carry the new token
     await refreshAuth();
     await sendSaved();
     await connectOntology();
   })();
+  scrollToSaved(api ? site : undefined); // a reload: the page where it was (#626)
 }
 // In the language chosen (U6.03): another than English first loads its messages, then draws; the
 // page is drawn whatever happens on the way.
