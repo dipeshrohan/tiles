@@ -120,7 +120,7 @@ export interface View {
   icon: IconName; // a Lucide icon (js/lib/icons.ts), unique to the page
   render(ctx: Context): string;
   bind?(root: HTMLElement, ctx: Context): void;
-  // Another site, or this browser's own data, is opening (#610): lets go of the record open, this site's, so it isn't looked for
+  // Another site is opening (#610): lets go of the record open, this site's, so it isn't looked for
   // there. A link followed from then on is that site's.
   leaveSite?(ctx: Context): void;
   // The record or place the page shows, after the page itself (U1.06): #12, or Line 2 › DC-01, each

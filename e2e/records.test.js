@@ -517,3 +517,88 @@ test('without the API, a place that isn’t in the plant is said to be gone at o
   await page.goto(`${httpBase}#/plant/nowhere`);
   await shows(page, PAGES.plant.gone());
 });
+
+test('saving the data source keeps the records open while the site stays the same, and lets them go when it doesn’t (#610)', async (t) => {
+  const { page, here, other, go, switchTo } = await twoSites(t, 'help');
+  const talk = await here.post('/copilot/conversations', {});
+  const columns = [
+    { name: 'ng', kind: 'bool' },
+    { name: 'speed', kind: 'number' },
+  ];
+  const table = await here.post('/datasets', { name: 'Cutter', columns });
+  const outcome = '#dataset-form [name=outcome], [data-analysis] [name=outcome]';
+  const open = async () => {
+    await go(`#/chat?conversation=${talk.id}`);
+    await page.waitForSelector('#crumbs:has-text("New conversation")', { timeout: 5000 });
+    await go(`#/correlate?dataset=${table.id}`);
+    await page.waitForSelector('[data-analysis]', { timeout: 5000 });
+    await page.locator(outcome).first().selectOption('speed');
+  };
+  const save = async (mode) => {
+    await go('#/settings');
+    await page.check(`#datasource [name=mode][value=${mode}]`);
+    const site = page.waitForResponse((r) => r.url().endsWith('/ontology/review-policy'));
+    await page.click('#datasource button[type=submit]');
+    if (mode === 'api') await site;
+    else site.catch(() => undefined);
+    await settled(page);
+  };
+  const kept = async () => {
+    await go('#/correlate');
+    await page.waitForSelector('[data-analysis]', { timeout: 5000 });
+    assert.equal(await page.locator(outcome).first().inputValue(), 'speed');
+    await go('#/chat');
+    await page.waitForSelector('#crumbs:has-text("New conversation")', { timeout: 5000 });
+  };
+  await open();
+  await save('api'); // nothing changed
+  await kept();
+  await save('local'); // this browser's own data, and back
+  await save('api');
+  await kept();
+  // Saved without naming a site, it opens the API's first: another than the one shown.
+  await go('#/help');
+  await switchTo('Plant 2');
+  const there = await page.evaluate(
+    ([url, id]) =>
+      fetch(`${url}/sites/${id}/copilot/conversations`, {
+        method: 'POST',
+        body: '{}',
+        headers: { 'content-type': 'application/json' },
+      }).then((r) => r.json()),
+    [here.url, OTHER],
+  );
+  await go(`#/chat?conversation=${there.id}`);
+  await page.waitForSelector('#crumbs:has-text("New conversation")', { timeout: 5000 });
+  const letGo = async () => {
+    const asked = [];
+    const note = (q) => /\/conversations\/./.test(q.url()) && asked.push(q.url());
+    page.on('request', note);
+    await go('#/chat');
+    await page.waitForSelector('[data-conversations]');
+    await settled(page);
+    page.off('request', note);
+    assert.equal(await hashOf(page), '#/chat');
+    assert.deepEqual(asked, [], 'the other site’s conversation is asked for');
+  };
+  await save('api');
+  await letGo();
+  // Another API, whose first site has the same id.
+  await open();
+  await go('#/settings');
+  await page.fill('#datasource [name=apiUrl]', other.url);
+  await save('api');
+  await letGo();
+});
+
+test('a node looked for as the site is switched is looked for on the new one, not judged by the old (#612)', async (t) => {
+  const { page, go, switchTo } = await twoSites(t, 'ontology');
+  await page.waitForSelector('[data-node="line-1"]');
+  const reading = await holdAnswer(t, page, '/ontology/graph');
+  await go('#/ontology?node=nowhere');
+  await reading.taken();
+  await switchTo('Plant 2');
+  reading.deliver();
+  await page.waitForSelector('.toast-item:has-text("isn’t in this ontology")', { timeout: 5000 });
+  assert.equal(await hashOf(page), '#/ontology');
+});
