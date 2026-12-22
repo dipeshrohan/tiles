@@ -250,6 +250,35 @@ def test_small_batches_and_interrupted_runs_write_what_one_run_does(
     assert written(conn, cut) == written(conn, whole)
 
 
+def test_runs_stopped_at_the_batch_limit_go_on_where_their_cut_rows_ended(
+    conn: Conn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every other window lacks pm, so a batch takes several pages and the last one's rows are cut
+    at the limit: the rows cut off are read by the next batch, or the next run."""
+    seconds = [s for s in range(1200) if s % 10 < 8]
+    v = signal(conn, "c.v", [(s, 0.2 + s / 10_000) for s in seconds])
+    ph = signal(conn, "c.ph", [(s - 0.5, 50 + s / 100) for s in seconds])
+    pm = signal(conn, "c.pm", [(s - 0.4, 40 + s / 100) for s in seconds if s // 10 % 2 == 0])
+    inputs = {"v": v, "ph": ph, "pm": pm}
+    whole = binding(conn, inputs, "c-whole", align_s=1.0)
+    assert runner.run_binding(conn, whole, PlungerFriction(), at(86_400)).windows == 60
+
+    monkeypatch.setattr(runner, "MAX_ROWS", 25)
+    pages = [seconds[i : i + 25] for i in (0, 25)]
+    joined = [sum(s // 10 % 2 == 0 for s in page) for page in pages]
+    assert joined[0] < 25 < sum(joined)  # the first batch's second page is cut
+    stopped = binding(conn, inputs, "c-stopped", align_s=1.0)
+    runs = []
+    for _ in range(60):
+        result = runner.run_binding(conn, stopped, PlungerFriction(), at(86_400), batches=2)
+        runs.append(result.windows)
+        stopped["done_until"] = result.done_until
+        if result.caught_up:
+            break
+    assert result.caught_up and sum(runs) == 60 and len(runs) >= 8
+    assert written(conn, stopped) == written(conn, whole)
+
+
 def test_a_late_reading_is_read_only_after_the_last_window_run(conn: Conn) -> None:
     first = signal(conn, "l.v", [(s, 0.2) for s in range(30)])
     other = signal(conn, "l.p", [(s, 50.0) for s in range(30) if s not in (5, 25)])
@@ -312,6 +341,35 @@ def test_each_day_of_readings_is_read_once_however_many_readings_look_for_a_matc
     assert 0 < scans(at((days - 2) * 86_400 + each * 60), 100_000, each) <= 4 * 3
     # And a full batch in the middle doesn't read the rest of the history to find where it ends.
     assert 0 < scans(at(0), each, each) <= 9 + 2 * 3
+
+
+def test_a_page_of_a_slow_signal_doesnt_read_the_rest_of_the_history(
+    conn: Conn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A page that takes longer than a week to fill is looked for in stretches twice as long each
+    time: 4 readings a day, 34 a page, over 100 days."""
+    start = -200 * 86_400  # the whole of it before today
+    slow = signal(conn, "s.slow", [(start + i * 21_600, i) for i in range(400)])
+    with monkeypatch.context() as m:
+        spy = Spy(m)
+        page = runner._page(conn, slow, at(start), 34)
+    assert [v for _, v in page] == [float(i) for i in range(1, 35)]
+    total = 0
+    for query, params in spy.seen:
+        row = conn.execute("EXPLAIN (ANALYZE, FORMAT JSON) " + query, params).fetchone()
+        assert row
+        total += scans_of_readings(row["QUERY PLAN"])
+    assert 0 < total <= 7 + 14 + 4, f"{total} reads of the days' chunks for a page of 9 days"
+
+
+def test_pages_miss_nothing_over_a_long_gap_or_after_today(conn: Conn) -> None:
+    days = [-900, -899, -892, -880, *range(-860, -800, 3), -30, -1, 0, 5000, 5001]
+    ids = signal(conn, "e.gaps", [(d * 86_400, d) for d in days])
+    for limit in (1, 3, 100):
+        got: list[tuple[datetime, float]] = []
+        while page := runner._page(conn, ids, got[-1][0] if got else None, limit):
+            got += page
+        assert got == [(at(d * 86_400), float(d)) for d in days], limit
 
 
 def test_a_signal_much_denser_than_the_first_gives_back_one_reading_for_each_of_its(

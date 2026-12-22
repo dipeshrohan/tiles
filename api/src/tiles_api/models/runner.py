@@ -31,7 +31,7 @@ from tiles_api.store import Conn
 
 TIME = "@time"  # an input fed with seconds since the window began
 MAX_ROWS = 100_000  # joined readings read per batch; a run reads batches until caught up
-NEAR = timedelta(days=7)  # how far past the last reading the next page is looked for first
+NEAR = timedelta(days=7)  # how far past the last reading the next page is looked for first, then twice as far
 MAX_BATCHES = 50  # per run, so one binding can't hold the runner forever
 # Windows an organisation's own model (over HTTP or from GitHub, T4.15) runs per run, one call
 # each: the job's, and "run now"'s, which a person waits for. The rest wait for the next run.
@@ -146,13 +146,18 @@ def _read_aligned(
 
 def _page(conn: Conn, signal: str, after: datetime | None, limit: int) -> list[tuple[datetime, float]]:
     """The signal's next `limit` readings after `after`, oldest first."""
-    if after is not None:
-        # The database reads every reading it may before it applies the limit, so a dense signal's
-        # page is looked for close by first, or each page would read the whole rest of the history.
-        near = _readings(conn, signal, [("at > %s", after), ("at <= %s", after + NEAR)], limit)
-        if len(near) == limit:
-            return near
-    return _readings(conn, signal, [("at > %s", after)] if after is not None else [], limit)
+    rows: list[tuple[datetime, float]] = []
+    # The database reads every reading it may before it applies the limit, so the page is looked for
+    # close by first, then in stretches each twice as long, or every page would read the whole rest
+    # of the history. Past today there is little left: the last read has no end.
+    span, now = NEAR, datetime.now(UTC)
+    while after is not None and after + span < now and len(rows) < limit:
+        until = after + span
+        rows += _readings(conn, signal, [("at > %s", after), ("at <= %s", until)], limit - len(rows))
+        after, span = until, span * 2
+    if len(rows) < limit:
+        rows += _readings(conn, signal, [("at > %s", after)] if after is not None else [], limit - len(rows))
+    return rows
 
 
 def _readings(
