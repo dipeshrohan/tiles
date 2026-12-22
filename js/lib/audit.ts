@@ -25,7 +25,7 @@ const isFields = (v: unknown): v is Fields => typeof v === 'object' && v !== nul
 const isEmpty = (v: unknown): boolean =>
   v === null || v === undefined || v === '' || (Array.isArray(v) ? !v.length : isFields(v) && !Object.keys(v).length);
 
-const REPLACED = /_replaced$/;
+const REPLACED = /_replaced$/; // a flag Tiles sets, only at an entry's top: deeper, a name is somebody's tag or parameter
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d.*(Z|[+-]\d\d:?\d\d)$/;
 
 // A field whose word depends on the action: a work order export's `numbers` are the orders'.
@@ -155,6 +155,7 @@ interface Leaf {
   key: string;
   field: string;
   value: unknown;
+  flag: boolean; // a secret was replaced, from REPLACED
   secret: boolean;
 }
 
@@ -173,11 +174,12 @@ function leaves(
 ) {
   for (const [key, value] of Object.entries(side)) {
     if (!path && OPS.has(key)) continue;
-    const own = key.replace(REPLACED, '');
+    const own = path ? key : key.replace(REPLACED, '');
     const leaf = {
       key,
       field: label + (typed ? own : named(own, action)),
       value,
+      flag: own !== key,
       secret: secret || secretName(own),
     };
     if (isFields(value) && !isEmpty(value))
@@ -262,9 +264,9 @@ export function auditDetail(e: Recorded): AuditDetail {
   for (const key of new Set([...was.keys(), ...is.keys()])) {
     const a = was.get(key);
     const b = is.get(key);
-    const { field, secret, key: name } = (b ?? a) as Leaf;
+    const { field, secret, flag, key: name } = (b ?? a) as Leaf;
     const shown = (v: unknown): string => (secret ? hidden(v) : say(v, (code) => coded(e.action, name, code)));
-    if (REPLACED.test(key)) {
+    if (flag) {
       if (b?.value) changes.push({ field, before: hidden(true), after: t('settings.audit.replaced') });
     } else if (a && b) {
       if (JSON.stringify(a.value) === JSON.stringify(b.value)) {

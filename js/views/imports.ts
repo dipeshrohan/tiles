@@ -341,7 +341,7 @@ async function runImport(ctx: Context): Promise<void> {
     }
   } catch (e) {
     noUnits = e instanceof Error ? e.message : String(e);
-    stopped = state.cancelled;
+    stopped = state.cancelled && unitsSent + UNITS_BATCH < units.length; // batches Stop held back
   }
   let unfinished: string | null = null;
   try {
