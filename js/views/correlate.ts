@@ -1,9 +1,10 @@
 import { signedNumber } from '../lib/format.ts';
-import { onRetry, esc, fmt, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
+import { onRetry, esc, fmt, onAll, onSubmit, onNavigate, onPageItself, routeOf, bound } from '../lib/dom.ts';
 import { detectDelimiter, parseCsv } from '../lib/csv.ts';
 import { forestPlot, freeName, inferColumns, parseNgValues, typedRows } from '../lib/datasets.ts';
 import {
   ApiError,
+  isGone,
   NAME_TAKEN,
   type CorrelationResult,
   type Dataset,
@@ -14,7 +15,7 @@ import { bindDraft, correlationDraft, draftForm, insightLink, readDraft, type Dr
 import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
-import { loadFailed, emptyState, needsApi, pageHead, skeleton, apiUnreachable, term } from '../lib/ui.ts';
+import { loadFailed, emptyState, errorState, needsApi, pageHead, skeleton, apiUnreachable, term } from '../lib/ui.ts';
 
 // The correlation finder (T3.11): which settings separate failed batches from good ones, on real
 // batch tables kept by the Tiles API. Upload a CSV (one row per batch), choose the outcome and what
@@ -34,7 +35,7 @@ const uiState = (ctx: Context) =>
 
 let listing: { site: string; items: Dataset[] | null; failed?: boolean } | null = null;
 let formFor: string | null = null; // the site whose upload form is drawn
-let detail: { id: string; data: DatasetDetail } | null = null;
+let detail: { id: string; data: DatasetDetail | null } | null = null;
 let result: { key: string; data: CorrelationResult; split: boolean; source: InsightSource; dataset: string } | null =
   null;
 let saving: { key: string; text: DraftText } | null = null; // the insight being saved from the result
@@ -80,25 +81,37 @@ onRetry(() => {
 async function loadList(ctx: Context): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
-  listing = { site, items: null };
+  // Only the latest reading counts: one from before an upload lacks its table.
+  const mine = (listing = { site, items: null });
   try {
     const items = await ctx.api.datasets.list(site);
-    if (listing?.site === site) listing = { site, items };
+    if (listing === mine) listing = { site, items };
   } catch {
-    if (listing?.site === site) listing = { site, items: [], failed: true }; // the client showed why
+    if (listing === mine) listing = { site, items: [], failed: true }; // the client showed why
   }
   suggestName();
   ctx.rerender();
 }
 
+// The table being read: once, however often the page is drawn meanwhile. Only the latest read's answer
+// counts: one from before it may be out of date.
+let asking: { key: string } | null = null;
 async function loadDetail(ctx: Context, id: string): Promise<void> {
   const site = siteId(ctx);
-  if (!ctx.api || !site) return;
+  const key = `${site}|${id}`;
+  if (!ctx.api || !site || asking?.key === key) return;
+  const mine = (asking = { key });
+  const counts = () => asking === mine && uiState(ctx).selected === id;
   try {
     const data = await ctx.api.datasets.get(site, id);
-    if (uiState(ctx).selected === id) detail = { id, data };
-  } catch {
-    if (uiState(ctx).selected === id) uiState(ctx).selected = null;
+    if (counts()) detail = { id, data };
+  } catch (e) {
+    if (counts()) {
+      if (isGone(e)) uiState(ctx).selected = null;
+      else detail = { id, data: null }; // not read: kept, to try again
+    }
+  } finally {
+    if (asking === mine) asking = null;
   }
   ctx.rerender();
 }
@@ -147,6 +160,8 @@ function analysisCard(ctx: Context, ui: Ui): string {
     // On a narrow screen the list alone, as split() shows one at a time (U2.04): nothing under it.
     return `<div class="card split-record">${emptyState({ illustration: 'chart', title: t('correlate.choose.title'), body: t('correlate.choose.body') })}</div>`;
   const d = detail?.id === ui.selected ? detail.data : null;
+  if (!d && detail?.id === ui.selected)
+    return `<div class="card split-record">${errorState({ title: t('correlate.loadFailed'), body: t('errors.notRead'), retry: 'dataset-retry', compact: true })}</div>`;
   if (!d) return `<div class="card">${skeleton.card(t('correlate.loadingEffects'), { chart: 200 })}</div>`;
   const numbers = d.columns.filter((c) => c.kind === 'number').map((c) => c.name);
   const outcome =
@@ -265,7 +280,7 @@ async function uploadFile(ctx: Context, file: File, name: string): Promise<void>
         batches: t('correlate.batches', { count: rows.length, n: fmt(rows.length, 0) }),
       }),
     );
-    Object.assign(uiState(ctx), { selected: d.id, outcome: '', ngText: '', variables: null, split: '' });
+    select(ctx, d.id);
     chosen = { ...NONE_CHOSEN };
     detail = null;
     listing = null;
@@ -334,14 +349,13 @@ async function saveInsight(ctx: Context): Promise<void> {
   }
 }
 
-// `#/correlate?dataset=<id>` (a saved insight links here) selects that dataset.
-function selectFromLink(ctx: Context): void {
-  const id = new URLSearchParams(location.hash.split('?')[1] ?? '').get('dataset');
-  if (!id) return;
-  history.replaceState(history.state, '', `${location.pathname}${location.search}#/correlate`);
+// Shows a batch table (null: the list alone), its form afresh.
+const select = (ctx: Context, id: string | null): void => {
   Object.assign(uiState(ctx), { selected: id, outcome: '', ngText: '', variables: null, split: '' });
-  detail = null;
-}
+};
+// The page itself asked for with a table open (the breadcrumb above it): none chosen.
+let closeOpen = false;
+onPageItself('correlate', (itself) => (closeOpen = itself));
 
 async function find(ctx: Context): Promise<void> {
   const site = siteId(ctx);
@@ -386,7 +400,28 @@ const view: View = {
     return t('correlate.title');
   },
   icon: 'chart-scatter',
+  // The batch table open: `#/correlate?dataset=<id>` (a saved insight links here too).
+  query: {
+    read(params, ctx) {
+      const id = params.get('dataset');
+      if (!id || id === uiState(ctx).selected) return;
+      select(ctx, id);
+      asking = null; // one begun before the link was followed doesn't answer it
+    },
+    write(ctx) {
+      return { dataset: ctx.api ? uiState(ctx).selected : null };
+    },
+  },
+  crumbs(ctx) {
+    const { selected } = uiState(ctx);
+    if (!selected || !ctx.api) return [];
+    // One made since the list was read is named by its own record.
+    const table = listing?.items?.find((d) => d.id === selected) ?? (detail?.id === selected ? detail.data : undefined);
+    return table ? [{ label: table.name }] : [];
+  },
   render(ctx) {
+    if (closeOpen) select(ctx, null);
+    closeOpen = false;
     const head = pageHead({
       eyebrow: t('correlate.eyebrow'),
       title: t('correlate.title'),
@@ -408,13 +443,16 @@ const view: View = {
   },
   bind(root, ctx) {
     if (!ctx.api || ctx.ontology.status !== 'ready') return;
-    selectFromLink(ctx);
     const ui = uiState(ctx);
     const site = siteId(ctx);
     if (site && listing?.site !== site) void loadList(ctx);
     if (ui.selected && detail?.id !== ui.selected) void loadDetail(ctx, ui.selected);
+    onAll(root, '[data-dataset-retry]', 'click', () => {
+      detail = null;
+      ctx.rerender();
+    });
     onAll(root, '[data-dataset]', 'click', (el) => {
-      Object.assign(ui, { selected: el.dataset.dataset ?? null, outcome: '', ngText: '', variables: null, split: '' });
+      select(ctx, el.dataset.dataset ?? null);
       ctx.rerender();
     });
     const uploadForm = root.querySelector<HTMLFormElement>('#dataset-form');

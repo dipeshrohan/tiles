@@ -9,6 +9,7 @@ import { healthCheck, findNodes, neighbors, pathTo } from './ontology.ts';
 import type { CutterBatch, Graph, OntologyNode, ShotHistory, WeldData } from './types.ts';
 import { t, type MessageKey } from './i18n.ts';
 import { percent } from './format.ts';
+import { nodeHref } from './url-state.ts';
 
 export interface CopilotContext {
   graph: Graph;
@@ -80,7 +81,11 @@ const SKILLS: Skill[] = [
           .join('; ');
         return `• ${n.type} ${n.label}${path.includes('→') ? ` — ${path}` : ''}${rel ? ` (${rel})` : ''}`;
       });
-      return { steps: [t('copilot.lookup.step', { count: hits.size })], text: lines.join('\n'), link: '#/ontology' };
+      return {
+        steps: [t('copilot.lookup.step', { count: hits.size })],
+        text: lines.join('\n'),
+        link: nodeHref(ranked[0]!.id),
+      };
     },
   },
   {
@@ -166,7 +171,7 @@ const SKILLS: Skill[] = [
           t('copilot.health.score', { score: h.score }),
           ...(h.issues.length ? h.issues.map((i) => `• ${i.text}`) : [t('copilot.health.none')]),
         ].join('\n'),
-        link: '#/ontology',
+        link: '#/ontology?tab=health',
       };
     },
   },

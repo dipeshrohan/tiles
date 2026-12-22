@@ -1,5 +1,5 @@
 import { ux } from '../lib/analytics.ts';
-import { onRetry, esc, need, onAll, onNavigate, routeOf, bound, scrollBehavior } from '../lib/dom.ts';
+import { onRetry, esc, need, onAll, onNavigate, onPageItself, routeOf, bound, scrollBehavior } from '../lib/dom.ts';
 import { fitBox, gapFor, TIME_CHART, timeChart, toPoints } from '../lib/svg.ts';
 import {
   ApiError,
@@ -107,6 +107,10 @@ function openLinked(ctx: Context): void {
   Object.assign(uiState(ctx), { selected: linkedWarning, site });
   linkedWarning = null;
 }
+
+// The page itself asked for with a warning open (the breadcrumb above it): the list alone.
+let closeOpen = false;
+onPageItself('warnings', (itself) => (closeOpen = itself));
 
 // Others act on warnings and detectors raise new ones while you are elsewhere: each visit fetches afresh.
 onNavigate((hash) => {
@@ -892,6 +896,11 @@ const view: View = {
     return ctx.api && w ? [{ label: w.signal_tag }] : [];
   },
   render(ctx) {
+    if (closeOpen) {
+      linkedWarning = null;
+      uiState(ctx).selected = null;
+    }
+    closeOpen = false;
     openLinked(ctx); // a linked warning waiting for the site
     const head = pageHead({
       eyebrow: t('warnings.eyebrow'),

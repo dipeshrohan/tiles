@@ -2,7 +2,6 @@ import { onRetry, esc, need, onAll, timeAgo, onNavigate, routeOf, bound } from '
 import { describeChanges } from '../lib/review.ts';
 import type { Review, ReviewStatus, ReviewSummary } from '../lib/api.ts';
 import type { DiffStats } from '../lib/types.ts';
-import { showHistory } from './ontology.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { listKeys, recordFromHash, rowClicks, split } from '../lib/split.ts';
@@ -217,7 +216,7 @@ function detailCard(ctx: Context, ui: Ui): string {
   const mine = r.author_id !== null && r.author_id === o.userId;
   const outcome =
     r.status === 'approved' && r.commit_id
-      ? `<p class="small">${tHtml('reviews.committed', { commit: `<a class="mono" href="#/ontology" data-history>${esc(r.commit_id.slice(-7))}</a>`, name: esc(r.decided_by), when: r.decided_at ? timeAgo(r.decided_at) : '' })}</p>`
+      ? `<p class="small">${tHtml('reviews.committed', { commit: `<a class="mono" href="#/ontology?tab=history" data-history>${esc(r.commit_id.slice(-7))}</a>`, name: esc(r.decided_by), when: r.decided_at ? timeAgo(r.decided_at) : '' })}</p>`
       : r.status !== 'open'
         ? `<p class="small soft">${esc(t('reviews.decided', { status: t(STATUS[r.status][1]), name: r.decided_by ?? '', when: r.decided_at ? timeAgo(r.decided_at) : '' }))}</p>`
         : '';
@@ -406,7 +405,6 @@ const view: View = {
       '[data-review-list] [data-review]',
       (row) => row.getAttribute('data-review') === String(ui.selected),
     );
-    onAll(root, '[data-history]', 'click', () => showHistory(ctx));
     onAll(root, '[data-refresh-reviews]', 'click', () => {
       listing = null;
       detail = null;

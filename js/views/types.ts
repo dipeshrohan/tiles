@@ -46,7 +46,8 @@ export interface Context {
   ui<T extends object>(viewId: string, defaults: T): T;
   rerender(): void;
   // Puts what the page shows into its address (U3.05), for a change that doesn't draw it again.
-  address(): void;
+  // With `entry`, as a history entry of its own (U1.06): Back returns to what was shown before.
+  address(o?: { entry?: boolean }): void;
   // Whether the demo plant's shots and warnings are worked out (U3.07): made after the first page is
   // drawn, or at once when a page reads them. A page that can wait shows a placeholder until then.
   readonly demoReady: boolean;
@@ -108,8 +109,9 @@ export interface OntologyContext {
   // Runs a change against the current store and shows its result. Failures
   // become a toast; resolves to whether the change worked.
   act(change: (store: OntologyStore, repo: Repo) => Promise<Repo>, ok?: string): Promise<boolean>;
-  // Fetches the latest repository from the API (no-op in local mode).
-  reload(): Promise<void>;
+  // Fetches the latest repository from the API; resolves to whether what is shown is now what the API
+  // has (in local mode it always is). A failure is shown as a toast.
+  reload(): Promise<boolean>;
 }
 
 export interface View {
