@@ -370,6 +370,12 @@ test('a warning’s link that is no id is let go, as one that is gone; one not r
 
 // The app on the first of two sites, each with its own records; `other` serves the second.
 async function twoSites(t, hash) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  // Before the sites close: an answer still on its way to the page is nobody's by then.
+  t.after(async () => {
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await page.close();
+  });
   const [here, other] = [await plant(t, { copilot: true }), await plant(t, { copilot: true })];
   for (const [s, name] of [
     [here, 'Here'],
@@ -382,8 +388,6 @@ async function twoSites(t, hash) {
       'add a line',
     );
   }
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
-  t.after(() => page.close());
   await page.route(
     (u) => u.href.startsWith(here.url),
     async (route) => {
