@@ -8037,6 +8037,7 @@ test('split view: a record beside its list, j and k move through it and the addr
     assert.match(await page.evaluate(() => location.hash), p.at, `${p.id}: the address names the record`);
     addresses[p.id] = await page.evaluate(() => location.hash);
     assert.ok(await page.locator('.split-list').isVisible());
+    await page.waitForSelector(p.record); // an insight is read first
     assert.ok(await page.locator(p.record).isVisible());
     assert.equal(await page.locator('.split-back').isVisible(), false);
     // The focus moves with it, on the row (or its link), once the page has drawn it (the next frame).
