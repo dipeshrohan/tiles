@@ -4780,7 +4780,9 @@ td.sg-scheme {
   h2,
   h3,
   dt,
-  .card-head {
+  .card-head,
+  .row:has(> h2) {
+    break-inside: avoid;
     break-after: avoid;
   }
   tr,
@@ -4812,7 +4814,11 @@ td.sg-scheme {
   td :is(code, .mono) {
     font-size: inherit;
   }
-  #view :is(thead th, table:not(.many):has(tr > :nth-child(8)) td) {
+  #view thead th {
+    font-size: var(--text-2xs);
+  }
+  #view table:not(.many):has(tr > :nth-child(8)) :is(td, th) {
+    padding-inline: var(--space-0_5);
     font-size: var(--text-2xs);
   }
   .file th {

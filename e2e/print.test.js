@@ -245,17 +245,19 @@ async function splits(page, format) {
     const out = new Set();
     const WHOLE =
       'tbody tr:not(.spacer), li, .comment, .change, .chart-box, [data-evidence-series], .place-card, .card:not(:has(table), .split-record *, .page-head + * > :first-child, .home-card)';
+    const start = (px) => {
+      above.style.cssText = `height: ${px}px; padding: 0; margin: 0; transition: none !important`;
+    };
+    const rects = (el) => [...el.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+    const sheet = (r) => Math.floor((r.left - view.getBoundingClientRect().left + 50) / (width + 100));
+    const tall = (el) => rects(el).reduce((sum, r) => sum + r.height, 0) > height * 0.9;
+    const name = (el) => `${el.tagName.toLowerCase()} "${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
+    const all = [...view.querySelectorAll('*')].filter(
+      (el) => el !== above && el.checkVisibility() && rects(el).length,
+    );
     let last = 0;
     for (let i = 0; i < 12; i++) {
-      above.style.cssText = `height: ${(i * height) / 12}px; padding: 0; margin: 0; transition: none !important`;
-      const left = view.getBoundingClientRect().left;
-      const sheet = (r) => Math.floor((r.left - left + 50) / (width + 100));
-      const rects = (el) => [...el.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
-      const tall = (el) => rects(el).reduce((sum, r) => sum + r.height, 0) > height * 0.9;
-      const name = (el) => `${el.tagName.toLowerCase()} "${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
-      const all = [...view.querySelectorAll('*')].filter(
-        (el) => el !== above && el.checkVisibility() && rects(el).length,
-      );
+      start((i * height) / 12);
       for (const el of all) {
         const on = new Set(rects(el).map(sheet));
         last = Math.max(last, ...on);
@@ -264,12 +266,18 @@ async function splits(page, format) {
       // A page starts under its title, not on the next sheet.
       const first = all.find((el) => !el.closest('.page-head') && view.querySelector('.page-head h1'));
       if (i === 0 && first && sheet(rects(first)[0]) > 0) out.add('the title has a sheet to itself');
-      // A heading, or a term, stands on the sheet of what follows it.
-      for (const h of all.filter((el) => el.matches('h1, h2, h3, dt'))) {
-        const head = h.closest('.card-head') ?? h;
-        const next = all.find((el) => head.compareDocumentPosition(el) === Node.DOCUMENT_POSITION_FOLLOWING);
-        if (next && sheet(rects(next)[0]) !== sheet(rects(head).at(-1)))
-          out.add(`${name(head)} is left at the foot of a sheet`);
+    }
+    // A heading, or a term, stands on the sheet of what follows it: each is put at a sheet's foot, cut
+    // through (a card's has its link's address under it), or with room for nothing, a line, or a few.
+    for (const h of all.filter((el) => el.matches('h1, h2, h3, dt'))) {
+      const head = h.closest('.card-head') ?? h;
+      const next = all.find((el) => head.compareDocumentPosition(el) & 4 && !head.contains(el));
+      if (!next) continue;
+      start(0);
+      const foot = rects(head).at(-1).bottom - view.getBoundingClientRect().top;
+      for (const room of [-45, -20, 4, 30, 60]) {
+        start((((height - room - foot) % height) + height) % height);
+        if (sheet(rects(next)[0]) !== sheet(rects(h)[0])) out.add(`${name(head)} is left at the foot of a sheet`);
       }
     }
     above.remove();
@@ -290,7 +298,8 @@ async function problems(page) {
 
 // Every page (a machine's sheet, a line and each kind of record too), with the demo's data and the API's.
 const PAGES = [
-  '',
+  '', // with every card someone can add
+  'home', // as an admin first has it
   'chat',
   'shopfloor',
   'plant',
@@ -355,13 +364,15 @@ for (const [lang, font] of [
     const found = [];
     const print = async (route, local) => {
       const page = await tab({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } }, font);
-      const label = `${route || 'home'}${local ? ' (this browser)' : ''}`;
+      const label = `${route === 'home' ? 'home, the role’s cards' : route || 'home'}${local ? ' (this browser)' : ''}`;
       // Columns someone dragged wider than any paper (Signals' widths are kept), in one of the fonts.
       if (route === 'signals' && font)
         await page.addInitScript(
           (key) => localStorage.setItem(key, JSON.stringify({ widths: { tag: 800, description: 800 } })),
           'tiles:table:signals',
         );
+      if (route === 'home')
+        await page.route('**/me/home', (r) => r.fulfill({ json: { cards: null, updated_at: null } }));
       await page.goto(`${httpBase}?lang=${lang}${local ? '' : `&api=${encodeURIComponent(apiUrl)}`}#/${route}`);
       await page.waitForSelector('#view h1');
       await page.waitForLoadState('networkidle');
@@ -380,6 +391,14 @@ for (const [lang, font] of [
         // A signal's quality report, under its row.
         await page.locator('[data-quality]').first().dispatchEvent('click');
         await page.waitForSelector('.quality-row');
+        // And one being edited: its rate is read rounded, and edited and exported as it is.
+        const row = page.locator('tr[data-row]', { hasText: 'Hz' }).first();
+        assert.match(await row.innerText(), lang === 'de' ? /0,003333 Hz/ : /0\.003333 Hz/);
+        const id = await row.getAttribute('data-row');
+        await page.locator(`[data-edit="${id}"]`).dispatchEvent('click');
+        assert.equal(await page.inputValue('#signal-form [name="rate"]'), String(1 / 300));
+        const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-table-csv]')]);
+        assert.ok(readFileSync(await file.path(), 'utf8').includes(String(1 / 300)));
       }
       if (route.startsWith('correlate?') && !local)
         assert.equal(await page.locator('#view details th').count(), seeded.names.length);

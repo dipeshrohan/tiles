@@ -57,7 +57,13 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
     [
       node('line-hpdc', 'Line', 'High-pressure die casting, hall 2'),
       ...[1, 2, 3, 4].flatMap((i) => [
-        node(machineId(i), 'Machine', `Cold-chamber die-casting machine DC-0${i}`, { asset: `DC-0${i}` }),
+        // One by its German name, whose long word widens every table it is in.
+        node(
+          machineId(i),
+          'Machine',
+          `${i === 4 ? 'Kaltkammermaschine' : 'Cold-chamber die-casting machine'} DC-0${i}`,
+          { asset: `DC-0${i}` },
+        ),
         node(`plc-dc0${i}`, 'PLC', `Cell controller DC-0${i}`),
         edge('line-hpdc', 'contains', machineId(i)),
         edge(machineId(i), 'controlledBy', `plc-dc0${i}`),
@@ -93,6 +99,7 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
       unit,
       description,
       source: i % 2 ? 'edge:edge-kesselbach-hall-2-die-casting' : 'import:historian_export_kesselbach_2026-09.csv',
+      sample_rate_hz: i % 3 ? 1 / 300 : null, // a reading every five minutes
       node_id: NODES.find((n) => n.props.tag === tag)?.id ?? null,
       readings: series(140.123456 + i * 97, 5),
     })),

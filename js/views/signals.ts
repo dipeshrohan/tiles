@@ -34,7 +34,7 @@ import {
 import { keyAttrs } from '../lib/shortcuts.ts';
 import { bindTable, dataTable, type Column, type TableOptions } from '../lib/data-table.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
-import { dateTime, percent as percentOf } from '../lib/format.ts';
+import { dateTime, percent as percentOf, significant } from '../lib/format.ts';
 
 // Signal catalogue (T2.08): every tag the site has readings for, searchable, with what is known
 // about it. Engineers add the unit, sample rate and a description, and link each tag to its
@@ -236,7 +236,7 @@ function editRow(ctx: Context, s: SignalInfo): string {
     ...nodes.map((n) => [n.id, `${n.label} (${n.id})`] as const),
   ];
   const stuck = s.stuck_after_s === null ? '' : String(+(s.stuck_after_s / 60).toPrecision(12));
-  return `<tr class="edit-row"><td colspan="100">
+  return `<tr class="edit-row no-print"><td colspan="100">
       <form id="signal-form" data-signal="${esc(s.id)}" class="row gap-3 wrap items-end">
         <fieldset class="contents" ${saving === s.id ? 'disabled' : ''}>
         ${labelled(t('signals.edit.unit'), input({ name: 'unit', value: s.unit ?? '', class: 'w-7em', attrs: { placeholder: t('signals.edit.unitPlaceholder'), maxlength: 40 } }))}
@@ -363,7 +363,8 @@ export function tableOptions(
       label: t('signals.table.rate'),
       numeric: true,
       value: (s) => s.sample_rate_hz,
-      cell: (s) => (s.sample_rate_hz === null ? '—' : `${esc(String(s.sample_rate_hz))} Hz`),
+      csv: (s) => (s.sample_rate_hz === null ? '—' : `${s.sample_rate_hz} Hz`), // exact, where the page rounds
+      cell: (s) => (s.sample_rate_hz === null ? '—' : `${esc(significant(s.sample_rate_hz, 4))} Hz`),
     },
     {
       key: 'source',
