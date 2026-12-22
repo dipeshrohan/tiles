@@ -12,6 +12,9 @@ The verdict follows the few-events rule (T13.01, backtest.verdict): the stops ar
 plan's machines, like machines (one kind of machine in the plant model, on one failure mode's code),
 and a period with fewer than 5 of them is "not judged". The model's verdict is the year's; a held-out
 half with 5 stops or more that misses makes it miss, and one with fewer is shown, not judged.
+A plant whose history goes back further (`Earlier`, die casting's) judges both years: the history
+decides, on the stops of both, unless a held-out period judged on its own misses (the year's second
+half, or the earlier year, which no setting was chosen on). Each year is replayed on its own.
 
 Each plant gives its plans and the historian's readings (`readings`): its own module
 (`sample_plant/<plant>/failure_backtest.py`) says which modes, signals and machines, chosen from
@@ -21,6 +24,7 @@ data/sample-plants/<plant>/backtests/; each plant's test checks they are current
 
 import bisect
 import csv
+import io
 import json
 import statistics
 from array import array
@@ -85,6 +89,7 @@ class Site:
     old_codes: Mapping[str, tuple[str, ...]] = field(default_factory=dict)  # the MES's older names of a code
     # A line on where the data comes from, for a plant whose results must say they are simulated.
     data: str | None = None
+    earlier: str | None = None  # the months of the year before, when the history has it (`Earlier`)
 
 
 @dataclass(frozen=True)
@@ -154,7 +159,13 @@ def windows(plan: Plan, times: list[float], columns: list[list[float]]) -> tuple
 def mes_events(data: Path, asset: str, code: str, old_codes: Mapping[str, tuple[str, ...]]) -> list[Event]:
     """The machine's unplanned stops of `code` (or its older names) in the MES's export."""
     with (data / "mes" / "stops.csv").open(newline="") as f:
-        rows = list(csv.DictReader(f))
+        return events_of(list(csv.DictReader(f)), asset, code, old_codes)
+
+
+def events_of(
+    rows: Sequence[Mapping[str, str]], asset: str, code: str, old_codes: Mapping[str, tuple[str, ...]]
+) -> list[Event]:
+    """The machine's unplanned stops of `code` (or its older names) among an export's rows."""
     codes = (code, *old_codes.get(code, ()))
     return [
         Event(datetime.fromisoformat(r["start"]), code)
@@ -246,6 +257,15 @@ def best(results: list[Pooled]) -> Pooled:
     return min(results, key=lambda p: (-(p.recall or 0), p.false_per_day, -p.median_hours))
 
 
+@dataclass(frozen=True)
+class Earlier:
+    """The year before the plant's year, for the backtests only: its readings and its MES stops
+    (the export's rows, by column)."""
+
+    readings: Readings
+    stops: Sequence[Mapping[str, str]]
+
+
 @dataclass
 class Result:
     plan: Plan
@@ -256,27 +276,39 @@ class Result:
     windows: int
     # Each machine's window outputs, by asset: what an explained report scores again.
     series: dict[str, tuple[list[datetime], list[float]]] = field(default_factory=dict)
+    earlier: Pooled | None = None  # the year before, when the history has it: held out too
+    earlier_stops: Sequence[Mapping[str, str]] = ()  # and its MES export's rows
+
+    @property
+    def history(self) -> Pooled:
+        """The whole history: the year, and the year before when the plant has it, each replayed on
+        its own and their stops pooled."""
+        if self.earlier is None:
+            return self.year
+        return Pooled(self.chosen, [*self.earlier.outcomes, *self.year.outcomes])
 
     @property
     def verdict(self) -> Verdict:
-        """The year's verdict, unless a held-out half judged on its own misses."""
-        year = self.year.verdict(self.plan.target)
-        if year == "beats" and self.held_out.verdict(self.plan.target) == "misses":
+        """The history's verdict, unless a held-out period judged on its own misses."""
+        t = self.plan.target
+        held = [self.held_out, *([self.earlier] if self.earlier else [])]
+        if self.history.verdict(t) == "beats" and any(p.verdict(t) == "misses" for p in held):
             return "misses"
-        return year
+        return self.history.verdict(t)
 
     @property
     def passed(self) -> bool:
         return self.verdict == "beats"
 
 
-def run(plan: Plan, source: Readings, data: Path) -> Result:
-    series: dict[str, tuple[list[datetime], list[float]]] = {}
-    events: dict[str, list[Event]] = {}
-    for m in plan.machines:
-        times, columns = join([source[t] for t in tags_for(plan, m)], plan.align_s)
-        series[m.asset] = windows(plan, times, columns)
-        events[m.asset] = mes_events(data, m.asset, plan.code, plan.site.old_codes)
+def outputs(plan: Plan, source: Readings) -> dict[str, tuple[list[datetime], list[float]]]:
+    """Each machine's window outputs, by asset."""
+    return {m.asset: windows(plan, *join([source[t] for t in tags_for(plan, m)], plan.align_s)) for m in plan.machines}
+
+
+def run(plan: Plan, source: Readings, data: Path, earlier: Earlier | None = None) -> Result:
+    series = outputs(plan, source)
+    events = {m.asset: mes_events(data, m.asset, plan.code, plan.site.old_codes) for m in plan.machines}
     split = plan.site.split
     tuning = best(pooled(plan.settings, series, events, None, split))
     chosen = tuning.config
@@ -289,7 +321,16 @@ def run(plan: Plan, source: Readings, data: Path) -> Result:
             for o, m in zip(year.outcomes, plan.machines, strict=True)
         ],
     )
-    return Result(plan, chosen, tuning, year, held, sum(len(v[0]) for v in series.values()), series)
+    count = sum(len(v[0]) for v in series.values())
+    before = None
+    if earlier is not None:
+        # Judged with the setting the year's first half chose: no setting is ever chosen on it.
+        past = outputs(plan, earlier.readings)
+        stops = {m.asset: events_of(earlier.stops, m.asset, plan.code, plan.site.old_codes) for m in plan.machines}
+        before = pooled([chosen], past, stops, None, None)[0]
+        count += sum(len(v[0]) for v in past.values())
+    logged = () if earlier is None else earlier.stops
+    return Result(plan, chosen, tuning, year, held, count, series, before, logged)
 
 
 def _last(at: list[datetime], split: datetime) -> datetime:
@@ -322,6 +363,8 @@ RESULT = {"beats": "beats its target", "misses": "misses its target", "not judge
 def report(r: Result) -> str:
     p, t, site = r.plan, r.plan.target, r.plan.site
     spec = p.model.spec
+    whole = r.history
+    over = "in the year" if r.earlier is None else "in the two years"
     lines = [
         f"# Backtest: {p.title}",
         "",
@@ -340,32 +383,47 @@ def report(r: Result) -> str:
         " failure mode); a period with fewer is not judged",
         f"- **Result:** {RESULT[r.verdict]}"
         + (
-            f": {_stops(r.year.events)} in the year, fewer than {MIN_EVENTS}"
+            f": {_stops(whole.events)} {over}, fewer than {MIN_EVENTS}"
             if r.verdict == "not judged"
-            else f" on {_stops(r.year.events)} in the year"
+            else f" on {_stops(whole.events)} {over}"
         )
-        + f", recall {backtest.recall_text(r.year.caught, r.year.events)}",
+        + f", recall {backtest.recall_text(whole.caught, whole.events)}",
         "",
         "| Period | Recall | Warnings | False per day | Warning time (median, min to max) | Verdict |",
         "|---|--:|--:|--:|---|---|",
         _row(f"{site.chosen_on} (chosen on)", r.tuning, t),
         _row(f"{site.held_out} (held out)", r.held_out, t),
         _row("The year", r.year, t),
+    ]
+    if r.earlier is not None:
+        lines += [
+            _row(f"{site.earlier}: the earlier year (held out)", r.earlier, t),
+            _row("Both years", whole, t),
+        ]
+        lines += _stop_rows(r, r.earlier, "Stops in the earlier year")
+    lines += _stop_rows(r, r.year, "Stops in the year")
+    if p.explain:
+        lines += explanation(r)
+    return "\n".join(lines) + "\n"
+
+
+def _stop_rows(r: Result, shown: Pooled, title: str) -> list[str]:
+    """Each stop of a period, and whether it was warned of."""
+    p, site = r.plan, r.plan.site
+    lines = [
         "",
-        "## Stops in the year",
+        f"## {title}",
         "",
         f"| {p.unit.capitalize()} | Stop | Warned | Warning time |",
         "|---|---|---|--:|",
     ]
-    for o, m in zip(r.year.outcomes, p.machines, strict=True):
+    for o, m in zip(shown.outcomes, p.machines, strict=True):
         for e in o.events:
             wt = e.warning_time
             when = e.event.at.astimezone(site.zone).isoformat(timespec="minutes")
             warned = "yes" if wt is not None else "**no**"
             lines.append(f"| {m.asset} | {when} | {warned} | {'-' if wt is None else duration(wt.total_seconds())} |")
-    if p.explain:
-        lines += explanation(r)
-    return "\n".join(lines) + "\n"
+    return lines
 
 
 def shorter(r: Result, horizon: timedelta = SHORTER) -> Pooled:
@@ -457,7 +515,8 @@ def explanation(r: Result) -> list[str]:
 
 
 def summary(results: Sequence[Result]) -> dict[str, Any]:
-    """Each plan's chosen setting and its year: backtests/summary.json."""
+    """Each plan's chosen setting and its history (the year, with the year before when the plant has
+    it, which `periods` then tells apart): backtests/summary.json."""
     out: dict[str, Any] = {}
     for r in results:
         out[r.plan.key] = {
@@ -465,18 +524,30 @@ def summary(results: Sequence[Result]) -> dict[str, Any]:
             "output": r.plan.output,
             "code": r.plan.code,
             "setting": r.chosen.as_json(),
-            "recall": r.year.recall,
-            "recall_interval": None if r.year.interval is None else [round(x, 4) for x in r.year.interval],
-            "stops": r.year.events,
-            "false_per_day": round(r.year.false_per_day, 4),
-            "median_warning_hours": round(r.year.median_hours, 2),
+            **_figures(r.history),
             "held_out_recall": r.held_out.recall,
             "held_out_stops": r.held_out.events,
             "held_out_verdict": r.held_out.verdict(r.plan.target),
             "verdict": r.verdict,
             "passed": r.passed,
         }
+        if r.earlier is not None:
+            t = r.plan.target
+            out[r.plan.key]["periods"] = {
+                "year": {**_figures(r.year), "verdict": r.year.verdict(t)},
+                "earlier": {**_figures(r.earlier), "verdict": r.earlier.verdict(t)},
+            }
     return out
+
+
+def _figures(p: Pooled) -> dict[str, Any]:
+    return {
+        "recall": p.recall,
+        "recall_interval": None if p.interval is None else [round(x, 4) for x in p.interval],
+        "stops": p.events,
+        "false_per_day": round(p.false_per_day, 4),
+        "median_warning_hours": round(p.median_hours, 2),
+    }
 
 
 def bindings(results: Sequence[Result]) -> list[dict[str, Any]]:
@@ -579,10 +650,18 @@ def window_file(results: Sequence[Result], data: Path) -> str:
 
 
 def files(results: Sequence[Result]) -> dict[str, str]:
-    """The backtests' files by name: a report per plan, the summary and the bindings."""
+    """The backtests' files by name: a report per plan, the summary, the bindings and, when the
+    history has it, the earlier year's MES export (its stops are what its verdicts count)."""
     made = {f"{r.plan.key}.md": report(r) for r in results}
     made["summary.json"] = json.dumps(summary(results), indent=2) + "\n"
     made["bindings.json"] = json.dumps(bindings(results), indent=2) + "\n"
+    logged = next((r.earlier_stops for r in results if r.earlier_stops), ())
+    if logged:
+        text = io.StringIO()
+        w = csv.DictWriter(text, list(logged[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(logged)
+        made["earlier-stops.csv"] = text.getvalue()
     return made
 
 
@@ -593,11 +672,18 @@ def write(data: Path, results: Sequence[Result]) -> None:
         (out / name).write_text(text)
 
 
-def all_results(plans: Sequence[Plan], readings: Callable[[set[str]], Readings], data: Path) -> list[Result]:
-    """Every plan run on the historian's readings of the tags they need."""
+def all_results(
+    plans: Sequence[Plan],
+    readings: Callable[[set[str]], Readings],
+    data: Path,
+    earlier: Callable[[set[str]], Earlier] | None = None,
+) -> list[Result]:
+    """Every plan run on the historian's readings of the tags they need, and on the year before's
+    when the plant has it."""
     wanted = {t for p in plans for m in p.machines for t in tags_for(p, m)}
     source = readings(wanted)
-    return [run(p, source, data) for p in plans]
+    before = None if earlier is None else earlier(wanted)
+    return [run(p, source, data, before) for p in plans]
 
 
 def collect(wanted: set[str]) -> tuple[Readings, Callable[[str, float, float], None]]:

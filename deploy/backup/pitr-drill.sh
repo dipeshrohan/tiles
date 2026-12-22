@@ -22,7 +22,8 @@
 # 4. A new server restores the backup and replays the archive to just before the mistake.
 # 5. Checks: every reading is back, the same as it was (count and digest), so is every other table,
 #    and the schema; the mistake isn't there, the schema is at head and the API's role reads the site.
-#    Then the comparison itself: it must notice a reading changed, an index dropped, row security off.
+#    Then the comparison itself: it must notice a reading or a document's vector
+#    changed, an extension at another version, an index dropped, row security off.
 #    Timings are printed (and kept in $DRILL_REPORT, a Markdown table).
 #
 # The same steps, with your backup tool's commands, are the monthly drill in
@@ -122,11 +123,12 @@ wait_archived() { # the WAL so far is in the archive
 tiles() { # a Tiles command against the drill's server; run from an empty directory, so no .env applies
   (cd "$WORK" && TILES_ENV=development TILES_DATABASE_URL="$URL" uv run --quiet --project "$ROOT/api" "$@")
 }
-state() { # container: what must come back: the schema, and each table's rows, counted, with a digest
+state() { # container: what must come back: the schema, the extensions, and each table's rows, counted, with a digest
   # pg_dump's \restrict lines hold a new random word each time.
   docker exec "$1" sh -euc 'pg_dump -U tiles -d tiles --schema-only --schema=public
     pg_dumpall -U tiles --globals-only --no-role-passwords' 2>"$WORK/dump.err" \
     | sed -E '/^\\(un)?restrict /d; /^--/d; /^$/d' || { cat "$WORK/dump.err" >&2; return 1; }
+  psql_in "$1" "SELECT 'extension', extname, extversion FROM pg_extension ORDER BY 2"
   psql_in "$1" "
     SELECT 'rows', table_name, (xpath('/row/n/text()', query_to_xml(format(
       'SELECT concat(count(*), ''|'', coalesce(sum(hashtextextended(x::text, 0)::numeric), 0)) AS n FROM public.%I x',
@@ -287,9 +289,20 @@ else
   PARTS=("drill.before-backup 5000" "drill.after-backup 2000" "drill.last 1000")
 fi
 
+embedded() { # number: a document whose one chunk has its vector (T4.08), made here: the drill needs no model
+  psql_in "$RUN-primary" "
+    WITH d AS (
+      INSERT INTO documents (site_id, number, title, filename, content_type, pages, size, sha256, content, uploaded_by)
+      VALUES ('$SITE', $1, 'Drill $1', 'drill.txt', 'text/plain', 1, 5, 'drill', 'drill', 'The drill') RETURNING id)
+    INSERT INTO document_chunks (site_id, document_id, page, ordinal, language, text, embedding, embedding_model)
+    SELECT '$SITE', d.id, 1, 0, 'english', 'drill',
+      (SELECT array_agg(sin(i * $1)::real ORDER BY i) FROM generate_series(1, 384) i)::halfvec, 'drill' FROM d"
+}
+
 say "Readings before the backup"
 # shellcheck disable=SC2086 # a part is two arguments
 write ${PARTS[0]}
+embedded 900001
 if [ "$SCALE" = year ]; then
   say "The rest of the plant: its model, events, planned stops, documents and batch tables"
   TILES_LOG_LEVEL=WARNING tiles python "$ROOT/deploy/backup/drill_plant.py" "$PLANT" "$SITE" "$SHIFT"
@@ -326,10 +339,14 @@ if [ "$TOOL" = pgbackrest ]; then
 fi
 # shellcheck disable=SC2086
 write ${PARTS[2]}
+embedded 900002
 [ "$SCALE" = small ] || psql_in "$RUN-primary" 'DROP TABLE drill_staged'
 state "$RUN-primary" >"$WORK/good"
 READINGS=$(awk -F'|' '$1 == "rows" && $2 == "samples" { print $3 }' "$WORK/good")
 echo "$READINGS readings"
+grep -q '^extension|vector|' "$WORK/good" || fail "The database has no pgvector extension to restore"
+vectors=$(psql_in "$RUN-primary" 'SELECT count(*) FROM document_chunks WHERE embedding IS NOT NULL')
+[ "$vectors" -ge 2 ] || fail "No document's vectors to restore"
 if [ "$SCALE" = small ]; then [ "$READINGS" = 8000 ] || fail "8000 were written"; fi
 WAL=$(psql_in "$RUN-primary" "SELECT pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_insert_lsn(), '$FROM'))")
 GOOD=$(psql_in "$RUN-primary" 'SELECT now()')
@@ -386,7 +403,7 @@ echo "took ${RESTORE_S}s: ${COPY_S}s to restore the files, ${REPLAY_S}s to start
 
 say "Checks"
 compare || fail "The restored database isn't the good state (< good, > restored)"
-echo "all $READINGS readings are back as they were, and so is every row of the other $(($(grep -c '^rows|' "$WORK/good") - 1)) tables; so is the schema"
+echo "all $READINGS readings are back as they were, and so is every row of the other $(($(grep -c '^rows|' "$WORK/good") - 1)) tables, $vectors document vectors among them; so are the schema and the extensions"
 # Whole outputs first: `cmd | grep -q` can fail under pipefail when grep stops reading early.
 log=$(docker logs "$RUN-restored" 2>&1)
 grep -q 'recovery stopping before commit' <<<"$log" || fail "recovery didn't stop at the target"
@@ -423,19 +440,23 @@ with psycopg.connect(Settings(_env_file=None).database_url.get_secret_value(), r
     print(f"the API's role reads all {sys.argv[2]} readings of the site, and none with no site named")
 PY
 
-say "The comparison itself: it notices a reading changed, an index dropped and row security off"
+say "The comparison itself: it notices a reading and a vector changed, an extension at another version, an index dropped and row security off"
 # Named by its values, so that TimescaleDB decompresses no more than it must (it refuses a year's).
 LATEST=$(psql_in "$RUN-restored" \
   "SELECT format('signal_id = %L AND at = %L', signal_id, at) FROM samples ORDER BY at DESC LIMIT 1")
 psql_in "$RUN-restored" "
   UPDATE samples SET value = value + 1 WHERE $LATEST;
+  UPDATE document_chunks SET embedding = (embedding::real[] || 1::real)[2:385]::halfvec WHERE id = (
+    SELECT max(id) FROM document_chunks WHERE embedding_model = 'drill');
+  UPDATE pg_extension SET extversion = '0' WHERE extname = 'vector';
   DROP INDEX warnings_site_time;
   ALTER TABLE warnings DISABLE ROW LEVEL SECURITY"
-if compare >"$WORK/planted"; then fail "The comparison finds no difference where there are three"; fi
-for planted in '^> rows\|samples\|' "^< CREATE .*INDEX warnings_site_time " '^< ALTER TABLE public.warnings ENABLE ROW LEVEL SECURITY'; do
+if compare >"$WORK/planted"; then fail "The comparison finds no difference where there are five"; fi
+for planted in '^> rows\|samples\|' '^> rows\|document_chunks\|' '^> extension\|vector\|0$' \
+  "^< CREATE .*INDEX warnings_site_time " '^< ALTER TABLE public.warnings ENABLE ROW LEVEL SECURITY'; do
   grep -qE "$planted" "$WORK/planted" || fail "The comparison misses a planted difference: $planted"
 done
-echo "all three noticed"
+echo "all five noticed"
 
 say "Restored to $GOOD in ${RESTORE_S}s: every reading of the good state is back, the mistake isn't"
 if [ -n "$REPORT" ]; then

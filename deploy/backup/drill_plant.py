@@ -9,9 +9,11 @@ shot curves' 15.6 million readings in itself, since through the API they take mo
 import sys
 from datetime import timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from tiles_api import embeddings
 from tiles_api.main import create_app
 from tiles_api.sample_plant.load import Loader, event_readings
 from tiles_api.settings import Settings
@@ -24,7 +26,9 @@ def main(root: Path, site: str, shift: timedelta) -> None:
         load.readings("MES stops and scrap (sample plant)", event_readings(root))
         load.catalogue(root)
         load.planned(root)
-        load.documents(root)
+        # Not embedded: the drill has no embedding model, and writes its own vectors.
+        with patch.object(embeddings, "drain"):
+            load.documents(root)
         load.tables(root)
 
 

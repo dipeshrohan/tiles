@@ -25,10 +25,10 @@ Backups are encrypted (see [secrets and encryption](secrets-and-encryption.md)),
 
 ## Managed PostgreSQL
 
-Use a service that offers TimescaleDB and point-in-time recovery:
+Use a service that offers TimescaleDB, pgvector (0.7 or later, for document search) and point-in-time recovery:
 
 - Timescale Cloud;
-- Azure Database for PostgreSQL Flexible Server, with the `timescaledb` extension allow-listed;
+- Azure Database for PostgreSQL Flexible Server, with the `timescaledb` and `vector` extensions allow-listed;
 - a self-managed server, below.
 
 Amazon RDS doesn't offer TimescaleDB.
@@ -169,12 +169,12 @@ To copy a database to another server rather than restore it, use `pg_dump` and `
 3. A mistake deletes every reading, and the server is lost.
 4. A new server restores the backup and replays the archive to just before the mistake.
 5. The drill checks that:
-   - every table is back exactly as it was, the readings and all others: its count of rows and a digest of them;
-   - the schema is back too: tables, indexes, row security, functions, roles and grants;
+   - every table is back exactly as it was, the readings and all others: its count of rows and a digest of them, documents' search vectors included;
+   - the schema is back too: tables, indexes, row security, functions, roles and grants, and the extensions (TimescaleDB, pgvector) at their versions;
    - recovery stopped at the target;
    - with pgBackRest, the restored server archives its own WAL and can be backed up;
    - the schema is at head, and the API's role reads the whole site, and nothing when no site is named.
-6. Last, it changes a reading, drops an index and turns one table's row security off on the restored server, and fails if its own comparison misses any of them.
+6. Last, it changes a reading and a document's vector, alters an extension's version, drops an index and turns one table's row security off on the restored server, and fails if its own comparison misses any of them.
 
 It has two options:
 
@@ -233,3 +233,4 @@ Also restore the real backups into a scratch server:
 |---|---|---|---|
 | 2026-12-21 | pgBackRest, the drill's year (simulated plant, 996 MB) | 7.1 s | By the drill: every table, the readings included (count and digest), and the schema |
 | 2026-12-21 | `pg_basebackup`, the drill's year (simulated plant, 998 MB) | 3.7 s | By the drill: every table, the readings included (count and digest), and the schema |
+| 2026-12-22 | pgBackRest, the drill's year (simulated plant, 993 MB), schema 0050 | 8.4 s | By the drill: every table, the readings and two documents' search vectors included (count and digest), the schema and the extensions |

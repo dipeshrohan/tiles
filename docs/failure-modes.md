@@ -18,6 +18,7 @@ score anything.
 - [How they were chosen](#how-they-were-chosen)
 - [The three](#the-three)
 - [The models](#the-models)
+- [The earlier year](#the-earlier-year)
 - [Targets and results](#targets-and-results)
 - [Going live](#going-live)
 - [Running the backtests again](#running-the-backtests-again)
@@ -98,6 +99,24 @@ clean enough: the detector sees a flat baseline (its spread `flat_spread`, 0.01)
 limit is passed. That is the physics-only threshold the roadmap's risk table names as the fallback,
 here as the model's own limit rather than a separate rule.
 
+## The earlier year
+
+The year holds 4 heater stops on the pilot cells, and a verdict needs 5. So the backtests alone get one
+more year of history (T8.03, the user's decision of 2026-12-21): Line 2 from October 2024 to September
+2025, simulated by the same generator. These rules were committed before that year was first run:
+
+- **Seed:** `aldermoor-kesselbach-2025` (`plant.EARLIER`; the year's is `aldermoor-kesselbach-2026`).
+  It is run once and its result stands, whatever it is.
+- **Nothing retuned:** the failure rates, the 5-stop rule, the targets and the 14-day horizon stay as
+  they were. The detector settings stay those chosen on October 2025 to March 2026.
+- **The year itself doesn't change:** no other file of the plant, and no loaded site, has the earlier
+  year. Each year is replayed on its own; the earlier one doesn't run on into the next.
+- **What is counted:** the stops in the MES's export of that year
+  (`backtests/earlier-stops.csv`), with the export's random errors.
+- **All three models are judged on both years.** The history decides: the verdict is on the stops of
+  both years pooled. The earlier year is held out (no setting was chosen on it), so with 5 stops or
+  more that miss the target it makes the model miss, as April to September does.
+
 ## Targets and results
 
 The targets were set before the backtests ran, from what the plant needs: most stops warned of
@@ -108,36 +127,39 @@ stop, so two days.
 
 A warning counts for a stop up to 14 days after it: a cell stopped over Christmas fails soon after
 it restarts, and a die channel scales over three weeks of work. Each model's detector setting was
-chosen on October to March, from a grid of settings, and then judged on the whole year and, apart,
-on April to September, which it never saw. The reports are in
+chosen on October 2025 to March 2026, from a grid of settings, and then judged on both years and, apart,
+on April to September 2026 and on [the earlier year](#the-earlier-year), which it never saw. The reports are in
 [data/sample-plants/die-casting/backtests](../data/sample-plants/die-casting/backtests/).
 
-| Model | Target: recall, false a day, warning time | The year | April to September (held out) | Verdict | Report |
-| --- | --- | --- | --- | --- | --- |
-| Shot accumulator charge | 70%, 0.05, 12 h | 90.9% (10/11, 95% CI 62.2% to 98.4%), 0.001, 2.1 days | 100% (7/7, 95% CI 64.5% to 100%), 0.000, 2.2 days | beats its target | [accumulator-charge.md](../data/sample-plants/die-casting/backtests/accumulator-charge.md) |
-| Holding furnace heater | 70%, 0.05, 2 days | 100% (4/4, 95% CI 51.0% to 100%), 0.000, 7.5 days | 100% (1/1, 95% CI 20.6% to 100%), 0.000, 5.9 days | not judged: 4 stops | [furnace-heater.md](../data/sample-plants/die-casting/backtests/furnace-heater.md) |
-| Die cooling, moving half | 70%, 0.05, 2 days | 100% (6/6, 95% CI 60.9% to 100%), 0.001, 5.9 days | 100% (2/2, 95% CI 34.2% to 100%), 0.001, 7.6 days | beats its target (held-out half not judged: 2 stops) | [die-cooling.md](../data/sample-plants/die-casting/backtests/die-cooling.md) |
+| Model | Target: recall, false a day, warning time | Both years | October 2025 to September 2026 | October 2024 to September 2025 (held out) | April to September 2026 (held out) | Verdict | Report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shot accumulator charge | 70%, 0.05, 12 h | 94.4% (17/18, 95% CI 74.2% to 99.1%), 0.000, 2.7 days | 90.9% (10/11), 0.001, 2.1 days | 100% (7/7), 0.000, 2.8 days | 100% (7/7), 0.000, 2.2 days | beats its target | [accumulator-charge.md](../data/sample-plants/die-casting/backtests/accumulator-charge.md) |
+| Holding furnace heater | 70%, 0.05, 2 days | 100% (7/7, 95% CI 64.5% to 100%), 0.004, 7.3 days | 100% (4/4), 0.000, 7.5 days: not judged | 100% (3/3), 0.008, 7.3 days: not judged | 100% (1/1): not judged | beats its target | [furnace-heater.md](../data/sample-plants/die-casting/backtests/furnace-heater.md) |
+| Die cooling, moving half | 70%, 0.05, 2 days | 93.7% (15/16, 95% CI 71.6% to 98.9%), 0.002, 6.1 days | 100% (6/6), 0.001, 5.9 days | 90.0% (9/10), 0.002, 6.3 days | 100% (2/2): not judged | beats its target | [die-cooling.md](../data/sample-plants/die-casting/backtests/die-cooling.md) |
 
 A verdict needs at least 5 stops pooled over the four pilot cells, die casters watched for one
 failure mode; with fewer it is "not judged", and every recall comes with its 95% Wilson interval
-([the few-events rule](guides/model-author.md#judging-on-few-events), T13.01). The accumulator beats
-its target on the year (11 stops) and on the held-out half (7). The die cooling beats it on the year
-(6 stops); its held-out half, 2 stops, is not judged. The furnace's numbers meet the target, but its
-4 stops in the year are too few: it is **not judged** (until T13.01 it read "beats its target"). Its
-interval, 51% to 100%, says why: on 4 stops it could warn of as few as half. The one stop missed,
-DC-04's on 5 January, was warned of on 22 December, just before the Christmas shutdown, a little
-over 14 days before it: in time, but past the horizon. The partner's year will judge the furnace
-again. Until then it isn't bound: only a model that beats its target goes live (see [Going live](#going-live)). The
-chosen settings and verdicts are in
-[summary.json](../data/sample-plants/die-casting/backtests/summary.json).
+([the few-events rule](guides/model-author.md#judging-on-few-events), T13.01). All three models beat
+their targets on both years' stops, and no held-out period with 5 stops or more misses.
+
+The furnace heater is the one the earlier year decided. On the year's 4 stops alone it was not judged
+(and before T13.01 it read "beats its target"); the earlier year has 3 more, all warned of. No single
+period of its history has 5 stops, so its verdict rests on the two years together, and 7 stops still
+leave its recall anywhere from 64.5% to 100%. Both years come from the same simulator, with the
+heater's ageing built in: they show the model finds that ageing, not how a real element fails. The
+partner's history judges it again.
+
+Two stops of the 41 were missed. The accumulator's, DC-04's on 5 January 2026, was warned of on 22 December, just
+before the Christmas shutdown, a little over 14 days before it: in time, but past the horizon. The die
+cooling's was DC-03's on 8 January 2025, two days after the same shutdown a year earlier. The chosen settings
+and verdicts are in [summary.json](../data/sample-plants/die-casting/backtests/summary.json).
 
 ## Going live
 
 T8.05 ([#341](https://github.com/dipeshrohan/tiles/issues/341)) binds the models on the line as
 their backtests ran them, but only those that beat their targets: by the user's decision of
 2026-12-11, a model not judged or missing stays unbound until a backtest on 5 stops or more says it
-beats its target (T13.01). Today that is the accumulator and the die cooling; the furnace heater,
-not judged on 4 stops, is left out. [bindings.json](../data/sample-plants/die-casting/backtests/bindings.json),
+beats its target (T13.01). Today that is all three, twelve bindings on the four cells. [bindings.json](../data/sample-plants/die-casting/backtests/bindings.json),
 written with the reports from their verdicts, names each binding: a model on a cell (`dc01-accumulator-charge` …), its
 inputs by tag, hourly windows and inputs joined within 5 minutes, and the detector on the output it
 watched, with the chosen setting and the cell's asset (so Warning performance matches its warnings to
@@ -149,9 +171,9 @@ detector the site already has is left alone, so loading again changes nothing.
 
 On the partner's line the same file is the checklist: one binding and one detector per model and
 cell, made through the API (`POST …/model-bindings`, then `POST …/detectors`), with these settings until the
-partner's own backtest replaces them. The plant's test loads DC-04's accumulator readings from April
-to its stop on 13 May and checks the warning is in the inbox before the stop and takes the
-workflow's first step.
+partner's own backtest replaces them. The plant's test loads DC-01's readings before one stop of
+each mode (the heater's on 9 March, the die cooling's on 8 April, the accumulator's on 24 April) and
+checks that each model's warning is in the inbox before its stop, and is acknowledged and resolved.
 
 ## Running the backtests again
 
@@ -160,7 +182,7 @@ cd api
 uv run tiles-sample-plant backtest die-casting
 ```
 
-This simulates Line 2's year again (about a minute; it needs none of the large files under
+This simulates Line 2's two years again (about two minutes; it needs none of the large files under
 `generated/`), runs each model as a binding would (`sample_plant/die_casting/failure_backtest.py`:
 the runner's join and hourly windows, then the backtest's replay and scoring) and writes the reports.
 It also writes `bindings.json`, and exits with 1 if a model misses its target ("not judged" is not a

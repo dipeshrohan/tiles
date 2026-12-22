@@ -47,7 +47,8 @@ const TEAMS_REFUSED = aboutField('notification.teams_url_invalid', notTeams, { r
 // `slowWritesMs` delays batch staging, to test answers that arrive late.
 // `roles` maps a user's email to their site role (engineer by default).
 // `slowAuthConfigMs` delays /auth/config, to test background re-renders.
-// `failImportFinish` makes finishing an import fail, as a dropped connection would.
+// `failImportFinish` makes finishing an import fail, as a dropped connection would, and
+// `failImportUnits` storing its units.
 // Like the API's ontology_io.plan: the ops that bring `head` to the file's graph (merge: no removals).
 function planImport(head, file, mode) {
   const list = (x) => (Array.isArray(x) ? x : Object.values(x ?? {}));
@@ -162,6 +163,7 @@ export function createFakeApi({
   slowAuthConfigMs = 0,
   timezone = 'UTC', // the site's (U6.02): its times are shown in it
   failImportFinish = false,
+  failImportUnits = false,
   copilot = false, // whether the copilot service is on (T4.01)
   copilotEnabled = true, // whether the site's admins turned it on (threat model G-A4)
   endSession = true, // whether the provider has a sign-out page (end_session_endpoint)
@@ -192,6 +194,7 @@ export function createFakeApi({
         id: randomUUID(),
         tag,
         unit: null,
+        source_unit: null,
         sample_rate_hz: null,
         source: 'manual',
         description: '',
@@ -246,15 +249,20 @@ export function createFakeApi({
   const EVENT_WORDS = ['downtime', 'stop', 'stops', 'stoppage', 'scrap', 'reject', 'rejects'];
   const EVENT_EXTRA = ['code', 'codes', 'reason', 'reasons', 'event', 'events'];
   const looksLikeEvent = (tag) => {
-    const words = tag
-      .slice(Math.max(...['.', '/', ':'].map((c) => tag.lastIndexOf(c))) + 1)
-      .toLowerCase()
-      .split(/[^a-z]+/)
-      .filter(Boolean);
-    return (
-      words.some((w) => EVENT_WORDS.includes(w)) &&
-      words.every((w) => EVENT_WORDS.includes(w) || EVENT_EXTRA.includes(w))
-    );
+    const last = Math.max(...['.', '/', ':'].map((c) => tag.lastIndexOf(c))) + 1;
+    let words =
+      tag
+        .slice(last)
+        .toLowerCase()
+        .match(/[a-z]+|\d+/g) ?? [];
+    const isEvent = (w) => EVENT_WORDS.includes(w) || EVENT_EXTRA.includes(w);
+    // A flat name has no last part: the event words end it, straight after the equipment (`mes_dc01_downtime`).
+    if (!last) {
+      const k = words.findLastIndex((w) => !isEvent(w)) + 1;
+      if (k && !/^\d/.test(words[k - 1]) && words[0] !== 'mes') return false;
+      words = words.slice(k);
+    }
+    return words.some((w) => EVENT_WORDS.includes(w)) && words.every(isEvent);
   };
   // A tag of readings to map: not an event stream (its kind set, or reading as one) nor a model's derived signal.
   // Waiting for its kind: named like an event stream, its kind not set, and not marked as a sensor.
@@ -889,7 +897,7 @@ export function createFakeApi({
           imports.unshift(run);
           return send(201, run);
         }
-        const m = url.pathname.slice(importsPath.length).match(/^\/([^/]+)\/(samples|finish)$/);
+        const m = url.pathname.slice(importsPath.length).match(/^\/([^/]+)\/(samples|units|finish)$/);
         const run = m && imports.find((r) => r.id === m[1]);
         if (!run) return send(404, { detail: 'No such import on this site' });
         if (run.finished_at) return send(409, { detail: 'This import is finished; start a new one' });
@@ -897,6 +905,23 @@ export function createFakeApi({
         if (m[2] === 'finish') {
           run.finished_at = new Date().toISOString();
           return send(200, run);
+        }
+        if (m[2] === 'units') {
+          // Like the API: a unit fills in a signal that has none and that no person cleared, and changes none.
+          if (failImportUnits) return send(503, { detail: 'Tiles is busy' });
+          const units = Object.entries((await body(req)).units);
+          const unknown = units.map(([tag]) => tag).filter((tag) => !signals.some((x) => x.tag === tag));
+          let filled = 0;
+          for (const [tag, unit] of units) {
+            const sig = signals.find((x) => x.tag === tag);
+            if (!sig) continue;
+            if (!sig.unit && !sig.unit_by_person) {
+              sig.unit = unit;
+              filled++;
+            }
+            sig.source_unit = unit;
+          }
+          return send(200, { received: units.length, filled, unknown });
         }
         const batch = (await body(req)).samples;
         let stored = 0;
@@ -1100,7 +1125,7 @@ export function createFakeApi({
             );
         }
         if ('description' in change && change.description === null) change.description = '';
-        Object.assign(sig, change);
+        Object.assign(sig, change, 'unit' in change ? { unit_by_person: true } : {});
         return send(200, signalView(sig));
       }
       if (url.pathname === `/sites/${site.id}/audit`)
@@ -1302,10 +1327,28 @@ export function createFakeApi({
                     new RegExp(`\\b(${w.length > 3 ? w.slice(0, -1) : w}\\w*)`, 'gi'),
                     '\u0002$1\u0003',
                   );
-                matches.push({ document: d.number, title: d.title, page: i + 1, snippet, rank: 1 });
+                matches.push({
+                  document: d.number,
+                  title: d.title,
+                  page: i + 1,
+                  snippet,
+                  found_by: 'words',
+                  rank: 1,
+                });
+              } else if (words.includes('tighten') && /torque/i.test(text)) {
+                // The one pair of words this stand-in knows to be alike: a match by meaning is the
+                // whole passage, with nothing marked.
+                matches.push({
+                  document: d.number,
+                  title: d.title,
+                  page: i + 1,
+                  snippet: text,
+                  found_by: 'meaning',
+                  rank: 0.5,
+                });
               }
             });
-          return send(200, { query: url.searchParams.get('q'), matches });
+          return send(200, { query: url.searchParams.get('q'), matches, meaning: true });
         }
         // Restore (the Undo after archiving, U2.03): an archived one only.
         const back = url.pathname.slice(docsPath.length).match(/^\/(\d+)\/restore$/);
@@ -2992,6 +3035,8 @@ export function createFakeApi({
     },
     // The readings imports have stored, as "signal|at" -> value.
     samples,
+    // The catalogue, by tag.
+    signals,
     // Adds a signal to the catalogue (or changes one), as an agent or an engineer would.
     addSignal,
     // Sets what the next quality check finds for a tag (part of a report; the rest as for a good one).

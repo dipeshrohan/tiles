@@ -129,7 +129,14 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: api/uv.lock
+      # The embedding model documents are searched with (T4.08), kept between runs by the file that
+      # pins it; each file is checked against its SHA-256 whether downloaded or restored.
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/tiles/embedding
+          key: embedding-${{ hashFiles('api/src/tiles_api/embedding_files.py') }}
       - run: uv sync --locked
+      - run: uv run tiles-fetch-embedding-model
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
@@ -203,7 +210,14 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: api/uv.lock
+      # The embedding model documents are searched with (T4.08), kept between runs by the file that
+      # pins it; each file is checked against its SHA-256 whether downloaded or restored.
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/tiles/embedding
+          key: embedding-${{ hashFiles('api/src/tiles_api/embedding_files.py') }}
       - run: uv sync --locked
+      - run: uv run tiles-fetch-embedding-model
       # Each plant's files are what its generator makes, its year is plausible, and its copilot
       # questions are answered from it once loaded (data/sample-plants/).
       - run: uv run pytest -W error tests/test_sample_*.py
@@ -251,6 +265,22 @@ jobs:
           docker build -t tiles-api:scan api
           docker build -t tiles-edge:scan edge
           docker build -t tiles-web:scan .
+      - name: The API's image embeds text without a network (T4.08)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          docker run --rm --network none --read-only tiles-api:scan python -c "
+          from tiles_api import embeddings
+          assert len(embeddings.embedder().embed(['tighten bolts'])[0]) == embeddings.DIMENSIONS"
+      - name: A model file with a wrong checksum fails the image's build (T4.08)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          cp -r api "$RUNNER_TEMP/wrong"
+          python3 scripts/wrong-checksum.py "$RUNNER_TEMP/wrong/src/tiles_api/embedding_files.py"
+          if docker build -t tiles-api:wrong "$RUNNER_TEMP/wrong" > "$RUNNER_TEMP/wrong.log" 2>&1; then
+            echo "::error::The image was built with a file that doesn't match its checksum"; exit 1
+          fi
+          grep -q "The embedding model was not downloaded: .*SHA-256 is" "$RUNNER_TEMP/wrong.log" \
+            || { tail -30 "$RUNNER_TEMP/wrong.log"; exit 1; }
       - name: Scan the images (Trivy; high and critical findings with a fix fail the build)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -487,9 +517,16 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: api/uv.lock
+      # The embedding model documents are searched with (T4.08), kept between runs by the file that
+      # pins it; each file is checked against its SHA-256 whether downloaded or restored.
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/tiles/embedding
+          key: embedding-${{ hashFiles('api/src/tiles_api/embedding_files.py') }}
       - name: Ask every case, and hold the answers to the gate
         run: |
           uv sync --locked
+          uv run tiles-fetch-embedding-model
           uv run tiles-migrate upgrade
           status=0
           uv run tiles-evaluate --report "$RUNNER_TEMP/evaluation.md" --json "$RUNNER_TEMP/evaluation.json" || status=$?

@@ -37,6 +37,7 @@ PLANS: dict[str, list[tuple[str, dict[str, Any]]]] = {
     "root-cause-latest": [("root_cause", {"machine": "DC-01"})],
     "sop-plunger-tip": [("search_documents", {"query": "replace plunger tip"})],
     "sop-pressure-range": [("search_documents", {"query": "hydraulic pressure start-up"})],
+    "sop-other-words": [("search_documents", {"query": "tighten the bolts on the cooling manifold"})],
 }
 
 

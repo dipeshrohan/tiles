@@ -34,8 +34,8 @@ import { keyAttrs } from '../lib/shortcuts.ts';
 import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 
-// Documents (T4.08): the site's SOPs, manuals and lessons learned, searched by their words, each
-// match with its document and page; the copilot searches them too. Engineers upload and archive.
+// Documents (T4.08): the site's SOPs, manuals and lessons learned, searched by their words and by
+// meaning, each match with its document and page; the copilot searches them too. Engineers upload and archive.
 
 interface Ui {
   query: string;
@@ -49,6 +49,10 @@ let found: { key: string; matches: DocumentMatch[] | null; failed?: boolean } | 
 let uploading = false;
 // What is chosen in the upload form, kept across re-renders (a list arriving re-draws the page).
 let draft: { site: string; file: File | null; title: string; language: string } | null = null;
+
+// A match on meaning alone has no words to mark, so it says what it is.
+const byMeaning = (m: DocumentMatch): string =>
+  m.found_by === 'meaning' ? `<p class="small soft" data-by-meaning>${esc(t('documents.byMeaning'))}</p>` : '';
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
 const canEdit = (ctx: Context): boolean => ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
@@ -157,7 +161,7 @@ function recordCard(ctx: Context): string {
     ? `<h3>${esc(t('documents.foundBy', { query: uiState(ctx).query.trim() }))}</h3><ol class="stack doc-matches gap-2_5">${matches
         .map(
           (m) =>
-            `<li class="doc-match"><div class="row gap-2 justify-between wrap"><b>${esc(t('documents.page', { n: m.page }))}</b>${button(t('documents.openPage', { n: m.page }), { size: 'sm', attrs: { 'data-open': m.document, 'data-page': m.page } })}</div><p class="small">${snippetHtml(m.snippet)}</p></li>`,
+            `<li class="doc-match"><div class="row gap-2 justify-between wrap"><b>${esc(t('documents.page', { n: m.page }))}</b>${button(t('documents.openPage', { n: m.page }), { size: 'sm', attrs: { 'data-open': m.document, 'data-page': m.page } })}</div>${byMeaning(m)}<p class="small">${snippetHtml(m.snippet)}</p></li>`,
         )
         .join('')}</ol>`
     : '';
@@ -232,6 +236,7 @@ function searchCard(ctx: Context): string {
             <b>${esc(m.title)}</b>
             ${button(t('documents.openPage', { n: m.page }), { size: 'sm', attrs: { 'data-open': m.document, 'data-page': m.page } })}
           </div>
+          ${byMeaning(m)}
           <p class="small">${snippetHtml(m.snippet)}</p>
         </li>`,
       )

@@ -21,8 +21,9 @@ export interface ImportMapping {
   keepText: boolean; // keep text cells as text readings, rather than skipping them
   // wide: column index -> signal tag (columns left out are not imported)
   columns: Record<number, string>;
-  // long: where the tag and the value are
-  long: { tagColumn: number; valueColumn: number } | null;
+  units: Record<number, string>; // wide: column index -> its unit, where the file (or the person) says
+  // long: where the tag, the value and (null: nowhere) the unit are
+  long: { tagColumn: number; valueColumn: number; unitColumn: number | null } | null;
 }
 
 export interface Reading {
@@ -42,6 +43,7 @@ export interface ImportStats {
   examples: { row: number; message: string }[];
   // long: the raw tag each signal name came from, to catch two tags that become one name
   tagSources: Map<string, string>;
+  units: Map<string, string | null>; // the unit the file states for a signal; null when it states several
 }
 
 export const TAG_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/;
@@ -61,6 +63,28 @@ export function slugTag(name: string): string | null {
     .slice(0, 128)
     .replace(/-+$/, '');
   return TAG_PATTERN.test(tag) ? tag : null;
+}
+
+// ---- units ---------------------------------------------------------------
+
+export const MAX_UNIT = 40; // characters: what the API takes
+
+// A unit as the API takes it, or null for what can't be one.
+export function cleanUnit(text: string): string | null {
+  const unit = text.trim();
+  return unit && unit.length <= MAX_UNIT && !/\p{Cc}/u.test(unit) ? unit : null;
+}
+
+const ATOM = String.raw`(?:[kmMcdnuµμGh]?(?:m|g|s|A|V|VA|W|Wh|N|Nm|Pa|bar|Hz|J|l|L|S|Ω|mol)|[°º]?[CF]|K|deg ?[CF]|psi|rpm|min|h|t|pH|pp[mb]|%(?: ?RH)?)[²³23]?`;
+const UNIT = new RegExp(`^(?:${ATOM}|1)(?: ?[·*./] ?${ATOM})*$`);
+
+// The unit a column's name ends in: "Temp [°C]", or "Speed (m/min)" where the brackets hold a unit's
+// letters, as people also write "Pressure (avg)".
+export function headerUnit(name: string): string | null {
+  const m = /(?:\[([^[\]]+)\]|\(([^()]+)\))\s*$/.exec(name);
+  const unit = cleanUnit(m?.[1] ?? m?.[2] ?? '');
+  if (!unit || (m?.[1] === undefined ? !UNIT.test(unit) : /^\d+$/.test(unit))) return null;
+  return unit;
 }
 
 // ---- values -----------------------------------------------------------------
@@ -202,6 +226,7 @@ export function guessTimeFormat(cells: string[]): TimeFormat | null {
 // ---- mapping ----------------------------------------------------------------
 
 const TAG_NAMES = /^(tag|tagname|tag name|name|signal|point|item|variable)$/i;
+const UNIT_NAMES = /^(units?|uom|eu|eng\.? ?units?|engineering ?units?|einheit|unité)$/i;
 const VALUE_NAMES = /^(value|val|wert|valeur|reading)$/i;
 
 // A first guess at the mapping, for the person to check: the first column that reads as
@@ -225,16 +250,22 @@ export function suggestMapping(header: string[], rows: string[][], timeZone: str
   const tagColumn = header.findIndex((h, i) => i !== timeColumn && TAG_NAMES.test(h.trim()));
   const valueColumn = header.findIndex((h, i) => i !== timeColumn && VALUE_NAMES.test(h.trim()));
   const base = { timeColumn, timeFormat, timeZone, decimalComma: commaNumbers, keepText: false };
-  if (tagColumn >= 0 && valueColumn >= 0) return { ...base, columns: {}, long: { tagColumn, valueColumn } };
+  if (tagColumn >= 0 && valueColumn >= 0) {
+    const unit = header.findIndex((h, i) => i !== timeColumn && UNIT_NAMES.test(h.trim()));
+    return { ...base, columns: {}, units: {}, long: { tagColumn, valueColumn, unitColumn: unit < 0 ? null : unit } };
+  }
   const columns: Record<number, string> = {};
+  const units: Record<number, string> = {};
   header.forEach((h, i) => {
     if (i === timeColumn) return;
     const cells = column(i).filter((c) => c.trim() !== '');
     const numeric = cells.filter((c) => parseNumber(c, commaNumbers) !== null).length;
     const tag = slugTag(h);
     if (tag && cells.length && numeric / cells.length >= 0.5) columns[i] = tag;
+    const unit = headerUnit(h);
+    if (unit) units[i] = unit;
   });
-  return { ...base, columns, long: null };
+  return { ...base, columns, units, long: null };
 }
 
 // Problems with the mapping itself, before any row is read.
@@ -280,7 +311,15 @@ function emptyStats(): ImportStats {
     skipped: {},
     examples: [],
     tagSources: new Map(),
+    units: new Map(),
   };
+}
+
+// The units to send with an import: a signal the file gives two units for gets none.
+export function statedUnits(stats: ImportStats): Record<string, string> {
+  const units: Record<string, string> = {};
+  for (const [signal, unit] of stats.units) if (unit !== null && stats.signals.has(signal)) units[signal] = unit;
+  return units;
 }
 
 // The readings in `rows` (data rows, without the header), in file order. `stats` counts what
@@ -296,6 +335,14 @@ export function* readings(
     if (stats.examples.length < MAX_EXAMPLES)
       stats.examples.push({ row, message: t('importer.skip.example', { reason, detail }) });
   };
+  const states = (signal: string, text: string) => {
+    const unit = cleanUnit(text);
+    if (!unit) return;
+    const before = stats.units.get(signal);
+    if (before === undefined) stats.units.set(signal, unit);
+    else if (before !== unit) stats.units.set(signal, null);
+  };
+  if (!m.long) for (const [i, signal] of Object.entries(m.columns)) states(signal, m.units[+i] ?? '');
   for (let r = 0; r < rows.length; r++) {
     const row = rows[r] ?? [];
     const line = r + 2; // the header is line 1
@@ -331,6 +378,7 @@ export function* readings(
             skip(line, t('importer.skip.clash'), t('importer.skip.clashDetail', { raw, source, tag }));
             return [];
           }
+          if (m.long.unitColumn !== null) states(tag, row[m.long.unitColumn] ?? '');
           return [[tag, row[m.long.valueColumn] ?? '']];
         })()
       : Object.entries(m.columns).map(([i, tag]) => [tag, row[+i] ?? '']);

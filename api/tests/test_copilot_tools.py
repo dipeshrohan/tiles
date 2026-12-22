@@ -235,6 +235,7 @@ def test_the_sites_documents_by_page(api: TestClient, site: str, tool: Run) -> N
         "number": 1,
         "page": 3,
         "text": out["matches"][0]["text"],
+        "found_by": "words",
     }
     assert "Replace the plunger tip after 20000 shots" in out["matches"][0]["text"]
     assert "\x02" not in out["matches"][0]["text"]  # the match markers are the browser's

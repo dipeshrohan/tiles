@@ -1,8 +1,13 @@
-"""Sends buffered samples to Tiles (T2.04): oldest first, in batches, acknowledged before they're forgotten."""
+"""Sends buffered samples to Tiles (T2.04): oldest first, in batches, acknowledged before they're forgotten.
+
+The units the sources state for their signals (T2.11) follow on their own endpoint, once no samples wait:
+Tiles learns of a signal from its first reading. A Tiles too old to know the endpoint answers 404, which
+holds up nothing else."""
 
 import logging
 import random
 import threading
+import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -13,6 +18,10 @@ from tiles_edge.client import RejectedError, TransientError
 log = logging.getLogger("tiles_edge.forwarder")
 
 PATH = "/agent/samples"
+UNITS_PATH = "/agent/units"
+MAX_UNITS = 1000  # in one request
+UNITS_RETRY_SECONDS = 60  # at first for tags Tiles doesn't have yet, doubling
+UNITS_REFUSED_SECONDS = 3600  # at most, and after Tiles refused them (an older version, say)
 
 
 class Poster(Protocol):
@@ -46,6 +55,9 @@ class Forwarder:
         self._failures = 0
         self._problem = ""  # why the last batch didn't go, if it didn't
         self._lock = threading.Lock()
+        self._units_at = 0.0  # when to send units again (time.monotonic)
+        self._units_wait: float = UNITS_RETRY_SECONDS
+        self._units_unknown: set[str] = set()  # tags Tiles didn't have the last time
 
     def start(self) -> None:
         self._thread = threading.Thread(target=self._run, name="forwarder", daemon=True)
@@ -133,10 +145,51 @@ class Forwarder:
         self._set_problem("")
         return len(batch)
 
+    def send_units(self) -> int:
+        """Sends the units waiting, if it is time to. Returns how many Tiles took. Never raises for
+        an answer: units are an extra, and the readings go on without them."""
+        waiting = self.buffer.units_waiting()
+        # A tag Tiles didn't have waits its turn; a unit that is new goes straight away.
+        if time.monotonic() < self._units_at:
+            waiting = {s: u for s, u in waiting.items() if s not in self._units_unknown} if self._units_unknown else {}
+        if not waiting:
+            return 0
+        items = list(waiting.items())
+        unknown: set[str] = set()
+        sent = 0
+        for i in range(0, len(items), MAX_UNITS):
+            part = dict(items[i : i + MAX_UNITS])
+            try:
+                answer = self.client.post(UNITS_PATH, {"units": part})
+            except (TransientError, RejectedError) as e:
+                refused = isinstance(e, RejectedError)
+                self._units_at = time.monotonic() + (UNITS_REFUSED_SECONDS if refused else UNITS_RETRY_SECONDS)
+                self._units_unknown = set()
+                old = isinstance(e, RejectedError) and e.status == 404
+                log.info(
+                    "this Tiles takes no units (an older version)" if old else "units weren't sent",
+                    extra={"error": str(e), "units": len(items)},
+                )
+                return sent
+            listed = answer.get("unknown")
+            missing = {t for t in listed if isinstance(t, str)} if isinstance(listed, list) else set()
+            taken = {s: u for s, u in part.items() if s not in missing}
+            self.buffer.units_sent(taken)
+            sent += len(taken)
+            unknown |= missing & part.keys()
+        if time.monotonic() >= self._units_at:  # the whole list went, not only what was new
+            self._units_wait = min(self._units_wait * 2, UNITS_REFUSED_SECONDS) if unknown else UNITS_RETRY_SECONDS
+            self._units_at = time.monotonic() + self._units_wait if unknown else 0.0
+            self._units_unknown = set()
+        self._units_unknown |= unknown
+        return sent
+
     def _run(self) -> None:
         while not self.stop_event.is_set():
             try:
                 sent = self.send_once()
+                if sent < self.batch_size and not self._again and not self._failures:  # no backlog left
+                    self.send_units()
             except Exception as e:  # e.g. the disk: never let the thread die
                 self._failures += 1
                 self._set_problem(f"{type(e).__name__}: {e}")

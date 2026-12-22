@@ -27,6 +27,8 @@ Database tests need a PostgreSQL + TimescaleDB server whose user can create data
 TILES_TEST_DATABASE_URL=postgresql://tiles:tiles-dev@localhost:5432/tiles uv run pytest -W error
 ```
 
+The document tests need the embedding model (127 MB), fetched once: `uv run tiles-fetch-embedding-model`. They fail without it.
+
 Without `TILES_TEST_DATABASE_URL` the database tests are skipped locally. In CI (`CI` set) they fail instead, so they always run there.
 
 ## Database migrations
@@ -89,6 +91,7 @@ Settings come from environment variables prefixed `TILES_` (or an `.env` file in
 | `TILES_SANDBOX_URL` | unset (no models from GitHub) | Where `tiles-sandbox` listens, e.g. `http://tiles-sandbox:8100` (T4.15) |
 | `TILES_SANDBOX_TOKEN` | unset | The sandbox's token (its own `TILES_SANDBOX_TOKEN`) |
 | `TILES_SECRETS_DIR` | unset | A directory of secret files, one per setting named as its variable (a secrets manager's mount, `/run/secrets`); environment variables and `.env` win over them |
+| `TILES_EMBEDDING_DIR` | `~/.cache/tiles/embedding` (`/app/embedding` in the image) | The document-search model's files (T4.08); `uv run tiles-fetch-embedding-model` downloads and checks them. Without them, search goes by words only |
 | `TILES_ANTHROPIC_API_KEY` | unset (copilot off) | The Anthropic API key the copilot calls Claude with; keep it in a secret store, never in the repository |
 | `TILES_COPILOT_MODEL` | unset (copilot off) | The Claude model ID to answer with: a current one from Anthropic's model documentation |
 | `TILES_COPILOT_MAX_TOKENS`, `TILES_COPILOT_MAX_ROUNDS` | `2048`, `8` | The most the model writes per call, and the most calls (tool rounds) per question |

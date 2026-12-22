@@ -14,6 +14,8 @@ from tiles_api.suggest import (
     code_key,
     codes,
     equipment_keys,
+    flat_keys,
+    flat_prefix,
     humanize,
     looks_like_event,
     prefix,
@@ -411,3 +413,43 @@ def test_when_the_equipment_part_ties_more_words_matched_decide() -> None:
         [("p", "pa"), ("h", "pb")],
     )
     assert ask(g, "press1.heater_temp")[:2] == ("create", ["pb"])
+
+
+def test_a_flat_name_is_matched_to_the_machine_whose_code_it_spells() -> None:
+    known = {"ctc1", "ctc12", "hg1", "c1"}
+    assert flat_prefix("ctc1_web_speed", known) == "ctc1"
+    assert flat_prefix("a10_ct-c1_web_speed", known) == "a10_ct-c1"  # not "c1" alone: the longest there
+    assert flat_prefix("a10_hg_01_oil_temp", known) == "a10_hg_01"
+    assert flat_prefix("ctc1_hg01_temp", known) == "ctc1"  # the first code is the machine's
+    assert flat_prefix("ctc2_web_speed", known) == flat_prefix("xctc1_web_speed", known) == ""
+    assert flat_keys("a10_ct-c1") >= {"ctc1"} and flat_keys("") == set()
+    c = small(
+        [
+            ("ct1", "Machine", "Cathode coater CT-C1", {}),
+            ("ct2", "Machine", "Cathode coater CT-C2", {}),
+            ("p1", "PLC", "PLC Hall A", {}),
+            ("p2", "PLC", "PLC Hall B", {}),
+        ],
+        [("ct1", "p1"), ("ct2", "p2")],
+    )
+    assert ask(c, "ctc1_web_speed", "m/min")[:2] == ("create", ["p1"])
+    assert ask(c, "ct_c2-dryer_zone_1_temp", "°C")[:2] == ("create", ["p2"])  # zone 1 is not coater 1
+    assert ask(c, "ctc3_web_speed", "m/min")[:2] == ("create", [])
+
+
+def test_flat_names_of_one_machine_are_siblings() -> None:
+    # The mapped sibling's PLC counts, though the ontology doesn't say which PLC controls the machine.
+    g = small([("ct", "Machine", "Cathode coater CT-C1", {}), ("p", "PLC", "PLC Hall A", {})], [])
+    g["nodes"]["s"] = {"id": "s", "type": "Signal", "label": "Web speed", "props": {}}
+    g["edges"]["e"] = {"id": "e", "from": "p", "rel": "emits", "to": "s"}
+    mapped = {"id": "1", "tag": "ctc1_web_speed", "unit": "m/min", "node_id": "s"}
+    new = {"id": "2", "tag": "ctc1_dryer_temp", "unit": "°C", "node_id": None}
+    s = Suggester(g, [mapped, new]).suggest(new)
+    assert s.reasons[0] == "emitted by PLC Hall A: 1 other tag(s) under ctc1 come from PLC Hall A"
+
+
+def test_a_flat_event_stream_ends_in_an_event_word_after_its_equipment() -> None:
+    for tag in ("mes_dc01_downtime", "a30_fil02_scrap", "dc_01_stop_code", "dc-01-reject-reason", "mes_line_a_stops"):
+        assert looks_like_event(tag), tag
+    for tag in ("dc01_emergency_stop", "dc01_scrap_rate", "dc01_stop_count", "conveyor_stop", "dc01_reason"):
+        assert not looks_like_event(tag), tag

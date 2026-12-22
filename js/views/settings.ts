@@ -105,6 +105,10 @@ export function describeAudit(e: AuditEntry): string {
     }
     case 'import.start':
       return t('settings.audit.importStarted', { name: (e.after as { name?: string } | null)?.name ?? '' });
+    case 'import.units':
+      return t('settings.audit.importUnits', {
+        count: Object.keys((e.after as { units?: object } | null)?.units ?? {}).length,
+      });
     case 'import.finish': {
       const a = e.after as { received?: number; stored?: number } | null;
       return t('settings.audit.importFinished', { stored: a?.stored ?? 0, received: a?.received ?? 0 });

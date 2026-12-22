@@ -60,6 +60,7 @@ from tiles_api.api_sites import router as sites_router
 from tiles_api.api_suggest import router as suggest_router
 from tiles_api.api_sweeps import router as sweeps_router
 from tiles_api.api_timeline import router as timeline_router
+from tiles_api.api_units import router as units_router
 from tiles_api.api_ux import router as ux_router
 from tiles_api.api_views import router as views_router
 from tiles_api.api_warnings import router as warnings_router
@@ -274,6 +275,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(reviews_router)
     app.include_router(agents_router)
     app.include_router(samples_router)
+    app.include_router(units_router)
     app.include_router(imports_router)
     app.include_router(suggest_router)  # before signals: /signals/suggestions is not a signal id
     app.include_router(signals_router)

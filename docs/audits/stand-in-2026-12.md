@@ -61,6 +61,8 @@ With the plants' own `tag` property on the nodes, every tag links (89, 76, 86 an
 
 Evidence: the script in [Running it again](#running-it-again), one run per plant; the numbers above are its output. The minimal reproductions are in the issues.
 
+Measured again after #568 fixed #543 and #544, and after units came to arrive with the tags and flat names were read: [suggestions-2026-12.md](suggestions-2026-12.md), which also says what stays under 70% (a source that states no unit).
+
 ## T6.06: new-site onboarding
 
 T6.06 ([#98](https://github.com/dipeshrohan/tiles/issues/98)): a wizard from site creation, edge agent and tag mapping to the first dashboard; done when onboarding a new machine takes under a day. The day is not something a sample plant can measure, so the check is the wizard's four steps in the API (`GET /sites/{id}/onboarding`): a new site, each plant's model imported and committed, an agent registered and called in, the readings imported, the suggestions' links accepted (as the wizard's "Suggest mappings" does), then the loader's catalogue. Every plant's whole historian was loaded (die casting 15.6M readings, battery 14.1M, graphene 11.2M, biologics 8.6M).

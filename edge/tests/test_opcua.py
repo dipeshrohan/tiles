@@ -84,6 +84,45 @@ def test_values_arrive_as_samples_over_an_encrypted_session(server: TestServer, 
     assert connector.status()["detail"].startswith("stopped")
 
 
+def test_the_units_the_server_states_come_with_the_nodes(server: TestServer, certs: Certs) -> None:
+    server.add_variable("Speed", 12.5, unit="m/min")
+    server.add_variable("Blank", 1.0, unit="")
+    config = connector_config(
+        server,
+        certs,
+        signals=(
+            OpcUaSignal(server.node("Temperature"), "press1.temperature"),  # states no unit
+            OpcUaSignal(server.node("Speed"), "press1.speed"),
+            OpcUaSignal(server.node("Blank"), "press1.blank"),
+        ),
+    )
+    buffer = MemoryBuffer()
+    connector = running(config, buffer)
+    try:
+        wait_for(lambda: "press1.speed" in buffer.units)
+        wait_for(lambda: len(buffer) >= 3)  # and the readings as ever
+        assert buffer.units == {"press1.speed": "m/min"}
+        assert connector.status()["status"] == "ok"
+    finally:
+        connector.stop()
+
+
+def test_a_server_that_wont_give_units_still_gives_readings(
+    server: TestServer, certs: Certs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def refuse(self: Any, nodes: Any) -> None:
+        raise RuntimeError("BadServiceUnsupported")
+
+    monkeypatch.setattr(opcua.OpcUaConnector, "_read_units", refuse)
+    buffer = MemoryBuffer()
+    connector = running(connector_config(server, certs), buffer)
+    try:
+        wait_for(lambda: len(buffer) >= 2)
+        assert connector.status()["status"] == "ok" and buffer.units == {}
+    finally:
+        connector.stop()
+
+
 def test_a_server_whose_certificate_is_not_the_pinned_one_is_refused(server: TestServer, certs: Certs) -> None:
     buffer = MemoryBuffer()
     connector = running(connector_config(server, certs, server_certificate=certs.other_cert), buffer)
