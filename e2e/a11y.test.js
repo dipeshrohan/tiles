@@ -154,7 +154,7 @@ for (const colorScheme of ['light', 'dark']) {
     const problems = [];
     for (const route of PAGES) {
       await page.goto(`${httpBase}#/${route}`);
-      await page.waitForSelector('#view h1');
+      await page.waitForSelector('#view:not(:has([data-page-loading])) h1');
       problems.push(...(await audit(page)).map((p) => `#/${route} ${p}`));
     }
     await page.close();
@@ -183,7 +183,7 @@ test('the audit reads a section opened just now only after its late toggle and i
     );
   });
   await page.goto(`${httpBase}#/styleguide`);
-  await page.waitForSelector('#view h1');
+  await page.waitForSelector('#view:not(:has([data-page-loading])) h1');
   await page.addScriptTag({ path: AXE });
   // When axe first starts, and how many animations are still moving then.
   await page.evaluate(() => {
@@ -619,7 +619,7 @@ async function eachPage(t, options, check) {
   for (const [label, url] of routes) {
     await page.goto('about:blank');
     await page.goto(url);
-    await page.waitForSelector('#view > *');
+    await page.waitForSelector('#view:not(:has([data-page-loading])) > *');
     // With the API, its answers in: nothing in the page still loading, and the menu drawn again.
     if (label.endsWith('(API)')) {
       await page.waitForLoadState('networkidle');

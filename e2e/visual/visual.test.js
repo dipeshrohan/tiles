@@ -254,7 +254,7 @@ for (const variant of VARIANTS) {
       const page = await newPage(variant);
       try {
         await page.goto(`${base}${variant.query ?? ''}#/${route}`);
-        await page.waitForSelector('#view > *');
+        await page.waitForSelector('#view:not(:has([data-page-loading])) > *');
         await settle(page);
         // Longer words never push the page sideways.
         if (variant.name === 'pseudo') {
