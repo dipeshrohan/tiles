@@ -5715,6 +5715,61 @@ test('the plant navigator: drill from the workcenter to a machine, with its warn
   assert.deepEqual(errors, []);
 });
 
+test('a place’s warnings keep a German noun’s capital, and English reads as a sentence', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label) => ({ kind: 'addNode', node: { id, type, label, props: {} } });
+  const has = (from, to) => ({ kind: 'addEdge', edge: { id: `${from}-${to}`, from, rel: 'contains', to } });
+  const now = new Date().toISOString();
+  // A machine for each state a warning can be in.
+  const states = {
+    out: { is: {}, en: 'signal still out', de: 'Signal noch außerhalb' },
+    new: { is: { ended_at: now }, en: 'nobody has it', de: 'niemand zuständig' },
+    taken: { is: { ended_at: now, acknowledged_at: now }, en: 'being handled', de: 'in Bearbeitung' },
+  };
+  const ids = Object.keys(states);
+  fake.commitAs(
+    'maria',
+    [
+      node('l1', 'Line', 'Line 1'),
+      ...ids.flatMap((id) => [
+        node(id, 'Machine', `Press ${id}`),
+        node(`${id}-s`, 'Signal', 'Force'),
+        has('l1', id),
+        has(id, `${id}-s`),
+      ]),
+    ],
+    'add line 1',
+  );
+  for (const id of ids) {
+    fake.addSignal(`${id}.force`, { node_id: `${id}-s` });
+    fake.raiseWarning(`${id}.force`, [], {
+      started_at: new Date(Date.now() - 600_000).toISOString(),
+      last_at: now,
+      peak: 9,
+      baseline: 1,
+      threshold: 3,
+      readings: 5,
+      ...states[id].is,
+    });
+  }
+  for (const [lang, one] of [
+    ['en', '1 warning'],
+    ['de', '1 Warnung'],
+  ]) {
+    const { page, errors } = await openPage();
+    t.after(() => page.close());
+    await page.goto(`${httpBase}?lang=${lang}&api=${encodeURIComponent(apiUrl)}#/plant/l1`);
+    for (const id of ids) {
+      const badge = page.locator(`.place-card[data-place="${id}"] .badge:has-text("${one}")`);
+      await badge.waitFor({ timeout: 5000 });
+      assert.equal(await badge.innerText(), `${one}: ${states[id][lang]}`);
+    }
+    assert.deepEqual(errors, []);
+  }
+});
+
 test('the plant navigator in local mode walks the demo plant', async (t) => {
   const { page, errors } = await openPage();
   t.after(() => page.close());

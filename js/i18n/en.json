@@ -1835,7 +1835,7 @@
   "physics.title": "Factory physics",
   "physics.windows": "● {count, plural, one {# warning window} other {# warning windows}}",
   "plant.about": "About",
-  "plant.badge": "{count, plural, one {# warning} other {# warnings}}: {state}",
+  "plant.badge": "{count, plural, one {# warning} other {# warnings}}: {state, select, out {signal still out} new {nobody has it} other {being handled}}",
   "plant.consumes": "consumes {materials}",
   "plant.controlledBy": "Controlled by",
   "plant.details": "Details",

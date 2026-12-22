@@ -1835,7 +1835,7 @@
   "physics.title": "Fabrikphysik",
   "physics.windows": "● {count, plural, one {# Warnfenster} other {# Warnfenster}}",
   "plant.about": "Info",
-  "plant.badge": "{count, plural, one {# Warnung} other {# Warnungen}}: {state}",
+  "plant.badge": "{count, plural, one {# Warnung} other {# Warnungen}}: {state, select, out {Signal noch außerhalb} new {niemand zuständig} other {in Bearbeitung}}",
   "plant.consumes": "verbraucht {materials}",
   "plant.controlledBy": "Gesteuert von",
   "plant.details": "Details",

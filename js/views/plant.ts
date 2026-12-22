@@ -157,8 +157,7 @@ function coverageCard(ctx: Context, place: string): string {
 
 const badge = (state: FloorItem['state'], count: number): string => {
   if (!count) return `<span class="badge good">${esc(t('plant.ok'))}</span>`;
-  const [cls, label] = STATE_LABEL[state];
-  return `<span class="badge ${cls}">${esc(t('plant.badge', { count, state: label.toLowerCase() }))}</span>`;
+  return `<span class="badge ${STATE_LABEL[state][0]}">${esc(t('plant.badge', { count, state }))}</span>`;
 };
 
 function placeCard(ctx: Context, graph: Graph, node: OntologyNode, items: FloorItem[] | null): string {
