@@ -28,16 +28,14 @@ const sentence = (s: string): string => {
   return t ? t[0]!.toUpperCase() + t.slice(1) : t;
 };
 
-// The words a control's label gives it: the label's own text, without the control, its hint or the
-// help beside it (elements inside the label), or the aria-label.
+// What an error calls a control: its `data-label` (when the label isn't its name: "Or with your
+// organisation's own sign-in"), its aria-label, or the label's own text with the code and names
+// inside it, without the control, its hint or the help beside it (other elements inside the label).
 export function labelOf(el: Control): string {
   const label = el.labels?.[0];
-  let text = el.getAttribute('aria-label') ?? '';
+  let text = el.dataset.label ?? el.getAttribute('aria-label') ?? '';
   if (!text && label)
-    text = [...label.childNodes]
-      .filter((n) => n.nodeType === 3) // text
-      .map((n) => n.textContent)
-      .join(' ');
+    text = [...label.childNodes].map((n) => (/^(#text|CODE|B|I)$/.test(n.nodeName) ? n.textContent : ' ')).join('');
   return text.replace(/\s+/g, ' ').trim();
 }
 

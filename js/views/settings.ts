@@ -41,7 +41,7 @@ function accountCard(ctx: Context): string {
   let body: string;
   // An organisation with its own identity provider (T5.05) signs in through it, by its slug.
   const orgForm = `<form class="row gap-2 wrap" id="org-sign-in-form">
-      <label class="field grow min-w-field">${esc(t('settings.account.orgLabel'))}<input type="text" name="org" value="${esc(ctx.auth.signInOrg)}" placeholder="${esc(t('settings.account.orgPlaceholder'))}" pattern="[A-Za-z0-9][A-Za-z0-9\\-]{0,62}" required /></label>
+      <label class="field grow min-w-field">${esc(t('settings.account.orgLabel'))}<input type="text" name="org" data-label="${esc(t('settings.account.orgName'))}" value="${esc(ctx.auth.signInOrg)}" placeholder="${esc(t('settings.account.orgPlaceholder'))}" pattern="[A-Za-z0-9][A-Za-z0-9\\-]{0,62}" required /></label>
       <div class="self-end"><button class="btn" type="submit">${esc(t('settings.account.orgSubmit'))}</button></div>
     </form>`;
   if (!config) body = `<p class="small soft">${esc(t('settings.account.checking'))}</p>`;

@@ -48,6 +48,10 @@ test('words lower-cased on their way to the page are found (#613)', () => {
     'badge(status.label.toLowerCase());',
     'ctx.toast(`${what.toLowerCase()}: ${n}`);',
     'el.textContent = o.label.toLowerCase();',
+    'el.title = o.label.toLowerCase();',
+    "const low = s.toLowerCase(); el.setAttribute('aria-label', low);",
+    "const a = '<p>' + s.toLowerCase() + '</p>';",
+    'announce(o.label.toLowerCase());',
     // Only the first letter, or by a replacement.
     "t('x.y', { label: s.charAt(0).toLowerCase() + s.slice(1) });",
     "t('x.y', { label: s.replace(/^./, (c) => c.toLowerCase()) });",
@@ -67,12 +71,22 @@ test('text lower-cased to search, compare or name something is left alone (#613)
     "const same = t('x.y').toLowerCase() === typed.toLowerCase();",
     "if (t('x.y').toLowerCase().startsWith(q)) go();",
     'const yes = TRUE.has(cell.toLowerCase());',
+    "el.setAttribute('data-kind', kind.toLowerCase());",
+    "const key = 'x-' + kind.toLowerCase(); save(key);",
     "const id = label.toLowerCase().replace(/[^a-z]+/g, '-'); save({ id });",
     "const q = s.toLowerCase(); const f = (q) => t('x.y', { q }); list.filter((n) => n.includes(q));",
     "function a() { const w = s.toLowerCase(); return w === x; } function b() { const w = s; return t('x.y', { w }); }",
     "t('x.y', { slug: typed.toLowerCase() }); // i18n-ok: typed, not words",
   ])
     assert.deepEqual(lowered(src), [], src);
+});
+
+test('the stylesheet may not change the case of words either (#613)', () => {
+  const css = '.a { color: red }\n.b { text-transform: lowercase }\n.c {\n  text-transform: capitalize;\n}';
+  assert.deepEqual(check(css), [
+    'css/styles.css:2: changes the case of translated words (#613)',
+    'css/styles.css:4: changes the case of translated words (#613)',
+  ]);
 });
 
 test('the repository passes its own check', () => {

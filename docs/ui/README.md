@@ -81,7 +81,7 @@ A new page replaces `#view`; the same page drawn again is patched in place by `j
 
 ## Forms
 
-`onSubmit(root, sel, handler)` (`js/lib/dom.ts`) checks the form first (U2.07): the browser's constraints (`required`, `pattern` with a `title`, `min`, `max`) shown under each field with `aria-invalid`, a summary linking to them, each field checked again as it is left; a view's own checks return `FieldError`s for `showErrors`. The API's field errors (a 422's list, or the `field` one of its own checks names, U2.07) land on the form sent last (`data-api="…"` names a field the API calls differently). Label every field (`field()` from `ui.ts`). A quick toggle changes on screen at once and is put back if the API refuses.
+`onSubmit(root, sel, handler)` (`js/lib/dom.ts`) checks the form first (U2.07): the browser's constraints (`required`, `pattern` with a `title`, `min`, `max`) shown under each field with `aria-invalid`, a summary linking to them, each field checked again as it is left; a view's own checks return `FieldError`s for `showErrors`. The API's field errors (a 422's list, or the `field` one of its own checks names, U2.07) land on the form sent last (`data-api="…"` names a field the API calls differently). Label every field (`field()` from `ui.ts`); where the label is a sentence rather than the field's name, `data-label="…"` gives the name its errors use. A quick toggle changes on screen at once and is put back if the API refuses.
 
 ## Dialogs, toasts and undo
 

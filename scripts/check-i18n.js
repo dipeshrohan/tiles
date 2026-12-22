@@ -186,7 +186,7 @@ const SAYS = new Set(['t', 'tHtml', 'tKnown']);
 const SHOWS = new Set(
   [...SAYS, 'esc', 'toast', 'button', 'iconButton', 'linkButton', 'badge', 'chip', 'card', 'pageHead', 'field'].concat(
     ['input', 'select', 'options', 'table', 'kv', 'tabs', 'emptyState', 'errorState', 'loadingState', 'term'],
-    ['confirmDialog', 'loadFailed', 'textContent', 'innerHTML', 'innerText'],
+    ['confirmDialog', 'loadFailed', 'announce', 'textContent', 'innerHTML', 'innerText', 'title'],
   ),
 );
 const COMPARES = new Set(['includes', 'startsWith', 'endsWith', 'indexOf', 'has', 'get', 'match', 'search', 'test']);
@@ -213,6 +213,8 @@ export function findLowered(source, file = 'x.ts') {
         up = up.parent; // the text it gives
       } else if (ts.isCallExpression(up)) {
         const name = nameOf(up.expression);
+        if (name === 'setAttribute')
+          return /^.(?:title|alt|placeholder|aria-[a-z]+)\b/.test(up.arguments[0].getText(sf)) ? 'shown' : null;
         if (SHOWS.has(name)) return 'shown';
         if (COMPARES.has(name)) return 'compared';
         if (!SAME_TEXT.test(name)) return null;
@@ -220,6 +222,7 @@ export function findLowered(source, file = 'x.ts') {
         const op = up.operatorToken.getText(sf);
         if (/^[!=]==?$|^[<>]=?$/.test(op)) return 'compared';
         if (op === '=' && at === up.right) return SHOWS.has(nameOf(up.left)) ? 'shown' : uses(up.left);
+        if (op === '+' && /['"`][^'"`]*<\/?[a-z]/i.test(up.getText(sf))) return 'shown';
       } else if (ts.isTemplateExpression(up)) {
         if (/<\/?[a-z]/i.test(up.getText(sf))) return 'shown';
       } else if (ts.isVariableDeclaration(up)) return uses(up.name);
@@ -382,7 +385,7 @@ export function pluralProblems(message, locale) {
   return problems;
 }
 
-export function check() {
+export function check(css = read('css/styles.css')) {
   const problems = [];
   const en = JSON.parse(read('js/i18n/en.json'));
   const keys = Object.keys(en);
@@ -424,12 +427,10 @@ export function check() {
       problems.push(`${f}:${line}: ${text} lower-cases words a page shows: the message writes them (#613)`);
   }
   // Nor does the stylesheet.
-  read('css/styles.css')
-    .split('\n')
-    .forEach((row, i) => {
-      if (/text-transform:\s*(?:lowercase|capitalize)/.test(row))
-        problems.push(`css/styles.css:${i + 1}: changes the case of translated words (#613)`);
-    });
+  css.split('\n').forEach((row, i) => {
+    if (/text-transform:\s*(?:lowercase|capitalize)/.test(row))
+      problems.push(`css/styles.css:${i + 1}: changes the case of translated words (#613)`);
+  });
   for (const f of pending)
     if (!statSync(join(root, f), { throwIfNoEntry: false })) problems.push(`${f}: listed as pending, but gone`);
   return problems;

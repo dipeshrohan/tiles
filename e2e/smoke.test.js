@@ -7084,6 +7084,61 @@ test('labels put into a German sentence keep their nouns’ capitals (#613)', as
   assert.deepEqual(failed.flat(), []);
 });
 
+// An error names its field, also where the label isn't the field's name or has code inside (#613).
+test('errors name the fields whose labels are a sentence or hold code (#613)', async (t) => {
+  const fake = createFakeApi({ oidc: true, roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const example = (tenant) => `https://login.microsoftonline.com/<${tenant}>/v2.0`;
+  for (const [lang, label, said] of [
+    [
+      'en',
+      "Or with your organisation's own sign-in",
+      {
+        orgFormat: 'Check the format of the organisation’s short name',
+        org: 'Enter the organisation’s short name',
+        issuer: `Enter the issuer (the tokens’ iss; Entra ID: ${example('tenant ID')})`,
+        audience: 'Enter the audience (the API app’s ID, as the tokens’ aud names it)',
+        token: 'Enter the new token’s name',
+      },
+    ],
+    [
+      'de',
+      'Oder mit der eigenen Anmeldung Ihrer Organisation',
+      {
+        orgFormat: 'Format von Kurznamen der Organisation prüfen',
+        org: 'Kurznamen der Organisation eingeben',
+        issuer: `Issuer (iss der Tokens; Entra ID: ${example('Mandanten-ID')}) eingeben`,
+        audience: 'Audience (die ID der API-App, wie aud in den Tokens sie nennt) eingeben',
+        token: 'Namen des neuen Tokens eingeben',
+      },
+    ],
+  ]) {
+    const { page, errors } = await openPage();
+    t.after(() => page.close());
+    await page.goto(`${httpBase}?lang=${lang}&api=${encodeURIComponent(apiUrl)}#/settings`);
+    await page.waitForSelector('#scim-token-form');
+    const refused = async (form, name, value) => {
+      await page.fill(`${form} [name=${name}]`, value);
+      await page.click(`${form} [type=submit]`);
+      return page.locator(`${form} label:has([name=${name}]) .field-error`).innerText();
+    };
+    const org = page.locator('#org-sign-in-form').getByRole('textbox', { name: label, exact: true });
+    assert.equal(await org.getAttribute('name'), 'org'); // still called what its label says
+    assert.deepEqual(
+      {
+        orgFormat: await refused('#org-sign-in-form', 'org', 'a b'),
+        org: await refused('#org-sign-in-form', 'org', ''),
+        issuer: await refused('#org-provider-form', 'issuer', ''),
+        audience: await refused('#org-provider-form', 'audience', ''),
+        token: await refused('#scim-token-form', 'name', ''),
+      },
+      said,
+    );
+    assert.deepEqual(errors, []);
+  }
+});
+
 test('the plant navigator in local mode walks the demo plant', async (t) => {
   const { page, errors } = await openPage();
   t.after(() => page.close());
