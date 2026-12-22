@@ -52,16 +52,17 @@ const uiState = (ctx: Context) =>
 // With the Tiles API, runs are stored on the site in shared projects (T4.11, T4.14); without it,
 // in this browser. Fetched afresh at each visit: others run designs meanwhile. `loaded` is false
 // until a fetch answers: a run saved before its project's history is known would lose its parent.
-// `due`: to be read again (a link names one not among them, or they changed here while being read),
+// `due`: to be read again (a link names one not among them, or they changed here),
 // until a reading asked for since is in; `failed`: that one didn't work, so these are from before it.
 let projects: { site: string; items: DesignProject[]; due?: boolean; failed?: boolean } | null = null;
 let projectsFetching: { site: string } | null = null; // the reading under way: only the latest counts
 // Whether the projects are what a finished reading gave: only then is one that isn't among them gone.
 const projectsRead = (site: string): boolean => projects?.site === site && !projects.due && !projects.failed;
-// Projects changed here (one created, a run saved). A reading under way may be from before that: it no
-// longer counts, and they are read again.
-function changeProjects(site: string, change: (items: DesignProject[]) => DesignProject[]): void {
-  projects = { site, items: change(projects?.site === site ? projects.items : []), due: !projectsRead(site) };
+// Projects changed here (one created, a run saved). A reading before that, finished or under way, may
+// have it or not: what is known is shown until they are read again, the one created among them once.
+function projectsChanged(site: string, created?: DesignProject): void {
+  const items = projects?.site === site ? projects.items : [];
+  projects = { site, items: created ? [created, ...items.filter((p) => p.id !== created.id)] : items, due: true };
   projectsFetching = null;
 }
 let apiRuns: { key: string; items: DesignRun[]; loaded: boolean } | null = null;
@@ -201,7 +202,7 @@ function projectBar(ctx: Context, site: string | null): string {
   const known = site && projects?.site === site ? projects : null;
   const items = known && (known.items.length || known.failed || projectsRead(known.site)) ? known.items : null;
   const shown = site ? projectOf(ctx, site) : null;
-  const failed = Boolean(known?.failed) && !shown;
+  const failed = Boolean(known?.failed);
   const waiting = site === null;
   const off = waiting ? ' disabled' : '';
   const canWrite = waiting || (ctx.ontology.role !== null && ctx.ontology.role !== 'viewer');
@@ -496,7 +497,7 @@ const view: View = {
       try {
         const created = await ctx.api.designProjects.create(site, name);
         ui.project = created.id;
-        changeProjects(site, (items) => [created, ...items]);
+        projectsChanged(site, created);
         ctx.toast(t('design.project.created', { name: created.name }));
         ctx.rerender();
       } catch {
@@ -571,10 +572,7 @@ const view: View = {
           });
           ctx.toast(t('design.run.savedTo', { project: project.name }));
           if (apiRuns?.key === key) apiRuns = { key, items: [created, ...items], loaded: true };
-          if (projects?.site === site)
-            changeProjects(site, (items) =>
-              items.map((p) => (p.id === project.id ? { ...p, runs: p.runs + 1, last_run_at: created.created_at } : p)),
-            );
+          if (projects?.site === site) projectsChanged(site); // its count of runs is read again
         } catch {
           // The client showed why.
         } finally {

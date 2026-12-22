@@ -2091,7 +2091,7 @@ async function inTime(promise, otherwise) {
 }
 // The next answer from an address, as it is now, but delivered later. Held in the browser, which would
 // otherwise queue a second read of the same address behind it.
-async function holdAnswer(t, page, ending) {
+async function holdAnswer(t, page, ending, method = 'GET') {
   let deliver;
   let took = null;
   const wait = new Promise((r) => (deliver = r));
@@ -2100,7 +2100,7 @@ async function holdAnswer(t, page, ending) {
   await page.route(
     (url) => url.pathname.endsWith(ending),
     async (route) => {
-      if (!took) return route.fallback();
+      if (!took || route.request().method() !== method) return route.fallback();
       const arrived = took;
       took = null;
       const response = await route.fetch();
@@ -2382,9 +2382,49 @@ test('the design studio and the correlation finder: an older list never replaces
   await again.taken();
   await create('Mine too');
   await kept('Mine too', ['Mine too', 'Pack B', 'Mine', 'Pack A'], again);
-  // A run saved meanwhile keeps its place in the count.
-  await page.click('#run-form button[type=submit]:not([disabled])');
-  await page.waitForSelector('#project option:has-text("Mine too (1 run)")', { state: 'attached' });
+  // A run saved is counted once, also when a list read before its answer has it.
+  const option = (text) => page.waitForSelector(`#project option:has-text("${text}")`, { state: 'attached' });
+  const save = () => page.click('#run-form button[type=submit]:not([disabled])');
+  await save();
+  await option('Mine too (1 run)');
+  const run = await holdAnswer(t, page, '/runs', 'POST');
+  await save();
+  await run.taken();
+  const packC = await post('Pack C');
+  await go(`#/design?project=${packC.id}`);
+  await option('Mine too (2 runs)');
+  run.deliver();
+  await page.waitForSelector('.toast-item:has-text("Run saved") >> nth=0');
+  await settled(page);
+  await option('Mine too (2 runs)');
+  // So is a project created.
+  const creating = await holdAnswer(t, page, PROJECTS, 'POST');
+  await page.fill('#new-project [name=name]', 'Once');
+  await page.click('#new-project button');
+  await creating.taken();
+  const packD = await post('Pack D');
+  await go(`#/design?project=${packD.id}`);
+  await option('Once');
+  // The reading after it fails: it is still listed once, and the page says what it shows may be old.
+  fake.failNext('GET', /\/design-projects$/, 500, 'It broke');
+  creating.deliver();
+  await page.waitForSelector('[data-projects]:has-text("The projects couldn’t be read") [data-projects-retry]');
+  const everyone = ['Once', 'Pack D', 'Pack C', 'Mine too', 'Pack B', 'Mine', 'Pack A'];
+  assert.deepEqual(await names(), everyone);
+  assert.equal((await place(page)).crumbs, 'Home › Design studio › Once');
+  // Created while the first list is late, the reading after it failing: the same, and Try again reads them all.
+  await go('#/signals');
+  await placed(page, '#/signals', 'Home › Signals');
+  const slow = await holdAnswer(t, page, PROJECTS);
+  await go('#/design');
+  await slow.taken();
+  fake.failNext('GET', /\/design-projects$/, 500, 'It broke');
+  await create('Late');
+  await page.waitForSelector('[data-projects]:has-text("The projects couldn’t be read")');
+  assert.deepEqual(await names(), ['Late']);
+  await page.click('[data-projects-retry]');
+  await page.waitForSelector('[data-projects-retry]', { state: 'detached' });
+  await kept('Late', ['Late', 'Pack D', 'Once', 'Pack C', 'Mine too', 'Pack B', 'Mine', 'Pack A'], slow);
 
   // The Correlation finder left and come back to: the first visit's list, late, isn't shown for this one's.
   const tables = await holdAnswer(t, page, '/datasets');
@@ -2399,7 +2439,9 @@ test('the design studio and the correlation finder: an older list never replaces
   tables.deliver();
   await settled(page);
   assert.equal(await table.count(), 1);
-  assert.deepEqual(errors, []);
+  // Only the two readings made to fail are in the console.
+  assert.equal(errors.length, 2);
+  assert.ok(errors.every((e) => e.includes('status of 500')));
 });
 
 test('a link followed in the ontology builder is judged only by a graph read after it: committed since, gone, or not read (U1.06)', async (t) => {
