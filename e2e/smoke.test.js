@@ -2348,6 +2348,16 @@ test('a link followed in the design studio is judged only by projects read after
   assert.deepEqual(await names(), ['Choose a project', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
   assert.equal(await page.locator('[data-projects]:has-text("No projects yet")').count(), 0);
   assert.equal((await place(page)).crumbs, 'Home › Design studio');
+  // Failing once more, they still do, with the form to create one.
+  fake.failNext('GET', /\/design-projects$/, 500, 'Still broken');
+  await page.click('[data-projects] [data-reconnect]');
+  await page.waitForSelector('.toast-item:has-text("Still broken")');
+  await page.waitForSelector('[data-projects] [data-reconnect]');
+  await settled(page);
+  assert.deepEqual(await names(), ['Choose a project', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
+  assert.equal(await page.locator('[data-projects]:has-text("The projects couldn’t be read")').count(), 1);
+  assert.equal(await page.locator('#new-project').count(), 1);
+  assert.equal((await place(page)).hash, `#/design?project=${packE.id}`);
   await page.click('[data-projects] [data-reconnect]');
   await placed(page, `#/design?project=${packE.id}`, 'Home › Design studio › Pack E');
   assert.deepEqual(await names(), ['Pack E', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
