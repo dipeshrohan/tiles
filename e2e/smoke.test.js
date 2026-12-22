@@ -3639,6 +3639,32 @@ test("an import whose units can't be stored keeps its readings and says so", asy
   );
 });
 
+test('an import whose later units fail says how many went, and why the rest did not', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  // 1,001 units go in two batches; the second is refused.
+  const rows = Array.from({ length: 1001 }, (_, i) => `d${i},2026-10-01T08:00:00Z,1,bar`);
+  const csv = ['tag,time,value,unit', ...rows].join('\n');
+  await page.setInputFiles('[data-import-file]', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  let batch = 0;
+  fake.failNext('POST', { test: (path) => path.endsWith('/units') && ++batch === 2 }, 503, 'Tiles is busy');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 1,001 new readings stored")');
+  const said = await page.locator('[data-import-progress]').innerText();
+  assert.match(
+    said,
+    /The file's units were sent for 1,000 of 1,001 signals\. The other units weren't stored: Tiles is busy\.$/,
+  );
+  assert.ok(!said.includes("The file's units weren't stored"), said);
+  const unitOf = (tag) => fake.signals.find((s) => s.tag === tag)?.unit;
+  assert.deepEqual([unitOf('d999'), unitOf('d1000')], ['bar', null]);
+  assert.equal(errors.filter((e) => !/503/.test(e)).length, 0, errors.join());
+});
+
 test("Stop ends an import's units with its readings, and the page says what went", async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();

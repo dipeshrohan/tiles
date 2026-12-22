@@ -361,9 +361,10 @@ async function runImport(ctx: Context): Promise<void> {
       : unfinished
         ? `${t('imports.result.notFinished')} ${what}${open}`
         : `${t('imports.result.done')} ${what}`;
-  if (noUnits) lastResult += ` ${t('imports.result.noUnits', { why: noUnits })}`;
-  else if (stopped && units.length)
+  if (unitsSent ? unitsSent < units.length : stopped && units.length && !noUnits)
     lastResult += ` ${t('imports.result.someUnits', { sent: unitsSent, count: fmt(units.length, 0) })}`;
+  if (noUnits)
+    lastResult += ` ${t(unitsSent ? 'imports.result.restUnits' : 'imports.result.noUnits', { why: noUnits })}`;
   ctx.toast(
     failure || unfinished
       ? t('imports.toast.error')

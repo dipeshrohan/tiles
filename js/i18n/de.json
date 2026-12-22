@@ -1140,6 +1140,7 @@
   "imports.result.failed": "Nach {sent, plural, one {# Messwert} other {# Messwerten}} durch einen Fehler abgebrochen: {why}.",
   "imports.result.noUnits": "Die Einheiten der Datei wurden nicht gespeichert: {why}.",
   "imports.result.notFinished": "Alle Messwerte gesendet, aber nicht abgeschlossen.",
+  "imports.result.restUnits": "Die übrigen Einheiten wurden nicht gespeichert: {why}.",
   "imports.result.someUnits": "{sent, plural, =0 {Keine Einheit der Datei wurde gesendet.} other {Die Einheiten der Datei wurden für # von {count} Signalen gesendet.}}",
   "imports.result.stopped": "Angehalten.",
   "imports.result.unfinished": "Der Import konnte nicht als abgeschlossen markiert werden ({why}); er wird als nicht abgeschlossen angezeigt.",

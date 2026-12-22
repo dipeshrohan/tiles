@@ -1140,6 +1140,7 @@
   "imports.result.failed": "Stopped by an error after {sent, plural, one {# reading} other {# readings}}: {why}.",
   "imports.result.noUnits": "The file's units weren't stored: {why}.",
   "imports.result.notFinished": "All readings sent, but not finished.",
+  "imports.result.restUnits": "The other units weren't stored: {why}.",
   "imports.result.someUnits": "{sent, plural, =0 {None of the file's units were sent.} other {The file's units were sent for # of {count} signals.}}",
   "imports.result.stopped": "Stopped.",
   "imports.result.unfinished": "The import could not be marked finished ({why}); it shows as not finished.",
