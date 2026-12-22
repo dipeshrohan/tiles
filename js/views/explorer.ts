@@ -18,7 +18,17 @@ import { parseLimit, wearBlock, wearPlan } from '../lib/wear.ts';
 import type { WearCheckResult } from '../lib/api.ts';
 import { catalogue } from './signals.ts';
 import type { Context, View } from './types.ts';
-import { card, field as labelled, needsApi, pageHead, select, skeleton, loadFailed, tabs } from '../lib/ui.ts';
+import {
+  apiUnreachable,
+  card,
+  field as labelled,
+  needsApi,
+  pageHead,
+  select,
+  skeleton,
+  loadFailed,
+  tabs,
+} from '../lib/ui.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { dateTime, duration as lengthOfTime, fromInput, inputValue } from '../lib/format.ts';
@@ -362,13 +372,17 @@ function bindSearch(root: HTMLElement, ctx: Context): void {
     const site = ctx.ontology.site;
     if (!ctx.api || !site || !root.querySelector('#explorer-search')) return; // the page was left
     const mine = ++latestFind;
-    let found: SignalInfo[] = [];
+    let found: SignalInfo[] | null = null;
     try {
       found = (await ctx.api.signals.list(site.id, { q: input.value, limit: 8 })).signals;
     } catch {
       // the client showed why
     }
     if (mine !== latestFind || !list.isConnected) return;
+    if (!found) {
+      list.innerHTML = loadFailed(t('signals.loadFailed'), 2); // not "no match" (#587)
+      return;
+    }
     const picked = new Set(ui(ctx).picked.map((p) => p.id));
     const choices = found.filter((s) => !picked.has(s.id));
     list.innerHTML = choices.length
@@ -803,7 +817,9 @@ const view: View = {
     // While the site loads, the search card as it will be, not usable yet (U2.04).
     if (ctx.api && !ctx.ontology.site && ctx.ontology.status === 'loading')
       return `${head}<div class="card stack gap-3">${search(hint, ' disabled')}</div>`;
-    if (!ctx.api || !ctx.ontology.site) return `${head}<div class="card">${needsApi(t('explorer.needsApi'))}</div>`;
+    if (!ctx.api) return `${head}<div class="card">${needsApi(t('explorer.needsApi'))}</div>`;
+    if (!ctx.ontology.site)
+      return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const u = ui(ctx);
     if (u.catalogue !== catalogue(ctx))
       Object.assign(u, {

@@ -111,6 +111,44 @@ def stage(conn: Conn, site_id: uuid.UUID, user: User, *ops: o.Op) -> list[o.Op]:
     return [*staged, *ops]
 
 
+def names(conn: Conn, site_id: uuid.UUID, ops: list[o.Op], known: list[o.Op] | None = None) -> dict[str, Any]:
+    """What ops name by id only, for the audit log (T1.18): `{"names": {id: label}}`, a relationship
+    as "Line 1 —contains→ Press 1", from the committed graph and the nodes and relationships that
+    `ops` and `known` (staged before them, or a commit's inverses) add. {} when nothing needs one."""
+    nodes: dict[str, str] = {}
+    edges: dict[str, o.Edge] = {}
+    for op in [*(known or []), *ops]:
+        if op["kind"] == "addNode":
+            nodes[op["node"]["id"]] = op["node"]["label"]
+        elif op["kind"] == "addEdge":
+            edges[op["edge"]["id"]] = op["edge"]
+    gone = {op["id"] for op in ops if op["kind"] == "removeEdge"}
+    for r in conn.execute(
+        "SELECT id, from_id, rel, to_id FROM ontology_edges WHERE site_id = %s AND id = ANY(%s)",
+        [site_id, list(gone - edges.keys())],
+    ):
+        edges[r["id"]] = {"id": r["id"], "from": r["from_id"], "rel": r["rel"], "to": r["to_id"]}
+    named = {op["id"] for op in ops if op["kind"] in ("setProp", "removeNode")}
+    named |= {op["edge"][end] for op in ops if op["kind"] == "addEdge" for end in ("from", "to")}
+    wanted = named | {e[end] for i, e in edges.items() if i in gone for end in ("from", "to")}
+    for r in conn.execute(
+        "SELECT id, label FROM ontology_nodes WHERE site_id = %s AND id = ANY(%s)",
+        [site_id, list(wanted - nodes.keys())],
+    ):
+        nodes[r["id"]] = r["label"]
+    own = {op["node"]["id"] for op in ops if op["kind"] == "addNode"}
+    said = {i: nodes[i] for i in sorted(named - own) if i in nodes}
+    for i in sorted(gone):
+        if e := edges.get(i):
+            said[i] = f"{nodes.get(e['from'], e['from'])} —{e['rel']}→ {nodes.get(e['to'], e['to'])}"
+    return {"names": said} if said else {}
+
+
+def commit_names(conn: Conn, site_id: uuid.UUID, entry: o.Commit) -> dict[str, Any]:
+    """The same for a commit's ops: what it removed is in its inverses."""
+    return names(conn, site_id, entry["ops"], entry["inverses"])
+
+
 def discard(conn: Conn, site_id: uuid.UUID, user: User) -> list[o.Op]:
     """Drops the user's staged ops and returns exactly the ones dropped (read under the site lock)."""
     lock_site(conn, site_id)

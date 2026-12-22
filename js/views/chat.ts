@@ -29,7 +29,7 @@ import {
 } from '../lib/dom.ts';
 import type { Context, View } from './types.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
-import { emptyState, errorState, loadingState, button, pageHead, skeleton } from '../lib/ui.ts';
+import { apiUnreachable, emptyState, errorState, loadingState, button, pageHead, skeleton } from '../lib/ui.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { dateTime } from '../lib/format.ts';
 
@@ -581,17 +581,20 @@ const view: View = {
           ? 'data-copilot-unchecked'
           : 'data-copilot-off';
     // With the API the note's place is kept from the first frame (U2.04): checking, then what it found.
-    const note = !key
-      ? ctx.api
-        ? `<p class="small soft mb-2"${checking ? '' : ' hidden'}>${esc(t('chat.checking'))}</p>`
-        : ''
-      : key === 'serviceOff'
-        ? `<p class="small soft mb-2" ${mark}>${esc(t('chat.serviceOff', { key: 'TILES_ANTHROPIC_API_KEY', model: 'TILES_COPILOT_MODEL' }))}</p>`
-        : key === 'siteOff'
-          ? `<p class="small soft mb-2" ${mark}>${tHtml('chat.siteOff', { settings: `<a href="#/settings">${esc(t('chat.settings'))}</a>` })}</p>`
-          : key === 'checkFailed'
-            ? `<p class="small mb-2 row gap-2 wrap" role="alert" ${mark}><span>${esc(t('chat.checkFailed'))}</span>${button(t('chat.checkAgain'), { size: 'sm', attrs: { 'data-copilot-retry': true } })}</p>`
-            : `<p class="small soft mb-2" ${mark}>${esc(t(key === 'notSetUp' ? 'chat.notSetUp' : 'chat.serviceNotSetUp'))}</p>`;
+    const note =
+      ctx.ontology.status === 'error'
+        ? apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })
+        : !key
+          ? ctx.api
+            ? `<p class="small soft mb-2"${checking ? '' : ' hidden'}>${esc(t('chat.checking'))}</p>`
+            : ''
+          : key === 'serviceOff'
+            ? `<p class="small soft mb-2" ${mark}>${esc(t('chat.serviceOff', { key: 'TILES_ANTHROPIC_API_KEY', model: 'TILES_COPILOT_MODEL' }))}</p>`
+            : key === 'siteOff'
+              ? `<p class="small soft mb-2" ${mark}>${tHtml('chat.siteOff', { settings: `<a href="#/settings">${esc(t('chat.settings'))}</a>` })}</p>`
+              : key === 'checkFailed'
+                ? `<p class="small mb-2 row gap-2 wrap" role="alert" ${mark}><span>${esc(t('chat.checkFailed'))}</span>${button(t('chat.checkAgain'), { size: 'sm', attrs: { 'data-copilot-retry': true } })}</p>`
+                : `<p class="small soft mb-2" ${mark}>${esc(t(key === 'notSetUp' ? 'chat.notSetUp' : 'chat.serviceNotSetUp'))}</p>`;
     return head + localRender(ctx, note);
   },
   bind(root, ctx) {

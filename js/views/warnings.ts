@@ -1,5 +1,5 @@
 import { ux } from '../lib/analytics.ts';
-import { esc, need, onAll, onNavigate, onPageItself, routeOf, bound, scrollBehavior } from '../lib/dom.ts';
+import { onRetry, esc, need, onAll, onNavigate, onPageItself, routeOf, bound, scrollBehavior } from '../lib/dom.ts';
 import { fitBox, gapFor, TIME_CHART, timeChart, toPoints } from '../lib/svg.ts';
 import {
   ApiError,
@@ -37,6 +37,7 @@ import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts'
 import { listKeys, rowTarget, split } from '../lib/split.ts';
 import { withQuery } from '../lib/url-state.ts';
 import {
+  loadFailed,
   badge,
   button,
   card,
@@ -74,7 +75,7 @@ const uiState = (ctx: Context) =>
 
 // Fetched data, for the site and filters (or warning) it was fetched for.
 // `more`: the last page was full, so older warnings may follow.
-let listing: { key: string; items: WarningInfo[] | null; more: boolean } | null = null;
+let listing: { key: string; items: WarningInfo[] | null; more: boolean; failed?: boolean } | null = null;
 let detail: { key: string; warning: WarningDetail } | null = null;
 let detailFailed: string | null = null; // the detail key whose fetch failed (not because it is gone)
 // The readings around a warning, and the stretch of time they were fetched for (undefined data: loading).
@@ -124,6 +125,11 @@ onNavigate((hash) => {
     members = null; // roles change, and people join
     linked = null; // signals are linked meanwhile
   }
+});
+
+onRetry(() => {
+  if (listing?.failed) listing = null;
+  detailFailed = null;
 });
 
 const listKey = (ctx: Context): string => `${siteId(ctx)}|${JSON.stringify(uiState(ctx).filters)}`;
@@ -192,7 +198,7 @@ function barOptions(ctx: Context): BarOptions {
     filters: () => ({ ...ui.filters }),
     count: () => {
       const items = listing?.key === listKey(ctx) ? listing.items : null;
-      if (!items) return '';
+      if (!items || listing?.failed) return '';
       return t('warnings.count', { shown: `${items.length}${listing?.more ? '+' : ''}`, count: items.length });
     },
     apply: (f) => {
@@ -376,28 +382,30 @@ function listCard(ctx: Context, ui: Ui): string {
   const unfiltered = ui.filters.show === 'unresolved' && ui.filters.who === 'anyone' && ui.filters.signal === 'all';
   // Every warning shown, and none: the site has none yet (not a filter hiding them).
   const none = ui.filters.show === 'all' && ui.filters.who === 'anyone' && ui.filters.signal === 'all';
-  const empty = none
-    ? emptyState({
-        illustration: 'inbox',
-        compact: true,
-        title: t('warnings.empty.noneTitle'),
-        body: t('warnings.empty.noneBody'),
-      })
-    : unfiltered
+  const empty = listing?.failed
+    ? loadFailed(t('warnings.title'), 2)
+    : none
       ? emptyState({
-          illustration: 'done',
+          illustration: 'inbox',
           compact: true,
-          title: t('warnings.empty.doneTitle'),
-          body: t('warnings.empty.doneBody'),
-          action: button(t('warnings.empty.showAll'), { size: 'sm', attrs: { 'data-show': 'all' } }),
+          title: t('warnings.empty.noneTitle'),
+          body: t('warnings.empty.noneBody'),
         })
-      : emptyState({
-          illustration: 'search',
-          compact: true,
-          title: t('warnings.empty.filteredTitle'),
-          body: t('warnings.empty.filteredBody'),
-          action: button(t('warnings.empty.clear'), { size: 'sm', attrs: { 'data-clear-filters': true } }),
-        });
+      : unfiltered
+        ? emptyState({
+            illustration: 'done',
+            compact: true,
+            title: t('warnings.empty.doneTitle'),
+            body: t('warnings.empty.doneBody'),
+            action: button(t('warnings.empty.showAll'), { size: 'sm', attrs: { 'data-show': 'all' } }),
+          })
+        : emptyState({
+            illustration: 'search',
+            compact: true,
+            title: t('warnings.empty.filteredTitle'),
+            body: t('warnings.empty.filteredBody'),
+            action: button(t('warnings.empty.clear'), { size: 'sm', attrs: { 'data-clear-filters': true } }),
+          });
   const rows = items === null ? skeleton.list() : items.length ? dataTable(listTable(ctx, ui, items, empty)) : empty;
   const more =
     items && listing?.more
@@ -612,7 +620,7 @@ async function fetchList(ctx: Context): Promise<void> {
     const items = await ctx.api.warnings.list(site, { ...queryFor(uiState(ctx).filters), limit: PAGE });
     if (seq === listSeq) listing = { key, items, more: items.length === PAGE };
   } catch {
-    if (seq === listSeq) listing = { key, items: [], more: false }; // the client showed why
+    if (seq === listSeq) listing = { key, items: [], more: false, failed: true }; // the client showed why
   }
   if (seq === listSeq) ctx.rerender();
 }

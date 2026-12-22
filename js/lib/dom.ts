@@ -208,3 +208,27 @@ export function onPageItself(page: string, fn: (itself: boolean) => void): void 
     fn(routeOf(hash) === page && routeOf(from) === page && !hash.includes('?'));
   });
 }
+
+/** Calls `fn` when the API is connected again (Try again, the network back; `retryFailed`), before the
+ * page is drawn: a page that keeps a failed load, so as not to ask at every render, drops it here,
+ * and asks again as it is drawn (#587). What did load stays. */
+export function onRetry(fn: () => void): void {
+  if (typeof document !== 'undefined') document.addEventListener('tiles:retry', fn);
+}
+
+/** A read that has had no answer for this long counts as failed (#587): what was last read stays, but
+ * no longer as current; an answer that comes later is still taken. Longer than the API's own wait for
+ * a database connection (10 s, then a 503), so its answer comes first; well within the Shopfloor's
+ * 30-second refresh. */
+export const LATE_MS = 12_000;
+
+/** The network is gone: what is on screen is what was last known, not how things stand now. */
+export const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+/** Calls `fn` when the tab is shown again, until the page is next drawn: nothing was refreshed while
+ * it was hidden, so a page that says how things stand reads them again (#587). */
+export function onShown(fn: () => void): void {
+  document.addEventListener('visibilitychange', () => document.hidden || fn(), { signal: bound() });
+}
+
+export const retryFailed = (): void => void document.dispatchEvent(new CustomEvent('tiles:retry'));

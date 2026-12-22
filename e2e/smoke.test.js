@@ -1949,7 +1949,7 @@ test('the design studio says which shared project is shown, in its breadcrumb an
   // The list couldn't be read: nothing is said to be gone, and the address keeps the project.
   fake.failNext('GET', /\/design-projects$/, 503, 'Busy');
   const d = await openAs(t, apiUrl, null, at(packA)[0].slice(2));
-  await d.page.waitForSelector('[data-projects]:has-text("The projects couldn’t be read") [data-projects-retry]');
+  await d.page.waitForSelector('[data-projects]:has-text("The projects could not be loaded") [data-reconnect]');
   assert.equal(await d.page.locator('[data-projects]:has-text("No projects yet")').count(), 0);
   assert.equal((await place(d.page)).hash, at(packA)[0]);
   assert.equal(await d.page.locator(said).count(), 0);
@@ -2072,10 +2072,14 @@ test('a conversation or batch table followed by its link on the page: gone, made
     const asked = fake.requests.length;
     await page.waitForTimeout(300);
     assert.ok(fake.requests.length - asked < 3, 'it is not asked for again and again');
-    await page.click(retry);
+    // The button goes once pressed: the focus goes to the page's heading, and stays there as the record comes.
+    await page.focus(retry);
+    await page.keyboard.press('Enter');
     await page.waitForSelector(retry, { state: 'detached' });
     await page.waitForSelector(shown);
     await placed(page, hash, crumbs);
+    await settled(page);
+    assert.equal(await page.evaluate(() => document.activeElement?.matches('#view h1')), true, `focus after ${retry}`);
   }
   assert.deepEqual(
     errors.filter((e) => !/500/.test(e)),
@@ -2324,10 +2328,10 @@ test('a link followed in the design studio is judged only by projects read after
   assert.deepEqual(await names(), ['Choose a project', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
   assert.equal(await page.locator('[data-projects]:has-text("No projects yet")').count(), 0);
   assert.equal((await place(page)).crumbs, 'Home › Design studio');
-  await page.click('[data-projects-retry]');
+  await page.click('[data-projects] [data-reconnect]');
   await placed(page, `#/design?project=${packE.id}`, 'Home › Design studio › Pack E');
   assert.deepEqual(await names(), ['Pack E', 'Pack D', 'Pack C', 'Pack B', 'Pack A']);
-  assert.equal(await page.locator('[data-projects-retry]').count(), 0);
+  assert.equal(await page.locator('[data-projects] [data-reconnect]').count(), 0);
   // Gone: said, with the latest shown.
   await go('22222222-2222-2222-2222-222222222222');
   await said.waitFor();
@@ -2408,7 +2412,7 @@ test('the design studio and the correlation finder: an older list never replaces
   // The reading after it fails: it is still listed once, and the page says what it shows may be old.
   fake.failNext('GET', /\/design-projects$/, 500, 'It broke');
   creating.deliver();
-  await page.waitForSelector('[data-projects]:has-text("The projects couldn’t be read") [data-projects-retry]');
+  await page.waitForSelector('[data-projects]:has-text("The projects couldn’t be read") [data-reconnect]');
   const everyone = ['Once', 'Pack D', 'Pack C', 'Mine too', 'Pack B', 'Mine', 'Pack A'];
   assert.deepEqual(await names(), everyone);
   assert.equal((await place(page)).crumbs, 'Home › Design studio › Once');
@@ -2422,8 +2426,8 @@ test('the design studio and the correlation finder: an older list never replaces
   await create('Late');
   await page.waitForSelector('[data-projects]:has-text("The projects couldn’t be read")');
   assert.deepEqual(await names(), ['Late']);
-  await page.click('[data-projects-retry]');
-  await page.waitForSelector('[data-projects-retry]', { state: 'detached' });
+  await page.click('[data-projects] [data-reconnect]');
+  await page.waitForSelector('[data-projects] [data-reconnect]', { state: 'detached' });
   await kept('Late', ['Late', 'Pack D', 'Once', 'Pack C', 'Mine too', 'Pack B', 'Mine', 'Pack A'], slow);
 
   // The Correlation finder left and come back to: the first visit's list, late, isn't shown for this one's.
@@ -2994,7 +2998,7 @@ test('ontology page explains when the API is unreachable, and local mode is unto
   const { page } = await openPage();
   t.after(() => page.close());
   await page.goto(`${httpBase}?api=http://127.0.0.1:1#/ontology`);
-  await page.waitForSelector('.source-bar:has-text("Can\'t load the ontology from the Tiles API")');
+  await page.waitForSelector('#view [role=alert]:has-text("Can\'t reach the Tiles API") [data-reconnect]');
   await page.goto(`${httpBase}?api=local#/ontology`);
   await page.waitForSelector('#node-form');
   assert.equal(await page.locator('.source-bar').count(), 0);
@@ -3014,7 +3018,7 @@ test('switching back to local after a failed API connection restores this browse
   await page.check('#datasource [name=mode][value=api]');
   await page.click('#datasource button[type=submit]');
   await page.goto(`${httpBase}#/ontology`);
-  await page.waitForSelector('.source-bar:has-text("Can\'t load the ontology")');
+  await page.waitForSelector('#view [role=alert]:has-text("Can\'t reach the Tiles API")');
 
   // ...and going back to local shows the local history again, without a reload.
   await page.goto(`${httpBase}#/settings`);
@@ -3039,7 +3043,7 @@ test('signing in to the Tiles API (OIDC with PKCE), using it, and signing out', 
   // API mode only through ?api=, so the sign-in round trip must bring it back.
   const home = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
   await page.goto(`${home}#/ontology`);
-  await page.waitForSelector('.source-bar [data-sign-in]'); // the API refuses us until we sign in
+  await page.waitForSelector('#view [role=alert] [data-app-sign-in]'); // the API refuses us until we sign in
   await page.goto(`${home}#/settings`);
   await page.waitForSelector('#account:has-text("Sign in to use this Tiles API")');
   await page.click('#account [data-sign-in]');
@@ -3548,7 +3552,7 @@ test('site admins see the audit log in settings; others do not', async (t) => {
   await page.waitForSelector('#toast:has-text("Demo ontology imported")');
   await page.goto(`${home}#/settings`);
   await page.waitForSelector('#audit table');
-  assert.match(await page.locator('#audit').innerText(), /demo\s+Committed “Import demo ontology”/);
+  assert.match(await page.locator('#audit').innerText(), /Committed “Import demo ontology”\s+demo/);
   assert.deepEqual(errors, []);
 
   // When it fails: what and why, and Try again loads it.
@@ -3565,6 +3569,112 @@ test('site admins see the audit log in settings; others do not', async (t) => {
   await page.goto(`${httpBase}?api=${encodeURIComponent(engineerUrl)}#/settings`);
   await page.waitForSelector('#account');
   assert.equal(await page.locator('#audit').count(), 0);
+});
+
+test('an audit entry opens to its values before and after, by keyboard, and stays open as the table is sorted (T1.18)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const channel = { configured: true, host: 'acme.webhook.office.com', on_raised: true, problem: null };
+  fake.auditAs('notification.teams', channel, { ...channel, webhook_replaced: true });
+  const id = fake.auditAs(
+    'signal.update',
+    { tag: 'oven.temp', unit: '°C', range_max: null },
+    { tag: 'oven.temp', unit: 'K', range_max: 480 },
+  );
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+  const open = page.locator(`#audit [data-audit-entry="${id}"]`);
+  const detail = page.locator(`#audit [data-key="changes-${id}"]`);
+  await open.waitFor();
+  assert.equal(await open.getAttribute('aria-expanded'), 'false');
+  assert.equal(await detail.count(), 0);
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await detail.waitFor();
+  assert.equal(await open.getAttribute('aria-expanded'), 'true');
+  assert.equal(await open.evaluate((el) => el === document.activeElement), true);
+  const text = (await detail.innerText()).replace(/\s+/g, ' ');
+  assert.match(text, /unit Before °C After K expected maximum Before None After 480 Unchanged: tag: oven\.temp/);
+  assert.match(text, /Action signal\.update, record x1 · Request ID 7d0c5a5e9b3f4c21a8e64f0b2d917c36/);
+
+  // Sorted, it is still open under its row; a click anywhere in the row closes it.
+  await page.click('#audit [data-sort="what"]');
+  assert.equal(await detail.count(), 1);
+  assert.equal(await open.evaluate((el) => el.closest('tr').nextElementSibling.dataset.key), `changes-${id}`);
+  await page.click(`#audit [data-key="row-${id}"] td:first-child`);
+  await detail.waitFor({ state: 'detached' });
+
+  // The CSV has every entry's values, opened or not; the page's Columns doesn't offer them.
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#audit [data-table-csv]')]);
+  const rows = readFileSync(await csv.path(), 'utf8').split('\r\n');
+  assert.equal(rows[0], 'When,What,Who,Before and after,Request ID');
+  assert.ok(
+    rows.some((r) => r.includes('unit: °C → K; expected maximum: None → 480')),
+    rows.join('\n'),
+  );
+  assert.ok(rows.some((r) => r.includes('webhook address: Set, value not shown → Changed, value not shown')));
+  assert.equal(await page.locator('#audit [data-table-col="changes"]').count(), 0);
+
+  // On a phone the table and the changes fit the card.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open.click();
+  await detail.waitFor();
+  const fit = await page.evaluate((key) => {
+    const frame = document.querySelector('#audit .table-frame');
+    const box = document.querySelector(`#audit [data-key="${key}"] .audit-detail`).getBoundingClientRect();
+    const { left, right } = frame.getBoundingClientRect();
+    return { inside: box.left >= left && box.right <= right, wide: frame.scrollWidth > frame.clientWidth };
+  }, `changes-${id}`);
+  assert.deepEqual(fit, { inside: true, wide: false });
+  assert.deepEqual(errors, []);
+});
+
+// Someone with preferences kept in their account sees Settings drawn twice as it loads, and both
+// drawings can wait for slow answers: one listener all the same, or a click opens an entry and closes
+// it again (QA of #600).
+test("a click acts once when the audit log and the copilot's setting are answered late (T1.18)", async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const id = fake.auditAs('signal.update', { tag: 'oven.temp', unit: '°C' }, { tag: 'oven.temp', unit: 'K' });
+  fake.userPreferences.set('demo@example.com', {
+    preferences: { theme: 'light', density: 'comfortable', time_zone: 'site', motion: 'system', start: null },
+    updated_at: '2026-12-01T08:00:00Z',
+  });
+  for (const ms of [100, 300, 1000]) {
+    const { page, errors } = await openPage();
+    t.after(() => page.close());
+    for (let i = 0; i < 2; i++) {
+      fake.slowNext('GET', /\/audit$/, ms);
+      fake.slowNext('GET', /\/copilot$/, ms);
+    }
+    const from = fake.requests.length;
+    await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
+    const open = page.locator(`#audit [data-audit-entry="${id}"]`);
+    const detail = page.locator(`#audit [data-key="changes-${id}"]`);
+    await open.waitFor();
+    await page.waitForLoadState('networkidle');
+    const loads = fake.requests.slice(from).filter((r) => r.endsWith('/audit')).length;
+    assert.equal(loads, 2, `${ms} ms: drawn twice, or this tests nothing`);
+    await open.click();
+    assert.equal(await detail.count(), 1, `${ms} ms: opened by a click`);
+    await open.press('Enter');
+    assert.equal(await detail.count(), 0, `${ms} ms: closed by Enter`);
+    await page.click(`#audit [data-key="row-${id}"] td:first-child`);
+    assert.equal(await detail.count(), 1, `${ms} ms: opened by its row`);
+    await open.press('Enter');
+
+    const sent = () => fake.requests.filter((r) => /^(PUT|POST|PATCH) .*\/copilot/.test(r)).length;
+    const before = sent();
+    await page.click('[data-copilot-enabled]');
+    await page.waitForSelector('[data-copilot-enabled]:not(:disabled)');
+    await page.waitForLoadState('networkidle');
+    assert.equal(sent() - before, 1, `${ms} ms: the copilot's setting sent once`);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
 });
 
 test('organisation admins set their own sign-in and SCIM tokens; people sign in through it', async (t) => {
@@ -3731,7 +3841,7 @@ test('Documents: an engineer uploads an SOP, searches it, and opens the page a m
   await page.goto(`${home}#/documents`);
   await page.waitForSelector('[data-doc-list]:has-text("No documents yet")');
   const sop =
-    'SOP 14: die-casting start-up\fCheck the hydraulic pressure: 140 to 160 bar.\fReplace the plunger tip after 20000 shots.';
+    'SOP 14: die-casting start-up\fCheck the hydraulic pressure: 140 to 160 bar.\fReplace the plunger tip after 20000 shots. Torque: 45 Nm.';
   await page.setInputFiles('#doc-upload [name=file]', {
     name: 'SOP_14 start-up.txt',
     mimeType: 'text/plain',
@@ -3751,6 +3861,13 @@ test('Documents: an engineer uploads an SOP, searches it, and opens the page a m
   const popup = page.waitForEvent('popup');
   await page.click('[data-matches] [data-open]');
   await popup;
+  assert.equal(await page.locator('[data-by-meaning]').count(), 0);
+  // One found by its meaning says so, and marks nothing.
+  await page.fill('#doc-search [name=q]', 'tighten');
+  await page.click('#doc-search button[type=submit]');
+  await page.waitForSelector('[data-matches] [data-by-meaning]:has-text("Similar in meaning")');
+  assert.match(await page.locator('[data-matches]').innerText(), /Open page 3[\s\S]*Torque: 45 Nm/);
+  assert.equal(await page.locator('[data-matches] mark').count(), 0);
   await page.fill('#doc-search [name=q]', 'spindle');
   await page.click('#doc-search button[type=submit]');
   await page.waitForSelector('[data-no-matches]');
@@ -3908,8 +4025,15 @@ async function refusedOn(page, fake, form, method, path, field, name, status = 4
   await page.waitForSelector(control);
   for (const drawnAgain of DRAWN_LATER.includes(form) ? [false] : [false, true]) {
     if (drawnAgain) await refresh(page);
-    const id = (await page.locator(control).first().getAttribute('aria-describedby')).split(' ')[0];
-    assert.equal(await page.locator(`[id="${id}"]`).innerText(), words);
+    // Read in one go: the page drawn again gives its errors new ids.
+    const said = await page
+      .locator(control)
+      .first()
+      .evaluate((el) => {
+        const id = el.getAttribute('aria-describedby').split(' ')[0];
+        return document.getElementById(id)?.innerText;
+      });
+    assert.equal(said, words);
     assert.equal(await page.locator(`${form} .error-summary a`).innerText(), words);
     assert.equal(await page.locator(`.toast-item:has-text("${words}")`).count(), 0);
     assert.deepEqual(await typed(), before, `${form} keeps what was typed${drawnAgain ? ', drawn again' : ''}`);
@@ -6642,6 +6766,61 @@ test('the plant navigator: drill from the workcenter to a machine, with its warn
   await page.evaluate(() => (location.hash = '#/plant/gone'));
   await page.waitForSelector('[role=alert]:has-text("isn’t in the ontology any more")');
   assert.deepEqual(errors, []);
+});
+
+test('a place’s warnings keep a German noun’s capital, and English reads as a sentence', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label) => ({ kind: 'addNode', node: { id, type, label, props: {} } });
+  const has = (from, to) => ({ kind: 'addEdge', edge: { id: `${from}-${to}`, from, rel: 'contains', to } });
+  const now = new Date().toISOString();
+  // A machine for each state a warning can be in.
+  const states = {
+    out: { is: {}, en: 'signal still out', de: 'Signal noch außerhalb' },
+    new: { is: { ended_at: now }, en: 'nobody has it', de: 'niemand zuständig' },
+    taken: { is: { ended_at: now, acknowledged_at: now }, en: 'being handled', de: 'in Bearbeitung' },
+  };
+  const ids = Object.keys(states);
+  fake.commitAs(
+    'maria',
+    [
+      node('l1', 'Line', 'Line 1'),
+      ...ids.flatMap((id) => [
+        node(id, 'Machine', `Press ${id}`),
+        node(`${id}-s`, 'Signal', 'Force'),
+        has('l1', id),
+        has(id, `${id}-s`),
+      ]),
+    ],
+    'add line 1',
+  );
+  for (const id of ids) {
+    fake.addSignal(`${id}.force`, { node_id: `${id}-s` });
+    fake.raiseWarning(`${id}.force`, [], {
+      started_at: new Date(Date.now() - 600_000).toISOString(),
+      last_at: now,
+      peak: 9,
+      baseline: 1,
+      threshold: 3,
+      readings: 5,
+      ...states[id].is,
+    });
+  }
+  for (const [lang, one] of [
+    ['en', '1 warning'],
+    ['de', '1 Warnung'],
+  ]) {
+    const { page, errors } = await openPage();
+    t.after(() => page.close());
+    await page.goto(`${httpBase}?lang=${lang}&api=${encodeURIComponent(apiUrl)}#/plant/l1`);
+    for (const id of ids) {
+      const badge = page.locator(`.place-card[data-place="${id}"] .badge:has-text("${one}")`);
+      await badge.waitFor({ timeout: 5000 });
+      assert.equal(await badge.innerText(), `${one}: ${states[id][lang]}`);
+    }
+    assert.deepEqual(errors, []);
+  }
 });
 
 test('the plant navigator in local mode walks the demo plant', async (t) => {

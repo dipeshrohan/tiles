@@ -52,7 +52,7 @@ import { clearErrors, showErrors } from '../lib/forms.ts';
 import type { OntologyImport, ReviewSummary } from '../lib/api.ts';
 import type { DiffStats, Graph, HealthIssue, HealthReport, NodeType, Op, Repo } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
-import { pageHead, skeleton } from '../lib/ui.ts';
+import { apiUnreachable, pageHead, skeleton } from '../lib/ui.ts';
 import { keyAttr, typing } from '../lib/shortcuts.ts';
 import { currentLocale, t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { formatLocale } from '../lib/format.ts';
@@ -1182,8 +1182,6 @@ function sourceBar(ctx: Context): string {
   if (o.status === 'local') return '';
   if (o.status === 'loading')
     return `<div class="card source-bar" aria-live="polite">${esc(t('ontology.source.loading'))}</div>`;
-  if (o.status === 'error')
-    return `<div class="card source-bar" role="alert"><b>${esc(t('ontology.source.error'))}</b> <span class="soft">${esc(o.error)}</span> <span class="row gap-2 mt-2">${ctx.auth.config?.enabled && !ctx.auth.signedIn ? `<button class="btn sm primary" data-sign-in>${esc(t('ontology.source.signIn'))}</button>` : ''}<button class="btn sm" type="button" data-reconnect>${esc(t('ontology.source.retry'))}</button><a class="btn sm" href="#/settings">${esc(t('ontology.source.settings'))}</a></span></div>`;
   const { head, history, staged } = ctx.state.repo;
   const empty = !Object.keys(head.nodes).length && !history.length && !staged.length;
   return `<div class="card source-bar small" aria-live="polite">
@@ -1335,7 +1333,8 @@ const view: View = {
     // Loading: the canvas's place kept under the bar, in its shape (U2.04).
     if (ctx.ontology.status === 'loading')
       return `${ontologyHead()}${source}${skeleton.chart(t('ontology.source.loading'), 480)}`;
-    if (ctx.ontology.status === 'error') return ontologyHead() + source;
+    if (ctx.ontology.status === 'error')
+      return `${ontologyHead()}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     if (unselect) {
       unselect = false;
       linkedNode = null;
@@ -1606,7 +1605,6 @@ const view: View = {
           if (!ok && pending === p) void planImport(ctx); // show what it would change now
         });
     });
-    onAll(root, '[data-sign-in]', 'click', () => void ctx.auth.signIn());
     onAll(root, '[data-import-demo]', 'click', async (el) => {
       el.setAttribute('disabled', '');
       const ops = historyOps(seedOntology());

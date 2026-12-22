@@ -1327,10 +1327,28 @@ export function createFakeApi({
                     new RegExp(`\\b(${w.length > 3 ? w.slice(0, -1) : w}\\w*)`, 'gi'),
                     '\u0002$1\u0003',
                   );
-                matches.push({ document: d.number, title: d.title, page: i + 1, snippet, rank: 1 });
+                matches.push({
+                  document: d.number,
+                  title: d.title,
+                  page: i + 1,
+                  snippet,
+                  found_by: 'words',
+                  rank: 1,
+                });
+              } else if (words.includes('tighten') && /torque/i.test(text)) {
+                // The one pair of words this stand-in knows to be alike: a match by meaning is the
+                // whole passage, with nothing marked.
+                matches.push({
+                  document: d.number,
+                  title: d.title,
+                  page: i + 1,
+                  snippet: text,
+                  found_by: 'meaning',
+                  rank: 0.5,
+                });
               }
             });
-          return send(200, { query: url.searchParams.get('q'), matches });
+          return send(200, { query: url.searchParams.get('q'), matches, meaning: true });
         }
         // Restore (the Undo after archiving, U2.03): an archived one only.
         const back = url.pathname.slice(docsPath.length).match(/^\/(\d+)\/restore$/);
@@ -2953,6 +2971,23 @@ export function createFakeApi({
     // UX analytics stored (U1.09).
     uxEvents,
     appFeedback,
+    // An entry in the site's audit log, the newest (T1.18).
+    auditAs(action, before, after, entity_id = 'x1') {
+      const at = new Date().toISOString();
+      const who = { actor_id: 'maria@example.com', actor_name: 'maria' };
+      audit.unshift({
+        id: ++auditId,
+        at,
+        ...who,
+        action,
+        entity_type: 'x',
+        entity_id,
+        before,
+        after,
+        request_id: '7d0c5a5e9b3f4c21a8e64f0b2d917c36',
+      });
+      return auditId;
+    },
     homeLayouts,
     userPreferences,
     savedViews,

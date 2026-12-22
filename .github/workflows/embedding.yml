@@ -1,0 +1,47 @@
+name: Embedding model
+
+# Document search's model (T4.08) on both kinds of processor the images run on: x86 servers, and arm64,
+# as on Macs with Apple silicon, for which its 8-bit file (made for AVX2) wasn't made. Only when what
+# decides its vectors changes.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - api/Dockerfile
+      - api/uv.lock
+      - api/src/tiles_api/embedding_files.py
+      - api/src/tiles_api/embeddings.py
+      - api/tests/document_questions.py
+      - api/tests/fixtures/document-questions.json
+      - .github/workflows/embedding.yml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: embedding-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  questions:
+    name: Embedding model (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-latest }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: test "$(uname -m)" = "${{ matrix.arch }}"
+      - run: docker build -t tiles-api:embedding api
+      - name: Ask the held-out questions, in the image, without a network
+        run: |
+          set -o pipefail
+          docker run --rm --network none --read-only -v "$PWD:/repo:ro" tiles-api:embedding \
+            python /repo/api/tests/document_questions.py held_out | tee "$RUNNER_TEMP/figures.txt"
+          { echo "### ${{ matrix.arch }}"; echo '```'; cat "$RUNNER_TEMP/figures.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

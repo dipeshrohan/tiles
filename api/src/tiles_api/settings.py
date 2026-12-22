@@ -4,6 +4,7 @@ Vault agent), one file per setting, named as its variable (`tiles_data_keys`, an
 
 import os
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import Field, SecretStr, model_validator
@@ -69,6 +70,9 @@ class Settings(BaseSettings):
     # address, with this token (the sandbox's TILES_SANDBOX_TOKEN). Unset: they can't be registered.
     sandbox_url: str | None = None
     sandbox_token: SecretStr | None = None
+    # The embedding model documents are searched with (T4.08), as tiles-fetch-embedding-model puts it;
+    # in the API's image it is there already.
+    embedding_dir: Path = Path.home() / ".cache" / "tiles" / "embedding"
     # The copilot (T4.01): Claude through the Anthropic API. Off until both are set; the model is a
     # current Claude model ID from Anthropic's documentation.
     anthropic_api_key: SecretStr | None = None

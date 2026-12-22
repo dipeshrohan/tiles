@@ -1,4 +1,4 @@
-import { esc, need, onAll, timeAgo, onNavigate, routeOf, bound } from '../lib/dom.ts';
+import { onRetry, esc, need, onAll, timeAgo, onNavigate, routeOf, bound } from '../lib/dom.ts';
 import { describeChanges } from '../lib/review.ts';
 import type { Review, ReviewStatus, ReviewSummary } from '../lib/api.ts';
 import type { DiffStats } from '../lib/types.ts';
@@ -7,7 +7,7 @@ import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { listKeys, recordFromHash, rowClicks, split } from '../lib/split.ts';
 import { showHash } from '../lib/url-state.ts';
 import { ApiError } from '../lib/api.ts';
-import { emptyState, errorState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
+import { loadFailed, emptyState, errorState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
 import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
 
 // Change reviews (T2.12): ontology changes another engineer approves (which
@@ -24,7 +24,7 @@ interface Ui {
 const uiState = (ctx: Context) => ctx.ui<Ui>('reviews', { state: 'open', selected: null, site: null });
 
 // Fetched lists and the selected request, for the site and tab they were fetched for.
-let listing: { key: string; items: ReviewSummary[] | null } | null = null;
+let listing: { key: string; items: ReviewSummary[] | null; failed?: boolean } | null = null;
 let detail: { key: string; review: Review } | null = null;
 let listSeq = 0;
 let detailSeq = 0;
@@ -58,6 +58,10 @@ onNavigate((hash) => {
     detail = null;
     detailFailed = null;
   }
+});
+onRetry(() => {
+  if (listing?.failed) listing = null;
+  detailFailed = null;
 });
 const listKey = (ctx: Context): string => `${siteId(ctx)}|${uiState(ctx).state}`;
 const detailKey = (ctx: Context): string => `${siteId(ctx)}|${uiState(ctx).selected}`;
@@ -160,8 +164,9 @@ function listCard(ctx: Context, ui: Ui): string {
     )
     .join('');
   const items = listing?.key === listKey(ctx) ? listing.items : null;
-  const empty =
-    ui.state === 'open'
+  const empty = listing?.failed
+    ? loadFailed(t('reviews.title'), 2)
+    : ui.state === 'open'
       ? emptyState({
           illustration: 'done',
           compact: true,
@@ -278,7 +283,7 @@ async function fetchList(ctx: Context): Promise<void> {
     const items = await ctx.api.reviews.list(site, uiState(ctx).state);
     if (seq === listSeq) listing = { key, items };
   } catch {
-    if (seq === listSeq) listing = { key, items: [] }; // the client showed why
+    if (seq === listSeq) listing = { key, items: [], failed: true }; // the client showed why
   }
   if (seq === listSeq) ctx.rerender();
 }

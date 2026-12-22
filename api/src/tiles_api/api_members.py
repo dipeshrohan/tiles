@@ -72,9 +72,11 @@ def set_role(ctx: Admin, user_id: uuid.UUID, body: RoleIn) -> dict[str, Any]:
     ).fetchone()
     if updated is None or old is None:
         raise Problem(status.HTTP_404_NOT_FOUND, "member.not_on_site", "Not a member of this site")
+    member: dict[str, Any] = one(ctx.conn.execute(MEMBERS_SQL + " AND u.id = %s", [ctx.site_id, user_id]).fetchone())
     if old["role"] != body.role:
-        ctx.audit("member.role", "site_member", str(user_id), before={"role": old["role"]}, after={"role": body.role})
-    return one(ctx.conn.execute(MEMBERS_SQL + " AND u.id = %s", [ctx.site_id, user_id]).fetchone())
+        who = {"name": member["name"]}
+        ctx.audit("member.role", "site_member", str(user_id), who | {"role": old["role"]}, who | {"role": body.role})
+    return member
 
 
 class AuditEntry(BaseModel):

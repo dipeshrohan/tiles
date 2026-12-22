@@ -10,7 +10,8 @@ import {
   suggestionRow,
   untouched,
 } from '../js/views/signals.ts';
-import { deliveryState, describeAudit } from '../js/views/settings.ts';
+import { deliveryState } from '../js/views/settings.ts';
+import { describeAudit } from '../js/lib/audit.ts';
 
 const SIG = {
   id: 's1',

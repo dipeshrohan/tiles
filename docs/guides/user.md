@@ -529,7 +529,7 @@ Admins can also post every new warning to a Microsoft Teams channel.
 
 The Shopfloor page is the warnings page for a tablet on the line: large type, read at arm's length, with buttons big enough to press with gloves on. It is the first page under **Operations**.
 
-- **The headline** says what needs someone: how many warnings are open, how many signals are still out, and how many nobody has taken. Green means all clear.
+- **The headline** says what needs someone: how many warnings are open, how many signals are still out, and how many nobody has taken. Green means all clear. When the last refresh failed, or had no answer after 12 seconds, it says what was last known and when instead, and machines without a warning show **Not known**.
 - **The warnings come first, worst first:** signals still out, then warnings nobody has taken, then the rest; newest first within each. Each card names the machine, with its line above it, and the signal.
   - Tiles finds the machine from the ontology: the signal's `Signal` node (linked on the Signals page, or carrying the tag in its `tag` property), the PLC that emits it, and the machine that PLC controls. When the signal has no `Signal` node, the machine is the one its detector watches: the detector's asset (else the signal's) matched to a `Machine` node's `asset` property, else to its name, exactly as written.
   - A warning Tiles still can't place is titled by its signal's tag and marked **Not on a machine**.
@@ -817,7 +817,7 @@ Each app shows:
 
 ## Documents
 
-*API mode.* The site's SOPs, manuals, lessons learned and equipment history, searched by their words. Each match shows its document and page. The copilot searches them too, and cites the document and page it answers from.
+*API mode.* The site's SOPs, manuals, lessons learned and equipment history, searched by their words and by meaning. Each match shows its document and page. The copilot searches them too, and cites the document and page it answers from.
 
 ### Searching
 
@@ -827,6 +827,9 @@ Type words and choose **Search**:
 - **"Quoted words"** find a phrase.
 - **-word** leaves out passages with that word.
 - **OR** finds either word.
+- **Other words for the same thing** are found too: "tighten bolts" finds "Torque the housing screws to 45 Nm", also when you ask in German and the document is in English. A match found only this way says **Similar in meaning, in other words** and shows the whole passage, with nothing marked. With quotes, **-word** or **OR**, Tiles goes by your words alone.
+
+Matching by meaning is a help, not a promise: it misses some passages, more often in German, and sometimes shows one that isn't about your question. Read the page before you act on it, and try the document's own words when nothing fits. A new document is found by its words at once, and by meaning a little later (about a minute for each 500 passages).
 
 Matches come best first, with the matched words marked. **Open page N** opens the document; a PDF opens at that page.
 
@@ -1029,6 +1032,10 @@ Questions asked on the site over the last 30 days: answered, failed, over budget
 ### Audit log (admins)
 
 Every change on the site: who, what and when. For example staged and committed ontology changes, role changes, agents registered and revoked, signal edits, quality checks and imports.
+
+Click a change, or press Enter on its name, to see what it changed: each field with its value before and after. Fields it recorded that stayed the same are listed below them, with the request ID to quote to support. **Export CSV** has the same details in its **Before and after** column.
+
+Tiles' own secrets (agents' tokens, the Teams webhook address, model endpoints' tokens) are never in the log: an entry says only that one was set, changed or removed. What people type, such as an ontology node's properties, is in the log as they typed it. The page and its CSV hide a value whose name looks like a secret's (for example `password`, `API-Schlüssel`, `client_key` or `pin`), and in any value a password or token inside a URL and a Microsoft webhook address. A secret typed under another name, or in the middle of a text, can show, so don't keep secrets in properties.
 
 ### About and the style guide
 

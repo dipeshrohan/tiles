@@ -4,7 +4,18 @@ import { esc, fmt, timeAgo } from '../lib/dom.ts';
 import type { WarningInfo } from '../lib/api.ts';
 import { icon } from '../lib/icons.ts';
 import type { Context, View } from './types.ts';
-import { apiUnreachable, button, emptyState, field, loadFailed, pageHead, select, skeleton } from '../lib/ui.ts';
+import {
+  apiUnreachable,
+  button,
+  emptyState,
+  errorState,
+  field,
+  knownAt,
+  loadFailed,
+  pageHead,
+  select,
+  skeleton,
+} from '../lib/ui.ts';
 import {
   agentProblems,
   CARDS,
@@ -28,11 +39,20 @@ import {
   untakenWarnings,
   type CardId,
 } from '../lib/home-cards.ts';
-import { ensureLayout, ensureNeeds, homeLayout, keepCards, slot, SIGNALS_PAGE, WARNINGS_PAGE } from './home-data.ts';
+import {
+  ensureLayout,
+  ensureNeeds,
+  homeLayout,
+  keepCards,
+  refreshHome,
+  slot,
+  SIGNALS_PAGE,
+  WARNINGS_PAGE,
+} from './home-data.ts';
 import { machineBoard, placeWarning } from '../lib/shopfloor.ts';
 import { when } from '../lib/warnings.ts';
 import { placeLink } from '../lib/plant.ts';
-import { onAll } from '../lib/dom.ts';
+import { isOffline, onAll, onShown } from '../lib/dom.ts';
 import { ux } from '../lib/analytics.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { duration, time } from '../lib/format.ts';
@@ -66,13 +86,20 @@ const rows = (items: readonly string[]): string =>
 
 const nothing = (title: string, body: string): string => emptyState({ compact: true, level: 3, title, body });
 
+// A card saying that nothing is wrong: `said` in words, for when it no longer stands as current (#587).
+interface Clear {
+  html: string;
+  said: string;
+}
+const clear = (title: string, body: string): Clear => ({ html: nothing(title, body), said: title });
+
 const warningRow = (w: WarningInfo, now: number): string =>
   `<a href="#/warnings?show=all&amp;warning=${encodeURIComponent(w.id)}">${esc(w.signal_tag)}</a><span class="small soft">${esc(
     w.ended_at === null ? t('home.stillOut') : t('home.backInRange'),
   )} · ${esc(when(w.started_at, now))}</span>`;
 
 // Each card's body from its data; null while it loads.
-function cardBody(ctx: Context, id: CardId, now: number): string | null {
+function cardBody(ctx: Context, id: CardId, now: number): string | Clear | null {
   const me = ctx.ontology.userId;
   switch (id) {
     case 'my-warnings': {
@@ -80,7 +107,7 @@ function cardBody(ctx: Context, id: CardId, now: number): string | null {
       if (!all) return null;
       const mine = myWarnings(all, me);
       const full = all.length === WARNINGS_PAGE;
-      if (!mine.length) return nothing(t('home.mine.none'), t('home.mine.noneBody'));
+      if (!mine.length) return clear(t('home.mine.none'), t('home.mine.noneBody'));
       return `${figure(mine.length, t('home.mine.figure', { count: mine.length }), 'bad', full)}
         ${rows(mine.map((w) => warningRow(w, now)))}${more(mine.length, '#/warnings?who=me', t('home.onWarnings'), full)}`;
     }
@@ -89,7 +116,7 @@ function cardBody(ctx: Context, id: CardId, now: number): string | null {
       if (!all) return null;
       const waiting = untakenWarnings(all);
       const full = all.length === WARNINGS_PAGE;
-      if (!waiting.length) return nothing(t('home.untaken.none'), t('home.untaken.noneBody'));
+      if (!waiting.length) return clear(t('home.untaken.none'), t('home.untaken.noneBody'));
       return `${figure(waiting.length, t('home.untaken.figure', { count: waiting.length }), 'bad', full)}
         ${rows(waiting.map((w) => warningRow(w, now)))}${more(waiting.length, '#/warnings?show=raised&who=none', t('home.onWarnings'), full)}`;
     }
@@ -104,7 +131,7 @@ function cardBody(ctx: Context, id: CardId, now: number): string | null {
           all.map((w) => placeWarning(ctx.graph, w, links, '')),
         ),
       );
-      if (!out.length) return nothing(t('home.out.none'), t('home.out.noneBody'));
+      if (!out.length) return clear(t('home.out.none'), t('home.out.noneBody'));
       return `${figure(out.length, t('home.out.figure', { count: out.length }), 'bad')}
         ${rows(
           out.map(
@@ -127,10 +154,13 @@ function cardBody(ctx: Context, id: CardId, now: number): string | null {
       // A full page that doesn't reach back to the shift's start: there may be more.
       const atLeast = all.length === WARNINGS_PAGE && all.every((w) => Date.parse(w.started_at) >= start.getTime());
       const since = time(start);
-      if (!s.raised.length) return nothing(t('home.shift.none', { since }), t('home.shift.noneBody'));
-      return `${figure(s.waiting.length, t('home.shift.figure', { raised: `${fmt(s.raised.length)}${atLeast ? '+' : ''}`, since }), s.waiting.length ? 'bad' : 'good', atLeast)}
-        <p class="small soft">${esc(t('home.shift.acknowledged', { n: fmt(s.acknowledged) }))}</p>
-        ${s.waiting.length ? rows(s.waiting.map((w) => warningRow(w, now))) : ''}${more(s.waiting.length, '#/warnings?show=raised', t('home.onWarnings'), atLeast)}`;
+      if (!s.raised.length) return clear(t('home.shift.none', { since }), t('home.shift.noneBody'));
+      const counted = t('home.shift.figure', { raised: `${fmt(s.raised.length)}${atLeast ? '+' : ''}`, since });
+      const taken = `<p class="small soft">${esc(t('home.shift.acknowledged', { n: fmt(s.acknowledged) }))}</p>`;
+      if (!s.waiting.length)
+        return { html: `${figure(0, counted, 'good', atLeast)}${taken}`, said: `${fmt(0)} ${counted}` };
+      return `${figure(s.waiting.length, counted, 'bad', atLeast)}${taken}
+        ${rows(s.waiting.map((w) => warningRow(w, now)))}${more(s.waiting.length, '#/warnings?show=raised', t('home.onWarnings'), atLeast)}`;
     }
     case 'reviews': {
       const all = slot(ctx, 'reviews').value;
@@ -138,7 +168,7 @@ function cardBody(ctx: Context, id: CardId, now: number): string | null {
       const mine = reviewsForMe(all.list, me);
       // The menu's count is exact; the list is the newest open requests.
       const n = Math.max(all.waiting ?? 0, mine.length);
-      if (!n) return nothing(t('home.reviews.none'), t('home.reviews.noneBody'));
+      if (!n) return clear(t('home.reviews.none'), t('home.reviews.noneBody'));
       return `${figure(n, t('home.reviews.figure', { count: n }), 'warn')}
         ${rows(
           mine.map(
@@ -150,7 +180,7 @@ function cardBody(ctx: Context, id: CardId, now: number): string | null {
     case 'insights': {
       const all = slot(ctx, 'insights').value;
       if (!all) return null;
-      if (!all.length) return nothing(t('home.insights.none'), t('home.insights.noneBody'));
+      if (!all.length) return clear(t('home.insights.none'), t('home.insights.noneBody'));
       return rows(
         recentInsights(all).map(
           (i) =>
@@ -166,9 +196,12 @@ function cardBody(ctx: Context, id: CardId, now: number): string | null {
         all.length === SIGNALS_PAGE
           ? t('home.fresh.ofFirst', { n: fmt(SIGNALS_PAGE) })
           : t('home.fresh.of', { n: fmt(all.length), count: all.length });
-      if (!all.length) return nothing(t('home.fresh.none'), t('home.fresh.noneBody'));
+      if (!all.length) return clear(t('home.fresh.none'), t('home.fresh.noneBody'));
       if (!stale.length)
-        return `${figure(0, t('home.fresh.stale', { counted }), 'good')}<p class="small soft">${esc(t('home.fresh.allFresh'))}</p>`;
+        return {
+          html: `${figure(0, t('home.fresh.stale', { counted }), 'good')}<p class="small soft">${esc(t('home.fresh.allFresh'))}</p>`,
+          said: `${fmt(0)} ${t('home.fresh.stale', { counted })}`,
+        };
       // What stale means here, and each signal's own limit (review H-13).
       const rule = t('home.fresh.rule', { limit: duration(STALE_MS), periods: STALE_PERIODS });
       return `${figure(stale.length, t('home.fresh.stale', { counted }), 'warn')}
@@ -189,9 +222,12 @@ function cardBody(ctx: Context, id: CardId, now: number): string | null {
     case 'agents': {
       const all = slot(ctx, 'agents').value;
       if (!all) return null;
-      if (!all.length) return nothing(t('home.agents.none'), t('home.agents.noneBody'));
+      if (!all.length) return clear(t('home.agents.none'), t('home.agents.noneBody'));
       const problems = agentProblems(all);
-      if (!problems.length) return `${figure(all.length, t('home.agents.online', { count: all.length }), 'good')}`;
+      if (!problems.length) {
+        const online = t('home.agents.online', { count: all.length });
+        return { html: figure(all.length, online, 'good'), said: `${fmt(all.length)} ${online}` };
+      }
       return `${figure(problems.length, t('home.agents.notOnline', { count: all.length }), 'bad')}
         ${rows(
           problems.map(
@@ -204,7 +240,7 @@ function cardBody(ctx: Context, id: CardId, now: number): string | null {
       const all = slot(ctx, 'quality').value;
       if (!all) return null;
       const problems = qualityProblems(all);
-      if (!problems.length) return nothing(t('home.quality.none'), t('home.quality.noneBody'));
+      if (!problems.length) return clear(t('home.quality.none'), t('home.quality.noneBody'));
       return `${figure(problems.length, t('home.quality.figure', { count: problems.length }), 'warn')}
         ${rows(
           problems.map(
@@ -230,11 +266,30 @@ const CARD_LINKS: Record<CardId, [string, MessageKey]> = {
 
 function cardHtml(ctx: Context, id: CardId, at: number, count: number, editing: boolean, now: number): string {
   const def = cardOf(id)!;
-  const failed = def.needs.some((n) => slot(ctx, n).failed);
-  const body = failed
-    ? loadFailed(def.title, 3)
-    : // As many rows as a card shows (U2.04): a full card arrives without moving the row below it.
-      (cardBody(ctx, id, now) ?? skeleton.list(MAX_ROWS, t('home.loadingCard', { card: def.title.toLowerCase() })));
+  const failed = def.needs.map((n) => slot(ctx, n)).filter((s) => s.failed);
+  const made = cardBody(ctx, id, now);
+  let body: string;
+  if (failed.length && made === null) body = loadFailed(def.title, 3);
+  else if (made === null)
+    // As many rows as a card shows (U2.04): a full card arrives without moving the row below it.
+    body = skeleton.list(MAX_ROWS, t('home.loadingCard', { card: def.title.toLowerCase() }));
+  else if (!failed.length) body = typeof made === 'string' ? made : made.html;
+  else {
+    // The last read failed: what is wrong stays, as of when it was read; that nothing is, is only
+    // what was last known (#587).
+    const at = knownAt(Math.min(...failed.map((s) => s.at)));
+    const offline = isOffline() ? 'yes' : 'no';
+    body =
+      typeof made === 'string'
+        ? `${made}<p class="small soft row gap-2 wrap">${esc(t('ui.asOf', { at, offline }))} ${button(t('ui.tryAgain'), { size: 'sm', attrs: { 'data-reconnect': true } })}</p>`
+        : errorState({
+            title: t('ui.couldNotBeLoaded', { what: def.title }),
+            body: t('home.lastKnown', { at, said: made.said, offline }),
+            retry: 'reconnect',
+            compact: true,
+            level: 3,
+          });
+  }
   const [href, page] = CARD_LINKS[id];
   const controls = editing
     ? `<div class="home-card-edit row gap-1 wrap">
@@ -256,8 +311,8 @@ function roleHome(ctx: Context): string {
   const headOf = (lead: string, actionsHtml = button(t('home.customise'), { disabled: true })): string =>
     pageHead({ title: t('home.title'), leadHtml: `<span class="home-lead">${esc(lead)}</span>`, actionsHtml });
   const lead = t('home.leadShort');
-  if (ctx.ontology.status === 'loading' || !site) return `${headOf(lead)}${skeleton.card(t('home.loadingApi'))}`;
-  if (ctx.ontology.status !== 'ready')
+  if (ctx.ontology.status === 'loading') return `${headOf(lead)}${skeleton.card(t('home.loadingApi'))}`;
+  if (ctx.ontology.status !== 'ready' || !site)
     return `${headOf(lead, '')}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
   const role = homeRole(ctx.workRole, ctx.ontology.role);
   const { cards: kept, loaded } = homeLayout(ctx);
@@ -460,6 +515,7 @@ const view: View = {
     const role = homeRole(ctx.workRole, ctx.ontology.role);
     const cards = (): CardId[] => homeLayout(ctx).cards ?? [...ROLE_CARDS[role]];
     ensureLayout(ctx);
+    onShown(() => refreshHome(ctx));
     if (homeLayout(ctx).loaded) ensureNeeds(ctx, needsOf(cards()));
     const ui = uiState(ctx);
     // Shown at once (the page is drawn again before this returns), then kept by the API.

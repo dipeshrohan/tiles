@@ -2,11 +2,11 @@ import { MODELS, evaluate, sweep, sensitivity, makeRun, runDiff, auditRecord, ge
 import type { RunChange } from '../lib/design.ts';
 import { API_MODEL, asRun, changesOf, headOf, sweepGrid, sweepKey } from '../lib/design-runs.ts';
 import { heatmap, hbars } from '../lib/svg.ts';
-import { esc, field, fmt, need, onAll, onSubmit, onNavigate, routeOf, timeAgo, bound } from '../lib/dom.ts';
+import { onRetry, esc, field, fmt, need, onAll, onSubmit, onNavigate, routeOf, timeAgo, bound } from '../lib/dom.ts';
 import type { ApiSweep, DesignProject, DesignRun } from '../lib/api.ts';
 import type { DesignModel, ParamSpec, Params, Run } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
-import { button, emptyState, pageHead, skeleton } from '../lib/ui.ts';
+import { button, apiUnreachable, loadFailed, emptyState, pageHead, skeleton } from '../lib/ui.ts';
 import { percent, signedNumber } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 
@@ -165,6 +165,10 @@ function projectOf(ctx: Context, site: string): DesignProject | null {
 
 const runsKey = (site: string, project: string, model: string) => `${site}|${project}|${model}`;
 
+onRetry(() => {
+  if (projects?.failed) projects.due = true; // what is known stays
+});
+
 async function fetchProjects(ctx: Context, site: string): Promise<void> {
   if (projectsFetching?.site === site) return; // one at a time
   const mine = (projectsFetching = { site });
@@ -200,7 +204,9 @@ async function fetchRuns(ctx: Context, site: string, project: string, model: str
 // engineer will have it, not yet usable: nothing moves when the site arrives (U2.04).
 function projectBar(ctx: Context, site: string | null): string {
   const known = site && projects?.site === site ? projects : null;
-  const items = known && (known.items.length || known.failed || projectsRead(known.site)) ? known.items : null;
+  if (known?.failed && !known.items.length)
+    return `<div class="card mb-4" data-projects>${loadFailed(t('design.project.loadName'), 2)}</div>`;
+  const items = known && (known.items.length || projectsRead(known.site)) ? known.items : null;
   const shown = site ? projectOf(ctx, site) : null;
   const failed = Boolean(known?.failed);
   const waiting = site === null;
@@ -217,11 +223,9 @@ function projectBar(ctx: Context, site: string | null): string {
                 `<option value="${esc(p.id)}" ${p.id === shown?.id ? 'selected' : ''}>${esc(t('design.project.option', { name: p.name, count: p.runs }))}</option>`,
             )
             .join('')}</select></label>`
-        : failed
-          ? ''
-          : `<span class="small soft">${esc(t('design.project.none', { canWrite: canWrite ? 'yes' : 'no' }))}</span>`;
+        : `<span class="small soft">${esc(t('design.project.none', { canWrite: canWrite ? 'yes' : 'no' }))}</span>`;
   const again = failed
-    ? `<span class="row gap-2" role="alert"><span class="small">${esc(t('design.project.failed'))}</span>${button(t('ui.tryAgain'), { size: 'sm', attrs: { 'data-projects-retry': true } })}</span>`
+    ? `<span class="row gap-2" role="alert"><span class="small">${esc(t('design.project.failed'))}</span>${button(t('ui.tryAgain'), { size: 'sm', attrs: { 'data-reconnect': true } })}</span>`
     : '';
   // A viewer gets the form's place, unseen: the bar is the same height whoever opens it (U2.04).
   const create = `<form${canWrite ? ' id="new-project" class="row gap-2"' : ' class="row gap-2 keep-place" aria-hidden="true" inert'}><input type="text" name="name" maxlength="200" placeholder="${esc(t('design.project.newName'))}" aria-label="${esc(t('design.project.newName'))}" required${off} /><button class="btn sm" type="submit"${off}>${esc(t('design.project.create'))}</button></form>`;
@@ -318,7 +322,13 @@ const view: View = {
           )
           .join('')}</div>`,
       })}
-      ${site || (apiWaiting(ctx) && ctx.ontology.status === 'loading') ? projectBar(ctx, site) : apiWaiting(ctx) ? `<div class="card mb-4" data-projects><span class="small soft">${esc(t(ctx.ontology.status === 'error' ? 'design.api.unreachable' : 'design.api.connecting'))}</span>${ctx.ontology.status === 'error' ? ` <button class="btn sm" type="button" data-reconnect>${esc(t('design.api.tryAgain'))}</button>` : ''}</div>` : ''}
+      ${
+        ctx.ontology.status === 'error'
+          ? `<div class="stack gap-2 mb-4" data-projects>${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}<p class="small soft">${esc(t('design.api.unreachable'))}</p></div>`
+          : ctx.api
+            ? projectBar(ctx, site)
+            : ''
+      }
 
       <div class="grid g3 mb-4">
         <div class="card">
@@ -487,10 +497,6 @@ const view: View = {
       },
       { signal: bound() },
     );
-    onAll(root, '[data-projects-retry]', 'click', () => {
-      if (projects) projects.due = true;
-      ctx.rerender();
-    });
     onSubmit(root, '#new-project', async (form) => {
       const name = field(form, 'name').trim();
       if (!site || !ctx.api || !name) return;

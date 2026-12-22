@@ -77,6 +77,9 @@ Plant data leaves Tiles only where something is turned on, each to the place nam
 UX analytics, when an organisation turns them on, and in-app feedback stay in the deployment's own
 database: they go nowhere else.
 
+Document search by meaning runs a small open-source model inside the API. The model is in the image,
+and the texts and the vectors made from them stay in the site's database, under the same row security.
+
 Nothing goes anywhere else.
 
 ## Hosting choices
@@ -101,6 +104,7 @@ Nothing goes anywhere else.
 | How are secrets handled? | Sealed in the database with a data key outside it, or mounted from a secret store; rotation documented | [Secrets runbook](../runbooks/secrets-and-encryption.md) |
 | How are vulnerabilities found? | Dependency and image scanning in CI, with SBOMs of the source and the images, which releases will carry from 1.1.0, the next one; a penetration test before v1.0 (T6.07) | [Readiness plan](compliance-readiness.md) |
 | Is the AI grounded? | Its answers must cite tool results; numbers and names it can't support are withdrawn and asked again. An evaluation harness scores it against expected answers, and runs in CI once the copilot's key is set there (T4.06) | [ADR 005](../adr/005-ai-copilot.md) |
+| Does document search use an outside AI service? | No. A small model in the API's own image turns passages and searches into vectors; the image is run without any network in CI to prove it | [Admin guide](../guides/admin.md#document-search-by-meaning) |
 | Can the plant run its own code in Tiles? | Only in a sandbox with no network and no credentials, or on its own endpoint | [Model-author guide](../guides/model-author.md#11-models-from-github-run-in-the-sandbox) |
 | SOC 2 / ISO 27001? | Not certified yet; the controls are mapped with their evidence and a timeline | [Readiness plan](compliance-readiness.md) |
 

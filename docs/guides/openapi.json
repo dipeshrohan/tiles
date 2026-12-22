@@ -5279,16 +5279,26 @@
             "title": "Document",
             "type": "integer"
           },
+          "found_by": {
+            "description": "`words` when the query's words are in the passage, `meaning` when it only says something similar",
+            "enum": [
+              "words",
+              "meaning"
+            ],
+            "title": "Found By",
+            "type": "string"
+          },
           "page": {
             "title": "Page",
             "type": "integer"
           },
           "rank": {
+            "description": "Higher is better; only for ordering these matches",
             "title": "Rank",
             "type": "number"
           },
           "snippet": {
-            "description": "The words around the match; each match between \\u0002 and \\u0003",
+            "description": "Found by its words: the text around them, each between \\u0002 and \\u0003. Found by meaning alone: the whole passage",
             "title": "Snippet",
             "type": "string"
           },
@@ -5302,6 +5312,7 @@
           "title",
           "page",
           "snippet",
+          "found_by",
           "rank"
         ],
         "title": "Match",
@@ -8868,6 +8879,11 @@
             "title": "Matches",
             "type": "array"
           },
+          "meaning": {
+            "description": "Whether passages were also searched by meaning: not for a query with a \"phrase\", -word or OR, nor when the server's embedding model can't be used",
+            "title": "Meaning",
+            "type": "boolean"
+          },
           "query": {
             "title": "Query",
             "type": "string"
@@ -8875,7 +8891,8 @@
         },
         "required": [
           "query",
-          "matches"
+          "matches",
+          "meaning"
         ],
         "title": "SearchOut",
         "type": "object"
@@ -17678,7 +17695,7 @@
         ]
       },
       "post": {
-        "description": "Uploads a document: the body is the file (Content-Type `application/pdf`, `text/plain` or\n`text/markdown`, up to 20 MB). Its text is read page by page and indexed for search; 422 says\nwhy a file can't be read (encrypted, a scan without text, not UTF-8\u2026).",
+        "description": "Uploads a document: the body is the file (Content-Type `application/pdf`, `text/plain` or\n`text/markdown`, up to 20 MB). Its text is read page by page and indexed for search: by its words\nat once, by meaning shortly after, in the background. 422 says why a file can't be read\n(encrypted, a scan without text, not UTF-8\u2026).",
         "operationId": "upload_document_sites__site_id__documents_post",
         "parameters": [
           {
@@ -17757,7 +17774,7 @@
     },
     "/sites/{site_id}/documents/search": {
       "get": {
-        "description": "The passages that match best, each with its document and page to cite. The query is read as\na web search: words (stemmed: \"valves\" finds \"valve\"), \"quoted phrases\", OR, and -words to\nleave out.",
+        "description": "The passages that match best, each with its document and page to cite: those with the\nquery's words (stemmed: \"valves\" finds \"valve\") and those that say something similar in other\nwords (\"tighten bolts\" finds a torque). A query with a \"quoted phrase\", OR or a -word to leave\nout is read as a web search, by its words only.",
         "operationId": "search_documents_sites__site_id__documents_search_get",
         "parameters": [
           {

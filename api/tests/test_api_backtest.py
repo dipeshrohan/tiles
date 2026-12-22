@@ -64,8 +64,8 @@ def test_a_backtest_scores_each_setting_against_the_events(
             "SELECT action, after FROM audit_log WHERE entity_id = %s ORDER BY id", [signal]
         ).fetchall()
     assert [(a["action"], a["after"]) for a in audited if a["action"] == "backtest.run"] == [
-        ("backtest.run", {"readings": 1600, "settings": 3, "events": 3}),
-        ("backtest.run", {"readings": 1600, "settings": 1, "events": 3}),
+        ("backtest.run", {"tag": "dc1.friction", "readings": 1600, "settings": 3, "events": 3}),
+        ("backtest.run", {"tag": "dc1.friction", "readings": 1600, "settings": 1, "events": 3}),
     ]
 
 

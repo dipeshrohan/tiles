@@ -39,7 +39,7 @@ import {
   type OntologyStore,
   type RemoteStore,
 } from './lib/ontology-store.ts';
-import { announce, esc, lessMotion, need, rebind, routeOf, setBusy } from './lib/dom.ts';
+import { retryFailed, announce, esc, lessMotion, need, rebind, routeOf, setBusy } from './lib/dom.ts';
 import { morph, noteSent, replace } from './lib/morph.ts';
 import {
   cleanPrefs,
@@ -340,6 +340,7 @@ async function connectOntology(): Promise<void> {
     state.repo = repo;
     setPeople(people);
     ontologyStatus = 'ready';
+    retryFailed();
     void startUx(api, site.id);
     setTimeout(firstRun, 0); // once the person is known: their start page, and the welcome
   } catch (e) {
@@ -374,6 +375,7 @@ let changes = 0;
 let reloads = 0; // readings of it started, and the latest one shown: an earlier never replaces a later
 let reloadShown = 0;
 const ontologyCtx: OntologyContext = {
+  reconnect: () => void connectOntology(),
   get status() {
     return ontologyStatus;
   },
@@ -917,6 +919,9 @@ function render(): void {
   // Drawn again in place, what changed moves a little (U3.04): rows in and out, highlights, numbers.
   const again = view.id === shownView;
   const was = again ? before(root) : null;
+  // What may go with this drawing while it has the focus: a failure's button, or the heading that took
+  // the focus from one (a page that loads may have another heading than when it has).
+  const held = again && document.activeElement?.closest('#view :is([role="alert"], [data-reconnect], h1)');
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
   rebind();
@@ -924,6 +929,7 @@ function render(): void {
   if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
+  if (held) keepFocus();
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
   need(document, '#crumbs').innerHTML = breadcrumbs([
@@ -944,6 +950,15 @@ function render(): void {
 need(document, '#view').addEventListener('submit', (e) => {
   if (e.target instanceof HTMLFormElement && !e.target.noValidate) noteSent(e.target);
 });
+
+// "Try again" goes once pressed, and the focus with it: the page's heading takes it (#587), unless
+// the person has moved on. (A hidden button keeps the focus until the next frame.)
+function keepFocus(): void {
+  const active = document.activeElement;
+  if (active && active !== document.body && active.checkVisibility()) return;
+  const view = need(document, '#view');
+  (view.querySelector<HTMLElement>('h1[tabindex="-1"]') ?? view).focus({ preventScroll: true });
+}
 
 // Re-render after something finished in the background (a fetch, a sign-in check). The page is
 // patched in place (js/lib/morph.ts), so what is being typed, and where, stays. A focused field the
@@ -1072,13 +1087,19 @@ async function sendSaved(): Promise<void> {
     await sent.catch(() => undefined); // the client showed why
   }
 }
-window.addEventListener('offline', () => showOffline('offline'));
+window.addEventListener('offline', () => {
+  showOffline('offline');
+  if (api) renderSoon(); // what the page says of now is no longer known (#587)
+});
 // Back again: connect afresh only if the site never loaded; otherwise keep what is on screen and
 // draw the page again, which fetches its data.
 function reconnect(): void {
   if (!api) return;
   if (ontologyStatus === 'error') void connectOntology();
-  else renderSoon();
+  else {
+    retryFailed();
+    renderSoon();
+  }
 }
 window.addEventListener('online', () => {
   hideOffline('offline');
@@ -1089,6 +1110,7 @@ need(document, '#offline').addEventListener('click', (e) => {
   hideOffline('unreachable');
   if (navigator.onLine) reconnect();
   else showOffline('offline');
+  if (navigator.onLine) keepFocus(); // the banner has gone, with its button
 });
 if (!navigator.onLine) showOffline('offline');
 

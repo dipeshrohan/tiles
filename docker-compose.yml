@@ -87,6 +87,9 @@ services:
   api:
     build: ./api
     image: tiles-api:dev
+    # Beside the API, once at its start (no cron here): documents that an earlier version or an
+    # interrupted upload left without vectors (T4.08).
+    command: ['sh', '-c', 'tiles-embed-documents & exec tiles-api']
     environment:
       TILES_ENV: development
       # Requests without a token act as the demo user, beside Keycloak's sign-in: for trying Tiles

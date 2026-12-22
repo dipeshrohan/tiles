@@ -1,4 +1,4 @@
-import { esc, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
+import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
 import { forestPlot } from '../lib/datasets.ts';
 import type { Insight, InsightStatus, InsightSummary } from '../lib/api.ts';
 import {
@@ -20,7 +20,7 @@ import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { listKeys, rowClicks, split } from '../lib/split.ts';
 import { confirmDialog } from '../lib/overlay.ts';
-import { emptyState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
+import { loadFailed, emptyState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
 
@@ -34,7 +34,7 @@ interface Ui {
 
 const uiState = (ctx: Context) => ctx.ui<Ui>('insights', { status: 'proposed' });
 
-let listing: { key: string; items: InsightSummary[] | null; total: number } | null = null;
+let listing: { key: string; items: InsightSummary[] | null; total: number; failed?: boolean } | null = null;
 let detail: { key: string; insight: Insight | null } | null = null; // null insight: not found
 let busy = false;
 let editing: { key: string; text: DraftText } | null = null; // the edit form, kept across re-renders
@@ -55,6 +55,11 @@ onNavigate((hash) => {
   }
 });
 
+onRetry(() => {
+  if (listing?.failed) listing = null;
+  if (!detail?.insight) detail = null;
+});
+
 async function loadList(ctx: Context): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
@@ -65,7 +70,7 @@ async function loadList(ctx: Context): Promise<void> {
     const got = await ctx.api.insights.list(site, { status });
     if (listing?.key === key) listing = { key, items: got.insights, total: got.total };
   } catch {
-    if (listing?.key === key) listing = { key, items: [], total: 0 };
+    if (listing?.key === key) listing = { key, items: [], total: 0, failed: true }; // the client showed why
   }
   ctx.rerender();
 }
@@ -146,15 +151,17 @@ function listCard(ctx: Context, ui: Ui): string {
     .join('');
   const items = listing?.key === listKey(ctx) ? listing.items : null;
   const n = selected();
-  const empty = emptyState({
-    illustration: ui.status === 'proposed' ? 'done' : 'inbox',
-    compact: true,
-    title: t(ui.status === 'proposed' ? 'insights.empty.proposed' : 'insights.empty.other'),
-    bodyHtml: tHtml('insights.empty.body', {
-      correlate: `<a href="#/correlate">${esc(t('insights.empty.correlate'))}</a>`,
-      explorer: `<a href="#/explorer">${esc(t('insights.empty.explorer'))}</a>`,
-    }),
-  });
+  const empty = listing?.failed
+    ? loadFailed(t('insights.title'), 2)
+    : emptyState({
+        illustration: ui.status === 'proposed' ? 'done' : 'inbox',
+        compact: true,
+        title: t(ui.status === 'proposed' ? 'insights.empty.proposed' : 'insights.empty.other'),
+        bodyHtml: tHtml('insights.empty.body', {
+          correlate: `<a href="#/correlate">${esc(t('insights.empty.correlate'))}</a>`,
+          explorer: `<a href="#/explorer">${esc(t('insights.empty.explorer'))}</a>`,
+        }),
+      });
   const rows = items === null ? skeleton.list() : items.length ? dataTable(listTable(ctx, n, items)) : empty;
   const more =
     items && listing && listing.total > items.length

@@ -22,6 +22,9 @@ import { confirmDialog } from '../lib/overlay.ts';
 import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { dateTime } from '../lib/format.ts';
+import { auditDetail, auditText, describeAudit } from '../lib/audit.ts';
+import { morph } from '../lib/morph.ts';
+import { rowClicks } from '../lib/split.ts';
 
 const AUDIT_ROWS = 200; // the latest changes, in pages of 25
 
@@ -56,66 +59,32 @@ function accountCard(ctx: Context): string {
   return `<div class="card stack gap-3" id="account"><h2>${esc(t('settings.account.title'))}</h2>${body}</div>`;
 }
 
-// One line per change: what it did, in words.
-export function describeAudit(e: AuditEntry): string {
-  const ops = (v: unknown) => ((v as { ops?: unknown[] } | null)?.ops ?? []).length;
-  const role = (v: unknown) => (v as { role?: string } | null)?.role ?? '?';
-  switch (e.action) {
-    case 'ontology.stage':
-      return t('settings.audit.staged', { count: ops(e.after) });
-    case 'ontology.discard':
-      return t('settings.audit.discarded', { count: ops(e.before) });
-    case 'ontology.commit':
-      return t('settings.audit.committed', { message: (e.after as { message?: string } | null)?.message ?? '' });
-    case 'ontology.revert':
-      return t('settings.audit.reverted', { commit: (e.before as { reverted?: string } | null)?.reverted ?? '' });
-    case 'member.role':
-      return t('settings.audit.role', { from: role(e.before), to: role(e.after) });
-    case 'agent.register':
-      return t('settings.audit.agentRegistered', { name: (e.after as { name?: string } | null)?.name ?? '' });
-    case 'agent.revoke':
-      return t('settings.audit.agentRevoked', { name: (e.before as { name?: string } | null)?.name ?? '' });
-    case 'signal.update': {
-      const fields = Object.keys((e.after as Record<string, unknown> | null) ?? {}).filter((k) => k !== 'tag');
-      const names: Record<string, MessageKey> = {
-        node_id: 'settings.audit.field.nodeId',
-        sample_rate_hz: 'settings.audit.field.sampleRate',
-        range_min: 'settings.audit.field.rangeMin',
-        range_max: 'settings.audit.field.rangeMax',
-        stuck_after_s: 'settings.audit.field.stuckAfter',
-        sensor: 'settings.audit.field.sensor',
-      };
-      const named = (f: string): string => {
-        const key = names[f];
-        return key ? t(key) : f;
-      };
-      return t('settings.audit.signal', {
-        fields: fields.map(named).join(', '),
-        tag: (e.after as { tag?: string } | null)?.tag ?? '',
-      });
-    }
-    case 'signal.quality_check': {
-      const a = e.after as { checked?: number; good?: number; warn?: number; bad?: number } | null;
-      return t('settings.audit.quality', {
-        count: a?.checked ?? 0,
-        good: a?.good ?? 0,
-        warn: a?.warn ?? 0,
-        bad: a?.bad ?? 0,
-      });
-    }
-    case 'import.start':
-      return t('settings.audit.importStarted', { name: (e.after as { name?: string } | null)?.name ?? '' });
-    case 'import.units':
-      return t('settings.audit.importUnits', {
-        count: Object.keys((e.after as { units?: object } | null)?.units ?? {}).length,
-      });
-    case 'import.finish': {
-      const a = e.after as { received?: number; stored?: number } | null;
-      return t('settings.audit.importFinished', { stored: a?.stored ?? 0, received: a?.received ?? 0 });
-    }
-    default:
-      return `${e.action} ${e.entity_type} ${e.entity_id}`;
-  }
+const AUDIT_FIELDS = 100; // changes drawn for one entry; an import can stage 2,000
+const auditOpen = new Set<string>(); // entries whose changes are shown
+
+const auditSide = (label: MessageKey, value: string | undefined): string =>
+  value === undefined ? '' : `<dd class="m-0"><span class="soft">${esc(t(label))}</span> ${esc(value)}</dd>`;
+
+// What an entry changed (T1.18): each field before and after, then what it was about.
+export function auditRow(e: AuditEntry): string {
+  const { changes, same } = auditDetail(e);
+  const shown = changes.slice(0, AUDIT_FIELDS);
+  const list = shown.length
+    ? `<dl class="stack gap-2 m-0">${shown
+        .map(
+          (c) =>
+            `<div class="grid g3 gap-1"><dt><b>${esc(c.field)}</b></dt>${auditSide('settings.audit.before', c.before)}${auditSide('settings.audit.after', c.after)}</div>`,
+        )
+        .join('')}</dl>`
+    : `<p class="m-0">${esc(t('settings.audit.noFields'))}</p>`;
+  const more = changes.length - shown.length;
+  const about = same.map((c) => `${c.field}: ${c.after ?? ''}`).join(', ');
+  return `<tr data-key="changes-${e.id}"><td colspan="100"><div class="audit-detail stack gap-2 small break-anywhere">${list}${
+    more ? `<p class="m-0">${esc(t('settings.audit.more', { count: more }))}</p>` : ''
+  }${about ? `<p class="soft m-0">${esc(t('settings.audit.same', { fields: about }))}</p>` : ''}<p class="soft m-0">${tHtml(
+    'settings.audit.record',
+    { action: `<code>${esc(e.action)}</code>`, id: `<code>${esc(e.entity_id)}</code>` },
+  )}${e.request_id ? ` · ${esc(t('settings.audit.col.request'))} <code>${esc(e.request_id)}</code>` : ''}</p></div></td></tr>`;
 }
 
 function auditCard(): string {
@@ -130,8 +99,10 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
   const box = root.querySelector('[data-audit-rows]');
   const site = ctx.ontology.site;
   if (!box || !site || !ctx.api) return;
+  const drawn = bound();
   try {
     const entries = await ctx.api.audit(site.id, { limit: AUDIT_ROWS });
+    if (drawn.aborted) return; // drawn again meanwhile: that drawing fills the box, and listens on it once
     // A table of the latest changes (U5.02): sorted, in pages, exported as CSV.
     const o: TableOptions<AuditEntry> = {
       id: 'audit',
@@ -143,18 +114,26 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
           value: (e) => e.at,
           cell: (e) => esc(dateTime(e.at)),
         },
-        { key: 'who', label: t('settings.audit.col.who'), value: (e) => e.actor_name, cell: (e) => esc(e.actor_name) },
         {
           key: 'what',
           label: t('settings.audit.col.what'),
           value: (e) => describeAudit(e),
-          cell: (e) => esc(describeAudit(e)),
+          fixed: true, // it opens the entry
+          cell: (e) =>
+            `<button class="row-open" type="button" data-audit-entry="${e.id}" aria-expanded="${auditOpen.has(String(e.id))}">${esc(describeAudit(e))}</button>`,
+        },
+        { key: 'who', label: t('settings.audit.col.who'), value: (e) => e.actor_name, cell: (e) => esc(e.actor_name) },
+        {
+          key: 'changes',
+          label: t('settings.audit.col.changes'),
+          csvOnly: true,
+          cell: (e) => esc(auditText(e)),
         },
         {
-          key: 'request',
+          key: 'request', // shown in the opened entry, so that the table fits a phone
+          csvOnly: true,
           label: t('settings.audit.col.request'),
-          value: (e) => e.request_id ?? '',
-          cell: (e) => `<code>${esc(e.request_id ?? '—')}</code>`,
+          cell: (e) => esc(e.request_id ?? ''),
         },
       ],
       rows: entries,
@@ -166,12 +145,26 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
         body: t('settings.audit.emptyBody'),
       }),
       status: `<p class="small soft m-0">${esc(t('settings.audit.status', { count: entries.length, shown: fmt(entries.length) }))}</p>`,
+      after: (e) => (auditOpen.has(String(e.id)) ? auditRow(e) : ''),
       pageSize: 25,
       csv: 'audit-log.csv',
     };
     box.innerHTML = dataTable(o);
     bindTable(box, o);
+    // On the box: the table draws its rows again as it is sorted and paged.
+    rowClicks(box, '[data-table]', 'tr[data-key^="row-"]');
+    box.addEventListener(
+      'click',
+      (ev) => {
+        const id = (ev.target as Element).closest<HTMLElement>('[data-audit-entry]')?.dataset.auditEntry;
+        if (!id) return;
+        if (!auditOpen.delete(id)) auditOpen.add(id);
+        morph(box, dataTable(o));
+      },
+      { signal: bound() },
+    );
   } catch {
+    if (drawn.aborted) return;
     box.innerHTML = loadFailed(t('settings.audit.failed'));
   }
 }
@@ -276,9 +269,13 @@ async function bindCopilotPolicy(root: HTMLElement, ctx: Context): Promise<void>
     box.disabled = false;
     note.textContent = `${t(s.enabled ? 'settings.policy.on' : 'settings.policy.off')}${s.configured ? '' : ` ${t('settings.policy.notSetUp')}`}`;
   };
+  const drawn = bound();
   try {
-    show(await api.copilot.status(site.id));
+    const s = await api.copilot.status(site.id);
+    if (drawn.aborted) return; // drawn again meanwhile: that drawing listens on the box
+    show(s);
   } catch {
+    if (drawn.aborted) return;
     note.textContent = t('settings.policy.failed');
     return;
   }

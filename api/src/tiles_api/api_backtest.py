@@ -181,8 +181,9 @@ def run(ctx: Editor, body: BacktestIn) -> dict[str, Any]:
         raise Problem(status.HTTP_422_UNPROCESSABLE_CONTENT, "backtest.invalid", str(e), reason=str(e)) from e
     finally:
         RUNNING.release()
-    after = {"readings": out["readings"], "settings": len(out["settings"]), "events": len(body.events)}
-    ctx.audit("backtest.run", "signal", str(body.signal_id), after=after)
+    tag = {"tag": out["signal_tag"]}
+    after = tag | {"readings": out["readings"], "settings": len(out["settings"]), "events": len(body.events)}
+    ctx.audit("backtest.run", "signal", str(body.signal_id), before=tag, after=after)
     return out
 
 
