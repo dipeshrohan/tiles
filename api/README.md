@@ -182,6 +182,7 @@ Every write is recorded in `audit_log` in the same transaction as the change, so
 | `agent.register` | the edge agent | | `{"name": …}` (never the token) |
 | `agent.revoke` | the edge agent | `{"name": …}` | |
 | `import.start`, `import.finish` | the import | `import.finish`: its name | its name; when finished, the counts |
+| `agent.units` | the edge agent, which is also the actor (its name; no user) | | its name and, by tag, the units filled in |
 | `import.units` | the import | | its name and, by tag, the units filled in |
 | `signal.update` | the signal | its tag and the fields' old values | its tag and the fields' new values |
 | `signal.quality_check` | the site | | `{"hours": …, "checked": …}` and how many got each badge |

@@ -400,7 +400,7 @@ The file is read in your browser. Readings Tiles already has (same signal and ti
 4. Set the **Time zone** for times that don't include one. It starts as your browser's zone.
 5. Tick **Decimal comma (21,5)** if your numbers use commas. Tick **Keep text cells as text readings** to keep non-numeric values.
 6. Read the summary: how many readings, for which signals, over what time range, and any rows skipped (with example lines).
-7. Click **Import**. A progress bar shows readings sent and how many were new. Click **Stop** to stop early; what was sent is kept.
+7. Click **Import**. A progress bar shows readings sent and how many were new. Click **Stop** to stop early; what was sent is kept. The file's units go after its readings, so after **Stop** the ones not sent yet stay out, and the result says so. Import the file again to send them.
 
 Tiles stores a unit as the file writes it, and only for a signal that has none. It never changes a unit a person set, nor fills in one a person cleared. Where the file states no unit, someone has to fill it in: here before importing, or later on the Signals page.
 
