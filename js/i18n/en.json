@@ -3380,5 +3380,10 @@
   "whatsNew.helpNews": "Help for this page, and what’s new in {version}",
   "whatsNew.title": "Version {version}",
   "whatsNew.titleDated": "Version {version}, {date}",
-  "whatsNew.unreleased": "Not yet released: this is what the next version will bring."
+  "whatsNew.unreleased": "Not yet released: this is what the next version will bring.",
+  "pages.failed": "This page couldn’t be loaded",
+  "pages.failedBody": "Check your connection and try again.",
+  "pages.outdated": "Tiles has been updated",
+  "pages.outdatedBody": "This tab still has the version from before. Reload it to open this page.",
+  "pages.reload": "Reload"
 }

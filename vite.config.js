@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { helpPlugin } from './scripts/help.js';
 import { messagesPlugin } from './scripts/messages.js';
+import { pagesPlugin } from './scripts/pages.js';
 
 const outDir = process.env.TILES_OUT_DIR ?? 'js';
 
@@ -13,7 +14,7 @@ export function htmlSpacePlugin() {
     name: 'tiles-html-space',
     apply: 'build',
     transform(code, id) {
-      if (!/[\\/]js[\\/].*\.ts$/.test(id) || /styleguide\.ts$/.test(id)) return null;
+      if (!/[\\/]js[\\/].*\.ts$/.test(id) || /styleguide(-page)?\.ts$/.test(id)) return null;
       return { code: code.replace(/>\n[ \t]+</g, '> <'), map: null };
     },
   };
@@ -25,8 +26,8 @@ export function htmlSpacePlugin() {
 // scripts.
 export default defineConfig({
   // The user guide, as each page's help (U4.04): js/help-data.js, beside the bundle; and the message
-  // catalogues (U6.01): js/messages-<code>.js.
-  plugins: [helpPlugin(outDir), messagesPlugin(outDir), htmlSpacePlugin()],
+  // catalogues (U6.01): js/messages-<code>.js; and the pages with a file of their own: js/page-<id>.js.
+  plugins: [helpPlugin(outDir), messagesPlugin(outDir), pagesPlugin(outDir, [htmlSpacePlugin()]), htmlSpacePlugin()],
   build: {
     outDir,
     emptyOutDir: false,
