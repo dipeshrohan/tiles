@@ -315,6 +315,122 @@ for (const there of [true, false])
     assert.deepEqual(tab.errors, []);
   });
 
+// The question back in the box, as typed, and never sent, whatever is answered from then on.
+async function notAsked(tab, text) {
+  const { page, fake } = tab;
+  await page.waitForFunction(
+    (x) => document.querySelector('#composer [name=q]:enabled:not([readonly])')?.value === x,
+    text,
+  );
+  await idle(page, askButton);
+  return async () => {
+    await page.waitForSelector('[data-new-conversation]');
+    await page.waitForLoadState('networkidle');
+    await redraw(page);
+    await page.waitForLoadState('networkidle');
+    assert.equal(await page.inputValue(question), text);
+    assert.deepEqual(fake.copilotQuestions, []);
+    assert.equal(tab.sent('POST', /\/copilot\/conversations/), tab.made);
+    assert.deepEqual(tab.errors, []);
+  };
+}
+
+// A second site, served by the fake as its first: only its list and its requests tell them apart.
+async function secondSite(tab) {
+  const { page } = tab;
+  const apiUrl = new URL(page.url()).searchParams.get('api');
+  const made = await fetch(`${apiUrl}/sites`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-tiles-user': 'demo@example.com' },
+    body: JSON.stringify({ name: 'Plant Two', slug: 'plant-two', timezone: 'Europe/Berlin' }),
+  });
+  const { id } = await made.json();
+  await page.route(`${apiUrl}/sites/${id}/**`, (r) => r.continue({ url: r.request().url().replace(id, SITE) }));
+  return async () => {
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type('Switch to Plant Two');
+    // The site itself, not the offer to ask the copilot these words.
+    await page
+      .getByRole('option')
+      .filter({ hasText: /^\s*Switch to Plant Two/ })
+      .click();
+    await page.waitForFunction((x) => localStorage.getItem('tiles:datasource')?.includes(x), id);
+  };
+}
+
+for (const asked of ['before the first has opened', 'while its copilot’s status is read'])
+  test(`Copilot: a question asked ${asked} is not sent to a site switched to meanwhile (#617)`, async (t) => {
+    const tab = await open(t, 'chat', { copilot: true });
+    const { page, fake } = tab;
+    tab.made = 0;
+    const toPlantTwo = await secondSite(tab);
+    const status = fake.holdNext('GET', /\/copilot$/);
+    const ask = async () => {
+      await page.fill(question, ' How hot is Plant 1? ');
+      await page.press(question, 'Enter');
+      await busy(page, askButton);
+    };
+    if (asked.startsWith('before')) await ask();
+    await tab.release();
+    await status.arrived;
+    if (!asked.startsWith('before')) await ask();
+    await busy(page, askButton);
+    await toPlantTwo();
+    const stays = await notAsked(tab, ' How hot is Plant 1? ');
+    status.release();
+    await stays();
+  });
+
+test('Copilot: a question asked before any site has answered goes to the one that opens (#617)', async (t) => {
+  // Plant Two, as this browser had it open last.
+  const tab = await open(t, 'glossary', { copilot: true, held: false });
+  const { page, fake } = tab;
+  const toPlantTwo = await secondSite(tab);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#inbox-open')?.checkVisibility());
+  await toPlantTwo();
+  await page.waitForLoadState('networkidle');
+  tab.holdReads();
+  await page.goto(`${httpBase}#/chat`); // without ?api=, which opens the API's first site
+  await page.fill(question, 'How hot is it?');
+  await page.press(question, 'Enter');
+  await busy(page, askButton);
+  const asked = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/messages'));
+  await tab.release();
+  assert.ok(!(await asked).url().includes(SITE), 'asked of Plant Two');
+  await page.waitForSelector('.copilot-answer [data-rate=up]');
+  assert.deepEqual(fake.copilotQuestions, ['How hot is it?']);
+});
+
+const ELSEWHERE = {
+  'another conversation clicked': (page, y) => page.click(`[data-conversation="${y}"]`),
+  'a link to another followed': (page, y) => page.evaluate((id) => (location.hash = `#/chat?conversation=${id}`), y),
+  'New conversation pressed': (page) => page.click('[data-new-conversation]'),
+  // As the breadcrumb does, which isn't a link until the conversation is known to be there.
+  'the page itself asked for in the menu': (page) => page.click('#nav a[href="#/chat"]'),
+};
+for (const [what, go] of Object.entries(ELSEWHERE))
+  test(`Copilot: a question for a linked conversation is not sent elsewhere: ${what} (#617)`, async (t) => {
+    const tab = await open(t, 'glossary', { copilot: true, held: false });
+    const { page, fake } = tab;
+    const other = await conversation(tab);
+    await page.evaluate(() => (location.hash = '#/chat'));
+    await page.waitForSelector(`[data-conversation="${other}"]`);
+    await page.waitForLoadState('networkidle');
+    const id = await conversation(tab);
+    tab.made = 2;
+    const list = fake.holdNext('GET', /\/copilot\/conversations$/);
+    await page.evaluate((x) => (location.hash = `#/chat?conversation=${x}`), id);
+    await list.arrived;
+    await page.fill(question, ' And the oil? ');
+    await page.press(question, 'Enter');
+    await page.waitForSelector(`${question}:disabled`);
+    await go(page, other);
+    const stays = await notAsked(tab, ' And the oil? ');
+    list.release();
+    await stays();
+  });
+
 test('Copilot: a question for a linked conversation that could not be looked up stays in the box (#617)', async (t) => {
   const tab = await open(t, 'chat?conversation=unknown', { copilot: true });
   const { page, fake } = tab;

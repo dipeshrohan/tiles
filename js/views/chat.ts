@@ -70,7 +70,12 @@ export function prefill(text: string): void {
 }
 // Asked before it is known who answers (undecided), or whether the conversation a link names is there
 // (sought): it waits in the box, and is asked once that is (#617).
-let asked: string | null = null;
+// It is for the site chosen and the conversation open (or none) then: gone to another, it isn't sent.
+let asked: { text: string; site: string | undefined; conversation: string | null } | null = null;
+function waitWith(ctx: Context, text: string): void {
+  asked = { text, site: ctx.dataSource.siteId, conversation: uiState(ctx).conversation };
+  ctx.rerender();
+}
 let focusComposer = false; // once drawn, the box takes the focus (so Enter sends what was put in it)
 let rating: { key: string; comment: string } | null = null; // a thumbs-down comment being written
 // An answer that failed (the error isn't stored), shown after the conversation reloads.
@@ -95,7 +100,7 @@ onNavigate((hash) => {
 // A question that waits goes back to being typed.
 function keepAsked(): void {
   if (asked === null) return;
-  draft = asked;
+  draft = asked.text;
   asked = null;
 }
 
@@ -248,7 +253,7 @@ function remoteRender(ctx: Context): string {
             .map((s) => `<button class="chip" type="button" data-q="${esc(s)}">${esc(s)}</button>`)
             .join('')}</div>
           <form class="composer" id="composer" data-tour="chat-ask">
-            <input type="text" name="q" value="${esc(asked ?? draft)}" placeholder="${esc(t('chat.placeholderApi'))}" autocomplete="off" aria-label="${esc(t('chat.question'))}" ${waits ? 'disabled' : ''} />
+            <input type="text" name="q" value="${esc(asked?.text ?? draft)}" placeholder="${esc(t('chat.placeholderApi'))}" autocomplete="off" aria-label="${esc(t('chat.question'))}" ${waits ? 'disabled' : ''} />
             <button class="btn primary" type="submit" ${waits ? 'disabled' : ''}>${esc(t('chat.ask'))}</button>
             ${ui.conversation ? `<button class="btn" type="button" data-delete-conversation ${waits ? 'disabled' : ''}>${esc(t('chat.delete'))}</button>` : ''}
           </form>
@@ -291,8 +296,7 @@ async function send(ctx: Context, question: string): Promise<void> {
   const text = question.trim();
   if (!api || !site || !text || busy || asked !== null) return;
   if (sought !== null) {
-    asked = text; // for the conversation a link names, once it is known to be there (askWaiting)
-    ctx.rerender();
+    waitWith(ctx, question); // for the conversation a link names, once it is known to be there (askWaiting)
     return;
   }
   ux('task', 'copilot.asked');
@@ -388,6 +392,7 @@ function remoteBind(root: HTMLElement, ctx: Context): void {
     else if (remote.read > sought) {
       sought = null;
       ui.conversation = null;
+      if (asked) asked.conversation = null; // let go by the page, not by the person: asked in a new one
       ctx.toast(t('chat.linkGone'), { type: 'info', duration: 8000 });
       ctx.rerender();
       return;
@@ -499,7 +504,7 @@ function localRender(ctx: Context, note = ''): string {
             .map((s) => `<button class="chip" data-q="${esc(s)}"${waits ? ' disabled' : ''}>${esc(s)}</button>`)
             .join('')}</div>
           <form class="composer" id="composer" data-tour="chat-ask">
-            <input type="text" name="q" value="${esc(asked ?? draft)}" placeholder="${esc(t('chat.placeholderLocal'))}" autocomplete="off" aria-label="${esc(t('chat.question'))}"${waits ? ' readonly' : ''} />
+            <input type="text" name="q" value="${esc(asked?.text ?? draft)}" placeholder="${esc(t('chat.placeholderLocal'))}" autocomplete="off" aria-label="${esc(t('chat.question'))}"${waits ? ' readonly' : ''} />
             ${button(t('chat.ask'), { variant: 'primary', type: 'submit', busy: waits })}
           </form>
         </div>
@@ -537,8 +542,7 @@ function localBind(root: HTMLElement, ctx: Context): void {
   const send = (q: string): void => {
     if (!undecided(ctx)) return sendLocal(ctx, q);
     if (!q.trim() || asked !== null) return;
-    asked = q.trim();
-    ctx.rerender();
+    waitWith(ctx, q);
   };
   onSubmit(root, '#composer', (form) => send(field(form, 'q')));
   onAll(root, '[data-q]', 'click', (b) => send(b.dataset.q ?? ''));
@@ -565,7 +569,7 @@ function askWaiting(ctx: Context): void {
   if (asked === null || undecided(ctx)) return;
   const on = remoteOn(ctx);
   if (on && (busy || sought !== null)) return; // an answer on its way, or the linked conversation looked up
-  const question = asked;
+  const question = asked.text;
   keepAsked();
   if (on) void send(ctx, question);
   else if (ctx.ontology.status === 'error' || remote?.failed) ctx.rerender();
@@ -600,6 +604,8 @@ const view: View = {
   render(ctx) {
     if (closeOpen) uiState(ctx).conversation = null;
     closeOpen = false;
+    if (asked && (asked.site !== ctx.dataSource.siteId || asked.conversation !== uiState(ctx).conversation))
+      keepAsked();
     const on = remoteOn(ctx);
     const head = `
       ${pageHead({
