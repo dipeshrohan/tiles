@@ -159,7 +159,7 @@ export function activityText(a: WarningActivity): string {
     case 'resolved':
       return t('warnings.activity.resolved', {
         who,
-        outcome: a.outcome ? OUTCOMES[a.outcome].toLowerCase() : t('warnings.activity.noOutcome'),
+        outcome: a.outcome ?? '',
       });
     case 'reopened':
       return t('warnings.activity.reopened', { who });

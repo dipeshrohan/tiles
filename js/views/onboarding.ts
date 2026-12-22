@@ -370,7 +370,7 @@ const view: View = {
           <h2 id="wizard-title">${esc(meta.title)}</h2>
           <p class="soft">${esc(meta.why)}</p>
           <div class="stack gap-3 mt-3">${body[current]()}</div>
-          ${nextKey ? `<p class="mt-4"><button class="btn" data-step="${nextKey}">${esc(t('onboarding.next', { step: STEPS[index + 1]!.title.toLowerCase() }))}</button></p>` : ''}
+          ${nextKey ? `<p class="mt-4"><button class="btn" data-step="${nextKey}">${esc(t('onboarding.next', { step: nextKey }))}</button></p>` : ''}
         </section>
       </div>`;
   },

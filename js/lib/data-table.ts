@@ -335,7 +335,7 @@ function inner<T>(o: TableOptions<T>): string {
       ${o.csv && o.rows?.length ? button(t('dataTable.exportCsv'), { size: 'sm', variant: 'ghost', icon: 'download', attrs: { 'data-table-csv': true } }) : ''}
     </div>`;
   if (o.rows === null)
-    return `${tools}${skeleton.table(6, Math.min(cols.length, 6), t('dataTable.loading', { what: o.label.toLowerCase() }))}`;
+    return `${tools}${skeleton.table(6, Math.min(cols.length, 6), t('dataTable.loading', { what: o.label }))}`;
   if (!o.rows.length) return `${tools}${o.empty}`;
   const rows = ordered(o, s);
   const keys = new Set(rows.map(o.key));
@@ -354,7 +354,7 @@ function inner<T>(o: TableOptions<T>): string {
   if (s.page >= pages) s.page = pages - 1;
   const paging =
     o.pageSize && pages > 1
-      ? `<nav class="table-paging row gap-2" aria-label="${esc(t('dataTable.pagesOf', { what: o.label.toLowerCase() }))}"><span class="small soft">${esc(t('dataTable.range', { from: s.page * o.pageSize + 1, to: Math.min(rows.length, (s.page + 1) * o.pageSize), total: rows.length }))}</span>${button(t('dataTable.previous'), { size: 'sm', disabled: s.page === 0, attrs: { 'data-table-page': -1 } })}${button(t('dataTable.next'), { size: 'sm', disabled: s.page >= pages - 1, attrs: { 'data-table-page': 1 } })}</nav>`
+      ? `<nav class="table-paging row gap-2" aria-label="${esc(t('dataTable.pagesOf', { what: o.label }))}"><span class="small soft">${esc(t('dataTable.range', { from: s.page * o.pageSize + 1, to: Math.min(rows.length, (s.page + 1) * o.pageSize), total: rows.length }))}</span>${button(t('dataTable.previous'), { size: 'sm', disabled: s.page === 0, attrs: { 'data-table-page': -1 } })}${button(t('dataTable.next'), { size: 'sm', disabled: s.page >= pages - 1, attrs: { 'data-table-page': 1 } })}</nav>`
       : '';
   const virtual = !o.pageSize && rows.length > VIRTUAL_AFTER;
   const widths = cols.map((c) => s.prefs.widths[c.key] ?? c.width);

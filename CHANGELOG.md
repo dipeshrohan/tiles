@@ -28,6 +28,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **German nouns keep their capital inside a sentence** (#613): a resolved warning's message and activity ("Abgeschlossen als Fehlalarm"), a form's errors ("Name des neuen Agents eingeben"), the site wizard's **Weiter** button, the title of a comparison in the **Data explorer**, and what a screen reader hears for a card that is loading and for a table's pages. The errors of the organisation sign-in's fields on **Settings** name the field in full, in English too ("Enter the organisation’s short name").
 - **A reload keeps your place on the page** (#626): reloading a page started it at the top; it now comes back where it was scrolled to, as Back and Forward already did, its lists included, also when the API is slow to answer. Scrolling while it loads leaves the page where you put it. A link opened anew starts at the top, or at the section it names.
 - **Save in Settings keeps the site you are on** (#627): with more than one site, **Save** under **Data source** moved you to the API's first site, also when nothing had changed. The site now stays open, also after a turn in **This browser only**; another API address opens that API's own first site.
 - **Clear all on Signals empties the search box** (#620): the filter went but the words stayed in the box, and so they did when you took off the search's chip or opened a saved view from the menu.

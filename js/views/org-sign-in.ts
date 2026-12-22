@@ -88,7 +88,7 @@ function scimHtml(ctx: Context, tokens: ScimToken[]): string {
   return `<p class="small">${tHtml('orgSignIn.scim.tenant', { url: `<code>${esc(scimBaseUrl(api.baseUrl))}</code>` })}</p>
     ${shown}${rows}
     <form class="row gap-2 wrap no-print" id="scim-token-form">
-      <label class="field grow min-w-field">${esc(t('orgSignIn.scim.newFor'))}<input type="text" name="name" placeholder="${esc(t('orgSignIn.scim.placeholder'))}" maxlength="120" required /></label>
+      <label class="field grow min-w-field">${esc(t('orgSignIn.scim.newFor'))}<input type="text" name="name" data-label="${esc(t('orgSignIn.scim.tokenName'))}" placeholder="${esc(t('orgSignIn.scim.placeholder'))}" maxlength="120" required /></label>
       <div class="self-end"><button class="btn primary" type="submit">${esc(t('orgSignIn.scim.make'))}</button></div>
     </form>`;
 }

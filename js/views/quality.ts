@@ -106,7 +106,7 @@ const view: View = {
           <select id="variable" aria-label="${esc(t('quality.dumbbell.variable'))}">${CUTTER_VARIABLES.map((x) => `<option value="${x.key}" ${x.key === ui.variable ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>
         </div>
         <div class="legend mb-1_5"><span><i class="box bg-bad round"></i>${esc(t('quality.dumbbell.failed'))}</span><span><i class="box bg-muted round"></i>${esc(t('quality.dumbbell.healthy'))}</span></div>
-        ${dumbbell({ rows: dumb, width: fitWidth(1040), domain: [Math.min(...all) - pad, Math.max(...all) + pad], xLabel: t('quality.dumbbell.xLabel', { variable: v.label.toLowerCase(), unit: v.unit }) })}
+        ${dumbbell({ rows: dumb, width: fitWidth(1040), domain: [Math.min(...all) - pad, Math.max(...all) + pad], xLabel: t('quality.dumbbell.xLabel', { variable: v.label, unit: v.unit }) })}
       </div>
 
       <div class="card">
