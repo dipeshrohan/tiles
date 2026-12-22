@@ -4660,9 +4660,9 @@ test("Stop ends an import's units with its readings, and the page says what went
   // One row per reading, of `tags` in turn: 5,000 readings go in a batch, and 1,000 units.
   const at = (i) => new Date(Date.UTC(2026, 9, 1) + i * 1000).toISOString();
   const csv = (tags, unit) => ['tag,time,value,unit', ...tags.map((tag, i) => `${tag},${at(i)},1,${unit}`)].join('\n');
-  // Imports `tags`, presses Stop while the request to `path` is on its way (`fail`: then refused), and gives
+  // Imports `tags`, presses Stop while the `nth` request to `path` is on its way (`fail`: then refused), and gives
   // the result and what was sent, once the toast is shown.
-  const stopAt = async (tags, path, { unit = 'bar', fail = false, toast = 'Import stopped' } = {}) => {
+  const stopAt = async (tags, path, { nth = 1, unit = 'bar', fail = false, toast = 'Import stopped' } = {}) => {
     await page.setInputFiles('[data-import-file]', {
       name: `${tags[0]}.csv`,
       mimeType: 'text/csv',
@@ -4670,7 +4670,8 @@ test("Stop ends an import's units with its readings, and the page says what went
     });
     await page.waitForSelector('[data-import-progress]:empty', { state: 'attached' });
     const from = fake.requests.length;
-    const request = fake.holdNext('POST', new RegExp(`/imports/[^/]+/${path}$`));
+    let seen = 0;
+    const request = fake.holdNext('POST', { test: (p) => p.endsWith(`/${path}`) && ++seen === nth });
     await page.click('[data-import-run]');
     await request.arrived;
     await page.click('[data-import-cancel]');
@@ -4719,6 +4720,14 @@ test("Stop ends an import's units with its readings, and the page says what went
   // ...but not when they were the last.
   const only = await stopAt(['f1'], 'units', { fail: true, toast: 'Imported f1.csv' });
   assert.match(only.said, /^Done\. .*\)\. The file's units weren't stored: Tiles is busy\.$/);
+  // The same when they fill their batches exactly.
+  const full = Array.from({ length: 2000 }, (_, i) => `h${i}`);
+  const second = await stopAt(full, 'units', { nth: 2, fail: true, toast: 'Imported h0.csv' });
+  assert.deepEqual(second.sent, ['samples', 'units', 'units', 'finish']);
+  assert.match(
+    second.said,
+    /^Done\. .*The file's units were sent for 1,000 of 2,000 signals\. The other units weren't stored: Tiles is busy\.$/,
+  );
 
   // A file without units: nothing is said of them.
   const none = await stopAt([...Array(5000).fill('g1'), 'g2'], 'samples', { unit: '' });
