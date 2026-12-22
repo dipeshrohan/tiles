@@ -89,8 +89,8 @@ function mappingForm(l: Loaded): string {
         .map((h, i) =>
           i === m.timeColumn
             ? ''
-            : `<tr><td><input type="checkbox" name="use-${i}" ${m.columns[i] ? 'checked' : ''} aria-label="${esc(t('imports.map.importColumn', { name: h }))}"></td><td>${esc(h)}</td>
-               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full"></td></tr>`,
+            : `<tr><td><input type="checkbox" name="use-${i}" ${m.columns[i] ? 'checked' : ''} aria-label="${esc(t('imports.map.importColumn', { name: h }))}"></td><td>${escTag(h)}</td>
+               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full no-print"><span class="on-paper">${escTag(m.columns[i] ?? slugTag(h) ?? '')}</span></td></tr>`,
         )
         .join('')}</tbody></table></div>`;
   return `<form id="import-mapping" class="stack gap-3">
@@ -367,6 +367,8 @@ const view: View = {
         if (!l) return;
         l.mapping = readMapping(form, l.header, l.mapping);
         const name = (e.target as HTMLInputElement | null)?.name ?? '';
+        // Paper shows a signal's name whole, beside the field that would cut it.
+        if (name.startsWith('tag-')) need(form, `[name="${name}"] + .on-paper`).innerHTML = escTag(field(form, name));
         // A new shape or time column changes the form itself; anything else only the check.
         if (name === 'shape' || name === 'timeColumn') {
           if (name === 'shape' && l.mapping.long === null && !Object.keys(l.mapping.columns).length)

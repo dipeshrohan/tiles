@@ -314,7 +314,7 @@ export function table(o: {
 export function fileTable(names: readonly string[], rows: readonly (readonly string[])[], cls = ''): string {
   const many = names.length > 6;
   const name = (i: number): string => (many ? `<b>${escTag(names[i])}</b>` : '');
-  return `<div class="table-wrap"><table class="${cls}${many ? ' many' : ''}"><thead><tr>${names.map((n) => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${rows
+  return `<div class="table-wrap"><table class="file ${cls}${many ? ' many' : ''}"><thead><tr>${names.map((n) => `<th>${escTag(n)}</th>`).join('')}</tr></thead><tbody>${rows
     .map((r) => `<tr>${names.map((_, i) => `<td>${name(i)}${esc(r[i] ?? '')}</td>`).join('')}</tr>`)
     .join('')}</tbody></table></div>`;
 }

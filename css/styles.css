@@ -4828,6 +4828,9 @@ td.sg-scheme {
   #view table:not(.sm) th:first-child {
     min-width: 6.5rem;
   }
+  .file th {
+    overflow-wrap: anywhere !important;
+  }
   /* A file's many columns: each value under its own name. */
   .many thead {
     display: none;

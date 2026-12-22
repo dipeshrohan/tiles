@@ -165,8 +165,10 @@ async function cuts(page) {
       if (!cell.checkVisibility() || cell.getBoundingClientRect().width <= 1) continue;
       const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
       while (walk.nextNode())
-        for (const word of walk.currentNode.data.matchAll(cell.matches('td') ? /[\p{L}\p{N}]+-?/gu : /[^\s-]+/g)) {
-          if (cell.matches('td') && word[0].length > 13) continue;
+        for (const word of walk.currentNode.data.matchAll(
+          cell.matches('td, .file th') ? /[\p{L}\p{N}]+-?/gu : /[^\s-]+/g,
+        )) {
+          if (cell.matches('td, .file th') && word[0].length > 13) continue;
           if (!walk.currentNode.parentElement.checkVisibility()) continue;
           const range = document.createRange();
           range.setStart(walk.currentNode, word.index);
@@ -379,6 +381,67 @@ for (const [lang, font] of [
     );
     assert.deepEqual(found.sort(), []);
   });
+
+// Few columns stay side by side, more print as blocks: neither may be pushed off the paper by the
+// names, which are a historian's full tags, or one long word.
+test('a file whose columns are full tags prints within the paper, few or many (U6.05)', async (t) => {
+  const plant = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await plant.listen();
+  t.after(() => plant.close());
+  const tags = [
+    'accumulator.precharge_pressure',
+    'accumulator.intensification_pressure',
+    'plunger.friction_force_residual',
+    'hydraulics.oil_temperature',
+    'die.cooling_flow_moving_half',
+    'furnace.metal_bath_temperature',
+  ].map((tag) => `kesselbach.hall2.dc01.${tag}`);
+  const files = [
+    ...[2, 6, 7].map((n) => ['timestamp', ...tags].slice(0, n)),
+    ['timestamp', ...Array.from({ length: 5 }, (_, i) => `AccumulatorPrechargePressureBeforeIntensification${i}`)],
+  ];
+  const found = [];
+  const check = async (page, label) => {
+    await printMedia(page);
+    for (const format of ['A4', 'Letter']) {
+      await page.setViewportSize({ width: printable(format), height: 1000 });
+      for (const p of await cuts(page)) found.push(`${label} on ${format}: ${p}`);
+    }
+    await page.close();
+  };
+  for (const font of [FONT, null])
+    for (const [k, names] of files.entries()) {
+      const label = `${names.length} columns (${k}, ${font ?? 'own font'})`;
+      const row = Object.fromEntries(names.map((name, i) => [name, i ? 140.25 + i : '2026-10-01T08:00:00Z']));
+      const id = `44444444-4444-4444-4444-44444444444${k}`;
+      if (font)
+        plant.datasets.push({
+          id,
+          name: 'Historian export',
+          description: '',
+          columns: names.map((name, i) => ({ name, kind: i ? 'number' : 'text' })),
+          rows: Array.from({ length: 5 }, () => row),
+          created_by: 'ana',
+          created_at: '2026-10-01T08:00:00Z',
+        });
+      const correlate = await tab({ reducedMotion: 'reduce' }, font);
+      await correlate.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/correlate?dataset=${id}`);
+      await correlate.waitForSelector('#view details th', { state: 'attached' });
+      await check(correlate, `the correlation finder, ${label}`);
+      const load = await tab({ reducedMotion: 'reduce' }, font);
+      await load.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+      await load.waitForSelector('[data-import-file]:not([disabled])');
+      const buffer = Buffer.from(`${names.join(',')}\n${Object.values(row).join(',')}\n`);
+      await load.setInputFiles('[data-import-file]', { name: 'historian.csv', mimeType: 'text/csv', buffer });
+      await load.waitForSelector('#import-card .file');
+      // A signal renamed prints as it was typed.
+      await load.fill('[name="tag-1"]', 'dc01.renamed');
+      await load.press('[name="tag-1"]', 'Tab');
+      assert.equal(await load.locator('[name="tag-1"] + .on-paper').textContent(), 'dc01.renamed');
+      await check(load, `the import, ${label}`);
+    }
+  assert.deepEqual(found.sort(), []);
+});
 
 test('a list prints its links without their addresses, which would fill its columns (U6.05)', async (t) => {
   const plant = createFakeApi();

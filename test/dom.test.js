@@ -21,12 +21,12 @@ test('a tag may break after its dots and underscores, and is escaped (U6.05)', (
 
 test("a file's table names each value when it has more columns than paper holds, all escaped (U6.05)", () => {
   const few = fileTable(['a<', 'b'], [['1&', '2']], 'small');
-  assert.ok(few.includes('<table class="small">'));
+  assert.ok(few.includes('<table class="file small">'));
   assert.ok(few.includes('<th>a&lt;</th><th>b</th>'));
   assert.ok(few.includes('<td>1&amp;</td><td>2</td>'));
   const names = ['x_1', 'b', 'c', 'd', 'e', 'f', '<g>'];
   const many = fileTable(names, [['1']]);
-  assert.ok(many.includes('<table class=" many">'));
+  assert.ok(many.includes('<table class="file  many">'));
   assert.ok(many.includes('<td><b>x_<wbr>1</b>1</td>'));
   assert.ok(many.includes('<td><b>&lt;g&gt;</b></td>'));
 });
