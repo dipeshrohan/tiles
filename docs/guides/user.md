@@ -59,7 +59,7 @@ To switch the data source yourself:
 2. Under **Data source**, choose **This browser only** or **Tiles API**.
 3. For the API, type the **API address** your admin gives you, for example `https://tiles.example.com`.
 4. Click **Test connection**. You should see "Connected: Tiles API" with its version. "Not reachable" means the address is wrong or the server is down.
-5. Click **Save**.
+5. Click **Save**. If you have more than one site, the one that is open stays open; another API address opens that API's first site.
 
 You can also add `?api=<address>` to the app's web address to use that API for the visit, for example `…/index.html?api=https://tiles.example.com`. Use `?api=local` to force local mode.
 
@@ -122,6 +122,7 @@ The app hides controls you can't use. If you think you need more rights, ask a s
 - **Help on every page:** the **?** button at the top shows the part of this guide about the page you are on, beside it; **Open the full guide** opens the whole guide on the **Help** page (in the menu, at the bottom), at that part. Ctrl K finds the guide's headings too. The help is part of the app: it works offline.
 - **Keyboard shortcuts:** press **?** to see them all. **g** then a letter goes to a page (**g w** Warnings, **g s** Signals, **g e** Data explorer, **g o** Ontology builder…); on a page, **a** acknowledges the warning open (**s** assigns it to you, **r** goes to its outcome, **n** opens the next), **e** edits the insight or app open and **/** goes to its search box. A button with a key shows it when you point at it. Keys do nothing while you type in a field. If single keys get in the way of your screen reader or speech input, turn them off in the **?** list (find it again with Ctrl K, "Keyboard shortcuts").
 - **Printing:** print a page from your browser (Ctrl P, ⌘P on a Mac). Tiles prints the page as a document, on A4 or Letter, light even in the dark theme: without the menu, the buttons and the forms; with a record open, the record alone (not the list beside it); each link's address after its text; folded details opened; and charts in black and white, each line with its own dash and shaded stretches hatched. A list prints the rows on screen. A warning prints with its chart and activity, an insight with its evidence, a change request with its changes, the Design studio with its run history, and a machine's page with its signals.
+- **Back**, **Forward** and reloading a page put it back where you had scrolled to.
 - The button at the top switches between light and dark themes. On a phone it is in the menu instead, as the **Dark theme** switch, so the top bar has room for the page's name. On a phone, the menu button opens the left menu over the page; tap beside it, swipe it to the left or press Escape to close it. At the top, a phone shows the page you are on, with an arrow back to the page above it.
 - Short messages ("toasts") appear at the bottom of the screen when something is saved or fails.
 - **Times and numbers:** with the Tiles API, times are the site's own clock (the time zone it was created with), named beside them where a date is shown (15 Oct 2026, 09:30 CEST), so people in other countries read the plant's time; without it, this computer's. Recent moments say how long ago ("3 minutes ago", "yesterday"). Numbers, dates and the order of lists follow the language Tiles is shown in.

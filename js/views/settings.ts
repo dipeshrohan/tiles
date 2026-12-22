@@ -756,15 +756,19 @@ const view: View = {
     });
     onSubmit(root, '#datasource', (form) => {
       const { mode, apiUrl: typedUrl } = readSource(form);
-      const apiUrl = normalizeBaseUrl(typedUrl);
+      const typedApi = normalizeBaseUrl(typedUrl);
       // Only API mode needs an address; local mode keeps the last good one.
-      if (mode === 'api' && !isHttpUrl(apiUrl)) {
+      if (mode === 'api' && !isHttpUrl(typedApi)) {
         ctx.toast(t('settings.source.needAddress', { example: API_EXAMPLE }));
         return;
       }
       apiCheck = '';
       sourceDraft = null;
-      ctx.setDataSource({ mode, apiUrl: isHttpUrl(apiUrl) ? apiUrl : ctx.dataSource.apiUrl });
+      const was = ctx.dataSource;
+      const apiUrl = isHttpUrl(typedApi) ? typedApi : was.apiUrl;
+      // The same API keeps the site that is open (#627); another opens its own first one.
+      const siteId = apiUrl === was.apiUrl ? (ctx.ontology.site?.id ?? was.siteId) : undefined;
+      ctx.setDataSource({ mode, apiUrl, siteId });
       ctx.toast(t(mode === 'api' ? 'settings.source.usingApi' : 'settings.source.usingLocal'));
     });
     const source = need<HTMLFormElement>(root, '#datasource');
