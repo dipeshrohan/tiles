@@ -4,7 +4,7 @@ import type { Review, ReviewStatus, ReviewSummary } from '../lib/api.ts';
 import type { DiffStats } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
-import { listKeys, recordFromHash, rowClicks, split } from '../lib/split.ts';
+import { closeRecord, listKeys, recordFromHash, rowClicks, split } from '../lib/split.ts';
 import { showHash } from '../lib/url-state.ts';
 import { ApiError } from '../lib/api.ts';
 import { loadFailed, emptyState, errorState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
@@ -361,6 +361,10 @@ const view: View = {
   crumbs(ctx) {
     const n = uiState(ctx).selected;
     return ctx.api && ctx.ontology.status === 'ready' && n !== null ? [{ label: `#${n}`, href: `#/reviews/${n}` }] : [];
+  },
+  leaveSite(ctx) {
+    closeRecord('reviews');
+    uiState(ctx).site = null; // a number followed from now on is the new site's
   },
   render(ctx) {
     const head = pageHead({

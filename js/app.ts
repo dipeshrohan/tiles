@@ -729,6 +729,7 @@ const ctx: Context = {
   },
   setDataSource(source) {
     void flushPreferences(); // to the API it was made with
+    for (const v of VIEWS) v.leaveSite?.(ctx); // the records open are the last site's (#610)
     dataSource = source;
     save('datasource', source);
     api = makeApi();

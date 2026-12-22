@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { holdAnswer, inTime, settled } from './held.js';
 import { largePlantOps } from '../test/fixtures/large-plant.js';
 import { generateCutterBatches } from '../js/lib/data.ts';
 
@@ -2106,36 +2107,6 @@ test('a conversation or batch table followed by its link on the page: gone, made
     [],
   );
 });
-
-// Waits for what must happen, saying what didn't rather than waiting for ever.
-async function inTime(promise, otherwise) {
-  let timer;
-  const late = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error(otherwise)), 5000)));
-  await Promise.race([promise, late]).finally(() => clearTimeout(timer));
-}
-// The next answer from an address, as it is now, but delivered later. Held in the browser, which would
-// otherwise queue a second read of the same address behind it.
-async function holdAnswer(t, page, ending, method = 'GET') {
-  let deliver;
-  let took = null;
-  const wait = new Promise((r) => (deliver = r));
-  const answered = new Promise((r) => (took = r));
-  t.after(() => deliver()); // a test that fails doesn't leave it held
-  await page.route(
-    (url) => url.pathname.endsWith(ending),
-    async (route) => {
-      if (!took || route.request().method() !== method) return route.fallback();
-      const arrived = took;
-      took = null;
-      const response = await route.fetch();
-      arrived();
-      await wait;
-      await route.fulfill({ response }).catch(() => undefined); // the page may be closed by now
-    },
-  );
-  return { taken: () => inTime(answered, `${ending} was not asked for`), deliver };
-}
-const settled = (page) => page.waitForTimeout(300); // time for what must not happen
 
 test('the copilot and the correlation finder read a linked record once, and look up each link afresh (U1.06)', async (t) => {
   const fake = createFakeApi({ copilot: true });

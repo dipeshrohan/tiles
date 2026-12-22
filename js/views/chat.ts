@@ -552,6 +552,7 @@ const view: View = {
       return { conversation: ctx.api ? uiState(ctx).conversation : null };
     },
   },
+  leaveSite: (ctx) => void (uiState(ctx).conversation = null),
   crumbs(ctx) {
     const { conversation } = uiState(ctx);
     const c = conversation && remoteOn(ctx) ? remote?.conversations?.find((x) => x.id === conversation) : null;
