@@ -7,6 +7,9 @@ import { parseCsv } from '../js/lib/csv.ts';
 
 const plant = (path) => readFileSync(new URL(`../data/sample-plants/die-casting/${path}`, import.meta.url), 'utf8');
 
+// Its Signal nodes, each tag's own: names a table's column must hold ("Hydrogen in the melt after…").
+const NODES = JSON.parse(plant('plant/ontology.json')).nodes.filter((n) => n.type === 'Signal');
+
 const MODES = ['accumulator-charge', 'die-cooling', 'furnace-heater', 'plunger-friction'];
 const OUTPUTS = ['sag', 'over_limit', 'power_residual', 'friction_force_n'];
 
@@ -63,6 +66,7 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
           edge(`plc-dc0${i}`, 'emits', `sig-dc0${i}-${m}`),
         ]),
       ]),
+      ...NODES.map((n) => node(n.id, 'Signal', n.label, n.props)),
     ],
     'The die-casting line',
   );
@@ -70,12 +74,17 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
     ...[1, 2, 3, 4].flatMap((i) =>
       MODES.map((m, k) => ({
         tag: `dc0${i}-${m}.${OUTPUTS[k]}`,
-        unit: 'bar',
-        description: `${m.replace('-', ' ')} on DC-0${i}, worked out by its failure model for each shot`,
+        unit: ['ms', 'kW', '°C', 'N'][k],
+        source: `model:${m}@1.0.0`,
+        // A German plant's words, longer than English ones.
+        description:
+          i > 2
+            ? `Schließkraftüberwachung und Druckaufbauzeit an DC-0${i}`
+            : `${m.replace('-', ' ')} on DC-0${i}, worked out by its failure model for each shot`,
         node_id: `sig-dc0${i}-${m}`,
         node_label: `DC-0${i} ${m.replace('-', ' ')} ${OUTPUTS[k]}`,
         asset: `DC-0${i}`,
-        readings: series(100 * i + k),
+        readings: series(-0.576036 - i * k * 1234.5),
       })),
     ),
     // Its own catalogue, whose words a narrow column must hold ("recharged", "Hydrogen").
@@ -83,14 +92,23 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
       tag,
       unit,
       description,
-      readings: series(140 + i, 5),
+      source: i % 2 ? 'edge:edge-kesselbach-hall-2-die-casting' : 'import:historian_export_kesselbach_2026-09.csv',
+      node_id: NODES.find((n) => n.props.tag === tag)?.id ?? null,
+      readings: series(140.123456 + i * 97, 5),
     })),
   ]);
 
+  for (const [tag] of catalogue.filter((_, i) => i % 9 === 0))
+    fake.qualityWillBe(tag, {
+      badge: 'bad',
+      issues: [{ check: 'silent', severity: 'bad', message: 'No reading for 2.5 h; the edge agent may be down' }],
+    });
+
   const warningIds = [1, 2, 3, 4].map((i) => {
     const readings = series(1800 + i * 10);
-    return fake.raiseWarning(`dc0${i}-plunger-friction.friction_force_n`, readings, {
-      detector: `dc0${i}-plunger-friction`,
+    const mode = MODES[(i + 2) % 4];
+    return fake.raiseWarning(`dc0${i}-${mode}.${OUTPUTS[(i + 2) % 4]}`, readings, {
+      detector: `dc0${i}-${mode}`,
       detector_asset: `DC-0${i}`,
       started_at: readings[5].at,
       last_at: readings[59].at,
@@ -100,6 +118,20 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
       readings: 24,
     });
   });
+  // More of them than Home's cards show: those the reader has, and those nobody has.
+  for (const [k, [tag]] of catalogue.slice(0, 14).entries())
+    warningIds.push(
+      fake.raiseWarning(tag, series(1800, 5), {
+        detector: `${tag.replace(/[._]/g, '-')}-spread-over-the-week`,
+        detector_asset: k % 2 ? 'DC-02' : 'DC-01',
+        started_at: iso(100 + k),
+        last_at: iso(1),
+        peak: 1850,
+        baseline: 1800,
+        threshold: 1820,
+        readings: 5,
+      }),
+    );
   const earlier = fake.raiseWarning('dc01-plunger-friction.friction_force_n', [], {
     detector: 'dc01-plunger-friction',
     detector_asset: 'DC-01',
@@ -118,6 +150,16 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
     followed: { [earlier]: { kind: 'downtime', code: 'DT-PLUNGER-SEIZURE', at: iso(4100), hours_after: 2.5 } },
     datasets: [{ id: 'ds-1', name: 'DC-01 X-ray results 2026-09', why: 'name', matched: 'DC-01' }],
   });
+
+  // The notifications sent about them, by email and to Teams.
+  for (const [k, recipient] of ['maria@example.com', 'demo@example.com', 'Teams'].entries())
+    fake.addDelivery({
+      recipient,
+      channel: k === 2 ? 'teams' : 'email',
+      kind: k ? 'warning_raised' : 'warning_assigned',
+      signal_tag: 'dc01-accumulator-charge.sag',
+      ...(k ? { attempts: 5, failed_at: iso(5), last_error: 'SMTPRecipientsRefused' } : { sent_at: iso(5) }),
+    });
 
   const scores = (extra = {}) => ({
     warnings: 3,
@@ -313,10 +355,11 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
     });
   const keys = ['id', 'material', 'tension', 'speed', 'humidity', 'bladeAge', 'rollDiameter', 'ng'];
   const rows = generateCutterBatches().map((r) => Object.fromEntries(keys.map((k) => [k, r[k]])));
-  for (let i = 0; i < 4; i++)
+  // A year of them, a list nearly as tall as a sheet.
+  for (let i = 0; i < 12; i++)
     fake.datasets.push({
-      id: `22222222-2222-2222-2222-22222222220${i}`,
-      name: `Cutter batches with every process variable 2026-0${i + 1}`,
+      id: `22222222-2222-2222-2222-2222222222${String(i).padStart(2, '0')}`,
+      name: `Cutter batches with every process variable 2026-${String(i + 1).padStart(2, '0')}`,
       description: '',
       columns: keys.map((name) => ({
         name,
@@ -361,6 +404,27 @@ export async function seedRecords(apiUrl, { start, end }) {
     actions: ['Check the plunger tip'],
     source: { kind: 'series', signals: dc01.signals.slice(0, 8).map((s) => s.id), start, end },
   });
+  // Every card on Home, and signals checked, some of them bad.
+  const cards = [
+    'untaken',
+    'my-warnings',
+    'machines-out',
+    'shift',
+    'reviews',
+    'insights',
+    'freshness',
+    'agents',
+    'quality',
+  ];
+  await call('PUT', `${site}/me/home`, { cards });
+  await call('POST', `${site}/signals/quality`, {});
+  // Warnings assigned to someone, whose name then has a column of the list.
+  await fetch(`${apiUrl}${site}/me/preferences`, { headers: { ...headers, 'x-tiles-user': 'maria@example.com' } });
+  const warnings = await call('GET', `${site}/warnings?status=unresolved`);
+  for (const [i, w] of warnings.slice(0, 11).entries())
+    await call('PUT', `${site}/warnings/${w.id}/assignee`, {
+      user_id: i < 3 ? 'maria@example.com' : 'demo@example.com',
+    });
   for (let i = 0; i < 6; i++)
     await call('POST', `${site}/work-orders`, {
       // One open work order per component: the rest are by hand.

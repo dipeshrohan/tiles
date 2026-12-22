@@ -65,6 +65,7 @@ export interface TableOptions<T> {
   rowAttrs?(row: T): Attrs; // on its <tr> (data-key is set already)
   after?(row: T): string; // whole rows of built markup after it: a detail, a form
   select?: { actions: readonly BulkAction[]; run(action: string, keys: string[]): unknown };
+  wide?: boolean; // its columns' words don't fit side by side on paper, whatever the font: printed as blocks
   pageSize?: number; // pages of this many; otherwise every row, virtual past VIRTUAL_AFTER
   csv?: string; // the file name: shows Export CSV
   drawn?(el: HTMLElement): void; // after the table draws itself again (sorting, scrolling): wire its rows
@@ -278,15 +279,24 @@ function head<T>(o: TableOptions<T>, s: Live, cols: Column<T>[], rows: readonly 
     .join('')}</tr></thead>`;
 }
 
+// A wide table prints as a block per row, each value under its column's name (U6.05), which the
+// stylesheet hides on screen; with most of its columns hidden, as a table.
+const asBlocks = <T>(o: TableOptions<T>, cols: readonly Column<T>[]): boolean =>
+  o.wide === true && cols.filter((c) => !c.srOnly).length > 5;
+
 function rowHtml<T>(o: TableOptions<T>, s: Live, cols: Column<T>[], row: T, index: number): string {
   const key = o.key(row);
   const picked = s.selected.has(key);
   const check = o.select
     ? `<td class="select-col"><input type="checkbox" data-table-row="${esc(key)}" aria-label="${esc(t('dataTable.selectRow', { n: index + 1 }))}"${picked ? ' checked' : ''}></td>`
     : '';
+  const many = asBlocks(o, cols);
   const extra = o.rowAttrs?.(row) ?? {};
   return `<tr${attrs({ ...extra, 'data-key': `row-${key}`, 'aria-rowindex': index + 2, 'aria-selected': o.select ? picked : undefined })}>${check}${cols
-    .map((c) => `<td${attrs({ class: c.numeric ? 'num' : c.srOnly ? 'no-print' : undefined })}>${c.cell(row)}</td>`)
+    .map(
+      (c) =>
+        `<td${attrs({ class: c.numeric ? 'num' : c.srOnly ? 'no-print' : undefined })}>${many ? `<b class="on-paper">${esc(c.label)}</b>` : ''}${c.cell(row)}</td>`,
+    )
     .join('')}</tr>${o.after?.(row) ?? ''}`;
 }
 
@@ -361,7 +371,7 @@ function inner<T>(o: TableOptions<T>): string {
   const colgroup = `<colgroup>${o.select ? '<col class="select-col">' : ''}${widths
     .map((w) => (w ? `<col style="width:${w}px">` : '<col>'))
     .join('')}</colgroup>`;
-  return `${tools}${bar}<div class="table-wrap table-frame"${virtual ? ' data-virtual' : ''} tabindex="0" role="region" aria-label="${esc(o.label)}"><table${attrs({ 'aria-rowcount': virtual ? rows.length + 1 : undefined, class: sized ? 'sized' : undefined })}>${colgroup}${head(o, s, cols, rows)}<tbody>${bodyHtml(o, s, cols, rows)}</tbody></table></div>${paging}`;
+  return `${tools}${bar}<div class="table-wrap table-frame"${virtual ? ' data-virtual' : ''} tabindex="0" role="region" aria-label="${esc(o.label)}"><table${attrs({ 'aria-rowcount': virtual ? rows.length + 1 : undefined, class: [sized && 'sized', asBlocks(o, cols) && 'many'].filter(Boolean).join(' ') || undefined })}>${colgroup}${head(o, s, cols, rows)}<tbody>${bodyHtml(o, s, cols, rows)}</tbody></table></div>${paging}`;
 }
 
 export function dataTable<T>(o: TableOptions<T>): string {

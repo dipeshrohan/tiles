@@ -17,6 +17,9 @@ test('routeOf reads the page a hash names as the router does', () => {
 test('a tag may break after its dots and underscores, and is escaped (U6.05)', () => {
   assert.equal(escTag('dc01.shot_ph'), 'dc01.<wbr>shot_<wbr>ph');
   assert.equal(escTag('<b>.x'), '&lt;b&gt;.<wbr>x');
+  assert.equal(escTag('charge@1.0.0'), 'charge@<wbr>1.0.0'); // a number stays whole
+  assert.equal(escTag('a'.repeat(24)), 'a'.repeat(24));
+  assert.equal(escTag('a'.repeat(25)), `${'a'.repeat(12)}<wbr>${'a'.repeat(12)}<wbr>a`);
 });
 
 test("a file's table names each value when it has more columns than paper holds, all escaped (U6.05)", () => {
@@ -27,6 +30,6 @@ test("a file's table names each value when it has more columns than paper holds,
   const names = ['x_1', 'b', 'c', 'd', 'e', 'f', '<g>'];
   const many = fileTable(names, [['1']]);
   assert.ok(many.includes('<table class="file  many">'));
-  assert.ok(many.includes('<td><b>x_<wbr>1</b>1</td>'));
-  assert.ok(many.includes('<td><b>&lt;g&gt;</b></td>'));
+  assert.ok(many.includes('<td><b class="on-paper">x_<wbr>1</b>1</td>'));
+  assert.ok(many.includes('<td><b class="on-paper">&lt;g&gt;</b></td>'));
 });

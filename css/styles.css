@@ -4728,7 +4728,6 @@ td.sg-scheme {
 }
 @media not print {
   wbr,
-  .many b,
   .on-paper {
     display: none;
   }
@@ -4791,7 +4790,7 @@ td.sg-scheme {
   .chart-box,
   [data-evidence-series],
   .place-card,
-  .card:not(:has(table), .split-record *) {
+  .card:not(:has(table), .split-record *, .page-head + * > :first-child, .home-card) {
     break-inside: avoid;
   }
   .table-wrap,
@@ -4810,28 +4809,20 @@ td.sg-scheme {
     padding: var(--space-1);
     font-size: var(--text-xs);
   }
-  #view table:not(:has(tr > :nth-child(11))) :is(td, th) {
-    min-width: 4rem;
-  }
-  #view table:not(:has(tr > :nth-child(8))) :is(td, th) {
-    min-width: 5rem;
-  }
   td :is(code, .mono) {
     font-size: inherit;
   }
-  #view thead th {
+  #view :is(thead th, table:not(.many):has(tr > :nth-child(8)) td) {
     font-size: var(--text-2xs);
-  }
-  #view th:is(.select-col + th, [data-col='node'], [data-col='assignee'], [data-col='source']) {
-    min-width: 6rem !important;
-  }
-  #view table:not(.sm) th:first-child {
-    min-width: 6.5rem;
   }
   .file th {
     overflow-wrap: anywhere !important;
   }
-  /* A file's many columns: each value under its own name. */
+  /* Many columns: a block per row, each value under its column's name. */
+  .many,
+  .many tbody {
+    display: block;
+  }
   .many thead {
     display: none;
   }
@@ -4841,9 +4832,13 @@ td.sg-scheme {
     border-bottom: 1px solid;
   }
   .many td {
+    text-align: left;
     border: 0;
   }
-  .many b {
+  .many [colspan] {
+    grid-column: 1 / -1;
+  }
+  .many .on-paper {
     display: block;
     color: var(--soft);
   }
@@ -4857,10 +4852,10 @@ td.sg-scheme {
   th svg {
     display: none;
   }
-  #view :is(td, dd, p, li, code) {
+  #view :is(dd, p, li, code) {
     overflow-wrap: anywhere;
   }
-  #view :is(th, .badge, .whole) {
+  #view :is(td, th, .badge, td *) {
     white-space: normal;
     overflow-wrap: break-word;
   }

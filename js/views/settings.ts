@@ -1,4 +1,4 @@
-import { esc, field, fmt, need, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
+import { esc, escTag, field, fmt, need, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
 import {
   createApiClient,
   isHttpUrl,
@@ -449,7 +449,7 @@ async function fillNotifications(root: HTMLElement, ctx: Context): Promise<void>
       ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('settings.delivery.col.when'))}</th><th>${esc(t('settings.delivery.col.what'))}</th><th>${esc(t('settings.delivery.col.to'))}</th><th>${esc(t('settings.delivery.col.state'))}</th><th>${esc(t('settings.delivery.col.why'))}</th></tr></thead><tbody>${rows
           .map(
             (d) =>
-              `<tr><td>${esc(dateTime(d.created_at))}</td><td>${esc(t(d.kind === 'warning_raised' ? 'settings.delivery.raised' : 'settings.delivery.assigned'))} · <span class="mono">${esc(d.signal_tag)}</span></td><td>${esc(d.recipient)}</td><td>${deliveryState(d)}</td><td class="small">${esc(d.sent_at ? '' : (d.last_error ?? ''))}</td></tr>`,
+              `<tr><td>${esc(dateTime(d.created_at))}</td><td>${esc(t(d.kind === 'warning_raised' ? 'settings.delivery.raised' : 'settings.delivery.assigned'))} · <span class="mono">${escTag(d.signal_tag)}</span></td><td>${escTag(d.recipient)}</td><td>${deliveryState(d)}</td><td class="small">${esc(d.sent_at ? '' : (d.last_error ?? ''))}</td></tr>`,
           )
           .join('')}</tbody></table></div>`
       : emptyState({

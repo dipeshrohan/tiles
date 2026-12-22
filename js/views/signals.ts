@@ -369,7 +369,7 @@ export function tableOptions(
       key: 'source',
       label: t('signals.table.source'),
       value: (s) => sourceLabel(s.source),
-      cell: (s) => esc(sourceLabel(s.source)),
+      cell: (s) => escTag(sourceLabel(s.source)),
     },
     {
       key: 'node',
@@ -402,6 +402,7 @@ export function tableOptions(
   ];
   return {
     id: 'signals',
+    wide: true,
     label: t('signals.table.label'),
     columns,
     rows: page.signals,

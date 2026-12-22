@@ -158,36 +158,70 @@ async function cuts(page) {
       // Chromium leaves a button's box out of the headings it repeats on each page.
       if (el.matches('th button')) out.push(`the heading "${el.textContent.trim()}" is missing after the first page`);
     }
-    // A column squeezed to a few letters a line breaks its words. A heading's stay whole; so do a
-    // cell's of twelve letters or fewer, a tag's or a name's parts among them ("accumulator-charge"
-    // breaks at its hyphen, "power_residual" after its underscore).
+    // A column squeezed to a few letters a line breaks its words. Nothing may split a number, a
+    // heading's word, or any word of twelve letters or fewer: a tag's, a name's or an email's parts
+    // among them ("accumulator-charge" breaks at its hyphen, "power_residual" after its underscore,
+    // "maria@example.com" after its @). Read across elements, so a <wbr> inside a number counts.
+    const NUMBER = /(?<![\p{L}\p{N}_:-])[-\u2212+]?\d+(?:[.,\u202f\u00a0]\d+)*(?![\p{L}\p{N}_:-])/gu;
+    const BLOCK = 'td, th, p, li, dd, dt, h1, h2, h3, h4, div, label, legend, summary, pre, section, form';
+    const blocks = new Map();
+    const walk = document.createTreeWalker(document.querySelector('#view'), NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const el = walk.currentNode.parentElement;
+      if (el.closest('svg, select, textarea, style') || !el.checkVisibility()) continue;
+      if (el.getBoundingClientRect().width <= 1) continue; // read by screen readers only
+      const block = el.closest(BLOCK);
+      if (block) blocks.set(block, [...(blocks.get(block) ?? []), walk.currentNode]);
+    }
+    for (const [block, nodes] of blocks) {
+      let text = '';
+      const starts = nodes.map((n) => {
+        // Two elements beside each other are two words; a <wbr> is inside one.
+        if (n.previousSibling?.nodeName !== 'WBR') text += ' ';
+        text += n.data;
+        return text.length - n.data.length;
+      });
+      const at = (index) => {
+        const k = starts.findLastIndex((start) => start <= index);
+        return [nodes[k], index - starts[k]];
+      };
+      const cell = block.closest('td, th');
+      const heading = cell?.matches('th:not(.file th)');
+      const numbers = [...text.matchAll(NUMBER)];
+      const words = [...numbers, ...text.matchAll(heading ? /[^\s-]+/g : /[\p{L}\p{N}]+-?/gu)];
+      for (const [i, word] of words.entries()) {
+        const number = i < numbers.length;
+        const range = document.createRange();
+        range.setStart(...at(word.index));
+        const [node, last] = at(word.index + word[0].length - 1);
+        range.setEnd(node, last + 1);
+        const said = text.trim().replace(/\s+/g, ' ').slice(0, 60);
+        if (cell && range.getBoundingClientRect().right > cell.getBoundingClientRect().right + 1)
+          out.push(`"${said}" runs into the next column`);
+        if (!number && !heading && word[0].length > 13) continue;
+        const lines = [...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.bottom / 4));
+        if (new Set(lines).size > 1) out.push(`"${said}" breaks inside "${word[0]}"`);
+      }
+    }
     for (const cell of document.querySelectorAll('#view :is(th, td)')) {
       if (!cell.checkVisibility() || cell.getBoundingClientRect().width <= 1) continue;
-      const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
-      while (walk.nextNode())
-        for (const word of walk.currentNode.data.matchAll(
-          cell.matches('td, .file th') ? /[\p{L}\p{N}]+-?/gu : /[^\s-]+/g,
-        )) {
-          if (cell.matches('td, .file th') && word[0].length > 13) continue;
-          if (!walk.currentNode.parentElement.checkVisibility()) continue;
-          const range = document.createRange();
-          range.setStart(walk.currentNode, word.index);
-          range.setEnd(walk.currentNode, word.index + word[0].length);
-          if (range.getBoundingClientRect().right > cell.getBoundingClientRect().right + 1)
-            out.push(`"${cell.textContent.trim()}" runs into the next column`);
-          if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1)
-            out.push(`"${cell.textContent.trim()}" breaks inside "${word[0]}"`);
-        }
       // A column with nothing in it (its buttons left out) takes room the others need.
       if (cell.matches('th') && !cell.innerText.trim()) out.push('an empty column is printed');
     }
-    // A file's columns are all there, each value under its name.
+    // A table of blocks has every column, each value under its name.
     for (const table of document.querySelectorAll('#view .many')) {
-      const names = [...table.querySelectorAll('th')].map((th) => th.textContent);
-      for (const tr of table.querySelectorAll('tbody tr')) {
-        const shown = [...tr.querySelectorAll('td > b')].filter((b) => b.checkVisibility()).map((b) => b.textContent);
-        if (shown.join() !== names.join())
-          out.push(`a file's row prints ${shown.length} of its ${names.length} columns`);
+      const room = table.parentElement.clientWidth - 2;
+      for (const row of table.querySelectorAll('tbody tr:not(.spacer), td[colspan]'))
+        if (row.checkVisibility() && row.offsetWidth < room)
+          out.push(`a block takes ${row.offsetWidth} px of the ${room} it has`);
+      const names = [...table.querySelectorAll('th:not(.select-col, :has(> .sr-only))')].map((th) =>
+        th.textContent.trim(),
+      );
+      for (const tr of table.querySelectorAll('tbody tr:not(.spacer, :has(> [colspan]))')) {
+        const shown = [...tr.querySelectorAll('td > .on-paper')]
+          .filter((b) => b.checkVisibility())
+          .map((b) => b.textContent);
+        if (shown.join() !== names.join()) out.push(`a row prints ${shown.length} of its ${names.length} columns`);
       }
     }
     return out;
@@ -210,7 +244,7 @@ async function splits(page, format) {
     view.prepend(above);
     const out = new Set();
     const WHOLE =
-      'tbody tr:not(.spacer), li, .comment, .change, .chart-box, [data-evidence-series], .place-card, .card:not(:has(table), .split-record *)';
+      'tbody tr:not(.spacer), li, .comment, .change, .chart-box, [data-evidence-series], .place-card, .card:not(:has(table), .split-record *, .page-head + * > :first-child, .home-card)';
     let last = 0;
     for (let i = 0; i < 12; i++) {
       above.style.cssText = `height: ${(i * height) / 12}px; padding: 0; margin: 0; transition: none !important`;
@@ -322,8 +356,8 @@ for (const [lang, font] of [
     const print = async (route, local) => {
       const page = await tab({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } }, font);
       const label = `${route || 'home'}${local ? ' (this browser)' : ''}`;
-      // Columns someone dragged wider than any paper: Signals' widths are kept.
-      if (route === 'signals')
+      // Columns someone dragged wider than any paper (Signals' widths are kept), in one of the fonts.
+      if (route === 'signals' && font)
         await page.addInitScript(
           (key) => localStorage.setItem(key, JSON.stringify({ widths: { tag: 800, description: 800 } })),
           'tiles:table:signals',
@@ -341,7 +375,12 @@ for (const [lang, font] of [
         await page.click('#roi-form button[type="submit"]');
         await page.waitForSelector('[data-roi-machines]');
       }
-      if (route === 'signals' && !local) await page.waitForSelector('table.sized');
+      if (route === 'signals' && !local) {
+        await page.waitForSelector(font ? 'table.sized' : 'table:not(.sized) [data-quality]');
+        // A signal's quality report, under its row.
+        await page.locator('[data-quality]').first().dispatchEvent('click');
+        await page.waitForSelector('.quality-row');
+      }
       if (route.startsWith('correlate?') && !local)
         assert.equal(await page.locator('#view details th').count(), seeded.names.length);
       // Files on their way in, a few long column names and many.
@@ -362,13 +401,28 @@ for (const [lang, font] of [
             names.length,
           );
         }
+        await page.emulateMedia({ media: 'screen' });
+        // What is only for paper isn't on the screen.
+        assert.equal(await page.locator('#view .on-paper:visible').count(), 0, `${label} shows what is only for paper`);
         await printMedia(page);
-        for (const format of ['A4', 'Letter']) {
-          await page.setViewportSize({ width: printable(format), height: 1000 });
-          for (const p of await cuts(page)) found.push(`${label} on ${format}: ${p}`);
-          const split = await splits(page, format);
-          for (const p of split.out) found.push(`${label} on ${format}: ${p}`);
-          if (route === 'performance' && !local) assert.ok(split.sheets > 3, `${split.sheets} sheets`);
+        // Printed with its details as they are, folded, and opened by the reader.
+        for (const opened of [false, true]) {
+          if (opened && !(await page.locator('#view details:not([open])').count())) continue;
+          if (opened)
+            await page.evaluate(() => document.querySelectorAll('#view details').forEach((d) => (d.open = true)));
+          for (const format of ['A4', 'Letter']) {
+            const where = `${label}${opened ? ', details open,' : ''} on ${format}`;
+            await page.setViewportSize({ width: printable(format), height: 1000 });
+            for (const p of await cuts(page)) found.push(`${where}: ${p}`);
+            const split = await splits(page, format);
+            for (const p of split.out) found.push(`${where}: ${p}`);
+            if (route === 'performance' && !local) {
+              assert.ok(split.sheets > 3, `${split.sheets} sheets`);
+              // A detector's asset is a field on screen, and words on paper.
+              const assets = await page.locator('[data-detector-row] .on-paper').allInnerTexts();
+              assert.equal(assets.filter((a) => /^(–|DC-0\d|TRIM-PRESS-07)$/.test(a)).length, 16);
+            }
+          }
         }
       }
       await page.close();
@@ -399,6 +453,7 @@ test('a file whose columns are full tags prints within the paper, few or many (U
   const files = [
     ...[2, 6, 7].map((n) => ['timestamp', ...tags].slice(0, n)),
     ['timestamp', ...Array.from({ length: 5 }, (_, i) => `AccumulatorPrechargePressureBeforeIntensification${i}`)],
+    ['timestamp', ...['Accumulator', 'Hydraulics', 'Furnace', 'Plunger', 'Die'].map((s) => s.padEnd(24, 'pressure'))],
   ];
   const found = [];
   const check = async (page, label) => {
