@@ -613,6 +613,33 @@ test('the style guide: its file missing says so, and Try again or the network ba
   await page.close();
 });
 
+test('the style guide: its file broken on the way says it couldn’t be loaded, not that Tiles was updated', async () => {
+  const { page } = await openPage(); // the browser reports the broken script itself, as it should
+  const whole = readFileSync(new URL('../js/page-styleguide.js', import.meta.url), 'utf8');
+  const cut = { body: whole.slice(0, whole.length / 2), contentType: 'text/javascript' };
+  const signIn = { body: '<!doctype html><title>Sign in</title><form></form>', contentType: 'text/html' };
+  let answer = cut;
+  const asked = [];
+  await page.route(PAGE_FILE, (r) => {
+    asked.push(r.request().url());
+    return answer ? r.fulfill(answer) : r.continue();
+  });
+  await page.goto(`${httpBase}#/styleguide`);
+  const said = page.locator('#view [role=alert]:has-text("This page couldn’t be loaded")');
+  await said.waitFor();
+  answer = signIn;
+  await page.click('[data-page-retry]');
+  await waitFor(() => asked.length === 2);
+  await said.waitFor();
+  assert.equal(await page.locator('[data-page-reload]').count(), 0);
+  answer = null;
+  await page.click('[data-page-retry]');
+  await page.waitForSelector('#sg-sec-tokens');
+  // Each at an address of its own, or a browser that kept the broken file would give it again.
+  assert.equal(new Set(asked).size, 3);
+  await page.close();
+});
+
 test('the style guide: a file of another build is not run; the page asks for a reload', async () => {
   // Either way round: an old bundle beside a new file, or a new bundle beside an old one.
   const { page, errors } = await openPage();

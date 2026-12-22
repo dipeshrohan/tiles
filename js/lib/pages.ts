@@ -77,20 +77,23 @@ declare global {
   }
 }
 
-// The page `id`, drawn as `shape()` until its file is here. A file that can't be loaded says so, with
-// Try again; one of another build than the bundle's (Tiles updated while this tab was open, or one of
+// The page `id`, drawn as `shape()` until its file is here. A file that can't be loaded, or that
+// comes broken, says so, with Try again; one of another build than the bundle's (Tiles updated while this tab was open, or one of
 // the two kept by a cache) isn't run, and asks for a reload.
 export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string): PageFile {
   let page: PageFile | null = null;
   let failed: 'missing' | 'outdated' | null = null;
   let waiting = false;
+  let tries = 0;
   onRetry(() => (failed = null));
   const load = async (): Promise<void> => {
     const build = PAGE_BUILDS[id];
-    // The build in the address: a file cached from before an update isn't taken for this one.
-    await addScript(`js/page-${id}.js?v=${build}`);
+    // The build in the address: a file cached from before an update isn't taken for this one. Asked for
+    // again, the address is a new one: the browser may have kept the broken file.
+    await addScript(`js/page-${id}.js?v=${build}${tries ? `&try=${tries}` : ''}`);
     const file = window.tilesPages?.[id];
-    if (file?.build === build) page = file.make(KIT);
+    if (!file) throw new Error(id); // it came broken: cut short, or a sign-in page in its place
+    if (file.build === build) page = file.make(KIT);
     else failed = 'outdated';
   };
   return {
@@ -123,7 +126,10 @@ export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string):
       if (failed || waiting) return;
       waiting = true;
       load()
-        .catch(() => (failed = 'missing'))
+        .catch(() => {
+          failed = 'missing';
+          tries++;
+        })
         .finally(() => {
           waiting = false;
           if (routeOf(location.hash) === id) ctx.rerender(); // only while it is the page shown
