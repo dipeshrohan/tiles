@@ -4186,15 +4186,12 @@ async function refusedOn(page, fake, form, method, path, field, name, status = 4
   await page.waitForSelector(control);
   for (const drawnAgain of [false, true]) {
     if (drawnAgain) await refresh(page);
-    // Read in one go: the page drawn again gives its errors new ids.
-    const said = await page
-      .locator(control)
-      .first()
-      .evaluate((el) => {
-        const id = el.getAttribute('aria-describedby').split(' ')[0];
-        return document.getElementById(id)?.innerText;
-      });
-    assert.equal(said, words);
+    // Found and read in one go: the page drawn again makes the field and its error's id anew.
+    const said = await page.waitForFunction((control) => {
+      const el = document.querySelector(control);
+      return el && { words: document.getElementById(el.getAttribute('aria-describedby').split(' ')[0])?.innerText };
+    }, control);
+    assert.equal((await said.jsonValue()).words, words);
     assert.equal(await page.locator(`${form} .error-summary a`).innerText(), words);
     assert.equal(await page.locator(`.toast-item:has-text("${words}")`).count(), 0);
     assert.deepEqual(await typed(), before, `${form} keeps what was typed${drawnAgain ? ', drawn again' : ''}`);
