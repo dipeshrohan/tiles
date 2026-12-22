@@ -558,7 +558,7 @@ function fill(root: HTMLElement, ctx: Context): void {
   const box = root.querySelector('[data-signal-results]');
   if (!box) return;
   bar?.redraw();
-  // An edit in progress survives the refresh: its fields, and where the cursor was.
+  // An edit in progress survives the refresh: its fields, and the caret or what was selected.
   const form = box.querySelector<HTMLFormElement>('#signal-form');
   // Only fields the user changed: the rest show what the refresh brings (another engineer's edit, say).
   const changed = form
@@ -570,7 +570,12 @@ function fill(root: HTMLElement, ctx: Context): void {
       )
     : [];
   const typed = form ? { signal: form.dataset.signal, values: changed } : null;
-  const focused = form?.contains(document.activeElement) ? document.activeElement?.getAttribute('name') : null;
+  const active = form?.contains(document.activeElement) ? document.activeElement : null;
+  const focused = active?.getAttribute('name');
+  const caret =
+    active instanceof HTMLInputElement
+      ? ([active.selectionStart, active.selectionEnd, active.selectionDirection ?? 'none'] as const)
+      : null;
   const canEdit = ctx.ontology.role !== 'viewer';
   // Where the table was scrolled to, kept as its pages arrive and it is drawn again.
   const frame = box.querySelector('.table-frame');
@@ -592,7 +597,9 @@ function fill(root: HTMLElement, ctx: Context): void {
       const el = again.elements.namedItem(name);
       if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) el.value = value;
     }
-    if (focused) (again.elements.namedItem(focused) as HTMLElement | null)?.focus();
+    const el = focused ? again.elements.namedItem(focused) : null;
+    if (el instanceof HTMLElement) el.focus();
+    if (caret && el instanceof HTMLInputElement) el.setSelectionRange(...caret);
   }
   bindResults(root, ctx);
 }

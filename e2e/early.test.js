@@ -340,6 +340,40 @@ test('Signals: an edit in progress stays when the page is drawn again, and is sa
   assert.equal(tab.sent('PATCH', /\/signals\//), 1);
 });
 
+for (const [what, start, end, direction] of [
+  ['the caret', 2, 2],
+  ['what is selected', 1, 6, 'backward'],
+])
+  test(`Signals: ${what} in an edit stays where it was when the page is drawn again (#606)`, async (t) => {
+    const tab = await open(t, 'signals', { held: false });
+    const { page } = tab;
+    await page.locator('tr', { hasText: 'oven.pressure' }).locator('[data-edit]').click();
+    await page.fill('#signal-form [name=description]', 'Zone 3 north');
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(
+      (at) => document.querySelector('#signal-form [name=description]').setSelectionRange(...at),
+      [start, end, direction],
+    );
+    const at = () =>
+      page.evaluate(() => {
+        const { name, selectionStart, selectionEnd, selectionDirection } = document.activeElement;
+        return [name, selectionStart, selectionEnd, selectionDirection === 'backward'];
+      });
+    const was = ['description', start, end, direction === 'backward'];
+    assert.deepEqual(await at(), was);
+    tab.holdReads();
+    await redraw(page);
+    assert.deepEqual(await at(), was, 'at once');
+    await tab.release();
+    await page.waitForLoadState('networkidle');
+    assert.deepEqual(await at(), was, 'once the list has answered');
+    await page.keyboard.type('X');
+    assert.equal(
+      await page.inputValue('#signal-form [name=description]'),
+      `${'Zone 3 north'.slice(0, start)}X${'Zone 3 north'.slice(end)}`,
+    );
+  });
+
 test('a refusal is shown on the record it is about, not on another opened meanwhile (#606)', async (t) => {
   const tab = await open(t, 'signals', { held: false });
   const { page, fake } = tab;
