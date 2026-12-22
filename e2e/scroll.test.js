@@ -27,6 +27,20 @@ after(async () => {
   server?.close();
 });
 
+// A real frame has passed, the page's own observers told of it: sizes are watched on frames, which the
+// test's clock doesn't move.
+const framed = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((done) => {
+        const seen = new ResizeObserver(() => {
+          seen.disconnect();
+          done();
+        });
+        seen.observe(document.body);
+      }),
+  );
+
 // A page 5,000 px long, reloaded where it was scrolled to 700, its site not there yet: `site(ok)`
 // answers it.
 async function reloaded(t) {
@@ -52,6 +66,7 @@ async function reloaded(t) {
       watchScroll();
       scrollToSaved(new Promise((yes, no) => (window.site = (ok) => (ok ? yes() : no(new Error('refused'))))));`,
   });
+  await framed(page);
   const at = () => page.evaluate(() => scrollY);
   const holding = () => page.evaluate(() => document.documentElement.hasAttribute('data-restoring'));
   assert.deepEqual([await at(), await holding()], [700, true]);
@@ -62,7 +77,7 @@ async function reloaded(t) {
       scrollTo(0, 400); // moved by it, as a browser may
       document.getElementById('late').append('data');
     });
-    await page.evaluate(() => new Promise((r) => queueMicrotask(r)));
+    await framed(page);
   };
   const answer = (ok) => page.evaluate((ok) => window.site(ok), ok);
   return { page, at, holding, grow, answer };
@@ -101,7 +116,7 @@ test('taken over by the person, the site coming neither holds the page again nor
   await page.clock.runFor(2000);
   await page.evaluate(() => {
     document.getElementById('late').className = 'loading';
-    scrollToSaved();
+    window.scrollToSaved();
   });
   await page.clock.runFor(1500);
   assert.equal(await holding(), true, 'ended by the count of the place before');
