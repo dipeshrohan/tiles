@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { holdAnswer, settled } from './held.js';
 
 const VIEWS = join(import.meta.dirname, '../js/views');
 const PAGES = readdirSync(VIEWS)
@@ -45,7 +46,7 @@ async function open(t, route, { held = true, seed, ...options } = {}) {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   t.after(() => page.close());
   page.setDefaultTimeout(5000);
-  const tab = { fake, page, loads: 0, errors: [] };
+  const tab = { fake, apiUrl, page, loads: 0, errors: [] };
   page.on('pageerror', (e) => tab.errors.push(e.message));
   page.on('load', () => tab.loads++);
   const waiting = [];
@@ -755,7 +756,7 @@ test('Settings: the feedback list and the usage switch stay as the page is drawn
   const box = page.locator('[data-ux-enabled]');
   await item.waitFor();
   await box.waitFor();
-  await page.waitForLoadState('networkidle');
+  await settled(page);
   await box.focus();
   // A skeleton counts down as it is drawn: one drawn a while later differs from one drawn at once.
   for (const wait of [0, 1200]) {
@@ -766,7 +767,7 @@ test('Settings: the feedback list and the usage switch stay as the page is drawn
     assert.equal(await item.count(), 1, `the feedback list went, drawn again ${at}`);
     assert.equal(await box.evaluate((el) => el === document.activeElement), true, `the switch lost the focus ${at}`);
     await tab.release();
-    await page.waitForLoadState('networkidle');
+    await settled(page);
     assert.equal(await item.count(), 1, `the feedback list went once the API answered, ${at}`);
     assert.equal(await box.evaluate((el) => el === document.activeElement), true, `the switch was replaced ${at}`);
   }
@@ -775,7 +776,7 @@ test('Settings: the feedback list and the usage switch stay as the page is drawn
   await page.waitForSelector('#toast:has-text("UX analytics on")');
   assert.equal(tab.sent('PUT', /\/org\/ux-analytics$/), 1);
   await redraw(page);
-  await page.waitForLoadState('networkidle');
+  await settled(page);
   assert.equal(await box.isChecked(), true);
   await item.locator('[data-feedback-delete]').click();
   await page.waitForSelector('#toast:has-text("Feedback deleted")');
@@ -791,7 +792,7 @@ test('Settings: the usage switch is asked again for another API, and an earlier 
   const { page, fake } = tab;
   const box = page.locator('[data-ux-enabled]');
   await box.waitFor();
-  await page.waitForLoadState('networkidle');
+  await settled(page);
   await page.evaluate(() => (location.hash = '#/glossary'));
   // Read twice (the page drawn again before the first answer): the second answers once it is switched.
   const [first, second] = [0, 0].map(() => fake.holdNext('GET', /\/org\/ux-analytics$/));
@@ -803,7 +804,7 @@ test('Settings: the usage switch is asked again for another API, and an earlier 
   await box.check();
   second.release(); // "off", as it was (Chrome sends the change once this has answered)
   await page.waitForSelector('#toast:has-text("UX analytics on")');
-  await page.waitForLoadState('networkidle');
+  await settled(page);
   assert.equal(await box.isChecked(), true);
   // Another API, where it is off.
   const other = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
@@ -812,5 +813,99 @@ test('Settings: the usage switch is asked again for another API, and an earlier 
   await page.fill('#datasource [name=apiUrl]', otherUrl);
   await page.click('#datasource button[type=submit]');
   await page.waitForSelector('[data-ux-enabled]:not(:checked)');
+  assert.deepEqual(tab.errors, []);
+});
+
+test('Settings: the usage switch follows a change made in another tab, never over a click or a later answer (#620)', async (t) => {
+  const tab = await open(t, 'settings', { held: false });
+  const { page, fake } = tab;
+  const box = page.locator('[data-ux-enabled]');
+  await box.waitFor();
+  await settled(page);
+  await box.focus();
+  const elsewhere = (enabled) =>
+    fetch(`${tab.apiUrl}/org/ux-analytics`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', 'x-tiles-user': 'demo@example.com' },
+      body: JSON.stringify({ enabled }),
+    }).then((r) => assert.equal(r.status, 200));
+  const again = async () => {
+    await redraw(page);
+    await settled(page);
+  };
+  for (const on of [true, false]) {
+    await elsewhere(on);
+    await again();
+    assert.equal(await box.isChecked(), on, `turned ${on ? 'on' : 'off'} in another tab`);
+    assert.equal(await box.evaluate((el) => el === document.activeElement), true, 'the switch was replaced');
+  }
+  // It can't be read: it stays as it was, still there.
+  await elsewhere(true);
+  fake.failNext('GET', /\/org\/ux-analytics$/, 500, 'No');
+  await again();
+  assert.equal(await box.isChecked(), false);
+  await again();
+  assert.equal(await box.isChecked(), true);
+
+  // Answers held in the browser, which would otherwise queue the change behind the reading.
+  const reading = () => holdAnswer(t, page, '/org/ux-analytics');
+  // Read ("on") before it is clicked, answered after the change is kept.
+  let read = await reading();
+  await redraw(page);
+  await read.taken();
+  await box.uncheck();
+  await page.waitForSelector('#toast:has-text("UX analytics off")');
+  read.deliver();
+  await settled(page);
+  assert.equal(await box.isChecked(), false, 'read before the click');
+  // Read ("off") while the change is being sent, answered before and after it is kept.
+  for (const after of [false, true]) {
+    const change = await holdAnswer(t, page, '/org/ux-analytics', 'PUT');
+    read = await reading();
+    await redraw(page);
+    await read.taken();
+    await box.click();
+    await change.taken();
+    const wanted = !after;
+    if (!after) read.deliver();
+    await settled(page);
+    assert.equal(await box.isChecked(), wanted, 'answered while the change is sent');
+    change.deliver();
+    await page.waitForSelector('[data-ux-enabled]:not(:disabled)');
+    if (after) read.deliver();
+    await settled(page);
+    assert.equal(await box.isChecked(), wanted, 'answered once the change is kept');
+  }
+  // Read ("off") after the click, before the API has the change; answered before and after it is kept.
+  for (const after of [false, true]) {
+    await elsewhere(false);
+    await redraw(page);
+    await page.waitForSelector('[data-ux-enabled]:not(:checked)');
+    const change = fake.holdNext('PUT', /\/org\/ux-analytics$/);
+    await box.check();
+    await change.arrived;
+    read = await reading();
+    await redraw(page);
+    await read.taken();
+    if (!after) read.deliver();
+    await settled(page);
+    assert.equal(await box.isChecked(), true, 'read and answered while the change is sent');
+    change.release();
+    await page.waitForSelector('[data-ux-enabled]:not(:disabled)');
+    if (after) read.deliver();
+    await settled(page);
+    assert.equal(await box.isChecked(), true, 'read while the change was sent');
+  }
+  await elsewhere(false);
+  // Two readings, the earlier answered last.
+  read = await reading();
+  await redraw(page);
+  await read.taken();
+  await elsewhere(true);
+  await redraw(page);
+  await page.waitForSelector('[data-ux-enabled]:checked');
+  read.deliver();
+  await settled(page);
+  assert.equal(await box.isChecked(), true, 'an earlier answer came last');
   assert.deepEqual(tab.errors, []);
 });

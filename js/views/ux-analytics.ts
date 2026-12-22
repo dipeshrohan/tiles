@@ -19,6 +19,14 @@ const KIND_LABELS: Record<UxSummary['counts'][number]['kind'], MessageKey> = {
 // in bindUx: a skeleton in the page's HTML is never drawn the same twice, so it was emptied as the page
 // was drawn again (#620).
 const drawnFor = new WeakMap<HTMLElement, string>();
+// Each reading of the setting takes the next number, and each change of the switch once it is sent: an
+// answer is shown on the switch only while its number is the last, so never over a later one or a click.
+const turns = new WeakMap<HTMLElement, number>();
+function nextTurn(setting: HTMLElement): number {
+  const n = (turns.get(setting) ?? 0) + 1;
+  turns.set(setting, n);
+  return n;
+}
 
 export function uxCard(ctx: Context): string {
   return `<div class="card stack gap-3 span-all" id="ux-analytics"${shownTo.has(viewer(ctx, 'ux')) ? '' : ' hidden'}>
@@ -75,7 +83,7 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
     (e) => {
       const box = e.target as HTMLInputElement;
       const wanted = box.checked;
-      box.disabled = true;
+      box.disabled = true; // while it is sent, no answer is shown on it
       api.org
         .setUxAnalytics(wanted)
         .then(
@@ -90,7 +98,10 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
           },
           () => (box.checked = !wanted), // the client showed why
         )
-        .finally(() => (box.disabled = false));
+        .finally(() => {
+          box.disabled = false;
+          nextTurn(setting); // what was read meanwhile may be from before it
+        });
     },
     { signal: bound() },
   );
@@ -110,17 +121,20 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
     setting.innerHTML = `<p class="small">${esc(t(on ? 'ux.on' : 'ux.off'))} ${esc(t('ux.orgDecides'))}</p>`;
     return showCounts();
   }
-  // Kept once drawn: an answer asked for before it was switched never puts it back.
-  const drawn = () => drawnFor.get(setting) !== who || setting.querySelector('[data-ux-enabled]') !== null;
-  if (!drawn()) {
-    let html: string;
-    try {
-      const on = (await api.org.uxAnalytics()).enabled;
-      html = `<label class="row gap-2"><input type="checkbox" name="ux-enabled" data-ux-enabled ${on ? 'checked' : ''} /> ${esc(t('ux.toggle'))}</label>`;
-    } catch {
-      html = loadFailed(t('ux.settingName'), 3);
-    }
-    if (!drawn()) setting.innerHTML = html;
-  }
+  // Asked again each time the page is drawn: it may have been changed in another tab. The switch there is
+  // kept (its focus too) and only follows the answer.
+  const turn = nextTurn(setting);
+  const on = await api.org.uxAnalytics().then(
+    (r) => r.enabled,
+    () => null,
+  );
+  if (drawnFor.get(setting) !== who) return;
+  const box = setting.querySelector<HTMLInputElement>('[data-ux-enabled]');
+  if (!box)
+    setting.innerHTML =
+      on === null
+        ? loadFailed(t('ux.settingName'), 3)
+        : `<label class="row gap-2"><input type="checkbox" name="ux-enabled" data-ux-enabled ${on ? 'checked' : ''} /> ${esc(t('ux.toggle'))}</label>`;
+  else if (on !== null && !box.disabled && turns.get(setting) === turn) box.checked = on;
   return showCounts();
 }
