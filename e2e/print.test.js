@@ -26,7 +26,7 @@ before(async () => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   httpBase = `http://127.0.0.1:${server.address().port}/`;
   browser = await chromium.launch();
-  fake = createFakeApi();
+  fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const apiUrl = await fake.listen();
   apiBase = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
   const now = Date.now();
@@ -50,6 +50,11 @@ before(async () => {
       { kind: 'addNode', node: { id: 'plc-press-9', type: 'PLC', label: long, props: {} } },
     ],
     'Add press 9',
+  );
+  fake.auditAs(
+    'signal.update',
+    { tag: 'oven.temp', description: 'Zone 1' },
+    { tag: 'oven.temp', description: `Zone1:${'x'.repeat(300)}` },
   );
   // An insight on the warning's signal, saved as the Data explorer saves one.
   const headers = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
@@ -80,6 +85,7 @@ const RECORDS = [
   ['an insight', () => `${apiBase}#/insights/1`, '[data-insight-detail] [data-evidence-series]'],
   ['a change review', () => `${apiBase}#/reviews/1`, '[data-review-detail] .review-diff'],
   ['the run history', () => `${httpBase}#/design`, '[data-run]'],
+  ['an audit entry', () => `${apiBase}#/settings`, '#audit [data-key^="changes-"]'],
   ['a machine sheet', () => `${httpBase}#/plant/m-dc02`, '.plant-sheet'],
 ];
 
@@ -95,6 +101,7 @@ async function open(page, url, ready) {
       await page.click('#run-form button[type="submit"]');
       await page.waitForSelector(`[data-run]:nth-child(${note === 'Baseline' ? 2 : 1})`);
     }
+  if (url.endsWith('#/settings')) await page.click('#audit .row-open');
   await page.waitForSelector(ready);
   await page.waitForLoadState('networkidle');
 }
@@ -116,7 +123,15 @@ async function problems(page) {
     const width = document.documentElement.clientWidth;
     if (document.documentElement.scrollWidth > width)
       out.push(`the page is ${document.documentElement.scrollWidth - width} px wider than the paper`);
-    for (const sel of ['.sidebar', '.topbar', '#view .btn', '#view textarea', '.split-list', '.chart-actions'])
+    for (const sel of [
+      '.sidebar',
+      '.topbar',
+      '#view .btn',
+      '#view textarea',
+      '.split-list',
+      '.chart-actions',
+      '.table-columns',
+    ])
       for (const el of document.querySelectorAll(sel)) if (shown(el)) out.push(`${name(el)} is printed`);
     for (const el of document.querySelectorAll('#view *')) {
       if (!shown(el)) continue;

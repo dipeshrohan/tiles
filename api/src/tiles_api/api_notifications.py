@@ -112,6 +112,13 @@ def _teams(ctx: SiteContext, keys: sealed.DataKeys | None) -> dict[str, Any]:
     }
 
 
+def _same(ctx: SiteContext, keys: sealed.DataKeys | None, stored: str, url: str) -> bool:
+    try:
+        return sealed.unseal(keys, stored, sealed.teams_context(ctx.site_id)) == url
+    except sealed.SealError:
+        return False  # it can't be read any more, so the new one replaces it
+
+
 @router.get("/sites/{site_id}/notifications/teams", response_model=Teams)
 def get_teams(ctx: Admin, request: Request) -> dict[str, Any]:
     """The site's Teams channel, which hears of every new warning (admins)."""
@@ -125,10 +132,11 @@ def set_teams(ctx: Admin, request: Request, body: TeamsIn) -> dict[str, Any]:
     keys = sealed.keys_of(request.app.state.settings)
     keep = "webhook_url" not in body.model_fields_set
     url = body.webhook_url.strip() if body.webhook_url else None
+    # Locked, so that what the audit log says it replaces is what this change replaces.
+    row = ctx.conn.execute(
+        "SELECT teams_webhook_url FROM site_notifications WHERE site_id = %s FOR UPDATE", [ctx.site_id]
+    ).fetchone()
     if keep:
-        row = ctx.conn.execute(
-            "SELECT teams_webhook_url FROM site_notifications WHERE site_id = %s", [ctx.site_id]
-        ).fetchone()
         stored = row["teams_webhook_url"] if row else None  # kept as it is stored
     else:
         if url:
@@ -143,6 +151,12 @@ def set_teams(ctx: Admin, request: Request, body: TeamsIn) -> dict[str, Any]:
                 )
         stored = sealed.seal(keys, url, sealed.teams_context(ctx.site_id)) if url else None
     before = _teams(ctx, keys)
+    replaced = (
+        url is not None
+        and row is not None
+        and row["teams_webhook_url"] is not None
+        and not _same(ctx, keys, row["teams_webhook_url"], url)
+    )
     ctx.conn.execute(
         """
         INSERT INTO site_notifications (site_id, teams_webhook_url, teams_on_raised) VALUES (%s, %s, %s)
@@ -153,7 +167,9 @@ def set_teams(ctx: Admin, request: Request, body: TeamsIn) -> dict[str, Any]:
         [ctx.site_id, stored, body.on_raised],
     )
     after = _teams(ctx, keys)
-    ctx.audit("notification.teams", "site", str(ctx.site_id), before=before, after=after)  # hosts, not URLs
+    # Hosts, not URLs; a new URL is said to have changed, even on the same host (T1.18).
+    said = after | {"webhook_replaced": True} if replaced else after
+    ctx.audit("notification.teams", "site", str(ctx.site_id), before=before, after=said)
     return after
 
 

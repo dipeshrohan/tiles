@@ -240,7 +240,7 @@ test("an agent's buffer shows what waits and why", async () => {
 });
 
 test('audit summaries read as sentences', async () => {
-  const { describeAudit } = await import('../js/views/settings.ts');
+  const { describeAudit } = await import('../js/lib/audit.ts');
   const e = (action, before, after) => ({ action, before, after, entity_type: 'x', entity_id: 'y' });
   assert.equal(describeAudit(e('ontology.stage', null, { ops: [1, 2] })), 'Staged 2 changes');
   assert.equal(describeAudit(e('ontology.discard', { ops: [1] }, null)), 'Discarded 1 staged change');
@@ -248,7 +248,7 @@ test('audit summaries read as sentences', async () => {
   assert.equal(describeAudit(e('ontology.revert', { reverted: 'c1' }, {})), 'Reverted commit c1');
   assert.equal(
     describeAudit(e('member.role', { role: 'engineer' }, { role: 'viewer' })),
-    "Changed a member's role from engineer to viewer",
+    "Changed a member's role from Engineer to Viewer",
   );
   assert.equal(describeAudit(e('agent.register', null, { name: 'edge-01' })), 'Registered edge agent edge-01');
   assert.equal(describeAudit(e('agent.revoke', { name: 'edge-01' }, null)), 'Revoked edge agent edge-01');

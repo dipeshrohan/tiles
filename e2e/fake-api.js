@@ -2971,6 +2971,23 @@ export function createFakeApi({
     // UX analytics stored (U1.09).
     uxEvents,
     appFeedback,
+    // An entry in the site's audit log, the newest (T1.18).
+    auditAs(action, before, after, entity_id = 'x1') {
+      const at = new Date().toISOString();
+      const who = { actor_id: 'maria@example.com', actor_name: 'maria' };
+      audit.unshift({
+        id: ++auditId,
+        at,
+        ...who,
+        action,
+        entity_type: 'x',
+        entity_id,
+        before,
+        after,
+        request_id: '7d0c5a5e9b3f4c21a8e64f0b2d917c36',
+      });
+      return auditId;
+    },
     homeLayouts,
     userPreferences,
     savedViews,

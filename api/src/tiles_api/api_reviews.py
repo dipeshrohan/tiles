@@ -338,6 +338,7 @@ def audit_request(
         "reverts": reverts,
         "source": source,
         "conversation_id": conversation_id and str(conversation_id),
+        **store.names(ctx.conn, ctx.site_id, ops),
     }
     ctx.audit("ontology.review.request", "change_request", str(number), after=after)
 
@@ -380,7 +381,9 @@ def approve(ctx: Editor, number: int, body: DecisionIn) -> dict[str, Any]:
         ) from e
     _close(ctx, number, "approved", entry["id"])
     _note(ctx, number, body.comment.strip(), "approved")
-    ctx.audit("ontology.review.approve", "change_request", str(number), after={"commit": entry})
+    before, after = {"status": req["status"]}, {"status": "approved", "commit": entry}
+    after |= store.commit_names(ctx.conn, ctx.site_id, entry)
+    ctx.audit("ontology.review.approve", "change_request", str(number), before=before, after=after)
     return _review(ctx, number)
 
 
@@ -395,7 +398,8 @@ def reject(ctx: Editor, number: int, body: DecisionIn) -> dict[str, Any]:
     _may_decide(ctx, req)
     _close(ctx, number, "rejected")
     _note(ctx, number, reason, "rejected")
-    ctx.audit("ontology.review.reject", "change_request", str(number), after={"comment": reason})
+    before, after = {"status": req["status"]}, {"status": "rejected", "comment": reason}
+    ctx.audit("ontology.review.reject", "change_request", str(number), before=before, after=after)
     return _review(ctx, number)
 
 
@@ -420,12 +424,14 @@ def rework(ctx: Editor, number: int) -> dict[str, Any]:
             f"Change request #{number} is already committed",
             ref=f"#{number}",
         )
+    before = {"status": req["status"]}
     if req["reverts"] is not None:
         if req["status"] != "open":
             raise Problem(status.HTTP_409_CONFLICT, "review.revert_again", "Request the revert again from the history")
         _close(ctx, number, "withdrawn")
         _note(ctx, number, "", "withdrawn")
-        ctx.audit("ontology.review.rework", "change_request", str(number), after={"ops": []})
+        after = {"status": "withdrawn", "ops": []}
+        ctx.audit("ontology.review.rework", "change_request", str(number), before=before, after=after)
         return _review(ctx, number)
     if store.load_staged(ctx.conn, ctx.site_id, ctx.user):
         raise Problem(
@@ -443,5 +449,7 @@ def rework(ctx: Editor, number: int) -> dict[str, Any]:
     if req["status"] == "open":
         _close(ctx, number, "withdrawn")
         _note(ctx, number, "", "withdrawn")
-    ctx.audit("ontology.review.rework", "change_request", str(number), after={"ops": req["ops"]})
+    after = {"status": "withdrawn" if req["status"] == "open" else req["status"], "ops": req["ops"]}
+    after |= store.names(ctx.conn, ctx.site_id, req["ops"])
+    ctx.audit("ontology.review.rework", "change_request", str(number), before=before, after=after)
     return _review(ctx, number)

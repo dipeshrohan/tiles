@@ -1030,6 +1030,10 @@ Questions asked on the site over the last 30 days: answered, failed, over budget
 
 Every change on the site: who, what and when. For example staged and committed ontology changes, role changes, agents registered and revoked, signal edits, quality checks and imports.
 
+Click a change, or press Enter on its name, to see what it changed: each field with its value before and after. Fields it recorded that stayed the same are listed below them, with the request ID to quote to support. **Export CSV** has the same details in its **Before and after** column.
+
+Tiles' own secrets (agents' tokens, the Teams webhook address, model endpoints' tokens) are never in the log: an entry says only that one was set, changed or removed. What people type, such as an ontology node's properties, is in the log as they typed it. The page and its CSV hide a value whose name looks like a secret's (for example `password`, `API-Schlüssel`, `client_key` or `pin`), and in any value a password or token inside a URL and a Microsoft webhook address. A secret typed under another name, or in the middle of a text, can show, so don't keep secrets in properties.
+
 ### About and the style guide
 
 **About** says which way Tiles is running and how to find any page. Its **Style guide** button opens the style guide: every component the app is made of (buttons, fields, tables, dialogs, toasts, empty and loading states), each with the code that makes it, and the colours, spacing and type in light and dark. It is for people who build Tiles pages; it changes nothing.

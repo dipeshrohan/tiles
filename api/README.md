@@ -148,7 +148,7 @@ Roles decide what a member may do. The database also keeps each request to its o
 
 ### Audit log
 
-Every write is recorded in `audit_log` in the same transaction as the change, so there is an entry exactly when the change happened. Each entry has the actor, the time, the action, the entity, the before and after values as JSON, and the request ID.
+Every write is recorded in `audit_log` in the same transaction as the change, so there is an entry exactly when the change happened. Each entry has the actor, the time, the action, the entity, the before and after values as JSON, and the request ID. Entries with ontology ops also keep `names`: the label of each node or relationship the ops name by id only. What people type (a property's value) is kept as typed, so it can hold a secret: the browser hides what looks like one (`js/lib/secrets.ts`), this API doesn't.
 
 | Action | Entity | Before | After |
 |---|---|---|---|
@@ -158,30 +158,31 @@ Every write is recorded in `audit_log` in the same transaction as the change, so
 | `ontology.revert` | the new commit | `{"reverted": id}` | the new commit |
 | `ontology.review.request` | the change request (its number) | | message, ops, reviewer, the commit it reverts, `source` (person or copilot) and, from the copilot, `conversation_id` (T4.09) |
 | `ontology.review.comment` | the change request | | `{"body": …}` |
-| `ontology.review.approve` | the change request | | `{"commit": …}`, the commit it made |
-| `ontology.review.reject` | the change request | | `{"comment": …}`, the reason |
-| `ontology.review.rework` | the change request | | the ops staged again |
+| `ontology.review.approve` | the change request | its status | its status and `commit`, the commit it made |
+| `ontology.review.reject` | the change request | its status | its status and `comment`, the reason |
+| `ontology.review.rework` | the change request | its status | its status and the ops staged again |
 | `ontology.review_policy` | the site | `{"required": …}` | `{"required": …}` |
-| `model.bind`, `model.run`, `model.stop` | the model binding | `model.stop`: its name | `model.bind`: its model, inputs, params and outputs; `model.run`: windows run, readings written, `done_until`, error |
-| `detector.create`, `detector.run`, `detector.stop` | the detector | `detector.stop`: its name | `detector.create`: its signal and settings; `detector.run`: readings, warnings raised and ended |
-| `backtest.run` | the signal | | readings replayed, settings tried, events given |
+| `model.bind`, `model.run`, `model.stop` | the model binding | `model.stop`: its name, `enabled` true | `model.bind`: its model, inputs, params and outputs; `model.run`: its name, windows run, readings written, `done_until`, error; `model.stop`: its name, `enabled` false |
+| `detector.create`, `detector.run`, `detector.stop` | the detector | `detector.stop`: its name, `enabled` true | `detector.create`: its signal and settings; `detector.run`: its name, readings, warnings raised and ended; `detector.stop`: its name, `enabled` false |
+| `backtest.run` | the signal | its tag | its tag, readings replayed, settings tried, events given |
 | `dataset.create`, `dataset.rows`, `dataset.delete` | the dataset | `dataset.delete`: its name and rows | its name and columns; the rows added and the total |
 | `copilot.conversation.create`, `copilot.ask`, `copilot.conversation.delete` | the conversation | | `copilot.ask`: the question's length (not its text: conversations are private) |
 | `copilot.feedback`, `copilot.feedback.delete` | the conversation | | the answer's `seq` and the rating |
 | `run.create`, `run.restore` | the run's number | | its model, version, parent and project; the run restored and the parent |
 | `design_project.create` | the project | | its name |
 | `run.audit_export` | the run's number | | the format (json or pdf), the runs in it and its digest |
-| `sweep.start`, `sweep.cancel` | the sweep | `sweep.cancel`: its status and progress | `sweep.start`: its model, version, axes and points |
-| `insight.create`, `insight.update`, `insight.review`, `insight.reopen`, `insight.delete` | the insight's number | `insight.update`: the fields changed; `insight.reopen`: its status; `insight.delete`: its title and status | its title and kind; the fields changed; the decision and note |
-| `detector.update` | the detector | its asset | its asset |
+| `sweep.start`, `sweep.cancel` | the sweep | `sweep.cancel`: its model, version, status and progress | `sweep.start`: its model, version, axes and points; `sweep.cancel`: its status and progress, `cancel_requested` |
+| `insight.create`, `insight.update`, `insight.review`, `insight.reopen`, `insight.delete` | the insight's number | `insight.update`: the fields changed; `insight.review`, `insight.reopen`: its status; `insight.delete`: its title and status | its title and kind; the fields changed; `insight.review`: its status and the note; `insight.reopen`: its status |
+| `detector.update` | the detector | its name and asset | its name and asset |
 | `notification.preferences` | the user | their choices | their choices |
-| `notification.teams` | the site | the channel's host | the channel's host |
-| `warning.acknowledge`, `warning.assign`, `warning.resolve`, `warning.reopen`, `warning.comment` | the warning | `warning.assign`: the assignee before; `warning.reopen`: the outcome and note it had | the note; `warning.assign`: the assignee; `warning.resolve`: the outcome |
+| `notification.teams` | the site | the channel's host | the channel's host (never its URL), and `webhook_replaced` when another URL replaced it |
+| `warning.acknowledge`, `warning.assign`, `warning.resolve`, `warning.reopen`, `warning.comment` | the warning | its signal's tag and its detector; `warning.acknowledge`: `acknowledged`; `warning.assign`: the assignee's name and id; `warning.resolve`, `warning.reopen`: `resolved` and the outcome (and the note it had) | the same after, and the note |
 | `ontology.import` | your staged ops | | the file's name, format, mode and the counts staged |
-| `member.role` | the member | old role | new role |
+| `member.role` | the member | their name and old role | their name and new role |
 | `agent.register` | the edge agent | | `{"name": …}` (never the token) |
 | `agent.revoke` | the edge agent | `{"name": …}` | |
-| `import.start`, `import.finish` | the import | | its name; when finished, the counts |
+| `import.start`, `import.finish` | the import | `import.finish`: its name | its name; when finished, the counts |
+| `import.units` | the import | | its name and, by tag, the units filled in |
 | `signal.update` | the signal | its tag and the fields' old values | its tag and the fields' new values |
 | `signal.quality_check` | the site | | `{"hours": …, "checked": …}` and how many got each badge |
 | `model.register` (organisation's log) | the model version (`key@version`) | | its name, kind, and its endpoint and whether it has a token (never the token), or its repository, commit, directory and code's SHA-256 |

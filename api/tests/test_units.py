@@ -222,7 +222,10 @@ def test_an_imports_units_fill_in_and_are_audited(api: TestClient, site: str) ->
     }
     assert by_tag(api, site, "ctc1.gap")["unit"] == "mm"
     (entry,) = [e for e in api.get(f"/sites/{site}/audit", headers=ADMIN).json() if e["action"] == "import.units"]
-    assert (entry["entity_id"], entry["after"]) == (imp["id"], {"units": {"ctc1.web_speed": "m/min"}})
+    assert (entry["entity_id"], entry["after"]) == (
+        imp["id"],
+        {"name": imp["name"], "units": {"ctc1.web_speed": "m/min"}},
+    )
     api.post(f"{path}/finish", headers=ENG)
     assert api.post(f"{path}/units", json=units, headers=ENG).status_code == 409
 
