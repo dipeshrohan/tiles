@@ -4,6 +4,16 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-23
+
+- **The next work, with every known small bug being fixed.** Chosen: _repair history_ (T13.06, the CMMS
+  work-order import, #479; the lead's recommendation). Turned down: more machine types (T13.05,
+  Modbus); check the sensor data (T13.04); nothing new yet.
+- **#618: Signals with few signals** (the list shrinks after loading and what is below jumps; always
+  keeping a full list's room, as first built, leaves 511 to 627 px empty at 1920x1080, also when a
+  search leaves one row). Chosen: _remember the last size_ per site in the browser, so only the first
+  visit can jump (the lead's recommendation). Turned down: keep the empty space; leave it as it was.
+
 ## 2026-12-21
 
 - **T2.11: when tag suggestions count as done** (90% or more right on each sample plant with the
