@@ -156,6 +156,18 @@ test('the numbers of a work order export are its orders, not a number format', (
   }
 });
 
+test('an import of past maintenance jobs says how many were new, changed and unchanged', () => {
+  assert.equal(
+    describeAudit(e('import.start_maintenance', null, { name: 'cmms.csv' })),
+    'Started importing the maintenance jobs in cmms.csv',
+  );
+  const entry = e('import.finish_maintenance', null, { name: 'cmms.csv', jobs: 9, new: 2, changed: 3, unchanged: 4 });
+  assert.equal(
+    describeAudit(entry),
+    'Finished importing the maintenance jobs in cmms.csv: 2 new, 3 changed, 4 unchanged',
+  );
+});
+
 test('an import that filled in units lists them by tag', () => {
   const units = { 'oven.temp': '°C', unit: 'mm' }; // a tag is a name, not one of Tiles' own fields
   const entry = e('import.units', null, { name: 'line-2.csv', units });

@@ -429,7 +429,7 @@ for (const [lang, font] of [
       if (route.startsWith('correlate?') && !local)
         assert.equal(await page.locator('#view details th').count(), seeded.names.length);
       // Files on their way in, a few long column names and many.
-      const files = route === 'import' && !local ? [seeded.names.slice(0, 7), seeded.names] : [null];
+      const files = route === 'import' && !local ? [seeded.names.slice(0, 7), seeded.names, 'jobs'] : [null];
       // A conversation longer than the screen.
       if (route === 'chat')
         for (let i = 1; i <= 6; i++) {
@@ -437,7 +437,18 @@ for (const [lang, font] of [
           await page.waitForFunction((n) => document.querySelectorAll('.msg.user').length === n, i);
         }
       for (const names of files) {
-        if (names) {
+        if (names === 'jobs') {
+          // A maintenance system's export, its first rows and the columns to check (T13.06).
+          const export_ = readFileSync(
+            join(import.meta.dirname, '../data/sample-plants/die-casting/cmms/work-orders.csv'),
+          );
+          await page.setInputFiles('[data-import-file]', {
+            name: 'work-orders.csv',
+            mimeType: 'text/csv',
+            buffer: export_,
+          });
+          await page.waitForSelector('#import-mapping [name="work_order"]');
+        } else if (names) {
           const row = `2026-10-01T08:00:00Z,${names.map((_, i) => 140.25 + i).join(',')}`;
           const buffer = Buffer.from(`time,${names.join(',')}\n${row}\n`);
           await page.setInputFiles('[data-import-file]', { name: 'mes.csv', mimeType: 'text/csv', buffer });

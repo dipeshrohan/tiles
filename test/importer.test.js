@@ -301,12 +301,29 @@ test('the import page loads a file, describes what it would import, and lists pa
       id: 'i',
       name: '<b>x</b>.csv',
       created_by: 'eng',
+      kind: 'readings',
       created_at: '2026-10-08T08:00:00Z',
       received: 1200,
       stored: 1000,
+      updated: 0,
       finished_at: null,
     },
   ]);
   assert.match(html, /&lt;b&gt;x&lt;\/b&gt;\.<wbr>csv/); // escaped
   assert.match(html, /not finished/);
+  assert.match(html, /1,200 readings<.*>1,000</);
+  const jobs = historyTable([
+    {
+      id: 'j',
+      name: 'cmms.csv',
+      kind: 'maintenance',
+      created_by: 'eng',
+      created_at: '2026-10-08T08:00:00Z',
+      received: 1200,
+      stored: 5,
+      updated: 7,
+      finished_at: '2026-10-08T08:01:00Z',
+    },
+  ]);
+  assert.match(jobs, /1,200 jobs<.*>5, 7 changed</);
 });

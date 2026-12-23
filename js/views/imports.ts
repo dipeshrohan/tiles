@@ -15,7 +15,17 @@ import {
   type ImportStats,
   type TimeFormat,
 } from '../lib/importer.ts';
-import type { ImportRun } from '../lib/api.ts';
+import type { ImportRun, MaintenanceJobIn } from '../lib/api.ts';
+import {
+  JOB_FIELDS,
+  jobProblems,
+  looksLikeJobs,
+  maintenanceJobs,
+  suggestJobs,
+  summarizeJobs,
+  type JobMapping,
+} from '../lib/maintenance.ts';
+import { jobForm, jobPreview, jobSummary, markJobFields, readJobForm } from './maintenance-import.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { setFieldError } from '../lib/forms.ts';
@@ -24,10 +34,12 @@ import { dateTime } from '../lib/format.ts';
 
 // Bulk import (T2.07): backfill readings from a CSV file or historian export. The file is
 // read here, in the browser, and sent to the Tiles API in batches; nothing is uploaded
-// until the mapping has been checked.
+// until the mapping has been checked. A file is readings, or a maintenance system's past jobs (T13.06,
+// maintenance-import.ts).
 
 const BATCH = 5000;
 const UNITS_BATCH = 1000;
+const JOBS_BATCH = 1000;
 const PREVIEW_ROWS = 5;
 
 interface Loaded {
@@ -35,12 +47,15 @@ interface Loaded {
   header: string[];
   rows: string[][];
   mapping: ImportMapping;
+  jobs: JobMapping | null; // set: the file is a maintenance system's past jobs, not readings
 }
 
 interface Running {
   importId: string;
   sent: number;
   stored: number;
+  updated: number; // jobs only
+  jobs: boolean;
   total: number;
   cancelled: boolean;
 }
@@ -66,7 +81,8 @@ export function load(fileName: string, text: string, zone = browserZone()): Load
   const table = parseCsv(text, detectDelimiter(text));
   const [header, ...rows] = table;
   if (!header || header.length < 2 || !rows.length) return t('imports.loadError', { name: fileName });
-  return { fileName, header, rows, mapping: suggestMapping(header, rows, zone) };
+  const jobs = looksLikeJobs(header) ? suggestJobs(header, rows, zone) : null;
+  return { fileName, header, rows, mapping: suggestMapping(header, rows, zone), jobs };
 }
 
 function options(header: string[], selected: number, skip: number[] = []): string {
@@ -79,7 +95,18 @@ function options(header: string[], selected: number, skip: number[] = []): strin
     .join('');
 }
 
+const formats = (): [string, string][] => FORMATS.map(([f, label]) => [f, t(label)]);
+
+// What the file holds: guessed from its columns, and the person's to change.
+function kindForm(l: Loaded): string {
+  const kind = (value: string, label: MessageKey, on: boolean): string =>
+    `<label><input type="radio" name="kind" value="${value}" ${on ? 'checked' : ''}> ${esc(t(label))}</label>`;
+  return `<fieldset class="row gap-4 wrap border-0 p-0">${kind('readings', 'imports.history.readings', !l.jobs)}${kind('maintenance', 'maintenance.kind', Boolean(l.jobs))}</fieldset>`;
+}
+
 function mappingForm(l: Loaded): string {
+  if (l.jobs)
+    return `<form id="import-mapping" class="stack gap-3">${kindForm(l)}${jobForm(l.header, l.jobs, formats())}</form>`;
   const m = l.mapping;
   const long = m.long !== null;
   const columns = long
@@ -99,6 +126,7 @@ function mappingForm(l: Loaded): string {
         )
         .join('')}</tbody></table></div>`;
   return `<form id="import-mapping" class="stack gap-3">
+      ${kindForm(l)}
       <fieldset class="row gap-4 border-0 p-0">
         <label><input type="radio" name="shape" value="wide" ${long ? '' : 'checked'}> ${esc(t('imports.map.wide'))}</label>
         <label><input type="radio" name="shape" value="long" ${long ? 'checked' : ''}> ${esc(t('imports.map.long'))}</label>
@@ -185,6 +213,7 @@ export function describeStats(s: ImportStats): string {
 
 // The mapping's own fields that are wrong, marked where they are (the rest is in the check below).
 function markFields(form: HTMLFormElement, l: Loaded): void {
+  if (l.jobs) return markJobFields(form, l.jobs);
   const problems = mappingFieldProblems(l.header, l.mapping);
   for (const name of ['timeColumn', 'timeZone']) {
     const el = form.elements.namedItem(name);
@@ -193,7 +222,11 @@ function markFields(form: HTMLFormElement, l: Loaded): void {
   }
 }
 
+const blocked = (l: Loaded): boolean =>
+  (l.jobs ? jobProblems(l.jobs) : mappingProblems(l.header, l.mapping)).length > 0;
+
 function summaryBox(l: Loaded): string {
+  if (l.jobs) return jobSummary(l.header, l.rows, l.jobs);
   // A field's own problem is said under it; here, that there is one, and the rest.
   const fields = mappingFieldProblems(l.header, l.mapping).map((p) => p.message);
   const problems = mappingProblems(l.header, l.mapping).filter((p) => !fields.includes(p));
@@ -213,7 +246,8 @@ function summaryBox(l: Loaded): string {
     ${signals ? `<p>${signals}${stats.signals.size > 12 ? ' …' : ''}</p>` : ''}${several.length ? `<p class="small text-warn">${esc(t('imports.check.severalUnits', { count: several.length, names: several.slice(0, 5).join(', ') }))}</p>` : ''}${examples}`;
 }
 
-const preview = (l: Loaded): string => fileTable(l.header, l.rows.slice(0, PREVIEW_ROWS));
+const preview = (l: Loaded): string =>
+  l.jobs ? jobPreview(l.header, l.rows, l.jobs) : fileTable(l.header, l.rows.slice(0, PREVIEW_ROWS));
 
 function importCard(ctx: Context): string {
   // While the site loads, the form's shape with nothing to pick yet (U2.04): it doesn't jump in.
@@ -234,7 +268,7 @@ function importCard(ctx: Context): string {
              ${mappingForm(l)}
              <div data-import-check aria-live="polite">${summaryBox(l)}</div>
              <div class="row gap-2">
-               <button class="btn primary" type="button" data-import-run ${busy || mappingProblems(l.header, l.mapping).length ? 'disabled' : ''}>${esc(t('imports.map.import'))}</button>
+               <button class="btn primary" type="button" data-import-run ${busy || blocked(l) ? 'disabled' : ''}>${esc(t('imports.map.import'))}</button>
                ${busy ? `<button class="btn" type="button" data-import-cancel>${esc(t('imports.stop'))}</button>` : ''}
              </div>`
           : ''
@@ -245,7 +279,7 @@ function importCard(ctx: Context): string {
 
 function progress(r: Running): string {
   const pct = r.total ? Math.round((100 * r.sent) / r.total) : 0;
-  return `<p>${esc(t('imports.progress', { sent: fmt(r.sent, 0), total: fmt(r.total, 0), pct, stored: fmt(r.stored, 0) }))}</p>
+  return `<p>${esc(t('imports.progress', { kind: r.jobs ? 'maintenance' : 'readings', sent: fmt(r.sent, 0), total: fmt(r.total, 0), pct, stored: fmt(r.stored, 0) }))}</p>
     <progress max="${r.total}" value="${r.sent}" class="w-full"></progress>`;
 }
 
@@ -262,10 +296,10 @@ export function historyTable(runs: ImportRun[]): string {
       title: t('imports.history.emptyTitle'),
       body: t('imports.history.emptyBody'),
     });
-  return `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.card.file'))}</th><th>${esc(t('imports.history.by'))}</th><th>${esc(t('imports.history.started'))}</th><th>${esc(t('imports.history.readings'))}</th><th>${esc(t('imports.history.new'))}</th><th>${esc(t('imports.history.status'))}</th></tr></thead><tbody>${runs
+  return `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.card.file'))}</th><th>${esc(t('imports.history.by'))}</th><th>${esc(t('imports.history.started'))}</th><th>${esc(t('imports.history.sent'))}</th><th>${esc(t('imports.history.new'))}</th><th>${esc(t('imports.history.status'))}</th></tr></thead><tbody>${runs
     .map(
       (r) =>
-        `<tr><td>${escTag(r.name)}</td><td>${escTag(r.created_by ?? '—')}</td><td>${esc(dateTime(r.created_at))}</td><td>${esc(fmt(r.received, 0))}</td><td>${esc(fmt(r.stored, 0))}</td><td>${r.finished_at ? `<span class="badge good">${esc(t('imports.history.finished'))}</span>` : `<span class="badge warn">${esc(t('imports.history.notFinished'))}</span>`}</td></tr>`,
+        `<tr><td>${escTag(r.name)}</td><td>${escTag(r.created_by ?? '—')}</td><td>${esc(dateTime(r.created_at))}</td><td>${esc(t('imports.history.what', { kind: r.kind, count: r.received }))}</td><td>${esc(r.updated ? t('imports.history.changed', { stored: fmt(r.stored, 0), changed: fmt(r.updated, 0) }) : fmt(r.stored, 0))}</td><td>${r.finished_at ? `<span class="badge good">${esc(t('imports.history.finished'))}</span>` : `<span class="badge warn">${esc(t('imports.history.notFinished'))}</span>`}</td></tr>`,
     )
     .join('')}</tbody></table></div>`;
 }
@@ -290,29 +324,39 @@ async function runImport(ctx: Context): Promise<void> {
   const site = ctx.ontology.site;
   const api = ctx.api;
   if (!l || !site || !api || running) return;
-  const planned = summarize(l.rows, l.mapping);
-  const total = planned.readings;
+  const jobs = l.jobs;
+  const planned = jobs ? null : summarize(l.rows, l.mapping);
+  const total = jobs ? summarizeJobs(l.rows, jobs).jobs : (planned?.readings ?? 0);
   let run: ImportRun;
   try {
-    run = await api.imports.start(site.id, l.fileName);
+    run = await api.imports.start(site.id, l.fileName, jobs ? 'maintenance' : 'readings');
   } catch {
     return; // the client already showed why
   }
-  running = { importId: run.id, sent: 0, stored: 0, total, cancelled: false };
+  running = { importId: run.id, sent: 0, stored: 0, updated: 0, jobs: Boolean(jobs), total, cancelled: false };
   lastResult = null;
   ctx.rerender();
   const state = running;
   let failure: string | null = null;
   let stopped = false; // Stop left something unsent; pressed when all of it was on its way, it didn't
-  for (const batch of inBatches(readings(l.rows, l.mapping), BATCH)) {
+  const currency = jobs?.columns.parts_cost === undefined ? null : jobs.currency;
+  const send = function* (): Generator<() => Promise<{ received: number; stored: number; updated?: number }>> {
+    if (jobs)
+      for (const b of inBatches<MaintenanceJobIn>(maintenanceJobs(l.rows, jobs), JOBS_BATCH))
+        yield () => api.imports.jobs(site.id, run.id, b, currency);
+    else
+      for (const b of inBatches(readings(l.rows, l.mapping), BATCH)) yield () => api.imports.send(site.id, run.id, b);
+  };
+  for (const batch of send()) {
     if (state.cancelled) {
       stopped = true;
       break;
     }
     try {
-      const answer = await api.imports.send(site.id, run.id, batch);
+      const answer = await batch();
       state.sent += answer.received;
       state.stored += answer.stored;
+      state.updated += answer.updated ?? 0;
     } catch (e) {
       failure = e instanceof Error ? e.message : String(e);
       break;
@@ -324,7 +368,7 @@ async function runImport(ctx: Context): Promise<void> {
   // Nothing starts after Stop, so they go only once every reading was accepted (#616).
   let noUnits: string | null = null;
   let unitsSent = 0;
-  const units = failure ? [] : Object.entries(statedUnits(planned));
+  const units = failure || !planned ? [] : Object.entries(statedUnits(planned));
   try {
     for (const part of inBatches(units.values(), UNITS_BATCH)) {
       if (state.cancelled) {
@@ -347,14 +391,21 @@ async function runImport(ctx: Context): Promise<void> {
     unfinished = e instanceof Error ? e.message : String(e);
   }
   running = null;
-  const what = t('imports.result.what', { stored: state.stored, sent: fmt(state.sent, 0) });
+  const kind = jobs ? 'maintenance' : 'readings';
+  const what = jobs
+    ? t('maintenance.result', {
+        stored: state.stored,
+        changed: state.updated,
+        same: state.sent - state.stored - state.updated,
+      })
+    : t('imports.result.what', { stored: state.stored, sent: fmt(state.sent, 0) });
   const open = unfinished ? ` ${t('imports.result.unfinished', { why: unfinished })}` : '';
   lastResult = failure
-    ? `${t('imports.result.failed', { sent: state.sent, why: failure })} ${what}${open}`
+    ? `${t('imports.result.failed', { kind, sent: state.sent, why: failure })} ${what}${open}`
     : stopped
       ? `${t('imports.result.stopped')} ${what}${open}`
       : unfinished
-        ? `${t('imports.result.notFinished')} ${what}${open}`
+        ? `${t('imports.result.notFinished', { kind })} ${what}${open}`
         : `${t('imports.result.done')} ${what}`;
   if (unitsSent ? unitsSent < units.length : stopped && units.length && !noUnits)
     lastResult += ` ${t('imports.result.someUnits', { sent: unitsSent, count: fmt(units.length, 0) })}`;
@@ -421,8 +472,17 @@ const view: View = {
       (e) => {
         const l = loaded;
         if (!l) return;
-        l.mapping = readMapping(form, l.header, l.mapping);
         const name = (e.target as HTMLInputElement | null)?.name ?? '';
+        if (name === 'kind') {
+          l.jobs = l.jobs ? null : suggestJobs(l.header, l.rows, l.mapping.timeZone);
+          ctx.rerender();
+          return;
+        }
+        if (l.jobs) {
+          l.jobs = readJobForm(form);
+          // The preview shows the columns chosen.
+          if ((JOB_FIELDS as string[]).includes(name)) return ctx.rerender();
+        } else l.mapping = readMapping(form, l.header, l.mapping);
         // A new shape or time column changes the form itself; anything else only the check.
         if (name === 'shape' || name === 'timeColumn') {
           if (name === 'shape' && l.mapping.long === null && !Object.keys(l.mapping.columns).length)
@@ -433,7 +493,7 @@ const view: View = {
         need(root, '[data-import-check]').innerHTML = summaryBox(l);
         markFields(form, l);
         const run = root.querySelector<HTMLButtonElement>('[data-import-run]');
-        if (run) run.disabled = running !== null || mappingProblems(l.header, l.mapping).length > 0;
+        if (run) run.disabled = running !== null || blocked(l);
       },
       { signal: bound() },
     );

@@ -80,7 +80,8 @@ SELECT * FROM (
     UNION ALL
     -- My imports that never finished.
     SELECT 'import:' || m.id, 'import', 'Import of ' || m.name || ' did not finish',
-           m.received || ' readings received; start it again from Import data', '#/import', m.created_at
+           m.received || CASE m.kind WHEN 'maintenance' THEN ' maintenance jobs' ELSE ' readings' END
+               || ' received; start it again from Import data', '#/import', m.created_at
     FROM imports m
     WHERE m.site_id = %(site)s AND m.created_by = %(me)s AND m.finished_at IS NULL
       AND m.created_at < now() - interval '1 hour' AND m.created_at > now() - interval '7 days'

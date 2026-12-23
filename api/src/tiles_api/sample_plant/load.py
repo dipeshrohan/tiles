@@ -5,6 +5,7 @@
 - the signal catalogue;
 - planned codes and stops;
 - documents;
+- the maintenance system's past jobs (cmms/work-orders.csv, T13.06), without who did them;
 - the batch tables its manifest names (the die-casting plant's X-ray results);
 - its failure-mode models, bound with their detectors as their backtests chose
   (`backtests/bindings.json`: the die-casting plant's, T8.05, and the battery and graphene plants',
@@ -16,7 +17,8 @@ asked with `tiles-evaluate --cases data/sample-plants/<plant>/copilot/questions.
 --as …` once the plant is loaded without a time shift.
 
 `since` and `until` (the demo's three months, backtests/windows.json) leave out the historian's
-readings, shot curves and batch-table rows outside them, and `until` the MES's events after it;
+readings, shot curves and batch-table rows outside them, and `until` the MES's events and the
+maintenance jobs reported after it;
 planned stops and documents still load whole.
 
 `--shift-to-now` moves every time on by whole weeks, so that the year ends in the week before
@@ -40,6 +42,21 @@ from typing import Any
 
 BATCH = 10_000  # readings a request (POST …/imports/{id}/samples takes at most 10,000)
 ROWS = 5_000  # batch-table rows a request
+JOBS = 1_000  # past maintenance jobs a request
+# A past job's fields and their columns in cmms/work-orders.csv. `technician`, a person's name, isn't one.
+JOB_COLUMNS = {
+    "work_order": "work_order",
+    "type": "type",
+    "asset": "asset",
+    "component": "component",
+    "code": "code",
+    "reported_at": "reported",
+    "started_at": "started",
+    "finished_at": "finished",
+    "labour_hours": "labour_hours",
+    "parts": "parts",
+    "description": "description",
+}
 
 
 # An httpx-shaped client: the API's TestClient, or HttpClient below (get, post, patch and put with
@@ -211,6 +228,27 @@ def event_readings(root: Path) -> Iterator[Reading]:
     with (root / "mes" / "scrap.csv").open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
             yield f"mes.{_key(row['asset'])}.scrap", row["time"], row["code"]
+
+
+def maintenance_jobs(
+    root: Path, shift: timedelta = timedelta(0), until: datetime | None = None
+) -> tuple[str, list[dict[str, Any]]]:
+    """The maintenance system's export: the currency of its parts costs, which its cost column names
+    (`parts_cost_eur`), and its jobs reported before `until`, as the API takes them."""
+    with (root / "cmms" / "work-orders.csv").open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        [cost] = [c for c in reader.fieldnames or [] if c.startswith("parts_cost_")]
+        jobs = []
+        for row in reader:
+            if until is not None and _when(row["reported"]) >= until:
+                continue
+            job: dict[str, Any] = {k: row[c] or None for k, c in JOB_COLUMNS.items()}
+            for k in ("reported_at", "started_at", "finished_at"):
+                job[k] = _at(job[k], shift) if job[k] else None
+            job["labour_hours"] = float(job["labour_hours"]) if job["labour_hours"] else None
+            job["parts_cost"] = float(row[cost]) if row[cost] else None
+            jobs.append(job)
+    return cost.removeprefix("parts_cost_").upper(), jobs
 
 
 @dataclass
@@ -419,6 +457,27 @@ class Loader:
         self.say(f"Documents: {n} new")
         return n
 
+    def maintenance(self, root: Path, until: datetime | None = None) -> int:
+        """The past maintenance jobs, by an import of their own; how many the site didn't have. Loaded
+        again, the site's jobs take the file's values once more."""
+        currency, jobs = maintenance_jobs(root, self.shift, until)
+        name = "maintenance system export (sample plant)"
+        imp = _ok(
+            self.api.post(self.url("/imports"), json={"name": name, "kind": "maintenance"}, headers=self.who), name
+        )
+        for i in range(0, len(jobs), JOBS):
+            _ok(
+                self.api.post(
+                    self.url(f"/imports/{imp['id']}/maintenance-jobs"),
+                    json={"jobs": jobs[i : i + JOBS], "currency": currency},
+                    headers=self.who,
+                ),
+                f"jobs of {name}",
+            )
+        done = _ok(self.api.post(self.url(f"/imports/{imp['id']}/finish"), headers=self.who), f"finishing {name}")
+        self.say(f"Maintenance history: {done['stored']:,} new jobs, {done['updated']:,} changed")
+        return int(done["stored"])
+
     def dataset(self, name: str, description: str, rows: list[dict[str, Any]]) -> None:
         if not rows:
             return
@@ -467,8 +526,8 @@ def load(
     say: Callable[[str], None] = print,
 ) -> None:
     """Loads everything there is under `root` into the site: readings and batch-table rows from
-    `since` and before `until`, the MES's events before `until` (times as the plant's files give
-    them, before any shift)."""
+    `since` and before `until`, the MES's events and the maintenance jobs before `until` (times as the plant's
+    files give them, before any shift)."""
     ld = Loader(api, site, who, shift, say)
     ld.ontology(root)
     if readings and (root / "generated" / "historian").exists():
@@ -480,6 +539,7 @@ def load(
         ld.failure_models(root)
     ld.planned(root)
     ld.documents(root)
+    ld.maintenance(root, until)
     if readings:
         ld.tables(root, since, until)
 
@@ -506,6 +566,7 @@ __all__ = [
     "event_readings",
     "historian_readings",
     "load",
+    "maintenance_jobs",
     "planned_codes",
     "shift_to_now",
     "since_filter",

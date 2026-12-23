@@ -4608,6 +4608,90 @@ test('an engineer imports a CSV file, mapped to signals, and importing it again 
   assert.deepEqual(errors, []);
 });
 
+test("an engineer imports a maintenance system's export, and a newer one changes what it says", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  const header = 'work_order,type,asset,component,code,reported,technician,labour_hours,parts_cost,episode\n';
+  const one = 'WO-1,Corrective,DC-01,,DT-ELE,2026-03-01T08:00:00+01:00,A. Person,1.5,12,E-1\n';
+  const two = 'WO-2,Preventive,OLD-9,Pump,PL-PM,2026-03-02T08:00:00+01:00,B. Person,2,0,\n';
+  const file = (text) => ({ name: 'cmms.csv', mimeType: 'text/csv', buffer: Buffer.from(header + text) });
+  await page.setInputFiles('[data-import-file]', file(one + two));
+  await page.waitForSelector('#import-mapping');
+  assert.equal(await page.isChecked('[name=kind][value=maintenance]'), true);
+  // Neither the names nor the columns with them are on the page to choose or read.
+  const card = await page.locator('#import-card').innerHTML();
+  assert.doesNotMatch(card, /A\. Person|B\. Person|E-1/);
+  assert.equal(await page.locator('#import-mapping option:text-matches("technician|episode")').count(), 0);
+  // The file doesn't say which currency its costs are in: nothing goes until someone does.
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.waitForSelector('#import-mapping .field-error:has-text("three letters")');
+  await page.fill('[name=currency]', 'sek');
+  await page.locator('[name=currency]').dispatchEvent('change');
+  assert.equal(await page.locator('#import-mapping .field-error').count(), 0);
+  assert.match(await page.locator('[data-import-check]').innerText(), /2 jobs in 2 rows.*values replace it/s);
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 2 new jobs, 0 changed, 0 unchanged.")');
+  assert.deepEqual(Object.fromEntries(fake.maintenance), {
+    'WO-1': {
+      work_order: 'WO-1',
+      type: 'Corrective',
+      asset: 'DC-01',
+      reported_at: '2026-03-01T07:00:00.000000Z',
+      component: null,
+      code: 'DT-ELE',
+      labour_hours: 1.5,
+      parts_cost: 12,
+      currency: 'SEK',
+    },
+    'WO-2': {
+      work_order: 'WO-2',
+      type: 'Preventive',
+      asset: 'OLD-9',
+      reported_at: '2026-03-02T07:00:00.000000Z',
+      component: 'Pump',
+      code: 'PL-PM',
+      labour_hours: 2,
+      parts_cost: 0,
+      currency: 'SEK',
+    },
+  });
+  await page.waitForSelector('[data-import-history] td:has-text("2 jobs")');
+  // A newer export without the cost column: one changed, one the same, one new.
+  const cut = (text) => text.replace(/,\d+,(E-1)?\n/, ',$1\n');
+  const newer = {
+    name: 'cmms-2.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      header.replace(',parts_cost', '') + cut(one.replace('1.5', '3')) + cut(two) + cut(two.replace('WO-2', 'WO-3')),
+    ),
+  };
+  await page.setInputFiles('[data-import-file]', newer);
+  await page.waitForSelector('#import-card:has-text("cmms-2.csv")');
+  assert.equal(await page.inputValue('[name=parts_cost]'), '');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 1 new job, 1 changed, 1 unchanged.")');
+  assert.deepEqual(
+    [...fake.maintenance.values()].map((j) => [j.work_order, j.labour_hours, j.parts_cost]),
+    [
+      ['WO-1', 3, 12],
+      ['WO-2', 2, 0],
+      ['WO-3', 2, undefined],
+    ],
+  );
+  await page.waitForSelector('[data-import-history] td:has-text("1, 1 changed")');
+  // The person can say it is readings after all, and back.
+  await page.check('[name=kind][value=readings]');
+  await page.waitForSelector('[name=shape]');
+  await page.check('[name=kind][value=maintenance]');
+  await page.waitForSelector('[name=work_order]');
+  assert.deepEqual(errors, []);
+});
+
 test('a historian export with one row per reading maps each row by its tag', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();

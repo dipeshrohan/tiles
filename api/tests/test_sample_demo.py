@@ -6,7 +6,7 @@ import gzip
 import json
 import shutil
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import psycopg
@@ -101,7 +101,12 @@ def test_the_demo_sets_up_its_site_and_loads_the_plant_once(api: TestClient, tmp
     assert sorted((i["name"], i["stored"]) for i in imports) == [
         ("MES stops and scrap (sample plant)", stored),
         ("historian export (sample plant)", 1),
+        ("maintenance system export (sample plant)", 1897),
     ]
+    # The maintenance history up to the window's end, moved on with the rest.
+    jobs = api.get(f"/sites/{site}/maintenance-jobs", params={"limit": 1}, headers=DEMO).json()
+    assert jobs["total"] == 1897
+    assert datetime.fromisoformat(jobs["jobs"][0]["reported_at"]) < until + timedelta(weeks=27)
     # Planned stops stay the whole year, moved on by the same weeks: the window's end is last week.
     stops = api.get(
         f"/sites/{site}/planned-stops",

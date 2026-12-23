@@ -51,6 +51,7 @@ nowhere at all ([hybrid mode](../hybrid.md#in-the-cloud)).
 
 | Data | Where it comes from | Where it is kept | How it is protected | How long |
 | --- | --- | --- | --- | --- |
+| Past maintenance jobs (order number, type, machine, component, code, times, labour hours, parts and cost, description), if someone imports them; never who did them, though a description is free text and may name a person | The maintenance system's CSV export, read in the browser | The site's database | As for machine readings | Until the site is deleted |
 | Machine readings, and the unit each source states for its signals | The edge agent, or file imports | The site's database (TimescaleDB) | TLS in transit; encryption at rest, which the deployment enables (in our managed cloud, Azure's encrypted disks and backup storage; on the plant's own cluster, its storage must be: see the [runbook](../runbooks/secrets-and-encryption.md)); row security per site | 5 years, compressed after 7 days |
 | Readings and units not yet sent | The edge agent | The agent's disk buffer on the plant's host | The host's own disk encryption; the agent's sandbox | Until the API accepts them (bounded) |
 | The plant model (ontology), warnings, analyses, documents | People, through the app | The site's database | As above; every change in the audit log | For the contract's term |
