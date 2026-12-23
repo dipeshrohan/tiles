@@ -78,8 +78,9 @@ def test_the_same_file_changes_nothing_and_a_newer_one_changes_what_it_says(
     database_url: str,
 ) -> None:
     two = {**JOB, "work_order": "WO-2"}
+    gone = {**JOB, "work_order": "WO-0"}
     first = start(api, site)
-    assert counts(send(api, site, first, JOB, two)) == (2, 2, 0)
+    assert counts(send(api, site, first, JOB, two, gone)) == (3, 3, 0)
     again = start(api, site)
     assert counts(send(api, site, again, JOB, two)) == (2, 0, 0)
     newer = start(api, site)
@@ -89,7 +90,7 @@ def test_the_same_file_changes_nothing_and_a_newer_one_changes_what_it_says(
     done = api.post(f"/sites/{site}/imports/{newer}/finish", headers=ENG).json()
     assert (done["received"], done["stored"], done["updated"]) == (3, 1, 1)
     page = history(api, site)
-    assert orders(page) == ["WO-3", "WO-2", "WO-1"]
+    assert orders(page) == ["WO-3", "WO-2", "WO-1", "WO-0"]  # WO-0, not in the newer file, stays
     assert (page["jobs"][2]["labour_hours"], page["jobs"][2]["component"]) == (2.0, None)
     assert page["jobs"][1]["labour_hours"] == 1.5
     with psycopg.connect(database_url) as conn:
@@ -103,7 +104,7 @@ def test_the_same_file_changes_nothing_and_a_newer_one_changes_what_it_says(
         ("import.start_maintenance", {"name": "cmms.csv"}),
         ("import.finish_maintenance", {"name": "cmms.csv", "jobs": 3, "new": 1, "changed": 1, "unchanged": 1}),
     ]
-    assert kept == {"WO-1": newer, "WO-2": first, "WO-3": newer}  # the import that last changed each
+    assert kept == {"WO-0": first, "WO-1": newer, "WO-2": first, "WO-3": newer}  # the import that last changed each
 
 
 def test_a_field_the_file_lacks_keeps_what_is_stored(api: TestClient, site: str) -> None:  # noqa: F811

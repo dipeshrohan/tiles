@@ -325,6 +325,7 @@ def run(
     @contextmanager
     def open_ctx() -> Iterator[SiteContext]:
         with psycopg.connect(database_url, row_factory=dict_row) as conn:
+            conn.execute("SET TIME ZONE 'UTC'")  # as the API's (store.prepare)
             yield SiteContext(conn, site, org_id, user)
 
     # As api_copilot asks: an engineer's tools (proposals too), the rounds and the token budget.
