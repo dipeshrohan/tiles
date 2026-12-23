@@ -1739,6 +1739,9 @@ export function createFakeApi({
         }
         if (!m?.[1] && req.method === 'POST') {
           const { title, summary: text = '', actions = [], source } = await body(req);
+          // As the API refuses them, so a test's data is data the API could hold.
+          if (!['correlation', 'series'].includes(source?.kind))
+            return send(422, { detail: `No insight source "${source?.kind}"` });
           let evidence;
           if (source.kind === 'correlation') {
             const d = datasets.find((x) => x.id === source.dataset_id);
@@ -1895,6 +1898,8 @@ export function createFakeApi({
           });
         if (rest === '' && req.method === 'POST') {
           const b = await body(req);
+          if (!['warning', 'remaining_life', 'manual'].includes(b.source))
+            return send(422, { detail: `No work order source "${b.source}"` });
           const warning = b.warning_id ? warnings.find((w) => w.id === b.warning_id) : null;
           const signal = b.signal_id ? signals.find((x) => x.id === b.signal_id) : null;
           const o = {

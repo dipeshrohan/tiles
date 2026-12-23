@@ -1,5 +1,5 @@
 import { ux } from '../lib/analytics.ts';
-import { esc, field, fmt, need, onAll, bound } from '../lib/dom.ts';
+import { esc, escTag, field, fmt, need, onAll, bound } from '../lib/dom.ts';
 import { detectDelimiter, parseCsv } from '../lib/csv.ts';
 import {
   inBatches,
@@ -19,7 +19,7 @@ import type { ImportRun } from '../lib/api.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { setFieldError } from '../lib/forms.ts';
-import { apiUnreachable, emptyState, pageHead, skeleton, loadFailed } from '../lib/ui.ts';
+import { apiUnreachable, emptyState, pageHead, skeleton, loadFailed, fileTable } from '../lib/ui.ts';
 import { dateTime } from '../lib/format.ts';
 
 // Bulk import (T2.07): backfill readings from a CSV file or historian export. The file is
@@ -93,9 +93,9 @@ function mappingForm(l: Loaded): string {
         .map((h, i) =>
           i === m.timeColumn
             ? ''
-            : `<tr><td><input type="checkbox" name="use-${i}" ${m.columns[i] ? 'checked' : ''} aria-label="${esc(t('imports.map.importColumn', { name: h }))}"></td><td>${esc(h)}</td>
-               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full min-w-field"></td>
-               <td><input type="text" name="unit-${i}" value="${esc(m.units[i] ?? '')}" maxlength="${MAX_UNIT}" aria-label="${esc(t('imports.map.unitFor', { name: h }))}" class="w-7em"></td></tr>`,
+            : `<tr><td><input type="checkbox" name="use-${i}" ${m.columns[i] ? 'checked' : ''} aria-label="${esc(t('imports.map.importColumn', { name: h }))}"></td><td>${escTag(h)}</td>
+               <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full min-w-field no-print"><span class="on-paper">${escTag(m.columns[i] ?? slugTag(h) ?? '')}</span></td>
+               <td><input type="text" name="unit-${i}" value="${esc(m.units[i] ?? '')}" maxlength="${MAX_UNIT}" aria-label="${esc(t('imports.map.unitFor', { name: h }))}" class="w-7em no-print"><span class="on-paper">${escTag(m.units[i] ?? '')}</span></td></tr>`,
         )
         .join('')}</tbody></table></div>`;
   return `<form id="import-mapping" class="stack gap-3">
@@ -213,12 +213,7 @@ function summaryBox(l: Loaded): string {
     ${signals ? `<p>${signals}${stats.signals.size > 12 ? ' …' : ''}</p>` : ''}${several.length ? `<p class="small text-warn">${esc(t('imports.check.severalUnits', { count: several.length, names: several.slice(0, 5).join(', ') }))}</p>` : ''}${examples}`;
 }
 
-function preview(l: Loaded): string {
-  return `<div class="table-wrap"><table><thead><tr>${l.header.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${l.rows
-    .slice(0, PREVIEW_ROWS)
-    .map((r) => `<tr>${l.header.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`)
-    .join('')}</tbody></table></div>`;
-}
+const preview = (l: Loaded): string => fileTable(l.header, l.rows.slice(0, PREVIEW_ROWS));
 
 function importCard(ctx: Context): string {
   // While the site loads, the form's shape with nothing to pick yet (U2.04): it doesn't jump in.
@@ -270,7 +265,7 @@ export function historyTable(runs: ImportRun[]): string {
   return `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.card.file'))}</th><th>${esc(t('imports.history.by'))}</th><th>${esc(t('imports.history.started'))}</th><th>${esc(t('imports.history.readings'))}</th><th>${esc(t('imports.history.new'))}</th><th>${esc(t('imports.history.status'))}</th></tr></thead><tbody>${runs
     .map(
       (r) =>
-        `<tr><td>${esc(r.name)}</td><td>${esc(r.created_by ?? '—')}</td><td>${esc(dateTime(r.created_at))}</td><td>${esc(fmt(r.received, 0))}</td><td>${esc(fmt(r.stored, 0))}</td><td>${r.finished_at ? `<span class="badge good">${esc(t('imports.history.finished'))}</span>` : `<span class="badge warn">${esc(t('imports.history.notFinished'))}</span>`}</td></tr>`,
+        `<tr><td>${escTag(r.name)}</td><td>${escTag(r.created_by ?? '—')}</td><td>${esc(dateTime(r.created_at))}</td><td>${esc(fmt(r.received, 0))}</td><td>${esc(fmt(r.stored, 0))}</td><td>${r.finished_at ? `<span class="badge good">${esc(t('imports.history.finished'))}</span>` : `<span class="badge warn">${esc(t('imports.history.notFinished'))}</span>`}</td></tr>`,
     )
     .join('')}</tbody></table></div>`;
 }
@@ -412,6 +407,15 @@ const view: View = {
     );
     const form = root.querySelector<HTMLFormElement>('#import-mapping');
     if (form && loaded) markFields(form, loaded);
+    // Paper shows a signal's name whole, beside the field that would cut it, as it is typed.
+    form?.addEventListener(
+      'input',
+      (e) => {
+        const name = (e.target as HTMLInputElement | null)?.name ?? '';
+        if (/^(tag|unit)-/.test(name)) need(form, `[name="${name}"] + .on-paper`).innerHTML = escTag(field(form, name));
+      },
+      { signal: bound() },
+    );
     form?.addEventListener(
       'change',
       (e) => {

@@ -3,7 +3,7 @@
 // scripts/pages.js makes the file from js/lib/<id>-page.ts: a classic script, so it works from
 // file:// as help does (js/lib/help.ts). It uses the bundle's own functions (KIT), never copies of
 // them: one language, one set of listeners.
-import { bound, esc, fmt, onAll, onRetry, routeOf, scrollBehavior } from './dom.ts';
+import { bound, esc, escTag, fmt, onAll, onRetry, routeOf, scrollBehavior } from './dom.ts';
 import { addScript } from './help.ts';
 import { t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
@@ -44,6 +44,7 @@ const KIT = {
   emptyState,
   errorState,
   esc,
+  escTag,
   field,
   fmt,
   icon,

@@ -1,5 +1,18 @@
 import { ux } from '../lib/analytics.ts';
-import { esc, field, fmt, need, onAction, onAll, onNavigate, onSubmit, routeOf, bound, setBusy } from '../lib/dom.ts';
+import {
+  esc,
+  escTag,
+  field,
+  fmt,
+  need,
+  onAction,
+  onAll,
+  onNavigate,
+  onSubmit,
+  routeOf,
+  bound,
+  setBusy,
+} from '../lib/dom.ts';
 import type { DocumentMatch, SiteDocument } from '../lib/api.ts';
 import {
   contentTypeOf,
@@ -270,7 +283,7 @@ function listTable(ctx: Context, items: SiteDocument[]): TableOptions<SiteDocume
         key: 'by',
         label: t('documents.field.uploadedBy'),
         value: (d) => d.uploaded_by,
-        cell: (d) => esc(d.uploaded_by),
+        cell: (d) => escTag(d.uploaded_by),
       },
       {
         key: 'at',

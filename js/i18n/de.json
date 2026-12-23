@@ -2098,7 +2098,7 @@
   "quality.actions.title": "Vorgeschlagene Maßnahmen",
   "quality.actions.track": "Spannung je Material getrennt als Live-SPC-Signal verfolgen",
   "quality.anodeSub": "Graphit dehnt sich unter Last",
-  "quality.cathodeSub": "steifes NMC braucht Spannung für einen sauberen Schnitt",
+  "quality.cathodeSub": "steifes NMC: Spannung für sauberen Schnitt",
   "quality.delta": "{delta} {unit} ggü. gut · {count, plural, one {# NG-Charge} other {# NG-Chargen}}",
   "quality.demoNotice": "Diese Seite zeigt das eingebaute Demowerk (die Cutter-Chargen und Schweißgeräte), nicht die Daten dieses Standorts.",
   "quality.dumbbell.failed": "Mittel NG (fehlerhaft)",
