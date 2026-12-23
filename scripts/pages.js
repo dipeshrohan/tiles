@@ -11,7 +11,11 @@ import { build } from 'vite';
 
 const ROOT = join(import.meta.dirname, '..');
 // Each page, and the modules only it uses: they go in its file.
-export const PAGES = { styleguide: ['styleguide-page.ts', 'styleguide.ts'] };
+export const PAGES = {
+  styleguide: ['styleguide-page.ts', 'styleguide.ts'],
+  maintenance: ['maintenance-page.ts', 'maintenance-query.ts'],
+  jobs: ['jobs-page.ts', 'maintenance.ts'], // the import form for past maintenance jobs, not a page
+};
 
 export const fileOf = (id) => `page-${id}.js`;
 

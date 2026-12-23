@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { seedJobs } from './maintenance-seed.js';
 import { holdAnswer, inTime, settled } from './held.js';
 import { largePlantOps } from '../test/fixtures/large-plant.js';
 import { generateCutterBatches } from '../js/lib/data.ts';
@@ -4690,6 +4691,121 @@ test("an engineer imports a maintenance system's export, and a newer one changes
   await page.check('[name=kind][value=maintenance]');
   await page.waitForSelector('[name=work_order]');
   assert.deepEqual(errors, []);
+});
+
+test('everyone reads the past jobs: found, narrowed, paged, by address and from a machine', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'viewer' } });
+  const machine = (id, asset) => ({
+    kind: 'addNode',
+    node: { id, type: 'Machine', label: `Die caster ${id}`, props: { asset } },
+  });
+  fake.commitAs('maria', [machine('m1', 'DC-01'), machine('m2', 'DC-02')], 'add the machines');
+  seedJobs(fake);
+  const all = [...fake.maintenance.values()];
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/m1`);
+  await page.click('#view a:has-text("Past maintenance jobs")');
+  const count = (n) => page.waitForSelector(`#view [role=status]:text-is("${n.toLocaleString('en-GB')} jobs")`);
+  const ofOne = all.filter((j) => j.asset === 'DC-01');
+  await count(ofOne.length);
+  assert.equal(await page.inputValue('[name=asset]'), 'DC-01');
+  const rows = page.locator('[data-table=maintenance] tbody tr');
+  assert.equal(await rows.count(), 50);
+  // The latest reported first, with every field the file has.
+  const latest = ofOne.sort((a, b) => (a.reported_at < b.reported_at ? 1 : -1))[0];
+  const first = await rows.first().innerText();
+  for (const has of [latest.work_order, latest.type, 'Die caster m1', 'DC-01', latest.code, latest.description])
+    assert.ok(first.includes(has), `${has} in ${first}`);
+  assert.match(first, /Started .*Finished .*EUR/s);
+  assert.equal(await rows.first().locator('a').getAttribute('href'), '#/plant/m1');
+  // The next page, and Back to the first.
+  await page.click('#view button:text-is("Next")');
+  await page.waitForSelector(`.table-paging:has-text("51–100 of ${ofOne.length.toLocaleString('en-GB')}")`);
+  await page.waitForSelector(`[data-table=maintenance] tr[data-key="row-${ofOne[50].work_order}"]`);
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H2');
+  assert.match(page.url(), /asset=DC-01&page=2$/);
+  await page.goBack();
+  await page.waitForSelector(`[data-table=maintenance] tr[data-key="row-${latest.work_order}"]`);
+  // Another machine, one the plant model doesn't have, and a type.
+  const press = all.find((j) => !['DC-01', 'DC-02'].includes(j.asset)).asset;
+  await page.selectOption('[name=asset]', press);
+  await count(all.filter((j) => j.asset === press).length);
+  assert.match(await rows.first().innerText(), /Not in the plant model/);
+  await page.selectOption('[name=type]', 'Preventive');
+  await count(all.filter((j) => j.asset === press && j.type === 'Preventive').length);
+  // The days count whole, on the site's clock (here UTC, the fake site's).
+  await page.click('[data-maintenance-clear]');
+  await count(all.length);
+  await page.fill('[name=from]', '2026-03-02');
+  await page.fill('[name=to]', '2026-03-03');
+  await page.fill('[name=q]', 'reset');
+  await page.click('#maintenance-filters button[type=submit]');
+  const zone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
+  assert.equal(zone, 'UTC');
+  const text = (j) => `${j.work_order} ${j.description} ${j.parts}`.toLowerCase();
+  const days = all.filter((j) => /^2026-03-0[23]/.test(j.reported_at) && text(j).includes('reset'));
+  assert.ok(days.length > 1);
+  await count(days.length);
+  // The address is the list: a reload, and someone else's tab, show the same.
+  await page.reload();
+  await count(days.length);
+  assert.equal(await page.inputValue('[name=q]'), 'reset');
+  await page.fill('[name=q]', 'nothing like this');
+  await page.press('[name=q]', 'Enter');
+  await page.waitForSelector('#view:has-text("No past jobs match")');
+  // A link past the end opens the last page.
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/maintenance?page=999`);
+  await page.waitForSelector(`.table-paging:has-text("of ${all.length.toLocaleString('en-GB')}")`);
+  await page.waitForFunction((n) => location.hash.endsWith(`page=${n}`), Math.ceil(all.length / 50));
+  assert.equal(await rows.count(), all.length % 50 || 50);
+  assert.deepEqual(errors, []);
+});
+
+test('past jobs none yet, or not loaded, say so, and Try again loads them', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  t.after(() => page.close());
+  let down = true;
+  await page.route('**/maintenance-jobs?**', (r) => (down ? r.fulfill({ status: 500, json: {} }) : r.continue()));
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/maintenance`);
+  await page.waitForSelector('#view [role=alert]');
+  assert.equal(await page.locator('#view:has-text("No past jobs yet")').count(), 0);
+  down = false;
+  await page.click('#view [role=alert] button:has-text("Try again")');
+  await page.waitForSelector('#view:has-text("No past jobs yet")');
+  assert.equal(await page.locator('#view a.btn[href="#/import"]').count(), 1);
+});
+
+test('an import whose form for past jobs cannot be loaded says so, and can be tried again', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  t.after(() => page.close());
+  let down = true;
+  await page.route('**/page-jobs.js*', (r) => (down ? r.abort() : r.continue()));
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  const text = 'work_order,type,asset,reported\nWO-1,Corrective,DC-01,2026-03-01T08:00:00Z\n';
+  await page.setInputFiles('[data-import-file]', {
+    name: 'cmms.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(text),
+  });
+  await page.waitForSelector('#toast :text("Past maintenance jobs couldn’t be read")');
+  await page.waitForSelector('[name=kind][value=readings]:checked');
+  await page.check('[name=kind][value=maintenance]').catch(() => undefined); // it goes back
+  await page.waitForSelector('[name=kind][value=readings]:checked');
+  assert.equal(await page.locator('[name=shape]').count(), 2);
+  down = false;
+  await page.check('[name=kind][value=maintenance]');
+  await page.waitForSelector('[name=work_order]');
+  assert.equal(await page.isDisabled('[data-import-run]'), false);
 });
 
 test('a historian export with one row per reading maps each row by its tag', async (t) => {

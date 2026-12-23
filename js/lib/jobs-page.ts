@@ -1,12 +1,28 @@
-// The Import data page for a maintenance system's export (T13.06): which column holds what, what the
-// import would do, and its result. The page itself (imports.ts) reads the file and sends the jobs.
-import { esc, field as value, fmt } from '../lib/dom.ts';
-import { setFieldError } from '../lib/forms.ts';
-import { dateTime } from '../lib/format.ts';
-import { t } from '../lib/i18n.ts';
-import type { TimeFormat } from '../lib/importer.ts';
-import { FIELDS, isHidden, JOB_FIELDS, jobProblems, summarizeJobs, type JobMapping } from '../lib/maintenance.ts';
-import { field, fileTable, input, select } from '../lib/ui.ts';
+// The Import data page for a maintenance system's export (T13.06): which column holds what and what the
+// import would do. In a file of its own (js/page-jobs.js, js/lib/pages.ts), loaded once a file reads as
+// such an export or someone says it is one. The page itself (js/views/imports.ts) reads the file and
+// sends the jobs.
+import { esc, fmt } from './dom.ts';
+import { setFieldError } from './forms.ts';
+import { dateTime } from './format.ts';
+import { t } from './i18n.ts';
+import type { TimeFormat } from './importer.ts';
+import {
+  FIELDS,
+  isHidden,
+  JOB_FIELDS,
+  jobProblems,
+  looksLikeJobs,
+  maintenanceJobs,
+  suggestJobs,
+  summarizeJobs,
+  type JobField,
+  type JobMapping,
+} from './maintenance.ts';
+
+export { jobProblems, looksLikeJobs, maintenanceJobs, suggestJobs, summarizeJobs };
+export const isJobField = (name: string): boolean => JOB_FIELDS.includes(name as JobField);
+import { field, fileTable, input, select } from './ui.ts';
 
 const PREVIEW_ROWS = 5;
 
@@ -35,14 +51,16 @@ export function jobForm(header: string[], m: JobMapping, formats: readonly (read
 }
 
 export function readJobForm(form: HTMLFormElement): JobMapping {
+  const data = new FormData(form);
+  const value = (name: string): string => String(data.get(name) ?? '');
   const columns: JobMapping['columns'] = {};
-  for (const f of JOB_FIELDS) if (value(form, f) !== '') columns[f] = Number(value(form, f));
+  for (const f of JOB_FIELDS) if (value(f) !== '') columns[f] = Number(value(f));
   return {
     columns,
-    timeFormat: value(form, 'timeFormat') as TimeFormat,
-    timeZone: value(form, 'timeZone').trim(),
-    decimalComma: (form.elements.namedItem('decimalComma') as HTMLInputElement | null)?.checked ?? false,
-    currency: value(form, 'currency').trim().toUpperCase(),
+    timeFormat: value('timeFormat') as TimeFormat,
+    timeZone: value('timeZone').trim(),
+    decimalComma: data.has('decimalComma'),
+    currency: value('currency').trim().toUpperCase(),
   };
 }
 

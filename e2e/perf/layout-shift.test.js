@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../../server.js';
 import { createFakeApi } from '../fake-api.js';
+import { seedJobs } from '../maintenance-seed.js';
 import { generateCutterBatches } from '../../js/lib/data.ts';
 
 export const MAX_CLS = 0.02;
@@ -40,6 +41,7 @@ const PAGES = [
   'warnings',
   'performance',
   'work-orders',
+  'maintenance',
   'quality',
   'physics',
   'design',
@@ -77,6 +79,7 @@ after(async () => {
 // A site with enough on it that every page fills: signals with readings, warnings, a change
 // request, Warning performance's report, documents and batch tables.
 export function seed(fake) {
+  seedJobs(fake);
   const now = Date.now();
   const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString();
   const series = (base) => Array.from({ length: 30 }, (_, i) => ({ at: iso(30 - i), value: base + (i % 7) }));

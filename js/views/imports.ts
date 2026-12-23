@@ -16,16 +16,8 @@ import {
   type TimeFormat,
 } from '../lib/importer.ts';
 import type { ImportRun, MaintenanceJobIn } from '../lib/api.ts';
-import {
-  JOB_FIELDS,
-  jobProblems,
-  looksLikeJobs,
-  maintenanceJobs,
-  suggestJobs,
-  summarizeJobs,
-  type JobMapping,
-} from '../lib/maintenance.ts';
-import { jobForm, jobPreview, jobSummary, markJobFields, readJobForm } from './maintenance-import.ts';
+import type { JobMapping } from '../lib/maintenance.ts';
+import { fileOnDemand } from '../lib/pages.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { setFieldError } from '../lib/forms.ts';
@@ -35,7 +27,7 @@ import { dateTime } from '../lib/format.ts';
 // Bulk import (T2.07): backfill readings from a CSV file or historian export. The file is
 // read here, in the browser, and sent to the Tiles API in batches; nothing is uploaded
 // until the mapping has been checked. A file is readings, or a maintenance system's past jobs (T13.06,
-// maintenance-import.ts).
+// js/lib/jobs-page.ts, loaded when it is needed).
 
 const BATCH = 5000;
 const UNITS_BATCH = 1000;
@@ -65,6 +57,26 @@ let loaded: Loaded | null = null;
 let running: Running | null = null;
 let lastResult: string | null = null;
 
+type JobTools = typeof import('../lib/jobs-page.ts');
+const askJobTools = fileOnDemand<JobTools>('jobs');
+let tools: JobTools | null = null; // here whenever a file is read as jobs
+
+// Whether a file has a column of order numbers, as a maintenance system's export does: worth loading
+// what tells for sure.
+export const mayBeJobs = (header: string[]): boolean => header.some((h) => /order|auftrag|^\s*wo([\s_.-]|$)/i.test(h));
+
+// The file read as past jobs, once what that takes is here; not when it can't be loaded (said), or, for
+// a file just picked (`ifSo`), when it isn't an export of them.
+async function asJobs(ctx: Context, l: Loaded, ifSo = false): Promise<void> {
+  try {
+    tools ??= await askJobTools();
+    if (!tools) return ctx.toast(t('pages.outdated'), { type: 'error', description: t('pages.outdatedBody') });
+  } catch {
+    return ctx.toast(t('imports.jobsFailed'), { type: 'error', description: t('pages.failedBody') });
+  }
+  if (!ifSo || tools.looksLikeJobs(l.header)) l.jobs = tools.suggestJobs(l.header, l.rows, l.mapping.timeZone);
+}
+
 const FORMATS: [TimeFormat, MessageKey][] = [
   ['iso', 'imports.format.iso'],
   ['dmy', 'imports.format.dmy'],
@@ -81,8 +93,7 @@ export function load(fileName: string, text: string, zone = browserZone()): Load
   const table = parseCsv(text, detectDelimiter(text));
   const [header, ...rows] = table;
   if (!header || header.length < 2 || !rows.length) return t('imports.loadError', { name: fileName });
-  const jobs = looksLikeJobs(header) ? suggestJobs(header, rows, zone) : null;
-  return { fileName, header, rows, mapping: suggestMapping(header, rows, zone), jobs };
+  return { fileName, header, rows, mapping: suggestMapping(header, rows, zone), jobs: null };
 }
 
 function options(header: string[], selected: number, skip: number[] = []): string {
@@ -105,8 +116,8 @@ function kindForm(l: Loaded): string {
 }
 
 function mappingForm(l: Loaded): string {
-  if (l.jobs)
-    return `<form id="import-mapping" class="stack gap-3">${kindForm(l)}${jobForm(l.header, l.jobs, formats())}</form>`;
+  if (l.jobs && tools)
+    return `<form id="import-mapping" class="stack gap-3">${kindForm(l)}${tools.jobForm(l.header, l.jobs, formats())}</form>`;
   const m = l.mapping;
   const long = m.long !== null;
   const columns = long
@@ -213,7 +224,7 @@ export function describeStats(s: ImportStats): string {
 
 // The mapping's own fields that are wrong, marked where they are (the rest is in the check below).
 function markFields(form: HTMLFormElement, l: Loaded): void {
-  if (l.jobs) return markJobFields(form, l.jobs);
+  if (l.jobs) return tools?.markJobFields(form, l.jobs);
   const problems = mappingFieldProblems(l.header, l.mapping);
   for (const name of ['timeColumn', 'timeZone']) {
     const el = form.elements.namedItem(name);
@@ -223,10 +234,10 @@ function markFields(form: HTMLFormElement, l: Loaded): void {
 }
 
 const blocked = (l: Loaded): boolean =>
-  (l.jobs ? jobProblems(l.jobs) : mappingProblems(l.header, l.mapping)).length > 0;
+  (l.jobs && tools ? tools.jobProblems(l.jobs) : mappingProblems(l.header, l.mapping)).length > 0;
 
 function summaryBox(l: Loaded): string {
-  if (l.jobs) return jobSummary(l.header, l.rows, l.jobs);
+  if (l.jobs && tools) return tools.jobSummary(l.header, l.rows, l.jobs);
   // A field's own problem is said under it; here, that there is one, and the rest.
   const fields = mappingFieldProblems(l.header, l.mapping).map((p) => p.message);
   const problems = mappingProblems(l.header, l.mapping).filter((p) => !fields.includes(p));
@@ -247,7 +258,7 @@ function summaryBox(l: Loaded): string {
 }
 
 const preview = (l: Loaded): string =>
-  l.jobs ? jobPreview(l.header, l.rows, l.jobs) : fileTable(l.header, l.rows.slice(0, PREVIEW_ROWS));
+  l.jobs && tools ? tools.jobPreview(l.header, l.rows, l.jobs) : fileTable(l.header, l.rows.slice(0, PREVIEW_ROWS));
 
 function importCard(ctx: Context): string {
   // While the site loads, the form's shape with nothing to pick yet (U2.04): it doesn't jump in.
@@ -326,7 +337,7 @@ async function runImport(ctx: Context): Promise<void> {
   if (!l || !site || !api || running) return;
   const jobs = l.jobs;
   const planned = jobs ? null : summarize(l.rows, l.mapping);
-  const total = jobs ? summarizeJobs(l.rows, jobs).jobs : (planned?.readings ?? 0);
+  const total = jobs && tools ? tools.summarizeJobs(l.rows, jobs).jobs : (planned?.readings ?? 0);
   let run: ImportRun;
   try {
     run = await api.imports.start(site.id, l.fileName, jobs ? 'maintenance' : 'readings');
@@ -341,8 +352,8 @@ async function runImport(ctx: Context): Promise<void> {
   let stopped = false; // Stop left something unsent; pressed when all of it was on its way, it didn't
   const currency = jobs?.columns.parts_cost === undefined ? null : jobs.currency;
   const send = function* (): Generator<() => Promise<{ received: number; stored: number; updated?: number }>> {
-    if (jobs)
-      for (const b of inBatches<MaintenanceJobIn>(maintenanceJobs(l.rows, jobs), JOBS_BATCH))
+    if (jobs && tools)
+      for (const b of inBatches<MaintenanceJobIn>(tools.maintenanceJobs(l.rows, jobs), JOBS_BATCH))
         yield () => api.imports.jobs(site.id, run.id, b, currency);
     else
       for (const b of inBatches(readings(l.rows, l.mapping), BATCH)) yield () => api.imports.send(site.id, run.id, b);
@@ -443,12 +454,13 @@ const view: View = {
       () => {
         const file = input.files?.[0];
         if (!file) return;
-        void file.text().then((text) => {
+        void file.text().then(async (text) => {
           const result = load(file.name, text);
           if (typeof result === 'string') {
             ctx.toast(result);
             return;
           }
+          if (mayBeJobs(result.header)) await asJobs(ctx, result, true);
           loaded = result;
           lastResult = null;
           ctx.rerender();
@@ -474,14 +486,19 @@ const view: View = {
         if (!l) return;
         const name = (e.target as HTMLInputElement | null)?.name ?? '';
         if (name === 'kind') {
-          l.jobs = l.jobs ? null : suggestJobs(l.header, l.rows, l.mapping.timeZone);
-          ctx.rerender();
-          return;
+          if (l.jobs) l.jobs = null;
+          else
+            return void asJobs(ctx, l).then(() => {
+              ctx.rerender();
+              // Not to be had: the choice goes back.
+              if (!l.jobs) root.querySelector<HTMLInputElement>('[name=kind][value=readings]')?.click();
+            });
+          return ctx.rerender();
         }
-        if (l.jobs) {
-          l.jobs = readJobForm(form);
+        if (l.jobs && tools) {
+          l.jobs = tools.readJobForm(form);
           // The preview shows the columns chosen.
-          if ((JOB_FIELDS as string[]).includes(name)) return ctx.rerender();
+          if (tools.isJobField(name)) return ctx.rerender();
         } else l.mapping = readMapping(form, l.header, l.mapping);
         // A new shape or time column changes the form itself; anything else only the check.
         if (name === 'shape' || name === 'timeColumn') {

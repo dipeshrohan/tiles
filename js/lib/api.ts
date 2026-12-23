@@ -612,6 +612,33 @@ export interface MaintenanceJobIn {
   description?: string | null;
 }
 
+// A past job as the history gives it: what isn't known is null, and so is the machine of an asset the
+// plant model doesn't have.
+export interface MaintenanceJob extends Required<MaintenanceJobIn> {
+  machine: string | null;
+  machine_label: string | null;
+  currency: string | null; // of parts_cost
+}
+
+export interface MaintenanceQuery {
+  q?: string;
+  asset?: string;
+  type?: string;
+  component?: string;
+  code?: string;
+  from?: string; // reported at or after, and before `to`
+  to?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface MaintenanceChoices {
+  assets: { asset: string; machine: string | null; machine_label: string | null }[];
+  types: string[];
+  components: string[];
+  codes: string[];
+}
+
 // Warnings a detector raised, and people's work on them (T3.07).
 export type WarningStatus = 'raised' | 'acknowledged' | 'resolved';
 export type WarningOutcome = 'true_alarm' | 'false_alarm' | 'unknown';
@@ -1720,6 +1747,15 @@ export function createApiClient(options: ApiOptions) {
         ),
     },
     // Bulk imports (T2.07): start one, send its readings (or past maintenance jobs) in batches, finish it.
+    maintenance: {
+      list: (siteId: string, q: MaintenanceQuery) =>
+        request<{ total: number; jobs: MaintenanceJob[] }>(
+          'GET',
+          `/sites/${encodeURIComponent(siteId)}/maintenance-jobs${query(q)}`,
+        ),
+      choices: (siteId: string) =>
+        request<MaintenanceChoices>('GET', `/sites/${encodeURIComponent(siteId)}/maintenance-jobs/choices`),
+    },
     imports: {
       list: (siteId: string) => request<ImportRun[]>('GET', `/sites/${encodeURIComponent(siteId)}/imports`),
       start: (siteId: string, name: string, kind: ImportRun['kind'] = 'readings') =>

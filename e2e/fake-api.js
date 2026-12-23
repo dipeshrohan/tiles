@@ -826,6 +826,7 @@ export function createFakeApi({
         url.pathname !== `/sites/${site.id}/remaining-life` &&
         url.pathname !== `/sites/${site.id}/timeline` &&
         !url.pathname.startsWith(`/sites/${site.id}/work-orders`) &&
+        !url.pathname.startsWith(`/sites/${site.id}/maintenance-jobs`) &&
         !url.pathname.startsWith(`/sites/${site.id}/planned-`) &&
         !url.pathname.startsWith(`/sites/${site.id}/detector-templates`) &&
         url.pathname !== `/sites/${site.id}/models` &&
@@ -970,6 +971,39 @@ export function createFakeApi({
         return send(200, { received: batch.length, stored });
       }
       const signalsPath = `/sites/${site.id}/signals`;
+      if (url.pathname.startsWith(`/sites/${site.id}/maintenance-jobs`) && req.method === 'GET') {
+        // As the API: the latest reported first, each with its machine, or none.
+        const nodes = Object.values(head.nodes).filter((n) => n.type === 'Machine');
+        const of = (asset) => {
+          const n = nodes.find((x) => (x.props.asset || x.label) === asset);
+          return { asset, machine: n?.id ?? null, machine_label: n?.label ?? null };
+        };
+        const all = [...maintenance.values()].sort((a, b) => (a.reported_at < b.reported_at ? 1 : -1));
+        const distinct = (key) => [...new Set(all.map((j) => j[key]).filter(Boolean))].sort();
+        if (url.pathname.endsWith('/choices'))
+          return send(200, {
+            assets: distinct('asset').map(of),
+            types: distinct('type'),
+            components: distinct('component'),
+            codes: distinct('code'),
+          });
+        const p = (key) => url.searchParams.get(key) ?? '';
+        const q = p('q').toLowerCase();
+        const found = all.filter(
+          (j) =>
+            ['asset', 'type', 'component', 'code'].every((k) => !p(k) || j[k] === p(k)) &&
+            (!q || [j.work_order, j.description, j.parts].some((x) => (x ?? '').toLowerCase().includes(q))) &&
+            (!p('from') || Date.parse(j.reported_at) >= Date.parse(p('from'))) &&
+            (!p('to') || Date.parse(j.reported_at) < Date.parse(p('to'))),
+        );
+        const offset = Number(p('offset'));
+        const none = { component: null, code: null, started_at: null, finished_at: null, labour_hours: null };
+        const blank = { ...none, parts: null, parts_cost: null, currency: null, description: null };
+        return send(200, {
+          total: found.length,
+          jobs: found.slice(offset, offset + Number(p('limit') || 50)).map((j) => ({ ...blank, ...j, ...of(j.asset) })),
+        });
+      }
       if (url.pathname === signalsPath && req.method === 'GET') {
         const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
         const delay = slowSearches.get(q);

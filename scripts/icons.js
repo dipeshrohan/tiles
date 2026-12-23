@@ -28,6 +28,7 @@ export const NAMES = [
   'upload',
   'rocket',
   'clipboard-list',
+  'wrench',
   'settings',
   'palette',
   'book-a',

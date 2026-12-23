@@ -12,7 +12,10 @@ import {
   suggestJobs,
   summarizeJobs,
 } from '../js/lib/maintenance.ts';
-import { jobForm, jobPreview, jobSummary } from '../js/views/maintenance-import.ts';
+import { dayStart, filtersForm, queryFor } from '../js/lib/maintenance-page.ts';
+import { setTimeZone } from '../js/lib/format.ts';
+import { mayBeJobs } from '../js/views/imports.ts';
+import { jobForm, jobPreview, jobSummary } from '../js/lib/jobs-page.ts';
 
 const HEADER = 'work_order,type,asset,component,code,reported,technician,labour_hours,parts_cost_eur'.split(',');
 const ROW = ['WO-1', 'Corrective', 'DC-01', '', 'DT-ELE', '2026-03-01T08:00:00+01:00', 'A. Person', '1.5', '0.0'];
@@ -27,7 +30,7 @@ test.each([
   ['biologics', 394, 288, 'EUR'],
 ])("the %s plant's export is recognised and read whole", (name, count, noComponent, currency) => {
   const [header, ...rows] = plant(name);
-  assert.equal(looksLikeJobs(header), true);
+  assert.equal(looksLikeJobs(header) && mayBeJobs(header), true);
   const m = suggestJobs(header, rows, 'UTC');
   assert.equal(m.currency, currency);
   assert.deepEqual(jobProblems(m), []);
@@ -68,7 +71,7 @@ test("people's columns and the old answer key are never offered, shown or sent",
 test('columns are found in German, with a currency in brackets, decimal commas and day-first times', () => {
   const header = ['Auftragsnummer', 'Auftragsart', 'Anlage', 'Gemeldet am', 'Arbeitsstunden', 'Teilekosten [CHF]'];
   const rows = [['4711', 'Störung', 'DC-01', '01.03.2026 08:00', '1,5', '12,40']];
-  assert.equal(looksLikeJobs(header), true);
+  assert.equal(looksLikeJobs(header) && mayBeJobs(header), true);
   const m = suggestJobs(header, rows, 'Europe/Berlin');
   assert.deepEqual([m.timeFormat, m.decimalComma, m.currency], ['dmy', true, 'CHF']);
   assert.deepEqual(
@@ -143,4 +146,23 @@ test('a row that cannot be read whole is skipped and counted, and the first of a
   assert.deepEqual(stats.examples[0], { row: 3, message: 'with an order number already in the file: WO-1' });
   assert.match(jobSummary(HEADER, rows, m), /2 jobs in 9 rows, reported from 1 Mar 2026/);
   assert.match(jobSummary(HEADER, rows, m), /same order number, this file.*s values replace it/); // said before importing
+});
+
+test("the history's filters are what the API takes: the last day whole, on the site's clock", () => {
+  setTimeZone('Europe/Berlin');
+  try {
+    const q = queryFor({ page: 3, asset: 'DC-01', from: '2026-03-28', to: '2026-03-29' });
+    assert.deepEqual(
+      [q.asset, q.limit, q.offset, q.from, q.to],
+      ['DC-01', 50, 100, '2026-03-27T23:00:00.000Z', '2026-03-29T22:00:00.000Z'], // the clocks change on the 29th
+    );
+    assert.equal(dayStart('soon'), undefined);
+  } finally {
+    setTimeZone(null);
+  }
+});
+
+test('a filter a link names stays chosen before its choices are here, and is escaped', () => {
+  const html = filtersForm({ page: 1, asset: '<b>X' }, null);
+  assert.match(html, /<option value="&lt;b&gt;X" selected>&lt;b&gt;X<\/option>/);
 });

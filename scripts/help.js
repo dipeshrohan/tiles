@@ -21,6 +21,7 @@ export const PAGE_HELP = {
   warnings: 'warnings',
   performance: 'warning-performance',
   'work-orders': 'work-orders',
+  maintenance: 'maintenance-history',
   quality: 'factory-physics-and-process--quality-demo-pages',
   physics: 'factory-physics-and-process--quality-demo-pages',
   signals: 'signals-and-data-quality',

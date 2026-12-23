@@ -96,6 +96,7 @@ import onboarding from './views/onboarding.ts';
 import styleguide from './views/styleguide.ts';
 import performance from './views/performance.ts';
 import workOrders from './views/work-orders.ts';
+import maintenance from './views/maintenance.ts';
 import correlate from './views/correlate.ts';
 import insights from './views/insights.ts';
 import apps from './views/apps.ts';
@@ -167,6 +168,7 @@ const VIEWS: View[] = [
   plant,
   performance,
   workOrders,
+  maintenance,
   quality,
   physics,
   design,
@@ -190,7 +192,7 @@ const NAV: { group?: 'operations' | 'data' | 'design' | ''; items: View[] }[] = 
   { items: [home, chat] },
   {
     group: 'operations',
-    items: [shopfloor, plant, ontology, reviews, warnings, performance, workOrders, quality, physics],
+    items: [shopfloor, plant, ontology, reviews, warnings, performance, workOrders, maintenance, quality, physics],
   },
   { group: 'data', items: [signals, explorer, correlate, insights, apps, documents, imports] },
   { group: 'design', items: [design] },
