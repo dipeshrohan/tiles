@@ -17,12 +17,12 @@ import math
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, Literal, LiteralString
+from typing import Any, Literal
 
 from psycopg import sql
 from psycopg.rows import tuple_row
 
-from tiles_api import jobs, telemetry
+from tiles_api import jobs, readings, telemetry
 from tiles_api.models import store
 from tiles_api.models.registry import Model, evaluate
 from tiles_api.models.remote import RemoteError
@@ -31,7 +31,6 @@ from tiles_api.store import Conn
 
 TIME = "@time"  # an input fed with seconds since the window began
 MAX_ROWS = 100_000  # joined readings read per batch; a run reads batches until caught up
-NEAR = timedelta(days=7)  # how far past the last reading the next page is looked for first, then twice as far
 MAX_BATCHES = 50  # per run, so one binding can't hold the runner forever
 # Windows an organisation's own model (over HTTP or from GitHub, T4.15) runs per run, one call
 # each: the job's, and "run now"'s, which a person waits for. The rest wait for the next run.
@@ -98,22 +97,24 @@ def _read(
     signals = [sig for sig in inputs.values() if sig != TIME]
     if align_s > 0:
         return _read_aligned(conn, signals, after, limit, align_s)
-    joins = [
-        sql.SQL("JOIN site_samples {a} ON {a}.signal_id = {sig} AND {a}.at = s0.at AND {a}.value IS NOT NULL").format(
-            a=sql.Identifier(f"s{i}"), sig=sql.Literal(sig)
-        )
-        for i, sig in enumerate(signals[1:], 1)
-    ]
-    columns = sql.SQL(", ").join(sql.SQL("{}.value").format(sql.Identifier(f"s{i}")) for i in range(len(signals)))
-    # Without a placeholder for a missing bound, so the planner can skip older chunks.
-    since = sql.SQL("AND s0.at > %s") if after is not None else sql.SQL("")
-    query = sql.SQL(
-        "SELECT s0.at, {columns} FROM site_samples s0 {joins} WHERE s0.signal_id = %s AND s0.value IS NOT NULL {since} "
-        "ORDER BY s0.at LIMIT %s"
-    ).format(columns=columns, joins=sql.SQL(" ").join(joins), since=since)
-    params: list[Any] = [signals[0], *([after] if after is not None else []), limit]
-    cur = conn.cursor(row_factory=tuple_row)  # plain tuples, whatever the connection's rows
-    return list(cur.execute(query, params))
+    names = [sql.Identifier(f"s{i}") for i in range(len(signals))]
+    columns = sql.SQL(", ").join(sql.SQL("{}.value").format(a) for a in names)
+
+    def read(bounds: readings.Bounds, limit: int) -> list[tuple[Any, ...]]:
+        # The bounds on every signal: PostgreSQL doesn't carry them over from the first's.
+        joins = [
+            sql.SQL(
+                "JOIN site_samples {a} ON {a}.signal_id = {sig} AND {a}.at = s0.at AND {a}.value IS NOT NULL {within}"
+            ).format(a=a, sig=sql.Literal(sig), within=readings.within(sql.SQL("{}.at").format(a), bounds))
+            for a, sig in zip(names[1:], signals[1:], strict=True)
+        ]
+        query = sql.SQL(
+            "SELECT s0.at, {columns} FROM site_samples s0 {joins} WHERE s0.signal_id = %s AND s0.value IS NOT NULL"
+            " {within} ORDER BY s0.at LIMIT %s"
+        ).format(columns=columns, joins=sql.SQL(" ").join(joins), within=readings.within(sql.SQL("s0.at"), bounds))
+        return readings.fetch(conn, query, [signals[0], limit])
+
+    return readings.in_stretches(conn, signals[0], after, limit, read)
 
 
 def _read_aligned(
@@ -127,7 +128,7 @@ def _read_aligned(
     align = timedelta(microseconds=round(align_s * 1_000_000))  # as PostgreSQL rounds an interval
     rows: list[tuple[Any, ...]] = []
     while len(rows) < limit:
-        page = _page(conn, first, after, limit)
+        page = readings.page(conn, first, after, limit)
         if not page:
             break
         # In UTC: Python subtracts times of one zone by its clock, wrong where that clock changes.
@@ -142,34 +143,6 @@ def _read_aligned(
             break
         after = page[-1][0]
     return rows[:limit]
-
-
-def _page(conn: Conn, signal: str, after: datetime | None, limit: int) -> list[tuple[datetime, float]]:
-    """The signal's next `limit` readings after `after`, oldest first."""
-    rows: list[tuple[datetime, float]] = []
-    # The database reads every reading it may before it applies the limit, so the page is looked for
-    # close by first, then in stretches each twice as long, or every page would read the whole rest
-    # of the history. Past today there is little left: the last read has no end.
-    span, now = NEAR, datetime.now(UTC)
-    while after is not None and after + span < now and len(rows) < limit:
-        until = after + span
-        rows += _readings(conn, signal, [("at > %s", after), ("at <= %s", until)], limit - len(rows))
-        after, span = until, span * 2
-    if len(rows) < limit:
-        rows += _readings(conn, signal, [("at > %s", after)] if after is not None else [], limit - len(rows))
-    return rows
-
-
-def _readings(
-    conn: Conn, signal: str, bounds: list[tuple[LiteralString, datetime]], limit: int
-) -> list[tuple[datetime, float]]:
-    # No placeholder for a missing bound, so the planner can skip the chunks outside.
-    query = sql.SQL(
-        "SELECT at, value FROM site_samples WHERE signal_id = %s AND value IS NOT NULL {} ORDER BY at LIMIT %s"
-    ).format(sql.SQL(" ").join(sql.SQL("AND " + clause) for clause, _ in bounds))
-    cur = conn.cursor(row_factory=tuple_row)  # plain tuples, whatever the connection's rows
-    # Never prepared, here and below: a plan made for any times couldn't skip the other chunks.
-    return list(cur.execute(query, [signal, *(value for _, value in bounds), limit], prepare=False))
 
 
 def _latest(conn: Conn, signal: str, times: list[datetime], align: timedelta) -> list[float | None]:
