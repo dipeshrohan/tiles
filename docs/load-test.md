@@ -87,6 +87,19 @@ Before, each reading of the first signal looked up each other signal, and each l
 
 `api/tests/test_model_runner_join.py` holds the rows to the old lookups' on random histories and counts the reads of the readings from the plans, not the time.
 
+### A detector's first run, and joins at equal times (#628)
+
+Measured on 2026-12-22 on one 4-core machine, on a made-up year of two signals with one reading every 7 seconds (4.5 million readings each, 366 daily chunks, not compressed):
+
+| | Before | After |
+|---|---:|---:|
+| A detector's first run over the year, 3 runs, 109 batches of 41,666 readings | 160 and 181 s | 110 and 111 s |
+| of which reading | 57 and 68 s | 6 s |
+| A model's inputs joined at equal times (`align_seconds` 0): the first 100,000 rows | 2.5 s | 0.35 s |
+| The same, the last hour (515 rows) | 172 s | 0.02 s |
+
+The rest of a detector's time is the detection itself. The warnings and the saved state were the same (by digest), and so were the joined rows. `api/tests/test_readings.py` compares both with the reads before, and counts the reads from the plans, not the time.
+
 ## What the test found
 
 **A stall when requests outnumber database connections (fixed).** At twice the target (20,000 signals and 100 people, one API process), every request stopped and failed after 30 seconds with `PoolTimeout`.

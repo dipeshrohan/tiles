@@ -15,10 +15,9 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from tiles_api import jobs, notify, telemetry
+from tiles_api import jobs, notify, readings, telemetry
 from tiles_api.detection import Alert, Config, State, step
 from tiles_api.store import Conn, one
 
@@ -85,17 +84,10 @@ def run(conn: Conn, detector_id: uuid.UUID, batches: int = MAX_BATCHES) -> RunRe
     result = RunResult(done_until=detector["done_until"])
     size = batch_size(config.window)
     for batch in range(batches):
-        # No placeholder for a missing bound, so the planner can skip older chunks.
-        since = sql.SQL("AND at > %s") if result.done_until is not None else sql.SQL("")
-        query = sql.SQL(
-            "SELECT at, value FROM site_samples WHERE signal_id = %s AND value IS NOT NULL AND at <= %s {since}"
-            " ORDER BY at LIMIT %s"
-        ).format(since=since)
-        bound = [result.done_until] if result.done_until is not None else []
-        rows = conn.execute(query, [detector["signal_id"], until, *bound, size]).fetchall()
+        rows = readings.page(conn, detector["signal_id"], result.done_until, size, until)
         if not rows:
             break
-        closed, opened = step(config, state, [(r["at"], r["value"]) for r in rows])
+        closed, opened = step(config, state, rows)
         touched = {id(w): w for w in [*opened, *closed, *([state.open] if state.open else [])]}
         ids = _save(conn, detector, list(touched.values()))
         for w in opened:
@@ -104,7 +96,7 @@ def run(conn: Conn, detector_id: uuid.UUID, batches: int = MAX_BATCHES) -> RunRe
         result.readings += len(rows)
         result.opened += len(opened)
         result.closed += len(closed)
-        result.done_until = rows[-1]["at"]
+        result.done_until = rows[-1][0]
         if len(rows) < size:
             break
         if batch == batches - 1:  # stopped at the limit: is anything left?

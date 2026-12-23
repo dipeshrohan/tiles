@@ -52,12 +52,20 @@ WHERE r.rolname = current_user
 """
 
 
+def prepare(conn: psycopg.Connection[Any]) -> None:
+    """Makes a new connection ready for the API and its jobs: its times come in UTC whatever the
+    server's, the database's or the login's time zone (#629: Python takes two times of one zone apart
+    by their clock, an hour wrong where that clock changes), and it works as the app."""
+    conn.execute("SET TIME ZONE 'UTC'")
+    act_as_app(conn)
+
+
 def connect_job(settings: Settings, **kwargs: Any) -> Conn:
     """A scheduled job's connection (threat model G-D1): every site's rows, working as `tiles_app`
-    (`act_as_app`), so a job can do no more than the API can, whatever login it is given."""
+    (`prepare`), so a job can do no more than the API can, whatever login it is given."""
     conn = psycopg.connect(settings.database_url.get_secret_value(), row_factory=dict_row, options=UNSCOPED, **kwargs)
     try:
-        act_as_app(conn)
+        prepare(conn)
     except BaseException:
         conn.close()
         raise
@@ -65,7 +73,7 @@ def connect_job(settings: Settings, **kwargs: Any) -> Conn:
 
 
 def open_pool(settings: Settings, size: int | None = None) -> ConnectionPool[Conn]:
-    """The API's connections: every one subject to row security (`act_as_app`). Scheduled jobs
+    """The API's connections: every one subject to row security (`prepare`). Scheduled jobs
     connect on their own (`connect_job`), and migrations as the login they are given."""
     return ConnectionPool(
         settings.database_url.get_secret_value(),
@@ -73,7 +81,7 @@ def open_pool(settings: Settings, size: int | None = None) -> ConnectionPool[Con
         max_size=size or settings.db_pool_max,
         kwargs={"row_factory": dict_row},
         connection_class=psycopg.Connection[DictRow],
-        configure=act_as_app,
+        configure=prepare,
         open=True,
     )
 
