@@ -79,22 +79,31 @@ declare global {
 }
 
 // The page `id`, drawn as `shape()` until its file is here. A file that can't be loaded, or that
-// comes broken, says so, with Try again; one of another build than the bundle's (Tiles updated while this tab was open, or one of
-// the two kept by a cache) isn't run, and asks for a reload.
+// comes broken, says so, with Try again; one of another build than the bundle's (Tiles updated while
+// this tab was open, or one of the two kept by a cache) isn't run: it is asked for once more past the
+// caches (#630), and if that is of another build too, the page asks for a reload.
 export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string): PageFile {
   let page: PageFile | null = null;
   let failed: 'missing' | 'outdated' | null = null;
   let waiting = false;
-  let tries = 0;
+  let again = false; // asked for before, in vain: the browser may have kept that answer
   onRetry(() => (failed = null));
-  const load = async (): Promise<void> => {
-    const build = PAGE_BUILDS[id];
+  const ask = async () => {
     // The build in the address: a file cached from before an update isn't taken for this one. Asked for
-    // again, the address is a new one: the browser may have kept the broken file.
-    await addScript(`js/page-${id}.js?v=${build}${tries ? `&try=${tries}` : ''}`);
+    // again, the address is one never used before, also after a reload, so no cache has an answer to it.
+    delete window.tilesPages?.[id]; // an earlier answer isn't taken for this one, should this one come broken
+    await addScript(`js/page-${id}.js?v=${PAGE_BUILDS[id]}${again ? `&try=${Date.now()}` : ''}`);
     const file = window.tilesPages?.[id];
     if (!file) throw new Error(id); // it came broken: cut short, or a sign-in page in its place
-    if (file.build === build) page = file.make(KIT);
+    return file;
+  };
+  const load = async (): Promise<void> => {
+    let file = await ask();
+    if (file.build !== PAGE_BUILDS[id] && !again) {
+      again = true; // once: a server that really has another build isn't asked over and over
+      file = await ask();
+    }
+    if (file.build === PAGE_BUILDS[id]) page = file.make(KIT);
     else failed = 'outdated';
   };
   return {
@@ -129,7 +138,7 @@ export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string):
       load()
         .catch(() => {
           failed = 'missing';
-          tries++;
+          again = true;
         })
         .finally(() => {
           waiting = false;
