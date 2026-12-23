@@ -11,6 +11,7 @@ import {
   type SignalQuery,
 } from '../lib/api.ts';
 import { morph } from '../lib/morph.ts';
+import { load, save } from '../lib/store.ts';
 import { nodeHref, oneOf } from '../lib/url-state.ts';
 import type { Context, View } from './types.ts';
 import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts';
@@ -557,7 +558,33 @@ function barOptions(ctx: Context): BarOptions {
   };
 }
 
-const waiting = (): string => skeleton.table(6, 9, t('signals.loading'));
+// The list's size when last shown whole (#618), so that the next visit's skeleton is as tall as what
+// comes: the table as if its frame had no limit, and what is around it, in px. Kept in this browser
+// per API and site, and under the site this browser asks for (none: the first), which is all that is
+// known before the site has loaded.
+const sizeKey = (ctx: Context, site: string): string => `signals-size:${ctx.api?.baseUrl ?? ''}|${site}`;
+const askedSite = (ctx: Context): string => ctx.dataSource.siteId ?? '';
+
+function waiting(ctx: Context): string {
+  const kept = load<unknown>(sizeKey(ctx, ctx.ontology.site?.id ?? askedSite(ctx)), null);
+  const [list, rest] = Array.isArray(kept) ? kept.map(Number) : [];
+  const height = `calc(min(70vh, 720px, ${list}px) + ${rest}px)`; // the frame's limit is the stylesheet's
+  const size = list! >= 0 && rest! >= 0 ? ` style="--h:${height}"` : '';
+  return `<div${size}>${skeleton.table(6, 9, t('signals.loading'))}</div>`;
+}
+
+// Never from a search, nor with a signal's form, its report or the bulk actions in the list.
+function keepSize(box: HTMLElement, ctx: Context): void {
+  const site = ctx.ontology.site?.id;
+  const { editing, open } = ui(ctx);
+  if (!site || !box.isConnected || !results || failed || resultsFor !== catalogue(ctx)) return;
+  if (Object.values(JSON.parse(resultsQuery) as Ui['query']).some(Boolean)) return;
+  if (editing || open || box.querySelector('.bulk-bar')) return;
+  const frame = box.querySelector<HTMLElement>('.table-frame');
+  const list = frame ? frame.scrollHeight + frame.offsetHeight - frame.clientHeight : 0;
+  const size = [list, box.offsetHeight - (frame?.offsetHeight ?? 0)];
+  for (const id of new Set([site, askedSite(ctx)])) save(sizeKey(ctx, id), size);
+}
 
 function fill(root: HTMLElement, ctx: Context): void {
   const box = root.querySelector('[data-signal-results]');
@@ -589,7 +616,7 @@ function fill(root: HTMLElement, ctx: Context): void {
     ? loadFailed(t('signals.loadFailed'))
     : results
       ? resultsTable(ctx, results, canEdit)
-      : waiting();
+      : waiting(ctx);
   const frameAfter = box.querySelector('.table-frame');
   if (frameAfter && scrolled) {
     frameAfter.scrollTop = scrolled.top;
@@ -962,9 +989,13 @@ const view: View = {
     if (results && resultsFor === catalogue(ctx) && resultsQuery === JSON.stringify(ui(ctx).query)) fill(root, ctx);
     else {
       results = null;
-      morph(need(root, '[data-signal-results]'), waiting());
+      morph(need(root, '[data-signal-results]'), waiting(ctx));
     }
     if (!ctx.ontology.site) return;
+    const box = need<HTMLElement>(root, '[data-signal-results]');
+    const sized = new ResizeObserver(() => keepSize(box, ctx));
+    sized.observe(box);
+    bound().addEventListener('abort', () => sized.disconnect(), { once: true });
     void search(root, ctx);
     const update = () => {
       const u = ui(ctx);

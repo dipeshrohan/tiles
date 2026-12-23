@@ -3140,14 +3140,9 @@ html[data-restoring] .table-frame {
 .table-frame table {
   table-layout: auto;
 }
-/* The signal catalogue keeps a full table's height, whatever arrives (U2.04, #618). */
-@media screen {
-  [data-signal-results] {
-    min-height: calc(min(70vh, 720px) + 2.75rem);
-  }
-}
-[data-signal-results] > .loading-table {
-  min-height: inherit;
+/* The signal catalogue loading: as tall as when last shown, else a full table (#618). */
+[data-signal-results] .loading-table {
+  height: var(--h, calc(min(70vh, 720px) + 2.75rem));
   overflow: hidden;
   padding: 2.75rem var(--space-3) 0;
   border: 1px solid var(--line);
