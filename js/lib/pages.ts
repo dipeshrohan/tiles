@@ -115,6 +115,7 @@ export function fileOnDemand<T>(id: keyof typeof PAGE_BUILDS): () => Promise<T |
   const ask = async () => {
     // The build in the address: a file cached from before an update isn't taken for this one. Asked for
     // again, the address is one never used before, also after a reload, so no cache has an answer to it.
+    delete window.tilesPages?.[id]; // an earlier answer isn't taken for this one, should this one come broken
     await addScript(`js/page-${id}.js?v=${PAGE_BUILDS[id]}${again ? `&try=${Date.now()}` : ''}`);
     const file = window.tilesPages?.[id];
     if (!file) throw new Error(id); // it came broken: cut short, or a sign-in page in its place

@@ -104,6 +104,7 @@ const OPTIONS: readonly (readonly [HistoryFilter, () => string, (c: MaintenanceC
   ['code', () => t('maintenance.field.code'), (c) => c.codes.map((v) => [v, v])],
 ];
 
+// In columns of a set width: the fields stay where they are when their choices arrive.
 export function filtersForm(ui: HistoryUi, of: MaintenanceChoices | null): string {
   const selects = OPTIONS.map(([f, label, list]) => {
     const now = ui[f] ?? '';
@@ -114,11 +115,11 @@ export function filtersForm(ui: HistoryUi, of: MaintenanceChoices | null): strin
     return field(label(), select(f, all, now));
   });
   const day = (f: 'from' | 'to', label: string): string => field(label, input({ name: f, type: 'date', value: ui[f] }));
-  return `<form id="maintenance-filters" class="row gap-3 wrap items-end" role="search">
-    ${field(t('maintenance.search'), input({ name: 'q', type: 'search', value: ui.q, attrs: { maxlength: '200' } }))}
+  return `<form id="maintenance-filters" class="roi-form items-end" role="search">
+    ${field(t('maintenance.search'), input({ name: 'q', type: 'search', value: ui.q, placeholder: t('maintenance.searchHint'), attrs: { maxlength: '200' } }))}
     ${selects.join('')}${day('from', t('maintenance.from'))}${day('to', t('maintenance.to'))}
-    ${button(t('maintenance.show'), { type: 'submit' })}
-    ${button(t('filterBar.clearAll'), { variant: 'ghost', attrs: { 'data-maintenance-clear': true } })}
+    <div class="row nowrap gap-1">${button(t('maintenance.show'), { type: 'submit' })}
+    ${button(t('filterBar.clearAll'), { variant: 'ghost', attrs: { 'data-maintenance-clear': true } })}</div>
   </form>`;
 }
 

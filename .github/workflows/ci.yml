@@ -47,9 +47,19 @@ jobs:
       - run: npm test
 
   e2e:
-    name: Browser smoke test
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Two jobs side by side: together the files take 16 to 19 minutes, so a slow download of the
+    # browser ran one job out of its time. A new test file runs in the second by itself.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Browser smoke test
+            files: e2e/smoke.test.js
+          - name: Browser tests (accessibility, print, scroll)
+            files: $(ls e2e/*.test.js | grep -v '^e2e/smoke\.test\.js$')
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -58,7 +68,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # As npm run test:e2e, which runs both parts.
+      - run: node --test --test-concurrency=1 --test-timeout=600000 ${{ matrix.files }}
 
   perf:
     name: Performance budget
