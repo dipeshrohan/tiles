@@ -665,6 +665,88 @@ test('the style guide: a file of another build is not run; the page asks for a r
   await page.close();
 });
 
+// Tiles behind a cache that has the browser keep the page's file for an hour (#630), each file asked for
+// answered by `answer(whole)`. A server of its own: Playwright turns the browser's cache off for a page
+// whose requests it intercepts.
+async function cachedTiles(t, answer) {
+  const whole = readFileSync(new URL('../js/page-styleguide.js', import.meta.url), 'utf8');
+  const tiles = createTilesServer();
+  const asked = []; // what reached this server: an address the browser kept isn't asked for again
+  const cache = createServer((req, res) => {
+    if (!req.url.startsWith('/js/page-styleguide.js')) return tiles.emit('request', req, res);
+    asked.push(req.url);
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'max-age=3600' });
+    return res.end(answer(whole));
+  });
+  await new Promise((done) => cache.listen(0, '127.0.0.1', done));
+  t.after(() => (cache.closeAllConnections(), cache.close()));
+  return { base: `http://127.0.0.1:${cache.address().port}/`, asked };
+}
+const ofAnotherBuild = (whole) => whole.replace(/build: '\w+'/, "build: '000000000000'");
+
+test('the style guide: an old file kept by the browser is asked for once more by itself, then one Reload is enough (#630)', async (t) => {
+  let old = 1;
+  const { base, asked } = await cachedTiles(t, (whole) => (old-- > 0 ? ofAnotherBuild(whole) : whole));
+  const { page, errors } = await openPage();
+  await page.goto(`${base}#/styleguide`);
+  await page.waitForSelector('#sg-sec-tokens');
+  assert.equal(asked.length, 2);
+  // Opened anew: the old file comes from the browser's cache, and the page still opens by itself.
+  await page.reload();
+  await page.waitForSelector('#sg-sec-tokens');
+  assert.equal(asked.length, 3);
+  assert.equal(asked.filter((url) => !url.includes('&')).length, 1);
+  await page.close();
+  // Both answers from before the update: Tiles says so, and once the server has the new file, so has Reload.
+  const later = await openPage();
+  old = 2;
+  await later.page.goto(`${base}#/styleguide`);
+  await later.page.waitForSelector('#view [role=alert]:has-text("Tiles has been updated")');
+  await later.page.click('[data-page-reload]');
+  await later.page.waitForSelector('#sg-sec-tokens');
+  assert.deepEqual([...errors, ...later.errors], []);
+  await later.page.close();
+});
+
+test('the style guide: a server that really has another build is asked twice, not over and over (#630)', async (t) => {
+  const { base, asked } = await cachedTiles(t, ofAnotherBuild);
+  const { page, errors } = await openPage();
+  await page.goto(`${base}#/styleguide`);
+  const said = page.locator('#view [role=alert]:has-text("Tiles has been updated")');
+  await said.waitFor();
+  await page.click('#theme'); // drawn again: not asked for again
+  await page.waitForTimeout(500);
+  assert.equal(asked.length, 2);
+  await page.click('[data-page-reload]');
+  await waitFor(() => asked.length === 3); // the first comes from the browser's cache
+  await said.waitFor();
+  await page.waitForTimeout(500);
+  assert.equal(asked.length, 3);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the style guide: broken files kept by the browser take one Try again after a reload (#630)', async (t) => {
+  let broken = true;
+  const { base, asked } = await cachedTiles(t, (whole) => (broken ? whole.slice(0, whole.length / 2) : whole));
+  const { page } = await openPage(); // the browser reports the broken script itself, as it should
+  await page.goto(`${base}#/styleguide`);
+  const said = page.locator('#view [role=alert]:has-text("This page couldn’t be loaded")');
+  await said.waitFor();
+  for (const n of [2, 3]) {
+    await page.click('[data-page-retry]');
+    await waitFor(() => asked.length === n);
+    await said.waitFor();
+  }
+  broken = false;
+  await page.reload();
+  await said.waitFor();
+  assert.equal(asked.length, 3); // the first broken one, from the browser's cache
+  await page.click('[data-page-retry]');
+  await page.waitForSelector('#sg-sec-tokens');
+  await page.close();
+});
+
 test('the style guide: from disk, in German, and Back to where it was scrolled with its file to load again', async () => {
   const { page, errors } = await openPage();
   await page.goto(`${fileBase}?lang=de#/styleguide`);
