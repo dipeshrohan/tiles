@@ -175,9 +175,8 @@ This loads:
 7. **Documents:** every document, for search.
 8. **The X-ray tables:** one batch table per cell and month (`X-ray results DC-01 2026-05`).
 
-Everything takes about 70 minutes against a local API on 4 cores (measured once, on 2026-12-21: the
-readings 12, the failure-mode models 56, the X-ray tables 1). The models' share is a known fault
-([#608](https://github.com/dipeshrohan/tiles/issues/608)).
+Everything takes about 18 minutes against a local API on 4 cores (measured on 2026-12-22: the
+readings 11, the signal catalogue 1, the failure-mode models 4, the X-ray tables 2).
 `--no-readings` leaves out the historian and X-ray files, and so the failure-mode models (everything
 else loads in about a minute);
 `--token` signs in with an access token instead of the API's development sign-in. `--shift-to-now`

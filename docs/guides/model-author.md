@@ -366,6 +366,9 @@ data, or old enough that no reading can still join them, allowing for `lateness_
 recorded waits for the next run. After each window, `done_until` moves to its last reading, so each run
 takes only new data. The first run starts from the history already stored.
 
+With `align_seconds`, each batch reads the first signal's readings, then each other signal once over
+the same time (`_read_aligned`), never one lookup per reading.
+
 Limits: `MAX_ROWS` (100,000 joined readings per batch) and `MAX_BATCHES` (50 per run). A single window
 larger than a batch stops the run: "a window has more than 100000 readings: use shorter windows".
 
