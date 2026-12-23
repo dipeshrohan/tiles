@@ -15,9 +15,13 @@ import hashlib
 import os
 import sys
 import tempfile
+import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
+from time import sleep
 
 REPOSITORY = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 REVISION = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
@@ -46,6 +50,13 @@ TOKENIZER = ModelFile(
 FILES = (MODEL, TOKENIZER)
 
 
+# The seconds waited before each further try, when huggingface.co is busy or can't be reached; it may
+# ask for longer (Retry-After), up to LONGEST.
+WAITS = (5, 15, 45, 90)
+LONGEST = 120
+BUSY = (408, 429, 500, 502, 503, 504)
+
+
 class WrongFile(ValueError):
     """A file that isn't the one pinned here."""
 
@@ -62,6 +73,46 @@ def url(file: ModelFile) -> str:
     return f"https://huggingface.co/{REPOSITORY}/resolve/{REVISION}/{file.path}"
 
 
+def wait_asked(error: OSError) -> int:
+    """The seconds a server's Retry-After asks for; 0 when it gives none, or a date."""
+    given = error.headers.get("Retry-After", "") if isinstance(error, urllib.error.HTTPError) else ""
+    return int(given) if given.isascii() and given.isdigit() else 0
+
+
+def patiently(download: Callable[[], None]) -> None:
+    """Runs `download`, again after a wait when the server is busy or the connection fails. An answer
+    that would be the same again (404, a wrong file) is raised at once."""
+    for wait in WAITS:
+        try:
+            return download()
+        except OSError as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code not in BUSY:
+                raise
+            seconds = min(max(wait, wait_asked(e)), LONGEST)
+            print(f"{e}: trying again in {seconds} s", flush=True)
+            sleep(seconds)
+    return download()
+
+
+def download(file: ModelFile, target: Path) -> None:
+    """Downloads one file beside `target`, checks it and puts it in place."""
+    handle, name = tempfile.mkstemp(dir=target.parent, prefix=f".{file.name}.")
+    part = Path(name)
+    try:
+        with os.fdopen(handle, "wb") as out, urllib.request.urlopen(url(file), timeout=60) as res:  # noqa: S310 - an https URL made here
+            size = 0
+            while data := res.read(1 << 20):
+                size += len(data)
+                if size > file.size:
+                    raise WrongFile(f"{url(file)}: larger than the {file.size} bytes expected")
+                out.write(data)
+        check(file, part)
+        part.chmod(0o644)
+        part.replace(target)
+    finally:
+        part.unlink(missing_ok=True)
+
+
 def fetch(directory: Path) -> None:
     """Downloads the files `directory` doesn't already hold. A file is checked before it is put in
     place, so a wrong or partial download never becomes the model."""
@@ -75,21 +126,7 @@ def fetch(directory: Path) -> None:
                 continue
             except WrongFile as e:
                 print(f"{e}: downloading it again")
-        handle, name = tempfile.mkstemp(dir=directory, prefix=f".{file.name}.")
-        part = Path(name)
-        try:
-            with os.fdopen(handle, "wb") as out, urllib.request.urlopen(url(file), timeout=60) as res:  # noqa: S310 - an https URL made here
-                size = 0
-                while data := res.read(1 << 20):
-                    size += len(data)
-                    if size > file.size:
-                        raise WrongFile(f"{url(file)}: larger than the {file.size} bytes expected")
-                    out.write(data)
-            check(file, part)
-            part.chmod(0o644)
-            part.replace(target)
-        finally:
-            part.unlink(missing_ok=True)
+        patiently(partial(download, file, target))
         print(f"{target}: {file.size / 1e6:.0f} MB, SHA-256 checked")
 
 

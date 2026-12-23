@@ -8,10 +8,12 @@ import pkgutil
 import subprocess
 import sys
 import threading
+import urllib.error
 import urllib.request
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
+from email.message import Message
 from importlib import import_module
 from pathlib import Path
 from time import monotonic
@@ -443,6 +445,7 @@ def test_a_download_is_kept_only_if_its_checksum_is_right(tmp_path: Path, monkey
         return io.BytesIO(sent)
 
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(embedding_files, "sleep", lambda _: pytest.fail("a wrong file is asked for once"))
     for wrong in (b"another !", right + b" and more", right[:-1]):  # the first of the right length
         sent = wrong
         with pytest.raises(SystemExit, match="was not downloaded"):  # what fails the image's build
@@ -458,6 +461,50 @@ def test_a_download_is_kept_only_if_its_checksum_is_right(tmp_path: Path, monkey
     assert len(asked) == 4
     embedding_files.main(["--dir", str(tmp_path)])
     assert len(asked) == 4
+
+
+def busy(code: int, retry_after: str | None = None) -> urllib.error.HTTPError:
+    headers = Message()
+    if retry_after is not None:
+        headers["Retry-After"] = retry_after
+    return urllib.error.HTTPError("https://huggingface.co/", code, "busy", headers, None)
+
+
+@pytest.mark.parametrize(
+    ("answers", "waited", "kept"),
+    [
+        ([busy(429)], [5], True),
+        ([busy(429, "30"), busy(503, "2")], [30, 15], True),  # as long as it asks, never less than our own wait
+        ([busy(429, "86400")], [120], True),  # but not for a day
+        ([busy(429, "Wed, 23 Dec 2026 22:00:00 GMT")], [5], True),
+        ([urllib.error.URLError("no route"), TimeoutError("timed out")], [5, 15], True),
+        ([busy(429)] * 5, [5, 15, 45, 90], False),  # then it gives up, and the build fails
+        ([busy(404)], [], False),  # the same again
+    ],
+)
+def test_a_busy_server_is_asked_again_after_a_wait(
+    answers: list[OSError], waited: list[int], kept: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    right = b"the model"
+    file = embedding_files.ModelFile("model.onnx", "onnx/m.onnx", len(right), hashlib.sha256(right).hexdigest())
+    monkeypatch.setattr(embedding_files, "FILES", (file,))
+    left = list(answers)
+    waits: list[int] = []
+
+    def urlopen(_url: str, timeout: float) -> io.BytesIO:
+        if left:
+            raise left.pop(0)
+        return io.BytesIO(right)
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(embedding_files, "sleep", waits.append)
+    if kept:
+        embedding_files.main(["--dir", str(tmp_path)])
+    else:
+        with pytest.raises(SystemExit, match="was not downloaded"):
+            embedding_files.main(["--dir", str(tmp_path)])
+    assert waits == waited
+    assert [p.name for p in tmp_path.iterdir()] == (["model.onnx"] if kept else [])
 
 
 def test_a_download_stops_at_the_size_expected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
