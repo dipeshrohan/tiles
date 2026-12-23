@@ -488,11 +488,13 @@ RIGHT = b"the model"
     ("answers", "waited", "kept"),
     [
         ([busy(429)], [5], True),
+        ([busy(408)], [5], True),
         ([busy(429, "81"), busy(503, "2"), busy(524)], [81, 15, 45], True),  # as long as it asks, never less than ours
         ([busy(429, "300")], [300], True),
         ([busy(429, "86400")], [], False),  # not for a day: asking sooner would be refused too
         ([busy(429, "120")] * 3, [120, 120], False),  # nor longer than a build can wait, together
         ([busy(429, "Wed, 23 Dec 2026 22:00:00 GMT")], [5], True),
+        ([busy(429, "\u00b2")], [5], True),  # a digit to isdigit(), not a number to int()
         ([urllib.error.URLError("no route"), TimeoutError("timed out")], [5, 15], True),
         ([http.client.BadStatusLine("x")], [5], True),
         ([Answer(RIGHT[:4], len(RIGHT))], [5], True),  # cut half way
