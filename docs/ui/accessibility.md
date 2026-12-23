@@ -4,7 +4,7 @@ Tiles aims at WCAG 2.2 AA for every page, in the light and the dark theme, with 
 
 ## What the tests check, on every change
 
-`e2e/a11y.test.js` runs in CI's Browser smoke test job. The round-2 checks (reflow, focus, forced colours, target size) run on every page in local mode, and on Home, Warnings, Change reviews, Signals, Insights, Apps and Documents with the API (a fake one holding a warning and a change request):
+`e2e/a11y.test.js` runs in CI's Browser tests (accessibility, print, scroll) job. The round-2 checks (reflow, focus, forced colours, target size) run on every page in local mode, and on Home, Warnings, Change reviews, Signals, Insights, Apps and Documents with the API (a fake one holding a warning and a change request):
 
 | Check | WCAG | How |
 | --- | --- | --- |
