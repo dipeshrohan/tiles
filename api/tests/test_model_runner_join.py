@@ -14,6 +14,7 @@ from psycopg.rows import dict_row, tuple_row
 from test_agents import api, site  # noqa: F401 - fixtures
 from test_onboarding import scans_of_readings
 
+from tiles_api import readings
 from tiles_api.models import runner
 from tiles_api.models.plunger import PlungerFriction
 from tiles_api.store import UNSCOPED, Conn
@@ -345,7 +346,9 @@ def test_each_day_of_readings_is_read_once_however_many_readings_look_for_a_matc
             total += scans_of_readings(row["QUERY PLAN"])
         return total
 
-    assert 0 < scans(None, 100_000, days * each) <= len(ids) * (chunks + 1)
+    assert (
+        0 < scans(None, 100_000, days * each) <= len(ids) * (chunks + 1) + 2
+    )  # and the first reading, looked for twice
     # A run that goes on from the day before the last touches the last days alone.
     assert 0 < scans(at((days - 2) * 86_400 + each * 60), 100_000, each) <= 4 * 3
     # And a full batch in the middle doesn't read the rest of the history to find where it ends.
@@ -361,7 +364,7 @@ def test_a_page_of_a_slow_signal_doesnt_read_the_rest_of_the_history(
     slow = signal(conn, "s.slow", [(start + i * 21_600, i) for i in range(400)])
     with monkeypatch.context() as m:
         spy = Spy(m)
-        page = runner._page(conn, slow, at(start), 34)
+        page = readings.page(conn, slow, at(start), 34)
     assert [v for _, v in page] == [float(i) for i in range(1, 35)]
     total = 0
     for query, params in spy.seen:
@@ -378,7 +381,7 @@ def test_a_page_has_the_readings_on_either_side_of_a_stretchs_end(conn: Conn) ->
     seconds = [end + s for end in ends for s in (-1, -1e-6, 0, 1e-6, 1, 30)]
     slow = signal(conn, "b.slow", [(start, 0), *((s, i) for i, s in enumerate(seconds))])
     for limit in (len(seconds), 100):
-        assert runner._page(conn, slow, at(start), limit) == [(at(s), float(i)) for i, s in enumerate(seconds)]
+        assert readings.page(conn, slow, at(start), limit) == [(at(s), float(i)) for i, s in enumerate(seconds)]
 
 
 def test_pages_miss_nothing_over_a_long_gap_or_after_today(conn: Conn) -> None:
@@ -386,7 +389,7 @@ def test_pages_miss_nothing_over_a_long_gap_or_after_today(conn: Conn) -> None:
     ids = signal(conn, "e.gaps", [(d * 86_400, d) for d in days])
     for limit in (1, 3, 100):
         got: list[tuple[datetime, float]] = []
-        while page := runner._page(conn, ids, got[-1][0] if got else None, limit):
+        while page := readings.page(conn, ids, got[-1][0] if got else None, limit):
             got += page
         assert got == [(at(d * 86_400), float(d)) for d in days], limit
 
@@ -400,4 +403,4 @@ def test_a_signal_much_denser_than_the_first_gives_back_one_reading_for_each_of_
     spy = Spy(monkeypatch)
     rows = runner._read(conn, {"a": first, "b": dense}, None, 1000, 5)
     assert rows == [(at(s), float(s), s * 10.0) for s in range(100, 1000, 100)]
-    assert spy.rows == [9, 9]
+    assert max(spy.rows) == 9 and sum(spy.rows) == 2 + 9 + 9  # the first reading (twice), then each signal

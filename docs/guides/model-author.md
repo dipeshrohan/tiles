@@ -369,6 +369,11 @@ takes only new data. The first run starts from the history already stored.
 With `align_seconds`, each batch reads the first signal's readings, then each other signal once over
 the same time (`_read_aligned`), never one lookup per reading.
 
+Every batch is looked for in the week after the last reading, then in stretches each twice as long
+(`readings.py`, which the detectors use too), so it doesn't read the rest of the history. Times are in
+UTC, whatever the database server's time zone (`store.prepare`): your model's `@time` never jumps an
+hour where a local clock changes.
+
 Limits: `MAX_ROWS` (100,000 joined readings per batch) and `MAX_BATCHES` (50 per run). A single window
 larger than a batch stops the run: "a window has more than 100000 readings: use shorter windows".
 
