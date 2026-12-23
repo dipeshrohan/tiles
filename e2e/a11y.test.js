@@ -679,6 +679,38 @@ test('a machine’s page with its limits table doesn’t scroll sideways on a ph
   assert.deepEqual(wide, []);
 });
 
+// The Data explorer with signals plotted, and a long tag among those plotted and those offered: tags
+// have no space to break at (#637: 54 px too wide at 320 px, 42 px with the tag only offered).
+test('the Data explorer with signals plotted doesn’t scroll sideways on a phone (#637)', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const readings = Array.from({ length: 60 }, (_, i) => ({
+    at: new Date(Date.now() - (60 - i) * 60_000).toISOString(),
+    value: 1800 + (i % 7),
+  }));
+  const long = ['slow', 'fast'].map((phase) => `dc01.hydraulics.plunger_pressure_${phase}_phase`);
+  fake.addSignals([...long, 'dc02.flow', 'dc02.temp', 'dc02.level'].map((tag) => ({ tag, unit: 'bar', readings })));
+  const site = (await (await fetch(`${apiUrl}/sites`)).json())[0].id;
+  const listed = await (await fetch(`${apiUrl}/sites/${site}/signals`)).json();
+  const id = (tag) => listed.signals.find((s) => s.tag === tag).id;
+  const wide = [];
+  for (const width of [320, 390, 640])
+    for (const picked of [[long[0]], ['dc02.flow'], [long[0], 'dc02.flow', 'dc02.temp', 'dc02.level']]) {
+      const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width, height: 800 } });
+      const signals = picked.map(id).join(',');
+      await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/explorer?signals=${signals}`);
+      await page.waitForFunction((n) => document.querySelectorAll('[data-plot] svg.chart').length === n, picked.length);
+      await page.waitForSelector('[data-add]');
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      if (over > 0) wide.push(`${picked.length} plotted (${picked[0]}) at ${width} px: ${over} px too wide`);
+      await page.close();
+    }
+  assert.deepEqual(wide, []);
+});
+
 // The pages review H-16 and H-17 changed, in the pseudo-locale (every message 40% longer, padded with
 // a run that doesn't break) on a phone: their heads and leads still fit. The 320 px check above runs
 // in English, where nothing is that long.

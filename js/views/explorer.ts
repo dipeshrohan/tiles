@@ -389,7 +389,7 @@ function bindSearch(root: HTMLElement, ctx: Context): void {
       ? choices
           .map(
             (s) =>
-              `<button class="btn sm" type="button" data-add="${esc(s.id)}">+ ${esc(s.tag)}${s.unit ? ` <span class="soft">${esc(s.unit)}</span>` : ''}</button>`,
+              `<button class="btn sm break-anywhere" type="button" data-add="${esc(s.id)}">+ ${esc(s.tag)}${s.unit ? ` <span class="soft">${esc(s.unit)}</span>` : ''}</button>`,
           )
           .join('')
       : `<span class="small soft">${esc(t('explorer.noMatch'))}</span>`;
@@ -835,7 +835,7 @@ const view: View = {
     const chips = picked
       .map(
         (p) =>
-          `<span class="badge">${esc(p.tag)} <button class="btn-link" type="button" data-remove="${esc(p.id)}" aria-label="${esc(t('explorer.remove', { tag: p.tag }))}">×</button></span>`,
+          `<span class="badge break-anywhere">${esc(p.tag)} <button class="btn-link" type="button" data-remove="${esc(p.id)}" aria-label="${esc(t('explorer.remove', { tag: p.tag }))}">×</button></span>`,
       )
       .join(' ');
     const rangeBar = range
@@ -857,7 +857,7 @@ const view: View = {
     const charts = picked
       .map(
         (p) => `<div class="card stack gap-1_5">
-          <div class="row justify-between"><strong><code>${esc(p.tag)}</code></strong><span class="small soft">${esc(p.unit ?? '')}</span></div>
+          <div class="row justify-between"><strong><code class="break-anywhere">${esc(p.tag)}</code></strong><span class="small soft">${esc(p.unit ?? '')}</span></div>
           <div data-plot="${esc(p.id)}">${skeleton.chart(t('explorer.loadingReadings'), TIME_CHART.height)}</div>
           <div data-wear="${esc(p.id)}"></div>
         </div>`,

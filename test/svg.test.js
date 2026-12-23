@@ -5,6 +5,7 @@ import {
   fitWidth,
   hbars,
   heatmap,
+  LABEL_LINE,
   lineChart,
   listed,
   rowLabel,
@@ -12,6 +13,7 @@ import {
   rowTops,
   timeChart,
 } from '../js/lib/svg.ts';
+import { forestPlot } from '../js/lib/datasets.ts';
 
 afterEach(() => {
   delete globalThis.document;
@@ -150,6 +152,63 @@ test('row labels get the room they need, then more lines, and are never cut (#60
     '<text class="tick" x="90" y="13" text-anchor="end"><tspan x="90">one</tspan><tspan x="90" dy="14">two</tspan></text>',
   );
   assert.deepEqual(rowTops([['a'], ['b', 'c'], ['d']], 24), [0, 24, 62, 86]);
+});
+
+// Wrapped labels move what is around them (#607): each letter 7 wide, a long word per line.
+test('a row grows with its label, and the next row starts after it (#607)', () => {
+  const long = `${'a'.repeat(30)} ${'b'.repeat(30)} ${'c'.repeat(30)}`; // three lines: two more than the row has
+  const nums = (html, re) => [...html.matchAll(re)].map((m) => Number(m[1]));
+  const height = (html) => nums(html, /viewBox="0 0 \S+ (\S+)"/g)[0];
+  measured(() => {
+    // The forest plot: the marks are beside the middle of the label, and the next row two lines lower.
+    const effect = (variable) => ({ variable, segment: null, effect: 1, ci_low: 0.5, ci_high: 1.5, clear: true });
+    const forest = (first) => forestPlot([effect(first), effect('Speed')], false);
+    const marks = (html) => nums(html, /<circle[^>]* cy="([^"]+)"/g);
+    const [one, two] = marks(forest('Tension'));
+    assert.deepEqual(marks(forest(long)), [one + LABEL_LINE, two + 2 * LABEL_LINE]);
+    assert.equal(height(forest(long)), height(forest('Tension')) + 2 * LABEL_LINE);
+
+    // The dumbbell: the line under its label counts too.
+    const dumb = (first) =>
+      dumbbell({
+        rows: [
+          { a: 12, b: 10, ...first },
+          { label: 'Next', sub: 'N', a: 12, b: 10 },
+        ],
+        domain: [0, 20],
+      });
+    const short = dumb({ label: 'Anode', sub: 'N' });
+    for (const [row, more] of [
+      [{ label: 'Anode', sub: long }, 2],
+      [{ label: long, sub: 'N' }, 2],
+      [{ label: long, sub: long }, 4],
+    ]) {
+      const grown = dumb(row);
+      assert.equal(height(grown), height(short) + more * LABEL_LINE);
+      assert.equal(marks(grown).at(-1), marks(short).at(-1) + more * LABEL_LINE);
+    }
+
+    // The bars: a bar is centred on its label's lines, and its value beside it.
+    const bars = (first) =>
+      hbars({
+        items: [
+          { label: first, value: 1 },
+          { label: 'Speed', value: 2 },
+        ],
+      });
+    const tops = (html) => nums(html, /<rect[^>]* y="([^"]+)"/g);
+    const values = (html) => nums(html, /<text class="tick"[^>]* y="([^"]+)"/g);
+    const [a, b] = tops(bars('Tension'));
+    assert.deepEqual(tops(bars(long)), [a + LABEL_LINE, b + 2 * LABEL_LINE]);
+    assert.deepEqual(values(bars(long)), [
+      values(bars('Tension'))[0] + LABEL_LINE,
+      values(bars('Tension'))[1] + 2 * LABEL_LINE,
+    ]);
+    // Three lines, the middle one where a single line would be beside its bar.
+    const labels = (html) => nums(html, /<text class="label"[^>]* y="([^"]+)"/g);
+    assert.equal(labels(bars(long))[0] + LABEL_LINE - tops(bars(long))[0], labels(bars('Tension'))[0] - a);
+    assert.equal(height(bars(long)), height(bars('Tension')) + 2 * LABEL_LINE);
+  });
 });
 
 test('bars, dumbbells and heatmaps list their values', () => {

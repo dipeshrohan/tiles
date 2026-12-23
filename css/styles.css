@@ -4653,6 +4653,11 @@ td.sg-scheme {
 }
 .break-anywhere {
   overflow-wrap: anywhere !important;
+  white-space: normal;
+}
+.btn.break-anywhere {
+  height: auto;
+  min-height: 30px;
 }
 .cursor-pointer {
   cursor: pointer !important;
