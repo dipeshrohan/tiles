@@ -1,5 +1,16 @@
 import { ux } from '../lib/analytics.ts';
-import { onRetry, esc, need, onAll, onNavigate, onPageItself, routeOf, bound, scrollBehavior } from '../lib/dom.ts';
+import {
+  onRetry,
+  esc,
+  need,
+  onAll,
+  onNavigate,
+  onPageItself,
+  routeOf,
+  bound,
+  scrollBehavior,
+  escTag,
+} from '../lib/dom.ts';
 import { fitBox, gapFor, TIME_CHART, timeChart, toPoints } from '../lib/svg.ts';
 import {
   isGone,
@@ -223,7 +234,7 @@ function bulkActions(ctx: Context): { id: string; label: string; variant?: 'prim
 }
 
 const openButton = (ui: Ui, w: WarningInfo): string =>
-  `<button class="row-open mono" type="button"${ui.selected === w.id ? ' aria-current="true"' : ''}>${esc(w.signal_tag)}</button>`;
+  `<button class="row-open mono" type="button"${ui.selected === w.id ? ' aria-current="true"' : ''}>${escTag(w.signal_tag)}</button>`;
 
 // The list beside an open record (H-05): too narrow for the table's columns, so each row is one
 // cell: its signal, status and outcome, then its machine, when it started and who has it, in the
@@ -302,12 +313,12 @@ function fullTable(ctx: Context, ui: Ui, items: WarningInfo[], empty: string): T
         csv: (w) => (w.ended_at ? t('warnings.csvBack') : t('warnings.stillOut')),
         cell: (w) => signalState(w),
       },
-      { key: 'detector', label: t('warnings.col.detector'), value: (w) => w.detector, cell: (w) => esc(w.detector) },
+      { key: 'detector', label: t('warnings.col.detector'), value: (w) => w.detector, cell: (w) => escTag(w.detector) },
       {
         key: 'assignee',
         label: t('warnings.col.assignee'),
         value: (w) => w.assignee,
-        cell: (w) => esc(w.assignee ?? t('warnings.unassigned')),
+        cell: (w) => escTag(w.assignee ?? t('warnings.unassigned')),
       },
       {
         key: 'outcome',
@@ -512,7 +523,7 @@ function similarCard(w: WarningDetail): string {
     .map(
       (s) => `<tr data-key="${esc(s.id)}">
         <td class="nowrap">${esc(ago(s.started_at))}</td>
-        <td><a href="#/warnings?show=all&amp;warning=${encodeURIComponent(s.id)}">${esc(s.detector)}</a> <span class="small soft mono">${esc(s.signal_tag)}</span></td>
+        <td><a href="#/warnings?show=all&amp;warning=${encodeURIComponent(s.id)}">${esc(s.detector)}</a> <span class="small soft mono">${escTag(s.signal_tag)}</span></td>
         <td>${esc(match(s))}</td>
         <td>${s.outcome ? esc(OUTCOMES[s.outcome]) : esc(t('similar.open'))}${s.resolution_note ? ` <span class="small soft">${esc(s.resolution_note)}</span>` : ''}</td>
         <td>${esc(followedText(s))}</td>
@@ -831,9 +842,7 @@ async function act(ctx: Context, action: string, note: string, form: HTMLFormEle
           ? t('warnings.done.assignedTo', { name: warning.assignee })
           : t('warnings.done.unassigned'),
       'assign-me': same ? t('warnings.done.alreadyYours', { note: kept }) : t('warnings.done.assignedToYou'),
-      resolve: t('warnings.done.resolvedAs', {
-        outcome: warning.outcome ? OUTCOMES[warning.outcome].toLowerCase() : t('warnings.done.done'),
-      }),
+      resolve: t('warnings.done.resolvedAs', { outcome: warning.outcome ?? '' }),
       reopen: t('warnings.done.reopened'),
       comment: t('warnings.done.comment'),
     };

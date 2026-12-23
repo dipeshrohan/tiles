@@ -4726,17 +4726,18 @@ td.sg-scheme {
 }
 
 /* ---- Print (U6.05) ----
-   A page prints as a document: no menu, top bar or controls, light colours, the record open alone
-   (not the list beside it), nothing cut at the page's edge (tables and charts fit its width, long
-   words wrap), rows, comments and charts kept whole across pages, each link's address after it,
-   folded details open, and charts in black and white: each line its own dash (s0 to s7, the
-   legend drawn the same), shaded stretches hatched (the pattern is in index.html). A list prints
-   the rows on screen. e2e/print.test.js prints each record on A4 and Letter. */
+   See docs/ui/README.md. A chart's shaded stretches are hatched with index.html's pattern. */
 .print-defs {
   position: absolute;
 }
 @page {
   margin: 14mm 12mm;
+}
+@media not print {
+  wbr,
+  .on-paper {
+    display: none;
+  }
 }
 @media print {
   :root,
@@ -4758,7 +4759,10 @@ td.sg-scheme {
   .chart-actions,
   .col-resize,
   .select-col,
+  .menu-wrap,
   .no-print,
+  .help-toc,
+  th:has(> .sr-only),
   #view .btn,
   #view input[type='search'],
   #view:has(.split.has-record) > :not(.page-head, .split),
@@ -4767,7 +4771,8 @@ td.sg-scheme {
     display: none !important;
   }
   .shell,
-  .split {
+  .split,
+  .glossary dl {
     display: block;
   }
   #view {
@@ -4781,59 +4786,132 @@ td.sg-scheme {
   h1,
   h2,
   h3,
-  .card-head {
+  dt,
+  .card-head,
+  .row:has(> h2),
+  .card p:has(~ * .table-wrap),
+  #view :has(+ :is(.table-wrap, .data-table, ul)) {
+    break-inside: avoid;
     break-after: avoid;
   }
   tr,
   li,
+  p,
+  a,
   .comment,
   .change,
   .chart-box,
-  .plant-sheet > .card,
-  .place-grid > * {
+  [data-evidence-series],
+  .place-card,
+  .floor-tile,
+  .card:not(:has(table), .split-record *, .page-head + * > :first-child, .home-card) {
     break-inside: avoid;
   }
-  thead {
-    display: table-header-group; /* each page of a long table has its headings */
-  }
   .table-wrap,
-  .table-frame {
+  .table-frame,
+  .chat,
+  .chat-log {
     overflow: visible;
+    height: auto;
     max-height: none;
   }
-  #view table {
-    width: 100%;
+  tbody tr:first-child {
+    break-before: avoid;
   }
-  #view :is(td, th, dd, p, li, code) {
+  /* Tables fit the paper. */
+  #view table {
+    table-layout: auto;
+  }
+  #view :is(td, th) {
+    padding: var(--space-1);
+    font-size: var(--text-xs);
+  }
+  td :is(code, .mono) {
+    font-size: inherit;
+  }
+  #view thead th {
+    font-size: var(--text-2xs);
+  }
+  #view table:not(.many):has(tr > :nth-child(8)) :is(td, th) {
+    padding-inline: var(--space-0_5);
+    font-size: var(--text-2xs);
+  }
+  .file th {
+    overflow-wrap: anywhere !important;
+  }
+  /* Many columns: a block per row. */
+  .many,
+  .many tbody {
+    display: block;
+  }
+  .many thead {
+    display: none;
+  }
+  .many tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    border-bottom: 1px solid;
+  }
+  .many td {
+    text-align: left;
+    border: 0;
+  }
+  .many [colspan] {
+    grid-column: 1 / -1;
+  }
+  .many .on-paper {
+    display: block;
+    color: var(--soft);
+  }
+  /* So they repeat. */
+  #view th button {
+    display: contents;
+  }
+  .table-frame td a {
+    line-height: var(--leading);
+  }
+  th svg {
+    display: none;
+  }
+  #view :is(dd, p, li, code) {
     overflow-wrap: anywhere;
   }
+  #view :is(td, th, .badge, td :not(.break-anywhere, .break-anywhere *)) {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  #view pre,
+  pre code {
+    white-space: pre-wrap !important;
+  }
 
-  /* Each link's address after it: another site's as written; Tiles' own (#/…) after the app's
-     address, which js/lib/print.ts sets (not from file://, whose address is a local path). A link
-     that reads as its address already is .print-plain. */
-  #view a[href]:not(.btn, .row-open, .print-plain, .chart-tools a)::after {
+  /* Links' addresses (js/lib/print.ts). */
+  #view a[href]:not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     color: var(--soft);
     font-size: var(--text-xs);
     overflow-wrap: anywhere;
   }
-  #view a:is([href^='http:'], [href^='https:']):not(.btn, .row-open, .print-plain, .chart-tools a)::after {
+  #view a[href^='http']:not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     content: ' (' attr(href) ')';
   }
-  #view a[href^='#']:not(.btn, .row-open, .print-plain, .chart-tools a)::after {
+  #view a[href^='#']:not(.btn, .table-frame a, .print-plain, .chart-tools a)::after {
     content: ' (' var(--print-base) attr(href) ')';
   }
-  /* Folded details print open, where the browser can (js/lib/print.ts opens them elsewhere). */
+  /* Folded details print open. */
   details::details-content {
     content-visibility: visible;
     display: contents;
   }
 
-  /* Charts in black and white. */
   .chart {
     print-color-adjust: exact;
   }
   .chart text {
     fill: var(--ink);
+  }
+  .chart .label {
+    font-size: var(--text-xs);
+    font-weight: 400;
   }
   .chart :is([data-part='line'], [data-part^='s']:not([data-part='spans']), .marker, .level) {
     stroke: var(--ink);
@@ -4880,14 +4958,14 @@ td.sg-scheme {
     background: var(--ink);
   }
   .chart-key[data-chart-toggle='s1'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 6px, transparent 6px 9px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 9px);
   }
   .chart-key[data-chart-toggle='s2'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 1.5px, transparent 1.5px 4px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 4px);
   }
   .chart-key[data-chart-toggle='s3'] .chart-swatch {
     background: repeating-linear-gradient(
-      to right,
+      90deg,
       var(--ink) 0 8px,
       transparent 8px 11px,
       var(--ink) 11px 13px,
@@ -4895,14 +4973,14 @@ td.sg-scheme {
     );
   }
   .chart-key[data-chart-toggle='s4'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 12px, transparent 12px 16px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 12px 16px);
   }
   .chart-key[data-chart-toggle='s5'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 3px, transparent 3px 6px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px);
   }
   .chart-key[data-chart-toggle='s6'] .chart-swatch {
     background: repeating-linear-gradient(
-      to right,
+      90deg,
       var(--ink) 0 8px,
       transparent 8px 10px,
       var(--ink) 10px 12px,
@@ -4912,10 +4990,10 @@ td.sg-scheme {
     );
   }
   .chart-key[data-chart-toggle='s7'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 6px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 6px);
   }
   .chart-key[data-chart-toggle='levels'] .chart-swatch {
-    background: repeating-linear-gradient(to right, var(--ink) 0 4px, transparent 4px 7px);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 7px);
   }
   .chart-key:is([data-chart-toggle='band'], [data-chart-toggle='spans']) .chart-swatch {
     width: 14px;

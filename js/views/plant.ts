@@ -1,4 +1,4 @@
-import { isOffline, onRetry, esc, fmt, onAll, bound, onNavigate, onShown, routeOf } from '../lib/dom.ts';
+import { isOffline, onRetry, esc, fmt, onAll, bound, onNavigate, onShown, routeOf, escTag } from '../lib/dom.ts';
 import type { Coverage, CoverageGap, SignalInfo } from '../lib/api.ts';
 import {
   findPlaces,
@@ -133,7 +133,7 @@ function coverageCard(ctx: Context, place: string): string {
         ? m.missing.map((g) => `<span class="badge warn">${esc(GAP_LABEL[g]())}</span>`).join(' ')
         : `<span class="badge good">${esc(t('plant.coverage.complete'))}</span>`;
       const events = m.event_streams.length
-        ? esc(m.event_streams.map((e) => e.tag).join(', '))
+        ? escTag(m.event_streams.map((e) => e.tag).join(', '))
         : `<span class="soft">${esc(t('plant.coverage.noEvents', { asset: m.asset }))}</span>`;
       return `<tr data-key="${esc(m.id)}">
           <td><a href="${placeLink(m.id)}" data-place="${esc(m.id)}">${esc(m.label)}</a></td>

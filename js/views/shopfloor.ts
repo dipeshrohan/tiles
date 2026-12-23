@@ -254,7 +254,7 @@ async function resolve(ctx: Context, id: string, outcome: WarningOutcome): Promi
   try {
     await ctx.api.warnings.resolve(site, id, outcome);
     uiState(ctx).resolving = null;
-    ctx.toast(t('shopfloor.toast.resolved', { outcome: OUTCOMES[outcome].toLowerCase() }));
+    ctx.toast(t('warnings.done.resolvedAs', { outcome }));
   } catch {
     // The client showed why.
   } finally {

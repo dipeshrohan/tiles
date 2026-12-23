@@ -1,6 +1,7 @@
 // What the style guide (U1.07) shows: every design token in css/styles.css's :root, by kind, and an
 // example of each component with the code that makes it. test/styleguide.test.js keeps the tokens
 // here the same as the stylesheet's.
+import { escTag } from './dom.ts';
 import {
   badge,
   button,
@@ -270,12 +271,12 @@ showErrors(form, [{ name: 'rate', message: 'The sample rate is above 0.' }])   /
   },
   {
     title: 'Tables',
-    code: `table({ headers: ['Tag', 'Unit', { label: 'Actions', srOnly: true }], rowsHtml })
+    code: `table({ headers: ['Tag', 'Unit', { label: 'Actions', srOnly: true }], rowsHtml }) // a tag: escTag(tag)
 kv([['Peak', '3,580 N'], ['Baseline', '1,800 N']], { valueClass: 'mono' })`,
     html: () =>
       `${table({
         headers: ['Tag', 'Unit', { label: 'Actions', srOnly: true }],
-        rowsHtml: `<tr><td><code>press1.temperature</code></td><td>°C</td><td>${button('Edit', { size: 'sm' })}</td></tr>`,
+        rowsHtml: `<tr><td><code>${escTag('press1.temperature')}</code></td><td>°C</td><td>${button('Edit', { size: 'sm' })}</td></tr>`,
       })}${kv(
         [
           ['Peak', '3,580 N'],

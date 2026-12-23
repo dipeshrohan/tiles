@@ -74,6 +74,19 @@ Before the fix the run **failed** (onboarding's 95th percentile over 1,000 ms), 
 
 The fix reads the latest reading of the twenty tags listed only. Whether a tag has stopped (nothing for a week before the site's latest reading) is asked as "has the site a reading after this tag's latest + 7 days?", bounded by that time, so a tag still sending needs no readings read at all. `api/tests/test_onboarding.py` counts the reads of the readings (with `EXPLAIN ANALYZE`) and fails if they grow with the site's tags.
 
+### A model's first run over a year (#608)
+
+Measured on 2026-12-22 on one 4-core machine, on the die-casting sample plant's year (15.6 million readings, a binding with two or three signals joined within 300 seconds, 366 daily chunks):
+
+| | Before | After |
+|---|---:|---:|
+| One model and its detector over the year, loaded through the API | 287 and 302 s (two models) | 21 s on average (12 models) |
+| Reading a last stretch of 12,743 joined rows, three signals | 34.3 s | 0.22 s |
+
+Before, each reading of the first signal looked up each other signal, and each lookup searched every daily chunk. Now a batch reads a page of the first signal and each other signal once over that page's time. A page is looked for in the week after the last one, then in stretches each twice as long, so it doesn't read the rest of the history: a year of one reading every 7 seconds takes 10 s to page through (45 pages), against 36 s without the stretches. What the API holds is bounded by the batch (100,000 rows) however dense the other signals are, but the database still reads all of them. A first signal once an hour beside one at 2 readings a second is slower than with the lookups: 0.5 s against 0.02 s over 11 days (1.9 million readings).
+
+`api/tests/test_model_runner_join.py` holds the rows to the old lookups' on random histories and counts the reads of the readings from the plans, not the time.
+
 ## What the test found
 
 **A stall when requests outnumber database connections (fixed).** At twice the target (20,000 signals and 100 people, one API process), every request stopped and failed after 30 seconds with `PoolTimeout`.

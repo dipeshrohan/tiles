@@ -83,7 +83,7 @@ A new page replaces `#view`; the same page drawn again is patched in place by `j
 
 ## Forms
 
-`onSubmit(root, sel, handler)` (`js/lib/dom.ts`) checks the form first (U2.07): the browser's constraints (`required`, `pattern` with a `title`, `min`, `max`) shown under each field with `aria-invalid`, a summary linking to them, each field checked again as it is left; a view's own checks return `FieldError`s for `showErrors`. The API's field errors (a 422's list, or the `field` one of its own checks names, U2.07) land on the form sent last (`data-api="…"` names a field the API calls differently). Label every field (`field()` from `ui.ts`). A quick toggle changes on screen at once and is put back if the API refuses.
+`onSubmit(root, sel, handler)` (`js/lib/dom.ts`) checks the form first (U2.07): the browser's constraints (`required`, `pattern` with a `title`, `min`, `max`) shown under each field with `aria-invalid`, a summary linking to them, each field checked again as it is left; a view's own checks return `FieldError`s for `showErrors`. The API's field errors (a 422's list, or the `field` one of its own checks names, U2.07) land on the form sent last (`data-api="…"` names a field the API calls differently). Label every field (`field()` from `ui.ts`); where the label is a sentence rather than the field's name, `data-label="…"` gives the name its errors use. A quick toggle changes on screen at once and is put back if the API refuses.
 
 ## Dialogs, toasts and undo
 
@@ -120,7 +120,7 @@ A new page replaces `#view`; the same page drawn again is patched in place by `j
 
 ## Print
 
-A page prints as a document (U6.05, the `@media print` block at the end of `css/styles.css`): no menu or controls, the record alone, nothing cut, light, links with their address, charts in black and white with patterns. Hide a record's action form or tools on paper with the `no-print` class; mark a link that reads as its address `print-plain`. `e2e/print.test.js` prints the records on A4 and Letter.
+A page prints as a document (U6.05, the `@media print` block at the end of `css/styles.css`): no menu or controls, the record alone, nothing cut, light, links with their address, charts in black and white with patterns. Hide a record's action form or tools on paper with the `no-print` class; mark a link that reads as its address `print-plain`. `e2e/print.test.js` checks every page in `js/views/` at A4's and Letter's width, full of a plant's data (`e2e/print-seed.js`), in English and German, and where the sheets split it: a new page goes in its `PAGES`. Write a tag or an email in a table with `escTag` (it may break after its dots and underscores), a file's own columns with `fileTable` (more than six print as a block per row, each value under its name), a list whose words don't fit side by side with `wide: true` on its `dataTable` (Signals: also a block per row), and what only paper shows with the `on-paper` class.
 
 ## Preferences
 

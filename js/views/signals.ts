@@ -1,5 +1,5 @@
 import { ux } from '../lib/analytics.ts';
-import { esc, field, fmt, need, onAll, onSubmit, bound } from '../lib/dom.ts';
+import { esc, escTag, field, fmt, need, onAll, onSubmit, bound } from '../lib/dom.ts';
 import {
   LINKED,
   QUALITY_FILTERS,
@@ -35,7 +35,7 @@ import {
 import { keyAttrs } from '../lib/shortcuts.ts';
 import { bindTable, dataTable, type Column, type TableOptions } from '../lib/data-table.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
-import { dateTime, percent as percentOf } from '../lib/format.ts';
+import { dateTime, percent as percentOf, significant, upTo } from '../lib/format.ts';
 
 // Signal catalogue (T2.08): every tag the site has readings for, searchable, with what is known
 // about it. Engineers add the unit, sample rate and a description, and link each tag to its
@@ -222,9 +222,12 @@ function eventBadge(s: SignalInfo): string {
 function linkCell(s: SignalInfo): string {
   if (!s.node_id) return '<span class="soft">—</span>';
   return s.node_label !== null // a label may be empty: the node is still there
-    ? `<a href="${esc(nodeHref(s.node_id))}">${esc(s.node_label || s.node_id)}</a>`
+    ? `<a href="${esc(nodeHref(s.node_id))}">${escTag(s.node_label || s.node_id)}</a>`
     : badge(t('signals.missingNode'), 'warn', { title: t('signals.missingNodeHint', { node: s.node_id }) });
 }
+
+// A rate to four figures, a whole number whole: 0.003333, 11,025.
+const shownRate = (hz: number): string => (hz >= 1000 ? upTo(hz, 0) : significant(hz, 4));
 
 function editRow(ctx: Context, s: SignalInfo): string {
   const nodes = Object.values(ctx.state.repo.head.nodes)
@@ -238,7 +241,7 @@ function editRow(ctx: Context, s: SignalInfo): string {
     ...nodes.map((n) => [n.id, `${n.label} (${n.id})`] as const),
   ];
   const stuck = s.stuck_after_s === null ? '' : String(+(s.stuck_after_s / 60).toPrecision(12));
-  return `<tr class="edit-row"><td colspan="100">
+  return `<tr class="edit-row no-print"><td colspan="100">
       <form id="signal-form" data-signal="${esc(s.id)}" class="row gap-3 wrap items-end">
         <fieldset class="contents" ${saving === s.id ? 'disabled' : ''}>
         ${labelled(t('signals.edit.unit'), input({ name: 'unit', value: s.unit ?? '', class: 'w-7em', attrs: { placeholder: t('signals.edit.unitPlaceholder'), maxlength: 40 } }), s.source_unit && s.source_unit !== s.unit ? { hint: t('signals.edit.sourceUnit', { unit: s.source_unit }) } : {})}
@@ -351,7 +354,7 @@ export function tableOptions(
       label: t('signals.table.tag'),
       value: (s) => s.tag,
       cell: (s) =>
-        `<a href="#/explorer?signal=${esc(encodeURIComponent(s.id))}" title="${esc(t('signals.table.plotIt'))}"><code>${esc(s.tag)}</code></a>${eventBadge(s)}`,
+        `<a href="#/explorer?signal=${esc(encodeURIComponent(s.id))}" title="${esc(t('signals.table.plotIt'))}"><code>${escTag(s.tag)}</code></a>${eventBadge(s)}`,
     },
     {
       key: 'description',
@@ -365,13 +368,14 @@ export function tableOptions(
       label: t('signals.table.rate'),
       numeric: true,
       value: (s) => s.sample_rate_hz,
-      cell: (s) => (s.sample_rate_hz === null ? '—' : `${esc(String(s.sample_rate_hz))} Hz`),
+      csv: (s) => (s.sample_rate_hz === null ? '—' : `${s.sample_rate_hz} Hz`), // exact, where the page rounds
+      cell: (s) => (s.sample_rate_hz === null ? '—' : `${esc(shownRate(s.sample_rate_hz))} Hz`),
     },
     {
       key: 'source',
       label: t('signals.table.source'),
       value: (s) => sourceLabel(s.source),
-      cell: (s) => esc(sourceLabel(s.source)),
+      cell: (s) => escTag(sourceLabel(s.source)),
     },
     {
       key: 'node',
@@ -404,6 +408,7 @@ export function tableOptions(
   ];
   return {
     id: 'signals',
+    wide: true,
     label: t('signals.table.label'),
     columns,
     rows: page.signals,
