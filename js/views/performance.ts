@@ -1,4 +1,4 @@
-import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound, onAction, download } from '../lib/dom.ts';
+import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound, onAction, download, escTag } from '../lib/dom.ts';
 import type { PerformanceReport, PlannedStops } from '../lib/api.ts';
 import { duration, HORIZONS, kpis, parseCodes, PERIODS, share, spread, type Kpi } from '../lib/performance.ts';
 import { when } from '../lib/warnings.ts';
@@ -147,13 +147,13 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
   const rows = r.detectors
     .map((d) => {
       const asset = canEdit
-        ? `<form class="row gap-1_5 nowrap" data-asset-form="${esc(d.id)}"><input type="text" name="asset" value="${esc(assetDrafts.get(d.id) ?? d.asset ?? '')}" maxlength="100" placeholder="${esc(t('performance.assetPlaceholder'))}" aria-label="${esc(t('performance.assetLabel', { name: d.name }))}" class="w-7em"><button class="btn sm" type="submit">${esc(t('performance.set'))}</button></form>`
+        ? `<span class="on-paper">${escTag(d.asset ?? '–')}</span><form class="row gap-1_5 nowrap no-print" data-asset-form="${esc(d.id)}"><input type="text" name="asset" value="${esc(assetDrafts.get(d.id) ?? d.asset ?? '')}" maxlength="100" placeholder="${esc(t('performance.assetPlaceholder'))}" aria-label="${esc(t('performance.assetLabel', { name: d.name }))}" class="w-7em"><button class="btn sm" type="submit">${esc(t('performance.set'))}</button></form>`
         : esc(d.asset ?? '–');
       const c = d.confirmed;
       const scored = d.matched
         ? `<td>${d.caught} / ${d.events} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td>${d.false_per_day === null ? '–' : d.false_per_day.toFixed(2)}</td><td>${spread(d.warning_seconds)}</td>`
         : `<td colspan="4" class="small soft">${esc(t('performance.noAsset'))}</td>`;
-      return `<tr data-detector-row="${esc(d.id)}"><td><b>${esc(d.name)}</b><div class="small soft mono">${esc(d.signal_tag)}</div></td><td>${asset}</td><td>${d.warnings}</td>${scored}<td class="small">${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
+      return `<tr data-detector-row="${esc(d.id)}"><td><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td>${asset}</td><td>${d.warnings}</td>${scored}<td class="small">${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
     })
     .join('');
   const unwatched = r.unwatched.length

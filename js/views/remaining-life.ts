@@ -1,7 +1,7 @@
 // Remaining life on the Plant page (T9.01): each component at or under a place, its time to its
 // wear limit with an interval, soonest first. Asked once per site and place, again on Refresh.
 import type { ComponentLife, RemainingLife } from '../lib/api.ts';
-import { onRetry, esc, onNavigate, routeOf } from '../lib/dom.ts';
+import { onRetry, esc, onNavigate, routeOf, escTag } from '../lib/dom.ts';
 import { dateTime, duration, number } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 import { card, linkButton, loadFailed, skeleton, table } from '../lib/ui.ts';
@@ -127,7 +127,7 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
       const soon = c.hours_to_limit !== null && c.hours_to_limit <= 7 * 24;
       return `<tr data-key="${esc(c.signal_id)}">
           ${onMachine ? '' : `<td>${esc(c.machine_label)}</td>`}
-          <td>${esc(c.component)} <span class="small soft mono">${esc(c.tag)}</span></td>
+          <td>${escTag(c.component)} <span class="small soft mono">${escTag(c.tag)}</span></td>
           <td>${esc(value(c.level, c.unit))} / ${esc(value(c.limit, c.unit))}</td>
           <td${soon ? ' class="text-bad"' : c.verdict === 'not_enough_data' ? ' class="soft"' : ''}>${esc(timeLeft(c))}</td>
           ${windowCell(c)}
