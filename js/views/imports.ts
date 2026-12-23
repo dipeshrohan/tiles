@@ -56,6 +56,7 @@ interface Running {
 let loaded: Loaded | null = null;
 let running: Running | null = null;
 let lastResult: string | null = null;
+let lastJobs = false; // it brought in past jobs, which their page shows
 
 type JobTools = typeof import('../lib/jobs-page.ts');
 const askJobTools = fileOnDemand<JobTools>('jobs');
@@ -284,7 +285,7 @@ function importCard(ctx: Context): string {
              </div>`
           : ''
       }
-      <div data-import-progress aria-live="polite">${running ? progress(running) : lastResult ? `<p>${esc(lastResult)}</p>` : ''}</div>
+      <div data-import-progress aria-live="polite">${running ? progress(running) : lastResult ? `<p>${esc(lastResult)}${lastJobs ? ` <a href="#/maintenance">${esc(t('maintenance.title'))}</a>` : ''}</p>` : ''}</div>
     </div>`;
 }
 
@@ -402,6 +403,7 @@ async function runImport(ctx: Context): Promise<void> {
     unfinished = e instanceof Error ? e.message : String(e);
   }
   running = null;
+  lastJobs = !!jobs;
   const kind = jobs ? 'maintenance' : 'readings';
   const what = jobs
     ? t('maintenance.result', {

@@ -4595,6 +4595,7 @@ test('an engineer imports a CSV file, mapped to signals, and importing it again 
   );
   await page.click('[data-import-run]');
   await page.waitForSelector('[data-import-progress]:has-text("Done. 3 new readings stored")');
+  assert.equal(await page.locator('[data-import-progress] a').count(), 0);
   assert.deepEqual([...fake.samples.entries()].sort(), [
     ['press1.pressure|2026-10-01T06:00:00.000000Z', 3.5],
     ['presse-1-temperatur|2026-10-01T06:00:00.000000Z', 21.5],
@@ -4637,6 +4638,7 @@ test("an engineer imports a maintenance system's export, and a newer one changes
   assert.match(await page.locator('[data-import-check]').innerText(), /2 jobs in 2 rows.*values replace it/s);
   await page.click('[data-import-run]');
   await page.waitForSelector('[data-import-progress]:has-text("Done. 2 new jobs, 0 changed, 0 unchanged.")');
+  assert.equal(await page.locator('[data-import-progress] a[href="#/maintenance"]').count(), 1);
   assert.deepEqual(Object.fromEntries(fake.maintenance), {
     'WO-1': {
       work_order: 'WO-1',
