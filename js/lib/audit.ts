@@ -331,6 +331,9 @@ export function describeAudit(e: AuditEntry): string {
       units: isFields(after.units) ? Object.keys(after.units).length : 0,
       stored: num('stored'),
       received: num('received'),
+      new: num('new'),
+      changed: num('changed'),
+      unchanged: num('unchanged'),
     }) ?? `${e.action} ${e.entity_type} ${e.entity_id}`
   );
 }
