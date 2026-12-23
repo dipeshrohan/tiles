@@ -12,7 +12,9 @@ import pytest
 from fastapi.testclient import TestClient
 from test_agents import ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
 
+from tiles_api.db import downgrade, upgrade
 from tiles_api.sample_plant.load import Loader, maintenance_jobs
+from tiles_api.settings import Settings
 
 PLANTS = Path(__file__).resolve().parents[2] / "data" / "sample-plants"
 JOB = {
@@ -306,3 +308,25 @@ def test_the_loader_moves_the_jobs_and_stops_where_it_is_told() -> None:
     assert max(datetime.fromisoformat(j["reported_at"]) for j in some) < until + timedelta(weeks=2)
     for key in ("reported_at", "started_at", "finished_at"):
         assert datetime.fromisoformat(some[0][key]) - datetime.fromisoformat(whole[0][key]) == timedelta(weeks=2)
+
+
+def test_the_migration_goes_down_and_up_again_with_jobs_imported(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+) -> None:
+    readings = start(api, site, "readings")
+    imp = start(api, site)
+    assert counts(send(api, site, imp, JOB)) == (1, 1, 0)
+    settings = Settings(database_url=database_url)
+    downgrade(settings, "0050")
+    try:
+        with psycopg.connect(database_url) as conn:
+            left = conn.execute("SELECT id::text FROM imports WHERE site_id = %s", [site]).fetchall()
+            table = conn.execute("SELECT to_regclass('maintenance_jobs')").fetchone()
+    finally:
+        upgrade(settings)
+    # The older version knows readings only: the import of jobs goes with its jobs, the other stays.
+    assert (left, table) == ([(readings,)], (None,))
+    assert history(api, site)["total"] == 0
+    assert counts(send(api, site, start(api, site), JOB)) == (1, 1, 0)

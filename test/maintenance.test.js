@@ -56,16 +56,25 @@ test.each([
 });
 
 test("people's columns and the old answer key are never offered, shown or sent", () => {
-  for (const h of ['technician', 'Assigned to', 'Performed By', 'episode', 'Techniker', 'Bearbeiter', 'reported_by'])
-    assert.equal(isHidden(h), true, h);
-  for (const h of ['reported', 'component', 'order_type', 'code']) assert.equal(isHidden(h), false, h);
+  const people =
+    'technician,Assigned to,Assignee,Performed By,Completed by,completedBy,CLOSED_BY,Closed by (name),Executed by,' +
+    'Requested by,reported_by,Hours approved by,Techniker,Bearbeiter,Erledigt von,erledigtVon,Ausgeführt von,Gemeldet von,' +
+    'Verantwortlich,Verantwortlicher,Handwerker,Mechaniker,episode';
+  for (const h of people.split(',')) assert.equal(isHidden(h), true, h);
+  const things =
+    'reported,component,order_type,code,Technician hours,Technician (hours),Technikerstunden,Mechanical component,' +
+    'Engineering code,Datum von,Gültig von,Standby,Completed,Closed at';
+  for (const h of things.split(',')) assert.equal(isHidden(h), false, h);
   const header = [...HEADER, 'episode'];
   const rows = [[...ROW, 'E-7']];
   const m = suggestJobs(header, rows, 'UTC');
   const shown = jobForm(header, m, []) + jobPreview(header, rows, m);
   assert.doesNotMatch(shown, /technician|episode|A\. Person|E-7/);
   assert.match(shown, /WO-1/);
-  assert.match(jobSummary(header, rows, m), /Columns left out: technician, episode\. Who did a job is never imported/);
+  assert.match(
+    jobSummary(header, rows, m),
+    /Columns left out: technician, episode\. A column Tiles recognises as naming a person is never/,
+  );
 });
 
 test('columns are found in German, with a currency in brackets, decimal commas and day-first times', () => {
@@ -73,7 +82,7 @@ test('columns are found in German, with a currency in brackets, decimal commas a
   const rows = [['4711', 'Störung', 'DC-01', '01.03.2026 08:00', '1,5', '12,40']];
   assert.equal(looksLikeJobs(header) && mayBeJobs(header), true);
   const m = suggestJobs(header, rows, 'Europe/Berlin');
-  assert.deepEqual([m.timeFormat, m.decimalComma, m.currency], ['dmy', true, 'CHF']);
+  assert.deepEqual([m.timeFormat, m.decimal, m.currency], ['dmy', ',', 'CHF']);
   assert.deepEqual(
     [...maintenanceJobs(rows, m)],
     [
@@ -88,7 +97,60 @@ test('columns are found in German, with a currency in brackets, decimal commas a
     ],
   );
   assert.equal(suggestJobs(['Parts cost (€)'], [], 'UTC').currency, 'EUR');
-  assert.equal(suggestJobs(['parts_cost'], [], 'UTC').currency, '');
+  // Three letters that are no currency say nothing: the column is found, and the currency asked for.
+  for (const name of ['parts_cost', 'Parts cost net', 'Materialkosten ist', 'Parts cost all']) {
+    const costs = suggestJobs([name], [], 'UTC');
+    assert.deepEqual([costs.columns.parts_cost, costs.currency], [0, ''], name);
+    assert.deepEqual(jobProblems(costs).filter((p) => p.name === 'currency').length, 1);
+  }
+});
+
+// The costs and hours of a file, as an import would send them, or the field that must be chosen first.
+function numbers(costs, hours = []) {
+  const rows = costs.map((c, i) =>
+    row({ work_order: `WO-${i}`, parts_cost_eur: c, labour_hours: hours[i] ?? '1', reported: '2026-03-01T08:00:00Z' }),
+  );
+  const m = suggestJobs(HEADER, rows, 'UTC');
+  const problems = jobProblems(m).map((p) => p.name);
+  return problems.length ? problems : [...maintenanceJobs(rows, m)].map((j) => j.parts_cost);
+}
+
+test('grouped thousands are read when the file settles which mark is the decimal one', () => {
+  assert.deepEqual(numbers(['1,250.50', '1,250', '350']), [1250.5, 1250, 350]); // both marks
+  assert.deepEqual(numbers(['1.250,50', '1.250', '350']), [1250.5, 1250, 350]);
+  assert.deepEqual(numbers(['1,250,000', '1,250']), [1250000, 1250]); // repeated groups
+  assert.deepEqual(numbers(['1.250.000', '1.250']), [1250000, 1250]);
+  assert.deepEqual(numbers(['1,25', '1.250']), [1.25, 1250]); // a group that isn't three digits
+  assert.deepEqual(numbers(['12.4', '1,250']), [12.4, 1250]);
+  assert.deepEqual(numbers(['1.250'], ['1,5']), [1250]); // the hours settle it for the costs
+  assert.deepEqual(numbers(['0,125']), [0.125]); // no group starts with 0
+  assert.deepEqual(numbers(['0.125']), [0.125]);
+  assert.deepEqual(numbers(['1250,500']), [1250.5]); // or has four digits
+  assert.deepEqual(numbers(['1 250,50', "1'250,50", '1\u00a0250,50']), [1250.5, 1250.5, 1250.5]);
+  assert.deepEqual(numbers(['1 250', '350']), [1250, 350]);
+  assert.deepEqual(numbers(['12.4', '1,25,000']), [12.4]); // not grouped in threes: skipped, never guessed
+});
+
+test('a number that reads two ways is never guessed: a person says how the file writes decimals', () => {
+  for (const costs of [['1,250', '350'], ['1.250'], ['-1,250']])
+    assert.deepEqual(numbers(costs), ['decimal'], costs[0]);
+  assert.deepEqual(numbers(['1.5', '1,5']), ['decimal']); // the file contradicts itself
+  const rows = [row({ parts_cost_eur: '1,250' }), row({ work_order: 'WO-2', parts_cost_eur: '1,250.5' })];
+  const [first] = rows;
+  const m = suggestJobs(HEADER, [first], 'UTC');
+  assert.equal(m.decimal, '.'); // its hours, 1.5
+  const noHours = { ...m, columns: { ...m.columns, labour_hours: undefined }, decimal: '' };
+  assert.deepEqual(
+    jobProblems(noHours).map((p) => p.name),
+    ['decimal'],
+  );
+  assert.deepEqual([...maintenanceJobs([first], noHours)], []); // nor sent if it came to that
+  assert.match(jobForm(HEADER, noHours, []), /<option value="" selected>Choose<\/option>/);
+  // The preview shows each number as it is read, or that it isn't one.
+  assert.match(jobPreview(HEADER, rows, { ...noHours, decimal: '.' }), /1,250<.*1,250\.5</s);
+  assert.match(jobPreview(HEADER, rows, { ...noHours, decimal: ',' }), /1\.25<.*not a number: 1,250\.5</s);
+  // Without hours or costs there is nothing to say.
+  assert.deepEqual(jobProblems({ ...noHours, columns: { ...noHours.columns, parts_cost: undefined } }), []);
 });
 
 test('a file of readings is not taken for jobs', () => {

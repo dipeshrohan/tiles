@@ -4,7 +4,7 @@
 // sends the jobs.
 import { esc, fmt } from './dom.ts';
 import { setFieldError } from './forms.ts';
-import { dateTime } from './format.ts';
+import { dateTime, upTo } from './format.ts';
 import { t } from './i18n.ts';
 import type { TimeFormat } from './importer.ts';
 import {
@@ -14,24 +14,41 @@ import {
   jobProblems,
   looksLikeJobs,
   maintenanceJobs,
+  readNumber,
+  readsNumbers,
   suggestJobs,
   summarizeJobs,
   type JobField,
   type JobMapping,
 } from './maintenance.ts';
 
-export { jobProblems, looksLikeJobs, maintenanceJobs, suggestJobs, summarizeJobs };
-export const isJobField = (name: string): boolean => JOB_FIELDS.includes(name as JobField);
 import { field, fileTable, input, select } from './ui.ts';
+
+export { jobProblems, looksLikeJobs, maintenanceJobs, suggestJobs, summarizeJobs };
 
 const PREVIEW_ROWS = 5;
 
+// What changes the preview: a column, or how the numbers in it are written.
+export const inPreview = (name: string): boolean => name === 'decimal' || JOB_FIELDS.includes(name as JobField);
+const NUMBERS: readonly JobField[] = ['labour_hours', 'parts_cost'];
+
+// A cell of hours or costs as the number Tiles reads in it; as the file has it until that is settled.
+function asRead(cell: string, m: JobMapping): string {
+  if (!m.decimal || !cell.trim()) return cell;
+  const n = readNumber(cell, m.decimal);
+  if (n !== null) return upTo(n, 6);
+  return t('importer.skip.example', { reason: t('importer.skip.notNumber'), detail: cell });
+}
+
 // The first rows, only the columns that are imported: no one's name is shown.
 export function jobPreview(header: string[], rows: string[][], m: JobMapping): string {
-  const shown = JOB_FIELDS.flatMap((f) => m.columns[f] ?? []);
+  const shown = JOB_FIELDS.flatMap((f): [number, boolean][] => {
+    const i = m.columns[f];
+    return i === undefined ? [] : [[i, NUMBERS.includes(f)]];
+  });
   return fileTable(
-    shown.map((i) => header[i] ?? ''),
-    rows.slice(0, PREVIEW_ROWS).map((r) => shown.map((i) => r[i] ?? '')),
+    shown.map(([i]) => header[i] ?? ''),
+    rows.slice(0, PREVIEW_ROWS).map((r) => shown.map(([i, n]) => (n ? asRead(r[i] ?? '', m) : (r[i] ?? '')))),
   );
 }
 
@@ -44,29 +61,46 @@ export function jobForm(header: string[], m: JobMapping, formats: readonly (read
   ).join('')}</div>
     <div class="row gap-3 wrap">
       ${field(t('maintenance.map.currency'), input({ name: 'currency', value: m.currency, attrs: { maxlength: '3', autocapitalize: 'characters' } }))}
+      ${field(
+        t('maintenance.map.decimal'),
+        select(
+          'decimal',
+          [
+            ...(m.decimal ? [] : [['', t('maintenance.map.decimalChoose')] as const]),
+            ['.', t('maintenance.map.point')],
+            [',', t('maintenance.map.comma')],
+          ],
+          m.decimal,
+        ),
+      )}
       ${field(t('imports.map.timeFormat'), select('timeFormat', formats, m.timeFormat))}
       ${field(t('imports.map.timeZone'), input({ name: 'timeZone', value: m.timeZone }))}
-    </div>
-    <label><input type="checkbox" name="decimalComma" ${m.decimalComma ? 'checked' : ''}> ${esc(t('imports.map.decimalComma'))}</label>`;
+    </div>`;
 }
 
-export function readJobForm(form: HTMLFormElement): JobMapping {
+// The form's mapping. The currency and the decimals are read from the file again when `changed` is one of
+// the columns they are in: what was said of another column says nothing of this one.
+export function readJobForm(form: HTMLFormElement, header: string[], rows: string[][], changed: string): JobMapping {
   const data = new FormData(form);
   const value = (name: string): string => String(data.get(name) ?? '');
   const columns: JobMapping['columns'] = {};
   for (const f of JOB_FIELDS) if (value(f) !== '') columns[f] = Number(value(f));
+  const fresh = readsNumbers(header, rows, columns);
+  const readAgain =
+    changed === 'parts_cost' ? fresh : changed === 'labour_hours' ? { decimal: fresh.decimal } : undefined;
   return {
     columns,
     timeFormat: value('timeFormat') as TimeFormat,
     timeZone: value('timeZone').trim(),
-    decimalComma: data.has('decimalComma'),
+    decimal: value('decimal') as JobMapping['decimal'],
     currency: value('currency').trim().toUpperCase(),
+    ...readAgain,
   };
 }
 
 export function markJobFields(form: HTMLFormElement, m: JobMapping): void {
   const problems = jobProblems(m);
-  for (const name of [...JOB_FIELDS, 'timeZone', 'currency']) {
+  for (const name of [...JOB_FIELDS, 'timeZone', 'currency', 'decimal']) {
     const el = form.elements.namedItem(name);
     if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement)
       setFieldError(el, problems.find((p) => p.name === name)?.message ?? null);

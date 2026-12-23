@@ -34,6 +34,10 @@ const view: View = {
       return { ...filters, page: String(page) };
     },
   },
+  // Another site has its own machines, components and codes, and its own pages of them (#610).
+  leaveSite(ctx) {
+    Object.assign(uiState(ctx), { asset: '', type: '', component: '', code: '', page: 1 });
+  },
   render: (ctx) =>
     `${pageHead({ title: t('maintenance.title'), lead: t('maintenance.lead') })}${
       ctx.api ? content.render(ctx) : card(needsApi(esc(t('maintenance.needsApi'))))

@@ -61,21 +61,30 @@ let lastJobs = false; // it brought in past jobs, which their page shows
 type JobTools = typeof import('../lib/jobs-page.ts');
 const askJobTools = fileOnDemand<JobTools>('jobs');
 let tools: JobTools | null = null; // here whenever a file is read as jobs
+// Files picked and kinds chosen so far: only the latest one's answer counts (reading a file and loading
+// the tools take time).
+let picks = 0;
+let kinds = 0;
 
 // Whether a file has a column of order numbers, as a maintenance system's export does: worth loading
 // what tells for sure.
 export const mayBeJobs = (header: string[]): boolean => header.some((h) => /order|auftrag|^\s*wo([\s_.-]|$)/i.test(h));
 
-// The file read as past jobs, once what that takes is here; not when it can't be loaded (said), or, for
-// a file just picked (`ifSo`), when it isn't an export of them.
-async function asJobs(ctx: Context, l: Loaded, ifSo = false): Promise<void> {
+// How the file reads as past jobs, once what that takes is here. Null when that can't be loaded (said,
+// while it is still `wanted`). Times without an offset are on the site's clock: the export is the plant's,
+// wherever it is imported from.
+async function asJobs(ctx: Context, l: Loaded, wanted: () => boolean): Promise<JobMapping | null> {
+  const fail = (title: MessageKey, description: MessageKey): null => {
+    if (wanted()) ctx.toast(t(title), { type: 'error', description: t(description) });
+    return null;
+  };
   try {
     tools ??= await askJobTools();
-    if (!tools) return ctx.toast(t('pages.outdated'), { type: 'error', description: t('pages.outdatedBody') });
+    if (!tools) return fail('pages.outdated', 'pages.outdatedBody');
   } catch {
-    return ctx.toast(t('imports.jobsFailed'), { type: 'error', description: t('pages.failedBody') });
+    return fail('imports.jobsFailed', 'pages.failedBody');
   }
-  if (!ifSo || tools.looksLikeJobs(l.header)) l.jobs = tools.suggestJobs(l.header, l.rows, l.mapping.timeZone);
+  return tools.suggestJobs(l.header, l.rows, ctx.ontology.site?.timezone ?? browserZone());
 }
 
 const FORMATS: [TimeFormat, MessageKey][] = [
@@ -448,6 +457,12 @@ const view: View = {
     return `${head}
       <div class="stack gap-4">${importCard(ctx)}${historyCard()}</div>`;
   },
+  // Past jobs were read on the site's clock, and their result links to its history: neither is the next one's.
+  leaveSite() {
+    picks++;
+    if (loaded?.jobs) loaded = null;
+    if (lastJobs) lastResult = null;
+  },
   bind(root, ctx) {
     void fillHistory(root, ctx);
     const input = root.querySelector<HTMLInputElement>('[data-import-file]');
@@ -456,13 +471,20 @@ const view: View = {
       () => {
         const file = input.files?.[0];
         if (!file) return;
+        const mine = ++picks;
+        const latest = (): boolean => mine === picks;
         void file.text().then(async (text) => {
+          if (!latest()) return;
           const result = load(file.name, text);
           if (typeof result === 'string') {
             ctx.toast(result);
             return;
           }
-          if (mayBeJobs(result.header)) await asJobs(ctx, result, true);
+          if (mayBeJobs(result.header)) {
+            const jobs = await asJobs(ctx, result, latest);
+            if (!latest()) return;
+            if (jobs && tools?.looksLikeJobs(result.header)) result.jobs = jobs;
+          }
           loaded = result;
           lastResult = null;
           ctx.rerender();
@@ -488,19 +510,24 @@ const view: View = {
         if (!l) return;
         const name = (e.target as HTMLInputElement | null)?.name ?? '';
         if (name === 'kind') {
-          if (l.jobs) l.jobs = null;
-          else
-            return void asJobs(ctx, l).then(() => {
-              ctx.rerender();
-              // Not to be had: the choice goes back.
-              if (!l.jobs) root.querySelector<HTMLInputElement>('[name=kind][value=readings]')?.click();
-            });
-          return ctx.rerender();
+          const mine = ++kinds;
+          const latest = (): boolean => mine === kinds && loaded === l;
+          if (new FormData(form).get('kind') !== 'maintenance') {
+            l.jobs = null;
+            return ctx.rerender();
+          }
+          return void asJobs(ctx, l, latest).then((jobs) => {
+            if (!latest()) return;
+            l.jobs = jobs;
+            ctx.rerender();
+            // Not to be had: the choice goes back.
+            const readings = root.querySelector<HTMLInputElement>('[name=kind][value=readings]');
+            if (!jobs && readings) readings.checked = true;
+          });
         }
         if (l.jobs && tools) {
-          l.jobs = tools.readJobForm(form);
-          // The preview shows the columns chosen.
-          if (tools.isJobField(name)) return ctx.rerender();
+          l.jobs = tools.readJobForm(form, l.header, l.rows, name);
+          if (tools.inPreview(name)) return ctx.rerender();
         } else l.mapping = readMapping(form, l.header, l.mapping);
         // A new shape or time column changes the form itself; anything else only the check.
         if (name === 'shape' || name === 'timeColumn') {

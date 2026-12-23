@@ -1,7 +1,7 @@
 // Maintenance history (T13.06): a plant's past maintenance jobs, from its maintenance system's
 // work-order export. Which column holds what, and the rows as the jobs the API takes. Pure, no DOM.
-// A job keeps the fields below and no other: who did it is a person's name, so such a column is never
-// offered, shown or sent.
+// A job keeps the fields below and no other: who did it is a person's name, so a column recognised as
+// naming a person is never offered, shown or sent.
 import type { MaintenanceJobIn } from './api.ts';
 import type { FieldError } from './forms.ts';
 import { t, type MessageKey } from './i18n.ts';
@@ -55,11 +55,13 @@ export const FIELDS: Record<JobField, FieldInfo> = {
 export const JOB_FIELDS = Object.keys(FIELDS) as JobField[];
 const TIMES: readonly JobField[] = ['reported_at', 'started_at', 'finished_at'];
 
+export type DecimalMark = '.' | ',';
+
 export interface JobMapping {
   columns: Partial<Record<JobField, number>>; // a field left out isn't in the file: what Tiles has of it stays
   timeFormat: TimeFormat;
   timeZone: string; // for times without an offset
-  decimalComma: boolean;
+  decimal: DecimalMark | ''; // '' until the file or a person says: 1,250 is 1250 or 1.25
   currency: string; // of the parts costs, ISO 4217; '' until someone says
 }
 
@@ -79,37 +81,83 @@ const YEARS: readonly [number, number] = [Date.UTC(1900, 0), Date.UTC(2200, 0)];
 const plain = (name: string): string =>
   name
     .trim()
+    .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2') // completedBy
     .toLowerCase() // i18n-ok
     .replace(/[\s_.-]+/g, ' ');
 
-// Columns that are never offered, shown or sent: people, and the sample plants' old answer key.
+// Columns that are never offered, shown or sent: those that name a person ("Completed by", "Erledigt
+// von"; not "Datum von", from when), and the sample plants' old answer key.
 const HIDDEN =
-  /technician|mechanic|engineer|operator|worker|employee|assigned|performed by|done by|reported by|created by|person|techniker|mitarbeiter|bearbeiter|monteur|^episode$/;
-export const isHidden = (column: string): boolean => HIDDEN.test(plain(column));
+  /technician|mechanic\b|engineer\b|operator|worker|employee|assign|person|supervisor|responsible|requester|requestor|\buser\b|techniker|mechaniker|mitarbeiter|bearbeiter|monteur|handwerker|verantwortlich|zuständig|( |^|ed|done)by( (name|id|no|nr|user))?$|(?<!datum|zeit|zeitraum|termin|gültig) von( (name|id|nr))?$|^episode$/;
+const HOURS = /\b(hours|hrs)$|stunden$/; // "Technician hours" is a number, not a name
+export function isHidden(column: string): boolean {
+  const name = plain(column)
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+  return HIDDEN.test(name) && !HOURS.test(name);
+}
 
 const CURRENCY = /[\s_([]([a-z]{3})[)\]]?$/i;
 const SIGNS: Readonly<Record<string, string>> = { '€': 'EUR', '£': 'GBP' };
 const isCurrency = (code: string): boolean => /^[A-Z]{3}$/.test(code);
+const CODES = 'currency' as const;
+// Whether three letters at a column's end are a currency: "Parts cost net" names none. ALL is Albania's
+// lek, but on a column of costs an English word.
+const known = (code: string): string => (code !== 'ALL' && Intl.supportedValuesOf(CODES).includes(code) ? code : '');
 
 // The currency a cost column's name ends in ("parts_cost_eur", "Parts cost [CHF]"), and the name without it.
 function costColumn(name: string): { name: string; currency: string } {
   const sign = Object.keys(SIGNS).find((s) => name.includes(s));
   if (sign) return { name: name.replace(/[\s([]*[€£][)\]]*/, ''), currency: SIGNS[sign] ?? '' };
   const m = CURRENCY.exec(name.trim());
-  return m?.[1] ? { name: name.trim().slice(0, m.index), currency: m[1].toUpperCase() } : { name, currency: '' };
+  return m?.[1] ? { name: name.trim().slice(0, m.index), currency: known(m[1].toUpperCase()) } : { name, currency: '' };
 }
+
+// A number with its thousands grouped or not: 1,250.50 or 1 250.50 with a decimal point, 1.250,50 with a
+// comma. Null when it isn't one written so.
+const GROUPED = {
+  '.': /^[+-]?[1-9]\d{0,2}([,\s'’])\d{3}(\1\d{3})*(\.\d*)?$/,
+  ',': /^[+-]?[1-9]\d{0,2}([.\s'’])\d{3}(\1\d{3})*(,\d*)?$/,
+};
+const GROUPS = { '.': /[,\s'’]/g, ',': /[.\s'’]/g };
+export function readNumber(cell: string, decimal: DecimalMark | ''): number | null {
+  if (!decimal) return null;
+  const s = cell.trim();
+  return parseNumber(GROUPED[decimal].test(s) ? s.replace(GROUPS[decimal], '') : s, decimal === ',');
+}
+
+// How a file writes decimals, by its hours and costs: a number that reads one way only settles it.
+// '' when none does and one could be either (1,250), or when they disagree: a person says then.
+export function decimalMark(rows: string[][], columns: JobMapping['columns']): DecimalMark | '' {
+  const only = new Set<DecimalMark>();
+  let either = false;
+  for (const row of rows)
+    for (const i of [columns.labour_hours, columns.parts_cost]) {
+      const cell = i === undefined ? '' : (row[i] ?? '');
+      const [point, comma] = [readNumber(cell, '.'), readNumber(cell, ',')];
+      if (point === comma) continue; // the same either way, or not a number at all
+      if (comma === null) only.add('.');
+      else if (point === null) only.add(',');
+      else either = true;
+    }
+  const [mark, another] = only;
+  return another ? '' : (mark ?? (either ? '' : '.'));
+}
+
+// The currency the costs' column names, and how the numbers are written: again when their column changes.
+export const readsNumbers = (header: string[], rows: string[][], columns: JobMapping['columns']) => ({
+  currency: columns.parts_cost === undefined ? '' : costColumn(header[columns.parts_cost] ?? '').currency,
+  decimal: decimalMark(rows, columns),
+});
 
 // The column for each field, by its name; and the times' format, by the reported ones.
 export function suggestJobs(header: string[], rows: string[][], timeZone: string): JobMapping {
   const columns: JobMapping['columns'] = {};
-  let currency = '';
   for (const f of JOB_FIELDS) {
     const i = header.findIndex(
       (h) => !isHidden(h) && FIELDS[f].names.test(plain(f === 'parts_cost' ? costColumn(h).name : h)),
     );
-    if (i < 0) continue;
-    columns[f] = i;
-    if (f === 'parts_cost') currency = costColumn(header[i] ?? '').currency;
+    if (i >= 0) columns[f] = i;
   }
   const sample = rows.slice(0, 50);
   const cells = (f: JobField): string[] => sample.map((r) => r[columns[f] ?? -1] ?? '');
@@ -117,8 +165,7 @@ export function suggestJobs(header: string[], rows: string[][], timeZone: string
     columns,
     timeFormat: guessTimeFormat(TIMES.flatMap(cells)) ?? 'iso',
     timeZone,
-    decimalComma: [...cells('labour_hours'), ...cells('parts_cost')].some((c) => /^\d+,\d+$/.test(c.trim())),
-    currency,
+    ...readsNumbers(header, rows, columns),
   };
 }
 
@@ -144,6 +191,8 @@ export function jobProblems(m: JobMapping): FieldError[] {
     problems.push({ name: 'timeZone', message: t('importer.problem.timeZone', { zone: m.timeZone }) });
   if (m.columns.parts_cost !== undefined && !isCurrency(m.currency))
     problems.push({ name: 'currency', message: t('maintenance.problem.currency') });
+  if (!m.decimal && (m.columns.labour_hours !== undefined || m.columns.parts_cost !== undefined))
+    problems.push({ name: 'decimal', message: t('maintenance.problem.decimal') });
   return problems;
 }
 
@@ -189,7 +238,7 @@ export function* maintenanceJobs(
         }
         job[f] = isoTime(at);
       } else if (max === undefined) {
-        const n = parseNumber(cell, m.decimalComma);
+        const n = readNumber(cell, m.decimal);
         if (n === null || n < 0 || n > 1e12) {
           skip(line, 'importer.skip.notNumber', quoted);
           continue rows;

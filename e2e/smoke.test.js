@@ -4894,6 +4894,112 @@ test('past jobs none yet, or not loaded, say so, and Try again loads them', asyn
   assert.equal(await page.locator('#view a.btn[href="#/import"]').count(), 1);
 });
 
+// Import data as an engineer sees it, on a site in Berlin and a browser in Los Angeles.
+async function jobsImport(t) {
+  const fake = createFakeApi({ timezone: 'Europe/Berlin' });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage({ timezoneId: 'America/Los_Angeles' });
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  const pick = (name, text) =>
+    page.setInputFiles('[data-import-file]', { name, mimeType: 'text/csv', buffer: Buffer.from(text) });
+  // Holds the form for past jobs back, once, until it is let go.
+  const holdForm = async () => {
+    let release;
+    const held = new Promise((r) => (release = r));
+    let asked;
+    const wanted = new Promise((r) => (asked = r));
+    await page.route('**/page-jobs.js*', async (r) => {
+      asked();
+      await held;
+      await r.continue();
+    });
+    return { wanted, release };
+  };
+  return { fake, page, errors, pick, holdForm };
+}
+const JOBS = 'work_order,type,asset,reported,parts_cost\n';
+const READINGS = 'time,oven.temp\n2026-03-01 08:00,21.5\n';
+
+test("past jobs' times are on the site's clock, readings' on the browser's, and a cost is never guessed", async (t) => {
+  const { fake, page, errors, pick } = await jobsImport(t);
+  await pick(
+    'cmms.csv',
+    `${JOBS}WO-1,Corrective,DC-01,2026-03-01 08:00,"1,250"\nWO-2,Corrective,DC-01,2026-03-01 09:00,350\n`,
+  );
+  await page.waitForSelector('[name=work_order]');
+  assert.equal(await page.inputValue('[name=timeZone]'), 'Europe/Berlin');
+  await page.fill('[name=currency]', 'EUR');
+  await page.locator('[name=currency]').dispatchEvent('change');
+  // 1,250 is 1250 or 1.25, and 350 doesn't say: someone must.
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.waitForSelector('#import-mapping .field-error:has-text("1,250 could be")');
+  await page.selectOption('[name=decimal]', ',');
+  await page.waitForSelector('#import-card td:text-is("1.25")');
+  await page.selectOption('[name=decimal]', '.');
+  await page.waitForSelector('#import-card td:text-is("1,250")');
+  assert.equal(await page.inputValue('[name=currency]'), 'EUR'); // what was typed stays
+  // Another column for the costs is read afresh; so is this one again.
+  await page.selectOption('[name=parts_cost]', '');
+  await page.waitForSelector('#import-mapping:not(:has(.field-error))');
+  await page.selectOption('[name=parts_cost]', '4');
+  await page.waitForSelector('#import-mapping .field-error:has-text("1,250 could be")');
+  assert.equal(await page.inputValue('[name=currency]'), '');
+  await page.selectOption('[name=decimal]', '.');
+  await page.fill('[name=currency]', 'EUR');
+  await page.locator('[name=currency]').dispatchEvent('change');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 2 new jobs")');
+  assert.deepEqual(
+    [...fake.maintenance.values()].map((j) => [j.reported_at, j.parts_cost]),
+    [
+      ['2026-03-01T07:00:00.000000Z', 1250],
+      ['2026-03-01T08:00:00.000000Z', 350],
+    ],
+  );
+  await pick('oven.csv', READINGS);
+  await page.waitForSelector('[name=shape]');
+  assert.equal(await page.inputValue('[name=timeZone]'), 'America/Los_Angeles');
+  assert.deepEqual(errors, []);
+});
+
+test('a file picked while an earlier one waits for its form is the one that stays', async (t) => {
+  const { page, errors, pick, holdForm } = await jobsImport(t);
+  const form = await holdForm();
+  await pick('cmms.csv', `${JOBS}WO-1,Corrective,DC-01,2026-03-01 08:00,\n`);
+  await form.wanted;
+  await pick('oven.csv', READINGS);
+  await page.waitForSelector('#import-card:has-text("oven.csv")');
+  form.release();
+  await page.waitForTimeout(400); // for the first to be read, and dropped
+  assert.equal(await page.locator('#import-card:has-text("oven.csv")').count(), 1);
+  assert.equal(await page.locator('#import-card:has-text("cmms.csv")').count(), 0);
+  assert.equal(await page.locator('[name=shape]').count(), 2);
+  assert.deepEqual(errors, []);
+});
+
+test('the kind chosen last is what the file is read as, whatever arrives after it', async (t) => {
+  const { page, errors, pick, holdForm } = await jobsImport(t);
+  await pick('oven.csv', READINGS);
+  await page.waitForSelector('[name=shape]');
+  const form = await holdForm();
+  await page.check('[name=kind][value=maintenance]');
+  await form.wanted;
+  await page.check('[name=kind][value=readings]');
+  form.release();
+  await page.waitForTimeout(400);
+  assert.equal(await page.isChecked('[name=kind][value=readings]'), true);
+  assert.equal(await page.locator('[name=shape]').count(), 2);
+  // And away and back again while nothing has to load.
+  await page.check('[name=kind][value=maintenance]');
+  await page.waitForSelector('[name=work_order]');
+  await page.check('[name=kind][value=readings]');
+  await page.waitForSelector('[name=shape]');
+  assert.deepEqual(errors, []);
+});
+
 test('an import whose form for past jobs cannot be loaded says so, and can be tried again', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
@@ -4915,6 +5021,16 @@ test('an import whose form for past jobs cannot be loaded says so, and can be tr
   await page.check('[name=kind][value=maintenance]').catch(() => undefined); // it goes back
   await page.waitForSelector('[name=kind][value=readings]:checked');
   assert.equal(await page.locator('[name=shape]').count(), 2);
+  // Put back without being chosen: what was read as readings is as it was, and one try says it once.
+  await page.waitForSelector('#toast :text("Past maintenance jobs couldn’t be read")', { state: 'detached' });
+  await page.evaluate(() => {
+    window.kinds = 0;
+    document.addEventListener('change', (e) => e.target.name === 'kind' && window.kinds++, true);
+  });
+  await page.check('[name=kind][value=maintenance]').catch(() => undefined);
+  await page.waitForSelector('#toast :text("Past maintenance jobs couldn’t be read")');
+  await page.waitForSelector('[name=kind][value=readings]:checked');
+  assert.equal(await page.evaluate(() => window.kinds), 1);
   down = false;
   await page.check('[name=kind][value=maintenance]');
   await page.waitForSelector('[name=work_order]');

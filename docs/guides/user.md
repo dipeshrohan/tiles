@@ -415,13 +415,14 @@ Your maintenance system can export its work orders as a CSV file. Tiles keeps th
 1. Choose the file. Tiles recognises such an export by its columns; if it doesn't, choose **Past maintenance jobs** above the columns.
 2. Check which column holds what. Every job needs an **Order number**, a **Type**, a **Machine** and when it was **Reported**. The component, the code, when it was started and finished, the labour hours, the parts and their cost, and the description are kept when the file has them. A cell that is empty in the file stays empty in Tiles.
 3. Check the **Currency** of the parts costs. It is read from the column's name where that says it (`parts_cost_eur`); otherwise type its three letters.
-4. Set the **Time format**, the **Time zone** (for times without one) and **Decimal comma** as for readings.
-5. Read the summary: how many jobs, over what time, any rows skipped (with example lines), and the columns left out.
-6. Click **Import**. Afterwards Tiles says how many jobs were new, changed and unchanged; the audit log keeps the same counts.
+4. Set the **Time format** as for readings, and the **Time zone** for times that don't include one. It starts as the site's zone, not your browser's (your browser's only if the site has none).
+5. Check **Decimals in the file**. Tiles reads thousands with or without marks (`1,250.50`, `1.250,50`, `1 250`) once the file shows which mark is the decimal one. When it doesn't, because `1,250` could be 1250 or 1.25, you must choose before you can import. The first rows show hours and costs as Tiles reads them.
+6. Read the summary: how many jobs, over what time, any rows skipped (with example lines), and the columns left out.
+7. Click **Import**. Afterwards Tiles says how many jobs were new, changed and unchanged; the audit log keeps the same counts.
 
 **Importing a newer export.** Where Tiles already has a job with the same order number, the file's values replace it. Jobs that aren't in the file stay, and so does what a missing column would have held. A file doesn't say when it was exported, so import the newest one last: an older one would put the old values back. If an order number is in one file twice, the first row is kept and the other is reported as skipped.
 
-**People's names.** Tiles never imports who did a job: columns such as `technician` aren't offered, shown or sent. But a **description** is free text and may name someone. Look through the first rows before you import, and choose **Not in the file** for the description if it shouldn't be kept.
+**People's names.** Columns Tiles recognises as naming a person, such as `technician`, `Completed by` or `Erledigt von`, aren't offered, shown or sent. It goes by the column's name, so check the columns chosen: one with an unusual name isn't recognised. A **description** is free text and may name someone too. Look through the first rows before you import, and choose **Not in the file** for anything that shouldn't be kept.
 
 **Machines Tiles doesn't know.** A job whose machine isn't in the plant model is imported all the same, under the name the file gives it.
 

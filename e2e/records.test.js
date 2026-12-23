@@ -459,6 +459,50 @@ test('switching site lets the record open go: neither looked for nor its namesak
   }
 });
 
+test("switching site lets go of the maintenance history's choices and of a file read as jobs", async (t) => {
+  const { page, here, other, go, switchTo } = await twoSites(t, 'help');
+  const job = { type: 'Corrective', component: 'Pump', code: 'DT', reported_at: '2026-03-01T08:00:00Z' };
+  const all = { ...job, labour_hours: null, parts: null, parts_cost: null, currency: null, description: null };
+  for (const [s, asset] of [
+    [here, 'DC-HERE'],
+    [other, 'DC-THERE'],
+  ])
+    s.fake.maintenance.set('WO-1', { ...all, work_order: 'WO-1', asset });
+  await go('#/maintenance?asset=DC-HERE&type=Corrective&component=Pump&code=DT&from=2026-01-01&page=1');
+  await page.waitForSelector('#view td:has-text("DC-HERE")');
+  await switchTo('Plant 2');
+  await page.waitForSelector('#view td:has-text("DC-THERE")', { timeout: 5000 });
+  assert.equal(await hashOf(page), '#/maintenance?from=2026-01-01&page=1'); // a span of days is any site's
+  await go('#/import');
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  const text = 'work_order,type,asset,reported\nWO-9,Corrective,DC-9,2026-03-01 08:00\n';
+  const file = { name: 'cmms.csv', mimeType: 'text/csv', buffer: Buffer.from(text) };
+  // Still being read when the site changes: not this one's.
+  let release;
+  let asked;
+  const [held, wanted] = [new Promise((r) => (release = r)), new Promise((r) => (asked = r))];
+  await page.route('**/page-jobs.js*', async (r) => {
+    asked();
+    await held;
+    await r.continue();
+  });
+  await page.setInputFiles('[data-import-file]', file);
+  await wanted;
+  await switchTo('Plant 1');
+  release();
+  await settled(page);
+  assert.equal(await page.locator('#import-mapping').count(), 0);
+  // Read, and imported: neither the file nor its result with its link stays.
+  await page.setInputFiles('[data-import-file]', { ...file, name: 'cmms-1.csv' });
+  await page.waitForSelector('[name=work_order]');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress] a[href="#/maintenance"]');
+  await switchTo('Plant 2');
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  assert.equal(await page.locator('#import-mapping').count(), 0);
+  assert.equal(await page.locator('[data-import-progress] a').count(), 0);
+});
+
 test('a link followed after switching site opens its record there, also where one was open before (#610)', async (t) => {
   const { page, here, other, go, switchTo } = await twoSites(t, 'help');
   const node = { kind: 'addNode', node: { id: 'l2', type: 'Line', label: 'L2', props: {} } };
