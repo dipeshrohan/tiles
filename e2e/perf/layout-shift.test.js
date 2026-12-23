@@ -330,3 +330,52 @@ test(`Signals shifts at most ${MAX_CLS} when few or no signals arrive (#618)`, {
   );
   assert.deepEqual(over.sort(), []);
 });
+
+// A site with no detectors and no events yet (#634): the report the API sends then, all zeros and
+// nulls (performance.py). Without one the fake API answers 503, which is a failed load, not an
+// empty site.
+test(
+  `Warning performance shifts at most ${MAX_CLS} on a site with nothing on it (#634)`,
+  { timeout: 5 * 60_000 },
+  async (t) => {
+    const over = [];
+    await Promise.all(
+      ROLES.map(async (role) => {
+        const fake = createFakeApi({ roles: { 'demo@example.com': role } });
+        const apiUrl = await fake.listen();
+        t.after(() => fake.close());
+        fake.setPerformance({
+          start: new Date(Date.now() - 30 * 86_400_000).toISOString(),
+          end: new Date().toISOString(),
+          horizon_seconds: 28_800,
+          totals: {
+            warnings: 0,
+            true_warnings: 0,
+            false_warnings: 0,
+            pending_warnings: 0,
+            events: 0,
+            caught: 0,
+            recall: null,
+            precision: null,
+            false_per_day: 0,
+            warning_seconds: null,
+            confirmed: { true_alarm: 0, false_alarm: 0, unknown: 0, unresolved: 0 },
+          },
+          detectors: [],
+          unwatched: [],
+          events: [],
+          time_to_cause: [],
+          caught_by: {},
+        });
+        for (const size of SIZES) {
+          const { cls, shifts } = await shiftOnLoad(apiUrl, 'performance', size);
+          if (cls > MAX_CLS)
+            over.push(
+              `as ${role} at ${size.width}×${size.height}: ${cls.toFixed(3)} (${shifts.map((s) => s.moved.join(', ')).join('; ')})`,
+            );
+        }
+      }),
+    );
+    assert.deepEqual(over.sort(), []);
+  },
+);
