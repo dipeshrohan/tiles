@@ -573,6 +573,8 @@ function waiting(ctx: Context): string {
   return `<div${size}>${skeleton.table(6, 9, t('signals.loading'))}</div>`;
 }
 
+let sized: ResizeObserver | null = null; // the last binding's
+
 // Never from a search, nor with a signal's form, its report or the bulk actions in the list.
 function keepSize(box: HTMLElement, ctx: Context): void {
   const site = ctx.ontology.site?.id;
@@ -993,9 +995,9 @@ const view: View = {
     }
     if (!ctx.ontology.site) return;
     const box = need<HTMLElement>(root, '[data-signal-results]');
-    const sized = new ResizeObserver(() => keepSize(box, ctx));
+    sized?.disconnect();
+    sized = new ResizeObserver(() => keepSize(box, ctx));
     sized.observe(box);
-    bound().addEventListener('abort', () => sized.disconnect(), { once: true });
     void search(root, ctx);
     const update = () => {
       const u = ui(ctx);
