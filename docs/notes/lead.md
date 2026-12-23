@@ -15,10 +15,8 @@ anything.
 | TILES · QA 2 | `session_01AqW5DHyiSKBqH5ZdqzMvjX` | as QA 1 | — | started 2026-12-21 |
 | TILES · QA 3 | `session_01AqW5DDaZJTzxV496vb4vvv` | as QA 1 | — | started 2026-12-21 |
 | TILES · QA 4 | `session_01AqW5DDywEZQMHmuYdo8Epv` | as QA 1 | — | started 2026-12-21 |
-| TILES · UI 8 | `session_01AqW5DFkbbzuJP9aRPyMKgE` | U6.05 (#599) | `claude/u605-print` | the last page breaks, then QA 4, then main |
-| TILES · Fix 10 | `session_01AqW5DEbUe5JJ83YFnQVyGH` | #613 (#623) | `claude/*` | QA passed; merging main |
-| TILES · Fix 11 | `session_01AqW5DHb2SbbRmyqnp3KjgS` | #626, #627, #620 (#631) | `claude/626-627-620-small-fixes` | QA passed; a last round of tests |
-| TILES · Ops 3 | `session_01AqW5DEYKszXJEAF9bnTpNa` | #608 (#625) | `claude/*` | CI green; QA 1 comparing |
+| TILES · Ops 3 | `session_01AqW5DEYKszXJEAF9bnTpNa` | #628, #629 (#635) | `claude/*` | merging main; QA 1 checking |
+| TILES · UI 11 | `session_01AqW5DH6ZusRHfhfb4vMWQ6` | #605, #607, #618, #634, #637 (#633) | `claude/605-607-618-display` | the remembered size on Signals, then main, then QA 2 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -146,10 +144,9 @@ page on a phone), #606 (two forms emptied when drawn again), #607 (chart labels 
 Done since (2026-12-21 and 22): #596 (U1.06), #598 (T2.11), #600 (T1.18), #601 (#587), #602 (T5.14), #604 (T4.08); then
 the bugs found on the way: #619 (#617, #614, #606), #622 (#612, #610), #621 (#616, #615) and #624, which moves the style
 guide's content into a file of its own and frees 4.6 kB of the bundle. Their sessions are archived.
-Merge order now: #623, #631, #599, each merging main on the lead's word once the one before it is in (they share the
-CHANGELOG, the help, the messages and the bundle, and GitHub runs no PR checks on a conflict); #625 is server only and
-goes any time. Not started: #605, #607 and #618 (one session, after #599), #628 and #629 (the model runner, after
-#625), #630 (before another page gets a file of its own). Codex has used up its review limit; the three-fold check goes
+Merged on 2026-12-22 and 23: #623 (#613), #631 (#626, #627, #620), #625 (#608), #599 (U6.05, #253 closed)
+and #636 (pypdf 7.2.0, CVE-2026-150312). In progress: #635 (#628, #629; Ops 3), then #633 (#605, #607, #618, #634,
+#637; UI 11), which merges main after it. Not started: #630 (before another page gets a file of its own). Codex has used up its review limit; the three-fold check goes
 on without it. More bundle room if it is needed: audit sentences 4.2 kB, the onboarding wizard 5.7, all of Settings
 13.2, message keys as short ids 7.7 (turned down).
 Still to do: tell the
