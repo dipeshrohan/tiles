@@ -747,6 +747,35 @@ test('the style guide: broken files kept by the browser take one Try again after
   await page.close();
 });
 
+test('the style guide: an old file, then a broken one or a sign-in page: it couldn’t be loaded, not updated (#630)', async (t) => {
+  const cut = (whole) => whole.slice(0, whole.length / 2);
+  const signIn = () => '<!doctype html><title>Sign in</title><form></form>';
+  for (const broken of [cut, signIn]) {
+    const answers = [ofAnotherBuild, broken];
+    const { base, asked } = await cachedTiles(t, (whole) => answers.shift()?.(whole) ?? whole);
+    const { page } = await openPage(); // the browser reports the broken script itself, as it should
+    await page.goto(`${base}#/styleguide`);
+    await page.waitForSelector('#view [role=alert]:has-text("This page couldn’t be loaded")');
+    assert.equal(asked.length, 2);
+    await page.click('[data-page-retry]');
+    await page.waitForSelector('#sg-sec-tokens');
+    await page.close();
+  }
+});
+
+test('the style guide: Try again after a failure asks once, also when another build answers (#630)', async (t) => {
+  let broken = true;
+  const { base, asked } = await cachedTiles(t, (whole) => (broken ? whole.slice(0, 200) : ofAnotherBuild(whole)));
+  const { page } = await openPage(); // the browser reports the broken script itself, as it should
+  await page.goto(`${base}#/styleguide`);
+  await page.waitForSelector('[data-page-retry]');
+  broken = false;
+  await page.click('[data-page-retry]'); // already at an address never used before
+  await page.waitForSelector('#view [role=alert]:has-text("Tiles has been updated")');
+  assert.equal(asked.length, 2);
+  await page.close();
+});
+
 test('the style guide: from disk, in German, and Back to where it was scrolled with its file to load again', async () => {
   const { page, errors } = await openPage();
   await page.goto(`${fileBase}?lang=de#/styleguide`);
