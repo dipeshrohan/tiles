@@ -365,9 +365,17 @@ export function tableOptions(
       key: 'tag',
       label: t('signals.table.tag'),
       value: (s) => s.tag,
+      csv: (s) => s.tag, // alone: what its badge says has columns of its own
       cell: (s) =>
         `${plots ? `<a href="#/explorer?signal=${esc(encodeURIComponent(s.id))}" title="${esc(t('signals.table.plotIt'))}"><code>${escTag(s.tag)}</code></a>` : `<code>${escTag(s.tag)}</code>`}${eventBadge(s)}`,
     },
+    {
+      key: 'events',
+      label: t('signals.edit.events'),
+      csvOnly: true,
+      cell: (s) => (s.event_kind ? esc(t('signals.eventKind', { kind: s.event_kind })) : ''),
+    },
+    { key: 'asset', label: t('signals.edit.asset'), csvOnly: true, csv: (s) => s.asset ?? '', cell: () => '' },
     {
       key: 'description',
       label: t('signals.table.description'),

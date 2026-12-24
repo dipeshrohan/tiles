@@ -102,9 +102,10 @@ export function parseCsv(text: string, delimiter: Delimiter = detectDelimiter(te
 }
 
 // One CSV field as RFC 4180 writes it (quoted when it has a comma, a quote or a line break), and a
-// value starting =, +, - or @ kept from running as a formula in a spreadsheet. Tables and charts
-// export with it (U5.02, U5.03).
+// value starting =, +, - or @ kept from running as a formula in a spreadsheet, unless it is only a
+// number, alone or with its unit (-0.5 bar). Tables and charts export with it (U5.02, U5.03).
+const SIGNED_NUMBER = /^[+-]\d[\d.,]*(?:e[+-]?\d+)?(?: (?:1\/)?[^\s\d+\-*/^&=<>()|!@"'][^()|!=@"\t\r\n]*)?$/i;
 export function csvField(v: string | number): string {
-  const s = typeof v === 'number' ? String(v) : /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+  const s = typeof v === 'number' ? String(v) : /^[=+\-@\t\r]/.test(v) && !SIGNED_NUMBER.test(v) ? `'${v}` : v;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }

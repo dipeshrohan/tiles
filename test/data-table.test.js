@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { csvField } from '../js/lib/csv.ts';
 import {
   clampWidth,
   cleanPrefs,
@@ -100,4 +101,25 @@ test('CSV of the view: its columns (not actions), every row, quoted where needed
   const text = (html) => html.replace(/<[^>]+>/g, '');
   const csv = toCsv(sortRows(rows, cols, { key: 'tag', dir: 'asc' }), cols, text);
   assert.equal(csv, 'Tag,Count,Note\r\nPress2,12,\'=SUM(A1)\r\npress9,,"a, ""b"""\r\npress10,3,x\r\n');
+});
+
+test('a CSV field that could run as a formula is kept from it; a negative number, alone or with its unit, is as it is', () => {
+  for (const v of [
+    '=1+1',
+    '+SUM(A1)',
+    '-SUM(A1)',
+    '@A1',
+    '-2+3',
+    '-2 +3',
+    '+1 ',
+    "-1 x|' /C calc'!A0",
+    '-1 a(b)',
+    '-A1',
+    '- 1',
+  ])
+    assert.equal(csvField(v), `'${v}`, v);
+  for (const v of ['-0.5', '+3', '-1e-7', '-0.5 bar', '-40 °C', '-3 l/min', '-2 1/min', '-0.3 °C · 20 Dec 2026'])
+    assert.equal(csvField(v), v);
+  assert.equal(csvField(-0.5), '-0.5');
+  assert.equal(csvField('-0.3 °C · 20 Dec 2026, 23:55 GMT+1'), '"-0.3 °C · 20 Dec 2026, 23:55 GMT+1"');
 });
