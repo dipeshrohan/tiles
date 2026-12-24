@@ -911,6 +911,7 @@ function renderNav(active: View): void {
 }
 let navDrawn = '';
 let userDrawn = '';
+let shownCrumbs = '';
 
 let addressed = ''; // the address the page last wrote itself (its query is the page's own)
 let shownView: string | null = null; // the page last shown: drawn again, it is patched in place
@@ -959,12 +960,14 @@ function render(): void {
   if (held) keepFocus();
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
-  need(document, '#crumbs').innerHTML = breadcrumbs([
+  const crumbs = breadcrumbs([
     { label: t('home.title'), href: '#/' },
     ...VIEWS.filter((v) => v.id === view.under).map((v) => ({ label: v.title, href: `#/${v.id}` })),
     ...(view === home ? [] : [{ label: view.title, href: `#/${view.id}` }]),
     ...(view.crumbs?.(its) ?? []),
   ]);
+  // The same links stay when the page is drawn again: one may have the focus.
+  if (crumbs !== shownCrumbs) need(document, '#crumbs').innerHTML = shownCrumbs = crumbs;
   shownView = view.id;
   // The address says what the page shows, with no history entry of its own.
   ctx.address();

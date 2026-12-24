@@ -161,3 +161,21 @@ test('with the API, nothing of the sample is loaded or shown', async (t) => {
   );
   assert.deepEqual(errors, []);
 });
+
+test('the breadcrumbs keep the focus when the sample arrives', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/settings`);
+  await page.waitForSelector('#view h1');
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route('**/page-sample*.js*', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(`${httpBase}#/warnings`);
+  await page.waitForSelector('#view [data-page-loading]', { state: 'attached' });
+  await page.focus('#crumbs a');
+  release();
+  await page.waitForSelector(ROWS);
+  assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest('#crumbs'))), true);
+  assert.deepEqual(errors, []);
+});
