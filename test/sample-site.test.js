@@ -223,6 +223,14 @@ describe('the recorded plant', () => {
       );
   });
 
+  test('a warning is raised at the reading that made it, not when the demo was loaded', () => {
+    for (const w of parts.warnings.warnings)
+      assert.deepEqual(
+        w.activity.map((a) => [a.action, a.at]),
+        [['raised', w.started_at]],
+      );
+  });
+
   test('has no address but example.com', () => {
     for (const part of PARTS)
       for (const [, domain] of JSON.stringify(parts[part]).matchAll(/[\w.+-]+@([\w.-]+\.[a-z]+)/g))

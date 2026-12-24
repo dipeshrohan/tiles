@@ -3460,7 +3460,7 @@
   "pages.outdatedBody": "This tab still has the version from before. Reload it to open this page.",
   "pages.reload": "Reload",
   "sample.badge": "Sample data",
-  "sample.note": "A made-up die-casting plant, Aldermoor Castings. What you change stays in this browser.",
+  "sample.note": "A made-up die-casting plant, Aldermoor Castings. {clock, select, site {Times are the plant’s (Kesselbach, Germany). } other {}}What you change stays in this browser.",
   "sample.connect": "Connect your site",
   "sample.needsServer": "This needs a Tiles server: connect your site in Settings.",
   "sample.sharingNeedsServer": "Kept in this browser: sharing a view needs a Tiles server.",

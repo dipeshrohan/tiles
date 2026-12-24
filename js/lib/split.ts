@@ -62,11 +62,11 @@ export function nextRow(count: number, current: number, step: 1 | -1): number | 
 }
 
 // The row with this key takes the focus once the page has drawn it (by a click or the address it set),
-// scrolled into view.
-export function focusRow(key: string): void {
+// scrolled into view; `instead` does when the record has taken the list's place (a narrow screen).
+export function focusRow(key: string, instead?: string): void {
   requestAnimationFrame(() => {
     const row = document.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
-    if (!row || !shown(row)) return;
+    if (!row || !shown(row)) return void (instead && document.querySelector<HTMLElement>(instead)?.focus());
     rowTarget(row)?.focus({ preventScroll: true });
     row.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
   });

@@ -23,12 +23,15 @@ export const sampled = (page: string): boolean => SAMPLED.includes(page);
 export const reaches = (ctx: Context, page: string): boolean => !isSample(ctx) || sampled(page);
 
 // A file of the sample site: 'missing' when it can't be loaded, 'outdated' when it is of another build.
+const asks = new Map<string, () => Promise<unknown>>(); // one each: it knows a cache kept a broken answer
 async function file<T>(id: keyof typeof PAGE_BUILDS): Promise<T> {
-  const made = await fileOnDemand<T>(id)().catch(() => {
+  const ask = asks.get(id) ?? fileOnDemand<T>(id);
+  asks.set(id, ask);
+  const made = await ask().catch(() => {
     throw new Error('missing');
   });
   if (made === null) throw new Error('outdated');
-  return made;
+  return made as T;
 }
 
 let site: SampleSite | null = null;
@@ -119,10 +122,11 @@ export function sampleContext(ctx: Context, id: string): Context {
   }) as Context);
 }
 
-// Under a page's head: once, quietly, that what it shows is made up, and the way to a real site.
+// Under a page's head: once, quietly, that what it shows is made up, whose clock it is on (unless this
+// device's was chosen), and the way to a real site.
 export const sampleNote = (ctx: Context): string =>
   isSample(ctx)
-    ? `<p class="row gap-2 wrap small soft mb-4" data-sample>${badge(t('sample.badge'))}<span>${esc(t('sample.note'))}</span><a href="#/settings">${esc(t('sample.connect'))}</a></p>`
+    ? `<p class="row gap-2 wrap small soft mb-4" data-sample>${badge(t('sample.badge'))}<span>${esc(t('sample.note', { clock: ctx.preferences.current.timeZone }))}</span><a href="#/settings">${esc(t('sample.connect'))}</a></p>`
     : '';
 
 // The sample site's files didn't load, or are of another version of Tiles than the page.

@@ -8,7 +8,8 @@
 //
 // Nothing is changed in what is recorded, but for what differs from one load of the demo to the next:
 // - times: the demo moves the plant's year on by whole weeks; they are moved back to the plant's own,
-//   and what happened as the demo was loaded (a detector raising a warning) is at the readings' end;
+//   and what happened as the demo was loaded is at the readings' end, but for a detector raising a
+//   warning, which is at the reading that made it (its start), as with a detector that was running;
 // - ids: random in a database, here made from what they name, so a warning keeps its id;
 // - numbers: to 9 significant digits, as machines differ in the last ones of a model's output.
 import { createHash } from 'node:crypto';
@@ -98,6 +99,7 @@ export async function record() {
     pages(`${root}/warnings`, 200),
   ]);
   const warnings = await each(list, (w) => get(`${root}/warnings/${w.id}`));
+  for (const w of warnings) for (const a of w.activity) if (a.action === 'raised') a.at = w.started_at;
   const similar = await each(list, (w) => get(`${root}/warnings/${w.id}/similar`));
 
   // The ids: each from what it names.

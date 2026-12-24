@@ -87,7 +87,7 @@ const uiState = (ctx: Context) =>
 
 // Fetched data, for the site and filters (or warning) it was fetched for.
 // `more`: the last page was full, so older warnings may follow.
-let listing: { key: string; items: WarningInfo[] | null; more: boolean; failed?: boolean } | null = null;
+let listing: { key: string; items: WarningInfo[] | null; more: boolean; failed?: string } | null = null;
 let detail: { key: string; warning: WarningDetail } | null = null;
 let detailFailed: string | null = null; // the detail key whose fetch failed (not because it is gone)
 // The readings around a warning, and the stretch of time they were fetched for (undefined data: loading).
@@ -404,7 +404,7 @@ function listCard(ctx: Context, ui: Ui): string {
   // Every warning shown, and none: the site has none yet (not a filter hiding them).
   const none = ui.filters.show === 'all' && ui.filters.who === 'anyone' && ui.filters.signal === 'all';
   const empty = listing?.failed
-    ? loadFailed(t('warnings.title'), 2)
+    ? loadFailed(t('warnings.title'), 2, false, isSample(ctx) ? listing.failed : undefined)
     : none
       ? emptyState({
           illustration: 'inbox',
@@ -636,8 +636,9 @@ async function fetchList(ctx: Context): Promise<void> {
   try {
     const items = await ctx.api.warnings.list(site, { ...queryFor(uiState(ctx).filters), limit: PAGE });
     if (seq === listSeq) listing = { key, items, more: items.length === PAGE };
-  } catch {
-    if (seq === listSeq) listing = { key, items: [], more: false, failed: true }; // the client showed why
+  } catch (e) {
+    // The client showed why.
+    if (seq === listSeq) listing = { key, items: [], more: false, failed: (e as Error).message || key };
   }
   if (seq === listSeq) ctx.rerender();
 }
@@ -979,7 +980,7 @@ const view: View = {
       ui.selected = row.dataset.warning ?? null;
       if (alone) ctx.address({ entry: true }); // Back returns to the list
       ctx.rerender();
-      if (row.dataset.key) focusRow(row.dataset.key);
+      if (row.dataset.key) focusRow(row.dataset.key, '.split-back');
     });
     const items = listing?.key === listKey(ctx) ? listing.items : null;
     if (items?.length) bindTable(root, listTable(ctx, ui, items, ''));

@@ -10,7 +10,7 @@ Nothing it shows is made up in the browser. An answer is one of three things:
 - **worked out as the API does**: filters, the steps people take on a warning, and readings cut into buckets for a chart. `test/fixtures/sample-warnings.json` holds both sides to the same results (`test/sample-site.test.js`, `api/tests/test_sample_site.py`);
 - **refused**: anything else says that it needs a Tiles server.
 
-The recorder changes only what differs from one load of the demo to the next: times are put back to the plant's own, ids are made from what they name, and numbers are kept to 9 significant digits. What happened as the demo was loaded, such as a detector raising its warnings, is dated at the end of the readings.
+The recorder changes only what differs from one load of the demo to the next: times are put back to the plant's own, ids are made from what they name, and numbers are kept to 9 significant digits. What happened as the demo was loaded is dated at the end of the readings, except a warning being raised: the demo's detectors ran over three months at once, so that is dated at the warning's start, the reading at which the detector decides. On a running site it is a few minutes later, once the detector job has run.
 
 ## How it works
 

@@ -208,6 +208,7 @@ test('a saved view of the sample is kept in this browser, and sharing one isn’
 test('the sample is on its plant’s clock, whatever this browser’s, and its CSV says it is sample data', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings`, { timezoneId: 'America/New_York' });
   await page.waitForSelector(ROWS);
+  assert.match(await page.locator('[data-sample]').innerText(), /Times are the plant’s \(Kesselbach, Germany\)\. What/);
   const download = page.waitForEvent('download');
   await page.click('[data-table-csv]');
   assert.equal((await download).suggestedFilename(), 'sample-warnings.csv');
@@ -219,6 +220,11 @@ test('the sample is on its plant’s clock, whatever this browser’s, and its C
   await page.evaluate(() => (location.hash = '#/preferences'));
   await page.waitForSelector('#view h1:has-text("preferences")');
   assert.match(await page.locator('#view').innerText(), /New.York/);
+  // This device's clock chosen: the page doesn't call it the plant's.
+  await page.selectOption('#view select:has(option[value=device])', 'device');
+  await page.evaluate(() => (location.hash = '#/warnings'));
+  await page.waitForSelector('[data-sample]');
+  assert.doesNotMatch(await page.locator('[data-sample]').innerText(), /Times are/);
   assert.deepEqual(errors, []);
 });
 
@@ -253,10 +259,35 @@ test('the sample that cannot be loaded says so, and Try again loads it', async (
   // Then its warnings: the page is there, its list isn't.
   await page.route(/page-sample-warnings/, (r) => r.abort());
   await page.click('[data-reconnect]');
-  await page.waitForSelector('[data-warning-list] [role=alert]');
+  await page.waitForSelector('[data-warning-list] [role=alert]:has-text("Check your connection")');
+  assert.doesNotMatch(await page.locator('#view').innerText(), /Tiles API/);
   await page.unroute(/page-sample-warnings/);
   await page.click('[data-warning-list] [data-reconnect]');
   await page.waitForSelector(ROWS);
+});
+
+for (const name of ['sample', 'sample-plant', 'sample-warnings'])
+  test(`a broken answer a cache keeps (${name}) is asked for past it by Try again`, async (t) => {
+    const { page } = await open(t, `${httpBase}#/settings`);
+    // The cache has an answer for the file's address, cut short; one never asked for reaches the server.
+    await page.route(new RegExp(`page-${name}\\.js\\?v=[0-9a-f]+$`), (r) =>
+      r.fulfill({ contentType: 'text/javascript', body: '// cut short' }),
+    );
+    await page.evaluate(() => (location.hash = '#/warnings'));
+    await page.waitForSelector('#view [role=alert]');
+    await page.click('#view [data-reconnect]');
+    await page.waitForSelector(ROWS);
+  });
+
+test('on a phone the way back has the focus as a warning takes the list’s place, and its row on the way back', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/warnings`, { viewport: { width: 390, height: 844 } });
+  await page.locator(`${ROWS} .row-open`).nth(3).click();
+  await page.waitForSelector('.split-back:focus');
+  await page.waitForSelector('[data-warning-detail] svg[data-chart]');
+  assert.equal(await page.locator('.split-back:focus').count(), 1);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('[data-warning-list] [data-warning]:nth-child(4) :focus');
+  assert.deepEqual(errors, []);
 });
 
 test('with the API, nothing of the sample is loaded or shown', async (t) => {
