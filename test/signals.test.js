@@ -9,6 +9,7 @@ import {
   shownRate,
   sourceLabel,
   suggestionRow,
+  tableOptions,
   untouched,
 } from '../js/views/signals.ts';
 import { deliveryState } from '../js/views/settings.ts';
@@ -189,6 +190,23 @@ test('the ontology link: the node, a node with an empty label, or one that is go
   );
   assert.match(row({ node_id: 'sig-1', node_label: '' }), /<a href="#\/ontology\?node=sig-1">sig-1<\/a>/);
   assert.match(row({ node_id: 'sig-1', node_label: null }), /missing node/);
+});
+
+test('the CSV keeps plain numbers in any language: the latest reading, and the rate as it is, not as it is shown', () => {
+  addCatalogue('de', JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8')));
+  const ctx = { ui: (_id, defaults) => defaults, state: { repo: { head: { nodes: {} } } } };
+  const signal = { ...SIG, unit: 'bar', last_value: 6.84, sample_rate_hz: 0.0033333333333333335 };
+  try {
+    setLocale('de');
+    const { columns } = tableOptions(ctx, { total: 1, signals: [signal] }, false);
+    const column = (key) => columns.find((c) => c.key === key);
+    assert.match(column('latest').csv(signal), /^6\.84 bar · /);
+    assert.match(column('latest').cell(signal), /^6,84 bar · /);
+    assert.equal(column('rate').csv(signal), '0.0033333333333333335 Hz');
+    assert.match(column('rate').cell(signal), /^alle 5\s/);
+  } finally {
+    setLocale('en');
+  }
 });
 
 test('text fields left as they were are not sent, even when stored with spaces', () => {
