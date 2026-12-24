@@ -1,4 +1,4 @@
-// The sample site (#654): without the Tiles API, Warnings shows a sample plant's, from the web and from
+// The sample site (#654): without the Tiles API, Warnings and Signals show a sample plant's, from the web and from
 // disk, worked on in this browser only; with the API, none of it is loaded.
 // Run with `npm run test:e2e`.
 
@@ -194,6 +194,77 @@ for (const width of [960, 1280])
     assert.deepEqual(errors, []);
   });
 
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`the sample’s signals are searched and filtered, their quality read (from ${from})`, async (t) => {
+    const { page, errors, files } = await open(t, `${base()}#/signals`);
+    const RESULTS = '[data-signal-results]';
+    const count = (n) => page.waitForSelector(`[data-signal-count]:has-text("${n} signal")`);
+    await count(171);
+    // Marked as sample data, and in the menu without the plug of a page that needs a server.
+    assert.equal(await page.locator('[data-sample]').count(), 1);
+    assert.equal(await page.locator('#nav a[href="#/signals"] .sr-only:has-text("needs the Tiles API")').count(), 0);
+    // Its warnings aren't loaded for it.
+    assert.equal(files.filter((f) => /page-sample-/.test(f)).length, 1);
+
+    // What models work out isn't imported.
+    await page.selectOption('#signal-search [name=source]', 'import');
+    await count(111);
+    await page.selectOption('#signal-search [name=source]', '');
+    await page.fill('#signal-search [name=q]', 'ACCUMULATOR_pressure');
+    await count(4);
+    await page.selectOption('#signal-search [name=quality]', 'bad');
+    await page.click(`${RESULTS} [data-quality] >> nth=0`);
+    await page.waitForSelector('.quality-row:has-text("outside the expected range (60 to 200 bar)")');
+    assert.equal(new URL(page.url()).hash, '#/signals?q=ACCUMULATOR_pressure&quality=bad');
+    await page.fill('#signal-search [name=q]', 'no such tag');
+    await page.click(`${RESULTS} [data-clear-search]`);
+    await count(171);
+
+    // No link leads off the sample plant, and nothing is offered for a selection.
+    assert.equal(await page.locator(`${RESULTS} td a, ${RESULTS} td input`).count(), 0);
+    const download = page.waitForEvent('download');
+    await page.click('[data-table-csv]');
+    assert.equal((await download).suggestedFilename(), 'sample-signals.csv');
+    assert.deepEqual(errors, []);
+  });
+
+test('a button of the sample that needs a server says so, pointed at, focused or used, and does nothing', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/signals`);
+  await page.waitForSelector('[data-signal-results] [data-edit]');
+  for (const button of ['[data-check-quality]', '[data-signal-results] [data-edit] >> nth=0', '[data-suggest]']) {
+    const it = page.locator(button);
+    assert.equal(await it.getAttribute('aria-disabled'), 'true');
+    await it.focus();
+    await page.waitForSelector('#tooltip:visible:has-text("This needs a Tiles server")');
+    await page.keyboard.press('Enter');
+    const said = page.locator('#toast .toast-item:has-text("This needs a Tiles server")');
+    await said.waitFor();
+    await said.locator('.toast-close').press('Enter'); // by key, so that the next focus shows
+    await said.waitFor({ state: 'detached' });
+  }
+  await page.locator('[data-check-quality]').click({ force: true });
+  await toast(page, 'This needs a Tiles server');
+  assert.equal(await page.locator('#signal-form').count(), 0);
+  assert.equal(await page.locator('[data-mapping-results]').innerText(), '');
+  assert.deepEqual(errors, []);
+});
+
+test('the sample’s signals that cannot be loaded say so in the sample’s words, and Try again loads them', async (t) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.route(/page-sample-plant/, (r) => r.abort());
+  await page.goto(`${httpBase}#/signals`);
+  await page.waitForSelector('#view [role=alert]:has-text("couldn’t be loaded")');
+  assert.doesNotMatch(await page.locator('#view').innerText(), /Tiles API/);
+  await page.unroute(/page-sample-plant/);
+  await page.click('[data-reconnect]');
+  await page.waitForSelector('[data-signal-count]:has-text("171 signals")');
+});
+
 test('a saved view of the sample is kept in this browser, and sharing one isn’t offered', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings?who=none`);
   await page.waitForSelector(ROWS);
@@ -208,6 +279,46 @@ test('a saved view of the sample is kept in this browser, and sharing one isn’
   assert.equal(await page.locator('[data-view-share]').count(), 0);
   assert.deepEqual(errors, []);
 });
+
+test('a sample signal’s latest reading is the plant’s own, with its unit, on the day it is moved to', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  // The readings end at midnight on 31 May 2026 in Kesselbach: 29 whole weeks on, the last one before this day.
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  await page.goto(`${httpBase}#/signals`);
+  const row = (tag) => page.locator('[data-signal-results] tbody tr', { has: page.getByText(tag, { exact: true }) });
+  const reading = async (tag) => (await row(tag).innerText()).replace(/\s+/g, ' ');
+  await row('cp01.header_pressure').waitFor();
+  assert.match(await reading('cp01.header_pressure'), / bar .* 6\.84 bar · 20 Dec 2026, 23:55 (CET|GMT\+1)/);
+  assert.match(await reading('dc01-furnace-heater.bath_deficit'), / [−-]0\.3 °C · 20 Dec 2026, 23:55 (CET|GMT\+1)/);
+  // In the CSV too: the tag alone, what it is about in columns of its own, a negative reading as it is.
+  const download = page.waitForEvent('download');
+  await page.click('[data-table-csv]');
+  const lines = readFileSync(await (await download).path(), 'utf8').split('\r\n');
+  assert.match(lines[0], /^Tag,Events,Asset,Description,Unit,/);
+  const line = (tag) => lines.find((l) => l.startsWith(`${tag},`));
+  assert.match(line('cp01.header_pressure'), /^cp01\.header_pressure,,CP-01,.*,"6\.84 bar · 20 Dec 2026, 23:55 /);
+  assert.match(line('mes.cnc01.downtime'), /^mes\.cnc01\.downtime,downtime events,CNC-01,/);
+  assert.match(line('dc01-furnace-heater.bath_deficit'), /,"-0\.3 °C · 20 Dec 2026, 23:55 /);
+  assert.deepEqual(errors, []);
+});
+
+for (const width of [390, 1024])
+  test(`an open quality report is read whole at ${width} px, however far the table is scrolled`, async (t) => {
+    const { page } = await open(t, `${httpBase}#/signals?quality=bad`, { viewport: { width, height: 800 } });
+    await page.click('[data-signal-results] [data-quality] >> nth=0'); // in the last column: scrolled to
+    const report = page.locator('.quality-row td > *');
+    await report.waitFor();
+    const frame = page.locator('[data-signal-results] .table-frame');
+    assert.ok(await frame.evaluate((el) => el.scrollLeft > 0));
+    for (const to of [null, 0, 9999]) {
+      if (to !== null) await frame.evaluate((el, left) => (el.scrollLeft = left), to);
+      const [seen, box] = [await frame.boundingBox(), await report.boundingBox()];
+      assert.ok(
+        box.x >= seen.x && box.x + box.width <= seen.x + seen.width + 0.5,
+        `${to}: ${JSON.stringify([seen, box])}`,
+      );
+    }
+  });
 
 test('the sample is on its plant’s clock, whatever this browser’s, and its CSV says it is sample data', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings`, { timezoneId: 'America/New_York' });
@@ -337,6 +448,41 @@ test('with the API, nothing of the sample is loaded or shown', async (t) => {
   assert.deepEqual(errors, []);
 });
 
+test('what was filtered on the sample stays there when a server is connected in the same tab, and comes back with it', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.addSignal('press1.temperature', { unit: '°C' });
+  const { page, errors } = await open(t, `${httpBase}#/signals`);
+  const go = (to) => page.evaluate((hash) => (location.hash = hash), to);
+  const use = async (mode) => {
+    await go('#/settings');
+    await page.check(`#datasource [name=mode][value=${mode}]`);
+    if (mode === 'api') await page.fill('#datasource [name=apiUrl]', apiUrl);
+    await page.click('#datasource button[type=submit]');
+  };
+  await page.waitForSelector('[data-signal-count]:has-text("171 signals")');
+  await page.fill('#signal-search [name=q]', 'dc01');
+  await page.waitForSelector('[data-signal-results]:not(:has-text("cp01.header_pressure"))');
+  await go('#/warnings');
+  await page.click('[data-show="resolved"]');
+  await page.waitForFunction(() => location.hash.includes('show=resolved'));
+
+  await use('api');
+  await go('#/signals');
+  await page.waitForSelector('[data-signal-count]:has-text("1 signal.")');
+  assert.equal(await page.inputValue('#signal-search [name=q]'), '');
+  await go('#/warnings');
+  await page.waitForSelector('[data-show]');
+  assert.equal(await page.getAttribute('[data-show="resolved"]', 'aria-pressed'), 'false');
+
+  await use('local');
+  await go('#/signals');
+  await page.waitForSelector('[data-sample]');
+  assert.equal(await page.inputValue('#signal-search [name=q]'), 'dc01');
+  assert.deepEqual(errors, []);
+});
+
 test('the breadcrumbs keep the focus when the sample arrives', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/settings`);
   await page.waitForSelector('#view h1');
@@ -353,4 +499,23 @@ test('the breadcrumbs keep the focus when the sample arrives', async (t) => {
   await page.waitForSelector(ROWS);
   assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest('#crumbs'))), true);
   assert.deepEqual(errors, []);
+});
+
+test('the count above the signals is said once and never runs under a button (#653)', async (t) => {
+  for (const width of [390, 360, 320, 1400]) {
+    const { page } = await open(t, `${httpBase}?lang=de#/signals`, { viewport: { width, height: 844 } });
+    await page.waitForSelector('[data-signal-count]:has-text("171 Signale")');
+    const seen = await page.evaluate(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('[data-signal-count]'));
+      const words = range.getBoundingClientRect();
+      const under = [...document.querySelectorAll('.table-tools .btn')].filter((b) => {
+        const r = b.getBoundingClientRect();
+        return r.left < words.right && words.left < r.right && r.top < words.bottom && words.top < r.bottom;
+      });
+      const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      return { under: under.length, lines, bar: document.querySelector('[data-filter-count]').textContent };
+    });
+    assert.deepEqual(seen, { under: 0, lines: 1, bar: '' }, `${width} px`);
+  }
 });

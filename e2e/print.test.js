@@ -427,8 +427,8 @@ for (const [lang, font] of [
         await page.locator('[data-quality]').first().dispatchEvent('click');
         await page.waitForSelector('.quality-row');
         // And one being edited: its rate is read rounded, and edited and exported as it is.
-        const row = page.locator('tr[data-row]', { hasText: 'Hz' }).first();
-        assert.match(await row.innerText(), lang === 'de' ? /0,003333 Hz/ : /0\.003333 Hz/);
+        const row = page.locator('tr[data-row]', { hasText: /\s5\smin/ }).first();
+        assert.match(await row.innerText(), lang === 'de' ? /alle\s5\smin/ : /every\s5\smin/);
         const whole = lang === 'de' ? '11.025 Hz' : '11,025 Hz';
         assert.ok((await page.locator('[data-table]').first().innerText()).includes(whole));
         const id = await row.getAttribute('data-row');
@@ -647,7 +647,7 @@ test('a printed warning: its chart in black and white with patterns, its payload
   await page.close();
 });
 
-test('a sample plant’s warnings say on paper that they are sample data: the list, and one open (#654)', async () => {
+test('a sample plant’s pages say on paper that they are sample data: the warnings, one open, the signals (#654)', async () => {
   const page = await tab({ reducedMotion: 'reduce' });
   await open(page, `${httpBase}#/warnings`, '[data-warning-list] [data-warning]');
   const printed = async (what) => {
@@ -664,6 +664,8 @@ test('a sample plant’s warnings say on paper that they are sample data: the li
   await page.click('[data-warning-list] .row-open');
   await page.waitForSelector('[data-warning-detail] svg[data-chart]');
   await printed('a warning open');
+  await open(page, `${httpBase}#/signals`, '[data-signal-results] [data-row]');
+  await printed('the signals');
   await page.close();
 });
 

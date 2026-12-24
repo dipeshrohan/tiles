@@ -14,7 +14,7 @@ import { takeSaved } from './undo.ts';
 import { badge, button, card, errorState, linkButton } from './ui.ts';
 
 // The pages on the sample site so far: the others say they need the API, or show the demo plant.
-const SAMPLED: readonly string[] = ['warnings'];
+const SAMPLED: readonly string[] = ['warnings', 'signals'];
 const URL = 'sample:';
 
 export const isSample = (ctx: Pick<Context, 'api'>): boolean => ctx.api?.baseUrl === URL;
@@ -118,9 +118,16 @@ export function sampleContext(ctx: Context, id: string): Context {
   return (its ??= Object.create(ctx, {
     api: { value: api },
     ontology: { value: ontology },
+    // Its pages' own state, so a filter set here never narrows a real site's list, nor the other way round.
+    ui: { value: <T extends object>(page: string, defaults: T): T => ctx.ui(`${URL}${page}`, defaults) },
     graph: { get: () => site?.graph ?? { nodes: {}, edges: {} } },
   }) as Context);
 }
+
+// A button that can't work without a server says so, on pointing, focus and use (app.ts), in place of
+// failing: its attributes on the sample site.
+export const needsServer = (ctx: Context): Record<string, string> =>
+  isSample(ctx) ? { 'aria-disabled': 'true', 'data-needs-server': '', 'data-tooltip': t('sample.needsServer') } : {};
 
 // Under a page's head: once, quietly, that what it shows is made up, whose clock it is on (unless this
 // device's was chosen), and the way to a real site.

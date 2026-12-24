@@ -1,18 +1,21 @@
-"""The browser's sample site (#654) answers warnings' steps, lists and buckets as the API does:
-test/fixtures/sample-warnings.json holds what js/lib/sample-warnings.ts and sample-series.ts give
-(test/sample-site.test.js makes it), and the API must give the same."""
+"""The browser's sample site (#654) answers warnings' steps, lists and buckets, and the signals' list,
+as the API does: test/fixtures/sample-warnings.json and sample-signals.json hold what js/lib/sample-warnings.ts,
+sample-series.ts and sample-signals.ts give (test/sample-site.test.js makes them), and the API must give the same."""
 
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from test_agents import ADMIN, ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
+from test_signals import commit_nodes
 from test_warnings import ENG2, raise_warnings, steps, user_id
 
-FIXTURE = json.loads((Path(__file__).parents[2] / "test/fixtures/sample-warnings.json").read_text())
+FIXTURES = Path(__file__).parents[2] / "test/fixtures"
+FIXTURE = json.loads((FIXTURES / "sample-warnings.json").read_text())
 AS = {"eng": ENG, "eng2": ENG2, "admin": ADMIN, "viewer": VIEWER}
 
 
@@ -75,3 +78,44 @@ def test_the_sample_sites_readings_are_bucketed_as_here(api: TestClient, site: s
             assert datetime.fromisoformat(g["at"]) == datetime.fromisoformat(e["at"])
             assert (g["value"], g["min"], g["max"]) == pytest.approx((e["value"], e["min"], e["max"]))
             assert (g["n"], g["text"]) == (e["n"], e["text"])
+
+
+def test_the_sample_sites_signals_are_listed_as_here(api: TestClient, site: str, database_url: str) -> None:  # noqa: F811
+    fixture = json.loads((FIXTURES / "sample-signals.json").read_text())
+    commit_nodes(
+        api,
+        site,
+        *[
+            {"id": s["node_id"], "type": "Signal", "label": s["node_label"], "props": {}}
+            for s in fixture["signals"]
+            if s["node_label"]  # one without names a node that is gone
+        ],
+    )
+    # Written as the API keeps them: agents and models of its own would be needed for these sources and badges.
+    with psycopg.connect(database_url) as conn:
+        for s in fixture["signals"]:
+            conn.execute(
+                "INSERT INTO signals (site_id, tag, description, source, node_id) VALUES (%s, %s, %s, %s, %s)",
+                [site, s["tag"], s["description"], s["source"], s["node_id"]],
+            )
+    assert api.post(f"/sites/{site}/signals/quality", json={}, headers=ENG).json()["checked"] == len(fixture["signals"])
+    with psycopg.connect(database_url) as conn:
+        for s in fixture["signals"]:
+            badge = s["quality"] and s["quality"]["badge"]
+            its = {"badge": badge, "site": site, "tag": s["tag"]}
+            if badge:
+                conn.execute(
+                    "UPDATE signal_quality SET badge = %(badge)s,"
+                    " report = report || jsonb_build_object('badge', %(badge)s::text)"
+                    " WHERE signal_id = (SELECT id FROM signals WHERE site_id = %(site)s AND tag = %(tag)s)",
+                    its,
+                )
+            else:
+                conn.execute(
+                    "DELETE FROM signal_quality"
+                    " WHERE signal_id = (SELECT id FROM signals WHERE site_id = %(site)s AND tag = %(tag)s)",
+                    its,
+                )
+    for query, total, tags in fixture["lists"]:
+        page = api.get(f"/sites/{site}/signals?{query}", headers=VIEWER).json()
+        assert (page["total"], [s["tag"] for s in page["signals"]]) == (total, tags), query

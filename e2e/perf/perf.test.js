@@ -20,7 +20,7 @@ export const BUDGET = {
   inpMs: 200, // the slowest interaction, from input to the next paint
   lighthouse: 0.9, // Home's performance score (mobile, Lighthouse's default throttling)
   bundleKb: 210, // js/tiles.bundle.js, gzipped (the user raised it from 200 on 2026-12-21)
-  stylesKb: 24, // css/styles.css, gzipped
+  stylesKb: 30, // css/styles.css, gzipped (the user raised it from 24 on 2026-12-24)
 };
 
 let browser;

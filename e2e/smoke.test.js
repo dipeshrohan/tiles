@@ -5825,8 +5825,8 @@ test('tables v2: sort, choose columns, compact rows, select to plot, export CSV,
     .trim()
     .split('\r\n');
   assert.equal(csv.length, 301);
-  assert.match(csv[0], /^Tag,Description,Unit,Rate,Ontology node,Latest reading,Quality$/);
-  assert.equal(csv[1], 'press000.temp,Sensor 300,bar,—,,—,not checked');
+  assert.match(csv[0], /^Tag,Events,Asset,Description,Unit,Rate,Ontology node,Latest reading,Quality$/);
+  assert.equal(csv[1], 'press000.temp,,,Sensor 300,bar,—,,—,not checked');
   // Select two and plot them; the bar says how many.
   await table.locator('tbody tr:not(.spacer) [data-table-row]').nth(0).check();
   await table.locator('tbody tr:not(.spacer) [data-table-row]').nth(1).check();
@@ -6485,6 +6485,11 @@ test('mapping suggestions: stage a new node, commit it, then link its tag', asyn
   await page.waitForSelector('[data-suggestion]:has-text("press1.temperature") .badge:has-text("Link to")');
   await page.locator('[data-suggestion]').locator('[data-accept]').click();
   await page.waitForSelector('#toast:has-text("Linked press1.temperature")');
+  // An event stream has no node and needs none: nothing waits, but not every tag is linked (#654).
+  fake.addSignal('press1.stops', { event_kind: 'downtime' });
+  await page.reload();
+  await page.click('[data-suggest]');
+  await page.waitForSelector('[data-mapping-results]:has-text("No tag is waiting for a node.")');
   assert.deepEqual(errors, []);
 });
 
@@ -11557,8 +11562,8 @@ test('without the API, the menu marks the pages that need it and Home says what 
   );
   const marked = menu.filter((m) => m.marked).map((m) => m.route);
   assert.ok(marked.length > 0, 'no page is marked'); // which: each page's own needsApi, checked below
-  assert.match(await page.locator('#nav a[href="#/signals"]').innerText(), /needs the Tiles API/);
-  assert.equal(await page.locator('#nav a[href="#/signals"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
+  assert.match(await page.locator('#nav a[href="#/explorer"]').innerText(), /needs the Tiles API/);
+  assert.equal(await page.locator('#nav a[href="#/explorer"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
   // Each page marked shows only that it needs the API; no page unmarked does.
   for (const { route, marked: needs } of menu) {
     await page.goto(`${httpBase}${route}`);

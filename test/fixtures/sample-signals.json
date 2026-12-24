@@ -1,0 +1,111 @@
+{
+  "signals": [
+    {
+      "tag": "dc01.oil_temp",
+      "description": "Hydraulic oil",
+      "source": "import:plant.csv",
+      "node_label": "DC-01 oil temperature",
+      "node_id": "sig-dc01.oil_temp",
+      "quality": { "badge": "good" }
+    },
+    {
+      "tag": "dc01.shot.v",
+      "description": "Plunger speed, 100 % open",
+      "source": "import:plant.csv",
+      "node_label": "Kolbengeschwindigkeit",
+      "node_id": "sig-dc01.shot.v",
+      "quality": { "badge": "bad" }
+    },
+    {
+      "tag": "dc02.oil_temp",
+      "description": "",
+      "source": "edge:line-2",
+      "node_label": null,
+      "node_id": null,
+      "quality": { "badge": "warn" }
+    },
+    {
+      "tag": "mes.dc01.scrap",
+      "description": "Scrap per shot",
+      "source": "import:MES",
+      "node_label": null,
+      "node_id": null,
+      "quality": { "badge": "unknown" }
+    },
+    {
+      "tag": "note",
+      "description": "Entered by hand: Öl",
+      "source": "manual",
+      "node_label": null,
+      "node_id": null,
+      "quality": null
+    },
+    {
+      "tag": "oilXtemp",
+      "description": "Copied from C:\\temp",
+      "source": "manual",
+      "node_label": null,
+      "node_id": null,
+      "quality": null
+    },
+    {
+      "tag": "plunger.friction",
+      "description": "What a model works out",
+      "source": "model:plunger@1.0.0",
+      "node_label": null,
+      "node_id": null,
+      "quality": { "badge": "good" }
+    },
+    {
+      "tag": "press.force",
+      "description": "Linked to a node that is gone",
+      "source": "edge:line-2",
+      "node_label": null,
+      "node_id": "sig-press.force",
+      "quality": { "badge": "good" }
+    }
+  ],
+  "lists": [
+    [
+      "",
+      8,
+      [
+        "dc01.oil_temp",
+        "dc01.shot.v",
+        "dc02.oil_temp",
+        "mes.dc01.scrap",
+        "note",
+        "oilXtemp",
+        "plunger.friction",
+        "press.force"
+      ]
+    ],
+    ["q=OIL", 3, ["dc01.oil_temp", "dc02.oil_temp", "oilXtemp"]],
+    ["q=%20oil%20", 3, ["dc01.oil_temp", "dc02.oil_temp", "oilXtemp"]],
+    ["q=oil_temp", 2, ["dc01.oil_temp", "dc02.oil_temp"]],
+    ["q=kolben", 1, ["dc01.shot.v"]],
+    ["q=hydraulic", 1, ["dc01.oil_temp"]],
+    ["q=%25", 1, ["dc01.shot.v"]],
+    ["q=100%20%25", 1, ["dc01.shot.v"]],
+    ["q=%C3%B6l", 1, ["note"]],
+    ["q=nothing", 0, []],
+    ["q=%3A%5Ctemp", 1, ["oilXtemp"]],
+    ["q=gone", 1, ["press.force"]],
+    ["q=press.force", 1, ["press.force"]],
+    ["source=edge", 2, ["dc02.oil_temp", "press.force"]],
+    ["source=import", 3, ["dc01.oil_temp", "dc01.shot.v", "mes.dc01.scrap"]],
+    ["source=manual", 2, ["note", "oilXtemp"]],
+    ["linked=yes", 3, ["dc01.oil_temp", "dc01.shot.v", "press.force"]],
+    ["linked=no", 5, ["dc02.oil_temp", "mes.dc01.scrap", "note", "oilXtemp", "plunger.friction"]],
+    ["quality=good", 3, ["dc01.oil_temp", "plunger.friction", "press.force"]],
+    ["quality=warn", 1, ["dc02.oil_temp"]],
+    ["quality=bad", 1, ["dc01.shot.v"]],
+    ["quality=unknown", 1, ["mes.dc01.scrap"]],
+    ["quality=unchecked", 2, ["note", "oilXtemp"]],
+    ["q=dc01&source=import&linked=yes&quality=good", 1, ["dc01.oil_temp"]],
+    ["limit=2", 8, ["dc01.oil_temp", "dc01.shot.v"]],
+    ["limit=2&offset=2", 8, ["dc02.oil_temp", "mes.dc01.scrap"]],
+    ["limit=2&offset=9", 8, []],
+    ["linked=no&limit=1&offset=1", 5, ["mes.dc01.scrap"]]
+  ]
+}
