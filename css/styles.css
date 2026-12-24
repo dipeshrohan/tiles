@@ -2993,8 +2993,9 @@ svg[data-chart]:focus-visible {
   gap: var(--space-1);
   flex-wrap: wrap;
 }
+/* On one line with the tools, or on its own above them: never wrapped under a button (#653). */
 .table-status {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .table-columns {

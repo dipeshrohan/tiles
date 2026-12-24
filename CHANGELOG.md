@@ -33,6 +33,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **Signals reads more plainly** (#653, #654): the number of signals is said once, and on a phone it no longer runs under **Columns**. A signal read less than once a second says how often, "every 5 min" rather than "0.003333 Hz" (the CSV and the edit form keep the number). In German, the latest reading has its decimal comma and a search its German quotation marks. **Suggest mappings** no longer says that every tag is linked when some need no node.
 - **Warning performance no longer jumps when its report can't be loaded** (#645).
 - **The menu and the filter bar keep still as they fill** (#647): the menu keeps places for your pins, saved views and recent pages, as many as last time in this browser, so the pages under them don't move down; on a small phone in German, **Warnings** no longer moves when a saved view matches.
 - **A link with `?lang=de` is in German on every visit** (#647): with the Tiles API, every other visit went back to your account's language just after loading, and the link's language could be saved to your account. Now it does neither; **Your preferences** says that the link chose the language and offers **Keep this language**; choosing one there takes the link's out of the address.

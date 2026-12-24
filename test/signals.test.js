@@ -6,12 +6,15 @@ import {
   qualityBadge,
   qualityDetail,
   resultsTable,
+  shownRate,
   sourceLabel,
   suggestionRow,
   untouched,
 } from '../js/views/signals.ts';
 import { deliveryState } from '../js/views/settings.ts';
 import { describeAudit } from '../js/lib/audit.ts';
+import { readFileSync } from 'node:fs';
+import { addCatalogue, setLocale } from '../js/lib/i18n.ts';
 
 const SIG = {
   id: 's1',
@@ -64,6 +67,17 @@ test('the latest reading, with its unit', () => {
   assert.match(latest({ ...SIG, last_value: 'running' }), /^running · /);
   assert.match(latest({ ...SIG, last_value: true }), /^true · /);
   assert.equal(latest({ ...SIG, last_at: null, last_value: null }), '—');
+});
+
+test('the latest reading is written as the language writes numbers (#654)', () => {
+  addCatalogue('de', JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8')));
+  try {
+    setLocale('de');
+    assert.match(latest(SIG), /^21,5 °C · /);
+    assert.equal(shownRate(0.003333), 'alle 5\u00a0min');
+  } finally {
+    setLocale('en');
+  }
 });
 
 test('the edit form sets a wear limit and its direction, and clears them (T9.01)', () => {
@@ -244,4 +258,13 @@ test('the edit form marks an event stream and its asset, sending only what chang
   assert.deepEqual(changeFrom({ ...same, events: '', asset: '' }, marked), { event_kind: null, asset: null });
   // Fields the form leaves out are left alone.
   assert.deepEqual(changeFrom({ unit: '°C', rate: '10', description: 'Platen, upper', node: '' }, marked), {});
+});
+
+test('a rate below one a second is said as how often (#654)', () => {
+  assert.equal(shownRate(0.003333), 'every 5\u00a0min');
+  assert.equal(shownRate(0.5), 'every 2\u00a0s');
+  assert.equal(shownRate(1 / 3600), 'every 1\u00a0h');
+  assert.equal(shownRate(1), '1 Hz');
+  assert.equal(shownRate(200), '200 Hz');
+  assert.equal(shownRate(11025), '11,025 Hz');
 });

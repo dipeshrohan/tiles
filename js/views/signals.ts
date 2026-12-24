@@ -36,7 +36,7 @@ import {
 import { keyAttrs } from '../lib/shortcuts.ts';
 import { bindTable, dataTable, type Column, type TableOptions } from '../lib/data-table.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
-import { dateTime, percent as percentOf, significant, upTo } from '../lib/format.ts';
+import { dateTime, duration as lengthOfTime, percent as percentOf, significant, upTo } from '../lib/format.ts';
 
 // Signal catalogue (T2.08): every tag the site has readings for, searchable, with what is known
 // about it. Engineers add the unit, sample rate and a description, and link each tag to its
@@ -90,7 +90,7 @@ export function sourceLabel(source: string): string {
 export function latest(s: Pick<SignalInfo, 'last_value' | 'last_at' | 'unit'>): string {
   if (s.last_at === null || s.last_value === null) return '—';
   const v = s.last_value;
-  const value = typeof v === 'number' ? String(+v.toPrecision(6)) : String(v);
+  const value = typeof v === 'number' ? significant(v, 6) : String(v);
   const unit = typeof v === 'number' && s.unit ? ` ${s.unit}` : '';
   return `${value}${unit} · ${dateTime(s.last_at)}`;
 }
@@ -230,7 +230,11 @@ function linkCell(ctx: Context, s: SignalInfo): string {
 }
 
 // A rate to four figures, a whole number whole: 0.003333, 11,025.
-const shownRate = (hz: number): string => (hz >= 1000 ? upTo(hz, 0) : significant(hz, 4));
+// Below one reading a second, how often: "every 5 min" says more than "0.003333 Hz"; the number stays with its unit.
+export const shownRate = (hz: number): string =>
+  hz < 1
+    ? t('signals.table.every', { time: lengthOfTime(1000 / hz).replaceAll(' ', '\u00a0') })
+    : `${hz >= 1000 ? upTo(hz, 0) : significant(hz, 4)} Hz`;
 
 function editRow(ctx: Context, s: SignalInfo): string {
   const nodes = Object.values(ctx.state.repo.head.nodes)
@@ -373,7 +377,7 @@ export function tableOptions(
       numeric: true,
       value: (s) => s.sample_rate_hz,
       csv: (s) => (s.sample_rate_hz === null ? '—' : `${s.sample_rate_hz} Hz`), // exact, where the page rounds
-      cell: (s) => (s.sample_rate_hz === null ? '—' : `${esc(shownRate(s.sample_rate_hz))} Hz`),
+      cell: (s) => (s.sample_rate_hz === null ? '—' : esc(shownRate(s.sample_rate_hz))),
     },
     {
       key: 'source',
@@ -548,10 +552,7 @@ function barOptions(ctx: Context): BarOptions {
   return {
     page: 'signals',
     filters: () => ({ ...ui(ctx).query }),
-    count: () =>
-      results && failed === null && resultsQuery === JSON.stringify(ui(ctx).query)
-        ? t('signals.bar.count', { count: results.total, n: fmt(results.total) })
-        : '',
+    count: () => '', // the table under it says how many (#653)
     apply: (f) => {
       const u = ui(ctx);
       u.query = {

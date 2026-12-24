@@ -123,7 +123,9 @@ export function chips(page: ViewPage, filters: Filters): Chip[] {
   return FILTERS[page].flatMap((f) => {
     const v = filters[f.param] ?? f.fallback;
     if (v === f.fallback) return [];
-    return [{ param: f.param, text: `${f.label}: ${f.values ? (f.values[v] ?? v) : `“${v}”`}` }];
+    return [
+      { param: f.param, text: `${f.label}: ${f.values ? (f.values[v] ?? v) : t('filterBar.quoted', { text: v })}` },
+    ];
   });
 }
 

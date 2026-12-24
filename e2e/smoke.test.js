@@ -6485,6 +6485,11 @@ test('mapping suggestions: stage a new node, commit it, then link its tag', asyn
   await page.waitForSelector('[data-suggestion]:has-text("press1.temperature") .badge:has-text("Link to")');
   await page.locator('[data-suggestion]').locator('[data-accept]').click();
   await page.waitForSelector('#toast:has-text("Linked press1.temperature")');
+  // An event stream has no node and needs none: nothing waits, but not every tag is linked (#654).
+  fake.addSignal('press1.stops', { event_kind: 'downtime' });
+  await page.reload();
+  await page.click('[data-suggest]');
+  await page.waitForSelector('[data-mapping-results]:has-text("No tag is waiting for a node.")');
   assert.deepEqual(errors, []);
 });
 

@@ -421,3 +421,22 @@ test('the breadcrumbs keep the focus when the sample arrives', async (t) => {
   assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest('#crumbs'))), true);
   assert.deepEqual(errors, []);
 });
+
+test('the count above the signals is said once and never runs under a button (#653)', async (t) => {
+  for (const width of [390, 360, 320, 1400]) {
+    const { page } = await open(t, `${httpBase}?lang=de#/signals`, { viewport: { width, height: 844 } });
+    await page.waitForSelector('[data-signal-count]:has-text("171 Signale")');
+    const seen = await page.evaluate(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('[data-signal-count]'));
+      const words = range.getBoundingClientRect();
+      const under = [...document.querySelectorAll('.table-tools .btn')].filter((b) => {
+        const r = b.getBoundingClientRect();
+        return r.left < words.right && words.left < r.right && r.top < words.bottom && words.top < r.bottom;
+      });
+      const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      return { under: under.length, lines, bar: document.querySelector('[data-filter-count]').textContent };
+    });
+    assert.deepEqual(seen, { under: 0, lines: 1, bar: '' }, `${width} px`);
+  }
+});

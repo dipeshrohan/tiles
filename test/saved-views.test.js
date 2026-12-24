@@ -1,5 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { addCatalogue, setLocale } from '../js/lib/i18n.ts';
 import {
   FILTERS,
   chips,
@@ -53,6 +55,16 @@ test('a view keeps only the filters set, and its address writes every one out', 
     Object.fromEntries(new URLSearchParams(viewHref(view({ page: 'signals', query: { q: 'a&b' } })).split('?')[1])),
   );
   assert.equal(back.q, 'a&b');
+});
+
+test('a search is quoted as the language quotes (#654)', () => {
+  addCatalogue('de', JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8')));
+  try {
+    setLocale('de');
+    assert.equal(chips('signals', filtersOf('signals', { q: 'dc-01' }))[0].text, 'Suche: „dc-01“');
+  } finally {
+    setLocale('en');
+  }
 });
 
 test('a chip for each filter set, in words; Add filter offers the others', () => {

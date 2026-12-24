@@ -427,8 +427,8 @@ for (const [lang, font] of [
         await page.locator('[data-quality]').first().dispatchEvent('click');
         await page.waitForSelector('.quality-row');
         // And one being edited: its rate is read rounded, and edited and exported as it is.
-        const row = page.locator('tr[data-row]', { hasText: 'Hz' }).first();
-        assert.match(await row.innerText(), lang === 'de' ? /0,003333 Hz/ : /0\.003333 Hz/);
+        const row = page.locator('tr[data-row]', { hasText: /\s5\smin/ }).first();
+        assert.match(await row.innerText(), lang === 'de' ? /alle\s5\smin/ : /every\s5\smin/);
         const whole = lang === 'de' ? '11.025 Hz' : '11,025 Hz';
         assert.ok((await page.locator('[data-table]').first().innerText()).includes(whole));
         const id = await row.getAttribute('data-row');
