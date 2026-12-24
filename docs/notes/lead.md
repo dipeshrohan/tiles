@@ -15,7 +15,6 @@ anything.
 | TILES · QA 2 | `session_01AqW5DHyiSKBqH5ZdqzMvjX` | as QA 1 | — | started 2026-12-21 |
 | TILES · QA 3 | `session_01AqW5DDaZJTzxV496vb4vvv` | as QA 1 | — | started 2026-12-21 |
 | TILES · QA 4 | `session_01AqW5DDywEZQMHmuYdo8Epv` | as QA 1 | — | started 2026-12-21 |
-| TILES · UI 12 | `session_01AqW5DDxDYEn1VsHHsskyDq` | #645, #647 (#650) | `claude/645-647-jumps` | started 2026-12-24 |
 | TILES · Sample 1 | `session_01AqW5DEZPdQ6MxT8XhSqnbd` | #654, a sample factory without a server, a PR per step | `claude/654-sample-site` | started 2026-12-24 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -151,13 +150,15 @@ Merged on 2026-12-22 and 23: #623 (#613), #631 (#626, #627, #620), #625 (#608), 
 and #636 (pypdf 7.2.0, CVE-2026-150312). Also merged: #635 (#628, #629), #639 (#630) and #641 (CI's browser tests as two jobs). #643 (the search
 model's download waits when refused) too. Merged on 2026-12-24 (CET): #633 (#605, #607, #618, #634, #637) and #646 (T13.06,
 past repairs; UI 11 and Ingest 4 archived). Merged on
-2026-12-24: #649 (#644, #640; Fix 13 archived). In progress (decisions, 2026-12-24): #645 and #647 with
-UI 12 (#650); #654 with Sample 1: the design is agreed, the Warnings page first, then Signals and the
+2026-12-24: #649 (#644, #640; Fix 13 archived). Also #650 (#645, #647; UI 12 archived). In progress
+(decisions, 2026-12-24): #654 with Sample 1: the design is agreed, the Warnings page first (#658), then Signals and the
 Data explorer, Plant and Shopfloor, Work orders and Maintenance history, Warning performance, Insights
 and the Correlation finder, Home, then the rest. Decided by the lead (2026-12-24): a saved view's name
 that doesn't fit its button is cut with "…"; ontology changes people made in their browser are kept
-apart from the sample; the Data explorer gets hourly averages, finer around warnings. Found on the way,
-not started: #651, #653, #655, #656. Codex has used up its review limit; the three-fold check goes
+apart from the sample; the Data explorer gets hourly averages, finer around warnings; the Warnings list
+takes the full width until a warning is open, and Back closes it (on the other three lists: #653). The
+stylesheet's limit goes to 30 kB with the next step (decisions). Found on the way, not started: #651,
+#653, #655, #656, #659, #660. Codex has used up its review limit; the three-fold check goes
 on without it. More bundle room if it is needed: audit sentences 4.2 kB, the onboarding wizard 5.7, all of Settings
 13.2, message keys as short ids 7.7 (turned down).
 Still to do: tell the
