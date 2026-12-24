@@ -6,6 +6,10 @@ wrong entry the same day and say so.
 
 ## 2026-12-24
 
+- **Room in the style file** (limit 24 kB compressed, about 0.3 kB left before the empty pages are
+  filled). Chosen: _raise the limit_, from 24 to 30 kB, the size named in the option. Turned down: leave
+  the developers' comments out of the copy visitors download, the limit unchanged (the lead's
+  recommendation); the same with a lower limit; change nothing.
 - **#654: which made-up factory Tiles shows without a server** (some pages show a small old demo
   plant, the empty ones will be filled from Aldermoor Castings). Chosen: _one factory everywhere_:
   Aldermoor replaces the old demo page by page, both named until then (the lead's recommendation).
