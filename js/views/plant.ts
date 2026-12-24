@@ -249,7 +249,7 @@ const item = (n: OntologyNode, extra = ''): string => `<li><span>${esc(n.label)}
 
 const placeItem = (n: OntologyNode): string =>
   HIERARCHY.includes(n.type)
-    ? `<li><a href="${placeLink(n.id)}">${esc(n.label)}</a> <span class="small soft">${esc(n.type)}</span></li>`
+    ? `<li><a href="${placeLink(n.id)}">${esc(n.label)}</a> <span class="small soft">· ${esc(n.type)}</span></li>`
     : item(n, ` <span class="small soft">${esc(n.type)}</span>`);
 
 function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: FloorItem[] | null, now: number): string {
@@ -343,7 +343,7 @@ function searchResults(graph: Graph, query: string): string {
   const rows = hits
     .map(
       (h) =>
-        `<li><a href="${placeLink(h.id)}" data-place="${esc(h.id)}">${esc(h.label)}</a> <span class="small soft">${esc(h.type)}${h.path.length ? ` · ${esc(h.path.join(' › '))}` : ''}</span></li>`,
+        `<li><a href="${placeLink(h.id)}" data-place="${esc(h.id)}">${esc(h.label)}</a> <span class="small soft">· ${esc(h.type)}${h.path.length ? ` · ${esc(h.path.join(' › '))}` : ''}</span></li>`,
     )
     .join('');
   return `<div class="card" data-plant-results>${

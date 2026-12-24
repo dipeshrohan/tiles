@@ -45,7 +45,7 @@ import type { Context, View } from './types.ts';
 import { followedText, match, summary, whyText } from '../lib/similar.ts';
 import { draftHref } from '../lib/work-orders.ts';
 import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts';
-import { focusRow, listKeys, rowTarget, split } from '../lib/split.ts';
+import { focusRow, followRecord, listKeys, rowTarget, split } from '../lib/split.ts';
 import { withQuery } from '../lib/url-state.ts';
 import {
   loadFailed,
@@ -67,7 +67,14 @@ import {
 } from '../lib/ui.ts';
 import { isSample, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
 import { keyAttrs } from '../lib/shortcuts.ts';
-import { bindTable, clearSelection, dataTable, tableOrder, type TableOptions } from '../lib/data-table.ts';
+import {
+  besideRecord,
+  bindTable,
+  clearSelection,
+  dataTable,
+  tableOrder,
+  type TableOptions,
+} from '../lib/data-table.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 
 // The warnings inbox (T3.08): the warnings detectors raised on the site, filtered by where they
@@ -120,13 +127,9 @@ function openLinked(ctx: Context): void {
   linkedWarning = null;
 }
 
-// The warning closed for the list, whose row takes the focus.
-let closed: string | null = null;
 function closeWarning(ctx: Context): void {
-  const ui = uiState(ctx);
   linkedWarning = null;
-  closed = ui.selected ?? closed;
-  Object.assign(ui, { selected: null });
+  uiState(ctx).selected = null;
 }
 
 // The page itself asked for with a warning open (the breadcrumb above it): the list alone.
@@ -246,40 +249,24 @@ function bulkActions(ctx: Context): { id: string; label: string; variant?: 'prim
 const openButton = (ui: Ui, w: WarningInfo): string =>
   `<button class="row-open mono" type="button"${ui.selected === w.id ? ' aria-current="true"' : ''}>${escTag(w.signal_tag)}</button>`;
 
-// The list beside an open record (H-05): too narrow for the table's columns, so each row is one
-// cell: its signal, status and outcome, then its machine, when it started and who has it, in the
-// full table's order.
-function compactTable(ctx: Context, ui: Ui, items: WarningInfo[], empty: string): TableOptions<WarningInfo> {
-  const bulk = bulkActions(ctx);
-  return {
-    id: 'warnings-open',
-    label: t('warnings.title'),
-    columns: [
-      {
-        key: 'warning',
-        label: t('warnings.col.warning'),
-        fixed: true,
-        cell: (w) => {
-          const machine = machineOf(ctx, w)?.label;
-          const started = machine
-            ? t('warnings.machineStarted', { machine, when: ago(w.started_at) })
-            : t('warnings.startedAgo', { when: ago(w.started_at) });
-          const second = w.assignee ? `${started} · ${t('warnings.detail.for', { name: w.assignee })}` : started;
-          return `<div class="stack gap-1"><span class="row gap-2 wrap">${openButton(ui, w)}${statusBadge(w)}${w.outcome ? `<span class="small">${esc(OUTCOMES[w.outcome])}</span>` : ''}</span><span class="small soft">${esc(second)}</span></div>`;
-        },
-      },
-    ],
-    rows: tableOrder(fullTable(ctx, ui, items, empty)),
-    key: (w) => w.id,
-    empty,
-    rowAttrs: (w) => ({ 'data-warning': w.id, class: ui.selected === w.id ? 'sel' : undefined }),
-    select: bulk.length ? { actions: bulk, run: (action, keys) => bulkAct(ctx, action, keys) } : undefined,
-  };
-}
-
 // The warnings as the page lists them: the table, or the compact list beside an open record.
-const listTable = (ctx: Context, ui: Ui, items: WarningInfo[], empty: string): TableOptions<WarningInfo> =>
-  ui.selected === null ? fullTable(ctx, ui, items, empty) : compactTable(ctx, ui, items, empty);
+function listTable(ctx: Context, ui: Ui, items: WarningInfo[], empty: string): TableOptions<WarningInfo> {
+  const full = fullTable(ctx, ui, items, empty);
+  if (ui.selected === null) return full;
+  return besideRecord(
+    full,
+    t('warnings.col.warning'),
+    (w) =>
+      `${openButton(ui, w)}${statusBadge(w)}${w.outcome ? `<span class="small">${esc(OUTCOMES[w.outcome])}</span>` : ''}`,
+    (w) => {
+      const machine = machineOf(ctx, w)?.label;
+      const started = machine
+        ? t('warnings.machineStarted', { machine, when: ago(w.started_at) })
+        : t('warnings.startedAgo', { when: ago(w.started_at) });
+      return w.assignee ? `${started} · ${t('warnings.detail.for', { name: w.assignee })}` : started;
+    },
+  );
+}
 
 // The warnings as a table (U5.02): each signal's button opens it beside the list; sorted, its
 // columns chosen, exported; engineers acknowledge the ones selected at once.
@@ -464,7 +451,7 @@ function chartCard(w: WarningDetail): string {
       { v: w.baseline, label: t('warnings.chart.baseline') },
     ],
     spans: [{ from: start, to: end }],
-  })}<p class="small soft mt-1">${tHtml('warnings.chart.how', { detector: term('detector', 'detector'), baseline: term('baseline', 'baseline'), threshold: term('threshold', 'threshold'), persistence: term('persistence', 'persistence') })}</p></div>`;
+  })}<p class="small soft mt-1">${tHtml('warnings.chart.how', { detector: term('detector', t('term.detector')), baseline: term('baseline', t('warnings.chart.baseline')), threshold: term('threshold', t('warnings.chart.threshold')), persistence: term('persistence', t('term.persistence')) })}</p></div>`;
 }
 
 function actionsForm(ctx: Context, w: WarningDetail): string {
@@ -530,27 +517,29 @@ function similarCard(ctx: Context, w: WarningDetail): string {
   const head = `<h3 class="mt-4 mb-1_5 m-0">${esc(t('similar.title'))}</h3>`;
   if (shown === undefined) return `<div data-similar>${head}${skeleton.text(2, t('similar.loading'))}</div>`;
   if (shown === null) return `<div data-similar>${head}<p class="small muted">${esc(t('similar.failed'))}</p></div>`;
+  const heads = [
+    t('similar.started'),
+    t('similar.warning'),
+    t('similar.match'),
+    t('similar.outcome'),
+    t('similar.followedHead'),
+  ];
   const rows = shown.similar
     .map(
       (s) => `<tr data-key="${esc(s.id)}">
-        <td class="nowrap">${esc(ago(s.started_at))}</td>
-        <td><a href="#/warnings?show=all&amp;warning=${encodeURIComponent(s.id)}">${esc(s.detector)}</a> <span class="small soft mono">${escTag(s.signal_tag)}</span></td>
-        <td>${esc(match(s))}</td>
-        <td>${s.outcome ? esc(OUTCOMES[s.outcome]) : esc(t('similar.open'))}${s.resolution_note ? ` <span class="small soft">${esc(s.resolution_note)}</span>` : ''}</td>
-        <td>${esc(followedText(s))}</td>
+        <td class="nowrap" data-label="${esc(heads[0])}">${esc(ago(s.started_at))}</td>
+        <td data-label="${esc(heads[1])}"><a href="#/warnings?show=all&amp;warning=${encodeURIComponent(s.id)}">${esc(s.detector)}</a> <span class="small soft mono">${escTag(s.signal_tag)}</span></td>
+        <td data-label="${esc(heads[2])}">${esc(match(s))}</td>
+        <td data-label="${esc(heads[3])}">${s.outcome ? esc(OUTCOMES[s.outcome]) : esc(t('similar.open'))}${s.resolution_note ? ` <span class="small soft">· ${esc(s.resolution_note)}</span>` : ''}</td>
+        <td data-label="${esc(heads[4])}">${esc(followedText(s))}</td>
       </tr>`,
     )
     .join('');
   const list = shown.similar.length
     ? `<p class="small">${esc(summary(shown))}</p>${table({
-        headers: [
-          t('similar.started'),
-          t('similar.warning'),
-          t('similar.match'),
-          t('similar.outcome'),
-          t('similar.followedHead'),
-        ],
+        headers: heads,
         rowsHtml: rows,
+        class: 'stacks',
       })}`
     : `<p class="small soft">${esc(t('similar.none', { count: shown.compared }))}</p>`;
   const finder = reaches(ctx, 'correlate');
@@ -558,7 +547,7 @@ function similarCard(ctx: Context, w: WarningDetail): string {
     ? `<ul class="small m-0">${shown.datasets
         .map(
           (d) =>
-            `<li>${finder ? `<a href="#/correlate?dataset=${encodeURIComponent(d.id)}">${esc(t('similar.openDataset', { name: d.name }))}</a>` : esc(d.name)} <span class="soft">${esc(whyText(d))}</span></li>`,
+            `<li>${finder ? `<a href="#/correlate?dataset=${encodeURIComponent(d.id)}">${esc(t('similar.openDataset', { name: d.name }))}</a>` : esc(d.name)} <span class="soft">· ${esc(whyText(d))}</span></li>`,
         )
         .join('')}</ul>`
     : `<p class="small soft">${esc(t('similar.noDataset', { name: shown.asset ?? w.signal_tag }))}${finder ? ` <a href="#/correlate">${esc(t('similar.correlate'))}</a>` : ''}</p>`;
@@ -571,7 +560,7 @@ function machineLine(ctx: Context, m: WarningMachine | null): string {
   if (!m) return '';
   const name =
     m.id && reaches(ctx, 'plant') ? `<a href="#/plant/${encodeURIComponent(m.id)}">${esc(m.label)}</a>` : esc(m.label);
-  const path = m.path.length ? ` <span class="soft">${esc(m.path.join(' › '))}</span>` : '';
+  const path = m.path.length ? ` <span class="soft">· ${esc(m.path.join(' › '))}</span>` : '';
   return `<p class="m-0 mt-1" data-warning-machine>${tHtml('warnings.detail.on', { machine: name })}${path}</p>`;
 }
 
@@ -933,7 +922,6 @@ const view: View = {
       open: ui.selected !== null,
       back: withQuery('#/warnings', filtersQuery(ui.filters)),
       label: t('warnings.splitLabel'),
-      roomy: true,
     })}`;
   },
   bind(root, ctx) {
@@ -987,8 +975,7 @@ const view: View = {
     listKeys(root, '[data-warning-list] [data-warning]', (row) => row.getAttribute('data-warning') === ui.selected);
     // Back to the list: no warning open, though the address keeps the filters.
     onAll(root, '.split-back', 'click', () => closeWarning(ctx));
-    if (closed && items?.length && ui.selected === null) focusRow(`row-${closed}`);
-    closed = null;
+    followRecord('warnings', ui.selected, Boolean(items));
     onAll(root, '[data-refresh-warnings]', 'click', () => {
       if (busy) return; // the step's answer refreshes it
       listing = null;

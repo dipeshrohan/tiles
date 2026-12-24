@@ -4,11 +4,11 @@ import type { Review, ReviewStatus, ReviewSummary } from '../lib/api.ts';
 import type { DiffStats } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
-import { closeRecord, listKeys, recordFromHash, rowClicks, split } from '../lib/split.ts';
+import { closeRecord, followRecord, listKeys, recordFromHash, rowClicks, split } from '../lib/split.ts';
 import { showHash } from '../lib/url-state.ts';
 import { ApiError } from '../lib/api.ts';
 import { loadFailed, emptyState, errorState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
-import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
+import { besideRecord, bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
 
 // Change reviews (T2.12): ontology changes another engineer approves (which
 // commits them) or rejects, with the diff and a comment thread. Requests are
@@ -99,8 +99,10 @@ export function mayDecide(
 const REVIEW_RANK: Record<string, number> = { open: 0, approved: 1, rejected: 2, withdrawn: 3 };
 
 // The change requests as a table (U5.02): each one's link opens it beside the list.
-function listTable(ctx: Context, ui: Ui, items: ReviewSummary[]): TableOptions<ReviewSummary> {
-  return {
+function listTable(ui: Ui, items: ReviewSummary[]): TableOptions<ReviewSummary> {
+  const link = (r: ReviewSummary): string =>
+    `<a class="row-open" href="${reviewLink(r.number)}"${ui.selected === r.number ? ' aria-current="true"' : ''}>#${r.number} ${esc(r.message)}</a>`;
+  const full: TableOptions<ReviewSummary> = {
     id: 'reviews',
     label: t('reviews.table.label'),
     columns: [
@@ -109,8 +111,7 @@ function listTable(ctx: Context, ui: Ui, items: ReviewSummary[]): TableOptions<R
         label: t('reviews.table.request'),
         value: (r) => r.number,
         csv: (r) => `#${r.number} ${r.message}`,
-        cell: (r) =>
-          `<a class="row-open" href="${reviewLink(r.number)}"${ui.selected === r.number ? ' aria-current="true"' : ''}>#${r.number} ${esc(r.message)}</a>`,
+        cell: link,
       },
       {
         key: 'status',
@@ -154,6 +155,13 @@ function listTable(ctx: Context, ui: Ui, items: ReviewSummary[]): TableOptions<R
     rowAttrs: (r) => ({ 'data-review': r.number, class: ui.selected === r.number ? 'sel' : undefined }),
     csv: 'change-requests.csv',
   };
+  if (ui.selected === null) return full;
+  return besideRecord(
+    full,
+    t('reviews.table.request'),
+    (r) => link(r) + statusBadge(r.status),
+    (r) => `${r.author} · ${timeAgo(r.created_at)}`,
+  );
 }
 
 function listCard(ctx: Context, ui: Ui): string {
@@ -181,13 +189,12 @@ function listCard(ctx: Context, ui: Ui): string {
           title: t('reviews.empty.closedTitle'),
           body: t('reviews.empty.closedBody'),
         });
-  const rows = items === null ? skeleton.list() : items.length ? dataTable(listTable(ctx, ui, items)) : empty;
+  const rows = items === null ? skeleton.list() : items.length ? dataTable(listTable(ui, items)) : empty;
   return `<div class="card"><div class="tabs" role="tablist">${tabs}</div><div data-review-list>${rows}</div></div>`;
 }
 
 function detailCard(ctx: Context, ui: Ui): string {
-  if (ui.selected === null)
-    return `<div class="card">${emptyState({ illustration: 'select', title: t('reviews.select.title'), body: t('reviews.select.body') })}</div>`;
+  if (ui.selected === null) return ''; // the list has the whole width
   const r = detail?.key === detailKey(ctx) ? detail.review : null;
   if (!r && detailFailed === detailKey(ctx))
     return `<div class="card">${errorState({ title: t('reviews.failed.title'), body: t('reviews.failed.body'), retry: 'retry-review', compact: true })}</div>`;
@@ -402,7 +409,8 @@ const view: View = {
       ctx.rerender();
     });
     const items = listing?.key === listKey(ctx) ? listing.items : null;
-    if (items?.length) bindTable(root, listTable(ctx, ui, items));
+    if (items?.length) bindTable(root, listTable(ui, items));
+    followRecord('reviews', ui.selected, Boolean(items));
     rowClicks(root, '[data-review-list]', '[data-review]');
     listKeys(
       root,

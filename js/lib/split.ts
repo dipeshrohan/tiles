@@ -1,8 +1,8 @@
-// Split view for records (U3.08): a list and the record open from it side by side on a wide screen,
-// one at a time on a narrow one (the record, with a way back to the list); j and k move through the
+// Split view for records (U3.08): the list alone has the whole width (#653); a record open from it is
+// beside it on a wide screen and takes its place on a narrow one, the way back above; j and k move through the
 // list (keyboard shortcuts, U4.03: not while typing, and not when turned off). Used by Warnings, Change reviews, Insights and Documents.
 
-import { bound, esc, routeOf, scrollBehavior } from './dom.ts';
+import { bound, esc, onNavigate, routeOf, scrollBehavior } from './dom.ts';
 import { icon } from './icons.ts';
 import { forShortcut } from './shortcuts.ts';
 import { t } from './i18n.ts';
@@ -10,22 +10,16 @@ import { showHash } from './url-state.ts';
 
 export interface SplitOptions {
   open: boolean; // a record is open (on a narrow screen it takes the list's place)
-  back: string; // the list's address, for the way back on a narrow screen
+  back: string; // the list's address, for the way back
   label?: string; // what the list is ("warnings"), for the way back's words
-  roomy?: boolean; // a list of many columns: the whole width until a record is open, then the way back above both
 }
 
-// The list and the record pane. Each is given as built HTML (a card, usually; a roomy list has no pane
-// without a record).
+// The list, and the record once one is open. Each is given as built HTML (a card, usually).
 export function split(listHtml: string, recordHtml: string, o: SplitOptions): string {
-  const back = o.open
-    ? `<a class="split-back" href="${esc(o.back)}">${icon('arrow-left', { size: 14 })}${esc(t('split.backTo', { list: o.label ?? t('split.list') }))}</a>`
-    : '';
-  if (o.roomy)
-    return o.open
-      ? `<div class="split roomy has-record">${back}<div class="split-list">${listHtml}</div><div class="split-record">${recordHtml}</div></div>`
-      : `<div class="split roomy"><div class="split-list">${listHtml}</div></div>`;
-  return `<div class="split${o.open ? ' has-record' : ''}"><div class="split-list">${listHtml}</div><div class="split-record">${back}${recordHtml}</div></div>`;
+  const list = `<div class="split-list">${listHtml}</div>`;
+  if (!o.open) return `<div class="split roomy">${list}</div>`;
+  const back = `<a class="split-back" href="${esc(o.back)}">${icon('arrow-left', { size: 14 })}${esc(t('split.backTo', { list: o.label ?? t('split.list') }))}</a>`;
+  return `<div class="split roomy has-record">${back}${list}<div class="split-record">${recordHtml}</div></div>`;
 }
 
 // The record an address names after its page: #/reviews/12 → 12; null for the list alone.
@@ -70,6 +64,24 @@ export function focusRow(key: string, instead?: string): void {
     rowTarget(row)?.focus({ preventScroll: true });
     row.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
   });
+}
+
+// The record a page has open, kept to know its row once it is closed.
+let open: { page: string; key: string; waited: boolean } | null = null;
+onNavigate((hash) => {
+  if (open && routeOf(hash) !== open.page) open = null;
+});
+
+// Called as a page binds, with the key of the record open (null: none) and whether its list is there:
+// a record closed for the list, by whatever way back, leaves the focus on its row, once the list has
+// come (unless the reader has moved on meanwhile).
+export function followRecord(page: string, key: string | number | null, listed: boolean): void {
+  if (key !== null) open = { page, key: `row-${key}`, waited: false };
+  else if (open?.page === page) {
+    if (!listed) return void (open.waited = true);
+    if (!open.waited || document.activeElement?.matches('body, h1, .split *')) focusRow(open.key);
+    open = null;
+  }
 }
 
 // j and k open the next and previous row of `rows` (in `root`); `isOpen` says which row is open now.

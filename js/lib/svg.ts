@@ -81,6 +81,9 @@ export interface HeatmapOptions {
 }
 
 const PAD = { l: 52, r: 16, t: 24, b: 30 };
+// Kept free above the highest and below the lowest value (#653): a peak doesn't touch the edge, and a
+// level's label below its line stays above the times.
+const ROOM = 12;
 
 // The width to draw a chart at so that it fills `share` of the page's content width on this screen,
 // with text at its normal size: never narrower than its design width (smaller screens scale it down),
@@ -293,7 +296,8 @@ export function lineChart({
   const lo = yMin ?? Math.min(...all);
   const hi = yMax ?? Math.max(...all);
   const x = scale(0, n - 1, PAD.l, width - PAD.r);
-  const y = scale(lo, hi, height - PAD.b, PAD.t);
+  // An end the page sets is the chart's edge.
+  const y = scale(lo, hi, height - PAD.b - (yMin === undefined ? ROOM : 0), PAD.t + (yMax === undefined ? ROOM : 0));
   const yt = ticks(lo, hi, 4);
   const yDigits = tickDigits(yt); // only the digits the ticks need (review H-07)
   const xt = ticks(0, n - 1, 6);
@@ -666,7 +670,7 @@ export function timeChart({
   let hi = Math.max(dataHi, ...marks);
   if (lo === hi) [lo, hi] = [lo - 1, hi + 1];
   const x = scale(from, to, PAD.l, width - PAD.r);
-  const y = scale(lo, hi, height - PAD.b, PAD.t);
+  const y = scale(lo, hi, height - PAD.b - ROOM, PAD.t + ROOM);
   // Runs of points close enough to join.
   const runs: TimePoint[][] = [];
   shown.forEach((p, i) => {

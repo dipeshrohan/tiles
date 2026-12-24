@@ -135,7 +135,7 @@ const view: View = {
           height: 260,
         })}
         <div class="grid g2 mt-3">
-          <div><h3>${esc(t('quality.wear.action'))}</h3><p class="soft">${tHtml('quality.wear.actionText', { and: `<i>${esc(t('quality.wear.and'))}</i>`, wear: term('wear', 'wear'), hour: wearStart })}</p></div>
+          <div><h3>${esc(t('quality.wear.action'))}</h3><p class="soft">${tHtml('quality.wear.actionText', { and: `<i>${esc(t('quality.wear.and'))}</i>`, wear: term('wear', t('term.wear')), hour: wearStart })}</p></div>
           <div class="kpi"><div class="label">${esc(t('quality.wear.kpi'))}</div><div class="value">${fmt(warnHours)} h</div><div class="note">${esc(t('quality.wear.kpiNote', { threshold: fmt(threshold) }))}</div></div>
         </div>
       </div>`;

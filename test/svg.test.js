@@ -101,6 +101,41 @@ test('a time chart gives its span, its values and latest, its levels and shaded 
   assert.equal(label(empty), 'N. No readings from 2026-10-09 10:00 UTC to 2026-10-09 10:00 UTC');
 });
 
+test('a chart keeps room above its peak and below its lowest level, whose label stays off the times (#653)', () => {
+  const t0 = Date.parse('2026-10-09T10:00:00Z');
+  const points = [3, 40, 7].map((v, i) => ({ t: t0 + i * 60_000, v, lo: v, hi: v }));
+  const time = timeChart({
+    points,
+    from: t0,
+    to: t0 + 180_000,
+    gap: 120_000,
+    levels: [
+      { v: 5, label: 'threshold' },
+      { v: 2, label: 'baseline', below: true },
+    ],
+  });
+  const line = lineChart({ series: [{ values: [3, 40, 7], color: 'x' }] });
+  for (const [name, svg] of [
+    ['time', time],
+    ['line', line],
+  ]) {
+    const height = Number(/viewBox="0 0 [\d.]+ ([\d.]+)"/.exec(svg)[1]);
+    const ys = [...svg.matchAll(/<path[^>]* d="(M[^"]+)"/g)]
+      .flatMap((m) => [...m[1].matchAll(/[ML ]?[\d.]+[ ,]([\d.]+)/g)])
+      .map((m) => Number(m[1]));
+    assert.ok(ys.length >= 3, name);
+    // 24 is the plot's top edge, 30 the times' room at the bottom.
+    assert.ok(Math.min(...ys) >= 24 + 12, `${name}: the peak at ${Math.min(...ys)}`);
+    assert.ok(Math.max(...ys) <= height - 30 - 12 + 0.1, `${name}: the lowest at ${Math.max(...ys)} of ${height}`);
+  }
+  const base = Number(/<text[^>]* y="([\d.]+)"[^>]*>baseline</.exec(time)[1]);
+  const times = Number(/<text[^>]* y="([\d.]+)"[^>]*>10:0\d:00</.exec(time)[1]);
+  assert.ok(times - base >= 12, `baseline at ${base}, the times at ${times}`);
+  // An end the page sets is the chart's edge.
+  const fixed = lineChart({ series: [{ values: [0, 1], color: 'x' }], yMin: 0, yMax: 1 });
+  assert.match(fixed, /[ ,]24(\.0)?["LM ]/);
+});
+
 // The browser's measuring, played: every letter 7 wide.
 function measured(run) {
   const real = globalThis.document;

@@ -158,6 +158,29 @@ function ordered<T>(o: TableOptions<T>, s: Live): T[] {
 // A table's rows in the order it shows them (its sort), all of them, drawn or not.
 export const tableOrder = <T>(o: TableOptions<T>): T[] => ordered(o, stateOf(o));
 
+// The list beside its open record (H-05, #653): too narrow for the table's columns, so each row is one
+// cell: what opens it with its status, and a line about it, in the full table's order.
+export const besideRecord = <T>(
+  o: TableOptions<T>,
+  label: string,
+  firstHtml: (row: T) => string,
+  second: (row: T) => string,
+): TableOptions<T> => ({
+  ...o,
+  id: `${o.id}-open`,
+  columns: [
+    {
+      key: 'record',
+      label,
+      fixed: true,
+      cell: (r) =>
+        `<div class="stack gap-1"><span class="row gap-2 wrap">${firstHtml(r)}</span><span class="small soft">${esc(second(r))}</span></div>`,
+    },
+  ],
+  rows: tableOrder(o),
+  csv: undefined,
+});
+
 // Forgets every table's state held in this tab (Reset workspace, after clearing what is kept), so a
 // table's next change doesn't write back the settings just cleared.
 export const forgetTables = (): void => live.clear();
