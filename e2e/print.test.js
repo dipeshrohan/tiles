@@ -5,7 +5,7 @@
 // page in js/views/, full of a plant's data (print-seed.js), within the paper's width.
 // Run with `npm run test:e2e`.
 
-import { test, before, after } from 'node:test';
+import { test, before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,6 +24,12 @@ let warningId;
 // The width inside the page's margins (css/styles.css's @page: 12 mm each side), in CSS pixels.
 const PAPER = { A4: 210, Letter: 215.9 };
 const printable = (format) => Math.floor(((PAPER[format] - 24) * 96) / 25.4);
+
+// The time of day, here and in the pages: what a page holds, and so where its sheets end, goes by it
+// (Home's This shift lists the warnings since the shift began). An hour and a quarter into a shift,
+// when Home has the most on it.
+const NOW = new Date('2026-12-23T15:18:00Z');
+mock.timers.enable({ apis: ['Date'], now: NOW });
 
 before(async () => {
   server = createTilesServer();
@@ -99,6 +105,7 @@ const RECORDS = [
 const FONT = 'DejaVu Sans';
 async function tab(options, font = FONT) {
   const page = await browser.newPage({ bypassCSP: true, ...options });
+  await page.clock.setFixedTime(NOW);
   if (font)
     await page.addInitScript((name) => {
       document.addEventListener('DOMContentLoaded', () => {
@@ -257,6 +264,9 @@ async function splits(page, format) {
     };
     const rects = (el) => [...el.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
     const sheet = (r) => Math.floor((r.left - view.getBoundingClientRect().left + 50) / (width + 100));
+    // The sheet an element's first box is on (or its last, -1). Where a sheet ends just above a card,
+    // Chromium can give its heading a box with no height, though it prints whole: it is there too.
+    const on = (el, i = 0) => sheet((rects(el).length ? rects(el) : [...el.getClientRects()]).at(i));
     const tall = (el) => rects(el).reduce((sum, r) => sum + r.height, 0) > height * 0.9;
     const name = (el) => `${el.tagName.toLowerCase()} "${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
     const all = [...view.querySelectorAll('*')].filter(
@@ -292,15 +302,15 @@ async function splits(page, format) {
     // A page starts under its title, not on the next sheet.
     start(0);
     const top = all.find((el) => !el.closest('.page-head') && view.querySelector('.page-head h1'));
-    if (top && sheet(rects(top)[0]) > 0) out.add('the title has a sheet to itself');
+    if (top && on(top) > 0) out.add('the title has a sheet to itself');
     let last = 0;
     for (let px = 0; px < height; px += 14) {
       start(px);
-      last = Math.max(last, sheet(rects(all.at(-1)).at(-1)));
+      last = Math.max(last, on(all.at(-1), -1));
       for (const el of whole)
         if (new Set(rects(el).map(sheet)).size > 1) out.add(`${name(el)} is split between two sheets`);
       for (const [head, next] of pairs)
-        if (sheet(rects(next)[0]) !== sheet(rects(head)[0]))
+        if (on(next) !== on(head))
           out.add(`${name(head)} is left at the foot of a sheet, without ${name(next)} @${px}`);
     }
     above.remove();

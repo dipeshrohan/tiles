@@ -1468,6 +1468,9 @@ tr.selected td {
 .table-wrap {
   overflow-x: auto;
 }
+th:has(> .sr-only) {
+  position: relative; /* else it widens the page (#605) */
+}
 
 .chart {
   width: 100%;
@@ -3137,10 +3140,9 @@ html[data-restoring] .table-frame {
 .table-frame table {
   table-layout: auto;
 }
-/* The signal catalogue loading: its rows outrun the table's frame, so the frame's whole height and
-   the tools above it are kept, framed like the table (U2.04). */
-[data-signal-results] > .loading-table {
-  height: calc(min(70vh, 720px) + 2.75rem);
+/* The signal catalogue loading: as tall as when last shown, else a full table (#618). */
+[data-signal-results] .loading-table {
+  height: var(--h, calc(min(70vh, 720px) + 2.75rem));
   overflow: hidden;
   padding: 2.75rem var(--space-3) 0;
   border: 1px solid var(--line);
@@ -4646,6 +4648,11 @@ td.sg-scheme {
 }
 .break-anywhere {
   overflow-wrap: anywhere !important;
+  white-space: normal;
+}
+.btn.break-anywhere {
+  height: auto;
+  min-height: 30px;
 }
 .cursor-pointer {
   cursor: pointer !important;
