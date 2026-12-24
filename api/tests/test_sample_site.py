@@ -154,7 +154,7 @@ def test_the_sample_sites_hours_and_wear_checks_are_as_here(api: TestClient, sit
         for a, b, n in [(first, until, int(full)), *([(until, end, 1)] if rest else [])]:
             size = (b - a) / n
             before = max(0, 10 - n)  # the API gives 10 or more: as many earlier ones as that takes
-            params = {"from": at(a - before * size), "to": at(b), "points": before + n}
+            params: dict[str, str | int] = {"from": at(a - before * size), "to": at(b), "points": before + n}
             res = api.get(f"/sites/{site}/signals/{ids[case['tag']]}/series", params=params, headers=VIEWER)
             assert res.is_success, res.text
             assert res.json()["bucket_s"] in (size * 60, None)  # None: no more readings than points
