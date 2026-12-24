@@ -1,7 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { align, bucketMeans, offsetLabel, otherRange, overlap, summarise } from '../js/lib/compare.ts';
-import { setLocale } from '../js/lib/i18n.ts';
+import { addCatalogue, setLocale } from '../js/lib/i18n.ts';
 import { compareFromQuery, compareQuery, summaryText } from '../js/views/explorer.ts';
 
 const H = 3_600_000;
@@ -80,6 +81,7 @@ test('the shared axis reads as time since each range began', () => {
   assert.equal(offsetLabel(3 * H), '+3 h');
   assert.equal(offsetLabel(3 * D), '+3 days');
   assert.equal(offsetLabel(3 * D + 5 * H), '+3 days 5 h');
+  addCatalogue('de', JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8')));
   setLocale('de');
   assert.equal(offsetLabel(3 * D + 5 * H), '+3 Tage 5 h');
   setLocale('en');

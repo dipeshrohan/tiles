@@ -961,7 +961,7 @@
   "home.demo.healthNote": "{nodes} nodes · {edges} relationships · {count, plural, one {# issue} other {# issues}}",
   "home.demo.heroBody": "Tiles combines physics models with machine data to help design teams iterate faster and help production teams cut downtime and scrap. Every answer shows the data, model version and change behind it.",
   "home.demo.connectTitle": "Connect to your site",
-  "home.demo.connectBody": "This browser shows a demo plant. With your site’s Tiles API, the pages marked with {plug} in the menu work too: the Data explorer, work orders, change reviews, imports and more. Ask an admin of your site for its address.",
+  "home.demo.connectBody": "This browser shows a demo plant. With your site’s Tiles API, the pages marked with {plug} in the menu work too: work orders, change reviews, imports and more. Ask an admin of your site for its address.",
   "home.demo.plugIcon": "a plug",
   "home.demo.heroTitle": "Physics and plant data, in one place.",
   "home.demo.howItWorks": "How it works",

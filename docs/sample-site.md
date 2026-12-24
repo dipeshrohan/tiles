@@ -1,16 +1,16 @@
 # The sample site
 
-Opened without a Tiles server, the pages that need one show a **sample site** instead of an empty page (#654): Aldermoor Castings, the made-up die-casting plant of [data/sample-plants/die-casting](../data/sample-plants/die-casting/README.md), in its three busiest months (March to May 2026). It comes page by page; **Warnings** and **Signals** so far (`SAMPLED` in `js/lib/sample.ts`). The other pages still say they need the server, or show the older small demo plant.
+Opened without a Tiles server, the pages that need one show a **sample site** instead of an empty page (#654): Aldermoor Castings, the made-up die-casting plant of [data/sample-plants/die-casting](../data/sample-plants/die-casting/README.md), in its three busiest months (March to May 2026). It comes page by page; **Warnings**, **Signals** and the **Data explorer** so far (`SAMPLED` in `js/lib/sample.ts`). The other pages still say they need the server, or show the older small demo plant.
 
 ## Where its answers come from
 
 Nothing it shows is made up in the browser. An answer is one of three things:
 
-- **recorded**: what the real API answered for the demo site (`docker compose --profile demo up`), written by `scripts/sample-site.js` into `js/page-sample-plant.js` and `js/page-sample-warnings.js`;
-- **worked out as the API does**: filters and searches, the steps people take on a warning, and readings cut into buckets for a chart. `test/fixtures/sample-warnings.json` and `sample-signals.json` hold both sides to the same results (`test/sample-site.test.js`, `api/tests/test_sample_site.py`);
+- **recorded**: what the real API answered for the demo site (`docker compose --profile demo up`), written by `scripts/sample-site.js` into `js/page-sample-*.js` ([which files](#its-readings));
+- **worked out as the API does**: filters and searches, the steps people take on a warning, and readings cut into buckets for a chart. and wear checks. `test/fixtures/sample-warnings.json`, `sample-signals.json` and `sample-readings.json` hold both sides to the same results (`test/sample-site.test.js`, `test/sample-readings.test.js`, `api/tests/test_sample_site.py`);
 - **refused**: anything else says that it needs a Tiles server. A button that always would says so before it is used (`needsServer` in `js/lib/sample.ts`: a tooltip, and a message when it is pressed), such as **Edit** on Signals.
 
-The recorder changes only what differs from one load of the demo to the next: times are put back to the plant's own, ids are made from what they name, and numbers are kept to 9 significant digits. What happened as the demo was loaded is dated at the end of the readings, except a warning being raised: the demo's detectors ran over three months at once, so that is dated at the warning's start, the reading at which the detector decides. On a running site it is a few minutes later, once the detector job has run.
+The recorder changes only what differs from one load of the demo to the next: times are put back to the plant's own, ids are made from what they name, and numbers are kept to 9 significant digits, except readings (below). What happened as the demo was loaded is dated at the end of the readings, except a warning being raised: the demo's detectors ran over three months at once, so that is dated at the warning's start, the reading at which the detector decides. On a running site it is a few minutes later, once the detector job has run.
 
 ## How it works
 
@@ -20,6 +20,25 @@ The recorder changes only what differs from one load of the demo to the next: ti
 - **Batch tables** are named by a month of the plant's own year (`X-ray results DC-01 2026-03`), which the moved dates no longer show; the sample counts its months instead (`X-ray results DC-01, month 1`).
 - **A page's own state** (its filters, the record open) is kept apart from a real site's, so nothing narrowed on the sample carries over when a server is connected.
 - **What people do** (steps on warnings, saved views) is kept in the browser under `sample`, as they wrote it and when they did it. When the data moves on, their steps are dated anew once, in the same order, so they still follow the warnings they are on. **Settings → Reset workspace** clears it.
+
+## Its readings
+
+Three months of every signal are too much to load in a browser, so they are kept in two layers, in files by machine (`dc01` to `dc04`, and `other` for the rest of the plant). A page asks for the ones it needs:
+
+| File | What it holds |
+|---|---|
+| `js/page-sample-week-<group>.js` | every reading of the last seven days, and the curves of each machine's latest 20 shots whole; at most 98 KB compressed, so a first chart stays under 100 KiB |
+| `js/page-sample-hours-<group>.js` | all three months by the hour: each hour's number of readings, average, minimum and maximum |
+| `js/page-sample-events.js` | the MES's stops and scrap and the other event streams, whole |
+
+The plant's own tags are exact in both. What a model worked out is exact in the last week too (a wear check on rounded readings can come out differently), and kept to 9 digits by the hour. All of them together are 2.9 MiB; nobody loads them at once.
+
+A chart longer than the last week is drawn from the hours, in averages of whole hours, as the API gives when it is asked for that range on the hour; the page names their length. What isn't kept is refused (`sample_range`), with a range that works:
+
+- **a stretch further back than the last week with no whole hour in it**, and shots before the latest 20;
+- **a wear check** over more than two days or not near the end of the readings: it looks back over three times its range, reading by reading, and only a week is kept so. Keeping the last 21 days whole would allow a week's check, at about three times the size of the week files; the two days are the smaller choice, and never an answer that differs from the server's.
+
+**Links** to the explorer name a range. On the sample they also say how many weeks its dates had been moved on (`sample=29`), so one opened weeks later is moved on by the rest and shows the same readings. **Last 24 h** and the like count from the end of the readings, not from now, and the page gives that date beside the range.
 
 ## Recording it again
 
@@ -31,4 +50,4 @@ node scripts/sample-site.js   # TILES_API and TILES_TOKEN name another API, and 
 npm run build
 ```
 
-CI's Demo stack job runs `node scripts/sample-site.js --check` against the demo it has loaded, and fails when the recording isn't what the API answers.
+CI's Demo stack job runs `node scripts/sample-site.js --check` against the demo it has loaded, and fails when the recording isn't what the API answers. Only a model's outputs may differ, in their last digits, which depend on the machine that worked them out.

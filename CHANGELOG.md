@@ -10,6 +10,7 @@ What comes after 1.0.0.
 
 ### Added
 
+- **The Data explorer without a server** (#654): opened on its own, Tiles now plots the sample plant's 171 signals on **Data explorer** too: the last week reading by reading, three months by the hour, the event streams and the latest shots' curves, compared, checked for wear and exported, each answer the one a Tiles server gives. It starts with a signal worth a look, says where the readings end, and what it can't answer says why and offers a range that works. **Signals** links to it
 - **Signals without a server** (#654): opened on its own, Tiles now shows the sample plant's 171 signals on **Signals** too: search, filters, saved views, each signal's latest reading and data-quality report, and the CSV. The buttons that need a server (**Edit**, **Check quality**, **Suggest mappings**) say so
 - **Room for the warnings list** (#654): the list has the page's whole width until you open a warning, so its status and start show beside the signal, and on a screen 1,280 pixels wide or more every column does. **Back to the warnings** and your browser's Back close the warning, and the focus stays on its row
 - **Warnings without a server** (#654): opened on its own, Tiles now shows a sample plant's warnings instead of asking for a server: the list and its filters, each warning with its chart and similar warnings, and every step (acknowledge, assign, resolve, reopen, comment). The plant is made up and marked as sample data; its warnings and readings are a Tiles server's own answers. What you change stays in your browser, and the sample goes once you connect your site
@@ -33,6 +34,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **Charts you can read on a phone** (#654): the Data explorer draws its charts for the width of the screen, so their words keep their size, and the labels under a comparison no longer run into each other. **Check for wear** can be pressed again after an answer, and a comparison's axis says days in German
 - **Signals reads more plainly** (#653, #654): the number of signals is said once, and on a phone it no longer runs under **Columns**. A signal read less than once a second says how often, "every 5 min" rather than "0.003333 Hz" (the CSV and the edit form keep the number). In German, the latest reading has its decimal comma and a search its German quotation marks. **Suggest mappings** no longer says that every tag is linked when some need no node.
 - **Warning performance no longer jumps when its report can't be loaded** (#645).
 - **The menu and the filter bar keep still as they fill** (#647): the menu keeps places for your pins, saved views and recent pages, as many as last time in this browser, so the pages under them don't move down; on a small phone in German, **Warnings** no longer moves when a saved view matches.

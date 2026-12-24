@@ -44,19 +44,19 @@ export function python(x: number, decimals: number): string {
   const cut = digits.length - decimals;
   return `${x < 0 ? '-' : ''}${digits.slice(0, cut)}${decimals ? `.${digits.slice(cut)}` : ''}`;
 }
-const grouped = (digits: string): string => digits.replace(/\B(?=(\d{3})+$)/g, ',');
+const grouped = (digits: string): string => digits.replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
 // notify.number_text: four significant digits, or whole from 1,000 on.
 export function numberText(x: number): string {
   const a = Math.abs(x);
   if (a >= 1000) return grouped(python(x, 0));
   if (a === 0) return '0';
   const power = Math.floor(Math.log10(a));
-  if (power < -4) {
-    const [m = '', e = ''] = x.toExponential(3).split('e');
+  const [m = '', e = ''] = x.toExponential(3).split('e');
+  if (Number(e) < -4) {
     return `${m.replace(/\.?0+$/, '')}e-${e.slice(1).padStart(2, '0')}`;
   }
   const text = python(x, 3 - power);
-  return text.includes('.') ? text.replace(/\.?0+$/, '') : grouped(text);
+  return grouped(text.includes('.') ? text.replace(/\.?0+$/, '') : text); // 999.96 is 1,000
 }
 const withUnit = (x: number, unit: string | null): string => (unit ? `${numberText(x)} ${unit}` : numberText(x));
 const lasting = (hours: number): string =>

@@ -144,12 +144,25 @@ def test_the_sample_sites_hours_and_wear_checks_are_as_here(api: TestClient, sit
             res = api.patch(f"/sites/{site}/signals/{found['id']}", json={"unit": signal["unit"]}, headers=ENG)
             assert res.is_success, res.text
     for case in fixture["hours"]:
-        # The sample gives whole hours: the API is asked for the same ones, in as many points as buckets.
-        params = {"from": at(case["whole"][0]), "to": at(case["whole"][1]), "points": case["buckets"]}
-        got = api.get(f"/sites/{site}/signals/{ids[case['tag']]}/series", params=params, headers=VIEWER).json()
-        assert got["bucket_s"] == case["gives"]["bucket_s"]
-        assert len(got["points"]) == len(case["gives"]["points"])
-        for g, e in zip(got["points"], case["gives"]["points"], strict=True):
+        # The sample gives whole hours: the API is asked for the same ones, in as many points as whole buckets,
+        # and for the last bucket by itself when the range ends within it.
+        first, end = case["whole"]
+        width = case["gives"]["bucket_s"] / 60
+        full, rest = divmod(end - first, width)
+        until = first + full * width
+        points = []
+        for a, b, n in [(first, until, int(full)), *([(until, end, 1)] if rest else [])]:
+            size = (b - a) / n
+            before = max(0, 10 - n)  # the API gives 10 or more: as many earlier ones as that takes
+            params = {"from": at(a - before * size), "to": at(b), "points": before + n}
+            res = api.get(f"/sites/{site}/signals/{ids[case['tag']]}/series", params=params, headers=VIEWER)
+            assert res.is_success, res.text
+            assert res.json()["bucket_s"] in (size * 60, None)  # None: no more readings than points
+            points += [
+                p for p in res.json()["points"] if datetime.fromisoformat(p["at"]) >= start + timedelta(minutes=a)
+            ]
+        assert len(points) == len(case["gives"]["points"])
+        for g, e in zip(points, case["gives"]["points"], strict=True):
             assert datetime.fromisoformat(g["at"]) == datetime.fromisoformat(e["at"])
             assert (g["value"], g["min"], g["max"]) == pytest.approx((e["value"], e["min"], e["max"]))
             assert g["n"] == e["n"]
@@ -166,4 +179,8 @@ def test_the_sample_sites_hours_and_wear_checks_are_as_here(api: TestClient, sit
         ]
         assert [b["value"] for b in buckets] == pytest.approx([b["value"] for b in theirs])
         del got["signal_id"], expected["signal_id"]
-        assert got == pytest.approx(expected), case["asks"]
+        numbers = {k: v for k, v in expected.items() if isinstance(v, int | float)}
+        assert {k: got[k] for k in numbers} == pytest.approx(numbers), case["asks"]
+        assert {k: v for k, v in got.items() if k not in numbers} == {
+            k: v for k, v in expected.items() if k not in numbers
+        }

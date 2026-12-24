@@ -238,7 +238,6 @@
       "to": 6480,
       "points": 900,
       "whole": [0, 6480],
-      "buckets": 108,
       "gives": {
         "bucket_s": 3600,
         "points": [
@@ -432,7 +431,6 @@
       "to": 6480,
       "points": 50,
       "whole": [0, 6480],
-      "buckets": 36,
       "gives": {
         "bucket_s": 10800,
         "points": [
@@ -561,8 +559,7 @@
       "from": 23,
       "to": 6400,
       "points": 20,
-      "whole": [60, 6540],
-      "buckets": 18,
+      "whole": [60, 6360],
       "gives": {
         "bucket_s": 21600,
         "points": [
@@ -675,8 +672,7 @@
       "from": -600,
       "to": 9000,
       "points": 60,
-      "whole": [-600, 9120],
-      "buckets": 54,
+      "whole": [-600, 9000],
       "gives": {
         "bucket_s": 10800,
         "points": [
@@ -814,7 +810,6 @@
       "to": 3700,
       "points": 10,
       "whole": [2820, 3660],
-      "buckets": 7,
       "gives": {
         "bucket_s": 7200,
         "points": [
@@ -836,7 +831,6 @@
       "to": 6480,
       "points": 900,
       "whole": [0, 6480],
-      "buckets": 108,
       "gives": {
         "bucket_s": 3600,
         "points": [
@@ -1303,7 +1297,6 @@
       "to": 6480,
       "points": 50,
       "whole": [0, 6480],
-      "buckets": 36,
       "gives": {
         "bucket_s": 10800,
         "points": [
@@ -1523,8 +1516,7 @@
       "from": 23,
       "to": 6400,
       "points": 20,
-      "whole": [60, 6540],
-      "buckets": 18,
+      "whole": [60, 6360],
       "gives": {
         "bucket_s": 21600,
         "points": [
@@ -1651,8 +1643,7 @@
       "from": -600,
       "to": 9000,
       "points": 60,
-      "whole": [-600, 9120],
-      "buckets": 54,
+      "whole": [-600, 9000],
       "gives": {
         "bucket_s": 10800,
         "points": [
@@ -1846,7 +1837,6 @@
       "to": 3700,
       "points": 10,
       "whole": [2820, 3660],
-      "buckets": 7,
       "gives": {
         "bucket_s": 7200,
         "points": [
@@ -1868,7 +1858,6 @@
       "to": 6480,
       "points": 900,
       "whole": [0, 6480],
-      "buckets": 108,
       "gives": {
         "bucket_s": 3600,
         "points": [
@@ -2657,7 +2646,6 @@
       "to": 6480,
       "points": 50,
       "whole": [0, 6480],
-      "buckets": 36,
       "gives": {
         "bucket_s": 10800,
         "points": [
@@ -2933,8 +2921,7 @@
       "from": 23,
       "to": 6400,
       "points": 20,
-      "whole": [60, 6540],
-      "buckets": 18,
+      "whole": [60, 6360],
       "gives": {
         "bucket_s": 21600,
         "points": [
@@ -3082,8 +3069,7 @@
       "from": -600,
       "to": 9000,
       "points": 60,
-      "whole": [-600, 9120],
-      "buckets": 54,
+      "whole": [-600, 9000],
       "gives": {
         "bucket_s": 10800,
         "points": [
@@ -3368,7 +3354,6 @@
       "to": 3700,
       "points": 10,
       "whole": [2820, 3660],
-      "buckets": 7,
       "gives": {
         "bucket_s": 7200,
         "points": [
@@ -3622,6 +3607,37 @@
     },
     {
       "tag": "steady",
+      "end": 300,
+      "asks": { "recent_hours": 24, "baseline_hours": 72, "bucket_minutes": 60 },
+      "gives": {
+        "signal_id": "steady",
+        "tag": "steady",
+        "unit": "bar",
+        "start": "2026-01-01T05:00:00.000Z",
+        "recent_from": "2026-01-04T05:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 5,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 5 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 1202.375, "n": 6 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 1201.25, "n": 5 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 1201.5, "n": 6 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 1201.75, "n": 5 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 1200.625, "n": 6 }
+        ]
+      }
+    },
+    {
+      "tag": "steady",
       "end": 6480,
       "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1300 },
       "gives": {
@@ -3866,6 +3882,42 @@
     },
     {
       "tag": "steady",
+      "end": 300,
+      "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1300 },
+      "gives": {
+        "signal_id": "steady",
+        "tag": "steady",
+        "unit": "bar",
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T17:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 10,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 10 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 1202.75, "n": 3 },
+          { "at": "2026-01-05T00:30:00.000Z", "value": 1202.25, "n": 3 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 1201.5, "n": 3 },
+          { "at": "2026-01-05T01:30:00.000Z", "value": 1200.875, "n": 2 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 1200.25, "n": 3 },
+          { "at": "2026-01-05T02:30:00.000Z", "value": 1202.75, "n": 3 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 1202, "n": 3 },
+          { "at": "2026-01-05T03:30:00.000Z", "value": 1201.375, "n": 2 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 1200.75, "n": 3 },
+          { "at": "2026-01-05T04:30:00.000Z", "value": 1200.25, "n": 3 }
+        ]
+      }
+    },
+    {
+      "tag": "steady",
       "end": 6480,
       "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1, "direction": "up" },
       "gives": {
@@ -4105,6 +4157,42 @@
           { "at": "2026-01-08T16:30:00.000Z", "value": 1202.5, "n": 3 },
           { "at": "2026-01-08T17:00:00.000Z", "value": 1201.75, "n": 3 },
           { "at": "2026-01-08T17:30:00.000Z", "value": 1201.125, "n": 2 }
+        ]
+      }
+    },
+    {
+      "tag": "steady",
+      "end": 300,
+      "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1, "direction": "up" },
+      "gives": {
+        "signal_id": "steady",
+        "tag": "steady",
+        "unit": "bar",
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T17:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 10,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 10 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 1202.75, "n": 3 },
+          { "at": "2026-01-05T00:30:00.000Z", "value": 1202.25, "n": 3 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 1201.5, "n": 3 },
+          { "at": "2026-01-05T01:30:00.000Z", "value": 1200.875, "n": 2 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 1200.25, "n": 3 },
+          { "at": "2026-01-05T02:30:00.000Z", "value": 1202.75, "n": 3 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 1202, "n": 3 },
+          { "at": "2026-01-05T03:30:00.000Z", "value": 1201.375, "n": 2 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 1200.75, "n": 3 },
+          { "at": "2026-01-05T04:30:00.000Z", "value": 1200.25, "n": 3 }
         ]
       }
     },
@@ -4368,6 +4456,49 @@
     },
     {
       "tag": "steady",
+      "end": 300,
+      "asks": {
+        "recent_hours": 12,
+        "baseline_hours": 36,
+        "bucket_minutes": 30,
+        "limit": 0.1,
+        "direction": "down",
+        "threshold": 0.125
+      },
+      "gives": {
+        "signal_id": "steady",
+        "tag": "steady",
+        "unit": "bar",
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T17:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 10,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 10 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 1202.75, "n": 3 },
+          { "at": "2026-01-05T00:30:00.000Z", "value": 1202.25, "n": 3 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 1201.5, "n": 3 },
+          { "at": "2026-01-05T01:30:00.000Z", "value": 1200.875, "n": 2 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 1200.25, "n": 3 },
+          { "at": "2026-01-05T02:30:00.000Z", "value": 1202.75, "n": 3 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 1202, "n": 3 },
+          { "at": "2026-01-05T03:30:00.000Z", "value": 1201.375, "n": 2 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 1200.75, "n": 3 },
+          { "at": "2026-01-05T04:30:00.000Z", "value": 1200.25, "n": 3 }
+        ]
+      }
+    },
+    {
+      "tag": "steady",
       "end": 6480,
       "asks": { "recent_hours": 24, "baseline_hours": 24, "bucket_minutes": 60, "limit": -2 },
       "gives": {
@@ -4516,15 +4647,15 @@
     },
     {
       "tag": "steady",
-      "end": 6480,
-      "asks": { "recent_hours": 4, "baseline_hours": 6, "bucket_minutes": 120 },
+      "end": 300,
+      "asks": { "recent_hours": 24, "baseline_hours": 24, "bucket_minutes": 60, "limit": -2 },
       "gives": {
         "signal_id": "steady",
         "tag": "steady",
         "unit": "bar",
-        "start": "2026-01-09T02:00:00.000Z",
-        "recent_from": "2026-01-09T08:00:00.000Z",
-        "end": "2026-01-09T12:00:00.000Z",
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T05:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
         "verdict": "not_enough_data",
         "baseline": null,
         "last": null,
@@ -4533,10 +4664,52 @@
         "hours_to_limit": null,
         "hours_to_limit_earliest": null,
         "hours_to_limit_latest": null,
-        "baseline_buckets": 3,
-        "recent_buckets": 2,
-        "text": "Not enough readings: 3 baseline bucket(s) (at least 6) and 2 recent one(s) (at least 4), with a baseline other than 0.",
+        "baseline_buckets": 0,
+        "recent_buckets": 5,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 5 recent one(s) (at least 4), with a baseline other than 0.",
         "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 1202.375, "n": 6 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 1201.25, "n": 5 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 1201.5, "n": 6 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 1201.75, "n": 5 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 1200.625, "n": 6 }
+        ]
+      }
+    },
+    {
+      "tag": "steady",
+      "end": 6480,
+      "asks": { "recent_hours": 8, "baseline_hours": 24, "bucket_minutes": 120 },
+      "gives": {
+        "signal_id": "steady",
+        "tag": "steady",
+        "unit": "bar",
+        "start": "2026-01-08T04:00:00.000Z",
+        "recent_from": "2026-01-09T04:00:00.000Z",
+        "end": "2026-01-09T12:00:00.000Z",
+        "verdict": "stable",
+        "baseline": 1201.375,
+        "last": 1201.75,
+        "change": 0.00031214233690562894,
+        "slope_per_day": -1,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 12,
+        "recent_buckets": 4,
+        "text": "Stable: the recent level is 1,202 bar, 0.0% above the baseline of 1,201 bar (the threshold is 5%); it falls 1 bar a day.",
+        "buckets": [
+          { "at": "2026-01-08T04:00:00.000Z", "value": 1201.75, "n": 11 },
+          { "at": "2026-01-08T06:00:00.000Z", "value": 1201.75, "n": 11 },
+          { "at": "2026-01-08T08:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-08T10:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-08T12:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-08T14:00:00.000Z", "value": 1201.625, "n": 10 },
+          { "at": "2026-01-08T16:00:00.000Z", "value": 1201.75, "n": 11 },
+          { "at": "2026-01-08T18:00:00.000Z", "value": 1201.75, "n": 11 },
+          { "at": "2026-01-08T20:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-08T22:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-09T00:00:00.000Z", "value": 1201.25, "n": 11 },
           { "at": "2026-01-09T02:00:00.000Z", "value": 1201.5, "n": 11 },
           { "at": "2026-01-09T04:00:00.000Z", "value": 1201.75, "n": 11 },
           { "at": "2026-01-09T06:00:00.000Z", "value": 1201.75, "n": 11 },
@@ -4548,14 +4721,56 @@
     {
       "tag": "steady",
       "end": 5400,
-      "asks": { "recent_hours": 4, "baseline_hours": 6, "bucket_minutes": 120 },
+      "asks": { "recent_hours": 8, "baseline_hours": 24, "bucket_minutes": 120 },
       "gives": {
         "signal_id": "steady",
         "tag": "steady",
         "unit": "bar",
-        "start": "2026-01-08T08:00:00.000Z",
-        "recent_from": "2026-01-08T14:00:00.000Z",
+        "start": "2026-01-07T00:00:00.000Z",
+        "recent_from": "2026-01-08T10:00:00.000Z",
         "end": "2026-01-08T18:00:00.000Z",
+        "verdict": "stable",
+        "baseline": 1201.75,
+        "last": 1201.4375,
+        "change": -0.0002600374453921365,
+        "slope_per_day": 2.125,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 12,
+        "recent_buckets": 4,
+        "text": "Stable: the recent level is 1,201 bar, 0.0% below the baseline of 1,202 bar (the threshold is 5%); it rises 2.125 bar a day.",
+        "buckets": [
+          { "at": "2026-01-07T00:00:00.000Z", "value": 1202.625, "n": 2 },
+          { "at": "2026-01-07T12:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-07T14:00:00.000Z", "value": 1201.75, "n": 11 },
+          { "at": "2026-01-07T16:00:00.000Z", "value": 1201.875, "n": 10 },
+          { "at": "2026-01-07T18:00:00.000Z", "value": 1201.75, "n": 11 },
+          { "at": "2026-01-07T20:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-07T22:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-08T00:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-08T02:00:00.000Z", "value": 1201.75, "n": 11 },
+          { "at": "2026-01-08T04:00:00.000Z", "value": 1201.75, "n": 11 },
+          { "at": "2026-01-08T06:00:00.000Z", "value": 1201.75, "n": 11 },
+          { "at": "2026-01-08T08:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-08T10:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-08T12:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-08T14:00:00.000Z", "value": 1201.625, "n": 10 },
+          { "at": "2026-01-08T16:00:00.000Z", "value": 1201.75, "n": 11 }
+        ]
+      }
+    },
+    {
+      "tag": "steady",
+      "end": 300,
+      "asks": { "recent_hours": 8, "baseline_hours": 24, "bucket_minutes": 120 },
+      "gives": {
+        "signal_id": "steady",
+        "tag": "steady",
+        "unit": "bar",
+        "start": "2026-01-03T21:00:00.000Z",
+        "recent_from": "2026-01-04T21:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
         "verdict": "not_enough_data",
         "baseline": null,
         "last": null,
@@ -4564,15 +4779,13 @@
         "hours_to_limit": null,
         "hours_to_limit_earliest": null,
         "hours_to_limit_latest": null,
-        "baseline_buckets": 3,
-        "recent_buckets": 2,
-        "text": "Not enough readings: 3 baseline bucket(s) (at least 6) and 2 recent one(s) (at least 4), with a baseline other than 0.",
+        "baseline_buckets": 0,
+        "recent_buckets": 3,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 3 recent one(s) (at least 4), with a baseline other than 0.",
         "buckets": [
-          { "at": "2026-01-08T08:00:00.000Z", "value": 1201.25, "n": 11 },
-          { "at": "2026-01-08T10:00:00.000Z", "value": 1201.25, "n": 11 },
-          { "at": "2026-01-08T12:00:00.000Z", "value": 1201.25, "n": 11 },
-          { "at": "2026-01-08T14:00:00.000Z", "value": 1201.625, "n": 10 },
-          { "at": "2026-01-08T16:00:00.000Z", "value": 1201.75, "n": 11 }
+          { "at": "2026-01-04T23:00:00.000Z", "value": 1202.375, "n": 6 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 1201.25, "n": 11 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 1201.25, "n": 11 }
         ]
       }
     },
@@ -4800,6 +5013,37 @@
           { "at": "2026-01-08T15:00:00.000Z", "value": 0.575673828125, "n": 5 },
           { "at": "2026-01-08T16:00:00.000Z", "value": 0.611416015625, "n": 6 },
           { "at": "2026-01-08T17:00:00.000Z", "value": 0.612529296875, "n": 5 }
+        ]
+      }
+    },
+    {
+      "tag": "wearing",
+      "end": 300,
+      "asks": { "recent_hours": 24, "baseline_hours": 72, "bucket_minutes": 60 },
+      "gives": {
+        "signal_id": "wearing",
+        "tag": "wearing",
+        "unit": null,
+        "start": "2026-01-01T05:00:00.000Z",
+        "recent_from": "2026-01-04T05:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 5,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 5 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 0.535, "n": 6 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.52, "n": 5 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.535, "n": 6 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 0.52, "n": 5 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.535, "n": 6 }
         ]
       }
     },
@@ -5049,6 +5293,42 @@
     },
     {
       "tag": "wearing",
+      "end": 300,
+      "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1300 },
+      "gives": {
+        "signal_id": "wearing",
+        "tag": "wearing",
+        "unit": null,
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T17:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 10,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 10 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 0.53, "n": 3 },
+          { "at": "2026-01-05T00:30:00.000Z", "value": 0.54, "n": 3 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.52, "n": 3 },
+          { "at": "2026-01-05T01:30:00.000Z", "value": 0.52, "n": 2 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.54, "n": 3 },
+          { "at": "2026-01-05T02:30:00.000Z", "value": 0.53, "n": 3 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 0.54, "n": 3 },
+          { "at": "2026-01-05T03:30:00.000Z", "value": 0.51, "n": 2 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.53, "n": 3 },
+          { "at": "2026-01-05T04:30:00.000Z", "value": 0.54, "n": 3 }
+        ]
+      }
+    },
+    {
+      "tag": "wearing",
       "end": 6480,
       "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1, "direction": "up" },
       "gives": {
@@ -5288,6 +5568,42 @@
           { "at": "2026-01-08T16:30:00.000Z", "value": 0.611787109375, "n": 3 },
           { "at": "2026-01-08T17:00:00.000Z", "value": 0.62984375, "n": 3 },
           { "at": "2026-01-08T17:30:00.000Z", "value": 0.6038720703125, "n": 2 }
+        ]
+      }
+    },
+    {
+      "tag": "wearing",
+      "end": 300,
+      "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1, "direction": "up" },
+      "gives": {
+        "signal_id": "wearing",
+        "tag": "wearing",
+        "unit": null,
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T17:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 10,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 10 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 0.53, "n": 3 },
+          { "at": "2026-01-05T00:30:00.000Z", "value": 0.54, "n": 3 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.52, "n": 3 },
+          { "at": "2026-01-05T01:30:00.000Z", "value": 0.52, "n": 2 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.54, "n": 3 },
+          { "at": "2026-01-05T02:30:00.000Z", "value": 0.53, "n": 3 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 0.54, "n": 3 },
+          { "at": "2026-01-05T03:30:00.000Z", "value": 0.51, "n": 2 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.53, "n": 3 },
+          { "at": "2026-01-05T04:30:00.000Z", "value": 0.54, "n": 3 }
         ]
       }
     },
@@ -5551,6 +5867,49 @@
     },
     {
       "tag": "wearing",
+      "end": 300,
+      "asks": {
+        "recent_hours": 12,
+        "baseline_hours": 36,
+        "bucket_minutes": 30,
+        "limit": 0.1,
+        "direction": "down",
+        "threshold": 0.125
+      },
+      "gives": {
+        "signal_id": "wearing",
+        "tag": "wearing",
+        "unit": null,
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T17:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 10,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 10 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 0.53, "n": 3 },
+          { "at": "2026-01-05T00:30:00.000Z", "value": 0.54, "n": 3 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.52, "n": 3 },
+          { "at": "2026-01-05T01:30:00.000Z", "value": 0.52, "n": 2 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.54, "n": 3 },
+          { "at": "2026-01-05T02:30:00.000Z", "value": 0.53, "n": 3 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 0.54, "n": 3 },
+          { "at": "2026-01-05T03:30:00.000Z", "value": 0.51, "n": 2 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.53, "n": 3 },
+          { "at": "2026-01-05T04:30:00.000Z", "value": 0.54, "n": 3 }
+        ]
+      }
+    },
+    {
+      "tag": "wearing",
       "end": 6480,
       "asks": { "recent_hours": 24, "baseline_hours": 24, "bucket_minutes": 60, "limit": -2 },
       "gives": {
@@ -5699,15 +6058,15 @@
     },
     {
       "tag": "wearing",
-      "end": 6480,
-      "asks": { "recent_hours": 4, "baseline_hours": 6, "bucket_minutes": 120 },
+      "end": 300,
+      "asks": { "recent_hours": 24, "baseline_hours": 24, "bucket_minutes": 60, "limit": -2 },
       "gives": {
         "signal_id": "wearing",
         "tag": "wearing",
         "unit": null,
-        "start": "2026-01-09T02:00:00.000Z",
-        "recent_from": "2026-01-09T08:00:00.000Z",
-        "end": "2026-01-09T12:00:00.000Z",
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T05:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
         "verdict": "not_enough_data",
         "baseline": null,
         "last": null,
@@ -5716,10 +6075,52 @@
         "hours_to_limit": null,
         "hours_to_limit_earliest": null,
         "hours_to_limit_latest": null,
-        "baseline_buckets": 3,
-        "recent_buckets": 2,
-        "text": "Not enough readings: 3 baseline bucket(s) (at least 6) and 2 recent one(s) (at least 4), with a baseline other than 0.",
+        "baseline_buckets": 0,
+        "recent_buckets": 5,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 5 recent one(s) (at least 4), with a baseline other than 0.",
         "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": 0.535, "n": 6 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.52, "n": 5 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.535, "n": 6 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 0.52, "n": 5 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.535, "n": 6 }
+        ]
+      }
+    },
+    {
+      "tag": "wearing",
+      "end": 6480,
+      "asks": { "recent_hours": 8, "baseline_hours": 24, "bucket_minutes": 120 },
+      "gives": {
+        "signal_id": "wearing",
+        "tag": "wearing",
+        "unit": null,
+        "start": "2026-01-08T04:00:00.000Z",
+        "recent_from": "2026-01-09T04:00:00.000Z",
+        "end": "2026-01-09T12:00:00.000Z",
+        "verdict": "wearing",
+        "baseline": 0.59768798828125,
+        "last": 0.836630859375,
+        "change": 0.3997786065282481,
+        "slope_per_day": 0.40169921875000014,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 12,
+        "recent_buckets": 4,
+        "text": "Wearing: the recent level is 0.8366, 40.0% above the baseline of 0.5977 (the threshold is 5%); it rises 0.4017 a day.",
+        "buckets": [
+          { "at": "2026-01-08T04:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T06:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T08:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T10:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T12:00:00.000Z", "value": 0.555390625, "n": 11 },
+          { "at": "2026-01-08T14:00:00.000Z", "value": 0.5835888671875, "n": 10 },
+          { "at": "2026-01-08T16:00:00.000Z", "value": 0.611787109375, "n": 11 },
+          { "at": "2026-01-08T18:00:00.000Z", "value": 0.647900390625, "n": 11 },
+          { "at": "2026-01-08T20:00:00.000Z", "value": 0.66818359375, "n": 11 },
+          { "at": "2026-01-08T22:00:00.000Z", "value": 0.7050390625, "n": 11 },
+          { "at": "2026-01-09T00:00:00.000Z", "value": 0.725322265625, "n": 11 },
           { "at": "2026-01-09T02:00:00.000Z", "value": 0.762177734375, "n": 11 },
           { "at": "2026-01-09T04:00:00.000Z", "value": 0.7824609375, "n": 11 },
           { "at": "2026-01-09T06:00:00.000Z", "value": 0.81857421875, "n": 11 },
@@ -5731,14 +6132,56 @@
     {
       "tag": "wearing",
       "end": 5400,
-      "asks": { "recent_hours": 4, "baseline_hours": 6, "bucket_minutes": 120 },
+      "asks": { "recent_hours": 8, "baseline_hours": 24, "bucket_minutes": 120 },
       "gives": {
         "signal_id": "wearing",
         "tag": "wearing",
         "unit": null,
-        "start": "2026-01-08T08:00:00.000Z",
-        "recent_from": "2026-01-08T14:00:00.000Z",
+        "start": "2026-01-07T00:00:00.000Z",
+        "recent_from": "2026-01-08T10:00:00.000Z",
         "end": "2026-01-08T18:00:00.000Z",
+        "verdict": "wearing",
+        "baseline": 0.53,
+        "last": 0.56948974609375,
+        "change": 0.07450895489386793,
+        "slope_per_day": 0.332763671875,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 12,
+        "recent_buckets": 4,
+        "text": "Wearing: the recent level is 0.5695, 7.5% above the baseline of 0.53 (the threshold is 5%); it rises 0.3328 a day.",
+        "buckets": [
+          { "at": "2026-01-07T00:00:00.000Z", "value": 0.535, "n": 2 },
+          { "at": "2026-01-07T12:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-07T14:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-07T16:00:00.000Z", "value": 0.53, "n": 10 },
+          { "at": "2026-01-07T18:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-07T20:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-07T22:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T00:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T02:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T04:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T06:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T08:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T10:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-08T12:00:00.000Z", "value": 0.555390625, "n": 11 },
+          { "at": "2026-01-08T14:00:00.000Z", "value": 0.5835888671875, "n": 10 },
+          { "at": "2026-01-08T16:00:00.000Z", "value": 0.611787109375, "n": 11 }
+        ]
+      }
+    },
+    {
+      "tag": "wearing",
+      "end": 300,
+      "asks": { "recent_hours": 8, "baseline_hours": 24, "bucket_minutes": 120 },
+      "gives": {
+        "signal_id": "wearing",
+        "tag": "wearing",
+        "unit": null,
+        "start": "2026-01-03T21:00:00.000Z",
+        "recent_from": "2026-01-04T21:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
         "verdict": "not_enough_data",
         "baseline": null,
         "last": null,
@@ -5747,15 +6190,13 @@
         "hours_to_limit": null,
         "hours_to_limit_earliest": null,
         "hours_to_limit_latest": null,
-        "baseline_buckets": 3,
-        "recent_buckets": 2,
-        "text": "Not enough readings: 3 baseline bucket(s) (at least 6) and 2 recent one(s) (at least 4), with a baseline other than 0.",
+        "baseline_buckets": 0,
+        "recent_buckets": 3,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 3 recent one(s) (at least 4), with a baseline other than 0.",
         "buckets": [
-          { "at": "2026-01-08T08:00:00.000Z", "value": 0.53, "n": 11 },
-          { "at": "2026-01-08T10:00:00.000Z", "value": 0.53, "n": 11 },
-          { "at": "2026-01-08T12:00:00.000Z", "value": 0.555390625, "n": 11 },
-          { "at": "2026-01-08T14:00:00.000Z", "value": 0.5835888671875, "n": 10 },
-          { "at": "2026-01-08T16:00:00.000Z", "value": 0.611787109375, "n": 11 }
+          { "at": "2026-01-04T23:00:00.000Z", "value": 0.535, "n": 6 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.53, "n": 11 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": 0.53, "n": 11 }
         ]
       }
     },
@@ -5983,6 +6424,37 @@
           { "at": "2026-01-08T15:00:00.000Z", "value": -0.01689185000014503, "n": 5 },
           { "at": "2026-01-08T16:00:00.000Z", "value": 0.0178977796724469, "n": 6 },
           { "at": "2026-01-08T17:00:00.000Z", "value": -0.018393461057158222, "n": 5 }
+        ]
+      }
+    },
+    {
+      "tag": "small",
+      "end": 300,
+      "asks": { "recent_hours": 24, "baseline_hours": 72, "bucket_minutes": 60 },
+      "gives": {
+        "signal_id": "small",
+        "tag": "small",
+        "unit": "mm",
+        "start": "2026-01-01T05:00:00.000Z",
+        "recent_from": "2026-01-04T05:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 5,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 5 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": -0.00014752182150673128, "n": 6 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": -0.0008850384674655599, "n": 5 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.0020639303871067237, "n": 6 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": -0.002652619722142784, "n": 5 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.00014675964581482414, "n": 6 }
         ]
       }
     },
@@ -6232,6 +6704,42 @@
     },
     {
       "tag": "small",
+      "end": 300,
+      "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1300 },
+      "gives": {
+        "signal_id": "small",
+        "tag": "small",
+        "unit": "mm",
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T17:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 10,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 10 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": -0.00029504364301346256, "n": 3 },
+          { "at": "2026-01-05T00:30:00.000Z", "value": 0.0005900641701804526, "n": 3 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.001179943424455356, "n": 3 },
+          { "at": "2026-01-05T01:30:00.000Z", "value": -0.017390825204523744, "n": 2 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.0017694529048686081, "n": 3 },
+          { "at": "2026-01-05T02:30:00.000Z", "value": 0.002358407869344839, "n": 3 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": -0.002652619722142784, "n": 3 },
+          { "at": "2026-01-05T03:30:00.000Z", "value": -0.015121424621176195, "n": 2 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.0035339162089037925, "n": 3 },
+          { "at": "2026-01-05T04:30:00.000Z", "value": -0.0038271586280555344, "n": 3 }
+        ]
+      }
+    },
+    {
+      "tag": "small",
       "end": 6480,
       "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1, "direction": "up" },
       "gives": {
@@ -6471,6 +6979,42 @@
           { "at": "2026-01-08T16:30:00.000Z", "value": 0.01814668180976655, "n": 3 },
           { "at": "2026-01-08T17:00:00.000Z", "value": -0.018393461057158222, "n": 3 },
           { "at": "2026-01-08T17:30:00.000Z", "value": -0.00445683826691208, "n": 2 }
+        ]
+      }
+    },
+    {
+      "tag": "small",
+      "end": 300,
+      "asks": { "recent_hours": 12, "baseline_hours": 36, "bucket_minutes": 30, "limit": 1, "direction": "up" },
+      "gives": {
+        "signal_id": "small",
+        "tag": "small",
+        "unit": "mm",
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T17:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 10,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 10 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": -0.00029504364301346256, "n": 3 },
+          { "at": "2026-01-05T00:30:00.000Z", "value": 0.0005900641701804526, "n": 3 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.001179943424455356, "n": 3 },
+          { "at": "2026-01-05T01:30:00.000Z", "value": -0.017390825204523744, "n": 2 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.0017694529048686081, "n": 3 },
+          { "at": "2026-01-05T02:30:00.000Z", "value": 0.002358407869344839, "n": 3 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": -0.002652619722142784, "n": 3 },
+          { "at": "2026-01-05T03:30:00.000Z", "value": -0.015121424621176195, "n": 2 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.0035339162089037925, "n": 3 },
+          { "at": "2026-01-05T04:30:00.000Z", "value": -0.0038271586280555344, "n": 3 }
         ]
       }
     },
@@ -6734,6 +7278,49 @@
     },
     {
       "tag": "small",
+      "end": 300,
+      "asks": {
+        "recent_hours": 12,
+        "baseline_hours": 36,
+        "bucket_minutes": 30,
+        "limit": 0.1,
+        "direction": "down",
+        "threshold": 0.125
+      },
+      "gives": {
+        "signal_id": "small",
+        "tag": "small",
+        "unit": "mm",
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T17:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
+        "verdict": "not_enough_data",
+        "baseline": null,
+        "last": null,
+        "change": null,
+        "slope_per_day": null,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 0,
+        "recent_buckets": 10,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 10 recent one(s) (at least 4), with a baseline other than 0.",
+        "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": -0.00029504364301346256, "n": 3 },
+          { "at": "2026-01-05T00:30:00.000Z", "value": 0.0005900641701804526, "n": 3 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.001179943424455356, "n": 3 },
+          { "at": "2026-01-05T01:30:00.000Z", "value": -0.017390825204523744, "n": 2 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.0017694529048686081, "n": 3 },
+          { "at": "2026-01-05T02:30:00.000Z", "value": 0.002358407869344839, "n": 3 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": -0.002652619722142784, "n": 3 },
+          { "at": "2026-01-05T03:30:00.000Z", "value": -0.015121424621176195, "n": 2 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.0035339162089037925, "n": 3 },
+          { "at": "2026-01-05T04:30:00.000Z", "value": -0.0038271586280555344, "n": 3 }
+        ]
+      }
+    },
+    {
+      "tag": "small",
       "end": 6480,
       "asks": { "recent_hours": 24, "baseline_hours": 24, "bucket_minutes": 60, "limit": -2 },
       "gives": {
@@ -6882,15 +7469,15 @@
     },
     {
       "tag": "small",
-      "end": 6480,
-      "asks": { "recent_hours": 4, "baseline_hours": 6, "bucket_minutes": 120 },
+      "end": 300,
+      "asks": { "recent_hours": 24, "baseline_hours": 24, "bucket_minutes": 60, "limit": -2 },
       "gives": {
         "signal_id": "small",
         "tag": "small",
         "unit": "mm",
-        "start": "2026-01-09T02:00:00.000Z",
-        "recent_from": "2026-01-09T08:00:00.000Z",
-        "end": "2026-01-09T12:00:00.000Z",
+        "start": "2026-01-03T05:00:00.000Z",
+        "recent_from": "2026-01-04T05:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
         "verdict": "not_enough_data",
         "baseline": null,
         "last": null,
@@ -6899,10 +7486,52 @@
         "hours_to_limit": null,
         "hours_to_limit_earliest": null,
         "hours_to_limit_latest": null,
-        "baseline_buckets": 3,
-        "recent_buckets": 2,
-        "text": "Not enough readings: 3 baseline bucket(s) (at least 6) and 2 recent one(s) (at least 4), with a baseline other than 0.",
+        "baseline_buckets": 0,
+        "recent_buckets": 5,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 5 recent one(s) (at least 4), with a baseline other than 0.",
         "buckets": [
+          { "at": "2026-01-05T00:00:00.000Z", "value": -0.00014752182150673128, "n": 6 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": -0.0008850384674655599, "n": 5 },
+          { "at": "2026-01-05T02:00:00.000Z", "value": 0.0020639303871067237, "n": 6 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": -0.002652619722142784, "n": 5 },
+          { "at": "2026-01-05T04:00:00.000Z", "value": 0.00014675964581482414, "n": 6 }
+        ]
+      }
+    },
+    {
+      "tag": "small",
+      "end": 6480,
+      "asks": { "recent_hours": 8, "baseline_hours": 24, "bucket_minutes": 120 },
+      "gives": {
+        "signal_id": "small",
+        "tag": "small",
+        "unit": "mm",
+        "start": "2026-01-08T04:00:00.000Z",
+        "recent_from": "2026-01-09T04:00:00.000Z",
+        "end": "2026-01-09T12:00:00.000Z",
+        "verdict": "wearing",
+        "baseline": 0.011261777332883117,
+        "last": -0.0013497270903768954,
+        "change": -1.1198502732278186,
+        "slope_per_day": 0.18745799798153218,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 12,
+        "recent_buckets": 4,
+        "text": "Wearing: the recent level is -0.00135 mm, 112.0% below the baseline of 0.01126 mm (the threshold is 5%); it rises 0.1875 mm a day.",
+        "buckets": [
+          { "at": "2026-01-08T04:00:00.000Z", "value": 0.009042766340169402, "n": 11 },
+          { "at": "2026-01-08T06:00:00.000Z", "value": -0.010453363827803559, "n": 11 },
+          { "at": "2026-01-08T08:00:00.000Z", "value": -0.012118817979146894, "n": 11 },
+          { "at": "2026-01-08T10:00:00.000Z", "value": 0.013480788325596833, "n": 11 },
+          { "at": "2026-01-08T12:00:00.000Z", "value": 0.015080073055128795, "n": 11 },
+          { "at": "2026-01-08T14:00:00.000Z", "value": -0.016636182438670006, "n": 10 },
+          { "at": "2026-01-08T16:00:00.000Z", "value": 0.017648877535127252, "n": 11 },
+          { "at": "2026-01-08T18:00:00.000Z", "value": 0.01912507556928144, "n": 11 },
+          { "at": "2026-01-08T20:00:00.000Z", "value": -0.020314216279384137, "n": 11 },
+          { "at": "2026-01-08T22:00:00.000Z", "value": -0.021688472310711793, "n": 11 },
+          { "at": "2026-01-09T00:00:00.000Z", "value": 0.02278712683362817, "n": 11 },
           { "at": "2026-01-09T02:00:00.000Z", "value": 0.022328292265458995, "n": 11 },
           { "at": "2026-01-09T04:00:00.000Z", "value": -0.02121142601332353, "n": 11 },
           { "at": "2026-01-09T06:00:00.000Z", "value": -0.01981655210733176, "n": 11 },
@@ -6914,14 +7543,56 @@
     {
       "tag": "small",
       "end": 5400,
-      "asks": { "recent_hours": 4, "baseline_hours": 6, "bucket_minutes": 120 },
+      "asks": { "recent_hours": 8, "baseline_hours": 24, "bucket_minutes": 120 },
       "gives": {
         "signal_id": "small",
         "tag": "small",
         "unit": "mm",
-        "start": "2026-01-08T08:00:00.000Z",
-        "recent_from": "2026-01-08T14:00:00.000Z",
+        "start": "2026-01-07T00:00:00.000Z",
+        "recent_from": "2026-01-08T10:00:00.000Z",
         "end": "2026-01-08T18:00:00.000Z",
+        "verdict": "wearing",
+        "baseline": -0.0013945618650770294,
+        "last": 0.014280430690362814,
+        "change": 11.240084034976839,
+        "slope_per_day": 0.01604259185905621,
+        "hours_to_limit": null,
+        "hours_to_limit_earliest": null,
+        "hours_to_limit_latest": null,
+        "baseline_buckets": 12,
+        "recent_buckets": 4,
+        "text": "Wearing: the recent level is 0.01428 mm, 1124.0% above the baseline of -0.001395 mm (the threshold is 5%); it rises 0.01604 mm a day.",
+        "buckets": [
+          { "at": "2026-01-07T00:00:00.000Z", "value": -0.008681904821811274, "n": 2 },
+          { "at": "2026-01-07T12:00:00.000Z", "value": -0.0026416017002658322, "n": 11 },
+          { "at": "2026-01-07T14:00:00.000Z", "value": 0.0011688973572744315, "n": 11 },
+          { "at": "2026-01-07T16:00:00.000Z", "value": -0.00014752202988822685, "n": 10 },
+          { "at": "2026-01-07T18:00:00.000Z", "value": 0.0008960874515303095, "n": 11 },
+          { "at": "2026-01-07T20:00:00.000Z", "value": 0.002663637452362803, "n": 11 },
+          { "at": "2026-01-07T22:00:00.000Z", "value": -0.004131069146168808, "n": 11 },
+          { "at": "2026-01-08T00:00:00.000Z", "value": -0.00588105630632123, "n": 11 },
+          { "at": "2026-01-08T02:00:00.000Z", "value": 0.00732691892709317, "n": 11 },
+          { "at": "2026-01-08T04:00:00.000Z", "value": 0.009042766340169402, "n": 11 },
+          { "at": "2026-01-08T06:00:00.000Z", "value": -0.010453363827803559, "n": 11 },
+          { "at": "2026-01-08T08:00:00.000Z", "value": -0.012118817979146894, "n": 11 },
+          { "at": "2026-01-08T10:00:00.000Z", "value": 0.013480788325596833, "n": 11 },
+          { "at": "2026-01-08T12:00:00.000Z", "value": 0.015080073055128795, "n": 11 },
+          { "at": "2026-01-08T14:00:00.000Z", "value": -0.016636182438670006, "n": 10 },
+          { "at": "2026-01-08T16:00:00.000Z", "value": 0.017648877535127252, "n": 11 }
+        ]
+      }
+    },
+    {
+      "tag": "small",
+      "end": 300,
+      "asks": { "recent_hours": 8, "baseline_hours": 24, "bucket_minutes": 120 },
+      "gives": {
+        "signal_id": "small",
+        "tag": "small",
+        "unit": "mm",
+        "start": "2026-01-03T21:00:00.000Z",
+        "recent_from": "2026-01-04T21:00:00.000Z",
+        "end": "2026-01-05T05:00:00.000Z",
         "verdict": "not_enough_data",
         "baseline": null,
         "last": null,
@@ -6930,15 +7601,13 @@
         "hours_to_limit": null,
         "hours_to_limit_earliest": null,
         "hours_to_limit_latest": null,
-        "baseline_buckets": 3,
-        "recent_buckets": 2,
-        "text": "Not enough readings: 3 baseline bucket(s) (at least 6) and 2 recent one(s) (at least 4), with a baseline other than 0.",
+        "baseline_buckets": 0,
+        "recent_buckets": 3,
+        "text": "Not enough readings: 0 baseline bucket(s) (at least 6) and 3 recent one(s) (at least 4), with a baseline other than 0.",
         "buckets": [
-          { "at": "2026-01-08T08:00:00.000Z", "value": -0.012118817979146894, "n": 11 },
-          { "at": "2026-01-08T10:00:00.000Z", "value": 0.013480788325596833, "n": 11 },
-          { "at": "2026-01-08T12:00:00.000Z", "value": 0.015080073055128795, "n": 11 },
-          { "at": "2026-01-08T14:00:00.000Z", "value": -0.016636182438670006, "n": 10 },
-          { "at": "2026-01-08T16:00:00.000Z", "value": 0.017648877535127252, "n": 11 }
+          { "at": "2026-01-04T23:00:00.000Z", "value": -0.00014752182150673128, "n": 6 },
+          { "at": "2026-01-05T01:00:00.000Z", "value": 0.001179943424455356, "n": 11 },
+          { "at": "2026-01-05T03:00:00.000Z", "value": -0.002652619722142784, "n": 11 }
         ]
       }
     }

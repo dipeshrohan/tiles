@@ -31,13 +31,14 @@ const RANGES = [
   [-600, 9000, 60],
   [2800, 3700, 10],
 ];
+// Each at the end, a day before it, and 5 hours after the start, when there is too little to compare.
 const WEAR = [
   { recent_hours: 24, baseline_hours: 72, bucket_minutes: 60 },
   { recent_hours: 12, baseline_hours: 36, bucket_minutes: 30, limit: 1300 },
   { recent_hours: 12, baseline_hours: 36, bucket_minutes: 30, limit: 1, direction: 'up' },
   { recent_hours: 12, baseline_hours: 36, bucket_minutes: 30, limit: 0.1, direction: 'down', threshold: 0.125 },
   { recent_hours: 24, baseline_hours: 24, bucket_minutes: 60, limit: -2 },
-  { recent_hours: 4, baseline_hours: 6, bucket_minutes: 120 }, // too few
+  { recent_hours: 8, baseline_hours: 24, bucket_minutes: 120 },
 ];
 
 test('averages by the hour and the wear checks are as the fixture the API is held to', () => {
@@ -46,15 +47,12 @@ test('averages by the hour and the wear checks are as the fixture the API is hel
       const at = (m) => FROM + m * MINUTE;
       const gives = readHours(hourly(rowsOf(tag)), at(from), at(to), points, at(last));
       const whole = [Math.ceil(from / 60) * 60, (to > last ? Math.ceil(to / 60) : Math.floor(to / 60)) * 60];
-      // The last bucket may reach past the range: to its end, as the API divides the range evenly.
-      const buckets = Math.ceil(((whole[1] - whole[0]) * 60) / gives.bucket_s);
-      whole[1] = whole[0] + (buckets * gives.bucket_s) / 60;
-      return { tag, from, to, points, whole, buckets, gives };
+      return { tag, from, to, points, whole, gives };
     }),
   );
   const wear = Object.keys(signals).flatMap((tag) =>
     WEAR.flatMap((asks) =>
-      [6480, 5400].map((end) => ({
+      [6480, 5400, 300].map((end) => ({
         tag,
         end,
         asks,
@@ -116,9 +114,24 @@ test('events come back with their texts, and a bucket of them gives its last', (
 });
 
 test('numbers are written as the API writes them', () => {
-  const said = [1234.5, 1235.5, 999.96, 12.345, 0.0001562, 0.00001234, 5, -0.25, 0, 1e-10, 1234567].map(numberText);
+  const said = [1234.5, 1235.5, 999.96, 12.345, 0.0001562, 0.000099999, 0.00001234, 5, -0.25, 0, 1e-10, 1234567].map(
+    numberText,
+  );
   assert.deepEqual(said, [
-    ...['1,234', '1,236', '1,000', '12.35', '0.0001562', '1.234e-05', '5', '-0.25', '0', '1e-10', '1,234,567'],
+    ...[
+      '1,234',
+      '1,236',
+      '1,000',
+      '12.35',
+      '0.0001562',
+      '0.0001',
+      '1.234e-05',
+      '5',
+      '-0.25',
+      '0',
+      '1e-10',
+      '1,234,567',
+    ],
   ]);
   assert.deepEqual([python(0.5, 0), python(1.5, 0), python(2.675, 2), python(0.125, 2)], ['0', '2', '2.67', '0.12']);
 });

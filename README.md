@@ -23,7 +23,7 @@ Then open http://localhost:5173. The demo loads a made-up die-casting plant, Ald
 
 You are the demo user, the site's admin, without signing in. **Settings → Account → Sign in** signs you in through the development Keycloak as the same user (`demo`/`demo`). `docker compose --profile demo down -v` stops everything and deletes the data. Insights and work orders start empty, as nothing is made up for them. **Insights** fill when you save a finding from the Correlation finder or the Data explorer. **Work orders** fill when you draft one from a warning, or set a lead time on the Work orders page and run the drafting job (`docker compose exec api tiles-draft-work-orders`): Tiles then drafts one for each component that reaches its wear limit within that many days. The copilot answers from its built-in skills until you set `TILES_ANTHROPIC_API_KEY` and `TILES_COPILOT_MODEL` (see [Full stack with Docker](#full-stack-with-docker)).
 
-**Without Docker:** open `index.html` in your browser (double-click it). No install needed. The app then keeps a small demo in your browser; **Warnings** and **Signals** show a made-up plant's ([sample data](docs/sample-site.md)); most other pages (documents, insights, work orders…) need the API and say so.
+**Without Docker:** open `index.html` in your browser (double-click it). No install needed. The app then keeps a small demo in your browser; **Warnings**, **Signals** and the **Data explorer** show a made-up plant's ([sample data](docs/sample-site.md)); most other pages (documents, insights, work orders…) need the API and say so.
 
 **With a local server:**
 

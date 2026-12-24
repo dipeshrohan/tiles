@@ -961,7 +961,7 @@
   "home.demo.healthNote": "{nodes} Knoten · {edges} Beziehungen · {count, plural, one {# Problem} other {# Probleme}}",
   "home.demo.heroBody": "Tiles verbindet Physikmodelle mit Maschinendaten: Designteams iterieren schneller, Produktionsteams senken Stillstand und Ausschuss. Jede Antwort zeigt die Daten, die Modellversion und die Änderung dahinter.",
   "home.demo.connectTitle": "Mit Ihrem Standort verbinden",
-  "home.demo.connectBody": "Dieser Browser zeigt ein Demowerk. Mit der Tiles API Ihres Standorts funktionieren auch die Seiten, die im Menü mit {plug} markiert sind: der Daten-Explorer, Arbeitsaufträge, Änderungsprüfungen, Importe und mehr. Fragen Sie einen Admin Ihres Standorts nach der Adresse.",
+  "home.demo.connectBody": "Dieser Browser zeigt ein Demowerk. Mit der Tiles API Ihres Standorts funktionieren auch die Seiten, die im Menü mit {plug} markiert sind: Arbeitsaufträge, Änderungsprüfungen, Importe und mehr. Fragen Sie einen Admin Ihres Standorts nach der Adresse.",
   "home.demo.plugIcon": "einem Stecker",
   "home.demo.heroTitle": "Physik und Werksdaten an einem Ort.",
   "home.demo.howItWorks": "So funktioniert es",

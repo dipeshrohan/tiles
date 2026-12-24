@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { ApiError, createApiClient } from '../js/lib/api.ts';
 import { chartRange } from '../js/lib/warnings.ts';
 import { wearPlan } from '../js/lib/wear.ts';
+import { weekOf } from '../js/lib/sample-pack.ts';
 import { readSeries } from '../js/lib/sample-series.ts';
 import { clockOf, moved, mover, sampleSite, STALE, weeksFor } from '../js/lib/sample-site.ts';
 import { listSignals } from '../js/lib/sample-signals.ts';
@@ -290,7 +291,7 @@ describe('the recorded plant', () => {
     };
     const week = parts['week-dc01'].signals;
     const output = Object.keys(week).find((id) => 'x' in week[id]);
-    const tag = Object.keys(week).find((id) => 'd' in week[id]);
+    const tag = Object.keys(week).find((id) => 'd' in week[id] && weekOf(parts['week-dc01'], id).rows.some((r) => r.v));
     const largest = (s) => s.x.reduce((a, v, i) => (Math.abs(v) > Math.abs(s.x[a]) ? i : a), 0);
     const by = (share) => (d) => {
       const s = d.signals[output];
@@ -542,7 +543,7 @@ describe('the recorded plant', () => {
     assert.equal((Date.parse(params.to) - Date.parse(params.from)) / DAY, 2);
     assert.equal((await check('dc01-accumulator-charge.sag', 2)).verdict, 'wearing');
     await refusal(() => check('dc01-accumulator-charge.sag', 1, site.end - 20 * DAY));
-    assert.deepEqual((await refusal(() => check('dc01.shot.ph', 1))).params, {}); // no range has enough
+    assert.deepEqual((await refusal(() => check('dc01.shot.ph', 1, site.end - 4 * DAY))).params, {}); // no range has enough
   });
 
   test('the last week and its wear check are whole in any week, across clock changes too', async () => {
