@@ -8,10 +8,21 @@ import { deviceZone, formatSample } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 import { LANGUAGES, browserLanguage } from '../lib/language.ts';
 import { NUMBER_FORMATS, type Preferences } from '../lib/preferences.ts';
-import { card, field, linkButton, pageHead, select } from '../lib/ui.ts';
-import type { View } from './types.ts';
+import { button, card, field, linkButton, pageHead, select } from '../lib/ui.ts';
+import type { Context, View } from './types.ts';
 
 const languageName = (code: string): string => LANGUAGES.find((l) => l.code === code)?.name ?? code;
+
+// On a visit whose address (?lang=) chose another language than the one kept (#647): it says so, and
+// keeps it on request (never the pseudo-locale).
+function fromLink(ctx: Context): string {
+  const code = ctx.preferences.visitLanguage;
+  if (!code) return '';
+  const keep = LANGUAGES.some((l) => l.code === code)
+    ? button(t('preferences.language.keep'), { size: 'sm', attrs: { 'data-keep-language': code } })
+    : '';
+  return `<div class="row gap-2 wrap" data-link-language><span class="small">${esc(t('preferences.language.link'))}</span>${keep}</div>`;
+}
 
 const view: View = {
   id: 'preferences',
@@ -92,6 +103,7 @@ const view: View = {
         ${card(
           `<h2>${esc(t('preferences.region.title'))}</h2>
           ${field(t('preferences.language.label'), languages, { hint: t('preferences.language.hint') })}
+          ${fromLink(ctx)}
           ${field(t('preferences.numbers.label'), select('numbers', numbers, p.numbers))}
           ${field(t('preferences.zone.label'), select('timeZone', zones, p.timeZone), { hint: ctx.api ? '' : t('preferences.zone.hintLocal') })}`,
           { class: 'stack gap-3' },
@@ -111,6 +123,15 @@ const view: View = {
       </form>`;
   },
   bind(root, ctx) {
+    root.querySelector<HTMLElement>('[data-keep-language]')?.addEventListener(
+      'click',
+      (e) => {
+        const code = (e.currentTarget as HTMLElement).dataset.keepLanguage;
+        root.querySelector<HTMLElement>('[name=language]')?.focus(); // the button goes
+        if (code) ctx.preferences.set({ language: code });
+      },
+      { signal: bound() },
+    );
     // Each applies as it is changed: no Save.
     root.querySelector('#preferences')?.addEventListener(
       'change',

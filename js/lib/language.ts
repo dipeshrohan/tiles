@@ -66,27 +66,6 @@ export function forgetAsked(): void {
   });
 }
 
-// Signing in or out leaves for the provider's page and comes back without the address's query, put
-// back only once the answer is read: the language asked for is carried over that in the tab.
-const CARRIED = 'tiles:asked-language';
-export function carryAsked(code: string | null): void {
-  try {
-    if (code) sessionStorage.setItem(CARRIED, code);
-    else sessionStorage.removeItem(CARRIED);
-  } catch {
-    // no storage: the page is in the language kept until the next load
-  }
-}
-export function takeCarried(): string | null {
-  try {
-    const code = sessionStorage.getItem(CARRIED);
-    sessionStorage.removeItem(CARRIED);
-    return known(code) ? code : null;
-  } catch {
-    return null;
-  }
-}
-
 // The browser's first language Tiles has; English without one.
 export function browserLanguage(
   browser: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages,

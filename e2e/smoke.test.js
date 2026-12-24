@@ -231,6 +231,20 @@ for (const account of ['auto', 'en'])
     await page.reload();
     await page.waitForSelector('#preferences');
     assert.equal(await title(), 'Your preferences');
+    // The link's own language, already in the list: kept in one step.
+    await page.goto('about:blank');
+    assert.equal(await page.goto(`${plain}#/preferences`).then(() => page.locator('[data-link-language]').count()), 0);
+    await visitWithAccount(page, `${plain}&lang=de#/preferences`);
+    assert.match(await page.locator('[data-link-language]').innerText(), /Der geöffnete Link hat die Sprache gewählt/);
+    await page.click('[data-keep-language]');
+    await waitFor(() => kept()?.language === 'de', 10_000);
+    assert.equal(await asks(), null);
+    assert.equal(await page.locator('[data-link-language]').count(), 0);
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('name')), 'language');
+    await visitWithAccount(page, `${plain}#/preferences`);
+    assert.equal(await title(), 'Ihre Einstellungen');
+    await page.selectOption('#preferences [name=language]', account);
+    await waitFor(() => kept()?.language === account, 10_000);
     // Another than the account's: kept with it.
     await visitWithAccount(page, `${plain}&lang=en#/preferences`);
     await page.selectOption('#preferences [name=language]', 'de');
@@ -267,10 +281,24 @@ test('?lang= stays through signing in and out, and the pseudo-locale for its vis
     assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get('lang')), 'de');
   }
   assert.equal([...fake.userPreferences.values()][0]?.preferences.language, 'auto'); // the browser's went there
+  // Given up on the provider's page, it isn't a later visit's in that tab.
+  await page.click('#account [data-sign-out]');
+  await page.waitForSelector('#account [data-sign-in]');
+  await page.route(/\/idp\/auth\?/, (r) => r.fulfill({ contentType: 'text/html', body: 'Sign in' }));
+  await page.click('#account [data-sign-in]');
+  await page.waitForURL(/\/idp\/auth/);
+  await page.unroute(/\/idp\/auth\?/);
+  await page.goto(`${plain}#/settings`);
+  await page.waitForSelector('#account [data-sign-in]');
+  assert.equal(await page.locator('#view h1').innerText(), 'Settings');
+  await page.click('#account [data-sign-in]');
+  await page.waitForSelector('#account [data-sign-out]');
   // The pseudo-locale, on an account with a language of its own.
   for (const kept of fake.userPreferences.values()) kept.preferences.language = 'en';
   await visitWithAccount(page, `${plain}&lang=en-XA#/preferences`);
   assert.match(await page.locator('#view h1').innerText(), /^\[Ýöûŕ/);
+  assert.equal(await page.locator('[data-link-language]').count(), 1);
+  assert.equal(await page.locator('[data-keep-language]').count(), 0); // not a language to keep
   await visitWithAccount(page, `${plain}#/preferences`);
   assert.equal(await page.locator('#view h1').innerText(), 'Your preferences');
 });
@@ -308,6 +336,32 @@ test("the menu's rows on their way keep their places, naming nothing, and none i
   assert.equal(await page.locator('#nav-list-views a, #nav-list-pinned a').count(), 0);
   await page.waitForSelector('#nav-list-views [data-nav-view]');
   assert.equal(await page.locator('#nav .loading-shapes').count(), 0);
+  // A sixth page opened: it takes the oldest's place, so as many places as the rows that come.
+  for (const id of ['plant', 'quality', 'physics', 'signals', 'preferences']) {
+    await page.evaluate((to) => (location.hash = `#/${to}`), id);
+    await page.waitForSelector(`#nav [aria-current=page][href="#/${id}"]`);
+  }
+  await page.goto('about:blank');
+  fake.slowNext('GET', /^\/sites$/, 1500);
+  await page.goto(url.replace('#/help', '#/documents'));
+  await page.waitForSelector('[data-key=nav-section-recent] .loading-shapes');
+  const kept = await places('recent');
+  await page.waitForSelector('#nav-list-views [data-nav-view]');
+  assert.equal(await page.locator('#nav-list-recent .nav-row').count(), kept);
+  assert.equal(kept, 4);
+  // After a reset of this browser's workspace too, the views' places are kept for the next load.
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.click('[data-reset]');
+  await confirmIn(page, 'reset');
+  await page.waitForSelector('#toast:has-text("Demo data reset")');
+  await page.waitForSelector('#nav-list-views [data-nav-view]');
+  await page.waitForTimeout(300);
+  fake.slowNext('GET', /^\/sites$/, 1500);
+  await page.reload();
+  await page.waitForSelector('[data-key=nav-section-views] .loading-shapes');
+  assert.equal(await places('views'), 2);
+  await page.waitForSelector('#nav-list-views [data-nav-view]');
+  await page.click('[data-nav-pin=warnings]', { force: true });
   // The views can't be read: their places go too.
   fake.failNext('GET', /\/views$/, 500);
   await page.reload();

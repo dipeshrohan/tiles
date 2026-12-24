@@ -301,6 +301,14 @@ export function takeSignOutReturn(): string | null {
   return returnTo;
 }
 
+// Where this load will go back to, its query and hash, when it is the return from the provider's page
+// (null otherwise): known before the sign-in is finished, so the page starts in its language (#647).
+export function returningTo(search: string): string | null {
+  const params = new URLSearchParams(search);
+  if (params.has('code') || params.has('error')) return read<Pending>(PENDING_KEY)?.returnTo ?? null;
+  return read<string>(AFTER_SIGN_OUT_KEY);
+}
+
 // The address to show after a callback: the page we left for sign-in
 // (`returnTo`: its query and hash), or, when unknown, the current address
 // without the callback parameters.

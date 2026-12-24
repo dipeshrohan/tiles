@@ -29,6 +29,7 @@ import {
   loadSession,
   SignInError,
   signOut,
+  returningTo,
   takeSignOutReturn,
 } from './lib/oidc.ts';
 import {
@@ -152,14 +153,12 @@ import {
   LANGUAGES,
   browserLanguage,
   askedLanguage,
-  carryAsked,
   chosenLanguage,
   forgetAsked,
   forgetLanguage,
   keepLanguage,
   keptLanguage,
   PSEUDO,
-  takeCarried,
   useLanguage,
 } from './lib/language.ts';
 import { cleanPreferences, samePreferences, toApi, type Preferences } from './lib/preferences.ts';
@@ -597,7 +596,6 @@ const authCtx: AuthContext = {
     if (!config?.enabled || !config.issuer) return toast(t('app.noSignIn'));
     save('signin-org', slug ?? '');
     try {
-      carryAsked(linkLanguage);
       location.assign(
         await beginSignIn(
           {
@@ -611,7 +609,6 @@ const authCtx: AuthContext = {
         ),
       );
     } catch (e) {
-      carryAsked(null);
       toast(t('app.cantStartSignIn', { error: e instanceof Error ? e.message : String(e) }));
     }
   },
@@ -631,10 +628,9 @@ const authCtx: AuthContext = {
       forgetUi(session());
       state.ui = {};
       const url = await signOut(redirectUri(), location.search + location.hash);
-      if (url) {
-        carryAsked(linkLanguage);
-        location.assign(url);
-      } else {
+      if (url) location.assign(url);
+      else {
+        takeSignOutReturn(); // the page wasn't left: no address to come back to
         toast(t('app.signedOut'));
         await refreshAuth();
         void connectOntology();
@@ -704,6 +700,7 @@ const ctx: Context = {
     navPrefs = DEFAULT_PREFS;
     borrowed = false;
     waitingVisits = [];
+    viewsKept = ''; // kept again (#647)
     forgetTables();
     if (kept) {
       applyPreferences(kept, null); // written here again: the theme, rows, numbers, clock and motion
@@ -729,6 +726,9 @@ const ctx: Context = {
   preferences: {
     get current() {
       return shownPreferences();
+    },
+    get visitLanguage() {
+      return visitLanguage();
     },
     get kept() {
       return api && ctx.ontology.site ? 'account' : 'browser';
@@ -898,7 +898,11 @@ function navWaiting(active: View): NavDraw['waiting'] {
   const views = n > 0 ? Math.min(Math.floor(n), MAX_VIEWS) : 0;
   if (navFor) return { views }; // the person is known: their pages are listed
   // Whoever used it here last (`prefs`): how many pages of theirs, never which.
-  const { pinned, recent } = cleanPrefs(load<unknown>(load(lastOwner(), ''), null), NAV_PAGES);
+  // The pages opened meanwhile join their recent ones, as they will once the person is known.
+  const { pinned, recent } = waitingVisits.reduce(
+    visited,
+    cleanPrefs(load<unknown>(load(lastOwner(), ''), null), NAV_PAGES),
+  );
   return { views, pinned: pinned.length, recent: recentShown({ pinned, recent }, active.id, active.under).length };
 }
 
@@ -1221,9 +1225,10 @@ const keptPreferences = (): Preferences =>
 // The language the address asks for (?lang=), shown for the whole visit whatever is chosen here or in
 // the account, until one is chosen on the page. Without the API it is kept here as a choice (never
 // the pseudo-locale); with it, never: what is kept is the person's, and goes to their account (#647).
-const carried = takeCarried();
-let linkLanguage = askedLanguage() ?? carried;
-if (!api && !carried && linkLanguage && linkLanguage !== PSEUDO) keepLanguage(linkLanguage);
+// Back from the provider's sign-in or sign-out page, the address is the one left, put back shortly.
+const comingBack = canRedirect() ? returningTo(location.search) : null;
+let linkLanguage = askedLanguage(comingBack === null ? location.search : comingBack.split('#')[0]);
+if (!api && comingBack === null && linkLanguage && linkLanguage !== PSEUDO) keepLanguage(linkLanguage);
 let preferences: Preferences = keptPreferences();
 let siteZone: string | null = null;
 let edits = 0; // changes made here: a copy of the person's read before one is out of date
@@ -1237,6 +1242,8 @@ function shownPreferences(): Preferences {
   const now = currentPreferences();
   return linkLanguage && linkLanguage !== PSEUDO ? { ...now, language: linkLanguage } : now;
 }
+// The language the address chose for this visit alone: another than the one kept.
+const visitLanguage = (): string | null => (linkLanguage === preferences.language ? null : linkLanguage);
 
 function applyZone(): void {
   setTimeZone(preferences.timeZone === 'site' ? siteZone : null);
@@ -1286,6 +1293,7 @@ function setPreferences(patch: Partial<Preferences>): void {
   if (asked) {
     linkLanguage = null; // chosen here: that wins over the address's
     forgetAsked();
+    takeSignOutReturn(); // nor put back by a sign-out that was given up
   }
   applyPreferences(next, before);
   // The account's own language, chosen again while the address's was shown.
