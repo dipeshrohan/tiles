@@ -13,6 +13,7 @@
 import type { Membership, SavedView, SignalInfo, SimilarWarnings, Site, WarningDetail } from './api.ts';
 import type { Graph } from './types.ts';
 import { readSeries, type Stretch } from './sample-series.ts';
+import { canList, listSignals } from './sample-signals.ts';
 import { listWarnings, Refused, similarNow, step, worked, type Worked } from './sample-warnings.ts';
 import { load, save } from './store.ts';
 import { t } from './i18n.ts';
@@ -193,13 +194,10 @@ export async function sampleSite(o: {
   async function signals(path: string[], q: URLSearchParams): Promise<unknown> {
     const [id, what] = path;
     if (id === undefined) {
-      if ([...q.keys()].some((k) => !['linked', 'limit', 'offset'].includes(k))) return refuse();
-      const linked = q.get('linked');
-      const found = plant.signals.filter((s) => !linked || (linked === 'yes') === (s.node_id !== null));
-      const from = Number(q.get('offset') ?? 0);
-      return out({ total: found.length, signals: found.slice(from, from + Number(q.get('limit') ?? 100)) });
+      return canList(q) ? out(listSignals(plant.signals, q)) : refuse();
     }
     const signal = plant.signals.find((s) => s.id === id);
+    if (id === 'suggestions') return refuse();
     if (!signal) throw new Refused(404, 'signal.not_found');
     if (what !== 'series') return refuse();
     const { readings } = await o.part('warnings');

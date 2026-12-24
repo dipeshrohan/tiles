@@ -2910,7 +2910,6 @@
   "signals.map.title": "Map tags to the ontology",
   "signals.missingNode": "missing node",
   "signals.missingNodeHint": "{node} is no longer a Signal node of the committed ontology",
-  "signals.needsApi": "The signal catalogue is kept in the Tiles API.",
   "signals.plot.tooMany": "Select up to {max} signals to plot",
   "signals.plot.tooManyHint": "The Data explorer plots {max} at a time; {count} are selected.",
   "signals.quality.bad": "Problems",

@@ -12,6 +12,7 @@ import {
 } from '../lib/api.ts';
 import { morph } from '../lib/morph.ts';
 import { load, save } from '../lib/store.ts';
+import { isSample, needsServer, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
 import { nodeHref, oneOf } from '../lib/url-state.ts';
 import type { Context, View } from './types.ts';
 import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts';
@@ -24,7 +25,6 @@ import {
   field as labelled,
   linkButton,
   input,
-  needsApi,
   pageHead,
   select,
   type Tone,
@@ -58,7 +58,7 @@ interface Ui {
 }
 
 let results: { total: number; signals: SignalInfo[]; loading?: boolean } | null = null;
-let failed = false;
+let failed: string | null = null; // why, once the latest read failed
 let checking = false;
 let latestSearch = 0; // answers to earlier searches are dropped
 let resultsFor = ''; // the catalogue `results` came from: see catalogue()
@@ -220,10 +220,12 @@ function eventBadge(s: SignalInfo): string {
   return ` ${badge(text, '', { attrs: { 'data-event-badge': true } })}`;
 }
 
-function linkCell(s: SignalInfo): string {
+function linkCell(ctx: Context, s: SignalInfo): string {
   if (!s.node_id) return '<span class="soft">—</span>';
   return s.node_label !== null // a label may be empty: the node is still there
-    ? `<a href="${esc(nodeHref(s.node_id))}">${escTag(s.node_label || s.node_id)}</a>`
+    ? reaches(ctx, 'ontology')
+      ? `<a href="${esc(nodeHref(s.node_id))}">${escTag(s.node_label || s.node_id)}</a>`
+      : escTag(s.node_label || s.node_id)
     : badge(t('signals.missingNode'), 'warn', { title: t('signals.missingNodeHint', { node: s.node_id }) });
 }
 
@@ -349,13 +351,14 @@ export function tableOptions(
     : page.total > page.signals.length
       ? ` ${t('signals.table.firstOnly', { n: fmt(page.signals.length, 0) })}`
       : '';
+  const plots = reaches(ctx, 'explorer');
   const columns: Column<SignalInfo>[] = [
     {
       key: 'tag',
       label: t('signals.table.tag'),
       value: (s) => s.tag,
       cell: (s) =>
-        `<a href="#/explorer?signal=${esc(encodeURIComponent(s.id))}" title="${esc(t('signals.table.plotIt'))}"><code>${escTag(s.tag)}</code></a>${eventBadge(s)}`,
+        `${plots ? `<a href="#/explorer?signal=${esc(encodeURIComponent(s.id))}" title="${esc(t('signals.table.plotIt'))}"><code>${escTag(s.tag)}</code></a>` : `<code>${escTag(s.tag)}</code>`}${eventBadge(s)}`,
     },
     {
       key: 'description',
@@ -383,7 +386,7 @@ export function tableOptions(
       label: t('signals.table.node'),
       value: (s) => s.node_label ?? s.node_id,
       csv: (s) => s.node_label ?? s.node_id ?? '',
-      cell: (s) => linkCell(s),
+      cell: (s) => linkCell(ctx, s),
     },
     { key: 'latest', label: t('signals.table.latest'), value: (s) => s.last_at, cell: (s) => esc(latest(s)) },
     {
@@ -403,7 +406,7 @@ export function tableOptions(
       fixed: true,
       cell: (s) =>
         canEdit && editing !== s.id
-          ? button(t('signals.table.edit'), { size: 'sm', attrs: { 'data-edit': s.id } })
+          ? button(t('signals.table.edit'), { size: 'sm', attrs: { 'data-edit': s.id, ...needsServer(ctx) } })
           : '',
     },
   ];
@@ -421,14 +424,18 @@ export function tableOptions(
       `${open === s.id && s.quality ? `<tr class="quality-row" data-key="quality-${esc(s.id)}"><td colspan="100">${qualityDetail(s.quality)}</td></tr>` : ''}${
         canEdit && editing === s.id ? editRow(ctx, s) : ''
       }`,
-    select: {
-      actions: [
-        { id: 'plot', label: t('signals.table.plot'), variant: 'primary' },
-        ...(canEdit ? [{ id: 'check', label: t('signals.table.check') }] : []),
-      ],
-      run: (action, keys) => bulk(ctx, action, keys),
-    },
-    csv: 'signals.csv',
+    ...(plots
+      ? {
+          select: {
+            actions: [
+              { id: 'plot', label: t('signals.table.plot'), variant: 'primary' as const },
+              ...(canEdit ? [{ id: 'check', label: t('signals.table.check') }] : []),
+            ],
+            run: (action: string, keys: string[]) => bulk(ctx, action, keys),
+          },
+        }
+      : {}), // nothing to do with a selection
+    csv: isSample(ctx) ? 'sample-signals.csv' : 'signals.csv',
     drawn: () => {
       const root = document.querySelector<HTMLElement>('#view');
       if (root) bindResults(root, ctx);
@@ -490,10 +497,11 @@ async function search(root: HTMLElement, ctx: Context): Promise<void> {
   const from = catalogue(ctx);
   const query = JSON.stringify(ui(ctx).query);
   let page: typeof results = null;
+  let why = '';
   try {
     page = await ctx.api.signals.list(site.id, { ...ui(ctx).query, limit: PAGE });
-  } catch {
-    // shown below, unless a later search has answered
+  } catch (e) {
+    why = (e as Error).message; // shown below, unless a later search has answered
   }
   if (mine !== latestSearch) return;
   // The rest of the catalogue a page at a time, the table filling as they come.
@@ -525,7 +533,7 @@ async function search(root: HTMLElement, ctx: Context): Promise<void> {
   results = page;
   resultsFor = from;
   resultsQuery = query;
-  failed = page === null;
+  failed = page ? null : why;
   fill(root, ctx);
 }
 
@@ -541,7 +549,7 @@ function barOptions(ctx: Context): BarOptions {
     page: 'signals',
     filters: () => ({ ...ui(ctx).query }),
     count: () =>
-      results && !failed && resultsQuery === JSON.stringify(ui(ctx).query)
+      results && failed === null && resultsQuery === JSON.stringify(ui(ctx).query)
         ? t('signals.bar.count', { count: results.total, n: fmt(results.total) })
         : '',
     apply: (f) => {
@@ -614,17 +622,18 @@ function fill(root: HTMLElement, ctx: Context): void {
   // Where the table was scrolled to, kept as its pages arrive and it is drawn again.
   const frame = box.querySelector('.table-frame');
   const scrolled = frame ? { top: frame.scrollTop, left: frame.scrollLeft } : null;
-  box.innerHTML = failed
-    ? loadFailed(t('signals.loadFailed'))
-    : results
-      ? resultsTable(ctx, results, canEdit)
-      : waiting(ctx);
+  box.innerHTML =
+    failed !== null
+      ? loadFailed(t('signals.loadFailed'), 3, false, isSample(ctx) ? failed : undefined)
+      : results
+        ? resultsTable(ctx, results, canEdit)
+        : waiting(ctx);
   const frameAfter = box.querySelector('.table-frame');
   if (frameAfter && scrolled) {
     frameAfter.scrollTop = scrolled.top;
     frameAfter.scrollLeft = scrolled.left;
   }
-  if (results?.signals.length && !failed) bindTable(box, tableOptions(ctx, results, canEdit));
+  if (results?.signals.length && failed === null) bindTable(box, tableOptions(ctx, results, canEdit));
   const again = box.querySelector<HTMLFormElement>('#signal-form');
   if (typed && again && again.dataset.signal === typed.signal) {
     for (const [name, value] of typed.values) {
@@ -885,16 +894,15 @@ const view: View = {
     },
   },
   render(ctx) {
-    const head = pageHead({
+    const head = `${pageHead({
       eyebrow: t('signals.eyebrow'),
       title: t('signals.title'),
       lead: t('signals.lead'),
-    });
-    if (!ctx.api) return `${head}${card(needsApi(t('signals.needsApi')))}`;
+    })}${sampleNote(ctx)}`;
     // While the site loads, the page as it will be (U2.04): the filters, the table's frame of
     // skeleton rows and the mapping card; the search is wired once the site is known.
     if (!ctx.ontology.site && ctx.ontology.status !== 'loading')
-      return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+      return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const { query } = ui(ctx);
     const search = `<form id="signal-search" class="row gap-3 wrap" role="search">
           ${labelled(t('signals.filter.search'), input({ type: 'search', name: 'q', value: query.q, placeholder: t('signals.filter.placeholder'), attrs: keyAttrs('/') }), { class: 'grow min-w-field' })}
@@ -945,7 +953,7 @@ const view: View = {
                   attrs: {
                     'data-check-quality': true,
                     'data-early': true,
-                    title: t('signals.check.hint'),
+                    ...(isSample(ctx) ? needsServer(ctx) : { title: t('signals.check.hint') }),
                   },
                 })
               : // Its place kept for a viewer: the filters don't reflow once the role is known (U2.04).
@@ -956,7 +964,7 @@ const view: View = {
       ${card(
         `<div class="row justify-between wrap gap-2">
           <div><h2>${esc(t('signals.map.title'))}</h2><p class="small soft">${esc(t('signals.map.hint'))}</p></div>
-          ${button(t('signals.map.suggest'), { busy: suggesting, attrs: { 'data-suggest': true, 'data-early': true } })}
+          ${button(t('signals.map.suggest'), { busy: suggesting, attrs: { 'data-suggest': true, 'data-early': true, ...needsServer(ctx) } })}
         </div>
         <div data-mapping-results aria-live="polite">${mappingHtml(ctx)}</div>`,
         { class: 'stack gap-2_5 mt-3', attrs: { 'data-mapping': true } },

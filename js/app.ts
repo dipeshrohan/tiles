@@ -1080,6 +1080,17 @@ function renderSoon(): void {
   again?.focus({ preventScroll: true });
 }
 
+// A button of the sample site that needs a server (needsServer in sample.ts): says so, and does nothing else.
+need(document, '#view').addEventListener(
+  'click',
+  (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('[data-needs-server]')) return;
+    e.stopImmediatePropagation();
+    toast(t('sample.needsServer'));
+  },
+  true,
+);
+
 // "Try again" and "Sign in" on a page whose site didn't load (apiUnreachable), not on a sample of it.
 need(document, '#view').addEventListener('click', (e) => {
   const el = e.target instanceof Element ? e.target : null;

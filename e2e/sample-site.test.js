@@ -1,4 +1,4 @@
-// The sample site (#654): without the Tiles API, Warnings shows a sample plant's, from the web and from
+// The sample site (#654): without the Tiles API, Warnings and Signals show a sample plant's, from the web and from
 // disk, worked on in this browser only; with the API, none of it is loaded.
 // Run with `npm run test:e2e`.
 
@@ -193,6 +193,73 @@ for (const width of [960, 1280])
     await settles({ open: null, focus: ids[1] });
     assert.deepEqual(errors, []);
   });
+
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`the sample’s signals are searched and filtered, their quality read (from ${from})`, async (t) => {
+    const { page, errors, files } = await open(t, `${base()}#/signals`);
+    const RESULTS = '[data-signal-results]';
+    const count = (n) => page.waitForSelector(`[data-signal-count]:has-text("${n} signal")`);
+    await count(171);
+    // Marked as sample data, and in the menu without the plug of a page that needs a server.
+    assert.equal(await page.locator('[data-sample]').count(), 1);
+    assert.equal(await page.locator('#nav a[href="#/signals"] .sr-only:has-text("needs the Tiles API")').count(), 0);
+    // Its warnings aren't loaded for it.
+    assert.equal(files.filter((f) => /page-sample-/.test(f)).length, 1);
+
+    await page.fill('#signal-search [name=q]', 'ACCUMULATOR_pressure');
+    await count(4);
+    await page.selectOption('#signal-search [name=quality]', 'bad');
+    await page.click(`${RESULTS} [data-quality] >> nth=0`);
+    await page.waitForSelector('.quality-row:has-text("outside the expected range (60 to 200 bar)")');
+    assert.equal(new URL(page.url()).hash, '#/signals?q=ACCUMULATOR_pressure&quality=bad');
+    await page.fill('#signal-search [name=q]', 'no such tag');
+    await page.click(`${RESULTS} [data-clear-search]`);
+    await count(171);
+
+    // No link leads off the sample plant, and nothing is offered for a selection.
+    assert.equal(await page.locator(`${RESULTS} td a, ${RESULTS} td input`).count(), 0);
+    const download = page.waitForEvent('download');
+    await page.click('[data-table-csv]');
+    assert.equal((await download).suggestedFilename(), 'sample-signals.csv');
+    assert.deepEqual(errors, []);
+  });
+
+test('a button of the sample that needs a server says so, pointed at, focused or used, and does nothing', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/signals`);
+  await page.waitForSelector('[data-signal-results] [data-edit]');
+  for (const button of ['[data-check-quality]', '[data-signal-results] [data-edit] >> nth=0', '[data-suggest]']) {
+    const it = page.locator(button);
+    assert.equal(await it.getAttribute('aria-disabled'), 'true');
+    await it.focus();
+    await page.waitForSelector('#tooltip:visible:has-text("This needs a Tiles server")');
+    await page.keyboard.press('Enter');
+    const said = page.locator('#toast .toast-item:has-text("This needs a Tiles server")');
+    await said.waitFor();
+    await said.locator('.toast-close').press('Enter'); // by key, so that the next focus shows
+    await said.waitFor({ state: 'detached' });
+  }
+  await page.locator('[data-check-quality]').click({ force: true });
+  await toast(page, 'This needs a Tiles server');
+  assert.equal(await page.locator('#signal-form').count(), 0);
+  assert.equal(await page.locator('[data-mapping-results]').innerText(), '');
+  assert.deepEqual(errors, []);
+});
+
+test('the sample’s signals that cannot be loaded say so in the sample’s words, and Try again loads them', async (t) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.route(/page-sample-plant/, (r) => r.abort());
+  await page.goto(`${httpBase}#/signals`);
+  await page.waitForSelector('#view [role=alert]:has-text("couldn’t be loaded")');
+  assert.doesNotMatch(await page.locator('#view').innerText(), /Tiles API/);
+  await page.unroute(/page-sample-plant/);
+  await page.click('[data-reconnect]');
+  await page.waitForSelector('[data-signal-count]:has-text("171 signals")');
+});
 
 test('a saved view of the sample is kept in this browser, and sharing one isn’t offered', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings?who=none`);

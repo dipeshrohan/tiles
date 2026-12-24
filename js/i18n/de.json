@@ -2910,7 +2910,6 @@
   "signals.map.title": "Tags der Ontologie zuordnen",
   "signals.missingNode": "fehlender Knoten",
   "signals.missingNodeHint": "{node} ist kein Signal-Knoten der übernommenen Ontologie mehr",
-  "signals.needsApi": "Der Signalkatalog liegt in der Tiles API.",
   "signals.plot.tooMany": "Wählen Sie höchstens {max} Signale zum Darstellen",
   "signals.plot.tooManyHint": "Der Daten-Explorer stellt {max} gleichzeitig dar; {count} sind ausgewählt.",
   "signals.quality.bad": "Probleme",

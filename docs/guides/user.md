@@ -45,9 +45,9 @@ Tiles keeps your work in one of two places. You choose which on the **Settings**
 - **This browser only** (local mode). Tiles runs on built-in demo data: a battery plant with a die-caster, a notching cutter and a tab welder. Your ontology commits, design runs and copilot chat are saved in this browser only. Nobody else sees them. This is good for learning and demos.
 - **Tiles API** (API mode). Tiles connects to a Tiles server that your team shares. Everyone on a site sees the same ontology, signals, warnings, insights and design runs. Real plant data arrives through edge agents and file imports.
 
-**Warnings** shows a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
+**Warnings** and **Signals** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
 
-Some pages only work in API mode, because their data is shared: **Change reviews**, **Warning performance**, **Work orders**, **Signals**, **Data explorer**, **Correlation finder**, **Insights**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
+Some pages only work in API mode, because their data is shared: **Change reviews**, **Warning performance**, **Work orders**, **Data explorer**, **Correlation finder**, **Insights**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
 
 Three pages always show the built-in demo data, in both modes: **Home** (its key figures), **Factory physics** and **Process & quality**.
 
@@ -327,7 +327,7 @@ Requests marked **Proposed by the copilot** were written by the copilot for the 
 
 ## Signals and data quality
 
-**What it's for:** the catalogue of every tag with readings on your site: its unit, sample rate, source, ontology link, latest reading and data quality. This page needs API mode.
+**What it's for:** the catalogue of every tag with readings on your site: its unit, sample rate, source, ontology link, latest reading and data quality. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s signals: you can search, filter and export them and read their quality reports. Changing a signal, checking quality and suggesting mappings need a Tiles server, as their buttons say, and plotting comes with your own site.
 
 Signals appear here once an edge agent or a file import sends readings for them.
 
