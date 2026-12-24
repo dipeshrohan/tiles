@@ -50,6 +50,10 @@ for (const [from, base] of [
   test(`a sample warning is read and worked, and stays so after a reload (from ${from})`, async (t) => {
     const { page, errors, files } = await open(t, `${base()}#/warnings`);
     await page.waitForSelector(ROWS);
+    // Each of its files is asked for by what is in it, so an update never mixes old data and new code (#640).
+    const its = files.filter((url) => url.includes('page-sample'));
+    assert.equal(its.length, 3);
+    for (const url of its) assert.match(url, /\?v=[0-9a-f]{12}$/);
     // Marked once as sample data, with the way to a real site.
     assert.equal(await page.locator('[data-sample]').count(), 1);
     assert.match(await page.locator('[data-sample]').innerText(), /Sample data.*made-up/s);

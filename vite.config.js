@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { helpPlugin } from './scripts/help.js';
+import { indexPlugin } from './scripts/index-html.js';
 import { messagesPlugin } from './scripts/messages.js';
 import { pagesPlugin } from './scripts/pages.js';
 
@@ -27,7 +28,14 @@ export function htmlSpacePlugin() {
 export default defineConfig({
   // The user guide, as each page's help (U4.04): js/help-data.js, beside the bundle; and the message
   // catalogues (U6.01): js/messages-<code>.js; and the pages with a file of their own: js/page-<id>.js.
-  plugins: [helpPlugin(outDir), messagesPlugin(outDir), pagesPlugin(outDir, [htmlSpacePlugin()]), htmlSpacePlugin()],
+  // index.html's own addresses name the build of each file it loads (#640).
+  plugins: [
+    helpPlugin(outDir),
+    messagesPlugin(outDir),
+    pagesPlugin(outDir, [htmlSpacePlugin()]),
+    htmlSpacePlugin(),
+    indexPlugin(outDir),
+  ],
   build: {
     outDir,
     emptyOutDir: false,

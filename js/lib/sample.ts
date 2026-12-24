@@ -9,6 +9,7 @@ import { t } from './i18n.ts';
 import type { PAGE_BUILDS } from './page-builds.ts';
 import { fileOnDemand } from './pages.ts';
 import type { Parts, SampleSite } from './sample-site.ts';
+import { local } from './store.ts';
 import { takeSaved } from './undo.ts';
 import { badge, button, card, errorState, linkButton } from './ui.ts';
 
@@ -56,7 +57,7 @@ async function open(ctx: Context): Promise<void> {
   }
   opening = false;
   // A view deleted as the page was left, its Undo still showing.
-  if (site) for (const r of takeSaved(localStorage, URL)) await api?.views.remove(r.site, r.id).catch(() => undefined);
+  if (site) for (const r of takeSaved(local, URL)) await api?.views.remove(r.site, r.id).catch(() => undefined);
   retryFailed();
   ctx.rerender();
 }

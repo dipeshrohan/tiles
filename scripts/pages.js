@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { build } from 'vite';
+import { fileOf as messagesOf, locales } from './messages.js';
 import { fileOf as recorded, PARTS } from './sample-site.js';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -20,6 +21,17 @@ export const PAGES = {
 };
 
 export const fileOf = (id) => `page-${id}.js`;
+
+// What is in a file, in 12 letters and digits: the same for the same content, whenever it is built.
+export const digest = (text) => createHash('sha256').update(text).digest('hex').slice(0, 12);
+
+// The other files the app adds beside the bundle, by the name js/lib/page-builds.ts gives each, from
+// where the build finds them: the glossary's is made by `npm run glossary`, not by the build.
+export const beside = (dir) => ({
+  'help-data': join(dir, 'help-data.js'),
+  'glossary-data': join(ROOT, 'js/glossary-data.js'),
+  ...Object.fromEntries(locales().map((code) => [`messages-${code}`, join(dir, messagesOf(code))])),
+});
 
 const read = (file) => readFileSync(join(ROOT, 'js/lib', file), 'utf8');
 
@@ -56,26 +68,27 @@ async function make(id, plugins) {
   const [chunk] = result[0].output;
   const unknown = usedBy(own).filter((n) => !kit().includes(n));
   if (unknown.length) throw new Error(`js/lib/${own[0]} uses ${unknown.join(', ')}: add to KIT in js/lib/pages.ts`);
-  const digest = createHash('sha256').update(chunk.code).digest('hex').slice(0, 12);
+  const made = digest(chunk.code);
   const code = `// Generated from js/lib/${own[0]} by scripts/pages.js. Do not edit; run \`npm run build\`.
-(window.tilesPages ||= {}).${id} = { build: '${digest}', make(kit) { ${chunk.code.trim()}
+(window.tilesPages ||= {}).${id} = { build: '${made}', make(kit) { ${chunk.code.trim()}
 return page; } };
 `;
-  return { digest, code, sources: own.map((f) => join(ROOT, 'js/lib', f)) };
+  return { digest: made, code, sources: own.map((f) => join(ROOT, 'js/lib', f)) };
 }
 
 // For vite.config.js: `plugins` are the ones the bundle's sources go through too.
 export function pagesPlugin(outDir, plugins) {
+  const dir = resolve(ROOT, outDir);
   const digests = {};
   return {
     name: 'tiles-pages',
     apply: 'build',
     async buildStart() {
       for (const id of Object.keys(PAGES)) {
-        const { digest, code, sources } = await make(id, plugins);
+        const { digest: made, code, sources } = await make(id, plugins);
         for (const f of sources) this.addWatchFile(f);
-        writeFileSync(join(resolve(ROOT, outDir), fileOf(id)), code);
-        digests[id] = digest;
+        writeFileSync(join(dir, fileOf(id)), code);
+        digests[id] = made;
       }
       for (const part of PARTS) {
         this.addWatchFile(recorded(part));
@@ -84,7 +97,13 @@ export function pagesPlugin(outDir, plugins) {
     },
     transform(code, id) {
       if (!/[\\/]page-builds\.ts$/.test(id)) return null;
-      return { code: `export const PAGE_BUILDS = ${JSON.stringify(digests)};`, map: null };
+      // The other plugins wrote theirs as the build started.
+      const files = Object.entries(beside(dir)).map(([name, file]) => [name, digest(readFileSync(file, 'utf8'))]);
+      return {
+        code: `export const PAGE_BUILDS = ${JSON.stringify(digests)};
+export const FILE_BUILDS = ${JSON.stringify(Object.fromEntries(files))};`,
+        map: null,
+      };
     },
   };
 }

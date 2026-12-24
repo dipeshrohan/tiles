@@ -1,5 +1,5 @@
 // Putting the scroll back while the site is awaited (#626, js/lib/url-state.ts), in a real browser:
-// url-state.ts is loaded on its own, with a clock the test moves. The app itself is in smoke.test.js.
+// url-state.ts is loaded on its own (with store.ts, which it uses), with a clock the test moves. The app itself is in smoke.test.js.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,10 +8,14 @@ import { stripTypeScriptTypes } from 'node:module';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 
-const source = stripTypeScriptTypes(readFileSync(new URL('../js/lib/url-state.ts', import.meta.url), 'utf8')).replace(
-  /^export /gm,
-  '',
-);
+// Both modules as one script: store.ts, which url-state.ts keeps positions with, first.
+const source = ['store', 'url-state']
+  .map((name) =>
+    stripTypeScriptTypes(readFileSync(new URL(`../js/lib/${name}.ts`, import.meta.url), 'utf8'))
+      .replace(/^import .*$/gm, '')
+      .replace(/^export /gm, ''),
+  )
+  .join('\n');
 
 let browser;
 let server;

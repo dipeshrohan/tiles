@@ -990,7 +990,7 @@ test('glossary terms explain themselves where they appear; the Glossary page lis
 async function holdGlossary(page) {
   let release;
   const held = new Promise((done) => (release = done));
-  await page.route('**/js/glossary-data.js', async (r) => {
+  await page.route('**/js/glossary-data.js*', async (r) => {
     await held;
     await r.continue();
   });
@@ -1057,7 +1057,7 @@ test("the glossary's definitions already here: a term Tabbed to is described onc
 test("the glossary's definitions after a failure: the page drawn again doesn't ask again (U4.05)", async () => {
   const { page } = await openPage();
   let asked = 0;
-  await page.route('**/js/glossary-data.js', (r) => {
+  await page.route('**/js/glossary-data.js*', (r) => {
     asked++;
     return r.abort();
   });
@@ -1078,7 +1078,7 @@ test("the glossary's definitions after a failure: the page drawn again doesn't a
 test("the glossary's definitions after a failure: back online, the page drawn again asks again (U4.05)", async () => {
   const { page } = await openPage();
   let asked = 0;
-  await page.route('**/js/glossary-data.js', (r) => {
+  await page.route('**/js/glossary-data.js*', (r) => {
     asked++;
     return r.abort();
   });
@@ -1098,7 +1098,7 @@ test("the glossary's definitions after a failure: back online, the page drawn ag
 test("the glossary's definitions: a failure says so; a new visit and Try again ask again; file:// works (U4.05)", async () => {
   const { page, errors } = await openPage();
   // The file missing: a term focused says so, aloud too, and the Glossary page says so.
-  await page.route('**/js/glossary-data.js', (r) => r.abort());
+  await page.route('**/js/glossary-data.js*', (r) => r.abort());
   await page.goto(`${httpBase}#/physics`);
   const median = page.locator('.term[data-term="median"]').first();
   await median.scrollIntoViewIfNeeded();
@@ -1110,7 +1110,7 @@ test("the glossary's definitions: a failure says so; a new visit and Try again a
   await page.evaluate(() => (location.hash = '#/glossary'));
   await page.waitForSelector('#view :text("The glossary couldn’t be loaded")');
   // Back: a new visit asks again.
-  await page.unroute('**/js/glossary-data.js');
+  await page.unroute('**/js/glossary-data.js*');
   await page.evaluate(() => (location.hash = '#/help'));
   await page.waitForSelector('#view h1');
   await page.evaluate(() => (location.hash = '#/glossary'));
@@ -1119,10 +1119,10 @@ test("the glossary's definitions: a failure says so; a new visit and Try again a
   assert.ok((await page.locator('.glossary dd').first().innerText()).length > 10);
   // In another browser, Try again asks again.
   const other = await openPage();
-  await other.page.route('**/js/glossary-data.js', (r) => r.abort());
+  await other.page.route('**/js/glossary-data.js*', (r) => r.abort());
   await other.page.goto(`${httpBase}#/glossary`);
   await other.page.waitForSelector('#view :text("The glossary couldn’t be loaded")');
-  await other.page.unroute('**/js/glossary-data.js');
+  await other.page.unroute('**/js/glossary-data.js*');
   await other.page.click('[data-glossary-retry]');
   await other.page.waitForSelector('.glossary dt');
   await other.page.close();
@@ -1358,7 +1358,7 @@ test('the command palette shows the guide and the glossary as they arrive, when 
   const release = {};
   for (const file of ['help-data.js', 'glossary-data.js']) {
     const held = new Promise((r) => (release[file] = r));
-    await page.route(`**/js/${file}`, async (route) => {
+    await page.route(`**/js/${file}*`, async (route) => {
       await held;
       await route.continue();
     });
@@ -3031,12 +3031,16 @@ test('errors say what happened and the way out: no access, a conflict, not found
   );
   // 404: a way back.
   fake.failNext('GET', new RegExp(`/warnings/${out}$`), 404, 'No such warning');
-  // The page then reads the warning again: before going offline below, that has to have come.
-  const readAgain = a.page.waitForResponse((r) => r.url().endsWith(`/warnings/${out}`) && r.ok());
+  // The list, asked for with it, comes after that answer: drawn before it, the page would have read the
+  // warning again.
+  const list = fake.holdNext('GET', /\/warnings$/);
   await a.page.click('[data-refresh-warnings]');
   await toast('Not found').waitFor();
   assert.equal(await toast('Not found').locator('[data-toast-action]').innerText(), 'Go back');
-  await readAgain;
+  // Gone, so let go; it is there again when opened from the list.
+  await a.page.waitForSelector('[data-act=acknowledge]', { state: 'detached' });
+  list.release();
+  await a.page.click(`[data-warning="${out}"]`);
   await a.page.waitForSelector('[data-act=acknowledge]');
 
   // Offline: a banner says so, and a change isn't sent but says why.

@@ -34,7 +34,7 @@ npm test         # checks the bundle is current, then runs the unit tests
 
 Requires Node 22.12+ for the server and tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for linting, formatting and the browser tests.
 
-The source lives in `js/`, in strict TypeScript. Browsers block module scripts on pages opened from disk, so the page loads a single generated file, `js/tiles.bundle.js`. After editing anything in `js/`, run `npm run build` to regenerate it; `npm test` fails if you forget.
+The source lives in `js/`, in strict TypeScript. Browsers block module scripts on pages opened from disk, so the page loads a single generated file, `js/tiles.bundle.js`. After editing anything in `js/` or `css/`, run `npm run build` to regenerate it and the builds named in `index.html`; `npm test` fails if you forget.
 
 ## What's inside
 
