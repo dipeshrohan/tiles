@@ -4,6 +4,13 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-24
+
+- **The next work, with past repairs merged.** Chosen: _fix the 4 known bugs_: #644 (Tiles never opens
+  when the browser blocks storage), #640 (an old version kept after an update), #645 and #647 (pages
+  that jump) (the lead's recommendation). Turned down for now: show repeat failures (T16.04); count
+  prevented breakdowns (T16.01); nothing new yet.
+
 ## 2026-12-23
 
 - **"Ask questions the way your supposed to. I cannot repeat the same 1000 times. Read all the
