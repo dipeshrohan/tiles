@@ -164,6 +164,8 @@ describe('dates', () => {
       ...{ at: '2026-05-08T06:00:00.000Z', n: 1, tag: 'DC1.2026-05', none: null },
       list: ['2026-06-02T00:00:00.000Z'],
     });
+    const said = 'Stuck at 0 l/min for 21.9 h from 2026-05-10T22:00:00+00:00';
+    assert.equal(moved(said, WEEK), 'Stuck at 0 l/min for 21.9 h from 2026-05-17T22:00:00+00:00');
   });
 });
 

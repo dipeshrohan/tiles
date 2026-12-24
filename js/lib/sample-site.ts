@@ -53,12 +53,16 @@ export function weeksFor(end: number, now: number, kept: number | null): number 
   return kept !== null && kept <= latest && latest - kept < STALE ? kept : latest;
 }
 
-const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;
+const TIME = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)/g;
 
-// Every time in an answer moved on by `ms`, and none past `latest`.
+// Every time in an answer moved on by `ms`, and none past `latest`; one inside a sentence (a data-quality
+// message) too, written as the API writes it there.
 export function moved<T>(value: T, ms: number, latest = Infinity): T {
   if (typeof value === 'string')
-    return (TIME.test(value) ? new Date(Math.min(Date.parse(value) + ms, latest)).toISOString() : value) as T;
+    return value.replace(TIME, (time) => {
+      const at = new Date(Math.min(Date.parse(time) + ms, latest)).toISOString();
+      return time === value ? at : `${at.slice(0, 19)}+00:00`;
+    }) as T;
   if (Array.isArray(value)) return value.map((v: unknown) => moved(v, ms, latest)) as T;
   if (value && typeof value === 'object')
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, moved(v as unknown, ms, latest)])) as T;

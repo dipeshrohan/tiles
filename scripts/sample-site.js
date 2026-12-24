@@ -25,7 +25,7 @@ export const END = Date.parse('2026-06-01T00:00:00+02:00'); // the demo's three 
 export const PARTS = ['plant', 'warnings'];
 
 export const fileOf = (part) => join(ROOT, `js/page-sample-${part}.js`);
-const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;
+const TIME = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)/g;
 
 async function get(path) {
   const token = process.env.TILES_TOKEN;
@@ -114,7 +114,14 @@ export async function record() {
   const plain = (v) => {
     if (typeof v === 'number') return Number(v.toPrecision(9));
     if (typeof v === 'string')
-      return names.get(v) ?? (TIME.test(v) ? new Date(Math.min(Date.parse(v) - ms, END)).toISOString() : v);
+      return (
+        names.get(v) ??
+        // A time inside a sentence too, as the API writes it there.
+        v.replace(TIME, (time) => {
+          const at = new Date(Math.min(Date.parse(time) - ms, END)).toISOString();
+          return time === v ? at : `${at.slice(0, 19)}+00:00`;
+        })
+      );
     if (Array.isArray(v)) return v.map(plain);
     if (v && typeof v === 'object')
       return Object.fromEntries(Object.entries(v).map(([k, x]) => [names.get(k) ?? k, plain(x)]));
