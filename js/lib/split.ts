@@ -67,17 +67,30 @@ export function focusRow(key: string, instead?: string): void {
 }
 
 // The record a page has open, kept to know its row once it is closed.
-let open: { page: string; key: string; waited: boolean } | null = null;
+let open: { page: string; key: string; waited: boolean; seen: boolean } | null = null;
 onNavigate((hash) => {
   if (open && routeOf(hash) !== open.page) open = null;
 });
+
+// A record opened, by a row or by its address: its row is seen in the list's frame, however far down.
+function reveal(key: string): void {
+  const row = document.querySelector(`.split-list [data-key="${CSS.escape(key)}"]`);
+  const frame = row?.closest('.table-frame');
+  if (!row || !frame || !shown(row)) return;
+  const [r, f] = [row.getBoundingClientRect(), frame.getBoundingClientRect()];
+  const head = frame.querySelector('thead')?.getBoundingClientRect().height ?? 0;
+  if (r.top < f.top + head || r.bottom > f.bottom) frame.scrollTop += r.top - f.top - (f.height - r.height) / 2;
+}
 
 // Called as a page binds, with the key of the record open (null: none) and whether its list is there:
 // a record closed for the list, by whatever way back, leaves the focus on its row, once the list has
 // come (unless the reader has moved on meanwhile).
 export function followRecord(page: string, key: string | number | null, listed: boolean): void {
-  if (key !== null) open = { page, key: `row-${key}`, waited: false };
-  else if (open?.page === page) {
+  if (key !== null) {
+    const seen = open?.page === page && open.key === `row-${key}` && open.seen;
+    open = { page, key: `row-${key}`, waited: false, seen: seen || listed };
+    if (listed && !seen) reveal(open.key);
+  } else if (open?.page === page) {
     if (!listed) return void (open.waited = true);
     if (!open.waited || document.activeElement?.matches('body, h1, .split *')) focusRow(open.key);
     open = null;

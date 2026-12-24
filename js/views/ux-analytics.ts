@@ -68,6 +68,9 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
     drawnFor.set(setting, who);
     setting.innerHTML = skeleton.text(1, t('ux.loading'));
   }
+  // The switch is kept as the page is drawn again; its words follow the language (#653).
+  const words = setting.querySelector('[data-ux-words]');
+  if (words) words.textContent = t('ux.toggle');
   const showCounts = async () => {
     if (!siteAdmin || !site) return;
     if (!counts.childElementCount) counts.innerHTML = skeleton.table(3, 4, t('ux.loadingCounts')); // else kept while asked again
@@ -134,7 +137,7 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
     setting.innerHTML =
       on === null
         ? loadFailed(t('ux.settingName'), 3, true)
-        : `<label class="row gap-2"><input type="checkbox" name="ux-enabled" data-ux-enabled ${on ? 'checked' : ''} /> ${esc(t('ux.toggle'))}</label>`;
+        : `<label class="row gap-2"><input type="checkbox" name="ux-enabled" data-ux-enabled ${on ? 'checked' : ''} /> <span data-ux-words>${esc(t('ux.toggle'))}</span></label>`;
   else if (on !== null && !box.disabled && turns.get(setting) === turn) box.checked = on;
   return showCounts();
 }

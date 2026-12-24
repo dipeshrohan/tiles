@@ -1433,8 +1433,6 @@ function switchLanguage(choice: string, previous: string): void {
   const code = choice === 'auto' ? browserLanguage() : choice;
   void useLanguage(code).then((now) => {
     if (now === null) return; // another was chosen since
-    // Parts a page fills once and keeps as it is drawn again (data-morph) are filled afresh, in it.
-    document.querySelectorAll('#view div[data-morph="if-changed"]').forEach((el) => el.replaceWith(el.cloneNode()));
     if (now === code) {
       keepChoice(choice);
     } else {
@@ -2339,7 +2337,10 @@ function navigate(): void {
     // record takes the list's place, so the heading takes it).
     const row = fromList ? root.querySelector(`.split-list [data-key="${CSS.escape(fromList)}"]`) : null;
     const stay = row && shown(row) ? rowTarget(row) : null;
-    if (stay) return stay.focus({ preventScroll: true });
+    if (stay) {
+      stay.focus({ preventScroll: true });
+      return row?.scrollIntoView({ block: 'nearest' }); // the list is drawn anew beside the record (#653)
+    }
     // A record closed for its list has put the focus on its row already.
     if (!newPage && document.activeElement?.closest('.split.roomy .split-list [data-key]')) return;
     const heading = root.querySelector<HTMLElement>('h1[tabindex]');

@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { holdAnswer, settled } from './held.js';
 import { seedPlant, seedRecords } from './print-seed.js';
 
 let browser;
@@ -107,8 +108,9 @@ for (const [id, { rows, name }] of Object.entries(LISTS))
       await settles(null, keys[0]);
       await page.goForward();
       await page.waitForSelector(`${rows}.sel[data-key="${keys[0]}"]`);
-      // A long title leaves the breadcrumbs no room at 960 px; the menu's link is the list too.
-      await page.click(width < 1280 ? `#nav a[href="#/${id}"]` : `#crumbs a:has-text("${name}")`);
+      // The breadcrumbs' names above give way to a long title (Documents) or a narrow bar: the menu's
+      // link is the list too.
+      await page.click(width < 1280 || id === 'documents' ? `#nav a[href="#/${id}"]` : `#crumbs a:has-text("${name}")`);
       await settles(null, keys[0]);
       assert.deepEqual(errors, []);
     });
@@ -207,11 +209,14 @@ test('Home names whose cards they are in German, by the role', async (t) => {
   assert.match(await page.locator('#view').innerText(), /Karten für die Rolle Engineer\. Mit „Anpassen“/);
 });
 
-test('an account in another language than the browser: Settings’ parts filled before it was known are in it too', async (t) => {
+const SITE = '11111111-1111-1111-1111-111111111111';
+const AS = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
+
+// Settings in English, whose account's language (German) comes when `toGerman` is called.
+async function settingsInEnglish(t, seed = async () => {}) {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const url = await own.listen();
   t.after(() => own.close());
-  const site = '11111111-1111-1111-1111-111111111111';
   const kept = {
     theme: 'system',
     density: 'comfortable',
@@ -221,28 +226,184 @@ test('an account in another language than the browser: Settings’ parts filled 
     time_zone: 'site',
     shortcuts: true,
   };
-  const put = await fetch(`${url}/sites/${site}/me/preferences`, {
+  const put = await fetch(`${url}/sites/${SITE}/me/preferences`, {
     method: 'PUT',
-    headers: { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' },
+    headers: AS,
     body: JSON.stringify(kept),
   });
   assert.equal(put.status, 200);
+  await seed(url);
   const context = await browser.newContext({ locale: 'en-GB', reducedMotion: 'reduce' });
   t.after(() => context.close());
   const page = await context.newPage();
-  // The account's language comes once the page's parts are there.
   let answer;
   const filled = new Promise((resolve) => (answer = resolve));
+  t.after(() => answer());
   await page.route('**/me/preferences', async (r) => {
     await filled;
-    await r.continue();
+    await r.continue().catch(() => undefined); // the page may be closed by now
   });
   await page.goto(`${httpBase}?api=${encodeURIComponent(url)}#/settings`);
-  await page.waitForSelector('#feedback:has-text("No feedback yet")');
   await page.waitForSelector('[data-ux-setting]:has-text("Record UX analytics")');
-  answer();
-  await page.waitForSelector('html[lang=de]');
+  const toGerman = async () => {
+    answer();
+    await page.waitForSelector('html[lang=de]');
+  };
+  return { page, own, toGerman };
+}
+
+test('an account in another language than the browser: Settings’ parts filled before it was known are in it too', async (t) => {
+  const { page, toGerman } = await settingsInEnglish(t);
+  await page.waitForSelector('#feedback:has-text("No feedback yet")');
+  await toGerman();
   await page.waitForSelector('#feedback:has-text("Noch kein Feedback")', { timeout: 5000 });
   await page.waitForSelector('[data-ux-setting]:has-text("UX-Analyse an den Standorten")', { timeout: 5000 });
   assert.equal(await page.locator('#feedback:has-text("No feedback yet")').count(), 0);
+});
+
+test('a language that changes while Settings is used keeps what was typed, a new token, a change on its way and Undo', async (t) => {
+  const { page, own, toGerman } = await settingsInEnglish(t, async (url) => {
+    for (const message of ['The first', 'The second']) {
+      const sent = await fetch(`${url}/sites/${SITE}/feedback`, {
+        method: 'POST',
+        headers: AS,
+        body: JSON.stringify({
+          mood: 'happy',
+          text: message,
+          page: 'warnings',
+          version: '1.1.0',
+          browser: 'a test',
+          named: false,
+          screenshot: null,
+        }),
+      });
+      assert.ok(sent.ok, await sent.text());
+    }
+  });
+  // A token shown once, then a name typed for another, and a provider half filled in.
+  await page.fill('#scim-token-form [name=name]', 'Entra');
+  await page.click('#scim-token-form button[type=submit]');
+  const token = await page.locator('[data-scim-token] pre').innerText();
+  await page.fill('#scim-token-form [name=name]', 'Another');
+  await page.fill('#org-provider-form [name=issuer]', 'https://id.example.com');
+  // The switch is on its way, held at the API; one piece of feedback is deleted, its Undo open.
+  const saving = own.holdNext('PUT', /ux-analytics/);
+  await page.locator('[data-ux-enabled]').click();
+  await saving.arrived;
+  await page.waitForSelector('[data-feedback] >> nth=1');
+  await page.locator('[data-feedback-delete]').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-feedback]').length === 1);
+  await page.locator('#org-provider-form [name=clientId]').focus();
+  await page.keyboard.type('tiles-');
+  await toGerman();
+  await page.waitForSelector('#org-sign-in h2:has-text("Anmeldung der Organisation")');
+  await page.waitForSelector('#org-provider-form:has-text("Speichern")');
+  await page.keyboard.type('web'); // the focus and the caret are where they were
+  const value = (name) => page.locator(name).inputValue();
+  assert.equal(await value('#org-provider-form [name=clientId]'), 'tiles-web');
+  assert.equal(await value('#org-provider-form [name=issuer]'), 'https://id.example.com');
+  assert.equal(await value('#scim-token-form [name=name]'), 'Another');
+  assert.equal(await page.locator('[data-scim-token] pre').innerText(), token);
+  // The switch waits for its answer, then says it.
+  assert.equal(await page.locator('[data-ux-enabled]').isDisabled(), true);
+  saving.release();
+  await page.waitForSelector('[data-ux-enabled]:not(:disabled)');
+  assert.equal(await page.locator('[data-ux-enabled]').isChecked(), true);
+  // The feedback deleted stays away, and comes back with Undo.
+  assert.equal(await page.locator('[data-feedback]').count(), 1);
+  await page.locator('#toast button:has-text("Undo"), #toast button:has-text("Rückgängig")').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-feedback]').length === 2);
+});
+
+// Long lists: 45 records on each page.
+for (const [id, { rows }] of Object.entries(LISTS))
+  test(`a long list of ${id}: the row opened is seen in it, by a click, j and k or its address; its order stays`, async (t) => {
+    const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+    const url = await own.listen();
+    t.after(() => own.close());
+    const post = async (path, body, type = 'application/json') => {
+      const sent = await fetch(`${url}/sites/${SITE}${path}`, {
+        method: 'POST',
+        headers: { ...AS, 'content-type': type },
+        body,
+      });
+      assert.ok(sent.ok, `${path}: ${sent.status}`);
+    };
+    if (id === 'insights') seedPlant(own, { detectors: 1, events: 1 });
+    const { signals } = await (await fetch(`${url}/sites/${SITE}/signals`, { headers: AS })).json();
+    const end = new Date().toISOString();
+    const start = new Date(Date.now() - 3_600_000).toISOString();
+    for (let n = 1; n <= 45; n++) {
+      const title = `Record ${(n * 7) % 45}`;
+      if (id === 'reviews')
+        own.requestReviewAs(
+          'maria@example.com',
+          [{ kind: 'addNode', node: { id: `line-${n}`, type: 'Line', label: `Line ${n}`, props: {} } }],
+          title,
+        );
+      else if (id === 'insights')
+        await post(
+          '/insights',
+          JSON.stringify({ title, source: { kind: 'series', signals: [signals[0].id], start, end } }),
+        );
+      else await post(`/documents?title=${encodeURIComponent(title)}&filename=a.txt`, title, 'text/plain');
+    }
+    const { page } = await open(t, id, { url, viewport: { width: 1280, height: 800 } });
+    await page.waitForFunction((r) => document.querySelectorAll(r).length >= 45, rows);
+    // Sorted the other way round than it comes: the list beside a record keeps that order.
+    const sort = page.locator(`${rows.split(' ')[0]} thead button`).first();
+    const order = () => page.locator(rows).evaluateAll((els) => els.map((e) => e.dataset.key));
+    const before = await order();
+    await sort.click();
+    if (`${await order()}` === `${before}`) await sort.click();
+    const sorted = await order();
+    assert.notDeepEqual(sorted, before);
+    const seen = (key) =>
+      page.waitForFunction(
+        ([r, k]) => {
+          const row = document.querySelector(`${r.split(' ')[0]} .sel`);
+          if (row?.dataset.key !== k) return false;
+          const [b, f] = [row.getBoundingClientRect(), row.closest('.table-frame').getBoundingClientRect()];
+          return b.top >= f.top && b.bottom <= f.bottom + 1 && b.top < innerHeight && b.bottom > 0;
+        },
+        [rows, key],
+        { timeout: 5000 },
+      );
+    await page.locator(`${rows} .row-open`).nth(28).click();
+    await seen(sorted[28]);
+    assert.deepEqual(await order(), sorted);
+    await page.keyboard.press('j');
+    await seen(sorted[29]);
+    await page.keyboard.press('k');
+    await seen(sorted[28]);
+    const address = await page.evaluate(() => location.hash);
+    const other = await open(t, address.slice(2), { url, viewport: { width: 1280, height: 1000 } });
+    await other.page.waitForSelector(`${rows}.sel`);
+    await other.page.waitForFunction(
+      (r) => {
+        const row = document.querySelector(`${r.split(' ')[0]} .sel`);
+        const [b, f] = [row.getBoundingClientRect(), row.closest('.table-frame').getBoundingClientRect()];
+        return b.top >= f.top && b.bottom <= f.bottom + 1;
+      },
+      rows,
+      { timeout: 5000 },
+    );
+  });
+
+test('a record closed before its list has come: the focus stays with a reader who has moved on', async (t) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  const list = await holdAnswer(t, page, '/reviews');
+  await page.goto(`${httpBase}?api=${encodeURIComponent(api)}#/reviews/1`);
+  await list.taken();
+  await page.waitForSelector('[data-review-detail] .review-diff');
+  await page.click('.split-back');
+  await page.waitForFunction(() => location.hash === '#/reviews');
+  await page.waitForSelector('.split:not(.has-record)');
+  await page.focus('#nav a[href="#/insights"]');
+  list.deliver();
+  await page.waitForSelector(LISTS.reviews.rows);
+  await settled(page);
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#/insights');
 });

@@ -1,3 +1,4 @@
+import { chartData } from '../js/lib/chart-data.ts';
 import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
@@ -124,10 +125,25 @@ test('a chart keeps room above its peak and below its lowest level, whose label 
       .flatMap((m) => [...m[1].matchAll(/[ML ]?[\d.]+[ ,]([\d.]+)/g)])
       .map((m) => Number(m[1]));
     assert.ok(ys.length >= 3, name);
+    // What is read out points at the line drawn.
+    const data = chartData(/data-chart="([^"]+)"/.exec(svg)[1]);
+    assert.deepEqual(
+      data.series[0].ys.map((v) => v.toFixed(1)),
+      ys.slice(0, 3).map((v) => v.toFixed(1)),
+      name,
+    );
     // 24 is the plot's top edge, 30 the times' room at the bottom.
     assert.ok(Math.min(...ys) >= 24 + 12, `${name}: the peak at ${Math.min(...ys)}`);
     assert.ok(Math.max(...ys) <= height - 30 - 12 + 0.1, `${name}: the lowest at ${Math.max(...ys)} of ${height}`);
   }
+  // The levels lie on the readings' scale: 3 and 40 say where 5 and 2 are.
+  const [y3, y40] = chartData(/data-chart="([^"]+)"/.exec(time)[1]).series[0].ys;
+  const at = (v) => y3 + ((v - 3) / 37) * (y40 - y3);
+  const levels = [...time.matchAll(/<line class="level"[^>]* y1="([\d.]+)" y2="([\d.]+)"/g)];
+  assert.deepEqual(
+    levels.map((m) => [m[1], m[2]]),
+    [5, 2].map((v) => [at(v).toFixed(1), at(v).toFixed(1)]),
+  );
   const base = Number(/<text[^>]* y="([\d.]+)"[^>]*>baseline</.exec(time)[1]);
   const times = Number(/<text[^>]* y="([\d.]+)"[^>]*>10:0\d:00</.exec(time)[1]);
   assert.ok(times - base >= 12, `baseline at ${base}, the times at ${times}`);
