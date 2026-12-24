@@ -2383,7 +2383,8 @@ th:has(> .sr-only) {
   margin-bottom: calc(-1 * var(--space-1));
 }
 @media (max-width: 959px) {
-  .split.has-record > .split-list {
+  .split.has-record > .split-list,
+  .split:not(.has-record) > .split-record {
     display: none;
   }
 }
