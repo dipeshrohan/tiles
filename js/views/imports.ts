@@ -50,13 +50,20 @@ interface Running {
   jobs: boolean;
   total: number;
   cancelled: boolean;
+  site: { id: string; name: string };
+}
+
+// How the last import went: past jobs are on their site's page of them.
+interface Result {
+  text: string;
+  jobs: boolean;
+  site: Running['site'];
 }
 
 // The file being imported stays in memory while you move around the app, not in saved state.
 let loaded: Loaded | null = null;
 let running: Running | null = null;
-let lastResult: string | null = null;
-let lastJobs = false; // it brought in past jobs, which their page shows
+let lastResult: Result | null = null;
 
 type JobTools = typeof import('../lib/jobs-page.ts');
 const askJobTools = fileOnDemand<JobTools>('jobs');
@@ -65,6 +72,7 @@ let tools: JobTools | null = null; // here whenever a file is read as jobs
 // the tools take time).
 let picks = 0;
 let kinds = 0;
+let waiting = false; // for the tools, since past jobs were chosen: nothing may be imported as readings meanwhile
 
 // Whether a file has a column of order numbers, as a maintenance system's export does: worth loading
 // what tells for sure.
@@ -289,18 +297,26 @@ function importCard(ctx: Context): string {
              ${mappingForm(l)}
              <div data-import-check aria-live="polite">${summaryBox(l)}</div>
              <div class="row gap-2">
-               <button class="btn primary" type="button" data-import-run ${busy || blocked(l) ? 'disabled' : ''}>${esc(t('imports.map.import'))}</button>
+               <button class="btn primary" type="button" data-import-run ${busy || waiting || blocked(l) ? 'disabled' : ''}>${esc(t('imports.map.import'))}</button>
                ${busy ? `<button class="btn" type="button" data-import-cancel>${esc(t('imports.stop'))}</button>` : ''}
              </div>`
           : ''
       }
-      <div data-import-progress aria-live="polite">${running ? progress(running) : lastResult ? `<p>${esc(lastResult)}${lastJobs ? ` <a href="#/maintenance">${esc(t('maintenance.title'))}</a>` : ''}</p>` : ''}</div>
+      <div data-import-progress aria-live="polite">${running ? progress(ctx, running) : lastResult ? resultLine(ctx, lastResult) : ''}</div>
     </div>`;
 }
 
-function progress(r: Running): string {
+// What an import says of another site than the one open names it.
+const elsewhere = (ctx: Context, site: Running['site']): boolean => ctx.ontology.site?.id !== site.id;
+const ofSite = (ctx: Context, site: Running['site'], text: string): string =>
+  elsewhere(ctx, site) ? t('imports.ofSite', { site: site.name, text }) : text;
+
+const resultLine = (ctx: Context, r: Result): string =>
+  `<p>${esc(ofSite(ctx, r.site, r.text))}${r.jobs && !elsewhere(ctx, r.site) ? ` <a href="#/maintenance">${esc(t('maintenance.title'))}</a>` : ''}</p>`;
+
+function progress(ctx: Context, r: Running): string {
   const pct = r.total ? Math.round((100 * r.sent) / r.total) : 0;
-  return `<p>${esc(t('imports.progress', { kind: r.jobs ? 'maintenance' : 'readings', sent: fmt(r.sent, 0), total: fmt(r.total, 0), pct, stored: fmt(r.stored, 0) }))}</p>
+  return `<p>${esc(ofSite(ctx, r.site, t('imports.progress', { kind: r.jobs ? 'maintenance' : 'readings', sent: fmt(r.sent, 0), total: fmt(r.total, 0), pct, stored: fmt(r.stored, 0) })))}</p>
     <progress max="${r.total}" value="${r.sent}" class="w-full"></progress>`;
 }
 
@@ -344,7 +360,7 @@ async function runImport(ctx: Context): Promise<void> {
   const l = loaded;
   const site = ctx.ontology.site;
   const api = ctx.api;
-  if (!l || !site || !api || running) return;
+  if (!l || !site || !api || running || waiting) return;
   const jobs = l.jobs;
   const planned = jobs ? null : summarize(l.rows, l.mapping);
   const total = jobs && tools ? tools.summarizeJobs(l.rows, jobs).jobs : (planned?.readings ?? 0);
@@ -354,7 +370,7 @@ async function runImport(ctx: Context): Promise<void> {
   } catch {
     return; // the client already showed why
   }
-  running = { importId: run.id, sent: 0, stored: 0, updated: 0, jobs: Boolean(jobs), total, cancelled: false };
+  running = { importId: run.id, sent: 0, stored: 0, updated: 0, jobs: Boolean(jobs), total, cancelled: false, site };
   lastResult = null;
   ctx.rerender();
   const state = running;
@@ -383,7 +399,7 @@ async function runImport(ctx: Context): Promise<void> {
       break;
     }
     const box = document.querySelector('[data-import-progress]');
-    if (box) box.innerHTML = progress(state);
+    if (box) box.innerHTML = progress(ctx, state);
   }
   // The units go after the readings, which is when Tiles has the signals. Without them the import still stands.
   // Nothing starts after Stop, so they go only once every reading was accepted (#616).
@@ -412,7 +428,6 @@ async function runImport(ctx: Context): Promise<void> {
     unfinished = e instanceof Error ? e.message : String(e);
   }
   running = null;
-  lastJobs = !!jobs;
   const kind = jobs ? 'maintenance' : 'readings';
   const what = jobs
     ? t('maintenance.result', {
@@ -422,7 +437,7 @@ async function runImport(ctx: Context): Promise<void> {
       })
     : t('imports.result.what', { stored: state.stored, sent: fmt(state.sent, 0) });
   const open = unfinished ? ` ${t('imports.result.unfinished', { why: unfinished })}` : '';
-  lastResult = failure
+  let text = failure
     ? `${t('imports.result.failed', { kind, sent: state.sent, why: failure })} ${what}${open}`
     : stopped
       ? `${t('imports.result.stopped')} ${what}${open}`
@@ -430,9 +445,11 @@ async function runImport(ctx: Context): Promise<void> {
         ? `${t('imports.result.notFinished', { kind })} ${what}${open}`
         : `${t('imports.result.done')} ${what}`;
   if (unitsSent ? unitsSent < units.length : stopped && units.length && !noUnits)
-    lastResult += ` ${t('imports.result.someUnits', { sent: unitsSent, count: fmt(units.length, 0) })}`;
-  if (noUnits)
-    lastResult += ` ${t(unitsSent ? 'imports.result.restUnits' : 'imports.result.noUnits', { why: noUnits })}`;
+    text += ` ${t('imports.result.someUnits', { sent: unitsSent, count: fmt(units.length, 0) })}`;
+  if (noUnits) text += ` ${t(unitsSent ? 'imports.result.restUnits' : 'imports.result.noUnits', { why: noUnits })}`;
+  lastResult = { text, jobs: Boolean(jobs), site };
+  // Past jobs were read for that site.
+  if (jobs && loaded === l && elsewhere(ctx, site)) loaded = null;
   ctx.toast(
     failure || unfinished
       ? t('imports.toast.error')
@@ -457,11 +474,12 @@ const view: View = {
     return `${head}
       <div class="stack gap-4">${importCard(ctx)}${historyCard()}</div>`;
   },
-  // Past jobs were read on the site's clock, and their result links to its history: neither is the next one's.
+  // Past jobs were read on the site's clock: the file isn't the next one's (once its import is through).
   leaveSite() {
     picks++;
-    if (loaded?.jobs) loaded = null;
-    if (lastJobs) lastResult = null;
+    if (running || !(loaded?.jobs || waiting)) return;
+    loaded = null;
+    waiting = false;
   },
   bind(root, ctx) {
     void fillHistory(root, ctx);
@@ -486,6 +504,7 @@ const view: View = {
             if (jobs && tools?.looksLikeJobs(result.header)) result.jobs = jobs;
           }
           loaded = result;
+          waiting = false;
           lastResult = null;
           ctx.rerender();
         });
@@ -514,10 +533,14 @@ const view: View = {
           const latest = (): boolean => mine === kinds && loaded === l;
           if (new FormData(form).get('kind') !== 'maintenance') {
             l.jobs = null;
+            waiting = false;
             return ctx.rerender();
           }
+          waiting = true;
+          need<HTMLButtonElement>(root, '[data-import-run]').disabled = true;
           return void asJobs(ctx, l, latest).then((jobs) => {
             if (!latest()) return;
+            waiting = false;
             l.jobs = jobs;
             ctx.rerender();
             // Not to be had: the choice goes back.
@@ -526,7 +549,7 @@ const view: View = {
           });
         }
         if (l.jobs && tools) {
-          l.jobs = tools.readJobForm(form, l.header, l.rows, name);
+          l.jobs = tools.readJobForm(form, l.header, l.rows, l.jobs, name);
           if (tools.inPreview(name)) return ctx.rerender();
         } else l.mapping = readMapping(form, l.header, l.mapping);
         // A new shape or time column changes the form itself; anything else only the check.
@@ -539,7 +562,7 @@ const view: View = {
         need(root, '[data-import-check]').innerHTML = summaryBox(l);
         markFields(form, l);
         const run = root.querySelector<HTMLButtonElement>('[data-import-run]');
-        if (run) run.disabled = running !== null || blocked(l);
+        if (run) run.disabled = running !== null || waiting || blocked(l);
       },
       { signal: bound() },
     );

@@ -416,7 +416,7 @@ Your maintenance system can export its work orders as a CSV file. Tiles keeps th
 2. Check which column holds what. Every job needs an **Order number**, a **Type**, a **Machine** and when it was **Reported**. The component, the code, when it was started and finished, the labour hours, the parts and their cost, and the description are kept when the file has them. A cell that is empty in the file stays empty in Tiles.
 3. Check the **Currency** of the parts costs. It is read from the column's name where that says it (`parts_cost_eur`); otherwise type its three letters.
 4. Set the **Time format** as for readings, and the **Time zone** for times that don't include one. It starts as the site's zone, not your browser's (your browser's only if the site has none).
-5. Check **Decimals in the file**. Tiles reads thousands with or without marks (`1,250.50`, `1.250,50`, `1 250`) once the file shows which mark is the decimal one. When it doesn't, because `1,250` could be 1250 or 1.25, you must choose before you can import. The first rows show hours and costs as Tiles reads them.
+5. Check **Decimals in the hours** and **Decimals in the costs**. Tiles reads thousands with or without marks (`1,250.50`, `1.250,50`, `1 250`) once the column shows which mark is the decimal one. Where `1,250` could be 1250 or 1.25, or the column has decimals written both ways, you must choose before you can import. The first rows show hours and costs as Tiles reads them.
 6. Read the summary: how many jobs, over what time, any rows skipped (with example lines), and the columns left out.
 7. Click **Import**. Afterwards Tiles says how many jobs were new, changed and unchanged; the audit log keeps the same counts.
 

@@ -5,6 +5,7 @@
 import type { MaintenanceJobIn } from './api.ts';
 import type { FieldError } from './forms.ts';
 import { t, type MessageKey } from './i18n.ts';
+import { upTo } from './format.ts';
 import { guessTimeFormat, isoTime, isTimeZone, parseNumber, parseTime, type TimeFormat } from './importer.ts';
 
 export type JobField = keyof MaintenanceJobIn;
@@ -56,12 +57,22 @@ export const JOB_FIELDS = Object.keys(FIELDS) as JobField[];
 const TIMES: readonly JobField[] = ['reported_at', 'started_at', 'finished_at'];
 
 export type DecimalMark = '.' | ',';
+// The fields that are numbers. How each writes decimals is its own: hours say nothing of the costs.
+export const NUMBERS = ['labour_hours', 'parts_cost'] as const;
+export type NumberField = (typeof NUMBERS)[number];
+
+// How a column writes decimals: '' until a person says, with what they are asked about.
+export interface Decimals {
+  mark: DecimalMark | '';
+  unclear?: string; // a cell that could be thousands or decimals: 1,250 is 1250 or 1.25
+  both?: [string, string]; // or one written with a point and one with a comma
+}
 
 export interface JobMapping {
   columns: Partial<Record<JobField, number>>; // a field left out isn't in the file: what Tiles has of it stays
   timeFormat: TimeFormat;
   timeZone: string; // for times without an offset
-  decimal: DecimalMark | ''; // '' until the file or a person says: 1,250 is 1250 or 1.25
+  decimals: Partial<Record<NumberField, Decimals>>;
   currency: string; // of the parts costs, ISO 4217; '' until someone says
 }
 
@@ -88,7 +99,7 @@ const plain = (name: string): string =>
 // Columns that are never offered, shown or sent: those that name a person ("Completed by", "Erledigt
 // von"; not "Datum von", from when), and the sample plants' old answer key.
 const HIDDEN =
-  /technician|mechanic\b|engineer\b|operator|worker|employee|assign|person|supervisor|responsible|requester|requestor|\buser\b|techniker|mechaniker|mitarbeiter|bearbeiter|monteur|handwerker|verantwortlich|zuständig|( |^|ed|done)by( (name|id|no|nr|user))?$|(?<!datum|zeit|zeitraum|termin|gültig) von( (name|id|nr))?$|^episode$/;
+  /technician|mechanics?\b|engineers?\b|operator|worker|employee|assign|person|supervisor|responsible|requester|requestor|\buser\b|techniker|mechaniker|mitarbeiter|bearbeiter|monteur|handwerker|verantwortlich|zuständig|( |^|ed|done)by( (name|id|no|nr|user))?$|(?<!datum|zeit|zeitraum|termin|gültig|start|beginn|anfang|ende) von( (name|id|nr))?$| durch( (name|id|nr))?$|^episode$/;
 const HOURS = /\b(hours|hrs)$|stunden$/; // "Technician hours" is a number, not a name
 export function isHidden(column: string): boolean {
   const name = plain(column)
@@ -126,29 +137,37 @@ export function readNumber(cell: string, decimal: DecimalMark | ''): number | nu
   return parseNumber(GROUPED[decimal].test(s) ? s.replace(GROUPS[decimal], '') : s, decimal === ',');
 }
 
-// How a file writes decimals, by its hours and costs: a number that reads one way only settles it.
-// '' when none does and one could be either (1,250), or when they disagree: a person says then.
-export function decimalMark(rows: string[][], columns: JobMapping['columns']): DecimalMark | '' {
-  const only = new Set<DecimalMark>();
-  let either = false;
-  for (const row of rows)
-    for (const i of [columns.labour_hours, columns.parts_cost]) {
-      const cell = i === undefined ? '' : (row[i] ?? '');
+// How a column writes decimals, by its cells that read one way only. Someone must say when there are none
+// and a cell could be either (1,250), when they disagree, and when the mark they settle would read a cell
+// as three decimals, which may be thousands written with a stray 12,5 beside them.
+export function decimalsOf(rows: string[][], column: number | undefined): Decimals {
+  const sure: Partial<Record<DecimalMark, string>> = {};
+  const unclear: Partial<Record<DecimalMark, string>> = {}; // by the mark in it
+  if (column !== undefined)
+    for (const row of rows) {
+      const cell = (row[column] ?? '').trim();
       const [point, comma] = [readNumber(cell, '.'), readNumber(cell, ',')];
       if (point === comma) continue; // the same either way, or not a number at all
-      if (comma === null) only.add('.');
-      else if (point === null) only.add(',');
-      else either = true;
+      if (comma === null) sure['.'] ??= cell;
+      else if (point === null) sure[','] ??= cell;
+      else unclear[cell.includes('.') ? '.' : ','] ??= cell;
     }
-  const [mark, another] = only;
-  return another ? '' : (mark ?? (either ? '' : '.'));
+  if (sure['.'] !== undefined && sure[','] !== undefined) return { mark: '', both: [sure['.'], sure[',']] };
+  const mark = sure['.'] !== undefined ? '.' : sure[','] !== undefined ? ',' : null;
+  const ask = mark ? unclear[mark] : (unclear['.'] ?? unclear[',']);
+  return ask === undefined ? { mark: mark ?? '.' } : { mark: '', unclear: ask };
 }
 
-// The currency the costs' column names, and how the numbers are written: again when their column changes.
-export const readsNumbers = (header: string[], rows: string[][], columns: JobMapping['columns']) => ({
-  currency: columns.parts_cost === undefined ? '' : costColumn(header[columns.parts_cost] ?? '').currency,
-  decimal: decimalMark(rows, columns),
-});
+// A cell as the number it is with this mark, said so that it can't be taken for the other: 1250, 1.25.
+export function asNumber(cell: string, mark: DecimalMark): string {
+  const n = readNumber(cell, mark) ?? NaN;
+  return Number.isInteger(n) ? String(n) : upTo(n, 6);
+}
+export const decimalField = (f: NumberField): string => `decimal_${f}`; // its name in the form
+
+// The currency the costs' column names, or ''.
+export const currencyOf = (header: string[], column: number | undefined): string =>
+  column === undefined ? '' : costColumn(header[column] ?? '').currency;
 
 // The column for each field, by its name; and the times' format, by the reported ones.
 export function suggestJobs(header: string[], rows: string[][], timeZone: string): JobMapping {
@@ -165,7 +184,8 @@ export function suggestJobs(header: string[], rows: string[][], timeZone: string
     columns,
     timeFormat: guessTimeFormat(TIMES.flatMap(cells)) ?? 'iso',
     timeZone,
-    ...readsNumbers(header, rows, columns),
+    decimals: Object.fromEntries(NUMBERS.map((f) => [f, decimalsOf(rows, columns[f])])),
+    currency: currencyOf(header, columns.parts_cost),
   };
 }
 
@@ -191,12 +211,42 @@ export function jobProblems(m: JobMapping): FieldError[] {
     problems.push({ name: 'timeZone', message: t('importer.problem.timeZone', { zone: m.timeZone }) });
   if (m.columns.parts_cost !== undefined && !isCurrency(m.currency))
     problems.push({ name: 'currency', message: t('maintenance.problem.currency') });
-  if (!m.decimal && (m.columns.labour_hours !== undefined || m.columns.parts_cost !== undefined))
-    problems.push({ name: 'decimal', message: t('maintenance.problem.decimal') });
+  for (const f of NUMBERS) {
+    const d = m.decimals[f];
+    if (m.columns[f] === undefined || d?.mark) continue;
+    const [point = '', comma = ''] = d?.both ?? [];
+    const cell = d?.unclear ?? '';
+    problems.push({
+      name: decimalField(f),
+      message: d?.both
+        ? t('maintenance.problem.bothDecimals', { point, comma })
+        : t('maintenance.problem.decimal', { cell, point: asNumber(cell, '.'), comma: asNumber(cell, ',') }),
+    });
+  }
   return problems;
 }
 
 const emptyStats = (): JobStats => ({ rows: 0, jobs: 0, first: null, last: null, skipped: {}, examples: [] });
+
+// A cell's time, ISO 8601 in UTC, or null when it isn't one the API takes. Kept for the file while its
+// format and zone stay: reading times in a zone takes nearly all of a pass over a large file, and the
+// page makes one at every choice.
+const timesRead = new WeakMap<string[][], { as: string; times: Map<string, string | null> }>();
+function timesOf(rows: string[][], { timeFormat, timeZone }: JobMapping): (cell: string) => string | null {
+  const as = `${timeFormat} ${timeZone}`;
+  let kept = timesRead.get(rows);
+  if (kept?.as !== as) timesRead.set(rows, (kept = { as, times: new Map() }));
+  const { times } = kept;
+  return (cell) => {
+    let time = times.get(cell);
+    if (time === undefined) {
+      const at = parseTime(cell, timeFormat, timeZone);
+      time = at === null || at < YEARS[0] || at >= YEARS[1] ? null : isoTime(at);
+      times.set(cell, time);
+    }
+    return time;
+  };
+}
 
 // The rows (without the header) as jobs, in file order. A row that can't be read whole is skipped and
 // counted in `stats`; of an order number the file has twice, the first stays.
@@ -206,6 +256,7 @@ export function* maintenanceJobs(
   stats: JobStats = emptyStats(),
 ): Generator<MaintenanceJobIn, JobStats> {
   const seen = new Set<string>();
+  const timeOf = timesOf(rows, m);
   const skip = (line: number, reason: MessageKey, detail: string): void => {
     const why = t(reason);
     stats.skipped[why] = (stats.skipped[why] ?? 0) + 1;
@@ -231,14 +282,14 @@ export function* maintenanceJobs(
       }
       const quoted = t('importer.quoted', { text: cell.slice(0, 40) });
       if (TIMES.includes(f)) {
-        const at = parseTime(cell, m.timeFormat, m.timeZone);
-        if (at === null || at < YEARS[0] || at >= YEARS[1]) {
+        const at = timeOf(cell);
+        if (at === null) {
           skip(line, 'importer.skip.unreadableTime', quoted);
           continue rows;
         }
-        job[f] = isoTime(at);
+        job[f] = at;
       } else if (max === undefined) {
-        const n = readNumber(cell, m.decimal);
+        const n = readNumber(cell, m.decimals[f as NumberField]?.mark ?? '');
         if (n === null || n < 0 || n > 1e12) {
           skip(line, 'importer.skip.notNumber', quoted);
           continue rows;

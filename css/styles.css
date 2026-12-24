@@ -4842,7 +4842,7 @@ td.sg-scheme {
   }
   .many tr {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
     border-bottom: 1px solid;
   }
   .many td {
@@ -4861,6 +4861,7 @@ td.sg-scheme {
     display: contents;
   }
   .table-frame td a {
+    display: inline;
     line-height: var(--leading);
   }
   th svg {

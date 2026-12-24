@@ -500,7 +500,34 @@ test("switching site lets go of the maintenance history's choices and of a file 
   await switchTo('Plant 2');
   await page.waitForSelector('[data-import-file]:not([disabled])');
   assert.equal(await page.locator('#import-mapping').count(), 0);
+  await page.waitForSelector('[data-import-progress]:has-text("Plant 1: Done. 1 new job")'); // whose it was
   assert.equal(await page.locator('[data-import-progress] a').count(), 0);
+  // Switched while it runs: it can be stopped, and what it says is the other site's.
+  let send;
+  let sending;
+  const [sent, batch] = [new Promise((r) => (send = r)), new Promise((r) => (sending = r))];
+  await page.route('**/maintenance-jobs', async (r) => {
+    if (r.request().method() === 'POST') {
+      sending();
+      await sent;
+    }
+    await r.fallback();
+  });
+  await page.setInputFiles('[data-import-file]', file);
+  await page.waitForSelector('[name=work_order]');
+  await page.click('[data-import-run]');
+  await batch;
+  await switchTo('Plant 1');
+  await page.waitForSelector('[data-import-progress]:has-text("Plant 2: Sent 0 of 1 jobs")');
+  assert.equal(await page.locator('[data-import-cancel]').count(), 1);
+  send();
+  await page.waitForSelector('[data-import-progress]:has-text("Plant 2: Done. 1 new job")');
+  assert.equal(await page.locator('[data-import-progress] a').count(), 0);
+  assert.equal(await page.locator('#import-mapping').count(), 0);
+  // Back there, its jobs are a click away.
+  await switchTo('Plant 2');
+  await page.waitForSelector('[data-import-progress] a[href="#/maintenance"]');
+  assert.doesNotMatch(await page.locator('[data-import-progress]').innerText(), /Plant/);
 });
 
 test('a link followed after switching site opens its record there, also where one was open before (#610)', async (t) => {

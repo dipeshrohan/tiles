@@ -4935,19 +4935,21 @@ test("past jobs' times are on the site's clock, readings' on the browser's, and 
   await page.locator('[name=currency]').dispatchEvent('change');
   // 1,250 is 1250 or 1.25, and 350 doesn't say: someone must.
   assert.equal(await page.isDisabled('[data-import-run]'), true);
-  await page.waitForSelector('#import-mapping .field-error:has-text("1,250 could be")');
-  await page.selectOption('[name=decimal]', ',');
+  await page.waitForSelector('#import-mapping .field-error:has-text("could be 1250 or 1.25")');
+  await page.selectOption('[name=decimal_parts_cost]', ',');
   await page.waitForSelector('#import-card td:text-is("1.25")');
-  await page.selectOption('[name=decimal]', '.');
+  await page.selectOption('[name=decimal_parts_cost]', '.');
   await page.waitForSelector('#import-card td:text-is("1,250")');
   assert.equal(await page.inputValue('[name=currency]'), 'EUR'); // what was typed stays
   // Another column for the costs is read afresh; so is this one again.
   await page.selectOption('[name=parts_cost]', '');
   await page.waitForSelector('#import-mapping:not(:has(.field-error))');
+  await page.selectOption('[name=parts_cost]', '0');
+  await page.waitForFunction(() => document.querySelector('[name=decimal_parts_cost]')?.value === '.'); // no such number in it
   await page.selectOption('[name=parts_cost]', '4');
-  await page.waitForSelector('#import-mapping .field-error:has-text("1,250 could be")');
+  await page.waitForSelector('#import-mapping .field-error:has-text("could be 1250 or 1.25")');
   assert.equal(await page.inputValue('[name=currency]'), '');
-  await page.selectOption('[name=decimal]', '.');
+  await page.selectOption('[name=decimal_parts_cost]', '.');
   await page.fill('[name=currency]', 'EUR');
   await page.locator('[name=currency]').dispatchEvent('change');
   await page.click('[data-import-run]');
@@ -4981,13 +4983,25 @@ test('a file picked while an earlier one waits for its form is the one that stay
 });
 
 test('the kind chosen last is what the file is read as, whatever arrives after it', async (t) => {
-  const { page, errors, pick, holdForm } = await jobsImport(t);
+  const { fake, page, errors, pick, holdForm } = await jobsImport(t);
   await pick('oven.csv', READINGS);
   await page.waitForSelector('[name=shape]');
   const form = await holdForm();
   await page.check('[name=kind][value=maintenance]');
   await form.wanted;
+  // Not to be imported as readings meanwhile, whatever else is changed.
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.check('[name=keepText]');
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.evaluate(() => {
+    const run = document.querySelector('[data-import-run]');
+    run.disabled = false;
+    run.click();
+  });
+  await page.waitForTimeout(100);
+  assert.equal(fake.requests.filter((r) => r.startsWith('POST ') && r.includes('/imports')).length, 0);
   await page.check('[name=kind][value=readings]');
+  assert.equal(await page.isDisabled('[data-import-run]'), false);
   form.release();
   await page.waitForTimeout(400);
   assert.equal(await page.isChecked('[name=kind][value=readings]'), true);
