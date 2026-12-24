@@ -194,7 +194,7 @@ test('German pages say their statistical terms in German', async (t) => {
     shown.filter((w) => english.test(w) && w !== 'Median'),
     [],
   );
-  for (const word of ['Trefferquote', 'Genauigkeit', 'Vorwarnzeit', 'Detektor', 'Persistenz', 'Residuum'])
+  for (const word of ['Trefferquote', 'Präzision', 'Vorwarnzeit', 'Detektor', 'Persistenz', 'Residuum'])
     assert.ok(shown.includes(word), `${word} in ${shown.join(', ')}`);
 });
 
