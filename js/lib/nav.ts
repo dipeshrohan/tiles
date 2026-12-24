@@ -118,6 +118,7 @@ export interface NavDraw {
   prefs: NavPrefs;
   badges: Record<string, NavBadge>;
   views?: NavView[]; // saved views (U5.06): yours and those shared on the site
+  waiting?: Partial<Record<'pinned' | 'views' | 'recent', number>>; // rows on their way: their places kept (#647)
   local?: boolean; // no Tiles API: the pages that need it are marked
 }
 
@@ -135,37 +136,56 @@ function viewRow(v: NavView, o: NavDraw): string {
   return `<div class="nav-row" data-key="nav-view-${esc(v.id)}"><a class="nav-link" href="${esc(v.href)}" data-nav-view="${esc(v.id)}"${tip}><span class="ico">${icon('bookmark')}</span><span class="nav-label">${esc(v.name)}</span><span class="sr-only">${esc(whose)}</span></a></div>`;
 }
 
+// The places of rows on their way (as many as last time), so the pages under them don't move (#647).
+const WAITING_ROW =
+  '<div class="loading-shapes" aria-hidden="true"><span class="nav-link"><span class="skeleton"></span>&nbsp;</span></div>'; // i18n-ok
+const waitingRows = (n = 0): string => WAITING_ROW.repeat(n);
+
 // A section of the menu: its heading folds it (a named group), or just names it.
 function section(id: string, title: string, rows: string, foldable: boolean, folded: boolean, apart = false): string {
   // An unnamed group after others stands apart (Settings, below the named groups).
-  if (!title) return `<div class="nav-section${apart ? ' apart' : ''}">${rows}</div>`;
+  const key = `data-key="nav-section-${esc(id)}"`;
+  if (!title) return `<div class="nav-section${apart ? ' apart' : ''}" ${key}>${rows}</div>`;
   const list = `nav-list-${esc(id)}`;
   const head = foldable
     ? `<button class="nav-group" type="button" data-nav-fold="${esc(id)}" aria-expanded="${!folded}" aria-controls="${list}"><span class="nav-label">${esc(title)}</span>${icon('chevron-down', { size: 14 })}</button>`
     : `<div class="nav-group"><span class="nav-label">${esc(title)}</span></div>`;
-  return `<div class="nav-section${folded ? ' folded' : ''}">${head}<div class="nav-list" id="${list}"${folded ? ' hidden' : ''}>${rows}</div></div>`;
+  return `<div class="nav-section${folded ? ' folded' : ''}" ${key}>${head}<div class="nav-list" id="${list}"${folded ? ' hidden' : ''}>${rows}</div></div>`;
 }
+
+// The recent pages the menu lists: not the page shown, nor one that is pinned.
+export const recentShown = (prefs: Pick<NavPrefs, 'pinned' | 'recent'>, active: string, under?: string): string[] =>
+  prefs.recent.filter((id) => id !== active && id !== under && !prefs.pinned.includes(id));
 
 export function navHtml(o: NavDraw): string {
   const all = o.groups.flatMap((g) => g.pages);
   const page = (id: string) => all.find((p) => p.id === id);
   const pinned = o.prefs.pinned.flatMap((id) => page(id) ?? []);
-  const recent = o.prefs.recent
-    .filter((id) => id !== o.active && id !== o.under && !o.prefs.pinned.includes(id))
-    .flatMap((id) => page(id) ?? []);
+  const recent = recentShown(o.prefs, o.active, o.under).flatMap((id) => page(id) ?? []);
   const folded = (id: string) => o.prefs.folded.includes(id);
   const rail = `<button class="nav-rail-toggle" type="button" data-nav-rail aria-pressed="${o.prefs.rail}" aria-label="${esc(t(o.prefs.rail ? 'nav.showNames' : 'nav.showIcons'))}" data-tooltip="${esc(t(o.prefs.rail ? 'nav.names' : 'nav.iconsOnly'))}">${icon(o.prefs.rail ? 'panel-left-open' : 'panel-left-close', { size: 16 })}</button>`;
+  // A person's own sections: none when there is nothing in it, nor on its way.
+  const own = (id: 'pinned' | 'views' | 'recent', title: string, rows: string[]): string => {
+    const html = rows.join('') || waitingRows(o.waiting?.[id]);
+    return html && section(id, title, html, true, folded(id));
+  };
   return [
     rail,
-    pinned.length
-      ? section('pinned', t('nav.pinned'), pinned.map((p) => row(p, o, 'pinned')).join(''), true, folded('pinned'))
-      : '',
-    o.views?.length
-      ? section('views', t('nav.savedViews'), o.views.map((v) => viewRow(v, o)).join(''), true, folded('views'))
-      : '',
-    recent.length
-      ? section('recent', t('common.recent'), recent.map((p) => row(p, o, 'recent')).join(''), true, folded('recent'))
-      : '',
+    own(
+      'pinned',
+      t('nav.pinned'),
+      pinned.map((p) => row(p, o, 'pinned')),
+    ),
+    own(
+      'views',
+      t('nav.savedViews'),
+      (o.views ?? []).map((v) => viewRow(v, o)),
+    ),
+    own(
+      'recent',
+      t('common.recent'),
+      recent.map((p) => row(p, o, 'recent')),
+    ),
     ...o.groups.map((g, i) =>
       section(g.id, g.title, g.pages.map((p) => row(p, o, 'menu')).join(''), Boolean(g.title), folded(g.id), i > 0),
     ),

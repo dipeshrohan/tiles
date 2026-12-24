@@ -2,7 +2,7 @@
 // the tokens in :root, so pages share one scale; and every colour has a dark value.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const css = readFileSync(resolve(import.meta.dirname, '../css/styles.css'), 'utf8');
@@ -73,4 +73,22 @@ test('every colour has a light and a dark value, and a fallback for older browse
   assert.equal(/@media \(prefers-color-scheme: dark\)/.test(outside), false);
   // The fallback keeps dark mode, for the system setting and for the theme toggle.
   assert.match(fallback, /@media screen and \(prefers-color-scheme: dark\)[\s\S]*:root\[data-theme='dark'\]/);
+});
+
+// Only the steps in use are written out: a page that takes another adds it.
+test('the spacing utilities pages use are in the stylesheet', () => {
+  const root = resolve(import.meta.dirname, '..');
+  const files = [
+    'js/app.ts',
+    ...['js/lib', 'js/views'].flatMap((d) => readdirSync(resolve(root, d)).map((f) => `${d}/${f}`)),
+  ];
+  const used = new Set();
+  for (const f of files.filter((f) => f.endsWith('.ts')))
+    for (const [name] of readFileSync(resolve(root, f), 'utf8').matchAll(/(?<![-\w])(gap|m[tb])-\d+(_5)?(?![-\w])/g))
+      used.add(name);
+  assert.ok(used.size > 10);
+  assert.deepEqual(
+    [...used].filter((name) => !css.includes(`\n.${name} {`)),
+    [],
+  );
 });

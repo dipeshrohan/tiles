@@ -97,7 +97,7 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
   const shown = life?.key === keyOf(ctx, place) ? life.data : null;
   const head = `<div class="card-head"><h2>${esc(t('plant.life.title'))}</h2></div>`;
   const attrs = { attrs: { 'data-life': '' } };
-  if (shown === 'failed') return card(`${head}${loadFailed(t('plant.life.title'), 3)}`, attrs);
+  if (shown === 'failed') return card(`${head}${loadFailed(t('plant.life.title'), 3, true)}`, attrs);
   if (!shown) return card(`${head}${skeleton.table(2, 4, t('plant.life.loading'))}`, attrs);
   if (!shown.components.length) return card(`${head}<p class="small soft">${esc(t('plant.life.none'))}</p>`, attrs);
   const canEdit = ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';

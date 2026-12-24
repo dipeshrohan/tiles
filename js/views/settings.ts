@@ -165,7 +165,7 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
     );
   } catch {
     if (drawn.aborted) return;
-    box.innerHTML = loadFailed(t('settings.audit.failed'));
+    box.innerHTML = loadFailed(t('settings.audit.failed'), 3, true);
   }
 }
 
@@ -244,7 +244,7 @@ async function fillCopilotUsage(root: HTMLElement, ctx: Context): Promise<void> 
   try {
     box.innerHTML = usageHtml(await ctx.api.copilot.usage(site.id, 30));
   } catch {
-    box.innerHTML = loadFailed(t('settings.usage.title'));
+    box.innerHTML = loadFailed(t('settings.usage.title'), 3, true);
   }
 }
 

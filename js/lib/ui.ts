@@ -395,11 +395,16 @@ function failedAt(reason: string | null): Date {
   return lastFailure.at;
 }
 
+// "The report could not be loaded": `one` for one thing (the report, not the signals), as German has
+// another verb for it.
+export const couldNotLoad = (what: string, one = false): string =>
+  t(one ? 'ui.oneCouldNotBeLoaded' : 'ui.couldNotBeLoaded', { what });
+
 // A part of a page whose data didn't come: why, and Try again (which loads the site afresh).
-export function loadFailed(what: string, level: 2 | 3 | 4 = 3): string {
+export function loadFailed(what: string, level: 2 | 3 | 4 = 3, one = false): string {
   return errorState({
-    title: t('ui.couldNotBeLoaded', { what }),
-    body: t('ui.loadFailedBody'),
+    title: couldNotLoad(what, one),
+    body: t(one ? 'ui.oneLoadFailedBody' : 'ui.loadFailedBody'),
     retry: 'reconnect',
     compact: true,
     level,

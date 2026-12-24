@@ -30,6 +30,9 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **Warning performance no longer jumps when its report can't be loaded** (#645).
+- **The menu and the filter bar keep still as they fill** (#647): the menu keeps places for your pins, saved views and recent pages, as many as last time in this browser, so the pages under them don't move down; on a small phone in German, **Warnings** no longer moves when a saved view matches.
+- **A link with `?lang=de` is in German on every visit** (#647): with the Tiles API, every other visit went back to your account's language just after loading, and the link's language could be saved to your account. Now it does neither; **Your preferences** says that the link chose the language and offers **Keep this language**; choosing one there takes the link's out of the address.
 - **One reload shows an update, also behind a cache** (#640): when a proxy or CDN in front of Tiles had browsers keep its scripts and styles, the whole app could stay on the old version until the cache let go. The addresses of these files now name their build, and Tiles' web server tells caches to check for a new version each time, without sending unchanged files again. The [install guide](docs/install.md#caches-in-front-of-the-app) says what a cache in front of Tiles must respect.
 - **Tiles opens when the browser blocks website storage** (#644): with the Tiles API, it stayed on "Loading" and didn't say why. Every page now opens and works, also when the storage is full; what Tiles would keep in the browser is kept until the page is closed or reloaded. Signing in needs that storage: without it, Tiles says so and what to allow. When the browser won't delete the sign-in at sign-out, Tiles says to close the tab.
 - **A machine's page fits a phone** (#605): on **Plant**, a machine's page scrolled sideways on a phone when its setpoint limits were shown. No table with a header for screen readers only widens its page any more.
@@ -91,6 +94,8 @@ What comes after 1.0.0.
 - **Ontology builder:** a new node starts as a Machine, and choosing **Link from** sets the type and relationship that fit under that node (review H-22).
 - **Ontology builder:** a type or relationship you confirm in the new node form stays as chosen when you then choose **Link from**, also when you confirm the one already selected with the keyboard. Dragging one node onto another suggests only a relationship the data model allows for their types, and asks you to choose one when it has none (a line and a PLC), as the new node form does when linked from a node (#432).
 - **Correlation finder:** the outcome field reads "A batch failed when this is: (true if empty)" (review H-23).
+- A saved view with a long name no longer moves the filter bar as it loads or makes a phone's page scroll sideways: its button cuts the name with "…" and shows it whole in its tooltip and list.
+- What could not be loaded is said in the right number, in English and in German ("Der Bericht konnte nicht geladen werden").
 
 ### Security
 

@@ -28,10 +28,11 @@ export interface CardDef {
   title: string;
   summary: string; // in the list of cards to add
   needs: readonly Need[];
+  one: boolean; // its title names one thing, for "… could not be loaded"
 }
 
 // A card's words are read when shown (the language can change after load).
-const card = (id: CardId, title: MessageKey, summary: MessageKey, needs: readonly Need[]): CardDef => ({
+const card = (id: CardId, title: MessageKey, summary: MessageKey, needs: readonly Need[], one = false): CardDef => ({
   id,
   get title() {
     return t(title);
@@ -40,18 +41,19 @@ const card = (id: CardId, title: MessageKey, summary: MessageKey, needs: readonl
     return t(summary);
   },
   needs,
+  one,
 });
 
 export const CARDS: readonly CardDef[] = [
   card('my-warnings', 'homeCards.myWarnings.title', 'homeCards.myWarnings.summary', ['my-warnings']),
   card('untaken', 'homeCards.untaken.title', 'homeCards.untaken.summary', ['open-warnings']),
   card('machines-out', 'homeCards.machinesOut.title', 'homeCards.machinesOut.summary', ['open-warnings', 'links']),
-  card('shift', 'homeCards.shift.title', 'homeCards.shift.summary', ['recent-warnings']),
+  card('shift', 'homeCards.shift.title', 'homeCards.shift.summary', ['recent-warnings'], true),
   card('reviews', 'homeCards.reviews.title', 'homeCards.reviews.summary', ['reviews']),
   card('insights', 'homeCards.insights.title', 'homeCards.insights.summary', ['insights']),
-  card('freshness', 'homeCards.freshness.title', 'homeCards.freshness.summary', ['signals']),
+  card('freshness', 'homeCards.freshness.title', 'homeCards.freshness.summary', ['signals'], true),
   card('agents', 'homeCards.agents.title', 'homeCards.agents.summary', ['agents']),
-  card('quality', 'homeCards.quality.title', 'homeCards.quality.summary', ['quality']),
+  card('quality', 'homeCards.quality.title', 'homeCards.quality.summary', ['quality'], true),
 ];
 
 export const cardOf = (id: string): CardDef | undefined => CARDS.find((c) => c.id === id);

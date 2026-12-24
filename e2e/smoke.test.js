@@ -147,6 +147,299 @@ test('German: chosen with ?lang= or in your preferences, kept, from disk too; nu
   await page.close();
 });
 
+// The languages the page was said to be in, in order, since it began to load.
+const watchLanguages = (page) =>
+  page.addInitScript(() => {
+    window.languagesShown = [];
+    new MutationObserver(() => {
+      const now = document.documentElement?.lang;
+      if (now && now !== window.languagesShown.at(-1)) window.languagesShown.push(now);
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['lang'] });
+  });
+
+// The page opened once the account's preferences are read and could have been put into effect.
+async function visitWithAccount(page, url) {
+  await page.goto('about:blank');
+  const read = page.waitForResponse((r) => r.request().method() === 'GET' && r.url().endsWith('/me/preferences'));
+  await page.goto(url);
+  await (await read).finished();
+  await page.waitForSelector('#preferences');
+  await page.waitForTimeout(500); // longer than a change waits to be sent
+}
+
+for (const account of ['auto', 'en'])
+  test(`?lang=de: every visit is German and the account keeps its language ("${account}"), until one is chosen on the page (#647)`, async (t) => {
+    const fake = createFakeApi();
+    const apiUrl = await fake.listen();
+    t.after(() => fake.close());
+    fake.userPreferences.set('demo@example.com', {
+      preferences: { theme: 'light', language: account },
+      updated_at: new Date().toISOString(),
+    });
+    const context = await browser.newContext({ locale: 'en-GB' });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    const sent = [];
+    page.on('request', (r) => {
+      if (r.method() === 'PUT' && r.url().endsWith('/me/preferences')) sent.push(r.postDataJSON());
+    });
+    await watchLanguages(page);
+    const plain = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
+    const title = () => page.locator('#view h1').innerText();
+    const kept = () => fake.userPreferences.get('demo@example.com')?.preferences;
+    for (const visit of [1, 2, 3, 4]) {
+      await visitWithAccount(page, `${plain}&lang=de#/preferences`);
+      assert.equal(await title(), 'Ihre Einstellungen', `visit ${visit}`);
+      assert.equal(await page.inputValue('#preferences [name=language]'), 'de');
+      const shown = await page.evaluate(() => window.languagesShown);
+      assert.equal(shown.indexOf('en', shown.indexOf('de')), -1, `visit ${visit} changed language: ${shown}`);
+      if (visit !== 3) continue;
+      // Another preference changed on such a visit: the account's language goes with it.
+      await page.selectOption('#preferences [name=theme]', 'dark');
+      await waitFor(() => sent.length === 1, 10_000);
+      assert.equal(sent[0].theme, 'dark');
+      assert.equal(sent[0].language, account);
+      assert.equal(await title(), 'Ihre Einstellungen');
+    }
+    assert.equal(sent.length, 1);
+    // Without it, the account's own (the browser's, English, for "auto").
+    await visitWithAccount(page, `${plain}#/preferences`);
+    assert.equal(await title(), 'Your preferences');
+    assert.equal(await page.inputValue('#preferences [name=language]'), account);
+    assert.deepEqual(await page.evaluate(() => window.languagesShown), ['en']);
+    // Chosen on the page, though it is the account's already: at once, and out of the address.
+    await visitWithAccount(page, `${plain}&lang=de#/preferences`);
+    await page.evaluate(() => (location.hash = '#/quality'));
+    await page.waitForSelector('#nav [aria-current=page][href="#/quality"]');
+    await page.evaluate(() => (location.hash = '#/preferences'));
+    await page.waitForSelector('#preferences');
+    await page.selectOption('#preferences [name=language]', account);
+    await page.waitForFunction(() => document.querySelector('#view h1')?.textContent === 'Your preferences');
+    await waitFor(() => sent.length === 2, 10_000);
+    assert.equal(sent[1].language, account);
+    const asks = () => page.evaluate(() => new URLSearchParams(location.search).get('lang'));
+    assert.equal(await asks(), null);
+    assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get('api')), apiUrl);
+    await page.goBack();
+    await page.waitForSelector('#nav [aria-current=page][href="#/quality"]');
+    assert.equal(await asks(), null); // nor in the visit's earlier entries
+    await page.goForward();
+    await page.waitForSelector('#preferences');
+    await page.reload();
+    await page.waitForSelector('#preferences');
+    assert.equal(await title(), 'Your preferences');
+    // The link's own language, already in the list: kept in one step.
+    await page.goto('about:blank');
+    assert.equal(await page.goto(`${plain}#/preferences`).then(() => page.locator('[data-link-language]').count()), 0);
+    await visitWithAccount(page, `${plain}&lang=de#/preferences`);
+    assert.match(await page.locator('[data-link-language]').innerText(), /Der geöffnete Link hat die Sprache gewählt/);
+    await page.click('[data-keep-language]');
+    await waitFor(() => kept()?.language === 'de', 10_000);
+    assert.equal(await asks(), null);
+    assert.equal(await page.locator('[data-link-language]').count(), 0);
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('name')), 'language');
+    await visitWithAccount(page, `${plain}#/preferences`);
+    assert.equal(await title(), 'Ihre Einstellungen');
+    await page.selectOption('#preferences [name=language]', account);
+    await waitFor(() => kept()?.language === account, 10_000);
+    // Another than the account's: kept with it.
+    await visitWithAccount(page, `${plain}&lang=en#/preferences`);
+    await page.selectOption('#preferences [name=language]', 'de');
+    await page.waitForFunction(() => document.querySelector('#view h1')?.textContent === 'Ihre Einstellungen');
+    await waitFor(() => kept()?.language === 'de', 10_000);
+    assert.equal(await asks(), null);
+    await visitWithAccount(page, `${plain}#/preferences`);
+    assert.equal(await title(), 'Ihre Einstellungen');
+    assert.deepEqual(errors, []);
+  });
+
+test('?lang= stays through signing in and out, and the pseudo-locale for its visit, whatever the account has (#647)', async (t) => {
+  const fake = createFakeApi({ oidc: true, requireSignIn: true });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const context = await browser.newContext({ locale: 'en-GB' });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await watchLanguages(page);
+  const plain = `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
+  await page.goto(`${plain}&lang=de#/settings`);
+  for (const [click, then] of [
+    ['[data-sign-in]', '[data-sign-out]'],
+    ['[data-sign-out]', '[data-sign-in]'],
+    ['[data-sign-in]', '[data-sign-out]'],
+  ]) {
+    await page.waitForSelector(`#account ${click}`);
+    await page.click(`#account ${click}`);
+    await page.waitForSelector(`#account ${then}`);
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator('#view h1').innerText(), 'Einstellungen');
+    const shown = await page.evaluate(() => window.languagesShown);
+    assert.equal(shown.indexOf('en', shown.indexOf('de')), -1, `after ${click}: ${shown}`);
+    assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get('lang')), 'de');
+  }
+  assert.equal([...fake.userPreferences.values()][0]?.preferences.language, 'auto'); // the browser's went there
+  // Given up on the provider's page, it isn't a later visit's in that tab.
+  await page.click('#account [data-sign-out]');
+  await page.waitForSelector('#account [data-sign-in]');
+  await page.route(/\/idp\/auth\?/, (r) => r.fulfill({ contentType: 'text/html', body: 'Sign in' }));
+  await page.click('#account [data-sign-in]');
+  await page.waitForURL(/\/idp\/auth/);
+  await page.unroute(/\/idp\/auth\?/);
+  await page.goto(`${plain}#/settings`);
+  await page.waitForSelector('#account [data-sign-in]');
+  assert.equal(await page.locator('#view h1').innerText(), 'Settings');
+  await page.click('#account [data-sign-in]');
+  await page.waitForSelector('#account [data-sign-out]');
+  // The pseudo-locale, on an account with a language of its own.
+  for (const kept of fake.userPreferences.values()) kept.preferences.language = 'en';
+  await visitWithAccount(page, `${plain}&lang=en-XA#/preferences`);
+  assert.match(await page.locator('#view h1').innerText(), /^\[Ýöûŕ/);
+  assert.equal(await page.locator('[data-link-language]').count(), 1);
+  assert.equal(await page.locator('[data-keep-language]').count(), 0); // not a language to keep
+  await visitWithAccount(page, `${plain}#/preferences`);
+  assert.equal(await page.locator('#view h1').innerText(), 'Your preferences');
+});
+
+test("the menu's rows on their way keep their places, naming nothing, and none is left over (#647)", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  for (const name of ['Line 2', 'Unlinked tags'])
+    fake.savedViews.push({
+      id: `view-${name}`,
+      owner: 'demo@example.com',
+      page: 'signals',
+      name,
+      query: {},
+      table: null,
+      shared: false,
+      updated_at: new Date().toISOString(),
+    });
+  const { page } = await openPage();
+  t.after(() => page.close());
+  const url = `${httpBase}?api=${encodeURIComponent(apiUrl)}#/help`;
+  const places = (id) => page.locator(`[data-key=nav-section-${id}] .loading-shapes`).count();
+  await page.goto(url);
+  await page.waitForSelector('#nav-list-views [data-nav-view]');
+  assert.equal(await page.locator('#nav .loading-shapes').count(), 0);
+  await page.click('[data-nav-pin=warnings]', { force: true });
+  await page.waitForSelector('#nav-list-pinned [href="#/warnings"]');
+  // The next visit, the person not known yet: as many rows as there were, and no page or view named.
+  fake.slowNext('GET', /^\/sites$/, 1500);
+  await page.reload();
+  await page.waitForSelector('[data-key=nav-section-views] .loading-shapes');
+  assert.equal(await places('views'), 2);
+  assert.equal(await places('pinned'), 1);
+  assert.equal(await page.locator('#nav-list-views a, #nav-list-pinned a').count(), 0);
+  await page.waitForSelector('#nav-list-views [data-nav-view]');
+  assert.equal(await page.locator('#nav .loading-shapes').count(), 0);
+  // A sixth page opened: it takes the oldest's place, so as many places as the rows that come.
+  for (const id of ['plant', 'quality', 'physics', 'signals', 'preferences']) {
+    await page.evaluate((to) => (location.hash = `#/${to}`), id);
+    await page.waitForSelector(`#nav [aria-current=page][href="#/${id}"]`);
+  }
+  await page.goto('about:blank');
+  fake.slowNext('GET', /^\/sites$/, 1500);
+  await page.goto(url.replace('#/help', '#/documents'));
+  await page.waitForSelector('[data-key=nav-section-recent] .loading-shapes');
+  const kept = await places('recent');
+  await page.waitForSelector('#nav-list-views [data-nav-view]');
+  assert.equal(await page.locator('#nav-list-recent .nav-row').count(), kept);
+  assert.equal(kept, 4);
+  // After a reset of this browser's workspace too, the views' places are kept for the next load.
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.click('[data-reset]');
+  await confirmIn(page, 'reset');
+  await page.waitForSelector('#toast:has-text("Demo data reset")');
+  await page.waitForSelector('#nav-list-views [data-nav-view]');
+  await page.waitForTimeout(300);
+  fake.slowNext('GET', /^\/sites$/, 1500);
+  await page.reload();
+  await page.waitForSelector('[data-key=nav-section-views] .loading-shapes');
+  assert.equal(await places('views'), 2);
+  await page.waitForSelector('#nav-list-views [data-nav-view]');
+  await page.click('[data-nav-pin=warnings]', { force: true });
+  // The views can't be read: their places go too.
+  fake.failNext('GET', /\/views$/, 500);
+  await page.reload();
+  await page.waitForSelector('#nav-list-pinned [href="#/warnings"]');
+  await page.waitForFunction(() => !document.querySelector('#nav .loading-shapes'));
+  assert.equal(await page.locator('[data-key=nav-section-views]').count(), 0);
+  // Nor when the API can't be reached at all.
+  await page.route(`${apiUrl}/**`, (r) => r.abort());
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#nav a') && !document.querySelector('#nav .loading-shapes'));
+});
+
+test('the places of saved views are counted per site and per person (#647)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const [site] = await (await fetch(`${apiUrl}/sites`)).json();
+  const other = { ...site, id: '99999999-9999-4999-8999-999999999999', slug: 'other', name: 'Other' };
+  const { page } = await openPage();
+  t.after(() => page.close());
+  const json = (r, body) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: body });
+  let who = 'ana@example.com';
+  const names = { 'ana@example.com': { [site.id]: 3, [other.id]: 1 }, 'ben@example.com': { [site.id]: 1 } };
+  // The other site is the same one, but for its saved views; those come late.
+  await page.route(`${apiUrl}/**`, async (r) => {
+    if (r.request().method() !== 'GET') return r.continue();
+    const { pathname } = new URL(r.request().url());
+    const [, , id, what, more] = pathname.split('/');
+    if (pathname === '/sites') return json(r, [site, other]);
+    if (what === 'me' && !more) return json(r, { ...(await (await r.fetch()).json()), user_id: who });
+    if (what !== 'views') return r.continue({ url: r.request().url().replace(other.id, site.id) });
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return json(
+      r,
+      Array.from({ length: names[who][id] }, (_, n) => ({
+        id: `view-${n}`,
+        name: `View ${n}`,
+        page: 'signals',
+        query: {},
+        table: null,
+        shared: false,
+        mine: true,
+        owner: who,
+        updated_at: new Date().toISOString(),
+      })),
+    );
+  });
+  // A visit to a site: its places once the person is known, then its views.
+  const visit = async (id, places) => {
+    await page.goto(httpBase);
+    await page.evaluate((d) => localStorage.setItem('tiles:datasource', JSON.stringify(d)), {
+      mode: 'api',
+      apiUrl,
+      siteId: id,
+    });
+    await page.goto('about:blank');
+    const known = page.waitForResponse((r) => new URL(r.url()).pathname.endsWith(`${id}/me`));
+    await page.goto(`${httpBase}#/help`);
+    await known;
+    await page.waitForFunction((w) => localStorage.getItem(`tiles:nav:last:${w.api}`)?.includes(w.who), {
+      api: apiUrl,
+      who,
+    });
+    assert.equal(await page.locator('[data-key=nav-section-views] .loading-shapes').count(), places);
+    await page.waitForSelector('#nav-list-views [data-nav-view]');
+    assert.equal(await page.locator('#nav-list-views [data-nav-view]').count(), names[who][id]);
+  };
+  await visit(site.id, 0);
+  await visit(other.id, 0); // nothing known of this site yet
+  await visit(site.id, 3);
+  await visit(other.id, 1);
+  await visit(site.id, 3);
+  who = 'ben@example.com';
+  await visit(site.id, 0); // nor of this person here
+  who = 'ana@example.com';
+  await visit(site.id, 3);
+});
+
 test('your preferences in this browser: each applies at once and stays; the theme button keeps its choice there (U6.06)', async () => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();

@@ -4,7 +4,6 @@ import { duration, HORIZONS, kpis, parseCodes, PERIODS, share, spread, type Kpi 
 import { when } from '../lib/warnings.ts';
 import type { Context, View } from './types.ts';
 import {
-  card,
   emptyState,
   needsApi,
   pageHead,
@@ -392,7 +391,8 @@ const view: View = {
       return `${head}${apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const key = keyFor(ctx);
     let body: string;
-    if (fetched?.key === `${key}|failed`) body = card(loadFailed(t('performance.report'), 2));
+    if (fetched?.key === `${key}|failed`)
+      body = `<section class="card">${loadFailed(t('performance.report'), 2, true)}</section>`; // a new card, not the table's moved up (#645)
     else if (fetched?.key !== key || !fetched.report) body = waiting(t('performance.loadingReport'));
     else {
       const r = fetched.report;

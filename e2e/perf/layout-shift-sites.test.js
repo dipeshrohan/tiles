@@ -47,7 +47,7 @@ test(
             // The size is noted once the list is laid out.
             await first.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
             await first.close();
-            const { cls, shifts } = await shiftOnLoad(apiUrl, 'signals', size, context);
+            const { cls, shifts } = await shiftOnLoad(apiUrl, 'signals', size, { context });
             if (cls > MAX_CLS)
               over.push(`${where}: ${cls.toFixed(3)} (${shifts.map((s) => s.moved.join(', ')).join('; ')})`);
             await context.close();

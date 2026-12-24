@@ -1083,7 +1083,7 @@ Tiles' own secrets (agents' tokens, the Teams webhook address, model endpoints' 
 - **Theme:** as your system's, light or dark. The button at the top (on a phone, **Dark theme** in the menu) switches between light and dark too, and keeps your choice here.
 - **Table rows:** comfortable or compact, for every table. A table's **Columns** menu changes its own, until you choose here again.
 - **Motion:** as your system asks, or less motion: pages change without a cross-fade, and nothing slides or ticks.
-- **Language:** your browser's, English or German (Deutsch). Numbers, dates and the order of lists follow it. A link can name one too: add `?lang=de` to the address. This guide and the glossary are in English.
+- **Language:** your browser's, English or German (Deutsch). Numbers, dates and the order of lists follow it. A link can name one too: with `?lang=de` in its address Tiles is in German, whatever you chose. With the Tiles API that changes nothing kept with your account; without it, this browser keeps it. Here, **Keep this language** makes the link's yours; or choose another, and that counts at once. This guide and the glossary are in English.
 - **Numbers and dates:** as the language writes them, or another way, each shown with an example (English (United States): 1,234.5 · 10/16/2026).
 - **Times:** in the site's clock (the time zone it was created with), or in this device's.
 - **Open Tiles at:** the page Tiles opens at when its address names none. The welcome sets it from the work you said you do.

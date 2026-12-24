@@ -133,7 +133,7 @@ export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {
   if (!box)
     setting.innerHTML =
       on === null
-        ? loadFailed(t('ux.settingName'), 3)
+        ? loadFailed(t('ux.settingName'), 3, true)
         : `<label class="row gap-2"><input type="checkbox" name="ux-enabled" data-ux-enabled ${on ? 'checked' : ''} /> ${esc(t('ux.toggle'))}</label>`;
   else if (on !== null && !box.disabled && turns.get(setting) === turn) box.checked = on;
   return showCounts();
