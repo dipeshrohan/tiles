@@ -347,7 +347,7 @@ Every matching signal is in one table (up to 10,000; it fills as they arrive), a
 - **Sort** by a column: click its header (again for the other way, a third time for the list's own order).
 - **Columns** chooses which are shown. Drag a header's right edge to widen it (or focus it and use ← and →). **Compact** fits more rows. Tiles remembers these for each table, in this browser.
 - **Select** rows with their boxes (the box in the header selects them all): a bar offers what to do with them. Here, **Plot** opens up to eight in the Data explorer, and engineers can **Check quality** for them.
-- **Export CSV** saves the table as you see it: its columns, in its order, every row.
+- **Export CSV** saves the table as you see it: its columns, in its order, every row. The tag's machine and the kind of events it carries are columns of their own there, **Asset** and **Events**.
 - A long table draws only the rows in view, so it scrolls smoothly however long it is; the header row and the first column stay in place as you scroll.
 
 ### Editing a signal (engineers and admins)

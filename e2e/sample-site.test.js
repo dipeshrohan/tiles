@@ -280,6 +280,46 @@ test('a saved view of the sample is kept in this browser, and sharing one isn’
   assert.deepEqual(errors, []);
 });
 
+test('a sample signal’s latest reading is the plant’s own, with its unit, on the day it is moved to', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  // The readings end at midnight on 31 May 2026 in Kesselbach: 29 whole weeks on, the last one before this day.
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  await page.goto(`${httpBase}#/signals`);
+  const row = (tag) => page.locator('[data-signal-results] tbody tr', { has: page.getByText(tag, { exact: true }) });
+  const reading = async (tag) => (await row(tag).innerText()).replace(/\s+/g, ' ');
+  await row('cp01.header_pressure').waitFor();
+  assert.match(await reading('cp01.header_pressure'), / bar .* 6\.84 bar · 20 Dec 2026, 23:55 (CET|GMT\+1)/);
+  assert.match(await reading('dc01-furnace-heater.bath_deficit'), / [−-]0\.3 °C · 20 Dec 2026, 23:55 (CET|GMT\+1)/);
+  // In the CSV too: the tag alone, what it is about in columns of its own, a negative reading as it is.
+  const download = page.waitForEvent('download');
+  await page.click('[data-table-csv]');
+  const lines = readFileSync(await (await download).path(), 'utf8').split('\r\n');
+  assert.match(lines[0], /^Tag,Events,Asset,Description,Unit,/);
+  const line = (tag) => lines.find((l) => l.startsWith(`${tag},`));
+  assert.match(line('cp01.header_pressure'), /^cp01\.header_pressure,,CP-01,.*,"6\.84 bar · 20 Dec 2026, 23:55 /);
+  assert.match(line('mes.cnc01.downtime'), /^mes\.cnc01\.downtime,downtime events,CNC-01,/);
+  assert.match(line('dc01-furnace-heater.bath_deficit'), /,"-0\.3 °C · 20 Dec 2026, 23:55 /);
+  assert.deepEqual(errors, []);
+});
+
+for (const width of [390, 1024])
+  test(`an open quality report is read whole at ${width} px, however far the table is scrolled`, async (t) => {
+    const { page } = await open(t, `${httpBase}#/signals?quality=bad`, { viewport: { width, height: 800 } });
+    await page.click('[data-signal-results] [data-quality] >> nth=0'); // in the last column: scrolled to
+    const report = page.locator('.quality-row td > *');
+    await report.waitFor();
+    const frame = page.locator('[data-signal-results] .table-frame');
+    assert.ok(await frame.evaluate((el) => el.scrollLeft > 0));
+    for (const to of [null, 0, 9999]) {
+      if (to !== null) await frame.evaluate((el, left) => (el.scrollLeft = left), to);
+      const [seen, box] = [await frame.boundingBox(), await report.boundingBox()];
+      assert.ok(
+        box.x >= seen.x && box.x + box.width <= seen.x + seen.width + 0.5,
+        `${to}: ${JSON.stringify([seen, box])}`,
+      );
+    }
+  });
+
 test('the sample is on its plant’s clock, whatever this browser’s, and its CSV says it is sample data', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings`, { timezoneId: 'America/New_York' });
   await page.waitForSelector(ROWS);

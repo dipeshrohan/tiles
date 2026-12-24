@@ -5825,8 +5825,8 @@ test('tables v2: sort, choose columns, compact rows, select to plot, export CSV,
     .trim()
     .split('\r\n');
   assert.equal(csv.length, 301);
-  assert.match(csv[0], /^Tag,Description,Unit,Rate,Ontology node,Latest reading,Quality$/);
-  assert.equal(csv[1], 'press000.temp,Sensor 300,bar,—,,—,not checked');
+  assert.match(csv[0], /^Tag,Events,Asset,Description,Unit,Rate,Ontology node,Latest reading,Quality$/);
+  assert.equal(csv[1], 'press000.temp,,,Sensor 300,bar,—,,—,not checked');
   // Select two and plot them; the bar says how many.
   await table.locator('tbody tr:not(.spacer) [data-table-row]').nth(0).check();
   await table.locator('tbody tr:not(.spacer) [data-table-row]').nth(1).check();
