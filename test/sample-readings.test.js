@@ -10,7 +10,6 @@ import { cut, hourly, readHours } from '../js/lib/sample-series.ts';
 import { numberText, python, wearOf } from '../js/lib/sample-wear.ts';
 
 const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
 const FROM = Date.UTC(2026, 0, 5);
 
 // Every 11 minutes for four and a half days, with half a day off: one steady, one wearing in its last day,
