@@ -104,7 +104,7 @@ function viewsMenu(ctx: Context, o: BarOptions): string {
             .join('')}</ul>`
         : `<p class="small soft">${esc(t('filterBar.none'))}</p>`;
   return `<details class="menu-wrap views-menu" data-views-menu>
-      <summary class="btn sm">${icon('bookmark', { size: 14 })}<span>${esc(now ? now.name : t('filterBar.savedViews'))}</span></summary>
+      <summary class="btn sm"${now ? ` data-tooltip="${esc(now.name)}"` : ''}>${icon('bookmark', { size: 14 })}<span>${esc(now ? now.name : t('filterBar.savedViews'))}</span></summary>
       <div class="menu-panel views-panel">${list}
         ${button(t('filterBar.saveThis'), { size: 'sm', variant: 'primary', icon: 'plus', attrs: { 'data-view-save': true } })}
       </div>
@@ -135,7 +135,6 @@ function barInner(ctx: Context, o: BarOptions): string {
     }
     ${set.length ? button(t('filterBar.clearAll'), { size: 'sm', variant: 'ghost', attrs: { 'data-filter-clear': true } }) : ''}
     <span class="small soft filter-count" aria-live="polite" data-filter-count>${esc(o.count())}</span>
-    <span class="grow"></span>
     ${ctx.api ? viewsMenu(ctx, o) : ''}`;
 }
 

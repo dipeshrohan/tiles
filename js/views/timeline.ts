@@ -111,7 +111,7 @@ export function timelineCard(ctx: Context, machine: string): string {
   });
   const head = `<div class="card-head"><h2>${esc(t('timeline.title'))}</h2>${choose}</div>`;
   const attrs = { attrs: { 'data-timeline': '' } };
-  if (data === 'failed') return card(`${head}${loadFailed(t('timeline.title'), 3)}`, attrs);
+  if (data === 'failed') return card(`${head}${loadFailed(t('timeline.title'), 3, true)}`, attrs);
   if (!data) return card(`${head}${skeleton.chart(t('timeline.loading'))}`, attrs);
   return card(`${head}<p class="small soft">${esc(t('timeline.lead'))}</p>${body(data)}`, attrs);
 }

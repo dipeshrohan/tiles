@@ -82,7 +82,7 @@ The Helm chart installs the API, the web app, the scheduled jobs as CronJobs and
 | Database | Turn off the bundled database (`database.bundled=false`). Use a managed PostgreSQL 17 with TimescaleDB and point-in-time recovery. The login must be able to create a role, because a migration adds `tiles_app` for row security. If it can't, see [Row security](#row-security). |
 | Redis | Turn off the bundled Redis (`redis.bundled=false`) and give `tiles_redis_url` in your Secret. |
 | Secrets | Create a Kubernetes Secret from your secret manager and set `secrets.existingSecret`. If it has `tiles_data_keys`, set `secrets.generateDataKey=false`. See [Secrets as files](#secrets-as-files). |
-| Ingress and TLS | Enable the ingress (`ingress.enabled`, `ingress.className`, `ingress.tlsSecret`). Keep the request body limit at 16 MB or more: agents post up to 10,000 readings at once. |
+| Ingress and TLS | Enable the ingress (`ingress.enabled`, `ingress.className`, `ingress.tlsSecret`). Keep the request body limit at 16 MB or more: agents post up to 10,000 readings at once. A cache in front of the app must follow [these rules](../install.md#caches-in-front-of-the-app), or people keep the old version after an update. |
 | Sign-in | Set `oidc.issuer` and the other `oidc.*` values (section 3). Production refuses every request without it. |
 | Capacity | Set `api.replicas`, `api.workers` and `api.dbPoolMax`. The database sees up to replicas × workers × (dbPoolMax + 4) connections, so keep its `max_connections` above that, plus the jobs. See [Capacity](#capacity). |
 
@@ -582,6 +582,7 @@ The edge agent logs one JSON object per line to standard error. The jobs print o
 | 403 "This site belongs to another organisation" or "Your sign-in belongs to another organisation" | The user's `tiles_org` doesn't match | Check the claim. Moving a user between organisations is a database task. |
 | 409 "This email already belongs to another sign-in" | Another identity already uses this email in the organisation | Find the existing user in the `users` table and resolve it. |
 | The browser can't reach the API (CORS errors) | `TILES_CORS_ORIGINS` doesn't list the app's origin | With Helm, check `url`. |
+| Signing in fails with "this browser blocks this site’s data, or has no room for it" | The browser blocks website storage for the app's address, often by a company policy, or has no room for it | Allow site data (cookies) for the app's address. Without it, Tiles opens and works wherever no sign-in is needed, but forgets what it would keep in the browser at each reload. |
 | An agent shows `offline` | Three heartbeats missed | On the host, check that the service runs and read its log. Run `tiles-edge check`: exit code 1 means it can't reach Tiles (firewall, proxy, DNS, TLS); 3 means its token was revoked or is unknown; 4 means a connector can't connect. Readings stay buffered meanwhile. |
 | An agent shows `never seen` | It has never sent a heartbeat | Check the token file and `[tiles] url` (the API's address, `https`). |
 | A connector is `degraded` or `down` | Nodes, topics or queries fail, or the server is unreachable | The reason is in Settings → Edge agents. See the [edge README](../../edge/README.md). |

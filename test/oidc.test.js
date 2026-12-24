@@ -1,9 +1,10 @@
-import { test, beforeEach } from 'vitest';
+import { test, beforeEach, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   accessToken,
   beginSignIn,
   cleanCallbackUrl,
+  clearSession,
   codeChallenge,
   completeSignIn,
   loadSession,
@@ -133,6 +134,20 @@ test('a session that cannot be renewed is ended', async () => {
   assert.equal(loadSession(), null);
 });
 
+test('a provider that doesn’t answer holds a sign-out up for five seconds, not for good', async () => {
+  await signedIn(300);
+  const timer = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timer.signal);
+  const silent = (_url, { signal }) =>
+    new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+  const out = signOut('http://localhost:5173/', '#/', silent);
+  timer.abort();
+  assert.equal(await out, null);
+  assert.deepEqual(timeout.mock.calls, [[5000]]);
+  timeout.mockRestore();
+  assert.equal(loadSession(), null);
+});
+
 test('sign-out ends the session and returns the provider logout URL', async () => {
   await signedIn(300, { id_token: 'it' });
   const url = new URL(await signOut('http://localhost:5173/', '#/', provider().fn));
@@ -245,4 +260,53 @@ test('a sign-in callback that lands after sign-out leaves the tab signed out (#4
   assert.ok(err instanceof SignInError);
   assert.equal(err.returnTo, '#/settings');
   assert.equal(loadSession(), null);
+});
+
+test('storage blocked or full: signing in says why it can’t, before leaving the page (#644)', async () => {
+  const { setItem } = globalThis.sessionStorage;
+  globalThis.sessionStorage.setItem = () => {
+    throw new Error('QuotaExceededError');
+  };
+  try {
+    await assert.rejects(beginSignIn(config, '#/', provider().fn), /blocks this site’s data, or has no room for it/);
+  } finally {
+    globalThis.sessionStorage.setItem = setItem;
+  }
+  assert.ok(await beginSignIn(config, '#/', provider().fn)); // with room again, it works
+});
+
+test('signing out says whether the browser deleted the tokens (#644)', async () => {
+  await signedIn(300, { refresh_token: 'rt' });
+  const { removeItem } = globalThis.sessionStorage;
+  globalThis.sessionStorage.removeItem = () => {
+    throw new Error('SecurityError');
+  };
+  try {
+    await signOut('http://localhost:5173/', '#/', provider().fn);
+    assert.equal(loadSession(), null); // signed out here
+    assert.equal(clearSession(), false);
+    assert.ok(store.has('tiles:oidc-session')); // but the browser still has them
+  } finally {
+    globalThis.sessionStorage.removeItem = removeItem;
+  }
+  assert.equal(clearSession(), true);
+  assert.ok(!store.has('tiles:oidc-session'));
+});
+
+test('storage full at a refresh: the new token serves this page, and the used one isn’t left behind (#644)', async () => {
+  await signedIn(300, { refresh_token: 'rt' });
+  const { setItem } = globalThis.sessionStorage;
+  globalThis.sessionStorage.setItem = () => {
+    throw new Error('QuotaExceededError');
+  };
+  try {
+    const body = { access_token: 'second', expires_in: 300, refresh_token: 'rt2' };
+    assert.equal(await accessToken(API, provider({ status: 200, body }).fn, 290_000), 'second');
+    assert.equal(loadSession().refreshToken, 'rt2');
+    assert.deepEqual([...store.keys()], []);
+    clearSession();
+    assert.equal(loadSession(), null);
+  } finally {
+    globalThis.sessionStorage.setItem = setItem;
+  }
 });

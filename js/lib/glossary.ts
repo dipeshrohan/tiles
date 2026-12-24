@@ -3,7 +3,7 @@
 // Glossary page), as help is (js/lib/help.ts): it works from file://, and the bundle keeps only each
 // term's name (js/lib/glossary-data.ts).
 import { GLOSSARY, type GlossaryKey } from './glossary-data.ts';
-import { loadKept } from './help.ts';
+import { fileUrl, loadKept } from './help.ts';
 
 // globalThis: the unit tests have the definitions without a window (test/setup.js).
 const kept = (): Window['tilesGlossary'] => (globalThis as { tilesGlossary?: Window['tilesGlossary'] }).tilesGlossary;
@@ -14,7 +14,7 @@ export const glossaryLoaded = (): boolean => kept() !== undefined;
 // palette's hints) can draw them.
 export const GLOSSARY_LOADED = 'tiles:glossary-loaded';
 let announced = false;
-export function loadGlossary(src = 'js/glossary-data.js'): Promise<NonNullable<Window['tilesGlossary']>> {
+export function loadGlossary(src = fileUrl('glossary-data')): Promise<NonNullable<Window['tilesGlossary']>> {
   const loading = loadKept('tilesGlossary', src, 'glossary.fileFailed');
   if (!announced)
     void loading.then(

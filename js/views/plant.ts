@@ -120,7 +120,7 @@ function coverageCard(ctx: Context, place: string): string {
   const shown = coverage?.key === coverageKey(ctx, place) ? coverage.data : null;
   const title = `<div class="card-head"><h2>${esc(t('plant.coverage.title'))}</h2></div>`;
   if (shown === 'failed')
-    return card(`${title}${loadFailed(t('plant.coverage.title'), 3)}`, { attrs: { 'data-coverage': '' } });
+    return card(`${title}${loadFailed(t('plant.coverage.title'), 3, true)}`, { attrs: { 'data-coverage': '' } });
   if (!shown)
     return card(`${title}${skeleton.table(3, 6, t('plant.coverage.loading'))}`, { attrs: { 'data-coverage': '' } });
   if (!shown.machines.length)

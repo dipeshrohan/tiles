@@ -1,6 +1,7 @@
 // Shared components (U1.04, U2.04, U2.05) and the command palette's ranking (U4.02).
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import {
   apiUnreachable,
   attrs,
@@ -17,6 +18,7 @@ import {
   input,
   kv,
   linkButton,
+  loadFailed,
   loadingState,
   options,
   pageHead,
@@ -25,6 +27,7 @@ import {
   table,
   tabs,
 } from '../js/lib/ui.ts';
+import { CARDS } from '../js/lib/home-cards.ts';
 import { illustration } from '../js/lib/illustrations.ts';
 import { grouped, rank, score } from '../js/lib/palette.ts';
 
@@ -350,4 +353,56 @@ test('demoNotice (review H-01): a note with a Demo data badge, its words escaped
   assert.match(html, /data-demo-notice/);
   assert.match(html, /<span class="badge warn">Demo data<\/span>/);
   assert.match(html, /Shots &lt;b&gt;made up&lt;\/b&gt;/);
+});
+
+// What each page says could not be loaded: one thing, or several ("Der Bericht konnte", "Die Signale
+// konnten"). A new one goes in its list.
+const ONE = [
+  'feedbackAdmin.name',
+  'performance.report',
+  'plant.coverage.title',
+  'plant.life.title',
+  'settings.audit.failed',
+  'settings.usage.title',
+  'timeline.title',
+  'ux.settingName',
+];
+const SEVERAL = [
+  'correlate.loadName',
+  'design.project.loadName',
+  'explorer.compare.failed',
+  'explorer.readingsFailed',
+  'imports.history.name',
+  'insights.title',
+  'maintenance.jobs',
+  'orgSignIn.scim.loadName',
+  'performance.planned.title',
+  'plant.recs.limitsName',
+  'plant.recs.title',
+  'plant.templates.title',
+  'reviews.title',
+  'settings.agents.failed',
+  'settings.delivery.failed',
+  'signals.loadFailed',
+  'ux.countsName',
+  'warnings.title',
+  'workOrders.list',
+];
+
+test('a part that could not be loaded is named as one thing or several, in German too', async () => {
+  const calls = [];
+  for (const dir of ['js/views', 'js/lib'])
+    for (const f of readdirSync(dir).filter((f) => f.endsWith('.ts')))
+      for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/loadFailed\(t\('([^']+)'[^()]*\)([^)]*)\)/g))
+        calls.push([m[1], m[2].includes('true')]);
+  assert.deepEqual([...new Set(calls.map(([k]) => k))].sort(), [...ONE, ...SEVERAL].sort());
+  for (const [key, one] of calls) assert.equal(one, ONE.includes(key), key);
+  assert.deepEqual(
+    CARDS.filter((c) => c.one).map((c) => c.id),
+    ['shift', 'freshness', 'quality'],
+  );
+  const de = JSON.parse(readFileSync('js/i18n/de.json', 'utf8'));
+  assert.equal(de['ui.oneCouldNotBeLoaded'], '{what} konnte nicht geladen werden');
+  assert.match(loadFailed('The report', 2, true), /The report could not be loaded[^]*didn’t send it \(/);
+  assert.match(loadFailed('The signals'), /The signals could not be loaded[^]*didn’t send them \(/);
 });

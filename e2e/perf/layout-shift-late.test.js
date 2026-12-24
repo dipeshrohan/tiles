@@ -55,37 +55,74 @@ test(
 );
 
 test(
-  `a filter bar shifts at most ${MAX_CLS} on a German phone as its count and saved views arrive (#647)`,
+  `a filter bar shifts at most ${MAX_CLS} on a phone or tablet as its count and saved views arrive (#647)`,
   { timeout: 5 * 60_000 },
   async (t) => {
     const over = [];
-    // With no saved view, and with one of each page as it opens: its name, shorter, takes
-    // "Gespeicherte Ansichten"'s place.
-    const none = await site(t, 'engineer');
-    const matching = await site(
-      t,
-      'engineer',
-      ['warnings', 'signals', 'documents'].map((page) => ({ page, name: 'Linie 2' })),
-    );
-    await Promise.all(
-      [
-        { width: 320, height: 640 },
-        { width: 360, height: 740 },
-        { width: 390, height: 844 },
-      ].flatMap((size) =>
-        Object.entries({ none, matching }).map(async ([views, url]) => {
+    // With no saved view, and with one of each page as it opens, whose name takes "Saved views"'s
+    // place on the button: shorter, and as long as a name may be.
+    const long = 'Offene Warnungen der Linie 2, Nachtschicht, noch niemandem zugewiesen, Werk Süd';
+    const sites = [];
+    for (const name of ['', 'Linie 2', long]) {
+      const pages = name ? ['warnings', 'signals', 'documents'] : [];
+      sites.push([
+        name.length,
+        await site(
+          t,
+          'engineer',
+          pages.map((page) => ({ page, name })),
+        ),
+      ]);
+    }
+    const sizes = [
+      { width: 320, height: 640 },
+      { width: 360, height: 740 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+    ];
+    const jobs = ['de-DE', 'en-GB'].flatMap((locale) =>
+      sizes.flatMap((size) =>
+        sites.map(([length, url]) => async () => {
+          const context = await browser.newContext({ viewport: size, bypassCSP: true, locale });
           for (const route of ['warnings', 'signals', 'documents']) {
-            const context = await browser.newContext({ viewport: size, bypassCSP: true, locale: 'de-DE' });
+            const where = `${route}, ${locale}, a name of ${length} letters, at ${size.width}×${size.height}`;
             // The first visit to Signals has no list's length to go by (#618), but shifts no more.
             for (const visit of [1, 2]) {
               const found = await shiftOnLoad(url, route, size, { context });
-              if (found.cls > MAX_CLS)
-                over.push(said(`${route}, ${views} views, visit ${visit}, at ${size.width}×${size.height}`, found));
+              if (found.cls > MAX_CLS) over.push(said(`${where}, visit ${visit}`, found));
             }
-            await context.close();
+            const page = await context.newPage();
+            await page.goto(`${httpBase}?api=${encodeURIComponent(url)}#/${route}`);
+            await page.waitForFunction(
+              (n) => !n || document.querySelector('.views-menu > summary')?.innerText.trim().length === n,
+              length,
+            );
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+            if (wide > 0) over.push(`${where}: ${wide}px too wide`);
+            // Cut or not, the button is named whole, and says so when pointed at.
+            const summary = page.locator('.views-menu > summary');
+            const named = await summary.evaluate((el) => [
+              el.textContent.trim().length,
+              el.dataset.tooltip?.length ?? 0,
+            ]);
+            if (length && named.some((n) => n !== length)) over.push(`${where}: named with ${named} letters`);
+            // Its list opens under the button, which closes it again.
+            await page.click('.views-menu > summary');
+            const [button, list] = await Promise.all(
+              ['.views-menu > summary', '.views-panel'].map((sel) => page.locator(sel).boundingBox()),
+            );
+            if (list.y < button.y + button.height) over.push(`${where}: the list covers its button`);
+            if (list.x < 0) over.push(`${where}: the list starts at ${list.x}px`);
+            await page.close();
           }
+          await context.close();
         }),
       ),
+    );
+    await Promise.all(
+      Array.from({ length: 8 }, async () => {
+        for (let job = jobs.shift(); job; job = jobs.shift()) await job();
+      }),
     );
     assert.deepEqual(over.sort(), []);
   },

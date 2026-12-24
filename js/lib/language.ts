@@ -6,6 +6,7 @@
 // pseudo-locale is made here from English: accented and 40% longer, in brackets, so text that was
 // never put in the catalogue, cut off or overflowing shows at once (the visual tests run in it).
 
+import { addScript, fileUrl } from './help.ts';
 import { addCatalogue, currentLocale, setLocale } from './i18n.ts';
 import { load, save } from './store.ts';
 
@@ -89,23 +90,11 @@ export const forgetLanguage = (): void => save(KEY, null);
 type Messages = Record<string, Record<string, string> | undefined>;
 const messages = (): Messages => (globalThis as { TILES_MESSAGES?: Messages }).TILES_MESSAGES ?? {};
 
-// Where the bundle came from, so a catalogue loads beside it (also from file://).
-function scriptBase(): string {
-  const bundle = document.querySelector<HTMLScriptElement>('script[src*="tiles.bundle.js"]');
-  return bundle ? bundle.src.replace(/tiles\.bundle\.js.*$/, '') : 'js/';
-}
-
 const loading = new Map<string, Promise<void>>();
 function loadScript(code: string): Promise<void> {
   let p = loading.get(code);
   if (!p) {
-    p = new Promise<void>((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = `${scriptBase()}messages-${code}.js`;
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error(`messages-${code}.js`));
-      document.head.append(s);
-    });
+    p = addScript(fileUrl(`messages-${code}`));
     loading.set(code, p);
     p.catch(() => loading.delete(code)); // tried again next time
   }

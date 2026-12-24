@@ -2,6 +2,7 @@
 // and range are in its query (`#/warnings?show=all&warning=12`), so a link shares the view and a
 // reload shows it again; the address is kept in step without a new history entry. Back and forward
 // put the page back where it was scrolled to.
+import { tab } from './store.ts';
 
 // The query of a hash: `#/warnings?show=all` → show=all.
 export const queryOf = (hash: string): URLSearchParams => new URLSearchParams(hash.split('?')[1] ?? '');
@@ -105,9 +106,8 @@ function entryKey(): string {
 
 export function watchScroll(): void {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  const kept = session();
   try {
-    const raw = kept?.getItem(SCROLL_KEY);
+    const raw = tab.getItem(SCROLL_KEY);
     if (raw)
       for (const [k, v] of Object.entries(JSON.parse(raw) as Record<string, unknown>)) {
         const spot = readSpot(v);
@@ -137,11 +137,7 @@ export function watchScroll(): void {
   for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown'] as const)
     addEventListener(type, stop, { passive: true, capture: true });
   addEventListener('pagehide', () => {
-    try {
-      kept?.setItem(SCROLL_KEY, JSON.stringify(Object.fromEntries([...positions].slice(-50))));
-    } catch {
-      // not kept
-    }
+    tab.setItem(SCROLL_KEY, JSON.stringify(Object.fromEntries([...positions].slice(-50))));
   });
 }
 
@@ -229,34 +225,25 @@ export function settle(): void {
 
 const UI_KEY = 'tiles:ui';
 
-// The tab's session storage, or null where it is blocked (reading it can throw).
-export function session(): Storage | null {
+export function saveUi(storage: Pick<Storage, 'setItem'>, ui: Record<string, object>): void {
   try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
-export function saveUi(storage: Pick<Storage, 'setItem'> | null, ui: Record<string, object>): void {
-  try {
-    storage?.setItem(UI_KEY, JSON.stringify(ui));
+    storage.setItem(UI_KEY, JSON.stringify(ui));
   } catch {
     // full, or blocked: the next load starts afresh
   }
 }
 
-export function forgetUi(storage: Pick<Storage, 'removeItem'> | null): void {
+export function forgetUi(storage: Pick<Storage, 'removeItem'>): void {
   try {
-    storage?.removeItem(UI_KEY);
+    storage.removeItem(UI_KEY);
   } catch {
     // nothing kept anyway
   }
 }
 
-export function loadUi(storage: Pick<Storage, 'getItem'> | null): Record<string, object> {
+export function loadUi(storage: Pick<Storage, 'getItem'>): Record<string, object> {
   try {
-    const raw = storage?.getItem(UI_KEY);
+    const raw = storage.getItem(UI_KEY);
     const ui: unknown = raw ? JSON.parse(raw) : null;
     if (!isPlain(ui)) return {};
     // Only pages' objects: anything else is left behind.

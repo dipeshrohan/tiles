@@ -99,6 +99,9 @@ The merge flow for a child's PR:
    file://, keyboard and print, checks claims against findings, plants bugs, checks Docker context
    and CI health, and reports; no code review; (c) the lead: deep code review (agent; targeted
    checks only, no whole-suite re-runs), verify, merge only when all three are clean.
+   For a change people can see, each of the three takes and looks at its own before and after
+   screenshots (the user, 2026-12-24); without them no check of the UI is complete, and the lead
+   shows the user the pictures when it merges.
 8. No push without the full local suite green on that exact head (the user, 2026-11-25: "Why are
    ci runs failing are not doing quality check through a child session"): lint, typecheck, unit,
    the whole e2e suite (smoke unfiltered, a11y, print, morph), perf, visual (or a diff against CI's

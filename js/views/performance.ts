@@ -392,7 +392,7 @@ const view: View = {
     const key = keyFor(ctx);
     let body: string;
     if (fetched?.key === `${key}|failed`)
-      body = `<section class="card">${loadFailed(t('performance.report'), 2)}</section>`; // a new card, not the table's moved up (#645)
+      body = `<section class="card">${loadFailed(t('performance.report'), 2, true)}</section>`; // a new card, not the table's moved up (#645)
     else if (fetched?.key !== key || !fetched.report) body = waiting(t('performance.loadingReport'));
     else {
       const r = fetched.report;

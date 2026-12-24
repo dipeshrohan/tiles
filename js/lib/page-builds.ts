@@ -1,3 +1,9 @@
-// The pages with a file of their own (js/lib/pages.ts) and the build of each: a digest of its file,
-// which scripts/pages.js puts in as the bundle is built. Empty in the sources.
+// The files the app adds beside the bundle, and the build of each: a digest of what is in it, put in as
+// the bundle is built (scripts/pages.js) and named in the file's address, so one kept by a cache from
+// before an update isn't taken for this one (#630, #640). Empty in the sources.
+
+// The pages with a file of their own (js/lib/pages.ts).
 export const PAGE_BUILDS = { styleguide: '', maintenance: '', jobs: '' };
+
+// The others, by name: help-data, glossary-data and messages-<code>.
+export const FILE_BUILDS: Readonly<Record<string, string>> = {};

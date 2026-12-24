@@ -316,7 +316,7 @@ export const STATES: Example[] = [
   {
     title: 'Error',
     code: `errorState({ title: 'The documents could not be loaded', body: 'The Tiles API didn’t send them…', retry: 'retry-docs' })
-loadFailed('The audit log')   // the same, for a part of a page; Try again loads the site afresh`,
+loadFailed('The audit log', 3, true)   // the same (true: one thing), for a part of a page; Try again loads the site afresh`,
     // Not an alert here: nothing failed.
     html: () =>
       errorState({
