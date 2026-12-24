@@ -1,7 +1,7 @@
 import { seedOntology, generateCutterBatches, generateWeldPower } from './lib/data.ts';
 import { shotHistorySteps, detectFrictionAlerts, scoreAlerts } from './lib/physics.ts';
 import { graphHealth } from './lib/ontology.ts';
-import { load, save, clearAll, storedKeys } from './lib/store.ts';
+import { load, local, save, clearAll, storedKeys, tab } from './lib/store.ts';
 
 // What this browser kept before this load (U4.08: someone who used Tiles before isn't new).
 const keptBefore = storedKeys().filter((k) => k !== 'whats-new-seen');
@@ -28,6 +28,7 @@ import {
   completeSignIn,
   loadSession,
   SignInError,
+  clearSession,
   signOut,
   takeSignOutReturn,
 } from './lib/oidc.ts';
@@ -73,7 +74,6 @@ import {
   restoreScroll,
   saveUi,
   scrollToSaved,
-  session,
   leaving,
   pushHash,
   showHash,
@@ -126,7 +126,7 @@ import { installPalette, PALETTE_ITEMS, type PaletteItem } from './lib/palette.t
 import { installShortcuts, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
 import { helpHref, helpItems, helpLoaded, loadHelp, pageSection } from './lib/help.ts';
 import { GLOSSARY_LOADED, groupOf, preloadGlossary } from './lib/glossary.ts';
-import { panelDialog, sheet } from './lib/overlay.ts';
+import { infoDialog, panelDialog, sheet } from './lib/overlay.ts';
 import {
   applyRole,
   nextHtml,
@@ -231,7 +231,7 @@ const persisted = load<Partial<PersistedState> | null>(STATE_KEY, null);
 const state = {
   ...freshState(),
   ...(persisted ?? {}),
-  ui: loadUi(session()),
+  ui: loadUi(tab),
 } as AppState;
 
 // Synthetic plant data is regenerated from fixed seeds on every load, when a page first reads it:
@@ -484,6 +484,7 @@ function makeApi(): ApiClient | null {
       );
       // Fields the API refused, shown on the form that sent them (which takes the focus): no toast.
       if (showApiErrors(e.fields)) return;
+      if (e.status === 401 && saysSignedOut) return; // the dialog open says it better
       const d = describeApiError(e);
       const action =
         // Only where there is somewhere to go back to.
@@ -562,6 +563,7 @@ async function refreshAuth(): Promise<void> {
 }
 
 let signingOut = false; // one sign-out at a time
+let saysSignedOut = false; // while the dialog says that the sign-out isn't finished (#644)
 const authCtx: AuthContext = {
   get config() {
     return authConfig;
@@ -603,7 +605,7 @@ const authCtx: AuthContext = {
         ),
       );
     } catch (e) {
-      toast(t('app.cantStartSignIn', { error: e instanceof Error ? e.message : String(e) }));
+      toast(t('app.cantStartSignIn', { error: e instanceof Error ? e.message : String(e) }), { type: 'error' });
     }
   },
   async signOut() {
@@ -619,16 +621,29 @@ const authCtx: AuthContext = {
       waiting = null;
       changedHere = null;
       // What the pages showed was this person's: not kept for whoever signs in next in this tab.
-      forgetUi(session());
+      forgetUi(tab);
       state.ui = {};
       const url = await signOut(redirectUri(), location.search + location.hash);
-      if (url) location.assign(url);
-      else {
-        toast(t('app.signedOut'));
+      const gone = clearSession(); // false: the browser won't delete the tokens (#644)
+      saysSignedOut = !gone;
+      if (!url) {
+        if (gone) toast(t('app.signedOut'));
         await refreshAuth();
         void connectOntology();
       }
+      // Said before the provider's page takes this one's place, over a page that shows nobody signed in.
+      if (!gone) {
+        render();
+        await infoDialog({
+          title: t('app.signOut.title'),
+          body: t(url ? 'app.signOut.provider' : 'app.signOut.noProvider'),
+          contentHtml: '',
+          close: t(url ? 'app.signOut.continue' : 'app.signOut.close'),
+        });
+      }
+      if (url) location.assign(url);
     } finally {
+      saysSignedOut = false;
       signingOut = false;
     }
   },
@@ -1079,33 +1094,33 @@ async function startUx(client: ApiClient, site: string): Promise<void> {
   tracker.setEnabled(on);
   if (!on) return;
   tracker.track('page', currentView().id); // the page already open
-  const left = takeLeft(localStorage, client.baseUrl, site);
+  const left = takeLeft(local, client.baseUrl, site);
   if (left) await client.ux.send(site, left.session, left.events).catch(() => undefined);
 }
 window.addEventListener('pagehide', () => {
   if (api && uxSite && tracker.enabled)
-    keepLeft(localStorage, { api: api.baseUrl, site: uxSite, session: uxSession, events: tracker.drain() });
+    keepLeft(local, { api: api.baseUrl, site: uxSite, session: uxSession, events: tracker.drain() });
 });
 window.addEventListener('pageshow', (e) => {
   // Back from the back/forward cache: the same page, so its events go back in its own queue.
   if (!e.persisted || !api || !uxSite) return;
-  for (const ev of takeLeft(localStorage, api.baseUrl, uxSite)?.events ?? []) tracker.track(ev.kind, ev.name);
+  for (const ev of takeLeft(local, api.baseUrl, uxSite)?.events ?? []) tracker.track(ev.kind, ev.name);
 });
 
 // Removals waiting on an Undo toast (U2.03) when the page goes are saved for the next load to send;
 // a page back from the back/forward cache still has its toasts, so they stay with it.
-window.addEventListener('pagehide', () => saveWaiting(localStorage));
+window.addEventListener('pagehide', () => saveWaiting(local));
 // What each page shows (filters, a tab, a record open) stays for this tab's next load (U3.05).
-window.addEventListener('pagehide', () => saveUi(session(), state.ui));
+window.addEventListener('pagehide', () => saveUi(tab, state.ui));
 window.addEventListener('pageshow', (e) => {
-  if (e.persisted) keepWaiting(localStorage);
+  if (e.persisted) keepWaiting(local);
 });
 
 // Sends the removals a page left behind with their Undo toasts still showing (to this API only).
 async function sendSaved(): Promise<void> {
   const client = api;
   if (!client) return;
-  for (const r of takeSaved(localStorage, client.baseUrl)) {
+  for (const r of takeSaved(local, client.baseUrl)) {
     const sent =
       r.kind === 'conversation'
         ? client.copilot.remove(r.site, r.id)

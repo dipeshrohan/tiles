@@ -1,10 +1,10 @@
-// Checks that the committed js/tiles.bundle.js matches a fresh Vite build of
-// the sources. Used by `npm test` (via test/bundle.test.js) and runnable
+// Checks that the committed js/tiles.bundle.js and index.html match a fresh Vite
+// build of the sources. Used by `npm test` (via test/bundle.test.js) and runnable
 // directly: `node scripts/check-bundle.js`.
 
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
@@ -23,16 +23,22 @@ export async function freshBuild(names) {
   }
 }
 
-export const freshBundle = async () => (await freshBuild(['tiles.bundle.js']))[0];
-
 export function committedBundle() {
   return readFileSync(join(root, 'js/tiles.bundle.js'), 'utf8');
 }
 
+// Which of the committed files a fresh build writes otherwise.
+export async function staleFiles(fileOf = (file) => readFileSync(join(root, file), 'utf8')) {
+  const files = ['js/tiles.bundle.js', 'index.html'];
+  const fresh = await freshBuild(files.map((file) => basename(file)));
+  return files.filter((file, i) => fileOf(file) !== fresh[i]);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if ((await freshBundle()) !== committedBundle()) {
-    console.error('js/tiles.bundle.js is out of date. Run: npm run build');
+  const stale = await staleFiles();
+  if (stale.length) {
+    console.error(`Out of date: ${stale.join(', ')}. Run: npm run build`);
     process.exit(1);
   }
-  console.log('Bundle is up to date.');
+  console.log('The bundle and index.html are up to date.');
 }

@@ -30,6 +30,8 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **One reload shows an update, also behind a cache** (#640): when a proxy or CDN in front of Tiles had browsers keep its scripts and styles, the whole app could stay on the old version until the cache let go. The addresses of these files now name their build, and Tiles' web server tells caches to check for a new version each time, without sending unchanged files again. The [install guide](docs/install.md#caches-in-front-of-the-app) says what a cache in front of Tiles must respect.
+- **Tiles opens when the browser blocks website storage** (#644): with the Tiles API, it stayed on "Loading" and didn't say why. Every page now opens and works, also when the storage is full; what Tiles would keep in the browser is kept until the page is closed or reloaded. Signing in needs that storage: without it, Tiles says so and what to allow. When the browser won't delete the sign-in at sign-out, Tiles says to close the tab.
 - **A machine's page fits a phone** (#605): on **Plant**, a machine's page scrolled sideways on a phone when its setpoint limits were shown. No table with a header for screen readers only widens its page any more.
 - **Chart labels stay in their charts** (#607): on **Process & quality**, **Design studio** and the **Correlation finder**, a long label ran out of its chart, over the card or the menu beside it, in German and on computers without the Inter font. The chart now makes room for its labels, and a very long one takes more lines.
 - **Signals no longer jumps when few signals arrive** (#618): this browser remembers how long each site's list was, and keeps that much room while it loads. The list takes no more room than its rows. A first visit to a site may still move once.

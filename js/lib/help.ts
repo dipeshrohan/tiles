@@ -5,6 +5,7 @@
 import type { IconName } from './icons.ts';
 import type { PaletteItem } from './palette.ts';
 import { t, type MessageKey } from './i18n.ts';
+import { FILE_BUILDS } from './page-builds.ts';
 
 export interface HelpSection {
   slug: string; // the heading's anchor in the guide, as GitHub makes it
@@ -35,6 +36,9 @@ declare global {
 
 type Kept = 'tilesHelp' | 'tilesGlossary';
 const loading = new Map<Kept, Promise<unknown>>();
+
+// The address of a file beside the bundle, by its name without .js: its build is in it (#640).
+export const fileUrl = (name: string): string => `js/${name}.js?v=${FILE_BUILDS[name] ?? ''}`;
 
 // Adds a classic script beside the bundle, which works from file:// too; refused when it can't be loaded.
 export function addScript(src: string): Promise<void> {
@@ -74,7 +78,8 @@ export function loadKept<K extends Kept>(name: K, src: string, failed: MessageKe
 }
 
 // The guide, loaded once.
-export const loadHelp = (src = 'js/help-data.js'): Promise<HelpData> => loadKept('tilesHelp', src, 'help.fileFailed');
+export const loadHelp = (src = fileUrl('help-data')): Promise<HelpData> =>
+  loadKept('tilesHelp', src, 'help.fileFailed');
 
 export const helpLoaded = (): HelpData | null => window.tilesHelp ?? null;
 

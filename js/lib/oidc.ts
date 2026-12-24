@@ -3,6 +3,7 @@
 // in sessionStorage, so it ends with the tab and is not shared across sites.
 
 import { t } from './i18n.ts';
+import { tab } from './store.ts';
 
 export interface Endpoints {
   authorization_endpoint: string;
@@ -70,24 +71,22 @@ export async function codeChallenge(verifier: string): Promise<string> {
   return base64url(new Uint8Array(digest));
 }
 
-// ---- storage (guarded: storage can be blocked) -------------------------------
+// ---- storage (it can be blocked or full: then this page has it for as long as it is open) ------
 
 function read<T>(key: string): T | null {
   try {
-    const raw = sessionStorage.getItem(key);
+    const raw = tab.getItem(key);
     return raw ? (JSON.parse(raw) as T) : null;
   } catch {
     return null;
   }
 }
 
-function write(key: string, value: unknown): void {
-  try {
-    if (value === null) sessionStorage.removeItem(key);
-    else sessionStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // signed in for this page only
-  }
+// Whether the browser kept it. What was there goes first: when the storage is full, the next load
+// mustn't find a refresh token already used.
+function write(key: string, value: unknown): boolean {
+  const gone = tab.removeItem(key);
+  return value === null ? gone : tab.setItem(key, JSON.stringify(value));
 }
 
 // ---- flow ---------------------------------------------------------------------
@@ -95,6 +94,9 @@ function write(key: string, value: unknown): void {
 // Counts this page's sign-outs: a token exchange that began before one must not store its session
 // when it lands after it, which would sign the tab in again (#444).
 let signOuts = 0;
+
+// A provider that doesn't answer mustn't hold a sign-out up for good.
+const SIGN_OUT_WAIT = 5000;
 
 export async function discover(issuer: string, doFetch: Fetch = fetch): Promise<Endpoints> {
   const res = await doFetch(`${issuer.replace(/\/+$/, '')}/.well-known/openid-configuration`);
@@ -108,7 +110,8 @@ export async function discover(issuer: string, doFetch: Fetch = fetch): Promise<
 export async function beginSignIn(config: SignInConfig, returnTo: string, doFetch: Fetch = fetch): Promise<string> {
   const endpoints = await discover(config.issuer, doFetch);
   const pending: Pending = { ...config, state: randomString(16), verifier: randomString(32), returnTo };
-  write(PENDING_KEY, pending);
+  // The provider sends the browser back to a new page, which can't finish without what is kept here.
+  if (!write(PENDING_KEY, pending)) throw new Error(t('oidc.noStorage'));
   const url = new URL(endpoints.authorization_endpoint);
   url.search = new URLSearchParams({
     response_type: 'code',
@@ -202,8 +205,9 @@ export function loadSession(): Session | null {
   return read<Session>(SESSION_KEY);
 }
 
-export function clearSession(): void {
-  write(SESSION_KEY, null);
+// Whether the tokens are gone from the browser too: blocked since, it keeps them until the tab closes.
+export function clearSession(): boolean {
+  return write(SESSION_KEY, null);
 }
 
 // The access token to send to `apiUrl`, refreshed when it is about to expire.
@@ -280,7 +284,9 @@ export async function signOut(
   write(AFTER_SIGN_OUT_KEY, returnTo);
   if (!session) return null;
   try {
-    const { end_session_endpoint } = await discover(session.issuer, doFetch);
+    const { end_session_endpoint } = await discover(session.issuer, (url) =>
+      doFetch(url, { signal: AbortSignal.timeout(SIGN_OUT_WAIT) }),
+    );
     if (!end_session_endpoint) return null;
     const url = new URL(end_session_endpoint);
     url.search = new URLSearchParams({
