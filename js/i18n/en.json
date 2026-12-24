@@ -3371,7 +3371,6 @@
   "warnings.lead": "What the detectors raised: see the signal around each warning, then acknowledge it, assign it, and resolve it with what it turned out to be.",
   "warnings.loading": "Loading from the Tiles API…",
   "warnings.me": "{name} (me)",
-  "warnings.needsApi": "Warnings come from detectors running on the Tiles API, and everyone on a site works the same ones.",
   "warnings.note": "Note",
   "warnings.notePlaceholder": "A note (optional, except for a comment)",
   "warnings.outcome": "Outcome",
@@ -3450,5 +3449,11 @@
   "pages.failedBody": "Check your connection and try again.",
   "pages.outdated": "Tiles has been updated",
   "pages.outdatedBody": "This tab still has the version from before. Reload it to open this page.",
-  "pages.reload": "Reload"
+  "pages.reload": "Reload",
+
+  "sample.badge": "Sample data",
+  "sample.note": "A made-up die-casting plant, Aldermoor Castings. What you change stays in this browser.",
+  "sample.connect": "Connect your site",
+  "sample.needsServer": "This needs a Tiles server: connect your site in Settings.",
+  "sample.sharingNeedsServer": "Sharing a view needs a Tiles server: untick it to keep the view in this browser."
 }

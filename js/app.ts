@@ -121,6 +121,7 @@ import { installCharts } from './lib/charts.ts';
 import { installPrint } from './lib/print.ts';
 import { openView, viewsFor } from './lib/filter-bar.ts';
 import { menuViews, viewHref } from './lib/saved-views.ts';
+import { forgetSample, sampleContext, sampled } from './lib/sample.ts';
 import { INBOX_POLL_MS, announcement, arrivals, bellCount, bellLabel, inboxHtml } from './lib/inbox.ts';
 import { installPalette, PALETTE_ITEMS, type PaletteItem } from './lib/palette.ts';
 import { installShortcuts, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
@@ -672,7 +673,7 @@ const ctx: Context = {
   address({ entry = false } = {}) {
     const view = currentView();
     if (!view.query) return;
-    (entry ? pushHash : showHash)(withQuery(location.hash, view.query.write(ctx)));
+    (entry ? pushHash : showHash)(withQuery(location.hash, view.query.write(sampleContext(ctx, view.id))));
     addressed = location.hash;
   },
   toast,
@@ -686,6 +687,7 @@ const ctx: Context = {
     const keep = keepPrefs ?? ctx.preferences.kept === 'account';
     const kept = keep ? currentPreferences() : null;
     clearAll();
+    forgetSample();
     if (chosen) save('datasource', chosen);
     // What is held in memory too, or its next change writes the cleared settings back: the menu's
     // pins, recent pages, folds and rail, and every table's sort, columns and density.
@@ -774,7 +776,12 @@ const navGroups = (): NavGroup[] =>
   NAV.map((g, i) => ({
     id: g.group || `g${i}`,
     title: groupName(g.group),
-    pages: g.items.map((v) => ({ id: v.id, title: v.title, icon: v.icon, needsApi: Boolean(v.needsApi) })),
+    pages: g.items.map((v) => ({
+      id: v.id,
+      title: v.title,
+      icon: v.icon,
+      needsApi: Boolean(v.needsApi && !sampled(v.id)),
+    })),
   }));
 const NAV_PAGES = NAV.flatMap((g) => g.items.map((v) => v.id));
 let navFor = '';
@@ -928,13 +935,14 @@ function render(): void {
   // A query that came from outside (a link, a reload, back or forward) sets what the page shows; an
   // address without one keeps what this tab showed last (U3.05).
   const params = queryOf(location.hash);
+  const its = sampleContext(ctx, view.id); // the sample site's, on the pages that show it without the API
   if (view.query && location.hash !== addressed && [...params].length) {
     // Read once: a page that draws itself again as it binds must not get back what it just let go.
     addressed = location.hash;
-    view.query.read(params, ctx);
+    view.query.read(params, its);
   }
   resetIds();
-  const html = view.render(ctx);
+  const html = view.render(its);
   // Drawn again in place, what changed moves a little (U3.04): rows in and out, highlights, numbers.
   const again = view.id === shownView;
   const was = again ? before(root) : null;
@@ -944,7 +952,7 @@ function render(): void {
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
   rebind();
-  view.bind?.(root, ctx);
+  view.bind?.(root, its);
   if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
@@ -955,7 +963,7 @@ function render(): void {
     { label: t('home.title'), href: '#/' },
     ...VIEWS.filter((v) => v.id === view.under).map((v) => ({ label: v.title, href: `#/${v.id}` })),
     ...(view === home ? [] : [{ label: view.title, href: `#/${view.id}` }]),
-    ...(view.crumbs?.(ctx) ?? []),
+    ...(view.crumbs?.(its) ?? []),
   ]);
   shownView = view.id;
   // The address says what the page shows, with no history entry of its own.
@@ -1013,7 +1021,9 @@ need(document, '#view').addEventListener('click', (e) => {
   // A button drawn while the site loads, wired once it has (#614).
   const waits = ontologyStatus === 'loading' && el.closest<HTMLButtonElement>('button[data-early]');
   if (waits) return holdEarly(waits, waits);
-  if (el.closest('[data-reconnect]')) void connectOntology();
+  const its = sampleContext(ctx, currentView().id);
+  if (el.closest('[data-page-reload]')) location.reload();
+  else if (el.closest('[data-reconnect]')) void (its === ctx ? connectOntology() : its.ontology.reconnect());
   else if (el.closest('[data-app-sign-in]')) void ctx.auth.signIn();
   else {
     // "Copy details" on an error: what support needs to find it (request ID, page, time, version).

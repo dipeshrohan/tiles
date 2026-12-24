@@ -1,0 +1,32 @@
+# The sample site
+
+Opened without a Tiles server, the pages that need one show a **sample site** instead of an empty page (#654): Aldermoor Castings, the made-up die-casting plant of [data/sample-plants/die-casting](../data/sample-plants/die-casting/README.md), in its three busiest months (March to May 2026). It comes page by page; **Warnings** is the first (`SAMPLED` in `js/lib/sample.ts`). The other pages still say they need the server, or show the older small demo plant.
+
+## Where its answers come from
+
+Nothing it shows is made up in the browser. An answer is one of three things:
+
+- **recorded**: what the real API answered for the demo site (`docker compose --profile demo up`), written by `scripts/sample-site.js` into `js/page-sample-plant.js` and `js/page-sample-warnings.js`;
+- **worked out as the API does**: filters, the steps people take on a warning, and readings cut into buckets for a chart. `test/fixtures/sample-warnings.json` holds both sides to the same results (`test/sample-site.test.js`, `api/tests/test_sample_site.py`);
+- **refused**: anything else says that it needs a Tiles server.
+
+The recorder changes only what differs from one load of the demo to the next: times are put back to the plant's own, ids are made from what they name, and numbers are kept to 9 significant digits. What happened as the demo was loaded, such as a detector raising its warnings, is dated at the end of the readings.
+
+## How it works
+
+`sampleContext` (`js/lib/sample.ts`) gives a sampled page a context whose `api` is the ordinary typed client (`js/lib/api.ts`) with `fetch` answered by `js/lib/sample-site.ts`. The page's code is the same as with a server. The sample site and its data are files of their own (`js/page-sample*.js`), loaded when a sampled page is first opened, from the web or from `file://`, and never with a server connected.
+
+- **Dates** are moved on by whole weeks, so the readings end within the last week and weekdays and shifts stay as they were. The number of weeks is kept in the browser, so nothing moves from visit to visit, until the data is four weeks behind.
+- **What people do** (steps on warnings, saved views) is kept in the browser under `sample`, in the plant's own time, so it moves with the plant. **Settings → Reset workspace** clears it.
+
+## Recording it again
+
+After a change to the demo's plant, its models or detectors, or to what the API answers:
+
+```sh
+docker compose --profile demo up --build --wait
+node scripts/sample-site.js   # TILES_API and TILES_TOKEN name another API, and a sign-in
+npm run build
+```
+
+CI's Demo stack job runs `node scripts/sample-site.js --check` against the demo it has loaded, and fails when the recording isn't what the API answers.

@@ -52,6 +52,9 @@ get "$s/signals?linked=yes&limit=200" | jq -e '.total >= 1' > /dev/null || fail 
 get "$s/documents" | jq -e 'length >= 10' > /dev/null || fail "documents"
 get "$s/datasets" | jq -e 'length >= 1' > /dev/null || fail "batch tables"
 
+# The browser's sample site (#654) is a recording of this one: still what the API answers.
+TILES_API=$api TILES_TOKEN=$token node "$(dirname "$0")/sample-site.js" --check || fail "the sample site's recording is stale"
+
 # The app opens the API by default.
 curl -fsS "$web/" | grep -q '<meta name="tiles-api" content="http://localhost:8000"' \
   || fail "the app isn't pointed at the API"

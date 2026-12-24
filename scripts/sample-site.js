@@ -1,0 +1,184 @@
+// Records the sample site (#654): what the Tiles API answers for the die-casting sample plant's demo
+// site (`docker compose --profile demo up`, api/src/tiles_api/sample_plant/demo.py), as the classic
+// scripts js/page-sample-plant.js and js/page-sample-warnings.js, which js/lib/sample-site.ts answers
+// from in the browser.
+//
+//   TILES_API=http://localhost:8000 node scripts/sample-site.js          write them (then npm run build)
+//   TILES_API=http://localhost:8000 node scripts/sample-site.js --check  fail when they aren't the API's
+//
+// Nothing is changed in what is recorded, but for what differs from one load of the demo to the next:
+// - times: the demo moves the plant's year on by whole weeks; they are moved back to the plant's own,
+//   and what happened as the demo was loaded (a detector raising a warning) is at the readings' end;
+// - ids: random in a database, here made from what they name, so a warning keeps its id;
+// - numbers: to 9 significant digits, as machines differ in the last ones of a model's output.
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const ROOT = join(import.meta.dirname, '..');
+const API = process.env.TILES_API ?? 'http://localhost:8000';
+const SITE = 'aldermoor-kesselbach';
+const HOUR = 3_600_000;
+const WEEK = 7 * 24 * HOUR;
+export const END = Date.parse('2026-06-01T00:00:00+02:00'); // the demo's three months, in the plant's time
+export const PARTS = ['plant', 'warnings'];
+
+export const fileOf = (part) => join(ROOT, `js/page-sample-${part}.js`);
+const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;
+
+async function get(path) {
+  const token = process.env.TILES_TOKEN;
+  const headers = token ? { Authorization: `Bearer ${token}` } : { 'X-Tiles-User': 'demo@example.com' };
+  const res = await fetch(API + path, { headers });
+  if (!res.ok) throw new Error(`${path}: ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+async function pages(path, size, take = (x) => x) {
+  const all = [];
+  for (;;) {
+    const page = take(await get(`${path}${path.includes('?') ? '&' : '?'}limit=${size}&offset=${all.length}`));
+    all.push(...page);
+    if (page.length < size) return all;
+  }
+}
+
+// `fn` over the items, eight at a time, the results in their order.
+async function each(items, fn) {
+  const out = [];
+  const queue = items.map((item, i) => [item, i]);
+  const worker = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) out[next[1]] = await fn(next[0]);
+  };
+  await Promise.all(Array.from({ length: 8 }, worker));
+  return out;
+}
+
+// A signal's readings from `from` to `to`, every one: asked for in parts the API gives as they are.
+async function raw(site, signal, from, to) {
+  const iso = (ms) => encodeURIComponent(new Date(ms).toISOString());
+  const s = await get(`/sites/${site}/signals/${signal}/series?from=${iso(from)}&to=${iso(to)}&points=5000`);
+  if (s.bucket_s === null) return s.points;
+  const middle = Math.floor((from + to) / 2);
+  return [...(await raw(site, signal, from, middle)), ...(await raw(site, signal, middle, to))];
+}
+
+// The stretches of time to record around warnings: at least what the page's chart shows of each
+// (chartRange in js/lib/warnings.ts; test/sample-site.test.js checks), joined where they overlap.
+function stretches(warnings) {
+  const out = [];
+  const around = warnings.map((w) => {
+    const [start, end] = [Date.parse(w.started_at), Date.parse(w.ended_at ?? w.last_at)];
+    const pad = Math.max(2 * (end - start), HOUR);
+    return { from: start - pad, to: end + pad / 2 };
+  });
+  for (const s of around.sort((a, b) => a.from - b.from)) {
+    const last = out.at(-1);
+    if (last && s.from <= last.to) last.to = Math.max(last.to, s.to);
+    else out.push({ ...s });
+  }
+  return out;
+}
+
+export async function record() {
+  const site = (await get('/sites')).find((s) => s.slug === SITE);
+  if (!site) throw new Error(`no site ${SITE}: load the demo first`);
+  const root = `/sites/${site.id}`;
+  const signals = await pages(`${root}/signals`, 500, (r) => r.signals);
+  const latest = Math.max(...signals.map((s) => Date.parse(s.last_at ?? 0)));
+  const ms = Math.ceil((latest - END) / WEEK) * WEEK; // the weeks the demo was moved on by
+
+  const [me, members, graph, list] = await Promise.all([
+    get(`${root}/me`),
+    get(`${root}/members`),
+    get(`${root}/ontology/graph?view=head`),
+    pages(`${root}/warnings`, 200),
+  ]);
+  const warnings = await each(list, (w) => get(`${root}/warnings/${w.id}`));
+  const similar = await each(list, (w) => get(`${root}/warnings/${w.id}/similar`));
+
+  // The ids: each from what it names.
+  const names = new Map();
+  const name = (id, of) => names.set(id, createHash('sha256').update(of).digest('hex').slice(0, 12));
+  const own = (at) => new Date(Date.parse(at) - ms).toISOString();
+  name(site.id, `site ${site.slug}`);
+  for (const m of members) name(m.user_id, `user ${m.email}`);
+  for (const s of signals) name(s.id, `signal ${s.tag}`);
+  for (const w of warnings) {
+    name(w.id, `warning ${w.detector} ${own(w.started_at)}`);
+    name(w.detector_id, `detector ${w.detector}`);
+  }
+  for (const s of similar) for (const d of s.datasets) name(d.id, `dataset ${d.name}`);
+
+  const plain = (v) => {
+    if (typeof v === 'number') return Number(v.toPrecision(9));
+    if (typeof v === 'string')
+      return names.get(v) ?? (TIME.test(v) ? new Date(Math.min(Date.parse(v) - ms, END)).toISOString() : v);
+    if (Array.isArray(v)) return v.map(plain);
+    if (v && typeof v === 'object')
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [names.get(k) ?? k, plain(x)]));
+    return v;
+  };
+
+  const bySignal = new Map();
+  for (const w of warnings) bySignal.set(w.signal_id, [...(bySignal.get(w.signal_id) ?? []), w]);
+  const readings = {};
+  for (const [signal, of] of [...bySignal].sort(([a], [b]) => (names.get(a) < names.get(b) ? -1 : 1)))
+    readings[names.get(signal)] = await each(stretches(of), async ({ from, to }) => {
+      let at = from;
+      const t = [];
+      const v = [];
+      for (const p of await raw(site.id, signal, from, to)) {
+        t.push(Date.parse(p.at) - at);
+        at = Date.parse(p.at);
+        v.push(plain(p.value));
+      }
+      return { from: from - ms, to: to - ms, t, v };
+    });
+
+  const by = (key) => (a, b) => (key(a) < key(b) ? -1 : 1);
+  const recorded = plain(warnings).sort(by((w) => `${w.started_at} ${w.id}`));
+  const alike = new Map(warnings.map((w, i) => [names.get(w.id), plain(similar[i])]));
+  return {
+    plant: {
+      end: new Date(END).toISOString(),
+      site: plain(site),
+      me: plain(me),
+      members: plain(members).sort(by((m) => m.email)),
+      graph: plain(graph),
+      signals: plain(signals).sort(by((s) => s.tag)),
+    },
+    warnings: {
+      warnings: recorded,
+      similar: Object.fromEntries(recorded.map((w) => [w.id, alike.get(w.id)])),
+      readings,
+    },
+  };
+}
+
+// A part as a classic script beside the bundle (file:// too), of the shape fileOnDemand reads
+// (js/lib/pages.ts); scripts/pages.js puts its build in the bundle.
+export function script(part, data) {
+  const json = JSON.stringify(data);
+  const build = createHash('sha256').update(json).digest('hex').slice(0, 12);
+  return `// Recorded from the Tiles API by scripts/sample-site.js: the sample plant, made up. Do not edit.
+(window.tilesPages ||= {})['sample-${part}'] = { build: '${build}', make: () => (${json}) };
+`;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const data = await record();
+  const check = process.argv.includes('--check');
+  let stale = false;
+  for (const part of PARTS) {
+    const code = script(part, data[part]);
+    if (!check) writeFileSync(fileOf(part), code);
+    else if (readFileSync(fileOf(part), 'utf8') !== code) {
+      stale = true;
+      console.error(`${fileOf(part)} isn't what the API answers now: record it again (docs/sample-site.md)`);
+    }
+  }
+  if (stale) process.exit(1);
+  console.log(`sample site ${check ? 'checked' : 'recorded'}: ${data.warnings.warnings.length} warnings`);
+}

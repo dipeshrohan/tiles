@@ -7042,7 +7042,7 @@ test('the warnings inbox: see a warning on its signal, acknowledge, assign, reso
   assert.deepEqual([...a.errors, ...b.errors], []);
 });
 
-test('viewers read warnings but cannot act on them; local mode explains the API is needed', async (t) => {
+test('viewers read warnings but cannot act on them', async (t) => {
   const fake = createFakeApi({ roles: { 'viewer@example.com': 'viewer' } });
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
@@ -7056,12 +7056,7 @@ test('viewers read warnings but cannot act on them; local mode explains the API 
   await v.page.selectOption('[data-filter=signal]', 'open');
   await v.page.waitForSelector(`[data-warning-list] [data-warning]:not([data-warning="${over}"])`);
   assert.equal(await v.page.locator(`[data-warning-list] [data-warning="${over}"]`).count(), 0);
-
-  const { page, errors } = await openPage();
-  t.after(() => page.close());
-  await page.goto(`${httpBase}#/warnings`);
-  await page.waitForSelector('#view:has-text("Warnings come from detectors running on the Tiles API")');
-  assert.deepEqual([...v.errors, ...errors], []);
+  assert.deepEqual(v.errors, []);
 });
 
 test('the shopfloor field round: high contrast kept, offline said with the last data, back online refreshed, the screen kept on (U5.08)', async (t) => {
@@ -11264,8 +11259,8 @@ test('without the API, the menu marks the pages that need it and Home says what 
   );
   const marked = menu.filter((m) => m.marked).map((m) => m.route);
   assert.ok(marked.length > 0, 'no page is marked'); // which: each page's own needsApi, checked below
-  assert.match(await page.locator('#nav a[href="#/warnings"]').innerText(), /needs the Tiles API/);
-  assert.equal(await page.locator('#nav a[href="#/warnings"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
+  assert.match(await page.locator('#nav a[href="#/signals"]').innerText(), /needs the Tiles API/);
+  assert.equal(await page.locator('#nav a[href="#/signals"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
   // Each page marked shows only that it needs the API; no page unmarked does.
   for (const { route, marked: needs } of menu) {
     await page.goto(`${httpBase}${route}`);

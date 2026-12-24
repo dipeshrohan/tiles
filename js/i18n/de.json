@@ -3371,7 +3371,6 @@
   "warnings.lead": "Was die Detektoren ausgelöst haben: Sehen Sie sich das Signal um jede Warnung an, bestätigen Sie sie, weisen Sie sie zu und schließen Sie sie mit dem ab, was sich herausgestellt hat.",
   "warnings.loading": "Wird von der Tiles API geladen…",
   "warnings.me": "{name} (ich)",
-  "warnings.needsApi": "Warnungen kommen von Detektoren, die auf der Tiles API laufen, und alle an einem Standort bearbeiten dieselben.",
   "warnings.note": "Notiz",
   "warnings.notePlaceholder": "Eine Notiz (optional, außer bei einem Kommentar)",
   "warnings.outcome": "Ergebnis",
@@ -3450,5 +3449,11 @@
   "pages.failedBody": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "pages.outdated": "Tiles wurde aktualisiert",
   "pages.outdatedBody": "In diesem Tab läuft noch die Version von vorher. Laden Sie ihn neu, um diese Seite zu öffnen.",
-  "pages.reload": "Neu laden"
+  "pages.reload": "Neu laden",
+
+  "sample.badge": "Beispieldaten",
+  "sample.note": "Ein erfundenes Druckgusswerk, Aldermoor Castings. Was Sie ändern, bleibt in diesem Browser.",
+  "sample.connect": "Ihren Standort verbinden",
+  "sample.needsServer": "Dafür ist ein Tiles-Server nötig: Verbinden Sie Ihren Standort in den Einstellungen.",
+  "sample.sharingNeedsServer": "Zum Teilen einer Ansicht ist ein Tiles-Server nötig: Entfernen Sie das Häkchen, um die Ansicht in diesem Browser zu behalten."
 }

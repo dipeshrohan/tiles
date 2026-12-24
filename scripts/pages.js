@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { build } from 'vite';
+import { fileOf as recorded, PARTS } from './sample-site.js';
 
 const ROOT = join(import.meta.dirname, '..');
 // Each page, and the modules only it uses: they go in its file.
@@ -15,6 +16,7 @@ export const PAGES = {
   styleguide: ['styleguide-page.ts', 'styleguide.ts'],
   maintenance: ['maintenance-page.ts', 'maintenance-query.ts'],
   jobs: ['jobs-page.ts', 'maintenance.ts'], // the import form for past maintenance jobs, not a page
+  sample: ['sample-site.ts', 'sample-series.ts', 'sample-warnings.ts'], // the sample site (#654), not a page
 };
 
 export const fileOf = (id) => `page-${id}.js`;
@@ -74,6 +76,10 @@ export function pagesPlugin(outDir, plugins) {
         for (const f of sources) this.addWatchFile(f);
         writeFileSync(join(resolve(ROOT, outDir), fileOf(id)), code);
         digests[id] = digest;
+      }
+      for (const part of PARTS) {
+        this.addWatchFile(recorded(part));
+        digests[`sample-${part}`] = /build: '(\w+)'/.exec(readFileSync(recorded(part), 'utf8'))[1];
       }
     },
     transform(code, id) {
