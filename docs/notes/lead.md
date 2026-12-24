@@ -145,8 +145,8 @@ Done since (2026-12-21 and 22): #596 (U1.06), #598 (T2.11), #600 (T1.18), #601 (
 the bugs found on the way: #619 (#617, #614, #606), #622 (#612, #610), #621 (#616, #615) and #624, which moves the style
 guide's content into a file of its own and frees 4.6 kB of the bundle. Their sessions are archived.
 Merged on 2026-12-22 and 23: #623 (#613), #631 (#626, #627, #620), #625 (#608), #599 (U6.05, #253 closed)
-and #636 (pypdf 7.2.0, CVE-2026-150312). Also merged: #635 (#628, #629), #639 (#630) and #641 (CI's browser tests as two jobs). Merged on 2026-12-24
-(CET): #643 (the search model's download waits when refused), #633 (#605, #607, #618, #634, #637) and #646 (T13.06,
+and #636 (pypdf 7.2.0, CVE-2026-150312). Also merged: #635 (#628, #629), #639 (#630) and #641 (CI's browser tests as two jobs). #643 (the search
+model's download waits when refused) too. Merged on 2026-12-24 (CET): #633 (#605, #607, #618, #634, #637) and #646 (T13.06,
 past repairs; UI 11 and Ingest 4 archived). In progress (decisions, 2026-12-24): #644 and #640 with Fix 13, #645 and
 #647 with UI 12. Codex has used up its review limit; the three-fold check goes
 on without it. More bundle room if it is needed: audit sentences 4.2 kB, the onboarding wizard 5.7, all of Settings
