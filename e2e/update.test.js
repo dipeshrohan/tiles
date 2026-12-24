@@ -30,7 +30,12 @@ function beforeUpdate() {
     files[file] ??= `${read(file)}\nwindow.oldFiles.push('${name}');\n`;
     bundle = bundle.replaceAll(digest(read(file)), digest(files[file]));
   }
-  files['js/tiles.bundle.js'] = bundle;
+  // A page's own file says its build, which the bundle compares.
+  const styleguide = 'js/page-styleguide.js';
+  const [, build] = /\{ build: '(\w+)'/.exec(read(styleguide));
+  const oldBuild = digest('old');
+  files[styleguide] = `${read(styleguide).replace(build, oldBuild)}\nwindow.oldFiles.push('page-styleguide');\n`;
+  files['js/tiles.bundle.js'] = bundle.replaceAll(build, oldBuild);
   files['index.html'] = stamp(read('index.html'), (file) => files[file]);
   return files;
 }
@@ -69,10 +74,19 @@ async function openPage(t) {
   return { page, errors };
 }
 
-// Everything Tiles loads: the page in German, its help and the glossary's definitions.
+// What Tiles loads: the page in German, a page with a file of its own, the help and the glossary's definitions.
 async function loadAll(page) {
   await page.waitForSelector('#view h1:has-text("Glossar")');
   await page.waitForFunction(() => window.tilesGlossary);
+  await page.evaluate(() => (location.hash = '#/styleguide'));
+  await page.waitForSelector('#view h1:has-text("Styleguide")');
+  await page.waitForFunction(
+    () =>
+      window.tilesPages?.styleguide &&
+      !document.querySelector('#view > [data-page-loading], #view [role=main] [data-page-loading]'),
+  );
+  await page.evaluate(() => (location.hash = '#/glossary'));
+  await page.waitForSelector('#view h1:has-text("Glossar")');
   await page.click('#help-open');
   await page.waitForFunction(() => window.tilesHelp && window.TILES_MESSAGES.de);
 }
@@ -89,7 +103,7 @@ test('after an update behind a cache that keeps scripts and styles for an hour, 
   await loadAll(page);
   assert.deepEqual(await version(page), {
     css: 'old',
-    js: ['bundle', 'glossary-data', 'help-data', 'messages-de', 'messages-en'],
+    js: ['bundle', 'glossary-data', 'help-data', 'messages-de', 'messages-en', 'page-styleguide'],
   });
   // The cache works: with no update, a Reload asks for none of them.
   state.asked = [];

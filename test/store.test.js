@@ -64,6 +64,32 @@ test('full: the newest value counts, not the old one still stored; with room aga
   assert.equal(b.items.a, 'newer');
 });
 
+test('a value refused is let go once another tab stores one, and tried again when the page goes', () => {
+  const b = browser({ full: true });
+  const kept = guarded(b.open);
+  for (const key of ['a', 'b', 'c']) kept.setItem(key, 'here');
+  b.state.full = false;
+  Object.assign(b.items, { a: 'theirs', b: 'theirs' });
+  kept.changed('a');
+  assert.deepEqual([kept.getItem('a'), kept.getItem('b')], ['theirs', 'here']);
+  kept.retry(); // b and c, still refused; a is the other tab's
+  assert.deepEqual({ ...b.items }, { a: 'theirs', b: 'here', c: 'here' });
+  b.state.full = true;
+  kept.setItem('a', 'here');
+  kept.setItem('b', 'here');
+  for (const key of ['a', 'b', 'c']) delete b.items[key];
+  kept.changed(null); // cleared by the other tab
+  assert.deepEqual(kept.keys(), []);
+  // A removal refused is made once the browser lets it.
+  b.items.d = '1';
+  b.state.blocked = true;
+  assert.equal(kept.removeItem('d'), false);
+  b.state.blocked = false;
+  assert.equal(kept.getItem('d'), null);
+  kept.retry();
+  assert.equal(b.items.d, undefined);
+});
+
 test('blocked later: values stay as last seen, and one removed stays removed', () => {
   const b = browser();
   const kept = guarded(b.open);

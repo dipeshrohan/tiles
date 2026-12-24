@@ -218,7 +218,8 @@ The cache must:
 
 - **Never keep the page itself** (`/` and `/index.html`) without asking: respect its `Cache-Control`, and add no lifetime of its own. A page kept from before an update loads the old version until the cache lets go.
 - **Tell addresses apart by their whole query** (`?v=…`). A cache that ignores the query gives the old script under the new address.
-- **Best, pass `Cache-Control` and `ETag` on for scripts and styles too.** A lifetime of your own for those (an hour, say) works: after an update, one reload shows the new version. But if the cache fetches a file while web pods of both versions run, it can keep the old one under the new address for that long. Clear it once the update has finished.
+- **Pass `Cache-Control` and `ETag` on to browsers as Tiles sends them, for scripts and styles too.** Never have browsers keep a file for a time of your own (`max-age`). While web pods of two versions run, or after going back a version with a tab still open, a pod can be asked for a build it doesn't have. It then answers with its own file and `Cache-Control: no-store`. A browser told to keep that file has the wrong one under that address until its time is up, and clearing your cache doesn't help.
+- **Give files a lifetime of your own only in the shared cache, if at all**, and never to answers marked `no-store`. Clear the cache once an update, or going back a version, has finished: not before, as it could fill with the old files again.
 
 ## Troubleshooting
 

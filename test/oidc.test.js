@@ -261,6 +261,24 @@ test('storage blocked or full: signing in says why it can’t, before leaving th
   assert.ok(await beginSignIn(config, '#/', provider().fn)); // with room again, it works
 });
 
+test('signing out says whether the browser deleted the tokens (#644)', async () => {
+  await signedIn(300, { refresh_token: 'rt' });
+  const { removeItem } = globalThis.sessionStorage;
+  globalThis.sessionStorage.removeItem = () => {
+    throw new Error('SecurityError');
+  };
+  try {
+    await signOut('http://localhost:5173/', '#/', provider().fn);
+    assert.equal(loadSession(), null); // signed out here
+    assert.equal(clearSession(), false);
+    assert.ok(store.has('tiles:oidc-session')); // but the browser still has them
+  } finally {
+    globalThis.sessionStorage.removeItem = removeItem;
+  }
+  assert.equal(clearSession(), true);
+  assert.ok(!store.has('tiles:oidc-session'));
+});
+
 test('storage full at a refresh: the new token serves this page, and the used one isn’t left behind (#644)', async () => {
   await signedIn(300, { refresh_token: 'rt' });
   const { setItem } = globalThis.sessionStorage;

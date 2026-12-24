@@ -9,8 +9,13 @@ export interface Kept {
   getItem(key: string): string | null;
   // Whether the browser kept it: false when only this page has it.
   setItem(key: string, value: string): boolean;
-  removeItem(key: string): void;
+  // Whether it is gone from the browser too: false when only this page no longer has it.
+  removeItem(key: string): boolean;
   keys(): string[];
+  // Another tab changed `key` (null: cleared all): what the browser has counts again.
+  changed(key: string | null): void;
+  // What was refused is tried again.
+  retry(): void;
 }
 
 export function guarded(open: () => Storage): Kept {
@@ -41,7 +46,7 @@ export function guarded(open: () => Storage): Kept {
   return {
     getItem,
     setItem: put,
-    removeItem: (key) => void put(key, null),
+    removeItem: (key) => put(key, null),
     keys() {
       let kept: string[] = [];
       try {
@@ -51,11 +56,26 @@ export function guarded(open: () => Storage): Kept {
       }
       return [...new Set([...kept, ...here.keys()])].filter((k) => getItem(k) !== null);
     },
+    changed(key) {
+      for (const [k, known] of here) if (key === null || k === key) known.refused = false;
+    },
+    retry() {
+      for (const [k, { value, refused }] of here) if (refused) put(k, value);
+    },
   };
 }
 
 export const local = guarded(() => globalThis.localStorage); // this browser's, for every tab
 export const tab = guarded(() => globalThis.sessionStorage); // this tab's, until it closes
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => local.changed(e.key)); // only another tab's changes
+  // There may be room by now, or the storage allowed again.
+  window.addEventListener('pagehide', () => {
+    local.retry();
+    tab.retry();
+  });
+}
 
 export function load<T>(key: string, fallback: T): T {
   try {

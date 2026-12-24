@@ -70,6 +70,7 @@ const STORAGE = {
   'blocked later': () => {},
 };
 const blocker = () => {
+  if (location.origin !== 'null') window.kept = window.sessionStorage; // the browser's own; about:blank has none
   window.block = (get) => {
     for (const name of ['localStorage', 'sessionStorage'])
       Object.defineProperty(window, name, {
@@ -202,24 +203,89 @@ test('with the tab’s storage blocked or full, signing in says why it can’t, 
   }
 });
 
-test('storage blocked after signing in: signed in until the page goes, and signing out signs out (#644)', async (t) => {
-  const { url } = await api(t, { oidc: true, requireSignIn: true });
-  // As installed: the server names the API, so the page finds it with nothing kept.
+// Signed in on Settings, then the storage blocked. As installed: the server names the API, so the page
+// finds it with nothing kept.
+async function signedInThenBlocked(t, options) {
+  const { url } = await api(t, { oidc: true, requireSignIn: true, ...options });
   const installed = createTilesServer({ apiUrl: url });
   await new Promise((resolve) => installed.listen(0, '127.0.0.1', resolve));
   t.after(() => (installed.closeAllConnections(), installed.close()));
   const { page, errors } = await openTab(t, 'blocked later');
-  await page.goto(`http://127.0.0.1:${installed.address().port}/#/settings`);
+  const home = `http://127.0.0.1:${installed.address().port}/`;
+  await page.goto(`${home}#/settings`);
   await page.click('#account [data-sign-in]');
   await page.waitForSelector('#account [data-sign-out]');
   await page.evaluate(() => window.block());
+  return { page, errors, home };
+}
+const tokens = (page) => page.evaluate(() => window.kept.getItem('tiles:oidc-session'));
+const CLOSE_TAB = 'dialog:has-text("Close this tab to finish signing out")';
+
+test('storage blocked after signing in: signed in until the page goes; signing out says to close the tab (#644)', async (t) => {
+  const { page, errors } = await signedInThenBlocked(t);
   await page.addInitScript(() => window.block()); // and for every page after this one
   await page.evaluate(() => (location.hash = '#/warnings'));
   await drawn(page, 'warnings');
   await page.evaluate(() => (location.hash = '#/settings'));
   await page.click('#account [data-sign-out]');
-  await page.waitForSelector('#account [data-sign-in], #view h1:has-text("Home")');
+  // The browser won't delete the tokens, and this is said before the provider's page is shown.
+  await page.waitForSelector(CLOSE_TAB);
+  assert.ok(await tokens(page));
+  const back = page.waitForEvent('load');
+  await page.click(`${CLOSE_TAB} button`);
+  await back;
   await page.evaluate(() => (location.hash = '#/settings'));
   await page.waitForSelector('#account [data-sign-in]');
+  assert.ok(await tokens(page)); // as it said
   assert.deepEqual(errors, []);
+});
+
+test('storage allowed again before the page goes: the sign-out is finished then (#644)', async (t) => {
+  const { page, errors, home } = await signedInThenBlocked(t, { endSession: false });
+  await page.click('#account [data-sign-out]');
+  await page.click(`${CLOSE_TAB} button`);
+  await page.waitForSelector('#account [data-sign-in]');
+  assert.ok(await tokens(page));
+  await page.evaluate(() => window.block(() => window.kept));
+  await page.goto('about:blank');
+  await page.goto(`${home}#/settings`);
+  await page.waitForSelector('#account [data-sign-in]');
+  assert.equal(await tokens(page), null);
+  assert.deepEqual(errors, []);
+});
+
+test('signing out deletes the tokens where the browser lets it, and says only that (#644)', async (t) => {
+  const { page } = await signedInThenBlocked(t, { endSession: false });
+  await page.evaluate(() => window.block(() => window.kept));
+  await page.click('#account [data-sign-out]');
+  await page.waitForSelector('#toast :text("Signed out")');
+  assert.equal(await tokens(page), null);
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+});
+
+test('a choice this tab couldn’t keep gives way to one made later in another tab (#644)', async (t) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  t.after(() => context.close());
+  const open = async () => {
+    const page = await context.newPage();
+    await page.goto(`${httpBase}#/preferences`);
+    await page.waitForSelector('#preferences');
+    return page;
+  };
+  const [a, b] = [await open(), await open()];
+  await a.evaluate(() => {
+    window.setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {
+      throw new DOMException('no room', 'QuotaExceededError');
+    };
+  });
+  await a.selectOption('[name=density]', 'compact'); // not kept
+  await a.evaluate(() => (Storage.prototype.setItem = window.setItem));
+  await b.selectOption('[name=theme]', 'dark');
+  await a.waitForFunction(() => document.querySelector('[name=theme]').value === 'dark');
+  assert.equal(await a.inputValue('[name=density]'), await b.inputValue('[name=density]'));
+  await a.close({ runBeforeUnload: false });
+  await b.reload();
+  await b.waitForSelector('#preferences');
+  assert.equal(await b.inputValue('[name=theme]'), 'dark'); // nor put back as that tab went
 });

@@ -252,6 +252,8 @@
   "app.cantCopy": "Can't copy here",
   "app.cantStartSignIn": "Can't start sign-in: {error}",
   "app.chartSaveFailed": "Try again, or save its data as CSV instead.",
+  "app.closeTab": "Close this tab to finish signing out",
+  "app.closeTabWhy": "Tiles has signed you out, but this browser blocks this site’s data and still holds your sign-in for this tab. Until the tab is closed, a reload may sign you in again.",
   "app.demoReset": "Demo data reset",
   "app.demoUser": "Demo User",
   "app.detailsCopied": "Details copied",

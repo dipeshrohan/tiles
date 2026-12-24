@@ -85,8 +85,8 @@ function read<T>(key: string): T | null {
 // Whether the browser kept it. What was there goes first: when the storage is full, the next load
 // mustn't find a refresh token already used.
 function write(key: string, value: unknown): boolean {
-  tab.removeItem(key);
-  return value === null || tab.setItem(key, JSON.stringify(value));
+  const gone = tab.removeItem(key);
+  return value === null ? gone : tab.setItem(key, JSON.stringify(value));
 }
 
 // ---- flow ---------------------------------------------------------------------
@@ -202,8 +202,9 @@ export function loadSession(): Session | null {
   return read<Session>(SESSION_KEY);
 }
 
-export function clearSession(): void {
-  write(SESSION_KEY, null);
+// Whether the tokens are gone from the browser too: blocked since, it keeps them until the tab closes.
+export function clearSession(): boolean {
+  return write(SESSION_KEY, null);
 }
 
 // The access token to send to `apiUrl`, refreshed when it is about to expire.

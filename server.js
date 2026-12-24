@@ -80,6 +80,12 @@ function compress(entry, encoding) {
 // compresses by itself marks the tag weak (W/), which is the same content.
 const has = (asked = '', etag) => asked.split(',').some((tag) => tag.trim().replace(/^W\//, '') === etag);
 
+// Whether `file` is of the build its address asks for (?v=, made by scripts/pages.js: a digest of what is
+// in it; a page's own file says its build at its start). While an update rolls out, or after going back a
+// version, this server can have another one: kept, the wrong file would stay under that address.
+const isBuild = ({ digest, source }, build) =>
+  digest.slice(0, 12) === build || source.subarray(0, 400).includes(`{ build: '${build}'`);
+
 const attr = (text) => text.replace(/[&"<>]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[c]);
 
 // `apiUrl` (TILES_API_URL when run directly, T5.09): the API a deployment serves the app with,
@@ -102,8 +108,11 @@ export function createTilesServer({ apiUrl = '' } = {}) {
   const headers = { ...securityHeaders(), 'cache-control': 'no-cache' };
   return createServer(async (req, res) => {
     let path;
+    let build;
     try {
-      path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
+      const url = new URL(req.url, 'http://x');
+      build = url.searchParams.get('v');
+      path = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
     } catch {
       res.writeHead(400, headers).end('Bad request');
       return;
@@ -120,6 +129,7 @@ export function createTilesServer({ apiUrl = '' } = {}) {
       const entry = entryOf(file, body);
       const etag = `"${entry.digest}${encoding ? `-${encoding}` : ''}"`;
       const about = { ...headers, etag, vary: 'accept-encoding' };
+      if (build !== null && !isBuild(entry, build)) about['cache-control'] = 'no-store';
       if (has(req.headers['if-none-match'], etag)) {
         res.writeHead(304, about).end();
         return;

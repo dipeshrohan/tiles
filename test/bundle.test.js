@@ -1,17 +1,21 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { committedBundle, freshBuild } from '../scripts/check-bundle.js';
+import { committedBundle, staleFiles } from '../scripts/check-bundle.js';
 import { stamp } from '../scripts/index-html.js';
-import { beside, digest } from '../scripts/pages.js';
+import { beside, digest, fileOf, PAGES } from '../scripts/pages.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
 test('the committed bundle and index.html match a fresh build of the sources', async () => {
-  const [bundle, index] = await freshBuild(['tiles.bundle.js', 'index.html']);
-  assert.ok(committedBundle() === bundle, 'js/tiles.bundle.js is stale: run `npm run build`');
-  assert.equal(read('index.html'), index, 'index.html is stale: run `npm run build`');
+  assert.deepEqual(await staleFiles(), [], 'stale: run `npm run build`');
 }, 30_000);
+
+test('a stale index.html is found, as a stale bundle is', async () => {
+  const edited = (stale) => (file) => read(file) + (file === stale ? ' ' : '');
+  assert.deepEqual(await staleFiles(edited('index.html')), ['index.html']);
+  assert.deepEqual(await staleFiles(edited('js/tiles.bundle.js')), ['js/tiles.bundle.js']);
+}, 60_000);
 
 test('bundle is a classic script, safe to load from file://', () => {
   const code = committedBundle();
@@ -31,8 +35,17 @@ test('every file index.html and the bundle load is named with its build (#640)',
     own,
     ['css/styles.css', 'js/messages-en.js', 'js/tiles.bundle.js'].map((file) => `${file}?v=${digest(read(file))}`),
   );
+  // Each beside its own file's name: `"help-data":"<digest>"`, in whichever quotes the build writes.
+  const named = (name) =>
+    [...committedBundle().matchAll(new RegExp(`[{,]["'\`]?${name}["'\`]?:["'\`]([0-9a-f]{12})["'\`]`, 'g'))].map(
+      (m) => m[1],
+    );
   for (const [name, file] of Object.entries(beside('js')))
-    assert.ok(committedBundle().includes(digest(readFileSync(file, 'utf8'))), `${name}: run \`npm run build\``);
+    assert.deepEqual(named(name), [digest(readFileSync(file, 'utf8'))], `${name}: run \`npm run build\``);
+  for (const id of Object.keys(PAGES)) {
+    const [, build] = /\{ build: '([0-9a-f]{12})'/.exec(read(`js/${fileOf(id)}`));
+    assert.deepEqual(named(id), [build], `${fileOf(id)}: run \`npm run build\``);
+  }
   // Files the app adds are asked for by fileUrl (js/lib/help.ts), which adds the build.
   for (const file of ['js/lib/help.ts', 'js/lib/glossary.ts', 'js/lib/language.ts'])
     assert.doesNotMatch(read(file).replace(/^\s*\/\/.*$/gm, ''), /js\/[\w-]+\.js['"`]/, file);

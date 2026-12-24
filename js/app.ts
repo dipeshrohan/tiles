@@ -28,6 +28,7 @@ import {
   completeSignIn,
   loadSession,
   SignInError,
+  clearSession,
   signOut,
   takeSignOutReturn,
 } from './lib/oidc.ts';
@@ -125,7 +126,7 @@ import { installPalette, PALETTE_ITEMS, type PaletteItem } from './lib/palette.t
 import { installShortcuts, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
 import { helpHref, helpItems, helpLoaded, loadHelp, pageSection } from './lib/help.ts';
 import { GLOSSARY_LOADED, groupOf, preloadGlossary } from './lib/glossary.ts';
-import { panelDialog, sheet } from './lib/overlay.ts';
+import { infoDialog, panelDialog, sheet } from './lib/overlay.ts';
 import {
   applyRole,
   nextHtml,
@@ -621,12 +622,15 @@ const authCtx: AuthContext = {
       forgetUi(tab);
       state.ui = {};
       const url = await signOut(redirectUri(), location.search + location.hash);
-      if (url) location.assign(url);
-      else {
-        toast(t('app.signedOut'));
+      const gone = clearSession(); // false: the browser won't delete the tokens (#644)
+      if (!url) {
+        if (gone) toast(t('app.signedOut'));
         await refreshAuth();
         void connectOntology();
       }
+      // Said before the provider's page takes this one's place.
+      if (!gone) await infoDialog({ title: t('app.closeTab'), body: t('app.closeTabWhy'), contentHtml: '' });
+      if (url) location.assign(url);
     } finally {
       signingOut = false;
     }
