@@ -10104,7 +10104,8 @@ test('split view: a record beside its list, j and k move through it and the addr
     assert.ok(await page.locator('.split-list').isVisible());
     await page.waitForSelector(p.record); // an insight is read first
     assert.ok(await page.locator(p.record).isVisible());
-    assert.equal(await page.locator('.split-back').isVisible(), false);
+    // Beside a list that is still there no way back is needed; Warnings' had the whole width (#654).
+    assert.equal(await page.locator('.split-back').isVisible(), p.id === 'warnings');
     // The focus moves with it, on the row (or its link), once the page has drawn it (the next frame).
     await page.waitForFunction((rows) => document.querySelectorAll(rows)[1]?.contains(document.activeElement), p.rows, {
       timeout: 5000,
