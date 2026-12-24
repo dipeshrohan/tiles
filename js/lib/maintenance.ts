@@ -99,16 +99,30 @@ const plain = (name: string): string =>
     .toLowerCase() // i18n-ok
     .replace(/[\s_.-]+/g, ' ');
 
-// Columns that are never offered, shown or sent: those that name a person ("Completed by", "Erledigt
-// von"; not "Datum von", from when), and the sample plants' old answer key.
-const HIDDEN =
-  /technician|mechanics?\b|engineers?\b|operator|worker|employee|assign|person|supervisor|responsible|requester|requestor|\buser\b|techniker|mechaniker|mitarbeiter|bearbeiter|monteur|handwerker|verantwortlich|zuständig|( |^|ed|done)by( (name|id|no|nr|user))?$|(?<!datum|zeit|zeitraum|termin|gültig|start|beginn|anfang|ende) von( (name|id|nr))?$| durch( (name|id|nr))?$|^episode$/;
-const HOURS = /\b(hours|hrs)$|stunden$/; // "Technician hours" is a number, not a name
+// Columns that are never offered, shown or sent: those that name a person, and the sample plants' old
+// answer key. "Von" and "durch" only after a word for what someone did ("Erledigt von"): "Störung von" is
+// from when. A word that is inside another ("Hersteller", "Rauchmelder") counts only on its own.
+const ID = '( (name|id|no|nr|user))?$';
+const DONE =
+  'erledigt|erfasst|erstellt|gemeldet|gepr(ü|ue)ft|bearbeitet|freigegeben|genehmigt|abgeschlossen|angelegt|ge(ä|ae)ndert|beauftragt|angefordert|angenommen|abgenommen|zugewiesen|veranlasst|repariert|behoben|gewartet|quittiert|best(ä|ae)tigt|unterschrieben|beendet|begonnen|geschlossen|er(ö|oe)ffnet|dokumentiert|eingetragen|kontrolliert|(aus|durch)gef(ü|ue)hrt';
+const HIDDEN = new RegExp(
+  [
+    'technician|operator|worker|employee|assign|person|supervisor|responsible|requester|requestor',
+    'techniker|mechaniker|elektriker|mitarbeiter|bearbeiter|monteur|handwerker|verantwortlich|zuständig|ansprechpartner|instandhalter|ausf(ü|ue)hrende',
+    '(^| )((mechanic|engineer|reporter|originator|fitter|electrician|planner|approver|author|user)s?|melder|erfasser|ersteller)( |$)',
+    `( |^|ed|done)by${ID}`,
+    `(^| )(${DONE}) (von|durch)${ID}`,
+    '^episode$',
+  ].join('|'),
+);
+// What a name ends in when it is a thing or a number, whoever it belongs to: "Assigned asset", "Technician hours".
+const THING =
+  /(^| )(hours|hrs|asset|machine|equipment|station|cent(re|er)|status)( (id|no|nr|number|code))?$|(stunden|anlage|maschine|gerät|station|status|kostenstelle|arbeitsplatz)( (id|nr|nummer|code))?$/;
 export function isHidden(column: string): boolean {
   const name = plain(column)
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
-  return HIDDEN.test(name) && !HOURS.test(name);
+  return HIDDEN.test(name) && !THING.test(name);
 }
 
 const CURRENCY = /[\s_([]([a-z]{3})[)\]]?$/i;

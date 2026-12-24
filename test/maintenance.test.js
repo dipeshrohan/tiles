@@ -59,12 +59,21 @@ test("people's columns and the old answer key are never offered, shown or sent",
   const people =
     'technician,Assigned to,Assignee,Performed By,Completed by,completedBy,CLOSED_BY,Closed by (name),Executed by,' +
     'Requested by,reported_by,Hours approved by,Techniker,Bearbeiter,Erledigt von,erledigtVon,Ausgeführt von,Gemeldet von,' +
-    'Verantwortlich,Verantwortlicher,Handwerker,Mechaniker,Mechanics,Engineers,Erledigt durch,Gemeldet durch,episode';
+    'Verantwortlich,Verantwortlicher,Handwerker,Mechaniker,Mechanics,Engineers,Erledigt durch,Gemeldet durch,episode,' +
+    'Ausgeführt durch,Durchgefuehrt von,Geprüft von,Erfasst von (Name),Erstellt von,Bearbeitet von,Freigegeben von,' +
+    'Reporter,reporterName,Originator,Fitter,Electrician,Planner,Approver,Author,Ausführender,Melder,Erfasser,' +
+    'Ersteller,Ansprechpartner,Instandhalter,Machine operator,User,User name,Asset responsible';
   for (const h of people.split(',')) assert.equal(isHidden(h), true, h);
   const things =
     'reported,component,order_type,code,Technician hours,Technician (hours),Technikerstunden,Mechanical component,' +
-    'Engineering code,Datum von,Gültig von,Beginn von,Start von,Standby,Completed,Closed at';
+    'Engineering code,Datum von,Gültig von,Beginn von,Start von,Standby,Completed,Closed at,' +
+    'Störung von,Ausfall von,Stillstand von,Assigned asset,assigned_machine_no,Assigned equipment,Operator station,' +
+    'Responsible cost centre,Responsible cost center,User status,Zuständige Anlage,Verantwortliche Kostenstelle,' +
+    'Zuständige Maschine,Bearbeiterstatus,Hersteller,Rauchmelder,Authority,Tech,Owner,Name';
   for (const h of things.split(',')) assert.equal(isHidden(h), false, h);
+  // Its machine column by that name is found once it is chosen, so the file can be imported.
+  const only = ['work_order', 'type', 'Assigned asset', 'reported'];
+  assert.match(jobForm(only, suggestJobs(only, [], 'UTC'), []), /name="asset".*<option value="2">Assigned asset</s);
   const header = [...HEADER, 'episode'];
   const rows = [[...ROW, 'E-7']];
   const m = suggestJobs(header, rows, 'UTC');
@@ -133,6 +142,15 @@ test('grouped thousands are read when the column settles which mark is the decim
   assert.deepEqual(numbers(['1 250,50', "1'250,50", '1\u00a0250,50']), [1250.5, 1250.5, 1250.5]);
   assert.deepEqual(numbers(['1 250', '350']), [1250, 350]);
   assert.deepEqual(numbers(['12.4', '1,25,000']), [12.4]); // not grouped in threes: skipped, never guessed
+});
+
+test('what settles a column may stand far down in it', () => {
+  const many = (cell) => Array.from({ length: 60 }, () => cell);
+  assert.deepEqual(numbers([...many('1,250'), '12.50']).slice(-2), [1250, 12.5]);
+  assert.deepEqual(numbers([...many('350'), '12,5']).slice(-2), [350, 12.5]);
+  assert.deepEqual(numbers([...many('350'), '1,250']), [
+    'decimal_parts_cost: “1,250” could be 1250 or 1.25. Choose which.',
+  ]);
 });
 
 test('a number that reads two ways is never guessed: a person says how its column writes decimals', () => {

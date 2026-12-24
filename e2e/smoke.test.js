@@ -5089,6 +5089,8 @@ test('the kind chosen last is what the file is read as, whatever arrives after i
   assert.equal(await page.isDisabled('[data-import-run]'), true);
   await page.check('[name=keepText]');
   assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.locator('[name=timeColumn]').dispatchEvent('change'); // which draws the page again
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
   await page.evaluate(() => {
     const run = document.querySelector('[data-import-run]');
     run.disabled = false;
