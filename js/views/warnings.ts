@@ -45,7 +45,7 @@ import type { Context, View } from './types.ts';
 import { followedText, match, summary, whyText } from '../lib/similar.ts';
 import { draftHref } from '../lib/work-orders.ts';
 import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts';
-import { listKeys, rowTarget, split } from '../lib/split.ts';
+import { focusRow, listKeys, rowTarget, split } from '../lib/split.ts';
 import { withQuery } from '../lib/url-state.ts';
 import {
   loadFailed,
@@ -118,6 +118,15 @@ function openLinked(ctx: Context): void {
   if (!linkedWarning || !site) return;
   Object.assign(uiState(ctx), { selected: linkedWarning, site });
   linkedWarning = null;
+}
+
+// The warning closed for the list, whose row takes the focus.
+let closed: string | null = null;
+function closeWarning(ctx: Context): void {
+  const ui = uiState(ctx);
+  linkedWarning = null;
+  closed = ui.selected ?? closed;
+  Object.assign(ui, { selected: null });
 }
 
 // The page itself asked for with a warning open (the breadcrumb above it): the list alone.
@@ -567,14 +576,7 @@ function machineLine(ctx: Context, m: WarningMachine | null): string {
 }
 
 function detailCard(ctx: Context, ui: Ui): string {
-  if (ui.selected === null)
-    return card(
-      emptyState({
-        illustration: 'select',
-        title: t('warnings.detail.selectTitle'),
-        body: t('warnings.detail.selectBody'),
-      }),
-    );
+  if (ui.selected === null) return ''; // the list has the whole width
   const w = detail?.key === detailKey(ctx) ? detail.warning : null;
   if (!w && detailFailed === detailKey(ctx))
     return card(errorState({ title: t('warnings.detail.failedTitle'), body: t('warnings.detail.failedBody') }), {
@@ -895,7 +897,10 @@ const view: View = {
       if (['show', 'who', 'signal'].some((k) => params.has(k))) ui.filters = filtersFromQuery(params);
       // The warning a link opens: on this site, once the site is known.
       linkedWarning = params.get('warning');
-      if (!linkedWarning) Object.assign(ui, { selected: null, site: null });
+      if (!linkedWarning) {
+        closeWarning(ctx);
+        ui.site = null;
+      }
       openLinked(ctx);
     },
     write(ctx) {
@@ -909,10 +914,7 @@ const view: View = {
     return ctx.api && w ? [{ label: w.signal_tag }] : [];
   },
   render(ctx) {
-    if (closeOpen) {
-      linkedWarning = null;
-      uiState(ctx).selected = null;
-    }
+    if (closeOpen) closeWarning(ctx);
     closeOpen = false;
     openLinked(ctx); // a linked warning waiting for the site
     const head = `${pageHead({
@@ -930,6 +932,7 @@ const view: View = {
       open: ui.selected !== null,
       back: withQuery('#/warnings', filtersQuery(ui.filters)),
       label: t('warnings.splitLabel'),
+      roomy: true,
     })}`;
   },
   bind(root, ctx) {
@@ -972,17 +975,19 @@ const view: View = {
       const target = e.target instanceof Element ? e.target : null;
       const row = target?.closest<HTMLElement>('[data-warning]');
       if (!row || target?.closest('.select-col, .table-tools, .bulk-bar')) return; // a box ticked, not the row opened
+      const alone = ui.selected === null;
       ui.selected = row.dataset.warning ?? null;
+      if (alone) ctx.address({ entry: true }); // Back returns to the list
       ctx.rerender();
+      if (row.dataset.key) focusRow(row.dataset.key);
     });
     const items = listing?.key === listKey(ctx) ? listing.items : null;
     if (items?.length) bindTable(root, listTable(ctx, ui, items, ''));
     listKeys(root, '[data-warning-list] [data-warning]', (row) => row.getAttribute('data-warning') === ui.selected);
-    // Back to the list (a narrow screen): no warning open, though the address keeps the filters.
-    onAll(root, '.split-back', 'click', () => {
-      linkedWarning = null;
-      Object.assign(ui, { selected: null });
-    });
+    // Back to the list: no warning open, though the address keeps the filters.
+    onAll(root, '.split-back', 'click', () => closeWarning(ctx));
+    if (closed && items?.length && ui.selected === null) focusRow(`row-${closed}`);
+    closed = null;
     onAll(root, '[data-refresh-warnings]', 'click', () => {
       if (busy) return; // the step's answer refreshes it
       listing = null;

@@ -2273,6 +2273,8 @@ function navigate(): void {
     const row = fromList ? root.querySelector(`.split-list [data-key="${CSS.escape(fromList)}"]`) : null;
     const stay = row && shown(row) ? rowTarget(row) : null;
     if (stay) return stay.focus({ preventScroll: true });
+    // A record closed for a roomy list has put the focus on its row already.
+    if (!newPage && document.activeElement?.closest('.split.roomy .split-list [data-key]')) return;
     const heading = root.querySelector<HTMLElement>('h1[tabindex]');
     (heading ?? root).focus({ preventScroll: true });
     if (!heading) announce(document.title);

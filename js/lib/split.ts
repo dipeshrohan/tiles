@@ -12,13 +12,19 @@ export interface SplitOptions {
   open: boolean; // a record is open (on a narrow screen it takes the list's place)
   back: string; // the list's address, for the way back on a narrow screen
   label?: string; // what the list is ("warnings"), for the way back's words
+  roomy?: boolean; // a list of many columns: the whole width until a record is open, then the way back above both
 }
 
-// The list and the record pane. Each is given as built HTML (a card, usually).
+// The list and the record pane. Each is given as built HTML (a card, usually; a roomy list has no pane
+// without a record).
 export function split(listHtml: string, recordHtml: string, o: SplitOptions): string {
   const back = o.open
     ? `<a class="split-back" href="${esc(o.back)}">${icon('arrow-left', { size: 14 })}${esc(t('split.backTo', { list: o.label ?? t('split.list') }))}</a>`
     : '';
+  if (o.roomy)
+    return o.open
+      ? `<div class="split roomy has-record">${back}<div class="split-list">${listHtml}</div><div class="split-record">${recordHtml}</div></div>`
+      : `<div class="split roomy"><div class="split-list">${listHtml}</div></div>`;
   return `<div class="split${o.open ? ' has-record' : ''}"><div class="split-list">${listHtml}</div><div class="split-record">${back}${recordHtml}</div></div>`;
 }
 
@@ -53,6 +59,17 @@ export function nextRow(count: number, current: number, step: 1 | -1): number | 
   if (current < 0) return step === 1 ? 0 : count - 1;
   const next = current + step;
   return next >= 0 && next < count ? next : null;
+}
+
+// The row with this key takes the focus once the page has drawn it (by a click or the address it set),
+// scrolled into view.
+export function focusRow(key: string): void {
+  requestAnimationFrame(() => {
+    const row = document.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+    if (!row || !shown(row)) return;
+    rowTarget(row)?.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+  });
 }
 
 // j and k open the next and previous row of `rows` (in `root`); `isOpen` says which row is open now.
@@ -92,12 +109,7 @@ export function listKeys(root: ParentNode, rows: string, isOpen: (row: Element) 
       e.preventDefault();
       const key = row.getAttribute('data-key');
       rowTarget(row)?.click();
-      // Drawn again (by the click or the address it set), the row is found again by its key.
-      requestAnimationFrame(() => {
-        const now = key ? document.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`) : null;
-        rowTarget(now)?.focus({ preventScroll: true });
-        now?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
-      });
+      if (key) focusRow(key);
     },
     { signal: bound() },
   );

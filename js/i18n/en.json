@@ -3337,8 +3337,6 @@
   "warnings.detail.readOnly": "Engineers and admins of the site act on warnings.",
   "warnings.detail.readingsOut": "{count, plural, one {# reading out} other {# readings out}}",
   "warnings.detail.resolvedBy": "{outcome}, resolved by {who} {when}",
-  "warnings.detail.selectBody": "Its signal and what was done about it show here.",
-  "warnings.detail.selectTitle": "Select a warning",
   "warnings.detail.signalStillOut": "Signal still out",
   "warnings.detail.someone": "someone",
   "warnings.detail.started": "started {when}",

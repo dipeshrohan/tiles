@@ -3337,8 +3337,6 @@
   "warnings.detail.readOnly": "Engineers und Admins des Standorts bearbeiten Warnungen.",
   "warnings.detail.readingsOut": "{count, plural, one {# Messwert außerhalb} other {# Messwerte außerhalb}}",
   "warnings.detail.resolvedBy": "{outcome}, abgeschlossen von {who} {when}",
-  "warnings.detail.selectBody": "Ihr Signal und was dagegen unternommen wurde, erscheinen hier.",
-  "warnings.detail.selectTitle": "Wählen Sie eine Warnung",
   "warnings.detail.signalStillOut": "Signal noch außerhalb",
   "warnings.detail.someone": "jemand",
   "warnings.detail.started": "begonnen {when}",

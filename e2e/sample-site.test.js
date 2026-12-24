@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
@@ -133,6 +134,60 @@ for (const [from, base] of [
       files.every((f) => f === 'about:blank' || new URL(f).origin === own),
       'something was asked of elsewhere',
     );
+  });
+
+for (const width of [960, 1280])
+  test(`the list has the whole width until a warning is open; the focus stays on its row (${width} px)`, async (t) => {
+    const { page, errors } = await open(t, `${httpBase}#/settings`, { viewport: { width, height: 800 } });
+    await page.evaluate(() => (location.hash = '#/warnings?who=none'));
+    await page.waitForSelector(ROWS);
+    const at = () =>
+      page.evaluate(() => {
+        const list = document.querySelector('.split-list').getBoundingClientRect();
+        const active = document.activeElement.closest('[data-warning]');
+        const row = active?.getBoundingClientRect();
+        const frame = active?.closest('.table-wrap').getBoundingClientRect();
+        return {
+          open: document.querySelector('[data-warning-list] .sel')?.dataset.warning ?? null,
+          focus: active?.dataset.warning ?? null,
+          seen: Boolean(row && row.top < frame.bottom && row.bottom > frame.top),
+          whole: list.width / document.querySelector('.split').clientWidth > 0.99,
+          sideways: document.documentElement.scrollWidth > innerWidth,
+        };
+      });
+    const settles = async (expected) => {
+      const all = { seen: true, sideways: false, whole: expected.open === null, ...expected };
+      for (let i = 0; i < 40 && !isDeepStrictEqual(await at(), all); i++) await page.waitForTimeout(50);
+      assert.deepEqual(await at(), all);
+    };
+    const ids = await page.locator(ROWS).evaluateAll((rows) => rows.map((r) => r.dataset.warning));
+    // Its status is seen without scrolling the table sideways.
+    const frame = await page.locator('[data-warning-list] .table-wrap').boundingBox();
+    const status = await page.locator(`${ROWS} .badge`).first().boundingBox();
+    assert.ok(status.x + status.width <= frame.x + frame.width);
+
+    const hash = () => new URL(page.url()).hash;
+    const list = hash();
+    await page.locator(`${ROWS} .row-open`).nth(4).click();
+    await settles({ open: ids[4], focus: ids[4] });
+    await page.keyboard.press('j');
+    await settles({ open: ids[5], focus: ids[5] });
+    await page.keyboard.press('k');
+    await settles({ open: ids[4], focus: ids[4] });
+    // One step Back from any of them is the list; Forward opens it again.
+    await page.goBack();
+    await settles({ open: null, focus: ids[4] });
+    assert.equal(hash(), list);
+    await page.goForward();
+    await page.waitForSelector(`${ROWS}.sel[data-warning="${ids[4]}"]`);
+    await page.click('.split-back');
+    await settles({ open: null, focus: ids[4] });
+    assert.equal(hash(), list);
+    await page.locator(ROWS).nth(1).locator('td').last().click(); // anywhere in the row
+    await settles({ open: ids[1], focus: ids[1] });
+    await page.click('#crumbs a:has-text("Warnings")');
+    await settles({ open: null, focus: ids[1] });
+    assert.deepEqual(errors, []);
   });
 
 test('a saved view of the sample is kept in this browser, and sharing one isn’t offered', async (t) => {

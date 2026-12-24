@@ -354,7 +354,7 @@ test('a warning’s link that is no id is let go, as one that is gone; one not r
     api.fake.failNext('GET', /\/warnings\/nonsense$/, status, 'No such warning');
     await go('#/warnings?warning=nonsense');
     await page.waitForFunction(() => location.hash === '#/warnings', null, { timeout: 5000 });
-    await shows(page, 'Select a warning');
+    await page.waitForSelector('.split:not(.has-record)');
   }
   // Raised since the list was read: it is asked for itself, so it opens.
   const later = warned(api, 'press.speed');
