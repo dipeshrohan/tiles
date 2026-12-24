@@ -10,12 +10,14 @@
 //   and what happened as the demo was loaded is at the readings' end, but for a detector raising a
 //   warning, which is at the reading that made it (its start), as with a detector that was running;
 // - ids: random in a database, here made from what they name, so a warning keeps its id;
-// - numbers: to 9 significant digits, as machines differ in the last ones of a model's output.
+// - numbers: to 9 significant digits, as machines differ in the last ones of a model's output. The last
+//   week's readings are kept to the last digit, as a wear check may turn on it: --check allows a model's
+//   there what machines differ by.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { packEvents, packHours, packWeek } from '../js/lib/sample-pack.ts';
+import { GROUPS, groupOf, hoursOf, packEvents, packHours, packWeek, weekOf } from '../js/lib/sample-pack.ts';
 import { hourly } from '../js/lib/sample-series.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -25,9 +27,6 @@ const HOUR = 3_600_000;
 const WEEK = 7 * 24 * HOUR;
 export const START = '2026-03'; // the demo's first month
 export const END = Date.parse('2026-06-01T00:00:00+02:00'); // the demo's three months, in the plant's time
-// The readings, a file for each large machine's signals and one for the rest's: a page loads those it plots.
-export const GROUPS = ['dc01', 'dc02', 'dc03', 'dc04', 'other'];
-export const groupOf = (tag) => GROUPS.find((g) => tag.startsWith(g)) ?? 'other';
 export const PARTS = ['plant', 'warnings', 'events', ...GROUPS.flatMap((g) => [`week-${g}`, `hours-${g}`])];
 const SHOTS = 20; // how many of the latest shots' curves are kept, each a reading every 5 ms
 
@@ -94,7 +93,8 @@ function shotsFrom(rows) {
 // The readings: the last week's whole, three months by the hour, and the event streams.
 async function readings(site, signals, names, ms) {
   const [end, own] = [END + ms, (rows) => rows.map((r) => ({ ...r, at: r.at - ms }))];
-  const [start, week] = [Date.parse(`${START}-01T00:00:00+01:00`) + ms, end - WEEK];
+  // An hour more than a week: a week that a clock change makes longer is whole too.
+  const [start, week] = [Date.parse(`${START}-01T00:00:00+01:00`) + ms, end - WEEK - HOUR];
   const parts = {};
   const events = signals.filter((s) => typeof s.last_value === 'string');
   parts.events = Object.fromEntries(
@@ -236,6 +236,41 @@ export function script(part, data) {
 `;
 }
 
+// Whether two recordings of a part are one: the same text, but for a model's outputs, worked out to their
+// last digit by the machine that loaded the plant. Those may differ by one in their ninth.
+export function alike(part, a, b) {
+  if (JSON.stringify(a) === JSON.stringify(b)) return true;
+  const [of, output] = part.startsWith('week-')
+    ? [(data, id) => weekOf(data, id).rows.map((r) => [r.at, r.v]), (s) => 'x' in s]
+    : [(data, id) => hoursOf(data, id).map((h) => [h.at, h.n, h.mean, h.min, h.max]), (s) => s.d > 5];
+  if (!/^(week|hours)-/.test(part) || a.from !== b.from) return false;
+  const ids = Object.keys(a.signals);
+  if (ids.join() !== Object.keys(b.signals).join()) return false;
+  return ids.every((id) => {
+    const [x, y] = [of(a, id), of(b, id)];
+    if (a.signals[id].from !== b.signals[id].from || x.length !== y.length) return false;
+    if (!output(a.signals[id]) || !output(b.signals[id])) return JSON.stringify(x) === JSON.stringify(y);
+    const largest = x.reduce(
+      (m, row) =>
+        Math.max(
+          m,
+          ...row
+            .slice(-3)
+            .filter((v) => v < 1e9)
+            .map(Math.abs),
+        ),
+      0,
+    );
+    const off = 2e-8 * largest;
+    return x.every((row, i) => row.every((v, k) => v === y[i][k] || (v < 1e9 && Math.abs(v - y[i][k]) <= off)));
+  });
+}
+const readPart = (part) => {
+  const window = {};
+  new Function('window', readFileSync(fileOf(part), 'utf8'))(window);
+  return window.tilesPages[`sample-${part}`].make();
+};
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const data = await record();
   const check = process.argv.includes('--check');
@@ -243,7 +278,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   for (const part of PARTS) {
     const code = script(part, data[part]);
     if (!check) writeFileSync(fileOf(part), code);
-    else if (readFileSync(fileOf(part), 'utf8') !== code) {
+    else if (readFileSync(fileOf(part), 'utf8') !== code && !alike(part, readPart(part), data[part])) {
       stale = true;
       console.error(`${fileOf(part)} isn't what the API answers now: record it again (docs/sample-site.md)`);
     }

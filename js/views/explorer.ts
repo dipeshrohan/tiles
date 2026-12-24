@@ -1,7 +1,7 @@
 import { ux } from '../lib/analytics.ts';
 import { esc, field, fmt, onAll, onSubmit, bound } from '../lib/dom.ts';
-import type { SignalInfo, SignalSeries } from '../lib/api.ts';
-import { fitWidth, gapFor, lineChart, num, TIME_CHART, timeAt, timeChart, toPoints } from '../lib/svg.ts';
+import type { SignalInfo, SignalSeries, WarningInfo } from '../lib/api.ts';
+import { fitBox, gapFor, lineChart, num, TIME_CHART, timeAt, timeChart, toPoints } from '../lib/svg.ts';
 import {
   AGAINST,
   align,
@@ -20,6 +20,7 @@ import { catalogue } from './signals.ts';
 import type { Context, View } from './types.ts';
 import {
   apiUnreachable,
+  button,
   card,
   field as labelled,
   needsApi,
@@ -32,6 +33,16 @@ import {
 import { keyAttr } from '../lib/shortcuts.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { dateTime, duration as lengthOfTime, fromInput, inputValue } from '../lib/format.ts';
+import {
+  isSample,
+  latestOf,
+  needsServer,
+  rangeRefused,
+  sampleFailed,
+  sampleNote,
+  sampleWeeks,
+  sinceLink,
+} from '../lib/sample.ts';
 import { bindReadsAs, datedField, datedInput, readsAsOutput } from '../lib/date-fields.ts';
 
 // Data Explorer (T2.10): plot any of the site's signals over a time range. The API downsamples
@@ -90,12 +101,13 @@ interface WearState {
   direction: 'either' | 'up' | 'down';
   limit: string;
   busy: boolean;
+  refused: { key: string; html: string } | null; // the sample's: why not over this range
   result: { key: string; data: WearCheckResult; limit: number | null } | null;
 }
 const wearStates = new Map<string, WearState>();
 const wearOf = (id: string): WearState => {
   let w = wearStates.get(id);
-  if (!w) wearStates.set(id, (w = { direction: 'either', limit: '', busy: false, result: null }));
+  if (!w) wearStates.set(id, (w = { direction: 'either', limit: '', busy: false, refused: null, result: null }));
   return w;
 };
 const wearKey = (id: string, range: Range | null, w: WearState): string =>
@@ -116,9 +128,15 @@ function wearForm(id: string): string {
 // The answer to the question the form asks now, if there is one, and whether one is on its way.
 function showWear(box: HTMLElement, ctx: Context): void {
   const w = wearOf(box.dataset.wear ?? '');
-  const r = w.result?.key === wearKey(box.dataset.wear ?? '', ui(ctx).range, w) ? w.result : null;
+  const key = wearKey(box.dataset.wear ?? '', ui(ctx).range, w);
+  const r = w.result?.key === key ? w.result : null;
   const out = box.querySelector<HTMLElement>('[data-wear-out]');
-  if (out) out.innerHTML = r ? wearBlock(r.data, r.limit, fitWidth(TIME_CHART.width)) : '';
+  const html = r
+    ? wearBlock(r.data, r.limit, fitBox(out, TIME_CHART.width))
+    : w.refused?.key === key
+      ? w.refused.html
+      : '';
+  if (out) out.innerHTML = html && `<div class="mt-2">${html}</div>`;
   const button = box.querySelector<HTMLButtonElement>('button[type=submit]');
   if (button) button.disabled = w.busy;
 }
@@ -163,12 +181,12 @@ async function checkWear(ctx: Context, box: HTMLElement): Promise<void> {
   if (typeof limit === 'string') return void ctx.toast(limit);
   const key = wearKey(id, range, w);
   const query = { ...plan, direction: w.direction, limit };
-  w.busy = true;
-  showWear(box, ctx);
+  w.busy = true; // onSubmit holds the button meanwhile, and gives it back as it was
   try {
     w.result = { key, data: await ctx.api.signals.wearCheck(site.id, id, query), limit };
-  } catch {
-    // the client showed why
+  } catch (e) {
+    const html = refusedHtml(e); // else the client showed why
+    w.refused = html ? { key, html } : null;
   } finally {
     w.busy = false;
     if (box.isConnected) showWear(box, ctx);
@@ -176,6 +194,18 @@ async function checkWear(ctx: Context, box: HTMLElement): Promise<void> {
 }
 
 const iso = (t: number) => new Date(t).toISOString();
+
+// On the sample site: why it has no answer over this range, and the way to one over which it has. Null
+// for any other failure.
+function refusedHtml(e: unknown): string | null {
+  const r = rangeRefused(e);
+  if (!r) return null;
+  const go =
+    r.from && r.to
+      ? button(t('sample.showRange'), { size: 'sm', attrs: { 'data-show-from': r.from, 'data-show-to': r.to } })
+      : '';
+  return `<div class="stack gap-2 items-start" data-refused><p class="small">${esc(r.why)}</p>${go}</div>`;
+}
 
 // A preset range: the last hour, day, week or month, or the day up to the latest reading picked.
 export function presetRange(preset: Preset, picked: Picked[], now: number): Range {
@@ -228,7 +258,7 @@ function textReadings(series: SignalSeries): string {
     )}</tbody></table></div><p class="small soft">${esc(t('explorer.text.latest', { count: texts.length }))}</p>`;
 }
 
-function chartFor(series: SignalSeries, range: Range): string {
+function chartFor(series: SignalSeries, range: Range, width: number): string {
   const points = toPoints(series);
   const from = Date.parse(range.from);
   const to = Date.parse(range.to);
@@ -241,7 +271,7 @@ function chartFor(series: SignalSeries, range: Range): string {
           gap: gapFor(series, points),
           yLabel: series.unit ?? '',
           title: series.unit ? `${series.tag} (${series.unit})` : series.tag,
-          width: fitWidth(TIME_CHART.width),
+          width,
         })
       : '';
   return `<div class="explorer-chart" data-zoom>${chart}<div class="zoom-box" hidden></div></div>
@@ -265,7 +295,7 @@ function setRange(ctx: Context, range: Range, how: 'drag' | 'move' | 'new' = 'ne
   ctx.rerender();
 }
 
-function add(ctx: Context, s: Pick<SignalInfo, 'id' | 'tag' | 'unit' | 'last_at'>): void {
+function add(ctx: Context, s: Pick<SignalInfo, 'id' | 'tag' | 'unit' | 'last_at'>, range?: Range): void {
   const u = ui(ctx);
   if (u.picked.some((p) => p.id === s.id)) return;
   if (u.picked.length >= MAX_SIGNALS) {
@@ -277,9 +307,15 @@ function add(ctx: Context, s: Pick<SignalInfo, 'id' | 'tag' | 'unit' | 'last_at'
   // A signal whose readings are all outside the range shown brings the day up to its latest reading.
   const last = s.last_at ? Date.parse(s.last_at) : null;
   const outside = u.range && last !== null && (last < Date.parse(u.range.from) || last >= Date.parse(u.range.to));
-  if (!u.range || outside) Object.assign(u, { range: presetRange('data', [{ ...s }], Date.now()), zoomedFrom: null });
+  if (range) Object.assign(u, { range, zoomedFrom: null });
+  else if (!u.range || outside)
+    Object.assign(u, { range: presetRange('data', [{ ...s }], latestOf(ctx)), zoomedFrom: null });
   ctx.rerender();
 }
+
+// Why a file of the sample site didn't load; on a connected site the client showed why.
+const whyFailed = (ctx: Context, e: unknown): string | undefined =>
+  isSample(ctx) && e instanceof Error ? e.message : undefined;
 
 function loadCharts(root: HTMLElement, ctx: Context): void {
   const site = ctx.ontology.site;
@@ -291,11 +327,12 @@ function loadCharts(root: HTMLElement, ctx: Context): void {
     ctx.api.signals.series(site.id, p.id, range.from, range.to, POINTS).then(
       (series) => {
         if (mine !== latestLoad || !box?.isConnected) return;
-        box.innerHTML = chartFor(series, range);
+        box.innerHTML = chartFor(series, range, fitBox(box, TIME_CHART.width));
         bindZoom(box, ctx, range);
       },
-      () => {
-        if (mine === latestLoad && box?.isConnected) box.innerHTML = loadFailed(t('explorer.readingsFailed'));
+      (e: unknown) => {
+        if (mine === latestLoad && box?.isConnected)
+          box.innerHTML = refusedHtml(e) ?? loadFailed(t('explorer.readingsFailed'), 3, false, whyFailed(ctx, e));
       },
     );
   }
@@ -364,6 +401,13 @@ function bindZoom(box: HTMLElement, ctx: Context, range: Range): void {
   );
 }
 
+// The sample's latest warning: a signal worth a look, for whoever opens the page with nothing picked.
+const warned = (ctx: Context, site: string): Promise<WarningInfo | null> =>
+  (ctx.api?.warnings.list(site, { limit: 1 }) ?? Promise.resolve([])).then(
+    (w) => w[0] ?? null,
+    () => null, // the client showed why
+  );
+
 function bindSearch(root: HTMLElement, ctx: Context): void {
   const input = root.querySelector<HTMLInputElement>('#explorer-search [name=q]');
   const list = root.querySelector<HTMLElement>('[data-explorer-found]');
@@ -373,6 +417,7 @@ function bindSearch(root: HTMLElement, ctx: Context): void {
     if (!ctx.api || !site || !root.querySelector('#explorer-search')) return; // the page was left
     const mine = ++latestFind;
     let found: SignalInfo[] | null = null;
+    const start = isSample(ctx) && !ui(ctx).picked.length && !input.value ? warned(ctx, site.id) : null;
     try {
       found = (await ctx.api.signals.list(site.id, { q: input.value, limit: 8 })).signals;
     } catch {
@@ -383,16 +428,31 @@ function bindSearch(root: HTMLElement, ctx: Context): void {
       list.innerHTML = loadFailed(t('signals.loadFailed'), 2); // not "no match" (#587)
       return;
     }
+    const first = await start;
+    if (mine !== latestFind || !list.isConnected) return;
     const picked = new Set(ui(ctx).picked.map((p) => p.id));
     const choices = found.filter((s) => !picked.has(s.id));
-    list.innerHTML = choices.length
-      ? choices
-          .map(
-            (s) =>
-              `<button class="btn sm break-anywhere" type="button" data-add="${esc(s.id)}">+ ${esc(s.tag)}${s.unit ? ` <span class="soft">${esc(s.unit)}</span>` : ''}</button>`,
-          )
-          .join('')
-      : `<span class="small soft">${esc(t('explorer.noMatch'))}</span>`;
+    const begin = first
+      ? `<p class="row gap-2 wrap basis-full small" data-start>${esc(t('sample.start', { tag: first.signal_tag, date: when(first.started_at) }))} ${button(t('sample.plot'), { variant: 'primary', size: 'sm' })}</p>`
+      : '';
+    list.innerHTML = `${begin}${
+      choices.length
+        ? choices
+            .map(
+              (s) =>
+                `<button class="btn sm break-anywhere" type="button" data-add="${esc(s.id)}">+ ${esc(s.tag)}${s.unit ? ` <span class="soft">${esc(s.unit)}</span>` : ''}</button>`,
+            )
+            .join('')
+        : `<span class="small soft">${esc(t('explorer.noMatch'))}</span>`
+    }`;
+    onAll(list, '[data-start] button', 'click', () => {
+      if (!first) return;
+      const end = latestOf(ctx);
+      ctx.api?.signals.get(site.id, first.signal_id).then(
+        (s) => add(ctx, s, { from: iso(end - PRESETS['7d']), to: iso(end) }),
+        () => undefined, // the client showed why
+      );
+    });
     onAll(list, '[data-add]', 'click', (el) => {
       const s = choices.find((c) => c.id === el.dataset.add);
       if (s) add(ctx, s);
@@ -468,7 +528,12 @@ function addFromLink(ctx: Context): void {
     );
     return;
   }
-  const range = linkRange(params);
+  // A link to the sample from before its times moved on shows the readings it showed.
+  const since = sinceLink(ctx, params.get('sample'));
+  const linked = linkRange(params);
+  const range = linked && { from: iso(since(Date.parse(linked.from))), to: iso(since(Date.parse(linked.to))) };
+  const compare = ui(ctx).compare;
+  if (compare?.start) compare.start = iso(since(Date.parse(compare.start)));
   void Promise.allSettled(ids.map((i) => api.signals.get(site.id, i))).then((got) => {
     const picked = got.flatMap((r) =>
       r.status === 'fulfilled'
@@ -476,7 +541,7 @@ function addFromLink(ctx: Context): void {
         : [],
     );
     if (!picked.length) return;
-    Object.assign(ui(ctx), { picked, range: range ?? presetRange('data', picked, Date.now()), zoomedFrom: null });
+    Object.assign(ui(ctx), { picked, range: range ?? presetRange('data', picked, latestOf(ctx)), zoomedFrom: null });
     ctx.rerender();
   });
 }
@@ -647,14 +712,22 @@ function loadCompare(root: HTMLElement, ctx: Context): void {
   if (!one || !two) return;
   const api = ctx.api;
   const mine = ++latestCompare;
-  const get = (id: string, span: { from: number; to: number }) =>
-    api.signals.series(site.id, id, new Date(span.from).toISOString(), new Date(span.to).toISOString(), POINTS);
+  const get = (id: string, span: { from: number; to: number }, points = POINTS) =>
+    api.signals.series(site.id, id, new Date(span.from).toISOString(), new Date(span.to).toISOString(), points);
+  // Averages longer than a bucket of the comparison (the sample's by the hour): both in averages as long.
+  const both = async (): Promise<[SignalSeries, SignalSeries, number]> => {
+    const read = (points?: number) => Promise.all([get(one.id, other, points), get(two.id, range, points)]);
+    const [sa, sb] = await read();
+    const longest = Math.max(sa.bucket_s ?? 0, sb.bucket_s ?? 0) * 1000;
+    const buckets = Math.floor((range.to - range.from) / longest);
+    return buckets >= 1 && buckets < COMPARE_BUCKETS ? [...(await read(buckets)), buckets] : [sa, sb, COMPARE_BUCKETS];
+  };
   // A: the other range (or the first signal); B: this range (or the second signal).
-  Promise.all([get(one.id, other), get(two.id, range)]).then(
-    ([sa, sb]) => {
+  both().then(
+    ([sa, sb, buckets]) => {
       if (mine !== latestCompare) return;
       const read = (r: SignalSeries) => toPoints(r).map((p) => ({ t: p.t, v: p.v }));
-      const x = align(read(sa), other, read(sb), range, COMPARE_BUCKETS);
+      const x = align(read(sa), other, read(sb), range, buckets);
       const ranges = c.mode === 'ranges';
       const legend: [string, string] = ranges
         ? [t('explorer.compare.otherRange'), t('explorer.compare.thisRange')]
@@ -667,7 +740,7 @@ function loadCompare(root: HTMLElement, ctx: Context): void {
       const xFormat = ranges
         ? (i: number) => offsetLabel(i * x.width)
         : (i: number) => when(new Date(range.from + i * x.width).toISOString());
-      const width = fitWidth(TIME_CHART.width);
+      const width = fitBox(box, TIME_CHART.width);
       show(`${lineChart({
         series: [
           { values: x.a, color: 'var(--soft)', label: legend[0], dash: '5 3' },
@@ -703,8 +776,9 @@ function loadCompare(root: HTMLElement, ctx: Context): void {
       ${unitsDiffer ? `<p class="small text-warn">${esc(t('explorer.compare.unitsDiffer', { a: one.unit ?? t('explorer.compare.noUnit'), b: two.unit ?? t('explorer.compare.noUnit') }))}</p>` : ''}`);
       ux('task', 'signal.compared');
     },
-    () => {
-      if (mine === latestCompare && box.isConnected) box.innerHTML = loadFailed(t('explorer.compare.failed'));
+    (e: unknown) => {
+      if (mine === latestCompare && box.isConnected)
+        box.innerHTML = refusedHtml(e) ?? loadFailed(t('explorer.compare.failed'), 3, false, whyFailed(ctx, e));
     },
   );
 }
@@ -781,30 +855,34 @@ const view: View = {
       else if (linkIds(params).length) {
         const same =
           linkIds(params).join() === u.picked.map((p) => p.id).join() &&
-          JSON.stringify(linkRange(params)) === JSON.stringify(u.range);
+          JSON.stringify(linkRange(params)) === JSON.stringify(u.range) &&
+          [null, String(sampleWeeks(ctx))].includes(params.get('sample'));
         if (!same) linkParams = params;
       }
     },
     write(ctx) {
       // A link not yet followed (the site still loading) stays in the address as it came.
       if (linkParams)
-        return Object.fromEntries(['signal', 'tag', 'signals', 'from', 'to'].map((k) => [k, linkParams?.get(k)]));
+        return Object.fromEntries(
+          ['signal', 'tag', 'signals', 'from', 'to', 'sample'].map((k) => [k, linkParams?.get(k)]),
+        );
       const u = ui(ctx);
       const ids = u.picked.map((p) => p.id).join(',');
       return {
         signals: ids || null,
         from: ids ? u.range?.from : null,
         to: ids ? u.range?.to : null,
+        sample: ids && u.range ? sampleWeeks(ctx)?.toString() : null,
         ...compareQuery(ids && u.range ? compareOf(u) : NO_COMPARE),
       };
     },
   },
   render(ctx) {
-    const head = pageHead({
+    const head = `${pageHead({
       eyebrow: t('explorer.eyebrow'),
       title: t('explorer.title'),
       lead: t('explorer.lead'),
-    });
+    })}${sampleNote(ctx)}`;
     // The search, then what is picked (or the hint), then the signals found: those found come last,
     // so however many arrive they push nothing in the card down (U2.04).
     const search = (between: string, off = '') =>
@@ -819,8 +897,11 @@ const view: View = {
       return `${head}<div class="card stack gap-3">${search(hint, ' disabled')}</div>`;
     if (!ctx.api) return `${head}<div class="card">${needsApi(t('explorer.needsApi'))}</div>`;
     if (!ctx.ontology.site)
-      return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+      return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const u = ui(ctx);
+    const ends = isSample(ctx)
+      ? `<p class="small soft" data-sample-ends>${esc(t('sample.endsAt', { end: when(iso(latestOf(ctx))) }))}</p>`
+      : '';
     if (u.catalogue !== catalogue(ctx))
       Object.assign(u, {
         picked: [],
@@ -849,9 +930,9 @@ const view: View = {
           <button class="btn sm" type="button" data-zoom-out>${esc(t('explorer.range.zoomOut'))}</button>
           ${u.zoomedFrom ? `<button class="btn sm" type="button" data-zoom-reset>${esc(t('explorer.range.reset'))}</button>` : ''}
           <button class="btn sm" type="button" data-pan="1" aria-label="${esc(t('explorer.range.later'))}">→</button>
-          ${canSave && saving?.key !== chartsKey(u) ? `<button class="btn sm" type="button" data-save-insight>${esc(t('explorer.range.save'))}</button>` : ''}
+          ${canSave && saving?.key !== chartsKey(u) ? button(t('explorer.range.save'), { size: 'sm', attrs: { 'data-save-insight': true, ...needsServer(ctx) } }) : ''}
         </form>
-        <p class="small soft" data-range-reads-as>${tHtml('explorer.range.readsAs', { from: readsAsOutput('from', localInput(range.from), 'datetime-local'), to: readsAsOutput('to', localInput(range.to), 'datetime-local') })}</p>
+        <p class="small soft" data-range-reads-as>${tHtml('explorer.range.readsAs', { from: readsAsOutput('from', localInput(range.from), 'datetime-local'), to: readsAsOutput('to', localInput(range.to), 'datetime-local') })}</p>${ends}
         ${canSave && saving?.key === chartsKey(u) ? `<div class="stack gap-1_5"><h3>${esc(t('explorer.save.title'))}</h3><p class="small soft">${esc(t('explorer.save.hint'))}</p>${draftForm('insight-save', saving.text, savingBusy)}</div>` : ''}`
       : '';
     const charts = picked
@@ -885,7 +966,7 @@ const view: View = {
     const range = ui(ctx).range;
     if (form && range) {
       onAll(form, '[data-preset]', 'click', (el) =>
-        setRange(ctx, presetRange(el.dataset.preset as Preset, ui(ctx).picked, Date.now())),
+        setRange(ctx, presetRange(el.dataset.preset as Preset, ui(ctx).picked, latestOf(ctx))),
       );
       onAll(form, '[data-pan]', 'click', (el) => setRange(ctx, pan(range, el.dataset.pan === '-1' ? -1 : 1), 'move'));
       onAll(form, '[data-zoom-out]', 'click', () => setRange(ctx, zoomOut(range), 'move'));
@@ -939,6 +1020,14 @@ const view: View = {
       });
       onSubmit(root, '#insight-save', () => saveInsight(ctx));
     }
+    root.addEventListener(
+      'click',
+      (e) => {
+        const to = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-show-from]') : null;
+        if (to) setRange(ctx, { from: to.dataset.showFrom ?? '', to: to.dataset.showTo ?? '' });
+      },
+      { signal: bound() },
+    );
     root.querySelectorAll<HTMLElement>('[data-wear]').forEach((box) => drawWear(box, ctx));
     loadCharts(root, ctx);
     bindCompare(root, ctx);

@@ -113,6 +113,8 @@ export function readHours(
   on: (t: number) => number = (t) => t,
 ): Cut | null {
   const shown = hours.map((h) => ({ ...h, at: on(h.at) }));
+  const first = shown[0]?.at;
+  if (first === undefined || from > last || to <= first) return { bucket_s: null, points: [] };
   const start = Math.ceil(from / HOUR) * HOUR;
   const end = (to > last ? Math.ceil(to / HOUR) : Math.floor(to / HOUR)) * HOUR;
   if (end <= start) return null;

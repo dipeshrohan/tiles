@@ -8,11 +8,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { ApiError, createApiClient } from '../js/lib/api.ts';
 import { chartRange } from '../js/lib/warnings.ts';
+import { wearPlan } from '../js/lib/wear.ts';
 import { readSeries } from '../js/lib/sample-series.ts';
 import { clockOf, moved, mover, sampleSite, STALE, weeksFor } from '../js/lib/sample-site.ts';
 import { listSignals } from '../js/lib/sample-signals.ts';
 import { listWarnings, Refused, step, worked } from '../js/lib/sample-warnings.ts';
-import { END, PARTS, script } from '../scripts/sample-site.js';
+import { alike, END, PARTS, script } from '../scripts/sample-site.js';
 
 const file = new URL('./fixtures/sample-warnings.json', import.meta.url);
 const WEEK = 7 * 24 * 3_600_000;
@@ -280,6 +281,30 @@ describe('the recorded plant', () => {
       );
   });
 
+  test('a new recording is another one, but for the last digits of a model’s output', () => {
+    for (const part of PARTS) assert.ok(alike(part, parts[part], structuredClone(parts[part])), part);
+    const changed = (part, change) => {
+      const data = structuredClone(parts[part]);
+      change(data);
+      return alike(part, parts[part], data);
+    };
+    const week = parts['week-dc01'].signals;
+    const output = Object.keys(week).find((id) => 'x' in week[id]);
+    const tag = Object.keys(week).find((id) => 'd' in week[id]);
+    const largest = (s) => s.x.reduce((a, v, i) => (Math.abs(v) > Math.abs(s.x[a]) ? i : a), 0);
+    const by = (share) => (d) => {
+      const s = d.signals[output];
+      s.x[largest(s)] *= 1 + share;
+    };
+    assert.ok(changed('week-dc01', by(1e-14)));
+    assert.ok(!changed('week-dc01', by(1e-6)));
+    assert.ok(!changed('week-dc01', (d) => (d.signals[tag].d += 1)));
+    assert.ok(!changed('week-dc01', (d) => delete d.signals[tag]));
+    assert.ok(!changed('hours-dc01', (d) => (d.signals[tag].min = `2${d.signals[tag].min.slice(1)}`)));
+    assert.ok(!changed('plant', (d) => (d.signals[0].tag = 'x')));
+    assert.ok(!changed('events', (d) => Object.values(d)[0].texts.reverse()));
+  });
+
   test('a warning is raised at the reading that made it, not when the demo was loaded', () => {
     for (const w of parts.warnings.warnings)
       assert.deepEqual(
@@ -290,7 +315,7 @@ describe('the recorded plant', () => {
 
   test('has no address but example.com', () => {
     for (const part of PARTS)
-      for (const [, domain] of JSON.stringify(parts[part]).matchAll(/[\w.+-]+@([\w.-]+\.[a-z]+)/g))
+      for (const [, domain] of JSON.stringify(parts[part]).matchAll(/@([\w.-]+\.[a-z]+)/g))
         assert.equal(domain, 'example.com');
   });
 
@@ -456,10 +481,87 @@ describe('the recorded plant', () => {
       () => api.signals.list(id, { sort: 'tag' }),
       () => api.signals.checkQuality(id, [parts.plant.signals[0].id]),
       () => api.signals.update(id, parts.plant.signals[0].id, { unit: 'bar' }),
-      () => api.signals.series(id, parts.plant.signals[0].id, '2020-01-01T00:00:00Z', '2020-02-01T00:00:00Z', 100),
       () => api.reviews.list(id, 'open', {}),
     ])
       await assert.rejects(ask(), (e) => refused(501)(e) && /Tiles server/.test(e.message));
     await assert.rejects(api.warnings.get(id, 'gone'), refused(404, 'warning.not_found'));
+  });
+
+  // ---- the Data explorer ----
+  const DAY = 24 * 3_600_000;
+  const iso = (ms) => new Date(ms).toISOString();
+  const signal = (tag) => parts.plant.signals.find((s) => s.tag === tag).id;
+  const asked = (site, api, id, tag, from, to, points = 900) =>
+    api.signals.series(id, signal(tag), iso(from), iso(to), points);
+
+  test('every signal has a chart of its last day, week and month, in at most the points asked for', async () => {
+    const { site, api, id } = await open(now);
+    for (const s of parts.plant.signals)
+      for (const days of [1, 7, 30]) {
+        const r = await api.signals.series(id, s.id, iso(site.end - days * DAY), iso(site.end), 900);
+        assert.ok(r.points.length <= 900, s.tag);
+        assert.ok(r.points.length || typeof s.last_value === 'string' || s.tag.includes('.shot.'), `${s.tag} ${days}`);
+        assert.ok(r.points.every((p) => Date.parse(p.at) >= site.end - days * DAY && Date.parse(p.at) < site.end));
+      }
+  });
+
+  test('a week is every reading, a longer range averages by the hour', async () => {
+    const { site, api, id } = await open(now);
+    const week = await asked(site, api, id, 'dc01-accumulator-charge.sag', site.end - 7 * DAY, site.end);
+    assert.equal(week.bucket_s, null);
+    const month = await asked(site, api, id, 'dc01-accumulator-charge.sag', site.end - 30 * DAY, site.end);
+    assert.equal(month.bucket_s, 3600);
+    // Before and after everything there is nothing, as on a server.
+    for (const from of [site.end + DAY, site.end - 200 * DAY])
+      assert.deepEqual((await asked(site, api, id, 'dc01.cycle_time', from, from + DAY)).points, []);
+  });
+
+  test('what isn’t kept is refused with why, and a range over which it is answered', async () => {
+    const { site, api, id } = await open(now);
+    const refusal = async (ask) => {
+      const e = await ask().then(
+        () => assert.fail('answered'),
+        (x) => x,
+      );
+      assert.equal(e.code, 'sample_range');
+      return e;
+    };
+    const half = 30 * 60_000;
+    for (const tag of ['dc01.cycle_time', 'dc01.shot.ph']) {
+      const from = site.end - 12 * DAY + 5 * 60_000;
+      const { params } = await refusal(() => asked(site, api, id, tag, from, from + half));
+      const works = await asked(site, api, id, tag, Date.parse(params.from), Date.parse(params.to));
+      assert.ok(works.points.length, tag);
+    }
+    const check = (tag, days, end = site.end) =>
+      api.signals.wearCheck(id, signal(tag), {
+        ...wearPlan({ from: iso(end - days * DAY), to: iso(end) }),
+        limit: null,
+      });
+    const { params } = await refusal(() => check('dc01-accumulator-charge.sag', 7));
+    assert.equal((Date.parse(params.to) - Date.parse(params.from)) / DAY, 2);
+    assert.equal((await check('dc01-accumulator-charge.sag', 2)).verdict, 'wearing');
+    await refusal(() => check('dc01-accumulator-charge.sag', 1, site.end - 20 * DAY));
+    assert.deepEqual((await refusal(() => check('dc01.shot.ph', 1))).params, {}); // no range has enough
+  });
+
+  test('the last week and its wear check are whole in any week, across clock changes too', async () => {
+    const clock = clockOf('Europe/Berlin');
+    for (let weeks = 0; weeks < 53; weeks += 1) {
+      vi.stubGlobal('window', { localStorage: memory() });
+      const { site, api, id } = await open(mover(clock, weeks)(END) + DAY);
+      const r = await asked(site, api, id, 'dc02.cycle_time', site.end - 7 * DAY, site.end, 5000);
+      assert.ok(r.bucket_s === null || r.bucket_s < 3600, `week ${weeks}`);
+      const plan = wearPlan({ from: iso(site.end - 2 * DAY), to: iso(site.end) });
+      await api.signals.wearCheck(id, signal('dc02.cycle_time'), plan);
+    }
+  });
+
+  test('a time from a link made weeks ago is where the same reading is now', async () => {
+    const then = await open(now);
+    vi.stubGlobal('window', { localStorage: memory() });
+    const later = await open(now + 6 * 7 * DAY);
+    assert.ok(later.site.weeks > then.site.weeks);
+    assert.equal(later.site.since(then.site.weeks)(then.site.end), later.site.end);
   });
 });

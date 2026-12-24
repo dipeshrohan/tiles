@@ -3465,5 +3465,13 @@
   "sample.sharingNeedsServer": "Bleibt in diesem Browser: Zum Teilen einer Ansicht ist ein Tiles-Server nötig.",
   "sample.loading": "Das Beispielwerk wird geladen…",
   "sample.month": "{name}, Monat {n}",
+  "sample.hoursKept": "Die Beispieldaten enthalten jeden Messwert seit {from}, davor stündliche Mittelwerte. In diesem Zeitraum liegt keine ganze Stunde.",
+  "sample.shotsKept": "Die Beispieldaten enthalten die letzten Schüsse dieses Signals vollständig, seit {from}, davor stündliche Mittelwerte. In diesem Zeitraum liegt keine ganze Stunde.",
+  "sample.wearKept": "Mit den Beispieldaten lassen sich bis zu zwei Tage kurz vor dem Ende der Messwerte ({end}) prüfen: Die Prüfung blickt über das Dreifache des Zeitraums zurück, und nur die letzte Woche ist vollständig enthalten.",
+  "sample.wearShots": "Die Beispieldaten enthalten zu wenige Schüsse dieses Signals für eine Verschleißprüfung.",
+  "sample.showRange": "Passenden Zeitraum zeigen",
+  "sample.endsAt": "Die Messwerte der Beispieldaten enden am {end}. „Letzte“ zählt von dort zurück.",
+  "sample.start": "{tag} hat am {date} eine Warnung ausgelöst. Ein guter Einstieg:",
+  "sample.plot": "Letzte Woche zeigen",
   "sample.broken": "Bei den Beispieldaten ist in Tiles selbst ein Fehler aufgetreten: {error}"
 }

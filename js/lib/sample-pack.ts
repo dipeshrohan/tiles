@@ -6,6 +6,12 @@ import type { Reading } from './sample-series.ts';
 const DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
 const VALUE = new Map([...DIGITS].map((c, i) => [c, i]));
 
+// The readings come in a file for each large machine's signals and one for the rest's: a page loads those
+// of the signals it plots.
+export const GROUPS = ['dc01', 'dc02', 'dc03', 'dc04', 'other'] as const;
+export type Group = (typeof GROUPS)[number];
+export const groupOf = (tag: string): Group => GROUPS.find((g) => tag.startsWith(g)) ?? 'other';
+
 // Whole numbers as written: five bits a character, the sixth says that more follow; the sign first.
 // `apart`: each by itself rather than as the step from the one before it.
 export function packed(numbers: readonly number[], apart = false): string {
@@ -40,12 +46,14 @@ export function unpacked(text: string, apart = false): number[] {
   return out;
 }
 
-// The decimals to keep of a signal's values: all, of a tag of the plant; of a model's output, worked out
-// to the last bit, as many as give its largest value 9 digits.
+// How many decimals a signal's values are written with; 99 when one is too small to be written with any.
+const most = (values: readonly number[]): number =>
+  values.reduce((a, v) => Math.max(a, /e/.test(String(v)) ? 99 : (String(v).split('.')[1] ?? '').length), 0);
+// The decimals to keep of them by the hour: all, of a tag of the plant; of a model's output, worked out to
+// the last bit, as many as give its largest value 9 digits.
 export function decimalsFor(values: readonly number[]): number {
-  const written = values.map((v) => (/e/.test(String(v)) ? 99 : (String(v).split('.')[1] ?? '').length));
-  const most = written.reduce((a, b) => Math.max(a, b), 0);
-  if (most <= 5) return most;
+  const written = most(values);
+  if (written <= 5) return written;
   return Math.max(0, 8 - Math.floor(Math.log10(values.reduce((a, v) => Math.max(a, Math.abs(v)), 0) || 1)));
 }
 
@@ -57,19 +65,24 @@ const back = (n: number, decimals: number): number => Number((n / 10 ** decimals
 export interface WeekData {
   from: number;
   times: string[];
-  signals: Record<string, { from?: number; t: number; d: number; v: string }>; // t: which times; d: decimals
+  // `t`: which times. A tag of the plant: `d` its decimals, `v` its values times that power of ten. A model's
+  // output, to its last bit (a wear check may turn on it): `x` its values, each once, `v` which of them.
+  signals: Record<string, { from?: number; t: number; v: string } & ({ d: number } | { x: number[] })>;
 }
 export function packWeek(from: number, signals: readonly { id: string; from: number; rows: Reading[] }[]): WeekData {
   const times: string[] = [];
   const out: WeekData = { from, times, signals: {} };
   for (const s of signals) {
     const values = s.rows.map((r) => r.v ?? 0);
-    const d = decimalsFor(values);
+    const d = most(values);
+    const x = [...new Set(values)].sort((a, b) => a - b);
+    const which = new Map(x.map((v, i) => [v, i]));
     out.signals[s.id] = {
       ...(s.from === from ? {} : { from: s.from }),
       t: shared(times, packed(s.rows.map((r) => r.at - from))),
-      d,
-      v: packed(values.map((v) => whole(v, d))),
+      ...(d <= 5
+        ? { d, v: packed(values.map((v) => whole(v, d))) }
+        : { x, v: packed(values.map((v) => which.get(v) ?? 0)) }),
     };
   }
   return out;
@@ -78,7 +91,8 @@ export function weekOf(data: WeekData, id: string): { from: number; rows: Readin
   const s = data.signals[id];
   if (!s) return null;
   const v = unpacked(s.v);
-  const rows = unpacked(data.times[s.t] ?? '').map((at, i) => ({ at: data.from + at, v: back(v[i] ?? 0, s.d) }));
+  const value = (n: number): number => ('x' in s ? (s.x[n] ?? 0) : back(n, s.d));
+  const rows = unpacked(data.times[s.t] ?? '').map((at, i) => ({ at: data.from + at, v: value(v[i] ?? 0) }));
   return { from: s.from ?? data.from, rows };
 }
 

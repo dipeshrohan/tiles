@@ -296,7 +296,12 @@ export function lineChart({
   const y = scale(lo, hi, height - PAD.b, PAD.t);
   const yt = ticks(lo, hi, 4);
   const yDigits = tickDigits(yt); // only the digits the ticks need (review H-07)
-  const xt = ticks(0, n - 1, 6);
+  // As many of the ticks as their labels have room for, side by side: a character is about 6 wide.
+  const every = ticks(0, n - 1, 6);
+  const longest = Math.max(0, ...every.map((i) => String(xFormat(i)).length)) * 6 + 8;
+  const apart = Math.abs(x(every[1] ?? n) - x(every[0] ?? 0));
+  const step = Math.max(1, Math.ceil(longest / apart));
+  const xt = every.filter((_, i) => i % step === 0);
   const paths = series.map((s) => {
     let d = '';
     let pen = false;

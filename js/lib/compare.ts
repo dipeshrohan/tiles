@@ -3,6 +3,7 @@
 // its range began, so last week's Monday lies under this week's. Pure, so it is unit-tested; the
 // Data explorer draws the result with lineChart.
 
+import { duration } from './format.ts';
 import type { MessageKey } from './i18n.ts';
 
 export type Against = 'before' | 'day' | 'week' | 'custom';
@@ -128,5 +129,5 @@ export function offsetLabel(ms: number): string {
   const hours = Math.floor(minutes / 60);
   if (hours < 48) return minutes % 60 ? `+${hours} h ${minutes % 60} min` : `+${hours} h`;
   const days = Math.floor(hours / 24);
-  return `+${days} days${hours % 24 ? ` ${hours % 24} h` : ''}`;
+  return `+${duration(days * 24 * 3_600_000)}${hours % 24 ? ` ${hours % 24} h` : ''}`;
 }

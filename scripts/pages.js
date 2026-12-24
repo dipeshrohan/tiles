@@ -18,7 +18,14 @@ export const PAGES = {
   maintenance: ['maintenance-page.ts', 'maintenance-query.ts'],
   jobs: ['jobs-page.ts', 'maintenance.ts'], // the import form for past maintenance jobs, not a page
   onboarding: ['onboarding-page.ts', 'onboarding.ts'],
-  sample: ['sample-site.ts', 'sample-series.ts', 'sample-signals.ts', 'sample-warnings.ts', 'sample-pack.ts'], // the sample site (#654), not a page
+  sample: [
+    'sample-site.ts',
+    'sample-series.ts',
+    'sample-signals.ts',
+    'sample-warnings.ts',
+    'sample-pack.ts',
+    'sample-wear.ts',
+  ], // the sample site (#654), not a page
 };
 
 export const fileOf = (id) => `page-${id}.js`;

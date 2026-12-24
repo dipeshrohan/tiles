@@ -3465,5 +3465,13 @@
   "sample.sharingNeedsServer": "Kept in this browser: sharing a view needs a Tiles server.",
   "sample.loading": "Loading the sample plant…",
   "sample.month": "{name}, month {n}",
+  "sample.hoursKept": "The sample keeps every reading since {from}, and averages by the hour before that. This range holds no whole hour.",
+  "sample.shotsKept": "The sample keeps this signal’s latest shots whole, since {from}, and averages by the hour before that. This range holds no whole hour.",
+  "sample.wearKept": "The sample can check up to two days near the end of its readings, {end}: the check looks back over three times the range, and only the last week is kept whole.",
+  "sample.wearShots": "The sample keeps too few of this signal’s shots for a wear check.",
+  "sample.showRange": "Show a range that works",
+  "sample.endsAt": "The sample’s readings end on {end}. “Last” counts back from there.",
+  "sample.start": "{tag} raised a warning on {date}. A good place to start:",
+  "sample.plot": "Plot its last week",
   "sample.broken": "The sample data hit an error in Tiles itself: {error}"
 }

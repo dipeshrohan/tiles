@@ -9682,6 +9682,7 @@ test('the wear check: a welder tip climbing in its last day, with a limit', asyn
   await a.page.click(`${form} button[type=submit]`);
   await a.page.waitForSelector('[data-wear-result]:has-text("Wearing")');
   assert.equal(loads(), before); // only its own section is redrawn, not the charts
+  await a.page.waitForSelector(`${form} button[type=submit]:enabled`); // it can be asked again
   // The last day against the three before it, in 15-minute buckets.
   assert.deepEqual(fake.wearChecks.at(-1), {
     end: to,
@@ -11562,8 +11563,8 @@ test('without the API, the menu marks the pages that need it and Home says what 
   );
   const marked = menu.filter((m) => m.marked).map((m) => m.route);
   assert.ok(marked.length > 0, 'no page is marked'); // which: each page's own needsApi, checked below
-  assert.match(await page.locator('#nav a[href="#/explorer"]').innerText(), /needs the Tiles API/);
-  assert.equal(await page.locator('#nav a[href="#/explorer"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
+  assert.match(await page.locator('#nav a[href="#/insights"]').innerText(), /needs the Tiles API/);
+  assert.equal(await page.locator('#nav a[href="#/insights"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
   // Each page marked shows only that it needs the API; no page unmarked does.
   for (const { route, marked: needs } of menu) {
     await page.goto(`${httpBase}${route}`);
