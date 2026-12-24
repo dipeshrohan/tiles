@@ -405,6 +405,14 @@ export function dataTable<T>(o: TableOptions<T>): string {
 
 // ---- behaviour ----
 
+// How a list drawn a window at a time (VIRTUAL_AFTER) draws the row with a key, by the frame's scroll.
+const drawRow = new WeakMap<Element, (key: string) => void>();
+// Draws the row with this key (`row-…`) in the tables under `root`, when it isn't in the window drawn.
+export function bringRow(root: ParentNode, key: string): void {
+  if (root.querySelector(`[data-key="${CSS.escape(key)}"]`)) return;
+  root.querySelectorAll('.table-frame[data-virtual]').forEach((frame) => drawRow.get(frame)?.(key));
+}
+
 export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   const el = root.querySelector<HTMLElement>(`[data-table="${CSS.escape(o.id)}"]`);
   if (!el) return;
@@ -562,6 +570,12 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   if (!frame) return;
   const first = frame.querySelector<HTMLElement>('tbody tr:not(.spacer)');
   if (first && s.rowHeight === null) s.rowHeight = first.getBoundingClientRect().height || null;
+  const drawFrom = (start: number, rows: readonly T[]): void => {
+    s.start = start;
+    const tbody = frame.querySelector('tbody');
+    if (tbody) morph(tbody, bodyHtml(o, s, visibleColumns(o.columns, s.prefs), rows));
+    o.drawn?.(el);
+  };
   const drawWindow = (): void => {
     const rows = sorted();
     const h = s.rowHeight ?? ROW_HEIGHT[s.prefs.density];
@@ -571,14 +585,22 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
     // or last rows are always drawn when scrolled to.
     if (start === s.start) return;
     if (Math.abs(start - s.start) < OVERSCAN / 2 && start > 0 && end < rows.length) return;
-    s.start = start;
-    const tbody = frame.querySelector('tbody');
-    if (tbody) morph(tbody, bodyHtml(o, s, visibleColumns(o.columns, s.prefs), rows));
-    o.drawn?.(el);
+    drawFrom(start, rows);
   };
   // A frame drawn new (another visit, another search) at the top shows the top, not the rows last
   // scrolled to.
   drawWindow();
+  drawRow.set(frame, (key) => {
+    const rows = sorted();
+    const at = rows.findIndex((r) => `row-${o.key(r)}` === key);
+    if (at < 0) return;
+    const top = Math.max(0, at * (s.rowHeight ?? ROW_HEIGHT[s.prefs.density]) - frame.clientHeight / 2);
+    // Drawn first: the space for the rows not drawn may be from before a row was measured, too little
+    // to scroll that far.
+    drawFrom(Math.max(0, at - 2 * OVERSCAN), rows);
+    frame.scrollTop = top;
+    drawWindow();
+  });
   let ticking = false;
   frame.addEventListener(
     'scroll',

@@ -2,6 +2,7 @@
 // beside it on a wide screen and takes its place on a narrow one, the way back above; j and k move through the
 // list (keyboard shortcuts, U4.03: not while typing, and not when turned off). Used by Warnings, Change reviews, Insights and Documents.
 
+import { bringRow } from './data-table.ts';
 import { bound, esc, onNavigate, routeOf, scrollBehavior } from './dom.ts';
 import { icon } from './icons.ts';
 import { forShortcut } from './shortcuts.ts';
@@ -59,6 +60,7 @@ export function nextRow(count: number, current: number, step: 1 | -1): number | 
 // scrolled into view; `instead` does when the record has taken the list's place (a narrow screen).
 export function focusRow(key: string, instead?: string): void {
   requestAnimationFrame(() => {
+    bringRow(document, key); // a long list draws only the rows in view
     const row = document.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
     if (!row || !shown(row)) return void (instead && document.querySelector<HTMLElement>(instead)?.focus());
     rowTarget(row)?.focus({ preventScroll: true });
@@ -74,6 +76,7 @@ onNavigate((hash) => {
 
 // A record opened, by a row or by its address: its row is seen in the list's frame, however far down.
 function reveal(key: string): void {
+  document.querySelectorAll('.split-list').forEach((list) => bringRow(list, key));
   const row = document.querySelector(`.split-list [data-key="${CSS.escape(key)}"]`);
   const frame = row?.closest('.table-frame');
   if (!row || !frame || !shown(row)) return;

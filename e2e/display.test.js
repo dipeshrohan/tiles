@@ -82,10 +82,11 @@ for (const [id, { rows, name }] of Object.entries(LISTS))
             focus: document.activeElement.closest(r)?.dataset.key ?? null,
             whole: split.querySelector('.split-list').getBoundingClientRect().width / split.clientWidth > 0.99,
             record: Boolean(split.querySelector('.split-record')),
+            compact: split.querySelectorAll('.split-list thead th').length === 1,
           };
         }, rows);
       const settles = async (key, focus = key) => {
-        const all = { open: key, focus, whole: key === null, record: key !== null };
+        const all = { open: key, focus, whole: key === null, record: key !== null, compact: key !== null };
         for (let i = 0; i < 60 && !isDeepStrictEqual(await at(), all); i++) await page.waitForTimeout(50);
         assert.deepEqual(await at(), all);
       };
@@ -315,9 +316,11 @@ test('a language that changes while Settings is used keeps what was typed, a new
   await page.waitForFunction(() => document.querySelectorAll('[data-feedback]').length === 2);
 });
 
-// Long lists: 45 records on each page.
-for (const [id, { rows }] of Object.entries(LISTS))
-  test(`a long list of ${id}: the row opened is seen in it, by a click, j and k or its address; its order stays`, async (t) => {
+// Long lists: 45 records on each page, and 230 documents, of which only those in view are drawn.
+for (const [id, count] of [...Object.keys(LISTS).map((k) => [k, 45]), ['documents', 230]])
+  test(`a long list of ${count} ${id}: the row opened is seen in it, by a click, j and k or its address; its order stays`, async (t) => {
+    const { rows } = LISTS[id];
+    const virtual = count > 200;
     const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
     const url = await own.listen();
     t.after(() => own.close());
@@ -333,8 +336,8 @@ for (const [id, { rows }] of Object.entries(LISTS))
     const { signals } = await (await fetch(`${url}/sites/${SITE}/signals`, { headers: AS })).json();
     const end = new Date().toISOString();
     const start = new Date(Date.now() - 3_600_000).toISOString();
-    for (let n = 1; n <= 45; n++) {
-      const title = `Record ${(n * 7) % 45}`;
+    for (let n = 1; n <= count; n++) {
+      const title = `Record ${String((n * 7) % count).padStart(3, '0')}`;
       if (id === 'reviews')
         own.requestReviewAs(
           'maria@example.com',
@@ -349,7 +352,7 @@ for (const [id, { rows }] of Object.entries(LISTS))
       else await post(`/documents?title=${encodeURIComponent(title)}&filename=a.txt`, title, 'text/plain');
     }
     const { page } = await open(t, id, { url, viewport: { width: 1280, height: 800 } });
-    await page.waitForFunction((r) => document.querySelectorAll(r).length >= 45, rows);
+    await page.waitForFunction((r) => document.querySelectorAll(r).length >= 30, rows);
     // Sorted the other way round than it comes: the list beside a record keeps that order.
     const sort = page.locator(`${rows.split(' ')[0]} thead button`).first();
     const order = () => page.locator(rows).evaluateAll((els) => els.map((e) => e.dataset.key));
@@ -369,14 +372,32 @@ for (const [id, { rows }] of Object.entries(LISTS))
         [rows, key],
         { timeout: 5000 },
       );
-    await page.locator(`${rows} .row-open`).nth(28).click();
-    await seen(sorted[28]);
-    assert.deepEqual(await order(), sorted);
+    if (virtual) {
+      // Far down, where the list beside the record would draw none of it by itself.
+      await page.locator('[data-doc-list] .table-frame').evaluate((el) => (el.scrollTop = el.scrollHeight * 0.7));
+      await page.waitForFunction((k) => !document.querySelector(`[data-key="${k}"]`), sorted[0]);
+    }
+    const at = virtual ? 14 : 28;
+    const near = virtual ? await order() : sorted;
+    const focused = (key) =>
+      page.waitForFunction(([r, k]) => document.activeElement.closest(r)?.dataset.key === k, [rows, key], {
+        timeout: 5000,
+      });
+    await page.locator(`${rows} .row-open`).nth(at).click();
+    await seen(near[at]);
+    await focused(near[at]);
+    if (!virtual) assert.deepEqual(await order(), sorted);
     await page.keyboard.press('j');
-    await seen(sorted[29]);
+    await seen(near[at + 1]);
+    await focused(near[at + 1]);
     await page.keyboard.press('k');
-    await seen(sorted[28]);
+    await seen(near[at]);
+    await focused(near[at]);
     const address = await page.evaluate(() => location.hash);
+    // Closed, the focus is on its row in the whole list.
+    await page.click('.split-back');
+    await page.waitForSelector('.split:not(.has-record)');
+    await focused(near[at]);
     const other = await open(t, address.slice(2), { url, viewport: { width: 1280, height: 1000 } });
     await other.page.waitForSelector(`${rows}.sel`);
     await other.page.waitForFunction(
@@ -407,3 +428,113 @@ test('a record closed before its list has come: the focus stays with a reader wh
   await settled(page);
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#/insights');
 });
+
+test('a warning closed before its list has come: the focus goes to its row once it has', async (t) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  const list = await holdAnswer(t, page, '/warnings');
+  await page.goto(`${httpBase}?api=${encodeURIComponent(api)}#/warnings?show=all&warning=${warning}`);
+  await list.taken();
+  await page.waitForSelector('[data-warning-detail] .chart');
+  await page.click('.split-back');
+  await page.waitForSelector('.split:not(.has-record)');
+  list.deliver();
+  await page.waitForSelector('[data-warning-list] [data-warning]');
+  await page.waitForFunction(
+    (w) => document.activeElement.closest('[data-warning-list] [data-warning]')?.dataset.warning === String(w),
+    warning,
+    { timeout: 5000 },
+  );
+  // The list beside a warning is one column, as the other pages' are.
+  await page.locator('[data-warning-list] .row-open').first().click();
+  await page.waitForSelector('.split.has-record');
+  assert.equal(await page.locator('[data-warning-list] thead th:not(.select-col)').count(), 1);
+});
+
+test('the Ontology’s picked nodes and Plant’s places are kept apart from their types', async (t) => {
+  const { page } = await open(t, 'ontology', { url: null, viewport: { width: 1440, height: 900 } });
+  await page.waitForSelector('[data-canvas] [data-node]');
+  await page.locator('[data-canvas] [data-node]').nth(0).click();
+  await page
+    .locator('[data-canvas] [data-node]')
+    .nth(1)
+    .click({ modifiers: ['Shift'] });
+  await page.waitForSelector('.pick-list li >> nth=1');
+  // What follows a name starts with the separator.
+  const apart = async (p, sel) => {
+    const after = await p.locator(`${sel} > a + span`).evaluateAll((els) => els.map((e) => e.innerText.trim()));
+    assert.ok(after.length, sel);
+    for (const text of after) assert.match(text, /^· [A-Z]\w+/, sel);
+  };
+  await apart(page, '.pick-list li[data-key^="pick-"]');
+  const plant = (await open(t, 'plant', { url: null })).page;
+  await plant.waitForSelector('#view input[type=search]');
+  await plant.fill('#view input[type=search]', 'DC-0');
+  await plant.waitForSelector('#view li:has(> a[data-place])');
+  await apart(plant, '#view li:has(> a[data-place])');
+  // A place among what a machine feeds, is fed by or is made of.
+  const own = createFakeApi();
+  const url = await own.listen();
+  t.after(() => own.close());
+  seedPlant(own, { detectors: 1, events: 1 });
+  const add = (id, label) => ({ kind: 'addNode', node: { id, type: 'Machine', label, props: {} } });
+  own.commitAs(
+    'maria@example.com',
+    [
+      add('m-saw', 'Trim saw'),
+      add('m-oven', 'Ageing oven'),
+      { kind: 'addEdge', edge: { id: 'saw-oven', from: 'm-saw', rel: 'feeds', to: 'm-oven' } },
+    ],
+    'The saw feeds the oven',
+  );
+  const machine = (await open(t, 'plant/m-oven', { url })).page;
+  await machine.waitForSelector('#view li > a[href$="m-saw"]');
+  await apart(machine, '#view li:has(> a:not([data-place]))');
+});
+
+test('Warning performance: each headline figure is explained by its own term', async (t) => {
+  const { page } = await open(t, 'performance');
+  await page.waitForSelector('#view .kpi .term');
+  const said = await page
+    .locator('#view .kpi .term')
+    .evaluateAll((els) => els.map((e) => [e.dataset.term, e.textContent.trim().toLowerCase()]));
+  assert.deepEqual(said, [
+    ['recall', 'recall'],
+    ['precision', 'precision'],
+    ['warning-time', 'warning time'],
+  ]);
+});
+
+// A level's name on its line, on the readings or on the shading can't be read, on paper least.
+for (const lang of ['en', 'de'])
+  for (const width of [1280, 390])
+    test(`a warning’s threshold and baseline are named clear of the lines, the readings and the shading (${lang}, ${width} px)`, async (t) => {
+      const { page } = await open(t, `warnings?show=all&warning=${warning}`, {
+        lang,
+        viewport: { width, height: 900 },
+      });
+      const svg = page.locator('[data-warning-detail] svg.chart');
+      await svg.locator('[data-part=levels] text').first().waitFor();
+      for (const media of ['screen', 'print']) {
+        await page.emulateMedia({ media });
+        const { names, over } = await svg.evaluate((el) => {
+          const box = (e) => e.getBoundingClientRect();
+          const texts = [...el.querySelectorAll('[data-part=levels] text')];
+          const others = [...el.querySelectorAll('.level, .span, [data-part=line], [data-part=band], text')];
+          const over = [];
+          for (const text of texts)
+            for (const other of others) {
+              if (other === text) continue;
+              const [a, b] = [box(text), box(other)];
+              if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5)
+                if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3)
+                  over.push(`${text.textContent} over ${other.dataset.part ?? other.textContent}`);
+              if (a.right > box(el).right + 1) over.push(`${text.textContent} out of the chart`);
+            }
+          return { names: texts.map((e) => e.textContent), over };
+        });
+        assert.deepEqual(names.sort(), lang === 'de' ? ['Basislinie', 'Schwellenwert'] : ['baseline', 'threshold']);
+        assert.deepEqual(over, [], media);
+      }
+    });

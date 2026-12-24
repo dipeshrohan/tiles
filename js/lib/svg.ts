@@ -154,7 +154,7 @@ function open(width: number, height: number, title: string, summary: string, cls
 export const LABEL_LINE = 14;
 export function rowLabels(
   texts: readonly string[],
-  cls: 'label' | 'tick',
+  cls: 'label' | 'tick' | 'axis',
   room: number,
   most: number,
 ): { room: number; lines: string[][] } {
@@ -646,6 +646,17 @@ export function timeAt(x: number, from: number, to: number, width = TIME_CHART.w
   return from + share * (to - from);
 }
 
+// The space the levels' names need beside a plot, measured in the font they are drawn in.
+const LEVEL_GAP = 6;
+const levelRoom = (names: readonly string[]): number =>
+  !names.length
+    ? 0
+    : LEVEL_GAP +
+      2 +
+      (typeof document === 'undefined'
+        ? 7 * Math.max(...names.map((n) => n.length))
+        : 1.08 * rowLabels(names, 'axis', 0, Infinity).room); // a chart scaled down rounds its letters up
+
 export function timeChart({
   points,
   from,
@@ -669,7 +680,10 @@ export function timeChart({
   let lo = Math.min(dataLo, ...marks);
   let hi = Math.max(dataHi, ...marks);
   if (lo === hi) [lo, hi] = [lo - 1, hi + 1];
-  const x = scale(from, to, PAD.l, width - PAD.r);
+  // The levels' names stand beside the plot, clear of the lines, the readings and the shading (#653).
+  const named = levels.filter((l) => Number.isFinite(l.v));
+  const right = width - Math.max(PAD.r, levelRoom(named.map((l) => l.label)));
+  const x = scale(from, to, PAD.l, right);
   const y = scale(lo, hi, height - PAD.b - ROOM, PAD.t + ROOM);
   // Runs of points close enough to join.
   const runs: TimePoint[][] = [];
@@ -698,7 +712,7 @@ export function timeChart({
     .join('');
   const yt = ticks(lo, hi, 4);
   const digits = tickDigits(yt);
-  const { step, ticks: xt } = timeTicks(from, to);
+  const { step, ticks: xt } = timeTicks(from, to, Math.max(2, Math.min(6, Math.floor((right - PAD.l) / 45)))); // room for each time
   const shade = spans
     .map((s) => [Math.max(s.from, from), Math.min(s.to, to)] as const)
     .filter(([a, b]) => b >= a)
@@ -707,18 +721,17 @@ export function timeChart({
       return `<rect class="span" x="${x(a).toFixed(1)}" y="${PAD.t}" width="${w.toFixed(1)}" height="${height - PAD.b - PAD.t}" data-part="spans"/>`;
     })
     .join('');
-  // Each label sits just above its line; one too close to the label above it goes below its line.
-  let lastLabel = -Infinity;
-  const refs = levels
-    .filter((l) => Number.isFinite(l.v))
-    .map((l) => ({ ...l, at: y(l.v) }))
-    .sort((a, b) => a.at - b.at)
-    .map((l) => {
-      const above = l.at - 4;
-      const labelY = above - lastLabel < 12 ? l.at + 12 : above;
-      lastLabel = labelY;
-      return `<g data-part="levels"><line class="level" x1="${PAD.l}" x2="${width - PAD.r}" y1="${l.at.toFixed(1)}" y2="${l.at.toFixed(1)}"/><text class="axis" x="${width - PAD.r}" y="${labelY.toFixed(1)}" text-anchor="end">${esc(l.label)}</text></g>`;
-    })
+  // Each name at its line's end; those of lines close together make room for each other.
+  const marked = named.map((l) => ({ ...l, at: y(l.v) })).sort((a, b) => a.at - b.at);
+  const places = marked.map((l) => l.at + 4);
+  places.forEach((p, i) => i && (places[i] = Math.max(p, places[i - 1]! + LABEL_LINE)));
+  for (let i = places.length - 1, most = height - PAD.b; i >= 0; i--, most = places[i + 1]! - LABEL_LINE)
+    places[i] = Math.min(places[i]!, most);
+  const refs = marked
+    .map(
+      (l, i) =>
+        `<g data-part="levels"><line class="level" x1="${PAD.l}" x2="${right}" y1="${l.at.toFixed(1)}" y2="${l.at.toFixed(1)}"/><text class="axis" x="${right + LEVEL_GAP}" y="${places[i]!.toFixed(1)}">${esc(l.label)}</text></g>`,
+    )
     .join('');
   const last = shown[shown.length - 1]!;
   const summary = [
@@ -771,7 +784,7 @@ export function timeChart({
     ...(shade ? [{ part: 'spans', label: t('svg.shaded'), color: 'var(--bad)' }] : []),
   ];
   const svg = `${open(width, height, title, summary.join('; '), 'chart', id)}
-    ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${width - PAD.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(Number(t.toFixed(digits)) || 0, digits)}</text>`).join('')}
+    ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${right}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(Number(t.toFixed(digits)) || 0, digits)}</text>`).join('')}
     ${xt.map((t) => `<text class="tick" x="${x(t)}" y="${height - PAD.b + 16}" text-anchor="middle">${esc(tickLabel(t, step))}</text>`).join('')}
     ${shade}${band}${lines}${refs}
     ${yLabel ? `<text class="axis" x="4" y="${PAD.t - 10}">${esc(yLabel)}</text>` : ''}

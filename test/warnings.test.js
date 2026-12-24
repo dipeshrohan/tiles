@@ -165,9 +165,9 @@ test('labels of reference levels close together are kept apart', () => {
       { v: 1800, label: 'baseline' },
     ],
   });
-  const ys = [
-    ...svg.matchAll(/<text class="axis" x="[\d.]+" y="([\d.]+)" text-anchor="end">(threshold|baseline)</g),
-  ].map((m) => Number(m[1]));
+  const ys = [...svg.matchAll(/<text class="axis" x="[\d.]+" y="([\d.]+)">(threshold|baseline)</g)].map((m) =>
+    Number(m[1]),
+  );
   assert.equal(ys.length, 2);
   assert.ok(Math.abs(ys[0] - ys[1]) >= 12, ys.join());
 });
