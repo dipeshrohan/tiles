@@ -159,7 +159,7 @@ function listTable(ui: Ui, items: ReviewSummary[]): TableOptions<ReviewSummary> 
   return besideRecord(
     full,
     t('reviews.table.request'),
-    (r) => link(r) + statusBadge(r.status),
+    (r) => link(r) + statusBadge(r.status) + (r.source === 'copilot' ? copilotBadge() : ''),
     (r) => `${r.author} · ${timeAgo(r.created_at)}`,
   );
 }

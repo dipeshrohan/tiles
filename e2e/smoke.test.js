@@ -6931,7 +6931,7 @@ test('a warning shows its similar past warnings, how they ended and what followe
   const row = await page.locator('[data-similar] tbody tr').innerText();
   assert.match(
     row,
-    /dc1-friction-detector dc1\.friction\s+90%\s+True alarm Plunger seized\s+Stop DT-SEIZURE 2 h 30 min later/,
+    /dc1-friction-detector dc1\.friction\s+90%\s+True alarm · Plunger seized\s+Stop DT-SEIZURE 2 h 30 min later/,
   );
   assert.equal(await page.getAttribute('[data-similar] tbody a', 'href'), `#/warnings?show=all&warning=${before}`);
   // The batch table that names the machine opens in the correlation finder.
@@ -7680,7 +7680,7 @@ test('beside an open warning the list is compact; the record names its machine; 
 
   // The record's head names the machine and where it is, linked to the Plant page (H-06).
   const where = page.locator('[data-warning-machine]');
-  assert.match(await where.innerText(), /On DC-01 die-casting cell\s+DC line 1/);
+  assert.match(await where.innerText(), /On DC-01 die-casting cell · DC line 1/);
   assert.equal(await where.locator('a').getAttribute('href'), '#/plant/m-dc1');
 
   // The chart is drawn at the width it is shown, so its 11 px labels stay 11 px (H-07)...
