@@ -14,7 +14,7 @@ import {
 } from '../lib/plant.ts';
 import { HIERARCHY } from '../lib/ontology.ts';
 import { unplaced, type FloorItem } from '../lib/shopfloor.ts';
-import { nodeHref } from '../lib/url-state.ts';
+import { nodeHref, withQuery } from '../lib/url-state.ts';
 import type { Graph, OntologyNode } from '../lib/types.ts';
 import { when } from '../lib/warnings.ts';
 import {
@@ -269,7 +269,11 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
   };
   const ids = new Set(signals.map((n) => n.id));
   const linked = linkedSignals(ctx).filter((s) => s.node_id !== null && ids.has(s.node_id));
-  return `${warningsCard(warnings, now, true)}${lifeCard(ctx, node.id, true)}${recsCard(ctx, assetOf(node), linked)}
+  return `${warningsCard(warnings, now, true)}${lifeCard(ctx, node.id, true)}${recsCard(ctx, assetOf(node), linked)}${
+    ctx.api
+      ? `<p class="no-print">${linkButton(t('maintenance.ofMachine'), withQuery('#/maintenance', { asset: assetOf(node) }), { size: 'sm' })}</p>`
+      : ''
+  }
     <div class="plant-sheet">
       ${facts ? `<div class="card"><div class="card-head"><h2>${esc(t('plant.about'))}</h2></div>${facts}</div>` : ''}
       ${signalsCard(ctx, signals, now)}

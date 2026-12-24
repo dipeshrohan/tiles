@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { detectDelimiter, parseCsv } from '../js/lib/csv.ts';
+import { decodeText, detectDelimiter, parseCsv } from '../js/lib/csv.ts';
 import {
   headerUnit,
   statedUnits,
@@ -37,6 +37,37 @@ test('CSV fields may be quoted, hold delimiters, quotes and line breaks', () => 
   assert.equal(detectDelimiter('"a,b";c\n'), ';'); // commas inside quotes don't count
   assert.equal(detectDelimiter('"Temp\nin °C";"Druck, bar";Zeit\n1;2;3\n'), ';'); // a header spanning lines
   assert.deepEqual(parseCsv('a,b'), [['a', 'b']]); // no final line break
+});
+
+test('a file is read as UTF-16 or UTF-8, and as Windows-1252, said so, only when it is neither', () => {
+  const read = (bytes) => decodeText(new Uint8Array(bytes).buffer);
+  const said = 'Störung;°C;€ 🙂';
+  const utf8 = [...Buffer.from(said)];
+  assert.deepEqual(read(utf8), { text: said, assumed: false });
+  assert.deepEqual(read([0xef, 0xbb, 0xbf, ...utf8]), { text: said, assumed: false });
+  // One byte out of place in a file marked UTF-8 doesn't make it another encoding.
+  assert.deepEqual(read([0xef, 0xbb, 0xbf, 0x61, 0xf6]), { text: 'a\ufffd', assumed: false });
+  const utf16 = Buffer.from(said, 'utf16le');
+  assert.deepEqual(read([0xff, 0xfe, ...utf16]), { text: said, assumed: false });
+  assert.deepEqual(read([0xfe, 0xff, ...Buffer.from(utf16).swap16()]), { text: said, assumed: false });
+  // ö, ° and €, which Windows-1252 has where Latin-1 has a control character.
+  assert.deepEqual(read([0x53, 0x74, 0xf6, 0x72, 0x3b, 0xb0, 0x43, 0x3b, 0x80]), { text: 'Stör;°C;€', assumed: true });
+  // Cut within its last character: that one is left out, the others stay.
+  assert.deepEqual(read([...Buffer.from('Störung;1\nDüse 🙂')].slice(0, -2)), {
+    text: 'Störung;1\nDüse ',
+    assumed: false,
+  });
+  // A last letter that only starts a character of UTF-8, in a file with no other: Windows-1252.
+  assert.deepEqual(read([0x42, 0xe4]), { text: 'Bä', assumed: true });
+  assert.deepEqual(read([0x53, 0xf6, 0x3b, 0xc3, 0xa9, 0xe4]).assumed, true); // wrong within, not only at the end
+  // UTF-16 without its mark, by the zeros of a header's Latin letters.
+  const header = 'Auftrag;Störung;Prüfung\n1;Ω;部品\n';
+  const bare = Buffer.from(header, 'utf16le');
+  assert.deepEqual(read(bare), { text: header, assumed: false });
+  assert.deepEqual(read(Buffer.from(bare).swap16()), { text: header, assumed: false });
+  assert.deepEqual(read(Buffer.from('a,b\0,c\n1,2,3\n')), { text: 'a,b\0,c\n1,2,3\n', assumed: false }); // a stray one
+  assert.deepEqual(read([]), { text: '', assumed: false });
+  assert.deepEqual(read([0x61]), { text: 'a', assumed: false });
 });
 
 test('column and tag names become signal tags', () => {
@@ -301,12 +332,29 @@ test('the import page loads a file, describes what it would import, and lists pa
       id: 'i',
       name: '<b>x</b>.csv',
       created_by: 'eng',
+      kind: 'readings',
       created_at: '2026-10-08T08:00:00Z',
       received: 1200,
       stored: 1000,
+      updated: 0,
       finished_at: null,
     },
   ]);
   assert.match(html, /&lt;b&gt;x&lt;\/b&gt;\.<wbr>csv/); // escaped
   assert.match(html, /not finished/);
+  assert.match(html, /1,200 readings<.*>1,000</);
+  const jobs = historyTable([
+    {
+      id: 'j',
+      name: 'cmms.csv',
+      kind: 'maintenance',
+      created_by: 'eng',
+      created_at: '2026-10-08T08:00:00Z',
+      received: 1200,
+      stored: 5,
+      updated: 7,
+      finished_at: '2026-10-08T08:01:00Z',
+    },
+  ]);
+  assert.match(jobs, /1,200 jobs<.*>5, 7 changed</);
 });

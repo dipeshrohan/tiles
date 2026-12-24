@@ -43,7 +43,7 @@ generated from the code (`tiles-apidoc`, T6.05); the machine-readable descriptio
 
 ## Endpoints by area
 
-[Feedback](#feedback) · [Home](#home) · [Notifications](#notifications) · [Preferences](#preferences) · [Saved views](#saved-views) · [UX analytics](#ux-analytics) · [apps](#apps) · [auth](#auth) · [copilot](#copilot) · [datasets](#datasets) · [detection](#detection) · [documents](#documents) · [edge agents](#edge-agents) · [imports](#imports) · [insights](#insights) · [members](#members) · [menu](#menu) · [meta](#meta) · [models](#models) · [notifications](#notifications) · [ontology](#ontology) · [organisation sign-in](#organisation-sign-in) · [provisioning](#provisioning) · [recommendations](#recommendations) · [reviews](#reviews) · [runs](#runs) · [search](#search) · [signals](#signals) · [sites](#sites) · [sweeps](#sweeps) · [warnings](#warnings) · [work orders](#work-orders)
+[Feedback](#feedback) · [Home](#home) · [Notifications](#notifications) · [Preferences](#preferences) · [Saved views](#saved-views) · [UX analytics](#ux-analytics) · [apps](#apps) · [auth](#auth) · [copilot](#copilot) · [datasets](#datasets) · [detection](#detection) · [documents](#documents) · [edge agents](#edge-agents) · [imports](#imports) · [insights](#insights) · [maintenance history](#maintenance-history) · [members](#members) · [menu](#menu) · [meta](#meta) · [models](#models) · [notifications](#notifications) · [ontology](#ontology) · [organisation sign-in](#organisation-sign-in) · [provisioning](#provisioning) · [recommendations](#recommendations) · [reviews](#reviews) · [runs](#runs) · [search](#search) · [signals](#signals) · [sites](#sites) · [sweeps](#sweeps) · [warnings](#warnings) · [work orders](#work-orders)
 
 ## Feedback
 
@@ -851,7 +851,7 @@ The site's imports, newest first (the last 100).
 
 **Who:** engineer. **Answers:** 201, 422.
 
-Starts an import (engineers and admins). Its readings follow in batches.
+Starts an import (engineers and admins) of readings, or of past maintenance jobs (`kind`). They follow in batches.
 
 | Parameter | In | Type | Required |
 |---|---|---|---|
@@ -981,6 +981,50 @@ Accept or reject it: another engineer than its author; rejecting says why.
 | `site_id` | path | uuid | yes |
 
 **Body:** tiles_api__api_insights__ReviewIn (see [openapi.json](openapi.json)).
+
+## maintenance history
+
+### `POST /sites/{site_id}/imports/{import_id}/maintenance-jobs`
+
+**Who:** engineer. **Answers:** 200, 422.
+
+One batch of past jobs (at most 1,000) of an import of kind `maintenance`. A job the site has (by its order number) takes these values; a field left out keeps its own. All or nothing.
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `import_id` | path | uuid | yes |
+| `site_id` | path | uuid | yes |
+
+**Body:** MaintenanceJobsIn (see [openapi.json](openapi.json)).
+
+### `GET /sites/{site_id}/maintenance-jobs`
+
+**Who:** site member. **Answers:** 200, 422.
+
+The site's past maintenance jobs, the latest reported first. `q` searches order numbers, descriptions and parts; `from` (included) and `to` (not) are about when a job was reported.
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `site_id` | path | uuid | yes |
+| `q` | query | string | no |
+| `asset` | query | string | no |
+| `type` | query | string | no |
+| `component` | query | string | no |
+| `code` | query | string | no |
+| `from` | query | date-time | no |
+| `to` | query | date-time | no |
+| `limit` | query | integer | no |
+| `offset` | query | integer | no |
+
+### `GET /sites/{site_id}/maintenance-jobs/choices`
+
+**Who:** site member. **Answers:** 200, 422.
+
+What the history can be narrowed to: its assets (each with its machine, if the plant model has it), types, components and codes.
+
+| Parameter | In | Type | Required |
+|---|---|---|---|
+| `site_id` | path | uuid | yes |
 
 ## members
 

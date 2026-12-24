@@ -583,15 +583,60 @@ export interface MappingSuggestion {
   ops: Op[];
 }
 
-// One bulk import of readings from a file (T2.07).
+// One bulk import from a file: readings (T2.07) or past maintenance jobs (T13.06).
 export interface ImportRun {
   id: string;
   name: string;
+  kind: 'readings' | 'maintenance';
   created_by: string | null;
   created_at: string;
   received: number;
-  stored: number; // the rest were already stored
+  stored: number; // new; the rest were already there
+  updated: number; // maintenance: there already, and changed
   finished_at: string | null;
+}
+
+// A past job as the plant's maintenance system exported it (T13.06). A field left out keeps what Tiles has.
+export interface MaintenanceJobIn {
+  work_order: string; // the maintenance system's own number
+  type: string;
+  asset: string;
+  reported_at: string;
+  started_at?: string | null;
+  finished_at?: string | null;
+  component?: string | null;
+  code?: string | null;
+  labour_hours?: number | null;
+  parts?: string | null;
+  parts_cost?: number | null;
+  description?: string | null;
+}
+
+// A past job as the history gives it: what isn't known is null, and so is the machine of an asset the
+// plant model doesn't have.
+export interface MaintenanceJob extends Required<MaintenanceJobIn> {
+  machine: string | null;
+  machine_label: string | null;
+  currency: string | null; // of parts_cost
+}
+
+export interface MaintenanceQuery {
+  q?: string;
+  asset?: string;
+  type?: string;
+  component?: string;
+  code?: string;
+  from?: string; // reported at or after, and before `to`
+  to?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface MaintenanceChoices {
+  assets: { asset: string; machine: string | null; machine_label: string | null }[];
+  types: string[];
+  components: string[];
+  codes: string[];
 }
 
 // Warnings a detector raised, and people's work on them (T3.07).
@@ -1701,16 +1746,31 @@ export function createApiClient(options: ApiOptions) {
           q,
         ),
     },
-    // Bulk imports of readings (T2.07): start one, send its readings in batches, finish it.
+    // Bulk imports (T2.07): start one, send its readings (or past maintenance jobs) in batches, finish it.
+    maintenance: {
+      list: (siteId: string, q: MaintenanceQuery) =>
+        request<{ total: number; jobs: MaintenanceJob[] }>(
+          'GET',
+          `/sites/${encodeURIComponent(siteId)}/maintenance-jobs${query(q)}`,
+        ),
+      choices: (siteId: string) =>
+        request<MaintenanceChoices>('GET', `/sites/${encodeURIComponent(siteId)}/maintenance-jobs/choices`),
+    },
     imports: {
       list: (siteId: string) => request<ImportRun[]>('GET', `/sites/${encodeURIComponent(siteId)}/imports`),
-      start: (siteId: string, name: string) =>
-        request<ImportRun>('POST', `/sites/${encodeURIComponent(siteId)}/imports`, { name }),
+      start: (siteId: string, name: string, kind: ImportRun['kind'] = 'readings') =>
+        request<ImportRun>('POST', `/sites/${encodeURIComponent(siteId)}/imports`, { name, kind }),
       send: (siteId: string, importId: string, samples: { signal: string; at: string; value: number | string }[]) =>
         request<{ received: number; stored: number }>(
           'POST',
           `/sites/${encodeURIComponent(siteId)}/imports/${encodeURIComponent(importId)}/samples`,
           { samples },
+        ),
+      jobs: (siteId: string, importId: string, jobs: MaintenanceJobIn[], currency: string | null) =>
+        request<{ received: number; stored: number; updated: number }>(
+          'POST',
+          `/sites/${encodeURIComponent(siteId)}/imports/${encodeURIComponent(importId)}/maintenance-jobs`,
+          { jobs, currency },
         ),
       // After the readings: a unit fills in a signal that has none, and never changes one (T2.11).
       units: (siteId: string, importId: string, units: Record<string, string>) =>

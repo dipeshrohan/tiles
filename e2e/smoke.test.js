@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { seedJobs } from './maintenance-seed.js';
 import { holdAnswer, inTime, settled } from './held.js';
 import { largePlantOps } from '../test/fixtures/large-plant.js';
 import { generateCutterBatches } from '../js/lib/data.ts';
@@ -4705,6 +4706,7 @@ test('an engineer imports a CSV file, mapped to signals, and importing it again 
   );
   await page.click('[data-import-run]');
   await page.waitForSelector('[data-import-progress]:has-text("Done. 3 new readings stored")');
+  assert.equal(await page.locator('[data-import-progress] a').count(), 0);
   assert.deepEqual([...fake.samples.entries()].sort(), [
     ['press1.pressure|2026-10-01T06:00:00.000000Z', 3.5],
     ['presse-1-temperatur|2026-10-01T06:00:00.000000Z', 21.5],
@@ -4717,6 +4719,434 @@ test('an engineer imports a CSV file, mapped to signals, and importing it again 
   await page.waitForSelector('[data-import-progress]:has-text("Done. 0 new readings stored (3 sent")');
   assert.equal(fake.samples.size, 3);
   assert.deepEqual(errors, []);
+});
+
+test("an engineer imports a maintenance system's export, and a newer one changes what it says", async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  const header = 'work_order,type,asset,component,code,reported,technician,labour_hours,parts_cost,episode\n';
+  const one = 'WO-1,Corrective,DC-01,,DT-ELE,2026-03-01T08:00:00+01:00,A. Person,1.5,12,E-1\n';
+  const two = 'WO-2,Preventive,OLD-9,Pump,PL-PM,2026-03-02T08:00:00+01:00,B. Person,2,0,\n';
+  const file = (text) => ({ name: 'cmms.csv', mimeType: 'text/csv', buffer: Buffer.from(header + text) });
+  await page.setInputFiles('[data-import-file]', file(one + two));
+  await page.waitForSelector('#import-mapping');
+  assert.equal(await page.isChecked('[name=kind][value=maintenance]'), true);
+  // Neither the names nor the columns with them are on the page to choose or read.
+  const card = await page.locator('#import-card').innerHTML();
+  assert.doesNotMatch(card, /A\. Person|B\. Person|E-1/);
+  assert.equal(await page.locator('#import-mapping option:text-matches("technician|episode")').count(), 0);
+  // The file doesn't say which currency its costs are in: nothing goes until someone does.
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.waitForSelector('#import-mapping .field-error:has-text("three letters")');
+  await page.fill('[name=currency]', 'sek');
+  await page.locator('[name=currency]').dispatchEvent('change');
+  assert.equal(await page.locator('#import-mapping .field-error').count(), 0);
+  assert.match(await page.locator('[data-import-check]').innerText(), /2 jobs in 2 rows.*values replace it/s);
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 2 new jobs, 0 changed, 0 unchanged.")');
+  assert.equal(await page.locator('[data-import-progress] a[href="#/maintenance"]').count(), 1);
+  assert.deepEqual(Object.fromEntries(fake.maintenance), {
+    'WO-1': {
+      work_order: 'WO-1',
+      type: 'Corrective',
+      asset: 'DC-01',
+      reported_at: '2026-03-01T07:00:00.000000Z',
+      component: null,
+      code: 'DT-ELE',
+      labour_hours: 1.5,
+      parts_cost: 12,
+      currency: 'SEK',
+    },
+    'WO-2': {
+      work_order: 'WO-2',
+      type: 'Preventive',
+      asset: 'OLD-9',
+      reported_at: '2026-03-02T07:00:00.000000Z',
+      component: 'Pump',
+      code: 'PL-PM',
+      labour_hours: 2,
+      parts_cost: 0,
+      currency: 'SEK',
+    },
+  });
+  await page.waitForSelector('[data-import-history] td:has-text("2 jobs")');
+  // A newer export without the cost column: one changed, one the same, one new.
+  const cut = (text) => text.replace(/,\d+,(E-1)?\n/, ',$1\n');
+  const newer = {
+    name: 'cmms-2.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      header.replace(',parts_cost', '') + cut(one.replace('1.5', '3')) + cut(two) + cut(two.replace('WO-2', 'WO-3')),
+    ),
+  };
+  await page.setInputFiles('[data-import-file]', newer);
+  await page.waitForSelector('#import-card:has-text("cmms-2.csv")');
+  assert.equal(await page.inputValue('[name=parts_cost]'), '');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 1 new job, 1 changed, 1 unchanged.")');
+  assert.deepEqual(
+    [...fake.maintenance.values()].map((j) => [j.work_order, j.labour_hours, j.parts_cost]),
+    [
+      ['WO-1', 3, 12],
+      ['WO-2', 2, 0],
+      ['WO-3', 2, undefined],
+    ],
+  );
+  await page.waitForSelector('[data-import-history] td:has-text("1, 1 changed")');
+  // The person can say it is readings after all, and back.
+  await page.check('[name=kind][value=readings]');
+  await page.waitForSelector('[name=shape]');
+  await page.check('[name=kind][value=maintenance]');
+  await page.waitForSelector('[name=work_order]');
+  assert.deepEqual(errors, []);
+});
+
+test('a file in Windows-1252 keeps its letters and units, and the page says how it was read', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  const pick = (name, text, encoding) =>
+    page.setInputFiles('[data-import-file]', { name, mimeType: 'text/csv', buffer: Buffer.from(text, encoding) });
+  const said = page.locator('#import-card :text("read as Windows-1252")');
+  const jobs = 'work_order;type;asset;reported;description\nWO-1;Störung;DC-01;2026-03-01 08:00;Düse geprüft\n';
+  await pick('jobs.csv', jobs, 'latin1');
+  await page.waitForSelector('#import-card:has-text("Störung")');
+  assert.equal(await said.count(), 1);
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 1 new job")');
+  const job = fake.maintenance.get('WO-1');
+  assert.deepEqual([job.type, job.description], ['Störung', 'Düse geprüft']);
+  // Readings too; and a UTF-8 file is read as before, with nothing to say.
+  for (const [encoding, times] of [
+    ['latin1', 1],
+    ['utf8', 0],
+  ]) {
+    await pick(`${encoding}.csv`, 'time,Temp [°C]\n2026-03-01T08:00:00Z,21\n', encoding);
+    await page.waitForSelector(`#import-card:has-text("${encoding}.csv"):has-text("Temp [°C]")`);
+    assert.equal(await said.count(), times, encoding);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('past jobs on their way say so, over the ones still shown', async (t) => {
+  const fake = createFakeApi();
+  seedJobs(fake);
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/maintenance`);
+  const busy = page.locator('#view [aria-busy=true]:has([data-table=maintenance])');
+  const paging = page.locator('#view .table-paging');
+  const rows = page.locator('[data-table=maintenance] tbody tr');
+  await page.waitForSelector('.table-paging:has-text("1–50 of")');
+  assert.equal(await busy.count(), 0);
+  const first = await rows.first().getAttribute('data-key');
+  // Where the table and what is under it stand from its heading, which a new page scrolls to.
+  const place = () =>
+    page.evaluate(() => {
+      const top = (sel) => document.querySelector(`#view ${sel}`).getBoundingClientRect().top;
+      const from = top('[data-maintenance-list]');
+      return ['.table-frame', '.table-paging'].map((sel) => Math.round(top(sel) - from));
+    });
+  const before = await place();
+  const next = await holdAnswer(t, page, '/maintenance-jobs');
+  await page.click('#view button:text-is("Next")');
+  await next.taken();
+  await page.waitForSelector('#view [role=status]:has-text("Loading")');
+  assert.equal(await busy.count(), 1);
+  assert.equal(await rows.first().getAttribute('data-key'), first);
+  assert.match(await paging.innerText(), /1–50 of/); // the rows it is under
+  assert.deepEqual(await place(), before);
+  next.deliver();
+  await page.waitForSelector('.table-paging:has-text("51–100 of")');
+  assert.equal(await busy.count(), 0);
+  assert.notEqual(await rows.first().getAttribute('data-key'), first);
+  // Back before the next page is here: its rows don't take the place of the ones the address names.
+  await page.goBack();
+  await page.waitForSelector('.table-paging:has-text("1–50 of")');
+  const late = await holdAnswer(t, page, '/maintenance-jobs');
+  await page.click('#view button:text-is("Next")');
+  await late.taken();
+  await page.goBack();
+  await page.waitForSelector('#view [role=status]:has-text("jobs"):not(:has-text("Loading"))');
+  let asked = 0; // page 2's rows would be seen, then page 1 read again
+  page.on('request', (r) => new URL(r.url()).pathname.endsWith('/maintenance-jobs') && asked++);
+  late.deliver();
+  await settled(page);
+  assert.equal(asked, 0);
+  assert.match(await paging.innerText(), /1–50 of/);
+  assert.equal(await rows.first().getAttribute('data-key'), first);
+  await page.click('#view button:text-is("Next")'); // and it can be asked for again
+  await page.waitForSelector('.table-paging:has-text("51–100 of")');
+  // "None" was the answer to other filters.
+  await page.fill('[name=q]', 'nothing like this');
+  await page.press('[name=q]', 'Enter');
+  await page.waitForSelector('#view:has-text("No past jobs match")');
+  const all = await holdAnswer(t, page, '/maintenance-jobs');
+  await page.click('[data-maintenance-clear]');
+  await all.taken();
+  assert.equal(await page.locator('#view .empty').count(), 0);
+  assert.equal(await busy.count(), 1);
+  all.deliver();
+  await page.waitForSelector('.table-paging:has-text("1–50 of")');
+  assert.deepEqual(errors, []);
+});
+
+test('everyone reads the past jobs: found, narrowed, paged, by address and from a machine', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'viewer' } });
+  const machine = (id, asset) => ({
+    kind: 'addNode',
+    node: { id, type: 'Machine', label: `Die caster ${id}`, props: { asset } },
+  });
+  fake.commitAs('maria', [machine('m1', 'DC-01'), machine('m2', 'DC-02')], 'add the machines');
+  seedJobs(fake);
+  const all = [...fake.maintenance.values()];
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/m1`);
+  await page.click('#view a:has-text("Past maintenance jobs")');
+  const count = (n) => page.waitForSelector(`#view [role=status]:text-is("${n.toLocaleString('en-GB')} jobs")`);
+  const ofOne = all.filter((j) => j.asset === 'DC-01');
+  await count(ofOne.length);
+  assert.equal(await page.inputValue('[name=asset]'), 'DC-01');
+  const rows = page.locator('[data-table=maintenance] tbody tr');
+  assert.equal(await rows.count(), 50);
+  // The latest reported first, with every field the file has.
+  const latest = ofOne.sort((a, b) => (a.reported_at < b.reported_at ? 1 : -1))[0];
+  const first = await rows.first().innerText();
+  for (const has of [latest.work_order, latest.type, 'Die caster m1', 'DC-01', latest.code, latest.description])
+    assert.ok(first.includes(has), `${has} in ${first}`);
+  assert.match(first, /Started .*Finished .*EUR/s);
+  assert.equal(await rows.first().locator('a').getAttribute('href'), '#/plant/m1');
+  // The next page, and Back to the first.
+  await page.click('#view button:text-is("Next")');
+  await page.waitForSelector(`.table-paging:has-text("51–100 of ${ofOne.length.toLocaleString('en-GB')}")`);
+  await page.waitForSelector(`[data-table=maintenance] tr[data-key="row-${ofOne[50].work_order}"]`);
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H2');
+  assert.match(page.url(), /asset=DC-01&page=2$/);
+  await page.goBack();
+  await page.waitForSelector(`[data-table=maintenance] tr[data-key="row-${latest.work_order}"]`);
+  // Another machine, one the plant model doesn't have, and a type.
+  const press = all.find((j) => !['DC-01', 'DC-02'].includes(j.asset)).asset;
+  await page.selectOption('[name=asset]', press);
+  await count(all.filter((j) => j.asset === press).length);
+  assert.match(await rows.first().innerText(), /Not in the plant model/);
+  await page.selectOption('[name=type]', 'Preventive');
+  await count(all.filter((j) => j.asset === press && j.type === 'Preventive').length);
+  // The days count whole, on the site's clock (here UTC, the fake site's).
+  await page.click('[data-maintenance-clear]');
+  await count(all.length);
+  await page.fill('[name=from]', '2026-03-02');
+  await page.fill('[name=to]', '2026-03-03');
+  await page.fill('[name=q]', 'reset');
+  await page.click('#maintenance-filters button[type=submit]');
+  const zone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
+  assert.equal(zone, 'UTC');
+  const text = (j) => `${j.work_order} ${j.description} ${j.parts}`.toLowerCase();
+  const days = all.filter((j) => /^2026-03-0[23]/.test(j.reported_at) && text(j).includes('reset'));
+  assert.ok(days.length > 1);
+  await count(days.length);
+  // The address is the list: a reload, and someone else's tab, show the same.
+  await page.reload();
+  await count(days.length);
+  assert.equal(await page.inputValue('[name=q]'), 'reset');
+  await page.fill('[name=q]', 'nothing like this');
+  await page.press('[name=q]', 'Enter');
+  await page.waitForSelector('#view:has-text("No past jobs match")');
+  // A link past the end opens the last page.
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/maintenance?page=999`);
+  await page.waitForSelector(`.table-paging:has-text("of ${all.length.toLocaleString('en-GB')}")`);
+  await page.waitForFunction((n) => location.hash.endsWith(`page=${n}`), Math.ceil(all.length / 50));
+  assert.equal(await rows.count(), all.length % 50 || 50);
+  assert.deepEqual(errors, []);
+});
+
+test('past jobs none yet, or not loaded, say so, and Try again loads them', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  t.after(() => page.close());
+  let down = true;
+  await page.route('**/maintenance-jobs?**', (r) => (down ? r.fulfill({ status: 500, json: {} }) : r.continue()));
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/maintenance`);
+  await page.waitForSelector('#view [role=alert]');
+  assert.equal(await page.locator('#view:has-text("No past jobs yet")').count(), 0);
+  down = false;
+  await page.click('#view [role=alert] button:has-text("Try again")');
+  await page.waitForSelector('#view:has-text("No past jobs yet")');
+  assert.equal(await page.locator('#view a.btn[href="#/import"]').count(), 1);
+});
+
+// Import data as an engineer sees it, on a site in Berlin and a browser in Los Angeles.
+async function jobsImport(t) {
+  const fake = createFakeApi({ timezone: 'Europe/Berlin' });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage({ timezoneId: 'America/Los_Angeles' });
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  const pick = (name, text) =>
+    page.setInputFiles('[data-import-file]', { name, mimeType: 'text/csv', buffer: Buffer.from(text) });
+  // Holds the form for past jobs back, once, until it is let go.
+  const holdForm = async () => {
+    let release;
+    const held = new Promise((r) => (release = r));
+    let asked;
+    const wanted = new Promise((r) => (asked = r));
+    await page.route('**/page-jobs.js*', async (r) => {
+      asked();
+      await held;
+      await r.continue();
+    });
+    return { wanted, release };
+  };
+  return { fake, page, errors, pick, holdForm };
+}
+const JOBS = 'work_order,type,asset,reported,parts_cost\n';
+const READINGS = 'time,oven.temp\n2026-03-01 08:00,21.5\n';
+
+test("past jobs' times are on the site's clock, readings' on the browser's, and a cost is never guessed", async (t) => {
+  const { fake, page, errors, pick } = await jobsImport(t);
+  await pick(
+    'cmms.csv',
+    `${JOBS}WO-1,Corrective,DC-01,2026-03-01 08:00,"1,250"\nWO-2,Corrective,DC-01,2026-03-01 09:00,350\n`,
+  );
+  await page.waitForSelector('[name=work_order]');
+  assert.equal(await page.inputValue('[name=timeZone]'), 'Europe/Berlin');
+  await page.fill('[name=currency]', 'EUR');
+  await page.locator('[name=currency]').dispatchEvent('change');
+  // 1,250 is 1250 or 1.25, and 350 doesn't say: someone must.
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.waitForSelector('#import-mapping .field-error:has-text("could be 1250 or 1.25")');
+  await page.selectOption('[name=decimal_parts_cost]', ',');
+  await page.waitForSelector('#import-card td:text-is("1.25")');
+  await page.selectOption('[name=decimal_parts_cost]', '.');
+  await page.waitForSelector('#import-card td:text-is("1,250")');
+  assert.equal(await page.inputValue('[name=currency]'), 'EUR'); // what was typed stays
+  // Another column for the costs is read afresh; so is this one again.
+  await page.selectOption('[name=parts_cost]', '');
+  await page.waitForSelector('#import-mapping:not(:has(.field-error))');
+  await page.selectOption('[name=parts_cost]', '0');
+  await page.waitForFunction(() => document.querySelector('[name=decimal_parts_cost]')?.value === '.'); // no such number in it
+  await page.selectOption('[name=parts_cost]', '4');
+  await page.waitForSelector('#import-mapping .field-error:has-text("could be 1250 or 1.25")');
+  assert.equal(await page.inputValue('[name=currency]'), '');
+  await page.selectOption('[name=decimal_parts_cost]', '.');
+  await page.fill('[name=currency]', 'EUR');
+  await page.locator('[name=currency]').dispatchEvent('change');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 2 new jobs")');
+  assert.deepEqual(
+    [...fake.maintenance.values()].map((j) => [j.reported_at, j.parts_cost]),
+    [
+      ['2026-03-01T07:00:00.000000Z', 1250],
+      ['2026-03-01T08:00:00.000000Z', 350],
+    ],
+  );
+  await pick('oven.csv', READINGS);
+  await page.waitForSelector('[name=shape]');
+  assert.equal(await page.inputValue('[name=timeZone]'), 'America/Los_Angeles');
+  assert.deepEqual(errors, []);
+});
+
+test('a file picked while an earlier one waits for its form is the one that stays', async (t) => {
+  const { page, errors, pick, holdForm } = await jobsImport(t);
+  const form = await holdForm();
+  await pick('cmms.csv', `${JOBS}WO-1,Corrective,DC-01,2026-03-01 08:00,\n`);
+  await form.wanted;
+  await pick('oven.csv', READINGS);
+  await page.waitForSelector('#import-card:has-text("oven.csv")');
+  form.release();
+  await page.waitForTimeout(400); // for the first to be read, and dropped
+  assert.equal(await page.locator('#import-card:has-text("oven.csv")').count(), 1);
+  assert.equal(await page.locator('#import-card:has-text("cmms.csv")').count(), 0);
+  assert.equal(await page.locator('[name=shape]').count(), 2);
+  assert.deepEqual(errors, []);
+});
+
+test('the kind chosen last is what the file is read as, whatever arrives after it', async (t) => {
+  const { fake, page, errors, pick, holdForm } = await jobsImport(t);
+  await pick('oven.csv', READINGS);
+  await page.waitForSelector('[name=shape]');
+  const form = await holdForm();
+  await page.check('[name=kind][value=maintenance]');
+  await form.wanted;
+  // Not to be imported as readings meanwhile, whatever else is changed.
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.check('[name=keepText]');
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.locator('[name=timeColumn]').dispatchEvent('change'); // which draws the page again
+  assert.equal(await page.isDisabled('[data-import-run]'), true);
+  await page.evaluate(() => {
+    const run = document.querySelector('[data-import-run]');
+    run.disabled = false;
+    run.click();
+  });
+  await page.waitForTimeout(100);
+  assert.equal(fake.requests.filter((r) => r.startsWith('POST ') && r.includes('/imports')).length, 0);
+  await page.check('[name=kind][value=readings]');
+  assert.equal(await page.isDisabled('[data-import-run]'), false);
+  form.release();
+  await page.waitForTimeout(400);
+  assert.equal(await page.isChecked('[name=kind][value=readings]'), true);
+  assert.equal(await page.locator('[name=shape]').count(), 2);
+  // And away and back again while nothing has to load.
+  await page.check('[name=kind][value=maintenance]');
+  await page.waitForSelector('[name=work_order]');
+  await page.check('[name=kind][value=readings]');
+  await page.waitForSelector('[name=shape]');
+  assert.deepEqual(errors, []);
+});
+
+test('an import whose form for past jobs cannot be loaded says so, and can be tried again', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openPage();
+  t.after(() => page.close());
+  let down = true;
+  await page.route('**/page-jobs.js*', (r) => (down ? r.abort() : r.continue()));
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  const text = 'work_order,type,asset,reported\nWO-1,Corrective,DC-01,2026-03-01T08:00:00Z\n';
+  await page.setInputFiles('[data-import-file]', {
+    name: 'cmms.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(text),
+  });
+  await page.waitForSelector('#toast :text("Past maintenance jobs couldn’t be read")');
+  await page.waitForSelector('[name=kind][value=readings]:checked');
+  await page.check('[name=kind][value=maintenance]').catch(() => undefined); // it goes back
+  await page.waitForSelector('[name=kind][value=readings]:checked');
+  assert.equal(await page.locator('[name=shape]').count(), 2);
+  // Put back without being chosen: what was read as readings is as it was, and one try says it once.
+  await page.waitForSelector('#toast :text("Past maintenance jobs couldn’t be read")', { state: 'detached' });
+  await page.evaluate(() => {
+    window.kinds = 0;
+    document.addEventListener('change', (e) => e.target.name === 'kind' && window.kinds++, true);
+  });
+  await page.check('[name=kind][value=maintenance]').catch(() => undefined);
+  await page.waitForSelector('#toast :text("Past maintenance jobs couldn’t be read")');
+  await page.waitForSelector('[name=kind][value=readings]:checked');
+  assert.equal(await page.evaluate(() => window.kinds), 1);
+  down = false;
+  await page.check('[name=kind][value=maintenance]');
+  await page.waitForSelector('[name=work_order]');
+  assert.equal(await page.isDisabled('[data-import-run]'), false);
 });
 
 test('a historian export with one row per reading maps each row by its tag', async (t) => {

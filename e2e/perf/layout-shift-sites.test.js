@@ -1,6 +1,5 @@
 // Layout shift on load (U2.04) on sites with little or nothing on them; every page of a full site is
-// in layout-shift.test.js, which has no time left for more (10 minutes a file). Run with
-// `npm run test:perf`.
+// in layout-shift-1.test.js and the ones after it. Run with `npm run test:perf`.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

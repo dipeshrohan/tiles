@@ -2,6 +2,7 @@
 // the die-casting sample plant's detectors ("dc01-accumulator-charge"), tags and stops, and a month
 // of Warning performance as the ticked-task check of 2026-12-20 printed it. Used by print.test.js.
 import { readFileSync } from 'node:fs';
+import { seedJobs } from './maintenance-seed.js';
 import { generateCutterBatches } from '../js/lib/data.ts';
 import { parseCsv } from '../js/lib/csv.ts';
 
@@ -42,6 +43,7 @@ const XRAY = {
 };
 
 export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
+  seedJobs(fake);
   const now = Date.now();
   const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString();
   const series = (base, n = 60) => Array.from({ length: n }, (_, i) => ({ at: iso(n - i), value: base + (i % 7) }));

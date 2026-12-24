@@ -4538,35 +4538,8 @@ td.sg-scheme {
 .mb-6 {
   margin-bottom: var(--space-6) !important;
 }
-.ml-0_5 {
-  margin-left: var(--space-0_5) !important;
-}
-.ml-1 {
-  margin-left: var(--space-1) !important;
-}
-.ml-1_5 {
-  margin-left: var(--space-1_5) !important;
-}
-.ml-2 {
-  margin-left: var(--space-2) !important;
-}
-.ml-2_5 {
-  margin-left: var(--space-2_5) !important;
-}
-.ml-3 {
-  margin-left: var(--space-3) !important;
-}
-.ml-3_5 {
-  margin-left: var(--space-3_5) !important;
-}
 .ml-4 {
   margin-left: var(--space-4) !important;
-}
-.ml-5 {
-  margin-left: var(--space-5) !important;
-}
-.ml-6 {
-  margin-left: var(--space-6) !important;
 }
 .wrap {
   flex-wrap: wrap !important;
@@ -4849,7 +4822,7 @@ td.sg-scheme {
   }
   .many tr {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
     border-bottom: 1px solid;
   }
   .many td {
@@ -4868,6 +4841,7 @@ td.sg-scheme {
     display: contents;
   }
   .table-frame td a {
+    display: inline;
     line-height: var(--leading);
   }
   th svg {

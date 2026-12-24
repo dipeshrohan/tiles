@@ -446,7 +446,7 @@ The plan gives no done-when for a task, so each month states the one it gives, o
 - [x] `T13.03` [#476](https://github.com/dipeshrohan/tiles/issues/476) **Stand-in audit** · PM+ML · 2d · T13.02
 - [ ] `T13.04` [#477](https://github.com/dipeshrohan/tiles/issues/477) **Data quality on each plant's signals** · BE+FDE · 3d
 - [ ] `T13.05` [#478](https://github.com/dipeshrohan/tiles/issues/478) **Modbus TCP connector in the edge agent** · BE · 5d
-- [ ] `T13.06` [#479](https://github.com/dipeshrohan/tiles/issues/479) **CMMS work-order import** · BE+FE · 5d
+- [x] `T13.06` [#479](https://github.com/dipeshrohan/tiles/issues/479) **CMMS work-order import** · BE+FE · 5d
 - [ ] `T13.07` [#480](https://github.com/dipeshrohan/tiles/issues/480) **Deviations and CAPAs import** · BE · 3d
 - [ ] `T13.08` [#481](https://github.com/dipeshrohan/tiles/issues/481) **CI on a schedule** · TL · 1d
 - [ ] `T13.09` [#482](https://github.com/dipeshrohan/tiles/issues/482) **Dependency rules written down** · TL · 1d

@@ -1,4 +1,4 @@
-// Measuring layout shift on load, shared by layout-shift.test.js (every page of a full site) and
+// Measuring layout shift on load, shared by layout-shift-1 and -2.test.js (every page of a full site, pages.js) and
 // layout-shift-sites.test.js (sites with little or nothing on them).
 
 import { chromium } from 'playwright';

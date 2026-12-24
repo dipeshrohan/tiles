@@ -35,6 +35,7 @@ from tiles_api.api_home import router as home_router
 from tiles_api.api_imports import router as imports_router
 from tiles_api.api_inbox import router as inbox_router
 from tiles_api.api_insights import router as insights_router
+from tiles_api.api_maintenance import router as maintenance_router
 from tiles_api.api_members import router as members_router
 from tiles_api.api_menu import router as menu_router
 from tiles_api.api_model_bindings import router as bindings_router
@@ -277,6 +278,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(samples_router)
     app.include_router(units_router)
     app.include_router(imports_router)
+    app.include_router(maintenance_router)
     app.include_router(suggest_router)  # before signals: /signals/suggestions is not a signal id
     app.include_router(signals_router)
     app.include_router(series_router)

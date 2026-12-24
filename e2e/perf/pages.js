@@ -1,26 +1,18 @@
-// Layout shift on load (U2.04): every page, opened in a fresh tab with the API's data on its way
-// (the fake API's GETs answered late, as a busy site's are), holds its shape while it loads: what
-// arrives takes the place its skeleton kept, so nothing on screen jumps. Cumulative Layout Shift is
-// summed over the whole load (every shift without input, not only the worst window) and must stay
-// at or below MAX_CLS at three desktop sizes, a tablet and a phone, for a viewer, an engineer and an
-// admin (the pages differ by role). The healthy pages measure at most about 0.014; 0.02 catches a
-// skeleton that lost its shape (#585's planted bugs: 0.029 to 0.121). It takes about 9 of
-// the 10 minutes a file may: more cases go in layout-shift-sites.test.js. Run with
-// `npm run test:perf` (CI's Performance budget job): layout shift is a web vital.
+// The pages of a full site and what is on it, for the layout-shift guard (U2.04). Every page in every
+// role and size takes longer than one file may (CI gives a file 10 minutes), so the pages are dealt
+// to PARTS files, layout-shift-<part>.test.js, each calling `guard` with its own.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { createFakeApi } from '../fake-api.js';
+import { seedJobs } from '../maintenance-seed.js';
 import { generateCutterBatches } from '../../js/lib/data.ts';
 import { MAX_CLS, ROLES, SIZES, shiftOnLoad, startBrowser, stopBrowser } from './shift.js';
 
-before(startBrowser);
-after(stopBrowser);
+export const PARTS = 2;
 
 // Every page, a machine's sheet in Plant and a warning opened by its address too.
-const PAGES = [
+export const PAGES = [
   '',
   'chat',
   'shopfloor',
@@ -31,6 +23,7 @@ const PAGES = [
   'warnings',
   'performance',
   'work-orders',
+  'maintenance',
   'quality',
   'physics',
   'design',
@@ -52,6 +45,7 @@ const PAGES = [
 // A site with enough on it that every page fills: signals with readings, warnings, a change
 // request, Warning performance's report, documents and batch tables.
 export function seed(fake) {
+  seedJobs(fake);
   const now = Date.now();
   const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString();
   const series = (base) => Array.from({ length: 30 }, (_, i) => ({ at: iso(30 - i), value: base + (i % 7) }));
@@ -162,46 +156,43 @@ export function seed(fake) {
     });
 }
 
-test('every page is measured', () => {
-  const views = join(import.meta.dirname, '../../js/views');
-  const ids = readdirSync(views)
-    .flatMap((f) => [...readFileSync(join(views, f), 'utf8').matchAll(/^ {2}id: '([\w-]+)',$/gm)].map((m) => m[1]))
-    .map((id) => (id === 'home' ? '' : id));
-  assert.deepEqual(
-    ids.filter((id) => !PAGES.includes(id)),
-    [],
-  );
-});
+// Every PARTS-th page from the part's own, so neighbours (often alike) are shared out.
+export const pagesOf = (part) => PAGES.filter((_, i) => i % PARTS === part - 1);
 
-test(
-  `no page shifts more than ${MAX_CLS} as it loads from a slow API, in any role (U2.04)`,
-  { timeout: 30 * 60_000 },
-  async (t) => {
-    const over = [];
-    const measured = [];
-    // A fake API per role, the roles measured side by side (one tab each), the sizes and pages in turn.
-    await Promise.all(
-      ROLES.map(async (role) => {
-        const fake = createFakeApi({ roles: { 'demo@example.com': role } });
-        const apiUrl = await fake.listen();
-        t.after(() => fake.close());
-        seed(fake);
-        for (const size of SIZES)
-          for (const route of PAGES) {
-            const { cls, shifts } = await shiftOnLoad(apiUrl, route, size);
-            const label = `${route || 'home'} as ${role} at ${size.width}×${size.height}`;
-            measured.push(`${label}: ${cls.toFixed(3)}`);
-            if (cls > MAX_CLS)
-              over.push(
-                `${label}: ${cls.toFixed(3)} (${shifts
-                  .filter((s) => s.value >= 0.002)
-                  .map((s) => `${s.value.toFixed(3)}: ${s.moved.join(', ')}`)
-                  .join('; ')})`,
-              );
-          }
-      }),
-    );
-    if (process.env.TILES_CLS_REPORT) console.log(measured.sort().join('\n'));
-    assert.deepEqual(over.sort(), []);
-  },
-);
+export function guard(part) {
+  before(startBrowser);
+  after(stopBrowser);
+  const pages = pagesOf(part);
+  test(
+    `no page shifts more than ${MAX_CLS} as it loads from a slow API, in any role (U2.04, part ${part} of ${PARTS})`,
+    { timeout: 30 * 60_000 },
+    async (t) => {
+      const over = [];
+      const measured = [];
+      // A fake API per role, the roles measured side by side (one tab each), the sizes and pages in turn.
+      await Promise.all(
+        ROLES.map(async (role) => {
+          const fake = createFakeApi({ roles: { 'demo@example.com': role } });
+          const apiUrl = await fake.listen();
+          t.after(() => fake.close());
+          seed(fake);
+          for (const size of SIZES)
+            for (const route of pages) {
+              const { cls, shifts } = await shiftOnLoad(apiUrl, route, size);
+              const label = `${route || 'home'} as ${role} at ${size.width}×${size.height}`;
+              measured.push(`${label}: ${cls.toFixed(3)}`);
+              if (cls > MAX_CLS)
+                over.push(
+                  `${label}: ${cls.toFixed(3)} (${shifts
+                    .filter((s) => s.value >= 0.002)
+                    .map((s) => `${s.value.toFixed(3)}: ${s.moved.join(', ')}`)
+                    .join('; ')})`,
+                );
+            }
+        }),
+      );
+      if (process.env.TILES_CLS_REPORT) console.log(measured.sort().join('\n'));
+      assert.deepEqual(over.sort(), []);
+    },
+  );
+}

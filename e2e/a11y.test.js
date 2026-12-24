@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { seedJobs } from './maintenance-seed.js';
 
 const require = createRequire(import.meta.url);
 const AXE = require.resolve('axe-core/axe.min.js');
@@ -23,6 +24,7 @@ const PAGES = [
   'warnings',
   'performance',
   'work-orders',
+  'maintenance',
   'quality',
   'physics',
   'design',
@@ -294,6 +296,7 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
   // A change request waiting for review: an unread item under the bell (U5.07).
   const press = { id: 'machine-press-9', type: 'Machine', label: 'Press 9', props: {} };
   fake.requestReviewAs('maria@example.com', [{ kind: 'addNode', node: press }], 'Add press 9');
+  seedJobs(fake);
   const id = fake.raiseWarning('dc1.friction', readings, {
     started_at: at(29),
     last_at: at(1),
@@ -605,6 +608,7 @@ async function withApi(t) {
   });
   const press = { id: 'machine-press-9', type: 'Machine', label: 'Press 9', props: {} };
   fake.requestReviewAs('maria@example.com', [{ kind: 'addNode', node: press }], 'Add press 9');
+  seedJobs(fake);
   return `${httpBase}?api=${encodeURIComponent(apiUrl)}`;
 }
 

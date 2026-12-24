@@ -35,6 +35,7 @@ const PAGES = [
   'warnings',
   'performance',
   'work-orders',
+  'maintenance',
   'quality',
   'physics',
   'design',

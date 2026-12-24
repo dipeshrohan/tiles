@@ -184,7 +184,8 @@ export function createFakeApi({
   const staged = new Map(); // email -> Op[]
   const requests = [];
   const agents = []; // { id, name, token, created_at, last_seen_at, hostname, version }
-  const imports = []; // newest first: { id, name, created_by, created_at, received, stored, finished_at }
+  const imports = []; // newest first: { id, name, kind, created_by, created_at, received, stored, updated, finished_at }
+  const maintenance = new Map(); // order number -> the past job imported last (T13.06)
   const samples = new Map(); // "signal|at" -> value: readings stored by imports
   const signals = []; // the catalogue: { id, tag, unit, sample_rate_hz, source, description, node_id, created_at }
   const addSignal = (tag, extra = {}, sort = true) => {
@@ -825,6 +826,7 @@ export function createFakeApi({
         url.pathname !== `/sites/${site.id}/remaining-life` &&
         url.pathname !== `/sites/${site.id}/timeline` &&
         !url.pathname.startsWith(`/sites/${site.id}/work-orders`) &&
+        !url.pathname.startsWith(`/sites/${site.id}/maintenance-jobs`) &&
         !url.pathname.startsWith(`/sites/${site.id}/planned-`) &&
         !url.pathname.startsWith(`/sites/${site.id}/detector-templates`) &&
         url.pathname !== `/sites/${site.id}/models` &&
@@ -885,19 +887,22 @@ export function createFakeApi({
         if (role === 'viewer')
           return send(403, { detail: 'Your role on this site is viewer; this needs engineer or above' });
         if (req.method === 'POST' && url.pathname === importsPath) {
+          const asked = await body(req);
           const run = {
             id: randomUUID(),
-            name: (await body(req)).name,
+            name: asked.name,
+            kind: asked.kind ?? 'readings',
             created_by: user.split('@')[0],
             created_at: new Date().toISOString(),
             received: 0,
             stored: 0,
+            updated: 0,
             finished_at: null,
           };
           imports.unshift(run);
           return send(201, run);
         }
-        const m = url.pathname.slice(importsPath.length).match(/^\/([^/]+)\/(samples|units|finish)$/);
+        const m = url.pathname.slice(importsPath.length).match(/^\/([^/]+)\/(samples|units|maintenance-jobs|finish)$/);
         const run = m && imports.find((r) => r.id === m[1]);
         if (!run) return send(404, { detail: 'No such import on this site' });
         if (run.finished_at) return send(409, { detail: 'This import is finished; start a new one' });
@@ -905,6 +910,34 @@ export function createFakeApi({
         if (m[2] === 'finish') {
           run.finished_at = new Date().toISOString();
           return send(200, run);
+        }
+        if (m[2] !== 'finish' && (m[2] === 'maintenance-jobs') !== (run.kind === 'maintenance'))
+          return send(409, {
+            detail: 'This import takes other data; start a new one for this',
+            code: 'import.other_kind',
+            params: {},
+          });
+        if (m[2] === 'maintenance-jobs') {
+          // Like the API: a field left out keeps what is stored, and one it doesn't know is refused.
+          const { jobs, currency } = await body(req);
+          const known = 'work_order type asset reported_at component code started_at finished_at labour_hours parts';
+          const fields = [...known.split(' '), 'parts_cost', 'description'];
+          const wrong = jobs.flatMap((j) => Object.keys(j)).find((k) => !fields.includes(k));
+          if (wrong) return send(422, { detail: `${wrong} isn't a field of a job` });
+          let added = 0;
+          let changed = 0;
+          for (const j of jobs) {
+            const before = maintenance.get(j.work_order);
+            const money = 'parts_cost' in j ? { currency: j.parts_cost === null ? null : currency } : {};
+            const after = { ...before, ...j, ...money };
+            if (!before) added++;
+            else if (Object.keys(after).some((k) => after[k] !== before[k])) changed++;
+            maintenance.set(j.work_order, after);
+          }
+          run.received += jobs.length;
+          run.stored += added;
+          run.updated += changed;
+          return send(200, { received: jobs.length, stored: added, updated: changed });
         }
         if (m[2] === 'units') {
           // Like the API: a unit fills in a signal that has none and that no person cleared, and changes none.
@@ -938,6 +971,39 @@ export function createFakeApi({
         return send(200, { received: batch.length, stored });
       }
       const signalsPath = `/sites/${site.id}/signals`;
+      if (url.pathname.startsWith(`/sites/${site.id}/maintenance-jobs`) && req.method === 'GET') {
+        // As the API: the latest reported first, each with its machine, or none.
+        const nodes = Object.values(head.nodes).filter((n) => n.type === 'Machine');
+        const of = (asset) => {
+          const n = nodes.find((x) => (x.props.asset || x.label) === asset);
+          return { asset, machine: n?.id ?? null, machine_label: n?.label ?? null };
+        };
+        const all = [...maintenance.values()].sort((a, b) => (a.reported_at < b.reported_at ? 1 : -1));
+        const distinct = (key) => [...new Set(all.map((j) => j[key]).filter(Boolean))].sort();
+        if (url.pathname.endsWith('/choices'))
+          return send(200, {
+            assets: distinct('asset').map(of),
+            types: distinct('type'),
+            components: distinct('component'),
+            codes: distinct('code'),
+          });
+        const p = (key) => url.searchParams.get(key) ?? '';
+        const q = p('q').toLowerCase();
+        const found = all.filter(
+          (j) =>
+            ['asset', 'type', 'component', 'code'].every((k) => !p(k) || j[k] === p(k)) &&
+            (!q || [j.work_order, j.description, j.parts].some((x) => (x ?? '').toLowerCase().includes(q))) &&
+            (!p('from') || Date.parse(j.reported_at) >= Date.parse(p('from'))) &&
+            (!p('to') || Date.parse(j.reported_at) < Date.parse(p('to'))),
+        );
+        const offset = Number(p('offset'));
+        const none = { component: null, code: null, started_at: null, finished_at: null, labour_hours: null };
+        const blank = { ...none, parts: null, parts_cost: null, currency: null, description: null };
+        return send(200, {
+          total: found.length,
+          jobs: found.slice(offset, offset + Number(p('limit') || 50)).map((j) => ({ ...blank, ...j, ...of(j.asset) })),
+        });
+      }
       if (url.pathname === signalsPath && req.method === 'GET') {
         const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
         const delay = slowSearches.get(q);
@@ -3055,6 +3121,8 @@ export function createFakeApi({
       if (!agent) throw new Error('unknown agent token');
       Object.assign(agent, { last_seen_at: new Date().toISOString(), version: '0.1.0', hostname, connectors, buffer });
     },
+    // The past maintenance jobs imported, by order number.
+    maintenance,
     // The readings imports have stored, as "signal|at" -> value.
     samples,
     // The catalogue, by tag.

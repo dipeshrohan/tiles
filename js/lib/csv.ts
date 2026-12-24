@@ -4,6 +4,41 @@
 
 export type Delimiter = ',' | ';' | '\t';
 
+// Which UTF-16 a file without a byte-order mark is, by its first characters: those of a header are mostly
+// Latin, half of whose bytes are 0 then. Null when it isn't UTF-16.
+function unmarkedUtf16(bytes: ArrayBuffer): 'utf-16le' | 'utf-16be' | null {
+  const start = new Uint8Array(bytes, 0, Math.min(200, bytes.byteLength & ~1));
+  const zeros = [0, 0]; // at the even and the odd places
+  start.forEach((b, i) => {
+    if (b === 0) zeros[i % 2] = (zeros[i % 2] ?? 0) + 1;
+  });
+  const [even = 0, odd = 0] = zeros;
+  if (Math.max(even, odd) * 4 <= start.length) return null;
+  return odd > even ? 'utf-16le' : 'utf-16be';
+}
+
+// A file's bytes as text: UTF-16 or UTF-8 by its byte-order mark, else UTF-8, and only what isn't UTF-8 as
+// Windows-1252, as Excel saves a CSV in Western Europe. `assumed`: read so, for a person to check.
+export function decodeText(bytes: ArrayBuffer): { text: string; assumed: boolean } {
+  const [a, b, c] = new Uint8Array(bytes, 0, Math.min(3, bytes.byteLength));
+  const marked = a === 0xff && b === 0xfe ? 'utf-16le' : a === 0xfe && b === 0xff ? 'utf-16be' : unmarkedUtf16(bytes);
+  if (marked || (a === 0xef && b === 0xbb && c === 0xbf))
+    return { text: new TextDecoder(marked ?? 'utf-8').decode(bytes), assumed: false };
+  const utf8 = new TextDecoder('utf-8', { fatal: true });
+  try {
+    const text = utf8.decode(bytes, { stream: true });
+    try {
+      utf8.decode(); // throws when the file ends within a character
+    } catch (e) {
+      // Cut short, if it has other characters of more than one byte; else that end is a letter of Windows-1252.
+      if (!/[^\0-\x7f]/.test(text)) throw e;
+    }
+    return { text, assumed: false };
+  } catch {
+    return { text: new TextDecoder('windows-1252').decode(bytes), assumed: true };
+  }
+}
+
 // The delimiter that splits the first record into the most fields (outside quotes).
 // European exports often use ';' because ',' is their decimal separator.
 export function detectDelimiter(text: string): Delimiter {

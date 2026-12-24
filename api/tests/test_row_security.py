@@ -36,6 +36,7 @@ LATER = [
         "0040_detector_templates",
         "0042_work_orders",
         "0044_recommendations",
+        "0051_maintenance_jobs",
     )
 ]
 SITE_TABLES = {*RLS.SITE_TABLES, *(t for m in LATER for t in m.SITE_TABLES)}

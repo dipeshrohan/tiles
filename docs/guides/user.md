@@ -89,7 +89,7 @@ In API mode, each person has one role on a site. An admin sets it (see the [admi
 | Turn on "Require a review for every change" | No | No | Yes |
 | Search signals, plot them, see quality reports | Yes | Yes | Yes |
 | Edit signals, run quality checks, link tags to nodes | No | Yes | Yes |
-| Import readings from files | No (sees past imports) | Yes | Yes |
+| Import readings and past maintenance jobs from files | No (sees past imports) | Yes | Yes |
 | See warnings | Yes | Yes | Yes |
 | Acknowledge, assign, resolve, reopen and comment on warnings | No | Yes | Yes |
 | Set a detector's asset on **Warning performance** | No | Yes | Yes |
@@ -388,13 +388,13 @@ The **Map tags to the ontology** card suggests a Signal node for each tag that h
 
 ## Import data
 
-**What it's for:** backfilling history from a CSV file or a historian export. This page needs API mode. Viewers can see past imports but can't run one.
+**What it's for:** backfilling history from a CSV file: readings from a historian export, or [past maintenance jobs](#importing-past-maintenance-jobs) from your maintenance system (CMMS). This page needs API mode. Viewers can see past imports but can't run one.
 
-The file is read in your browser. Readings Tiles already has (same signal and time) are skipped, so importing the same file twice is safe.
+The file is read in your browser. Importing the same file twice is safe: readings Tiles already has (same signal and time) are skipped, and a job with the same order number is never added twice.
 
 ### Importing a file
 
-1. Under **Import readings**, choose the **File** (CSV, TSV or text).
+1. Under **Import a file**, choose the **File** (CSV, TSV or text). Tiles reads UTF-8 and UTF-16. Anything else it reads as Windows-1252, which Excel often uses in Western Europe, and says so: check letters such as ö and units such as °C in the first rows.
 2. Tiles shows the first rows and guesses the layout. Check it:
    - **One column per signal**: a time column, then one column per signal. Tick the columns to import and check the signal name for each, and its **Unit**. A unit at the end of the column's name is filled in (`Temp [°C]`, `Speed (m/min)`); correct it, or type the ones you know.
    - **One row per reading (tag, time, value)**: choose the **Tag column** and **Value column**. Tags become signal names in lower case (TT-101 becomes tt-101). If the file has a **Unit column**, each tag gets its unit from it; a tag with more than one unit in the file gets none, and the summary names it.
@@ -406,7 +406,27 @@ The file is read in your browser. Readings Tiles already has (same signal and ti
 
 Tiles stores a unit as the file writes it, and only for a signal that has none. It never changes a unit a person set, nor fills in one a person cleared. Where the file states no unit, someone has to fill it in: here before importing, or later on the Signals page.
 
-**Past imports** lists each import with its file, who ran it, when, readings sent, new readings and status.
+**Past imports** lists each import with its file, who ran it, when, what was sent, how much of it was new or changed, and its status.
+
+### Importing past maintenance jobs
+
+Your maintenance system can export its work orders as a CSV file. Tiles keeps them as history: they have nothing to do with the drafts on the [Work orders](#work-orders) page, and Tiles never connects to the maintenance system.
+
+1. Choose the file. Tiles recognises such an export by its columns; if it doesn't, choose **Past maintenance jobs** above the columns.
+2. Check which column holds what. Every job needs an **Order number**, a **Type**, a **Machine** and when it was **Reported**. The component, the code, when it was started and finished, the labour hours, the parts and their cost, and the description are kept when the file has them. A cell that is empty in the file stays empty in Tiles.
+3. Check the **Currency** of the parts costs. It is read from the column's name where that says it (`parts_cost_eur`); otherwise type its three letters.
+4. Set the **Time format** as for readings, and the **Time zone** for times that don't include one. It starts as the site's zone, not your browser's (your browser's only if the site has none).
+5. Check **Decimals in the hours** and **Decimals in the costs**. Tiles reads thousands with or without marks (`1,250.50`, `1.250,50`, `1 250`) once the column shows which mark is the decimal one. Where `1,250` could be 1250 or 1.25, or the column has decimals written both ways, you must choose before you can import. The first rows show hours and costs as Tiles reads them.
+6. Read the summary: how many jobs, over what time, any rows skipped (with example lines), and the columns left out.
+7. Click **Import**. Afterwards Tiles says how many jobs were new, changed and unchanged; the audit log keeps the same counts.
+
+**Importing a newer export.** Where Tiles already has a job with the same order number, the file's values replace it. Jobs that aren't in the file stay, and so does what a missing column would have held. A file doesn't say when it was exported, so import the newest one last: an older one would put the old values back. If an order number is in one file twice, the first row is kept and the other is reported as skipped.
+
+**People's names.** Columns Tiles recognises as naming a person, such as `technician`, `Completed by` or `Erledigt von`, aren't offered, shown or sent. It goes by the column's name, so check the columns chosen: one with an unusual name isn't recognised. A **description** is free text and may name someone too. Look through the first rows before you import, and choose **Not in the file** for anything that shouldn't be kept.
+
+**Machines Tiles doesn't know.** A job whose machine isn't in the plant model is imported all the same, under the name the file gives it.
+
+Everyone on the site reads the jobs under [Maintenance history](#maintenance-history).
 
 ---
 
@@ -687,7 +707,7 @@ Below that, the avoided cost is broken down:
 
 ## Work orders
 
-**Work orders** (API mode, in Operations) turns what Tiles finds into planned maintenance in your maintenance system (CMMS). Tiles only sends work orders out: it never reads or changes the CMMS.
+**Work orders** (API mode, in Operations) turns what Tiles finds into planned maintenance in your maintenance system (CMMS). Tiles only sends these work orders out: it never connects to the CMMS or changes anything in it. The jobs your plant has already done come in separately, from a file ([past maintenance jobs](#importing-past-maintenance-jobs)), and are never mixed with these.
 
 1. **Draft.** On a warning, **Draft a work order** opens a draft for its machine; on a machine's **Remaining life**, a component heading for its wear limit has one too. **Draft by hand** drafts one for any machine. Write what to do, the details, the priority and when it is due, then **Draft it**. A warning has one open work order at a time. The machine is named as the MES names it: the detector's asset, or the machine of the component's signal.
 2. **Approve.** Someone other than its drafter approves a draft (admins too), so every work order is seen by two people.
@@ -697,6 +717,16 @@ Below that, the avoided cost is broken down:
 **Drafted by Tiles.** An admin can have Tiles draft work orders itself: set **Draft automatically, days before a wear limit** (empty turns it off). Every 15 minutes, Tiles drafts one for each component whose **Remaining life** says it reaches its wear limit within that many days from now (or is there already), unless it has one open. Its details say what was predicted, it is due at the next planned stop before the limit (or at the limit), and it is high priority within two days. It is drafted by **Tiles**, so any engineer approves it; nothing goes out until someone does. A component has one open work order at a time, however it was drafted.
 
 Engineers and admins draft, approve, export and close work orders; everyone sees them. Each step is in the audit log.
+
+---
+
+## Maintenance history
+
+**Maintenance history** (API mode, in Operations) lists the jobs your plant has already done, [imported from your maintenance system](#importing-past-maintenance-jobs), for everyone on the site. The latest reported come first, 50 at a time. They are kept apart from [Work orders](#work-orders), which are what Tiles proposes next.
+
+- **Find a job.** Search order numbers, descriptions and parts, or narrow the list to a machine, a type, a component, a code or the days between **Reported from** and **to**. The page's address keeps the filters, so you can send someone the same list, and Back returns to the one before.
+- **From a machine.** A machine's page on [Plant](#plant) has **Past maintenance jobs**, which opens the list for that machine.
+- **What a row says.** The order number and type, the machine, component and code, when it was reported, started and finished, the labour hours, the parts with their cost, and the description. A dash means the maintenance system's file had nothing there. **Not in the plant model** means no machine in the ontology has this name.
 
 ## Factory physics and Process & quality (demo pages)
 

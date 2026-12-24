@@ -3,8 +3,13 @@
 // scripts/pages.js makes the file from js/lib/<id>-page.ts: a classic script, so it works from
 // file:// as help does (js/lib/help.ts). It uses the bundle's own functions (KIT), never copies of
 // them: one language, one set of listeners.
-import { bound, esc, escTag, fmt, onAll, onRetry, routeOf, scrollBehavior } from './dom.ts';
+import { bound, esc, escTag, fmt, onAll, onNavigate, onRetry, onSubmit, routeOf, scrollBehavior } from './dom.ts';
 import { addScript } from './help.ts';
+import { bindTable, dataTable } from './data-table.ts';
+import { dateTime, upTo, zonedTime } from './format.ts';
+import { guessTimeFormat, isTimeZone, isoTime, parseNumber, parseTime } from './importer.ts';
+import { placeLink } from './plant.ts';
+import { setFieldError } from './forms.ts';
 import { t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
 import { icon } from './icons.ts';
@@ -29,40 +34,62 @@ import {
   skeleton,
   table,
   tabs,
+  apiUnreachable,
+  fileTable,
+  loadFailed,
 } from './ui.ts';
 import type { Context } from '../views/types.ts';
 
 // What the pages' files use of the bundle; the build fails when one uses a name that isn't here.
 const KIT = {
-  ICONS,
-  ILLUSTRATIONS,
+  apiUnreachable,
   badge,
+  bindTable,
   button,
   card,
   chip,
   confirmDialog,
+  dataTable,
+  dateTime,
   emptyState,
   errorState,
   esc,
   escTag,
   field,
+  fileTable,
   fmt,
+  guessTimeFormat,
   icon,
   iconButton,
+  ICONS,
   illustration,
+  ILLUSTRATIONS,
   input,
+  isoTime,
+  isTimeZone,
   kv,
   linkButton,
+  loadFailed,
   needsApi,
   onAll,
+  onNavigate,
+  onRetry,
+  onSubmit,
   pageHead,
+  parseNumber,
+  parseTime,
+  placeLink,
+  routeOf,
   scrollBehavior,
   select,
+  setFieldError,
   skeleton,
   t,
-  tHtml,
   table,
   tabs,
+  tHtml,
+  upTo,
+  zonedTime,
 };
 
 // A page's content, under its head.
@@ -73,21 +100,18 @@ export interface PageFile {
 
 declare global {
   interface Window {
-    // Set by each file: the build it is of, and its page, made only once that is the bundle's.
-    tilesPages?: Partial<Record<string, { build: string; make(kit: typeof KIT): PageFile }>>;
+    // Set by each file: the build it is of, and what it makes, made only once that is the bundle's.
+    tilesPages?: Partial<Record<string, { build: string; make(kit: typeof KIT): unknown }>>;
   }
 }
 
-// The page `id`, drawn as `shape()` until its file is here. A file that can't be loaded, or that
-// comes broken, says so, with Try again; one of another build than the bundle's (Tiles updated while
-// this tab was open, or one of the two kept by a cache) isn't run: it is asked for once more past the
-// caches (#630), and if that is of another build too, the page asks for a reload.
-export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string): PageFile {
-  let page: PageFile | null = null;
-  let failed: 'missing' | 'outdated' | null = null;
-  let waiting = false;
+// Asks for the file `id`: what it makes of the KIT, or null when it is of another build than the
+// bundle's (Tiles updated while this tab was open, or one of the two kept by a cache): such a file isn't
+// run, and is asked for once more past the caches first (#630). It throws when no file could be loaded,
+// or it came broken. A page's file is asked for by pageOnDemand; another's (the import form for past
+// maintenance jobs) by what uses it.
+export function fileOnDemand<T>(id: keyof typeof PAGE_BUILDS): () => Promise<T | null> {
   let again = false; // asked for before, in vain: the browser may have kept that answer
-  onRetry(() => (failed = null));
   const ask = async () => {
     // The build in the address: a file cached from before an update isn't taken for this one. Asked for
     // again, the address is one never used before, also after a reload, so no cache has an answer to it.
@@ -97,15 +121,29 @@ export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string):
     if (!file) throw new Error(id); // it came broken: cut short, or a sign-in page in its place
     return file;
   };
-  const load = async (): Promise<void> => {
-    let file = await ask();
-    if (file.build !== PAGE_BUILDS[id] && !again) {
-      again = true; // once: a server that really has another build isn't asked over and over
-      file = await ask();
+  return async () => {
+    try {
+      let file = await ask();
+      if (file.build !== PAGE_BUILDS[id] && !again) {
+        again = true; // once: a server that really has another build isn't asked over and over
+        file = await ask();
+      }
+      return file.build === PAGE_BUILDS[id] ? (file.make(KIT) as T) : null;
+    } catch (e) {
+      again = true;
+      throw e;
     }
-    if (file.build === PAGE_BUILDS[id]) page = file.make(KIT);
-    else failed = 'outdated';
   };
+}
+
+// The page `id`, drawn as `shape()` until its file is here. A file that can't be loaded, or that
+// comes broken, says so, with Try again; one of another build asks for a reload.
+export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string): PageFile {
+  const ask = fileOnDemand<PageFile>(id);
+  let page: PageFile | null = null;
+  let failed: 'missing' | 'outdated' | null = null;
+  let waiting = false;
+  onRetry(() => (failed = null));
   return {
     render(ctx) {
       if (page) return page.render(ctx);
@@ -135,11 +173,12 @@ export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string):
       });
       if (failed || waiting) return;
       waiting = true;
-      load()
-        .catch(() => {
-          failed = 'missing';
-          again = true;
+      ask()
+        .then((made) => {
+          page = made;
+          if (!made) failed = 'outdated';
         })
+        .catch(() => (failed = 'missing'))
         .finally(() => {
           waiting = false;
           if (routeOf(location.hash) === id) ctx.rerender(); // only while it is the page shown
