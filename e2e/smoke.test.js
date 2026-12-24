@@ -4871,6 +4871,23 @@ test('past jobs on their way say so, over the ones still shown', async (t) => {
   await page.waitForSelector('.table-paging:has-text("51–100 of")');
   assert.equal(await busy.count(), 0);
   assert.notEqual(await rows.first().getAttribute('data-key'), first);
+  // Back before the next page is here: its rows don't take the place of the ones the address names.
+  await page.goBack();
+  await page.waitForSelector('.table-paging:has-text("1–50 of")');
+  const late = await holdAnswer(t, page, '/maintenance-jobs');
+  await page.click('#view button:text-is("Next")');
+  await late.taken();
+  await page.goBack();
+  await page.waitForSelector('#view [role=status]:has-text("jobs"):not(:has-text("Loading"))');
+  let asked = 0; // page 2's rows would be seen, then page 1 read again
+  page.on('request', (r) => new URL(r.url()).pathname.endsWith('/maintenance-jobs') && asked++);
+  late.deliver();
+  await settled(page);
+  assert.equal(asked, 0);
+  assert.match(await paging.innerText(), /1–50 of/);
+  assert.equal(await rows.first().getAttribute('data-key'), first);
+  await page.click('#view button:text-is("Next")'); // and it can be asked for again
+  await page.waitForSelector('.table-paging:has-text("51–100 of")');
   // "None" was the answer to other filters.
   await page.fill('[name=q]', 'nothing like this');
   await page.press('[name=q]', 'Enter');

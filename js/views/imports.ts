@@ -41,6 +41,7 @@ interface Loaded {
   mapping: ImportMapping;
   assumed?: boolean; // not UTF-8: read as Windows-1252, for a person to check
   jobs: JobMapping | null; // set: the file is a maintenance system's past jobs, not readings
+  jobsSite?: string | undefined; // whose clock and columns those were read for
 }
 
 interface Running {
@@ -93,6 +94,7 @@ async function asJobs(ctx: Context, l: Loaded, wanted: () => boolean): Promise<J
   } catch {
     return fail('imports.jobsFailed', 'pages.failedBody');
   }
+  l.jobsSite = ctx.ontology.site?.id;
   return tools.suggestJobs(l.header, l.rows, ctx.ontology.site?.timezone ?? browserZone());
 }
 
@@ -450,8 +452,8 @@ async function runImport(ctx: Context): Promise<void> {
     text += ` ${t('imports.result.someUnits', { sent: unitsSent, count: fmt(units.length, 0) })}`;
   if (noUnits) text += ` ${t(unitsSent ? 'imports.result.restUnits' : 'imports.result.noUnits', { why: noUnits })}`;
   lastResult = { text, jobs: Boolean(jobs), site };
-  // Past jobs were read for that site.
-  if (jobs && loaded === l && elsewhere(ctx, site)) loaded = null;
+  // Past jobs read for a site left while this ran, whatever it was an import of.
+  if (loaded?.jobs && loaded.jobsSite !== ctx.ontology.site?.id) loaded = null;
   ctx.toast(
     failure || unfinished
       ? t('imports.toast.error')

@@ -66,7 +66,8 @@ export type NumberField = (typeof NUMBERS)[number];
 // How a column writes decimals: '' until a person says, with what they are asked about.
 export interface Decimals {
   mark: DecimalMark | '';
-  unclear?: string; // a cell that could be thousands or decimals: 1,250 is 1250 or 1.25
+  ask?: string; // a cell that could be thousands or decimals: 1,250 is 1250 or 1.25
+  unclear?: Partial<Record<DecimalMark, string>>; // the first such cell by the mark in it, which reads it as decimals
   both?: [string, string]; // or one written with a point and one with a comma
 }
 
@@ -141,7 +142,8 @@ export function readNumber(cell: string, decimal: DecimalMark | ''): number | nu
 
 // How a column writes decimals, by its cells that read one way only. Someone must say when there are none
 // and a cell could be either (1,250), when they disagree, and when the mark they settle would read a cell
-// as three decimals, which may be thousands written with a stray 12,5 beside them.
+// as three decimals, which may be thousands written with a stray 12,5 beside them. (A negative number is
+// never imported, so it isn't what to ask about.)
 export function decimalsOf(rows: string[][], column: number | undefined): Decimals {
   const sure: Partial<Record<DecimalMark, string>> = {};
   const unclear: Partial<Record<DecimalMark, string>> = {}; // by the mark in it
@@ -152,12 +154,12 @@ export function decimalsOf(rows: string[][], column: number | undefined): Decima
       if (point === comma) continue; // the same either way, or not a number at all
       if (comma === null) sure['.'] ??= cell;
       else if (point === null) sure[','] ??= cell;
-      else unclear[cell.includes('.') ? '.' : ','] ??= cell;
+      else if (point >= 0) unclear[cell.includes('.') ? '.' : ','] ??= cell;
     }
-  if (sure['.'] !== undefined && sure[','] !== undefined) return { mark: '', both: [sure['.'], sure[',']] };
+  if (sure['.'] !== undefined && sure[','] !== undefined) return { mark: '', both: [sure['.'], sure[',']], unclear };
   const mark = sure['.'] !== undefined ? '.' : sure[','] !== undefined ? ',' : null;
   const ask = mark ? unclear[mark] : (unclear['.'] ?? unclear[',']);
-  return ask === undefined ? { mark: mark ?? '.' } : { mark: '', unclear: ask };
+  return ask === undefined ? { mark: mark ?? '.', unclear } : { mark: '', ask, unclear };
 }
 
 // A cell as the number it is with this mark, said so that it can't be taken for the other: 1250, 1.25.
@@ -217,7 +219,7 @@ export function jobProblems(m: JobMapping): FieldError[] {
     const d = m.decimals[f];
     if (m.columns[f] === undefined || d?.mark) continue;
     const [point = '', comma = ''] = d?.both ?? [];
-    const cell = d?.unclear ?? '';
+    const cell = d?.ask ?? '';
     problems.push({
       name: decimalField(f),
       message: d?.both

@@ -74,6 +74,11 @@ async function load(ctx: Context, key: string): Promise<void> {
     ]);
     if (mine !== asked) return;
     choices = { site, of };
+    // Back, to the list still shown, asks for nothing: this answer is no longer the address's.
+    if (key !== keyOf(ctx)) {
+      loading = null;
+      return;
+    }
     // A link to a page past the last one opens the last.
     if (!page.jobs.length && page.total) ui.page = Math.ceil(page.total / PAGE);
     else listing = { key, site, ...page, page: asking };

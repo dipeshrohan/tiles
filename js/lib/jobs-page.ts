@@ -63,13 +63,14 @@ export function jobPreview(header: string[], rows: string[][], m: JobMapping): s
   );
 }
 
-// How a column of numbers writes decimals, with what a cell in question is then read as.
+// How a column of numbers writes decimals. Each choice names a cell it would read as three decimals, if
+// there is one, so none is read so before a person has seen it and said yes.
 function decimalChoice(f: NumberField, d: Decimals | undefined): string {
-  const { mark = '', unclear: cell } = d ?? {};
-  const option = (m: DecimalMark, plain: 'maintenance.map.point' | 'maintenance.map.comma'): [string, string] => [
-    m,
-    cell ? t('maintenance.map.readAs', { cell, number: asNumber(cell, m) }) : t(plain),
-  ];
+  const { mark = '', unclear = {} } = d ?? {};
+  const option = (m: DecimalMark, plain: 'maintenance.map.point' | 'maintenance.map.comma'): [string, string] => {
+    const cell = unclear[m] ?? unclear[m === '.' ? ',' : '.'];
+    return [m, cell ? t('maintenance.map.readAs', { cell, number: asNumber(cell, m) }) : t(plain)];
+  };
   return field(
     t('maintenance.map.decimal', { column: f }),
     select(

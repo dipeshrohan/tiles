@@ -528,6 +528,25 @@ test("switching site lets go of the maintenance history's choices and of a file 
   await switchTo('Plant 2');
   await page.waitForSelector('[data-import-progress] a[href="#/maintenance"]');
   assert.doesNotMatch(await page.locator('[data-import-progress]').innerText(), /Plant/);
+  // A file said to be past jobs while its readings go in: read for that site too, so it goes with it.
+  let sendReadings;
+  const readingsSent = new Promise((r) => (sendReadings = r));
+  await page.route('**/imports/*/samples', async (r) => {
+    await readingsSent;
+    await r.fallback();
+  });
+  const readings = 'time,temp\n2026-03-01T08:00:00Z,21\n';
+  await page.setInputFiles('[data-import-file]', { ...file, name: 'temp.csv', buffer: Buffer.from(readings) });
+  await page.waitForSelector('#import-card:has-text("temp.csv")');
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-cancel]');
+  await page.check('[name=kind][value=maintenance]');
+  await page.waitForSelector('[name=work_order]');
+  await switchTo('Plant 1');
+  await page.waitForSelector('[data-import-progress]:has-text("Plant 2: Sent 0 of 1")');
+  sendReadings();
+  await page.waitForSelector('[data-import-progress]:has-text("Plant 2: Done.")');
+  assert.equal(await page.locator('#import-mapping').count(), 0);
 });
 
 test('a link followed after switching site opens its record there, also where one was open before (#610)', async (t) => {

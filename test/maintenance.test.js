@@ -83,8 +83,8 @@ test('columns are found in German, with a currency in brackets, decimal commas a
   assert.equal(looksLikeJobs(header) && mayBeJobs(header), true);
   const m = suggestJobs(header, rows, 'Europe/Berlin');
   assert.deepEqual(
-    [m.timeFormat, m.decimals, m.currency],
-    ['dmy', { labour_hours: { mark: ',' }, parts_cost: { mark: ',' } }, 'CHF'],
+    [m.timeFormat, m.decimals.labour_hours.mark, m.decimals.parts_cost.mark, m.currency],
+    ['dmy', ',', ',', 'CHF'],
   );
   assert.deepEqual(
     [...maintenanceJobs(rows, m)],
@@ -170,6 +170,43 @@ test('a number that reads two ways is never guessed: a person says how its colum
   const without = { ...m, columns: { ...m.columns, parts_cost: undefined } };
   assert.deepEqual(jobProblems(without), []);
   assert.doesNotMatch(jobForm(HEADER, without, []), /decimal_parts_cost/);
+});
+
+test('no number is read as three decimals before a person was shown one, whatever the column holds', () => {
+  const kinds = ['1,250', '1.250', '2,400', '-3.125', '12,5', '12.5', '350', '0,125', '0.125', '1.250,5', '1,250.5'];
+  kinds.push('1,250,000', '1.250.000', '1 250', '1250,125', '', 'n/a');
+  let seed = 7;
+  const random = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  let seen = 0;
+  for (let i = 0; i < 3000; i++) {
+    const cells = Array.from({ length: 1 + random(5) }, () => kinds[random(kinds.length)]);
+    const rows = cells.map((c, n) => row({ work_order: `WO-${n}`, parts_cost_eur: c, labour_hours: '' }));
+    const m = suggestJobs(HEADER, rows, 'UTC');
+    const { mark } = m.decimals.parts_cost;
+    const form = jobForm(HEADER, m, []).split('name="decimal_parts_cost"')[1].split('</select>')[0];
+    for (const chosen of ['.', ',']) {
+      const read = [
+        ...maintenanceJobs(rows, {
+          ...m,
+          decimals: { ...m.decimals, parts_cost: { ...m.decimals.parts_cost, mark: chosen } },
+        }),
+      ];
+      // Those that the other mark reads as thousands, sent as three decimals.
+      const risky = read.filter((j) => {
+        const cell = cells[Number(j.work_order.slice(3))];
+        return /^-?[1-9]\d{0,2}[.,]\d{3}$/.test(cell) && Math.abs(j.parts_cost) < 1000;
+      });
+      if (!risky.length) continue;
+      seen++;
+      assert.notEqual(mark, chosen, `${cells.join(' | ')}: settled without asking`);
+      const option = new RegExp(`<option value="\\${chosen}"[^>]*>“([^”]*)” is (-?[\\d.]+)<`).exec(form);
+      assert.ok(
+        option && risky.some((j) => j.parts_cost === Number(option[2])) && cells.includes(option[1]),
+        `${cells.join(' | ')} as ${chosen}: ${form}`,
+      );
+    }
+  }
+  assert.ok(seen > 1000, String(seen));
 });
 
 test('times are read again only when their format or zone changes', () => {

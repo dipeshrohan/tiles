@@ -52,6 +52,20 @@ test('a file is read as UTF-16 or UTF-8, and as Windows-1252, said so, only when
   assert.deepEqual(read([0xfe, 0xff, ...Buffer.from(utf16).swap16()]), { text: said, assumed: false });
   // ö, ° and €, which Windows-1252 has where Latin-1 has a control character.
   assert.deepEqual(read([0x53, 0x74, 0xf6, 0x72, 0x3b, 0xb0, 0x43, 0x3b, 0x80]), { text: 'Stör;°C;€', assumed: true });
+  // Cut within its last character: that one is left out, the others stay.
+  assert.deepEqual(read([...Buffer.from('Störung;1\nDüse 🙂')].slice(0, -2)), {
+    text: 'Störung;1\nDüse ',
+    assumed: false,
+  });
+  // A last letter that only starts a character of UTF-8, in a file with no other: Windows-1252.
+  assert.deepEqual(read([0x42, 0xe4]), { text: 'Bä', assumed: true });
+  assert.deepEqual(read([0x53, 0xf6, 0x3b, 0xc3, 0xa9, 0xe4]).assumed, true); // wrong within, not only at the end
+  // UTF-16 without its mark, by the zeros of a header's Latin letters.
+  const header = 'Auftrag;Störung;Prüfung\n1;Ω;部品\n';
+  const bare = Buffer.from(header, 'utf16le');
+  assert.deepEqual(read(bare), { text: header, assumed: false });
+  assert.deepEqual(read(Buffer.from(bare).swap16()), { text: header, assumed: false });
+  assert.deepEqual(read(Buffer.from('a,b\0,c\n1,2,3\n')), { text: 'a,b\0,c\n1,2,3\n', assumed: false }); // a stray one
   assert.deepEqual(read([]), { text: '', assumed: false });
   assert.deepEqual(read([0x61]), { text: 'a', assumed: false });
 });
