@@ -484,6 +484,8 @@ function makeApi(): ApiClient | null {
       );
       // Fields the API refused, shown on the form that sent them (which takes the focus): no toast.
       if (showApiErrors(e.fields)) return;
+      // Someone signing out needn't hear that their session has ended.
+      if (e.status === 401 && signingOut) return;
       const d = describeApiError(e);
       const action =
         // Only where there is somewhere to go back to.
@@ -628,8 +630,16 @@ const authCtx: AuthContext = {
         await refreshAuth();
         void connectOntology();
       }
-      // Said before the provider's page takes this one's place.
-      if (!gone) await infoDialog({ title: t('app.closeTab'), body: t('app.closeTabWhy'), contentHtml: '' });
+      // Said before the provider's page takes this one's place, over a page that shows nobody signed in.
+      if (!gone) {
+        render();
+        await infoDialog({
+          title: t('app.closeTab'),
+          body: t('app.closeTabWhy'),
+          contentHtml: '',
+          close: t('app.closeTabContinue'),
+        });
+      }
       if (url) location.assign(url);
     } finally {
       signingOut = false;

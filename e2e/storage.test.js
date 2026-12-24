@@ -230,9 +230,15 @@ test('storage blocked after signing in: signed in until the page goes; signing o
   await page.click('#account [data-sign-out]');
   // The browser won't delete the tokens, and this is said before the provider's page is shown.
   await page.waitForSelector(CLOSE_TAB);
+  // The page behind it shows nobody signed in.
+  await page.waitForSelector('#account [data-sign-in]');
+  assert.equal(await page.locator('#account [data-sign-out]').count(), 0);
+  // What it asks the API for is refused, which isn't said to someone signing out.
+  await page.waitForSelector('#org-sign-in:has-text("could not be loaded")', { state: 'attached' });
+  assert.equal(await page.locator('#toast .toast-item[data-type=error]').count(), 0);
   assert.ok(await tokens(page));
   const back = page.waitForEvent('load');
-  await page.click(`${CLOSE_TAB} button`);
+  await page.click(`${CLOSE_TAB} button:text-is("Continue")`);
   await back;
   await page.evaluate(() => (location.hash = '#/settings'));
   await page.waitForSelector('#account [data-sign-in]');
@@ -243,7 +249,7 @@ test('storage blocked after signing in: signed in until the page goes; signing o
 test('storage allowed again before the page goes: the sign-out is finished then (#644)', async (t) => {
   const { page, errors, home } = await signedInThenBlocked(t, { endSession: false });
   await page.click('#account [data-sign-out]');
-  await page.click(`${CLOSE_TAB} button`);
+  await page.click(`${CLOSE_TAB} button:text-is("Continue")`);
   await page.waitForSelector('#account [data-sign-in]');
   assert.ok(await tokens(page));
   await page.evaluate(() => window.block(() => window.kept));

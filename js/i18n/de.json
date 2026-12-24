@@ -253,6 +253,7 @@
   "app.cantStartSignIn": "Die Anmeldung kann nicht gestartet werden: {error}",
   "app.chartSaveFailed": "Versuchen Sie es noch einmal oder speichern Sie die Daten stattdessen als CSV.",
   "app.closeTab": "Schließen Sie diesen Tab, um die Abmeldung abzuschließen",
+  "app.closeTabContinue": "Weiter",
   "app.closeTabWhy": "Tiles hat Sie abgemeldet, aber dieser Browser blockiert die Daten dieser Website und hält Ihre Anmeldung für diesen Tab noch fest. Bis der Tab geschlossen ist, kann ein Neuladen Sie wieder anmelden.",
   "app.demoReset": "Demodaten zurückgesetzt",
   "app.demoUser": "Demo-Benutzer",
