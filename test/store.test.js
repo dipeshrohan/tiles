@@ -62,6 +62,8 @@ test('full: the newest value counts, not the old one still stored; with room aga
   b.state.full = false;
   assert.equal(kept.setItem('a', 'newer'), true);
   assert.equal(b.items.a, 'newer');
+  b.items.a = 'theirs'; // no longer refused: another tab's change is read again
+  assert.equal(kept.getItem('a'), 'theirs');
 });
 
 test('a value refused is let go once another tab stores one, and tried again when the page goes', () => {
@@ -72,8 +74,9 @@ test('a value refused is let go once another tab stores one, and tried again whe
   Object.assign(b.items, { a: 'theirs', b: 'theirs' });
   kept.changed('a');
   assert.deepEqual([kept.getItem('a'), kept.getItem('b')], ['theirs', 'here']);
+  b.items.a = 'theirs, newer'; // since it was read here
   kept.retry(); // b and c, still refused; a is the other tab's
-  assert.deepEqual({ ...b.items }, { a: 'theirs', b: 'here', c: 'here' });
+  assert.deepEqual({ ...b.items }, { a: 'theirs, newer', b: 'here', c: 'here' });
   b.state.full = true;
   kept.setItem('a', 'here');
   kept.setItem('b', 'here');

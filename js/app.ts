@@ -484,8 +484,7 @@ function makeApi(): ApiClient | null {
       );
       // Fields the API refused, shown on the form that sent them (which takes the focus): no toast.
       if (showApiErrors(e.fields)) return;
-      // Someone signing out needn't hear that their session has ended.
-      if (e.status === 401 && signingOut) return;
+      if (e.status === 401 && saysSignedOut) return; // the dialog open says it better
       const d = describeApiError(e);
       const action =
         // Only where there is somewhere to go back to.
@@ -564,6 +563,7 @@ async function refreshAuth(): Promise<void> {
 }
 
 let signingOut = false; // one sign-out at a time
+let saysSignedOut = false; // while the dialog says that the sign-out isn't finished (#644)
 const authCtx: AuthContext = {
   get config() {
     return authConfig;
@@ -625,6 +625,7 @@ const authCtx: AuthContext = {
       state.ui = {};
       const url = await signOut(redirectUri(), location.search + location.hash);
       const gone = clearSession(); // false: the browser won't delete the tokens (#644)
+      saysSignedOut = !gone;
       if (!url) {
         if (gone) toast(t('app.signedOut'));
         await refreshAuth();
@@ -634,14 +635,15 @@ const authCtx: AuthContext = {
       if (!gone) {
         render();
         await infoDialog({
-          title: t('app.closeTab'),
-          body: t('app.closeTabWhy'),
+          title: t('app.signOut.title'),
+          body: t(url ? 'app.signOut.provider' : 'app.signOut.noProvider'),
           contentHtml: '',
-          close: t('app.closeTabContinue'),
+          close: t(url ? 'app.signOut.continue' : 'app.signOut.close'),
         });
       }
       if (url) location.assign(url);
     } finally {
+      saysSignedOut = false;
       signingOut = false;
     }
   },

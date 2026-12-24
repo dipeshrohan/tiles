@@ -3031,12 +3031,16 @@ test('errors say what happened and the way out: no access, a conflict, not found
   );
   // 404: a way back.
   fake.failNext('GET', new RegExp(`/warnings/${out}$`), 404, 'No such warning');
-  // The page then reads the warning again: before going offline below, that has to have come.
-  const readAgain = a.page.waitForResponse((r) => r.url().endsWith(`/warnings/${out}`) && r.ok());
+  // The list, asked for with it, comes after that answer: drawn before it, the page would have read the
+  // warning again.
+  const list = fake.holdNext('GET', /\/warnings$/);
   await a.page.click('[data-refresh-warnings]');
   await toast('Not found').waitFor();
   assert.equal(await toast('Not found').locator('[data-toast-action]').innerText(), 'Go back');
-  await readAgain;
+  // Gone, so let go; it is there again when opened from the list.
+  await a.page.waitForSelector('[data-act=acknowledge]', { state: 'detached' });
+  list.release();
+  await a.page.click(`[data-warning="${out}"]`);
   await a.page.waitForSelector('[data-act=acknowledge]');
 
   // Offline: a banner says so, and a change isn't sent but says why.

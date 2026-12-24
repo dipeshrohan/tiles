@@ -1,4 +1,4 @@
-import { test, beforeEach } from 'vitest';
+import { test, beforeEach, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   accessToken,
@@ -131,6 +131,20 @@ test('a session that cannot be renewed is ended', async () => {
   assert.equal(loadSession(), null);
   await signedIn(300, { refresh_token: 'rt' });
   assert.equal(await accessToken(API, provider({ status: 400, body: {} }).fn, 299_000), null);
+  assert.equal(loadSession(), null);
+});
+
+test('a provider that doesn’t answer holds a sign-out up for five seconds, not for good', async () => {
+  await signedIn(300);
+  const timer = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timer.signal);
+  const silent = (_url, { signal }) =>
+    new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+  const out = signOut('http://localhost:5173/', '#/', silent);
+  timer.abort();
+  assert.equal(await out, null);
+  assert.deepEqual(timeout.mock.calls, [[5000]]);
+  timeout.mockRestore();
   assert.equal(loadSession(), null);
 });
 

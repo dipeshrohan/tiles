@@ -95,6 +95,9 @@ function write(key: string, value: unknown): boolean {
 // when it lands after it, which would sign the tab in again (#444).
 let signOuts = 0;
 
+// A provider that doesn't answer mustn't hold a sign-out up for good.
+const SIGN_OUT_WAIT = 5000;
+
 export async function discover(issuer: string, doFetch: Fetch = fetch): Promise<Endpoints> {
   const res = await doFetch(`${issuer.replace(/\/+$/, '')}/.well-known/openid-configuration`);
   if (!res.ok) throw new Error(t('oidc.answered', { status: res.status }));
@@ -281,7 +284,9 @@ export async function signOut(
   write(AFTER_SIGN_OUT_KEY, returnTo);
   if (!session) return null;
   try {
-    const { end_session_endpoint } = await discover(session.issuer, doFetch);
+    const { end_session_endpoint } = await discover(session.issuer, (url) =>
+      doFetch(url, { signal: AbortSignal.timeout(SIGN_OUT_WAIT) }),
+    );
     if (!end_session_endpoint) return null;
     const url = new URL(end_session_endpoint);
     url.search = new URLSearchParams({

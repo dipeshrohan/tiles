@@ -219,9 +219,9 @@ async function signedInThenBlocked(t, options) {
   return { page, errors, home };
 }
 const tokens = (page) => page.evaluate(() => window.kept.getItem('tiles:oidc-session'));
-const CLOSE_TAB = 'dialog:has-text("Close this tab to finish signing out")';
+const CLOSE_TAB = 'dialog:has-text("Signing out isn’t finished yet")';
 
-test('storage blocked after signing in: signed in until the page goes; signing out says to close the tab (#644)', async (t) => {
+test('storage blocked after signing in: signed in until the page goes; signing out says how to finish (#644)', async (t) => {
   const { page, errors } = await signedInThenBlocked(t);
   await page.addInitScript(() => window.block()); // and for every page after this one
   await page.evaluate(() => (location.hash = '#/warnings'));
@@ -229,7 +229,9 @@ test('storage blocked after signing in: signed in until the page goes; signing o
   await page.evaluate(() => (location.hash = '#/settings'));
   await page.click('#account [data-sign-out]');
   // The browser won't delete the tokens, and this is said before the provider's page is shown.
-  await page.waitForSelector(CLOSE_TAB);
+  await page.waitForSelector(
+    `${CLOSE_TAB}:has-text("Choose Continue to sign out with your sign-in provider too, then close this tab")`,
+  );
   // The page behind it shows nobody signed in.
   await page.waitForSelector('#account [data-sign-in]');
   assert.equal(await page.locator('#account [data-sign-out]').count(), 0);
@@ -249,14 +251,33 @@ test('storage blocked after signing in: signed in until the page goes; signing o
 test('storage allowed again before the page goes: the sign-out is finished then (#644)', async (t) => {
   const { page, errors, home } = await signedInThenBlocked(t, { endSession: false });
   await page.click('#account [data-sign-out]');
-  await page.click(`${CLOSE_TAB} button:text-is("Continue")`);
+  await page.waitForSelector(`${CLOSE_TAB}:has-text("Close this tab to finish")`); // no provider's page to go on to
   await page.waitForSelector('#account [data-sign-in]');
+  assert.equal(await page.locator('#toast :text("Signed out")').count(), 0); // the tokens are still there
+  await page.click(`${CLOSE_TAB} button:text-is("Close this message")`);
   assert.ok(await tokens(page));
   await page.evaluate(() => window.block(() => window.kept));
   await page.goto('about:blank');
   await page.goto(`${home}#/settings`);
   await page.waitForSelector('#account [data-sign-in]');
   assert.equal(await tokens(page), null);
+  assert.deepEqual(errors, []);
+});
+
+test('once the dialog is closed, a session refused is said again, though the provider’s page never comes (#644)', async (t) => {
+  const { page, errors } = await signedInThenBlocked(t);
+  await page.evaluate(() =>
+    window.navigation.addEventListener('navigate', (e) => {
+      if (e.destination.url.includes('/idp/logout')) e.preventDefault(); // the page stays
+    }),
+  );
+  await page.click('#account [data-sign-out]');
+  await page.waitForSelector('#account [data-sign-in]');
+  assert.equal(await page.locator('#toast .toast-item[data-type=error]').count(), 0);
+  await page.click(`${CLOSE_TAB} button:text-is("Continue")`);
+  await page.waitForSelector(CLOSE_TAB, { state: 'detached' });
+  await page.evaluate(() => (location.hash = '#/warnings'));
+  await page.waitForSelector('#toast :text("Your session has ended")');
   assert.deepEqual(errors, []);
 });
 
