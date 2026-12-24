@@ -15,6 +15,19 @@ after(stopBrowser);
 const said = (where, { cls, shifts }) =>
   `${where}: ${cls.toFixed(3)} (${shifts.map((s) => s.moved.join(', ')).join('; ')})`;
 
+// What a screen reader is told an element is called, as the browser works it out.
+async function accessibleName(page, locator) {
+  const cdp = await page.context().newCDPSession(page);
+  await locator.evaluate((el) => (window.named = el));
+  const { result } = await cdp.send('Runtime.evaluate', { expression: 'window.named' });
+  const { nodes } = await cdp.send('Accessibility.getPartialAXTree', {
+    objectId: result.objectId,
+    fetchRelatives: false,
+  });
+  await cdp.detach();
+  return nodes[0].name?.value ?? '';
+}
+
 async function site(t, role, views = []) {
   const fake = createFakeApi({ roles: { 'demo@example.com': role } });
   const url = await fake.listen();
@@ -63,7 +76,9 @@ test(
     // place on the button: shorter, and as long as a name may be.
     const long = 'Offene Warnungen der Linie 2, Nachtschicht, noch niemandem zugewiesen, Werk Süd';
     const sites = [];
+    const names = {}; // by their length
     for (const name of ['', 'Linie 2', long]) {
+      names[name.length] = name;
       const pages = name ? ['warnings', 'signals', 'documents'] : [];
       sites.push([
         name.length,
@@ -101,11 +116,11 @@ test(
             if (wide > 0) over.push(`${where}: ${wide}px too wide`);
             // Cut or not, the button is named whole, and says so when pointed at.
             const summary = page.locator('.views-menu > summary');
-            const named = await summary.evaluate((el) => [
-              el.textContent.trim().length,
-              el.dataset.tooltip?.length ?? 0,
-            ]);
-            if (length && named.some((n) => n !== length)) over.push(`${where}: named with ${named} letters`);
+            const name = await accessibleName(page, summary);
+            const whole = names[length] || (locale === 'de-DE' ? 'Gespeicherte Ansichten' : 'Saved views');
+            if (name !== whole) over.push(`${where}: a screen reader says "${name}"`);
+            const tip = (await summary.getAttribute('data-tooltip')) ?? '';
+            if (tip !== names[length]) over.push(`${where}: the tooltip says "${tip}"`);
             // Its list opens under the button, which closes it again.
             await page.click('.views-menu > summary');
             const [button, list] = await Promise.all(
