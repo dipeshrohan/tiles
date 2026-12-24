@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { detectDelimiter, parseCsv } from '../js/lib/csv.ts';
+import { decodeText, detectDelimiter, parseCsv } from '../js/lib/csv.ts';
 import {
   headerUnit,
   statedUnits,
@@ -37,6 +37,23 @@ test('CSV fields may be quoted, hold delimiters, quotes and line breaks', () => 
   assert.equal(detectDelimiter('"a,b";c\n'), ';'); // commas inside quotes don't count
   assert.equal(detectDelimiter('"Temp\nin °C";"Druck, bar";Zeit\n1;2;3\n'), ';'); // a header spanning lines
   assert.deepEqual(parseCsv('a,b'), [['a', 'b']]); // no final line break
+});
+
+test('a file is read as UTF-16 or UTF-8, and as Windows-1252, said so, only when it is neither', () => {
+  const read = (bytes) => decodeText(new Uint8Array(bytes).buffer);
+  const said = 'Störung;°C;€ 🙂';
+  const utf8 = [...Buffer.from(said)];
+  assert.deepEqual(read(utf8), { text: said, assumed: false });
+  assert.deepEqual(read([0xef, 0xbb, 0xbf, ...utf8]), { text: said, assumed: false });
+  // One byte out of place in a file marked UTF-8 doesn't make it another encoding.
+  assert.deepEqual(read([0xef, 0xbb, 0xbf, 0x61, 0xf6]), { text: 'a\ufffd', assumed: false });
+  const utf16 = Buffer.from(said, 'utf16le');
+  assert.deepEqual(read([0xff, 0xfe, ...utf16]), { text: said, assumed: false });
+  assert.deepEqual(read([0xfe, 0xff, ...Buffer.from(utf16).swap16()]), { text: said, assumed: false });
+  // ö, ° and €, which Windows-1252 has where Latin-1 has a control character.
+  assert.deepEqual(read([0x53, 0x74, 0xf6, 0x72, 0x3b, 0xb0, 0x43, 0x3b, 0x80]), { text: 'Stör;°C;€', assumed: true });
+  assert.deepEqual(read([]), { text: '', assumed: false });
+  assert.deepEqual(read([0x61]), { text: 'a', assumed: false });
 });
 
 test('column and tag names become signal tags', () => {

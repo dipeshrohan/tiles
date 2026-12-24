@@ -43,6 +43,11 @@ def _text(most: int) -> Any:
     ]
 
 
+# An order number is one line that a person can type into the search.
+Order = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=64, pattern=r"^[^\x00-\x1f\x7f-\x9f]+$"),
+]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64, pattern=NO_NUL)]
 Asset = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100, pattern=NO_NUL)]
 # The years a job can be from: a date read in the wrong format is refused, not stored.
@@ -52,7 +57,7 @@ Amount = Annotated[float, Field(ge=0, le=1e12, allow_inf_nan=False)]
 
 class MaintenanceJobIn(NoBooleans):
     model_config = ConfigDict(extra="forbid")
-    work_order: Name
+    work_order: Order
     type: Name
     asset: Asset
     reported_at: When

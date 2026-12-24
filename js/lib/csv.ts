@@ -4,6 +4,20 @@
 
 export type Delimiter = ',' | ';' | '\t';
 
+// A file's bytes as text: UTF-16 or UTF-8 by its byte-order mark, else UTF-8, and only what isn't UTF-8 as
+// Windows-1252, as Excel saves a CSV in Western Europe. `assumed`: read so, for a person to check.
+export function decodeText(bytes: ArrayBuffer): { text: string; assumed: boolean } {
+  const [a, b, c] = new Uint8Array(bytes, 0, Math.min(3, bytes.byteLength));
+  const marked = a === 0xff && b === 0xfe ? 'utf-16le' : a === 0xfe && b === 0xff ? 'utf-16be' : null;
+  if (marked || (a === 0xef && b === 0xbb && c === 0xbf))
+    return { text: new TextDecoder(marked ?? 'utf-8').decode(bytes), assumed: false };
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), assumed: false };
+  } catch {
+    return { text: new TextDecoder('windows-1252').decode(bytes), assumed: true };
+  }
+}
+
 // The delimiter that splits the first record into the most fields (outside quotes).
 // European exports often use ';' because ',' is their decimal separator.
 export function detectDelimiter(text: string): Delimiter {

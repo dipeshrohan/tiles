@@ -394,7 +394,7 @@ The file is read in your browser. Importing the same file twice is safe: reading
 
 ### Importing a file
 
-1. Under **Import a file**, choose the **File** (CSV, TSV or text).
+1. Under **Import a file**, choose the **File** (CSV, TSV or text). Tiles reads UTF-8 and UTF-16. Anything else it reads as Windows-1252, which Excel often uses in Western Europe, and says so: check letters such as ö and units such as °C in the first rows.
 2. Tiles shows the first rows and guesses the layout. Check it:
    - **One column per signal**: a time column, then one column per signal. Tick the columns to import and check the signal name for each, and its **Unit**. A unit at the end of the column's name is filled in (`Temp [°C]`, `Speed (m/min)`); correct it, or type the ones you know.
    - **One row per reading (tag, time, value)**: choose the **Tag column** and **Value column**. Tags become signal names in lower case (TT-101 becomes tt-101). If the file has a **Unit column**, each tag gets its unit from it; a tag with more than one unit in the file gets none, and the summary names it.

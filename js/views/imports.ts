@@ -1,6 +1,6 @@
 import { ux } from '../lib/analytics.ts';
 import { esc, escTag, field, fmt, need, onAll, bound } from '../lib/dom.ts';
-import { detectDelimiter, parseCsv } from '../lib/csv.ts';
+import { decodeText, detectDelimiter, parseCsv } from '../lib/csv.ts';
 import {
   inBatches,
   mappingFieldProblems,
@@ -39,6 +39,7 @@ interface Loaded {
   header: string[];
   rows: string[][];
   mapping: ImportMapping;
+  assumed?: boolean; // not UTF-8: read as Windows-1252, for a person to check
   jobs: JobMapping | null; // set: the file is a maintenance system's past jobs, not readings
 }
 
@@ -293,6 +294,7 @@ function importCard(ctx: Context): string {
       ${
         l
           ? `<p class="small">${tHtml('imports.card.loaded', { name: `<b>${esc(l.fileName)}</b>`, rows: l.rows.length, columns: l.header.length })}</p>
+             ${l.assumed ? `<p class="small text-warn">${esc(t('imports.card.assumed'))}</p>` : ''}
              ${preview(l)}
              ${mappingForm(l)}
              <div data-import-check aria-live="polite">${summaryBox(l)}</div>
@@ -491,8 +493,9 @@ const view: View = {
         if (!file) return;
         const mine = ++picks;
         const latest = (): boolean => mine === picks;
-        void file.text().then(async (text) => {
+        void file.arrayBuffer().then(async (bytes) => {
           if (!latest()) return;
+          const { text, assumed } = decodeText(bytes);
           const result = load(file.name, text);
           if (typeof result === 'string') {
             ctx.toast(result);
@@ -503,6 +506,7 @@ const view: View = {
             if (!latest()) return;
             if (jobs && tools?.looksLikeJobs(result.header)) result.jobs = jobs;
           }
+          result.assumed = assumed;
           loaded = result;
           waiting = false;
           lastResult = null;

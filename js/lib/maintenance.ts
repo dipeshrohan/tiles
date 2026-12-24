@@ -14,6 +14,7 @@ interface FieldInfo {
   key: MessageKey; // its name on the page
   names: RegExp; // the column's usual names, as `plain` writes them
   max?: number; // characters the API takes
+  plain?: true; // no control character, as the API takes it
   needed?: true;
 }
 
@@ -23,6 +24,7 @@ export const FIELDS: Record<JobField, FieldInfo> = {
     key: 'maintenance.field.order',
     names: /^((work ?)?order|wo|auftrag|arbeitsauftrag|auftragsnummer)( (no|nr|number|id))?$/,
     max: 64,
+    plain: true,
     needed: true,
   },
   type: { key: 'maintenance.field.type', names: /^((work )?(order )?type|auftragsart|art)$/, max: 64, needed: true },
@@ -270,7 +272,7 @@ export function* maintenanceJobs(
     for (const f of JOB_FIELDS) {
       const i = m.columns[f];
       if (i === undefined) continue;
-      const { key, max, needed } = FIELDS[f];
+      const { key, max, needed, plain: noControls } = FIELDS[f];
       const cell = (row[i] ?? '').trim();
       if (!cell) {
         if (needed) {
@@ -297,7 +299,7 @@ export function* maintenanceJobs(
         job[f] = n;
       } else {
         // The API counts characters, not the halves of an emoji.
-        if ([...cell].length > max || cell.includes('\0')) {
+        if ([...cell].length > max || cell.includes('\0') || (noControls && /\p{Cc}/u.test(cell))) {
           skip(line, 'importer.skip.badText', t(key));
           continue rows;
         }

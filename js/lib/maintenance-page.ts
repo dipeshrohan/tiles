@@ -20,6 +20,7 @@ interface Listing {
   site: string;
   total: number;
   jobs: MaintenanceJob[];
+  page: number;
 }
 let listing: Listing | null = null;
 let choices: { site: string; of: MaintenanceChoices } | null = null;
@@ -65,6 +66,7 @@ async function load(ctx: Context, key: string): Promise<void> {
   loading = key;
   failed = null;
   const ui = uiState(ctx);
+  const asking = ui.page;
   try {
     const [page, of] = await Promise.all([
       api.maintenance.list(site, queryFor(ui)),
@@ -74,7 +76,7 @@ async function load(ctx: Context, key: string): Promise<void> {
     choices = { site, of };
     // A link to a page past the last one opens the last.
     if (!page.jobs.length && page.total) ui.page = Math.ceil(page.total / PAGE);
-    else listing = { key, site, ...page };
+    else listing = { key, site, ...page, page: asking };
   } catch {
     if (mine !== asked) return;
     failed = key; // the client showed why
@@ -173,18 +175,22 @@ const COLUMNS = (): Column<MaintenanceJob>[] => [
   { key: 'description', label: t('maintenance.field.description'), cell: (j) => esc(j.description ?? '–') },
 ];
 
+// The jobs on the page are the last answer's: those asked for since aren't here yet.
+const isWaiting = (ctx: Context): boolean => listing?.key !== keyOf(ctx) && failed !== keyOf(ctx);
+
 function tableOf(ctx: Context): TableOptions<MaintenanceJob> {
   const shown = listing?.site === siteId(ctx) ? listing : null; // the last answer stays until the next is here
+  const waiting = shown !== null && isWaiting(ctx);
   const narrowed = HISTORY_FILTERS.some((f) => uiState(ctx)[f]);
   return {
     id: 'maintenance',
     label: t('maintenance.jobs'),
     columns: COLUMNS(),
-    rows: shown?.jobs ?? null,
+    rows: waiting && !shown.jobs.length ? null : (shown?.jobs ?? null), // "none" was said of other filters
     key: (j) => j.work_order,
     wide: true,
     status: shown
-      ? `<span role="status">${esc(loading ? t('dataTable.loading', { what: t('maintenance.jobs') }) : t('maintenance.count', { count: shown.total }))}</span>`
+      ? `<span role="status">${esc(waiting ? t('dataTable.loading', { what: t('maintenance.jobs') }) : t('maintenance.count', { count: shown.total }))}</span>`
       : '',
     empty: emptyState({
       illustration: 'inbox',
@@ -199,8 +205,8 @@ function tableOf(ctx: Context): TableOptions<MaintenanceJob> {
 }
 
 function pager(ctx: Context): string {
-  if (!listing || listing.total <= PAGE) return '';
-  const { page } = uiState(ctx);
+  if (listing?.site !== siteId(ctx) || listing.total <= PAGE) return '';
+  const { page } = listing; // of the jobs shown, not of those on their way
   const from = (page - 1) * PAGE + 1;
   const step = (by: number, label: string, off: boolean): string =>
     button(label, { size: 'sm', disabled: off, attrs: { 'data-maintenance-page': page + by } });
@@ -228,7 +234,7 @@ const page: PageFile = {
     const lost = failed === keyOf(ctx);
     const heading = `<h2 tabindex="-1" data-maintenance-list>${esc(t('maintenance.jobs'))}</h2>`;
     return `<div class="stack gap-4">${card(filtersForm(uiState(ctx), choices?.site === siteId(ctx) ? choices.of : null), { class: 'no-print' })}
-      ${card(`${heading}${lost ? loadFailed(t('maintenance.jobs'), 3) : `${dataTable(tableOf(ctx))}${pager(ctx)}`}`)}</div>`;
+      ${card(`${heading}${lost ? loadFailed(t('maintenance.jobs'), 3) : `<div${isWaiting(ctx) ? ' aria-busy="true"' : ''}>${dataTable(tableOf(ctx))}${pager(ctx)}</div>`}`)}</div>`;
   },
   bind(root, ctx) {
     if (ctx.ontology.status !== 'ready') return;

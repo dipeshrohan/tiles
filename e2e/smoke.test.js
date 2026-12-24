@@ -4806,6 +4806,85 @@ test("an engineer imports a maintenance system's export, and a newer one changes
   assert.deepEqual(errors, []);
 });
 
+test('a file in Windows-1252 keeps its letters and units, and the page says how it was read', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/import`);
+  await page.waitForSelector('[data-import-file]:not([disabled])');
+  const pick = (name, text, encoding) =>
+    page.setInputFiles('[data-import-file]', { name, mimeType: 'text/csv', buffer: Buffer.from(text, encoding) });
+  const said = page.locator('#import-card :text("read as Windows-1252")');
+  const jobs = 'work_order;type;asset;reported;description\nWO-1;Störung;DC-01;2026-03-01 08:00;Düse geprüft\n';
+  await pick('jobs.csv', jobs, 'latin1');
+  await page.waitForSelector('#import-card:has-text("Störung")');
+  assert.equal(await said.count(), 1);
+  await page.click('[data-import-run]');
+  await page.waitForSelector('[data-import-progress]:has-text("Done. 1 new job")');
+  const job = fake.maintenance.get('WO-1');
+  assert.deepEqual([job.type, job.description], ['Störung', 'Düse geprüft']);
+  // Readings too; and a UTF-8 file is read as before, with nothing to say.
+  for (const [encoding, times] of [
+    ['latin1', 1],
+    ['utf8', 0],
+  ]) {
+    await pick(`${encoding}.csv`, 'time,Temp [°C]\n2026-03-01T08:00:00Z,21\n', encoding);
+    await page.waitForSelector(`#import-card:has-text("${encoding}.csv"):has-text("Temp [°C]")`);
+    assert.equal(await said.count(), times, encoding);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('past jobs on their way say so, over the ones still shown', async (t) => {
+  const fake = createFakeApi();
+  seedJobs(fake);
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/maintenance`);
+  const busy = page.locator('#view [aria-busy=true]:has([data-table=maintenance])');
+  const paging = page.locator('#view .table-paging');
+  const rows = page.locator('[data-table=maintenance] tbody tr');
+  await page.waitForSelector('.table-paging:has-text("1–50 of")');
+  assert.equal(await busy.count(), 0);
+  const first = await rows.first().getAttribute('data-key');
+  // Where the table and what is under it stand from its heading, which a new page scrolls to.
+  const place = () =>
+    page.evaluate(() => {
+      const top = (sel) => document.querySelector(`#view ${sel}`).getBoundingClientRect().top;
+      const from = top('[data-maintenance-list]');
+      return ['.table-frame', '.table-paging'].map((sel) => Math.round(top(sel) - from));
+    });
+  const before = await place();
+  const next = await holdAnswer(t, page, '/maintenance-jobs');
+  await page.click('#view button:text-is("Next")');
+  await next.taken();
+  await page.waitForSelector('#view [role=status]:has-text("Loading")');
+  assert.equal(await busy.count(), 1);
+  assert.equal(await rows.first().getAttribute('data-key'), first);
+  assert.match(await paging.innerText(), /1–50 of/); // the rows it is under
+  assert.deepEqual(await place(), before);
+  next.deliver();
+  await page.waitForSelector('.table-paging:has-text("51–100 of")');
+  assert.equal(await busy.count(), 0);
+  assert.notEqual(await rows.first().getAttribute('data-key'), first);
+  // "None" was the answer to other filters.
+  await page.fill('[name=q]', 'nothing like this');
+  await page.press('[name=q]', 'Enter');
+  await page.waitForSelector('#view:has-text("No past jobs match")');
+  const all = await holdAnswer(t, page, '/maintenance-jobs');
+  await page.click('[data-maintenance-clear]');
+  await all.taken();
+  assert.equal(await page.locator('#view .empty').count(), 0);
+  assert.equal(await busy.count(), 1);
+  all.deliver();
+  await page.waitForSelector('.table-paging:has-text("1–50 of")');
+  assert.deepEqual(errors, []);
+});
+
 test('everyone reads the past jobs: found, narrowed, paged, by address and from a machine', async (t) => {
   const fake = createFakeApi({ roles: { 'demo@example.com': 'viewer' } });
   const machine = (id, asset) => ({

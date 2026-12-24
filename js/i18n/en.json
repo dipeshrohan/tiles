@@ -1096,6 +1096,7 @@
   "imports.card.file": "File",
   "imports.card.lead": "Backfill readings from a CSV file or a historian export, or past jobs from your maintenance system's. The file is read in this browser. Importing a file twice is safe: readings Tiles already has (same signal and time) are skipped, and a job with the same order number is never added twice.",
   "imports.card.loaded": "{name}: {rows, plural, one {# row} other {# rows}}, {columns, plural, one {# column} other {# columns}}.",
+  "imports.card.assumed": "This file isn’t UTF-8. It was read as Windows-1252: check the letters in the first rows.",
   "imports.card.noApi": "Imports go into the Tiles API. Connect to it in {link} (data source: Tiles API).",
   "imports.card.settings": "Settings",
   "imports.card.title": "Import a file",

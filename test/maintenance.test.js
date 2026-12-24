@@ -227,6 +227,7 @@ test('a row that cannot be read whole is skipped and counted, and the first of a
     row({ work_order: 'WO-5', labour_hours: 'two' }),
     row({ work_order: 'WO-6', labour_hours: '-1' }),
     row({ work_order: 'WO-7', component: 'x'.repeat(201) }),
+    row({ work_order: 'WO\x01' }),
     row({ work_order: 'WO-8', labour_hours: '', component: '😀'.repeat(200) }),
   ];
   const m = suggestJobs(HEADER, rows, 'UTC');
@@ -244,10 +245,10 @@ test('a row that cannot be read whole is skipped and counted, and the first of a
     'with something every job needs missing': 1,
     'unreadable time': 2,
     'not a number': 2,
-    'text too long or not plain': 1,
+    'text too long or not plain': 2,
   });
   assert.deepEqual(stats.examples[0], { row: 3, message: 'with an order number already in the file: WO-1' });
-  assert.match(jobSummary(HEADER, rows, m), /2 jobs in 9 rows, reported from 1 Mar 2026/);
+  assert.match(jobSummary(HEADER, rows, m), /2 jobs in 10 rows, reported from 1 Mar 2026/);
   assert.match(jobSummary(HEADER, rows, m), /same order number, this file.*s values replace it/); // said before importing
 });
 

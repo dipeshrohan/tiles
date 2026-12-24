@@ -5657,7 +5657,7 @@
           "work_order": {
             "maxLength": 64,
             "minLength": 1,
-            "pattern": "^[^\\x00]*$",
+            "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$",
             "title": "Work Order",
             "type": "string"
           }

@@ -109,6 +109,33 @@ def test_the_same_file_changes_nothing_and_a_newer_one_changes_what_it_says(
     assert kept == {"WO-0": first, "WO-1": newer, "WO-2": first, "WO-3": newer}  # the import that last changed each
 
 
+def test_the_audit_log_counts_the_new_the_changed_and_the_unchanged(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+) -> None:
+    def job(n: int, **over: Any) -> dict[str, Any]:
+        return {**JOB, "work_order": f"WO-{n}", **over}
+
+    send(api, site, start(api, site), *(job(n) for n in range(3)))
+    imp = start(api, site)
+    jobs = [job(0), job(1, code="A"), job(2, code="A"), *(job(n) for n in range(3, 7))]
+    assert counts(send(api, site, imp, *jobs)) == (7, 4, 2)
+    api.post(f"/sites/{site}/imports/{imp}/finish", headers=ENG)
+    with psycopg.connect(database_url) as conn:
+        row = conn.execute(
+            "SELECT after FROM audit_log WHERE entity_id = %s AND action = 'import.finish_maintenance'", [imp]
+        ).fetchone()
+    assert row and row[0] == {"name": "cmms.csv", "jobs": 7, "new": 4, "changed": 2, "unchanged": 1}
+
+
+@pytest.mark.parametrize("order", ["WO\x01", "WO\n1", "WO\t1", "WO\x7f", "WO\x85-1"])
+def test_an_order_number_with_a_control_character_is_refused(api: TestClient, site: str, order: str) -> None:  # noqa: F811
+    res = send(api, site, start(api, site), {**JOB, "work_order": order})
+    assert res.status_code == 422 and res.json()["detail"][0]["loc"][-1] == "work_order", res.text
+    assert history(api, site)["total"] == 0
+
+
 def test_a_field_the_file_lacks_keeps_what_is_stored(api: TestClient, site: str) -> None:  # noqa: F811
     imp = start(api, site)
     send(api, site, imp, JOB)
