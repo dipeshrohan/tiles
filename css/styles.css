@@ -2369,6 +2369,16 @@ th:has(> .sr-only) {
     grid-template-columns: minmax(360px, 1fr) minmax(0, 3fr);
   }
 }
+/* A list of many columns has the whole width until a record is open; then the way back is above both. */
+.split.roomy:not(.has-record) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.split.roomy > .split-back {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-bottom: calc(-1 * var(--space-1));
+}
 
 /* ---- change reviews (T2.12) ---- */
 .review-list {
@@ -4722,7 +4732,7 @@ td.sg-scheme {
   th:has(> .sr-only),
   #view .btn,
   #view input[type='search'],
-  #view:has(.split.has-record) > :not(.page-head, .split),
+  #view:has(.split.has-record) > :not(.page-head, .split, [data-sample]),
   .split.has-record > .split-list,
   .table-frame .spacer {
     display: none !important;

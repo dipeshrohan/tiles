@@ -29,6 +29,18 @@ test('a split view: the list and the record pane, with a way back to the list wh
   );
 });
 
+test('a roomy list has the whole width until a record is open, then the way back above both', () => {
+  const o = { back: '#/warnings', roomy: true };
+  assert.equal(
+    split('<p>list</p>', '', { ...o, open: false }),
+    '<div class="split roomy"><div class="split-list"><p>list</p></div></div>',
+  );
+  assert.match(
+    split('<p>list</p>', '<p>record</p>', { ...o, open: true }),
+    /^<div class="split roomy has-record"><a class="split-back" href="#\/warnings">.*<\/a><div class="split-list"><p>list<\/p><\/div><div class="split-record"><p>record<\/p><\/div><\/div>$/,
+  );
+});
+
 test('the record an address names, after its page', () => {
   assert.equal(recordFromHash('reviews', '#/reviews/12'), 12);
   assert.equal(recordFromHash('documents', '#/documents/3?x=1'), 3);

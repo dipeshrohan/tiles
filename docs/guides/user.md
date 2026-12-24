@@ -45,7 +45,9 @@ Tiles keeps your work in one of two places. You choose which on the **Settings**
 - **This browser only** (local mode). Tiles runs on built-in demo data: a battery plant with a die-caster, a notching cutter and a tab welder. Your ontology commits, design runs and copilot chat are saved in this browser only. Nobody else sees them. This is good for learning and demos.
 - **Tiles API** (API mode). Tiles connects to a Tiles server that your team shares. Everyone on a site sees the same ontology, signals, warnings, insights and design runs. Real plant data arrives through edge agents and file imports.
 
-Some pages only work in API mode, because their data is shared: **Change reviews**, **Warnings**, **Warning performance**, **Work orders**, **Signals**, **Data explorer**, **Correlation finder**, **Insights**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
+**Warnings** shows a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
+
+Some pages only work in API mode, because their data is shared: **Change reviews**, **Warning performance**, **Work orders**, **Signals**, **Data explorer**, **Correlation finder**, **Insights**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
 
 Three pages always show the built-in demo data, in both modes: **Home** (its key figures), **Factory physics** and **Process & quality**.
 
@@ -487,7 +489,7 @@ If the range is too short, Tiles asks you to zoom out; if it is longer than 120 
 
 ## Warnings
 
-**What it's for:** the inbox of warnings that detectors raised on your site. You see the signal around each warning and work it through: acknowledge, assign, resolve with what it turned out to be. This page needs API mode.
+**What it's for:** the inbox of warnings that detectors raised on your site. You see the signal around each warning and work it through: acknowledge, assign, resolve with what it turned out to be. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s warnings: the links to its machine, a work order and the correlation finder come with your own site, and so does sharing a saved view.
 
 Detectors watch signals and raise a warning when a reading moves too far from its normal level for long enough. Engineers and admins set detectors up through the Tiles API (`POST /sites/{site_id}/detectors`; there is no page for it yet); the [model-author guide](model-author.md) explains their settings.
 
@@ -526,7 +528,7 @@ After a step, **Next warning** opens the next one in the list, so you can work t
 
 ### Similar past warnings
 
-Under a warning's chart, **Similar past warnings** lists the earlier warnings most like it (API mode): on the same signal, from the same detector or for the same machine, that went about as far past their threshold for about as long. **Match** says how alike each is. For each you see how it was resolved (with its note) and **What followed**: the machine's first stop, scrap or other event within a day of it, or nothing. The line above sums them up, so you can see at a glance whether warnings like this one have been true alarms and what came after them. Open one to read it.
+Under a warning's chart, **Similar past warnings** lists the earlier warnings most like it: on the same signal, from the same detector or for the same machine, that went about as far past their threshold for about as long. **Match** says how alike each is. For each you see how it was resolved (with its note) and **What followed**: the machine's first stop, scrap or other event within a day of it, or nothing. The line above sums them up, so you can see at a glance whether warnings like this one have been true alarms and what came after them. Open one to read it.
 
 **In the correlation finder** links the batch tables that name the warning's machine or tag (in their name or description, a column named as the tag, or a row naming the machine), to look for what separates the bad batches.
 

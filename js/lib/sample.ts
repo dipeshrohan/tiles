@@ -1,0 +1,151 @@
+// The sample site in the app (#654): without the Tiles API, a page in SAMPLED shows a made-up plant
+// that answers as the API does (js/lib/sample-site.ts, in a file of its own, loaded the first time such
+// a page is opened, never with the API). The page gets it through its context, as it gets a site.
+import type { Context, OntologyContext } from '../views/types.ts';
+import { createApiClient, type ApiClient } from './api.ts';
+import { esc, retryFailed } from './dom.ts';
+import { showApiErrors } from './forms.ts';
+import { t } from './i18n.ts';
+import type { PAGE_BUILDS } from './page-builds.ts';
+import { fileOnDemand } from './pages.ts';
+import type { Parts, SampleSite } from './sample-site.ts';
+import { local } from './store.ts';
+import { takeSaved } from './undo.ts';
+import { badge, button, card, errorState, linkButton } from './ui.ts';
+
+// The pages on the sample site so far: the others say they need the API, or show the demo plant.
+const SAMPLED: readonly string[] = ['warnings'];
+const URL = 'sample:';
+
+export const isSample = (ctx: Pick<Context, 'api'>): boolean => ctx.api?.baseUrl === URL;
+export const sampled = (page: string): boolean => SAMPLED.includes(page);
+// Whether a link to `page` stays on the site shown.
+export const reaches = (ctx: Context, page: string): boolean => !isSample(ctx) || sampled(page);
+
+// A file of the sample site: 'missing' when it can't be loaded, 'outdated' when it is of another build.
+const asks = new Map<string, () => Promise<unknown>>(); // one each: it knows a cache kept a broken answer
+async function file<T>(id: keyof typeof PAGE_BUILDS): Promise<T> {
+  const ask = asks.get(id) ?? fileOnDemand<T>(id);
+  asks.set(id, ask);
+  const made = await ask().catch(() => {
+    throw new Error('missing');
+  });
+  if (made === null) throw new Error('outdated');
+  return made as T;
+}
+
+let site: SampleSite | null = null;
+let error: string | null = null;
+let opening = false;
+let api: ApiClient | null = null;
+
+export function forgetSample(): void {
+  site = null;
+  error = null;
+}
+
+async function open(ctx: Context): Promise<void> {
+  if (opening) return;
+  opening = true;
+  error = null;
+  const parts: { [K in keyof Parts]?: Promise<Parts[K]> } = {};
+  const part = <K extends keyof Parts>(name: K): Promise<Parts[K]> => {
+    const asked = (parts[name] ??= file<Parts[K]>(`sample-${name}`) as (typeof parts)[K])!;
+    asked.catch((e: Error) => {
+      delete parts[name]; // asked for again the next time
+      if (e.message !== 'outdated') return;
+      // No Try again helps: the page asks for a reload.
+      site = null;
+      error = e.message;
+      ctx.rerender();
+    });
+    return asked;
+  };
+  try {
+    const { sampleSite } = await file<typeof import('./sample-site.ts')>('sample');
+    site = await sampleSite({ part, user: () => ctx.state.user });
+  } catch (e) {
+    site = null;
+    error = (e as Error).message;
+    if (error !== 'missing' && error !== 'outdated') console.error(e); // a fault of Tiles' own
+  }
+  opening = false;
+  // A view deleted as the page was left, its Undo still showing.
+  if (site) for (const r of takeSaved(local, URL)) await api?.views.remove(r.site, r.id).catch(() => undefined);
+  retryFailed();
+  ctx.rerender();
+}
+
+// The app's context as the page `id` gets it: on the sample site when there is no API and it has it.
+let its: Context | null = null;
+export function sampleContext(ctx: Context, id: string): Context {
+  if (ctx.api || !sampled(id)) return ctx;
+  if (!site && !error) void open(ctx);
+  api ??= createApiClient({
+    baseUrl: URL,
+    fetch: (...args) => (site ? site.fetch(...args) : Promise.reject(new Error())),
+    onError: (e) => {
+      if (!showApiErrors(e.fields)) ctx.toast(e.message, { type: 'error' });
+    },
+  });
+  const ontology: OntologyContext = {
+    reconnect: () => void open(ctx),
+    get status() {
+      return site ? 'ready' : error ? 'error' : 'loading';
+    },
+    get site() {
+      return site?.site ?? null;
+    },
+    get role() {
+      return site?.me.role ?? null;
+    },
+    get userId() {
+      return site?.me.user_id ?? null;
+    },
+    get members() {
+      return site?.members ?? [];
+    },
+    reviewRequired: false,
+    get error() {
+      return error;
+    },
+    act: () => {
+      ctx.toast(t('sample.needsServer'), { type: 'error' });
+      return Promise.resolve(false);
+    },
+    reload: () => Promise.resolve(true),
+  };
+  return (its ??= Object.create(ctx, {
+    api: { value: api },
+    ontology: { value: ontology },
+    graph: { get: () => site?.graph ?? { nodes: {}, edges: {} } },
+  }) as Context);
+}
+
+// Under a page's head: once, quietly, that what it shows is made up, whose clock it is on (unless this
+// device's was chosen), and the way to a real site.
+export const sampleNote = (ctx: Context): string =>
+  isSample(ctx)
+    ? `<p class="row gap-2 wrap small soft mb-4" data-sample>${badge(t('sample.badge'))}<span>${esc(t('sample.note', { clock: ctx.preferences.current.timeZone }))}</span><a class="no-print" href="#/settings">${esc(t('sample.connect'))}</a></p>`
+    : '';
+
+// The sample site's files didn't load, or are of another version of Tiles than the page.
+export function sampleFailed(): string {
+  const outdated = error === 'outdated';
+  return card(
+    errorState({
+      title: t(outdated ? 'pages.outdated' : 'pages.failed'),
+      body: outdated
+        ? t('pages.outdatedBody')
+        : error === 'missing'
+          ? t('pages.failedBody')
+          : t('sample.broken', { error: error ?? '' }),
+      compact: true,
+      level: 2,
+      ...(outdated ? {} : { retry: 'reconnect' }),
+      actionsHtml: outdated
+        ? button(t('pages.reload'), { size: 'sm', icon: 'refresh-cw', attrs: { 'data-page-reload': true } })
+        : linkButton(t('ui.openSettings'), '#/settings', { size: 'sm' }),
+    }),
+  );
+}

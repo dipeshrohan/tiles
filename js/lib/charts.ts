@@ -156,12 +156,16 @@ async function savePng(svg: SVGSVGElement, title: string): Promise<void> {
   g.drawImage(img, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('the image could not be made');
-  download(fileName(title, 'png'), blob);
+  download(savedAs(title, 'png'), blob);
 }
 
 // The chart a tool belongs to: the one after its tools, in its box.
 const svgFor = (tool: Element): SVGSVGElement | null =>
   tool.closest('.chart-box')?.querySelector<SVGSVGElement>('svg[data-chart]') ?? null;
+
+// A chart of the sample plant (#654) says so in its file's name, as the page does.
+const savedAs = (title: string, ext: 'png' | 'csv'): string =>
+  (document.querySelector('[data-sample]') ? 'sample-' : '') + fileName(title, ext);
 
 // `failed`: says a chart couldn't be saved (the app's toast).
 export function installCharts(region: HTMLElement, failed: (what: string) => void = () => {}): void {
@@ -263,6 +267,6 @@ export function installCharts(region: HTMLElement, failed: (what: string) => voi
       clearCrosshair(svg);
       at.delete(svg);
     } else if (png) savePng(svg, d.title).catch(() => failed(t('charts.pngFailed')));
-    else download(fileName(d.title, 'csv'), chartCsv(d), 'text/csv;charset=utf-8');
+    else download(savedAs(d.title, 'csv'), chartCsv(d), 'text/csv;charset=utf-8');
   });
 }

@@ -67,7 +67,7 @@ Every colour, space, type size, radius, shadow, layer and duration is a token on
 
 ## Lists, records, tables and charts
 
-- **A list with records** (Warnings, Change reviews, Insights, Documents) draws `split(list, record, { open, back, label })` (`js/lib/split.ts`, U3.08): side by side from 960 px, one at a time below it, `listKeys` for j and k, and the record in the address (`#/reviews/<n>`).
+- **A list with records** (Warnings, Change reviews, Insights, Documents) draws `split(list, record, { open, back, label })` (`js/lib/split.ts`, U3.08): side by side from 960 px, one at a time below it, `listKeys` for j and k, and the record in the address (`#/reviews/<n>`). With `roomy: true` (Warnings), a list of many columns has the whole width until a record is open, then the way back is above both.
 - **Tables:** `dataTable(o)` in the HTML and `bindTable(root, o)` in `bind` (`js/lib/data-table.ts`, U5.02): sortable columns (`value`), hidden columns, widths, density, selection with bulk actions, pages or virtual rows past 200, CSV. Rows a table draws again lose their listeners: handle clicks on the list, or in `drawn`.
 - **Filters** under a list: `filterBar` and saved views (`js/lib/filter-bar.ts`, U5.06); a page's filters live in its address (`query`) and in `FILTERS`.
 - **Charts:** `timeChart` and `lineChart` (`js/lib/svg.ts`, U5.03) in a `.chart-box` with a legend, PNG and CSV, a crosshair and arrow keys (`installCharts`). Pass a `title`: each chart gets a name and a summary of its numbers.

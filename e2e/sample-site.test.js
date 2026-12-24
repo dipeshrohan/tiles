@@ -1,0 +1,356 @@
+// The sample site (#654): without the Tiles API, Warnings shows a sample plant's, from the web and from
+// disk, worked on in this browser only; with the API, none of it is loaded.
+// Run with `npm run test:e2e`.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { chromium } from 'playwright';
+import { createTilesServer } from '../server.js';
+import { createFakeApi } from './fake-api.js';
+
+const fileBase = pathToFileURL(join(import.meta.dirname, '../index.html')).href;
+let browser;
+let server;
+let httpBase;
+
+before(async () => {
+  browser = await chromium.launch();
+  server = createTilesServer({});
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  httpBase = `http://127.0.0.1:${server.address().port}/`;
+});
+
+after(async () => {
+  await browser?.close();
+  await new Promise((resolve) => server?.close(resolve));
+});
+
+async function open(t, url, options = {}) {
+  const context = await browser.newContext({ reducedMotion: 'reduce', ...options });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  const errors = [];
+  const files = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('request', (r) => files.push(r.url()));
+  await page.goto(url);
+  return { page, errors, files };
+}
+
+const ROWS = '[data-warning-list] [data-warning]';
+async function saveView(page, name, look = async () => {}) {
+  await page.click('[data-views-menu] summary');
+  await page.click('[data-view-save]');
+  await look(page.locator('[data-save-view]'));
+  await page.fill('[data-save-view] [name=name]', name);
+  await page.click('[data-save-view] [type=submit]');
+  await page.waitForSelector('[data-save-view]', { state: 'detached' });
+}
+const toast = (page, words) => page.waitForSelector(`#toast:has-text("${words}")`);
+
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`a sample warning is read and worked, and stays so after a reload (from ${from})`, async (t) => {
+    const { page, errors, files } = await open(t, `${base()}#/warnings`);
+    await page.waitForSelector(ROWS);
+    // Each of its files is asked for by what is in it, so an update never mixes old data and new code (#640).
+    const its = files.filter((url) => url.includes('page-sample'));
+    assert.equal(its.length, 3);
+    for (const url of its) assert.match(url, /\?v=[0-9a-f]{12}$/);
+    // Marked once as sample data, with the way to a real site.
+    assert.equal(await page.locator('[data-sample]').count(), 1);
+    assert.match(await page.locator('[data-sample]').innerText(), /Sample data.*made-up/s);
+    assert.equal(await page.locator('[data-sample] a').getAttribute('href'), '#/settings');
+
+    // A filter with nothing in it yet, then a warning open: its chart, and the warnings like it.
+    await page.click('[data-show=acknowledged]');
+    await page.waitForSelector('[data-warning-list]:has-text("No warnings match")');
+    await page.click('[data-show=raised]');
+    await page.click(`${ROWS} .row-open`);
+    await page.waitForSelector('[data-warning-detail] svg[data-chart]');
+    await page.waitForSelector('[data-similar] table, [data-similar] p');
+    const id = new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('warning');
+    // No link leads off the sample plant.
+    const links = await page
+      .locator('[data-warning-detail] a')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    assert.ok(
+      links.every((href) => href.startsWith('#/warnings')),
+      links.join(' '),
+    );
+
+    // Acknowledged, assigned, commented on and resolved.
+    await page.click('[data-act=acknowledge]');
+    await toast(page, 'Acknowledged');
+    await page.click('[data-act=assign-me]');
+    await toast(page, 'Assigned to you');
+    await page.fill('#warning-form textarea', 'Checked the seal');
+    await page.click('[data-act=comment]');
+    await page.waitForSelector('.thread:has-text("Checked the seal")');
+    await page.selectOption('[name=outcome]', 'true_alarm');
+    await page.click('[data-act=resolve]');
+    await page.waitForSelector('[data-warning-detail] [data-act=reopen]');
+
+    await page.goto('about:blank');
+    await page.goto(`${base()}#/warnings?show=resolved&warning=${id}`);
+    await page.waitForSelector(`${ROWS}[data-warning="${id}"]`);
+    await page.waitForSelector('.thread:has-text("Checked the seal")');
+    assert.equal(await page.locator(ROWS).count(), 1);
+    await page.click('[data-act=reopen]');
+    await toast(page, 'Reopened');
+
+    // Offline changes nothing here: no banner says that changes can't be sent, and they are kept.
+    await page.context().setOffline(true);
+    await page.fill('#warning-form textarea', 'Noted offline');
+    await page.click('[data-act=comment]');
+    await page.waitForSelector('.thread:has-text("Noted offline")');
+    assert.equal(await page.locator('#offline').isVisible(), false);
+    await page.context().setOffline(false);
+    await saveView(page, 'Mine');
+
+    // Reset clears it, the saved view too.
+    await page.evaluate(() => (location.hash = '#/settings'));
+    await page.click('[data-reset]');
+    await page.fill('dialog input[name=typed]', 'reset');
+    await page.press('dialog input[name=typed]', 'Enter');
+    await toast(page, 'Demo data reset');
+    // Without a reload: every warning as it came, and none of the steps taken.
+    await page.evaluate((w) => (location.hash = `#/warnings?show=all&warning=${w}`), id);
+    await page.waitForSelector('[data-warning-detail] .thread');
+    assert.equal(await page.locator('.thread .comment').count(), 1);
+    assert.match(await page.locator('.thread').innerText(), /Raised by the detector/);
+    assert.deepEqual(new Set(await page.locator(`${ROWS} .badge`).allInnerTexts()), new Set(['New']));
+    await page.click('[data-show=acknowledged]');
+    await page.waitForSelector('[data-warning-list]:has-text("No warnings match")');
+    await page.click('[data-views-menu] summary');
+    await page.waitForSelector('[data-views-menu] :text("No saved views")');
+
+    assert.deepEqual(errors, []);
+    const own = new URL(base()).origin;
+    assert.ok(
+      files.every((f) => f === 'about:blank' || new URL(f).origin === own),
+      'something was asked of elsewhere',
+    );
+  });
+
+for (const width of [960, 1280])
+  test(`the list has the whole width until a warning is open; the focus stays on its row (${width} px)`, async (t) => {
+    const { page, errors } = await open(t, `${httpBase}#/settings`, { viewport: { width, height: 800 } });
+    await page.evaluate(() => (location.hash = '#/warnings?who=none'));
+    await page.waitForSelector(ROWS);
+    const at = () =>
+      page.evaluate(() => {
+        const list = document.querySelector('.split-list').getBoundingClientRect();
+        const active = document.activeElement.closest('[data-warning]');
+        const row = active?.getBoundingClientRect();
+        const frame = active?.closest('.table-wrap').getBoundingClientRect();
+        return {
+          open: document.querySelector('[data-warning-list] .sel')?.dataset.warning ?? null,
+          focus: active?.dataset.warning ?? null,
+          seen: Boolean(row && row.top < frame.bottom && row.bottom > frame.top),
+          whole: list.width / document.querySelector('.split').clientWidth > 0.99,
+          sideways: document.documentElement.scrollWidth > innerWidth,
+        };
+      });
+    const settles = async (expected) => {
+      const all = { seen: true, sideways: false, whole: expected.open === null, ...expected };
+      for (let i = 0; i < 40 && !isDeepStrictEqual(await at(), all); i++) await page.waitForTimeout(50);
+      assert.deepEqual(await at(), all);
+    };
+    const ids = await page.locator(ROWS).evaluateAll((rows) => rows.map((r) => r.dataset.warning));
+    // Its status is seen without scrolling the table sideways.
+    const frame = await page.locator('[data-warning-list] .table-wrap').boundingBox();
+    const status = await page.locator(`${ROWS} .badge`).first().boundingBox();
+    assert.ok(status.x + status.width <= frame.x + frame.width);
+
+    const hash = () => new URL(page.url()).hash;
+    const list = hash();
+    await page.locator(`${ROWS} .row-open`).nth(4).click();
+    await settles({ open: ids[4], focus: ids[4] });
+    await page.keyboard.press('j');
+    await settles({ open: ids[5], focus: ids[5] });
+    await page.keyboard.press('k');
+    await settles({ open: ids[4], focus: ids[4] });
+    // One step Back from any of them is the list; Forward opens it again.
+    await page.goBack();
+    await settles({ open: null, focus: ids[4] });
+    assert.equal(hash(), list);
+    await page.goForward();
+    await page.waitForSelector(`${ROWS}.sel[data-warning="${ids[4]}"]`);
+    await page.click('.split-back');
+    await settles({ open: null, focus: ids[4] });
+    assert.equal(hash(), list);
+    await page.locator(ROWS).nth(1).locator('td').last().click(); // anywhere in the row
+    await settles({ open: ids[1], focus: ids[1] });
+    await page.click('#crumbs a:has-text("Warnings")');
+    await settles({ open: null, focus: ids[1] });
+    assert.deepEqual(errors, []);
+  });
+
+test('a saved view of the sample is kept in this browser, and sharing one isn’t offered', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/warnings?who=none`);
+  await page.waitForSelector(ROWS);
+  await saveView(page, 'Untaken', async (form) => {
+    assert.equal(await form.locator('[name=shared]').count(), 0);
+    assert.match(await form.innerText(), /sharing a view needs a Tiles server/);
+  });
+  await page.reload();
+  await page.waitForSelector('[data-views-menu] summary:has-text("Untaken")');
+  await page.click('[data-views-menu] summary');
+  await page.waitForSelector('[data-view-delete]');
+  assert.equal(await page.locator('[data-view-share]').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('the sample is on its plant’s clock, whatever this browser’s, and its CSV says it is sample data', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/warnings`, { timezoneId: 'America/New_York' });
+  await page.waitForSelector(ROWS);
+  assert.match(await page.locator('[data-sample]').innerText(), /Times are the plant’s \(Kesselbach, Germany\)\. What/);
+  const download = page.waitForEvent('download');
+  await page.click('[data-table-csv]');
+  assert.equal((await download).suggestedFilename(), 'sample-warnings.csv');
+  await page.click(`${ROWS} .row-open`);
+  await page.waitForSelector('[data-warning-detail] svg[data-chart]');
+  // The latest warning: raised at 10:59 in Kesselbach, before dawn in New York, in any week.
+  assert.match(await page.locator('[data-warning-detail]').innerText(), /dc01-accumulator-charge · started .*, 10:59/);
+  for (const kind of ['csv', 'png']) {
+    const chart = page.waitForEvent('download');
+    await page.click(`[data-warning-detail] [data-chart-${kind}]`);
+    assert.match((await chart).suggestedFilename(), new RegExp(`^sample-dc01-.*\\.${kind}$`));
+  }
+  // The other pages keep this browser's.
+  await page.evaluate(() => (location.hash = '#/preferences'));
+  await page.waitForSelector('#view h1:has-text("preferences")');
+  assert.match(await page.locator('#view').innerText(), /New.York/);
+  // This device's clock chosen: the page doesn't call it the plant's.
+  await page.selectOption('#view select:has(option[value=device])', 'device');
+  await page.evaluate(() => (location.hash = '#/warnings'));
+  await page.waitForSelector('[data-sample]');
+  assert.doesNotMatch(await page.locator('[data-sample]').innerText(), /Times are/);
+  assert.deepEqual(errors, []);
+});
+
+test('Reset gives the sample as a first visit has it, its dates too, without a reload', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/warnings`);
+  const started = () => page.locator(ROWS).evaluateAll((rows) => rows.map((r) => r.innerText));
+  await page.waitForSelector(ROWS);
+  const first = await started();
+  // A first visit two weeks ago: its dates stay where they were then.
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('tiles:sample'));
+    localStorage.setItem('tiles:sample', JSON.stringify({ ...kept, weeks: kept.weeks - 2 }));
+  });
+  await page.reload();
+  await page.waitForSelector(ROWS);
+  assert.notDeepEqual(await started(), first);
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.click('[data-reset]');
+  await page.fill('dialog input[name=typed]', 'reset');
+  await page.press('dialog input[name=typed]', 'Enter');
+  await toast(page, 'Demo data reset');
+  await page.evaluate(() => (location.hash = '#/warnings'));
+  await page.waitForSelector(ROWS);
+  assert.deepEqual(await started(), first);
+  assert.deepEqual(errors, []);
+});
+
+for (const name of ['plant', 'warnings'])
+  test(`a sample file from before an update (${name}) asks for a reload, not to try again`, async (t) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    const now = readFileSync(join(import.meta.dirname, `../js/page-sample-${name}.js`), 'utf8');
+    const body = now.replace(/build: '[0-9a-f]+'/, "build: '000000000000'");
+    assert.notEqual(body, now);
+    await page.route(new RegExp(`page-sample-${name}`), (route) =>
+      route.fulfill({ contentType: 'text/javascript', body }),
+    );
+    await page.goto(`${httpBase}#/warnings`);
+    await page.waitForSelector('#view [role=alert]:has-text("version from before")');
+    assert.equal(await page.locator('#view [data-reconnect]').count(), 0);
+    await page.unroute(new RegExp(`page-sample-${name}`));
+    await page.click('#view [role=alert] button');
+    await page.waitForSelector(ROWS);
+  });
+
+test('the sample that cannot be loaded says so, and Try again loads it', async (t) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.route(/page-sample-plant/, (r) => r.abort());
+  await page.goto(`${httpBase}#/warnings`);
+  await page.waitForSelector('#view [role=alert]:has-text("couldn’t be loaded")');
+  assert.doesNotMatch(await page.locator('#view').innerText(), /Tiles API/);
+  await page.unroute(/page-sample-plant/);
+  // Then its warnings: the page is there, its list isn't.
+  await page.route(/page-sample-warnings/, (r) => r.abort());
+  await page.click('[data-reconnect]');
+  await page.waitForSelector('[data-warning-list] [role=alert]:has-text("Check your connection")');
+  assert.doesNotMatch(await page.locator('#view').innerText(), /Tiles API/);
+  await page.unroute(/page-sample-warnings/);
+  await page.click('[data-warning-list] [data-reconnect]');
+  await page.waitForSelector(ROWS);
+});
+
+for (const name of ['sample', 'sample-plant', 'sample-warnings'])
+  test(`a broken answer a cache keeps (${name}) is asked for past it by Try again`, async (t) => {
+    const { page } = await open(t, `${httpBase}#/settings`);
+    // The cache has an answer for the file's address, cut short; one never asked for reaches the server.
+    await page.route(new RegExp(`page-${name}\\.js\\?v=[0-9a-f]+$`), (r) =>
+      r.fulfill({ contentType: 'text/javascript', body: '// cut short' }),
+    );
+    await page.evaluate(() => (location.hash = '#/warnings'));
+    await page.waitForSelector('#view [role=alert]');
+    await page.click('#view [data-reconnect]');
+    await page.waitForSelector(ROWS);
+  });
+
+test('on a phone the way back has the focus as a warning takes the list’s place, and its row on the way back', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/warnings`, { viewport: { width: 390, height: 844 } });
+  await page.locator(`${ROWS} .row-open`).nth(3).click();
+  await page.waitForSelector('.split-back:focus');
+  await page.waitForSelector('[data-warning-detail] svg[data-chart]');
+  assert.equal(await page.locator('.split-back:focus').count(), 1);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('[data-warning-list] [data-warning]:nth-child(4) :focus');
+  assert.deepEqual(errors, []);
+});
+
+test('with the API, nothing of the sample is loaded or shown', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page, errors, files } = await open(t, `${httpBase}?api=${encodeURIComponent(apiUrl)}#/warnings`);
+  await page.waitForSelector('[data-warning-list]:not([data-page-loading]) .empty');
+  assert.equal(await page.locator('[data-sample]').count(), 0);
+  assert.deepEqual(
+    files.filter((f) => /page-sample/.test(f)),
+    [],
+  );
+  assert.deepEqual(errors, []);
+});
+
+test('the breadcrumbs keep the focus when the sample arrives', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/settings`);
+  await page.waitForSelector('#view h1');
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route('**/page-sample*.js*', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(`${httpBase}#/warnings`);
+  await page.waitForSelector('#view [data-page-loading]', { state: 'attached' });
+  await page.focus('#crumbs a');
+  release();
+  await page.waitForSelector(ROWS);
+  assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest('#crumbs'))), true);
+  assert.deepEqual(errors, []);
+});

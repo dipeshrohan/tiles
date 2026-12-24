@@ -122,7 +122,8 @@ import { createToaster } from './lib/toaster.ts';
 import { installTooltips } from './lib/tooltip.ts';
 import { installCharts } from './lib/charts.ts';
 import { installPrint } from './lib/print.ts';
-import { openView, viewsFor, viewsWaiting } from './lib/filter-bar.ts';
+import { forgetSample, sampleContext, sampled } from './lib/sample.ts';
+import { forgetViews, openView, viewsFor, viewsWaiting } from './lib/filter-bar.ts';
 import { MAX_VIEWS, menuViews, viewHref } from './lib/saved-views.ts';
 import { INBOX_POLL_MS, announcement, arrivals, bellCount, bellLabel, inboxHtml } from './lib/inbox.ts';
 import { installPalette, PALETTE_ITEMS, type PaletteItem } from './lib/palette.ts';
@@ -694,7 +695,7 @@ const ctx: Context = {
   address({ entry = false } = {}) {
     const view = currentView();
     if (!view.query) return;
-    (entry ? pushHash : showHash)(withQuery(location.hash, view.query.write(ctx)));
+    (entry ? pushHash : showHash)(withQuery(location.hash, view.query.write(sampleContext(ctx, view.id))));
     addressed = location.hash;
   },
   toast,
@@ -708,6 +709,8 @@ const ctx: Context = {
     const keep = keepPrefs ?? ctx.preferences.kept === 'account';
     const kept = keep ? currentPreferences() : null;
     clearAll();
+    forgetSample();
+    forgetViews();
     if (chosen) save('datasource', chosen);
     // What is held in memory too, or its next change writes the cleared settings back: the menu's
     // pins, recent pages, folds and rail, and every table's sort, columns and density.
@@ -774,6 +777,8 @@ const ctx: Context = {
     dataSource = source;
     save('datasource', source);
     api = makeApi();
+    if (!api) hideOffline();
+    else if (!navigator.onLine) showOffline('offline');
     // Another site than the last one opened: its records are let go (#610).
     if (api && opened && (api.baseUrl !== opened.url || (source.siteId ?? opened.first) !== opened.id))
       for (const v of VIEWS) v.leaveSite?.(ctx);
@@ -800,7 +805,12 @@ const navGroups = (): NavGroup[] =>
   NAV.map((g, i) => ({
     id: g.group || `g${i}`,
     title: groupName(g.group),
-    pages: g.items.map((v) => ({ id: v.id, title: v.title, icon: v.icon, needsApi: Boolean(v.needsApi) })),
+    pages: g.items.map((v) => ({
+      id: v.id,
+      title: v.title,
+      icon: v.icon,
+      needsApi: Boolean(v.needsApi && !sampled(v.id)),
+    })),
   }));
 const NAV_PAGES = NAV.flatMap((g) => g.items.map((v) => v.id));
 let navFor = '';
@@ -959,6 +969,7 @@ function renderNav(active: View): void {
 }
 let navDrawn = '';
 let userDrawn = '';
+let shownCrumbs = '';
 
 let addressed = ''; // the address the page last wrote itself (its query is the page's own)
 let shownView: string | null = null; // the page last shown: drawn again, it is patched in place
@@ -983,13 +994,19 @@ function render(): void {
   // A query that came from outside (a link, a reload, back or forward) sets what the page shows; an
   // address without one keeps what this tab showed last (U3.05).
   const params = queryOf(location.hash);
+  const its = sampleContext(ctx, view.id); // the sample site's, on the pages that show it without the API
+  const zone = its === ctx ? null : (its.ontology.site?.timezone ?? null);
+  if (zone !== sampleZone) {
+    sampleZone = zone;
+    applyZone();
+  }
   if (view.query && location.hash !== addressed && [...params].length) {
     // Read once: a page that draws itself again as it binds must not get back what it just let go.
     addressed = location.hash;
-    view.query.read(params, ctx);
+    view.query.read(params, its);
   }
   resetIds();
-  const html = view.render(ctx);
+  const html = view.render(its);
   // Drawn again in place, what changed moves a little (U3.04): rows in and out, highlights, numbers.
   const again = view.id === shownView;
   const was = again ? before(root) : null;
@@ -999,19 +1016,21 @@ function render(): void {
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
   rebind();
-  view.bind?.(root, ctx);
+  view.bind?.(root, its);
   if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
   if (held) keepFocus();
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
-  need(document, '#crumbs').innerHTML = breadcrumbs([
+  const crumbs = breadcrumbs([
     { label: t('home.title'), href: '#/' },
     ...VIEWS.filter((v) => v.id === view.under).map((v) => ({ label: v.title, href: `#/${v.id}` })),
     ...(view === home ? [] : [{ label: view.title, href: `#/${view.id}` }]),
-    ...(view.crumbs?.(ctx) ?? []),
+    ...(view.crumbs?.(its) ?? []),
   ]);
+  // The same links stay when the page is drawn again: one may have the focus.
+  if (crumbs !== shownCrumbs) need(document, '#crumbs').innerHTML = shownCrumbs = crumbs;
   shownView = view.id;
   // The address says what the page shows, with no history entry of its own.
   ctx.address();
@@ -1068,7 +1087,9 @@ need(document, '#view').addEventListener('click', (e) => {
   // A button drawn while the site loads, wired once it has (#614).
   const waits = ontologyStatus === 'loading' && el.closest<HTMLButtonElement>('button[data-early]');
   if (waits) return holdEarly(waits, waits);
-  if (el.closest('[data-reconnect]')) void connectOntology();
+  const its = sampleContext(ctx, currentView().id);
+  if (el.closest('[data-page-reload]')) location.reload();
+  else if (el.closest('[data-reconnect]')) void (its === ctx ? connectOntology() : its.ontology.reconnect());
   else if (el.closest('[data-app-sign-in]')) void ctx.auth.signIn();
   else {
     // "Copy details" on an error: what support needs to find it (request ID, page, time, version).
@@ -1088,6 +1109,7 @@ need(document, '#view').addEventListener('click', (e) => {
 let offline: 'offline' | 'unreachable' | null = null;
 let offlineSince = 0;
 function showOffline(kind: 'offline' | 'unreachable'): void {
+  if (!api) return; // nothing is sent anywhere: every change is this browser's
   if (offline === 'offline' && kind === 'unreachable') return; // offline says more
   if (!offline) offlineSince = Date.now();
   offline = kind;
@@ -1246,6 +1268,7 @@ let linkLanguage = askedLanguage(comingBack === null ? location.search : comingB
 if (!api && comingBack === null && linkLanguage && linkLanguage !== PSEUDO) keepLanguage(linkLanguage);
 let preferences: Preferences = keptPreferences();
 let siteZone: string | null = null;
+let sampleZone: string | null = null; // the sample plant's, while a page shows it (#654)
 let edits = 0; // changes made here: a copy of the person's read before one is out of date
 
 // The language as chosen (it may still be loading); shortcuts and the start page where they are kept.
@@ -1261,7 +1284,7 @@ function shownPreferences(): Preferences {
 const visitLanguage = (): string | null => (linkLanguage === preferences.language ? null : linkLanguage);
 
 function applyZone(): void {
-  setTimeZone(preferences.timeZone === 'site' ? siteZone : null);
+  setTimeZone(preferences.timeZone === 'site' ? (sampleZone ?? siteZone) : null);
 }
 
 // Puts preferences into effect (`before`: those in effect until now; null as the app starts).
@@ -2315,6 +2338,8 @@ function navigate(): void {
     const row = fromList ? root.querySelector(`.split-list [data-key="${CSS.escape(fromList)}"]`) : null;
     const stay = row && shown(row) ? rowTarget(row) : null;
     if (stay) return stay.focus({ preventScroll: true });
+    // A record closed for a roomy list has put the focus on its row already.
+    if (!newPage && document.activeElement?.closest('.split.roomy .split-list [data-key]')) return;
     const heading = root.querySelector<HTMLElement>('h1[tabindex]');
     (heading ?? root).focus({ preventScroll: true });
     if (!heading) announce(document.title);

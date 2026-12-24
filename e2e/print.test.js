@@ -647,6 +647,26 @@ test('a printed warning: its chart in black and white with patterns, its payload
   await page.close();
 });
 
+test('a sample plant’s warnings say on paper that they are sample data: the list, and one open (#654)', async () => {
+  const page = await tab({ reducedMotion: 'reduce' });
+  await open(page, `${httpBase}#/warnings`, '[data-warning-list] [data-warning]');
+  const printed = async (what) => {
+    await page.setViewportSize({ width: printable('A4'), height: 1000 });
+    await printMedia(page);
+    assert.equal(await page.locator('[data-sample]').isVisible(), true, what);
+    // The words alone: the way to connect a site is for the screen.
+    assert.match(await page.locator('[data-sample]').innerText(), /^Sample data\s+A made-up .* browser\.$/, what);
+    assert.deepEqual(await cuts(page), [], what);
+    await page.emulateMedia({ media: 'screen' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+  };
+  await printed('the list');
+  await page.click('[data-warning-list] .row-open');
+  await page.waitForSelector('[data-warning-detail] svg[data-chart]');
+  await printed('a warning open');
+  await page.close();
+});
+
 test('a printed insight gives each link’s address after its text, once (U6.05)', async () => {
   const page = await tab({ reducedMotion: 'reduce' });
   await open(page, `${apiBase}#/insights/1`, '[data-insight-detail] [data-evidence-series]');

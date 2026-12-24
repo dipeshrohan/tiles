@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { build } from 'vite';
 import { fileOf as messagesOf, locales } from './messages.js';
+import { fileOf as recorded, PARTS } from './sample-site.js';
 
 const ROOT = join(import.meta.dirname, '..');
 // Each page, and the modules only it uses: they go in its file.
@@ -16,6 +17,8 @@ export const PAGES = {
   styleguide: ['styleguide-page.ts', 'styleguide.ts'],
   maintenance: ['maintenance-page.ts', 'maintenance-query.ts'],
   jobs: ['jobs-page.ts', 'maintenance.ts'], // the import form for past maintenance jobs, not a page
+  onboarding: ['onboarding-page.ts', 'onboarding.ts'],
+  sample: ['sample-site.ts', 'sample-series.ts', 'sample-warnings.ts'], // the sample site (#654), not a page
 };
 
 export const fileOf = (id) => `page-${id}.js`;
@@ -46,6 +49,24 @@ export const usedBy = (own) =>
       .map((n) => n.split(' as ')[0]),
   );
 
+// The names a page's modules take from another module than the KIT does: two modules can each have a
+// `field`, and the file would get the KIT's.
+const from = (text) =>
+  [...text.matchAll(/^import (?!type\b)\{([^}]*)\} from '\.\/([^']+)'/gm)].flatMap(([, names, file]) =>
+    names
+      .split(',')
+      .map((n) => n.trim())
+      .filter((n) => n && !n.startsWith('type '))
+      .map((n) => [n.split(' as ')[0], file]),
+  );
+export function mixedUp(own, sources = own.map(read)) {
+  const kits = new Map(from(read('pages.ts')));
+  return sources
+    .flatMap(from)
+    .filter(([name, file]) => !own.includes(file) && kits.has(name) && kits.get(name) !== file)
+    .map(([name, file]) => `${name} of ${file} (the KIT's is ${kits.get(name)}'s)`);
+}
+
 // A page's file, its digest and the sources it is made from.
 async function make(id, plugins) {
   const own = PAGES[id];
@@ -66,6 +87,8 @@ async function make(id, plugins) {
   const [chunk] = result[0].output;
   const unknown = usedBy(own).filter((n) => !kit().includes(n));
   if (unknown.length) throw new Error(`js/lib/${own[0]} uses ${unknown.join(', ')}: add to KIT in js/lib/pages.ts`);
+  const mixed = mixedUp(own);
+  if (mixed.length) throw new Error(`js/lib/${own[0]} uses ${mixed.join(', ')}: give it another name in the KIT`);
   const made = digest(chunk.code);
   const code = `// Generated from js/lib/${own[0]} by scripts/pages.js. Do not edit; run \`npm run build\`.
 (window.tilesPages ||= {}).${id} = { build: '${made}', make(kit) { ${chunk.code.trim()}
@@ -87,6 +110,10 @@ export function pagesPlugin(outDir, plugins) {
         for (const f of sources) this.addWatchFile(f);
         writeFileSync(join(dir, fileOf(id)), code);
         digests[id] = made;
+      }
+      for (const part of PARTS) {
+        this.addWatchFile(recorded(part));
+        digests[`sample-${part}`] = /build: '(\w+)'/.exec(readFileSync(recorded(part), 'utf8'))[1];
       }
     },
     transform(code, id) {

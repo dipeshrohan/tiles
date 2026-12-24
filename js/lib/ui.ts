@@ -401,10 +401,10 @@ export const couldNotLoad = (what: string, one = false): string =>
   t(one ? 'ui.oneCouldNotBeLoaded' : 'ui.couldNotBeLoaded', { what });
 
 // A part of a page whose data didn't come: why, and Try again (which loads the site afresh).
-export function loadFailed(what: string, level: 2 | 3 | 4 = 3, one = false): string {
+export function loadFailed(what: string, level: 2 | 3 | 4 = 3, one = false, why?: string): string {
   return errorState({
     title: couldNotLoad(what, one),
-    body: t(one ? 'ui.oneLoadFailedBody' : 'ui.loadFailedBody'),
+    body: why ?? t(one ? 'ui.oneLoadFailedBody' : 'ui.loadFailedBody'),
     retry: 'reconnect',
     compact: true,
     level,

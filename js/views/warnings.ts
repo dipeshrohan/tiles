@@ -45,7 +45,7 @@ import type { Context, View } from './types.ts';
 import { followedText, match, summary, whyText } from '../lib/similar.ts';
 import { draftHref } from '../lib/work-orders.ts';
 import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts';
-import { listKeys, rowTarget, split } from '../lib/split.ts';
+import { focusRow, listKeys, rowTarget, split } from '../lib/split.ts';
 import { withQuery } from '../lib/url-state.ts';
 import {
   loadFailed,
@@ -56,7 +56,6 @@ import {
   errorState,
   field,
   kv,
-  needsApi,
   pageHead,
   select,
   tabs,
@@ -66,6 +65,7 @@ import {
   apiUnreachable,
   term,
 } from '../lib/ui.ts';
+import { isSample, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
 import { keyAttrs } from '../lib/shortcuts.ts';
 import { bindTable, clearSelection, dataTable, tableOrder, type TableOptions } from '../lib/data-table.ts';
 import { t, tHtml } from '../lib/i18n.ts';
@@ -73,7 +73,8 @@ import { t, tHtml } from '../lib/i18n.ts';
 // The warnings inbox (T3.08): the warnings detectors raised on the site, filtered by where they
 // are in their workflow and who has them; each with a chart of its signal around it, its payload
 // and activity, and the steps people take: acknowledge, assign, resolve with an outcome, reopen,
-// comment. Shared through the Tiles API, so it needs API mode.
+// comment. Shared through the Tiles API; without it, the sample site's (#654, js/lib/sample.ts), worked
+// on in this browser only.
 
 interface Ui {
   filters: Filters;
@@ -86,7 +87,7 @@ const uiState = (ctx: Context) =>
 
 // Fetched data, for the site and filters (or warning) it was fetched for.
 // `more`: the last page was full, so older warnings may follow.
-let listing: { key: string; items: WarningInfo[] | null; more: boolean; failed?: boolean } | null = null;
+let listing: { key: string; items: WarningInfo[] | null; more: boolean; failed?: string } | null = null;
 let detail: { key: string; warning: WarningDetail } | null = null;
 let detailFailed: string | null = null; // the detail key whose fetch failed (not because it is gone)
 // The readings around a warning, and the stretch of time they were fetched for (undefined data: loading).
@@ -117,6 +118,15 @@ function openLinked(ctx: Context): void {
   if (!linkedWarning || !site) return;
   Object.assign(uiState(ctx), { selected: linkedWarning, site });
   linkedWarning = null;
+}
+
+// The warning closed for the list, whose row takes the focus.
+let closed: string | null = null;
+function closeWarning(ctx: Context): void {
+  const ui = uiState(ctx);
+  linkedWarning = null;
+  closed = ui.selected ?? closed;
+  Object.assign(ui, { selected: null });
 }
 
 // The page itself asked for with a warning open (the breadcrumb above it): the list alone.
@@ -332,7 +342,7 @@ function fullTable(ctx: Context, ui: Ui, items: WarningInfo[], empty: string): T
     empty,
     rowAttrs: (w) => ({ 'data-warning': w.id, class: ui.selected === w.id ? 'sel' : undefined }),
     select: bulk.length ? { actions: bulk, run: (action, keys) => bulkAct(ctx, action, keys) } : undefined,
-    csv: 'warnings.csv',
+    csv: isSample(ctx) ? 'sample-warnings.csv' : 'warnings.csv',
   };
 }
 
@@ -394,7 +404,7 @@ function listCard(ctx: Context, ui: Ui): string {
   // Every warning shown, and none: the site has none yet (not a filter hiding them).
   const none = ui.filters.show === 'all' && ui.filters.who === 'anyone' && ui.filters.signal === 'all';
   const empty = listing?.failed
-    ? loadFailed(t('warnings.title'), 2)
+    ? loadFailed(t('warnings.title'), 2, false, isSample(ctx) ? listing.failed : undefined)
     : none
       ? emptyState({
           illustration: 'inbox',
@@ -424,7 +434,8 @@ function listCard(ctx: Context, ui: Ui): string {
       : '';
   // A tour's "Pick a warning" (U4.07) lights the list only when there is one to pick.
   const tour = rows === empty ? '' : ' data-tour="warning-list"';
-  return card(`<div data-warning-list${tour}>${rows}</div>${more}`);
+  const loading = items === null ? ' data-page-loading' : ''; // the tests wait for it to go
+  return card(`<div data-warning-list${tour}${loading}>${rows}</div>${more}`);
 }
 
 function chartCard(w: WarningDetail): string {
@@ -514,7 +525,7 @@ function actionsForm(ctx: Context, w: WarningDetail): string {
 
 // The earlier warnings most like this one, how they ended and what followed; and the batch tables
 // that name its machine or tag, to open in the correlation finder (T10.02).
-function similarCard(w: WarningDetail): string {
+function similarCard(ctx: Context, w: WarningDetail): string {
   const shown = similar?.key === w.id ? similar.data : undefined;
   const head = `<h3 class="mt-4 mb-1_5 m-0">${esc(t('similar.title'))}</h3>`;
   if (shown === undefined) return `<div data-similar>${head}${skeleton.text(2, t('similar.loading'))}</div>`;
@@ -542,35 +553,30 @@ function similarCard(w: WarningDetail): string {
         rowsHtml: rows,
       })}`
     : `<p class="small soft">${esc(t('similar.none', { count: shown.compared }))}</p>`;
+  const finder = reaches(ctx, 'correlate');
   const datasets = shown.datasets.length
     ? `<ul class="small m-0">${shown.datasets
         .map(
           (d) =>
-            `<li><a href="#/correlate?dataset=${encodeURIComponent(d.id)}">${esc(t('similar.openDataset', { name: d.name }))}</a> <span class="soft">${esc(whyText(d))}</span></li>`,
+            `<li>${finder ? `<a href="#/correlate?dataset=${encodeURIComponent(d.id)}">${esc(t('similar.openDataset', { name: d.name }))}</a>` : esc(d.name)} <span class="soft">${esc(whyText(d))}</span></li>`,
         )
         .join('')}</ul>`
-    : `<p class="small soft">${esc(t('similar.noDataset', { name: shown.asset ?? w.signal_tag }))} <a href="#/correlate">${esc(t('similar.correlate'))}</a></p>`;
+    : `<p class="small soft">${esc(t('similar.noDataset', { name: shown.asset ?? w.signal_tag }))}${finder ? ` <a href="#/correlate">${esc(t('similar.correlate'))}</a>` : ''}</p>`;
   return `<div data-similar>${head}${list}<h4 class="mt-3 mb-1 m-0 small">${esc(t('similar.correlateHead'))}</h4>${datasets}</div>`;
 }
 
 // Where the warning is (H-06): its machine, linked to its sheet on the Plant page when the ontology
 // has it, and the places above it.
-function machineLine(m: WarningMachine | null): string {
+function machineLine(ctx: Context, m: WarningMachine | null): string {
   if (!m) return '';
-  const name = m.id ? `<a href="#/plant/${encodeURIComponent(m.id)}">${esc(m.label)}</a>` : esc(m.label);
+  const name =
+    m.id && reaches(ctx, 'plant') ? `<a href="#/plant/${encodeURIComponent(m.id)}">${esc(m.label)}</a>` : esc(m.label);
   const path = m.path.length ? ` <span class="soft">${esc(m.path.join(' › '))}</span>` : '';
   return `<p class="m-0 mt-1" data-warning-machine>${tHtml('warnings.detail.on', { machine: name })}${path}</p>`;
 }
 
 function detailCard(ctx: Context, ui: Ui): string {
-  if (ui.selected === null)
-    return card(
-      emptyState({
-        illustration: 'select',
-        title: t('warnings.detail.selectTitle'),
-        body: t('warnings.detail.selectBody'),
-      }),
-    );
+  if (ui.selected === null) return ''; // the list has the whole width
   const w = detail?.key === detailKey(ctx) ? detail.warning : null;
   if (!w && detailFailed === detailKey(ctx))
     return card(errorState({ title: t('warnings.detail.failedTitle'), body: t('warnings.detail.failedBody') }), {
@@ -597,15 +603,15 @@ function detailCard(ctx: Context, ui: Ui): string {
       <div class="card-head"><div>
         ${statusBadge(w)} ${w.ended_at ? '' : badge(t('warnings.detail.signalStillOut'), 'bad')}
         <h2 class="mono mt-1_5">${esc(w.signal_tag)}</h2>
-        ${machineLine(machineOf(ctx, w))}
+        ${machineLine(ctx, machineOf(ctx, w))}
         <div class="small muted">${esc(w.detector)} · ${esc(t('warnings.detail.started', { when: ago(w.started_at) }))} · ${esc(t('warnings.detail.readingsOut', { count: w.readings }))} · ${esc(w.assignee ? t('warnings.detail.for', { name: w.assignee }) : t('warnings.detail.unassigned'))}</div>
       </div></div>
       <p class="small" data-how-far>${esc(howFar(w))}</p>
       ${resolved}
       ${chartCard(w)}
-      ${similarCard(w)}
+      ${similarCard(ctx, w)}
       ${
-        ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin'
+        (ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin') && reaches(ctx, 'work-orders')
           ? `<p class="row gap-2 mt-3 no-print">${linkButton(t('workOrders.draftLink'), draftHref('warning', w.id, t('workOrders.titleFor.warning', { detector: w.detector, tag: w.signal_tag })), { size: 'sm', icon: 'clipboard-list', attrs: { 'data-draft-work-order': '' } })}</p>`
           : ''
       }
@@ -630,8 +636,9 @@ async function fetchList(ctx: Context): Promise<void> {
   try {
     const items = await ctx.api.warnings.list(site, { ...queryFor(uiState(ctx).filters), limit: PAGE });
     if (seq === listSeq) listing = { key, items, more: items.length === PAGE };
-  } catch {
-    if (seq === listSeq) listing = { key, items: [], more: false, failed: true }; // the client showed why
+  } catch (e) {
+    // The client showed why.
+    if (seq === listSeq) listing = { key, items: [], more: false, failed: (e as Error).message || key };
   }
   if (seq === listSeq) ctx.rerender();
 }
@@ -891,7 +898,10 @@ const view: View = {
       if (['show', 'who', 'signal'].some((k) => params.has(k))) ui.filters = filtersFromQuery(params);
       // The warning a link opens: on this site, once the site is known.
       linkedWarning = params.get('warning');
-      if (!linkedWarning) Object.assign(ui, { selected: null, site: null });
+      if (!linkedWarning) {
+        closeWarning(ctx);
+        ui.site = null;
+      }
       openLinked(ctx);
     },
     write(ctx) {
@@ -905,27 +915,25 @@ const view: View = {
     return ctx.api && w ? [{ label: w.signal_tag }] : [];
   },
   render(ctx) {
-    if (closeOpen) {
-      linkedWarning = null;
-      uiState(ctx).selected = null;
-    }
+    if (closeOpen) closeWarning(ctx);
     closeOpen = false;
     openLinked(ctx); // a linked warning waiting for the site
-    const head = pageHead({
+    const head = `${pageHead({
       eyebrow: t('warnings.eyebrow'),
       title: t('warnings.title'),
       lead: t('warnings.lead'),
-    });
-    if (!ctx.api) return `${head}${card(needsApi(esc(t('warnings.needsApi'))))}`;
+    })}${sampleNote(ctx)}`;
     const o = ctx.ontology;
-    if (o.status === 'loading') return `${head}${card(skeleton.card(t('warnings.loading')))}`;
+    if (o.status === 'loading')
+      return `${head}${card(skeleton.card(t(isSample(ctx) ? 'sample.loading' : 'warnings.loading')), { attrs: { 'data-page-loading': true } })}`;
     if (o.status !== 'ready')
-      return `${head}${apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+      return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const ui = uiState(ctx);
     return `${head}${filterControls(ctx, ui.filters)}${split(listCard(ctx, ui), detailCard(ctx, ui), {
       open: ui.selected !== null,
       back: withQuery('#/warnings', filtersQuery(ui.filters)),
       label: t('warnings.splitLabel'),
+      roomy: true,
     })}`;
   },
   bind(root, ctx) {
@@ -968,17 +976,19 @@ const view: View = {
       const target = e.target instanceof Element ? e.target : null;
       const row = target?.closest<HTMLElement>('[data-warning]');
       if (!row || target?.closest('.select-col, .table-tools, .bulk-bar')) return; // a box ticked, not the row opened
+      const alone = ui.selected === null;
       ui.selected = row.dataset.warning ?? null;
+      if (alone) ctx.address({ entry: true }); // Back returns to the list
       ctx.rerender();
+      if (row.dataset.key) focusRow(row.dataset.key, '.split-back');
     });
     const items = listing?.key === listKey(ctx) ? listing.items : null;
     if (items?.length) bindTable(root, listTable(ctx, ui, items, ''));
     listKeys(root, '[data-warning-list] [data-warning]', (row) => row.getAttribute('data-warning') === ui.selected);
-    // Back to the list (a narrow screen): no warning open, though the address keeps the filters.
-    onAll(root, '.split-back', 'click', () => {
-      linkedWarning = null;
-      Object.assign(ui, { selected: null });
-    });
+    // Back to the list: no warning open, though the address keeps the filters.
+    onAll(root, '.split-back', 'click', () => closeWarning(ctx));
+    if (closed && items?.length && ui.selected === null) focusRow(`row-${closed}`);
+    closed = null;
     onAll(root, '[data-refresh-warnings]', 'click', () => {
       if (busy) return; // the step's answer refreshes it
       listing = null;
