@@ -4732,7 +4732,7 @@ td.sg-scheme {
   th:has(> .sr-only),
   #view .btn,
   #view input[type='search'],
-  #view:has(.split.has-record) > :not(.page-head, .split),
+  #view:has(.split.has-record) > :not(.page-head, .split, [data-sample]),
   .split.has-record > .split-list,
   .table-frame .spacer {
     display: none !important;

@@ -1340,7 +1340,6 @@
   "oidc.mismatch": "Sign-in response did not match; try again",
   "oidc.noStorage": "this browser blocks this site’s data, or has no room for it. Allow site data for this address in the browser’s settings, then try again",
   "oidc.signedOut": "You signed out before sign-in finished; sign in again if you meant to",
-  "onboarding.aSite": "a site",
   "onboarding.agent.checkRun": "Check it with {check}, then run {run} as a service. It only connects out, over HTTPS.",
   "onboarding.agent.intro": "The edge agent runs on a machine on site that can reach the controllers. It reads them read-only, buffers to disk, and sends readings out to Tiles.",
   "onboarding.agent.name": "Agent name",

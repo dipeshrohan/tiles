@@ -126,7 +126,7 @@ export function sampleContext(ctx: Context, id: string): Context {
 // device's was chosen), and the way to a real site.
 export const sampleNote = (ctx: Context): string =>
   isSample(ctx)
-    ? `<p class="row gap-2 wrap small soft mb-4" data-sample>${badge(t('sample.badge'))}<span>${esc(t('sample.note', { clock: ctx.preferences.current.timeZone }))}</span><a href="#/settings">${esc(t('sample.connect'))}</a></p>`
+    ? `<p class="row gap-2 wrap small soft mb-4" data-sample>${badge(t('sample.badge'))}<span>${esc(t('sample.note', { clock: ctx.preferences.current.timeZone }))}</span><a class="no-print" href="#/settings">${esc(t('sample.connect'))}</a></p>`
     : '';
 
 // The sample site's files didn't load, or are of another version of Tiles than the page.

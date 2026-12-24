@@ -121,8 +121,12 @@ for (const [from, base] of [
     await page.fill('dialog input[name=typed]', 'reset');
     await page.press('dialog input[name=typed]', 'Enter');
     await toast(page, 'Demo data reset');
-    await page.evaluate(() => (location.hash = '#/warnings?show=all'));
-    await page.waitForSelector(ROWS);
+    // Without a reload: every warning as it came, and none of the steps taken.
+    await page.evaluate((w) => (location.hash = `#/warnings?show=all&warning=${w}`), id);
+    await page.waitForSelector('[data-warning-detail] .thread');
+    assert.equal(await page.locator('.thread .comment').count(), 1);
+    assert.match(await page.locator('.thread').innerText(), /Raised by the detector/);
+    assert.deepEqual(new Set(await page.locator(`${ROWS} .badge`).allInnerTexts()), new Set(['New']));
     await page.click('[data-show=acknowledged]');
     await page.waitForSelector('[data-warning-list]:has-text("No warnings match")');
     await page.click('[data-views-menu] summary');
@@ -216,6 +220,11 @@ test('the sample is on its plant’s clock, whatever this browser’s, and its C
   await page.waitForSelector('[data-warning-detail] svg[data-chart]');
   // The latest warning: raised at 10:59 in Kesselbach, before dawn in New York, in any week.
   assert.match(await page.locator('[data-warning-detail]').innerText(), /dc01-accumulator-charge · started .*, 10:59/);
+  for (const kind of ['csv', 'png']) {
+    const chart = page.waitForEvent('download');
+    await page.click(`[data-warning-detail] [data-chart-${kind}]`);
+    assert.match((await chart).suggestedFilename(), new RegExp(`^sample-dc01-.*\\.${kind}$`));
+  }
   // The other pages keep this browser's.
   await page.evaluate(() => (location.hash = '#/preferences'));
   await page.waitForSelector('#view h1:has-text("preferences")');
@@ -225,6 +234,30 @@ test('the sample is on its plant’s clock, whatever this browser’s, and its C
   await page.evaluate(() => (location.hash = '#/warnings'));
   await page.waitForSelector('[data-sample]');
   assert.doesNotMatch(await page.locator('[data-sample]').innerText(), /Times are/);
+  assert.deepEqual(errors, []);
+});
+
+test('Reset gives the sample as a first visit has it, its dates too, without a reload', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/warnings`);
+  const started = () => page.locator(ROWS).evaluateAll((rows) => rows.map((r) => r.innerText));
+  await page.waitForSelector(ROWS);
+  const first = await started();
+  // A first visit two weeks ago: its dates stay where they were then.
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('tiles:sample'));
+    localStorage.setItem('tiles:sample', JSON.stringify({ ...kept, weeks: kept.weeks - 2 }));
+  });
+  await page.reload();
+  await page.waitForSelector(ROWS);
+  assert.notDeepEqual(await started(), first);
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.click('[data-reset]');
+  await page.fill('dialog input[name=typed]', 'reset');
+  await page.press('dialog input[name=typed]', 'Enter');
+  await toast(page, 'Demo data reset');
+  await page.evaluate(() => (location.hash = '#/warnings'));
+  await page.waitForSelector(ROWS);
+  assert.deepEqual(await started(), first);
   assert.deepEqual(errors, []);
 });
 
