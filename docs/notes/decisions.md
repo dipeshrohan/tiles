@@ -6,6 +6,10 @@ wrong entry the same day and say so.
 
 ## 2026-12-24
 
+- **"Without screenshots no ui verification is complete that is the rule"** (the user's words), after
+  the lead said fixes improved the UI while saved pictures of 12 and 24 December look nearly the same.
+  Every change people can see is checked on before and after screenshots, by the child, the quality
+  session and the lead.
 - **The next work, with past repairs merged.** Chosen: _fix the 4 known bugs_: #644 (Tiles never opens
   when the browser blocks storage), #640 (an old version kept after an update), #645 and #647 (pages
   that jump) (the lead's recommendation). Turned down for now: show repeat failures (T16.04); count
