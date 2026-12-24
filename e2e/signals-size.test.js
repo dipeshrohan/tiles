@@ -121,8 +121,90 @@ test('a search shrinks the list, and its length is not remembered (#618)', async
   assert.deepEqual(page.errors, []);
 });
 
-test('a form or the bulk actions in the list don’t count as its length (#618)', async (t) => {
+test('a list that could not be read is not remembered (#618)', async (t) => {
+  const few = await site(t, 3);
+  const context = await person(t);
+  few.fake.failNext('GET', /\/signals$/, 500, 'It broke');
+  const page = await open(context, few.url);
+  await page.waitForSelector('[data-signal-results] [role=alert]');
+  await settle(page);
+  assert.deepEqual(await kept(page), {});
+  await page.close();
+  assert.equal(await skeletonHeight(context, few), FULL);
+});
+
+test('in another window the skeleton keeps to that window’s frame (#618)', async (t) => {
+  const many = await site(t, 60);
+  const context = await person(t);
+  const visit = async (high) => {
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 1280, height: high });
+    await page.goto(`${httpBase}?api=${encodeURIComponent(many.url)}#/signals`);
+    await rows(page, 60);
+    await settle(page);
+    const tall = await height(page);
+    await page.close();
+    return tall;
+  };
+  const list = await visit(900); // the window skeletonHeight opens
+  // Seen in a low window, then opened in a higher one: the rows below the frame's edge count.
+  await visit(500);
+  assert.equal(await skeletonHeight(context, many), list);
+  // And the other way round: never taller than 70% of the window.
+  await visit(1200);
+  assert.equal(await skeletonHeight(context, many), list);
+});
+
+test('the site that opens has its own size, not the one of the site last opened (#618)', async (t) => {
+  const [few, many] = [await site(t, 3), await site(t, 60)];
+  const context = await person(t);
+  // One API with two sites, `many` the second: whoever chose none is given the first listed.
+  const OTHER = '22222222-2222-2222-2222-222222222222';
+  const [first] = await (await fetch(`${few.url}/sites`)).json();
+  let sites = [first, { ...first, id: OTHER, slug: 'plant-2', name: 'Plant 2' }];
+  await context.route(
+    (u) => u.href.startsWith(few.url),
+    (route) => {
+      const url = route.request().url();
+      const closed = () => {}; // the page left before its answer came
+      if (url === `${few.url}/sites`)
+        return route
+          .fetch()
+          .then((response) => route.fulfill({ response, json: sites }))
+          .catch(closed);
+      if (!url.includes(OTHER)) return route.fallback();
+      const there = url.replace(few.url, many.url).replace(OTHER, first.id);
+      return route
+        .fetch({ url: there })
+        .then((response) => route.fulfill({ response }))
+        .catch(closed);
+    },
+  );
+  let page = await open(context, few.url);
+  await rows(page, 3);
+  await settle(page);
+  assert.ok((await height(page)) < 350);
+  await page.close();
+  // The other site is listed first now, and has not been seen here.
+  sites = [...sites].reverse();
+  const held = many.fake.holdNext('GET', /\/signals$/);
+  page = await open(context, few.url);
+  await held.arrived; // the site is open, its list on the way
+  await settle(page);
+  assert.equal(await height(page), FULL);
+  held.release();
+  await rows(page, 60);
+});
+
+test('a form, a report or the bulk actions in the list don’t count as its length (#618)', async (t) => {
   const { url } = await site(t, 3);
+  const [{ id }] = await (await fetch(`${url}/sites`)).json();
+  const checked = await fetch(`${url}/sites/${id}/signals/quality`, {
+    method: 'POST',
+    headers: { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' },
+    body: '{}',
+  });
+  assert.equal(checked.status, 200);
   const page = await open(await person(t), url);
   await rows(page, 3);
   await settle(page);
@@ -134,6 +216,14 @@ test('a form or the bulk actions in the list don’t count as its length (#618)'
   assert.deepEqual(await kept(page), before);
   await page.click('[data-cancel-edit]');
   await page.waitForSelector('#signal-form', { state: 'detached' });
+  // A signal's quality report opens under its row.
+  await page.locator('[data-signal-results] [data-quality]').first().click();
+  await page.waitForSelector('[data-quality][aria-expanded=true]');
+  await settle(page);
+  assert.ok((await height(page)) > list);
+  assert.deepEqual(await kept(page), before);
+  await page.locator('[data-signal-results] [data-quality]').first().click();
+  await page.waitForSelector('[data-quality][aria-expanded=true]', { state: 'detached' });
   await page.locator('[data-signal-results] tbody input[type=checkbox]').first().click();
   await page.waitForSelector('.bulk-bar');
   await settle(page);
@@ -157,7 +247,7 @@ test('Signals works when the browser keeps nothing, or kept nonsense (#618)', as
     assert.deepEqual(page.errors, []);
     await page.close();
   }
-  for (const nonsense of ['{"a":1}', '["x",null]', '[-5,20]', '[100]', 'not JSON']) {
+  for (const nonsense of ['{"a":1}', '["x",null]', '[-5,20]', '[100]', '[999999,999999]', 'not JSON']) {
     const context = await person(t);
     const page = await open(context, few.url);
     await rows(page, 3);

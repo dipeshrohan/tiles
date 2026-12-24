@@ -569,7 +569,7 @@ function waiting(ctx: Context): string {
   const kept = load<unknown>(sizeKey(ctx, ctx.ontology.site?.id ?? askedSite(ctx)), null);
   const [list, rest] = Array.isArray(kept) ? kept.map(Number) : [];
   const height = `calc(min(70vh, 720px, ${list}px) + ${rest}px)`; // the frame's limit is the stylesheet's
-  const size = list! >= 0 && rest! >= 0 ? ` style="--h:${height}"` : '';
+  const size = list! >= 0 && rest! >= 0 && rest! < 1000 ? ` style="--h:${height}"` : '';
   return `<div${size}>${skeleton.table(6, 9, t('signals.loading'))}</div>`;
 }
 
@@ -579,7 +579,7 @@ let sized: ResizeObserver | null = null; // the last binding's
 function keepSize(box: HTMLElement, ctx: Context): void {
   const site = ctx.ontology.site?.id;
   const { editing, open } = ui(ctx);
-  if (!site || !box.isConnected || !results || failed || resultsFor !== catalogue(ctx)) return;
+  if (!site || !box.isConnected || !results || resultsFor !== catalogue(ctx)) return;
   if (Object.values(JSON.parse(resultsQuery) as Ui['query']).some(Boolean)) return;
   if (editing || open || box.querySelector('.bulk-bar')) return;
   const frame = box.querySelector<HTMLElement>('.table-frame');
