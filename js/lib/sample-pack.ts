@@ -1,0 +1,157 @@
+// How the sample site's readings are written in its files (#654): whole numbers as the steps from one to
+// the next, each in as few characters as it needs, times shared by the signals read together, and each
+// signal's values times a power of ten that makes them whole. scripts/sample-site.js packs, the page unpacks.
+import type { Reading } from './sample-series.ts';
+
+const DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+const VALUE = new Map([...DIGITS].map((c, i) => [c, i]));
+
+// Whole numbers as written: five bits a character, the sixth says that more follow; the sign first.
+// `apart`: each by itself rather than as the step from the one before it.
+export function packed(numbers: readonly number[], apart = false): string {
+  let last = 0;
+  let out = '';
+  for (const n of numbers) {
+    const step = n - last;
+    if (!apart) last = n;
+    let rest = step < 0 ? -2 * step - 1 : 2 * step;
+    do {
+      const five = rest % 32;
+      rest = Math.floor(rest / 32);
+      out += DIGITS.charAt(five + (rest ? 32 : 0));
+    } while (rest);
+  }
+  return out;
+}
+
+export function unpacked(text: string, apart = false): number[] {
+  const out: number[] = [];
+  let [last, n, unit] = [0, 0, 1];
+  for (const c of text) {
+    const v = VALUE.get(c) ?? 0;
+    n += (v % 32) * unit;
+    unit *= 32;
+    if (v >= 32) continue;
+    const step = n % 2 ? -(n + 1) / 2 : n / 2;
+    out.push(last + step);
+    if (!apart) last += step;
+    [n, unit] = [0, 1];
+  }
+  return out;
+}
+
+// The decimals to keep of a signal's values: all, of a tag of the plant; of a model's output, worked out
+// to the last bit, as many as give its largest value 9 digits.
+export function decimalsFor(values: readonly number[]): number {
+  const written = values.map((v) => (/e/.test(String(v)) ? 99 : (String(v).split('.')[1] ?? '').length));
+  const most = written.reduce((a, b) => Math.max(a, b), 0);
+  if (most <= 5) return most;
+  return Math.max(0, 8 - Math.floor(Math.log10(values.reduce((a, v) => Math.max(a, Math.abs(v)), 0) || 1)));
+}
+
+const whole = (v: number, decimals: number): number => Math.round(v * 10 ** decimals);
+// Back from it: rounded, so that 712 hundredths are 7.12 and not a last bit more.
+const back = (n: number, decimals: number): number => Number((n / 10 ** decimals).toPrecision(15));
+
+// Every reading of some signals from `from` on (each its own, if later) to the end of the data.
+export interface WeekData {
+  from: number;
+  times: string[];
+  signals: Record<string, { from?: number; t: number; d: number; v: string }>; // t: which times; d: decimals
+}
+export function packWeek(from: number, signals: readonly { id: string; from: number; rows: Reading[] }[]): WeekData {
+  const times: string[] = [];
+  const out: WeekData = { from, times, signals: {} };
+  for (const s of signals) {
+    const values = s.rows.map((r) => r.v ?? 0);
+    const d = decimalsFor(values);
+    out.signals[s.id] = {
+      ...(s.from === from ? {} : { from: s.from }),
+      t: shared(times, packed(s.rows.map((r) => r.at - from))),
+      d,
+      v: packed(values.map((v) => whole(v, d))),
+    };
+  }
+  return out;
+}
+export function weekOf(data: WeekData, id: string): { from: number; rows: Reading[] } | null {
+  const s = data.signals[id];
+  if (!s) return null;
+  const v = unpacked(s.v);
+  const rows = unpacked(data.times[s.t] ?? '').map((at, i) => ({ at: data.from + at, v: back(v[i] ?? 0, s.d) }));
+  return { from: s.from ?? data.from, rows };
+}
+
+// Each clock hour of some signals: how many readings, their average, minimum and maximum.
+export interface Hour {
+  at: number; // its start
+  n: number;
+  mean: number;
+  min: number;
+  max: number;
+}
+export interface HoursData {
+  from: number;
+  times: string[]; // the hours with readings, and how many in each: "<hours> <counts>"
+  // `min`, `max` as its distance from it, and `sum` as its from n times it: whole numbers all, so the average
+  // of a plant's tag is exact. Neither where every hour has one reading.
+  signals: Record<string, { t: number; d: number; min: string; max?: string; sum?: string }>;
+}
+const HOUR = 3_600_000;
+export function packHours(from: number, signals: readonly { id: string; hours: Hour[] }[]): HoursData {
+  const times: string[] = [];
+  const out: HoursData = { from, times, signals: {} };
+  for (const { id, hours } of signals) {
+    const d = decimalsFor(hours.flatMap((h) => [h.min, h.max]));
+    const min = hours.map((h) => whole(h.min, d));
+    const off = (of: (h: Hour, low: number) => number) =>
+      packed(
+        hours.map((h, i) => of(h, min[i] ?? 0)),
+        true,
+      );
+    out.signals[id] = {
+      t: shared(times, `${packed(hours.map((h) => (h.at - from) / HOUR))} ${off((h) => h.n)}`),
+      d,
+      min: packed(min),
+      ...(hours.every((h) => h.n === 1)
+        ? {}
+        : { max: off((h, low) => whole(h.max, d) - low), sum: off((h, low) => whole(h.mean * h.n, d) - low * h.n) }),
+    };
+  }
+  return out;
+}
+export function hoursOf(data: HoursData, id: string): Hour[] | null {
+  const s = data.signals[id];
+  if (!s) return null;
+  const [at = '', counts = ''] = (data.times[s.t] ?? '').split(' ');
+  const [n, min] = [unpacked(counts, true), unpacked(s.min)];
+  const [max, sum] = [unpacked(s.max ?? '', true), unpacked(s.sum ?? '', true)];
+  return unpacked(at).map((h, i) => {
+    const [low, count] = [min[i] ?? 0, n[i] ?? 1];
+    return {
+      at: data.from + h * HOUR,
+      n: count,
+      mean: back(low + (sum[i] ?? 0) / count, s.d),
+      min: back(low, s.d),
+      max: back(low + (max[i] ?? 0), s.d),
+    };
+  });
+}
+
+// The event streams, whole: when, and which of the stream's texts.
+export type EventsData = Record<string, { t: string; texts: string[]; v: string }>;
+export function packEvents(rows: readonly Reading[]): EventsData[string] {
+  const texts = [...new Set(rows.map((r) => r.text ?? ''))];
+  return { t: packed(rows.map((r) => r.at)), texts, v: packed(rows.map((r) => texts.indexOf(r.text ?? ''))) };
+}
+export function eventsOf(data: EventsData, id: string): Reading[] | null {
+  const s = data[id];
+  if (!s) return null;
+  const which = unpacked(s.v);
+  return unpacked(s.t).map((at, i) => ({ at, v: null, text: s.texts[which[i] ?? 0] ?? '' }));
+}
+
+function shared(times: string[], one: string): number {
+  const at = times.indexOf(one);
+  return at >= 0 ? at : times.push(one) - 1;
+}
