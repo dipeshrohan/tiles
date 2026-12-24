@@ -77,6 +77,8 @@ To sign out, click **Sign out** on the same card.
 
 If the API has no sign-in set up (a test or development server), the card says so, and you act as a development user. Some servers let you work as the development user until you sign in; the card tells you when that is the case.
 
+Signing in needs your browser to keep data for Tiles' address. If the browser blocks that, or has no room, Tiles says so and you stay signed out: allow site data for the address in the browser's settings. Everything that needs no sign-in works without it, but what Tiles keeps in the browser is then forgotten when you reload.
+
 ### Roles
 
 In API mode, each person has one role on a site. An admin sets it (see the [admin guide](admin.md)). In local mode there are no roles: you can do everything.

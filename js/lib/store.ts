@@ -1,43 +1,82 @@
-// Per-browser persistence. Storage can be missing or blocked (private mode,
-// sandboxed previews), so every access is guarded and the app still works
-// with in-memory state.
+// Per-browser persistence. Storage can be missing, blocked (reading `localStorage` then throws), full
+// or blocked later: every access goes through `local` and `tab`, which never throw and keep what the
+// browser refuses for as long as the page is open, so the app works and only a reload forgets (#644).
+// Lint refuses the browser's own localStorage and sessionStorage anywhere else in js/.
 
 const PREFIX = 'tiles:';
 
+export interface Kept {
+  getItem(key: string): string | null;
+  // Whether the browser kept it: false when only this page has it.
+  setItem(key: string, value: string): boolean;
+  removeItem(key: string): void;
+  keys(): string[];
+}
+
+export function guarded(open: () => Storage): Kept {
+  // Each value as last read or written here, null when there is none; `refused`: the browser didn't take it.
+  const here = new Map<string, { value: string | null; refused: boolean }>();
+  const put = (key: string, value: string | null): boolean => {
+    let refused = false;
+    try {
+      if (value === null) open().removeItem(key);
+      else open().setItem(key, value);
+    } catch {
+      refused = true;
+    }
+    here.set(key, { value, refused });
+    return !refused;
+  };
+  const getItem = (key: string): string | null => {
+    const known = here.get(key);
+    if (known?.refused) return known.value;
+    try {
+      const value = open().getItem(key);
+      here.set(key, { value, refused: false });
+      return value;
+    } catch {
+      return known?.value ?? null; // blocked since: as it was last seen
+    }
+  };
+  return {
+    getItem,
+    setItem: put,
+    removeItem: (key) => void put(key, null),
+    keys() {
+      let kept: string[] = [];
+      try {
+        kept = Object.keys(open());
+      } catch {
+        // only what this page has
+      }
+      return [...new Set([...kept, ...here.keys()])].filter((k) => getItem(k) !== null);
+    },
+  };
+}
+
+export const local = guarded(() => globalThis.localStorage); // this browser's, for every tab
+export const tab = guarded(() => globalThis.sessionStorage); // this tab's, until it closes
+
 export function load<T>(key: string, fallback: T): T {
   try {
-    const raw = window.localStorage.getItem(PREFIX + key);
+    const raw = local.getItem(PREFIX + key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
-    return fallback;
+    return fallback; // not JSON
   }
 }
 
 export function save(key: string, value: unknown): void {
-  try {
-    window.localStorage.setItem(PREFIX + key, JSON.stringify(value));
-  } catch {
-    // ignore: state stays in memory
-  }
+  local.setItem(PREFIX + key, JSON.stringify(value));
 }
 
 // The keys this app keeps in this browser (without their prefix).
-export function storedKeys(): string[] {
-  try {
-    return Object.keys(window.localStorage)
-      .filter((k) => k.startsWith(PREFIX))
-      .map((k) => k.slice(PREFIX.length));
-  } catch {
-    return [];
-  }
-}
+export const storedKeys = (): string[] =>
+  local
+    .keys()
+    .filter((k) => k.startsWith(PREFIX))
+    .map((k) => k.slice(PREFIX.length));
 
 export function clearAll(): void {
-  try {
-    Object.keys(window.localStorage)
-      .filter((k) => k.startsWith(PREFIX))
-      .forEach((k) => window.localStorage.removeItem(k));
-  } catch {
-    // ignore
-  }
+  for (const k of storedKeys()) local.removeItem(PREFIX + k);
 }

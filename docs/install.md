@@ -23,6 +23,8 @@ CI follows this guide on a new, empty cluster on every change: the **Install dry
 - **Ingress:** the app and the API each get a host name of their own, through your ingress controller.
 - **Edge agents:** they run on the plant network and only connect out, to the API's host.
 
+- **A cache or CDN in front of the app** isn't needed. If you have one, see [Caches in front of the app](#caches-in-front-of-the-app).
+
 The [admin guide](guides/admin.md#1-architecture-at-a-glance) explains each part.
 
 ## Before you start
@@ -208,6 +210,16 @@ Then, in a browser:
 
 The database's volume follows its storage class's reclaim policy. With `Retain`, it is kept.
 
+## Caches in front of the app
+
+A proxy, CDN or ingress that caches the app must let people get an update. The web app sends `Cache-Control: no-cache` and an `ETag` with every file: a cache may keep a file, but asks whether it has changed each time, and an unchanged one isn't sent again. `index.html` names the build of each script and stylesheet in its address (`js/tiles.bundle.js?v=…`), and so does the app for the files it loads later. A new build therefore has new addresses.
+
+The cache must:
+
+- **Never keep the page itself** (`/` and `/index.html`) without asking: respect its `Cache-Control`, and add no lifetime of its own. A page kept from before an update loads the old version until the cache lets go.
+- **Tell addresses apart by their whole query** (`?v=…`). A cache that ignores the query gives the old script under the new address.
+- **Best, pass `Cache-Control` and `ETag` on for scripts and styles too.** A lifetime of your own for those (an hour, say) works: after an update, one reload shows the new version. But if the cache fetches a file while web pods of both versions run, it can keep the old one under the new address for that long. Clear it once the update has finished.
+
 ## Troubleshooting
 
 | What you see | Why, and what to do |
@@ -219,6 +231,7 @@ The database's volume follows its storage class's reclaim policy. With `Retain`,
 | `/ready` says `redis` or `db` | That dependency is down, or NetworkPolicy blocks it: the chart's policies need a CNI that enforces them all, with DNS allowed. |
 | The browser signs in, then gets 401 | The token's issuer or audience doesn't match. `GET /auth/config` shows what Tiles expects; decode the token to compare. |
 | Edge agents get 413 | The ingress's request body limit is too small: 16 MB. |
+| People still see the old version after an update, also after a reload | A cache in front of the app keeps the page, or ignores the query of the scripts' addresses. See [Caches in front of the app](#caches-in-front-of-the-app), and clear it. |
 | A second `terraform plan` shows changes | Something changed outside Terraform (a `kubectl edit`, or a controller adding labels). Apply to put it back, or make the change in Terraform. |
 
 ## The dry run

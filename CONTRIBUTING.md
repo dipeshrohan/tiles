@@ -16,7 +16,7 @@ You can also open `index.html` straight from disk.
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Vite build of `js/` into `js/tiles.bundle.js`. Run after any change in `js/`. |
+| `npm run build` | Vite build of `js/` into `js/tiles.bundle.js`, whose build (and the stylesheet's) it writes into `index.html`. Run after any change in `js/` or `css/`. |
 | `npm run dev` | Rebuilds the bundle on every save; reload `index.html` to see changes. |
 | `npm run format` | Formats with Prettier, then rebuilds the bundle. |
 | `npm run lint` | ESLint (JavaScript and TypeScript) plus a Prettier check. |

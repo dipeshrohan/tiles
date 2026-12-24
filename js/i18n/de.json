@@ -1333,6 +1333,7 @@
   "oidc.failed": "Anmeldung fehlgeschlagen ({status})",
   "oidc.misconfigured": "Anmeldedienst ist falsch konfiguriert",
   "oidc.mismatch": "Antwort der Anmeldung passte nicht; versuchen Sie es erneut",
+  "oidc.noStorage": "Dieser Browser blockiert die Daten dieser Website oder hat keinen Platz dafür. Erlauben Sie Websitedaten für diese Adresse in den Browsereinstellungen und versuchen Sie es erneut",
   "oidc.signedOut": "Sie haben sich abgemeldet, bevor die Anmeldung abgeschlossen war; melden Sie sich erneut an, wenn Sie das wollten",
   "onboarding.aSite": "ein Standort",
   "onboarding.agent.checkRun": "Prüfen Sie ihn mit {check} und führen Sie dann {run} als Dienst aus. Er baut nur ausgehende Verbindungen auf, über HTTPS.",

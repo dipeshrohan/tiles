@@ -30,13 +30,13 @@ test('serves the bundle as javascript', async () => {
 });
 
 // The raw response, as the browser gets it (fetch would undo the compression).
-function raw(path, acceptEncoding) {
+function raw(path, acceptEncoding, more = {}) {
   return new Promise((resolve, reject) => {
-    const headers = acceptEncoding === undefined ? {} : { 'accept-encoding': acceptEncoding };
+    const headers = { ...(acceptEncoding === undefined ? {} : { 'accept-encoding': acceptEncoding }), ...more };
     request(`${base}${path}`, { headers }, (res) => {
       const chunks = [];
       res.on('data', (c) => chunks.push(c));
-      res.on('end', () => resolve({ headers: res.headers, body: Buffer.concat(chunks) }));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
     })
       .on('error', reject)
       .end();
@@ -58,6 +58,27 @@ test('sends text compressed when the browser takes it, the same bytes once undon
   assert.ok(plain.body.equals(bundle));
   // Security headers stay on a compressed response.
   assert.equal(br.headers['x-frame-options'], 'DENY');
+});
+
+test('caches may keep an answer but ask about it each time; unchanged, it is not sent again (#640)', async () => {
+  for (const path of ['/', '/js/tiles.bundle.js?v=abc', '/css/styles.css'])
+    for (const encoding of [undefined, 'gzip', 'br']) {
+      const first = await raw(path, encoding);
+      assert.equal(first.headers['cache-control'], 'no-cache', path);
+      const { etag } = first.headers;
+      assert.match(etag, /^"[0-9a-f]{24}(-gzip|-br)?"$/);
+      for (const asked of [etag, `W/${etag}`, `"other", ${etag}`]) {
+        const again = await raw(path, encoding, { 'if-none-match': asked });
+        assert.equal(again.status, 304, `${path} ${asked}`);
+        assert.equal(again.body.length, 0);
+        assert.equal(again.headers.etag, etag);
+        assert.equal(again.headers['x-frame-options'], 'DENY');
+      }
+      assert.equal((await raw(path, encoding, { 'if-none-match': '"other"' })).status, 200);
+    }
+  // Each encoding is an answer of its own; a missing file isn't kept either.
+  assert.notEqual((await raw('/', 'gzip')).headers.etag, (await raw('/', 'br')).headers.etag);
+  assert.equal((await raw('/nope.js')).headers['cache-control'], 'no-cache');
 });
 
 test('reads which encoding a browser takes', () => {

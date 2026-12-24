@@ -2,7 +2,15 @@
 import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chosenLanguage, LANGUAGES, PSEUDO, pseudo, pseudoCatalogue, useLanguage } from '../js/lib/language.ts';
+import {
+  chosenLanguage,
+  forgetLanguage,
+  LANGUAGES,
+  PSEUDO,
+  pseudo,
+  pseudoCatalogue,
+  useLanguage,
+} from '../js/lib/language.ts';
 import { currentLocale, t } from '../js/lib/i18n.ts';
 import { formatLocale, number } from '../js/lib/format.ts';
 import { shape } from '../scripts/check-i18n.js';
@@ -13,6 +21,8 @@ afterEach(async () => {
 
 test('?lang= wins, then the one kept, then the browser’s, then English', () => {
   assert.equal(chosenLanguage('?lang=de', ['en-GB']), 'de');
+  assert.equal(chosenLanguage('', ['fr-FR']), 'de'); // the one kept
+  forgetLanguage();
   assert.equal(chosenLanguage('?lang=xx', ['fr-FR', 'de-AT']), 'de'); // unknown asked; German from the browser
   assert.equal(chosenLanguage('', ['fr-FR']), 'en');
   assert.equal(chosenLanguage(`?lang=${PSEUDO}`, []), PSEUDO);

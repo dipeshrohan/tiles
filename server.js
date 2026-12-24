@@ -1,4 +1,5 @@
 // Zero-dependency static server: `node server.js` then open http://localhost:5173
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -59,14 +60,25 @@ export function encodingFor(accept = '') {
 }
 const brotli = promisify(brotliCompress);
 const gzip = promisify(gzipCompress);
-const compressed = new Map(); // file → { source, br, gzip }: promises of the compressed bytes
-function compress(file, body, encoding) {
-  let entry = compressed.get(file);
-  if (!entry || !entry.source.equals(body)) compressed.set(file, (entry = { source: body }));
+const known = new Map(); // file → { source, digest, br, gzip }: the last two promises of the compressed bytes
+function entryOf(file, body) {
+  let entry = known.get(file);
+  if (!entry || !entry.source.equals(body)) {
+    const digest = createHash('sha256').update(body).digest('hex').slice(0, 24);
+    known.set(file, (entry = { source: body, digest }));
+  }
+  return entry;
+}
+function compress(entry, encoding) {
+  const body = entry.source;
   entry[encoding] ??=
     encoding === 'br' ? brotli(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }) : gzip(body, { level: 9 });
   return entry[encoding];
 }
+
+// Whether the browser or a cache in front of Tiles has this very answer (If-None-Match). A proxy that
+// compresses by itself marks the tag weak (W/), which is the same content.
+const has = (asked = '', etag) => asked.split(',').some((tag) => tag.trim().replace(/^W\//, '') === etag);
 
 const attr = (text) => text.replace(/[&"<>]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[c]);
 
@@ -84,7 +96,10 @@ export function createTilesServer({ apiUrl = '' } = {}) {
     if (!tag.test(html)) throw new Error('index.html has no <meta name="tiles-api"> tag to put the API address in');
     page = Buffer.from(html.replace(tag, `<meta name="tiles-api" content="${attr(apiUrl)}" />`));
   }
-  const headers = securityHeaders();
+  // Kept by browsers and caches, but asked about each time (no-cache; the ETag makes that a 304 without a
+  // body), so an update shows at the next load (#640). index.html above all: it names the build of every
+  // file it loads, so a cache that keeps those longer than told still can't mix an old one in.
+  const headers = { ...securityHeaders(), 'cache-control': 'no-cache' };
   return createServer(async (req, res) => {
     let path;
     try {
@@ -102,12 +117,19 @@ export function createTilesServer({ apiUrl = '' } = {}) {
       const body = page && file === index ? page : await readFile(file);
       const type = { 'content-type': types[extname(file)] ?? 'application/octet-stream' };
       const encoding = COMPRESSIBLE.has(extname(file)) ? encodingFor(req.headers['accept-encoding']) : null;
-      if (!encoding) {
-        res.writeHead(200, { ...headers, ...type, vary: 'accept-encoding' }).end(body);
+      const entry = entryOf(file, body);
+      const etag = `"${entry.digest}${encoding ? `-${encoding}` : ''}"`;
+      const about = { ...headers, etag, vary: 'accept-encoding' };
+      if (has(req.headers['if-none-match'], etag)) {
+        res.writeHead(304, about).end();
         return;
       }
-      const sent = await compress(file, body, encoding);
-      res.writeHead(200, { ...headers, ...type, vary: 'accept-encoding', 'content-encoding': encoding }).end(sent);
+      if (!encoding) {
+        res.writeHead(200, { ...about, ...type }).end(body);
+        return;
+      }
+      const sent = await compress(entry, encoding);
+      res.writeHead(200, { ...about, ...type, 'content-encoding': encoding }).end(sent);
     } catch {
       res.writeHead(404, headers).end('Not found');
     }

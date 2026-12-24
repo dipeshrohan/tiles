@@ -2,6 +2,9 @@ import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const storage = ['localStorage', 'sessionStorage'];
+const useStore = 'It throws where storage is blocked: use local or tab from js/lib/store.ts';
+
 export default [
   {
     ignores: [
@@ -31,6 +34,8 @@ export default [
           name,
           message: 'Use confirmDialog() from js/lib/overlay.ts',
         })),
+        // Reading it throws where the browser blocks a site's storage (#644).
+        ...storage.map((name) => ({ name, message: useStore })),
       ],
       'no-restricted-properties': [
         'error',
@@ -39,8 +44,14 @@ export default [
           property,
           message: 'Use confirmDialog()',
         })),
+        // window.localStorage, globalThis['sessionStorage']…: whatever it is read from.
+        ...storage.map((property) => ({ property, message: useStore })),
       ],
     },
+  },
+  {
+    files: ['js/lib/store.ts'],
+    rules: { 'no-restricted-properties': 'off' },
   },
   {
     files: ['*.js', 'scripts/**/*.js', 'test/**/*.js'],

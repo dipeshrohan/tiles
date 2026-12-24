@@ -4,6 +4,7 @@ import {
   accessToken,
   beginSignIn,
   cleanCallbackUrl,
+  clearSession,
   codeChallenge,
   completeSignIn,
   loadSession,
@@ -245,4 +246,35 @@ test('a sign-in callback that lands after sign-out leaves the tab signed out (#4
   assert.ok(err instanceof SignInError);
   assert.equal(err.returnTo, '#/settings');
   assert.equal(loadSession(), null);
+});
+
+test('storage blocked or full: signing in says why it can’t, before leaving the page (#644)', async () => {
+  const { setItem } = globalThis.sessionStorage;
+  globalThis.sessionStorage.setItem = () => {
+    throw new Error('QuotaExceededError');
+  };
+  try {
+    await assert.rejects(beginSignIn(config, '#/', provider().fn), /blocks this site’s data, or has no room for it/);
+  } finally {
+    globalThis.sessionStorage.setItem = setItem;
+  }
+  assert.ok(await beginSignIn(config, '#/', provider().fn)); // with room again, it works
+});
+
+test('storage full at a refresh: the new token serves this page, and the used one isn’t left behind (#644)', async () => {
+  await signedIn(300, { refresh_token: 'rt' });
+  const { setItem } = globalThis.sessionStorage;
+  globalThis.sessionStorage.setItem = () => {
+    throw new Error('QuotaExceededError');
+  };
+  try {
+    const body = { access_token: 'second', expires_in: 300, refresh_token: 'rt2' };
+    assert.equal(await accessToken(API, provider({ status: 200, body }).fn, 290_000), 'second');
+    assert.equal(loadSession().refreshToken, 'rt2');
+    assert.deepEqual([...store.keys()], []);
+    clearSession();
+    assert.equal(loadSession(), null);
+  } finally {
+    globalThis.sessionStorage.setItem = setItem;
+  }
 });
