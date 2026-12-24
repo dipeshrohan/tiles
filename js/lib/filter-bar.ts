@@ -46,6 +46,12 @@ export function viewsFor(ctx: Pick<Context, 'api' | 'ontology'>): SavedView[] | 
   return cache.key === key && cache.views ? cache.views.filter((v) => !removing(ctx, v)) : null;
 }
 
+// Whether they are on their way for the first time: not read yet, nor refused.
+export const viewsWaiting = (ctx: Pick<Context, 'api' | 'ontology'>): boolean =>
+  Boolean(ctx.api) &&
+  (ctx.ontology.status === 'loading' ||
+    (keyOf(ctx) !== '' && cache.key === keyOf(ctx) && !cache.views && !cache.failed));
+
 // Reads the views again (after a change, or when stale) and says so: the bar and the menu redraw.
 export async function loadViews(ctx: Pick<Context, 'api' | 'ontology'>, force = false): Promise<void> {
   const key = keyOf(ctx);
@@ -104,7 +110,7 @@ function viewsMenu(ctx: Context, o: BarOptions): string {
             .join('')}</ul>`
         : `<p class="small soft">${esc(t('filterBar.none'))}</p>`;
   return `<details class="menu-wrap views-menu" data-views-menu>
-      <summary class="btn sm">${icon('bookmark', { size: 14 })}<span>${esc(now ? now.name : t('filterBar.savedViews'))}</span></summary>
+      <summary class="btn sm"${now ? ` data-tooltip="${esc(now.name)}"` : ''}>${icon('bookmark', { size: 14 })}<span>${esc(now ? now.name : t('filterBar.savedViews'))}</span></summary>
       <div class="menu-panel views-panel">${list}
         ${button(t('filterBar.saveThis'), { size: 'sm', variant: 'primary', icon: 'plus', attrs: { 'data-view-save': true } })}
       </div>
@@ -135,7 +141,6 @@ function barInner(ctx: Context, o: BarOptions): string {
     }
     ${set.length ? button(t('filterBar.clearAll'), { size: 'sm', variant: 'ghost', attrs: { 'data-filter-clear': true } }) : ''}
     <span class="small soft filter-count" aria-live="polite" data-filter-count>${esc(o.count())}</span>
-    <span class="grow"></span>
     ${ctx.api ? viewsMenu(ctx, o) : ''}`;
 }
 

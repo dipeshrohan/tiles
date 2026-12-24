@@ -1,7 +1,7 @@
 // The menu (U3.06, js/lib/nav.ts): what each person chose, and the menu it draws.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { cleanPrefs, DEFAULT_PREFS, navHtml, toggleFold, togglePin, visited } from '../js/lib/nav.ts';
+import { cleanPrefs, DEFAULT_PREFS, navHtml, recentShown, toggleFold, togglePin, visited } from '../js/lib/nav.ts';
 
 const PAGES = ['home', 'warnings', 'signals', 'explorer', 'settings'];
 const groups = [
@@ -98,4 +98,28 @@ test('without the API, the pages that need it are marked: a plug, said in words 
   assert.match(rail, /data-tooltip="Signals: needs the Tiles API"/);
   // With the API, nothing is marked.
   assert.doesNotMatch(navHtml({ groups: marked, active: 'home', prefs: DEFAULT_PREFS, badges: {} }), /nav-hint/);
+});
+
+test('rows on their way keep their places, as many as there were, saying nothing (#647)', () => {
+  const draw = (more) => navHtml({ groups, active: 'signals', prefs: DEFAULT_PREFS, badges: {}, ...more });
+  const places = (html) => html.match(/class="loading-shapes" aria-hidden="true"/g)?.length ?? 0;
+  const html = draw({ waiting: { pinned: 1, views: 3, recent: 2 } });
+  assert.equal(places(html), 6);
+  for (const id of ['pinned', 'views', 'recent']) assert.match(html, new RegExp(`data-key="nav-section-${id}"`));
+  assert.doesNotMatch(html, /data-nav-view|data-key="nav-(pinned|recent)-/); // no page or view named
+  // Arrived: their places are taken, and none is left over. None there before: nothing is drawn.
+  const arrived = draw({
+    waiting: { views: 3 },
+    views: [{ id: 'v1', name: 'Line 2', href: '#/signals', page: 'signals' }],
+  });
+  assert.equal(places(arrived), 0);
+  assert.match(arrived, /Line 2/);
+  assert.doesNotMatch(draw({ waiting: { views: 0 } }), /loading-shapes|nav-section-views/);
+  assert.doesNotMatch(draw({}), /loading-shapes/);
+});
+
+test('the recent pages listed: not the page shown, the one it belongs to, nor a pinned one', () => {
+  const prefs = { pinned: ['explorer'], recent: ['signals', 'explorer', 'settings', 'warnings'] };
+  assert.deepEqual(recentShown(prefs, 'signals'), ['settings', 'warnings']);
+  assert.deepEqual(recentShown(prefs, 'styleguide', 'settings'), ['signals', 'warnings']);
 });

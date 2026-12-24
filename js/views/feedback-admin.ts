@@ -44,7 +44,7 @@ export async function bindFeedback(root: HTMLElement, ctx: Context): Promise<voi
     try {
       lists.set(box, await api.feedback.list(site.id));
     } catch {
-      if (box.isConnected) box.innerHTML = loadFailed(t('feedbackAdmin.name'));
+      if (box.isConnected) box.innerHTML = loadFailed(t('feedbackAdmin.name'), 3, true);
       return;
     }
     if (box.isConnected) draw();

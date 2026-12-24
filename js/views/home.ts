@@ -11,6 +11,7 @@ import {
   errorState,
   field,
   knownAt,
+  couldNotLoad,
   loadFailed,
   pageHead,
   select,
@@ -269,7 +270,7 @@ function cardHtml(ctx: Context, id: CardId, at: number, count: number, editing: 
   const failed = def.needs.map((n) => slot(ctx, n)).filter((s) => s.failed);
   const made = cardBody(ctx, id, now);
   let body: string;
-  if (failed.length && made === null) body = loadFailed(def.title, 3);
+  if (failed.length && made === null) body = loadFailed(def.title, 3, def.one);
   else if (made === null)
     // As many rows as a card shows (U2.04): a full card arrives without moving the row below it.
     body = skeleton.list(MAX_ROWS, t('home.loadingCard', { card: id }));
@@ -283,7 +284,7 @@ function cardHtml(ctx: Context, id: CardId, at: number, count: number, editing: 
       typeof made === 'string'
         ? `${made}<p class="small soft row gap-2 wrap">${esc(t('ui.asOf', { at, offline }))} ${button(t('ui.tryAgain'), { size: 'sm', attrs: { 'data-reconnect': true } })}</p>`
         : errorState({
-            title: t('ui.couldNotBeLoaded', { what: def.title }),
+            title: couldNotLoad(def.title, def.one),
             body: t('home.lastKnown', { at, said: made.said, offline }),
             retry: 'reconnect',
             compact: true,

@@ -351,7 +351,7 @@ const FAILURES = {
 };
 // A tab on a plant with no warnings; `api.fail` answers the requests whose address matches `api.only`.
 async function quietPlant(t, options = {}) {
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const page = await browser.newPage({ reducedMotion: 'reduce', locale: options.locale ?? 'en-GB' });
   t.after(() => page.close());
   if (options.clock) await page.clock.install();
   const api = { fail: null, only: /./ };
@@ -433,6 +433,62 @@ test('Home, left and returned to while the API fails, says what each card last k
     await page.waitForSelector('#view [data-card="untaken"] .empty-title:text-is("Every open warning has someone")');
     await page.close();
   }
+});
+
+// Each card's title in German, by whether it names one thing: "konnte" or "konnten".
+const EIN = { shift: 'Diese Schicht', freshness: 'Datenaktualität', quality: 'Datenqualität' };
+const MEHRERE = {
+  'my-warnings': 'Meine offenen Warnungen',
+  untaken: 'Warnungen, die niemand übernommen hat',
+  'machines-out': 'Maschinen außerhalb des Bereichs',
+  reviews: 'Prüfungen für mich',
+  insights: 'Neueste Erkenntnisse',
+  agents: 'Edge-Agents',
+};
+
+test('a card of Home that could not be loaded says so of one thing or of several, in German (#645)', async (t) => {
+  const { page, api, go } = await quietPlant(t, { route: 'glossary', locale: 'de-DE' });
+  const cards = [...Object.keys(EIN), ...Object.keys(MEHRERE)];
+  await page.route(`${apiUrl}/**/me/home`, (r) => r.fulfill({ json: { cards } }));
+  // No review waits, so that every card has nothing to list, and says so once that is out of date.
+  let fail = true;
+  await page.route(/\/(reviews|menu-counts)\b/, (r) =>
+    fail || r.request().url().includes('/menu-counts') ? FAILURES[500](r) : r.fulfill({ json: [] }),
+  );
+  await page.waitForLoadState('networkidle');
+  const said = async (when, bodies) => {
+    for (const [verb, titles, body] of [
+      ['konnte', EIN, bodies[0]],
+      ['konnten', MEHRERE, bodies[1]],
+    ])
+      for (const [id, title] of Object.entries(titles)) {
+        const card = page.locator(`#view [data-card="${id}"]`);
+        const heading = card.locator('.empty-title');
+        await card.locator('[data-reconnect]').waitFor({ timeout: 5000 });
+        assert.equal(await heading.innerText(), `${title} ${verb} nicht geladen werden`, when);
+        assert.match(await card.innerText(), body, `${id}, ${when}`);
+      }
+  };
+  api.fail = FAILURES[500];
+  await go('#/');
+  await said('never read', [/Die Tiles API hat die Daten nicht gesendet/, /Die Tiles API hat sie nicht gesendet/]);
+  // Read, then gone: what was last known.
+  api.fail = null;
+  fail = false;
+  await go('#/glossary');
+  await go('#/');
+  await page.waitForFunction(
+    (n) =>
+      document.querySelectorAll('#view [data-card] .empty-title').length === n &&
+      !document.querySelector('#view [data-reconnect]'),
+    cards.length,
+  );
+  await page.waitForLoadState('networkidle');
+  api.fail = FAILURES[500];
+  fail = true;
+  await go('#/glossary');
+  await go('#/');
+  await said('read before', [/Stand \d\d:\d\d: /, /Stand \d\d:\d\d: /]);
 });
 
 test('Home keeps the warnings it showed when a refresh fails, marked as of then (#587)', async (t) => {

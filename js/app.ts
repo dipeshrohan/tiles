@@ -30,6 +30,7 @@ import {
   SignInError,
   clearSession,
   signOut,
+  returningTo,
   takeSignOutReturn,
 } from './lib/oidc.ts';
 import {
@@ -61,7 +62,9 @@ import {
   toggleFold,
   togglePin,
   visited,
+  recentShown,
   type NavBadge,
+  type NavDraw,
   type NavGroup,
   type NavPrefs,
 } from './lib/nav.ts';
@@ -119,9 +122,9 @@ import { createToaster } from './lib/toaster.ts';
 import { installTooltips } from './lib/tooltip.ts';
 import { installCharts } from './lib/charts.ts';
 import { installPrint } from './lib/print.ts';
-import { forgetViews, openView, viewsFor } from './lib/filter-bar.ts';
-import { menuViews, viewHref } from './lib/saved-views.ts';
 import { forgetSample, sampleContext, sampled } from './lib/sample.ts';
+import { forgetViews, openView, viewsFor, viewsWaiting } from './lib/filter-bar.ts';
+import { MAX_VIEWS, menuViews, viewHref } from './lib/saved-views.ts';
 import { INBOX_POLL_MS, announcement, arrivals, bellCount, bellLabel, inboxHtml } from './lib/inbox.ts';
 import { installPalette, PALETTE_ITEMS, type PaletteItem } from './lib/palette.ts';
 import { installShortcuts, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
@@ -150,10 +153,13 @@ import { chooseFormat, setTimeZone } from './lib/format.ts';
 import {
   LANGUAGES,
   browserLanguage,
+  askedLanguage,
   chosenLanguage,
+  forgetAsked,
   forgetLanguage,
   keepLanguage,
   keptLanguage,
+  PSEUDO,
   useLanguage,
 } from './lib/language.ts';
 import { cleanPreferences, samePreferences, toApi, type Preferences } from './lib/preferences.ts';
@@ -628,6 +634,7 @@ const authCtx: AuthContext = {
       const gone = clearSession(); // false: the browser won't delete the tokens (#644)
       saysSignedOut = !gone;
       if (!url) {
+        takeSignOutReturn(); // the page wasn't left: no address to come back to (#647)
         if (gone) toast(t('app.signedOut'));
         await refreshAuth();
         void connectOntology();
@@ -711,6 +718,7 @@ const ctx: Context = {
     navPrefs = DEFAULT_PREFS;
     borrowed = false;
     waitingVisits = [];
+    viewsKept = ''; // kept again (#647)
     forgetTables();
     if (kept) {
       applyPreferences(kept, null); // written here again: the theme, rows, numbers, clock and motion
@@ -735,7 +743,10 @@ const ctx: Context = {
   },
   preferences: {
     get current() {
-      return currentPreferences();
+      return shownPreferences();
+    },
+    get visitLanguage() {
+      return visitLanguage();
     },
     get kept() {
       return api && ctx.ontology.site ? 'account' : 'browser';
@@ -894,16 +905,44 @@ function badges(): Record<string, NavBadge> {
   return out;
 }
 
+// How many saved views the menu listed last time, per person and site (#647), and under the site this
+// browser asks for (none: the first), all that is known before the site has loaded.
+const viewsKey = (site: string): string =>
+  `nav-views:${navOwner() ?? load<string | null>(lastOwner(), null) ?? ''}|${site}`; // i18n-ok
+let viewsKept = '';
+function keepViews(count: number): void {
+  const site = ctx.ontology.site?.id ?? '';
+  if (viewsKept === `${viewsKey(site)}|${count}`) return;
+  viewsKept = `${viewsKey(site)}|${count}`;
+  for (const id of new Set([site, dataSource.siteId ?? ''])) save(viewsKey(id), count);
+}
+// Rows of the menu on their way, as many as there were: the pages under them stay where they are.
+function navWaiting(active: View): NavDraw['waiting'] {
+  if (!viewsWaiting(ctx)) return undefined;
+  const n = Number(load<unknown>(viewsKey(ctx.ontology.site?.id ?? dataSource.siteId ?? ''), 0));
+  const views = n > 0 ? Math.min(Math.floor(n), MAX_VIEWS) : 0;
+  if (navFor) return { views }; // the person is known: their pages are listed
+  // Whoever used it here last (`prefs`): how many pages of theirs, never which.
+  // The pages opened meanwhile join their recent ones, as they will once the person is known.
+  const { pinned, recent } = waitingVisits.reduce(
+    visited,
+    cleanPrefs(load<unknown>(load(lastOwner(), ''), null), NAV_PAGES),
+  );
+  return { views, pinned: pinned.length, recent: recentShown({ pinned, recent }, active.id, active.under).length };
+}
+
 function renderNav(active: View): void {
   const p = prefs();
   document.body.classList.toggle('nav-rail', p.rail);
-  const views = menuViews(viewsFor(ctx) ?? []).map((v) => ({
+  const known = viewsFor(ctx);
+  const views = menuViews(known ?? []).map((v) => ({
     id: v.id,
     name: v.name,
     href: viewHref(v),
     shared: v.shared,
     mine: v.mine,
   }));
+  if (known) keepViews(views.length);
   const html = navHtml({
     groups: navGroups(),
     active: active.id,
@@ -911,6 +950,7 @@ function renderNav(active: View): void {
     prefs: p,
     badges: badges(),
     views,
+    waiting: navWaiting(active),
     local: !api,
   });
   // Drawn as before (most redraws of a page): nothing to patch (U3.07).
@@ -1213,12 +1253,19 @@ need(document, '#theme-menu').addEventListener('click', toggleTheme);
 const PREFS_KEY = 'preferences';
 const LANGUAGE_CODES = LANGUAGES.map((l) => l.code);
 const cleanPrefsOf = (v: unknown): Preferences => cleanPreferences(v, { languages: LANGUAGE_CODES, pages: NAV_PAGES });
-// As kept here: the theme on its own before U6.06; the language as language.ts keeps it (?lang= too).
+// As kept here: the theme on its own before U6.06; the language as language.ts keeps it.
 const keptPreferences = (): Preferences =>
   cleanPrefsOf({
     ...(load<Record<string, unknown> | null>(PREFS_KEY, null) ?? { theme: load<Theme | null>('theme', null) }),
     language: keptLanguage() ?? 'auto',
   });
+// The language the address asks for (?lang=), shown for the whole visit whatever is chosen here or in
+// the account, until one is chosen on the page. Without the API it is kept here as a choice (never
+// the pseudo-locale); with it, never: what is kept is the person's, and goes to their account (#647).
+// Back from the provider's sign-in or sign-out page, the address is the one left, put back shortly.
+const comingBack = canRedirect() ? returningTo(location.search) : null;
+let linkLanguage = askedLanguage(comingBack === null ? location.search : comingBack.split('#')[0]);
+if (!api && comingBack === null && linkLanguage && linkLanguage !== PSEUDO) keepLanguage(linkLanguage);
 let preferences: Preferences = keptPreferences();
 let siteZone: string | null = null;
 let sampleZone: string | null = null; // the sample plant's, while a page shows it (#654)
@@ -1228,6 +1275,13 @@ let edits = 0; // changes made here: a copy of the person's read before one is o
 function currentPreferences(): Preferences {
   return { ...preferences, shortcuts: shortcutsOn(), start: prefs().start ?? null };
 }
+// As the Preferences page shows them: in the language the page is in.
+function shownPreferences(): Preferences {
+  const now = currentPreferences();
+  return linkLanguage && linkLanguage !== PSEUDO ? { ...now, language: linkLanguage } : now;
+}
+// The language the address chose for this visit alone: another than the one kept.
+const visitLanguage = (): string | null => (linkLanguage === preferences.language ? null : linkLanguage);
 
 function applyZone(): void {
   setTimeZone(preferences.timeZone === 'site' ? (sampleZone ?? siteZone) : null);
@@ -1259,7 +1313,9 @@ function applyPreferences(next: Preferences, before: Preferences | null): void {
     delete rest.start;
     setPrefs(next.start ? { ...rest, start: next.start } : rest);
   }
-  if (before.language !== next.language) switchLanguage(next.language, before.language);
+  if (before.language === next.language) return;
+  if (linkLanguage) keepChoice(next.language);
+  else switchLanguage(next.language, before.language);
 }
 applyPreferences(preferences, null);
 
@@ -1268,10 +1324,18 @@ applyPreferences(preferences, null);
 function setPreferences(patch: Partial<Preferences>): void {
   const before = currentPreferences();
   const next = cleanPrefsOf({ ...before, ...patch });
-  if (samePreferences(before, next)) return;
+  const asked = patch.language === undefined ? null : linkLanguage;
+  if (samePreferences(before, next) && !asked) return;
   edits++;
   noteChanged();
+  if (asked) {
+    linkLanguage = null; // chosen here: that wins over the address's
+    forgetAsked();
+    takeSignOutReturn(); // nor put back by a sign-out that was given up
+  }
   applyPreferences(next, before);
+  // The account's own language, chosen again while the address's was shown.
+  if (asked && before.language === next.language) switchLanguage(next.language, before.language);
   render();
   keepPreferences();
 }
@@ -1361,6 +1425,8 @@ async function fetchPreferences(): Promise<void> {
   render();
 }
 
+const keepChoice = (choice: string): void => (choice === 'auto' ? forgetLanguage() : keepLanguage(choice));
+
 // Another language (or the browser's, 'auto'): loaded, then every word said again in it. One that
 // can't be loaded says so, and the one before stays chosen.
 function switchLanguage(choice: string, previous: string): void {
@@ -1368,8 +1434,7 @@ function switchLanguage(choice: string, previous: string): void {
   void useLanguage(code).then((now) => {
     if (now === null) return; // another was chosen since
     if (now === code) {
-      if (choice === 'auto') forgetLanguage();
-      else keepLanguage(code);
+      keepChoice(choice);
     } else {
       // Not loaded: the one before stays chosen (as kept here still), and with the person.
       toast(t('app.languageFailed'), { type: 'error' });
@@ -2320,7 +2385,7 @@ function start(): void {
 }
 // In the language chosen (U6.03): another than English first loads its messages, then draws; the
 // page is drawn whatever happens on the way.
-const language = chosenLanguage();
+const language = chosenLanguage(linkLanguage);
 if (language === 'en') start();
 else
   void useLanguage(language)

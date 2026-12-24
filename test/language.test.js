@@ -3,8 +3,9 @@ import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  askedLanguage,
   chosenLanguage,
-  forgetLanguage,
+  keepLanguage,
   LANGUAGES,
   PSEUDO,
   pseudo,
@@ -20,12 +21,12 @@ afterEach(async () => {
 });
 
 test('?lang= wins, then the one kept, then the browser’s, then English', () => {
-  assert.equal(chosenLanguage('?lang=de', ['en-GB']), 'de');
-  assert.equal(chosenLanguage('', ['fr-FR']), 'de'); // the one kept
-  forgetLanguage();
-  assert.equal(chosenLanguage('?lang=xx', ['fr-FR', 'de-AT']), 'de'); // unknown asked; German from the browser
-  assert.equal(chosenLanguage('', ['fr-FR']), 'en');
-  assert.equal(chosenLanguage(`?lang=${PSEUDO}`, []), PSEUDO);
+  assert.equal(chosenLanguage(askedLanguage('?lang=de'), ['en-GB']), 'de');
+  assert.equal(askedLanguage('?lang=xx'), null);
+  assert.equal(askedLanguage(''), null);
+  assert.equal(chosenLanguage(null, ['fr-FR', 'de-AT']), 'de'); // German from the browser
+  assert.equal(chosenLanguage(null, ['fr-FR']), 'en');
+  assert.equal(chosenLanguage(askedLanguage(`?lang=${PSEUDO}`), []), PSEUDO);
   assert.deepEqual(
     LANGUAGES.map((l) => l.code),
     ['en', 'de'],
@@ -87,7 +88,7 @@ test('the latest choice wins: a slow catalogue arriving after another choice cha
   }
 });
 
-test('the pseudo-locale is for one visit, written as English (en-GB), padded by what is seen', async () => {
+test('a language asked for changes nothing kept; the pseudo-locale is written as English (en-GB), padded by what is seen', async () => {
   const kept = new Map();
   const hadWindow = 'window' in globalThis;
   globalThis.window ??= globalThis;
@@ -98,10 +99,14 @@ test('the pseudo-locale is for one visit, written as English (en-GB), padded by 
   };
   try {
     const { load } = await import('../js/lib/store.ts');
-    chosenLanguage('?lang=de', []);
-    assert.equal(chosenLanguage(`?lang=${PSEUDO}`, []), PSEUDO);
+    // The app keeps ?lang= itself, and only without the API (#647).
+    assert.equal(chosenLanguage('de', []), 'de');
+    assert.equal(load('language', null), null);
+    keepLanguage('de');
+    assert.equal(chosenLanguage(PSEUDO, []), PSEUDO);
+    assert.equal(chosenLanguage('en', []), 'en');
     assert.equal(load('language', null), 'de'); // kept as it was
-    assert.equal(chosenLanguage('', []), 'de');
+    assert.equal(chosenLanguage(null, []), 'de');
   } finally {
     delete globalThis.localStorage;
     if (!hadWindow) delete globalThis.window;

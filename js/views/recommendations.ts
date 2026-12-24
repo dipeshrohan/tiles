@@ -355,7 +355,7 @@ export function recsCard(ctx: Context, asset: string, signals: SignalInfo[]): st
     limits === null
       ? skeleton.text()
       : limits === 'failed'
-        ? loadFailed(t('plant.recs.limitsTitle', { count: 0 }), 3)
+        ? loadFailed(t('plant.recs.limitsName'), 3)
         : `${canEdit(ctx) ? recommendForm(model, limits, signals) : ''}${limitsSection(ctx, model, limits)}`;
   return card(`${head}${list}<div class="mt-3">${pick}</div>${rest}`, { attrs });
 }

@@ -1,6 +1,6 @@
 // The language Tiles is shown in (U6.03): English, German, and a pseudo-locale for testing layouts.
-// Chosen with ?lang=<code> (kept), in Your preferences (U6.06), or by the browser's languages;
-// English otherwise.
+// Chosen with ?lang=<code> (for every visit whose address has it; kept without the API), in Your
+// preferences (U6.06), or by the browser's languages; English otherwise.
 // A language's messages are a classic script, js/messages-<code>.js (scripts/messages.js), added to
 // the page when it is chosen, so they work from file:// and stay out of the bundle. The
 // pseudo-locale is made here from English: accented and 40% longer, in brackets, so text that was
@@ -20,19 +20,51 @@ const KEY = 'language';
 const known = (code: string | null | undefined): code is string =>
   Boolean(code) && (code === PSEUDO || LANGUAGES.some((l) => l.code === code));
 
-// ?lang= (and kept for next time), the one chosen before, else the browser's first we have.
+// The language the address asks for (?lang=), if Tiles has it.
+export function askedLanguage(search: string = typeof location === 'undefined' ? '' : location.search): string | null {
+  const asked = new URLSearchParams(search).get('lang');
+  return known(asked) ? asked : null;
+}
+
+// The one asked for, the one chosen before, else the browser's first we have.
 export function chosenLanguage(
-  search: string = typeof location === 'undefined' ? '' : location.search,
+  asked: string | null = null,
   browser: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages,
 ): string {
-  const asked = new URLSearchParams(search).get('lang');
-  if (known(asked)) {
-    if (asked !== PSEUDO) save(KEY, asked); // the pseudo-locale is for this visit only, never kept
-    return asked;
-  }
+  if (asked) return asked;
   const kept = load<string | null>(KEY, null);
   if (known(kept)) return kept;
   return browserLanguage(browser);
+}
+
+// Takes `lang` out of the address; true when it was there.
+function withoutAsked(): boolean {
+  const url = new URL(location.href);
+  if (!url.searchParams.has('lang')) return false;
+  url.searchParams.delete('lang');
+  try {
+    history.replaceState(history.state, '', url);
+  } catch {
+    // a browser that refuses keeps the address it had
+  }
+  return true;
+}
+
+// Another language was chosen on the page: `lang` leaves the address, so a reload doesn't ask for it
+// again, and leaves this visit's earlier entries as Back returns to them. A browser may tell of no
+// hash change between two addresses whose query differs too: the page is told, so it is drawn.
+export function forgetAsked(): void {
+  withoutAsked();
+  window.addEventListener('popstate', () => {
+    if (!withoutAsked()) return;
+    let told = false;
+    const note = (): void => void (told = true);
+    window.addEventListener('hashchange', note, { once: true });
+    setTimeout(() => {
+      window.removeEventListener('hashchange', note);
+      if (!told) window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+  });
 }
 
 // The browser's first language Tiles has; English without one.

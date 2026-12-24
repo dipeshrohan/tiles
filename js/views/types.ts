@@ -74,6 +74,7 @@ export interface PreferencesContext {
   readonly current: Preferences;
   readonly kept: 'account' | 'browser'; // with the person (the Tiles API), or in this browser only
   readonly siteZone: string | null; // the site's clock, when there is a site
+  readonly visitLanguage: string | null; // the language this visit's address chose, when another is kept (#647)
   readonly pages: readonly { id: string; title: string }[]; // those it can open at
   set(patch: Partial<Preferences>): void;
 }
