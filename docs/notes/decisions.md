@@ -6,6 +6,13 @@ wrong entry the same day and say so.
 
 ## 2026-12-24
 
+- **#654: which made-up factory Tiles shows without a server** (some pages show a small old demo
+  plant, the empty ones will be filled from Aldermoor Castings). Chosen: _one factory everywhere_:
+  Aldermoor replaces the old demo page by page, both named until then (the lead's recommendation).
+  Turned down: keep both factories; make the old demo bigger.
+- **The next work, beside the 4 known bugs.** Chosen: _fill the empty pages_: every page shows a
+  sample factory without a server (#654; the lead's recommendation). Turned down for now: fix the
+  display faults (#653); redesign the main pages; nothing new yet.
 - **"Without screenshots no ui verification is complete that is the rule"** (the user's words), after
   the lead said fixes improved the UI while saved pictures of 12 and 24 December look nearly the same.
   Every change people can see is checked on before and after screenshots, by the child, the quality
