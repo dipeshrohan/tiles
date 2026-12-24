@@ -15,10 +15,8 @@ anything.
 | TILES · QA 2 | `session_01AqW5DHyiSKBqH5ZdqzMvjX` | as QA 1 | — | started 2026-12-21 |
 | TILES · QA 3 | `session_01AqW5DDaZJTzxV496vb4vvv` | as QA 1 | — | started 2026-12-21 |
 | TILES · QA 4 | `session_01AqW5DDywEZQMHmuYdo8Epv` | as QA 1 | — | started 2026-12-21 |
-| TILES · Ops 3 | `session_01AqW5DEYKszXJEAF9bnTpNa` | #628, #629 (#635) | `claude/*` | merging main; QA 1 checking |
 | TILES · UI 11 | `session_01AqW5DH6ZusRHfhfb4vMWQ6` | #605, #607, #618, #634, #637 (#633) | `claude/605-607-618-display` | the remembered size on Signals, then main, then QA 2 |
-| TILES · Fix 12 | `session_01AqW5DEtvdjbqBgksva611P` | #630 | `claude/630-page-file-cache` | started 2026-12-23 |
-| TILES · Ingest 4 | `session_01AqW5DEegP9Hqfi48y68aMF` | T13.06 (#479) | `claude/t1306-repair-history` | started 2026-12-23; design first |
+| TILES · Ingest 4 | `session_01AqW5DEegP9Hqfi48y68aMF` | T13.06 (#479) | `claude/t1306-repair-history` | built, its own page; testing, then a draft PR |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -147,8 +145,8 @@ Done since (2026-12-21 and 22): #596 (U1.06), #598 (T2.11), #600 (T1.18), #601 (
 the bugs found on the way: #619 (#617, #614, #606), #622 (#612, #610), #621 (#616, #615) and #624, which moves the style
 guide's content into a file of its own and frees 4.6 kB of the bundle. Their sessions are archived.
 Merged on 2026-12-22 and 23: #623 (#613), #631 (#626, #627, #620), #625 (#608), #599 (U6.05, #253 closed)
-and #636 (pypdf 7.2.0, CVE-2026-150312). In progress: #635 (#628, #629; Ops 3), then #633 (#605, #607, #618, #634,
-#637; UI 11), which merges main after it. #630 with Fix 12, T13.06 (#479) with Ingest 4. Codex has used up its review limit; the three-fold check goes
+and #636 (pypdf 7.2.0, CVE-2026-150312). Also merged: #635 (#628, #629), #639 (#630) and #641 (CI's browser tests as two jobs). In progress:
+#633 (#605, #607, #618, #634, #637; UI 11), then T13.06 (#479; Ingest 4). Not started: #640 (an old bundle kept by a cache). Codex has used up its review limit; the three-fold check goes
 on without it. More bundle room if it is needed: audit sentences 4.2 kB, the onboarding wizard 5.7, all of Settings
 13.2, message keys as short ids 7.7 (turned down).
 Still to do: tell the
@@ -250,6 +248,8 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 
 ## Lessons
 
+- 2026-12-23: the lead again asked in prose, after restarts had closed the question window several
+  times, against the lesson of 2026-11-18. A restart is never a reason: ask in the window again.
 - 2026-12-11: the user's instruction to create the partner as a child session was never written
   down, so ROADMAP-3 was put to them as if no partner existed. Record every instruction in
   decisions.md the same day, and search it before a question that depends on it.
