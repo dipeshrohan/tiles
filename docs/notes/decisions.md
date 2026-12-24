@@ -6,6 +6,13 @@ wrong entry the same day and say so.
 
 ## 2026-12-23
 
+- **"Ask questions the way your supposed to. I cannot repeat the same 1000 times. Read all the
+  rules"** (the user's words), after the lead put a question in a message because restarts kept
+  closing the question window. Every question goes through the question window, however often it is
+  cut off.
+- **Where people read past repair jobs** (T13.06, #479). Chosen: _its own page_, "Maintenance
+  history", with search and filters over the plant and a link from each machine (the lead's
+  recommendation). Turned down: only on each machine's page; a tab on Work orders.
 - **The next work, with every known small bug being fixed.** Chosen: _repair history_ (T13.06, the CMMS
   work-order import, #479; the lead's recommendation). Turned down: more machine types (T13.05,
   Modbus); check the sensor data (T13.04); nothing new yet.

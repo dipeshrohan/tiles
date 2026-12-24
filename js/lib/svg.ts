@@ -144,6 +144,67 @@ function open(width: number, height: number, title: string, summary: string, cls
   return `<svg class="${cls}" viewBox="0 0 ${width} ${height}" style="max-width:${width * 1.5}px" role="img" aria-label="${esc(name)}"${read}>`;
 }
 
+// Row labels at their real width (#607): the space a chart keeps for them suits Inter, and a computer
+// without it draws them in a wider font. `room` is the space they need, at least what the chart
+// keeps; a label wider than `most` takes more lines, broken after a space or a mark such as "_", or
+// within a word that is itself too long. Outside a browser there is nothing to measure.
+export const LABEL_LINE = 14;
+export function rowLabels(
+  texts: readonly string[],
+  cls: 'label' | 'tick',
+  room: number,
+  most: number,
+): { room: number; lines: string[][] } {
+  // As SVG draws them, so that a place in the text is a place in what was measured.
+  const said = texts.map((s) => s.replace(/\s+/g, ' ').trim());
+  if (typeof document === 'undefined') return { room, lines: said.map((s) => [s]) };
+  const probe = document.createElement('div');
+  probe.innerHTML = `<svg class="chart">${said.map((s) => `<text class="${cls}">${esc(s)}</text>`).join('')}</svg>`;
+  document.body.append(probe);
+  const drawn = probe.querySelectorAll('text');
+  let widest = room;
+  const lines = said.map((s, k) => {
+    const wide = (from: number, to: number) => (to > from ? drawn[k]!.getSubStringLength(from, to - from) : 0);
+    const out: string[] = [];
+    let from = 0;
+    do {
+      let end = s.length;
+      if (wide(from, end) > most) {
+        let word = 0; // the last place to break that fits, and the last letter that does
+        let letter = from + 1;
+        for (let i = from + 1; i < s.length && wide(from, i) <= most; i++) {
+          if (/[\uD800-\uDBFF]/.test(s[i - 1]!)) continue; // half of a character
+          letter = i;
+          if (/[\s_.·/-]/.test(s[i - 1]!)) word = i;
+        }
+        end = word || letter;
+      }
+      widest = Math.max(widest, Math.ceil(wide(from, end)));
+      out.push(s.slice(from, end).trim());
+      from = end;
+    } while (from < s.length);
+    return out;
+  });
+  probe.remove();
+  return { room: widest, lines };
+}
+
+// A row's label, ending at `x`, its lines around `y`.
+export function rowLabel(lines: readonly string[], cls: 'label' | 'tick', x: number, y: number): string {
+  const text =
+    lines.length > 1
+      ? lines.map((s, i) => `<tspan x="${x}"${i ? ` dy="${LABEL_LINE}"` : ''}>${esc(s)}</tspan>`).join('')
+      : esc(lines[0]);
+  return `<text class="${cls}" x="${x}" y="${y - ((lines.length - 1) * LABEL_LINE) / 2}" text-anchor="end">${text}</text>`;
+}
+
+// Where each row starts, and after them where the last ends: a row grows by its label's extra lines.
+export function rowTops(lines: readonly (readonly string[])[], rowH: number): number[] {
+  const tops = [0];
+  for (const l of lines) tops.push(tops.at(-1)! + rowH + (l.length - 1) * LABEL_LINE);
+  return tops;
+}
+
 export interface LegendItem {
   part: string; // what it shows and hides: "line", "band", "levels", "spans", "s0"…
   label: string;
@@ -317,7 +378,25 @@ export function dumbbell({
   xLabel?: string;
   left?: number;
 }): string {
-  const height = rows.length * rowH + 44;
+  // Room for the longest label or the line under it (#607).
+  const names = rowLabels(
+    rows.map((r) => r.label),
+    'label',
+    left - 14,
+    width / 2,
+  );
+  const subs = rowLabels(
+    rows.map((r) => r.sub ?? ''),
+    'tick',
+    names.room,
+    width / 2,
+  );
+  left = subs.room + 14;
+  const tops = rowTops(
+    names.lines.map((l, i) => [...l, ...subs.lines[i]!.slice(1)]),
+    rowH,
+  );
+  const height = tops.at(-1)! + 44;
   const summary = listed(rows.map((r) => t('svg.against', { label: r.label, a: fmt(r.a), b: fmt(r.b) })));
   const x = scale(domain[0], domain[1], left, width - 20);
   const xt = ticks(domain[0], domain[1], 6);
@@ -325,9 +404,12 @@ export function dumbbell({
     ${xt.map((t) => `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="8" y2="${height - 30}"/><text class="tick" x="${x(t)}" y="${height - 16}" text-anchor="middle">${fmt(t)}</text>`).join('')}
     ${rows
       .map((r, i) => {
-        const cy = 30 + i * rowH;
-        return `<text class="label" x="${left - 14}" y="${cy + 4}" text-anchor="end">${esc(r.label)}</text>
-        <text class="tick" x="${left - 14}" y="${cy + 20}" text-anchor="end">${esc(r.sub ?? '')}</text>
+        const cy = 30 + tops[i]!;
+        // The label's lines, then the line under it, downwards from the row's.
+        const more = (names.lines[i]!.length - 1) * LABEL_LINE;
+        const under = cy + 20 + more + ((subs.lines[i]!.length - 1) * LABEL_LINE) / 2;
+        return `${rowLabel(names.lines[i]!, 'label', left - 14, cy + 4 + more / 2)}
+        ${rowLabel(subs.lines[i]!, 'tick', left - 14, under)}
         <line x1="${x(r.a)}" x2="${x(r.b)}" y1="${cy}" y2="${cy}" stroke="var(--line-strong)" stroke-width="5" stroke-linecap="round"/>
         <circle cx="${x(r.b)}" cy="${cy}" r="8" fill="var(--muted)"/>
         <circle cx="${x(r.a)}" cy="${cy}" r="8" fill="var(--bad)"/>
@@ -355,7 +437,16 @@ export function hbars({
   left?: number;
   title?: string;
 }): string {
-  const height = items.length * rowH + 10;
+  // Room for the longest label, at most half the chart; a longer one takes two lines (#607).
+  const names = rowLabels(
+    items.map((it) => it.label),
+    'label',
+    left - 10,
+    width / 2 - 10,
+  );
+  left = names.room + 10;
+  const tops = rowTops(names.lines, rowH);
+  const height = tops.at(-1)! + 10;
   const maxAbs = Math.max(...items.map((i) => Math.abs(i.value)), 1e-9);
   const hasNeg = items.some((i) => i.value < 0);
   const x = scale(hasNeg ? -maxAbs : 0, maxAbs, left, width - 60);
@@ -364,10 +455,10 @@ export function hbars({
     <line class="grid" x1="${zero}" x2="${zero}" y1="0" y2="${height}"/>
     ${items
       .map((it, i) => {
-        const cy = 6 + i * rowH;
+        const cy = 6 + (tops[i]! + tops[i + 1]! - rowH) / 2;
         const x1 = Math.min(zero, x(it.value));
         const w = Math.abs(x(it.value) - zero);
-        return `<text class="label" x="${left - 10}" y="${cy + 15}" text-anchor="end">${esc(it.label)}</text>
+        return `${rowLabel(names.lines[i]!, 'label', left - 10, cy + 15)}
         <rect x="${x1}" y="${cy + 3}" width="${Math.max(1, w)}" height="${rowH - 10}" rx="3" fill="${it.color ?? 'var(--accent)'}"/>
         <text class="tick" x="${Math.max(x(it.value), zero) + 6}" y="${cy + 15}">${esc(format(it.value))}</text>`;
       })
