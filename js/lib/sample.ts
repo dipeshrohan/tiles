@@ -118,6 +118,8 @@ export function sampleContext(ctx: Context, id: string): Context {
   return (its ??= Object.create(ctx, {
     api: { value: api },
     ontology: { value: ontology },
+    // Its pages' own state, so a filter set here never narrows a real site's list, nor the other way round.
+    ui: { value: <T extends object>(page: string, defaults: T): T => ctx.ui(`${URL}${page}`, defaults) },
     graph: { get: () => site?.graph ?? { nodes: {}, edges: {} } },
   }) as Context);
 }

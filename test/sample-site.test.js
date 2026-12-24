@@ -146,6 +146,7 @@ test('steps on warnings, the lists and the buckets are as the fixture the API is
   assert.deepEqual(now, JSON.parse(readFileSync(file, 'utf8')));
 });
 
+const GONE = 'gone'; // for a node's label: the signal names a node the ontology no longer has
 // A catalogue with one of each: [tag, description, source, its node's label, its badge], and what is asked of it.
 const SIGNALS = [
   ['dc01.oil_temp', 'Hydraulic oil', 'import:plant.csv', 'DC-01 oil temperature', 'good'],
@@ -153,6 +154,10 @@ const SIGNALS = [
   ['dc02.oil_temp', '', 'edge:line-2', null, 'warn'],
   ['mes.dc01.scrap', 'Scrap per shot', 'import:MES', null, 'unknown'],
   ['note', 'Entered by hand: Öl', 'manual', null, null],
+  // Only a pattern taken as one finds these: the underscore for any letter, the backslash dropped.
+  ['oilXtemp', 'Copied from C:\\temp', 'manual', null, null],
+  ['plunger.friction', 'What a model works out', 'model:plunger@1.0.0', null, 'good'],
+  ['press.force', 'Linked to a node that is gone', 'edge:line-2', GONE, 'good'],
 ];
 const SEARCHES = [
   ...[
@@ -166,6 +171,9 @@ const SEARCHES = [
     'q=100%20%25',
     'q=%C3%B6l',
     'q=nothing',
+    'q=%3A%5Ctemp',
+    'q=gone',
+    'q=press.force',
   ],
   ...['source=edge', 'source=import', 'source=manual', 'linked=yes', 'linked=no'],
   ...['good', 'warn', 'bad', 'unknown', 'unchecked'].map((q) => `quality=${q}`),
@@ -180,7 +188,8 @@ const SEARCHES = [
 
 test('the signals listed are as the fixture the API is held to', () => {
   const signals = SIGNALS.map(([tag, description, source, node_label, badge]) => ({
-    ...{ tag, description, source, node_label, node_id: node_label && `sig-${tag}`, quality: badge && { badge } },
+    ...{ tag, description, source, node_label: node_label === GONE ? null : node_label },
+    ...{ node_id: node_label && `sig-${tag}`, quality: badge && { badge } },
   }));
   const lists = SEARCHES.map((q) => {
     const { total, signals: found } = listSignals(signals, new URLSearchParams(q));
@@ -444,6 +453,7 @@ describe('the recorded plant', () => {
     for (const ask of [
       () => api.sites(),
       () => api.signals.suggestions(id),
+      () => api.signals.list(id, { sort: 'tag' }),
       () => api.signals.checkQuality(id, [parts.plant.signals[0].id]),
       () => api.signals.update(id, parts.plant.signals[0].id, { unit: 'bar' }),
       () => api.signals.series(id, parts.plant.signals[0].id, '2020-01-01T00:00:00Z', '2020-02-01T00:00:00Z', 100),

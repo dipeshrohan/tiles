@@ -74,6 +74,7 @@ test('the latest reading is written as the language writes numbers (#654)', () =
   try {
     setLocale('de');
     assert.match(latest(SIG), /^21,5 °C · /);
+    assert.match(latest(SIG, String), /^21\.50000001 °C · /); // the CSV's
     assert.equal(shownRate(0.003333), 'alle 5\u00a0min');
   } finally {
     setLocale('en');

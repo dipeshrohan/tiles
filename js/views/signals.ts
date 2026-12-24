@@ -87,10 +87,14 @@ export function sourceLabel(source: string): string {
   return source === 'manual' ? t('signals.source.manual') : source;
 }
 
-export function latest(s: Pick<SignalInfo, 'last_value' | 'last_at' | 'unit'>): string {
+// `write`: how its number is written; for the CSV, as a program reads it.
+export function latest(
+  s: Pick<SignalInfo, 'last_value' | 'last_at' | 'unit'>,
+  write = (n: number): string => significant(n, 6),
+): string {
   if (s.last_at === null || s.last_value === null) return '—';
   const v = s.last_value;
-  const value = typeof v === 'number' ? significant(v, 6) : String(v);
+  const value = typeof v === 'number' ? write(v) : String(v);
   const unit = typeof v === 'number' && s.unit ? ` ${s.unit}` : '';
   return `${value}${unit} · ${dateTime(s.last_at)}`;
 }
@@ -392,7 +396,13 @@ export function tableOptions(
       csv: (s) => s.node_label ?? s.node_id ?? '',
       cell: (s) => linkCell(ctx, s),
     },
-    { key: 'latest', label: t('signals.table.latest'), value: (s) => s.last_at, cell: (s) => esc(latest(s)) },
+    {
+      key: 'latest',
+      label: t('signals.table.latest'),
+      value: (s) => s.last_at,
+      csv: (s) => latest(s, (n) => String(+n.toPrecision(6))),
+      cell: (s) => esc(latest(s)),
+    },
     {
       key: 'quality',
       label: t('signals.table.quality'),

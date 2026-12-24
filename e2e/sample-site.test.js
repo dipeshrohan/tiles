@@ -209,6 +209,10 @@ for (const [from, base] of [
     // Its warnings aren't loaded for it.
     assert.equal(files.filter((f) => /page-sample-/.test(f)).length, 1);
 
+    // What models work out isn't imported.
+    await page.selectOption('#signal-search [name=source]', 'import');
+    await count(111);
+    await page.selectOption('#signal-search [name=source]', '');
     await page.fill('#signal-search [name=q]', 'ACCUMULATOR_pressure');
     await count(4);
     await page.selectOption('#signal-search [name=quality]', 'bad');
@@ -401,6 +405,41 @@ test('with the API, nothing of the sample is loaded or shown', async (t) => {
     files.filter((f) => /page-sample/.test(f)),
     [],
   );
+  assert.deepEqual(errors, []);
+});
+
+test('what was filtered on the sample stays there when a server is connected in the same tab, and comes back with it', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.addSignal('press1.temperature', { unit: '°C' });
+  const { page, errors } = await open(t, `${httpBase}#/signals`);
+  const go = (to) => page.evaluate((hash) => (location.hash = hash), to);
+  const use = async (mode) => {
+    await go('#/settings');
+    await page.check(`#datasource [name=mode][value=${mode}]`);
+    if (mode === 'api') await page.fill('#datasource [name=apiUrl]', apiUrl);
+    await page.click('#datasource button[type=submit]');
+  };
+  await page.waitForSelector('[data-signal-count]:has-text("171 signals")');
+  await page.fill('#signal-search [name=q]', 'dc01');
+  await page.waitForSelector('[data-signal-results]:not(:has-text("cp01.header_pressure"))');
+  await go('#/warnings');
+  await page.click('[data-show="resolved"]');
+  await page.waitForFunction(() => location.hash.includes('show=resolved'));
+
+  await use('api');
+  await go('#/signals');
+  await page.waitForSelector('[data-signal-count]:has-text("1 signal.")');
+  assert.equal(await page.inputValue('#signal-search [name=q]'), '');
+  await go('#/warnings');
+  await page.waitForSelector('[data-show]');
+  assert.equal(await page.getAttribute('[data-show="resolved"]', 'aria-pressed'), 'false');
+
+  await use('local');
+  await go('#/signals');
+  await page.waitForSelector('[data-sample]');
+  assert.equal(await page.inputValue('#signal-search [name=q]'), 'dc01');
   assert.deepEqual(errors, []);
 });
 

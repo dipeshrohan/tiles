@@ -88,7 +88,7 @@ def test_the_sample_sites_signals_are_listed_as_here(api: TestClient, site: str,
         *[
             {"id": s["node_id"], "type": "Signal", "label": s["node_label"], "props": {}}
             for s in fixture["signals"]
-            if s["node_id"]
+            if s["node_label"]  # one without names a node that is gone
         ],
     )
     # Written as the API keeps them: agents and models of its own would be needed for these sources and badges.
