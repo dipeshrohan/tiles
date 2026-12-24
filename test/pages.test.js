@@ -3,7 +3,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { freshBuild } from '../scripts/check-bundle.js';
-import { fileOf, kit, PAGES, usedBy } from '../scripts/pages.js';
+import { fileOf, kit, mixedUp, PAGES, usedBy } from '../scripts/pages.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const files = Object.keys(PAGES).map(fileOf);
@@ -20,6 +20,11 @@ test("each page's file is what a fresh build makes, and is of the committed bund
 test("the kit has what the pages' files use, and nothing else", () => {
   const used = new Set(Object.values(PAGES).flatMap(usedBy));
   assert.deepEqual([...used].sort(), [...kit()].sort());
+});
+
+test('a name of another module than the kit has it from is refused', () => {
+  for (const own of Object.values(PAGES)) assert.deepEqual(mixedUp(own), []);
+  assert.deepEqual(mixedUp([], ["import { esc, field } from './dom.ts';"]), ["field of dom.ts (the KIT's is ui.ts's)"]);
 });
 
 test('a page file runs nothing of its page until it is asked for', () => {

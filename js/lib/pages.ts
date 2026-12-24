@@ -3,16 +3,31 @@
 // scripts/pages.js makes the file from js/lib/<id>-page.ts: a classic script, so it works from
 // file:// as help does (js/lib/help.ts). It uses the bundle's own functions (KIT), never copies of
 // them: one language, one set of listeners.
-import { esc, escTag, fmt, onAll, onNavigate, onRetry, onSubmit, routeOf, scrollBehavior } from './dom.ts';
+import {
+  bound,
+  esc,
+  escTag,
+  fmt,
+  formValue,
+  onAction,
+  onAll,
+  onNavigate,
+  onRetry,
+  onSubmit,
+  routeOf,
+  scrollBehavior,
+} from './dom.ts';
 import { addScript } from './help.ts';
 import { bindTable, dataTable } from './data-table.ts';
 import { dateTime, upTo, zonedTime } from './format.ts';
 import { guessTimeFormat, isTimeZone, isoTime, parseNumber, parseTime } from './importer.ts';
 import { placeLink } from './plant.ts';
+import { machineOf } from './shopfloor.ts';
 import { setFieldError } from './forms.ts';
 import { load, save } from './store.ts';
 import { t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
+import { outgoing, signalByTag } from './graph-index.ts';
 import { icon } from './icons.ts';
 import { ILLUSTRATIONS, illustration } from './illustrations.ts';
 import { confirmDialog } from './overlay.ts';
@@ -46,6 +61,7 @@ const KIT = {
   apiUnreachable,
   badge,
   bindTable,
+  bound,
   button,
   card,
   chip,
@@ -59,6 +75,7 @@ const KIT = {
   field,
   fileTable,
   fmt,
+  formValue,
   guessTimeFormat,
   icon,
   iconButton,
@@ -72,11 +89,14 @@ const KIT = {
   linkButton,
   load,
   loadFailed,
+  machineOf,
   needsApi,
+  onAction,
   onAll,
   onNavigate,
   onRetry,
   onSubmit,
+  outgoing,
   pageHead,
   parseNumber,
   parseTime,
@@ -86,6 +106,7 @@ const KIT = {
   scrollBehavior,
   select,
   setFieldError,
+  signalByTag,
   skeleton,
   t,
   table,

@@ -45,6 +45,7 @@ export function need<E extends Element = HTMLElement>(root: ParentNode, sel: str
 }
 
 // Value of a named control in a form (input, select or textarea).
+export { field as formValue }; // its name in the pages' files, whose "field" is ui.ts's
 export function field(form: HTMLFormElement, name: string): string {
   const el = form.elements.namedItem(name);
   if (isField(el)) {
