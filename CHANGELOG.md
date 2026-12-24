@@ -30,6 +30,9 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **Warning performance no longer jumps when its report can't be loaded** (#645).
+- **The menu and the filter bar keep still as they fill** (#647): the menu keeps places for your pins, saved views and recent pages, as many as last time in this browser, so the pages under them don't move down; on a small phone in German, **Warnings** no longer moves when a saved view matches.
+- **A link with `?lang=de` is in German on every visit** (#647): with the Tiles API, every other visit went back to your account's language just after loading, and the link's language could be saved to your account. Now it does neither; choosing a language in **Your preferences** takes it out of the address.
 - **A machine's page fits a phone** (#605): on **Plant**, a machine's page scrolled sideways on a phone when its setpoint limits were shown. No table with a header for screen readers only widens its page any more.
 - **Chart labels stay in their charts** (#607): on **Process & quality**, **Design studio** and the **Correlation finder**, a long label ran out of its chart, over the card or the menu beside it, in German and on computers without the Inter font. The chart now makes room for its labels, and a very long one takes more lines.
 - **Signals no longer jumps when few signals arrive** (#618): this browser remembers how long each site's list was, and keeps that much room while it loads. The list takes no more room than its rows. A first visit to a site may still move once.

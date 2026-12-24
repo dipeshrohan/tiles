@@ -181,7 +181,8 @@ export const viewTable = (prefs: TablePrefs): SavedViewTable => ({
 });
 
 // The menu's saved views (U5.06): yours, then those shared with you, by page; at most `max`.
-export function menuViews(views: readonly SavedView[], max = 8): SavedView[] {
+export const MAX_VIEWS = 8;
+export function menuViews(views: readonly SavedView[], max = MAX_VIEWS): SavedView[] {
   const order = (v: SavedView) => VIEW_PAGES.indexOf(v.page);
   return [...views]
     .sort((a, b) => Number(b.mine) - Number(a.mine) || order(a) - order(b) || a.name.localeCompare(b.name))

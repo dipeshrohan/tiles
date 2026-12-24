@@ -42,6 +42,12 @@ export function viewsFor(ctx: Pick<Context, 'api' | 'ontology'>): SavedView[] | 
   return cache.key === key && cache.views ? cache.views.filter((v) => !removing(ctx, v)) : null;
 }
 
+// Whether they are on their way for the first time: not read yet, nor refused.
+export const viewsWaiting = (ctx: Pick<Context, 'api' | 'ontology'>): boolean =>
+  Boolean(ctx.api) &&
+  (ctx.ontology.status === 'loading' ||
+    (keyOf(ctx) !== '' && cache.key === keyOf(ctx) && !cache.views && !cache.failed));
+
 // Reads the views again (after a change, or when stale) and says so: the bar and the menu redraw.
 export async function loadViews(ctx: Pick<Context, 'api' | 'ontology'>, force = false): Promise<void> {
   const key = keyOf(ctx);
