@@ -21,6 +21,7 @@ const API = process.env.TILES_API ?? 'http://localhost:8000';
 const SITE = 'aldermoor-kesselbach';
 const HOUR = 3_600_000;
 const WEEK = 7 * 24 * HOUR;
+export const START = '2026-03'; // the demo's first month
 export const END = Date.parse('2026-06-01T00:00:00+02:00'); // the demo's three months, in the plant's time
 export const PARTS = ['plant', 'warnings'];
 
@@ -65,13 +66,14 @@ async function raw(site, signal, from, to) {
 }
 
 // The stretches of time to record around warnings: at least what the page's chart shows of each
-// (chartRange in js/lib/warnings.ts; test/sample-site.test.js checks), joined where they overlap.
+// (chartRange in js/lib/warnings.ts; test/sample-site.test.js checks), joined where they overlap. With some
+// hours more: moved on across a clock change, a warning can be an hour longer or shorter.
 function stretches(warnings) {
   const out = [];
   const around = warnings.map((w) => {
     const [start, end] = [Date.parse(w.started_at), Date.parse(w.ended_at ?? w.last_at)];
     const pad = Math.max(2 * (end - start), HOUR);
-    return { from: start - pad, to: end + pad / 2 };
+    return { from: start - pad - 4 * HOUR, to: end + pad / 2 + 4 * HOUR };
   });
   for (const s of around.sort((a, b) => a.from - b.from)) {
     const last = out.at(-1);
@@ -149,6 +151,7 @@ export async function record() {
   const alike = new Map(warnings.map((w, i) => [names.get(w.id), plain(similar[i])]));
   return {
     plant: {
+      start: START,
       end: new Date(END).toISOString(),
       site: plain(site),
       me: plain(me),

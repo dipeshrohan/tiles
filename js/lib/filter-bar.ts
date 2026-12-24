@@ -17,12 +17,16 @@ import { chips, currentView, filtersOf, unset, viewHref, viewQuery, viewTable, t
 import type { SavedView, ViewPage } from './api.ts';
 import type { Context } from '../views/types.ts';
 import { t } from './i18n.ts';
+import { isSample } from './sample.ts';
 
 // ---- the views, shared by the bar and the menu ----------------------------------------------
 
 let cache: { key: string; views: SavedView[] | null; at: number; failed?: boolean } = { key: '', views: null, at: 0 };
 let loading = '';
 const REFRESH_MS = 60_000;
+
+// Read again the next time they are asked for (the workspace was reset).
+export const forgetViews = (): void => void (cache = { key: '', views: null, at: 0 });
 
 // Whose views on which site of which API: another person signed in reads theirs.
 const keyOf = (ctx: Pick<Context, 'api' | 'ontology'>): string =>
@@ -70,7 +74,9 @@ export interface BarOptions {
   apply(filters: Filters): void; // set the page's filters (and draw it again)
 }
 
-const canShare = (ctx: Context): boolean => ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
+// The sample site (#654) has nobody to share with.
+const canShare = (ctx: Context): boolean =>
+  !isSample(ctx) && (ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin');
 
 function viewsMenu(ctx: Context, o: BarOptions): string {
   const all = viewsFor(ctx);
@@ -265,7 +271,7 @@ async function saveView(ctx: Context, o: BarOptions): Promise<void> {
         ${
           share
             ? `<label class="row gap-2 small"><input type="checkbox" name="shared" /> ${esc(t('filterBar.shareWith', { site: site.name }))}</label>`
-            : `<p class="small soft">${esc(t('filterBar.onlyEngineers'))}</p>`
+            : `<p class="small soft">${esc(t(isSample(ctx) ? 'sample.sharingNeedsServer' : 'filterBar.onlyEngineers'))}</p>`
         }
         <div class="row gap-2 justify-end">${button(t('filterBar.cancel'), { attrs: { 'data-cancel': true } })}${button(t('filterBar.save'), { type: 'submit', variant: 'primary' })}</div>
       </form>`,

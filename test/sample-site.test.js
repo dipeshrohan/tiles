@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { ApiError, createApiClient } from '../js/lib/api.ts';
 import { chartRange } from '../js/lib/warnings.ts';
 import { readSeries } from '../js/lib/sample-series.ts';
-import { moved, sampleSite, STALE, weeksFor } from '../js/lib/sample-site.ts';
+import { clockOf, moved, mover, sampleSite, STALE, weeksFor } from '../js/lib/sample-site.ts';
 import { listWarnings, Refused, step, worked } from '../js/lib/sample-warnings.ts';
 import { END, PARTS, script } from '../scripts/sample-site.js';
 
@@ -57,6 +57,8 @@ const LISTS = [
   'state=ended',
   'status=unresolved&assignee=none&state=ended',
   'limit=1&offset=1',
+  'signal_id=s', // the three's; the API's test puts its own there
+  'signal_id=00000000-0000-0000-0000-000000000000',
 ];
 
 const bare = (n) => ({
@@ -158,14 +160,28 @@ describe('dates', () => {
     assert.equal(weeksFor(END, now - 2 * WEEK, 10), 8); // a clock put back: never ahead of now
     assert.equal(weeksFor(END, END - WEEK, null), 0);
   });
-  test('times move, nothing else does, and none past now', () => {
+  const clock = clockOf('Europe/Berlin');
+  test('times move by weeks on the plant’s clock: a shift starts at 06:00 across a clock change', () => {
+    const on = (at, weeks) => new Date(mover(clock, weeks)(Date.parse(at))).toISOString();
+    assert.equal(on('2026-05-01T04:00:00Z', 1), '2026-05-08T04:00:00.000Z');
+    assert.equal(on('2026-05-01T04:00:00Z', 30), '2026-11-27T05:00:00.000Z'); // 06:00 in winter
+    assert.equal(on('2026-03-10T05:00:00Z', 10), '2026-05-19T04:00:00.000Z'); // 06:00 in summer
+    for (let weeks = 0; weeks < 110; weeks++)
+      for (const at of ['2026-03-10T05:00:00Z', '2026-05-05T04:00:00Z']) {
+        const t = mover(clock, weeks)(Date.parse(at));
+        assert.equal(new Date(t + clock(t)).toISOString().slice(11, 16), '06:00');
+        assert.equal(new Date(t).getUTCDay(), 2);
+      }
+  });
+  test('times move, nothing else does', () => {
     const v = { at: '2026-05-01T06:00:00.000Z', n: 1, tag: 'DC1.2026-05', none: null, list: ['2026-05-31T22:00:00Z'] };
-    assert.deepEqual(moved(v, WEEK, Date.parse('2026-06-02T00:00:00Z')), {
+    const on = (t) => Math.min(t + WEEK, Date.parse('2026-06-02T00:00:00Z'));
+    assert.deepEqual(moved(v, on), {
       ...{ at: '2026-05-08T06:00:00.000Z', n: 1, tag: 'DC1.2026-05', none: null },
       list: ['2026-06-02T00:00:00.000Z'],
     });
     const said = 'Stuck at 0 l/min for 21.9 h from 2026-05-10T22:00:00+00:00';
-    assert.equal(moved(said, WEEK), 'Stuck at 0 l/min for 21.9 h from 2026-05-17T22:00:00+00:00');
+    assert.equal(moved(said, on), 'Stuck at 0 l/min for 21.9 h from 2026-05-17T22:00:00+00:00');
   });
 });
 
@@ -213,6 +229,21 @@ describe('the recorded plant', () => {
         assert.equal(domain, 'example.com');
   });
 
+  test('in any week of two years, a warning’s chart was recorded, across clock changes too', async () => {
+    const { warnings, readings } = parts.warnings;
+    const clock = clockOf('Europe/Berlin');
+    for (let weeks = 0; weeks < 105; weeks++) {
+      const on = mover(clock, weeks);
+      const at = on(END) + 3 * 24 * 3_600_000;
+      for (const w of warnings) {
+        const { from, to } = chartRange(moved(w, on), at);
+        const s = readSeries(readings[w.signal_id], from, to, 400, on);
+        assert.ok(s?.points.length, `${w.id} in week ${weeks}`);
+        assert.ok(s.points.every((p, i) => !i || s.points[i - 1].at < p.at || s.bucket_s === null));
+      }
+    }
+  });
+
   test('every warning opens with its chart, whenever it is opened, and its similar ones', async () => {
     const { api, id } = await open(now);
     const list = await api.warnings.list(id, { limit: 500 });
@@ -230,25 +261,90 @@ describe('the recorded plant', () => {
     }
   });
 
-  test('what is done stays for the next visit, dates included, and moves with the plant', async () => {
+  test('what is done stays for the next visit, and shows among the warnings like it', async () => {
     const first = await open(now);
-    const [w] = await first.api.warnings.list(first.id, { status: 'raised' });
+    // One that another is like: how it ended shows there.
+    const { warnings, similar } = parts.warnings;
+    const like = warnings.find((x) => similar[x.id].similar.length);
+    const w = { id: similar[like.id].similar[0].id };
     const done = await first.api.warnings.resolve(first.id, w.id, 'true_alarm', 'Seal worn');
     assert.equal(done.resolved_by, user.name);
     assert.equal(done.resolved_at, new Date(now).toISOString());
     const next = await open(now + WEEK);
     assert.deepEqual(await next.api.warnings.get(next.id, w.id), done);
-    const months = await open(now + 10 * WEEK);
-    const later = await months.api.warnings.get(months.id, w.id);
-    assert.equal(Date.parse(later.resolved_at) - Date.parse(later.started_at), now - Date.parse(w.started_at));
-    // How it ended shows among the warnings like it.
-    const like = parts.warnings.warnings.find((x) => parts.warnings.similar[x.id].similar.some((y) => y.id === w.id));
-    if (like) {
-      const s = await next.api.warnings.similar(next.id, like.id);
-      assert.equal(s.similar.find((x) => x.id === w.id).outcome, 'true_alarm');
-      assert.equal(s.outcomes.true_alarm, 1);
-    }
+    const s = await next.api.warnings.similar(next.id, like.id);
+    assert.equal(s.similar.find((x) => x.id === w.id).outcome, 'true_alarm');
+    assert.equal(s.outcomes.true_alarm, 1);
+    assert.deepEqual(
+      s.datasets.map((d) => d.name),
+      [1, 2, 3].map((n) => `X-ray results ${like.asset}, month ${n}`),
+    );
     await assert.rejects(next.api.warnings.resolve(next.id, w.id, 'unknown', ''), refused(409, 'warning.resolved'));
+  });
+
+  test('steps keep their time and words from visit to visit; the plant moved on, they follow it', async () => {
+    const DAY = 24 * 3_600_000;
+    const day = (n) => Date.parse('2027-01-04T09:00:00Z') + n * DAY;
+    const note = 'seen at 2026-12-23T06:12:00Z';
+    await open(day(0)); // the plant's dates are set here
+    const at = async (n) => {
+      const { api, id } = await open(day(n));
+      return { api, id, get: (w) => api.warnings.get(id, w.id) };
+    };
+    const twenty = await at(20);
+    const [w] = await twenty.api.warnings.list(twenty.id, { status: 'raised' });
+    await twenty.api.warnings.acknowledge(twenty.id, w.id, note);
+    const next = await at(21);
+    await next.api.warnings.comment(next.id, w.id, note);
+    const done = await next.api.warnings.resolve(next.id, w.id, 'true_alarm', note);
+    assert.equal(done.acknowledged_at, new Date(day(20)).toISOString());
+    assert.equal(done.resolved_at, new Date(day(21)).toISOString());
+    assert.deepEqual(await (await at(22)).get(w), done);
+    let was = null;
+    for (const n of [30, 33, 40, 80, 200]) {
+      const { get } = await at(n);
+      const later = await get(w);
+      const times = [later.started_at, ...later.activity.map((a) => a.at)].map(Date.parse);
+      assert.deepEqual(
+        times,
+        times.toSorted((a, b) => a - b),
+        `day ${n}`,
+      );
+      assert.ok(times.at(-1) <= day(n), `day ${n}`);
+      assert.equal(new Set(times.slice(-3)).size > 1, true, `day ${n}: all at one time`);
+      assert.deepEqual([later.acknowledged_at, later.resolved_at], [later.activity[1].at, later.activity.at(-1).at]);
+      assert.equal(later.resolution_note, note);
+      assert.deepEqual(
+        later.activity.slice(1).map((a) => a.note),
+        [note, note, note],
+      );
+      if (was?.started_at === later.started_at) assert.deepEqual(later, was, `day ${n}`); // no drift
+      was = later;
+    }
+  });
+
+  test('the one who acts here is this browser’s, in the list of people too', async () => {
+    const { api, id } = await open(now);
+    assert.ok((await api.members(id)).some((m) => m.name === user.name && m.email === user.email));
+  });
+
+  test('recorded answers that can’t be loaded, of another version, and a fault of its own are told apart', async () => {
+    const said = async (part) => {
+      const site = await sampleSite({
+        part: (name) => (name === 'plant' ? Promise.resolve(parts.plant) : part()),
+        user: () => user,
+        now: () => now,
+      });
+      const api = createApiClient({ baseUrl: 'sample:', fetch: site.fetch });
+      return api.warnings.list(site.site.id, {}).catch((e) => [e.status, e.message]);
+    };
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    assert.match((await said(() => Promise.reject(new Error('missing')))).join(), /^503,.*connection/i);
+    assert.match((await said(() => Promise.reject(new Error('outdated')))).join(), /^503,.*[Rr]eload/);
+    assert.equal(logged.mock.calls.length, 0);
+    assert.match((await said(() => Promise.resolve({}))).join(), /^500,.*in Tiles itself/);
+    assert.equal(logged.mock.calls.length, 1);
+    logged.mockRestore();
   });
 
   test('blocked storage: it works until the page is left', async () => {

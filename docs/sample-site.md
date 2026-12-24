@@ -16,8 +16,9 @@ The recorder changes only what differs from one load of the demo to the next: ti
 
 `sampleContext` (`js/lib/sample.ts`) gives a sampled page a context whose `api` is the ordinary typed client (`js/lib/api.ts`) with `fetch` answered by `js/lib/sample-site.ts`. The page's code is the same as with a server. The sample site and its data are files of their own (`js/page-sample*.js`), loaded when a sampled page is first opened, from the web or from `file://`, and never with a server connected.
 
-- **Dates** are moved on by whole weeks, so the readings end within the last week and weekdays and shifts stay as they were. The number of weeks is kept in the browser, so nothing moves from visit to visit, until the data is four weeks behind.
-- **What people do** (steps on warnings, saved views) is kept in the browser under `sample`, in the plant's own time, so it moves with the plant. **Settings → Reset workspace** clears it.
+- **Dates** are moved on by whole weeks on the plant's clock (Europe/Berlin), so the readings end within the last week and weekdays and shifts stay as they were, also across a clock change. The page shows that clock, as a connected site's does, unless you chose this browser's in Your preferences. The number of weeks is kept in the browser, so nothing moves from visit to visit, until the data is four weeks behind.
+- **Batch tables** are named by a month of the plant's own year (`X-ray results DC-01 2026-03`), which the moved dates no longer show; the sample counts its months instead (`X-ray results DC-01, month 1`).
+- **What people do** (steps on warnings, saved views) is kept in the browser under `sample`, as they wrote it and when they did it. When the data moves on, their steps are dated anew once, in the same order, so they still follow the warnings they are on. **Settings → Reset workspace** clears it.
 
 ## Recording it again
 

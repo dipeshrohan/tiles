@@ -229,7 +229,9 @@
         ["state=open", []],
         ["state=ended", [2, 1, 0]],
         ["status=unresolved&assignee=none&state=ended", [0]],
-        ["limit=1&offset=1", [1]]
+        ["limit=1&offset=1", [1]],
+        ["signal_id=s", [2, 1, 0]],
+        ["signal_id=00000000-0000-0000-0000-000000000000", []]
       ]
     },
     {

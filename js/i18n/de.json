@@ -960,7 +960,7 @@
   "home.demo.healthNote": "{nodes} Knoten · {edges} Beziehungen · {count, plural, one {# Problem} other {# Probleme}}",
   "home.demo.heroBody": "Tiles verbindet Physikmodelle mit Maschinendaten: Designteams iterieren schneller, Produktionsteams senken Stillstand und Ausschuss. Jede Antwort zeigt die Daten, die Modellversion und die Änderung dahinter.",
   "home.demo.connectTitle": "Mit Ihrem Standort verbinden",
-  "home.demo.connectBody": "Dieser Browser zeigt ein Demowerk. Mit der Tiles API Ihres Standorts funktionieren auch die Seiten, die im Menü mit {plug} markiert sind: Warnungen und ihr Ablauf, Signale und der Daten-Explorer, Änderungsprüfungen, Importe und mehr. Fragen Sie einen Admin Ihres Standorts nach der Adresse.",
+  "home.demo.connectBody": "Dieser Browser zeigt ein Demowerk. Mit der Tiles API Ihres Standorts funktionieren auch die Seiten, die im Menü mit {plug} markiert sind: Signale und der Daten-Explorer, Arbeitsaufträge, Änderungsprüfungen, Importe und mehr. Fragen Sie einen Admin Ihres Standorts nach der Adresse.",
   "home.demo.plugIcon": "einem Stecker",
   "home.demo.heroTitle": "Physik und Werksdaten an einem Ort.",
   "home.demo.howItWorks": "So funktioniert es",
@@ -2155,7 +2155,7 @@
   "preferences.title": "Ihre Einstellungen",
   "preferences.work.title": "Arbeiten",
   "preferences.zone.device": "In der Uhrzeit dieses Geräts ({zone})",
-  "preferences.zone.hintLocal": "Ohne die Tiles-API gibt es keinen Standort: Uhrzeiten sind die dieses Geräts.",
+  "preferences.zone.hintLocal": "Ohne die Tiles-API gibt es keinen Standort: Uhrzeiten sind die dieses Geräts, beim Beispielwerk die des Werks.",
   "preferences.zone.label": "Uhrzeiten",
   "preferences.zone.site": "In der Uhrzeit des Standorts ({zone})",
   "preferences.zone.siteNone": "In der Uhrzeit des Standorts",
@@ -3456,10 +3456,12 @@
   "pages.outdated": "Tiles wurde aktualisiert",
   "pages.outdatedBody": "In diesem Tab läuft noch die Version von vorher. Laden Sie ihn neu, um diese Seite zu öffnen.",
   "pages.reload": "Neu laden",
-
   "sample.badge": "Beispieldaten",
   "sample.note": "Ein erfundenes Druckgusswerk, Aldermoor Castings. Was Sie ändern, bleibt in diesem Browser.",
   "sample.connect": "Ihren Standort verbinden",
   "sample.needsServer": "Dafür ist ein Tiles-Server nötig: Verbinden Sie Ihren Standort in den Einstellungen.",
-  "sample.sharingNeedsServer": "Zum Teilen einer Ansicht ist ein Tiles-Server nötig: Entfernen Sie das Häkchen, um die Ansicht in diesem Browser zu behalten."
+  "sample.sharingNeedsServer": "Bleibt in diesem Browser: Zum Teilen einer Ansicht ist ein Tiles-Server nötig.",
+  "sample.loading": "Das Beispielwerk wird geladen…",
+  "sample.month": "{name}, Monat {n}",
+  "sample.broken": "Bei den Beispieldaten ist in Tiles selbst ein Fehler aufgetreten: {error}"
 }

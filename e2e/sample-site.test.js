@@ -5,6 +5,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
@@ -41,6 +42,14 @@ async function open(t, url, options = {}) {
 }
 
 const ROWS = '[data-warning-list] [data-warning]';
+async function saveView(page, name, look = async () => {}) {
+  await page.click('[data-views-menu] summary');
+  await page.click('[data-view-save]');
+  await look(page.locator('[data-save-view]'));
+  await page.fill('[data-save-view] [name=name]', name);
+  await page.click('[data-save-view] [type=submit]');
+  await page.waitForSelector('[data-save-view]', { state: 'detached' });
+}
 const toast = (page, words) => page.waitForSelector(`#toast:has-text("${words}")`);
 
 for (const [from, base] of [
@@ -96,7 +105,16 @@ for (const [from, base] of [
     await page.click('[data-act=reopen]');
     await toast(page, 'Reopened');
 
-    // Reset clears it.
+    // Offline changes nothing here: no banner says that changes can't be sent, and they are kept.
+    await page.context().setOffline(true);
+    await page.fill('#warning-form textarea', 'Noted offline');
+    await page.click('[data-act=comment]');
+    await page.waitForSelector('.thread:has-text("Noted offline")');
+    assert.equal(await page.locator('#offline').isVisible(), false);
+    await page.context().setOffline(false);
+    await saveView(page, 'Mine');
+
+    // Reset clears it, the saved view too.
     await page.evaluate(() => (location.hash = '#/settings'));
     await page.click('[data-reset]');
     await page.fill('dialog input[name=typed]', 'reset');
@@ -106,6 +124,8 @@ for (const [from, base] of [
     await page.waitForSelector(ROWS);
     await page.click('[data-show=acknowledged]');
     await page.waitForSelector('[data-warning-list]:has-text("No warnings match")');
+    await page.click('[data-views-menu] summary');
+    await page.waitForSelector('[data-views-menu] :text("No saved views")');
 
     assert.deepEqual(errors, []);
     const own = new URL(base()).origin;
@@ -115,24 +135,56 @@ for (const [from, base] of [
     );
   });
 
-test('a saved view of the sample is kept in this browser; sharing one says it needs a server', async (t) => {
+test('a saved view of the sample is kept in this browser, and sharing one isn’t offered', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings?who=none`);
   await page.waitForSelector(ROWS);
-  const save = async (name, shared) => {
-    await page.click('[data-views-menu] summary');
-    await page.click('[data-view-save]');
-    await page.fill('[data-save-view] [name=name]', name);
-    if (shared) await page.check('[data-save-view] [name=shared]');
-    await page.click('[data-save-view] [type=submit]');
-  };
-  await save('Untaken', false);
-  await page.waitForSelector('[data-save-view]', { state: 'detached' });
+  await saveView(page, 'Untaken', async (form) => {
+    assert.equal(await form.locator('[name=shared]').count(), 0);
+    assert.match(await form.innerText(), /sharing a view needs a Tiles server/);
+  });
   await page.reload();
   await page.waitForSelector('[data-views-menu] summary:has-text("Untaken")');
-  await save('Ours', true);
-  await toast(page, 'Sharing a view needs a Tiles server');
+  await page.click('[data-views-menu] summary');
+  await page.waitForSelector('[data-view-delete]');
+  assert.equal(await page.locator('[data-view-share]').count(), 0);
   assert.deepEqual(errors, []);
 });
+
+test('the sample is on its plant’s clock, whatever this browser’s, and its CSV says it is sample data', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/warnings`, { timezoneId: 'America/New_York' });
+  await page.waitForSelector(ROWS);
+  const download = page.waitForEvent('download');
+  await page.click('[data-table-csv]');
+  assert.equal((await download).suggestedFilename(), 'sample-warnings.csv');
+  await page.click(`${ROWS} .row-open`);
+  await page.waitForSelector('[data-warning-detail] svg[data-chart]');
+  // The latest warning: raised at 10:59 in Kesselbach, before dawn in New York, in any week.
+  assert.match(await page.locator('[data-warning-detail]').innerText(), /dc01-accumulator-charge · started .*, 10:59/);
+  // The other pages keep this browser's.
+  await page.evaluate(() => (location.hash = '#/preferences'));
+  await page.waitForSelector('#view h1:has-text("preferences")');
+  assert.match(await page.locator('#view').innerText(), /New.York/);
+  assert.deepEqual(errors, []);
+});
+
+for (const name of ['plant', 'warnings'])
+  test(`a sample file from before an update (${name}) asks for a reload, not to try again`, async (t) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    const now = readFileSync(join(import.meta.dirname, `../js/page-sample-${name}.js`), 'utf8');
+    const body = now.replace(/build: '[0-9a-f]+'/, "build: '000000000000'");
+    assert.notEqual(body, now);
+    await page.route(new RegExp(`page-sample-${name}`), (route) =>
+      route.fulfill({ contentType: 'text/javascript', body }),
+    );
+    await page.goto(`${httpBase}#/warnings`);
+    await page.waitForSelector('#view [role=alert]:has-text("version from before")');
+    assert.equal(await page.locator('#view [data-reconnect]').count(), 0);
+    await page.unroute(new RegExp(`page-sample-${name}`));
+    await page.click('#view [role=alert] button');
+    await page.waitForSelector(ROWS);
+  });
 
 test('the sample that cannot be loaded says so, and Try again loads it', async (t) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });

@@ -119,7 +119,7 @@ import { createToaster } from './lib/toaster.ts';
 import { installTooltips } from './lib/tooltip.ts';
 import { installCharts } from './lib/charts.ts';
 import { installPrint } from './lib/print.ts';
-import { openView, viewsFor } from './lib/filter-bar.ts';
+import { forgetViews, openView, viewsFor } from './lib/filter-bar.ts';
 import { menuViews, viewHref } from './lib/saved-views.ts';
 import { forgetSample, sampleContext, sampled } from './lib/sample.ts';
 import { INBOX_POLL_MS, announcement, arrivals, bellCount, bellLabel, inboxHtml } from './lib/inbox.ts';
@@ -703,6 +703,7 @@ const ctx: Context = {
     const kept = keep ? currentPreferences() : null;
     clearAll();
     forgetSample();
+    forgetViews();
     if (chosen) save('datasource', chosen);
     // What is held in memory too, or its next change writes the cleared settings back: the menu's
     // pins, recent pages, folds and rail, and every table's sort, columns and density.
@@ -765,6 +766,8 @@ const ctx: Context = {
     dataSource = source;
     save('datasource', source);
     api = makeApi();
+    if (!api) hideOffline();
+    else if (!navigator.onLine) showOffline('offline');
     // Another site than the last one opened: its records are let go (#610).
     if (api && opened && (api.baseUrl !== opened.url || (source.siteId ?? opened.first) !== opened.id))
       for (const v of VIEWS) v.leaveSite?.(ctx);
@@ -952,6 +955,11 @@ function render(): void {
   // address without one keeps what this tab showed last (U3.05).
   const params = queryOf(location.hash);
   const its = sampleContext(ctx, view.id); // the sample site's, on the pages that show it without the API
+  const zone = its === ctx ? null : (its.ontology.site?.timezone ?? null);
+  if (zone !== sampleZone) {
+    sampleZone = zone;
+    applyZone();
+  }
   if (view.query && location.hash !== addressed && [...params].length) {
     // Read once: a page that draws itself again as it binds must not get back what it just let go.
     addressed = location.hash;
@@ -1061,6 +1069,7 @@ need(document, '#view').addEventListener('click', (e) => {
 let offline: 'offline' | 'unreachable' | null = null;
 let offlineSince = 0;
 function showOffline(kind: 'offline' | 'unreachable'): void {
+  if (!api) return; // nothing is sent anywhere: every change is this browser's
   if (offline === 'offline' && kind === 'unreachable') return; // offline says more
   if (!offline) offlineSince = Date.now();
   offline = kind;
@@ -1212,6 +1221,7 @@ const keptPreferences = (): Preferences =>
   });
 let preferences: Preferences = keptPreferences();
 let siteZone: string | null = null;
+let sampleZone: string | null = null; // the sample plant's, while a page shows it (#654)
 let edits = 0; // changes made here: a copy of the person's read before one is out of date
 
 // The language as chosen (it may still be loading); shortcuts and the start page where they are kept.
@@ -1220,7 +1230,7 @@ function currentPreferences(): Preferences {
 }
 
 function applyZone(): void {
-  setTimeZone(preferences.timeZone === 'site' ? siteZone : null);
+  setTimeZone(preferences.timeZone === 'site' ? (sampleZone ?? siteZone) : null);
 }
 
 // Puts preferences into effect (`before`: those in effect until now; null as the app starts).

@@ -18,16 +18,19 @@ export function readSeries(
   from: number,
   to: number,
   points: number,
+  on: (t: number) => number = (t) => t, // moves a recorded time on to the one it is shown at
 ): Pick<SignalSeries, 'bucket_s' | 'points'> | null {
-  const s = stretches.find((x) => x.from <= from && to <= x.to);
+  const s = stretches.find((x) => on(x.from) <= from && to <= on(x.to));
   if (!s) return null;
   const rows: { at: number; v: number }[] = [];
   let at = s.from;
   s.t.forEach((d, i) => {
     at += d;
     const v = s.v[i];
-    if (at >= from && at < to && v !== undefined) rows.push({ at, v });
+    const shown = on(at);
+    if (shown >= from && shown < to && v !== undefined) rows.push({ at: shown, v });
   });
+  rows.sort((a, b) => a.at - b.at); // an hour the clock skips lands on the next
   const iso = (ms: number): string => new Date(ms).toISOString();
   if (rows.length <= points)
     return {

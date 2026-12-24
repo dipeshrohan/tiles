@@ -333,7 +333,7 @@ function fullTable(ctx: Context, ui: Ui, items: WarningInfo[], empty: string): T
     empty,
     rowAttrs: (w) => ({ 'data-warning': w.id, class: ui.selected === w.id ? 'sel' : undefined }),
     select: bulk.length ? { actions: bulk, run: (action, keys) => bulkAct(ctx, action, keys) } : undefined,
-    csv: 'warnings.csv',
+    csv: isSample(ctx) ? 'sample-warnings.csv' : 'warnings.csv',
   };
 }
 
@@ -922,7 +922,7 @@ const view: View = {
     })}${sampleNote(ctx)}`;
     const o = ctx.ontology;
     if (o.status === 'loading')
-      return `${head}${card(skeleton.card(t('warnings.loading')), { attrs: { 'data-page-loading': true } })}`;
+      return `${head}${card(skeleton.card(t(isSample(ctx) ? 'sample.loading' : 'warnings.loading')), { attrs: { 'data-page-loading': true } })}`;
     if (o.status !== 'ready')
       return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const ui = uiState(ctx);

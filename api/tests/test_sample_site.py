@@ -29,9 +29,11 @@ def test_the_sample_sites_warnings_are_worked_as_here(api: TestClient, site: str
     warnings = raise_warnings(api, site)
     ids = {name: user_id(api, site, headers) for name, headers in AS.items()}
     path = f"/sites/{site}/warnings"
+    signal = api.get(path, headers=ENG).json()[0]["signal_id"]
     for n, s in enumerate(FIXTURE["steps"]):
         if "lists" in s:
-            for query, expected in s["lists"]:
+            for listed, expected in s["lists"]:
+                query = listed.replace("signal_id=s", f"signal_id={signal}")
                 found = api.get(f"{path}?{query}", headers=AS[s["as"]]).json()
                 assert [warnings.index(w["id"]) for w in found] == expected, query
             continue

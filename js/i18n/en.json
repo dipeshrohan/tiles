@@ -960,7 +960,7 @@
   "home.demo.healthNote": "{nodes} nodes · {edges} relationships · {count, plural, one {# issue} other {# issues}}",
   "home.demo.heroBody": "Tiles combines physics models with machine data to help design teams iterate faster and help production teams cut downtime and scrap. Every answer shows the data, model version and change behind it.",
   "home.demo.connectTitle": "Connect to your site",
-  "home.demo.connectBody": "This browser shows a demo plant. With your site’s Tiles API, the pages marked with {plug} in the menu work too: warnings and their workflow, signals and the Data explorer, change reviews, imports and more. Ask an admin of your site for its address.",
+  "home.demo.connectBody": "This browser shows a demo plant. With your site’s Tiles API, the pages marked with {plug} in the menu work too: signals and the Data explorer, work orders, change reviews, imports and more. Ask an admin of your site for its address.",
   "home.demo.plugIcon": "a plug",
   "home.demo.heroTitle": "Physics and plant data, in one place.",
   "home.demo.howItWorks": "How it works",
@@ -2155,7 +2155,7 @@
   "preferences.title": "Your preferences",
   "preferences.work.title": "Working",
   "preferences.zone.device": "In this device's clock ({zone})",
-  "preferences.zone.hintLocal": "Without the Tiles API there is no site: times are in this device's clock.",
+  "preferences.zone.hintLocal": "Without the Tiles API there is no site: times are in this device's clock, and the sample plant's in its own.",
   "preferences.zone.label": "Times",
   "preferences.zone.site": "In the site's clock ({zone})",
   "preferences.zone.siteNone": "In the site's clock",
@@ -3456,10 +3456,12 @@
   "pages.outdated": "Tiles has been updated",
   "pages.outdatedBody": "This tab still has the version from before. Reload it to open this page.",
   "pages.reload": "Reload",
-
   "sample.badge": "Sample data",
   "sample.note": "A made-up die-casting plant, Aldermoor Castings. What you change stays in this browser.",
   "sample.connect": "Connect your site",
   "sample.needsServer": "This needs a Tiles server: connect your site in Settings.",
-  "sample.sharingNeedsServer": "Sharing a view needs a Tiles server: untick it to keep the view in this browser."
+  "sample.sharingNeedsServer": "Kept in this browser: sharing a view needs a Tiles server.",
+  "sample.loading": "Loading the sample plant…",
+  "sample.month": "{name}, month {n}",
+  "sample.broken": "The sample data hit an error in Tiles itself: {error}"
 }

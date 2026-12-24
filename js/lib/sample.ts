@@ -22,9 +22,11 @@ export const sampled = (page: string): boolean => SAMPLED.includes(page);
 // Whether a link to `page` stays on the site shown.
 export const reaches = (ctx: Context, page: string): boolean => !isSample(ctx) || sampled(page);
 
-// A file of the sample site; one of another build throws 'outdated'.
+// A file of the sample site: 'missing' when it can't be loaded, 'outdated' when it is of another build.
 async function file<T>(id: keyof typeof PAGE_BUILDS): Promise<T> {
-  const made = await fileOnDemand<T>(id)();
+  const made = await fileOnDemand<T>(id)().catch(() => {
+    throw new Error('missing');
+  });
   if (made === null) throw new Error('outdated');
   return made;
 }
@@ -46,14 +48,23 @@ async function open(ctx: Context): Promise<void> {
   const parts: { [K in keyof Parts]?: Promise<Parts[K]> } = {};
   const part = <K extends keyof Parts>(name: K): Promise<Parts[K]> => {
     const asked = (parts[name] ??= file<Parts[K]>(`sample-${name}`) as (typeof parts)[K])!;
-    asked.catch(() => delete parts[name]); // asked for again the next time
+    asked.catch((e: Error) => {
+      delete parts[name]; // asked for again the next time
+      if (e.message !== 'outdated') return;
+      // No Try again helps: the page asks for a reload.
+      site = null;
+      error = e.message;
+      ctx.rerender();
+    });
     return asked;
   };
   try {
     const { sampleSite } = await file<typeof import('./sample-site.ts')>('sample');
     site = await sampleSite({ part, user: () => ctx.state.user });
   } catch (e) {
+    site = null;
     error = (e as Error).message;
+    if (error !== 'missing' && error !== 'outdated') console.error(e); // a fault of Tiles' own
   }
   opening = false;
   // A view deleted as the page was left, its Undo still showing.
@@ -120,7 +131,11 @@ export function sampleFailed(): string {
   return card(
     errorState({
       title: t(outdated ? 'pages.outdated' : 'pages.failed'),
-      body: t(outdated ? 'pages.outdatedBody' : 'pages.failedBody'),
+      body: outdated
+        ? t('pages.outdatedBody')
+        : error === 'missing'
+          ? t('pages.failedBody')
+          : t('sample.broken', { error: error ?? '' }),
       compact: true,
       level: 2,
       ...(outdated ? {} : { retry: 'reconnect' }),

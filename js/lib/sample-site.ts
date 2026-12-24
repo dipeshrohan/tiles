@@ -5,10 +5,11 @@
 // In js/page-sample.js, with the recorded answers in js/page-sample-<part>.js: loaded when a page
 // first shows the sample, never with the API.
 //
-// The plant's times are its own (its three months end on 1 June 2026) and are moved on by whole weeks,
-// so that they end just before today: weekdays and shifts stay as they were. The number of weeks is kept
-// in this browser, so nothing moves from visit to visit, until the data is STALE weeks behind. What
-// people do here is kept in the plant's own time too, and moves with it.
+// The plant's times are its own (its three months end on 1 June 2026) and are moved on by whole weeks on
+// the plant's clock, so that they end just before today: weekdays and shifts stay as they were, also
+// across a clock change. The number of weeks is kept in this browser, so nothing moves from visit to
+// visit, until the data is STALE weeks behind. What people do here is kept as they did it, when they did
+// it; only as the data moves on is it dated anew, once, so that it still follows what it was done to.
 import type { Membership, SavedView, SignalInfo, SimilarWarnings, Site, WarningDetail } from './api.ts';
 import type { Graph } from './types.ts';
 import { readSeries, type Stretch } from './sample-series.ts';
@@ -16,12 +17,14 @@ import { listWarnings, Refused, similarNow, step, worked, type Worked } from './
 import { load, save } from './store.ts';
 import { t } from './i18n.ts';
 
-const WEEK = 7 * 24 * 3_600_000;
+const HOUR = 3_600_000;
+const WEEK = 7 * 24 * HOUR;
 export const STALE = 4;
 export const KEY = 'sample';
 
 // What the recorder writes: js/page-sample-plant.js and js/page-sample-warnings.js.
 export interface PlantData {
+  start: string; // its first month, as its batch tables name it: 2026-03
   end: string; // the readings' end, in the plant's own time
   site: Site;
   me: Membership;
@@ -46,8 +49,29 @@ interface Kept {
   views: SavedView[];
 }
 
-// The weeks to move the plant's times on by at `now`: as kept, unless that leaves them long ago or
-// ahead of now (a clock put back).
+// A clock's distance from UTC at `t` (the plant's, whatever clock the page shows). It changes on the hour.
+const PARSED = 'sv-SE'; // 2026-03-10 06:35:00
+export function clockOf(zone: string): (t: number) => number {
+  const wall = new Intl.DateTimeFormat(PARSED, { timeZone: zone, dateStyle: 'short', timeStyle: 'medium' });
+  const known = new Map<number, number>();
+  return (t) => {
+    const hour = Math.floor(t / HOUR) * HOUR;
+    let ms = known.get(hour);
+    if (ms === undefined) known.set(hour, (ms = Date.parse(`${wall.format(hour).replace(' ', 'T')}Z`) - hour));
+    return ms;
+  };
+}
+
+// Moves a time on by whole weeks on that clock: 06:00 stays 06:00.
+export function mover(clock: (t: number) => number, weeks: number): (t: number) => number {
+  return (t) => {
+    const wall = t + clock(t) + weeks * WEEK;
+    return wall - clock(wall - clock(wall));
+  };
+}
+
+// The weeks to move the plant's times on by at `now` (both on the plant's clock): as kept, unless that
+// leaves them long ago or ahead of now (a clock put back).
 export function weeksFor(end: number, now: number, kept: number | null): number {
   const latest = Math.max(0, Math.floor((now - end) / WEEK));
   return kept !== null && kept <= latest && latest - kept < STALE ? kept : latest;
@@ -55,18 +79,43 @@ export function weeksFor(end: number, now: number, kept: number | null): number 
 
 const TIME = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)/g;
 
-// Every time in an answer moved on by `ms`, and none past `latest`; one inside a sentence (a data-quality
-// message) too, written as the API writes it there.
-export function moved<T>(value: T, ms: number, latest = Infinity): T {
+// Every time in a recorded answer moved by `on`; one inside a sentence (a data-quality message) too,
+// written as the API writes it there. Never for what a person wrote.
+export function moved<T>(value: T, on: (t: number) => number): T {
   if (typeof value === 'string')
     return value.replace(TIME, (time) => {
-      const at = new Date(Math.min(Date.parse(time) + ms, latest)).toISOString();
+      const at = new Date(on(Date.parse(time))).toISOString();
       return time === value ? at : `${at.slice(0, 19)}+00:00`;
     }) as T;
-  if (Array.isArray(value)) return value.map((v: unknown) => moved(v, ms, latest)) as T;
+  if (Array.isArray(value)) return value.map((v: unknown) => moved(v, on)) as T;
   if (value && typeof value === 'object')
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, moved(v as unknown, ms, latest)])) as T;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, moved(v as unknown, on)])) as T;
   return value;
+}
+
+// What people did, dated anew as the data it was done to moves on: after the readings' new end (`to`),
+// as long after it as it was after the old one (`from`), but drawn together so that none is past `now`.
+// Their order stays.
+export function redated(
+  warnings: Record<string, Worked>,
+  from: number,
+  to: number,
+  now: number,
+): Record<string, Worked> {
+  const all = Object.values(warnings).flatMap((w) => w.steps.map((s) => Date.parse(s.at) - from));
+  const pace = Math.min(1, Math.max(0, now - to) / Math.max(1, ...all));
+  const on = (at: string): string => new Date(to + Math.max(0, Date.parse(at) - from) * pace).toISOString();
+  return Object.fromEntries(
+    Object.entries(warnings).map(([id, w]) => [
+      id,
+      {
+        ...w,
+        acknowledged_at: w.acknowledged_at && on(w.acknowledged_at),
+        resolved_at: w.resolved_at && on(w.resolved_at),
+        steps: w.steps.map((s) => ({ ...s, at: on(s.at) })),
+      },
+    ]),
+  );
 }
 
 export interface SampleSite {
@@ -94,11 +143,14 @@ export async function sampleSite(o: {
     memory = load(KEY, null) ? null : next;
   };
   const was = kept().weeks;
-  const weeks = weeksFor(Date.parse(plant.end), now(), was < 0 ? null : was);
-  if (weeks !== was) keep({ weeks });
-  const ms = weeks * WEEK;
-  const out = <T>(v: T): T => moved(v, ms, now());
-  const at = (): string => new Date(now() - ms).toISOString(); // now, in the plant's own time
+  const clock = clockOf(plant.site.timezone ?? 'UTC');
+  const end = Date.parse(plant.end);
+  const weeks = weeksFor(end + clock(end), now() + clock(now()), was < 0 ? null : was);
+  const on = mover(clock, weeks);
+  if (was >= 0 && weeks !== was)
+    keep({ weeks, warnings: redated(kept().warnings, mover(clock, was)(end), on(end), now()) });
+  else if (weeks !== was) keep({ weeks });
+  const out = <T>(v: T): T => moved(v, (t) => Math.min(on(t), now())); // now is before the end: a clock put back
 
   const me = (): Membership => ({ ...plant.me, ...o.user() });
   const members = (): Membership[] => plant.members.map((m) => (m.user_id === plant.me.user_id ? me() : m));
@@ -108,23 +160,34 @@ export async function sampleSite(o: {
     throw new Refused(501, null, t('sample.needsServer'));
   };
 
+  // A batch table is named by a month of the plant's own year, which its moved dates no longer show: by the
+  // month of the sample instead, 1 the first.
+  const first = Number(plant.start.slice(0, 4)) * 12 + Number(plant.start.slice(5, 7));
+  const monthsOf = (name: string): string =>
+    name.replace(/^(.*) (\d{4})-(\d\d)$/, (_, table: string, year: string, month: string) =>
+      t('sample.month', { name: table, n: Number(year) * 12 + Number(month) - first + 1 }),
+    );
+
   async function warnings(method: string, path: string[], q: URLSearchParams, body: unknown): Promise<unknown> {
     const data = await o.part('warnings');
     const done = kept().warnings;
-    const now = (w: WarningDetail) => worked(w, done[w.id]);
+    // As recorded, moved on, with what was done to it here as it was written.
+    const shown = (w: WarningDetail) => worked(out(w), done[w.id]);
     const [id, action] = path;
-    if (id === undefined)
-      return method === 'GET' ? out(listWarnings(data.warnings.map(now), q, me().user_id)) : refuse();
+    if (id === undefined) return method === 'GET' ? listWarnings(data.warnings.map(shown), q, me().user_id) : refuse();
     const recorded = data.warnings.find((w) => w.id === id);
     if (!recorded) throw new Refused(404, 'warning.not_found');
-    if (method === 'GET' && action === undefined) return out(now(recorded));
+    if (method === 'GET' && action === undefined) return shown(recorded);
     const similar = data.similar[id];
-    if (method === 'GET' && action === 'similar' && similar)
-      return out(similarNow(similar, (other) => data.warnings.filter((w) => w.id === other).map(now)[0]));
+    if (method === 'GET' && action === 'similar' && similar) {
+      const like = similarNow(out(similar), (other) => data.warnings.filter((w) => w.id === other).map(shown)[0]);
+      return { ...like, datasets: like.datasets.map((d) => ({ ...d, name: monthsOf(d.name) })) };
+    }
     if (method === 'GET' || action === undefined) return refuse();
-    const next = step(now(recorded), done[id], action, body ?? {}, me(), members(), at());
+    const at = new Date(now()).toISOString();
+    const next = step(shown(recorded), done[id], action, body ?? {}, me(), members(), at);
     if (next) keep({ warnings: { ...kept().warnings, [id]: next } });
-    return out(worked(recorded, next ?? done[id]));
+    return worked(out(recorded), next ?? done[id]);
   }
 
   async function signals(path: string[], q: URLSearchParams): Promise<unknown> {
@@ -142,9 +205,9 @@ export async function sampleSite(o: {
     const { readings } = await o.part('warnings');
     const [start, end] = [q.get('from') ?? '', q.get('to') ?? ''];
     const points = Number(q.get('points') ?? 1000);
-    const read = readSeries(readings[id] ?? [], Date.parse(start) - ms, Date.parse(end) - ms, points);
+    const read = readSeries(readings[id] ?? [], Date.parse(start), Date.parse(end), points, on);
     if (!read) return refuse();
-    return { signal_id: id, tag: signal.tag, unit: signal.unit, start, end, ...out(read) };
+    return { signal_id: id, tag: signal.tag, unit: signal.unit, start, end, ...read };
   }
 
   // A person's saved views: kept in this browser, shared with nobody.
@@ -196,8 +259,14 @@ export async function sampleSite(o: {
         const body = await answer(init?.method ?? 'GET', url, sent);
         return body === undefined ? new Response(null, { status: 204 }) : json(body, 200);
       } catch (e) {
-        // Its recorded answers couldn't be loaded: said as such, never as an API out of reach.
-        if (!(e instanceof Refused)) return json({ detail: t('pages.failedBody') }, 503);
+        if (!(e instanceof Refused)) {
+          // Its recorded answers couldn't be loaded, said as such; anything else is a fault of Tiles' own.
+          const why = (e as Error).message;
+          if (why === 'missing') return json({ detail: t('pages.failedBody') }, 503);
+          if (why === 'outdated') return json({ detail: t('pages.outdatedBody') }, 503);
+          console.error(e);
+          return json({ detail: t('sample.broken', { error: why }) }, 500);
+        }
         const { field, ...params } = e.params;
         return json({ detail: e.message, code: e.code, params, ...(field ? { field } : {}) }, e.status);
       }
