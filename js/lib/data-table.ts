@@ -67,6 +67,7 @@ export interface TableOptions<T> {
   after?(row: T): string; // whole rows of built markup after it: a detail, a form
   select?: { actions: readonly BulkAction[]; run(action: string, keys: string[]): unknown };
   wide?: boolean; // its columns' words don't fit side by side on paper, whatever the font: printed as blocks
+  sideways?: boolean; // on a phone too: its rows aren't drawn as blocks (#653)
   pageSize?: number; // pages of this many; otherwise every row, virtual past VIRTUAL_AFTER
   csv?: string; // the file name: shows Export CSV
   drawn?(el: HTMLElement): void; // after the table draws itself again (sorting, scrolling): wire its rows
@@ -389,8 +390,12 @@ function inner<T>(o: TableOptions<T>): string {
     o.pageSize && pages > 1
       ? `<nav class="table-paging row gap-2" aria-label="${esc(t('dataTable.pagesOf', { what: o.label }))}"><span class="small soft">${esc(t('dataTable.range', { from: s.page * o.pageSize + 1, to: Math.min(rows.length, (s.page + 1) * o.pageSize), total: rows.length }))}</span>${button(t('dataTable.previous'), { size: 'sm', disabled: s.page === 0, attrs: { 'data-table-page': -1 } })}${button(t('dataTable.next'), { size: 'sm', disabled: s.page >= pages - 1, attrs: { 'data-table-page': 1 } })}</nav>`
       : '';
+  const virtual = !o.pageSize && rows.length > VIRTUAL_AFTER;
+  // A phone draws a block per row, but not of a list drawn by the rows in view: they are placed by one
+  // row's height, and blocks differ (halfway down 5,000 signals was their end).
+  const stacks = !virtual && !o.sideways;
   // On a phone the headers, which sort, aren't shown.
-  const sorts = cols.filter((c) => c.value);
+  const sorts = stacks ? cols.filter((c) => c.value) : [];
   const sortBy = sorts.length
     ? `<div class="stacks-sort">${labelled(
         t('dataTable.sortBy'),
@@ -409,13 +414,12 @@ function inner<T>(o: TableOptions<T>): string {
         ),
       )}</div>`
     : '';
-  const virtual = !o.pageSize && rows.length > VIRTUAL_AFTER;
   const widths = cols.map((c) => s.prefs.widths[c.key] ?? c.width);
   const sized = cols.some((c) => s.prefs.widths[c.key] !== undefined);
   const colgroup = `<colgroup>${o.select ? '<col class="select-col">' : ''}${widths
     .map((w) => (w ? `<col style="width:${w}px">` : '<col>'))
     .join('')}</colgroup>`;
-  return `${tools}${bar}${sortBy}<div class="table-wrap table-frame"${virtual ? ' data-virtual' : ''} tabindex="0" role="region" aria-label="${esc(o.label)}"><table${attrs({ 'aria-rowcount': virtual ? rows.length + 1 : undefined, class: ['stacks', sized && 'sized', asBlocks(o, cols) && 'many'].filter(Boolean).join(' ') })}>${colgroup}${head(o, s, cols, rows)}<tbody>${bodyHtml(o, s, cols, rows)}</tbody></table></div>${paging}`;
+  return `${tools}${bar}${sortBy}<div class="table-wrap table-frame"${virtual ? ' data-virtual' : ''} tabindex="0" role="region" aria-label="${esc(o.label)}"><table${attrs({ 'aria-rowcount': virtual ? rows.length + 1 : undefined, class: [stacks && 'stacks', sized && 'sized', asBlocks(o, cols) && 'many'].filter(Boolean).join(' ') || undefined })}>${colgroup}${head(o, s, cols, rows)}<tbody>${bodyHtml(o, s, cols, rows)}</tbody></table></div>${paging}`;
 }
 
 export function dataTable<T>(o: TableOptions<T>): string {

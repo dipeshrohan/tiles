@@ -1493,7 +1493,8 @@ tr.selected td {
     display: none;
   }
 }
-/* On a phone, a block per row, each value under its column's name. */
+/* On a phone, a block per row, each value under its column's name: its name over the whole width,
+   short values two to a line. */
 @media (max-width: 639px) {
   .stacks,
   .stacks tbody {
@@ -1504,12 +1505,16 @@ tr.selected td {
   }
   .stacks tr {
     display: grid;
+    gap: var(--space-1) var(--space-3);
     padding-block: var(--space-2);
     border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(52px + var(--space-4)); /* under the top bar */
   }
   .stacks td {
-    padding: var(--space-0_5) 0;
+    min-width: 0;
+    padding: 0;
     border: 0;
+    overflow-wrap: anywhere;
   }
   .stacks td::before {
     content: attr(data-label);
@@ -1524,6 +1529,11 @@ tr.selected td {
   .stacks td[data-none] {
     display: none;
   }
+  /* The page scrolls, not the list in it. */
+  .table-frame:has(> .stacks) {
+    max-height: none;
+    overflow: visible;
+  }
   .table-frame .stacks tr {
     padding-inline: var(--space-3);
   }
@@ -1534,6 +1544,14 @@ tr.selected td {
     position: static;
     text-align: left;
     background: none;
+  }
+}
+@media (min-width: 360px) and (max-width: 639px) {
+  .stacks tr {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stacks td:is(:first-child, [data-long], [colspan], :not([data-label])) {
+    grid-column: 1 / -1;
   }
 }
 th:has(> .sr-only) {

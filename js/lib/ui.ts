@@ -295,11 +295,16 @@ export function field(
 }
 
 // A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
-// A cell in a phone's block: under its column's name, left out when it has nothing to say.
-export const inBlock = (label: string | undefined, html: string): Attrs => ({
-  'data-label': label,
-  'data-none': !/<(?:input|button|select|svg)/.test(html) && !html.replace(/<[^>]*>|–/g, '').trim(),
-});
+// A cell in a phone's block: under its column's name, left out when it has nothing to say, and over
+// the whole width when it is long.
+export const inBlock = (label: string | undefined, html: string): Attrs => {
+  const text = html.replace(/<[^>]*>|&\w+;/g, '').trim();
+  return {
+    'data-label': label,
+    'data-none': /^[–—]?$/.test(text) && !/<(?:input|button|select|svg)/.test(html),
+    'data-long': Math.max(text.length, label?.length ?? 0) > 22,
+  };
+};
 
 // `stacks`: on a phone, a block per row, each value under its column's name (#653).
 export function table(o: {
