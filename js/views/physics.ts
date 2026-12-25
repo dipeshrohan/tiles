@@ -3,7 +3,7 @@ import { createRng } from '../lib/rng.ts';
 import { fitWidth, lineChart } from '../lib/svg.ts';
 import { esc, fmt, need, onAll, bound } from '../lib/dom.ts';
 import type { Context, View } from './types.ts';
-import { badge, demoNotice, pageHead, term } from '../lib/ui.ts';
+import { badge, bracketed, demoNotice, pageHead, term } from '../lib/ui.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 
 const uiState = (ctx: Context) =>
@@ -123,7 +123,7 @@ const view: View = {
           <p class="soft mt-1">${tHtml('physics.how.equation', { equation: '<code>m·a = P<sub>h</sub>·A<sub>h</sub> − P<sub>m</sub>·A<sub>m</sub> − F</code>', median: term('median', t('term.median')), residual: term('residual', t('term.residual')), virtualSensor: term('virtual-sensor', t('term.virtualSensor')) })}</p>
           <p class="small muted mt-1">${constants}</p>
           <h3 class="mt-3">${esc(t('physics.how.output'))}</h3>
-          <ul class="actions-list soft"><li>${esc(t('physics.how.value'))}</li><li>${tHtml('physics.how.warning', { persistence: term('persistence', t('term.persistence')), threshold: term('threshold', t('warnings.chart.threshold')), k: term('k'), sigma: term('robust-σ', t('term.robustSigma')) })}</li></ul>
+          <ul class="actions-list soft"><li>${esc(t('physics.how.value'))}</li><li>${tHtml('physics.how.warning', { persistence: term('persistence', t('term.persistence')), threshold: term('threshold', t('warnings.chart.threshold')), k: bracketed(term('k')), sigma: term('robust-σ', t('term.robustSigma')) })}</li></ul>
           <h3 class="mt-3">${esc(t('physics.how.used'))}</h3>
           <p class="soft mt-1">${tHtml('physics.how.predicts', { code: SEIZURE })}</p>
         </div>

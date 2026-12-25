@@ -25,7 +25,7 @@ const uiState = (ctx: Context) => ctx.ui<Ui>('reviews', { state: 'open', selecte
 
 // Fetched lists and the selected request, for the site and tab they were fetched for.
 let listing: { key: string; items: ReviewSummary[] | null; failed?: boolean } | null = null;
-let detail: { key: string; review: Review } | null = null;
+let detail: { key: string; review: Review | null } | null = null;
 let listSeq = 0;
 let detailSeq = 0;
 let detailFailed: string | null = null; // the request (site|number) whose load failed: Try again
@@ -57,7 +57,7 @@ onNavigate((hash) => {
     listing = null;
     detail = null;
     detailFailed = null;
-  }
+  } else if (detail && !detail.review) detail = null; // not there: asked again, it may be by now
 });
 onRetry(() => {
   if (listing?.failed) listing = null;
@@ -196,6 +196,8 @@ function listCard(ctx: Context, ui: Ui): string {
 function detailCard(ctx: Context, ui: Ui): string {
   if (ui.selected === null) return ''; // the list has the whole width
   const r = detail?.key === detailKey(ctx) ? detail.review : null;
+  if (!r && detail?.key === detailKey(ctx))
+    return `<div class="card" data-review-missing>${emptyState({ illustration: 'search', title: t('reviews.missing.title', { number: ui.selected }), body: t('reviews.missing.body'), action: `<a class="btn" href="${reviewLink(null)}">${esc(t('reviews.missing.all'))}</a>` })}</div>`;
   if (!r && detailFailed === detailKey(ctx))
     return `<div class="card">${errorState({ title: t('reviews.failed.title'), body: t('reviews.failed.body'), retry: 'retry-review', compact: true })}</div>`;
   if (!r) return `<div class="card" data-review-detail>${skeleton.card()}</div>`;
@@ -308,11 +310,9 @@ async function fetchDetail(ctx: Context): Promise<void> {
     detailFailed = null;
   } catch (e) {
     if (seq !== detailSeq) return;
-    // Not there (gone, or another site's number): the address goes back to the list. Any other
-    // failure keeps the record named, to try again.
-    if (e instanceof ApiError && e.status === 404) {
-      if (linked(location.hash) === n) showHash(reviewLink(null));
-    } else detailFailed = key;
+    // Not there (another site's number, say): the page says so. Any other failure: to try again.
+    if (e instanceof ApiError && e.status === 404) detail = { key, review: null };
+    else detailFailed = key;
   }
   ctx.rerender();
 }

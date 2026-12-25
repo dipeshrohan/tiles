@@ -35,10 +35,15 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- The list of keyboard shortcuts opens at its start rather than its end, fits the narrowest phone, and keeps key names such as Ctrl K on one line. A link to a change request or an insight that isn't there is answered by the page alone, without a message over it (#653)
 - **j and k follow the list** (#653): in a list of more than 200 records they open the next and the previous one in its order, however far it is scrolled.
 - **Charts keep their peak and labels clear** (#653): the highest reading no longer touches the chart's top edge, and the threshold and baseline are named beside the chart, each with its own dashes. On a phone, the charts of a warning, of **App Studio** and of the wear check name them below, with their values, and keep their text at a readable size.
 - **Phones show what was cut off at the side** (#653): the filter tabs of a list, similar past warnings (each value under its column's name) and a document's details.
 - **German pages no longer mix in English terms** (#653): recall, precision, warning time, persistence and the like are in German on **Warnings**, **Warning performance**, **Factory physics** and **Process & quality**; two German sentences on Home and the names of its cards read as German.
+- **More of a German page is German** (#653): keys as the keyboard prints them (Strg, Umschalt), the types of places on **Plant**, decimal commas and „quotes“.
+- **A link to a change request the site doesn't have says so** (#653) where it would be, with the way to all of them; it opened the list instead, with only a passing message.
+- **Long names keep their place** (#653): in the menu they break onto a second line instead of pushing the icons and counts aside, and in the breadcrumbs a long title is shortened before the pages above it.
+- **Settings, Home and the style guide on a phone** (#653): the sign-in fields' labels read as one sentence, the list of cards to add stays in its card, and the empty space above **Customise** is gone.
 - **Settings is all in your account's language** (#653): where it differs from your browser's, the feedback list and the UX analytics switch stayed in the browser's.
 - **Words that ran into each other are kept apart** (#653), such as a machine's name and its place in the plant.
 - **Charts you can read on a phone** (#654): the Data explorer draws its charts for the width of the screen, so their words keep their size, and the labels under a comparison no longer run into each other. **Check for wear** can be pressed again after an answer, and a comparison's axis says days in German. A range with hardly a reading, such as an idle Sunday, says so and offers the signal's latest day with more. A comparison of readings an hour apart draws its lines, which were missing; one with nothing to draw gives the sentence alone; and the percentage is left out when the average it is taken of is close to zero

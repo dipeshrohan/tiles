@@ -52,8 +52,9 @@ after(async () => {
   await fake?.close();
 });
 
-async function open(t, hash, { url = api, lang = '', ...options } = {}) {
+async function open(t, hash, { url = api, lang = '', init, ...options } = {}) {
   const context = await browser.newContext({ reducedMotion: 'reduce', ...options });
+  if (init) await context.addInitScript(init);
   t.after(() => context.close());
   const page = await context.newPage();
   const errors = [];
@@ -207,7 +208,7 @@ test('Home names whose cards they are in German, by the role', async (t) => {
   t.after(() => own.close());
   const { page } = await open(t, '', { url, lang: 'de' });
   await page.waitForSelector('#view [data-card]');
-  assert.match(await page.locator('#view').innerText(), /Karten für die Rolle Engineer\. Mit „Anpassen“/);
+  assert.match(await page.locator('#view').innerText(), /Karten für die Rolle Engineer; „Anpassen“ ändert sie\./);
 });
 
 const SITE = '11111111-1111-1111-1111-111111111111';
@@ -848,3 +849,351 @@ test('the feedback list in another language: a failure stays one, and the focus 
   await page.waitForSelector('[data-feedback-delete]:has-text("Löschen")');
   assert.equal(await page.evaluate(() => document.activeElement.mine === true), true);
 });
+
+// ---- words and layout -------------------------------------------------------------------------
+
+const PHONE = { viewport: { width: 320, height: 800 } };
+const box = (page, selector) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => {
+      const { left, right, top, bottom, height } = el.getBoundingClientRect();
+      return { left, right, top, bottom, height, middle: (top + bottom) / 2 };
+    });
+
+test('German keyboards’ key names are shown; aria-keyshortcuts keeps the names the standard gives', async (t) => {
+  const { page } = await open(t, '', { lang: 'de' });
+  await page.waitForSelector('[data-home-edit]');
+  const search = page.locator('.search-btn');
+  assert.equal(await search.locator('kbd').innerText(), 'Strg K');
+  assert.match(await search.getAttribute('aria-keyshortcuts'), /^Control\+K Meta\+K/);
+  await page.keyboard.press('?');
+  const list = page.locator('.sheet, .dialog').filter({ hasText: 'Strg' }).first();
+  await list.waitFor();
+  const keys = (await list.locator('kbd').allInnerTexts()).join(' ');
+  assert.match(keys, /Strg/);
+  assert.match(keys, /Umschalt/);
+  assert.doesNotMatch(await list.innerText(), /Ctrl|Shift/);
+});
+
+test('the types of places are named in the page’s language on Plant', async (t) => {
+  const { page } = await open(t, 'plant', { lang: 'de' });
+  await page.waitForSelector('[data-place]');
+  await page.fill('#view input[type=search]', 'DC-01');
+  await page.waitForSelector('[data-place]:has-text("DC-01")');
+  await settled(page);
+  assert.match(await page.locator('#view').innerText(), /Maschine\b/);
+  await page.evaluate(() => (location.hash = '#/plant/line-hpdc'));
+  await page.waitForSelector('[data-coverage]');
+  assert.match(await page.locator('.page-head .eyebrow').innerText(), /Linie$/i); // the page's own head
+  assert.doesNotMatch(
+    await page
+      .locator('#view .small.soft')
+      .allInnerTexts()
+      .then((all) => all.join('|')),
+    /\bMachine\b/,
+  );
+});
+
+test('Warning performance on a German phone: brackets keep their word, words stay in their card, numbers are German', async (t) => {
+  const { page } = await open(t, 'performance', { lang: 'de', ...PHONE });
+  await page.waitForSelector('[data-tour] .kpi, .kpi');
+  await settled(page);
+  const found = await page.evaluate(() => {
+    const out = [];
+    for (const kpi of document.querySelectorAll('.kpi')) {
+      if (kpi.scrollWidth > kpi.clientWidth) out.push(`too wide: ${kpi.innerText}`);
+    }
+    const terms = [...document.querySelectorAll('.kpi .term, th .term')].filter((el) =>
+      el.previousSibling?.textContent.endsWith('('),
+    );
+    for (const el of terms) {
+      const r = document.createRange();
+      r.setStart(el.previousSibling, el.previousSibling.length - 1);
+      r.setEnd(el.previousSibling, el.previousSibling.length);
+      if (Math.abs(r.getBoundingClientRect().bottom - el.getClientRects()[0].bottom) > 6)
+        out.push(`split: ${el.innerText}`);
+    }
+    return { out, terms: terms.length };
+  });
+  assert.deepEqual(found.out, []);
+  assert.ok(found.terms >= 2, `${found.terms} terms in brackets`);
+  // In the table's head too, which wraps on paper: the bracket and its word as one.
+  await page.emulateMedia({ media: 'print' });
+  const heads = await page.locator('th').evaluateAll((all) =>
+    all.flatMap((th) => {
+      const open = [...th.querySelectorAll('.term')].filter((el) => el.previousSibling?.textContent.endsWith('('));
+      return open.map((el) => getComputedStyle(el.parentElement).whiteSpace);
+    }),
+  );
+  assert.deepEqual(heads, ['nowrap', 'nowrap', 'nowrap']); // recall, precision, outcome
+  await page.emulateMedia({ media: 'screen' });
+  const cells = await page.locator('#view table').first().locator('td').allInnerTexts();
+  assert.ok(cells.includes('0,00') || cells.some((c) => /^\d+,\d\d$/.test(c)), cells.join('|'));
+  assert.ok(!cells.some((c) => /^\d+\.\d\d$/.test(c)), cells.join('|'));
+});
+
+test('Organisation sign-in: a label with a code word in it reads as one sentence, and fits a phone', async (t) => {
+  const { page } = await open(t, 'settings', { viewport: { width: 1280, height: 800 } });
+  await page.waitForSelector('label.field:has(> code)');
+  const labels = page.locator('label.field:has(> code)');
+  for (let i = 0; i < (await labels.count()); i++) {
+    const [first, code, control] = await labels.nth(i).evaluate((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el.firstChild);
+      return [r, el.querySelector('code'), el.querySelector('input, textarea')].map((x) => {
+        const b = x.getBoundingClientRect();
+        return { top: b.top, bottom: b.bottom };
+      });
+    });
+    assert.ok(code.top < first.bottom && code.bottom > first.top, `label ${i}: its code word is on a line of its own`);
+    assert.ok(control.top >= code.bottom - 1, `label ${i}: the field is under it`);
+  }
+  await page.setViewportSize({ width: 320, height: 800 });
+  const wide = await labels.evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+  assert.equal(wide, 0);
+});
+
+test('Home on a phone: the menu’s icon is level with its neighbours, no gap above Customise, the card picker fits', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } }); // no cards chosen: some to add
+  t.after(() => own.close());
+  const { page } = await open(t, '', { url: await own.listen(), viewport: { width: 390, height: 800 } });
+  await page.waitForSelector('[data-home-edit]');
+  await settled(page);
+  const [menu, help] = [await box(page, '#menu svg'), await box(page, '#help-open svg')];
+  assert.ok(Math.abs(menu.middle - help.middle) <= 0.5, `menu ${menu.middle}, help ${help.middle}`);
+  const gap = await page.evaluate(() => {
+    const lead = document.querySelector('.home-lead');
+    const r = document.createRange();
+    r.selectNodeContents(lead);
+    return document.querySelector('[data-home-edit]').getBoundingClientRect().top - r.getBoundingClientRect().bottom;
+  });
+  assert.ok(gap <= 24, `${gap} px above Customise`);
+  await page.click('[data-home-edit]');
+  await page.waitForSelector('.home-edit select');
+  const [select, card] = [await box(page, '.home-edit select'), await box(page, '.home-edit')];
+  assert.ok(select.right <= card.right, `the list ends at ${select.right}, its card at ${card.right}`);
+});
+
+// The pieces of a word as its lines show them. A letter first on its line has a box at the end of the
+// line before too: the last one counts.
+const pieces = ([selector, word]) => {
+  for (const el of document.querySelectorAll(selector)) {
+    const text = el.firstChild?.data ?? '';
+    const at = text.replaceAll('\u00ad', '').indexOf(word) < 0 ? -1 : text.indexOf(word.slice(0, 6));
+    if (at < 0) continue;
+    const lines = new Map();
+    for (let i = at; i < text.length && !/\s/.test(text[i]); i++) {
+      const r = document.createRange();
+      r.setStart(el.firstChild, i);
+      r.setEnd(el.firstChild, i + 1);
+      const box = [...r.getClientRects()].at(-1);
+      if (box?.width && text[i] !== '\u00ad') lines.set(box.top, (lines.get(box.top) ?? '') + text[i]);
+    }
+    return [...lines.values()];
+  }
+  return null;
+};
+test('long German words break between their parts: in the menu and in a card on a small phone', async (t) => {
+  const { page } = await open(t, 'plant', { lang: 'de' });
+  await page.waitForSelector('.nav-link .badge');
+  await settled(page);
+  const menu = await page.evaluate(pieces, ['.nav-label', 'Änderungsprüfungen']);
+  // One line where the font is narrow enough for it.
+  assert.ok(['Änderungs|prüfungen', 'Änderungsprüfungen'].includes(menu?.join('|')), String(menu));
+  const small = await open(t, 'physics', { lang: 'de', viewport: { width: 320, height: 800 } });
+  await small.page.waitForSelector('.kpi .note');
+  await settled(small.page);
+  const note = await small.page.evaluate(pieces, ['.kpi .note', 'Schmierungscodes']);
+  assert.deepEqual(note, ['Schmierungs', 'codes']);
+  // Broken by the browser, not by a soft hyphen in the words, which a copy would take along.
+  assert.doesNotMatch(await small.page.locator('#view').innerText(), /\u00ad/);
+  // The browser alone breaks this one within "ereignis", without room for a hyphen.
+  const events = await open(t, 'performance', { lang: 'de', viewport: { width: 320, height: 800 } });
+  await events.page.waitForSelector('.kpi .note:has-text("Stillstands")');
+  await settled(events.page);
+  assert.deepEqual(await events.page.evaluate(pieces, ['.kpi .note', 'Ausschussereignissen']), [
+    'Ausschuss',
+    'ereignissen',
+  ]);
+});
+
+test('on a Mac the search button says ⌘K, in German and after a change of language', async (t) => {
+  const { page } = await open(t, 'preferences', {
+    lang: 'de',
+    url: null,
+    init: () => Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }),
+  });
+  const keys = () => page.locator('#palette-open kbd').innerText();
+  const choose = async (code, h1) => {
+    await page.selectOption('[name=language]', code);
+    await page.waitForSelector(`#view h1:text-is("${h1}")`);
+    return keys();
+  };
+  await page.waitForSelector('[name=language]');
+  const [de, en] = ['Ihre Einstellungen', 'Your preferences'];
+  assert.equal(await page.locator('#view h1').innerText(), de);
+  assert.equal(await keys(), '⌘K');
+  assert.equal(await choose('en', en), '⌘K');
+  assert.equal(await choose('de', de), '⌘K');
+  await page.focus('#view h1');
+  await page.keyboard.press('?');
+  const list = page.locator('dialog.dialog[open]');
+  await list.waitFor();
+  assert.match(await list.innerText(), /⌘\s+K\s+Befehlspalette öffnen/);
+  assert.doesNotMatch(await list.innerText(), /Strg\s+K/);
+});
+
+test('the menu in German: a long name breaks, the icons and counts stay in line', async (t) => {
+  const { page } = await open(t, 'plant', { lang: 'de' });
+  await page.waitForSelector('.nav-link .badge');
+  await settled(page);
+  const { icons, sizes, ends, over } = await page.evaluate(() => {
+    const links = [...document.querySelectorAll('.nav-link')].filter((l) => l.offsetParent);
+    const round = (n) => Math.round(n * 2) / 2;
+    return {
+      icons: [...new Set(links.map((l) => round(l.querySelector('.ico').getBoundingClientRect().left)))],
+      sizes: [...new Set(links.map((l) => round(l.querySelector('.ico').getBoundingClientRect().width)))],
+      ends: [
+        ...new Set(
+          links.flatMap((l) => [...l.querySelectorAll('.badge')]).map((b) => round(b.getBoundingClientRect().right)),
+        ),
+      ],
+      over: links.filter((l) => l.scrollWidth > l.clientWidth).map((l) => l.innerText),
+    };
+  });
+  assert.deepEqual(
+    [icons.length, sizes.length, ends.length, over],
+    [1, 1, 1, []],
+    JSON.stringify({ icons, sizes, ends, over }),
+  );
+});
+
+test('the style guide on a phone: a token’s value has a line of its own', async (t) => {
+  const { page } = await open(t, 'styleguide', PHONE);
+  await page.waitForSelector('[data-sg-value]');
+  const [value, row] = [await box(page, '[data-sg-value]'), await box(page, 'tr:has(> [data-sg-value])')];
+  assert.ok(value.right - value.left >= row.right - row.left - 2, 'the value has the row’s width');
+  assert.ok(value.height < 60, `${value.height} px high`);
+});
+
+test('a long record’s name gives way in the breadcrumbs before the pages above it; a short one takes its own width', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const url = await own.listen();
+  const title = 'SOP-DC-01: replacing the plunger tip and honing the shot sleeve '.repeat(2).trim();
+  const sent = await fetch(`${url}/sites/${SITE}/documents?${new URLSearchParams({ title, filename: 'sop.txt' })}`, {
+    method: 'POST',
+    headers: { 'content-type': 'text/plain', 'x-tiles-user': 'demo@example.com' },
+    body: 'The text.',
+  });
+  assert.equal(sent.status, 201);
+  own.requestReviewAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'p9', type: 'Machine', label: 'Press 9', props: {} } }],
+    'Add press 9',
+  );
+  const names = (page) =>
+    page.locator('#crumbs li').evaluateAll((all) =>
+      all.map((li) => {
+        const el = li.querySelector('a, b');
+        const words = document.createRange();
+        words.selectNodeContents(el);
+        const { paddingLeft, paddingRight, borderLeftWidth } = getComputedStyle(el);
+        const room = el.getBoundingClientRect().width - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        return {
+          // By a fraction of a pixel too: it ends in "…".
+          cut: words.getBoundingClientRect().width > room - 2 * parseFloat(borderLeftWidth) + 0.02,
+          width: Math.round(el.getBoundingClientRect().width),
+          spare: Math.round(li.getBoundingClientRect().right - el.getBoundingClientRect().right),
+        };
+      }),
+    );
+  const long = await open(t, 'documents/1', { url, lang: 'de', viewport: { width: 1045, height: 800 } });
+  await long.page.waitForSelector('[data-doc-record]');
+  assert.deepEqual(
+    (await names(long.page)).map((n) => n.cut),
+    [false, false, true],
+  ); // Start, Dokumente, the document
+  // Between a phone and a wide window it keeps room enough to be told by.
+  for (const width of [900, 960, 1024]) {
+    await long.page.setViewportSize({ width, height: 800 });
+    const [start, documents, record] = await names(long.page);
+    assert.deepEqual([start.cut, documents.cut], [false, false], `${width} px`);
+    assert.ok(record.width >= 145, `${record.width} px at ${width}`);
+  }
+  const short = await open(t, 'reviews/1', { url, lang: 'de', viewport: { width: 900, height: 800 } });
+  await short.page.waitForSelector('#crumbs :text-is("#1")');
+  assert.deepEqual(
+    (await names(short.page)).map(({ cut, spare }) => ({ cut, spare })),
+    Array(3).fill({ cut: false, spare: 0 }),
+  );
+});
+
+test('a change request that wasn’t there is asked for again when its link is followed again', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const { page } = await open(t, 'reviews/1', { url: await own.listen() });
+  await page.waitForSelector('[data-review-missing]');
+  own.requestReviewAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'p9', type: 'Machine', label: 'Press 9', props: {} } }],
+    'Add press 9',
+  );
+  await page.click('[data-review-missing] a'); // to the list, on the same page
+  await page.waitForSelector('[data-review-missing]', { state: 'detached' });
+  await page.evaluate(() => (location.hash = '#/reviews/1'));
+  await page.waitForSelector('[data-review-detail]:has-text("Add press 9")');
+});
+
+test('a link to a change request the site doesn’t have says so, with the way to all of them', async (t) => {
+  const { page } = await open(t, 'reviews/999');
+  await page.waitForSelector('[data-review-missing]');
+  assert.match(await page.locator('[data-review-missing]').innerText(), /There is no change request #999 on this site/);
+  // Said once, by the page: no toast over it, in the API's words. An insight's page the same.
+  assert.equal(await page.locator('.toast-item').count(), 0);
+  assert.equal(await page.evaluate(() => location.hash), '#/reviews/999');
+  await page.click('[data-review-missing] a');
+  await page.waitForFunction(() => location.hash === '#/reviews');
+  await page.waitForSelector('[data-review-missing]', { state: 'detached' });
+  await page.evaluate(() => (location.hash = '#/insights/999'));
+  await page.waitForSelector('#view h2:has-text("#999")');
+  assert.equal(await page.locator('.toast-item').count(), 0);
+});
+
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+  { width: 320, height: 700 },
+])
+  test(`the list of keyboard shortcuts opens at its title, its key names whole (${viewport.width} px)`, async (t) => {
+    const { page } = await open(t, 'warnings', { viewport, lang: 'de', url: null });
+    await page.keyboard.press('?');
+    const list = page.locator('dialog.dialog[open]');
+    await list.waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Tastenkürzel');
+    const [scrolled, long] = await list.evaluate((d) => {
+      const all = [d, ...d.querySelectorAll('*')];
+      return [
+        all.some((e) => e.scrollTop > 0),
+        all.some((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)),
+      ];
+    });
+    assert.deepEqual([scrolled, long], [false, true]);
+    assert.ok(await list.evaluate((d) => d.scrollWidth <= d.clientWidth), 'it scrolls sideways');
+    // Each "Strg Y" on one line.
+    const lines = await list.evaluate((d) => {
+      const out = [];
+      const walk = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode())
+        for (const m of walk.currentNode.data.matchAll(/(?:Strg|⌘)\s\S/g)) {
+          const r = document.createRange();
+          r.setStart(walk.currentNode, m.index);
+          r.setEnd(walk.currentNode, m.index + m[0].length);
+          out.push(new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size);
+        }
+      return out;
+    });
+    assert.ok(lines.length > 1 && lines.every((n) => n === 1), String(lines));
+  });

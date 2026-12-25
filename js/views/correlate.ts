@@ -16,6 +16,7 @@ import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
 import {
+  bracketed,
   loadFailed,
   emptyState,
   errorState,
@@ -438,7 +439,7 @@ const view: View = {
       leadHtml: tHtml('correlate.lead', {
         batchTable: term('batch-table', t('correlate.term.batchTable')),
         effect: term('effect', t('correlate.term.effect')),
-        d: term('cohens-d'),
+        d: bracketed(term('cohens-d')),
         interval: term('confidence-interval', t('correlate.term.confidenceInterval')),
         segment: term('segment', t('correlate.term.segment')),
       }),

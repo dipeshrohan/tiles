@@ -23,6 +23,11 @@ test('each kind of failure says what happened, why and the way out', () => {
     description: 'Token expired. Sign in again to carry on.',
     action: 'sign-in',
   });
+  // The API's own "sign in" isn't said twice.
+  assert.equal(
+    describeApiError({ status: 401, message: 'Sign in to use Tiles', code: 'auth.sign_in_required' }).description,
+    'Sign in again to carry on.',
+  );
   const denied = describeApiError({ status: 403, message: 'Engineers and admins of the site only' });
   assert.equal(denied.message, "You don't have access to this");
   assert.match(denied.description, /^Engineers and admins of the site only\. A site admin can give you the role/);

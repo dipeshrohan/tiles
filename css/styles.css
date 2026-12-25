@@ -276,6 +276,7 @@ summary:focus-visible {
 }
 #view:focus-visible,
 #view h1:focus-visible,
+.dialog-head h2:focus-visible,
 .help-article :is(h2, h3):focus-visible {
   outline: none; /* focus lands here on navigation, for screen readers: it isn't a control */
 }
@@ -520,6 +521,15 @@ button.nav-group .icon {
 .nav-row .nav-link {
   flex: 1;
   min-width: 0;
+}
+/* The name gives way, never the icon before it nor the count or plug after it. */
+.nav-link > :is(.ico, .badge, .nav-hint) {
+  flex: none;
+}
+.nav-link .nav-label {
+  min-width: 0;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 8;
 }
 .nav-label {
   /* A long name takes a second line rather than an ellipsis (review H-20). */
@@ -820,13 +830,17 @@ button.nav-group .icon {
   align-items: center;
   white-space: nowrap;
 }
-/* Short of room, the places above give way first (to an ellipsis), then this one; on a phone only
-   the place above and this one are shown. */
+/* Short of room, a long record's name gives way first (to an ellipsis), then the places above; on a
+   phone only the place above and this one are shown. */
 .crumbs li {
   min-width: 0;
 }
-.crumbs li:not(:last-child) {
-  flex-shrink: 100;
+.crumbs li:last-child {
+  min-width: max-content;
+}
+.crumbs li.long {
+  flex-shrink: 100000; /* the others not by a fraction of a pixel, which ends them in "…" too */
+  min-width: 8em;
 }
 .crumbs b {
   overflow: hidden;
@@ -863,6 +877,7 @@ button.nav-group .icon {
       center / contain no-repeat;
   }
   .crumbs li:last-child {
+    min-width: 0;
     white-space: normal;
   }
   .crumbs b {
@@ -1061,6 +1076,9 @@ main {
   font-size: var(--text-xs);
   color: var(--muted);
   margin-top: var(--space-0_5);
+  /* Between a German compound's parts ("Schmierungs-codes"), not early in it. */
+  hyphens: auto;
+  hyphenate-limit-chars: 14 9 5;
 }
 .kpi.bad .value {
   color: var(--bad);
@@ -1360,6 +1378,17 @@ label.field {
   gap: var(--space-1);
   font-size: var(--text-sm);
   color: var(--soft);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* A label with a code word in it is a sentence, not a row for each piece. */
+label.field:has(> code) {
+  display: block;
+}
+label.field:has(> code) > :is(input, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-1);
 }
 /* Fields (shadcn/ui's Input): 36 px tall, a soft shadow, a ring when focused. */
 input[type='text'],
@@ -2595,6 +2624,12 @@ textarea[aria-invalid='true']:focus {
     border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
+/* Between a phone and a wide window, its room goes to the breadcrumbs: a long record's name keeps some 160 px. */
+@media (max-width: 1100px) {
+  .search-btn {
+    min-width: 160px;
+  }
+}
 .search-btn:hover {
   border-color: var(--line-strong);
   color: var(--ink);
@@ -3354,11 +3389,9 @@ th .col-resize:focus-visible {
 .home-lead {
   display: block;
   min-height: 2lh;
+  text-wrap: balance; /* no last word alone on a line */
 }
 @media (max-width: 639px) {
-  .home-lead {
-    min-height: 3lh;
-  }
   /* Customise under the lead from the start, however short the lead is while it loads. */
   .page-head > :first-child:has(.home-lead) {
     flex-basis: 100%;
@@ -3574,6 +3607,12 @@ th .col-resize:focus-visible {
   text-underline-offset: 3px;
   cursor: help;
 }
+.term-aside {
+  white-space: nowrap;
+}
+.term-aside .term {
+  white-space: normal;
+}
 .term:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -3773,7 +3812,7 @@ th .col-resize:focus-visible {
 /* The keyboard shortcuts (U4.03): their tables side by side where there is room. */
 .shortcut-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: var(--space-4);
   align-items: start;
 }
@@ -4312,7 +4351,7 @@ body.floor-full .topbar {
     transform: none;
   }
   .menu {
-    display: inline-block;
+    display: inline-grid;
   }
   main {
     padding: var(--space-4);
@@ -4417,6 +4456,19 @@ td.sg-scheme {
 .sg-tokens code,
 .sg-tokens [data-sg-value] {
   overflow-wrap: anywhere;
+}
+/* On a phone the value has a line of its own, under its token and samples. */
+@media (max-width: 640px) {
+  .sg-tokens thead th:last-child {
+    display: none;
+  }
+  .sg-tokens tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .sg-tokens [data-sg-value] {
+    grid-column: 1 / -1;
+  }
 }
 .sg-swatch {
   display: block;
@@ -4726,6 +4778,7 @@ td.sg-scheme {
   }
   #view:focus-visible,
   #view h1:focus-visible,
+  .dialog-head h2:focus-visible,
   .help-article :is(h2, h3):focus-visible,
   .tour-pop h2:focus-visible {
     outline: none;
@@ -4747,6 +4800,10 @@ td.sg-scheme {
   }
 }
 @media print {
+  /* The paper has room for a whole word: no hyphen in it. */
+  .kpi .note {
+    hyphens: none;
+  }
   :root,
   :root[data-theme] {
     color-scheme: light !important;

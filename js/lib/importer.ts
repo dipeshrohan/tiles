@@ -283,7 +283,7 @@ export function mappingProblems(header: string[], m: ImportMapping): string[] {
     const bad = tags.filter((tag) => !TAG_PATTERN.test(tag));
     if (bad.length)
       problems.push(
-        t('importer.problem.badNames', { names: bad.map((tag) => t('importer.quoted', { text: tag })).join(', ') }),
+        t('importer.problem.badNames', { names: bad.map((tag) => t('ui.quoted', { text: tag })).join(', ') }),
       );
     if (new Set(tags).size < tags.length) problems.push(t('importer.problem.sameSignal'));
   }
@@ -354,11 +354,11 @@ export function* readings(
     }
     const time = parseTime(timeCell, m.timeFormat, m.timeZone);
     if (time === null) {
-      skip(line, t('importer.skip.unreadableTime'), t('importer.quoted', { text: timeCell }));
+      skip(line, t('importer.skip.unreadableTime'), t('ui.quoted', { text: timeCell }));
       continue;
     }
     if (time > now + MAX_AHEAD_MS) {
-      skip(line, t('importer.skip.future'), t('importer.quoted', { text: timeCell }));
+      skip(line, t('importer.skip.future'), t('ui.quoted', { text: timeCell }));
       continue;
     }
     const at = isoTime(time);
@@ -367,7 +367,7 @@ export function* readings(
           const raw = row[m.long.tagColumn] ?? '';
           const tag = slugTag(raw);
           if (!tag) {
-            skip(line, t('importer.skip.unusableTag'), t('importer.quoted', { text: raw }));
+            skip(line, t('importer.skip.unusableTag'), t('ui.quoted', { text: raw }));
             return [];
           }
           // TT 101 and TT-101 both become tt-101: the first one seen keeps the name, and the
