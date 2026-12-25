@@ -214,17 +214,17 @@ export const subtitleOf = (item: Pick<FloorItem, 'machine' | 'tag'>): string | n
   item.machine === item.tag ? null : item.tag;
 
 // The page's headline: what needs someone now. `asOf`: when the list was read, if it no longer stands
-// as current; then an empty one is not "all clear" (#587), nor when no machine is `watched` (#654).
+// as current; then an empty one is not "all clear" (#587), nor when nothing is `watched` (#654; null: not known).
 export function headline(
   items: readonly FloorItem[],
   asOf: string | null = null,
-  watched: ReadonlySet<string> | null = null,
+  watched: boolean | null = null,
 ): { tone: 'bad' | 'warn' | 'good'; text: string } {
   const open = items.filter((i) => i.state !== 'ok');
   const out = open.filter((i) => i.state === 'out').length;
   const untaken = open.filter((i) => i.status === 'raised').length;
   if (!open.length && asOf !== null) return { tone: 'warn', text: t('shopfloor.headline.unknown', { at: asOf }) };
-  if (!open.length && watched?.size === 0) return { tone: 'warn', text: t('shopfloor.headline.unwatched') };
+  if (!open.length && watched === false) return { tone: 'warn', text: t('shopfloor.headline.unwatched') };
   if (!open.length) return { tone: 'good', text: t('shopfloor.headline.clear') };
   const parts = [
     out ? t('shopfloor.headline.out', { count: out }) : '',

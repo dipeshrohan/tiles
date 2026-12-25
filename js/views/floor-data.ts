@@ -218,6 +218,15 @@ export function watched(ctx: Context, graph: Graph): ReadonlySet<string> | null 
   return detectors ? machinesWatched(graph, detectors, links(ctx)) : null;
 }
 
+// Whether anything is watched: one of the plant's machines, or, while the plant model has none, any
+// signal. Null until that is known.
+export function anyWatched(ctx: Context, graph: Graph): boolean | null {
+  const machines = watched(ctx, graph);
+  if (!machines || !ctx.api || Object.values(graph.nodes).some((n) => n.type === 'Machine'))
+    return machines && machines.size > 0;
+  return catalogue?.detectors?.some((d) => d.enabled) ?? null;
+}
+
 function demoMachine(graph: Graph): string | null {
   const model = Object.values(graph.nodes).find((n) => n.type === 'Model' && /friction/i.test(n.label));
   return model ? machineOf(graph, model.id) : null;

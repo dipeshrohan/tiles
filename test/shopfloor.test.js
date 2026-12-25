@@ -264,8 +264,8 @@ test('the headline says what needs someone', () => {
   const place = (over) => placeWarning(graph, warning(over), links, '');
   assert.deepEqual(headline([]), { tone: 'good', text: 'All clear: no open warnings' });
   // Read too long ago to stand as current: what was last known, never that all is clear (#587).
-  assert.equal(headline([], null, new Set(['m'])).tone, 'good');
-  assert.deepEqual(headline([], null, new Set()), {
+  assert.equal(headline([], null, true).tone, 'good');
+  assert.deepEqual(headline([], null, false), {
     tone: 'warn',
     text: 'No open warnings, but no machine is watched',
   });

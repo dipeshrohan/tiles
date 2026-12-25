@@ -560,6 +560,8 @@ test('the Shopfloor tells screen readers when its headline changes', async (t) =
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
+  // No plant model yet, and a detector on one signal: nothing is out, so all is clear.
+  fake.setDetectors([{ id: 'd1', name: 'dc1-friction', signal_tag: 'dc1.friction', on_asset: null, enabled: true }]);
   const page = await browser.newPage();
   t.after(() => page.close());
   await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/shopfloor`);

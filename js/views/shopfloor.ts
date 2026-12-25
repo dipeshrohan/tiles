@@ -27,6 +27,7 @@ import {
   refreshFloor,
   STATE_LABEL,
   warningById,
+  anyWatched,
   watched,
   cutOff,
 } from './floor-data.ts';
@@ -310,7 +311,7 @@ const view: View = {
     if (list === null)
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
     const now = Date.now();
-    const { tone, text } = headline(list, warningsAsOf(ctx), watched(ctx, graph));
+    const { tone, text } = headline(list, warningsAsOf(ctx), anyWatched(ctx, graph));
     const fresh = ctx.api && !isSample(ctx) ? freshness({ ...listed(), offline: cutOff(ctx) }, knownAt) : null;
     // Read out when it turns old or offline (a live region there from the start), not every refresh.
     const alert = `<span class="sr-only" role="status" data-floor-alert>${fresh?.tone ? esc(fresh.text) : ''}</span>`;
