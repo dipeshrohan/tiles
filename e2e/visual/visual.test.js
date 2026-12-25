@@ -29,7 +29,8 @@ const PAGES = [
   'chat',
   'shopfloor',
   'plant',
-  'plant/m-dc02',
+  'plant/line-2',
+  'plant/dc-03',
   'ontology',
   'reviews',
   'warnings',
@@ -104,6 +105,10 @@ async function newPage(variant) {
 // Settled: Home's demo numbers in, fonts loaded, nothing animating, no caret blinking, the pointer out of the way.
 async function settle(page) {
   await page.mouse.move(0, 0);
+  // The Plant page's cards come after it, each with an answer of its own (#654).
+  await page.waitForFunction(
+    () => !document.querySelector('#view .card [aria-busy=true]') || location.hash === '#/styleguide',
+  );
   // Home's demo warnings worked out (just after the first paint, U3.07). Not every [aria-busy]: the
   // style guide shows a loading state that never ends.
   await page.waitForFunction(() => !document.querySelector('#view .kpi-wait'));

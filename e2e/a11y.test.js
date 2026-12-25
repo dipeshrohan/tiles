@@ -18,7 +18,8 @@ const PAGES = [
   'chat',
   'shopfloor',
   'plant',
-  'plant/m-dc02',
+  'plant/line-2',
+  'plant/dc-03',
   'ontology',
   'reviews',
   'warnings',
@@ -150,6 +151,13 @@ async function audit(page) {
   }
 }
 
+// The Plant page's cards come after it, each with an answer of its own (#654); the style guide shows a
+// loading state that never ends.
+const cardsIn = (page) =>
+  page.waitForFunction(
+    () => location.hash === '#/styleguide' || !document.querySelector('#view .card [aria-busy=true]'),
+  );
+
 for (const colorScheme of ['light', 'dark']) {
   test(`every page passes the accessibility rules in local mode (${colorScheme})`, async () => {
     const page = await newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
@@ -157,6 +165,7 @@ for (const colorScheme of ['light', 'dark']) {
     for (const route of PAGES) {
       await page.goto(`${httpBase}#/${route}`);
       await page.waitForSelector('#view:not(:has([data-page-loading])) h1');
+      await cardsIn(page);
       problems.push(...(await audit(page)).map((p) => `#/${route} ${p}`));
     }
     await page.close();
@@ -631,6 +640,7 @@ async function eachPage(t, options, check) {
       await page.waitForLoadState('networkidle');
       await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'));
     }
+    await cardsIn(page);
     await page.waitForTimeout(200);
     await check(page, label);
   }
