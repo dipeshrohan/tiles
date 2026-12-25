@@ -499,6 +499,30 @@ test('a node’s type is told from its name: in brackets in the Ontology, apart 
   }
 });
 
+test('a machine’s page: the type of what feeds it, what it feeds and its parts is a word of its own', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const node = (id, type) => ({ kind: 'addNode', node: { id, type, label: id, props: {} } });
+  const edge = (from, rel, to) => ({ kind: 'addEdge', edge: { id: `${from}-${rel}-${to}`, from, rel, to } });
+  own.commitAs(
+    'demo@example.com',
+    [
+      node('Press 1', 'Machine'),
+      node('Press 2', 'Machine'),
+      node('Press 3', 'Machine'),
+      node('Pump 1', 'Material'),
+      edge('Press 1', 'feeds', 'Press 2'),
+      edge('Press 2', 'feeds', 'Press 3'),
+      edge('Press 2', 'contains', 'Pump 1'),
+    ],
+    'Three presses in a row',
+  );
+  const { page } = await open(t, `plant/${encodeURIComponent('Press 2')}`, { url: await own.listen() });
+  await page.waitForSelector('.plant-list');
+  const items = await page.locator('.plant-list li').evaluateAll((all) => all.map((li) => li.textContent));
+  assert.deepEqual(items, ['Press 1 Machine', 'Press 3 Machine', 'Pump 1 Material']);
+});
+
 test('Warning performance: each headline figure is explained by its own term', async (t) => {
   const { page } = await open(t, 'performance');
   await page.waitForSelector('#view .kpi .term');
