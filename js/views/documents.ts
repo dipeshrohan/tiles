@@ -26,7 +26,7 @@ import {
 import { recordList } from './record-list.ts';
 import type { Context, View } from './types.ts';
 import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts';
-import { closeRecord, listKeys, recordFromHash, rowClicks, split } from '../lib/split.ts';
+import { closeRecord, followRecord, listKeys, recordFromHash, rowClicks, split } from '../lib/split.ts';
 import { showHash } from '../lib/url-state.ts';
 import { when } from '../lib/insights.ts';
 import { removeNow } from '../lib/undo.ts';
@@ -45,7 +45,7 @@ import {
   apiUnreachable,
 } from '../lib/ui.ts';
 import { keyAttrs } from '../lib/shortcuts.ts';
-import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
+import { besideRecord, bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 
 // Documents (T4.08): the site's SOPs, manuals and lessons learned, searched by their words and by
@@ -119,15 +119,7 @@ async function open(ctx: Context, n: number, page: number): Promise<void> {
 // The document open beside the list: what it is, opening it, and where the search found it.
 function recordCard(ctx: Context): string {
   const o = docs.opened(ctx);
-  if (!o)
-    return card(
-      emptyState({
-        illustration: 'documents',
-        compact: true,
-        title: t('documents.choose'),
-        body: t('documents.chooseBody'),
-      }),
-    );
+  if (!o) return ''; // the list has the whole width
   const { n, record: d } = o;
   if (o.state === 'failed')
     return card(
@@ -252,7 +244,9 @@ function searchCard(ctx: Context): string {
 // first page, Archive takes it off the list (Undo brings it back).
 function listTable(ctx: Context, items: SiteDocument[]): TableOptions<SiteDocument> {
   const n = opened();
-  return {
+  const link = (d: SiteDocument): string =>
+    `<a class="row-open doc-link" href="${docLink(d.number)}"${n === d.number ? ' aria-current="true"' : ''}>${esc(d.title)}</a>`;
+  const full: TableOptions<SiteDocument> = {
     id: 'documents',
     label: t('documents.title'),
     columns: [
@@ -261,8 +255,7 @@ function listTable(ctx: Context, items: SiteDocument[]): TableOptions<SiteDocume
         label: t('documents.col.title'),
         value: (d) => d.title,
         csv: (d) => d.title,
-        cell: (d) =>
-          `<a class="row-open doc-link" href="${docLink(d.number)}"${n === d.number ? ' aria-current="true"' : ''}>${esc(d.title)}</a>`,
+        cell: link,
       },
       {
         key: 'pages',
@@ -318,6 +311,8 @@ function listTable(ctx: Context, items: SiteDocument[]): TableOptions<SiteDocume
     rowAttrs: (d) => ({ 'data-doc': d.number, class: n === d.number ? 'sel' : undefined }),
     csv: 'documents.csv',
   };
+  if (n === null) return full;
+  return besideRecord(full, t('documents.col.title'), link, (d) => `${d.uploaded_by} · ${when(d.created_at)}`);
 }
 
 function listCard(ctx: Context): string {
@@ -418,7 +413,8 @@ const view: View = {
     );
     const items = docs.items(ctx);
     if (items?.length) bindTable(root, listTable(ctx, items));
-    listKeys(root, '[data-doc-list] [data-doc]', (row) => row.getAttribute('data-doc') === String(opened()));
+    followRecord('documents', opened(), Boolean(items));
+    listKeys(root, '[data-doc-list]');
     rowClicks(root, '[data-doc-list]', '[data-doc]');
     bindFilterBar(root, ctx, barOptions(ctx));
     onAll(root, '[data-retry-search]', 'click', () => {

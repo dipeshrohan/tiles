@@ -1,3 +1,4 @@
+import { chartData } from '../js/lib/chart-data.ts';
 import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
@@ -99,6 +100,133 @@ test('a time chart gives its span, its values and latest, its levels and shaded 
   assert.match(label(timeChart({ points: flat, from: t0, to: t0 + 120_000, gap: 1e6 })), /values 5; latest 5/);
   const empty = timeChart({ points: [], from: t0, to: t0 + 1, gap: 1, yLabel: 'N' });
   assert.equal(label(empty), 'N. No readings from 2026-10-09 10:00 UTC to 2026-10-09 10:00 UTC');
+});
+
+test('a chart keeps room above its peak and below its lowest level, whose label stays off the times (#653)', () => {
+  const t0 = Date.parse('2026-10-09T10:00:00Z');
+  const points = [3, 40, 7].map((v, i) => ({ t: t0 + i * 60_000, v, lo: v, hi: v }));
+  const time = timeChart({
+    points,
+    from: t0,
+    to: t0 + 180_000,
+    gap: 120_000,
+    levels: [
+      { v: 5, label: 'threshold' },
+      { v: 2, label: 'baseline', below: true },
+    ],
+  });
+  const line = lineChart({ series: [{ values: [3, 40, 7], color: 'x' }] });
+  for (const [name, svg] of [
+    ['time', time],
+    ['line', line],
+  ]) {
+    const height = Number(/viewBox="0 0 [\d.]+ ([\d.]+)"/.exec(svg)[1]);
+    const ys = [...svg.matchAll(/<path[^>]* d="(M[^"]+)"/g)]
+      .flatMap((m) => [...m[1].matchAll(/[ML ]?[\d.]+[ ,]([\d.]+)/g)])
+      .map((m) => Number(m[1]));
+    assert.ok(ys.length >= 3, name);
+    // What is read out points at the line drawn.
+    const data = chartData(/data-chart="([^"]+)"/.exec(svg)[1]);
+    assert.deepEqual(
+      data.series[0].ys.map((v) => v.toFixed(1)),
+      ys.slice(0, 3).map((v) => v.toFixed(1)),
+      name,
+    );
+    // 24 is the plot's top edge, 30 the times' room at the bottom.
+    assert.ok(Math.min(...ys) >= 24 + 12, `${name}: the peak at ${Math.min(...ys)}`);
+    assert.ok(Math.max(...ys) <= height - 30 - 12 + 0.1, `${name}: the lowest at ${Math.max(...ys)} of ${height}`);
+  }
+  // The levels lie on the readings' scale: 3 and 40 say where 5 and 2 are.
+  const [y3, y40] = chartData(/data-chart="([^"]+)"/.exec(time)[1]).series[0].ys;
+  const at = (v) => y3 + ((v - 3) / 37) * (y40 - y3);
+  const levels = [...time.matchAll(/<line class="level l\d"[^>]* y1="([\d.]+)" y2="([\d.]+)"/g)];
+  assert.deepEqual(
+    levels.map((m) => [m[1], m[2]]),
+    [5, 2].map((v) => [at(v).toFixed(1), at(v).toFixed(1)]),
+  );
+  const base = Number(/<text[^>]* y="([\d.]+)"[^>]*>baseline</.exec(time)[1]);
+  const times = Number(/<text[^>]* y="([\d.]+)"[^>]*>10:0\d:00</.exec(time)[1]);
+  assert.ok(times - base >= 12, `baseline at ${base}, the times at ${times}`);
+  // An end the page sets is the chart's edge.
+  const fixed = lineChart({ series: [{ values: [0, 1], color: 'x' }], yMin: 0, yMax: 1 });
+  assert.match(fixed, /[ ,]24(\.0)?["LM ]/);
+});
+
+test('a chart’s levels are told apart: names in reach of each other, a key that says each one’s line and value (#653)', () => {
+  const t0 = Date.parse('2026-10-09T10:00:00Z');
+  const chart = (width, levels, hours = 1) =>
+    timeChart({
+      points: [0, 100].map((v, i) => ({ t: t0 + i * 60_000, v, lo: v, hi: v })),
+      from: t0,
+      to: t0 + hours * 3_600_000,
+      gap: 120_000,
+      width,
+      levels,
+    });
+  const names = (svg) =>
+    [...svg.matchAll(/<text class="axis" x="([\d.]+)" y="([\d.]+)">([^<]+)</g)].map((m) => ({
+      x: Number(m[1]),
+      y: Number(m[2]),
+      text: m[3],
+    }));
+  // Close together, or at the foot: each name has a line of its own, within the chart.
+  for (const vs of [
+    [50, 50.1, 50.2],
+    [0, 0.1, 0.2],
+    [100, 99.9, 99.8],
+  ]) {
+    const ys = names(
+      chart(
+        900,
+        vs.map((v, i) => ({ v, label: `level ${i}` })),
+      ),
+    )
+      .map((n) => n.y)
+      .sort((a, b) => a - b);
+    assert.equal(ys.length, 3);
+    assert.ok(ys[2] <= 220 - 30, `${vs}: ${ys}`); // above the times
+    ys.forEach((y, i) => assert.ok(!i || y - ys[i - 1] >= LABEL_LINE - 0.1, `${vs}: ${ys}`));
+  }
+  // In a key: each name after the one before it, its value included (7 a letter, nothing to measure by).
+  const levels = [
+    { v: 123456, label: 'a' },
+    { v: 110050, label: 'b' },
+    { v: 100050, label: 'c' },
+  ];
+  const svg = chart(360, levels);
+  const key = names(svg);
+  assert.deepEqual(key.map((n) => n.text).sort(), ['a 123,456', 'b 110,050', 'c 100,050']);
+  assert.ok(new Set(key.map((n) => n.y)).size < 3, 'two of them share a row');
+  for (const a of key)
+    for (const b of key)
+      if (a !== b && a.y === b.y && a.x < b.x) assert.ok(b.x - 24 >= a.x + a.text.length * 7, `${a.text}, ${b.text}`);
+  // Each value as finely as the chart's range shows it.
+  const values = (lo, hi, v) => {
+    const points = [lo, hi].map((x, i) => ({ t: t0 + i * 60_000, v: x, lo: x, hi: x }));
+    const to = t0 + 120_000;
+    return names(timeChart({ points, from: t0, to, gap: 120_000, width: 360, levels: [{ v, label: 'a' }] }))[0].text;
+  };
+  assert.equal(values(98, 115, 100.5), 'a 100.5');
+  assert.equal(values(1500, 2400, 1809.6), 'a 1,810');
+  assert.equal(values(0.001, 0.004, 0.0012), 'a 0.0012');
+  // The line in the key is the level's own.
+  const groups = [...svg.matchAll(/<g data-part="levels">(.*?)<\/g>/g)].map((m) =>
+    [...m[1].matchAll(/class="level (l\d)"/g)].map((c) => c[1]),
+  );
+  assert.equal(groups.length, 3);
+  for (const [line, shown] of groups) assert.equal(shown, line);
+  assert.equal(new Set(groups.map((g) => g[0])).size, 3);
+  // The times have room for their labels, however little the names leave the plot.
+  for (const [width, label] of [
+    [360, 'limit'],
+    [500, 'a limit with a very long name'],
+  ])
+    for (const hours of [1, 6, 24, 72, 168, 720]) {
+      const xs = [
+        ...chart(width, [{ v: 5, label }], hours).matchAll(/x="([\d.]+)" y="[\d.]+" text-anchor="middle"/g),
+      ].map((m) => Number(m[1]));
+      xs.forEach((x, i) => assert.ok(!i || x - xs[i - 1] >= 44, `${width} px, ${hours} h: ${xs}`));
+    }
 });
 
 test('a line chart’s axis name has room under a last label that stands above it', () => {

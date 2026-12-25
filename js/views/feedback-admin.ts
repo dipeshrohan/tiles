@@ -8,7 +8,8 @@ import { when } from '../lib/insights.ts';
 import { emptyState, loadFailed, skeleton } from '../lib/ui.ts';
 import { infoDialog } from '../lib/overlay.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
-import { t } from '../lib/i18n.ts';
+import { currentLocale, t } from '../lib/i18n.ts';
+import { morph } from '../lib/morph.ts';
 
 // The list is drawn empty and filled in bindFeedback: a skeleton in the page's HTML is never drawn the
 // same twice, so the list was emptied as the page was drawn again (#620).
@@ -22,6 +23,8 @@ export function feedbackCard(): string {
 
 // Each list's rows, fetched once: Settings drawn again keeps the list (`data-morph="if-changed"`).
 const lists = new WeakMap<HTMLElement, FeedbackRow[]>();
+// The language each list says its words in (none while it loads): in another, it is said again (#653).
+const saidIn = new WeakMap<HTMLElement, { language: string; failed: boolean }>();
 
 export async function bindFeedback(root: HTMLElement, ctx: Context): Promise<void> {
   const box = root.querySelector<HTMLElement>('[data-feedback-list]');
@@ -29,9 +32,9 @@ export async function bindFeedback(root: HTMLElement, ctx: Context): Promise<voi
   const site = ctx.ontology.site;
   if (!box || !api || !site) return;
   const removal = (id: number) => ({ kind: 'feedback' as const, api: api.baseUrl, site: site.id, id: String(id) });
-  const draw = (): void => {
+  const html = (): string => {
     const shown = (lists.get(box) ?? []).filter((f) => !isRemoving(removal(f.id)));
-    box.innerHTML = shown.length
+    return shown.length
       ? feedbackListHtml(shown, when)
       : emptyState({
           compact: true,
@@ -40,11 +43,20 @@ export async function bindFeedback(root: HTMLElement, ctx: Context): Promise<voi
           body: t('feedbackAdmin.emptyBody'),
         });
   };
+  const failure = (): string => loadFailed(t('feedbackAdmin.name'), 3, true);
+  const said = (failed: boolean) => saidIn.set(box, { language: currentLocale(), failed });
+  const draw = (): void => {
+    box.innerHTML = html();
+    said(false);
+  };
   const fetch = async (): Promise<void> => {
     try {
       lists.set(box, await api.feedback.list(site.id));
     } catch {
-      if (box.isConnected) box.innerHTML = loadFailed(t('feedbackAdmin.name'), 3, true);
+      if (box.isConnected) {
+        box.innerHTML = failure();
+        said(true);
+      }
       return;
     }
     if (box.isConnected) draw();
@@ -95,7 +107,15 @@ export async function bindFeedback(root: HTMLElement, ctx: Context): Promise<voi
     },
     { signal: bound() }, // added before anything is awaited: this binding's
   );
-  if (lists.has(box)) return; // drawn already, and kept
+  if (lists.has(box)) {
+    // Drawn already, and kept; in another language its words are changed in place (the focus stays).
+    const last = saidIn.get(box);
+    if (last && last.language !== currentLocale()) {
+      morph(box, last.failed ? failure() : html());
+      said(last.failed);
+    }
+    return;
+  }
   lists.set(box, []);
   box.innerHTML = skeleton.list(3, t('feedbackAdmin.loading'));
   await fetch();

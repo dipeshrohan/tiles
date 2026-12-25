@@ -158,6 +158,29 @@ function ordered<T>(o: TableOptions<T>, s: Live): T[] {
 // A table's rows in the order it shows them (its sort), all of them, drawn or not.
 export const tableOrder = <T>(o: TableOptions<T>): T[] => ordered(o, stateOf(o));
 
+// The list beside its open record (H-05, #653): too narrow for the table's columns, so each row is one
+// cell: what opens it with its status, and a line about it, in the full table's order.
+export const besideRecord = <T>(
+  o: TableOptions<T>,
+  label: string,
+  firstHtml: (row: T) => string,
+  second: (row: T) => string,
+): TableOptions<T> => ({
+  ...o,
+  id: `${o.id}-open`,
+  columns: [
+    {
+      key: 'record',
+      label,
+      fixed: true,
+      cell: (r) =>
+        `<div class="stack gap-1"><span class="row gap-2 wrap">${firstHtml(r)}</span><span class="small soft">${esc(second(r))}</span></div>`,
+    },
+  ],
+  rows: tableOrder(o),
+  csv: undefined,
+});
+
 // Forgets every table's state held in this tab (Reset workspace, after clearing what is kept), so a
 // table's next change doesn't write back the settings just cleared.
 export const forgetTables = (): void => live.clear();
@@ -382,6 +405,21 @@ export function dataTable<T>(o: TableOptions<T>): string {
 
 // ---- behaviour ----
 
+// How a list drawn a window at a time (VIRTUAL_AFTER) draws the row with a key, by the frame's scroll.
+const drawRow = new WeakMap<Element, (key: string) => void>();
+// Draws the row with this key (`row-…`) in the tables under `root`, when it isn't in the window drawn.
+export function bringRow(root: ParentNode, key: string): void {
+  root.querySelectorAll('.table-frame[data-virtual]').forEach((frame) => drawRow.get(frame)?.(key));
+}
+
+// The keys (`row-…`) of a list's rows in the order it shows them, those not drawn too; null when `root`
+// holds no such table.
+const rowOrder = new WeakMap<Element, () => string[]>();
+export function listOrder(root: ParentNode): string[] | null {
+  const table = root.querySelector('[data-table]');
+  return (table && rowOrder.get(table)?.()) ?? null;
+}
+
 export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   const el = root.querySelector<HTMLElement>(`[data-table="${CSS.escape(o.id)}"]`);
   if (!el) return;
@@ -400,6 +438,7 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   };
   mixed();
   const sorted = (): T[] => ordered(o, s);
+  rowOrder.set(el, () => sorted().map((r) => `row-${o.key(r)}`));
 
   el.addEventListener(
     'click',
@@ -537,8 +576,17 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   // Virtual rows: drawn again as the frame scrolls, a frame at a time.
   const frame = el.querySelector<HTMLElement>('.table-frame[data-virtual]');
   if (!frame) return;
-  const first = frame.querySelector<HTMLElement>('tbody tr:not(.spacer)');
-  if (first && s.rowHeight === null) s.rowHeight = first.getBoundingClientRect().height || null;
+  // A row's height, measured once it can be: a list hidden on a narrow screen has none until it shows.
+  const measure = (): void => {
+    s.rowHeight ??= frame.querySelector('tbody tr:not(.spacer)')?.getBoundingClientRect().height || null;
+  };
+  measure();
+  const drawFrom = (start: number, rows: readonly T[]): void => {
+    s.start = start;
+    const tbody = frame.querySelector('tbody');
+    if (tbody) morph(tbody, bodyHtml(o, s, visibleColumns(o.columns, s.prefs), rows));
+    o.drawn?.(el);
+  };
   const drawWindow = (): void => {
     const rows = sorted();
     const h = s.rowHeight ?? ROW_HEIGHT[s.prefs.density];
@@ -548,14 +596,26 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
     // or last rows are always drawn when scrolled to.
     if (start === s.start) return;
     if (Math.abs(start - s.start) < OVERSCAN / 2 && start > 0 && end < rows.length) return;
-    s.start = start;
-    const tbody = frame.querySelector('tbody');
-    if (tbody) morph(tbody, bodyHtml(o, s, visibleColumns(o.columns, s.prefs), rows));
-    o.drawn?.(el);
+    drawFrom(start, rows);
   };
   // A frame drawn new (another visit, another search) at the top shows the top, not the rows last
   // scrolled to.
   drawWindow();
+  drawRow.set(frame, (key) => {
+    const known = s.rowHeight !== null;
+    measure();
+    if (known && frame.querySelector(`[data-key="${CSS.escape(key)}"]`)) return;
+    const rows = sorted();
+    const at = rows.findIndex((r) => `row-${o.key(r)}` === key);
+    if (at < 0) return;
+    const top = Math.max(0, at * (s.rowHeight ?? ROW_HEIGHT[s.prefs.density]) - frame.clientHeight / 2);
+    // Drawn first: the space for the rows not drawn may be from before a row was measured, too little
+    // to scroll that far.
+    drawFrom(Math.max(0, at - 2 * OVERSCAN), rows);
+    if (!frame.clientHeight) return; // hidden (a narrow screen's record): drawn, not scrolled
+    frame.scrollTop = top;
+    drawWindow();
+  });
   let ticking = false;
   frame.addEventListener(
     'scroll',

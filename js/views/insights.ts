@@ -18,11 +18,11 @@ import {
 import { fitWidth, gapFor, TIME_CHART, timeChart, toPoints } from '../lib/svg.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
-import { closeRecord, listKeys, rowClicks, split } from '../lib/split.ts';
+import { closeRecord, followRecord, listKeys, rowClicks, split } from '../lib/split.ts';
 import { confirmDialog } from '../lib/overlay.ts';
 import { loadFailed, emptyState, errorState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
-import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
+import { besideRecord, bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
 
 // Saved insights (T3.12): findings saved from the correlation finder or the Data explorer, with the
 // question asked, the evidence it gave then and the actions proposed; another engineer accepts or
@@ -95,8 +95,10 @@ async function loadDetail(ctx: Context, n: number): Promise<void> {
 const INSIGHT_RANK: Record<string, number> = { proposed: 0, accepted: 1, rejected: 2 };
 
 // The insights as a table (U5.02): each one's link opens it beside the list.
-function listTable(ctx: Context, n: number | null, items: InsightSummary[]): TableOptions<InsightSummary> {
-  return {
+function listTable(n: number | null, items: InsightSummary[]): TableOptions<InsightSummary> {
+  const link = (i: InsightSummary): string =>
+    `<a class="row-open" href="${insightLink(i.number)}"${n === i.number ? ' aria-current="true"' : ''}>#${i.number} ${esc(i.title)}</a>`;
+  const full: TableOptions<InsightSummary> = {
     id: 'insights',
     label: t('insights.title'),
     columns: [
@@ -105,8 +107,7 @@ function listTable(ctx: Context, n: number | null, items: InsightSummary[]): Tab
         label: t('insights.table.insight'),
         value: (i) => i.number,
         csv: (i) => `#${i.number} ${i.title}`,
-        cell: (i) =>
-          `<a class="row-open" href="${insightLink(i.number)}"${n === i.number ? ' aria-current="true"' : ''}>#${i.number} ${esc(i.title)}</a>`,
+        cell: link,
       },
       {
         key: 'status',
@@ -142,6 +143,13 @@ function listTable(ctx: Context, n: number | null, items: InsightSummary[]): Tab
     rowAttrs: (i) => ({ 'data-insight': i.number, class: n === i.number ? 'sel' : undefined }),
     csv: 'insights.csv',
   };
+  if (n === null) return full;
+  return besideRecord(
+    full,
+    t('insights.table.insight'),
+    (i) => link(i) + statusBadge(i.status),
+    (i) => `${i.author} · ${when(i.created_at)}`,
+  );
 }
 
 function listCard(ctx: Context, ui: Ui): string {
@@ -164,7 +172,7 @@ function listCard(ctx: Context, ui: Ui): string {
           explorer: `<a href="#/explorer">${esc(t('insights.empty.explorer'))}</a>`,
         }),
       });
-  const rows = items === null ? skeleton.list() : items.length ? dataTable(listTable(ctx, n, items)) : empty;
+  const rows = items === null ? skeleton.list() : items.length ? dataTable(listTable(n, items)) : empty;
   const more =
     items && listing && listing.total > items.length
       ? `<p class="small soft">${esc(t('insights.newest', { shown: items.length, total: listing.total }))}</p>`
@@ -205,8 +213,7 @@ function evidence(i: Insight): string {
 
 function detailCard(ctx: Context): string {
   const n = selected();
-  if (n === null)
-    return `<div class="card">${emptyState({ illustration: 'select', title: t('insights.choose.title'), body: t('insights.choose.body') })}</div>`;
+  if (n === null) return ''; // the list has the whole width
   const here = detail?.key === detailKey(ctx) ? detail : null;
   if (here?.without === 'gone')
     return `<div class="card">${emptyState({ illustration: 'search', title: t('insights.missing.title', { number: n }), body: t('insights.missing.body'), action: `<a class="btn" href="#/insights">${esc(t('insights.missing.all'))}</a>` })}</div>`;
@@ -340,13 +347,10 @@ const view: View = {
       ctx.rerender();
     });
     const items = listing?.key === listKey(ctx) ? listing.items : null;
-    if (items?.length) bindTable(root, listTable(ctx, n, items));
+    if (items?.length) bindTable(root, listTable(n, items));
+    followRecord('insights', n, Boolean(items));
     rowClicks(root, '[data-insight-list]', '[data-insight]');
-    listKeys(
-      root,
-      '[data-insight-list] [data-insight]',
-      (row) => row.getAttribute('data-insight') === String(selected()),
-    );
+    listKeys(root, '[data-insight-list]');
     onAll(root, '[data-insight-retry]', 'click', () => {
       detail = null;
       ctx.rerender();

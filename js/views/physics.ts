@@ -47,7 +47,7 @@ const view: View = {
       <div class="grid g4 mb-4">
         <div class="card kpi"><div class="label">${esc(t('physics.kpi.shots'))}</div><div class="value">${fmt(hist.length)}</div><div class="note">${esc(t('physics.kpi.hours', { hours: fmt(toH(hist.length), 0) }))}</div></div>
         <div class="card kpi good"><div class="label">${esc(t('physics.kpi.predicted'))}</div><div class="value">${predicted.length}/${scored.length}</div><div class="note">${esc(t('physics.kpi.codes'))}</div></div>
-        <div class="card kpi"><div class="label">${tHtml('physics.kpi.average', { term: term('warning-time', 'warning time') })}</div><div class="value">${esc(t('physics.events.hours', { hours: fmt(lead, 1) }))}</div><div class="note">${esc(t('physics.kpi.leadNote'))}</div></div>
+        <div class="card kpi"><div class="label">${tHtml('physics.kpi.average', { term: term('warning-time', t('term.warningTime')) })}</div><div class="value">${esc(t('physics.events.hours', { hours: fmt(lead, 1) }))}</div><div class="note">${esc(t('physics.kpi.leadNote'))}</div></div>
         <div class="card kpi"><div class="label">${esc(t('physics.kpi.covered'))}</div><div class="value">${esc(t('physics.kpi.minutes', { minutes: fmt(predicted.reduce((a, x) => a + x.durationMin, 0)) }))}</div><div class="note">${esc(t('physics.kpi.recorded', { minutes: fmt(scored.reduce((a, x) => a + x.durationMin, 0)) }))}</div></div>
       </div>
 
@@ -118,12 +118,12 @@ const view: View = {
         <div class="card">
           <div class="card-head"><h2>${esc(t('physics.how.title'))}</h2><span class="badge">${esc(t('physics.how.model', { version: '1.3' }))}</span></div>
           <h3>${esc(t('physics.how.input'))}</h3>
-          <ul class="actions-list soft"><li>${esc(t('physics.how.payloads'))}</li><li>${tHtml('physics.how.baseline', { baseline: term('baseline', 'baseline') })}</li></ul>
+          <ul class="actions-list soft"><li>${esc(t('physics.how.payloads'))}</li><li>${tHtml('physics.how.baseline', { baseline: term('baseline', t('warnings.chart.baseline')) })}</li></ul>
           <h3 class="mt-3">${esc(t('physics.how.physics'))}</h3>
-          <p class="soft mt-1">${tHtml('physics.how.equation', { equation: '<code>m·a = P<sub>h</sub>·A<sub>h</sub> − P<sub>m</sub>·A<sub>m</sub> − F</code>', median: term('median', 'median'), residual: term('residual', 'residual'), virtualSensor: term('virtual-sensor', 'virtual sensor') })}</p>
+          <p class="soft mt-1">${tHtml('physics.how.equation', { equation: '<code>m·a = P<sub>h</sub>·A<sub>h</sub> − P<sub>m</sub>·A<sub>m</sub> − F</code>', median: term('median', t('term.median')), residual: term('residual', t('term.residual')), virtualSensor: term('virtual-sensor', t('term.virtualSensor')) })}</p>
           <p class="small muted mt-1">${constants}</p>
           <h3 class="mt-3">${esc(t('physics.how.output'))}</h3>
-          <ul class="actions-list soft"><li>${esc(t('physics.how.value'))}</li><li>${tHtml('physics.how.warning', { persistence: term('persistence', 'persistence'), threshold: term('threshold', 'threshold'), k: term('k'), sigma: term('robust-σ', 'robust σ') })}</li></ul>
+          <ul class="actions-list soft"><li>${esc(t('physics.how.value'))}</li><li>${tHtml('physics.how.warning', { persistence: term('persistence', t('term.persistence')), threshold: term('threshold', t('warnings.chart.threshold')), k: term('k'), sigma: term('robust-σ', t('term.robustSigma')) })}</li></ul>
           <h3 class="mt-3">${esc(t('physics.how.used'))}</h3>
           <p class="soft mt-1">${tHtml('physics.how.predicts', { code: SEIZURE })}</p>
         </div>

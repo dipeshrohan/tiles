@@ -130,7 +130,7 @@ test('the chart draws reference levels in view and shades the warning', () => {
     levels: [{ v: 50, label: 'threshold <x>' }],
     spans: [{ from: T0 + H, to: T0 + 5 * H }],
   });
-  assert.equal((svg.match(/class="level"/g) ?? []).length, 1);
+  assert.equal((svg.match(/class="level l\d"/g) ?? []).length, 1);
   assert.match(svg, /threshold &lt;x&gt;/);
   // The level at 50 is in view: the top tick is at least 50.
   const ticks = [...svg.matchAll(/class="tick"[^>]*text-anchor="end">([\d.,]+)</g)].map((m) =>
@@ -140,7 +140,7 @@ test('the chart draws reference levels in view and shades the warning', () => {
   // The span is clipped to the axis: from the middle to the right edge.
   const [, x, width] = svg.match(/class="span" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/);
   const plain = timeChart({ points, from: T0, to: T0 + 2 * H, gap: 2 * H });
-  assert.doesNotMatch(plain, /class="span"|class="level"/);
+  assert.doesNotMatch(plain, /class="span"|class="level l\d"/);
   assert.ok(Number(x) > 100 && Number(x) + Number(width) <= 900, `${x} ${width}`);
 });
 
@@ -165,9 +165,9 @@ test('labels of reference levels close together are kept apart', () => {
       { v: 1800, label: 'baseline' },
     ],
   });
-  const ys = [
-    ...svg.matchAll(/<text class="axis" x="[\d.]+" y="([\d.]+)" text-anchor="end">(threshold|baseline)</g),
-  ].map((m) => Number(m[1]));
+  const ys = [...svg.matchAll(/<text class="axis" x="[\d.]+" y="([\d.]+)">(threshold|baseline)</g)].map((m) =>
+    Number(m[1]),
+  );
   assert.equal(ys.length, 2);
   assert.ok(Math.abs(ys[0] - ys[1]) >= 12, ys.join());
 });
