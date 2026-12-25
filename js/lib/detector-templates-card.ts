@@ -1,14 +1,15 @@
 // Detector templates on the Plant page (T7.02): a place's templates, applied to every machine of
 // their kind under it, each detector tuned by a backtest on its own history, with its report.
-import type { DetectorTemplate, TemplateApplied, AppliedMachine } from '../lib/api.ts';
-import { appliedOrder, combinations, parseValues, reportFile, valuesText } from '../lib/detector-templates.ts';
-import { onRetry, esc, onAction, onSubmit, onNavigate, routeOf, download } from '../lib/dom.ts';
-import { number, percent } from '../lib/format.ts';
-import { showErrors, type FieldError } from '../lib/forms.ts';
-import { t } from '../lib/i18n.ts';
-import { confirmDialog } from '../lib/overlay.ts';
-import { button, card, field, input, loadFailed, select, skeleton, table } from '../lib/ui.ts';
-import type { Context } from './types.ts';
+import type { DetectorTemplate, TemplateApplied, AppliedMachine } from './api.ts';
+import { appliedOrder, combinations, parseValues, reportFile, valuesText } from './detector-templates.ts';
+import { onRetry, esc, onAction, onSubmit, onNavigate, routeOf, download } from './dom.ts';
+import { number, percent } from './format.ts';
+import { showErrors, type FieldError } from './forms.ts';
+import { t } from './i18n.ts';
+import { needsServer } from './sample.ts';
+import { confirmDialog } from './overlay.ts';
+import { button, field, input, loadFailed, select, table } from './ui.ts';
+import type { Context } from '../views/types.ts';
 
 // The site's templates (null while loading), and what applying one did, for the place it was applied to.
 let templates: { site: string; list: DetectorTemplate[] | null | 'failed' } | null = null;
@@ -107,7 +108,7 @@ function appliedTable(out: TemplateApplied): string {
 // Examples in the fields: names in the plant model, not words.
 const EXAMPLE = { name: 'dc-friction', kind: 'die-caster', measure: 'friction', unit: 'N' }; // i18n-ok
 
-function form(): string {
+function form(ctx: Context): string {
   const d = draft ?? {};
   const v = (name: string, fallback = ''): string => d[name] ?? fallback;
   const directions: [string, string][] = [
@@ -128,22 +129,17 @@ function form(): string {
         ${field(t('plant.templates.directionLabel'), select('direction', directions, v('direction', 'above')))}
         ${field(t('plant.templates.horizon'), input({ name: 'horizon', type: 'number', value: v('horizon', '8'), attrs: { required: true, min: '0.1', max: '2160', step: '0.1', 'data-api': 'horizon_seconds' } }))}
         ${field(t('plant.templates.codes'), input({ name: 'codes', value: v('codes'), placeholder: 'DT-SEIZURE' }), { hint: t('plant.templates.codesHint') })}
-        <div>${button(t('plant.templates.add'), { type: 'submit', variant: 'primary' })}</div>
+        <div>${button(t('plant.templates.add'), { type: 'submit', variant: 'primary', attrs: needsServer(ctx) })}</div>
       </form>
     </details>`;
 }
 
 // The card for a place (not a machine), in API mode.
-export function templatesCard(ctx: Context, place: string): string {
+export function templatesBody(ctx: Context, place: string): string | null {
   const site = siteOf(ctx);
-  if (!ctx.api || !site) return '';
-  const head = `<div class="card-head"><h2>${esc(t('plant.templates.title'))}</h2></div>
-    <p class="small soft">${esc(t('plant.templates.lead'))}</p>`;
-  const list = templates?.site === site ? templates.list : null;
-  if (list === 'failed')
-    return card(`${head}${loadFailed(t('plant.templates.title'), 3)}`, { attrs: { 'data-templates': '' } });
-  if (!list)
-    return card(`${head}${skeleton.table(2, 5, t('plant.templates.loading'))}`, { attrs: { 'data-templates': '' } });
+  const list = site && templates?.site === site ? templates.list : null;
+  if (!site || !list) return null;
+  if (list === 'failed') return loadFailed(t('plant.templates.title'), 3);
   const edit = canEdit(ctx);
   const rows = list
     .map(
@@ -174,7 +170,7 @@ export function templatesCard(ctx: Context, place: string): string {
       })
     : `<p class="small soft">${esc(t('plant.templates.none'))}</p>`;
   const result = applied?.key === placeKey(site, place) ? appliedTable(applied.out) : '';
-  return card(`${head}${listHtml}${result}${edit ? form() : ''}`, { attrs: { 'data-templates': '' } });
+  return `${listHtml}${result}${edit ? form(ctx) : ''}`;
 }
 
 // Wires the card; `changed` runs after a template was applied (the place's coverage changed).

@@ -1092,6 +1092,7 @@ need(document, '#view').addEventListener(
   (e) => {
     if (!(e.target instanceof Element) || !e.target.closest('[data-needs-server]')) return;
     e.stopImmediatePropagation();
+    e.preventDefault(); // nor sends its form
     toast(t('sample.needsServer'));
   },
   true,

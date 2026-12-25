@@ -2,17 +2,10 @@
 // recommendation changes, and what the person looking may do with it. The sweep, the limits'
 // check and the audit are the API's (api_recommendations.py); nothing here decides a setting.
 import type { ModelInfo, ModelParam, Recommendation } from './api.ts';
-import type { OntologyNode } from './types.ts';
 
 // A design model, its parameters the design and its outputs one value each, can be swept.
 export const recommendable = (models: readonly ModelInfo[]): ModelInfo[] =>
   models.filter((m) => m.kind === 'design' && m.inputs.length === 0);
-
-// The machine as the MES names it: its `asset` property, else its label (coverage.asset_of).
-export function assetOf(node: OntologyNode): string {
-  const asset = node.props.asset;
-  return typeof asset === 'string' && asset.trim() ? asset.trim() : node.label;
-}
 
 export interface Change {
   param: string;

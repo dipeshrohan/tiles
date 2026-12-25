@@ -4,7 +4,7 @@ one range, on one time axis.
 The machine is a Machine node of the committed ontology. Its signals are its linked catalogue tags
 (coverage.signal_nodes); the readings are those that aren't event signals, the first MAX_SIGNALS by
 tag (`every`: all of them, for root cause), downsampled as the Data explorer's series. Its warnings
-are those of the detectors on its tags or with its asset (coverage.asset_of), that are out at some
+are those of the detectors on its tags or on its asset (coverage.ON_ASSET, asset_of), that are out at some
 time in the range. Its events are the readings of the event signals with its asset, each marked when
 it is planned downtime (T7.03, `tiles_planned`). Its planned stops are those for its asset or the
 whole site. Its changes are the ontology commits whose ops touch the machine, its PLCs or its Signal
@@ -31,8 +31,11 @@ DEFAULT_SPAN = timedelta(days=7)
 MAX_SPAN = timedelta(days=31)
 MAX_SIGNALS = 6  # charts on one page
 POINTS = 400  # per chart
-MAX_ITEMS = 500  # of each kind
+MAX_ITEMS = 500  # of each kind: the latest
 MAX_COMMITS = 5000  # looked at for the changes that touch the machine
+
+
+Kind = Literal["warnings", "events", "planned", "changes"]
 
 
 class TimelineWarning(BaseModel):
@@ -81,7 +84,8 @@ class Timeline(BaseModel):
     events: list[TimelineEvent]
     planned: list[TimelineStop]
     changes: list[TimelineChange]
-    more: bool  # a kind had more than MAX_ITEMS in the range: choose a shorter one
+    more: bool  # a kind had more in the range than MAX_ITEMS: its older ones are left out
+    given_from: dict[Kind, datetime]  # of each such kind, from when it is given: none before is
 
 
 @router.get("/sites/{site_id}/timeline", response_model=Timeline)
@@ -136,29 +140,35 @@ def read(
     readings = [t for t in tags if t["event_kind"] is None]
     shown = readings if every else readings[:MAX_SIGNALS]
     tag_ids = [t["id"] for t in tags]
-    more = False
+    given_from: dict[Kind, datetime] = {}
 
-    def capped(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        nonlocal more
-        more = more or len(rows) > MAX_ITEMS
-        return rows[:MAX_ITEMS]
+    def capped(kind: Kind, time: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """The latest MAX_ITEMS of `rows`, which come latest first, in time order."""
+        kept = rows[:MAX_ITEMS][::-1]
+        if len(rows) > MAX_ITEMS:
+            given_from[kind] = kept[0][time]
+        return kept
 
     span = {"site": ctx.site_id, "start": start, "end": end, "limit": MAX_ITEMS + 1}
     warnings = capped(
+        "warnings",
+        "started_at",
         ctx.conn.execute(
-            """
+            f"""
             SELECT w.id, d.name AS detector, g.tag, w.started_at, w.ended_at, w.outcome,
                    CASE WHEN w.resolved_at IS NOT NULL THEN 'resolved'
                         WHEN w.acknowledged_at IS NOT NULL THEN 'acknowledged' ELSE 'open' END AS status
             FROM warnings w JOIN detectors d ON d.id = w.detector_id JOIN signals g ON g.id = w.signal_id
-            WHERE w.site_id = %(site)s AND (w.signal_id = ANY(%(tags)s) OR d.asset = %(asset)s)
+            WHERE w.site_id = %(site)s AND (w.signal_id = ANY(%(tags)s) OR {coverage.ON_ASSET} = %(asset)s)
               AND w.started_at < %(end)s AND (w.ended_at IS NULL OR w.ended_at >= %(start)s)
-            ORDER BY w.started_at, w.id LIMIT %(limit)s
-            """,
+            ORDER BY w.started_at DESC, w.id DESC LIMIT %(limit)s
+            """,  # noqa: S608 - a constant
             {**span, "tags": tag_ids, "asset": asset},
-        ).fetchall()
+        ).fetchall(),
     )
     events = capped(
+        "events",
+        "at",
         ctx.conn.execute(
             """
             SELECT s.at, g.event_kind AS kind, g.tag, c.code,
@@ -168,21 +178,28 @@ def read(
             WHERE g.site_id = %(site)s AND g.event_kind IS NOT NULL AND g.asset = %(asset)s
               AND s.at >= %(start)s AND s.at < %(end)s
               AND coalesce(s.value <> 0, s.value_bool, s.value_text <> '')
-            ORDER BY s.at, g.tag LIMIT %(limit)s
+            ORDER BY s.at DESC, g.tag DESC LIMIT %(limit)s
             """,
             {**span, "asset": asset},
-        ).fetchall()
+        ).fetchall(),
     )
     planned = capped(
+        "planned",
+        "starts_at",
         ctx.conn.execute(
             "SELECT id, asset, starts_at, ends_at, reason FROM planned_stops"
             " WHERE site_id = %(site)s AND (asset IS NULL OR asset = %(asset)s)"
-            " AND starts_at < %(end)s AND ends_at > %(start)s ORDER BY starts_at, id LIMIT %(limit)s",
+            " AND starts_at < %(end)s AND ends_at > %(start)s ORDER BY starts_at DESC, id DESC LIMIT %(limit)s",
             {**span, "asset": asset},
-        ).fetchall()
+        ).fetchall(),
     )
     changes, unread = _changes(ctx, index, machine, nodes, tags, asset, span)
-    more = more or unread or len(changes) > MAX_ITEMS
+    if unread:  # the commits before it weren't looked at, so no change from before it is given
+        given_from["changes"] = unread
+        changes = [c for c in changes if c["at"] >= unread]
+    if len(changes) > MAX_ITEMS:
+        changes = changes[-MAX_ITEMS:]
+        given_from["changes"] = changes[0]["at"]
     return {
         "machine": machine,
         "label": node["label"],
@@ -194,8 +211,9 @@ def read(
         "warnings": warnings,
         "events": events,
         "planned": planned,
-        "changes": changes[:MAX_ITEMS],
-        "more": more,
+        "changes": changes,
+        "more": bool(given_from),
+        "given_from": given_from,
     }
 
 
@@ -207,10 +225,10 @@ def _changes(
     tags: list[dict[str, Any]],
     asset: str,
     span: dict[str, Any],
-) -> tuple[list[dict[str, Any]], bool]:
+) -> tuple[list[dict[str, Any]], datetime | None]:
     """The commits that touch the machine, its PLCs or its Signal nodes, and the audited edits of
-    its signals and detectors, in time order (one more than MAX_ITEMS when there are more); and
-    whether there were more commits than MAX_COMMITS to look at."""
+    its signals and detectors, in time order (more than MAX_ITEMS when some are left out); and
+    the time of the oldest commit looked at when there were more than MAX_COMMITS."""
     mine = {machine, *index.out(machine, "controlledBy"), *nodes}
     out: list[dict[str, Any]] = []
     authors = ROLE_RANK.get(ctx.user.role, -1) >= ROLE_RANK["engineer"]
@@ -219,10 +237,11 @@ def _changes(
     commits = ctx.conn.execute(
         "SELECT seq, message, author_name, created_at, ops, inverses FROM commits"
         " WHERE site_id = %(site)s AND created_at >= %(start)s AND created_at < %(end)s"
-        " ORDER BY created_at, seq LIMIT %(commits)s",
+        " ORDER BY created_at DESC, seq DESC LIMIT %(commits)s",
         {**span, "commits": MAX_COMMITS + 1},
     ).fetchall()
-    for c in commits[:MAX_COMMITS]:
+    looked_at = commits[:MAX_COMMITS][::-1]
+    for c in looked_at:
         if mine & {n for op in [*c["ops"], *c["inverses"]] for n in _touched(op)}:
             out.append(
                 {
@@ -234,24 +253,26 @@ def _changes(
                 }
             )
     detectors = ctx.conn.execute(
-        "SELECT id, name FROM detectors WHERE site_id = %s AND (signal_id = ANY(%s) OR asset = %s)",
+        "SELECT d.id, d.name FROM detectors d JOIN signals g ON g.id = d.signal_id"  # noqa: S608 - a constant
+        f" WHERE d.site_id = %s AND (d.signal_id = ANY(%s) OR {coverage.ON_ASSET} = %s)",
         [ctx.site_id, [t["id"] for t in tags], asset],
     ).fetchall()
     subjects = {("signal", str(t["id"])): t["tag"] for t in tags} | {
         ("detector", str(d["id"])): d["name"] for d in detectors
     }
-    for a in ctx.conn.execute(
+    edits = ctx.conn.execute(
         "SELECT at, actor_name, action, entity_type, entity_id FROM audit_log"
         " WHERE site_id = %(site)s AND at >= %(start)s AND at < %(end)s"
         " AND ((entity_type = 'signal' AND entity_id = ANY(%(signals)s))"
         "      OR (entity_type = 'detector' AND entity_id = ANY(%(detectors)s)))"
-        " ORDER BY at, id LIMIT %(limit)s",
+        " ORDER BY at DESC, id DESC LIMIT %(limit)s",
         {
             **span,
             "signals": [str(t["id"]) for t in tags],
             "detectors": [str(d["id"]) for d in detectors],
         },
-    ):
+    ).fetchall()
+    for a in reversed(edits):
         out.append(
             {
                 "at": a["at"],
@@ -262,7 +283,7 @@ def _changes(
             }
         )
     out.sort(key=lambda c: c["at"])
-    return out, len(commits) > MAX_COMMITS
+    return out, looked_at[0]["created_at"] if len(commits) > MAX_COMMITS else None
 
 
 def _touched(op: dict[str, Any]) -> set[str]:

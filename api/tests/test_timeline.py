@@ -1,6 +1,6 @@
 """Machine timeline (T10.01): a machine's warnings, events, planned stops, changes and readings on one axis."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -114,6 +114,24 @@ def test_a_warning_counts_while_it_is_out_in_the_range(api: TestClient, site: st
     assert later["warnings"][0]["id"] == first["id"]
 
 
+def test_a_detector_with_no_asset_of_its_own_is_on_its_signals(api: TestClient, site: str) -> None:  # noqa: F811
+    p = machine_plant(api, site)
+    since = {"from": (p["at"][0] - timedelta(hours=1)).isoformat()}
+    assert timeline(api, site, machine="dc2", **since)["warnings"] == []
+    # A tag linked to no node (a model's output, say): only the signal names the machine.
+    friction = signal_id(api, site, "dc1.friction")
+    for path, body in (
+        (f"signals/{friction}", {"node_id": None, "asset": "DC-02"}),
+        (f"detectors/{p['detector']['id']}", {"asset": None}),
+    ):
+        res = api.patch(f"/sites/{site}/{path}", json=body, headers=ENG)
+        assert res.status_code == 200, res.text
+    out = timeline(api, site, machine="dc2", **since)
+    assert len(out["warnings"]) == 3
+    assert "detector" in {c["kind"] for c in out["changes"]}  # and the detector's changes
+    assert timeline(api, site, machine="dc1", **since)["warnings"] == []
+
+
 def test_the_machine_and_the_range_are_checked(api: TestClient, site: str) -> None:  # noqa: F811
     machine_plant(api, site)
     assert timeline(api, site, 404, machine="nope")["code"] == "timeline.no_machine"
@@ -129,9 +147,18 @@ def test_the_machine_and_the_range_are_checked(api: TestClient, site: str) -> No
 
 def test_more_than_the_shown_items_says_so(api: TestClient, site: str, monkeypatch: Any) -> None:  # noqa: F811
     p = machine_plant(api, site)
+    span = {"from": (p["at"][0] - timedelta(hours=1)).isoformat()}
+    every = timeline(api, site, machine="dc1", **span)
+    assert (every["more"], every["given_from"]) == (False, {})
     monkeypatch.setattr(api_timeline, "MAX_ITEMS", 2)
-    out = timeline(api, site, machine="dc1", **{"from": (p["at"][0] - timedelta(hours=1)).isoformat()})
-    assert out["more"] and len(out["events"]) == 2 and len(out["warnings"]) == 2
+    out = timeline(api, site, machine="dc1", **span)
+    assert out["more"]
+    # The latest of each kind, still in time order, and from when they are given.
+    for kind, time in (("events", "at"), ("warnings", "started_at"), ("changes", "at")):
+        assert len(every[kind]) > 2, kind
+        assert out[kind] == every[kind][-2:]
+        assert out["given_from"][kind] == out[kind][0][time]
+    assert "planned" not in out["given_from"] or len(every["planned"]) > 2
 
 
 def test_only_engineers_and_admins_see_who_changed_a_signal_or_detector(api: TestClient, site: str) -> None:  # noqa: F811
@@ -149,4 +176,13 @@ def test_more_signals_and_commits_than_looked_at_say_so(api: TestClient, site: s
     assert (out["signals"], out["more_signals"], out["more"]) == ([], True, False)
     commit(api, site, [{"kind": "setProp", "id": "dc2", "key": "kind", "value": "die-caster"}], "DC-02 kind")
     monkeypatch.setattr(api_timeline, "MAX_COMMITS", 1)
-    assert timeline(api, site, machine="dc1")["more"]
+    out = timeline(api, site, machine="dc1")
+    # Only the last commit was looked at, another machine's: none before it is known.
+    assert out["more"] and "ontology" not in {c["kind"] for c in out["changes"]}
+    assert set(out["given_from"]) == {"changes"}
+    # Nothing is given from before that commit, though the audit log has edits from then.
+    since = datetime.fromisoformat(out["given_from"]["changes"])
+    assert [c for c in out["changes"] if datetime.fromisoformat(c["at"]) < since] == []
+    monkeypatch.setattr(api_timeline, "MAX_COMMITS", 5000)
+    every = timeline(api, site, machine="dc1")["changes"]
+    assert any(c["kind"] != "ontology" and datetime.fromisoformat(c["at"]) < since for c in every)

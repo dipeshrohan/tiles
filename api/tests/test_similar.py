@@ -5,7 +5,8 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 from test_agents import ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
-from test_performance import plant
+from test_detectors import FIXTURE, create
+from test_performance import plant, send, signal_id
 
 from tiles_api import api_similar, similar
 
@@ -81,6 +82,37 @@ def test_a_warnings_earlier_likes_with_their_outcomes_and_what_followed(api: Tes
     assert found(api, site, first["id"])["similar"] == []
     assert len(found(api, site, latest["id"], limit=1)["similar"]) == 1
     assert found(api, site, "00000000-0000-0000-0000-000000000000", 404)["code"] == "warning.not_found"
+
+
+def test_a_warnings_machine_is_its_detectors_else_its_signals(api: TestClient, site: str) -> None:  # noqa: F811
+    p = plant(api, site)
+    for path, body in (
+        (f"signals/{signal_id(api, site, 'dc1.friction')}", {"asset": "DC-01"}),
+        (f"detectors/{p['detector']['id']}", {"asset": None}),
+    ):
+        assert api.patch(f"/sites/{site}/{path}", json=body, headers=ENG).status_code == 200
+    latest = api.get(f"/sites/{site}/warnings", params={"state": "all"}, headers=VIEWER).json()[0]
+    out = found(api, site, latest["id"])
+    assert out["asset"] == latest["asset"] == "DC-01"
+    assert out["similar"] and all("asset" in w["shared"] for w in out["similar"])
+    assert out["followed"] >= 1
+
+
+def test_a_warning_is_compared_with_its_machines_whichever_names_it(api: TestClient, site: str) -> None:  # noqa: F811
+    p = plant(api, site)  # its detector names DC-01
+    values = zip(p["at"], FIXTURE["values"], strict=True)
+    send(api, site, [{"signal": "dc1.pressure", "at": t.isoformat(), "value": v} for t, v in values])
+    pressure = signal_id(api, site, "dc1.pressure")
+    assert api.patch(f"/sites/{site}/signals/{pressure}", json={"asset": "DC-01"}, headers=ENG).status_code == 200
+    # Another detector on another signal, whose machine only its signal names.
+    other = create(api, site, pressure, name="dc1-pressure").json()
+    assert other["asset"] is None
+    assert api.post(f"/sites/{site}/detectors/{other['id']}/run", headers=ENG).json()["opened"] == 3
+    warnings = api.get(f"/sites/{site}/warnings", params={"state": "all"}, headers=VIEWER).json()
+    for tag in ("dc1.friction", "dc1.pressure"):  # both ways round
+        latest = max((w for w in warnings if w["signal_tag"] == tag), key=lambda w: w["started_at"])
+        # Its own signal's two earlier ones, and the other signal's two.
+        assert found(api, site, latest["id"])["compared"] == 4
 
 
 def test_batch_tables_that_name_its_machine_or_tag_are_suggested(api: TestClient, site: str) -> None:  # noqa: F811

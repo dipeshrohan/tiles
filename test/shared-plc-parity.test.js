@@ -7,7 +7,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { claimants, machineSignals, namesAsset, ownerOf } from '../js/lib/machine-signals.ts';
+import { claimants, machineSignals, namesAsset, ownerOf, watchedBy } from '../js/lib/machine-signals.ts';
 import { machineSheet } from '../js/lib/plant.ts';
 import { machineOf, machineOfWarning } from '../js/lib/shopfloor.ts';
 
@@ -107,6 +107,17 @@ function cases() {
     .map((n) => n.id)
     .sort();
   const assets = [null, '', '  ', 'HF-01', 'VU-01', ' DC-01 ', 'ST-1', 'SAW-1', 'nowhere', 'hf-02', 'HF-02', 'OM-1'];
+  const watching = [
+    ['s-heat', null], // on a signal of a shared PLC that names one machine
+    ['s-cycle', null], // on one naming none: each machine that has it
+    [null, 'HF-01'], // on a model's output: by its asset alone
+    [null, ' VU-01 '], // a machine known by its label
+    [null, 'hf-01'], // not as written
+    [null, '  '],
+    [null, null],
+    ['s-heat', 'DC-01'], // on one machine's signal, with another's asset: both
+    ['m-dc', null], // not a signal
+  ];
   return {
     graph,
     signal_nodes: Object.fromEntries(machines.map((m) => [m, machineSignals(graph, m)])),
@@ -114,6 +125,7 @@ function cases() {
     owner: signals.flatMap((signal) =>
       assets.map((asset) => ({ signal, asset, machine: ownerOf(graph, signal, asset) })),
     ),
+    watched: watching.map(([node, asset]) => ({ node, asset, machines: watchedBy(graph, node, asset) })),
   };
 }
 
@@ -143,6 +155,15 @@ test('the first by name: the label in lower case, then the id, not the id or the
   const { claimants: by } = JSON.parse(readFileSync(file, 'utf8'));
   assert.deepEqual(by['s-order'], ['z-alpha', 'm-beta', 'a-omega']);
   assert.deepEqual(by['s-twin'], ['m-case-up', 'm-case-low']);
+});
+
+test('a detector watches the machines that have its signal, and those of its asset as written (#654)', () => {
+  const { watched } = JSON.parse(readFileSync(file, 'utf8'));
+  const cell = ['m-dc', 'm-hf', 'm-vu'];
+  assert.deepEqual(
+    watched.map((w) => w.machines),
+    [['m-hf'], cell, ['m-hf'], ['m-vu'], [], [], [], ['m-dc', 'm-hf'], []],
+  );
 });
 
 test('the owner: the asset as written (no other case), a blank asset is none', () => {

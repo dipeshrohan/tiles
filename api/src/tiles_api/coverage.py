@@ -9,8 +9,11 @@ vacuum unit), so of a shared PLC's signals a machine has those whose label names
 whole token (`names`: "HF-01 heater power" is HF-01's, not DC-01's; ST-1 isn't in "ST-10 tension"),
 and those whose label names none of the PLC's machines, which stay with each of them (#540; the rule
 detector templates pick by, T13.02). A signal node counts once
-a catalogue tag is linked to it (signals.node_id). Its detectors and model bindings are the enabled
-ones on those tags. Its event streams are the catalogue's event signals (downtime, scrap, other)
+a catalogue tag is linked to it (signals.node_id). Its detectors are the enabled ones on
+those tags, and those whose asset (their own, else their signal's: ON_ASSET) is the machine's, such as
+one on a model's output, which has no Signal node (`Watching`; the Shopfloor's "Not watched" is the
+same rule, js/lib/machine-signals.ts `watchedBy`, #654). Its model bindings are the enabled ones on
+those tags. Its event streams are the catalogue's event signals (downtime, scrap, other)
 whose asset is the machine's: the node's `asset` property when it has one, else its label, exactly
 as written, the way Warning performance matches events to detectors' assets.
 
@@ -20,6 +23,7 @@ an event stream (without which its warnings can't be scored).
 
 import re
 import uuid
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from tiles_api import ontology_store
@@ -27,6 +31,11 @@ from tiles_api.ontology import Graph
 from tiles_api.store import Conn
 
 PLACES = ("Enterprise", "Site", "Workcenter", "Line", "Cell", "Machine")  # js/lib/ontology.ts HIERARCHY
+
+
+# In SQL, the machine a detector (d, on the signal g) is on, as the MES names it: its asset, else its
+# signal's. Its warnings are on that machine too (api_warnings.py).
+ON_ASSET = "COALESCE(d.asset, g.asset)"
 
 
 class NoPlace(LookupError):
@@ -131,6 +140,23 @@ def asset_of(graph: Graph, machine: str) -> str:
     return str(asset).strip() if isinstance(asset, str) and asset.strip() else node["label"]
 
 
+class Watching:
+    """Which detectors watch a machine: those on one of its Signal nodes, and those on its asset."""
+
+    def __init__(self, detectors: Iterable[Mapping[str, Any]]) -> None:
+        self.by_node: dict[str, set[Any]] = {}
+        self.by_asset: dict[str, set[Any]] = {}
+        for d in detectors:
+            if d["node_id"]:
+                self.by_node.setdefault(d["node_id"], set()).add(d["id"])
+            if d["on_asset"] and d["on_asset"].strip():
+                self.by_asset.setdefault(d["on_asset"].strip(), set()).add(d["id"])
+
+    def of(self, graph: Graph, machine: str, nodes: Iterable[str]) -> set[Any]:
+        on = [self.by_node.get(n, set()) for n in nodes]
+        return set().union(self.by_asset.get(asset_of(graph, machine), set()), *on)
+
+
 def report(conn: Conn, site_id: uuid.UUID, place: str | None) -> dict[str, Any]:
     """The coverage of every machine at or under `place`, and the totals."""
     graph = ontology_store.load_head(conn, site_id)
@@ -144,14 +170,13 @@ def report(conn: Conn, site_id: uuid.UUID, place: str | None) -> dict[str, Any]:
             "SELECT id, tag, node_id FROM signals WHERE site_id = %s AND node_id = ANY(%s)", [site_id, every]
         ).fetchall()
     }
-    ids = [r["id"] for r in linked.values()]
-    detectors: dict[uuid.UUID, int] = {}
-    for r in conn.execute(
-        "SELECT signal_id, count(*) AS n FROM detectors WHERE site_id = %s AND enabled AND signal_id = ANY(%s)"
-        " GROUP BY signal_id",
-        [site_id, ids],
-    ).fetchall():
-        detectors[r["signal_id"]] = r["n"]
+    watching = Watching(
+        conn.execute(
+            f"SELECT d.id, g.node_id, {ON_ASSET} AS on_asset"  # noqa: S608 - a constant
+            " FROM detectors d JOIN signals g ON g.id = d.signal_id WHERE d.site_id = %s AND d.enabled",
+            [site_id],
+        ).fetchall()
+    )
     bindings = conn.execute(
         "SELECT id, inputs FROM model_bindings WHERE site_id = %s AND enabled", [site_id]
     ).fetchall()
@@ -173,7 +198,7 @@ def report(conn: Conn, site_id: uuid.UUID, place: str | None) -> dict[str, Any]:
             "asset": asset,
             "signal_nodes": len(nodes[m]),
             "signals": len(mine),
-            "detectors": sum(detectors.get(i, 0) for i in tag_ids),
+            "detectors": len(watching.of(graph, m, nodes[m])),
             "models": models,
             "event_streams": streams,
         }

@@ -37,6 +37,7 @@ from tiles_api import (
 )
 from tiles_api.api_ontology import OpIn, SiteContext, _op_dict, can_edit
 from tiles_api.assistant import Tool, ToolError
+from tiles_api.coverage import ON_ASSET
 from tiles_api.store import one
 
 OpenCtx = Callable[[], AbstractContextManager[SiteContext]]
@@ -347,17 +348,17 @@ def events(ctx: SiteContext, args: dict[str, Any]) -> dict[str, Any]:
     signal_id = _signal(ctx, tag)["id"] if tag else None
     if kind == "warnings":
         rows = ctx.conn.execute(
-            """
-            SELECT g.tag, d.name AS detector, d.asset, w.started_at, w.last_at, w.ended_at, w.side, w.peak,
+            f"""
+            SELECT g.tag, d.name AS detector, {ON_ASSET} AS asset, w.started_at, w.last_at, w.ended_at, w.side, w.peak,
                    w.baseline, w.threshold, w.readings, w.acknowledged_at, w.resolved_at, w.outcome,
                    w.resolution_note, u.name AS assignee
             FROM warnings w JOIN signals g ON g.id = w.signal_id JOIN detectors d ON d.id = w.detector_id
             LEFT JOIN users u ON u.id = w.assignee_id
             WHERE w.site_id = %(s)s AND w.started_at < %(until)s
               AND (w.started_at >= %(since)s OR (%(open)s AND w.resolved_at IS NULL))
-              AND (%(sig)s::uuid IS NULL OR w.signal_id = %(sig)s) AND (%(asset)s = '' OR d.asset = %(asset)s)
+              AND (%(sig)s::uuid IS NULL OR w.signal_id = %(sig)s) AND (%(asset)s = '' OR {ON_ASSET} = %(asset)s)
             ORDER BY w.started_at DESC LIMIT %(n)s
-            """,
+            """,  # noqa: S608 - a constant
             {
                 "s": ctx.site_id,
                 "since": since,

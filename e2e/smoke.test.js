@@ -608,18 +608,18 @@ test('pages change with a view transition: a new page cross-fades, a record grow
   await rerender(page);
   assert.equal((await transitions()).length, 1); // a refresh of the same page doesn't move
   // A machine opened from its card grows from the card into its page.
-  await page.evaluate(() => (location.hash = '#/plant/wc-cast'));
-  await page.waitForSelector('.place-card:has-text("Die-cast Line 1")');
-  await page.click('.place-card:has-text("Die-cast Line 1")');
-  await page.waitForSelector('#view h1:has-text("Die-cast Line 1")');
-  assert.match((await transitions()).at(-1), /Die-cast Line 1/);
-  assert.match(await focused(), /^H1:Die-cast Line 1/);
+  await page.evaluate(() => (location.hash = '#/plant/die-casting'));
+  await page.waitForSelector('.place-card:has-text("Die-casting line 1")');
+  await page.click('.place-card:has-text("Die-casting line 1")');
+  await page.waitForSelector('#view h1:has-text("Die-casting line 1")');
+  assert.match((await transitions()).at(-1), /Die-casting line 1/);
+  assert.match(await focused(), /^H1:Die-casting line 1/);
   // Back to another place without a click (the browser's Back): no transition, the heading still focused.
   const count = (await transitions()).length;
   await page.goBack();
-  await page.waitForSelector('#view h1:has-text("Housing Casting")');
+  await page.waitForSelector('#view h1:text-is("Die casting")');
   assert.equal((await transitions()).length, count);
-  assert.match(await focused(), /^H1:Housing Casting/);
+  assert.match(await focused(), /^H1:Die casting/);
   // Less motion asked for: nothing moves, the focus still goes to the heading.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => (location.hash = '#/signals'));
@@ -6913,6 +6913,16 @@ test('a 2,000-node ontology: folded, zoomed, panned and searched on the canvas',
 });
 
 // A friction signal that climbs out of its band an hour ago, and a second warning that is over.
+// This browser's plant made someone's own (#654): a line added to the demo's in the site wizard.
+async function ownPlant(page) {
+  await page.goto(`${httpBase}#/onboarding`);
+  await page.click('button[data-step="outline"]');
+  await page.fill('#outline [name=line]', 'Line of mine');
+  await page.fill('#outline [name=machines]', 'Press of mine');
+  await page.click('#outline button[type=submit]');
+  await page.waitForSelector('#toast:has-text("Line of mine added to the ontology")');
+}
+
 function raiseFrictionWarnings(fake) {
   const now = Date.now();
   const minute = 60_000;
@@ -7810,16 +7820,234 @@ test('warnings sorted by machine are sorted again when the catalogue places them
   );
 });
 
-test("the shopfloor view in local mode shows the demo detector's warnings, read-only", async (t) => {
+test("the shopfloor of one's own plant shows the demo detector's warnings, read-only", async (t) => {
   const { page, errors } = await openPage();
   t.after(() => page.close());
-  await page.goto(`${httpBase}#/shopfloor`);
+  await ownPlant(page);
+  await page.goto(`${httpBase}#/shopfloor?plant=own`);
   await page.waitForSelector('.floor-headline:has-text("open warning")');
   await page.waitForSelector('.floor-card:has-text("Die-caster DC-02")');
   await page.waitForSelector('.floor-card:has-text("Connect to the Tiles API in Settings")');
   await page.waitForSelector('.floor-tile.s-new:has-text("Die-caster DC-02")');
-  await page.waitForSelector('.floor-tile.s-ok:has-text("Notching Cutter C-01")');
+  // The demo's one detector watches DC-02 alone: nothing says the cutter is OK.
+  await page.click('.floor-quiet summary:has-text("machines not watched")');
+  await page.waitForSelector('.floor-tile[data-unwatched]:has-text("Notching Cutter C-01"):has-text("Not watched")');
+  assert.equal(await page.locator('.floor-tile.s-ok').count(), 0);
   assert.deepEqual(errors, []);
+});
+
+test('a machine nothing watches is said to be not watched, never OK, on the Shopfloor and Plant (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label, props = {}) => ({ kind: 'addNode', node: { id, type, label, props } });
+  const edge = (from, rel, to) => ({ kind: 'addEdge', edge: { id: `${from}-${rel}-${to}`, from, rel, to } });
+  fake.commitAs(
+    'maria',
+    [
+      node('l1', 'Line', 'Line 1'),
+      node('l2', 'Line', 'Line 2'),
+      node('l3', 'Line', 'Line 3'), // nothing in it
+      ...['1', '2', '3'].map((n) => node(`m${n}`, 'Machine', `Press ${n}`, { asset: `P-${n}` })),
+      edge('l1', 'contains', 'm1'),
+      edge('l1', 'contains', 'm2'),
+      edge('l2', 'contains', 'm3'),
+    ],
+    'two lines',
+  );
+  const on = (n, enabled = true) => ({
+    id: `d${n}`,
+    name: `d${n}`,
+    signal_tag: `x${n}.y`,
+    on_asset: `P-${n}`,
+    enabled,
+  });
+  fake.setDetectors([on('1'), on('2', false)]); // the second is stopped
+  const { page, errors } = await openAs(t, apiUrl, null, 'shopfloor');
+  const tile = (name) => page.locator(`:is(.floor-tile, .place-card):has(b:text-is("${name}"))`);
+  await tile('Press 1').locator('.badge.good:text-is("OK")').waitFor();
+  // Folded under the ones something watches, and said how many.
+  const fold = page.locator('.floor-quiet summary');
+  assert.equal(await fold.innerText(), '2 machines not watched');
+  assert.equal(await tile('Press 2').isVisible(), false);
+  assert.ok((await fold.boundingBox()).height >= 64);
+  await fold.click();
+  for (const name of ['Press 2', 'Press 3']) {
+    assert.match(await tile(name).innerText(), /Not watched\s+No detector/);
+    assert.equal(await tile(name).evaluate((el) => /\bs-/.test(el.className)), false); // no colour of a state
+  }
+  await page.waitForSelector('.floor-headline.good:has-text("All clear")');
+  await page.evaluate(() => (location.hash = '#/plant'));
+  await tile('Line 1').locator('.badge.good:text-is("OK")').waitFor();
+  assert.match(await tile('Line 1').innerText(), /1 of 2 machines not watched/);
+  assert.match(await tile('Line 2').innerText(), /Not watched\s+No detector/);
+  // A place with no machines has none that could be OK.
+  assert.match(await tile('Line 3').innerText(), /^Line\s+Line 3\s+No machines$/);
+  assert.match(await tile('Line 3').getAttribute('class'), /\bs-none\b/);
+  assert.equal(await tile('Line 3').locator('.badge.good').count(), 0);
+  await page.evaluate(() => (location.hash = '#/plant/l1'));
+  await tile('Press 2').locator(':text("Not watched")').waitFor();
+  assert.match(await tile('Press 1').innerText(), /OK$/);
+
+  // Not one: no warnings then says nothing, and the headline doesn't call it clear.
+  fake.setDetectors([]);
+  await page.evaluate(() => (location.hash = '#/shopfloor'));
+  await page.waitForSelector('.floor-headline.warn:has-text("No open warnings, but no machine is watched")');
+  assert.equal(await page.locator('#view .badge.good').count(), 0);
+  assert.equal(await page.locator('.floor-quiet').count(), 0); // nothing to fold them under
+  assert.ok(await tile('Press 2').isVisible());
+  assert.deepEqual(errors, []);
+
+  // The detectors can't be read: not known, until they can.
+  fake.setDetectors([on('1')]);
+  fake.failNext('GET', /\/detectors$/, 503, 'Tiles is restarting');
+  const b = await openAs(t, apiUrl, null, 'shopfloor');
+  await b.page.waitForSelector('.floor-tile:has-text("Press 1"):has-text("Not known")');
+  await b.page.waitForSelector('.floor-headline.warn:has-text("No open warnings, but what is watched isn’t known")');
+  await b.page.waitForSelector('[role=alert]:has-text("The detectors")');
+  assert.equal(await b.page.locator('#view :is(.badge, .floor-headline).good').count(), 0);
+  await b.page.click('[role=alert] [data-reconnect]');
+  await b.page.waitForSelector('.floor-tile.s-ok:has-text("Press 1")');
+  await b.page.waitForSelector('.floor-headline.good');
+  assert.equal(await b.page.locator('[role=alert]:has-text("The detectors")').count(), 0);
+});
+
+test('the Shopfloor left open notices a stopped detector, and slow detectors hold nothing back (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label, props = {}) => ({ kind: 'addNode', node: { id, type, label, props } });
+  fake.commitAs(
+    'maria',
+    [
+      node('m1', 'Machine', 'Press 1'),
+      node('m2', 'Machine', 'Press 2'),
+      node('s2', 'Signal', 'Press force'),
+      { kind: 'addEdge', edge: { id: 'e', from: 'm2', rel: 'contains', to: 's2' } },
+    ],
+    'two presses',
+  );
+  const on = (enabled) => [{ id: 'd1', name: 'd1', signal_tag: 'x.y', on_asset: 'Press 1', enabled }];
+  fake.setDetectors(on(true));
+  const a = await openPage();
+  t.after(() => a.page.close());
+  await a.page.clock.install();
+  await a.page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/shopfloor`);
+  await a.page.waitForSelector('.floor-headline.good');
+  await a.page.waitForSelector('.floor-tile.s-ok:has-text("Press 1")');
+  fake.setDetectors(on(false));
+  await a.page.clock.runFor(31_000);
+  await a.page.waitForSelector('.floor-headline.warn:has-text("no machine is watched")');
+  assert.equal(await a.page.locator('.floor-tile.s-ok').count(), 0);
+  assert.deepEqual(a.errors, []);
+
+  // Late: a warning is on its machine at once, nothing is called OK meanwhile, and in time it is said.
+  fake.setDetectors(on(true));
+  fake.addSignal('dc.force', { node_id: 's2' });
+  const at = (m) => new Date(Date.now() - m * 60_000).toISOString();
+  const w = { started_at: at(9), last_at: at(8), peak: 3, baseline: 1, threshold: 2, readings: 4 };
+  fake.raiseWarning('dc.force', [], w);
+  const late = fake.holdNext('GET', /\/detectors$/);
+  const b = await openPage();
+  t.after(() => b.page.close());
+  await b.page.clock.install();
+  await b.page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/shopfloor`);
+  await b.page.waitForSelector('.floor-card h2:text-is("Press 2")');
+  await b.page.waitForSelector('.floor-tile:has-text("Press 1"):has-text("Not known")');
+  assert.equal(await b.page.locator('[role=alert]:has-text("The detectors")').count(), 0);
+  await b.page.clock.runFor(13_000);
+  await b.page.waitForSelector('[role=alert]:has-text("The detectors")');
+  late.release();
+  await b.page.waitForSelector('.floor-tile.s-ok:has-text("Press 1")');
+  await b.page.waitForSelector('[role=alert]:has-text("The detectors")', { state: 'detached' });
+});
+
+test('a machine a linked signal says is watched is not known until the links are read, never “Not watched” (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label) => ({ kind: 'addNode', node: { id, type, label, props: {} } });
+  const edge = (from, to) => ({ kind: 'addEdge', edge: { id: `${from}-${to}`, from, rel: 'contains', to } });
+  fake.commitAs(
+    'maria',
+    [
+      node('l1', 'Line', 'Line 1'),
+      node('m1', 'Machine', 'Press 1'),
+      node('m2', 'Machine', 'Press 2'),
+      node('s1', 'Signal', 'Press force'),
+      edge('l1', 'm1'),
+      edge('l1', 'm2'),
+      edge('m1', 's1'),
+    ],
+    'two presses',
+  );
+  fake.addSignal('dc.force', { node_id: 's1' });
+  fake.setDetectors([{ id: 'd1', name: 'd1', signal_tag: 'dc.force', on_asset: null, enabled: true }]);
+  const signals = /\/signals(\?|$)/;
+  const notWatched = (page) => page.locator('#view :is([data-unwatched], :text("machines not watched"))').count();
+  const links = '#view [role=alert]:has-text("The linked signals")';
+
+  // Slow, then late, then there: the Shopfloor, whose first news isn’t that all is clear.
+  const slow = fake.holdNext('GET', signals);
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.clock.install();
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/shopfloor`);
+  await page.waitForSelector('.floor-headline:text-is("No open warnings")');
+  await page.waitForSelector('.floor-tile:has-text("Press 1"):has-text("Not known")');
+  assert.equal(await notWatched(page), 0);
+  await page.clock.runFor(13_000);
+  await page.waitForSelector(links); // said without an open warning too
+  await page.waitForSelector('.floor-headline.warn:has-text("what is watched isn’t known")');
+  assert.equal(await notWatched(page), 0);
+  assert.equal(await page.locator('#view :is(.badge, .floor-headline).good').count(), 0);
+  slow.release();
+  await page.waitForSelector('.floor-tile.s-ok:has-text("Press 1")');
+  await page.waitForSelector('.floor-headline.good');
+  assert.equal(await page.locator(links).count(), 0);
+  assert.equal(await page.locator('.floor-quiet summary').innerText(), '1 machine not watched');
+  assert.deepEqual(errors, []);
+
+  // Failed: the machine’s page and its line’s.
+  fake.failNext('GET', signals, 503, 'Tiles is restarting');
+  const b = await openAs(t, apiUrl, null, 'plant/m1');
+  await b.page.waitForSelector(links);
+  assert.equal(await notWatched(b.page), 0);
+  await b.page.evaluate(() => (location.hash = '#/plant/l1'));
+  await b.page.waitForSelector('.place-card:has-text("Press 1"):has-text("Not known")');
+  assert.equal(await notWatched(b.page), 0);
+});
+
+test('a refresh of the detectors that fails leaves the machines not watched folded as they were (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, label) => ({ kind: 'addNode', node: { id, type: 'Machine', label, props: {} } });
+  fake.commitAs('maria', [node('m1', 'Press 1'), node('m2', 'Press 2')], 'two presses');
+  fake.setDetectors([{ id: 'd1', name: 'd1', signal_tag: 'x.y', on_asset: 'Press 1', enabled: true }]);
+  const { page } = await openPage();
+  t.after(() => page.close());
+  await page.clock.install();
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/shopfloor`);
+  const fold = page.locator('.floor-quiet summary');
+  await fold.click();
+  const kept = () =>
+    page.evaluate(() => {
+      const d = document.querySelector('.floor-quiet');
+      return { open: d?.open, focus: document.activeElement === d?.querySelector('summary') };
+    });
+  assert.deepEqual(await kept(), { open: true, focus: true });
+  fake.failNext('GET', /\/detectors$/, 503, 'Tiles is restarting');
+  await page.clock.runFor(31_000);
+  await page.waitForSelector('#view [role=alert]:has-text("The detectors")');
+  assert.deepEqual(await kept(), { open: true, focus: true });
+  assert.equal(await fold.innerText(), '1 machine that wasn’t watched when last read');
+  assert.match(await page.locator('.floor-quiet .floor-tile').innerText(), /Not known/);
+  assert.equal(await page.locator('#view :is(.badge, .floor-headline).good').count(), 0);
+  await page.clock.runFor(31_000);
+  await page.waitForSelector('#view [role=alert]:has-text("The detectors")', { state: 'detached' });
+  assert.deepEqual(await kept(), { open: true, focus: true });
+  assert.equal(await fold.innerText(), '1 machine not watched');
 });
 
 test('the plant navigator: drill from the workcenter to a machine, with its warnings and signals', async (t) => {
@@ -8130,10 +8358,11 @@ test('errors name the fields whose labels are a sentence or hold code (#613)', a
   }
 });
 
-test('the plant navigator in local mode walks the demo plant', async (t) => {
+test('the plant navigator walks one’s own plant', async (t) => {
   const { page, errors } = await openPage();
   t.after(() => page.close());
-  await page.goto(`${httpBase}#/plant`);
+  await ownPlant(page);
+  await page.goto(`${httpBase}#/plant?plant=own`);
   await page.waitForSelector('.page-head h1:has-text("Demo Cell Plant")');
   await page.waitForSelector('.place-card:has-text("Housing Casting"):has-text("3 warnings")');
   await page.click('.place-card:has-text("Housing Casting")');
@@ -8410,7 +8639,7 @@ test('the site wizard runs to its end on the demo plant, without the API (U4.10)
   await page.waitForSelector('#view [role=status]:has-text("This site is set up")');
   assert.equal(await page.locator('.wizard-steps li.done').count(), 5);
   await page.click('a:has-text("Open Die-caster DC-02")');
-  await page.waitForFunction(() => location.hash === '#/plant/m-dc02');
+  await page.waitForFunction(() => location.hash === '#/plant/m-dc02?plant=own');
   await page.waitForSelector('#view h1:has-text("Die-caster DC-02")');
   // The mapping is in the ontology: the new Signal node, under the die-caster's PLC.
   await page.waitForSelector('#view:has-text("Die temperature")');
@@ -8953,9 +9182,9 @@ test('a line shows what is watched on each machine and what is missing (T7.01)',
   await a.page.waitForSelector('[data-coverage] table');
   assert.equal(await a.page.innerText('[data-coverage-summary]'), '1 of 2 machines fully watched.');
   const p1 = await a.page.locator('[data-coverage] tr[data-key="m1"]').innerText();
-  assert.match(p1, /Press 1\s+2 of 2 linked\s+1\s+0\s+mes\.m1\.downtime\s+Complete/);
+  assert.match(p1, /Press 1\s+Complete\s+2 of 2 linked\s+1\s+0\s+mes\.m1\.downtime/);
   const p2 = await a.page.locator('[data-coverage] tr[data-key="m2"]').innerText();
-  assert.match(p2, /0 of 2 linked[\s\S]*None for Press 2[\s\S]*No tags linked[\s\S]*No event stream/);
+  assert.match(p2, /No tags linked[\s\S]*No event stream[\s\S]*0 of 2 linked[\s\S]*None for Press 2/);
   assert.deepEqual(fake.coverageQueries(), ['line-a']);
   // Refresh asks again; coming back from another page (a tag linked there) asks again too.
   await a.page.click('[data-plant-refresh]');
@@ -9148,6 +9377,62 @@ test('a machine’s timeline puts its warnings, events, stops and changes over i
   const reloaded = fake.timelineQueries().at(-1);
   assert.ok(Math.abs(Date.parse(reloaded.to) - Date.parse(reloaded.from) - 24 * hour) < 1000);
   assert.deepEqual(a.errors, []);
+});
+
+test('the Plant page’s cards from a file of their own hold their shape while it loads, say when it can’t be, and come with Try again', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'line-a', type: 'Line', label: 'Line A', props: {} } },
+      { kind: 'addNode', node: { id: 'dc1', type: 'Machine', label: 'Die-caster 1', props: { asset: 'DC-01' } } },
+      { kind: 'addEdge', edge: { id: 'e1', from: 'line-a', rel: 'contains', to: 'dc1' } },
+    ],
+    'Line A',
+  );
+  const CARDS = { '#/plant/dc1': '[data-recs]', '#/plant/line-a': '[data-templates]' };
+  for (const [hash, card] of Object.entries(CARDS)) {
+    const { page, errors } = await openPage();
+    t.after(() => page.close());
+    let release;
+    const held = new Promise((r) => (release = r));
+    let answer = 'abort';
+    await page.route('**/page-cards.js*', async (r) => {
+      await held;
+      if (answer === 'abort') return r.abort();
+      if (answer === 'old') {
+        const file = await r.fetch();
+        return r.fulfill({
+          response: file,
+          body: (await file.text()).replace(/build: '\w+'/, "build: '000000000000'"),
+        });
+      }
+      return r.continue();
+    });
+    const url = `${httpBase}?api=${encodeURIComponent(apiUrl)}${hash}`;
+    await page.goto(url, { waitUntil: 'commit' }); // the load event waits for the file
+    // The rest of the page doesn't wait for it; the card has its head and its shape.
+    await page.waitForSelector(`${card} h2`);
+    await page.waitForSelector(`${card} [aria-busy=true]`);
+    release();
+    await page.waitForSelector(`${card} [role=alert]`);
+    answer = 'continue';
+    await page.click(`${card} [role=alert] button`);
+    await page.waitForSelector(card === '[data-recs]' ? '[data-rec-limits]' : '[data-template-new]');
+    // A file of another build (Tiles updated meanwhile) is never run: reloading is what helps.
+    answer = 'old';
+    await page.reload();
+    await page.waitForSelector(`${card} [data-page-reload]`);
+    answer = 'continue';
+    await page.click(`${card} [data-page-reload]`);
+    await page.waitForSelector(card === '[data-recs]' ? '[data-rec-limits]' : '[data-template-new]');
+    assert.deepEqual(
+      errors.filter((e) => !/ERR_FAILED|page-cards/.test(e)),
+      [],
+    );
+  }
 });
 
 test('a setpoint recommendation is asked for within its limits, approved by someone else and applied (T11.02)', async (t) => {

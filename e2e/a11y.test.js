@@ -18,7 +18,8 @@ const PAGES = [
   'chat',
   'shopfloor',
   'plant',
-  'plant/m-dc02',
+  'plant/line-2',
+  'plant/dc-03',
   'ontology',
   'reviews',
   'warnings',
@@ -150,6 +151,13 @@ async function audit(page) {
   }
 }
 
+// The Plant page's cards come after it, each with an answer of its own (#654); the style guide shows a
+// loading state that never ends.
+const cardsIn = (page) =>
+  page.waitForFunction(
+    () => location.hash === '#/styleguide' || !document.querySelector('#view .card [aria-busy=true]'),
+  );
+
 for (const colorScheme of ['light', 'dark']) {
   test(`every page passes the accessibility rules in local mode (${colorScheme})`, async () => {
     const page = await newPage({ colorScheme, viewport: { width: 1360, height: 900 }, bypassCSP: true });
@@ -157,6 +165,7 @@ for (const colorScheme of ['light', 'dark']) {
     for (const route of PAGES) {
       await page.goto(`${httpBase}#/${route}`);
       await page.waitForSelector('#view:not(:has([data-page-loading])) h1');
+      await cardsIn(page);
       problems.push(...(await audit(page)).map((p) => `#/${route} ${p}`));
     }
     await page.close();
@@ -533,7 +542,7 @@ test('the keyboard reaches the content first, and the menu says whether it is op
   // A place opens with the keyboard.
   await page.focus('.place-card');
   await page.keyboard.press('Enter');
-  await page.waitForSelector('#crumbs li:nth-child(3) a');
+  await page.waitForSelector('#crumbs li:nth-child(3)');
   await page.close();
 
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -560,6 +569,8 @@ test('the Shopfloor tells screen readers when its headline changes', async (t) =
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
+  // No plant model yet, and a detector on one signal: nothing is out, so all is clear.
+  fake.setDetectors([{ id: 'd1', name: 'dc1-friction', signal_tag: 'dc1.friction', on_asset: null, enabled: true }]);
   const page = await browser.newPage();
   t.after(() => page.close());
   await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/shopfloor`);
@@ -629,6 +640,7 @@ async function eachPage(t, options, check) {
       await page.waitForLoadState('networkidle');
       await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'));
     }
+    await cardsIn(page);
     await page.waitForTimeout(200);
     await check(page, label);
   }

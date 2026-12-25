@@ -6,8 +6,7 @@
 // isn't in "ST-10 tension"), and those whose label names none of the PLC's machines, which stay with
 // each of them. test/fixtures/shared-plc.json holds the cases both sides must answer alike.
 
-import { incoming, outgoing } from './graph-index.ts';
-import { assetOf } from './recommendations.ts';
+import { assetOf, incoming, machinesByAsset, outgoing } from './graph-index.ts';
 import type { Graph } from './types.ts';
 
 const isType = (graph: Graph, id: string, type: string): boolean => graph.nodes[id]?.type === type;
@@ -123,4 +122,14 @@ export function ownerOf(graph: Graph, signal: string, asset?: string | null): st
       })
     : undefined;
   return named ?? machines[0] ?? null;
+}
+
+// The machines a detector watches: those that have its Signal node (null when it has none, as a model's
+// output), and those whose asset is `asset` (the detector's own, else its signal's). The API's coverage
+// counts a machine's detectors by the same rule (`Watching`, #654).
+export function watchedBy(graph: Graph, node: string | null, asset: string | null): string[] {
+  const wanted = asset?.trim();
+  return [
+    ...new Set([...(node ? claimants(graph, node) : []), ...(wanted ? machinesByAsset(graph, wanted) : [])]),
+  ].sort();
 }

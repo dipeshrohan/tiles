@@ -92,8 +92,24 @@ export function itemsOf(tl: MachineTimeline): Item[] {
   return items.sort((a, b) => a.at - b.at);
 }
 
+// The kinds with more in the range than is given, each with the words that say from when it is (#654).
+type Given = keyof MachineTimeline['given_from'];
+export const leftOut = (tl: MachineTimeline): { kind: Given; at: number; label: string }[] =>
+  (['warnings', 'events', 'planned', 'changes'] as const).flatMap((kind) => {
+    const from = tl.given_from[kind];
+    return from
+      ? [
+          {
+            kind,
+            at: Date.parse(from),
+            label: t('timeline.leftOut', { kind, count: tl[kind].length, from: dateTime(from) }),
+          },
+        ]
+      : [];
+  });
+
 // The lanes over the charts: warnings, stops (downtime), other events, planned stops, changes.
-export function lanesOf(items: Item[]): Lane[] {
+export function lanesOf(items: Item[], cut: ReturnType<typeof leftOut> = []): Lane[] {
   const mark = (i: Item) => ({
     from: i.at,
     ...(i.to === undefined ? {} : { to: i.to }),
@@ -101,17 +117,18 @@ export function lanesOf(items: Item[]): Lane[] {
       ? t('timeline.markLabel', { when: dateTime(i.at), what: i.what, detail: i.detail })
       : t('timeline.markShort', { when: dateTime(i.at), what: i.what }),
   });
-  const lane = (label: string, color: string, kinds: ItemKind[]): Lane => ({
+  const lane = (label: string, color: string, given: Given, kinds: ItemKind[]): Lane => ({
     label,
     color,
+    since: cut.find((c) => c.kind === given),
     marks: items.filter((i) => kinds.includes(i.kind)).map(mark),
   });
   return [
-    lane(t('timeline.lane.warnings'), 'var(--bad)', ['warning']),
-    lane(t('timeline.lane.stops'), 'var(--warn)', ['downtime']),
-    lane(t('timeline.lane.events'), 'var(--accent)', ['scrap', 'other']),
-    lane(t('timeline.lane.planned'), 'var(--soft)', ['planned']),
-    lane(t('timeline.lane.changes'), 'var(--good)', ['change']),
+    lane(t('timeline.lane.warnings'), 'var(--bad)', 'warnings', ['warning']),
+    lane(t('timeline.lane.stops'), 'var(--warn)', 'events', ['downtime']),
+    lane(t('timeline.lane.events'), 'var(--accent)', 'events', ['scrap', 'other']),
+    lane(t('timeline.lane.planned'), 'var(--soft)', 'planned', ['planned']),
+    lane(t('timeline.lane.changes'), 'var(--good)', 'changes', ['change']),
   ];
 }
 

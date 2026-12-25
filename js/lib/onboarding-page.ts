@@ -317,8 +317,8 @@ function dashboardStep(data: Onboarding, local: boolean): string {
       : tHtml('onboarding.dash.live', { machine: `<b>${esc(data.dashboard.label)}</b>` })
   }</p>
     <p class="row gap-2 wrap">
-      <a class="btn primary" href="${placeLink(data.dashboard.id)}">${esc(t('onboarding.dash.open', { machine: data.dashboard.label }))}</a>
-      <a class="btn" href="#/shopfloor">${esc(t('onboarding.dash.shopfloor'))}</a>
+      <a class="btn primary" href="${placeLink(data.dashboard.id, local)}">${esc(t('onboarding.dash.open', { machine: data.dashboard.label }))}</a>
+      <a class="btn" href="#/shopfloor${local ? '?plant=own' : ''}">${esc(t('onboarding.dash.shopfloor'))}</a>
       <a class="btn" href="#/explorer">${esc(t('onboarding.dash.explorer'))}</a>
     </p>
     ${data.next === null ? `<p role="status"><b>${esc(t('onboarding.dash.setUp'))}</b> ${esc(t('onboarding.dash.next'))}</p>` : ''}`;

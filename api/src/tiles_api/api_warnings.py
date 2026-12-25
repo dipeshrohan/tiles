@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from tiles_api import notify
 from tiles_api.api_ontology import Ctx, Editor, SiteContext, can_edit
+from tiles_api.coverage import ON_ASSET
 from tiles_api.errors import Problem
 from tiles_api.store import one
 
@@ -93,15 +94,15 @@ class ResolveIn(BaseModel):
     note: Note = ""
 
 
-WARNINGS = """
+WARNINGS = f"""
 SELECT w.id, w.detector_id, d.name AS detector, w.signal_id, g.tag AS signal_tag,
-       COALESCE(d.asset, g.asset) AS asset, w.started_at, w.last_at,
+       {ON_ASSET} AS asset, w.started_at, w.last_at,
        w.ended_at, w.side, w.peak, w.baseline, w.threshold, w.readings,
        CASE WHEN w.resolved_at IS NOT NULL THEN 'resolved'
             WHEN w.acknowledged_at IS NOT NULL THEN 'acknowledged'
             ELSE 'raised' END AS status,
        w.acknowledged_at, ack.name AS acknowledged_by, w.assignee_id, who.name AS assignee,
-       w.resolved_at, res.name AS resolved_by, w.outcome, w.resolution_note{detail}
+       w.resolved_at, res.name AS resolved_by, w.outcome, w.resolution_note{{detail}}
 FROM warnings w
 JOIN detectors d ON d.id = w.detector_id
 JOIN signals g ON g.id = w.signal_id
@@ -109,7 +110,7 @@ LEFT JOIN users ack ON ack.id = w.acknowledged_by
 LEFT JOIN users who ON who.id = w.assignee_id
 LEFT JOIN users res ON res.id = w.resolved_by
 WHERE w.site_id = %(site)s
-"""
+"""  # noqa: S608 - a constant
 
 # Each filter is off when its parameter is null (or 'all').
 FILTERS = """

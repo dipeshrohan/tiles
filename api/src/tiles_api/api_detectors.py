@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from tiles_api import detector_job
 from tiles_api.api_ontology import Ctx, Editor, SiteContext
+from tiles_api.coverage import ON_ASSET
 from tiles_api.detection import Config
 from tiles_api.errors import Problem
 
@@ -52,6 +53,8 @@ class Detector(BaseModel):
     config: dict[str, Any]
     lateness_seconds: float
     asset: str | None
+    # The machine its warnings are on, as the MES names it: its asset, else its signal's (as WarningOut).
+    on_asset: str | None
     enabled: bool
     done_until: datetime | None
     last_run_at: datetime | None
@@ -68,13 +71,14 @@ class RunOut(BaseModel):
     caught_up: bool
 
 
-DETECTORS = """
-SELECT d.id, d.name, d.signal_id, g.tag AS signal_tag, d.config, d.lateness_s AS lateness_seconds, d.asset, d.enabled,
+DETECTORS = f"""
+SELECT d.id, d.name, d.signal_id, g.tag AS signal_tag, d.config, d.lateness_s AS lateness_seconds, d.asset,
+       {ON_ASSET} AS on_asset, d.enabled,
        d.done_until, d.last_run_at, d.last_readings, d.created_at,
        EXISTS (SELECT 1 FROM warnings w WHERE w.detector_id = d.id AND w.ended_at IS NULL) AS open_warning
 FROM detectors d JOIN signals g ON g.id = d.signal_id
 WHERE d.site_id = %s
-"""
+"""  # noqa: S608 - a constant
 
 
 def _get(ctx: SiteContext, detector_id: uuid.UUID) -> dict[str, Any]:

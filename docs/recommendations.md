@@ -90,7 +90,7 @@ yet applied shows only what was expected.
 
 ## On the Plant page
 
-A machine's page has a **Setpoint recommendations** card (`js/views/recommendations.ts`, logic in
+A machine's page has a **Setpoint recommendations** card (`js/lib/recommendations-card.ts`, logic in
 `js/lib/recommendations.ts`): the machine's recommendations, open ones first, each with what it
 changes, within which limit, and what the model expected; engineers set the limits, ask for one
 (the state typed or read from the machine's linked signals), approve someone else's, reject or

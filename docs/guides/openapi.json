@@ -2663,6 +2663,17 @@
             "title": "Name",
             "type": "string"
           },
+          "on_asset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Asset"
+          },
           "open_warning": {
             "title": "Open Warning",
             "type": "boolean"
@@ -2685,6 +2696,7 @@
           "config",
           "lateness_seconds",
           "asset",
+          "on_asset",
           "enabled",
           "done_until",
           "last_run_at",
@@ -11377,6 +11389,22 @@
             "title": "Events",
             "type": "array"
           },
+          "given_from": {
+            "additionalProperties": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "warnings",
+                "events",
+                "planned",
+                "changes"
+              ]
+            },
+            "title": "Given From",
+            "type": "object"
+          },
           "label": {
             "title": "Label",
             "type": "string"
@@ -11432,7 +11460,8 @@
           "events",
           "planned",
           "changes",
-          "more"
+          "more",
+          "given_from"
         ],
         "title": "Timeline",
         "type": "object"

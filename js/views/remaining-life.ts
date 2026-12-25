@@ -4,7 +4,8 @@ import type { ComponentLife, RemainingLife } from '../lib/api.ts';
 import { onRetry, esc, onNavigate, routeOf, escTag } from '../lib/dom.ts';
 import { dateTime, duration, number } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
-import { card, linkButton, loadFailed, skeleton, table } from '../lib/ui.ts';
+import { isSample, needsServer } from '../lib/sample.ts';
+import { button, card, linkButton, loadFailed, skeleton, table } from '../lib/ui.ts';
 import { draftHref } from '../lib/work-orders.ts';
 import type { Context } from './types.ts';
 
@@ -105,21 +106,23 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
   const draftCell = (c: ComponentLife): string =>
     canEdit
       ? `<td class="no-print">${
-          c.window_needed
-            ? linkButton(
-                t('workOrders.draftLink'),
-                draftHref(
-                  'component',
-                  c.signal_id,
-                  t('workOrders.titleFor.component', { component: c.component, machine: c.machine_label }),
-                ),
-                {
-                  size: 'sm',
-                  variant: 'ghost',
-                  attrs: { 'aria-label': t('workOrders.draftNamed', { component: c.component }) },
-                },
-              )
-            : ''
+          !c.window_needed
+            ? ''
+            : isSample(ctx)
+              ? button(t('workOrders.draftLink'), { size: 'sm', variant: 'ghost', attrs: needsServer(ctx) })
+              : linkButton(
+                  t('workOrders.draftLink'),
+                  draftHref(
+                    'component',
+                    c.signal_id,
+                    t('workOrders.titleFor.component', { component: c.component, machine: c.machine_label }),
+                  ),
+                  {
+                    size: 'sm',
+                    variant: 'ghost',
+                    attrs: { 'aria-label': t('workOrders.draftNamed', { component: c.component }) },
+                  },
+                )
         }</td>`
       : '';
   const rows = shown.components

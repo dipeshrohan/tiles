@@ -1682,6 +1682,10 @@ th:has(> .sr-only) {
   margin-inline: auto; /* a chart grows at most 1.5× its drawn size (svg.ts), centred in its card */
   overflow: visible;
 }
+.lanes .lane-cut {
+  fill: var(--line);
+  fill-opacity: 0.6;
+}
 .chart .grid {
   stroke: var(--line);
   stroke-width: 1;
@@ -4214,6 +4218,12 @@ th .col-resize:focus-visible {
   gap: var(--space-3_5);
 }
 /* Touch targets of at least 64 px with room between them: a gloved finger hits the right one. */
+[data-plant-switch] .tabs {
+  margin-bottom: 0;
+}
+.floor .tab {
+  min-height: 64px;
+}
 .btn.floor-btn {
   min-height: 64px;
   min-width: 120px;
@@ -4291,6 +4301,22 @@ th .col-resize:focus-visible {
   gap: var(--space-1_5);
   font-size: var(--text-xl);
 }
+/* The sample note's link is a control of the line's too. */
+.floor [data-sample] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 64px;
+}
+/* The machines nothing watches, folded under the others. */
+.floor-quiet {
+  margin-top: var(--space-4);
+}
+.floor-quiet > summary {
+  min-height: 64px;
+  padding: var(--space-4) 0;
+  cursor: pointer;
+  font-size: var(--text-xl);
+}
 /* High contrast (U5.08), for direct light: chosen on the page, or asked for by the system (the page
    then sets the same class). Every grey becomes the ink, lines and borders thicken, the page is the
    panel's colour. */
@@ -4339,6 +4365,9 @@ body.floor-full .topbar {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: var(--space-3_5);
   margin-bottom: var(--space-4);
+}
+[data-loose] .place-grid {
+  margin-bottom: 0;
 }
 .place-card {
   background: var(--panel);
@@ -4800,6 +4829,9 @@ td.sg-scheme {
 .wrap {
   flex-wrap: wrap !important;
 }
+.one-line {
+  white-space: nowrap;
+}
 .nowrap {
   flex-wrap: nowrap !important;
 }
@@ -5024,6 +5056,7 @@ td.sg-scheme {
   .card-head,
   .row:has(> h2),
   .card p:has(~ * .table-wrap),
+  .card p:has(+ svg.chart),
   #view :has(+ :is(.table-wrap, .data-table, .stacks-sort, ul)) {
     break-inside: avoid;
     break-after: avoid;
@@ -5038,6 +5071,12 @@ td.sg-scheme {
   [data-evidence-series],
   .place-card,
   .floor-tile,
+  .card:has(> .table-wrap tbody > tr:only-child):not(
+      :has(.chart-box, svg.chart, tbody > tr + tr),
+      .split-record *,
+      .page-head + * > :first-child,
+      .home-card
+    ),
   .card:not(:has(table), .split-record *, .page-head + * > :first-child, .home-card) {
     break-inside: avoid;
   }
