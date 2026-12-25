@@ -110,18 +110,23 @@ export function machineOfWarning(
   return w.asset ? (machineByAsset(graph, w.asset) ?? null) : null;
 }
 
-// The machines something watches: an enabled detector on one of its signals or on its asset, as the
-// Coverage counts them (#654). A machine that none watches shows no warnings whatever happens to it, so
-// it is never called OK.
+// The machines something watches (#654): those an enabled detector's warnings are placed on (as
+// machineOfWarning does, by the tag's link, its node's `tag` or label, or the asset), and every machine
+// the Coverage counts that detector for. A machine that none watches shows no warnings whatever happens
+// to it, so it is never called OK.
 export function machinesWatched(
   graph: Graph,
   detectors: readonly DetectorInfo[],
   links: ReadonlyMap<string, string>,
 ): Set<string> {
-  const on = detectors
-    .filter((d) => d.enabled)
-    .flatMap((d) => watchedBy(graph, links.get(d.signal_tag) ?? null, d.on_asset));
-  return new Set(on);
+  const on = new Set<string>();
+  for (const d of detectors) {
+    if (!d.enabled) continue;
+    const placed = machineOfWarning(graph, { signal_tag: d.signal_tag, asset: d.on_asset }, links);
+    if (placed) on.add(placed);
+    for (const m of watchedBy(graph, links.get(d.signal_tag) ?? null, d.on_asset)) on.add(m);
+  }
+  return on;
 }
 
 // Where a warning stands in the API's terms, as the floor reads it.
@@ -215,17 +220,20 @@ export const subtitleOf = (item: Pick<FloorItem, 'machine' | 'tag'>): string | n
   item.machine === item.tag ? null : item.tag;
 
 // The page's headline: what needs someone now. `asOf`: when the list was read, if it no longer stands
-// as current; then an empty one is not "all clear" (#587), nor when nothing is `watched` (#654; null: not known).
+// as current; then an empty one is not "all clear" (#587), nor unless something is `watched` (#654; null:
+// not known yet; 'failed': it couldn't be read).
 export function headline(
   items: readonly FloorItem[],
   asOf: string | null = null,
-  watched: boolean | null = null,
-): { tone: 'bad' | 'warn' | 'good'; text: string } {
+  watched: boolean | null | 'failed' = null,
+): { tone: 'bad' | 'warn' | 'good' | ''; text: string } {
   const open = items.filter((i) => i.state !== 'ok');
   const out = open.filter((i) => i.state === 'out').length;
   const untaken = open.filter((i) => i.status === 'raised').length;
   if (!open.length && asOf !== null) return { tone: 'warn', text: t('shopfloor.headline.unknown', { at: asOf }) };
   if (!open.length && watched === false) return { tone: 'warn', text: t('shopfloor.headline.unwatched') };
+  if (!open.length && watched === 'failed') return { tone: 'warn', text: t('shopfloor.headline.unread') };
+  if (!open.length && watched === null) return { tone: '', text: t('shopfloor.headline.none') };
   if (!open.length) return { tone: 'good', text: t('shopfloor.headline.clear') };
   const parts = [
     out ? t('shopfloor.headline.out', { count: out }) : '',

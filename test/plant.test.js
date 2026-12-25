@@ -13,6 +13,7 @@ import {
   placeLink,
   placesIn,
   rollUp,
+  startPlace,
   topPlaces,
   trail,
 } from '../js/lib/plant.ts';
@@ -29,6 +30,40 @@ test('the places: the site at the top, then what each place contains, by name', 
   assert.deepEqual(placesIn(graph, 'm-dc02'), []); // signals and PLCs aren't places
   assert.equal(parentPlace(graph, 'm-dc02'), 'ln-dc1');
   assert.equal(parentPlace(graph, 'site-nk'), null);
+});
+
+test('the page opens on the one place that holds others, the machines in no place beside it', () => {
+  const make = (nodes, edges) => ({
+    nodes: Object.fromEntries(nodes.map(([id, type]) => [id, { id, type, label: id, props: {} }])),
+    edges: Object.fromEntries(
+      edges.map(([from, to]) => [`${from}-${to}`, { id: `${from}-${to}`, from, rel: 'contains', to }]),
+    ),
+  });
+  assert.deepEqual(startPlace(graph), { id: 'site-nk', tops: ['site-nk'], loose: [] });
+  const E = ['e', 'Enterprise'];
+  const spare = ['a-spare', 'Machine'];
+  const one = make(
+    [spare, E, ['s', 'Site'], ['l', 'Line']],
+    [
+      ['e', 's'],
+      ['s', 'l'],
+    ],
+  );
+  assert.deepEqual(startPlace(one), { id: 's', tops: ['e'], loose: ['a-spare'] }); // its only site
+  const two = make(
+    [spare, E, ['s', 'Site'], ['z', 'Site']],
+    [
+      ['e', 's'],
+      ['e', 'z'],
+    ],
+  );
+  assert.deepEqual(startPlace(two), { id: 'e', tops: ['e'], loose: ['a-spare'] });
+  // Several at the top: those that hold others first, then the empty ones, then the machines.
+  const several = make([spare, ['b', 'Line'], ['c', 'Line'], ['m', 'Machine']], [['c', 'm']]);
+  assert.deepEqual(startPlace(several), { id: null, tops: ['c', 'b'], loose: ['a-spare'] });
+  assert.deepEqual(startPlace(make([spare], [])), { id: 'a-spare', tops: [], loose: ['a-spare'] });
+  assert.deepEqual(startPlace(make([spare, ['m', 'Machine']], [])), { id: null, tops: [], loose: ['a-spare', 'm'] });
+  assert.deepEqual(startPlace({ nodes: {}, edges: {} }), { id: null, tops: [], loose: [] });
 });
 
 test('names sort as people read them: "Line 2" before "Line 10"', () => {

@@ -8,6 +8,7 @@ import {
   floorBoard,
   outSince,
   subtitleOf,
+  type BoardTile,
   type FloorItem,
 } from '../lib/shopfloor.ts';
 import { load, save } from '../lib/store.ts';
@@ -30,6 +31,7 @@ import {
   anyWatched,
   watched,
   cutOff,
+  detectorsUnread,
 } from './floor-data.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
@@ -202,39 +204,47 @@ function board(ctx: Context, graph: Graph, list: FloorItem[]): string {
   // board doesn't read as all clear while they are open; worst first.
   const tiles = floorBoard(graph, list);
   const none = tiles.every((tile) => tile.id === null);
-  const html = tiles.length
-    ? `<div class="floor-board">${tiles
-        .map((tile) => {
-          const [cls, label] = STATE_LABEL[tile.state];
-          const unwatched = tile.state === 'ok' && tile.id !== null && watching?.has(tile.id) === false;
-          if (unwatched)
-            return `<div class="floor-tile" data-unwatched>
+  const isUnwatched = (tile: BoardTile) => tile.state === 'ok' && tile.id !== null && watching?.has(tile.id) === false;
+  const draw = (some: BoardTile[]) =>
+    some.length
+      ? `<div class="floor-board">${some
+          .map((tile) => {
+            const [cls, label] = STATE_LABEL[tile.state];
+            if (isUnwatched(tile))
+              return `<div class="floor-tile" data-unwatched>
           <div class="floor-where">${esc(tile.path.join(' › '))}</div>
           <b>${esc(tile.label)}</b>
           <span><span class="badge">${esc(t('floor.state.unwatched'))}</span> <span class="small">${esc(t('floor.noDetector'))}</span></span>
         </div>`;
-          if ((doubt !== null || watching === null) && tile.state === 'ok')
-            return `<div class="floor-tile">
+            if ((doubt !== null || watching === null) && tile.state === 'ok')
+              return `<div class="floor-tile">
           <div class="floor-where">${esc(tile.path.join(' › '))}</div>
           <b>${esc(tile.label)}</b>
           <span><span class="badge">${esc(t('floor.state.unknown'))}</span> <span class="small">${esc(doubt ?? '')}</span></span>
         </div>`;
-          const count = esc(t('shopfloor.warnings', { count: tile.warnings }));
-          const badge = `<span class="badge ${cls}">${esc(tile.state === 'ok' ? t('floor.state.ok') : label)}</span>`;
-          return tile.id === null
-            ? `<div class="floor-tile s-${tile.state}" data-floor-unplaced>
+            const count = esc(t('shopfloor.warnings', { count: tile.warnings }));
+            const badge = `<span class="badge ${cls}">${esc(tile.state === 'ok' ? t('floor.state.ok') : label)}</span>`;
+            return tile.id === null
+              ? `<div class="floor-tile s-${tile.state}" data-floor-unplaced>
           <div class="floor-where">${esc(t(unread ? 'floor.notPlaced' : 'shopfloor.unplacedWhere'))}</div>
           <b>${esc(t(unread ? 'floor.state.unknown' : 'shopfloor.unplaced'))}</b>
           <span>${badge} <span class="small">${count}</span></span>
         </div>`
-            : `<div class="floor-tile s-${tile.state}">
+              : `<div class="floor-tile s-${tile.state}">
           <div class="floor-where">${esc(tile.path.join(' › '))}</div>
           <b>${esc(tile.label)}</b>
           <span>${badge} <span class="small">${count}</span></span>
         </div>`;
-        })
-        .join('')}</div>`
-    : '';
+          })
+          .join('')}</div>`
+      : '';
+  // The machines nothing watches fold away under those something does, so that these are found.
+  const quiet = tiles.filter(isUnwatched);
+  const rest = tiles.filter((tile) => !isUnwatched(tile));
+  const html =
+    quiet.length && rest.length
+      ? `${draw(rest)}<details class="floor-quiet" data-key="quiet"><summary>${esc(t('shopfloor.quiet', { count: quiet.length }))}</summary>${draw(quiet)}</details>`
+      : draw(tiles);
   return none ? `${html}<p class="small soft">${esc(t('shopfloor.noMachines'))}</p>` : html;
 }
 
@@ -300,10 +310,10 @@ const view: View = {
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn), size: 'lg' })}</div>`;
     if (ownMissing(ctx))
-      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${plantMissing()}</div>`;
+      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${plantMissing('shopfloor')}</div>`;
     // Never read: neither "all clear" nor machines marked OK (#587). It tries again by itself too.
-    if (warningsUnread()) {
-      const why = freshness({ ...listed(), offline: cutOff(ctx) }, knownAt)?.text ?? '';
+    if (warningsUnread(ctx)) {
+      const why = freshness({ ...listed(ctx), offline: cutOff(ctx) }, knownAt)?.text ?? '';
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${errorState({ title: t('ui.couldNotBeLoaded', { what: t('warnings.title') }), body: why, retry: 'reconnect', size: 'lg' })}</div></div>`;
     }
     const graph = ctx.graph; // made afresh at each read: once for the whole page
@@ -311,8 +321,9 @@ const view: View = {
     if (list === null)
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
     const now = Date.now();
-    const { tone, text } = headline(list, warningsAsOf(ctx), anyWatched(ctx, graph));
-    const fresh = ctx.api && !isSample(ctx) ? freshness({ ...listed(), offline: cutOff(ctx) }, knownAt) : null;
+    const watching = anyWatched(ctx, graph);
+    const { tone, text } = headline(list, warningsAsOf(ctx), watching);
+    const fresh = ctx.api && !isSample(ctx) ? freshness({ ...listed(ctx), offline: cutOff(ctx) }, knownAt) : null;
     // Read out when it turns old or offline (a live region there from the start), not every refresh.
     const alert = `<span class="sr-only" role="status" data-floor-alert>${fresh?.tone ? esc(fresh.text) : ''}</span>`;
     const updated = fresh
@@ -320,18 +331,23 @@ const view: View = {
       : ctx.api
         ? ''
         : `<div class="small soft">${esc(t('shopfloor.demoData'))}</div>`;
-    shownHeadline = { site: siteId(ctx), text };
+    // Not told while the detectors are on their way: the headline that follows is this visit's first.
+    if (watching !== null) shownHeadline = { site: siteId(ctx), text };
     const status = `<h1 class="floor-headline ${tone}" tabindex="-1">${esc(text)}</h1>${updated}`;
     const open = list.filter((i) => i.state !== 'ok');
     // A question about a warning that has left the floor (someone else resolved it) is dropped.
     if (ui.resolving && !open.some((i) => i.id === ui.resolving)) ui.resolving = null;
     if (ui.taking && !open.some((i) => i.id === ui.taking)) ui.taking = null;
-    const more = listed().more ? `<p class="small soft">${esc(t('shopfloor.more', { count: PAGE }))}</p>` : '';
+    const more = listed(ctx).more ? `<p class="small soft">${esc(t('shopfloor.more', { count: PAGE }))}</p>` : '';
     const unread = linksUnread(ctx);
+    const notice = (what: string, body: string) =>
+      `<div class="card mb-4">${errorState({ title: t('ui.couldNotBeLoaded', { what }), body, retry: 'reconnect', compact: true, size: 'lg' })}</div>`;
     const failed =
       open.length && linksFailed(ctx)
-        ? `<div class="card mb-4">${errorState({ title: t('ui.couldNotBeLoaded', { what: t('floor.links') }), body: t('floor.linksBody'), retry: 'reconnect', compact: true, size: 'lg' })}</div>`
-        : '';
+        ? notice(t('floor.links'), t('floor.linksBody'))
+        : detectorsUnread(ctx)
+          ? notice(t('floor.detectors'), t('floor.detectorsBody'))
+          : '';
     const cards = open.length
       ? `<div class="floor-cards">${open.map((i) => card(ctx, i, ui, now, unread)).join('')}</div>${more}`
       : '';
@@ -340,7 +356,7 @@ const view: View = {
   },
   bind(root, ctx) {
     const ui = uiState(ctx);
-    bindSwitch(root, 'shopfloor');
+    bindSwitch(root, ctx, 'shopfloor');
     document.body.classList.toggle('floor-full', ui.full);
     document.body.classList.toggle('floor-contrast', contrast() || systemContrast());
     void keepAwake();

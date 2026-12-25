@@ -161,13 +161,17 @@ test('a machine’s timeline: its warnings, events, stops and first six signals,
   );
   assert.equal(made.more_signals, true);
   assert.equal(made.more, false);
+  assert.deepEqual(made.given_from, {});
   const many = await ask({
     events: (s) =>
       Promise.resolve(
         s.id === 'sig8' ? Array.from({ length: 501 }, (_, i) => ({ at: T + i, v: null, text: 'BD' })) : [],
       ),
   });
+  // The latest ones, and from when.
   assert.equal(many.events.length, 500);
+  assert.equal(many.events.at(-1).at, new Date(T + 500).toISOString());
+  assert.deepEqual(many.given_from, { events: new Date(T + 1).toISOString() });
   assert.equal(many.more, true);
   assert.equal(await ask({ machine: 'line' }), null);
 });

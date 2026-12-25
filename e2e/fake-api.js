@@ -2076,6 +2076,7 @@ export function createFakeApi({
           planned: [],
           changes: [],
           more: false,
+          given_from: {},
         };
         return send(200, {
           machine: q.machine,

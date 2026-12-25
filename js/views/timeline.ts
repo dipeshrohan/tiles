@@ -7,7 +7,7 @@ import { dateTime } from '../lib/format.ts';
 import { t, type MessageKey } from '../lib/i18n.ts';
 import { latestOf } from '../lib/sample.ts';
 import { gapFor, laneChart, timeChart, toPoints } from '../lib/svg.ts';
-import { itemsOf, KIND_LABEL, lanesOf, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
+import { itemsOf, KIND_LABEL, lanesOf, leftOut, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
 import { button, card, loadFailed, skeleton, table, tabs } from '../lib/ui.ts';
 import type { Context } from './types.ts';
 
@@ -66,7 +66,13 @@ function body(tl: MachineTimeline, whole: boolean): string {
   const to = Date.parse(tl.end);
   const items = itemsOf(tl);
   if (!items.length && !tl.signals.length) return `<p class="small soft">${esc(t('timeline.none'))}</p>`;
-  const lanes = laneChart({ lanes: lanesOf(items), from, to, title: t('timeline.lanesTitle', { machine: tl.label }) });
+  const cut = leftOut(tl);
+  const lanes = laneChart({
+    lanes: lanesOf(items, cut),
+    from,
+    to,
+    title: t('timeline.lanesTitle', { machine: tl.label }),
+  });
   const charts = tl.signals
     .map((s) => {
       const points = toPoints(s);
@@ -100,7 +106,7 @@ function body(tl: MachineTimeline, whole: boolean): string {
         : `<p class="small soft">${esc(t('timeline.nothing'))}</p>`
     }
     ${items.length > LATEST ? button(whole ? t('timeline.showLatest', { count: LATEST }) : tl.more ? t('timeline.showGiven', { count: fmt(items.length) }) : t('timeline.showAll', { count: items.length }), { size: 'sm', class: 'mt-2', attrs: { 'data-timeline-all': true, 'aria-expanded': String(whole) } }) : ''}
-    ${tl.more ? `<p class="small soft">${esc(t('timeline.more'))}</p>` : ''}`;
+    ${cut.map((c) => `<p class="small soft" data-left-out>${esc(c.label)}</p>`).join('')}`;
 }
 
 export function timelineCard(ctx: Context, machine: string): string {
@@ -125,7 +131,8 @@ export function timelineCard(ctx: Context, machine: string): string {
 export function bindTimeline(root: HTMLElement, ctx: Context, machine: string): void {
   if (!root.querySelector('[data-timeline]')) return;
   onAll(root, '[data-timeline-all]', 'click', () => {
-    all = all === null ? keyOf(ctx, machine) : null;
+    const key = keyOf(ctx, machine);
+    all = all === key ? null : key;
     ctx.rerender();
   });
   if (timelineWanted(ctx, machine)) void loadTimeline(ctx, machine);

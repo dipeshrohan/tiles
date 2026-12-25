@@ -17,7 +17,7 @@ interface Index {
   from: Map<string, string[]>; // `${rel}|${from}` → the nodes it goes to, sorted
   byTag: Map<string, string>; // a Signal node's `tag` property → its id (the first by id)
   byLabel: Map<string, string>; // a Signal node's label → its id (the first by id)
-  byAsset: Map<string, string>; // a Machine node's asset (its `asset` property, else its label) → its id (the first by id)
+  byAsset: Map<string, string[]>; // a Machine node's asset (its `asset` property, else its label) → those machines, by id
 }
 
 const indexes = new WeakMap<Graph, Index>();
@@ -48,10 +48,7 @@ function indexOf(graph: Graph): Index {
   const machines = Object.values(graph.nodes)
     .filter((n) => n.type === 'Machine')
     .sort((a, b) => a.id.localeCompare(b.id));
-  for (const n of machines) {
-    const asset = assetOf(n);
-    if (!index.byAsset.has(asset)) index.byAsset.set(asset, n.id);
-  }
+  for (const n of machines) add(index.byAsset, assetOf(n), n.id);
   indexes.set(graph, index);
   return index;
 }
@@ -64,6 +61,8 @@ export const outgoing = (graph: Graph, from: string, rel: string): string[] =>
 // A Signal node by its `tag` property, or by its label (the first by id when several share one).
 export const signalByTag = (graph: Graph, tag: string): string | undefined => indexOf(graph).byTag.get(tag);
 export const signalByLabel = (graph: Graph, label: string): string | undefined => indexOf(graph).byLabel.get(label);
-// A Machine node by the name the MES knows it by: its `asset` property, else its label, exactly as
-// written (coverage.asset_of; the first by id when several share one).
-export const machineByAsset = (graph: Graph, asset: string): string | undefined => indexOf(graph).byAsset.get(asset);
+// The Machine nodes by the name the MES knows them by: their `asset` property, else their label, exactly
+// as written (coverage.asset_of), by id; and the first of them.
+export const machinesByAsset = (graph: Graph, asset: string): readonly string[] =>
+  indexOf(graph).byAsset.get(asset) ?? [];
+export const machineByAsset = (graph: Graph, asset: string): string | undefined => machinesByAsset(graph, asset)[0];

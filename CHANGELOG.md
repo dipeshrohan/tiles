@@ -36,6 +36,10 @@ What comes after 1.0.0.
 ### Fixed
 
 - **A machine nothing watches is no longer called OK** (#654): on **Shopfloor** and **Plant** it says **Not watched**, a line or cell says how many of its machines are not, and the Shopfloor doesn't say all clear when no machine is
+- **The Shopfloor puts the machines something watches first** (#654): those no detector watches are folded under them, with how many they are. It notices a detector that was stopped while the page is open, places warnings without waiting for the detectors, and says when it can't read them instead of **All clear**
+- **The Plant page opens on your site** (#654), not on the few things at the top of the plant model; machines in no place have a card of their own, and a place without machines says **No machines** instead of **OK**
+- **A machine's timeline gives the latest 500 of each kind** (#654), not the oldest, and says from when they are; warnings of a detector whose machine is named on its signal alone are on it too, as they are among **similar past warnings** and in the copilot's answers
+- **Plant and Shopfloor stay quick on a large site** (#654) with hundreds of detectors
 - **Coverage counts every detector of a machine** (#654): one on a model's output that names the machine as its asset counts too, as its warnings already did, so such a machine no longer reads **No detector**
 - **A shorter timeline list** (#654): a machine's **Timeline** lists the latest 10 items, and all of them with **Show all**
 - **A machine's page reads more easily** (#654): its cards no longer touch, a signal's tag stands under its name so **Plot** isn't cut off, and a line's coverage says what each machine is missing beside its name, on a phone too

@@ -804,6 +804,7 @@ export interface Lane {
   label: string;
   color: string;
   marks: { from: number; to?: number; label: string }[];
+  since?: { at: number; label: string }; // what is before it isn't given, and the words that say so
 }
 
 const LANE = 30;
@@ -839,12 +840,16 @@ export function laneChart({
           return `<rect x="${a.toFixed(1)}" y="${top + 14}" width="${w.toFixed(1)}" height="12" rx="2" fill="${lane.color}" fill-opacity="0.7">${tip}</rect>`;
         })
         .join('');
-      return `<line class="grid" x1="${PAD.l}" x2="${width - PAD.r}" y1="${top + 20}" y2="${top + 20}"/><text class="tick strong" x="${PAD.l}" y="${top + 9}">${esc(lane.label)}</text>${marks}`;
+      const cut = lane.since
+        ? `<rect class="lane-cut" x="${PAD.l}" y="${top + 13}" width="${(clip(lane.since.at) - PAD.l).toFixed(1)}" height="14"><title>${esc(lane.since.label)}</title></rect>`
+        : '';
+      return `<line class="grid" x1="${PAD.l}" x2="${width - PAD.r}" y1="${top + 20}" y2="${top + 20}"/><text class="tick strong" x="${PAD.l}" y="${top + 9}">${esc(lane.label)}</text>${cut}${marks}`;
     })
     .join('');
   const summary = [
     t('svg.fromTo', { from: at(from), to: at(to) }),
     ...lanes.map((l) => t('svg.laneCount', { lane: l.label, count: fmt(l.marks.length, 0) })),
+    ...new Set(lanes.flatMap((l) => (l.since ? [l.since.label] : []))),
   ].join('; ');
   return `${open(width, height, title, summary, 'chart lanes')}
     ${xt.map((v) => `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="${PAD.t - 12}" y2="${height - PAD.b + 4}"/><text class="tick" x="${x(v)}" y="${height - PAD.b + 18}" text-anchor="middle">${esc(tickLabel(v, step))}</text>`).join('')}

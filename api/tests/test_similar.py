@@ -5,7 +5,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 from test_agents import ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
-from test_performance import plant
+from test_performance import plant, signal_id
 
 from tiles_api import api_similar, similar
 
@@ -81,6 +81,20 @@ def test_a_warnings_earlier_likes_with_their_outcomes_and_what_followed(api: Tes
     assert found(api, site, first["id"])["similar"] == []
     assert len(found(api, site, latest["id"], limit=1)["similar"]) == 1
     assert found(api, site, "00000000-0000-0000-0000-000000000000", 404)["code"] == "warning.not_found"
+
+
+def test_a_warnings_machine_is_its_detectors_else_its_signals(api: TestClient, site: str) -> None:  # noqa: F811
+    p = plant(api, site)
+    for path, body in (
+        (f"signals/{signal_id(api, site, 'dc1.friction')}", {"asset": "DC-01"}),
+        (f"detectors/{p['detector']['id']}", {"asset": None}),
+    ):
+        assert api.patch(f"/sites/{site}/{path}", json=body, headers=ENG).status_code == 200
+    latest = api.get(f"/sites/{site}/warnings", params={"state": "all"}, headers=VIEWER).json()[0]
+    out = found(api, site, latest["id"])
+    assert out["asset"] == latest["asset"] == "DC-01"
+    assert out["similar"] and all("asset" in w["shared"] for w in out["similar"])
+    assert out["followed"] >= 1
 
 
 def test_batch_tables_that_name_its_machine_or_tag_are_suggested(api: TestClient, site: str) -> None:  # noqa: F811

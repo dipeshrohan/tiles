@@ -97,10 +97,12 @@ export async function timelineOf(
   const tags = o.signals.filter((s) => s.node_id !== null && nodes.has(s.node_id));
   const readings = tags.filter((s) => s.event_kind === null).sort((a, b) => (a.tag < b.tag ? -1 : 1));
   const shown = readings.slice(0, MAX_SIGNALS);
-  let more = false;
-  const capped = <T>(rows: T[]): T[] => {
-    more ||= rows.length > MAX_ITEMS;
-    return rows.slice(0, MAX_ITEMS);
+  // The latest of each kind, and from when the kinds with more are given.
+  const givenFrom: MachineTimeline['given_from'] = {};
+  const capped = <T>(kind: keyof typeof givenFrom, rows: T[], time: (row: T) => string): T[] => {
+    const kept = rows.slice(-MAX_ITEMS);
+    if (kept[0] && kept.length < rows.length) givenFrom[kind] = time(kept[0]);
+    return kept;
   };
 
   const ids = new Set(tags.map((s) => s.id));
@@ -144,10 +146,15 @@ export async function timelineOf(
     end: new Date(to).toISOString(),
     signals,
     more_signals: shown.length < readings.length,
-    warnings: capped(warnings),
-    events: capped(events),
-    planned: capped(stops.filter((s) => at(s.starts_at) < to && at(s.ends_at) > from)),
+    warnings: capped('warnings', warnings, (w) => w.started_at),
+    events: capped('events', events, (e) => e.at),
+    planned: capped(
+      'planned',
+      stops.filter((s) => at(s.starts_at) < to && at(s.ends_at) > from),
+      (s) => s.starts_at,
+    ),
     changes: [], // the plant model and its signals were set up after its readings end
-    more,
+    more: Object.keys(givenFrom).length > 0,
+    given_from: givenFrom,
   };
 }

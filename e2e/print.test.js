@@ -673,6 +673,26 @@ test('a sample plant’s pages say on paper that they are sample data: the warni
   await page.close();
 });
 
+test('a card with one row is kept whole on paper, but not one with charts or a longer table beside it (#654)', async () => {
+  const page = await tab({ reducedMotion: 'reduce' });
+  await open(page, `${httpBase}#/plant/dc-03`, '[data-timeline] svg.chart');
+  await printMedia(page);
+  const whole = (html) =>
+    page.evaluate((inner) => {
+      const card = Object.assign(document.createElement('div'), { className: 'card', innerHTML: inner });
+      document.querySelector('#view').append(card);
+      return getComputedStyle(card).breakInside;
+    }, html);
+  const table = (rows) =>
+    `<div class="table-wrap"><table><tbody>${'<tr><td>a</td></tr>'.repeat(rows)}</tbody></table></div>`;
+  assert.equal(await whole(table(1)), 'avoid');
+  assert.equal(await whole(table(3)), 'auto');
+  // Taller than a sheet with its charts: kept whole, it would leave the sheet before it empty.
+  assert.equal(await whole(`<svg class="chart"></svg><div class="chart-box"></div>${table(1)}`), 'auto');
+  assert.equal(await whole(`${table(1)}${table(3)}`), 'auto');
+  await page.close();
+});
+
 test('a printed insight gives each link’s address after its text, once (U6.05)', async () => {
   const page = await tab({ reducedMotion: 'reduce' });
   await open(page, `${apiBase}#/insights/1`, '[data-insight-detail] [data-evidence-series]');

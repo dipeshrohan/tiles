@@ -5,10 +5,10 @@
 import type { Context } from '../views/types.ts';
 import type { Repo } from './types.ts';
 import { seedOntology } from './data.ts';
-import { esc, onAll } from './dom.ts';
+import { esc, fmt, onAll } from './dom.ts';
 import { t } from './i18n.ts';
 import { safeWorkingGraph } from './ontology-store.ts';
-import { placeFromHash, topPlaces } from './plant.ts';
+import { placeFromHash, placesIn, startPlace } from './plant.ts';
 import { isSample } from './sample.ts';
 import { local } from './store.ts';
 import { card, emptyState, linkButton, tabs } from './ui.ts';
@@ -46,14 +46,15 @@ export function showsOwn(ctx: Context, page: string): boolean {
 }
 // The address names this browser's plant, which has none (a link from another browser).
 export const ownMissing = (ctx: Context): boolean => asked() === 'own' && !hasOwn(ctx.state.repo);
-// Instead of it: the sample, one press away. `place`: this browser's plant lacks only the place.
-export const plantMissing = (place = false): string =>
+// Instead of it: the sample on the same page, one press away. `place`: this browser's plant lacks only
+// the place.
+export const plantMissing = (page: string, place = false): string =>
   card(
     emptyState({
       illustration: 'search',
       title: t(place ? 'whichPlant.missingPlaceTitle' : 'whichPlant.missing'),
       body: t(place ? 'whichPlant.missingPlace' : 'whichPlant.missingBody'),
-      action: linkButton(t('whichPlant.openSample'), '#/plant?plant=sample', { variant: 'primary' }),
+      action: linkButton(t('whichPlant.openSample'), `#/${page}?plant=sample`, { variant: 'primary' }),
     }),
   );
 // What the address says of the plant shown.
@@ -68,9 +69,16 @@ export function plantSwitch(ctx: Context, page: string): string {
   if ((ctx.api && !isSample(ctx)) || !hasOwn(ctx.state.repo)) return '';
   const own = showsOwn(ctx, page);
   const { graph } = safeWorkingGraph(ctx.state.repo);
-  const name = topPlaces(graph)
-    .map((id) => graph.nodes[id]?.label)
-    .join(', ');
+  // By its places that hold others; without one, by the first of what there is.
+  const { tops, loose } = startPlace(graph);
+  const label = (id: string) => graph.nodes[id]?.label ?? '';
+  const holders = tops.filter((id) => placesIn(graph, id).length);
+  const [first, ...others] = [...tops, ...loose];
+  const name = holders.length
+    ? holders.map(label).join(', ')
+    : first && others.length
+      ? t('whichPlant.andMore', { name: label(first), count: fmt(others.length) })
+      : first && label(first);
   return `<div class="row gap-2 wrap mb-4 no-print" data-plant-switch>${tabs({
     label: t('whichPlant.label'),
     items: [
@@ -81,10 +89,10 @@ export function plantSwitch(ctx: Context, page: string): string {
     data: 'plant-shown',
   })}${own ? `<span class="small soft">${esc(t('whichPlant.kept'))}</span>` : ''}</div>`;
 }
-export function bindSwitch(root: ParentNode, page: string): void {
+export function bindSwitch(root: ParentNode, ctx: Context, page: string): void {
+  // The plant shown last, however it was opened: what an address that names none opens.
+  if ((!ctx.api || isSample(ctx)) && hasOwn(ctx.state.repo)) local.setItem(KEY, ctx.api ? 'sample' : 'own');
   onAll(root, '[data-plant-shown]', 'click', (el) => {
-    const to = el.dataset.plantShown ?? 'sample';
-    local.setItem(KEY, to);
-    location.hash = `#/${page}?plant=${to}`;
+    location.hash = `#/${page}?plant=${el.dataset.plantShown ?? 'sample'}`;
   });
 }

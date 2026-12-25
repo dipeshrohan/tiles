@@ -47,7 +47,7 @@ Tiles keeps your work in one of two places. You choose which on the **Settings**
 
 **Warnings**, **Signals**, the **Data explorer**, **Plant** and the **Shopfloor** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
 
-The plant you edit in the **Ontology builder** or outline in **Set up a site** is another one: this browser's own. Once you have changed it, **Plant** and **Shopfloor** offer both by name, **Sample plant** and **Your plant**, and open the one you chose last. A link to your plant ends in `?plant=own`. It works in this browser only; in another one the page says that the plant isn't there and offers the sample.
+The plant you edit in the **Ontology builder** or outline in **Set up a site** is another one: this browser's own. Once you have changed it, **Plant** and **Shopfloor** offer both by name, **Sample plant** and **Your plant**, and open the one shown last. A link to your plant ends in `?plant=own`. It works in this browser only; in another one the page says that the plant isn't there and offers the sample.
 
 Some pages only work in API mode, because their data is shared: **Change reviews**, **Warning performance**, **Work orders**, **Correlation finder**, **Insights**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
 
@@ -566,7 +566,7 @@ The Shopfloor page is the warnings page for a tablet on the line: large type, re
   - **I'm on it** acknowledges a new warning and assigns it to you. **Take it** assigns a warning someone else has to you.
   - **Resolve** asks what it was: **True alarm**, **False alarm** or **Unknown**. **Back** closes the question.
   - **Details** opens the warning on the Warnings page, with its chart, activity and comments.
-- **Machines** below show every machine of the site, coloured by its worst open warning: red for a signal out or a warning nobody has taken, amber while someone handles it, green when it has none. A machine no detector watches has no colour and says **Not watched**: without a detector it would show no warnings whatever happens to it. Open warnings Tiles can't place have a tile of their own, **Not on a machine**, sorted with the machines by its worst warning.
+- **Machines** below show every machine of the site, coloured by its worst open warning: red for a signal out or a warning nobody has taken, amber while someone handles it, green when it has none. A machine no detector watches has no colour and says **Not watched**: without a detector it would show no warnings whatever happens to it. Those machines are folded under the others, with how many they are: press the line to see them. When Tiles can't read its detectors, the page says so and calls no machine **OK**. Open warnings Tiles can't place have a tile of their own, **Not on a machine**, sorted with the machines by its worst warning.
 - The page refreshes itself every 30 seconds. **Refresh** fetches now.
 - **Full view** hides the menu and the top bar, for a tablet mounted on a machine. **Show navigation** brings them back.
 - **High contrast** makes every grey the page's darkest colour and thickens the borders, for direct light. The tablet keeps the choice. The page also follows the system's "increase contrast" setting.
@@ -581,8 +581,8 @@ Viewers see the same page without the buttons. In local mode, the page shows the
 
 The Plant page walks the site the way it is laid out: site, workcenters, lines and cells, machines. It is built from the ontology's hierarchy (the `contains` relationships between them), so it changes when the ontology does. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s plant, with the coverage, remaining life and timelines a Tiles server worked out for it. Setting limits, asking for recommendations, detector templates and work orders need a Tiles server, as their buttons say. On a plant of your own in this browser, a place shows its machines and a machine its properties and signals.
 
-- **Places.** Each place shows the places in it as cards, with how many machines they hold and their open warnings: red when a signal is out or nobody has taken a warning, amber while someone handles it, green when there are none. A machine no detector watches says **Not watched** rather than OK, and a place says how many of its machines are not. Its open warnings are listed below the cards. Warnings are placed on machines as on the Shopfloor; those Tiles can't place are listed at the top of the plant, under **Open warnings not on a machine**.
-- **The trail** under the title shows where you are; each step is a link back up. With one site, the page opens on it.
+- **Places.** Each place shows the places in it as cards, with how many machines they hold and their open warnings: red when a signal is out or nobody has taken a warning, amber while someone handles it, green when there are none. A machine no detector watches says **Not watched** rather than OK, and a place says how many of its machines are not. A place without machines says **No machines**. Its open warnings are listed below the cards. Warnings are placed on machines as on the Shopfloor; those Tiles can't place are listed at the top of the plant, under **Open warnings not on a machine**.
+- **The trail** under the title shows where you are; each step is a link back up. With one site, the page opens on it; with several, on their cards. Machines that are in no place are listed there on a card of their own, **Not in a place of the plant**.
 - **A machine** shows:
   - its open warnings, with **Details** to open each on the Warnings page;
   - its properties (vendor, model and so on);
@@ -606,7 +606,7 @@ On each machine's page (API mode), **Timeline** puts what happened to the machin
 - **Its readings** below, one chart per linked signal (the first six), on the same axis, with its warnings shaded.
 - **A list** of everything, newest first, each warning a link to it on the Warnings page; one still out says **still out**. A stop in a planned stop or with a planned code says **planned downtime**.
 
-**Refresh** asks again. A range with more than 500 of one kind says so: choose a shorter one.
+**Refresh** asks again. A range with more than 500 of one kind gives the latest 500 of it, says from when they are, and shades the time before on its lanes.
 
 ### Remaining life
 

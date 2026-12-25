@@ -18,7 +18,7 @@ import { isSample } from '../lib/sample.ts';
 
 // What the Shopfloor (T5.16) and Plant (T5.17) pages share: the site's open warnings and its
 // signal catalogue's linked tags (which place warnings on machines, and give a machine's signals
-// their latest readings). Fetched when one of the two pages shows, and afresh when you go from one
+// their latest readings), and its detectors (what is watched). Fetched when one of the two pages shows, and afresh when you go from one
 // to the other (others work the warnings meanwhile); dropped when you leave them.
 
 export const PAGE = 100; // the newest open warnings shown
@@ -37,14 +37,17 @@ interface Catalogue {
   signals: SignalInfo[] | null;
   links: Map<string, string>;
   read?: boolean;
-  detectors?: DetectorInfo[]; // none until read; the last ones stay when they can't be read again
   failed?: boolean;
 }
 let catalogue: Catalogue | null = null;
+// The site's detectors, which say what is watched (#654); `list` null until read, and once the last read
+// failed or is late: then what is watched isn't known.
+let detecting: { site: string; list: DetectorInfo[] | null; failed: boolean } | null = null;
 let stale = false; // moved between the two pages: fetch again, showing the last meanwhile
 let lastRoute = typeof location === 'undefined' ? '' : routeOf(location.hash);
 let listSeq = 0;
 let catalogueSeq = 0;
+let detectorSeq = 0;
 
 // Cut off from where the readings come from: never on the sample, which is here.
 export const cutOff = (ctx: Context): boolean => isOffline() && !isSample(ctx);
@@ -62,23 +65,33 @@ onNavigate((hash) => {
   }
   listing = null;
   catalogue = null;
+  detecting = null;
   ++listSeq; // an answer still on its way is for the visit that has ended
   ++catalogueSeq;
+  ++detectorSeq;
 });
+
+// This site's listing: none in local mode, nor for another site (the sample's stays while this browser's
+// own plant is shown).
+const listingOf = (ctx: Context) => (ctx.api && listing?.site === siteId(ctx) ? listing : null);
 
 // When the open warnings were last fetched, and whether more than a page of them are open.
-export const listed = (): { at: number | null; more: boolean; stale: boolean } => ({
-  at: listing?.at ?? null,
-  stale: listing?.stale ?? false,
-  more: listing?.more ?? false,
-});
+export const listed = (ctx: Context): { at: number | null; more: boolean; stale: boolean } => {
+  const mine = listingOf(ctx);
+  return { at: mine?.at ?? null, stale: mine?.stale ?? false, more: mine?.more ?? false };
+};
 
 // The open warnings asked for and never read: not "none", which would say all is clear (#587).
-export const warningsUnread = (): boolean => Boolean(listing?.stale && listing.at === null);
+export const warningsUnread = (ctx: Context): boolean => {
+  const mine = listingOf(ctx);
+  return Boolean(mine?.stale && mine.at === null);
+};
 // When the warnings shown were read, if they no longer stand as current: the last refresh failed, or
 // the network is gone. Then nothing may say that all is well (#587). Null while they do.
-export const warningsAsOf = (ctx: Context): string | null =>
-  ctx.api && listing && listing.at !== null && (listing.stale || cutOff(ctx)) ? knownAt(listing.at) : null;
+export const warningsAsOf = (ctx: Context): string | null => {
+  const mine = listingOf(ctx);
+  return mine && mine.at !== null && (mine.stale || cutOff(ctx)) ? knownAt(mine.at) : null;
+};
 
 // The links that place warnings, not all read (still loading, or the last fetch failed): a warning
 // may then be on a machine that shows none.
@@ -132,8 +145,6 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
   const seq = ++catalogueSeq;
   if (catalogue?.site !== site) catalogue = { site, signals: null, links: new Map() };
   const signals: SignalInfo[] = [];
-  const before = catalogue.detectors;
-  const watching = ctx.api.detectors(site).catch(() => before); // the client showed why
   let failed = false;
   const late = setTimeout(() => {
     if (seq !== catalogueSeq || !catalogue) return;
@@ -153,7 +164,6 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
   } finally {
     clearTimeout(late);
   }
-  const detectors = await watching;
   if (seq !== catalogueSeq || !catalogue) return;
   if (failed && catalogue.read) {
     catalogue.failed = true; // the links read before still place warnings
@@ -161,8 +171,25 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
     return;
   }
   const links = new Map(signals.flatMap((s) => (s.node_id ? [[s.tag, s.node_id] as const] : [])));
-  catalogue = { site, signals, links, read: !failed, failed, ...(detectors ? { detectors } : {}) }; // the pages fetched serve meanwhile
+  catalogue = { site, signals, links, read: !failed, failed }; // the pages fetched serve meanwhile
   if (shown()) ctx.rerender();
+}
+
+// The site's detectors, on their own: the links place warnings whether or not they come.
+async function fetchDetectors(ctx: Context): Promise<void> {
+  const site = siteId(ctx);
+  if (!ctx.api || !site) return;
+  const seq = ++detectorSeq;
+  if (detecting?.site !== site) detecting = { site, list: null, failed: false };
+  const now = (list: DetectorInfo[] | null) => {
+    if (seq !== detectorSeq) return;
+    detecting = { site, list, failed: !list };
+    if (shown()) ctx.rerender();
+  };
+  const late = setTimeout(() => now(null), LATE_MS);
+  const list = await ctx.api.detectors(site).catch(() => null); // the client showed why
+  clearTimeout(late);
+  now(list);
 }
 
 // Starts the fetches this site hasn't had yet (bind calls it on every render).
@@ -182,21 +209,26 @@ export function ensureFloor(ctx: Context): void {
     stale = false;
     if (listing?.site === site) void fetchWarnings(ctx, true);
     if (catalogue?.site === site) void fetchCatalogue(ctx);
+    if (detecting?.site === site) void fetchDetectors(ctx);
   }
   if (listing?.site !== site) void fetchWarnings(ctx);
   if (catalogue?.site !== site) void fetchCatalogue(ctx);
+  if (detecting?.site !== site) void fetchDetectors(ctx);
 }
 
-// The Shopfloor's own refresh: the warnings, and the links if they could not be read.
+// The Shopfloor's own refresh: the warnings, the detectors (one may have been stopped: nothing is OK
+// then), and the links if they could not be read.
 export function pollFloor(ctx: Context): void {
   void fetchWarnings(ctx, true);
-  if (catalogue && (catalogue.failed || !catalogue.detectors)) void fetchCatalogue(ctx);
+  void fetchDetectors(ctx);
+  if (catalogue?.failed) void fetchCatalogue(ctx);
 }
 
-// Fetches both again, keeping what is shown meanwhile.
+// Fetches all of it again, keeping what is shown meanwhile.
 export function refreshFloor(ctx: Context): void {
   void fetchWarnings(ctx, true);
   void fetchCatalogue(ctx);
+  void fetchDetectors(ctx);
 }
 
 // The catalogue's linked signals of this site (none until fetched, or in local mode).
@@ -211,20 +243,29 @@ function links(ctx: Context): Map<string, string> {
 }
 
 // The machines something watches (#654); null until that is known. In local mode, the one the demo
-// detector does.
+// detector does. Worked out once for a plant model, its links and its detectors: every place's card asks.
+let known: { graph: Graph; list: DetectorInfo[]; map: Map<string, string>; on: ReadonlySet<string> } | null = null;
 export function watched(ctx: Context, graph: Graph): ReadonlySet<string> | null {
   if (!ctx.api) return new Set([demoMachine(graph)].filter((id): id is string => id !== null));
-  const detectors = catalogue?.site === siteId(ctx) ? catalogue.detectors : undefined;
-  return detectors ? machinesWatched(graph, detectors, links(ctx)) : null;
+  const list = detecting?.site === siteId(ctx) ? detecting.list : null;
+  if (!list) return null;
+  const map = catalogue?.site === siteId(ctx) ? catalogue.links : NO_LINKS;
+  if (known?.graph !== graph || known.list !== list || known.map !== map)
+    known = { graph, list, map, on: machinesWatched(graph, list, map) };
+  return known.on;
 }
+const NO_LINKS = new Map<string, string>();
+// The last read of the detectors failed, or is late.
+export const detectorsUnread = (ctx: Context): boolean =>
+  Boolean(ctx.api && detecting?.site === siteId(ctx) && detecting.failed);
 
 // Whether anything is watched: one of the plant's machines, or, while the plant model has none, any
 // signal. Null until that is known.
-export function anyWatched(ctx: Context, graph: Graph): boolean | null {
+export function anyWatched(ctx: Context, graph: Graph): boolean | null | 'failed' {
   const machines = watched(ctx, graph);
-  if (!machines || !ctx.api || Object.values(graph.nodes).some((n) => n.type === 'Machine'))
-    return machines && machines.size > 0;
-  return catalogue?.detectors?.some((d) => d.enabled) ?? null;
+  if (!machines) return detectorsUnread(ctx) ? 'failed' : null;
+  if (!ctx.api || Object.values(graph.nodes).some((n) => n.type === 'Machine')) return machines.size > 0;
+  return detecting?.list?.some((d) => d.enabled) ?? null;
 }
 
 function demoMachine(graph: Graph): string | null {
@@ -258,7 +299,7 @@ export function floorItems(ctx: Context, graph: Graph): FloorItem[] | null {
     }));
   }
   const site = siteId(ctx);
-  if (!site || listing?.site !== site || listing.items === null || warningsUnread()) return null;
+  if (!site || listing?.site !== site || listing.items === null || warningsUnread(ctx)) return null;
   const map = links(ctx);
   return listing.items.map((w) => placeWarning(graph, w, map, howFar(w))).sort(floorOrder);
 }

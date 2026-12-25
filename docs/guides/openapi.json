@@ -11389,6 +11389,22 @@
             "title": "Events",
             "type": "array"
           },
+          "given_from": {
+            "additionalProperties": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "warnings",
+                "events",
+                "planned",
+                "changes"
+              ]
+            },
+            "title": "Given From",
+            "type": "object"
+          },
           "label": {
             "title": "Label",
             "type": "string"
@@ -11444,7 +11460,8 @@
           "events",
           "planned",
           "changes",
-          "more"
+          "more",
+          "given_from"
         ],
         "title": "Timeline",
         "type": "object"

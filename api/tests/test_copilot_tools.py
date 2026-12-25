@@ -189,6 +189,11 @@ def test_warnings_and_events(api: TestClient, site: str, tool: Run) -> None:  # 
     until = (datetime.fromisoformat(warnings[0]["started_at"].isoformat()) + timedelta(seconds=1)).isoformat()
     assert len(tool("events", until=until)["warnings"]) == 3
     assert refused(tool, "events", since=until, until=since) == "since must be before until"
+    # A machine's: by the detector's asset, else its signal's.
+    assert tool("events", since=since, asset="DC-9")["warnings"] == []
+    signal = api.get(f"/sites/{site}/signals", params={"q": warnings[0]["tag"]}, headers=ENG).json()["signals"][0]["id"]
+    assert api.patch(f"/sites/{site}/signals/{signal}", json={"asset": "DC-9"}, headers=ENG).status_code == 200
+    assert [w["asset"] for w in tool("events", since=since, asset="DC-9")["warnings"]] == ["DC-9"] * 3
     down = load(api, site, "dc2.downtime", ["DT-1", "DT-7"], step=HOUR)
     res = api.patch(f"/sites/{site}/signals/{down}", json={"event_kind": "downtime", "asset": "DC-2"}, headers=ENG)
     assert res.status_code == 200, res.text
