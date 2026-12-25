@@ -114,6 +114,15 @@ test('a record’s name heads its block, its column’s name only for screen rea
   );
 });
 
+test('what follows a table stands apart from its last block', async (t) => {
+  const page = await open(t, 'plant/line-hpdc');
+  await page.waitForSelector('[data-coverage] td');
+  const gap = await page.locator('[data-coverage] .table-wrap').evaluate((wrap) => {
+    return wrap.nextElementSibling.getBoundingClientRect().top - wrap.getBoundingClientRect().bottom;
+  });
+  assert.ok(gap >= 10, `${gap} px`);
+});
+
 test('a name in a later column heads the block; the columns keep their order', async (t) => {
   for (const [hash, box, order, head] of [
     ['settings', '[data-audit-rows]', ['When', 'What', 'Who'], 'What'],
