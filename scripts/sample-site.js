@@ -78,7 +78,12 @@ async function hoursFrom(site, signal, from, to) {
   const iso = (ms) => encodeURIComponent(new Date(ms).toISOString());
   const points = (to - from) / HOUR;
   const s = await get(`/sites/${site}/signals/${signal}/series?from=${iso(from)}&to=${iso(to)}&points=${points}`);
-  if (s.bucket_s === null) return hourly(readingsOf(s.points));
+  if (s.bucket_s === null) {
+    const rows = readingsOf(s.points);
+    const hours = hourly(rows);
+    // Never more than one an hour: with the time of each.
+    return hours.length === rows.length ? hours.map((h, i) => ({ ...h, read: rows[i].at })) : hours;
+  }
   if (s.bucket_s !== 3600) throw new Error(`buckets of ${s.bucket_s} s, not of an hour`);
   return s.points.map((p) => ({ at: Date.parse(p.at), n: p.n, mean: p.value, min: p.min, max: p.max }));
 }
@@ -113,7 +118,11 @@ async function readings(site, signals, names, ms) {
         from = shotsFrom(rows);
         rows = rows.filter((r) => r.at >= from);
       }
-      const hours = (await hoursFrom(site, s.id, start, end)).map((h) => ({ ...h, at: h.at - ms }));
+      const hours = (await hoursFrom(site, s.id, start, end)).map((h) => ({
+        ...h,
+        at: h.at - ms,
+        ...(h.read === undefined ? {} : { read: h.read - ms }),
+      }));
       return { id: names.get(s.id), from: from - ms, rows: own(rows), hours };
     });
     parts[`week-${group}`] = packWeek(week - ms, read);

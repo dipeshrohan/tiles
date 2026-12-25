@@ -36,6 +36,12 @@ export function readSeries(
 }
 
 const iso = (ms: number): string => new Date(ms).toISOString();
+const same = (t: number): number => t;
+
+// Each at the time it is shown at, in order: an hour the clock skips lands on the next.
+export function shownAt<T extends { at: number }>(rows: readonly T[], on: (t: number) => number): readonly T[] {
+  return on === same ? rows : rows.map((r) => ({ ...r, at: on(r.at) })).sort((a, b) => a.at - b.at);
+}
 
 // Those of `rows` from `from` to `to` in at most `points`: as they are, or in equal buckets with their
 // average, minimum and maximum (a text's bucket: its last).
@@ -44,10 +50,9 @@ export function cut(
   from: number,
   to: number,
   points: number,
-  on: (t: number) => number = (t) => t,
+  on: (t: number) => number = same,
 ): Cut {
-  const rows = all.map((r) => ({ ...r, at: on(r.at) })).filter((r) => r.at >= from && r.at < to);
-  rows.sort((a, b) => a.at - b.at); // an hour the clock skips lands on the next
+  const rows = shownAt(all, on).filter((r) => r.at >= from && r.at < to);
   if (rows.length <= points)
     return {
       bucket_s: null,
@@ -81,6 +86,14 @@ export function cut(
 
 const HOUR = 3_600_000;
 
+// The whole hours of a range: the hour of the `last` reading counts as whole when the range goes past it.
+// Null when there is none.
+export function wholeHours(from: number, to: number, last: number): { from: number; to: number } | null {
+  const start = Math.ceil(from / HOUR) * HOUR;
+  const end = (to > last ? Math.ceil(to / HOUR) : Math.floor(to / HOUR)) * HOUR;
+  return end > start ? { from: start, to: end } : null;
+}
+
 // Each clock hour's readings: how many, their average, minimum and maximum.
 export function hourly(rows: readonly Reading[]): Hour[] {
   const [first, last] = [rows[0], rows.at(-1)];
@@ -102,22 +115,21 @@ export function hourly(rows: readonly Reading[]): Hour[] {
 
 // A signal from its hours: in buckets of whole hours, at most `points`, over the hours that lie in the
 // range whole. As the API gives for that range on the hour, asked for as many points as there are
-// buckets. The hour of the `last` reading counts as whole when the range goes past that reading. Null
-// when the range holds no whole hour.
+// buckets. Null when the range holds no whole hour.
 export function readHours(
   hours: readonly Hour[],
   from: number,
   to: number,
   points: number,
   last: number, // when the signal was last read, as shown
-  on: (t: number) => number = (t) => t,
+  on: (t: number) => number = same,
 ): Cut | null {
-  const shown = hours.map((h) => ({ ...h, at: on(h.at) }));
+  const shown = shownAt(hours, on);
   const first = shown[0]?.at;
   if (first === undefined || from > last || to <= first) return { bucket_s: null, points: [] };
-  const start = Math.ceil(from / HOUR) * HOUR;
-  const end = (to > last ? Math.ceil(to / HOUR) : Math.floor(to / HOUR)) * HOUR;
-  if (end <= start) return null;
+  const whole = wholeHours(from, to, last);
+  if (!whole) return null;
+  const { from: start, to: end } = whole;
   const width = Math.max(1, Math.ceil((end - start) / HOUR / points)) * HOUR;
   const buckets = new Map<number, Hour[]>();
   for (const h of shown) {

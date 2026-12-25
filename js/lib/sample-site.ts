@@ -22,7 +22,7 @@ import {
   type HoursData,
   type WeekData,
 } from './sample-pack.ts';
-import { cut, readHours, readSeries, type Reading, type Stretch } from './sample-series.ts';
+import { cut, readHours, readSeries, shownAt, wholeHours, type Reading, type Stretch } from './sample-series.ts';
 import { canList, listSignals } from './sample-signals.ts';
 import { listWarnings, Refused, similarNow, step, worked, type Worked } from './sample-warnings.ts';
 import { wearOf, wearSince } from './sample-wear.ts';
@@ -217,27 +217,60 @@ export async function sampleSite(o: {
   const last = on(end); // the readings' end, as shown
   const whole = end - WEEK; // from here on every reading is kept
 
+  // Each signal's readings as shown, unpacked once.
+  const unpackedOnce = new Map<string, unknown>();
+  const once = <T>(key: string, make: () => T): T => {
+    if (!unpackedOnce.has(key)) unpackedOnce.set(key, make());
+    return unpackedOnce.get(key) as T;
+  };
+
   // A signal's readings, every one, from `from` on: null when it begins before they are kept.
-  async function every(signal: SignalInfo, from: number): Promise<Reading[] | null> {
-    if (typeof signal.last_value === 'string') return eventsOf(await o.part('events'), signal.id);
+  async function every(signal: SignalInfo, from: number): Promise<readonly Reading[] | null> {
+    if (typeof signal.last_value === 'string') {
+      const events = await o.part('events');
+      return once(signal.id, () => shownAt(eventsOf(events, signal.id) ?? [], on));
+    }
     if (from < on(whole - HOUR)) return null;
-    const week = weekOf(await o.part(`week-${groupOf(signal.tag)}`), signal.id);
+    const week = await weekFor(signal);
     return week && from >= on(week.from) ? week.rows : null;
+  }
+  async function weekFor(signal: SignalInfo): Promise<{ from: number; rows: readonly Reading[] } | null> {
+    const data = await o.part(`week-${groupOf(signal.tag)}`);
+    return once(signal.id, () => {
+      const week = weekOf(data, signal.id);
+      return week && { from: week.from, rows: shownAt(week.rows, on) };
+    });
   }
   // The latest shots' curves are kept for less than the week.
   const shots = async (signal: SignalInfo): Promise<number | null> => {
-    const from = weekOf(await o.part(`week-${groupOf(signal.tag)}`), signal.id)?.from ?? 0;
+    const from = (await weekFor(signal))?.from ?? 0;
     return from > whole ? from : null;
   };
 
   async function series(signal: SignalInfo, from: number, to: number, points: number): Promise<unknown> {
     const rows = await every(signal, from);
-    if (rows) return cut(rows, from, to, points, on);
+    if (rows) return cut(rows, from, to, points);
     const around = readSeries((await o.part('warnings')).readings[signal.id] ?? [], from, to, points, on);
     if (around) return around;
-    const hours = hoursOf(await o.part(`hours-${groupOf(signal.tag)}`), signal.id) ?? [];
-    const by = readHours(hours, from, to, points, signal.last_at ? on(Date.parse(signal.last_at)) : last, on);
-    if (by) return by;
+    const data = await o.part(`hours-${groupOf(signal.tag)}`);
+    const hours = once(`${signal.id} hours`, () => shownAt(hoursOf(data, signal.id) ?? [], on));
+    // Read once an hour: every reading there is, at its own time.
+    if (hours.length && hours.every((h) => h.read !== undefined))
+      return cut(
+        once(`${signal.id} read`, () => hours.map((h) => ({ at: on(h.read ?? 0), v: h.mean }))),
+        from,
+        to,
+        points,
+      );
+    const read = signal.last_at ? on(Date.parse(signal.last_at)) : last;
+    const by = readHours(hours, from, to, points, read);
+    if (by) {
+      // Only whole hours: which, when they aren't all of the range.
+      const shown = by.bucket_s === null ? null : wholeHours(from, to, read);
+      if (!shown) return by;
+      const [start, until] = [Math.max(from, shown.from), Math.min(to, shown.to)];
+      return { ...by, start: new Date(start).toISOString(), end: new Date(until).toISOString() };
+    }
     const curves = await shots(signal);
     return curves && signal.last_at
       ? outside(t('sample.shotsKept', { from: dateTime(on(curves)) }), on(curves), on(Date.parse(signal.last_at)) + 1)
@@ -247,13 +280,7 @@ export async function sampleSite(o: {
   async function wearCheck(signal: SignalInfo, q: WearCheckQuery): Promise<unknown> {
     const to = q.end ? Date.parse(q.end) : on(Date.parse(signal.last_at ?? plant.end)) + 1;
     const rows = await every(signal, wearSince(q, to));
-    if (rows)
-      return wearOf(
-        signal,
-        rows.map((r) => ({ ...r, at: on(r.at) })),
-        to,
-        q,
-      );
+    if (rows) return wearOf(signal, rows, to, q);
     if (typeof signal.last_value !== 'string' && (await shots(signal)))
       throw new Refused(501, 'sample_range', t('sample.wearShots'));
     return outside(t('sample.wearKept', { end: dateTime(last) }), last - 2 * DAY, last);
@@ -322,6 +349,8 @@ export async function sampleSite(o: {
     // In place of the browser's: the client sends `sample:/sites/…`, and nothing leaves the page.
     fetch: async (input, init) => {
       const url = new URL(String(input).replace(/^sample:/, ''), 'http://sample.invalid');
+      // Each answer in a turn of its own, so that a page asking for several stays usable (U3.07).
+      await new Promise((done) => setTimeout(done));
       try {
         const sent = typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined;
         const body = await answer(init?.method ?? 'GET', url, sent);

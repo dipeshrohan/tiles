@@ -3473,5 +3473,10 @@
   "sample.endsAt": "Die Messwerte der Beispieldaten enden am {end}. „Letzte“ zählt von dort zurück.",
   "sample.start": "{tag} hat am {date} eine Warnung ausgelöst. Ein guter Einstieg:",
   "sample.plot": "Letzte Woche zeigen",
-  "sample.broken": "Bei den Beispieldaten ist in Tiles selbst ein Fehler aufgetreten: {error}"
+  "sample.broken": "Bei den Beispieldaten ist in Tiles selbst ein Fehler aufgetreten: {error}",
+  "explorer.busyDay.show": "{date} anzeigen",
+  "explorer.busyDay.why": "Dieses Signal hat in diesem Zeitraum fast keine Messwerte. Sein letzter Tag mit mehr davon:",
+  "explorer.summary.noneRanges": "Die beiden Zeiträume haben keine Messwerte an denselben Punkten, die sich vergleichen ließen.",
+  "sample.compareKept": "Der andere Zeitraum, {span}, enthält keine volle Stunde, und vor der letzten Woche enthalten die Beispieldaten nur Stundenmittel. Wählen Sie einen längeren Zeitraum.",
+  "sample.wholeHours": "Die Beispieldaten enthalten hier Mittelwerte über volle Stunden: gezeigt von {from} bis {to}."
 }

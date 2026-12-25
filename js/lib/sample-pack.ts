@@ -99,6 +99,7 @@ export function weekOf(data: WeekData, id: string): { from: number; rows: Readin
 // Each clock hour of some signals: how many readings, their average, minimum and maximum.
 export interface Hour {
   at: number; // its start
+  read?: number; // when its one reading was, of a signal never read more than once an hour
   n: number;
   mean: number;
   min: number;
@@ -106,7 +107,9 @@ export interface Hour {
 }
 export interface HoursData {
   from: number;
-  times: string[]; // the hours with readings, and how many in each: "<hours> <counts>"
+  // The hours with readings, and how many in each: "<hours> <counts>"; for signals read once an hour, the
+  // times they were read, in milliseconds.
+  times: string[];
   // `min`, `max` as its distance from it, and `sum` as its from n times it: whole numbers all, so the average
   // of a plant's tag is exact. Neither where every hour has one reading.
   signals: Record<string, { t: number; d: number; min: string; max?: string; sum?: string }>;
@@ -124,7 +127,12 @@ export function packHours(from: number, signals: readonly { id: string; hours: H
         true,
       );
     out.signals[id] = {
-      t: shared(times, `${packed(hours.map((h) => (h.at - from) / HOUR))} ${off((h) => h.n)}`),
+      t: shared(
+        times,
+        hours.every((h) => h.read !== undefined)
+          ? packed(hours.map((h) => (h.read ?? 0) - from))
+          : `${packed(hours.map((h) => (h.at - from) / HOUR))} ${off((h) => h.n)}`,
+      ),
       d,
       min: packed(min),
       ...(hours.every((h) => h.n === 1)
@@ -137,8 +145,15 @@ export function packHours(from: number, signals: readonly { id: string; hours: H
 export function hoursOf(data: HoursData, id: string): Hour[] | null {
   const s = data.signals[id];
   if (!s) return null;
-  const [at = '', counts = ''] = (data.times[s.t] ?? '').split(' ');
-  const [n, min] = [unpacked(counts, true), unpacked(s.min)];
+  const [at = '', counts] = (data.times[s.t] ?? '').split(' ');
+  const min = unpacked(s.min);
+  if (counts === undefined)
+    return unpacked(at).map((ms, i) => {
+      const v = back(min[i] ?? 0, s.d);
+      const read = data.from + ms;
+      return { at: Math.floor(read / HOUR) * HOUR, read, n: 1, mean: v, min: v, max: v };
+    });
+  const n = unpacked(counts, true);
   const [max, sum] = [unpacked(s.max ?? '', true), unpacked(s.sum ?? '', true)];
   return unpacked(at).map((h, i) => {
     const [low, count] = [min[i] ?? 0, n[i] ?? 1];

@@ -3473,5 +3473,10 @@
   "sample.endsAt": "The sample’s readings end on {end}. “Last” counts back from there.",
   "sample.start": "{tag} raised a warning on {date}. A good place to start:",
   "sample.plot": "Plot its last week",
-  "sample.broken": "The sample data hit an error in Tiles itself: {error}"
+  "sample.broken": "The sample data hit an error in Tiles itself: {error}",
+  "explorer.busyDay.show": "Show {date}",
+  "explorer.busyDay.why": "This signal has almost no readings in this range. Its latest day with more:",
+  "explorer.summary.noneRanges": "The two ranges have no readings at the same points to compare.",
+  "sample.compareKept": "The other range, {span}, holds no whole hour, and before the last week the sample keeps only averages by the hour. Choose a longer range.",
+  "sample.wholeHours": "The sample keeps averages by the whole hour here: shown from {from} to {to}."
 }

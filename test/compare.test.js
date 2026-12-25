@@ -1,9 +1,10 @@
+import { setTimeZone } from '../js/lib/format.ts';
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { align, bucketMeans, offsetLabel, otherRange, overlap, summarise } from '../js/lib/compare.ts';
+import { align, bucketMeans, bucketsFor, offsetLabel, otherRange, overlap, summarise } from '../js/lib/compare.ts';
 import { addCatalogue, setLocale } from '../js/lib/i18n.ts';
-import { compareFromQuery, compareQuery, summaryText } from '../js/views/explorer.ts';
+import { busyDay, compareFromQuery, compareQuery, summaryText } from '../js/views/explorer.ts';
 
 const H = 3_600_000;
 const D = 24 * H;
@@ -118,4 +119,33 @@ test('the summary says which is higher, by how much, over how many points', () =
     summaryText({ meanA: null, meanB: null, diff: null, pct: null, shared: 0 }, ['a', 'b'], ''),
     /no readings at the same points/,
   );
+});
+
+test('a difference from an average near zero, against how much its values vary, has no percentage', () => {
+  const of = (a, b) => summarise({ a, b, diff: a.map((v, i) => b[i] - v), width: H });
+  assert.equal(of([-0.4, 0.5, -0.3, 0.3], [6, 6, 6, 6]).pct, null);
+  assert.ok(Math.abs(of([9, 11, 10, 10], [12, 12, 12, 12]).pct - 20) < 1e-9);
+  assert.ok(Math.abs(of([0.02, 0.02], [0.03, 0.03]).pct - 50) < 1e-9); // small, but steady
+});
+
+test('a signal with almost no readings leads to its latest busy day, on the site’s clock', () => {
+  setTimeZone('Europe/Berlin');
+  const hour = (at, n) => ({ at, n });
+  // Saturday from 00:00 to 06:00 in Berlin (22:00 UTC the day before), one reading on Sunday's end.
+  const points = [hour('2026-05-28T23:00:00Z', 40), hour('2026-05-29T22:00:00Z', 6), hour('2026-05-30T03:00:00Z', 6)];
+  points.push(hour('2026-05-31T21:59:59Z', 1));
+  assert.deepEqual(busyDay(points), { from: '2026-05-29T22:00:00.000Z', to: '2026-05-30T22:00:00.000Z' });
+  assert.equal(busyDay(points.slice(3)), null);
+  setTimeZone(null);
+});
+
+test('readings an hour apart are compared in buckets that each have one', () => {
+  const day = 24 * H;
+  const hourly = Array.from({ length: 24 }, (_, i) => ({ t: i * H + (i % 2) * 300_000, v: i }));
+  const n = bucketsFor([hourly, hourly], day, 240);
+  const x = align(hourly, { from: 0, to: day }, hourly, { from: 0, to: day }, n);
+  assert.ok(n < 24 && x.a.every((v) => v !== null));
+  const dense = Array.from({ length: 1000 }, (_, i) => ({ t: i * 60_000 }));
+  assert.equal(bucketsFor([dense, dense], day, 240), 240);
+  assert.equal(bucketsFor([[], [{ t: 1 }]], day, 240), 240);
 });

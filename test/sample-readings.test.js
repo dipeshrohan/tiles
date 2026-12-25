@@ -101,6 +101,13 @@ test('hours come back: a tag’s exactly, an output’s to 9 digits', () => {
     });
 });
 
+test('a signal read once an hour comes back with the time of each reading', () => {
+  const rows = [3, 65, 130, 1500].map((m) => ({ at: FROM + m * MINUTE + 27, v: m / 4 }));
+  const hours = hourly(rows).map((h, i) => ({ ...h, read: rows[i].at }));
+  const data = JSON.parse(JSON.stringify(pack.packHours(FROM, [{ id: 's', hours }])));
+  assert.deepEqual(pack.hoursOf(data, 's'), hours);
+});
+
 test('events come back with their texts, and a bucket of them gives its last', () => {
   const rows = ['P1', 'E7', 'P1'].map((text, i) => ({ at: FROM + i * MINUTE, v: null, text }));
   const back = pack.eventsOf(JSON.parse(JSON.stringify({ s: pack.packEvents(rows) })), 's');

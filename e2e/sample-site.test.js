@@ -319,9 +319,9 @@ for (const [from, base] of [
     await page.click('[data-wear-form] button');
     await page.waitForSelector('[data-wear-result]:has-text("Wearing")');
 
-    // A month: averages by the hour, their length named, from one more file. The preset ends with the readings.
+    // A month, from one more file: every reading, as it was read once an hour. The preset ends with the readings.
     await page.click('[data-preset="30d"]');
-    await page.waitForSelector('[data-plot]:has-text("averages of 1 h")');
+    await page.waitForSelector('[data-plot]:has-text("500 readings")');
     assert.match(await page.locator('[data-range-reads-as]').innerText(), /21 Nov 2026, 00:00.*21 Dec 2026, 00:00/s);
     assert.match(page.url(), /[?&]sample=29\b/);
     assert.equal(parts().length, 4);
@@ -354,6 +354,144 @@ test('a link to the sample’s readings shows the same ones weeks later', async 
   assert.equal(now.replace(dates, ''), then.replace(dates, ''));
   assert.match(later.page.url(), /[?&]sample=35\b/);
   assert.deepEqual([...errors, ...later.errors], []);
+});
+
+test('a range with hardly a reading says so and leads to the signal’s latest busy day', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  await page.goto(`${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector(PLOT);
+  assert.equal(await page.locator('[data-busy-day]').count(), 0);
+  // The plant stands still on Sunday: one reading, at its very end.
+  await page.click('[data-preset="24h"]');
+  await page.waitForSelector('[data-busy-day]:has-text("almost no readings in this range")');
+  // Two such ranges have nothing to draw: the sentence alone.
+  await page.click('[data-compare-mode=ranges]');
+  await page.waitForSelector('[data-compare-summary]');
+  assert.equal(await page.locator('[data-compare-result] svg[data-chart]').count(), 0);
+  assert.match(await page.locator('[data-compare-summary]').innerText(), /^[A-Z]/);
+  const day = (await page.locator('[data-busy-day] button').innerText()).replace(/^Show /, '');
+  await page.click('[data-busy-day] button');
+  await page.waitForSelector('[data-busy-day]', { state: 'detached' });
+  await page.waitForSelector(PLOT);
+  assert.ok((await page.locator('[data-range-reads-as]').innerText()).startsWith(`From ${day}, 00:00`));
+  // Compared with the week before, its hourly readings join to lines.
+  await page.waitForSelector('[data-compare-result] svg[data-chart]');
+  for (const path of await page.$$eval('[data-compare-result] path[data-part]', (all) =>
+    all.map((x) => x.getAttribute('d')),
+  ))
+    assert.match(path, /L/);
+  assert.ok(Number((await page.locator('[data-series-note]').innerText()).match(/^\d+/)[0]) >= 10);
+  assert.deepEqual(errors, []);
+});
+
+// A sample signal's id, by its tag.
+const idOf = async (page, tag) => {
+  await page.goto(`${httpBase}#/signals`);
+  await page.fill('input[name=q]', tag); // the table draws the rows in sight
+  const found = await page.waitForFunction(
+    (tag) =>
+      [...document.querySelectorAll('[data-signal-results] a[href*="signal="]')].find(
+        (a) => a.textContent.trim() === tag,
+      )?.href,
+    tag,
+  );
+  return (await found.jsonValue()).split('signal=')[1];
+};
+const drawn = (page) =>
+  page.$$eval('[data-compare-result] path[data-part]', (all) => all.map((x) => /L/.test(x.getAttribute('d'))));
+
+test('a link to a comparison opens it in a browser that never saw it, also weeks later', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  const id = await idOf(page, 'dc01.cycle_time');
+  const at = (day, hour) => `2026-12-${day}T${hour}:00:00.000Z`;
+  const link = `${httpBase}#/explorer?signals=${id}&from=${at(18, 11)}&to=${at(18, 13)}&sample=29&compare=ranges&cs=${id}&against=custom&cstart=${at(17, 11)}`;
+  for (const [clock, start] of [
+    ['2026-12-24T12:00:00Z', '2026-12-17T12:00'],
+    ['2027-02-04T12:00:00Z', '2027-01-28T12:00'],
+  ]) {
+    const fresh = await open(t, 'about:blank');
+    await fresh.page.clock.setFixedTime(clock);
+    await fresh.page.goto(link);
+    await fresh.page.waitForSelector('[data-compare-summary]');
+    assert.equal(await fresh.page.inputValue('#compare-form [name=start]'), start);
+    const lines = await drawn(fresh.page);
+    assert.ok(lines.length === 3 && lines.every(Boolean), `${clock}: ${lines}`);
+    assert.deepEqual(fresh.errors, []);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('what the sample keeps by the hour: which hours are shown, and what is compared', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  const cycle = await idOf(page, 'dc01.cycle_time');
+  const shot = await idOf(page, 'dc01.shot.ph');
+  const show = async (id, from, to, rest = '') => {
+    await page.goto('about:blank');
+    await page.goto(`${httpBase}#/explorer?signals=${id}&from=${from}:00.000Z&to=${to}:00.000Z&sample=29${rest}`);
+    await page.waitForSelector(PLOT);
+  };
+  const week = (id) => `&compare=ranges&cs=${id}&against=week`;
+
+  // Not on the hour, weeks back: the whole hours in it, named.
+  await show(cycle, '2026-12-02T10:45', '2026-12-02T13:45');
+  assert.match(
+    await page.locator('[data-plot] [data-whole-hours]').innerText(),
+    /from 2 Dec 2026, 12:00 CET to 2 Dec 2026, 14:00 CET/,
+  );
+  await page.waitForSelector('[data-plot]:has-text("averages of 1 h")');
+  await show(cycle, '2026-12-02T10:00', '2026-12-02T13:00');
+  assert.equal(await page.locator('[data-whole-hours]').count(), 0);
+
+  // Two hours against a week earlier: a line; the same whole hours of both.
+  await show(cycle, '2026-12-18T10:45', '2026-12-18T13:45', week(cycle));
+  await page.waitForSelector('[data-compare-summary]:has-text("over 2 points")');
+  assert.deepEqual(await drawn(page), [true, true, true]);
+  assert.match(
+    await page.locator('[data-compare]').innerText(),
+    /shown from 18 Dec 2026, 12:00 CET to 18 Dec 2026, 14:00/,
+  );
+  assert.match(
+    await page.locator('[data-compare]').innerText(),
+    /other range: 11 Dec 2026, 12:00 CET to 11 Dec 2026, 14:00/,
+  );
+  // One hour has one average of each: no chart of a single point, its numbers in words.
+  await show(cycle, '2026-12-18T11:00', '2026-12-18T12:00', week(cycle));
+  await page.waitForSelector('[data-compare-summary]:has-text("over 1 point")');
+  assert.deepEqual(await drawn(page), []);
+
+  // Too short for the week before: why, and no button that would change nothing.
+  await page.goto(`${httpBase}#/explorer?signals=${shot}&from=2026-12-10T11:05:00Z&to=2026-12-10T11:35:00Z&sample=29`);
+  await page.click('[data-plot] [data-refused] button');
+  await page.waitForSelector(PLOT);
+  await page.click('[data-compare-mode=ranges]');
+  await page.waitForSelector('[data-compare-result] [data-refused]:has-text("holds no whole hour")');
+  assert.equal(await page.locator('[data-compare-result] button').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('a range left in the tab moves on with the sample’s readings', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  await page.goto(`${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector(PLOT);
+  const read = async () => (await page.locator('[data-plot] [data-series-note]').innerText()).trim();
+  const was = await read();
+  await page.goto(`${httpBase}#/signals`);
+  await page.waitForSelector('[data-signal-results] a');
+  await page.clock.setFixedTime('2027-02-04T12:00:00Z');
+  await page.reload();
+  await page.waitForSelector('[data-signal-results] a');
+  await page.click('nav a[href="#/explorer"]');
+  await page.waitForSelector(PLOT);
+  assert.match(await page.locator('[data-range-reads-as]').innerText(), /25 Jan 2027, 00:00.*1 Feb 2027, 00:00/s);
+  assert.equal(await read(), was);
+  assert.match(page.url(), /[?&]sample=35\b/);
+  assert.deepEqual(errors, []);
 });
 
 test('readings that fail to load say so, and Try again loads them', async (t) => {

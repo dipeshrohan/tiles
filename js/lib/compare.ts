@@ -65,6 +65,17 @@ export function bucketMeans(readings: readonly Reading[], span: Span, buckets: n
   return sum.map((s, i) => ((count[i] ?? 0) ? s / (count[i] ?? 1) : null));
 }
 
+// In how many buckets to compare readings over `length`: `most`, or fewer when either's usual step is
+// longer than such a bucket, each then one and a half steps long, so that none between two readings is empty.
+export function bucketsFor(both: readonly (readonly { t: number }[])[], length: number, most: number): number {
+  const steps = both.map((all) => {
+    const apart = all.slice(1).map((r, i) => r.t - all[i]!.t);
+    return apart.sort((a, b) => a - b)[Math.floor((apart.length - 1) / 2)] ?? 0;
+  });
+  const step = Math.max(...steps);
+  return step <= length / most ? most : Math.max(1, Math.floor(length / (1.5 * step)));
+}
+
 export interface Aligned {
   a: (number | null)[];
   b: (number | null)[];
@@ -98,7 +109,9 @@ export interface Summary {
   meanA: number | null;
   meanB: number | null;
   diff: number | null; // meanB − meanA, over the buckets both have
-  pct: number | null; // the difference as a share of meanA (null when meanA is 0)
+  // The difference as a share of meanA; null when meanA is 0, or so near it (against how much its own values
+  // vary, their standard deviation; or ten times over) that the share says nothing (#653).
+  pct: number | null;
   shared: number; // buckets with both
 }
 
@@ -106,11 +119,13 @@ export interface Summary {
 export function summarise(x: Aligned): Summary {
   let sa = 0;
   let sb = 0;
+  let squares = 0;
   let n = 0;
   x.a.forEach((v, i) => {
     const w = x.b[i];
     if (v === null || w === null || w === undefined) return;
     sa += v;
+    squares += v * v;
     sb += w;
     n++;
   });
@@ -118,7 +133,10 @@ export function summarise(x: Aligned): Summary {
   const meanA = sa / n;
   const meanB = sb / n;
   const diff = meanB - meanA;
-  return { meanA, meanB, diff, pct: meanA === 0 ? null : (diff / Math.abs(meanA)) * 100, shared: n };
+  const spread = Math.sqrt(Math.max(0, squares / n - meanA * meanA));
+  const near = Math.abs(meanA) < Math.max(spread, Math.abs(diff) / 10);
+  const pct = meanA === 0 || near ? null : (diff / Math.abs(meanA)) * 100;
+  return { meanA, meanB, diff, pct, shared: n };
 }
 
 // How far into the range a bucket is, for the shared axis (docs/ui/writing.md's durations):

@@ -6321,8 +6321,16 @@ test('compare mode: this day against a week earlier, shift-aligned with the diff
   assert.match(page.url(), /compare=ranges&cs=[^&]+&against=week/);
   // From a start you choose: asked for first; the main charts aren't drawn again meanwhile.
   const chart = await page.locator('[data-charts] svg[data-chart]').first().elementHandle();
+  // An answer still on its way is not drawn over a later choice.
+  const slow = fake.holdNext('GET', /\/series$/);
+  await page.selectOption('#compare-form [name=against]', 'day');
+  await slow.arrived;
   await page.selectOption('#compare-form [name=against]', 'custom');
   await card.locator('[data-compare-result]:has-text("Choose where the other range starts")').waitFor();
+  slow.release();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(200);
+  assert.match(await card.locator('[data-compare-result]').innerText(), /^Choose where the other range starts/);
   assert.ok(await chart.evaluate((el) => el.isConnected), 'the charts stay as they are');
   // The start's line follows what is typed, before the field is left (#432): input alone, no change.
   const start = page.locator('#compare-form [name=start]');

@@ -5,6 +5,7 @@ import { fitBox, gapFor, lineChart, num, TIME_CHART, timeAt, timeChart, toPoints
 import {
   AGAINST,
   align,
+  bucketsFor,
   offsetLabel,
   otherRange,
   overlap,
@@ -32,7 +33,15 @@ import {
 } from '../lib/ui.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { t, tHtml } from '../lib/i18n.ts';
-import { dateTime, duration as lengthOfTime, fromInput, inputValue } from '../lib/format.ts';
+import {
+  date,
+  dateTime,
+  duration as lengthOfTime,
+  fromInput,
+  inputValue,
+  zonedParts,
+  zonedTime,
+} from '../lib/format.ts';
 import {
   isSample,
   latestOf,
@@ -83,11 +92,21 @@ interface Ui {
   picked: Picked[];
   range: Range | null;
   compare?: Compare;
+  weeks?: number | null; // the sample's: how far its times were moved on when the range was set
   zoomedFrom?: Range | null; // the range before dragging to zoom in (U5.03): Reset zoom goes back
   catalogue: string; // the catalogue `picked` belongs to
 }
 
-const ui = (ctx: Context): Ui => ctx.ui<Ui>('explorer', { picked: [], range: null, catalogue: '' });
+const ui = (ctx: Context): Ui =>
+  // Every field named: a reload brings back those only.
+  ctx.ui<Ui>('explorer', {
+    picked: [],
+    range: null,
+    zoomedFrom: null,
+    compare: { ...NO_COMPARE },
+    catalogue: '',
+    weeks: null,
+  });
 
 let latestLoad = 0; // charts from an earlier load are dropped
 let latestFind = 0;
@@ -258,6 +277,12 @@ function textReadings(series: SignalSeries): string {
     )}</tbody></table></div><p class="small soft">${esc(t('explorer.text.latest', { count: texts.length }))}</p>`;
 }
 
+// The sample's averages are of whole hours: which it shows, when they aren't all of the range.
+const wholeHoursNote = (series: Pick<SignalSeries, 'start' | 'end'>, range: { from: string; to: string }): string =>
+  Date.parse(series.start) === Date.parse(range.from) && Date.parse(series.end) === Date.parse(range.to)
+    ? ''
+    : `<p class="small soft" data-whole-hours>${esc(t('sample.wholeHours', { from: when(series.start), to: when(series.end) }))}</p>`;
+
 function chartFor(series: SignalSeries, range: Range, width: number): string {
   const points = toPoints(series);
   const from = Date.parse(range.from);
@@ -278,7 +303,7 @@ function chartFor(series: SignalSeries, range: Range, width: number): string {
     ${textReadings(series)}
     <p class="small soft" data-series-note>${esc(describe(series))}${
       series.points.length ? '' : esc(t('explorer.noReadingsHint'))
-    }</p>`;
+    }</p>${wholeHoursNote(series, range)}`;
 }
 
 // The range's inputs are on the site's clock, like its charts (format.ts, U6.02).
@@ -329,6 +354,7 @@ function loadCharts(root: HTMLElement, ctx: Context): void {
         if (mine !== latestLoad || !box?.isConnected) return;
         box.innerHTML = chartFor(series, range, fitBox(box, TIME_CHART.width));
         bindZoom(box, ctx, range);
+        if (series.points.length <= FEW && series.points.every((q) => q.text === null)) void offerBusyDay(box, ctx, p);
       },
       (e: unknown) => {
         if (mine === latestLoad && box?.isConnected)
@@ -336,6 +362,44 @@ function loadCharts(root: HTMLElement, ctx: Context): void {
       },
     );
   }
+}
+
+// So few readings that the chart shows a dot or two (an idle Sunday): the latest day with more, from the
+// signal's last week with readings.
+const FEW = 2;
+const BUSY = 10;
+export function busyDay(points: readonly { at: string; n: number }[]): Range | null {
+  const days = new Map<number, number>();
+  for (const p of points) {
+    const { year, month, day } = zonedParts(p.at);
+    const start = zonedTime(year, month, day);
+    days.set(start, (days.get(start) ?? 0) + p.n);
+  }
+  const latest = Math.max(...[...days].filter(([, n]) => n >= BUSY).map(([start]) => start));
+  if (!Number.isFinite(latest)) return null;
+  const { year, month, day } = zonedParts(latest);
+  return { from: iso(latest), to: iso(zonedTime(year, month, day + 1)) };
+}
+
+async function offerBusyDay(box: HTMLElement, ctx: Context, p: Picked): Promise<void> {
+  const site = ctx.ontology.site;
+  if (!ctx.api || !site || !p.last_at) return;
+  const mine = latestLoad;
+  const { year, month, day } = zonedParts(p.last_at);
+  const end = zonedTime(year, month, day + 1);
+  const week = await ctx.api.signals
+    .series(site.id, p.id, iso(end - PRESETS['7d']), iso(end), 7 * 24)
+    .catch(() => null); // the chart stands without it
+  const busy = week && busyDay(week.points);
+  if (!busy || mine !== latestLoad || !box.isConnected) return;
+  const go = button(t('explorer.busyDay.show', { date: date(busy.from) }), {
+    size: 'sm',
+    attrs: { 'data-show-from': busy.from, 'data-show-to': busy.to },
+  });
+  box.insertAdjacentHTML(
+    'afterbegin',
+    `<p class="row gap-2 wrap small" data-busy-day>${esc(t('explorer.busyDay.why'))} ${go}</p>`,
+  );
 }
 
 // Drag across a chart to zoom into that stretch of time.
@@ -689,6 +753,7 @@ export function summaryText(s: Summary, names: [string, string], unit: string): 
 
 // Draws the comparison into its card, from the readings of both (or what was drawn last for it).
 function loadCompare(root: HTMLElement, ctx: Context): void {
+  const mine = ++latestCompare; // whatever it comes to: an answer still on its way is for an earlier choice
   const site = ctx.ontology.site;
   const u = ui(ctx);
   const c = compareOf(u);
@@ -700,10 +765,10 @@ function loadCompare(root: HTMLElement, ctx: Context): void {
     compareDrawn = { key, html };
     if (box.isConnected) box.innerHTML = html;
   };
-  const range = { from: Date.parse(u.range.from), to: Date.parse(u.range.to) };
+  let range = { from: Date.parse(u.range.from), to: Date.parse(u.range.to) };
   if (c.mode === 'ranges' && c.against === 'custom' && !c.start)
     return show(`<p class="small soft">${esc(t('explorer.compare.pickStart'))}</p>`);
-  const other = c.mode === 'ranges' ? otherRange(range, c.against, c.start ? Date.parse(c.start) : null) : range;
+  let other = c.mode === 'ranges' ? otherRange(range, c.against, c.start ? Date.parse(c.start) : null) : range;
   if (c.mode === 'ranges' && overlap(range, other))
     return show(`<p class="small soft">${esc(t('explorer.compare.overlap', { span: spanText(other) }))}</p>`);
   const tagOf = (id: string | null) => u.picked.find((p) => p.id === id);
@@ -711,16 +776,38 @@ function loadCompare(root: HTMLElement, ctx: Context): void {
   const two = tagOf(c.mode === 'ranges' ? c.signal : c.b);
   if (!one || !two) return;
   const api = ctx.api;
-  const mine = ++latestCompare;
   const get = (id: string, span: { from: number; to: number }, points = POINTS) =>
     api.signals.series(site.id, id, new Date(span.from).toISOString(), new Date(span.to).toISOString(), points);
   // Averages longer than a bucket of the comparison (the sample's by the hour): both in averages as long.
   const both = async (): Promise<[SignalSeries, SignalSeries, number]> => {
     const read = (points?: number) => Promise.all([get(one.id, other, points), get(two.id, range, points)]);
-    const [sa, sb] = await read();
+    let [sa, sb] = await read();
+    // The sample's whole hours, less than was asked for: the same stretch of both.
+    const cutBy = (s: SignalSeries, of: { from: number; to: number }) =>
+      [Date.parse(s.start) - of.from, of.to - Date.parse(s.end)] as const;
+    const [[a0, a1], [b0, b1]] = [cutBy(sa, other), cutBy(sb, range)];
+    const [first, rest] = [Math.max(a0, b0), Math.max(a1, b1)];
+    if ((first > 0 || rest > 0) && first + rest < range.to - range.from) {
+      other = { from: other.from + first, to: other.to - rest };
+      range = { from: range.from + first, to: range.to - rest };
+      [sa, sb] = await read();
+      // Their hours begin at other minutes: each from its own first whole hour.
+      if (cutBy(sa, other).some(Boolean) || cutBy(sb, range).some(Boolean)) {
+        const [fromA, fromB] = [Date.parse(sa.start), Date.parse(sb.start)];
+        const length = Math.min(Date.parse(sa.end) - fromA, Date.parse(sb.end) - fromB);
+        other = { from: fromA, to: fromA + length };
+        range = { from: fromB, to: fromB + length };
+        [sa, sb] = await read();
+      }
+    }
     const longest = Math.max(sa.bucket_s ?? 0, sb.bucket_s ?? 0) * 1000;
     const buckets = Math.floor((range.to - range.from) / longest);
-    return buckets >= 1 && buckets < COMPARE_BUCKETS ? [...(await read(buckets)), buckets] : [sa, sb, COMPARE_BUCKETS];
+    if (longest)
+      return buckets >= 1 && buckets < COMPARE_BUCKETS
+        ? [...(await read(buckets)), buckets]
+        : [sa, sb, COMPARE_BUCKETS];
+    // Readings further apart than a bucket (one an hour): buckets that each have one, so that they join to a line.
+    return [sa, sb, bucketsFor([toPoints(sa), toPoints(sb)], range.to - range.from, COMPARE_BUCKETS)];
   };
   // A: the other range (or the first signal); B: this range (or the second signal).
   both().then(
@@ -741,44 +828,56 @@ function loadCompare(root: HTMLElement, ctx: Context): void {
         ? (i: number) => offsetLabel(i * x.width)
         : (i: number) => when(new Date(range.from + i * x.width).toISOString());
       const width = fitBox(box, TIME_CHART.width);
-      show(`${lineChart({
-        series: [
-          { values: x.a, color: 'var(--soft)', label: legend[0], dash: '5 3' },
-          { values: x.b, color: 'var(--accent)', label: legend[1] },
-        ],
-        xFormat,
-        xLabel: ranges ? t('explorer.compare.sinceStart') : '',
-        yLabel: unit,
-        title: ranges
-          ? t('explorer.compare.rangesTitle', { tag: one.tag, against: c.against })
-          : t('explorer.compare.signalsTitle', { a: one.tag, b: two.tag }),
-        width,
-        height: TIME_CHART.height,
-      })}
-      ${lineChart({
-        series: [
-          {
-            values: x.diff,
-            color: 'var(--warm)',
-            label: t('explorer.compare.diffLabel', { a: legend[0], b: legend[1] }),
-          },
-        ],
-        xFormat,
-        yLabel: unit,
-        title: unit
-          ? t('explorer.compare.diffTitleUnit', { a: said[0], b: said[1], unit })
-          : t('explorer.compare.diffTitle', { a: said[0], b: said[1] }),
-        width,
-        height: 160,
-      })}
-      <p class="small" data-compare-summary>${esc(summaryText(summarise(x), said, unit))}</p>
+      // A chart of fewer than two values shows only its axes: then the sentence alone.
+      const many = (values: (number | null)[]): boolean => values.filter((v) => v !== null).length > 1;
+      const sum = summarise(x);
+      const lines =
+        many(x.a) || many(x.b)
+          ? lineChart({
+              series: [
+                { values: x.a, color: 'var(--soft)', label: legend[0], dash: '5 3' },
+                { values: x.b, color: 'var(--accent)', label: legend[1] },
+              ],
+              xFormat,
+              xLabel: ranges ? t('explorer.compare.sinceStart') : '',
+              yLabel: unit,
+              title: ranges
+                ? t('explorer.compare.rangesTitle', { tag: one.tag, against: c.against })
+                : t('explorer.compare.signalsTitle', { a: one.tag, b: two.tag }),
+              width,
+              height: TIME_CHART.height,
+            })
+          : '';
+      const difference = many(x.diff)
+        ? lineChart({
+            series: [
+              {
+                values: x.diff,
+                color: 'var(--warm)',
+                label: t('explorer.compare.diffLabel', { a: legend[0], b: legend[1] }),
+              },
+            ],
+            xFormat,
+            yLabel: unit,
+            title: unit
+              ? t('explorer.compare.diffTitleUnit', { a: said[0], b: said[1], unit })
+              : t('explorer.compare.diffTitle', { a: said[0], b: said[1] }),
+            width,
+            height: 160,
+          })
+        : '';
+      const words = ranges && !sum.shared ? t('explorer.summary.noneRanges') : summaryText(sum, said, unit);
+      show(`${lines}${difference}<p class="small" data-compare-summary>${esc(words)}</p>
       ${ranges ? `<p class="small soft">${esc(t('explorer.compare.otherSpan', { span: spanText(other) }))}</p>` : ''}
+      ${u.range ? wholeHoursNote({ start: iso(range.from), end: iso(range.to) }, u.range) : ''}
       ${unitsDiffer ? `<p class="small text-warn">${esc(t('explorer.compare.unitsDiffer', { a: one.unit ?? t('explorer.compare.noUnit'), b: two.unit ?? t('explorer.compare.noUnit') }))}</p>` : ''}`);
       ux('task', 'signal.compared');
     },
     (e: unknown) => {
       if (mine === latestCompare && box.isConnected)
-        box.innerHTML = refusedHtml(e) ?? loadFailed(t('explorer.compare.failed'), 3, false, whyFailed(ctx, e));
+        box.innerHTML = rangeRefused(e)
+          ? `<p class="small" data-refused>${esc(c.mode === 'ranges' ? t('sample.compareKept', { span: spanText(other) }) : (e as Error).message)}</p>`
+          : loadFailed(t('explorer.compare.failed'), 3, false, whyFailed(ctx, e));
     },
   );
 }
@@ -907,9 +1006,21 @@ const view: View = {
         picked: [],
         range: null,
         zoomedFrom: null,
-        compare: { ...NO_COMPARE },
+        // A link's, opened here for the first time, waits for its signals.
+        compare: linkParams && u.compare ? u.compare : { ...NO_COMPARE },
         catalogue: catalogue(ctx),
+        weeks: null,
       });
+    // Kept in this tab from before the sample's times moved on: the same readings, where they are now.
+    if (u.weeks !== sampleWeeks(ctx)) {
+      const since = sinceLink(ctx, u.weeks?.toString() ?? null);
+      const moved = (r: Range | null): Range | null =>
+        r && { from: iso(since(Date.parse(r.from))), to: iso(since(Date.parse(r.to))) };
+      const start = u.compare?.start;
+      if (start && !linkParams) u.compare = { ...compareOf(u), start: iso(since(Date.parse(start))) };
+      u.picked = u.picked.map((p) => ({ ...p, last_at: p.last_at && iso(since(Date.parse(p.last_at))) }));
+      Object.assign(u, { range: moved(u.range), zoomedFrom: moved(u.zoomedFrom ?? null), weeks: sampleWeeks(ctx) });
+    }
     for (const id of wearStates.keys()) if (!u.picked.some((p) => p.id === id)) wearStates.delete(id);
     const { picked, range } = u;
     const canSave = ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';

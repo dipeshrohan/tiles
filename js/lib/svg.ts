@@ -302,18 +302,23 @@ export function lineChart({
   const apart = Math.abs(x(every[1] ?? n) - x(every[0] ?? 0));
   const step = Math.max(1, Math.ceil(longest / apart));
   const xt = every.filter((_, i) => i % step === 0);
-  const paths = series.map((s) => {
+  const paths = series.map((s, k) => {
     let d = '';
+    let dots = '';
     let pen = false;
     s.values.forEach((v, i) => {
       if (v === null || !Number.isFinite(v)) {
         pen = false;
         return;
       }
+      const next = s.values[i + 1];
+      // A value alone between gaps joins to nothing: a dot, or it wouldn't show.
+      if (!pen && (next === null || next === undefined || !Number.isFinite(next)))
+        dots += `<circle data-part="s${k}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2" fill="${s.color}"/>`;
       d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
       pen = true;
     });
-    return `<path data-part="s${series.indexOf(s)}" d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width ?? 1.5}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} stroke-linejoin="round"/>`;
+    return `<path data-part="s${k}" d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width ?? 1.5}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} stroke-linejoin="round"/>${dots}`;
   });
   const names = series.map(
     (s, i) => s.label ?? (series.length > 1 ? t('svg.lineN', { n: i + 1 }) : yLabel || t('svg.value')),

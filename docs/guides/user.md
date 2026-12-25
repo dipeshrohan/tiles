@@ -438,7 +438,7 @@ Everyone on the site reads the jobs under [Maintenance history](#maintenance-his
 
 **What it's for:** plotting any of your site's signals over a time range, and checking a signal for wear.
 
-In local mode it plots the [sample site](#the-two-ways-tiles-runs)'s signals and starts with one worth a look. The last week is there reading by reading, so are the event streams for the whole three months; a longer range shows averages by the hour, and says so. **Last 1 h** to **Last 30 days** count back from the end of the readings, which the line under the range gives. What the sample can't answer (an hour of a month ago, a wear check over more than two days) says why, and offers a range that works. Saving an insight needs a server.
+In local mode it plots the [sample site](#the-two-ways-tiles-runs)'s signals and starts with one worth a look. The last week is there reading by reading, so are the event streams for the whole three months; a longer range shows averages by the hour, and says so. **Last 1 h** to **Last 30 days** count back from the end of the readings, which the line under the range gives. Averages by the hour cover whole hours only: when the range isn't on the hour, the page says which hours it shows. What the sample can't answer (half an hour of a month ago, a wear check over more than two days) says why, and offers a range that works. Saving an insight needs a server.
 
 ### Plotting signals
 

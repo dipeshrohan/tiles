@@ -489,7 +489,8 @@ describe('the recorded plant', () => {
   });
 
   // ---- the Data explorer ----
-  const DAY = 24 * 3_600_000;
+  const HOUR = 3_600_000;
+  const DAY = 24 * HOUR;
   const iso = (ms) => new Date(ms).toISOString();
   const signal = (tag) => parts.plant.signals.find((s) => s.tag === tag).id;
   const asked = (site, api, id, tag, from, to, points = 900) =>
@@ -510,8 +511,22 @@ describe('the recorded plant', () => {
     const { site, api, id } = await open(now);
     const week = await asked(site, api, id, 'dc01-accumulator-charge.sag', site.end - 7 * DAY, site.end);
     assert.equal(week.bucket_s, null);
-    const month = await asked(site, api, id, 'dc01-accumulator-charge.sag', site.end - 30 * DAY, site.end);
+    const month = await asked(site, api, id, 'dc01.cycle_time', site.end - 30 * DAY, site.end);
     assert.equal(month.bucket_s, 3600);
+    // A signal read once an hour has few enough: each reading at its own time, as on a server.
+    const once = await asked(site, api, id, 'dc01-accumulator-charge.sag', site.end - 30 * DAY, site.end);
+    assert.equal(once.bucket_s, null);
+    const days = once.points.slice(-week.points.length);
+    assert.deepEqual(
+      days.map((p) => p.at),
+      week.points.map((p) => p.at),
+    );
+    days.forEach((p, i) => assert.ok(Math.abs(p.value - week.points[i].value) < 1e-6));
+    assert.deepEqual([once.start, once.end], [iso(site.end - 30 * DAY), iso(site.end)]);
+    // By the hour, off the hour: the whole hours, and which they were.
+    const from = site.end - 20 * DAY + 10.75 * HOUR;
+    const off = await asked(site, api, id, 'dc01.cycle_time', from, from + 3 * HOUR);
+    assert.deepEqual([off.start, off.end], [iso(from + HOUR / 4), iso(from + 2.25 * HOUR)]);
     // Before and after everything there is nothing, as on a server.
     for (const from of [site.end + DAY, site.end - 200 * DAY])
       assert.deepEqual((await asked(site, api, id, 'dc01.cycle_time', from, from + DAY)).points, []);
