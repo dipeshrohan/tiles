@@ -588,10 +588,15 @@ for (const lang of ['en', 'de'])
       await svg.locator('[data-part=levels] text').first().waitFor();
       await check(width < 480);
       if (width > 480) return;
-      // Turned or widened: drawn again at the new width.
+      // Turned or widened: drawn again at the new width, and shown at it (with reduced motion the old
+      // chart's widest size, 1.5 times its drawn width, holds for one frame more).
       await page.setViewportSize({ width: 800, height: 900 });
       await page.waitForFunction(
-        () => document.querySelector('[data-app-detail] svg.chart').viewBox.baseVal.width > 500,
+        () => {
+          const svg = document.querySelector('[data-app-detail] svg.chart');
+          const drawn = svg.viewBox.baseVal.width;
+          return drawn > 500 && Math.abs(svg.getBoundingClientRect().width - drawn) <= 1;
+        },
         null,
         { timeout: 5000 },
       );
