@@ -54,6 +54,12 @@ test(
                 ],
               }),
             );
+          // The signals last: what wears isn't known until the prediction names it.
+          measured(
+            over,
+            `plant/cell-dc01 as ${role} at ${size.width}×${size.height}, its signals last`,
+            await shiftOnLoad(apiUrl, 'plant/cell-dc01', size, { later: [[/\/signals$/, 1500]] }),
+          );
         }
       }),
     );

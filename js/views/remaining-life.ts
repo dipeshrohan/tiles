@@ -5,7 +5,7 @@ import { onRetry, esc, onNavigate, routeOf, escTag } from '../lib/dom.ts';
 import { dateTime, duration, number } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 import { isSample, needsServer } from '../lib/sample.ts';
-import { button, card, linkButton, loadFailed, skeleton, table } from '../lib/ui.ts';
+import { button, card, linkButton, loadFailed, table } from '../lib/ui.ts';
 import { draftHref } from '../lib/work-orders.ts';
 import { machineSignals } from '../lib/machine-signals.ts';
 import { machinesUnder } from '../lib/plant.ts';
@@ -150,12 +150,13 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
     // What the catalogue knows of each component, at once; what is worked out has its room held, by as
     // many words as it mostly takes, so that they wrap as it will.
     const words = (n: number) => Array(n).fill('<span class="skeleton"></span>').join(' ');
-    const rows = parts
-      ?.map(
-        (s) => `<tr data-key="${esc(s.id)}">
-          ${onMachine ? '' : `<td>${esc(s.machine)}</td>`}
-          <td>${componentName(s.component, s.tag)}</td>
-          <td>${words(1)} / ${esc(value(s.limit, s.unit))}</td>
+    // Before the catalogue is read, one component not yet known: most machines have one.
+    const rows = (parts ?? [null])
+      .map(
+        (s) => `<tr data-key="${esc(s?.id ?? 'unknown')}">
+          ${onMachine ? '' : `<td>${s ? esc(s.machine) : words(1)}</td>`}
+          <td>${s ? componentName(s.component, s.tag) : words(3)}</td>
+          <td>${words(1)} / ${s ? esc(value(s.limit, s.unit)) : words(1)}</td>
           <td>${words(7)}</td>
           <td>${words(9)}</td>
           ${canEdit ? `<td class="no-print"><span class="btn sm ghost">${words(1)}</span></td>` : ''}
@@ -163,11 +164,7 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
       )
       .join('');
     return card(
-      `${head}${lead}${
-        rows
-          ? `<div class="life-waiting" aria-busy="true"><span class="sr-only">${esc(t('plant.life.loading'))}</span>${table({ headers, rowsHtml: rows })}</div>`
-          : skeleton.table(1, 4, t('plant.life.loading'))
-      }`,
+      `${head}${lead}<div class="life-waiting" aria-busy="true"><span class="sr-only">${esc(t('plant.life.loading'))}</span>${table({ headers, rowsHtml: rows })}</div>`,
       attrs,
     );
   }
