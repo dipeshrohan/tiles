@@ -2252,14 +2252,17 @@ test('the ontology builder: relate by dragging, several at once, keys, minimap, 
 const place = (page) =>
   page.evaluate(() => ({
     hash: location.hash,
-    crumbs: [...document.querySelectorAll('#crumbs li')].map((li) => li.textContent.trim()).join(' › '),
+    crumbs: [...document.querySelectorAll('#crumbs li:not(.crumb-more)')]
+      .map((li) => li.textContent.trim())
+      .join(' › '),
   }));
 async function placed(page, hash, crumbs) {
   await page
     .waitForFunction(
       ([h, c]) =>
         location.hash === h &&
-        [...document.querySelectorAll('#crumbs li')].map((li) => li.textContent.trim()).join(' › ') === c,
+        [...document.querySelectorAll('#crumbs li:not(.crumb-more)')].map((li) => li.textContent.trim()).join(' › ') ===
+          c,
       [hash, crumbs],
       { timeout: 5000 },
     )

@@ -252,6 +252,7 @@
   "app.cantCopy": "Kopieren ist hier nicht möglich",
   "app.cantStartSignIn": "Die Anmeldung kann nicht gestartet werden: {error}",
   "app.chartSaveFailed": "Versuchen Sie es noch einmal oder speichern Sie die Daten stattdessen als CSV.",
+  "app.crumbs.more": "{count, plural, one {# Ort} other {# Orte}} dazwischen anzeigen",
   "app.demoReset": "Demodaten zurückgesetzt",
   "app.demoUser": "Demo-Benutzer",
   "app.detailsCopied": "Details kopiert",

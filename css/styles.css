@@ -909,6 +909,48 @@ button.nav-group .icon {
   color: var(--ink);
   text-decoration: underline;
 }
+/* The places a long trail leaves out (js/lib/crumbs.ts). */
+.crumb-more {
+  flex: none;
+}
+/* With them left out, the last two share the room. */
+.crumbs li:has(~ .crumb-more) {
+  flex: none;
+}
+.crumb-more button {
+  min-width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.crumb-more button:is(:hover, :has(+ :popover-open)) {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+#crumb-list {
+  position: fixed;
+  inset: 48px auto auto; /* under the top bar */
+  flex-direction: column;
+  align-items: start;
+  max-width: 60vw;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+#crumb-list:not(:popover-open) {
+  display: none;
+}
+#crumb-list .crumb-sep {
+  display: none;
+}
 .crumb-sep {
   display: inline-grid;
   opacity: 0.7;

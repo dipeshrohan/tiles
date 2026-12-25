@@ -252,6 +252,7 @@
   "app.cantCopy": "Can't copy here",
   "app.cantStartSignIn": "Can't start sign-in: {error}",
   "app.chartSaveFailed": "Try again, or save its data as CSV instead.",
+  "app.crumbs.more": "Show {count, plural, one {# place} other {# places}} in between",
   "app.demoReset": "Demo data reset",
   "app.demoUser": "Demo User",
   "app.detailsCopied": "Details copied",
