@@ -302,6 +302,11 @@ export function lineChart({
   const apart = Math.abs(x(every[1] ?? n) - x(every[0] ?? 0));
   const step = Math.max(1, Math.ceil(longest / apart));
   const xt = every.filter((_, i) => i % step === 0);
+  // The axis' name stands under the ticks, at the right: a little lower where the last one's label is above it.
+  const last = xt.at(-1);
+  const crowded =
+    xLabel !== '' && last !== undefined && x(last) + (longest - 8) / 2 > width - PAD.r - xLabel.length * 6 - 8;
+  const foot = crowded ? 8 : 0;
   const paths = series.map((s, k) => {
     let d = '';
     let dots = '';
@@ -355,13 +360,13 @@ export function lineChart({
     bands.length ? t('svg.shadedWindows', { count: bands.length }) : '',
     markers.length ? t('svg.marked', { list: listed(markers.map((m) => m.label)) }) : '',
   ].filter(Boolean);
-  const svg = `${open(width, height, title, summary.join('; '), 'chart', id)}
+  const svg = `${open(width, height + foot, title, summary.join('; '), 'chart', id)}
     ${bands.map((b) => `<rect class="shade" x="${x(b.from)}" y="${PAD.t}" width="${Math.max(2, x(b.to) - x(b.from))}" height="${height - PAD.t - PAD.b}" fill="${b.color}"/>`).join('')}
     ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${width - PAD.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(Number(t.toFixed(yDigits)) || 0, yDigits)}</text>`).join('')}
     ${xt.map((t) => `<text class="tick" x="${x(t)}" y="${height - PAD.b + 16}" text-anchor="middle">${esc(xFormat(t))}</text>`).join('')}
     ${paths.join('')}
     ${markers.map((m) => `<line class="marker" x1="${x(m.x)}" x2="${x(m.x)}" y1="${PAD.t}" y2="${height - PAD.b}" stroke="${m.color}" stroke-width="${m.width ?? 2}"/><text class="tick strong" x="${x(m.x) + 4}" y="${m.bottom ? height - PAD.b - 6 : PAD.t + 10}" fill="${m.color}">${esc(m.label)}</text>`).join('')}
-    ${xLabel ? `<text class="axis" x="${width - PAD.r}" y="${height - 2}" text-anchor="end">${esc(xLabel)}</text>` : ''}
+    ${xLabel ? `<text class="axis" x="${width - PAD.r}" y="${height + foot - 2}" text-anchor="end">${esc(xLabel)}</text>` : ''}
     ${yLabel ? `<text class="axis" x="4" y="${PAD.t - 10}">${esc(yLabel)}</text>` : ''}
   </svg>`;
   return chartBox(

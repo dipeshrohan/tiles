@@ -101,6 +101,24 @@ test('a time chart gives its span, its values and latest, its levels and shaded 
   assert.equal(label(empty), 'N. No readings from 2026-10-09 10:00 UTC to 2026-10-09 10:00 UTC');
 });
 
+test('a line chart’s axis name has room under a last label that stands above it', () => {
+  const chart = (label) =>
+    lineChart({
+      series: [{ values: [1, 2, 3, 4, 5], color: 'red' }],
+      xFormat: () => label,
+      xLabel: 'seit Beginn',
+      width: 360,
+    });
+  const foot = (svg) => {
+    const ys = (cls) =>
+      [...svg.matchAll(new RegExp(`<text class="${cls}" x="[\\d.]+" y="([\\d.]+)"`, 'g'))].map((m) => +m[1]);
+    return Math.max(...ys('axis')) - Math.max(...ys('tick'));
+  };
+  assert.ok(foot(chart('+11 Tage 16 h')) >= 18);
+  const wide = lineChart({ series: [{ values: [1, 2, 3, 4, 5], color: 'red' }], xLabel: 'x', width: 900 });
+  assert.ok(foot(wide) >= 10);
+});
+
 // The browser's measuring, played: every letter 7 wide.
 function measured(run) {
   const real = globalThis.document;

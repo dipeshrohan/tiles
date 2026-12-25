@@ -261,8 +261,8 @@ export function describe(series: SignalSeries): string {
   return series.bucket_s === null
     ? t('explorer.readings', { count: readings, readings: fmt(readings, 0) })
     : t('explorer.averages', {
-        readings: fmt(readings, 0),
-        averages: fmt(series.points.length, 0),
+        readings,
+        averages: series.points.length,
         bucket: duration(series.bucket_s),
       });
 }

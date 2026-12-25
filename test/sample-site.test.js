@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { ApiError, createApiClient } from '../js/lib/api.ts';
 import { chartRange } from '../js/lib/warnings.ts';
 import { wearPlan } from '../js/lib/wear.ts';
-import { weekOf } from '../js/lib/sample-pack.ts';
+import { packed, unpacked, weekOf } from '../js/lib/sample-pack.ts';
 import { readSeries } from '../js/lib/sample-series.ts';
 import { clockOf, moved, mover, sampleSite, STALE, weeksFor } from '../js/lib/sample-site.ts';
 import { listSignals } from '../js/lib/sample-signals.ts';
@@ -301,6 +301,12 @@ describe('the recorded plant', () => {
     assert.ok(!changed('week-dc01', by(1e-6)));
     assert.ok(!changed('week-dc01', (d) => (d.signals[tag].d += 1)));
     assert.ok(!changed('week-dc01', (d) => delete d.signals[tag]));
+    // When a model's output, read once an hour, was: to the millisecond.
+    const read = (d) => Object.values(d.signals).find((s) => s.d > 5 && !d.times[s.t].includes(' '));
+    const once = PARTS.find((p) => p.startsWith('hours-') && read(parts[p]));
+    const later = (d) =>
+      (d.times[read(d).t] = packed(unpacked(d.times[read(d).t]).map((ms, i) => ms + (i === 9 ? 1 : 0))));
+    assert.ok(!changed(once, later));
     assert.ok(!changed('hours-dc01', (d) => (d.signals[tag].min = `2${d.signals[tag].min.slice(1)}`)));
     assert.ok(!changed('plant', (d) => (d.signals[0].tag = 'x')));
     assert.ok(!changed('events', (d) => Object.values(d)[0].texts.reverse()));
