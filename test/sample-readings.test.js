@@ -6,7 +6,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as pack from '../js/lib/sample-pack.ts';
-import { cut, hourly, readHours } from '../js/lib/sample-series.ts';
+import { cut, hourly, readHours, wholeHours } from '../js/lib/sample-series.ts';
 import { numberText, python, wearOf } from '../js/lib/sample-wear.ts';
 
 const MINUTE = 60_000;
@@ -73,6 +73,24 @@ test('hours are left out when the range cuts them, and none is no answer', () =>
   assert.equal(readHours(hours, at(61), at(200), 10, at(last)).points[0].at, new Date(at(120)).toISOString());
   assert.deepEqual(readHours(hours, at(-500), at(-400), 10, at(last)).points, []);
   assert.deepEqual(readHours(hours, at(9000), at(9010), 10, at(last)).points, []);
+});
+
+test('the hour of the latest reading counts as whole once the range goes past it', () => {
+  const hours = hourly(rowsOf('steady'));
+  const at = (m) => FROM + m * MINUTE;
+  const hour = Math.floor(last / 60) * 60;
+  assert.ok(last > hour && last < hour + 60); // read partway through its hour
+  // Past the reading, though not past the hour: all of that hour's readings are in it.
+  const past = readHours(hours, at(0), at(last) + 1, 900, at(last));
+  assert.equal(past.points.at(-1).at, new Date(at(hour)).toISOString());
+  assert.equal(past.points.at(-1).n, hours.at(-1).n);
+  assert.deepEqual(wholeHours(at(0), at(last) + 1, at(last)), { from: at(0), to: at(hour + 60) });
+  // Up to the reading (a range's end is left out), the hour is cut.
+  assert.equal(
+    readHours(hours, at(0), at(last), 900, at(last)).points.at(-1).at,
+    new Date(at(hour - 60)).toISOString(),
+  );
+  assert.deepEqual(wholeHours(at(0), at(last), at(last)), { from: at(0), to: at(hour) });
 });
 
 test('numbers packed come back, large and small, negative too', () => {

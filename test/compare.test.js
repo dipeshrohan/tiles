@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { align, bucketMeans, bucketsFor, offsetLabel, otherRange, overlap, summarise } from '../js/lib/compare.ts';
 import { addCatalogue, setLocale } from '../js/lib/i18n.ts';
-import { busyDay, compareFromQuery, compareQuery, summaryText } from '../js/views/explorer.ts';
+import { almostNone, busyDay, compareFromQuery, compareQuery, summaryText } from '../js/views/explorer.ts';
 
 const H = 3_600_000;
 const D = 24 * H;
@@ -148,4 +148,13 @@ test('readings an hour apart are compared in buckets that each have one', () => 
   const dense = Array.from({ length: 1000 }, (_, i) => ({ t: i * 60_000 }));
   assert.equal(bucketsFor([dense, dense], day, 240), 240);
   assert.equal(bucketsFor([[], [{ t: 1 }]], day, 240), 240);
+});
+
+// The offer of a busier day is for a range with almost no readings, not for one with few averages.
+test('almost no readings: none, one or two, however they are averaged', () => {
+  const of = (...ns) => ns.map((n) => ({ n, text: null }));
+  for (const few of [of(), of(1), of(1, 1), of(2)]) assert.equal(almostNone(few), true, JSON.stringify(few));
+  for (const more of [of(12, 12), of(2640), of(1, 2), of(3), of(1, 1, 1)])
+    assert.equal(almostNone(more), false, JSON.stringify(more));
+  assert.equal(almostNone([{ n: 1, text: 'DT-1' }]), false); // a code is listed, not charted
 });

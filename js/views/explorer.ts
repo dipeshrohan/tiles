@@ -354,7 +354,7 @@ function loadCharts(root: HTMLElement, ctx: Context): void {
         if (mine !== latestLoad || !box?.isConnected) return;
         box.innerHTML = chartFor(series, range, fitBox(box, TIME_CHART.width));
         bindZoom(box, ctx, range);
-        if (series.points.length <= FEW && series.points.every((q) => q.text === null)) void offerBusyDay(box, ctx, p);
+        if (almostNone(series.points)) void offerBusyDay(box, ctx, p);
       },
       (e: unknown) => {
         if (mine === latestLoad && box?.isConnected)
@@ -368,6 +368,10 @@ function loadCharts(root: HTMLElement, ctx: Context): void {
 // signal's last week with readings.
 const FEW = 2;
 const BUSY = 10;
+// Counted in readings, not points: two averages of an hour may hold thousands. A text signal's few values
+// are listed as they are.
+export const almostNone = (points: readonly { n: number; text: string | null }[]): boolean =>
+  points.every((p) => p.text === null) && points.reduce((n, p) => n + p.n, 0) <= FEW;
 export function busyDay(points: readonly { at: string; n: number }[]): Range | null {
   const days = new Map<number, number>();
   for (const p of points) {
