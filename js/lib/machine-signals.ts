@@ -124,3 +124,12 @@ export function ownerOf(graph: Graph, signal: string, asset?: string | null): st
     : undefined;
   return named ?? machines[0] ?? null;
 }
+
+// The machines a detector watches: those that have its Signal node (null when it has none, as a model's
+// output), and those whose asset is `asset` (the detector's own, else its signal's). The API's coverage
+// counts a machine's detectors by the same rule (`Watching`, #654).
+export function watchedBy(graph: Graph, node: string | null, asset: string | null): string[] {
+  const wanted = asset?.trim();
+  const named = wanted ? Object.values(graph.nodes).filter((n) => n.type === 'Machine' && assetOf(n) === wanted) : [];
+  return [...new Set([...(node ? claimants(graph, node) : []), ...named.map((n) => n.id)])].sort();
+}

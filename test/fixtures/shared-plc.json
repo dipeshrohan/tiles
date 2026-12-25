@@ -1801,5 +1801,52 @@
       "asset": "OM-1",
       "machine": "m-vu"
     }
+  ],
+  "watched": [
+    {
+      "node": "s-heat",
+      "asset": null,
+      "machines": ["m-hf"]
+    },
+    {
+      "node": "s-cycle",
+      "asset": null,
+      "machines": ["m-dc", "m-hf", "m-vu"]
+    },
+    {
+      "node": null,
+      "asset": "HF-01",
+      "machines": ["m-hf"]
+    },
+    {
+      "node": null,
+      "asset": " VU-01 ",
+      "machines": ["m-vu"]
+    },
+    {
+      "node": null,
+      "asset": "hf-01",
+      "machines": []
+    },
+    {
+      "node": null,
+      "asset": "  ",
+      "machines": []
+    },
+    {
+      "node": null,
+      "asset": null,
+      "machines": []
+    },
+    {
+      "node": "s-heat",
+      "asset": "DC-01",
+      "machines": ["m-dc", "m-hf"]
+    },
+    {
+      "node": "m-dc",
+      "asset": null,
+      "machines": []
+    }
   ]
 }

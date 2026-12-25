@@ -36,6 +36,7 @@ What comes after 1.0.0.
 ### Fixed
 
 - **A machine nothing watches is no longer called OK** (#654): on **Shopfloor** and **Plant** it says **Not watched**, a line or cell says how many of its machines are not, and the Shopfloor doesn't say all clear when no machine is
+- **Coverage counts every detector of a machine** (#654): one on a model's output that names the machine as its asset counts too, as its warnings already did, so such a machine no longer reads **No detector**
 - **A shorter timeline list** (#654): a machine's **Timeline** lists the latest 10 items, and all of them with **Show all**
 - **A machine's page reads more easily** (#654): its cards no longer touch, a signal's tag stands under its name so **Plot** isn't cut off, and a line's coverage says what each machine is missing beside its name, on a phone too
 - **Charts you can read on a phone** (#654): the Data explorer draws its charts for the width of the screen, so their words keep their size, and the labels under a comparison no longer run into each other. **Check for wear** can be pressed again after an answer, and a comparison's axis says days in German. A range with hardly a reading, such as an idle Sunday, says so and offers the signal's latest day with more. A comparison of readings an hour apart draws its lines, which were missing; one with nothing to draw gives the sentence alone; and the percentage is left out when the average it is taken of is close to zero

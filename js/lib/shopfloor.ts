@@ -4,7 +4,7 @@
 
 import type { DetectorInfo, WarningInfo } from './api.ts';
 import { incoming, machineByAsset, outgoing, signalByLabel, signalByTag } from './graph-index.ts';
-import { ownerOf } from './machine-signals.ts';
+import { ownerOf, watchedBy } from './machine-signals.ts';
 import type { Graph, OntologyNode } from './types.ts';
 import { t } from './i18n.ts';
 import { dateTime, duration, textOrder } from './format.ts';
@@ -110,7 +110,8 @@ export function machineOfWarning(
   return w.asset ? (machineByAsset(graph, w.asset) ?? null) : null;
 }
 
-// The machines something watches: an enabled detector whose warnings would be on it (#654). A machine
+// The machines something watches: an enabled detector on one of its signals or on its asset, as the
+// Coverage counts them (#654). A machine
 // that none watches shows no warnings whatever happens to it, so it is never called OK.
 export function machinesWatched(
   graph: Graph,
@@ -119,8 +120,8 @@ export function machinesWatched(
 ): Set<string> {
   const on = detectors
     .filter((d) => d.enabled)
-    .map((d) => machineOfWarning(graph, { signal_tag: d.signal_tag, asset: d.on_asset }, links));
-  return new Set(on.filter((id): id is string => id !== null));
+    .flatMap((d) => watchedBy(graph, links.get(d.signal_tag) ?? null, d.on_asset));
+  return new Set(on);
 }
 
 // Where a warning stands in the API's terms, as the floor reads it.

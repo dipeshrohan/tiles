@@ -109,6 +109,37 @@ def test_each_machine_of_a_line_shows_what_is_watched_and_what_is_missing(
     assert out["totals"] == {"machines": 3, "covered": 1, "with_signals": 2, "with_detectors": 1, "with_events": 2}
 
 
+def test_a_detector_on_a_models_output_counts_for_the_machine_its_asset_names(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+) -> None:
+    """#654: a model's output has no Signal node, so its detector is matched by asset, as its warnings are."""
+    plant(api, site)
+    at = datetime.now(UTC).replace(microsecond=0) - timedelta(hours=1)
+    outputs = ("p2-cooling.over", "p2-heater.excess", "p3-cooling.over", "p1-cooling.over")
+    send(api, site, [{"signal": tag, "at": at.isoformat(), "value": 1} for tag in outputs])
+    made = {}
+    for name, tag, asset in (
+        ("p2-cooling", "p2-cooling.over", "Press 2"),
+        ("p2-stopped", "p2-cooling.over", "Press 2"),
+        ("p2-heater", "p2-heater.excess", None),  # its signal says the asset
+        ("p3-cooling", "p3-cooling.over", "press 3"),  # not its name as written
+        ("p1-cooling", "p1-cooling.over", "P-1"),
+        ("p1-own", "p1.force", "P-1"),  # on its linked tag and by its asset: once
+    ):
+        body = {"name": name, "signal_id": signal_id(api, site, tag), "asset": asset}
+        res = api.post(f"/sites/{site}/detectors", json=body, headers=ENG)
+        assert res.status_code == 201, res.text
+        made[name] = res.json()["id"]
+    heater = signal_id(api, site, "p2-heater.excess")
+    assert api.patch(f"/sites/{site}/signals/{heater}", json={"asset": "Press 2"}, headers=ENG).status_code == 200
+    assert api.delete(f"/sites/{site}/detectors/{made['p2-stopped']}", headers=ENG).status_code == 204
+    by = {m["id"]: m for m in get(api, site)["machines"]}
+    # Press 1: the plant's own on its linked tag, p1-own and p1-cooling. Press 2: cooling and heater.
+    assert {m: by[m]["detectors"] for m in by} == {"m1": 3, "m2": 2, "m3": 0, "m4": 0}
+    assert by["m2"]["missing"] == []
+
+
 def test_the_whole_site_a_machine_and_a_place_that_isnt(api: TestClient, site: str) -> None:  # noqa: F811
     plant(api, site)
     assert [m["id"] for m in get(api, site)["machines"]] == ["m1", "m2", "m3", "m4"]
@@ -285,6 +316,10 @@ def test_shared_plc_parity_with_the_browser() -> None:
     for case in SHARED_PLC["owner"]:
         placed = coverage.owner(graph, claims[case["signal"]], case["asset"])
         assert placed == case["machine"], case
+    for case in SHARED_PLC["watched"]:  # a detector on the node, on the asset (#654)
+        watching = coverage.Watching([{"id": 1, "node_id": case["node"], "on_asset": case["asset"]}])
+        on = [m for m in machines if watching.of(graph, m, coverage.signal_nodes(index, m))]
+        assert sorted(on) == case["machines"], case
 
 
 def test_a_blank_asset_is_none() -> None:

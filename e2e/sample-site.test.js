@@ -811,8 +811,8 @@ for (const [from, base] of [
     );
     await page.click('.place-card:has-text("Die-casting line 2")');
     await page.waitForSelector('#view h1:has-text("Die-casting line 2")');
-    // As the server says it: no machine has all, and each what it lacks.
-    await page.waitForSelector('[data-coverage-summary]:text-matches("^0 of [0-9]+ machines fully watched")');
+    // As the server says it: the four with detectors on their models have all, the others what they lack.
+    await page.waitForSelector('[data-coverage-summary]:text-matches("^4 of 25 machines fully watched")');
     await page.waitForSelector('[data-coverage] tr[data-key="hf-03"] .badge.warn:text-is("No detector")');
     await page.click('[data-coverage] tr[data-key="dc-03"] a');
     await page.waitForSelector('#view h1:has-text("DC-03 die-casting machine")');

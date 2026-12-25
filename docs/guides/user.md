@@ -591,7 +591,8 @@ The Plant page walks the site the way it is laid out: site, workcenters, lines a
   - the machines that feed it and that it feeds, as links.
 - **Coverage** (API mode, on a place that holds machines) lists each machine under it with what Tiles watches and what is still missing:
   - **Signals:** how many of the machine's signals in the plant model have a tag linked (on the Signals page). When one PLC controls several machines (a die-casting cell's machine, holding furnace and vacuum unit), each machine counts only the PLC's signals whose name contains its asset (`HF-01 heater power` is HF-01's), and those that name none of them. Remaining life, detector templates and the machine timeline find a machine's signals the same way;
-  - **Detectors** and **Models** on those tags;
+  - **Detectors** on those tags, and those that name the machine as their asset, such as one on a failure-mode model's output;
+  - **Models** on those tags;
   - **Event streams:** the MES's downtime, scrap and other event signals for the machine. They are matched by the machine's `asset` property in the ontology (the name the MES uses, such as `DC-01`), or by its name when it has none;
   - **Missing,** in the order to do it: signals in the plant model, then linked tags, a detector and an event stream. A machine with nothing missing is **Complete**, and the line's count of fully watched machines is above the table.
 - **Find a line or machine** searches the places by name, for every word you type. **Enter** opens the best match.
