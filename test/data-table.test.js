@@ -97,6 +97,20 @@ test('virtual rows: the window in view, with some above and below; every row whe
   assert.deepEqual(windowOf(5000, -50, 600, 40), { start: 0, end: 27 });
 });
 
+test('a phone’s blocks: for a list drawn whole, never for one placed by a row’s height (#653)', () => {
+  const list = (n, more) =>
+    dataTable({
+      id: `blocks-${n}`,
+      columns: cols,
+      rows: Array.from({ length: n }, (_, i) => ({ tag: `t${i}`, n: i })),
+      key: (r) => r.tag,
+      ...more,
+    });
+  assert.match(list(VIRTUAL_AFTER), /<table class="stacks/);
+  assert.match(list(VIRTUAL_AFTER + 1, { pageSize: 50 }), /<table class="stacks/);
+  assert.doesNotMatch(list(VIRTUAL_AFTER + 1), /class="stacks|stacks-sort/);
+});
+
 test('CSV of the view: its columns (not actions), every row, quoted where needed, no formulas', () => {
   const text = (html) => html.replace(/<[^>]+>/g, '');
   const csv = toCsv(sortRows(rows, cols, { key: 'tag', dir: 'asc' }), cols, text);

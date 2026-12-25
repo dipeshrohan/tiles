@@ -435,6 +435,7 @@ export function tableOptions(
   return {
     id: 'signals',
     wide: true,
+    sideways: true, // one shape, however many a search leaves
     label: t('signals.table.label'),
     columns,
     rows: page.signals,

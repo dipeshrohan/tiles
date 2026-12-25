@@ -388,6 +388,14 @@ h1,
   font-size: var(--text-2xl);
   font-weight: 650;
 }
+/* A long German word is broken rather than run off a phone. */
+@media (max-width: 640px) {
+  .page-title {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 18;
+  }
+}
 h2 {
   font-size: var(--text-lg);
   font-weight: 620;
@@ -910,6 +918,48 @@ button.nav-group .icon {
   color: var(--ink);
   text-decoration: underline;
 }
+/* The places a long trail leaves out (js/lib/crumbs.ts). */
+.crumb-more {
+  flex: none;
+}
+.crumb-more button {
+  min-width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.crumb-more button:is(:hover, :has(+ :popover-open)) {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+#crumb-list {
+  position: fixed;
+  inset: 48px auto auto; /* under the top bar */
+  flex-direction: column;
+  align-items: start;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+#crumb-list:not(:popover-open) {
+  display: none;
+}
+#crumb-list .crumb-sep {
+  display: none;
+}
+#crumb-list :is(li, a) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: var(--leading-snug);
+}
 .crumb-sep {
   display: inline-grid;
   opacity: 0.7;
@@ -1048,6 +1098,13 @@ main {
   gap: var(--space-2_5);
   align-items: center;
   flex-wrap: wrap;
+}
+/* A box to tick stays beside its words, however many lines they take. */
+label.row:has(> input[type='checkbox']) {
+  flex-wrap: nowrap;
+}
+label.row > input[type='checkbox'] {
+  flex: none;
 }
 .spacer {
   flex: 1;
@@ -1491,11 +1548,40 @@ tr.selected td {
 .table-wrap {
   overflow-x: auto;
 }
+/* A table too wide for blocks: on a phone its first column stays as the rest scrolls sideways, and a
+   shadow at the edge says there is more. */
+@media screen and (max-width: 639px) {
+  .first-rows tr:nth-child(n + 11) {
+    display: none;
+  }
+  .table-wrap:has(> .first-stays) {
+    background:
+      linear-gradient(to left, var(--panel) 50%, transparent) right / var(--space-8) 100% no-repeat local,
+      linear-gradient(to left, var(--line-strong), transparent) right / var(--space-4) 100% no-repeat;
+  }
+  .first-stays :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: var(--z-sticky);
+    min-width: 38vw;
+    max-width: 38vw;
+    background: var(--panel);
+    overflow-wrap: anywhere;
+  }
+}
 /* Names and values: a long file name breaks rather than run out of its card. */
 .facts td {
   overflow-wrap: anywhere;
 }
-/* On a phone, a block per row, each value under its column's name. */
+/* The headers sort, but a phone's blocks have none. */
+@media (min-width: 640px) {
+  .phone-only,
+  .stacks-sort {
+    display: none;
+  }
+}
+/* On a phone, a block per row, headed by the record's name, each other value under its column's name:
+   short ones two to a line, one alone beside its column's name. */
 @media (max-width: 639px) {
   .stacks,
   .stacks tbody {
@@ -1505,19 +1591,147 @@ tr.selected td {
     display: none;
   }
   .stacks tr {
+    position: relative;
     display: grid;
-    padding-block: var(--space-2);
+    gap: var(--space-1_5) var(--space-3);
+    padding-block: var(--space-4);
     border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(52px + var(--space-4)); /* under the top bar */
   }
-  .stacks td {
-    padding: var(--space-0_5) 0;
+  .stacks :is(td, th) {
+    min-width: 0;
+    padding: 0;
     border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
-  .stacks td::before {
+  .stacks :is(td, th)::before {
     content: attr(data-label);
     display: block;
+    font-family: var(--font); /* not a code's */
     color: var(--soft);
     font-size: var(--text-xs);
+  }
+  .stacks [data-name] {
+    order: -1; /* first, wherever its column is; each value is read out with its label */
+    padding-bottom: var(--space-1);
+    font-weight: 600;
+  }
+  .stacks [data-name] .small {
+    font-weight: 400;
+  }
+  /* For screen readers. */
+  .stacks [data-name]::before {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* A box to tick beside the name. */
+  .table-frame .stacks .select-col {
+    position: absolute;
+    inset: var(--space-4) auto auto var(--space-3);
+    grid-column: auto; /* placed by the block, not by a cell of it */
+    width: auto;
+    padding: 0;
+  }
+  .table-frame .stacks .select-col input {
+    margin: 0;
+  }
+  .table-frame .stacks .select-col + [data-name] {
+    padding-inline-start: var(--space-8);
+  }
+  /* Its words, not its edge, in line with the values above. */
+  .stacks :is(td, td > .row) > .btn.ghost:first-child {
+    margin-inline-start: calc(-1 * var(--space-2_5));
+  }
+  .stacks [data-none] {
+    display: none;
+  }
+  .stacks td > :is(input:not([type='checkbox']), select) {
+    width: 100%;
+  }
+  /* The page scrolls, not the list in it. */
+  .table-frame:has(> .stacks) {
+    max-height: none;
+    overflow: visible;
+  }
+  .table-frame .stacks tr {
+    padding-inline: var(--space-3);
+  }
+  .stacks tr:last-child {
+    border-bottom: 0;
+  }
+  .table-wrap:not(.table-frame) > .stacks tr:last-child {
+    padding-bottom: 0;
+  }
+  .table-wrap:has(> .stacks) + * {
+    margin-top: var(--space-3); /* what follows isn't read as the last block's */
+  }
+  .table-frame .stacks td:not(.select-col) {
+    position: static;
+    background: none;
+  }
+  .table-frame:has(> .stacks) {
+    scroll-margin-top: calc(52px + var(--space-4)); /* under the top bar */
+  }
+  .stacks-sort {
+    display: grid;
+    gap: var(--space-2);
+  }
+  /* What to do with the rows ticked stays in view as they scroll. */
+  .bulk-bar:has(~ .table-frame > .stacks) {
+    position: sticky;
+    top: 52px;
+    z-index: var(--z-sticky-head);
+  }
+  .density-compact .stacks tr {
+    gap: var(--space-0_5) var(--space-3);
+    padding-block: var(--space-2);
+  }
+  .density-compact .table-frame .stacks :is(td, th) {
+    padding-block: 0;
+    padding-inline-end: 0;
+  }
+  .density-compact .table-frame .stacks td:not(.select-col + *) {
+    padding-inline-start: 0;
+  }
+  .density-compact .table-frame .stacks .select-col {
+    top: var(--space-2);
+  }
+  /* A reading beside what plots it. */
+  .stacks.reads tr {
+    grid-template-columns: 1fr auto;
+  }
+  .stacks.reads td:nth-child(2) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    grid-column: 1;
+  }
+  .stacks.reads td > .one-line {
+    flex-basis: 100%;
+  }
+  .stacks.reads td:nth-child(3) {
+    grid-column: 2;
+    align-self: center;
+  }
+}
+@media (min-width: 360px) and (max-width: 639px) {
+  .stacks tr {
+    grid-template-columns: repeat(2, minmax(min-content, 1fr)); /* a badge isn't cut */
+  }
+  .stacks :is([data-name], [data-long], [data-line], [colspan], :not([data-label])) {
+    grid-column: 1 / -1;
+  }
+  .stacks [data-line] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
   }
 }
 th:has(> .sr-only) {
@@ -2635,6 +2849,15 @@ textarea[aria-invalid='true']:focus {
     min-width: 160px;
   }
 }
+@media (max-width: 900px) {
+  .search-btn {
+    min-width: 0;
+    padding-inline-end: var(--space-3);
+  }
+  .search-btn kbd {
+    display: none;
+  }
+}
 .search-btn:hover {
   border-color: var(--line-strong);
   color: var(--ink);
@@ -3334,6 +3557,15 @@ th .col-resize:focus-visible {
   position: sticky; /* the resize handle's box, and stuck to the top */
 }
 /* The columns to show, each a label to tick (WCAG 2.2 target size, U6.04). */
+/* On a phone, within the tools' width: its button may be at the left (#653). */
+@media (max-width: 639px) {
+  .table-tools {
+    position: relative;
+  }
+  .table-columns {
+    position: static;
+  }
+}
 .table-columns label {
   min-height: var(--target-min);
 }
@@ -4888,7 +5120,7 @@ td.sg-scheme {
   .row:has(> h2),
   .card p:has(~ * .table-wrap),
   .card p:has(+ svg.chart),
-  #view :has(+ :is(.table-wrap, .data-table, ul)) {
+  #view :has(+ :is(.table-wrap, .data-table, .stacks-sort, ul)) {
     break-inside: avoid;
     break-after: avoid;
   }

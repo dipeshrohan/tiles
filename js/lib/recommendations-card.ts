@@ -231,6 +231,7 @@ function recsList(ctx: Context, recs: Recommendation[], model: ModelInfo | null)
       ...(canEdit(ctx) ? [{ label: t('plant.recs.actions'), srOnly: true }] : []),
     ],
     rowsHtml: recs.map((r) => recRow(ctx, r, model)).join(''),
+    stacks: true,
   });
 }
 
@@ -278,6 +279,7 @@ function limitsSection(ctx: Context, model: ModelInfo, limits: RecommendationLim
           ...(edit ? [{ label: t('plant.recs.actions'), srOnly: true }] : []),
         ],
         rowsHtml: rows,
+        stacks: true,
       })}
       </form>
     </details>`;
@@ -314,7 +316,7 @@ function recommendForm(model: ModelInfo, limits: RecommendationLimit[], signals:
         ${field(t('plant.recs.objective'), select('objective', objectives, preferred))}
         <fieldset class="mt-2" data-api="settable"><legend>${esc(t('plant.recs.settable', { most: MAX_SETTABLE }))}</legend><div class="row gap-3 wrap">${boxes}</div></fieldset>
         <p class="small soft mt-2">${esc(t('plant.recs.stateLead'))}</p>
-        ${table({ headers: [t('plant.recs.param'), t('plant.recs.value'), ...(signals.length ? [t('plant.recs.signal')] : [])], rowsHtml: stateRows })}
+        ${table({ headers: [t('plant.recs.param'), t('plant.recs.value'), ...(signals.length ? [t('plant.recs.signal')] : [])], rowsHtml: stateRows, stacks: true })}
         <div class="row gap-3 wrap mt-2">
           ${signals.length ? field(t('plant.recs.outcomeSignal'), select('outcome_signal', [['', t('plant.recs.outcomeNone')], ...signals.map((s): [string, string] => [s.id, s.tag])], ''), { hint: t('plant.recs.outcomeHint') }) : ''}
           ${field(t('plant.recs.outcomeDays'), input({ name: 'outcome_days', type: 'number', value: '7', attrs: { min: '1', max: '90', step: '1', required: true } }))}

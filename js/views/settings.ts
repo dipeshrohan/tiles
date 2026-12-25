@@ -16,7 +16,7 @@ import { bindOrgSignIn, orgSignInCard } from './org-sign-in.ts';
 import { bindUx, uxCard } from './ux-analytics.ts';
 import { bindFeedback, feedbackCard } from './feedback-admin.ts';
 import type { Context, View } from './types.ts';
-import { emptyState, linkButton, pageHead, skeleton, loadFailed } from '../lib/ui.ts';
+import { emptyState, linkButton, pageHead, skeleton, table, loadFailed } from '../lib/ui.ts';
 import { helpHref } from '../lib/help.ts';
 import { confirmDialog } from '../lib/overlay.ts';
 import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
@@ -119,6 +119,7 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
           label: t('settings.audit.col.what'),
           value: (e) => describeAudit(e),
           fixed: true, // it opens the entry
+          heading: true,
           cell: (e) =>
             `<button class="row-open" type="button" data-audit-entry="${e.id}" aria-expanded="${auditOpen.has(String(e.id))}">${esc(describeAudit(e))}</button>`,
         },
@@ -195,7 +196,7 @@ function usageHtml(u: CopilotUsage): string {
           }),
         );
   const days = u.days.length
-    ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('settings.usage.col.day'))}</th><th>${esc(t('settings.usage.col.questions'))}</th><th>${esc(t('settings.usage.col.answered'))}</th><th>${esc(t('settings.usage.col.failed'))}</th><th>${esc(t('settings.usage.col.overBudget'))}</th><th>${esc(t('settings.usage.col.ungrounded'))}</th><th>${esc(t('settings.usage.col.tokens'))}</th><th>${esc(t('settings.usage.col.fromCache'))}</th><th>${esc(t('settings.usage.col.firstText'))}</th><th>${esc(t('settings.usage.col.wholeAnswer'))}</th></tr></thead><tbody>${u.days
+    ? `<div class="table-wrap"><table class="first-stays"><thead><tr><th>${esc(t('settings.usage.col.day'))}</th><th>${esc(t('settings.usage.col.questions'))}</th><th>${esc(t('settings.usage.col.answered'))}</th><th>${esc(t('settings.usage.col.failed'))}</th><th>${esc(t('settings.usage.col.overBudget'))}</th><th>${esc(t('settings.usage.col.ungrounded'))}</th><th>${esc(t('settings.usage.col.tokens'))}</th><th>${esc(t('settings.usage.col.fromCache'))}</th><th>${esc(t('settings.usage.col.firstText'))}</th><th>${esc(t('settings.usage.col.wholeAnswer'))}</th></tr></thead><tbody>${u.days
         .map(
           (d) =>
             `<tr><td>${esc(d.day)}</td><td>${fmt(d.questions)}</td><td>${fmt(d.answered)}</td><td>${fmt(d.failed)}</td><td>${fmt(d.over_budget)}</td><td>${fmt(d.ungrounded)}</td><td>${esc(tokens(d.billed_tokens))}</td><td>${esc(percent(cacheShare(d)))}</td><td>${esc(duration(d.first_text_p50_ms))} · ${esc(duration(d.first_text_p95_ms))}</td><td>${esc(duration(d.total_p50_ms))} · ${esc(duration(d.total_p95_ms))}</td></tr>`,
@@ -210,12 +211,16 @@ function usageHtml(u: CopilotUsage): string {
         }),
       });
   const users = u.users.length
-    ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('settings.usage.col.who'))}</th><th>${esc(t('settings.usage.col.questions'))}</th><th>${esc(t('settings.usage.col.tokens'))}</th></tr></thead><tbody>${u.users
-        .map(
-          (p) =>
-            `<tr><td>${esc(p.user)} <span class="soft small">${esc(p.email)}</span></td><td>${fmt(p.questions)}</td><td>${esc(tokens(p.billed_tokens))}</td></tr>`,
-        )
-        .join('')}</tbody></table></div>`
+    ? table({
+        headers: [t('settings.usage.col.who'), t('settings.usage.col.questions'), t('settings.usage.col.tokens')],
+        rowsHtml: u.users
+          .map(
+            (p) =>
+              `<tr><td>${esc(p.user)} <span class="soft small">${esc(p.email)}</span></td><td>${fmt(p.questions)}</td><td>${esc(tokens(p.billed_tokens))}</td></tr>`,
+          )
+          .join(''),
+        stacks: true,
+      })
     : '';
   return `<p data-copilot-budget>${budget}</p>
     <div class="row gap-6 wrap" data-copilot-totals>
@@ -447,12 +452,22 @@ async function fillNotifications(root: HTMLElement, ctx: Context): Promise<void>
   try {
     const rows = await api.notifications.deliveries(site.id, { limit: 20 });
     list.innerHTML = rows.length
-      ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('settings.delivery.col.when'))}</th><th>${esc(t('settings.delivery.col.what'))}</th><th>${esc(t('settings.delivery.col.to'))}</th><th>${esc(t('settings.delivery.col.state'))}</th><th>${esc(t('settings.delivery.col.why'))}</th></tr></thead><tbody>${rows
-          .map(
-            (d) =>
-              `<tr><td>${esc(dateTime(d.created_at))}</td><td>${esc(t(d.kind === 'warning_raised' ? 'settings.delivery.raised' : 'settings.delivery.assigned'))} · <span class="mono">${escTag(d.signal_tag)}</span></td><td>${escTag(d.recipient)}</td><td>${deliveryState(d)}</td><td class="small">${esc(d.sent_at ? '' : (d.last_error ?? ''))}</td></tr>`,
-          )
-          .join('')}</tbody></table></div>`
+      ? table({
+          headers: [
+            t('settings.delivery.col.when'),
+            t('settings.delivery.col.what'),
+            t('settings.delivery.col.to'),
+            t('settings.delivery.col.state'),
+            t('settings.delivery.col.why'),
+          ],
+          rowsHtml: rows
+            .map(
+              (d) =>
+                `<tr><td>${esc(dateTime(d.created_at))}</td><td>${esc(t(d.kind === 'warning_raised' ? 'settings.delivery.raised' : 'settings.delivery.assigned'))} · <span class="mono">${escTag(d.signal_tag)}</span></td><td>${escTag(d.recipient)}</td><td>${deliveryState(d)}</td><td class="small">${esc(d.sent_at ? '' : (d.last_error ?? ''))}</td></tr>`,
+            )
+            .join(''),
+          stacks: true,
+        })
       : emptyState({
           compact: true,
           level: 4,

@@ -1,0 +1,450 @@
+// Tables on a phone (#653): a block per row, headed by the record's name, and nothing to scroll
+// sideways. Tried with a plant's data on the page. Run with `npm run test:e2e`.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { createTilesServer } from '../server.js';
+import { createFakeApi } from './fake-api.js';
+import { settled } from './held.js';
+import { seedPlant, seedRecords } from './print-seed.js';
+
+let browser;
+let server;
+let base;
+let fake;
+let api;
+let warning;
+let dataset;
+
+before(async () => {
+  browser = await chromium.launch();
+  server = createTilesServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${server.address().port}/`;
+  fake = createFakeApi({ roles: { 'demo@example.com': 'admin' }, timezone: 'Europe/Berlin' });
+  api = await fake.listen();
+  const seeded = seedPlant(fake, { detectors: 4, events: 12 });
+  warning = seeded.warningIds[0];
+  await seedRecords(api, seeded);
+  dataset = fake.datasets[0].id;
+  for (let i = 0; i < 3; i++) fake.auditAs('site.review_policy', { required: false }, { required: true });
+});
+
+after(async () => {
+  await browser?.close();
+  server?.close();
+  await fake?.close();
+});
+
+async function open(t, hash, { url = api, lang = 'en', width = 390, init, ...options } = {}) {
+  const context = await browser.newContext({
+    reducedMotion: 'reduce',
+    viewport: { width, height: 844 },
+    ...options,
+  });
+  if (init) await context.addInitScript(init);
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.goto(`${base}?${new URLSearchParams({ ...(url ? { api: url } : {}), lang })}#/${hash}`);
+  return page;
+}
+
+// Each page with tables, and something in the last of them to come.
+const PAGES = {
+  reviews: '[data-review-list] td',
+  warnings: '[data-warning-list] td',
+  documents: '[data-doc-list] td',
+  insights: '[data-insight-list] td',
+  maintenance: '[data-maintenance-list] ~ * td',
+  'work-orders': '[data-work-orders] td',
+  performance: '[data-cause] td',
+  'plant/line-hpdc': '[data-life] td',
+  'plant/cell-dc01': '[data-rec-limits] td',
+  physics: 'td',
+  import: '[data-import-history] td',
+  correlate: '[data-result] td',
+  design: '[data-run] td',
+  onboarding: '.wizard-panel td',
+  settings: '[data-audit-rows] td',
+};
+// What a person does before a page has its table.
+const FIRST = {
+  import: (page) =>
+    page.setInputFiles('[data-import-file]', {
+      name: 'readings.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(
+        `time,${Array.from({ length: 12 }, (_, i) => `dc01.accumulator_pressure_${i}`)}\n2026-09-01T06:00:00Z${',160.5'.repeat(12)}`,
+      ),
+    }),
+  correlate: async (page) => {
+    await page.evaluate((id) => (location.hash = `#/correlate?dataset=${id}`), dataset);
+    await page.click('#correlate-form [type=submit]');
+    await page.locator('details:has(.file) summary').click();
+  },
+  design: (page) => page.click('form:has([name=note]) [type=submit]'),
+  onboarding: async (page) => {
+    await page.click('[data-step=agent]');
+    await page.click('.wizard-panel button.primary');
+    await page.click('[data-step=mapping]');
+  },
+};
+for (const [width, lang] of [
+  [390, 'en'],
+  [375, 'de'],
+  [360, 'de'],
+  [320, 'de'],
+])
+  test(`every record is read without scrolling its table sideways (${width} px, ${lang})`, async (t) => {
+    for (const [hash, last] of [...Object.entries(PAGES), [`warnings?warning=${warning}`, '[data-similar] td']]) {
+      const page = await open(t, hash, {
+        lang,
+        width,
+        url: ['physics', 'design', 'onboarding'].includes(hash) ? null : api,
+      });
+      await FIRST[hash]?.(page);
+      await page.locator(last).first().waitFor({ state: 'attached' });
+      await settled(page);
+      const faults = await page.evaluate(() => {
+        for (const d of document.querySelectorAll('#view details')) d.open = !d.matches('.table-columns, .menu-wrap');
+        const tables = [...document.querySelectorAll('#view .table-wrap')].filter((w) => w.offsetWidth);
+        const cells = tables
+          .flatMap((w) => [...w.querySelectorAll('.stacks :is(td, th)')])
+          .filter((c) => c.offsetWidth);
+        return [
+          tables.length ? '' : 'no table',
+          document.documentElement.scrollWidth > innerWidth ? 'the page scrolls sideways' : '',
+          ...tables
+            .filter((w) => w.scrollWidth > w.clientWidth && !w.querySelector('.first-stays'))
+            .map((w) => `a table scrolls sideways: ${w.innerText.slice(0, 60)}`),
+          ...cells.filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => `cut: ${c.innerText.slice(0, 60)}`),
+        ].filter(Boolean);
+      });
+      assert.deepEqual(faults, [], hash);
+      await page.close();
+    }
+  });
+
+test('a record’s name heads its block, its column’s name only for screen readers; the others’ are shown', async (t) => {
+  const page = await open(t, 'documents');
+  await page.waitForSelector('[data-doc-list] tbody tr');
+  const cells = await page.locator('[data-doc-list] tbody tr:first-child td').evaluateAll((tds) =>
+    tds.map((td) => {
+      const { content, clipPath, fontSize } = getComputedStyle(td, '::before');
+      return { name: content.replaceAll('"', ''), shown: clipPath === 'none', small: fontSize };
+    }),
+  );
+  assert.deepEqual(
+    cells.slice(0, 5).map((c) => [c.name, c.shown]),
+    [
+      ['Title', false],
+      ['Pages', true],
+      ['Size', true],
+      ['Uploaded by', true],
+      ['Uploaded', true],
+    ],
+  );
+});
+
+test('what follows a table stands apart from its last block', async (t) => {
+  const page = await open(t, 'plant/line-hpdc');
+  await page.waitForSelector('[data-coverage] td');
+  const gap = await page.locator('[data-coverage] .table-wrap').evaluate((wrap) => {
+    return wrap.nextElementSibling.getBoundingClientRect().top - wrap.getBoundingClientRect().bottom;
+  });
+  assert.ok(gap >= 10, `${gap} px`);
+});
+
+test('Remaining life: the component heads its block, on a place and on a machine', async (t) => {
+  for (const [hash, labels] of [
+    ['plant/line-hpdc', ['Machine', 'Component']],
+    ['plant/cell-dc01', ['Component', 'Now / limit']],
+  ]) {
+    const page = await open(t, hash);
+    const row = page.locator('[data-life] tbody tr').first();
+    await row.waitFor();
+    const cells = await row.evaluate((r) => [...r.cells].slice(0, 2).map((c) => c.dataset.label));
+    assert.deepEqual(cells, labels, hash);
+    assert.equal(await row.locator('[data-name]').getAttribute('data-label'), 'Component', hash);
+    await page.close();
+  }
+});
+
+test('a name in a later column heads the block; the columns keep their order', async (t) => {
+  for (const [hash, box, order, head] of [
+    ['settings', '[data-audit-rows]', ['When', 'What', 'Who'], 'What'],
+    ['work-orders', '[data-work-orders]', ['No.', 'Work order'], 'Work order'],
+  ]) {
+    const page = await open(t, hash);
+    await page.waitForSelector(`${box} tbody td`);
+    const cells = await page
+      .locator(`${box} tbody tr:first-child td[data-label]`)
+      .evaluateAll((tds) =>
+        tds.map((td) => ({ label: td.dataset.label, top: td.getBoundingClientRect().top, name: 'name' in td.dataset })),
+      );
+    const labels = cells.map((c) => c.label);
+    assert.deepEqual(labels.slice(0, order.length), order, hash);
+    assert.equal(cells.find((c) => c.name).label, head, hash);
+    assert.equal([...cells].sort((a, b) => a.top - b.top)[0].label, head, hash);
+    await page.close();
+  }
+});
+
+test('short values stand two to a line; one alone, and a date with its zone, beside its column’s name', async (t) => {
+  const page = await open(t, 'documents');
+  await page.waitForSelector('[data-doc-list] tbody tr');
+  const at = (n) =>
+    page.locator(`[data-doc-list] tbody tr:first-child td:nth-child(${n})`).evaluate((td) => {
+      const r = td.getBoundingClientRect();
+      const words = document.createRange();
+      words.selectNodeContents(td);
+      return { x: r.x, y: r.y, lines: words.getClientRects().length, height: Math.round(r.height) };
+    });
+  const [pages, size, by, uploaded] = [await at(2), await at(3), await at(4), await at(5)];
+  assert.equal(pages.y, size.y);
+  assert.ok(size.x > pages.x);
+  assert.equal(by.x, pages.x);
+  assert.ok(uploaded.y > by.y);
+  assert.equal(await page.locator('[data-doc-list] tbody tr:first-child td:nth-child(5)[data-line]').count(), 1);
+  assert.equal(uploaded.lines, 1); // not "25 Dec 2026, 03:56" and "CET" below it
+  assert.ok(by.height < pages.height && uploaded.height < pages.height); // name and value on one line
+});
+
+for (const width of [390, 320])
+  test(`Warnings: the box to select a warning stands beside its name, and takes a tap (${width} px)`, async (t) => {
+    const page = await open(t, 'warnings', { width, hasTouch: true });
+    const row = page.locator('[data-warning-list] tbody tr').first();
+    const box = row.locator('[data-table-row]');
+    await box.tap();
+    assert.equal(await box.isChecked(), true);
+    const [b, n] = [
+      await box.boundingBox(),
+      await row.locator('.row-open').evaluate((a) => {
+        const words = document.createRange();
+        words.selectNodeContents(a);
+        const { x, y, height } = words.getClientRects()[0]; // its first line: a long name takes two
+        return { x, y, height };
+      }),
+    ];
+    assert.ok(Math.abs(b.y + b.height / 2 - (n.y + n.height / 2)) <= 6, `${b.y} ${n.y}`);
+    assert.ok(b.x + b.width <= n.x, 'the name isn’t under the box');
+  });
+
+for (const width of [390, 320])
+  test(`the list of columns opens within the screen (${width} px)`, async (t) => {
+    const page = await open(t, 'documents', { width, lang: 'de' });
+    await page.click('.table-columns summary');
+    const menu = await page.locator('.table-columns .menu-panel').boundingBox();
+    assert.ok(menu.x >= 0 && menu.x + menu.width <= width, `${menu.x} to ${menu.x + menu.width}`);
+  });
+
+test('the blocks are sorted by a list above them, as the headers do; it is kept', async (t) => {
+  const page = await open(t, 'documents');
+  const titles = () => page.locator('[data-doc-list] tbody .row-open').allInnerTexts();
+  await page.waitForSelector('[data-doc-list] tbody tr');
+  const listed = await titles();
+  const sort = page.getByLabel('Sort by');
+  await sort.selectOption({ label: 'Title, ascending' });
+  const up = await titles();
+  assert.deepEqual(up, [...listed].sort());
+  await sort.selectOption({ label: 'Title, descending' });
+  assert.deepEqual(await titles(), up.toReversed());
+  await page.reload();
+  await page.waitForSelector('[data-doc-list] tbody tr');
+  assert.deepEqual(await titles(), up.toReversed());
+  await page.setViewportSize({ width: 1280, height: 800 });
+  assert.equal(await sort.isVisible(), false); // the headers are there
+});
+
+test('on a phone, the next page of a table starts at its first row, under the top bar', async (t) => {
+  for (let i = 0; i < 60; i++) fake.auditAs('site.review_policy', { required: false }, { required: i % 2 === 0 });
+  const page = await open(t, 'settings');
+  await page.waitForSelector('[data-audit-rows] tbody tr');
+  await page.locator('[data-audit-rows] [data-table-page="1"]').click();
+  const first = page.locator('[data-audit-rows] tbody tr').first();
+  const { y } = await first.boundingBox();
+  assert.ok(y >= 52 && y < 300, `${y}`);
+  assert.equal(await page.evaluate(() => document.activeElement.hasAttribute('data-table-page')), true);
+  // Sorted, it starts again at the first page, and the choice keeps the focus.
+  const sort = page.locator('[data-audit-rows] [data-table-sort]');
+  await sort.selectOption({ index: 1 });
+  assert.equal(await page.locator('[data-audit-rows] [data-table-page="-1"]').isDisabled(), true);
+  assert.equal(await sort.evaluate((s) => s === document.activeElement), true);
+});
+
+test('Warnings on a phone: every row is selected above the list; the actions stay in view; clearing keeps the focus', async (t) => {
+  const page = await open(t, 'warnings', { hasTouch: true });
+  const list = page.locator('[data-warning-list]');
+  await list.locator('[data-table-row]').first().waitFor();
+  const rows = await list.locator('[data-table-row]').count();
+  assert.ok(rows > 5);
+  await page.getByLabel('Select every row', { exact: true }).and(page.locator(':visible')).check();
+  assert.equal(await list.locator('[data-table-row]:checked').count(), rows);
+  await list.locator('tbody tr').last().scrollIntoViewIfNeeded();
+  const bar = await list.locator('.bulk-bar').boundingBox();
+  assert.ok(bar.y >= 51 && bar.y < 200, `${bar.y}`);
+  await list.locator('[data-table-clear]').click();
+  assert.equal(await list.locator('[data-table-row]:checked').count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement.matches('[data-table-every]')), true);
+  // The boxes pass under the top bar: a tap on its arrow goes back.
+  await list.locator('[data-table-row]').evaluateAll((boxes) => scrollBy(0, boxes[4].getBoundingClientRect().top - 14));
+  const back = await page.locator('#crumbs li:nth-last-child(2) a').boundingBox();
+  await page.touchscreen.tap(back.x + back.width / 2, back.y + back.height / 2);
+  await page.waitForFunction(() => location.hash === '#/', null, { timeout: 5000 });
+});
+
+test('Sort by names the column a list is sorted by, hidden or not', async (t) => {
+  const page = await open(t, 'documents', {
+    init: () =>
+      localStorage.setItem(
+        'tiles:table:documents',
+        JSON.stringify({ sort: { key: 'size', dir: 'desc' }, hidden: ['size'] }),
+      ),
+  });
+  await page.waitForSelector('[data-doc-list] tbody tr');
+  const sort = page.getByLabel('Sort by');
+  const said = () => sort.evaluate((s) => s.selectedOptions[0].text);
+  assert.equal(await said(), 'Size, descending');
+  await sort.selectOption({ label: 'As listed' });
+  assert.equal(await said(), 'As listed');
+});
+
+test('Compact draws the blocks closer', async (t) => {
+  const page = await open(t, 'documents');
+  const row = page.locator('[data-doc-list] tbody tr').first();
+  await row.waitFor();
+  const before = await row.evaluate((r) => r.offsetHeight);
+  await page.click('[data-table-density]');
+  // With less motion a style takes one frame more (a transition of 0.01 ms).
+  await page.waitForFunction(
+    (most) =>
+      document.querySelector('.density-compact [data-doc-list] tbody tr, [data-doc-list] .density-compact tbody tr')
+        ?.offsetHeight < most,
+    before - 24,
+    { timeout: 5000 },
+  );
+});
+
+test('Sort by isn’t printed, on narrow paper either', async (t) => {
+  const page = await open(t, 'documents');
+  await page.waitForSelector('[data-doc-list] tbody tr');
+  assert.equal(await page.locator('.stacks-sort').isVisible(), true);
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await page.locator('.stacks-sort').isVisible(), false);
+  // What stands before it is kept with the table after it.
+  const kept = await page.locator('.stacks-sort').evaluate((s) => {
+    const p = document.createElement('p');
+    s.before(p);
+    return getComputedStyle(p).breakAfter;
+  });
+  assert.equal(kept, 'avoid');
+});
+
+test('Coverage on a phone shows ten machines and a button for the rest; what a badge says isn’t said again', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const url = await own.listen();
+  own.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'line-1', type: 'Line', label: 'Line 1', props: {} } },
+      { kind: 'addNode', node: { id: 'm1', type: 'Machine', label: 'Machine 1', props: {} } },
+      { kind: 'addEdge', edge: { id: 'e1', from: 'line-1', rel: 'contains', to: 'm1' } },
+    ],
+    'The line',
+  );
+  const machine = (i) => ({
+    id: `m${i}`,
+    label: `Machine ${i}`,
+    asset: `M-${i}`,
+    signal_nodes: 4,
+    signals: 3,
+    detectors: i === 2 ? 1 : 0,
+    models: 0,
+    event_streams: [],
+    missing: i === 2 ? [] : ['detector'],
+  });
+  own.setCoverage({
+    place: 'line-1',
+    machines: Array.from({ length: 14 }, (_, i) => machine(i + 1)),
+    totals: { machines: 14, covered: 1, with_signals: 14, with_detectors: 1, with_events: 0 },
+  });
+  const page = await open(t, 'plant/line-1', { url });
+  const rows = page.locator('[data-coverage] tbody tr');
+  await rows.first().waitFor();
+  const shown = () => rows.evaluateAll((all) => all.filter((r) => r.offsetHeight).length);
+  assert.equal(await shown(), 10);
+  const labels = (n) =>
+    rows.nth(n).evaluate((r) => [...r.cells].filter((c) => c.offsetHeight).map((c) => c.dataset.label));
+  assert.deepEqual(await labels(0), ['Machine', 'Missing', 'Signals', 'Event streams']);
+  assert.deepEqual(await labels(1), ['Machine', 'Missing', 'Signals', 'Detectors', 'Models', 'Event streams']);
+  const all = page.getByRole('button', { name: 'Show all 14 machines' });
+  await all.click();
+  assert.equal(await shown(), 14);
+  const fewer = page.getByRole('button', { name: 'Show the first 10 machines' });
+  assert.equal(await fewer.evaluate((b) => b === document.activeElement), true);
+  await fewer.click();
+  assert.equal(await shown(), 10);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  assert.equal(await shown(), 14);
+  assert.equal(await all.isVisible(), false);
+});
+
+test('a machine’s signal: Plot stands beside its reading (390 px, 320 px)', async (t) => {
+  for (const width of [390, 320]) {
+    const page = await open(t, 'plant/cell-dc01', { width });
+    const row = page.locator('.reads tbody tr:has(.one-line)').first();
+    await row.waitFor();
+    const [reading, plot] = [await row.locator('td').nth(1).boundingBox(), await row.locator('.btn').boundingBox()];
+    assert.ok(plot.x >= reading.x + reading.width, `${width} px`);
+    assert.ok(plot.y < reading.y + reading.height && reading.y < plot.y + plot.height, `${width} px`);
+  }
+});
+
+test('Warning performance: a detector’s name stays in view as its table scrolls sideways on a phone', async (t) => {
+  const page = await open(t, 'performance');
+  const table = page.locator('.table-wrap:has(.first-stays)');
+  await table.waitFor();
+  const name = table.locator('tbody td').first();
+  const before = await name.boundingBox();
+  await table.evaluate((w) => w.scrollTo(400, 0));
+  assert.ok((await table.evaluate((w) => w.scrollLeft)) > 100);
+  assert.equal((await name.boundingBox()).x, before.x);
+  assert.ok(before.width < 390 / 2, `${before.width}`); // with room for the rest
+});
+
+test('a box to tick stays beside its words, however long (320 px, German)', async (t) => {
+  const beside = (label) =>
+    label.evaluate((el) => {
+      const box = el.querySelector('input').getBoundingClientRect();
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      const first = [...words.getClientRects()].find((r) => r.width > box.width + 8);
+      return first.top < box.bottom && first.left >= box.right;
+    });
+  const reviews = await open(t, 'reviews', { lang: 'de', width: 320 });
+  const policy = reviews.locator('label:has([data-policy])');
+  await policy.waitFor();
+  assert.equal(await beside(policy), true);
+});
+
+test('on a Mac the Ontology’s Undo and Redo name ⌘, elsewhere Ctrl; the list of shortcuts too', async (t) => {
+  const mac = () => Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' });
+  for (const [init, lang, undo, redo] of [
+    [mac, 'en', '⌘\u00a0Z', '⌘\u00a0Shift\u00a0Z'],
+    [undefined, 'de', 'Strg\u00a0Z', 'Strg\u00a0Umschalt\u00a0Z'],
+  ]) {
+    const page = await open(t, 'ontology', { init, lang, width: 1280 });
+    const tip = (what) => page.getAttribute(`[data-${what}]`, 'data-tooltip');
+    assert.ok((await tip('undo')).endsWith(`(${undo})`), await tip('undo'));
+    assert.ok((await tip('redo')).endsWith(`(${redo})`), await tip('redo'));
+    await page.focus('#view h1');
+    await page.keyboard.press('?');
+    const list = page.locator('dialog.dialog[open]');
+    await list.waitFor();
+    const rows = (await list.innerText()).replaceAll(/[\u00a0\s]+/g, ' ');
+    assert.ok(rows.includes(undo.replaceAll('\u00a0', ' ')), rows);
+    assert.equal(rows.includes('⌘'), Boolean(init));
+  }
+});
