@@ -209,8 +209,8 @@ export function breadcrumbs(trail: readonly { label: string; href?: string }[]):
         : c.href
           ? `<a${attrs({ href: c.href })}>${esc(c.label)}</a>`
           : `<span>${esc(c.label)}</span>`;
-      // Only a long name gives way to the places above it (css: .crumbs .long).
-      return `<li${last && c.label.length > 20 ? ' class="long"' : ''}>${i ? sep : ''}${item}</li>`;
+      // Only a long name gives way to the others (css: .crumbs .long).
+      return `<li${c.label.length > 20 ? ' class="long"' : ''}>${i ? sep : ''}${item}</li>`;
     })
     .join('')}</ol>`;
 }

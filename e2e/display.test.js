@@ -884,6 +884,9 @@ test('the types of places are named in the page’s language on Plant', async (t
   await page.waitForSelector('[data-place]:has-text("DC-01")');
   await settled(page);
   assert.match(await page.locator('#view').innerText(), /Maschine\b/);
+  await page.evaluate(() => (location.hash = '#/plant/line-hpdc'));
+  await page.waitForSelector('[data-coverage]');
+  assert.match(await page.locator('.page-head .eyebrow').innerText(), /Linie$/i); // the page's own head
   assert.doesNotMatch(
     await page
       .locator('#view .small.soft')
@@ -916,6 +919,16 @@ test('Warning performance on a German phone: brackets keep their word, words sta
   });
   assert.deepEqual(found.out, []);
   assert.ok(found.terms >= 2, `${found.terms} terms in brackets`);
+  // In the table's head too, which wraps on paper: the bracket and its word as one.
+  await page.emulateMedia({ media: 'print' });
+  const heads = await page.locator('th').evaluateAll((all) =>
+    all.flatMap((th) => {
+      const open = [...th.querySelectorAll('.term')].filter((el) => el.previousSibling?.textContent.endsWith('('));
+      return open.map((el) => getComputedStyle(el.parentElement).whiteSpace);
+    }),
+  );
+  assert.deepEqual(heads, ['nowrap', 'nowrap', 'nowrap']); // recall, precision, outcome
+  await page.emulateMedia({ media: 'screen' });
   const cells = await page.locator('#view table').first().locator('td').allInnerTexts();
   assert.ok(cells.includes('0,00') || cells.some((c) => /^\d+,\d\d$/.test(c)), cells.join('|'));
   assert.ok(!cells.some((c) => /^\d+\.\d\d$/.test(c)), cells.join('|'));
@@ -1036,11 +1049,12 @@ test('the menu in German: a long name breaks, the icons and counts stay in line'
   const { page } = await open(t, 'plant', { lang: 'de' });
   await page.waitForSelector('.nav-link .badge');
   await settled(page);
-  const { icons, ends, over } = await page.evaluate(() => {
+  const { icons, sizes, ends, over } = await page.evaluate(() => {
     const links = [...document.querySelectorAll('.nav-link')].filter((l) => l.offsetParent);
     const round = (n) => Math.round(n * 2) / 2;
     return {
       icons: [...new Set(links.map((l) => round(l.querySelector('.ico').getBoundingClientRect().left)))],
+      sizes: [...new Set(links.map((l) => round(l.querySelector('.ico').getBoundingClientRect().width)))],
       ends: [
         ...new Set(
           links.flatMap((l) => [...l.querySelectorAll('.badge')]).map((b) => round(b.getBoundingClientRect().right)),
@@ -1049,7 +1063,11 @@ test('the menu in German: a long name breaks, the icons and counts stay in line'
       over: links.filter((l) => l.scrollWidth > l.clientWidth).map((l) => l.innerText),
     };
   });
-  assert.deepEqual([icons.length, ends.length, over], [1, 1, []], JSON.stringify({ icons, ends, over }));
+  assert.deepEqual(
+    [icons.length, sizes.length, ends.length, over],
+    [1, 1, 1, []],
+    JSON.stringify({ icons, sizes, ends, over }),
+  );
 });
 
 test('the style guide on a phone: a token’s value has a line of its own', async (t) => {
@@ -1080,8 +1098,14 @@ test('a long record’s name gives way in the breadcrumbs before the pages above
     page.locator('#crumbs li').evaluateAll((all) =>
       all.map((li) => {
         const el = li.querySelector('a, b');
+        const words = document.createRange();
+        words.selectNodeContents(el);
+        const { paddingLeft, paddingRight, borderLeftWidth } = getComputedStyle(el);
+        const room = el.getBoundingClientRect().width - parseFloat(paddingLeft) - parseFloat(paddingRight);
         return {
-          cut: el.scrollWidth > el.clientWidth,
+          // By a fraction of a pixel too: it ends in "…".
+          cut: words.getBoundingClientRect().width > room - 2 * parseFloat(borderLeftWidth) + 0.02,
+          width: Math.round(el.getBoundingClientRect().width),
           spare: Math.round(li.getBoundingClientRect().right - el.getBoundingClientRect().right),
         };
       }),
@@ -1092,9 +1116,35 @@ test('a long record’s name gives way in the breadcrumbs before the pages above
     (await names(long.page)).map((n) => n.cut),
     [false, false, true],
   ); // Start, Dokumente, the document
+  // Between a phone and a wide window it keeps room enough to be told by.
+  for (const width of [900, 960, 1024]) {
+    await long.page.setViewportSize({ width, height: 800 });
+    const [start, documents, record] = await names(long.page);
+    assert.deepEqual([start.cut, documents.cut], [false, false], `${width} px`);
+    assert.ok(record.width >= 145, `${record.width} px at ${width}`);
+  }
   const short = await open(t, 'reviews/1', { url, lang: 'de', viewport: { width: 900, height: 800 } });
   await short.page.waitForSelector('#crumbs :text-is("#1")');
-  assert.deepEqual(await names(short.page), Array(3).fill({ cut: false, spare: 0 }));
+  assert.deepEqual(
+    (await names(short.page)).map(({ cut, spare }) => ({ cut, spare })),
+    Array(3).fill({ cut: false, spare: 0 }),
+  );
+});
+
+test('a change request that wasn’t there is asked for again when its link is followed again', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const { page } = await open(t, 'reviews/1', { url: await own.listen() });
+  await page.waitForSelector('[data-review-missing]');
+  own.requestReviewAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'p9', type: 'Machine', label: 'Press 9', props: {} } }],
+    'Add press 9',
+  );
+  await page.click('[data-review-missing] a'); // to the list, on the same page
+  await page.waitForSelector('[data-review-missing]', { state: 'detached' });
+  await page.evaluate(() => (location.hash = '#/reviews/1'));
+  await page.waitForSelector('[data-review-detail]:has-text("Add press 9")');
 });
 
 test('a link to a change request the site doesn’t have says so, with the way to all of them', async (t) => {

@@ -839,7 +839,7 @@ button.nav-group .icon {
   min-width: max-content;
 }
 .crumbs li.long {
-  flex-shrink: 1000;
+  flex-shrink: 100000; /* the others not by a fraction of a pixel, which ends them in "…" too */
   min-width: 8em;
 }
 .crumbs b {
@@ -1076,7 +1076,6 @@ main {
   font-size: var(--text-xs);
   color: var(--muted);
   margin-top: var(--space-0_5);
-  overflow-wrap: break-word;
   /* Between a German compound's parts ("Schmierungs-codes"), not early in it. */
   hyphens: auto;
   hyphenate-limit-chars: 14 9 5;
@@ -2625,6 +2624,12 @@ textarea[aria-invalid='true']:focus {
     border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
+/* Between a phone and a wide window, its room goes to the breadcrumbs: a long record's name keeps some 160 px. */
+@media (max-width: 1100px) {
+  .search-btn {
+    min-width: 160px;
+  }
+}
 .search-btn:hover {
   border-color: var(--line-strong);
   color: var(--ink);
@@ -3391,9 +3396,6 @@ th .col-resize:focus-visible {
   .page-head > :first-child:has(.home-lead) {
     flex-basis: 100%;
   }
-}
-.home-edit :is(.field, select) {
-  max-width: 100%;
 }
 .home-cards {
   display: grid;
