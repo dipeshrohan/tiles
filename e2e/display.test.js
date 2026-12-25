@@ -1244,7 +1244,7 @@ test('a long trail leaves out the places between, behind a button that lists the
   assert.equal(whole, true, 'the name runs out of the bar');
   await page.getByRole('button', { name: '5 Orte dazwischen anzeigen' }).focus();
   await page.setViewportSize({ width: 1920, height: 800 });
-  await button.waitFor({ state: 'detached' });
+  await page.waitForSelector('.crumb-more', { state: 'detached' });
   assert.deepEqual(await shown(), ['Start', 'Werk', ...names]);
   await page.focus('#crumbs a:text-is("HPDC line")');
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -1252,7 +1252,7 @@ test('a long trail leaves out the places between, behind a button that lists the
   assert.equal(await focused(), '…');
   // A phone has the way back and this page.
   await page.setViewportSize({ width: 390, height: 800 });
-  await button.waitFor({ state: 'detached' });
+  await page.waitForSelector('.crumb-more', { state: 'detached' });
   assert.deepEqual(errors, []);
 });
 
