@@ -10,11 +10,23 @@
 // across a clock change. The number of weeks is kept in this browser, so nothing moves from visit to
 // visit, until the data is STALE weeks behind. What people do here is kept as they did it, when they did
 // it; only as the data moves on is it dated anew, once, so that it still follows what it was done to.
-import type { Membership, SavedView, SignalInfo, SimilarWarnings, Site, WarningDetail } from './api.ts';
+import type { Membership, SavedView, SignalInfo, SimilarWarnings, Site, WarningDetail, WearCheckQuery } from './api.ts';
 import type { Graph } from './types.ts';
-import { readSeries, type Stretch } from './sample-series.ts';
+import {
+  eventsOf,
+  groupOf,
+  hoursOf,
+  weekOf,
+  type EventsData,
+  type Group,
+  type HoursData,
+  type WeekData,
+} from './sample-pack.ts';
+import { cut, readHours, readSeries, shownAt, wholeHours, type Reading, type Stretch } from './sample-series.ts';
 import { canList, listSignals } from './sample-signals.ts';
 import { listWarnings, Refused, similarNow, step, worked, type Worked } from './sample-warnings.ts';
+import { wearOf, wearSince } from './sample-wear.ts';
+import { dateTime } from './format.ts';
 import { load, save } from './store.ts';
 import { t } from './i18n.ts';
 
@@ -23,7 +35,7 @@ const WEEK = 7 * 24 * HOUR;
 export const STALE = 4;
 export const KEY = 'sample';
 
-// What the recorder writes: js/page-sample-plant.js and js/page-sample-warnings.js.
+// What the recorder writes, each in its js/page-sample-<part>.js.
 export interface PlantData {
   start: string; // its first month, as its batch tables name it: 2026-03
   end: string; // the readings' end, in the plant's own time
@@ -38,10 +50,12 @@ export interface WarningsData {
   similar: Record<string, SimilarWarnings>;
   readings: Record<string, Stretch[]>; // by signal id, around its warnings
 }
-export interface Parts {
-  plant: PlantData;
-  warnings: WarningsData;
-}
+// Every reading of the last week by machine, three months of them by the hour, and the event streams whole.
+export type Parts = { plant: PlantData; warnings: WarningsData; events: EventsData } & Record<
+  `week-${Group}`,
+  WeekData
+> &
+  Record<`hours-${Group}`, HoursData>;
 
 // What this browser keeps of it.
 interface Kept {
@@ -120,6 +134,10 @@ export function redated(
 }
 
 export interface SampleSite {
+  end: number; // the readings' end, as shown
+  weeks: number; // by how many the plant's times are moved on
+  // Moves a time shown when they were moved on by `weeks` to where it is shown now.
+  since: (weeks: number) => (t: number) => number;
   site: Site;
   me: Membership;
   members: Membership[];
@@ -191,21 +209,97 @@ export async function sampleSite(o: {
     return worked(out(recorded), next ?? done[id]);
   }
 
-  async function signals(path: string[], q: URLSearchParams): Promise<unknown> {
-    const [id, what] = path;
-    if (id === undefined) {
-      return canList(q) ? out(listSignals(plant.signals, q)) : refuse();
+  // Asked over a range the sample doesn't answer as a server would: why, and a range that it does.
+  const outside = (why: string, from: number, to: number): never => {
+    throw new Refused(501, 'sample_range', why, { from: new Date(from).toISOString(), to: new Date(to).toISOString() });
+  };
+  const DAY = 24 * HOUR;
+  const last = on(end); // the readings' end, as shown
+  const whole = end - WEEK; // from here on every reading is kept
+
+  // Each signal's readings as shown, unpacked once.
+  const unpackedOnce = new Map<string, unknown>();
+  const once = <T>(key: string, make: () => T): T => {
+    if (!unpackedOnce.has(key)) unpackedOnce.set(key, make());
+    return unpackedOnce.get(key) as T;
+  };
+
+  // A signal's readings, every one, from `from` on: null when it begins before they are kept.
+  async function every(signal: SignalInfo, from: number): Promise<readonly Reading[] | null> {
+    if (typeof signal.last_value === 'string') {
+      const events = await o.part('events');
+      return once(signal.id, () => shownAt(eventsOf(events, signal.id) ?? [], on));
     }
+    if (from < on(whole - HOUR)) return null;
+    const week = await weekFor(signal);
+    return week && from >= on(week.from) ? week.rows : null;
+  }
+  async function weekFor(signal: SignalInfo): Promise<{ from: number; rows: readonly Reading[] } | null> {
+    const data = await o.part(`week-${groupOf(signal.tag)}`);
+    return once(signal.id, () => {
+      const week = weekOf(data, signal.id);
+      return week && { from: week.from, rows: shownAt(week.rows, on) };
+    });
+  }
+  // The latest shots' curves are kept for less than the week.
+  const shots = async (signal: SignalInfo): Promise<number | null> => {
+    const from = (await weekFor(signal))?.from ?? 0;
+    return from > whole ? from : null;
+  };
+
+  async function series(signal: SignalInfo, from: number, to: number, points: number): Promise<unknown> {
+    const rows = await every(signal, from);
+    if (rows) return cut(rows, from, to, points);
+    const around = readSeries((await o.part('warnings')).readings[signal.id] ?? [], from, to, points, on);
+    if (around) return around;
+    const data = await o.part(`hours-${groupOf(signal.tag)}`);
+    const hours = once(`${signal.id} hours`, () => shownAt(hoursOf(data, signal.id) ?? [], on));
+    // Read once an hour: every reading there is, at its own time.
+    if (hours.length && hours.every((h) => h.read !== undefined))
+      return cut(
+        once(`${signal.id} read`, () => hours.map((h) => ({ at: on(h.read ?? 0), v: h.mean }))),
+        from,
+        to,
+        points,
+      );
+    const read = signal.last_at ? on(Date.parse(signal.last_at)) : last;
+    const by = readHours(hours, from, to, points, read);
+    if (by) {
+      // Only whole hours: which, when they aren't all of the range.
+      const shown = by.bucket_s === null ? null : wholeHours(from, to, read);
+      if (!shown) return by;
+      const [start, until] = [Math.max(from, shown.from), Math.min(to, shown.to)];
+      return { ...by, start: new Date(start).toISOString(), end: new Date(until).toISOString() };
+    }
+    const curves = await shots(signal);
+    return curves && signal.last_at
+      ? outside(t('sample.shotsKept', { from: dateTime(on(curves)) }), on(curves), on(Date.parse(signal.last_at)) + 1)
+      : outside(t('sample.hoursKept', { from: dateTime(on(whole)) }), last - WEEK, last);
+  }
+
+  async function wearCheck(signal: SignalInfo, q: WearCheckQuery): Promise<unknown> {
+    const to = q.end ? Date.parse(q.end) : on(Date.parse(signal.last_at ?? plant.end)) + 1;
+    const rows = await every(signal, wearSince(q, to));
+    if (rows) return wearOf(signal, rows, to, q);
+    if (typeof signal.last_value !== 'string' && (await shots(signal)))
+      throw new Refused(501, 'sample_range', t('sample.wearShots'));
+    return outside(t('sample.wearKept', { end: dateTime(last) }), last - 2 * DAY, last);
+  }
+
+  async function signals(method: string, path: string[], q: URLSearchParams, body: unknown): Promise<unknown> {
+    const [id, what] = path;
+    if (id === undefined) return method === 'GET' && canList(q) ? out(listSignals(plant.signals, q)) : refuse();
     const signal = plant.signals.find((s) => s.id === id);
-    if (id === 'suggestions') return refuse();
+    if (id === 'suggestions' || (!signal && method !== 'GET')) return refuse();
     if (!signal) throw new Refused(404, 'signal.not_found');
+    if (method === 'POST' && what === 'wear-check') return wearCheck(signal, body as WearCheckQuery);
+    if (method !== 'GET') return refuse();
+    if (what === undefined) return out(signal);
     if (what !== 'series') return refuse();
-    const { readings } = await o.part('warnings');
     const [start, end] = [q.get('from') ?? '', q.get('to') ?? ''];
     const points = Number(q.get('points') ?? 1000);
-    const read = readSeries(readings[id] ?? [], Date.parse(start), Date.parse(end), points, on);
-    if (!read) return refuse();
-    return { signal_id: id, tag: signal.tag, unit: signal.unit, start, end, ...read };
+    const read = await series(signal, Date.parse(start), Date.parse(end), points);
+    return { signal_id: id, tag: signal.tag, unit: signal.unit, start, end, ...(read as object) };
   }
 
   // A person's saved views: kept in this browser, shared with nobody.
@@ -234,8 +328,8 @@ export async function sampleSite(o: {
     const [area, ...rest] = url.pathname.slice(root.length).split('/').map(decodeURIComponent);
     if (area === 'warnings') return warnings(method, rest, url.searchParams, body);
     if (area === 'views') return views(method, rest[0], (body ?? {}) as Partial<SavedView>);
+    if (area === 'signals') return signals(method, rest, url.searchParams, body);
     if (method !== 'GET') return refuse();
-    if (area === 'signals') return signals(rest, url.searchParams);
     if (area === 'me' && !rest.length) return me();
     if (area === 'members') return members();
     return refuse();
@@ -245,6 +339,9 @@ export async function sampleSite(o: {
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
   return {
+    end: last,
+    weeks,
+    since: (then) => mover(clock, weeks - then),
     site: plant.site,
     me: me(),
     members: members(),
@@ -252,6 +349,8 @@ export async function sampleSite(o: {
     // In place of the browser's: the client sends `sample:/sites/…`, and nothing leaves the page.
     fetch: async (input, init) => {
       const url = new URL(String(input).replace(/^sample:/, ''), 'http://sample.invalid');
+      // Each answer in a turn of its own, so that a page asking for several stays usable (U3.07).
+      await new Promise((done) => setTimeout(done));
       try {
         const sent = typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined;
         const body = await answer(init?.method ?? 'GET', url, sent);

@@ -25,6 +25,8 @@ import { placeLink } from './plant.ts';
 import { machineOf } from './shopfloor.ts';
 import { setFieldError } from './forms.ts';
 import { load, save } from './store.ts';
+import { median } from './stats.ts';
+import { workingSlots } from './analysis.ts';
 import { t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
 import { outgoing, signalByTag } from './graph-index.ts';
@@ -90,6 +92,7 @@ const KIT = {
   load,
   loadFailed,
   machineOf,
+  median,
   needsApi,
   onAction,
   onAll,
@@ -114,6 +117,7 @@ const KIT = {
   tHtml,
   upTo,
   zonedTime,
+  workingSlots,
 };
 
 // A page's content, under its head.

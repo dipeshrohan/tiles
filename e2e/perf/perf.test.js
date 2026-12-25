@@ -285,6 +285,34 @@ test('the Data explorer with 4 signals over 30 days: ranges and removing a signa
   );
 });
 
+test('the Data explorer on the sample site with 8 signals: opening, a day and a month within budget', async (t) => {
+  const page = await openPage(t);
+  await page.goto(`${base}#/signals`);
+  await page.waitForSelector('[data-signal-results] a');
+  const ids = await page.$$eval('[data-signal-results] a[href*="signal="]', (all) =>
+    all
+      .flatMap((a) => (/^dc0[12]\.(?!shot)/.test(a.textContent.trim()) ? [a.href.split('signal=')[1]] : []))
+      .slice(0, 8),
+  );
+  assert.equal(ids.length, 8);
+  withinBudget(
+    await measure(page, async () => {
+      await page.evaluate((ids) => (location.hash = `#/explorer?signals=${ids}`), ids.join(','));
+      await charts(page, 8);
+    }),
+    'opened',
+    { interactions: false },
+  );
+  for (const preset of ['7d', '24h', '30d'])
+    withinBudget(
+      await measure(page, async () => {
+        await page.click(`[data-preset="${preset}"]`);
+        await charts(page, 8);
+      }),
+      `the last ${preset}`,
+    );
+});
+
 test(`Home scores at least ${BUDGET.lighthouse * 100} for performance in Lighthouse`, async () => {
   const port = await new Promise((resolve) => {
     const probe = createServer().listen(0, () => {

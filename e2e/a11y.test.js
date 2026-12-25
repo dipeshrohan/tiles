@@ -767,7 +767,7 @@ async function unseenFocus(page) {
   });
   const unseen = [];
   for (let i = 0; ; i++) {
-    if (i === 600) return [...unseen, 'more than 600 controls: the walk did not finish'];
+    if (i === 1000) return [...unseen, 'more than 1000 controls: the walk did not finish'];
     await page.keyboard.press('Tab');
     const at = await page.evaluate(async () => {
       const el = document.activeElement;

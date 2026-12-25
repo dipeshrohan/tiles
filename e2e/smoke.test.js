@@ -6321,8 +6321,16 @@ test('compare mode: this day against a week earlier, shift-aligned with the diff
   assert.match(page.url(), /compare=ranges&cs=[^&]+&against=week/);
   // From a start you choose: asked for first; the main charts aren't drawn again meanwhile.
   const chart = await page.locator('[data-charts] svg[data-chart]').first().elementHandle();
+  // An answer still on its way is not drawn over a later choice.
+  const slow = fake.holdNext('GET', /\/series$/);
+  await page.selectOption('#compare-form [name=against]', 'day');
+  await slow.arrived;
   await page.selectOption('#compare-form [name=against]', 'custom');
   await card.locator('[data-compare-result]:has-text("Choose where the other range starts")').waitFor();
+  slow.release();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(200);
+  assert.match(await card.locator('[data-compare-result]').innerText(), /^Choose where the other range starts/);
   assert.ok(await chart.evaluate((el) => el.isConnected), 'the charts stay as they are');
   // The start's line follows what is typed, before the field is left (#432): input alone, no change.
   const start = page.locator('#compare-form [name=start]');
@@ -6405,6 +6413,36 @@ test('the data explorer: plot signals, zoom in by dragging, zoom out into bucket
   assert.equal(await page.locator('[data-charts] > .card').count(), 2);
   await page.click('[data-remove]:right-of(:text("oven.temp"))');
   await page.waitForFunction(() => document.querySelectorAll('[data-charts] > .card').length === 1);
+  assert.deepEqual(errors, []);
+});
+
+test('the data explorer: a slow answer for an earlier range never replaces the later one’s chart', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const temp = fake.addSignal('press1.temperature', { unit: '°C' });
+  const end = Date.now();
+  for (let i = 1; i <= 6000; i++)
+    fake.samples.set(`press1.temperature|${new Date(end - i * 300_000).toISOString()}`, 20 + (i % 12));
+  temp.last_at = new Date(end - 300_000).toISOString();
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/explorer?signals=${temp.id}`);
+  await page.waitForSelector('[data-series-note]');
+  const slow = fake.holdNext('GET', /\/series/);
+  await page.click('[data-preset="30d"]');
+  await slow.arrived;
+  await page.click('[data-preset="1h"]');
+  const hour = /^1[12] readings$/;
+  await page.waitForFunction(
+    (said) => new RegExp(said).test(document.querySelector('[data-series-note]')?.textContent.trim() ?? ''),
+    hour.source,
+  );
+  const answered = page.waitForResponse((r) => /\/series/.test(r.url()));
+  slow.release();
+  await (await answered).finished();
+  await page.waitForTimeout(200); // time to draw it, were it let
+  assert.match((await page.innerText('[data-series-note]')).trim(), hour);
   assert.deepEqual(errors, []);
 });
 
@@ -9682,6 +9720,7 @@ test('the wear check: a welder tip climbing in its last day, with a limit', asyn
   await a.page.click(`${form} button[type=submit]`);
   await a.page.waitForSelector('[data-wear-result]:has-text("Wearing")');
   assert.equal(loads(), before); // only its own section is redrawn, not the charts
+  await a.page.waitForSelector(`${form} button[type=submit]:enabled`); // it can be asked again
   // The last day against the three before it, in 15-minute buckets.
   assert.deepEqual(fake.wearChecks.at(-1), {
     end: to,
@@ -11562,8 +11601,8 @@ test('without the API, the menu marks the pages that need it and Home says what 
   );
   const marked = menu.filter((m) => m.marked).map((m) => m.route);
   assert.ok(marked.length > 0, 'no page is marked'); // which: each page's own needsApi, checked below
-  assert.match(await page.locator('#nav a[href="#/explorer"]').innerText(), /needs the Tiles API/);
-  assert.equal(await page.locator('#nav a[href="#/explorer"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
+  assert.match(await page.locator('#nav a[href="#/insights"]').innerText(), /needs the Tiles API/);
+  assert.equal(await page.locator('#nav a[href="#/insights"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
   // Each page marked shows only that it needs the API; no page unmarked does.
   for (const { route, marked: needs } of menu) {
     await page.goto(`${httpBase}${route}`);

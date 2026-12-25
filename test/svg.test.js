@@ -101,6 +101,24 @@ test('a time chart gives its span, its values and latest, its levels and shaded 
   assert.equal(label(empty), 'N. No readings from 2026-10-09 10:00 UTC to 2026-10-09 10:00 UTC');
 });
 
+test('a line chart’s axis name has room under a last label that stands above it', () => {
+  const chart = (label) =>
+    lineChart({
+      series: [{ values: [1, 2, 3, 4, 5], color: 'red' }],
+      xFormat: () => label,
+      xLabel: 'seit Beginn',
+      width: 360,
+    });
+  const foot = (svg) => {
+    const ys = (cls) =>
+      [...svg.matchAll(new RegExp(`<text class="${cls}" x="[\\d.]+" y="([\\d.]+)"`, 'g'))].map((m) => +m[1]);
+    return Math.max(...ys('axis')) - Math.max(...ys('tick'));
+  };
+  assert.ok(foot(chart('+11 Tage 16 h')) >= 18);
+  const wide = lineChart({ series: [{ values: [1, 2, 3, 4, 5], color: 'red' }], xLabel: 'x', width: 900 });
+  assert.ok(foot(wide) >= 10);
+});
+
 // The browser's measuring, played: every letter 7 wide.
 function measured(run) {
   const real = globalThis.document;
@@ -247,4 +265,21 @@ test('lists read as a sentence, and long ones say how many more', () => {
   assert.equal(listed(['a']), 'a');
   assert.equal(listed(['a', 'b', 'c']), 'a, b and c');
   assert.equal(listed(['a', 'b', 'c', 'd'], 2), 'a, b and 2 more');
+});
+
+test('lineChart: a value alone between gaps is a dot, one beside another isn’t', () => {
+  const dots = (values) =>
+    [
+      ...lineChart({
+        series: [
+          { values: [1, 2], color: 'red' },
+          { values, color: 'blue' },
+        ],
+      }).matchAll(/<circle [^>]*>/g),
+    ].map(([c]) => c);
+  assert.equal(dots([1, null, 3, null, 4, 5]).length, 2); // 1 and 3; 4 and 5 join
+  assert.equal(dots([null, 2, null]).length, 1);
+  assert.equal(dots([null, null, 2]).length, 1); // the last one
+  assert.equal(dots([1, 2, 3]).length, 0);
+  assert.match(dots([null, 2, null])[0], /data-part="s1".*fill="blue"/); // hidden with its line
 });
