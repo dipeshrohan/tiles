@@ -1618,7 +1618,7 @@ tr.selected td {
 }
 @media (min-width: 360px) and (max-width: 639px) {
   .stacks tr {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(min-content, 1fr)); /* a badge isn't cut */
   }
   .stacks :is([data-name], [data-long], [data-line], [colspan], :not([data-label])) {
     grid-column: 1 / -1;

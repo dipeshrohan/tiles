@@ -64,6 +64,7 @@ const PAGES = {
 };
 for (const [width, lang] of [
   [390, 'en'],
+  [375, 'de'],
   [360, 'de'],
   [320, 'de'],
 ])
