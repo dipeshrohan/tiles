@@ -2,6 +2,7 @@
 // as the API does: a place's coverage (coverage.py), its components' remaining life with the next planned
 // stop (api_remaining_life.py) and a machine's timeline (api_timeline.py). scripts/sample-site.js --check
 // holds each to the API's own answers.
+import { assetOf } from './graph-index.ts';
 import type {
   ComponentLife,
   Coverage,
@@ -16,7 +17,6 @@ import type {
 } from './api.ts';
 import { machinesUnder } from './plant.ts';
 import { machineSignals } from './machine-signals.ts';
-import { assetOf } from './recommendations.ts';
 import type { Reading } from './sample-series.ts';
 import type { Graph } from './types.ts';
 

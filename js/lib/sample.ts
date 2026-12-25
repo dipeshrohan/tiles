@@ -144,8 +144,12 @@ export function sampleContext(ctx: Context, id: string): Context {
 
 // A button that can't work without a server says so, on pointing, focus and use (app.ts), in place of
 // failing: its attributes on the sample site.
-export const needsServer = (ctx: Context): Record<string, string> =>
-  isSample(ctx) ? { 'aria-disabled': 'true', 'data-needs-server': '', 'data-tooltip': t('sample.needsServer') } : {};
+// (A function declaration: pages.ts, which this file uses, has it in its KIT.)
+export function needsServer(ctx: Context): Record<string, string> {
+  return isSample(ctx)
+    ? { 'aria-disabled': 'true', 'data-needs-server': '', 'data-tooltip': t('sample.needsServer') }
+    : {};
+}
 
 // Under a page's head: once, quietly, that what it shows is made up, whose clock it is on (unless this
 // device's was chosen), and the way to a real site.

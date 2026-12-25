@@ -6,8 +6,7 @@
 // isn't in "ST-10 tension"), and those whose label names none of the PLC's machines, which stay with
 // each of them. test/fixtures/shared-plc.json holds the cases both sides must answer alike.
 
-import { incoming, outgoing } from './graph-index.ts';
-import { assetOf } from './recommendations.ts';
+import { incoming, outgoing, assetOf } from './graph-index.ts';
 import type { Graph } from './types.ts';
 
 const isType = (graph: Graph, id: string, type: string): boolean => graph.nodes[id]?.type === type;

@@ -12,7 +12,9 @@ import {
   topPlaces,
   trail,
 } from '../lib/plant.ts';
+import { assetOf } from '../lib/graph-index.ts';
 import { HIERARCHY } from '../lib/ontology.ts';
+import { fileOnDemand, outdated } from '../lib/pages.ts';
 import { safeWorkingGraph } from '../lib/ontology-store.ts';
 import { unplaced, type FloorItem } from '../lib/shopfloor.ts';
 import { nodeHref, withQuery } from '../lib/url-state.ts';
@@ -48,10 +50,7 @@ import {
   table,
 } from '../lib/ui.ts';
 import { openWarning } from './warnings.ts';
-import { bindTemplates, templatesCard } from './detector-templates.ts';
 import { lifeCard, lifeWanted, loadLife } from './remaining-life.ts';
-import { bindRecs, recsCard } from './recommendations.ts';
-import { assetOf } from '../lib/recommendations.ts';
 import { bindTimeline, loadTimeline, timelineCard } from './timeline.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { t, tHtml } from '../lib/i18n.ts';
@@ -116,6 +115,81 @@ async function loadCoverage(ctx: Context, place: string, redraw = false): Promis
     ctx.rerender();
   }
 }
+
+// The cards of detector templates and setpoint recommendations: from a file of their own, asked for as the
+// page opens, beside the plant itself.
+type Cards = typeof import('../lib/plant-cards.ts');
+const askCards = fileOnDemand<Cards>('cards');
+let cards: Cards | null = null;
+let cardsAre: 'asked' | 'missing' | 'outdated' | null = null;
+onRetry(() => {
+  if (cardsAre === 'missing') cardsAre = null;
+});
+
+function loadCards(ctx: Context): void {
+  if (cards || cardsAre) return;
+  cardsAre = 'asked';
+  askCards()
+    .then(
+      (made) => {
+        cards = made;
+        if (!made) cardsAre = 'outdated';
+      },
+      () => (cardsAre = 'missing'),
+    )
+    .finally(() => {
+      if (routeOf(location.hash) === 'plant') ctx.rerender();
+    });
+}
+
+function fromFile(
+  ctx: Context,
+  {
+    title,
+    lead,
+    columns,
+    loading,
+    attrs,
+  }: { title: string; lead: string; columns: number; loading: string; attrs: Record<string, string> },
+  body: (cards: Cards) => string | null,
+): string {
+  if (!ctx.api || !ctx.ontology.site) return '';
+  const said =
+    cardsAre === 'missing'
+      ? loadFailed(title, 3)
+      : cardsAre === 'outdated'
+        ? outdated(3)
+        : ((cards && body(cards)) ?? skeleton.table(2, columns, loading));
+  return card(`<div class="card-head"><h2>${esc(title)}</h2></div><p class="small soft">${esc(lead)}</p>${said}`, {
+    attrs,
+  });
+}
+
+const recsCard = (ctx: Context, asset: string, signals: SignalInfo[]): string =>
+  fromFile(
+    ctx,
+    {
+      title: t('plant.recs.title'),
+      lead: t('plant.recs.lead'),
+      columns: 4,
+      loading: t('plant.recs.loading'),
+      attrs: { 'data-recs': asset },
+    },
+    (c) => c.recsBody(ctx, asset, signals),
+  );
+
+const templatesCard = (ctx: Context, place: string): string =>
+  fromFile(
+    ctx,
+    {
+      title: t('plant.templates.title'),
+      lead: t('plant.templates.lead'),
+      columns: 5,
+      loading: t('plant.templates.loading'),
+      attrs: { 'data-templates': '' },
+    },
+    (c) => c.templatesBody(ctx, place),
+  );
 
 const GAP_LABEL: Record<CoverageGap, () => string> = {
   signal_nodes: () => t('plant.coverage.gap.signalNodes'),
@@ -470,6 +544,7 @@ const view: View = {
     const ui = uiState(ctx);
     bindSwitch(root, 'plant');
     ensureFloor(ctx);
+    if (ctx.api) loadCards(ctx);
     const asked = placeFromHash(location.hash);
     // A link from before the sample was here, to a place only this browser's plant has.
     if (asked && isSample(ctx) && ctx.ontology.status === 'ready' && !ctx.graph.nodes[asked] && !ownMissing(ctx)) {
@@ -536,7 +611,7 @@ const view: View = {
     // The coverage of a place (not a machine), asked once per place.
     const place = root.querySelector<HTMLElement>('[data-coverage]') ? shownPlace(ctx) : null;
     if (place && coverage?.key !== coverageKey(ctx, place)) void loadCoverage(ctx, place);
-    if (place) bindTemplates(root, ctx, place, () => void loadCoverage(ctx, place, true));
+    if (place) cards?.bindTemplates(root, ctx, place, () => void loadCoverage(ctx, place, true));
     // Remaining life (T9.01): on a place and on a machine.
     const lifePlace = root.querySelector('[data-life]') ? shownPlace(ctx) : null;
     if (lifePlace && lifeWanted(ctx, lifePlace)) void loadLife(ctx, lifePlace);
@@ -544,7 +619,7 @@ const view: View = {
     const machine = root.querySelector('[data-timeline]') ? shownPlace(ctx) : null;
     if (machine) bindTimeline(root, ctx, machine);
     // Setpoint recommendations (T11.02): on a machine.
-    bindRecs(root, ctx);
+    cards?.bindRecs(root, ctx);
     onAll(root, '[data-plant-refresh]', 'click', () => {
       refreshFloor(ctx);
       if (place) void loadCoverage(ctx, place, true);

@@ -9219,6 +9219,62 @@ test('a machine’s timeline puts its warnings, events, stops and changes over i
   assert.deepEqual(a.errors, []);
 });
 
+test('the Plant page’s cards from a file of their own hold their shape while it loads, say when it can’t be, and come with Try again', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'line-a', type: 'Line', label: 'Line A', props: {} } },
+      { kind: 'addNode', node: { id: 'dc1', type: 'Machine', label: 'Die-caster 1', props: { asset: 'DC-01' } } },
+      { kind: 'addEdge', edge: { id: 'e1', from: 'line-a', rel: 'contains', to: 'dc1' } },
+    ],
+    'Line A',
+  );
+  const CARDS = { '#/plant/dc1': '[data-recs]', '#/plant/line-a': '[data-templates]' };
+  for (const [hash, card] of Object.entries(CARDS)) {
+    const { page, errors } = await openPage();
+    t.after(() => page.close());
+    let release;
+    const held = new Promise((r) => (release = r));
+    let answer = 'abort';
+    await page.route('**/page-cards.js*', async (r) => {
+      await held;
+      if (answer === 'abort') return r.abort();
+      if (answer === 'old') {
+        const file = await r.fetch();
+        return r.fulfill({
+          response: file,
+          body: (await file.text()).replace(/build: '\w+'/, "build: '000000000000'"),
+        });
+      }
+      return r.continue();
+    });
+    const url = `${httpBase}?api=${encodeURIComponent(apiUrl)}${hash}`;
+    await page.goto(url, { waitUntil: 'commit' }); // the load event waits for the file
+    // The rest of the page doesn't wait for it; the card has its head and its shape.
+    await page.waitForSelector(`${card} h2`);
+    await page.waitForSelector(`${card} [aria-busy=true]`);
+    release();
+    await page.waitForSelector(`${card} [role=alert]`);
+    answer = 'continue';
+    await page.click(`${card} [role=alert] button`);
+    await page.waitForSelector(card === '[data-recs]' ? '[data-rec-limits]' : '[data-template-new]');
+    // A file of another build (Tiles updated meanwhile) is never run: reloading is what helps.
+    answer = 'old';
+    await page.reload();
+    await page.waitForSelector(`${card} [data-page-reload]`);
+    answer = 'continue';
+    await page.click(`${card} [data-page-reload]`);
+    await page.waitForSelector(card === '[data-recs]' ? '[data-rec-limits]' : '[data-template-new]');
+    assert.deepEqual(
+      errors.filter((e) => !/ERR_FAILED|page-cards/.test(e)),
+      [],
+    );
+  }
+});
+
 test('a setpoint recommendation is asked for within its limits, approved by someone else and applied (T11.02)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();

@@ -3,6 +3,7 @@
 // scripts/pages.js makes the file from js/lib/<id>-page.ts: a classic script, so it works from
 // file:// as help does (js/lib/help.ts). It uses the bundle's own functions (KIT), never copies of
 // them: one language, one set of listeners.
+import { needsServer } from './sample.ts';
 import {
   bound,
   esc,
@@ -16,23 +17,23 @@ import {
   onSubmit,
   routeOf,
   scrollBehavior,
+  download,
 } from './dom.ts';
 import { addScript } from './help.ts';
 import { bindTable, dataTable } from './data-table.ts';
-import { dateTime, upTo, zonedTime } from './format.ts';
+import { dateTime, upTo, zonedTime, number, percent, significant, textOrder } from './format.ts';
 import { guessTimeFormat, isTimeZone, isoTime, parseNumber, parseTime } from './importer.ts';
 import { machineSignals } from './machine-signals.ts';
 import { HIERARCHY } from './ontology.ts';
 import { machinesUnder, placeLink } from './plant.ts';
-import { assetOf } from './recommendations.ts';
 import { machineOf } from './shopfloor.ts';
-import { setFieldError } from './forms.ts';
+import { setFieldError, checkOnSubmit, showErrors } from './forms.ts';
 import { load, save } from './store.ts';
 import { median } from './stats.ts';
 import { workingSlots } from './analysis.ts';
 import { t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
-import { outgoing, signalByTag } from './graph-index.ts';
+import { assetOf, outgoing, signalByTag } from './graph-index.ts';
 import { icon } from './icons.ts';
 import { ILLUSTRATIONS, illustration } from './illustrations.ts';
 import { confirmDialog } from './overlay.ts';
@@ -63,6 +64,14 @@ import type { Context } from '../views/types.ts';
 
 // What the pages' files use of the bundle; the build fails when one uses a name that isn't here.
 const KIT = {
+  checkOnSubmit,
+  download,
+  needsServer,
+  number,
+  percent,
+  showErrors,
+  significant,
+  textOrder,
   apiUnreachable,
   assetOf,
   badge,
@@ -171,6 +180,15 @@ export function fileOnDemand<T>(id: keyof typeof PAGE_BUILDS): () => Promise<T |
   };
 }
 
+// Said in place of what a file of another build would show: app.ts reloads the page.
+export const outdated = (level: 2 | 3): string =>
+  errorState({
+    title: t('pages.outdated'),
+    body: t('pages.outdatedBody'),
+    level,
+    actionsHtml: button(t('pages.reload'), { size: 'sm', icon: 'refresh-cw', attrs: { 'data-page-reload': true } }),
+  });
+
 // The page `id`, drawn as `shape()` until its file is here. A file that can't be loaded, or that
 // comes broken, says so, with Try again; one of another build asks for a reload.
 export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string): PageFile {
@@ -183,21 +201,8 @@ export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string):
     render(ctx) {
       if (page) return page.render(ctx);
       if (!failed) return `<div data-page-loading>${shape()}</div>`; // the tests wait for it to go
-      const outdated = failed === 'outdated';
-      return errorState({
-        title: t(outdated ? 'pages.outdated' : 'pages.failed'),
-        body: t(outdated ? 'pages.outdatedBody' : 'pages.failedBody'),
-        level: 2,
-        ...(outdated // app.ts reloads
-          ? {
-              actionsHtml: button(t('pages.reload'), {
-                size: 'sm',
-                icon: 'refresh-cw',
-                attrs: { 'data-page-reload': true },
-              }),
-            }
-          : { retry: 'page-retry' }),
-      });
+      if (failed === 'outdated') return outdated(2);
+      return errorState({ title: t('pages.failed'), body: t('pages.failedBody'), level: 2, retry: 'page-retry' });
     },
     bind(root, ctx) {
       if (page) return page.bind(root, ctx);

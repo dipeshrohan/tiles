@@ -7,6 +7,7 @@ export const PAGE_BUILDS = {
   styleguide: '',
   maintenance: '',
   jobs: '',
+  cards: '',
   onboarding: '',
   sample: '',
   // The sample site's recorded answers, written by scripts/sample-site.js, not by the build.

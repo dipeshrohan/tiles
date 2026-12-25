@@ -1,8 +1,13 @@
 // Lookups over an ontology graph by relationship, built once per graph object and cached: the
 // Shopfloor and Plant pages walk the hierarchy for every machine they show.
 
-import type { Graph } from './types.ts';
-import { assetOf } from './recommendations.ts';
+import type { Graph, OntologyNode } from './types.ts';
+
+// The machine as the MES names it: its `asset` property, else its label (coverage.asset_of).
+export function assetOf(node: OntologyNode): string {
+  const asset = node.props.asset;
+  return typeof asset === 'string' && asset.trim() ? asset.trim() : node.label;
+}
 
 // The graph's edges by relationship and end, built once per graph (each render has its own):
 // lookups are then constant time, however many machines and warnings the page shows. Graphs are

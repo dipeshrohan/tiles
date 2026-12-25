@@ -17,6 +17,14 @@ export const PAGES = {
   styleguide: ['styleguide-page.ts', 'styleguide.ts'],
   maintenance: ['maintenance-page.ts', 'maintenance-query.ts'],
   jobs: ['jobs-page.ts', 'maintenance.ts'], // the import form for past maintenance jobs, not a page
+  // Two of the Plant page's cards, not a page.
+  cards: [
+    'plant-cards.ts',
+    'recommendations-card.ts',
+    'recommendations.ts',
+    'detector-templates-card.ts',
+    'detector-templates.ts',
+  ],
   onboarding: ['onboarding-page.ts', 'onboarding.ts'],
   sample: [
     'sample-site.ts',
