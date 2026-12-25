@@ -4126,7 +4126,10 @@ test('site admins see the audit log in settings; others do not', async (t) => {
   await page.waitForSelector('#toast:has-text("Demo ontology imported")');
   await page.goto(`${home}#/settings`);
   await page.waitForSelector('#audit table');
-  assert.match(await page.locator('#audit').innerText(), /Committed “Import demo ontology”\s+\d+ \w+ \d{4}, \d\d:\d\d \w+\s+demo/);
+  assert.match(
+    await page.locator('#audit').innerText(),
+    /Committed “Import demo ontology”\s+\d+ \w+ \d{4}, \d\d:\d\d \w+\s+demo/,
+  );
   assert.deepEqual(errors, []);
 
   // When it fails: what and why, and Try again loads it.

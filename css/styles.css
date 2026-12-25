@@ -4974,7 +4974,7 @@ td.sg-scheme {
   .card-head,
   .row:has(> h2),
   .card p:has(~ * .table-wrap),
-  #view :has(+ :is(.table-wrap, .data-table, ul)) {
+  #view :has(+ :is(.table-wrap, .data-table, .stacks-sort, ul)) {
     break-inside: avoid;
     break-after: avoid;
   }

@@ -308,7 +308,7 @@ export function blockCells(cells: readonly { label?: string; html: string; name?
     const text = html.replace(/<select[^]*?<\/select>|<[^>]*>|&\w+;/g, '').trim();
     const none = !name && /^[–—]?$/.test(text) && !/<(?:input|button|select|svg)/.test(html);
     const date = /^[^,]{6,16}, \d\d:\d\d \S+$/.test(text);
-    const long = !label || date || Math.max(text.length, label.length) > 22;
+    const long = !label || date || Math.max(text.length, label.length) > 20;
     const cell: Attrs = {
       'data-label': label,
       'data-name': name,
