@@ -1,6 +1,8 @@
 """The browser's sample site (#654) answers warnings' steps, lists and buckets, and the signals' list,
 as the API does: test/fixtures/sample-warnings.json and sample-signals.json hold what js/lib/sample-warnings.ts,
-sample-series.ts and sample-signals.ts give (test/sample-site.test.js makes them), and the API must give the same."""
+sample-series.ts and sample-signals.ts give (test/sample-site.test.js makes them), and the API must give the same.
+So must it the charts drawn from averages by the hour and the wear checks (sample-wear.ts) in
+sample-readings.json (test/sample-readings.test.js)."""
 
 import json
 from datetime import UTC, datetime, timedelta
@@ -119,3 +121,66 @@ def test_the_sample_sites_signals_are_listed_as_here(api: TestClient, site: str,
     for query, total, tags in fixture["lists"]:
         page = api.get(f"/sites/{site}/signals?{query}", headers=VIEWER).json()
         assert (page["total"], [s["tag"] for s in page["signals"]]) == (total, tags), query
+
+
+def test_the_sample_sites_hours_and_wear_checks_are_as_here(api: TestClient, site: str) -> None:  # noqa: F811
+    fixture = json.loads((FIXTURES / "sample-readings.json").read_text())
+    start = datetime.fromisoformat(fixture["from"]).astimezone(UTC)
+
+    def at(minutes: float) -> str:
+        return (start + timedelta(minutes=minutes)).isoformat()
+
+    made = api.post(f"/sites/{site}/imports", json={"name": "fixture"}, headers=ENG).json()["id"]
+    ids = {}
+    for tag, signal in fixture["signals"].items():
+        samples = [
+            {"signal": tag, "at": at(m), "value": v} for m, v in zip(fixture["minutes"], signal["values"], strict=True)
+        ]
+        res = api.post(f"/sites/{site}/imports/{made}/samples", json={"samples": samples}, headers=ENG)
+        assert res.is_success, res.text
+        found = api.get(f"/sites/{site}/signals?q={tag}", headers=VIEWER).json()["signals"][0]
+        ids[tag] = found["id"]
+        if signal["unit"]:
+            res = api.patch(f"/sites/{site}/signals/{found['id']}", json={"unit": signal["unit"]}, headers=ENG)
+            assert res.is_success, res.text
+    for case in fixture["hours"]:
+        # The sample gives whole hours: the API is asked for the same ones, in as many points as whole buckets,
+        # and for the last bucket by itself when the range ends within it.
+        first, end = case["whole"]
+        width = case["gives"]["bucket_s"] / 60
+        full, rest = divmod(end - first, width)
+        until = first + full * width
+        points = []
+        for a, b, n in [(first, until, int(full)), *([(until, end, 1)] if rest else [])]:
+            size = (b - a) / n
+            before = max(0, 10 - n)  # the API gives 10 or more: as many earlier ones as that takes
+            params: dict[str, str | int] = {"from": at(a - before * size), "to": at(b), "points": before + n}
+            res = api.get(f"/sites/{site}/signals/{ids[case['tag']]}/series", params=params, headers=VIEWER)
+            assert res.is_success, res.text
+            assert res.json()["bucket_s"] in (size * 60, None)  # None: no more readings than points
+            points += [
+                p for p in res.json()["points"] if datetime.fromisoformat(p["at"]) >= start + timedelta(minutes=a)
+            ]
+        assert len(points) == len(case["gives"]["points"])
+        for g, e in zip(points, case["gives"]["points"], strict=True):
+            assert datetime.fromisoformat(g["at"]) == datetime.fromisoformat(e["at"])
+            assert (g["value"], g["min"], g["max"]) == pytest.approx((e["value"], e["min"], e["max"]))
+            assert g["n"] == e["n"]
+    for case in fixture["wear"]:
+        body = {**case["asks"], "end": at(case["end"])}
+        res = api.post(f"/sites/{site}/signals/{ids[case['tag']]}/wear-check", json=body, headers=VIEWER)
+        assert res.is_success, res.text
+        got, expected = res.json(), case["gives"]
+        for key in ("start", "recent_from", "end"):
+            assert datetime.fromisoformat(got.pop(key)) == datetime.fromisoformat(expected.pop(key)), key
+        buckets, theirs = got.pop("buckets"), expected.pop("buckets")
+        assert [(datetime.fromisoformat(b["at"]), b["n"]) for b in buckets] == [
+            (datetime.fromisoformat(b["at"]), b["n"]) for b in theirs
+        ]
+        assert [b["value"] for b in buckets] == pytest.approx([b["value"] for b in theirs])
+        del got["signal_id"], expected["signal_id"]
+        numbers = {k: v for k, v in expected.items() if isinstance(v, int | float)}
+        assert {k: got[k] for k in numbers} == pytest.approx(numbers), case["asks"]
+        assert {k: v for k, v in got.items() if k not in numbers} == {
+            k: v for k, v in expected.items() if k not in numbers
+        }

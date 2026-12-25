@@ -4789,6 +4789,10 @@ td.sg-scheme {
   }
 }
 @media print {
+  /* The paper has room for a whole word: no break at its soft hyphen. */
+  .kpi .note {
+    hyphens: none;
+  }
   :root,
   :root[data-theme] {
     color-scheme: light !important;

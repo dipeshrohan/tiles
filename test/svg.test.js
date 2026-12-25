@@ -152,6 +152,101 @@ test('a chart keeps room above its peak and below its lowest level, whose label 
   assert.match(fixed, /[ ,]24(\.0)?["LM ]/);
 });
 
+test('a chart’s levels are told apart: names in reach of each other, a key that says each one’s line and value (#653)', () => {
+  const t0 = Date.parse('2026-10-09T10:00:00Z');
+  const chart = (width, levels, hours = 1) =>
+    timeChart({
+      points: [0, 100].map((v, i) => ({ t: t0 + i * 60_000, v, lo: v, hi: v })),
+      from: t0,
+      to: t0 + hours * 3_600_000,
+      gap: 120_000,
+      width,
+      levels,
+    });
+  const names = (svg) =>
+    [...svg.matchAll(/<text class="axis" x="([\d.]+)" y="([\d.]+)">([^<]+)</g)].map((m) => ({
+      x: Number(m[1]),
+      y: Number(m[2]),
+      text: m[3],
+    }));
+  // Close together, or at the foot: each name has a line of its own, within the chart.
+  for (const vs of [
+    [50, 50.1, 50.2],
+    [0, 0.1, 0.2],
+    [100, 99.9, 99.8],
+  ]) {
+    const ys = names(
+      chart(
+        900,
+        vs.map((v, i) => ({ v, label: `level ${i}` })),
+      ),
+    )
+      .map((n) => n.y)
+      .sort((a, b) => a - b);
+    assert.equal(ys.length, 3);
+    assert.ok(ys[2] <= 220 - 30, `${vs}: ${ys}`); // above the times
+    ys.forEach((y, i) => assert.ok(!i || y - ys[i - 1] >= LABEL_LINE - 0.1, `${vs}: ${ys}`));
+  }
+  // In a key: each name after the one before it, its value included (7 a letter, nothing to measure by).
+  const levels = [
+    { v: 123456, label: 'a' },
+    { v: 110050, label: 'b' },
+    { v: 100050, label: 'c' },
+  ];
+  const svg = chart(360, levels);
+  const key = names(svg);
+  assert.deepEqual(key.map((n) => n.text).sort(), ['a 123,456', 'b 110,050', 'c 100,050']);
+  assert.ok(new Set(key.map((n) => n.y)).size < 3, 'two of them share a row');
+  for (const a of key)
+    for (const b of key)
+      if (a !== b && a.y === b.y && a.x < b.x) assert.ok(b.x - 24 >= a.x + a.text.length * 7, `${a.text}, ${b.text}`);
+  // Each value as finely as the chart's range shows it.
+  const values = (lo, hi, v) => {
+    const points = [lo, hi].map((x, i) => ({ t: t0 + i * 60_000, v: x, lo: x, hi: x }));
+    const to = t0 + 120_000;
+    return names(timeChart({ points, from: t0, to, gap: 120_000, width: 360, levels: [{ v, label: 'a' }] }))[0].text;
+  };
+  assert.equal(values(98, 115, 100.5), 'a 100.5');
+  assert.equal(values(1500, 2400, 1809.6), 'a 1,810');
+  assert.equal(values(0.001, 0.004, 0.0012), 'a 0.0012');
+  // The line in the key is the level's own.
+  const groups = [...svg.matchAll(/<g data-part="levels">(.*?)<\/g>/g)].map((m) =>
+    [...m[1].matchAll(/class="level (l\d)"/g)].map((c) => c[1]),
+  );
+  assert.equal(groups.length, 3);
+  for (const [line, shown] of groups) assert.equal(shown, line);
+  assert.equal(new Set(groups.map((g) => g[0])).size, 3);
+  // The times have room for their labels, however little the names leave the plot.
+  for (const [width, label] of [
+    [360, 'limit'],
+    [500, 'a limit with a very long name'],
+  ])
+    for (const hours of [1, 6, 24, 72, 168, 720]) {
+      const xs = [
+        ...chart(width, [{ v: 5, label }], hours).matchAll(/x="([\d.]+)" y="[\d.]+" text-anchor="middle"/g),
+      ].map((m) => Number(m[1]));
+      xs.forEach((x, i) => assert.ok(!i || x - xs[i - 1] >= 44, `${width} px, ${hours} h: ${xs}`));
+    }
+});
+
+test('a line chart’s axis name has room under a last label that stands above it', () => {
+  const chart = (label) =>
+    lineChart({
+      series: [{ values: [1, 2, 3, 4, 5], color: 'red' }],
+      xFormat: () => label,
+      xLabel: 'seit Beginn',
+      width: 360,
+    });
+  const foot = (svg) => {
+    const ys = (cls) =>
+      [...svg.matchAll(new RegExp(`<text class="${cls}" x="[\\d.]+" y="([\\d.]+)"`, 'g'))].map((m) => +m[1]);
+    return Math.max(...ys('axis')) - Math.max(...ys('tick'));
+  };
+  assert.ok(foot(chart('+11 Tage 16 h')) >= 18);
+  const wide = lineChart({ series: [{ values: [1, 2, 3, 4, 5], color: 'red' }], xLabel: 'x', width: 900 });
+  assert.ok(foot(wide) >= 10);
+});
+
 // The browser's measuring, played: every letter 7 wide.
 function measured(run) {
   const real = globalThis.document;
@@ -298,4 +393,21 @@ test('lists read as a sentence, and long ones say how many more', () => {
   assert.equal(listed(['a']), 'a');
   assert.equal(listed(['a', 'b', 'c']), 'a, b and c');
   assert.equal(listed(['a', 'b', 'c', 'd'], 2), 'a, b and 2 more');
+});
+
+test('lineChart: a value alone between gaps is a dot, one beside another isn’t', () => {
+  const dots = (values) =>
+    [
+      ...lineChart({
+        series: [
+          { values: [1, 2], color: 'red' },
+          { values, color: 'blue' },
+        ],
+      }).matchAll(/<circle [^>]*>/g),
+    ].map(([c]) => c);
+  assert.equal(dots([1, null, 3, null, 4, 5]).length, 2); // 1 and 3; 4 and 5 join
+  assert.equal(dots([null, 2, null]).length, 1);
+  assert.equal(dots([null, null, 2]).length, 1); // the last one
+  assert.equal(dots([1, 2, 3]).length, 0);
+  assert.match(dots([null, 2, null])[0], /data-part="s1".*fill="blue"/); // hidden with its line
 });

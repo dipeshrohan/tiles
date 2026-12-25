@@ -489,6 +489,7 @@ test('a node’s type is told from its name: in brackets in the Ontology, apart 
     const row = plant.locator('[data-plant-results] li').first();
     await row.waitFor();
     assert.match(await row.locator('span').innerText(), /^Machine · /);
+    assert.match(await row.evaluate((li) => li.textContent), /\S Machine · /); // two words, read out or copied
     // Apart: at the row's other end, or on the next line.
     const gap = await row.evaluate((li) => {
       const [name, type] = [li.querySelector('a'), li.querySelector('span')].map((e) => e.getBoundingClientRect());
@@ -496,6 +497,30 @@ test('a node’s type is told from its name: in brackets in the Ontology, apart 
     });
     assert.ok(gap >= 4, `${gap} px between the name and the type`);
   }
+});
+
+test('a machine’s page: the type of what feeds it, what it feeds and its parts is a word of its own', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const node = (id, type) => ({ kind: 'addNode', node: { id, type, label: id, props: {} } });
+  const edge = (from, rel, to) => ({ kind: 'addEdge', edge: { id: `${from}-${rel}-${to}`, from, rel, to } });
+  own.commitAs(
+    'demo@example.com',
+    [
+      node('Press 1', 'Machine'),
+      node('Press 2', 'Machine'),
+      node('Press 3', 'Machine'),
+      node('Pump 1', 'Material'),
+      edge('Press 1', 'feeds', 'Press 2'),
+      edge('Press 2', 'feeds', 'Press 3'),
+      edge('Press 2', 'contains', 'Pump 1'),
+    ],
+    'Three presses in a row',
+  );
+  const { page } = await open(t, `plant/${encodeURIComponent('Press 2')}`, { url: await own.listen() });
+  await page.waitForSelector('.plant-list');
+  const items = await page.locator('.plant-list li').evaluateAll((all) => all.map((li) => li.textContent));
+  assert.deepEqual(items, ['Press 1 Machine', 'Press 3 Machine', 'Pump 1 Material']);
 });
 
 test('Warning performance: each headline figure is explained by its own term', async (t) => {
@@ -511,6 +536,24 @@ test('Warning performance: each headline figure is explained by its own term', a
   ]);
 });
 
+// In the page: the levels' names in a chart, and what they are drawn over or out of.
+const levelNames = (el) => {
+  const box = (e) => e.getBoundingClientRect();
+  const texts = [...el.querySelectorAll('[data-part=levels] text')];
+  const others = [...el.querySelectorAll('.level, .span, [data-part=line], [data-part=band], text')];
+  const over = [];
+  for (const text of texts)
+    for (const other of others) {
+      if (other === text) continue;
+      const [a, b] = [box(text), box(other)];
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5)
+        if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3)
+          over.push(`${text.textContent} over ${other.dataset.part ?? other.textContent}`);
+      if (a.right > box(el).right + 1) over.push(`${text.textContent} out of the chart`);
+    }
+  return { names: texts.map((e) => e.textContent), over };
+};
+
 // A level's name on its line, on the readings or on the shading can't be read, on paper least.
 for (const lang of ['en', 'de'])
   for (const width of [1280, 390])
@@ -523,22 +566,7 @@ for (const lang of ['en', 'de'])
       await svg.locator('[data-part=levels] text').first().waitFor();
       for (const media of ['screen', 'print']) {
         await page.emulateMedia({ media });
-        const { names, over } = await svg.evaluate((el) => {
-          const box = (e) => e.getBoundingClientRect();
-          const texts = [...el.querySelectorAll('[data-part=levels] text')];
-          const others = [...el.querySelectorAll('.level, .span, [data-part=line], [data-part=band], text')];
-          const over = [];
-          for (const text of texts)
-            for (const other of others) {
-              if (other === text) continue;
-              const [a, b] = [box(text), box(other)];
-              if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5)
-                if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3)
-                  over.push(`${text.textContent} over ${other.dataset.part ?? other.textContent}`);
-              if (a.right > box(el).right + 1) over.push(`${text.textContent} out of the chart`);
-            }
-          return { names: texts.map((e) => e.textContent), over };
-        });
+        const { names, over } = await svg.evaluate(levelNames);
         // A phone's chart keeps its width: the names are in a key below, with their values.
         const [low, high] = lang === 'de' ? ['Basislinie', 'Schwellenwert'] : ['baseline', 'threshold'];
         const values = lang === 'de' ? ['1.810', '1.830'] : ['1,810', '1,830'];
@@ -555,6 +583,93 @@ for (const lang of ['en', 'de'])
         assert.ok(plot > 0.75, `the plot takes ${plot} of the chart`);
       }
     });
+
+for (const lang of ['en', 'de'])
+  for (const width of [1280, 390])
+    test(`an app’s chart is as wide as its card: its text can be read and its limits are named (${lang}, ${width} px)`, async (t) => {
+      const { page } = await open(t, 'apps/1', { lang, viewport: { width, height: 900 } });
+      const svg = page.locator('[data-app-detail] svg.chart');
+      const check = async (keyed) => {
+        const { names, over } = await svg.evaluate(levelNames);
+        assert.deepEqual(over, []);
+        const dot = lang === 'de' ? ',' : '.';
+        const values = keyed ? [` 100${dot}5`, ` 97${dot}8`, ` 103${dot}2`] : ['', '', ''];
+        assert.deepEqual(
+          names.sort(),
+          ['centre', 'lower limit', 'upper limit'].map((name, i) => name + values[i]),
+        );
+        const px = await svg.evaluate((el) =>
+          Math.min(
+            ...[...el.querySelectorAll('text')].map(
+              (e) =>
+                parseFloat(getComputedStyle(e).fontSize) *
+                (el.getBoundingClientRect().width / el.viewBox.baseVal.width),
+            ),
+          ),
+        );
+        assert.ok(px >= 9, `text ${px} px high`);
+      };
+      await svg.locator('[data-part=levels] text').first().waitFor();
+      await check(width < 480);
+      if (width > 480) return;
+      // Turned or widened: drawn again at the new width, and shown at it (with reduced motion the old
+      // chart's widest size, 1.5 times its drawn width, holds for one frame more).
+      await page.setViewportSize({ width: 800, height: 900 });
+      await page.waitForFunction(
+        () => {
+          const svg = document.querySelector('[data-app-detail] svg.chart');
+          const drawn = svg.viewBox.baseVal.width;
+          return drawn > 500 && Math.abs(svg.getBoundingClientRect().width - drawn) <= 1;
+        },
+        null,
+        { timeout: 5000 },
+      );
+      await check(false);
+    });
+
+for (const lang of ['en', 'de'])
+  for (const width of [1280, 390])
+    test(`the wear check’s baseline and limit are named, on a phone in a key with their values (${lang}, ${width} px)`, async (t) => {
+      const { page } = await open(t, 'explorer', { url: null, lang, viewport: { width, height: 900 } });
+      await page.click('[data-start] button');
+      await page.waitForSelector('[data-plot] svg.chart');
+      await page.click('[data-wear-form] button');
+      await page.click('[data-refused] button'); // a week is too long for it: the range it offers
+      await page.waitForSelector('[data-refused]', { state: 'detached' });
+      await page.waitForSelector('[data-plot] svg.chart');
+      await page.fill('[data-wear-form] [name=limit]', '100');
+      await page.click('[data-wear-form] button');
+      const svg = page.locator('[data-wear-result] svg.chart');
+      await svg.locator('[data-part=levels] text').first().waitFor();
+      const { names, over } = await svg.evaluate(levelNames);
+      assert.deepEqual(over, []);
+      assert.equal(names.length, 2);
+      const [baseline, limit] = lang === 'de' ? ['Basislinie', 'Grenzwert'] : ['baseline', 'limit'];
+      const said =
+        width < 480 ? [new RegExp(`^${baseline} [\\d.,]+$`), new RegExp(`^${limit} 100$`)] : [baseline, limit];
+      names.sort().forEach((name, i) => assert.match(name, new RegExp(said[i])));
+    });
+
+test('Signals: what a row opens stays in view on a phone, however far the columns are scrolled (#654)', async (t) => {
+  const { page } = await open(t, 'signals', { viewport: { width: 390, height: 800 } });
+  await page.locator('[data-edit]').first().click();
+  const form = page.locator('.edit-row form');
+  await form.waitFor();
+  await settled(page);
+  const at = async (scrolled) => {
+    const got = await page.evaluate((x) => {
+      const inner = document.querySelector('.edit-row td > *');
+      const frame = inner.closest('.table-frame');
+      frame.scrollLeft = x;
+      const [a, b] = [inner, frame].map((e) => e.getBoundingClientRect());
+      return { scrolled: frame.scrollLeft, left: a.left - b.left, right: b.right - a.right };
+    }, scrolled);
+    assert.equal(got.scrolled, scrolled);
+    assert.ok(got.left >= 0 && got.right >= 0, JSON.stringify(got));
+  };
+  await at(0);
+  await at(300);
+});
 
 // A list past 200 rows draws only those in view: j and k go by the list's order, whatever is drawn.
 const LONG = {

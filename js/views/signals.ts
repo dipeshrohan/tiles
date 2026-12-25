@@ -451,7 +451,7 @@ export function tableOptions(
           select: {
             actions: [
               { id: 'plot', label: t('signals.table.plot'), variant: 'primary' as const },
-              ...(canEdit ? [{ id: 'check', label: t('signals.table.check') }] : []),
+              ...(canEdit && !isSample(ctx) ? [{ id: 'check', label: t('signals.table.check') }] : []),
             ],
             run: (action: string, keys: string[]) => bulk(ctx, action, keys),
           },

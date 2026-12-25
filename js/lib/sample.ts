@@ -2,7 +2,7 @@
 // that answers as the API does (js/lib/sample-site.ts, in a file of its own, loaded the first time such
 // a page is opened, never with the API). The page gets it through its context, as it gets a site.
 import type { Context, OntologyContext } from '../views/types.ts';
-import { createApiClient, type ApiClient } from './api.ts';
+import { ApiError, createApiClient, type ApiClient } from './api.ts';
 import { esc, retryFailed } from './dom.ts';
 import { showApiErrors } from './forms.ts';
 import { t } from './i18n.ts';
@@ -14,8 +14,9 @@ import { takeSaved } from './undo.ts';
 import { badge, button, card, errorState, linkButton } from './ui.ts';
 
 // The pages on the sample site so far: the others say they need the API, or show the demo plant.
-const SAMPLED: readonly string[] = ['warnings', 'signals'];
+const SAMPLED: readonly string[] = ['warnings', 'signals', 'explorer'];
 const URL = 'sample:';
+const OUTSIDE = 'sample_range';
 
 export const isSample = (ctx: Pick<Context, 'api'>): boolean => ctx.api?.baseUrl === URL;
 export const sampled = (page: string): boolean => SAMPLED.includes(page);
@@ -38,6 +39,21 @@ let site: SampleSite | null = null;
 let error: string | null = null;
 let opening = false;
 let api: ApiClient | null = null;
+
+// When the sample's readings end; now, on a connected site: what a page's “last 24 hours” counts back from.
+export const latestOf = (ctx: Pick<Context, 'api'>): number => (isSample(ctx) && site ? site.end : Date.now());
+// By how many weeks its times are moved on: in a page's address, so that a link opened after they moved
+// again still shows what it showed. Null on a connected site.
+export const sampleWeeks = (ctx: Pick<Context, 'api'>): number | null => (isSample(ctx) && site ? site.weeks : null);
+export function sinceLink(ctx: Pick<Context, 'api'>, weeks: string | null): (t: number) => number {
+  return isSample(ctx) && site && weeks && /^\d{1,5}$/.test(weeks) ? site.since(Number(weeks)) : (t) => t;
+}
+// Why the sample doesn't answer over a range (sample-site.ts), and one over which it does.
+export function rangeRefused(e: unknown): { why: string; from?: string; to?: string } | null {
+  if (!(e instanceof ApiError) || e.code !== OUTSIDE) return null;
+  const { from, to } = e.params;
+  return { why: e.message, ...(from && to ? { from: String(from), to: String(to) } : {}) };
+}
 
 export function forgetSample(): void {
   site = null;
@@ -85,6 +101,7 @@ export function sampleContext(ctx: Context, id: string): Context {
     baseUrl: URL,
     fetch: (...args) => (site ? site.fetch(...args) : Promise.reject(new Error())),
     onError: (e) => {
+      if (e.code === OUTSIDE) return; // said where the answer would be
       if (!showApiErrors(e.fields)) ctx.toast(e.message, { type: 'error' });
     },
   });
