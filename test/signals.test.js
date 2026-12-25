@@ -6,12 +6,16 @@ import {
   qualityBadge,
   qualityDetail,
   resultsTable,
+  shownRate,
   sourceLabel,
   suggestionRow,
+  tableOptions,
   untouched,
 } from '../js/views/signals.ts';
 import { deliveryState } from '../js/views/settings.ts';
 import { describeAudit } from '../js/lib/audit.ts';
+import { readFileSync } from 'node:fs';
+import { addCatalogue, setLocale } from '../js/lib/i18n.ts';
 
 const SIG = {
   id: 's1',
@@ -64,6 +68,18 @@ test('the latest reading, with its unit', () => {
   assert.match(latest({ ...SIG, last_value: 'running' }), /^running · /);
   assert.match(latest({ ...SIG, last_value: true }), /^true · /);
   assert.equal(latest({ ...SIG, last_at: null, last_value: null }), '—');
+});
+
+test('the latest reading is written as the language writes numbers (#654)', () => {
+  addCatalogue('de', JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8')));
+  try {
+    setLocale('de');
+    assert.match(latest(SIG), /^21,5 °C · /);
+    assert.match(latest(SIG, String), /^21\.50000001 °C · /); // the CSV's
+    assert.equal(shownRate(0.003333), 'alle 5\u00a0min');
+  } finally {
+    setLocale('en');
+  }
 });
 
 test('the edit form sets a wear limit and its direction, and clears them (T9.01)', () => {
@@ -176,6 +192,23 @@ test('the ontology link: the node, a node with an empty label, or one that is go
   assert.match(row({ node_id: 'sig-1', node_label: null }), /missing node/);
 });
 
+test('the CSV keeps plain numbers in any language: the latest reading, and the rate as it is, not as it is shown', () => {
+  addCatalogue('de', JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8')));
+  const ctx = { ui: (_id, defaults) => defaults, state: { repo: { head: { nodes: {} } } } };
+  const signal = { ...SIG, unit: 'bar', last_value: 6.84, sample_rate_hz: 0.0033333333333333335 };
+  try {
+    setLocale('de');
+    const { columns } = tableOptions(ctx, { total: 1, signals: [signal] }, false);
+    const column = (key) => columns.find((c) => c.key === key);
+    assert.match(column('latest').csv(signal), /^6\.84 bar · /);
+    assert.match(column('latest').cell(signal), /^6,84 bar · /);
+    assert.equal(column('rate').csv(signal), '0.0033333333333333335 Hz');
+    assert.match(column('rate').cell(signal), /^alle 5\s/);
+  } finally {
+    setLocale('en');
+  }
+});
+
 test('text fields left as they were are not sent, even when stored with spaces', () => {
   const spaced = { ...SIG, unit: 'kg ', description: ' Platen ' };
   const form = { unit: 'kg ', rate: '20', description: ' Platen ', node: '' };
@@ -244,4 +277,13 @@ test('the edit form marks an event stream and its asset, sending only what chang
   assert.deepEqual(changeFrom({ ...same, events: '', asset: '' }, marked), { event_kind: null, asset: null });
   // Fields the form leaves out are left alone.
   assert.deepEqual(changeFrom({ unit: '°C', rate: '10', description: 'Platen, upper', node: '' }, marked), {});
+});
+
+test('a rate below one a second is said as how often (#654)', () => {
+  assert.equal(shownRate(0.003333), 'every 5\u00a0min');
+  assert.equal(shownRate(0.5), 'every 2\u00a0s');
+  assert.equal(shownRate(1 / 3600), 'every 1\u00a0h');
+  assert.equal(shownRate(1), '1 Hz');
+  assert.equal(shownRate(200), '200 Hz');
+  assert.equal(shownRate(11025), '11,025 Hz');
 });

@@ -1,6 +1,7 @@
 // The sample site (#654) answers as the API does. test/fixtures/sample-warnings.json holds steps on
 // three warnings and readings cut into buckets, with what js/lib/sample-warnings.ts and
-// js/lib/sample-series.ts give for each; the API must give the same (api/tests/test_sample_site.py).
+// js/lib/sample-series.ts give for each, and test/fixtures/sample-signals.json what js/lib/sample-signals.ts
+// lists; the API must give the same (api/tests/test_sample_site.py).
 // Regenerate: UPDATE_FIXTURES=1 npx vitest run test/sample-site.test.js, then npm run format.
 import { beforeEach, describe, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
@@ -9,6 +10,7 @@ import { ApiError, createApiClient } from '../js/lib/api.ts';
 import { chartRange } from '../js/lib/warnings.ts';
 import { readSeries } from '../js/lib/sample-series.ts';
 import { clockOf, moved, mover, sampleSite, STALE, weeksFor } from '../js/lib/sample-site.ts';
+import { listSignals } from '../js/lib/sample-signals.ts';
 import { listWarnings, Refused, step, worked } from '../js/lib/sample-warnings.ts';
 import { END, PARTS, script } from '../scripts/sample-site.js';
 
@@ -142,6 +144,61 @@ test('steps on warnings, the lists and the buckets are as the fixture the API is
   const now = JSON.parse(JSON.stringify({ steps: workflow(), series: series() }));
   if (process.env.UPDATE_FIXTURES) writeFileSync(file, JSON.stringify(now));
   assert.deepEqual(now, JSON.parse(readFileSync(file, 'utf8')));
+});
+
+const GONE = 'gone'; // for a node's label: the signal names a node the ontology no longer has
+// A catalogue with one of each: [tag, description, source, its node's label, its badge], and what is asked of it.
+const SIGNALS = [
+  ['dc01.oil_temp', 'Hydraulic oil', 'import:plant.csv', 'DC-01 oil temperature', 'good'],
+  ['dc01.shot.v', 'Plunger speed, 100 % open', 'import:plant.csv', 'Kolbengeschwindigkeit', 'bad'],
+  ['dc02.oil_temp', '', 'edge:line-2', null, 'warn'],
+  ['mes.dc01.scrap', 'Scrap per shot', 'import:MES', null, 'unknown'],
+  ['note', 'Entered by hand: Öl', 'manual', null, null],
+  // Only a pattern taken as one finds these: the underscore for any letter, the backslash dropped.
+  ['oilXtemp', 'Copied from C:\\temp', 'manual', null, null],
+  ['plunger.friction', 'What a model works out', 'model:plunger@1.0.0', null, 'good'],
+  ['press.force', 'Linked to a node that is gone', 'edge:line-2', GONE, 'good'],
+];
+const SEARCHES = [
+  ...[
+    '',
+    'q=OIL',
+    'q=%20oil%20',
+    'q=oil_temp',
+    'q=kolben',
+    'q=hydraulic',
+    'q=%25',
+    'q=100%20%25',
+    'q=%C3%B6l',
+    'q=nothing',
+    'q=%3A%5Ctemp',
+    'q=gone',
+    'q=press.force',
+  ],
+  ...['source=edge', 'source=import', 'source=manual', 'linked=yes', 'linked=no'],
+  ...['good', 'warn', 'bad', 'unknown', 'unchecked'].map((q) => `quality=${q}`),
+  ...[
+    'q=dc01&source=import&linked=yes&quality=good',
+    'limit=2',
+    'limit=2&offset=2',
+    'limit=2&offset=9',
+    'linked=no&limit=1&offset=1',
+  ],
+];
+
+test('the signals listed are as the fixture the API is held to', () => {
+  const signals = SIGNALS.map(([tag, description, source, node_label, badge]) => ({
+    ...{ tag, description, source, node_label: node_label === GONE ? null : node_label },
+    ...{ node_id: node_label && `sig-${tag}`, quality: badge && { badge } },
+  }));
+  const lists = SEARCHES.map((q) => {
+    const { total, signals: found } = listSignals(signals, new URLSearchParams(q));
+    return [q, total, found.map((s) => s.tag)];
+  });
+  const now = JSON.parse(JSON.stringify({ signals, lists }));
+  const fixture = new URL('./fixtures/sample-signals.json', import.meta.url);
+  if (process.env.UPDATE_FIXTURES) writeFileSync(fixture, JSON.stringify(now));
+  assert.deepEqual(now, JSON.parse(readFileSync(fixture, 'utf8')));
 });
 
 test('readings that were not recorded for the whole range give nothing, rather than a gap', () => {
@@ -376,11 +433,29 @@ describe('the recorded plant', () => {
     assert.deepEqual(await api.views.list(id), []);
   });
 
+  test('every signal is listed in the API’s order, its times moved on with the readings', async () => {
+    const { api, id } = await open(now);
+    const { total, signals } = await api.signals.list(id, { limit: 500 });
+    assert.equal(total, parts.plant.signals.length);
+    const tags = signals.map((s) => s.tag);
+    assert.deepEqual(tags, [...tags].sort());
+    const last = Math.max(...signals.map((s) => Date.parse(s.last_at)));
+    assert.ok(now - last < WEEK && last <= now);
+    for (const s of signals) assert.ok(Date.parse(s.quality.last_at) <= Date.parse(s.quality.checked_at));
+    // A time in a report's sentence is within the hours it says it checked.
+    const said = signals.flatMap((s) => s.quality.issues.map((i) => [s, / from (\S+)$/.exec(i.message)?.[1]]));
+    const dated = said.filter(([, at]) => at);
+    assert.ok(dated.length > 0);
+    for (const [s, at] of dated) assert.ok(Date.parse(at) >= Date.parse(s.quality.first_at), `${s.tag} ${at}`);
+  });
   test('what was not recorded is refused in words, never answered', async () => {
     const { api, id } = await open(now);
     for (const ask of [
       () => api.sites(),
-      () => api.signals.list(id, { q: 'x' }),
+      () => api.signals.suggestions(id),
+      () => api.signals.list(id, { sort: 'tag' }),
+      () => api.signals.checkQuality(id, [parts.plant.signals[0].id]),
+      () => api.signals.update(id, parts.plant.signals[0].id, { unit: 'bar' }),
       () => api.signals.series(id, parts.plant.signals[0].id, '2020-01-01T00:00:00Z', '2020-02-01T00:00:00Z', 100),
       () => api.reviews.list(id, 'open', {}),
     ])

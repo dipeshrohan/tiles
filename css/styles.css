@@ -3016,8 +3016,9 @@ svg[data-chart]:focus-visible {
   gap: var(--space-1);
   flex-wrap: wrap;
 }
+/* On one line with the tools, or on its own above them: never wrapped under a button (#653). */
 .table-status {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .table-columns {
@@ -3228,6 +3229,15 @@ html[data-restoring] .table-frame {
 .table-frame col.select-col,
 .table-frame .select-col {
   width: 40px;
+}
+/* What a row opens (its cell spans the table) stays in view, as wide as is seen, however far the columns scroll. */
+.table-frame {
+  container-type: inline-size;
+}
+.table-frame td[colspan='100'] > * {
+  position: sticky;
+  left: var(--space-2_5);
+  max-width: calc(100cqi - 2 * var(--space-2_5));
 }
 .table-frame tr.spacer td {
   padding: 0;
