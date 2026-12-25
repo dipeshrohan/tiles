@@ -1,9 +1,9 @@
 // A long trail in the breadcrumbs (#653): when it doesn't fit, the places between the first two and the
-// last two go behind a "…" that lists them; the last but one too where the first two have no room. A phone shows the way back and this page only (css).
+// last two go behind a "…" that lists them; the last but one too where the first two have no room. A
+// phone shows the way back and this page only (css).
 import { t } from './i18n.ts';
 
-const ENDS = 2; // places kept at each end
-
+const SHORT = 'li:not(.long)';
 // Measured as it is drawn: a style set for it would be read too early (with less motion, a transition).
 const cut = (trail: Element, places: string): boolean =>
   [...trail.querySelectorAll(`:scope > ${places} > :is(a, b)`)].some((el) => el.scrollWidth > el.clientWidth) ||
@@ -18,8 +18,10 @@ export function foldCrumbs(nav: HTMLElement): void {
     old.before(...old.querySelectorAll('li'));
     old.remove();
   }
-  const between = [...trail.children].slice(ENDS, -ENDS);
-  if (between[0] && cut(trail, 'li') && matchMedia('(min-width: 641px)').matches) {
+  // Of four, the third, once Home and the page have no room; two long names may be cut before that.
+  const n = trail.children.length;
+  const between = n > 3 && cut(trail, n > 4 ? 'li' : SHORT) ? [...trail.children].slice(2, Math.max(3, n - 2)) : [];
+  if (between[0] && matchMedia('(min-width: 641px)').matches) {
     const more = document.createElement('li');
     more.className = 'crumb-more';
     more.append(between[0].firstElementChild?.cloneNode(true) ?? '');
@@ -34,7 +36,8 @@ export function foldCrumbs(nav: HTMLElement): void {
     between[0].before(more);
     list.append(...between);
     more.append(button, list);
-    if (more.nextSibling && cut(trail, 'li:not(.long)')) list.append(more.nextSibling);
+    const next = more.nextElementSibling;
+    if (next && next !== trail.lastElementChild && cut(trail, SHORT)) list.append(next);
     button.ariaLabel = t('app.crumbs.more', { count: list.children.length });
   }
   // Moved, a link loses the focus: it goes back to it, or to what holds it now.

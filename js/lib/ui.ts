@@ -317,7 +317,8 @@ export function blockCells(cells: readonly { label?: string; html: string; name?
       'data-line': !name && date,
     };
     if (none) return cell;
-    if (name || long) lone();
+    if (name) return cell; // drawn first, wherever its column is
+    if (long) lone();
     else if (pair) pair = null;
     else pair = cell;
     return cell;
@@ -327,12 +328,12 @@ export function blockCells(cells: readonly { label?: string; html: string; name?
 }
 
 // A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
-// `stacks`: on a phone, a block per row, headed by its first cell.
+// `stacks`: on a phone, a block per row, headed by its first cell, or the one at `name`.
 export function table(o: {
   headers: (string | { label: string; srOnly?: boolean; numeric?: boolean })[];
   rowsHtml: string;
   class?: string;
-  stacks?: boolean;
+  stacks?: boolean | { name: number };
 }): string {
   const heads: { label: string; srOnly?: boolean; numeric?: boolean }[] = o.headers.map((h) =>
     typeof h === 'string' ? { label: h } : h,
@@ -344,7 +345,7 @@ export function table(o: {
           cells.map(([, , own = '', html = ''], i) => ({
             label: heads[i]?.srOnly || own.includes('colspan') ? undefined : heads[i]?.label,
             html,
-            name: !i,
+            name: i === (typeof o.stacks === 'object' ? o.stacks.name : 0),
           })),
         );
         let at = 0;

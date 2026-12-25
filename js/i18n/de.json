@@ -3097,6 +3097,7 @@
   "workOrders.field.assetHint": "Wie Ihr Instandhaltungssystem sie nennt, etwa DC-01",
   "workOrders.field.priority": "Priorität",
   "workOrders.field.due": "Fällig",
+  "workOrders.col.number": "Nr.",
   "workOrders.col.title": "Arbeitsauftrag",
   "workOrders.col.priority": "Priorität",
   "workOrders.col.due": "Fällig",

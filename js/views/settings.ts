@@ -109,18 +109,19 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
       label: t('settings.audit.title'),
       columns: [
         {
-          key: 'what',
-          label: t('settings.audit.col.what'),
-          value: (e) => describeAudit(e),
-          fixed: true, // it opens the entry
-          cell: (e) =>
-            `<button class="row-open" type="button" data-audit-entry="${e.id}" aria-expanded="${auditOpen.has(String(e.id))}">${esc(describeAudit(e))}</button>`,
-        },
-        {
           key: 'at',
           label: t('settings.audit.col.when'),
           value: (e) => e.at,
           cell: (e) => esc(dateTime(e.at)),
+        },
+        {
+          key: 'what',
+          label: t('settings.audit.col.what'),
+          value: (e) => describeAudit(e),
+          fixed: true, // it opens the entry
+          heading: true,
+          cell: (e) =>
+            `<button class="row-open" type="button" data-audit-entry="${e.id}" aria-expanded="${auditOpen.has(String(e.id))}">${esc(describeAudit(e))}</button>`,
         },
         { key: 'who', label: t('settings.audit.col.who'), value: (e) => e.actor_name, cell: (e) => esc(e.actor_name) },
         {

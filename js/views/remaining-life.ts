@@ -126,8 +126,8 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
     .map((c) => {
       const soon = c.hours_to_limit !== null && c.hours_to_limit <= 7 * 24;
       return `<tr data-key="${esc(c.signal_id)}">
-          <td>${escTag(c.component)} <span class="small soft mono">${escTag(c.tag)}</span></td>
           ${onMachine ? '' : `<td>${esc(c.machine_label)}</td>`}
+          <td>${escTag(c.component)} <span class="small soft mono">${escTag(c.tag)}</span></td>
           <td>${esc(value(c.level, c.unit))} / ${esc(value(c.limit, c.unit))}</td>
           <td${soon ? ' class="text-bad"' : c.verdict === 'not_enough_data' ? ' class="soft"' : ''}>${esc(timeLeft(c))}</td>
           ${windowCell(c)}
@@ -140,15 +140,15 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
       <p class="small soft">${esc(t('plant.life.lead'))}</p>
       ${table({
         headers: [
-          t('plant.life.component'),
           ...(onMachine ? [] : [t('plant.coverage.machine')]),
+          t('plant.life.component'),
           t('plant.life.level'),
           t('plant.life.left'),
           t('plant.life.windowHead'),
           ...(canEdit ? [{ label: t('workOrders.col.actions'), srOnly: true }] : []),
         ],
         rowsHtml: rows,
-        stacks: true,
+        stacks: { name: onMachine ? 0 : 1 }, // the component
       })}
       ${shown.more ? `<p class="small soft">${esc(t('plant.life.more'))}</p>` : ''}`,
     attrs,

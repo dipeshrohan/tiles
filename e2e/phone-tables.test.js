@@ -114,6 +114,26 @@ test('a record’s name heads its block, its column’s name only for screen rea
   );
 });
 
+test('a name in a later column heads the block; the columns keep their order', async (t) => {
+  for (const [hash, box, order, head] of [
+    ['settings', '[data-audit-rows]', ['When', 'What', 'Who'], 'What'],
+    ['work-orders', '[data-work-orders]', ['No.', 'Work order'], 'Work order'],
+  ]) {
+    const page = await open(t, hash);
+    await page.waitForSelector(`${box} tbody td`);
+    const cells = await page
+      .locator(`${box} tbody tr:first-child td[data-label]`)
+      .evaluateAll((tds) =>
+        tds.map((td) => ({ label: td.dataset.label, top: td.getBoundingClientRect().top, name: 'name' in td.dataset })),
+      );
+    const labels = cells.map((c) => c.label);
+    assert.deepEqual(labels.slice(0, order.length), order, hash);
+    assert.equal(cells.find((c) => c.name).label, head, hash);
+    assert.equal([...cells].sort((a, b) => a.top - b.top)[0].label, head, hash);
+    await page.close();
+  }
+});
+
 test('short values stand two to a line; one alone, and a date with its zone, beside its column’s name', async (t) => {
   const page = await open(t, 'documents');
   await page.waitForSelector('[data-doc-list] tbody tr');

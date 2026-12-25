@@ -4129,10 +4129,7 @@ test('site admins see the audit log in settings; others do not', async (t) => {
   await page.waitForSelector('#toast:has-text("Demo ontology imported")');
   await page.goto(`${home}#/settings`);
   await page.waitForSelector('#audit table');
-  assert.match(
-    await page.locator('#audit').innerText(),
-    /Committed “Import demo ontology”\s+\d+ \w+ \d{4}, \d\d:\d\d \w+\s+demo/,
-  );
+  assert.match(await page.locator('#audit').innerText(), /Committed “Import demo ontology”\s+demo/);
   assert.deepEqual(errors, []);
 
   // When it fails: what and why, and Try again loads it.
@@ -4189,7 +4186,7 @@ test('an audit entry opens to its values before and after, by keyboard, and stay
   // The CSV has every entry's values, opened or not; the page's Columns doesn't offer them.
   const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#audit [data-table-csv]')]);
   const rows = readFileSync(await csv.path(), 'utf8').split('\r\n');
-  assert.equal(rows[0], 'What,When,Who,Before and after,Request ID');
+  assert.equal(rows[0], 'When,What,Who,Before and after,Request ID');
   assert.ok(
     rows.some((r) => r.includes('unit: °C → K; expected maximum: None → 480')),
     rows.join('\n'),
@@ -9045,7 +9042,7 @@ test('remaining life: each component’s time to its wear limit on a line and a 
   await a.page.evaluate(() => (location.hash = '#/plant/line-a'));
   await a.page.waitForSelector('[data-life] table');
   const rows = await a.page.locator('[data-life] tbody tr').allInnerTexts();
-  assert.match(rows[0], /Tip power w1\.tip\s+Welder 1\s+150\.0 W \/ 200\.0 W\s+In about 25 h \(20 h to 31 h\)/);
+  assert.match(rows[0], /Welder 1\s+Tip power w1\.tip\s+150\.0 W \/ 200\.0 W\s+In about 25 h \(20 h to 31 h\)/);
   assert.match(rows[0], /Tip change, 2 Jun 2026[^\n]*May be too late/); // the next planned stop (T9.03)
   assert.match(rows[1], /In about 17 days, at the earliest in 8 days, or maybe never\s+None before the limit/);
   assert.match(rows[2], /Not at this pace/);

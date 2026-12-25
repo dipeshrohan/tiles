@@ -248,7 +248,8 @@ function listCard(ctx: Context): string {
           ? `<div class="small soft">${esc(t('workOrders.ownDraft'))}</div>`
           : '';
       return `<tr data-key="${o.number}">
-        <td><b>#${o.number} ${esc(o.title)}</b><div class="small soft">${esc([o.asset, sourceText(o)].filter(Boolean).join(' · '))}</div>${o.description ? `<div class="small">${esc(o.description)}</div>` : ''}</td>
+        <td class="mono">${o.number}</td>
+        <td><b>${esc(o.title)}</b><div class="small soft">${esc([o.asset, sourceText(o)].filter(Boolean).join(' · '))}</div>${o.description ? `<div class="small">${esc(o.description)}</div>` : ''}</td>
         <td>${esc(priorityLabel(o.priority))}</td>
         <td class="nowrap">${o.due_at ? esc(dateTime(o.due_at)) : '–'}</td>
         <td>${statusCell(o, canEdit(ctx))}</td>
@@ -259,6 +260,7 @@ function listCard(ctx: Context): string {
   return card(
     `${head}${table({
       headers: [
+        t('workOrders.col.number'),
         t('workOrders.col.title'),
         t('workOrders.col.priority'),
         t('workOrders.col.due'),
@@ -266,7 +268,7 @@ function listCard(ctx: Context): string {
         { label: t('workOrders.col.actions'), srOnly: true },
       ],
       rowsHtml: rows,
-      stacks: true,
+      stacks: { name: 1 }, // the title
     })}`,
     { attrs: { 'data-work-orders': '' } },
   );

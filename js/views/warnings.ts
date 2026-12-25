@@ -310,13 +310,13 @@ function fullTable(ctx: Context, ui: Ui, items: WarningInfo[], empty: string): T
         csv: (w) => (w.ended_at ? t('warnings.csvBack') : t('warnings.stillOut')),
         cell: (w) => signalState(w),
       },
+      { key: 'detector', label: t('warnings.col.detector'), value: (w) => w.detector, cell: (w) => escTag(w.detector) },
       {
         key: 'assignee',
         label: t('warnings.col.assignee'),
         value: (w) => w.assignee,
         cell: (w) => escTag(w.assignee ?? t('warnings.unassigned')),
       },
-      { key: 'detector', label: t('warnings.col.detector'), value: (w) => w.detector, cell: (w) => escTag(w.detector) },
       {
         key: 'outcome',
         label: t('warnings.col.outcome'),

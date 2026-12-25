@@ -34,6 +34,7 @@ export interface Column<T> {
   csv?(row: T): string; // what it exports as; otherwise the text its cell shows
   fixed?: boolean; // always shown (the first column is, too)
   numeric?: boolean; // right-aligned
+  heading?: boolean; // names the record: on a phone it heads the row's block (else the first column)
   csvOnly?: boolean; // in the CSV, never on the page (what a row opens to show)
   width?: number; // px, before someone sets their own
 }
@@ -318,8 +319,12 @@ function rowHtml<T>(o: TableOptions<T>, s: Live, cols: Column<T>[], row: T, inde
   const many = asBlocks(o, cols);
   const extra = o.rowAttrs?.(row) ?? {};
   const cells = cols.map((c) => c.cell(row));
+  const name = Math.max(
+    0,
+    cols.findIndex((c) => c.heading),
+  );
   const block = blockCells(
-    cells.map((html, i) => ({ label: cols[i]?.srOnly ? undefined : cols[i]?.label, html, name: !i })),
+    cells.map((html, i) => ({ label: cols[i]?.srOnly ? undefined : cols[i]?.label, html, name: i === name })),
   );
   return `<tr${attrs({ ...extra, 'data-key': `row-${key}`, 'aria-rowindex': index + 2, 'aria-selected': o.select ? picked : undefined })}>${check}${cols
     .map(

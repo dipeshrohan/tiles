@@ -1142,11 +1142,11 @@ test('a long record’s name gives way in the breadcrumbs before the pages above
     [false, false, true],
   ); // Start, Dokumente, the document
   // Between a phone and a wide window it keeps room enough to be told by.
-  for (const width of [900, 960, 1024]) {
+  for (const width of [822, 900, 960, 1024]) {
     await long.page.setViewportSize({ width, height: 800 });
     const [start, documents, record] = await names(long.page);
     assert.deepEqual([start.cut, documents.cut], [false, false], `${width} px`);
-    assert.ok(record.width >= 145, `${record.width} px at ${width}`);
+    assert.ok(record.width >= (width < 900 ? 125 : 145), `${record.width} px at ${width}`);
   }
   const short = await open(t, 'reviews/1', { url, lang: 'de', viewport: { width: 900, height: 800 } });
   await short.page.waitForSelector('#crumbs :text-is("#1")');
@@ -1175,6 +1175,10 @@ test('a long trail leaves out the places between, behind a button that lists the
         kind: 'addEdge',
         edge: { id: `e${i}`, from: places[i][0], rel: 'contains', to },
       })),
+      // Two long names right under the page.
+      { kind: 'addNode', node: { id: 'line-9', type: 'Line', label: 'High-pressure die casting, line 9', props: {} } },
+      { kind: 'addNode', node: { id: 'm-9', type: 'Machine', label: 'Cold-chamber machine DC-09', props: {} } },
+      { kind: 'addEdge', edge: { id: 'e9', from: 'line-9', rel: 'contains', to: 'm-9' } },
     ],
     'The plant',
   );
@@ -1222,9 +1226,16 @@ test('a long trail leaves out the places between, behind a button that lists the
   await page.goBack();
   await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
 
+  // Two long names under Home and the page: the first of them goes behind the button.
+  await page.setViewportSize({ width: 822, height: 800 });
+  await page.evaluate(() => (location.hash = '#/plant/m-9'));
+  await page.waitForSelector('#crumbs b:has-text("DC-09")');
+  assert.deepEqual(await shown(), ['Start', 'Werk', '…', 'Cold-chamber machine DC-09 (cut)']);
+  await page.getByRole('button', { name: '1 Ort dazwischen anzeigen' }).waitFor();
+  await page.goBack();
+  await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+
   // Narrower, Home and the page stay whole; wider, all are there, and the focus stays in the trail.
-  await page.setViewportSize({ width: 900, height: 800 });
-  await page.waitForFunction(() => document.querySelector('#crumbs').clientWidth < 320);
   assert.deepEqual(await shown(), [...folded.slice(0, 3), 'Cold-chamber machine DC-01 (cut)']);
   const whole = await page.locator('#crumbs').evaluate((nav) => {
     const right = (el) => el.getBoundingClientRect().right;
@@ -1296,6 +1307,8 @@ for (const viewport of [
     });
     assert.deepEqual([scrolled, long], [false, true]);
     assert.ok(await list.evaluate((d) => d.scrollWidth <= d.clientWidth), 'it scrolls sideways');
+    const [wide, room] = await list.locator('.shortcut-list').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+    assert.ok(wide <= room, `the lists take ${wide} px of ${room}`);
     // Each "Strg Y" on one line.
     const lines = await list.evaluate((d) => {
       const out = [];

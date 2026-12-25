@@ -3097,6 +3097,7 @@
   "workOrders.field.assetHint": "As your maintenance system names it, such as DC-01",
   "workOrders.field.priority": "Priority",
   "workOrders.field.due": "Due",
+  "workOrders.col.number": "No.",
   "workOrders.col.title": "Work order",
   "workOrders.col.priority": "Priority",
   "workOrders.col.due": "Due",
