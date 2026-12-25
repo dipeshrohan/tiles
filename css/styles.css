@@ -857,6 +857,7 @@ button.nav-group .icon {
   }
   .crumbs li:nth-last-child(2) {
     flex: none;
+    min-width: 0; /* an arrow, however long its name */
   }
   .crumbs li:nth-last-child(2) a {
     display: inline-flex;
