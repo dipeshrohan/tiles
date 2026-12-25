@@ -6,6 +6,7 @@ import { onRetry, esc, onAction, onSubmit, onNavigate, routeOf, download } from 
 import { number, percent } from '../lib/format.ts';
 import { showErrors, type FieldError } from '../lib/forms.ts';
 import { t } from '../lib/i18n.ts';
+import { needsServer } from '../lib/sample.ts';
 import { confirmDialog } from '../lib/overlay.ts';
 import { button, card, field, input, loadFailed, select, skeleton, table } from '../lib/ui.ts';
 import type { Context } from './types.ts';
@@ -106,7 +107,7 @@ function appliedTable(out: TemplateApplied): string {
 // Examples in the fields: names in the plant model, not words.
 const EXAMPLE = { name: 'dc-friction', kind: 'die-caster', measure: 'friction', unit: 'N' }; // i18n-ok
 
-function form(): string {
+function form(ctx: Context): string {
   const d = draft ?? {};
   const v = (name: string, fallback = ''): string => d[name] ?? fallback;
   const directions: [string, string][] = [
@@ -127,7 +128,7 @@ function form(): string {
         ${field(t('plant.templates.directionLabel'), select('direction', directions, v('direction', 'above')))}
         ${field(t('plant.templates.horizon'), input({ name: 'horizon', type: 'number', value: v('horizon', '8'), attrs: { required: true, min: '0.1', max: '2160', step: '0.1', 'data-api': 'horizon_seconds' } }))}
         ${field(t('plant.templates.codes'), input({ name: 'codes', value: v('codes'), placeholder: 'DT-SEIZURE' }), { hint: t('plant.templates.codesHint') })}
-        <div>${button(t('plant.templates.add'), { type: 'submit', variant: 'primary' })}</div>
+        <div>${button(t('plant.templates.add'), { type: 'submit', variant: 'primary', attrs: needsServer(ctx) })}</div>
       </form>
     </details>`;
 }
@@ -172,7 +173,7 @@ export function templatesCard(ctx: Context, place: string): string {
       })
     : `<p class="small soft">${esc(t('plant.templates.none'))}</p>`;
   const result = applied?.key === placeKey(site, place) ? appliedTable(applied.out) : '';
-  return card(`${head}${listHtml}${result}${edit ? form() : ''}`, { attrs: { 'data-templates': '' } });
+  return card(`${head}${listHtml}${result}${edit ? form(ctx) : ''}`, { attrs: { 'data-templates': '' } });
 }
 
 // Wires the card; `changed` runs after a template was applied (the place's coverage changed).

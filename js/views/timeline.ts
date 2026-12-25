@@ -5,6 +5,7 @@ import type { MachineTimeline } from '../lib/api.ts';
 import { onRetry, bound, esc, onNavigate, routeOf } from '../lib/dom.ts';
 import { dateTime } from '../lib/format.ts';
 import { t, type MessageKey } from '../lib/i18n.ts';
+import { latestOf } from '../lib/sample.ts';
 import { gapFor, laneChart, timeChart, toPoints } from '../lib/svg.ts';
 import { itemsOf, KIND_LABEL, lanesOf, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
 import { card, loadFailed, skeleton, table, tabs } from '../lib/ui.ts';
@@ -40,7 +41,7 @@ export async function loadTimeline(ctx: Context, machine: string, redraw = false
   const mine = ++asked;
   shown = { key, data: null };
   if (redraw) ctx.rerender();
-  const { from, to } = rangeOf(uiState(ctx).range, Date.now());
+  const { from, to } = rangeOf(uiState(ctx).range, latestOf(ctx));
   let data: MachineTimeline | 'failed';
   try {
     data = await ctx.api.timeline(site, machine, from, to);

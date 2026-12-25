@@ -8,6 +8,7 @@ import { onRetry, esc, onAction, onAll, onNavigate, onSubmit, routeOf } from '..
 import { dateTime, number, percent, significant } from '../lib/format.ts';
 import { checkOnSubmit, showErrors, type FieldError } from '../lib/forms.ts';
 import { t } from '../lib/i18n.ts';
+import { needsServer } from '../lib/sample.ts';
 import {
   MAX_SETTABLE,
   allowed,
@@ -252,12 +253,12 @@ function limitsSection(ctx: Context, model: ModelInfo, limits: RecommendationLim
           <td>${esc(p.description || p.name)}${p.unit ? ` <span class="small soft">${esc(p.unit)}</span>` : ''}</td>
           <td>${input({ name: `min:${p.name}`, type: 'number', value: l ? String(l.min) : '', attrs: { ...bounds, 'aria-label': t('plant.recs.limitMin', { param: p.description || p.name }) } })}</td>
           <td>${input({ name: `max:${p.name}`, type: 'number', value: l ? String(l.max) : '', attrs: { ...bounds, 'aria-label': t('plant.recs.limitMax', { param: p.description || p.name }) } })}</td>
-          <td class="no-print"><div class="row gap-1">${button(t('plant.recs.saveLimit'), { size: 'sm', attrs: { 'data-limit-save': p.name } })}${
+          <td class="no-print"><div class="row gap-1">${button(t('plant.recs.saveLimit'), { size: 'sm', attrs: { 'data-limit-save': p.name, ...needsServer(ctx) } })}${
             l
               ? button(t('plant.recs.removeLimit'), {
                   size: 'sm',
                   variant: 'ghost',
-                  attrs: { 'data-limit-remove': p.name },
+                  attrs: { 'data-limit-remove': p.name, ...needsServer(ctx) },
                 })
               : ''
           }</div></td>

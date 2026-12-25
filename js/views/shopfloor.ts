@@ -1,4 +1,4 @@
-import { announce, bound, esc, isOffline, onAll, onNavigate, onShown, routeOf } from '../lib/dom.ts';
+import { announce, bound, esc, onAll, onNavigate, onShown, routeOf } from '../lib/dom.ts';
 import type { WarningOutcome } from '../lib/api.ts';
 import { OUTCOMES, when } from '../lib/warnings.ts';
 import {
@@ -27,10 +27,13 @@ import {
   refreshFloor,
   STATE_LABEL,
   warningById,
+  cutOff,
 } from './floor-data.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { apiUnreachable, knownAt, errorState } from '../lib/ui.ts';
+import { isSample, sampleFailed, sampleNote } from '../lib/sample.ts';
+import { bindSwitch, plantQuery, plantSwitch } from '../lib/which-plant.ts';
 import { openWarning } from './warnings.ts';
 import { skeleton } from '../lib/ui.ts';
 
@@ -125,7 +128,7 @@ function actions(ctx: Context, item: FloorItem, ui: Ui): string {
   // Offline, a step can't be sent: its buttons wait (the line under the headline says why); Back
   // sends nothing, so it never waits for the network.
   const wait = busy !== null ? 'disabled' : '';
-  const send = busy !== null || isOffline() ? 'disabled' : '';
+  const send = busy !== null || cutOff(ctx) ? 'disabled' : '';
   const label = (verb: MessageKey) =>
     t('shopfloor.actionLabel', { verb: t(verb), machine: item.machine, tag: item.tag });
   if (ui.resolving === item.id) {
@@ -269,6 +272,7 @@ const view: View = {
     return t('shopfloor.title');
   },
   icon: 'hard-hat',
+  query: { read: () => undefined, write: plantQuery },
   render(ctx) {
     const ui = uiState(ctx);
     const site = ctx.ontology.site?.name ?? (ctx.api ? '' : t('shopfloor.demoPlant'));
@@ -280,14 +284,14 @@ const view: View = {
           ${systemContrast() ? '' : `<button class="btn floor-btn" data-floor-contrast aria-pressed="${contrast()}">${esc(t('shopfloor.contrast'))}</button>`}
           <button class="btn floor-btn" data-floor-full aria-pressed="${ui.full}">${esc(fullLabel)}</button>
         </div>
-      </div>`;
+      </div>${plantSwitch(ctx, 'shopfloor')}${sampleNote(ctx)}`;
     if (ctx.api && ctx.ontology.status === 'loading')
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.loadingPage'))}</h1>`)}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
-      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn), size: 'lg' })}</div>`;
+      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn), size: 'lg' })}</div>`;
     // Never read: neither "all clear" nor machines marked OK (#587). It tries again by itself too.
     if (warningsUnread()) {
-      const why = freshness({ ...listed(), offline: isOffline() }, knownAt)?.text ?? '';
+      const why = freshness({ ...listed(), offline: cutOff(ctx) }, knownAt)?.text ?? '';
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${errorState({ title: t('ui.couldNotBeLoaded', { what: t('warnings.title') }), body: why, retry: 'reconnect', size: 'lg' })}</div></div>`;
     }
     const graph = ctx.graph; // made afresh at each read: once for the whole page
@@ -296,13 +300,13 @@ const view: View = {
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
     const now = Date.now();
     const { tone, text } = headline(list, warningsAsOf(ctx));
-    const fresh = ctx.api ? freshness({ ...listed(), offline: isOffline() }, knownAt) : null;
+    const fresh = ctx.api && !isSample(ctx) ? freshness({ ...listed(), offline: cutOff(ctx) }, knownAt) : null;
     // Read out when it turns old or offline (a live region there from the start), not every refresh.
     const alert = `<span class="sr-only" role="status" data-floor-alert>${fresh?.tone ? esc(fresh.text) : ''}</span>`;
     const updated = fresh
       ? `<div class="small ${fresh.tone ? 'floor-stale' : 'soft'}" data-floor-updated>${esc(fresh.text)}</div>${alert}`
       : ctx.api
-        ? alert
+        ? ''
         : `<div class="small soft">${esc(t('shopfloor.demoData'))}</div>`;
     shownHeadline = { site: siteId(ctx), text };
     const status = `<h1 class="floor-headline ${tone}" tabindex="-1">${esc(text)}</h1>${updated}`;
@@ -324,6 +328,7 @@ const view: View = {
   },
   bind(root, ctx) {
     const ui = uiState(ctx);
+    bindSwitch(root, 'shopfloor');
     document.body.classList.toggle('floor-full', ui.full);
     document.body.classList.toggle('floor-contrast', contrast() || systemContrast());
     void keepAwake();
@@ -346,7 +351,7 @@ const view: View = {
     // its warning has gone.
     const refresh = () => {
       if (routeOf(location.hash) !== 'shopfloor') return stop();
-      if (busy || document.hidden || isOffline()) return;
+      if (busy || document.hidden || cutOff(ctx)) return;
       if (ctx.ontology.status === 'ready') pollFloor(ctx);
       // Started while the API was down (#587): the tablet comes up by itself, unless someone must sign in.
       else if (ctx.ontology.status === 'error' && !(ctx.auth.config?.enabled && !ctx.auth.signedIn))

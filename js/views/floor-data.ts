@@ -6,6 +6,7 @@ import { howFar } from '../lib/warnings.ts';
 import type { Graph } from '../lib/types.ts';
 import type { Context } from './types.ts';
 import { t } from '../lib/i18n.ts';
+import { isSample } from '../lib/sample.ts';
 
 // What the Shopfloor (T5.16) and Plant (T5.17) pages share: the site's open warnings and its
 // signal catalogue's linked tags (which place warnings on machines, and give a machine's signals
@@ -36,6 +37,9 @@ let lastRoute = typeof location === 'undefined' ? '' : routeOf(location.hash);
 let listSeq = 0;
 let catalogueSeq = 0;
 
+// Cut off from where the readings come from: never on the sample, which is here.
+export const cutOff = (ctx: Context): boolean => isOffline() && !isSample(ctx);
+
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
 const shown = (): boolean => ROUTES.has(routeOf(location.hash));
 
@@ -65,7 +69,7 @@ export const warningsUnread = (): boolean => Boolean(listing?.stale && listing.a
 // When the warnings shown were read, if they no longer stand as current: the last refresh failed, or
 // the network is gone. Then nothing may say that all is well (#587). Null while they do.
 export const warningsAsOf = (ctx: Context): string | null =>
-  ctx.api && listing && listing.at !== null && (listing.stale || isOffline()) ? knownAt(listing.at) : null;
+  ctx.api && listing && listing.at !== null && (listing.stale || cutOff(ctx)) ? knownAt(listing.at) : null;
 
 // The links that place warnings, not all read (still loading, or the last fetch failed): a warning
 // may then be on a machine that shows none.
@@ -154,7 +158,7 @@ let offlineSeen = false;
 export function ensureFloor(ctx: Context): void {
   if (!ctx.api || ctx.ontology.status !== 'ready') return;
   const site = siteId(ctx);
-  if (isOffline()) {
+  if (cutOff(ctx)) {
     offlineSeen = true;
     if (listing?.items) listing.stale = true; // until read again, also once the network is back
   } else if (offlineSeen) {

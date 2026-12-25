@@ -1,4 +1,4 @@
-import { isOffline, onRetry, esc, fmt, onAll, bound, onNavigate, onShown, routeOf, escTag } from '../lib/dom.ts';
+import { onRetry, esc, fmt, onAll, bound, onNavigate, onShown, routeOf, escTag } from '../lib/dom.ts';
 import type { Coverage, CoverageGap, SignalInfo } from '../lib/api.ts';
 import {
   findPlaces,
@@ -6,18 +6,20 @@ import {
   machinesUnder,
   parentPlace,
   placeFromHash,
-  placeLink,
+  placeLink as linkTo,
   placesIn,
   rollUp,
   topPlaces,
   trail,
 } from '../lib/plant.ts';
 import { HIERARCHY } from '../lib/ontology.ts';
+import { safeWorkingGraph } from '../lib/ontology-store.ts';
 import { unplaced, type FloorItem } from '../lib/shopfloor.ts';
 import { nodeHref, withQuery } from '../lib/url-state.ts';
 import type { Graph, OntologyNode } from '../lib/types.ts';
 import { when } from '../lib/warnings.ts';
 import {
+  cutOff,
   ensureFloor,
   floorItems,
   linkedSignals,
@@ -52,11 +54,17 @@ import { assetOf } from '../lib/recommendations.ts';
 import { bindTimeline, loadTimeline, timelineCard } from './timeline.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { t, tHtml } from '../lib/i18n.ts';
+import { isSample, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
+import { bindSwitch, hasOwn, ownMissing, plantQuery, plantSwitch } from '../lib/which-plant.ts';
 
 // The plant navigator (T5.17): the ontology's hierarchy as places to drill into, site → workcenter
 // → line or cell → machine, each with its open warnings rolled up; a machine shows what it has
 // (its signals with their latest readings, controllers, processes, documents, models) and the
 // machines next to it on the line. `#/plant/<node id>` opens a place.
+
+// The plant shown is this browser's: its places' links say so.
+let own = false;
+const placeLink = (id: string): string => linkTo(id, own);
 
 interface Ui {
   query: string;
@@ -137,11 +145,11 @@ function coverageCard(ctx: Context, place: string): string {
         : `<span class="soft">${esc(t('plant.coverage.noEvents', { asset: m.asset }))}</span>`;
       return `<tr data-key="${esc(m.id)}">
           <td><a href="${placeLink(m.id)}" data-place="${esc(m.id)}">${esc(m.label)}</a></td>
+          <td>${gaps}</td>
           <td>${esc(t('plant.coverage.signalsOf', { linked: m.signals, nodes: m.signal_nodes }))}</td>
           <td>${esc(fmt(m.detectors))}</td>
           <td>${esc(fmt(m.models))}</td>
           <td class="small">${events}</td>
-          <td>${gaps}</td>
         </tr>`;
     })
     .join('');
@@ -152,11 +160,11 @@ function coverageCard(ctx: Context, place: string): string {
       ${table({
         headers: [
           t('plant.coverage.machine'),
+          t('plant.coverage.missing'), // on a phone, beside the machine
           t('plant.coverage.signals'),
           t('plant.coverage.detectors'),
           t('plant.coverage.models'),
           t('plant.coverage.events'),
-          t('plant.coverage.missing'),
         ],
         rowsHtml: rows,
       })}
@@ -202,7 +210,7 @@ function warningsCard(items: FloorItem[], now: number, onMachine = false, title 
         </li>`;
     })
     .join('');
-  return `<div class="card"><div class="card-head"><h2>${esc(title)}</h2><a class="btn sm" href="#/shopfloor">${esc(t('plant.shopfloor'))}</a></div><ul class="plant-list">${rows}</ul></div>`;
+  return `<div class="card"><div class="card-head"><h2>${esc(title)}</h2><a class="btn sm" href="#/shopfloor${own ? '?plant=own' : ''}">${esc(t('plant.shopfloor'))}</a></div><ul class="plant-list">${rows}</ul></div>`;
 }
 
 const reading = (s: SignalInfo | undefined, now: number): string => {
@@ -222,12 +230,10 @@ function signalsCard(ctx: Context, signals: OntologyNode[], now: number): string
     const unit = n.props['unit'];
     return { n, s, tag: s?.tag ?? (typeof own === 'string' ? own : ''), unit: typeof unit === 'string' ? unit : '' };
   });
-  const tags = shown.some((r) => r.tag); // no column of blanks
   const rows = shown
     .map(
       ({ n, s, tag, unit }) => `<tr>
-          <td>${esc(n.label)}</td>
-          ${tags ? `<td class="mono small">${esc(tag)}</td>` : ''}
+          <td>${esc(n.label)}${tag ? `<div class="mono small soft">${escTag(tag)}</div>` : ''}</td>
           <td>${ctx.api ? reading(s, now) : esc(unit)}</td>
           <td class="no-print">${s ? `<a class="btn sm" href="#/explorer?signal=${encodeURIComponent(s.id)}">${esc(t('plant.plot'))}</a>` : ''}</td>
         </tr>`,
@@ -235,7 +241,7 @@ function signalsCard(ctx: Context, signals: OntologyNode[], now: number): string
     .join('');
   const head = ctx.api ? t('plant.latestReading') : t('plant.unit');
   return `<div class="card"><div class="card-head"><h2>${esc(t('plant.signals'))}</h2></div>
-      <div class="table-wrap"><table><thead><tr><th>${esc(t('plant.signal'))}</th>${tags ? `<th>${esc(t('plant.tag'))}</th>` : ''}<th>${esc(head)}</th><th class="no-print"><span class="sr-only">${esc(t('plant.plot'))}</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>${esc(t('plant.signal'))}</th><th>${esc(head)}</th><th class="no-print"><span class="sr-only">${esc(t('plant.plot'))}</span></th></tr></thead><tbody>${rows}</tbody></table></div>
       ${ctx.api ? `<p class="small soft">${esc(t('plant.linkHint'))}</p>` : ''}
     </div>`;
 }
@@ -269,11 +275,11 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
   };
   const ids = new Set(signals.map((n) => n.id));
   const linked = linkedSignals(ctx).filter((s) => s.node_id !== null && ids.has(s.node_id));
-  return `${warningsCard(warnings, now, true)}${lifeCard(ctx, node.id, true)}${recsCard(ctx, assetOf(node), linked)}${
-    ctx.api
+  return `<div class="stack">${warningsCard(warnings, now, true)}${lifeCard(ctx, node.id, true)}${recsCard(ctx, assetOf(node), linked)}${
+    ctx.api && reaches(ctx, 'maintenance')
       ? `<p class="no-print">${linkButton(t('maintenance.ofMachine'), withQuery('#/maintenance', { asset: assetOf(node) }), { size: 'sm' })}</p>`
       : ''
-  }
+  }</div>
     <div class="plant-sheet">
       ${facts ? `<div class="card"><div class="card-head"><h2>${esc(t('plant.about'))}</h2></div>${facts}</div>` : ''}
       ${signalsCard(ctx, signals, now)}
@@ -315,7 +321,7 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
         sheet.parts.map((n) => placeItem(n)),
       )}
     </div>
-    ${timelineCard(ctx, node.id)}`;
+    <div class="mt-4">${timelineCard(ctx, node.id)}</div>`;
 }
 
 function placePage(ctx: Context, graph: Graph, id: string, items: FloorItem[] | null, now: number): string {
@@ -329,12 +335,14 @@ function placePage(ctx: Context, graph: Graph, id: string, items: FloorItem[] | 
           compact: true,
           title: t('plant.emptyTitle'),
           body: t('plant.emptyBody'),
-          action: linkButton(t('plant.openOntology'), nodeHref(id), { size: 'sm', icon: 'network' }),
+          action: reaches(ctx, 'ontology')
+            ? linkButton(t('plant.openOntology'), nodeHref(id), { size: 'sm', icon: 'network' })
+            : '',
         }),
       );
   // At the top of the plant, the open warnings no machine is found for, which belong to no place.
   const lost = items && parentPlace(graph, id) === null ? unplaced(items).warnings : [];
-  return `${cards}${warningsCard(warnings, now)}${warningsCard(lost, now, true, t(linksUnread(ctx) ? 'floor.notPlaced' : 'plant.unplaced'))}${ctx.api && inside.length ? coverageCard(ctx, id) + lifeCard(ctx, id) + templatesCard(ctx, id) : ''}`;
+  return `${cards}<div class="stack">${warningsCard(warnings, now)}${warningsCard(lost, now, true, t(linksUnread(ctx) ? 'floor.notPlaced' : 'plant.unplaced'))}${ctx.api && inside.length ? coverageCard(ctx, id) + lifeCard(ctx, id) + templatesCard(ctx, id) : ''}</div>`;
 }
 
 function searchResults(graph: Graph, query: string): string {
@@ -371,8 +379,10 @@ const view: View = {
   },
   icon: 'factory',
   leaveSite: () => closeRecord('plant'),
+  query: { read: () => undefined, write: plantQuery },
   crumbs: () => shownTrail,
   render(ctx) {
+    own = !ctx.api;
     const ui = uiState(ctx);
     const graph = ctx.graph; // made afresh at each read: once for the whole page
     const tops = topPlaces(graph);
@@ -386,15 +396,15 @@ const view: View = {
     const search = `<form class="plant-search" data-plant-search role="search">
         <input name="q" type="search" placeholder="${esc(t('plant.searchPlaceholder'))}" aria-label="${esc(t('plant.searchLabel'))}" value="${esc(ui.query)}" autocomplete="off"${keyAttr('/')}>
       </form>`;
-    const head = pageHead({
+    const head = `${pageHead({
       eyebrow: t('plant.eyebrow', { kind }),
       title,
       actionsHtml: `<div class="row gap-2">${search}${ctx.api ? button(t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}</div>`,
-    });
+    })}${plantSwitch(ctx, 'plant')}${sampleNote(ctx)}`;
     if (ctx.api && ctx.ontology.status === 'loading')
       return `${head}<div class="card">${skeleton.card(t('plant.loading'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
-      return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+      return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const asOf = warningsAsOf(ctx);
     const notice = (what: string, body: string) =>
       card(
@@ -405,11 +415,20 @@ const view: View = {
     const failed = warningsUnread()
       ? notice(t('warnings.title'), t('ui.loadFailedBody'))
       : asOf !== null
-        ? notice(t('warnings.title'), t('ui.asOf', { at: asOf, offline: isOffline() ? 'yes' : 'no' }))
+        ? notice(t('warnings.title'), t('ui.asOf', { at: asOf, offline: cutOff(ctx) ? 'yes' : 'no' }))
         : linksFailed(ctx)
           ? notice(t('floor.links'), t('floor.linksBody'))
           : '';
     const results = `${searchResults(graph, ui.query)}${failed}`;
+    if (ownMissing(ctx) || (own && asked && !node))
+      return `${head}${card(
+        emptyState({
+          illustration: 'search',
+          title: t('whichPlant.missing'),
+          body: t(own ? 'whichPlant.missingPlace' : 'whichPlant.missingBody'),
+          action: linkButton(t('whichPlant.openSample'), '#/plant?plant=sample', { variant: 'primary' }),
+        }),
+      )}`;
     if (asked && !node) {
       const found = ctx.ontology.status === 'local' ? 'read' : looked?.id === asked ? looked.asked : 'not';
       return `${head}${results}${
@@ -443,8 +462,14 @@ const view: View = {
   },
   bind(root, ctx) {
     const ui = uiState(ctx);
+    bindSwitch(root, 'plant');
     ensureFloor(ctx);
     const asked = placeFromHash(location.hash);
+    // A link from before the sample was here, to a place only this browser's plant has.
+    if (asked && isSample(ctx) && ctx.ontology.status === 'ready' && !ctx.graph.nodes[asked] && !ownMissing(ctx)) {
+      const { repo } = ctx.state;
+      if (hasOwn(repo) && safeWorkingGraph(repo).graph.nodes[asked]) return location.replace(linkTo(asked, true));
+    }
     if (asked && ctx.ontology.status === 'ready' && !ctx.graph.nodes[asked]) {
       if (looked?.id !== asked) looked = { id: asked, asked: 'not' };
       if (looked.asked === 'not') void lookAgain(ctx, looked, () => looked);
@@ -453,7 +478,7 @@ const view: View = {
       looked = null;
       ctx.rerender();
     });
-    onShown(() => isOffline() || refreshFloor(ctx));
+    onShown(() => cutOff(ctx) || refreshFloor(ctx));
     const form = root.querySelector<HTMLFormElement>('[data-plant-search]');
     const input = form?.querySelector<HTMLInputElement>('input');
     // The page renders again when the warnings or readings arrive: typing carries on in the new box.

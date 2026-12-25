@@ -11,10 +11,11 @@ import { fileOnDemand } from './pages.ts';
 import type { Parts, SampleSite } from './sample-site.ts';
 import { local } from './store.ts';
 import { takeSaved } from './undo.ts';
+import { showsOwn } from './which-plant.ts';
 import { badge, button, card, errorState, linkButton } from './ui.ts';
 
 // The pages on the sample site so far: the others say they need the API, or show the demo plant.
-const SAMPLED: readonly string[] = ['warnings', 'signals', 'explorer'];
+const SAMPLED: readonly string[] = ['warnings', 'signals', 'explorer', 'plant', 'shopfloor'];
 const URL = 'sample:';
 const OUTSIDE = 'sample_range';
 
@@ -95,7 +96,7 @@ async function open(ctx: Context): Promise<void> {
 // The app's context as the page `id` gets it: on the sample site when there is no API and it has it.
 let its: Context | null = null;
 export function sampleContext(ctx: Context, id: string): Context {
-  if (ctx.api || !sampled(id)) return ctx;
+  if (ctx.api || !sampled(id) || showsOwn(ctx, id)) return ctx;
   if (!site && !error) void open(ctx);
   api ??= createApiClient({
     baseUrl: URL,

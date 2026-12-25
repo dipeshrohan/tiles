@@ -224,6 +224,7 @@ export async function record() {
   const recorded = plain(warnings).sort(by((w) => `${w.started_at} ${w.id}`));
   const alike = new Map(warnings.map((w, i) => [names.get(w.id), plain(similar[i])]));
   return {
+    live: { root, ms, names }, // not a part: where it was recorded, and by how much it was moved on
     plant: {
       start: START,
       end: new Date(END).toISOString(),
@@ -240,7 +241,12 @@ export async function record() {
     },
     floor: {
       machines: coverage.machines,
-      components: plain(life.components).map(({ window, window_needed, window_safe, ...c }) => c),
+      components: plain(life.components).map((c) => ({
+        ...c,
+        window: undefined, // depends on now: worked out when shown
+        window_needed: undefined,
+        window_safe: undefined,
+      })),
       stops: planned.stops
         .map(({ id, asset, starts_at, ends_at, reason }) => ({
           ...{ id: names.get(id), asset, starts_at: own(starts_at), ends_at: own(ends_at), reason },
@@ -312,5 +318,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     }
   }
   if (stale) process.exit(1);
+  if (check) {
+    const { wrong } = await import('./sample-answers.js');
+    const { asked, found } = await wrong((path) => get(`${data.live.root}/${path}`), data.live, END, data);
+    for (const differs of found) console.error(`the sample site answers otherwise than the API: ${differs}`);
+    if (found.length) process.exit(1);
+    console.log(`${asked} answers worked out as the API does`);
+  }
   console.log(`sample site ${check ? 'checked' : 'recorded'}: ${data.warnings.warnings.length} warnings`);
 }

@@ -163,4 +163,6 @@ export function placeFromHash(hash: string): string | null {
   }
 }
 
-export const placeLink = (id: string): string => `#/plant/${encodeURIComponent(id)}`;
+// `own`: of the plant in this browser, not the sample's (which-plant.ts).
+export const placeLink = (id: string, own = false): string =>
+  `#/plant/${encodeURIComponent(id)}${own ? '?plant=own' : ''}`;

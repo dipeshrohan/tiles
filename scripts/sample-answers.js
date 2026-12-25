@@ -1,0 +1,76 @@
+// What the sample site works out for the Plant page (js/lib/sample-floor.ts) against the API's own answers:
+// every place's coverage and remaining life, and the timelines of the machines with readings and of one
+// without. Part of `node scripts/sample-site.js --check`, on the site the parts were recorded from.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { HIERARCHY } from '../js/lib/ontology.ts';
+import { sampleSite } from '../js/lib/sample-site.ts';
+
+const DAY = 24 * 3_600_000;
+const UUID = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g;
+
+// Where two answers differ, or ''. Times are written in two ways, and a model's outputs differ in their
+// last digits.
+export function difference(a, b, at = '') {
+  if (a === b) return '';
+  if (typeof a === 'number' && typeof b === 'number')
+    return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a)) ? '' : `${at}: ${a}, not ${b}`;
+  if (typeof a === 'string' && typeof b === 'string' && /^\d{4}-\d\d-\d\dT/.test(a) && Date.parse(a) === Date.parse(b))
+    return '';
+  if (a && b && typeof a === 'object' && typeof b === 'object') {
+    if (Array.isArray(a) && a.length !== b.length) return `${at}: ${a.length} of them, not ${b.length}`;
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const found = difference(a[key], b[key], `${at}.${key}`);
+      if (found) return found;
+    }
+    return '';
+  }
+  return `${at}: ${JSON.stringify(a)}, not ${JSON.stringify(b)}`;
+}
+
+const TIMES = /"(\d{4}-\d\d-\d\dT[^"]+)"/g;
+
+// `ask(path)` asks the site the parts were recorded from, whose times are moved on by `ms` from the
+// plant's own (whose readings end at `end`), and whose ids are the recording's by `names`; `parts` are the recorded parts.
+export async function wrong(ask, { ms, names }, end, parts) {
+  const window = (globalThis.window ??= {});
+  new Function('window', readFileSync(join(import.meta.dirname, '../js/messages-en.js'), 'utf8'))(window);
+  const site = await sampleSite({
+    now: () => end + 3_600_000, // no week later: the times are the plant's own
+    user: () => ({ name: 'Demo', email: 'demo@example.com' }),
+    part: (name) => Promise.resolve(parts[name]),
+  });
+  const own = (answer) =>
+    JSON.parse(
+      JSON.stringify(answer)
+        .replace(UUID, (id) => names.get(id) ?? id)
+        .replace(TIMES, (_, at) => JSON.stringify(new Date(Date.parse(at) - ms))),
+    );
+  // The next planned stop is the next after now, which is another there than here: test/sample-floor.test.js
+  // has it.
+  const still = (life) => ({
+    ...life,
+    components: life.components.map((c) => ({ ...c, window: null, window_safe: null })),
+  });
+  const all = (answer) => answer;
+  const asks = Object.values(site.graph.nodes)
+    .filter((n) => HIERARCHY.includes(n.type))
+    .flatMap((n) => [
+      ['coverage', { place: n.id }, all],
+      ['remaining-life', { place: n.id }, still],
+    ]);
+  const { machines } = parts.floor;
+  for (const m of [...machines.filter((m) => m.signals > 0), machines.find((m) => m.signals === 0)])
+    for (const days of [1, 7]) asks.push(['timeline', { machine: m.id, from: end - days * DAY, to: end }, all]);
+  const found = [];
+  for (const [area, q, of] of asks) {
+    const path = (moved) =>
+      `${area}?${new URLSearchParams(
+        Object.entries(q).map(([k, v]) => [k, typeof v === 'number' ? new Date(v + moved).toISOString() : v]),
+      )}`;
+    const [theirs, res] = await Promise.all([ask(path(ms)), site.fetch(`sample:/sites/${site.site.id}/${path(0)}`)]);
+    const differs = difference(of(own(theirs)), res.ok ? of(await res.json()) : await res.text(), path(0));
+    if (differs) found.push(differs);
+  }
+  return { asked: asks.length, found };
+}
