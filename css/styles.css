@@ -276,6 +276,7 @@ summary:focus-visible {
 }
 #view:focus-visible,
 #view h1:focus-visible,
+.dialog-head h2:focus-visible,
 .help-article :is(h2, h3):focus-visible {
   outline: none; /* focus lands here on navigation, for screen readers: it isn't a control */
 }
@@ -835,6 +836,9 @@ button.nav-group .icon {
   min-width: 0;
 }
 .crumbs li:last-child {
+  min-width: max-content;
+}
+.crumbs li.long {
   flex-shrink: 1000;
   min-width: 8em;
 }
@@ -873,6 +877,7 @@ button.nav-group .icon {
       center / contain no-repeat;
   }
   .crumbs li:last-child {
+    min-width: 0;
     white-space: normal;
   }
   .crumbs b {
@@ -1072,6 +1077,9 @@ main {
   color: var(--muted);
   margin-top: var(--space-0_5);
   overflow-wrap: break-word;
+  /* Between a German compound's parts ("Schmierungs-codes"), not early in it. */
+  hyphens: auto;
+  hyphenate-limit-chars: 14 9 5;
 }
 .kpi.bad .value {
   color: var(--bad);
@@ -3844,7 +3852,7 @@ th .col-resize:focus-visible {
 /* The keyboard shortcuts (U4.03): their tables side by side where there is room. */
 .shortcut-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: var(--space-4);
   align-items: start;
 }
@@ -4810,6 +4818,7 @@ td.sg-scheme {
   }
   #view:focus-visible,
   #view h1:focus-visible,
+  .dialog-head h2:focus-visible,
   .help-article :is(h2, h3):focus-visible,
   .tour-pop h2:focus-visible {
     outline: none;
@@ -4831,7 +4840,7 @@ td.sg-scheme {
   }
 }
 @media print {
-  /* The paper has room for a whole word: no break at its soft hyphen. */
+  /* The paper has room for a whole word: no hyphen in it. */
   .kpi .note {
     hyphens: none;
   }

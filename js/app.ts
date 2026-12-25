@@ -2156,7 +2156,11 @@ const palette = installPalette({
 });
 const searchButton = need(document, '#palette-open');
 searchButton.insertAdjacentHTML('afterbegin', icon('search'));
-if (/Mac|iPhone|iPad/.test(navigator.platform)) need(searchButton, 'kbd').textContent = '⌘K';
+if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+  const keys = need<HTMLElement>(searchButton, 'kbd');
+  delete keys.dataset.i18n; // the same in every language: a change of language leaves it
+  keys.textContent = '⌘K';
+}
 searchButton.addEventListener('click', () => palette.open());
 
 // Keyboard shortcuts (U4.03): g then a letter, ?, and the keys the page's buttons and fields name.

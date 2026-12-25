@@ -9459,6 +9459,8 @@ test('the correlation finder: upload a batch table, split it, and read the effec
     '[data-hints]:has-text("Split by material, the batches show effects that pooling hides")',
   );
   assert.match(await a.page.locator('[data-hints]').innerText(), /anode: failed batches ran tension higher/);
+  // The size of d between its bars, no brackets in them.
+  assert.match(await a.page.locator('[data-explanations]').innerText(), /\(\|d\| ≥ 0\.8 with/);
   await a.page.click('[data-split-by="material"]');
   await a.page.waitForSelector('[data-explanations]:has-text("cathode: failed batches ran tension lower")');
   assert.equal(await a.page.inputValue('#correlate-form [name=split]'), 'material');

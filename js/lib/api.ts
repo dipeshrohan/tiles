@@ -1436,6 +1436,7 @@ export function createApiClient(options: ApiOptions) {
       text = false,
       blob = false,
       quiet = false,
+      gone = false,
       silent = false,
       file,
     }: {
@@ -1443,6 +1444,7 @@ export function createApiClient(options: ApiOptions) {
       text?: boolean;
       blob?: boolean;
       quiet?: boolean; // the caller shows the error
+      gone?: boolean; // the page says itself that there is no such record
       // Nothing said at all, success or failure (no toast, no offline banner): UX analytics (U1.09).
       silent?: boolean;
       file?: { body: Blob; type: string };
@@ -1464,7 +1466,7 @@ export function createApiClient(options: ApiOptions) {
     }
     if (!silent) options.onAnswer?.(res.status);
     // With `quiet`, the caller shows it (e.g. a 403 that only means "not for you").
-    if (!res.ok) return (silent || quiet ? raise : fail)(await refusal(res));
+    if (!res.ok) return (silent || quiet || (gone && res.status === 404) ? raise : fail)(await refusal(res));
     if (res.status === 204) return undefined as T;
     if (text) return (await res.text()) as T;
     if (blob) return (await res.blob()) as T;
@@ -2089,7 +2091,7 @@ export function createApiClient(options: ApiOptions) {
       return {
         list: (siteId: string, q: { status?: InsightStatus; limit?: number; offset?: number } = {}) =>
           request<{ insights: InsightSummary[]; total: number }>('GET', `${base(siteId)}${query(q)}`),
-        get: (siteId: string, n: number) => request<Insight>('GET', one(siteId, n)),
+        get: (siteId: string, n: number) => request<Insight>('GET', one(siteId, n), undefined, { gone: true }),
         create: (siteId: string, draft: InsightDraft, source: InsightSource) =>
           request<Insight>('POST', base(siteId), { ...draft, source }),
         edit: (siteId: string, n: number, changes: Partial<InsightDraft>) =>
@@ -2131,7 +2133,8 @@ export function createApiClient(options: ApiOptions) {
           undefined,
           { silent },
         ),
-      get: (siteId: string, n: number) => request<Review>('GET', `${site(siteId)}/reviews/${n}`),
+      get: (siteId: string, n: number) =>
+        request<Review>('GET', `${site(siteId)}/reviews/${n}`, undefined, { gone: true }),
       request: (siteId: string, body: { message?: string; reviewer_id?: string; reverts?: string }) =>
         request<Review>('POST', `${site(siteId)}/reviews`, body),
       comment: (siteId: string, n: number, body: string) =>

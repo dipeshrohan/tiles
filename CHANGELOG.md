@@ -35,6 +35,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- The list of keyboard shortcuts opens at its start rather than its end, fits the narrowest phone, and keeps key names such as Ctrl K on one line. A link to a change request or an insight that isn't there is answered by the page alone, without a message over it (#653)
 - **j and k follow the list** (#653): in a list of more than 200 records they open the next and the previous one in its order, however far it is scrolled.
 - **Charts keep their peak and labels clear** (#653): the highest reading no longer touches the chart's top edge, and the threshold and baseline are named beside the chart, each with its own dashes. On a phone, the charts of a warning, of **App Studio** and of the wear check name them below, with their values, and keep their text at a readable size.
 - **Phones show what was cut off at the side** (#653): the filter tabs of a list, similar past warnings (each value under its column's name) and a document's details.
