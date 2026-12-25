@@ -4259,11 +4259,27 @@ body.floor-full .topbar {
   }
 }
 @media (max-width: 639px) {
+  /* A place's name, on its way, mostly takes two lines. */
+  .page-head:has(~ [data-place-coming]) .page-title {
+    min-height: 2lh;
+  }
   .plant-none,
   [data-warnings] .plant-warning,
   [data-warnings] .skeleton-item {
     min-height: 5.75rem;
   }
+}
+/* Rows on their way as close together as the warnings themselves. */
+[data-warnings] .loading-shapes {
+  gap: 0;
+}
+/* What couldn't be read, in the card of open warnings. */
+.plant-note {
+  min-height: 3.25rem;
+}
+/* The room of the button that shows them all. */
+.warnings-more {
+  height: 30px;
 }
 .plant-none {
   display: flex;

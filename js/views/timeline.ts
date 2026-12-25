@@ -126,7 +126,7 @@ export function timelineCard(ctx: Context, machine: string): string {
   const attrs = { attrs: { 'data-timeline': '' } };
   if (data === 'failed') return card(`${top}${loadFailed(t('timeline.title'), 3, true)}`, attrs);
   // The lanes and what happened as a table, or also a signal's chart.
-  const height = machineSignals(ctx.graph, machine).length ? 480 : 400;
+  const height = data || !machineSignals(ctx.graph, machine).length ? 400 : 480;
   if (!data) return card(`${head}${skeleton.chart(t('timeline.loading'), height)}`, attrs);
   return card(`${head}${body(data, all === keyOf(ctx, machine))}`, attrs);
 }

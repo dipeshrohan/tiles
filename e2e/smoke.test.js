@@ -9313,10 +9313,164 @@ test('remaining life: each component’s time to its wear limit on a line and a 
   // Without the machine column; with the engineer's column of draft links (T9.02).
   await a.page.waitForFunction(() => document.querySelectorAll('[data-life] thead th').length === 5);
   assert.deepEqual(fake.lifeQueries(), ['line-a', 'w1']);
+  // Its rows stay while it does.
+  const held = fake.holdNext('GET', /\/remaining-life$/);
   await a.page.click('[data-plant-refresh]');
-  await a.page.waitForFunction(() => document.querySelector('[data-life] table'));
+  await a.page.waitForSelector('[data-life] [aria-busy=true]');
+  assert.equal(await a.page.locator('[data-life] tbody tr:has-text("w1.tip"):has-text("150.0 W")').count(), 1);
+  held.release();
+  await a.page.waitForSelector('[data-life]:not(:has([aria-busy=true]))');
   assert.equal(fake.lifeQueries().length, 3);
   assert.deepEqual(a.errors, []);
+});
+
+// A line with one machine and `count` open warnings of it, for the open-warnings card (#654).
+async function warnedPlant(t, count) {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label) => ({ kind: 'addNode', node: { id, type, label, props: {} } });
+  fake.commitAs(
+    'maria',
+    [
+      node('line-a', 'Line', 'Line A'),
+      node('w1', 'Machine', 'Welder 1'),
+      node('s1', 'Signal', 'Tip power'),
+      { kind: 'addEdge', edge: { id: 'e1', from: 'line-a', rel: 'contains', to: 'w1' } },
+      { kind: 'addEdge', edge: { id: 'e2', from: 'w1', rel: 'contains', to: 's1' } },
+    ],
+    'Line A',
+  );
+  fake.addSignal('w1.tip', { node_id: 's1' });
+  for (let i = 0; i < count; i++) {
+    const at = new Date(Date.now() - (i + 1) * 3_600_000).toISOString();
+    const its = { peak: 9, baseline: 1, threshold: 3, readings: 5 };
+    fake.raiseWarning('w1.tip', [], { detector: `tip-${i}`, started_at: at, last_at: at, ...its });
+  }
+  return { fake, apiUrl };
+}
+const reads = (page) => {
+  const asked = { warnings: 0, signals: 0, detectors: 0 };
+  page.on('request', (r) => {
+    const what = new URL(r.url()).pathname.split('/').at(-1);
+    const its = what !== 'signals' || r.url().includes('linked=yes');
+    if (r.method() === 'GET' && what in asked && its && !r.url().includes('count')) asked[what]++;
+  });
+  return asked;
+};
+
+test('Plant shows the first three open warnings, and all of them at a press (#654)', async (t) => {
+  const { fake, apiUrl } = await warnedPlant(t, 8);
+  const { page, errors } = await openAs(t, apiUrl, null, 'plant');
+  await page.evaluate(() => (location.hash = '#/plant/w1'));
+  const rows = page.locator('[data-warnings] .plant-warning');
+  const more = page.locator('[data-all-warnings]');
+  await page.waitForSelector('[data-all-warnings]:has-text("Show all 8 warnings")');
+  assert.equal(await rows.count(), 3);
+  const first = await rows.allInnerTexts();
+  // On paper there is no button: it says how many aren't shown.
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await more.isVisible(), false);
+  assert.match(await page.locator('[data-warnings] .on-paper').innerText(), /\b5\b.*not shown here/);
+  await page.emulateMedia({ media: 'screen' });
+  assert.equal(await page.locator('[data-warnings] .on-paper').isVisible(), false);
+  await more.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('[data-all-warnings][aria-expanded=true]:has-text("Show fewer")');
+  assert.equal(await rows.count(), 8);
+  assert.deepEqual((await rows.allInnerTexts()).slice(0, 3), first); // the same three, in the same order
+  assert.equal(await more.evaluate((b) => b === document.activeElement), true);
+  // Kept from place to place and over a refresh, as long as the page is open.
+  await page.click('[data-plant-refresh]');
+  await page.evaluate(() => (location.hash = '#/plant/line-a'));
+  await page.waitForSelector('[data-all-warnings][aria-expanded=false]'); // its own choice
+  await page.evaluate(() => (location.hash = '#/plant/w1'));
+  await page.waitForSelector('[data-all-warnings][aria-expanded=true]');
+  assert.equal(await rows.count(), 8);
+  // A later visit: what was known at once, its warnings asked for again.
+  await page.evaluate(() => (location.hash = '#/help'));
+  await page.waitForSelector('#view h1:has-text("Help")');
+  const held = fake.holdNext('GET', /\/warnings$/);
+  await page.evaluate(() => (location.hash = '#/plant/w1'));
+  await page.waitForSelector('[data-all-warnings][aria-expanded=false]');
+  assert.equal(await rows.count(), 3);
+  held.release();
+  assert.deepEqual(errors, []);
+});
+
+test('as many rows are held for the open warnings as the place had last in this tab (#654)', async (t) => {
+  const { fake, apiUrl } = await warnedPlant(t, 5);
+  const { page } = await openAs(t, apiUrl, null, 'plant');
+  await page.evaluate(() => (location.hash = '#/plant/w1'));
+  await page.waitForSelector('[data-all-warnings]');
+  const box = () => page.locator('[data-warnings]').evaluate((e) => e.getBoundingClientRect().height);
+  const full = await box();
+  const held = fake.holdNext('GET', /\/warnings$/);
+  await page.reload();
+  await page.waitForSelector('[data-warnings] .skeleton-item');
+  assert.equal(await page.locator('[data-warnings] .skeleton-item').count(), 3);
+  assert.ok(Math.abs((await box()) - full) < 8, `${await box()}, not ${full}`);
+  held.release();
+  await page.waitForSelector('[data-all-warnings]');
+});
+
+test('Plant’s answers are asked for as its link is pointed at, once, and a failure is said only there (#654)', async (t) => {
+  const { fake, apiUrl } = await warnedPlant(t, 2);
+  const { page } = await openAs(t, apiUrl, null, 'help');
+  const asked = reads(page);
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(asked, { warnings: asked.warnings, signals: 0, detectors: 0 }); // never for everybody
+  const before = asked.warnings; // the menu's count
+  await page.hover('#nav a[href="#/plant"]');
+  await page.waitForLoadState('networkidle');
+  await page.hover('#nav a[href="#/shopfloor"]'); // theirs are the same
+  await page.hover('#nav a[href="#/plant"]');
+  assert.deepEqual(asked, { warnings: before + 1, signals: 1, detectors: 1 });
+  await page.click('#nav a[href="#/plant"]');
+  await page.waitForSelector('[data-warnings] .plant-warning');
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(asked, { warnings: before + 1, signals: 1, detectors: 1 });
+
+  const other = await openAs(t, apiUrl, null, 'help');
+  await other.page.waitForLoadState('networkidle');
+  fake.failNext('GET', /\/detectors$/, 500, 'broken');
+  const failed = other.page.waitForResponse((r) => r.url().endsWith('/detectors') && r.status() >= 400);
+  await other.page.hover('#nav a[href="#/plant"]');
+  await failed;
+  await other.page.waitForTimeout(200);
+  assert.equal(await other.page.locator('#toast :text("detectors"), #toast [role=alert]').count(), 0);
+  await other.page.click('#nav a[href="#/plant"]'); // asked for again there
+  await other.page.waitForSelector('[data-warnings] .plant-warning');
+  await other.page.waitForSelector('[data-warnings]:not(:has([role=alert]))');
+});
+
+test('what can’t be read is said in the card of open warnings, which stays where it is (#654)', async (t) => {
+  for (const [path, words, keeps] of [
+    ['warnings', 'Warnings could not be loaded', 0],
+    ['signals', 'The linked signals could not be loaded', null],
+    ['detectors', 'The detectors could not be loaded What is watched isn’t known.', 2],
+  ]) {
+    const { apiUrl } = await warnedPlant(t, 2);
+    // Refused each time but for the menu's own count, until it isn't.
+    let down = true;
+    const refuse = (page) =>
+      page.route(
+        (u) => u.href.startsWith(apiUrl) && u.pathname.endsWith(`/${path}`) && !u.searchParams.has('count'),
+        (r) => (down ? r.fulfill({ status: 500, json: { detail: 'broken' } }) : r.continue()),
+      );
+    const { page } = await openAs(t, apiUrl, null, 'help');
+    await refuse(page);
+    await page.evaluate(() => (location.hash = '#/plant/w1'));
+    const note = page.locator('[data-warnings] [role=alert]');
+    await note.waitFor();
+    assert.ok((await note.innerText()).replace(/\s+/g, ' ').startsWith(words), await note.innerText());
+    assert.equal(await page.locator('#view > .card [role=alert]').count(), 0); // nothing above the page
+    if (keeps !== null) assert.equal(await page.locator('[data-warnings] .plant-warning').count(), keeps);
+    down = false;
+    await note.locator('[data-reconnect]').click();
+    await note.waitFor({ state: 'detached' });
+    await page.waitForFunction(() => document.querySelectorAll('[data-warnings] .plant-warning').length === 2);
+  }
 });
 
 test('a machine’s timeline puts its warnings, events, stops and changes over its readings (T10.01)', async (t) => {

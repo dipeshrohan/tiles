@@ -19,7 +19,7 @@ import { isSample, onSampleOpen } from '../lib/sample.ts';
 // What the Shopfloor (T5.16) and Plant (T5.17) pages share: the site's open warnings and its
 // signal catalogue's linked tags (which place warnings on machines, and give a machine's signals
 // their latest readings), and its detectors (what is watched). Fetched when one of the two pages shows, and afresh when you go from one
-// to the other (others work the warnings meanwhile); dropped when you leave them.
+// to the other or come back (others work the warnings meanwhile), what was read last shown until then.
 
 export const PAGE = 100; // the newest open warnings shown
 const LINKS_PAGE = 500;
@@ -43,7 +43,9 @@ let catalogue: Catalogue | null = null;
 // The site's detectors, which say what is watched (#654); `list` null until read. `failed`: the last read
 // failed or is late, and what is watched isn't known (the list is the one read before).
 let detecting: { site: string; list: DetectorInfo[] | null; failed: boolean } | null = null;
-let stale = false; // moved between the two pages: fetch again, showing the last meanwhile
+let stale = false; // one of the two pages is opened: fetch again, showing the last meanwhile
+const WARM = 10_000;
+let warmed = 0; // when they were last asked for ahead of a visit (warmFloor)
 let lastRoute = typeof location === 'undefined' ? '' : routeOf(location.hash);
 let listSeq = 0;
 let catalogueSeq = 0;
@@ -60,13 +62,17 @@ onNavigate((hash) => {
   const from = lastRoute;
   lastRoute = route;
   if (ROUTES.has(route)) {
-    if (from !== route) stale = true; // within a page (from place to place), what is shown stands
+    // Within a page (from place to place), what is shown stands; so does what was just asked for.
+    if (from !== route)
+      stale = Date.now() - warmed > WARM || Boolean(listing?.stale || catalogue?.failed || detecting?.failed);
     return;
   }
-  listing = null;
-  catalogue = null;
-  detecting = null;
-  ++listSeq; // an answer still on its way is for the visit that has ended
+  // What was read stays for the next visit; what is on its way is dropped with the visit that has ended.
+  if (!listing?.items) listing = null;
+  if (!catalogue?.read) catalogue = null;
+  if (!detecting?.list) detecting = null;
+  warmed = 0;
+  ++listSeq;
   ++catalogueSeq;
   ++detectorSeq;
 });
@@ -114,7 +120,7 @@ onRetry(() => {
 });
 
 // The open warnings, newest first. A quiet refresh keeps what is shown until the answer comes.
-export async function fetchWarnings(ctx: Context, quiet = false, site = siteId(ctx)): Promise<void> {
+export async function fetchWarnings(ctx: Context, quiet = false, site = siteId(ctx), silent = false): Promise<void> {
   if (!ctx.api || !site) return;
   const seq = ++listSeq;
   if (!quiet || listing?.site !== site) listing = { site, items: null, at: null, more: false };
@@ -130,7 +136,7 @@ export async function fetchWarnings(ctx: Context, quiet = false, site = siteId(c
     if (shown()) ctx.rerender();
   }, LATE_MS);
   try {
-    const items = await ctx.api.warnings.list(site, { status: 'unresolved', limit: PAGE });
+    const items = await ctx.api.warnings.list(site, { status: 'unresolved', limit: PAGE }, { silent });
     if (seq === listSeq) listing = { site, items, at: Date.now(), more: items.length === PAGE };
   } catch {
     if (seq === listSeq) failed(); // the client showed why
@@ -140,7 +146,7 @@ export async function fetchWarnings(ctx: Context, quiet = false, site = siteId(c
 }
 
 // Every linked signal of the site, a page at a time.
-export async function fetchCatalogue(ctx: Context, site = siteId(ctx)): Promise<void> {
+export async function fetchCatalogue(ctx: Context, site = siteId(ctx), silent = false): Promise<void> {
   if (!ctx.api || !site) return;
   const seq = ++catalogueSeq;
   if (catalogue?.site !== site) catalogue = { site, signals: null, links: new Map() };
@@ -153,7 +159,7 @@ export async function fetchCatalogue(ctx: Context, site = siteId(ctx)): Promise<
   }, LATE_MS);
   try {
     for (let offset = 0; offset < MAX_LINKS; offset += LINKS_PAGE) {
-      const page = await ctx.api.signals.list(site, { linked: 'yes', limit: LINKS_PAGE, offset });
+      const page = await ctx.api.signals.list(site, { linked: 'yes', limit: LINKS_PAGE, offset }, { silent });
       if (seq !== catalogueSeq) return;
       signals.push(...page.signals);
       if (page.signals.length < LINKS_PAGE || offset + LINKS_PAGE >= page.total) break;
@@ -176,7 +182,7 @@ export async function fetchCatalogue(ctx: Context, site = siteId(ctx)): Promise<
 }
 
 // The site's detectors, on their own: the links place warnings whether or not they come.
-async function fetchDetectors(ctx: Context, site = siteId(ctx)): Promise<void> {
+async function fetchDetectors(ctx: Context, site = siteId(ctx), silent = false): Promise<void> {
   if (!ctx.api || !site) return;
   const seq = ++detectorSeq;
   if (detecting?.site !== site) detecting = { site, list: null, failed: false };
@@ -187,7 +193,7 @@ async function fetchDetectors(ctx: Context, site = siteId(ctx)): Promise<void> {
     if (shown()) ctx.rerender();
   };
   const late = setTimeout(() => now(null), LATE_MS);
-  const list = await ctx.api.detectors(site).catch(() => null); // the client showed why
+  const list = await ctx.api.detectors(site, { silent }).catch(() => null); // the client showed why
   clearTimeout(late);
   now(list);
 }
@@ -202,7 +208,20 @@ export function earlyFloor(ctx: Context, site: string): Promise<unknown> | undef
 
 onSampleOpen((ctx) => ctx.ontology.site && earlyFloor(ctx, ctx.ontology.site.id));
 
-// Starts the fetches this site hasn't had yet (bind calls it on every render).
+// The two pages' own, asked for as a link to one of them is pointed at or focused on another page (app.ts), so
+// that they are there, or nearly, when it opens. A failure is said there, not here.
+export function warmFloor(ctx: Context, route: string): void {
+  const site = siteId(ctx);
+  if (!ROUTES.has(route) || shown() || !ctx.api || !site || ctx.ontology.status !== 'ready' || cutOff(ctx)) return;
+  if (Date.now() - warmed < WARM) return;
+  warmed = Date.now();
+  void fetchWarnings(ctx, true, site, true);
+  void fetchCatalogue(ctx, site, true);
+  void fetchDetectors(ctx, site, true);
+}
+
+// Starts the fetches this site hasn't had yet (app.ts calls it as the page is gone to, before it is drawn, and
+// bind on every render).
 // Seen offline (U5.08): drawn again once the network is back (app.ts does), both are fetched afresh.
 let offlineSeen = false;
 export function ensureFloor(ctx: Context): void {

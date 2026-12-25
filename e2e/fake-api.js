@@ -1954,8 +1954,12 @@ export function createFakeApi({
         return send(200, coverageReport ?? { place: url.searchParams.get('place'), machines: [], totals: none });
       }
       if (url.pathname === `/sites/${site.id}/remaining-life`) {
-        lifeQueries.push(url.searchParams.get('place'));
-        return send(200, remainingLife ?? { place: url.searchParams.get('place'), components: [], more: false });
+        const place = url.searchParams.get('place');
+        lifeQueries.push(place);
+        const { components = [], ...rest } = remainingLife ?? { place, more: false };
+        // A machine's own, of those set for its line.
+        const its = head.nodes[place]?.type === 'Machine' ? components.filter((c) => c.machine === place) : components;
+        return send(200, { ...rest, components: its });
       }
       if (url.pathname.startsWith(`/sites/${site.id}/work-orders`)) {
         const rest = url.pathname.slice(`/sites/${site.id}/work-orders`.length);
