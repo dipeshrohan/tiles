@@ -256,7 +256,7 @@ function resultBlock(r: CorrelationResult, split: boolean): string {
       ${said}
       <p class="small soft">${tHtml('correlate.forest', { term: term('forest-plot', t('correlate.term.forestPlot')) })}</p>
       ${toFit('correlate', 760, (width) => forestPlot(r.findings, split, width))}
-      <div class="table-wrap"><table><thead><tr><th>${term('segment', t('correlate.head.segment'))}</th><th>${esc(t('correlate.head.variable'))}</th><th>${esc(t('correlate.head.failedMean'))}</th><th>${esc(t('correlate.head.goodMean'))}</th><th>${term('cohens-d', 'd')}</th><th>${tHtml('correlate.head.ci', { term: term('confidence-interval', t('correlate.term.ci')) })}</th><th>${term('point-biserial-r', 'r')}</th><th>${esc(t('correlate.head.failedGood'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-wrap"><table class="first-stays"><thead><tr><th>${term('segment', t('correlate.head.segment'))}</th><th>${esc(t('correlate.head.variable'))}</th><th>${esc(t('correlate.head.failedMean'))}</th><th>${esc(t('correlate.head.goodMean'))}</th><th>${term('cohens-d', 'd')}</th><th>${tHtml('correlate.head.ci', { term: term('confidence-interval', t('correlate.term.ci')) })}</th><th>${term('point-biserial-r', 'r')}</th><th>${esc(t('correlate.head.failedGood'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
     </div>`;
 }
 

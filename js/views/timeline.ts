@@ -2,13 +2,14 @@
 // changes as lanes over its readings, on one time axis, and the list of them, newest first. Asked
 // once per site, machine and range, again on Refresh.
 import type { MachineTimeline } from '../lib/api.ts';
-import { onAll, onRetry, bound, esc, fmt, onNavigate, routeOf } from '../lib/dom.ts';
+import { onAll, onRetry, bound, esc, escTag, fmt, onNavigate, routeOf } from '../lib/dom.ts';
 import { dateTime } from '../lib/format.ts';
 import { t, type MessageKey } from '../lib/i18n.ts';
 import { latestOf } from '../lib/sample.ts';
 import { gapFor, laneChart, TIME_CHART, timeChart, toFit, toPoints } from '../lib/svg.ts';
 import { itemsOf, KIND_LABEL, lanesOf, leftOut, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
 import { button, card, loadFailed, skeleton, table, tabs } from '../lib/ui.ts';
+import { linkedSignals } from './floor-data.ts';
 import type { Context } from './types.ts';
 
 const LATEST = 10; // rows of the list, until all are asked for
@@ -61,7 +62,15 @@ export function timelineWanted(ctx: Context, machine: string): boolean {
   return shown?.key !== keyOf(ctx, machine);
 }
 
-function body(tl: MachineTimeline, whole: boolean): string {
+// What a signal is called on the plant model; its tag alone when it isn't linked, or not known yet.
+function signalName(ctx: Context, tag: string): string {
+  const node = linkedSignals(ctx).find((s) => s.tag === tag)?.node_id;
+  const label = node ? ctx.graph.nodes[node]?.label : undefined;
+  const mono = `<span class="mono">${escTag(tag)}</span>`;
+  return `<p class="small mt-3">${label && label !== tag ? `<b>${esc(label)}</b> <span class="soft">${mono}</span>` : mono}</p>`;
+}
+
+function body(ctx: Context, tl: MachineTimeline, whole: boolean): string {
   const from = Date.parse(tl.start);
   const to = Date.parse(tl.end);
   const items = itemsOf(tl);
@@ -76,7 +85,7 @@ function body(tl: MachineTimeline, whole: boolean): string {
         const spans = tl.warnings
           .filter((w) => w.tag === s.tag)
           .map((w) => ({ from: Date.parse(w.started_at), to: w.ended_at ? Date.parse(w.ended_at) : to }));
-        return timeChart({
+        return `${signalName(ctx, s.tag)}${timeChart({
           points,
           from,
           to,
@@ -85,7 +94,7 @@ function body(tl: MachineTimeline, whole: boolean): string {
           title: s.tag,
           spans,
           width,
-        });
+        })}`;
       })
       .join('');
   const rows = [...items]
@@ -129,7 +138,7 @@ export function timelineCard(ctx: Context, machine: string): string {
   if (data === 'failed') return card(`${head}${loadFailed(t('timeline.title'), 3, true)}`, attrs);
   if (!data) return card(`${head}${skeleton.chart(t('timeline.loading'))}`, attrs);
   return card(
-    `${head}<p class="small soft">${esc(t('timeline.lead'))}</p>${body(data, all === keyOf(ctx, machine))}`,
+    `${head}<p class="small soft">${esc(t('timeline.lead'))}</p>${body(ctx, data, all === keyOf(ctx, machine))}`,
     attrs,
   );
 }

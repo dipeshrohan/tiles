@@ -1966,6 +1966,8 @@
   "plant.coverage.summary": "{covered} of {machines, plural, one {# machine} other {# machines}} fully watched.",
   "plant.coverage.noMachines": "No machines under this place yet: add them to the plant model.",
   "plant.coverage.machine": "Machine",
+  "plant.coverage.showAll": "{count, plural, one {Show # machine} other {Show all # machines}}",
+  "plant.coverage.showFirst": "{count, plural, one {Show the first machine} other {Show the first # machines}}",
   "plant.coverage.signals": "Signals",
   "plant.coverage.signalsOf": "{linked} of {nodes} linked",
   "plant.coverage.detectors": "Detectors",

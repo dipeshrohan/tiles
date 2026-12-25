@@ -403,26 +403,36 @@ function inner<T>(o: TableOptions<T>): string {
   // A phone draws a block per row, but not of a list drawn by the rows in view: they are placed by one
   // row's height, and blocks differ (halfway down 5,000 signals was their end).
   const stacks = !virtual && !o.sideways;
-  // On a phone the headers, which sort, aren't shown.
-  const sorts = stacks ? cols.filter((c) => c.value) : [];
-  const sortBy = sorts.length
-    ? `<div class="stacks-sort">${labelled(
-        t('dataTable.sortBy'),
-        select(
-          null,
-          [
-            ['', t('dataTable.unsorted')],
-            ...sorts.flatMap((c) =>
-              (['asc', 'desc'] as const).map(
-                (dir) => [`${dir} ${c.key}`, t('dataTable.sorted', { column: c.label, dir })] as const,
-              ),
-            ),
-          ],
-          s.prefs.sort ? `${s.prefs.sort.dir} ${s.prefs.sort.key}` : '',
-          { attrs: { 'data-table-sort': true } },
-        ),
-      )}</div>`
-    : '';
+  // On a phone the headers, which sort and select every row, aren't shown. A hidden column it is sorted by
+  // is offered too, or the list would say it isn't sorted.
+  const sorts = stacks ? o.columns.filter((c) => c.value && (cols.includes(c) || c.key === s.prefs.sort?.key)) : [];
+  const every =
+    stacks && o.select
+      ? `<label class="row gap-2"><input type="checkbox" data-table-every${rows.every((r) => s.selected.has(o.key(r))) ? ' checked' : ''}> ${esc(t('dataTable.selectAll'))}</label>`
+      : '';
+  const sortBy =
+    sorts.length || every
+      ? `<div class="stacks-sort no-print">${every}${
+          sorts.length
+            ? labelled(
+                t('dataTable.sortBy'),
+                select(
+                  null,
+                  [
+                    ['', t('dataTable.unsorted')],
+                    ...sorts.flatMap((c) =>
+                      (['asc', 'desc'] as const).map(
+                        (dir) => [`${dir} ${c.key}`, t('dataTable.sorted', { column: c.label, dir })] as const,
+                      ),
+                    ),
+                  ],
+                  s.prefs.sort ? `${s.prefs.sort.dir} ${s.prefs.sort.key}` : '',
+                  { attrs: { 'data-table-sort': true } },
+                ),
+              )
+            : ''
+        }</div>`
+      : '';
   const widths = cols.map((c) => s.prefs.widths[c.key] ?? c.width);
   const sized = cols.some((c) => s.prefs.widths[c.key] !== undefined);
   const colgroup = `<colgroup>${o.select ? '<col class="select-col">' : ''}${widths
@@ -470,6 +480,9 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
     if (all) all.indeterminate = all.hasAttribute('data-mixed');
   };
   mixed();
+  // The box that selects every row: the header's, or a phone's above the blocks.
+  const ALL = '[data-table-all], [data-table-every]';
+  const focusAll = (): void => [...el.querySelectorAll<HTMLElement>(ALL)].find((box) => box.offsetWidth)?.focus();
   const sorted = (): T[] => ordered(o, s);
   rowOrder.set(el, () => sorted().map((r) => `row-${o.key(r)}`));
 
@@ -507,16 +520,21 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
       if (step) {
         s.page += Number(step);
         redraw();
-        el.querySelector('.table-frame')?.scrollTo({ top: 0 });
+        const frame = el.querySelector<HTMLElement>('.table-frame');
+        frame?.scrollTo({ top: 0 });
         // The same button while it can go on; at the end, the other.
         const same = el.querySelector<HTMLButtonElement>(`[data-table-page="${step}"]`);
-        (same && !same.disabled ? same : el.querySelector<HTMLElement>('[data-table-page]:not(:disabled)'))?.focus();
+        const next = same && !same.disabled ? same : el.querySelector<HTMLElement>('[data-table-page]:not(:disabled)');
+        // On a phone the page scrolls, not the frame: to the next rows' start, not their end.
+        const whole = frame && getComputedStyle(frame).overflowY === 'visible';
+        next?.focus({ preventScroll: Boolean(whole) });
+        if (whole) frame.scrollIntoView();
         return;
       }
       if (t?.closest('[data-table-clear]')) {
         s.selected.clear();
         redraw();
-        el.querySelector<HTMLElement>('[data-table-all]')?.focus();
+        focusAll();
         return;
       }
       // A bulk action holds its button while its request runs: a second click does nothing.
@@ -558,12 +576,12 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
         else s.selected.delete(t.dataset.tableRow);
         redraw();
         el.querySelector<HTMLElement>(`[data-table-row="${CSS.escape(t.dataset.tableRow)}"]`)?.focus();
-      } else if (t.hasAttribute('data-table-all')) {
+      } else if (t.matches(ALL)) {
         const rows = sorted();
         if (t.checked) rows.forEach((r) => s.selected.add(o.key(r)));
         else s.selected.clear();
         redraw();
-        el.querySelector<HTMLElement>('[data-table-all]')?.focus();
+        focusAll();
       }
     },
     { signal },

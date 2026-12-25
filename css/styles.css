@@ -388,6 +388,14 @@ h1,
   font-size: var(--text-2xl);
   font-weight: 650;
 }
+/* A long German word is broken rather than run off a phone. */
+@media (max-width: 640px) {
+  .page-title {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 18;
+  }
+}
 h2 {
   font-size: var(--text-lg);
   font-weight: 620;
@@ -934,7 +942,6 @@ button.nav-group .icon {
   inset: 48px auto auto; /* under the top bar */
   flex-direction: column;
   align-items: start;
-  max-width: 60vw;
   padding: var(--space-2) var(--space-3);
   background: var(--panel);
   color: var(--ink);
@@ -947,6 +954,11 @@ button.nav-group .icon {
 }
 #crumb-list .crumb-sep {
   display: none;
+}
+#crumb-list :is(li, a) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: var(--leading-snug);
 }
 .crumb-sep {
   display: inline-grid;
@@ -1538,7 +1550,10 @@ tr.selected td {
 }
 /* A table too wide for blocks: on a phone its first column stays as the rest scrolls sideways, and a
    shadow at the edge says there is more. */
-@media (max-width: 639px) {
+@media screen and (max-width: 639px) {
+  .first-rows tr:nth-child(n + 11) {
+    display: none;
+  }
   .table-wrap:has(> .first-stays) {
     background:
       linear-gradient(to left, var(--panel) 50%, transparent) right / var(--space-8) 100% no-repeat local,
@@ -1560,6 +1575,7 @@ tr.selected td {
 }
 /* The headers sort, but a phone's blocks have none. */
 @media (min-width: 640px) {
+  .phone-only,
   .stacks-sort {
     display: none;
   }
@@ -1617,7 +1633,6 @@ tr.selected td {
   .table-frame .stacks .select-col {
     position: absolute;
     inset: var(--space-4) auto auto var(--space-3);
-    z-index: var(--z-raised); /* not under the name's cell */
     grid-column: auto; /* placed by the block, not by a cell of it */
     width: auto;
     padding: 0;
@@ -1635,7 +1650,7 @@ tr.selected td {
   .stacks [data-none] {
     display: none;
   }
-  .stacks td > :is(input, select) {
+  .stacks td > :is(input:not([type='checkbox']), select) {
     width: 100%;
   }
   /* The page scrolls, not the list in it. */
@@ -1659,6 +1674,51 @@ tr.selected td {
     position: static;
     background: none;
   }
+  .table-frame:has(> .stacks) {
+    scroll-margin-top: calc(52px + var(--space-4)); /* under the top bar */
+  }
+  .stacks-sort {
+    display: grid;
+    gap: var(--space-2);
+  }
+  /* What to do with the rows ticked stays in view as they scroll. */
+  .bulk-bar:has(~ .table-frame > .stacks) {
+    position: sticky;
+    top: 52px;
+    z-index: var(--z-sticky-head);
+  }
+  .density-compact .stacks tr {
+    gap: var(--space-0_5) var(--space-3);
+    padding-block: var(--space-2);
+  }
+  .density-compact .table-frame .stacks :is(td, th) {
+    padding-block: 0;
+    padding-inline-end: 0;
+  }
+  .density-compact .table-frame .stacks td:not(.select-col + *) {
+    padding-inline-start: 0;
+  }
+  .density-compact .table-frame .stacks .select-col {
+    top: var(--space-2);
+  }
+  /* A reading beside what plots it. */
+  .stacks.reads tr {
+    grid-template-columns: 1fr auto;
+  }
+  .stacks.reads td:nth-child(2) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    grid-column: 1;
+  }
+  .stacks.reads td > .one-line {
+    flex-basis: 100%;
+  }
+  .stacks.reads td:nth-child(3) {
+    grid-column: 2;
+    align-self: center;
+  }
 }
 @media (min-width: 360px) and (max-width: 639px) {
   .stacks tr {
@@ -1672,6 +1732,31 @@ tr.selected td {
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: var(--space-2);
+  }
+}
+/* Between a phone and a wide window a card's table gives way within its card: its heads, badges, tags
+   and buttons take a second line, and a date where cards stand two to a line. */
+@media screen and (min-width: 640px) and (max-width: 1365px) {
+  .stacks:not(.table-frame > *) :is(th, td .btn, .badge) {
+    height: auto;
+    white-space: normal;
+  }
+  .stacks:not(.table-frame > *) td .btn {
+    min-height: 30px;
+  }
+  .stacks:not(.table-frame > *) thead th {
+    vertical-align: bottom;
+  }
+  .stacks:not(.table-frame > *) td > input[type='number'] {
+    width: 8rem;
+  }
+  .stacks:not(.table-frame > *) wbr {
+    display: inline;
+  }
+}
+@media screen and (min-width: 1025px) and (max-width: 1365px) {
+  .stacks.reads .one-line {
+    white-space: normal;
   }
 }
 th:has(> .sr-only) {
@@ -4256,7 +4341,11 @@ th .col-resize:focus-visible {
   flex-direction: column;
   gap: var(--space-2);
 }
+.floor-card :is(h2, .floor-tag) {
+  overflow-wrap: anywhere;
+}
 .floor-card h2 {
+  hyphens: auto;
   font-size: var(--text-3xl);
   margin: 0;
 }
@@ -5059,7 +5148,7 @@ td.sg-scheme {
   .card-head,
   .row:has(> h2),
   .card p:has(~ * .table-wrap),
-  .card p:has(+ svg.chart),
+  .card p:has(+ :is(svg.chart, .chart-box)),
   #view :has(+ :is(.table-wrap, .data-table, .stacks-sort, ul)) {
     break-inside: avoid;
     break-after: avoid;
