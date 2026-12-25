@@ -38,6 +38,22 @@ export function topPlaces(graph: Graph): string[] {
     .sort(byLabel(graph));
 }
 
+// Where the Plant page opens: the one place at the top, or the one that isn't a machine (an enterprise
+// with a single site is only a way there: its site); null when there are several to choose from. `loose`:
+// the machines in no place, `tops` the other places at the top, those that hold others first.
+export function startPlace(graph: Graph): { id: string | null; tops: string[]; loose: string[] } {
+  const all = topPlaces(graph);
+  const loose = all.filter((id) => graph.nodes[id]?.type === 'Machine');
+  const places = all.filter((id) => !loose.includes(id));
+  const holds = (id: string) => placesIn(graph, id).length > 0;
+  const tops = [...places.filter(holds), ...places.filter((id) => !holds(id))];
+  const only = tops.length === 1 ? tops[0] : !tops.length && loose.length === 1 ? loose[0] : undefined;
+  if (only === undefined) return { id: null, tops, loose };
+  const [site, ...others] = graph.nodes[only]?.type === 'Enterprise' ? placesIn(graph, only) : [];
+  const id = site && !others.length && graph.nodes[site]?.type === 'Site' ? site : only;
+  return { id, tops, loose };
+}
+
 // The places a place contains, by name.
 export function placesIn(graph: Graph, id: string): string[] {
   return outgoing(graph, id, 'contains')
@@ -163,4 +179,6 @@ export function placeFromHash(hash: string): string | null {
   }
 }
 
-export const placeLink = (id: string): string => `#/plant/${encodeURIComponent(id)}`;
+// `own`: of the plant in this browser, not the sample's (which-plant.ts).
+export const placeLink = (id: string, own = false): string =>
+  `#/plant/${encodeURIComponent(id)}${own ? '?plant=own' : ''}`;

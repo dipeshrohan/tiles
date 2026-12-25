@@ -579,6 +579,20 @@ describe('the recorded plant', () => {
     }
   });
 
+  test('the planned stops move on with the readings: the next one is still to come, weeks later', async () => {
+    for (const weeks of [0, 6, 30]) {
+      vi.stubGlobal('window', { localStorage: memory() });
+      const { site, api, id } = await open(now + weeks * 7 * DAY);
+      const { components } = await api.remainingLife(id, 'line-2');
+      const next = components.flatMap((c) => c.window ?? []);
+      assert.ok(next.length, `none in week ${weeks}`);
+      for (const w of next) {
+        assert.ok(Date.parse(w.ends_at) > site.end, `${w.ends_at} is over`);
+        assert.ok(Date.parse(w.starts_at) < site.end + 14 * DAY, `${w.starts_at} is no next stop`);
+      }
+    }
+  });
+
   test('a time from a link made weeks ago is where the same reading is now', async () => {
     const then = await open(now);
     vi.stubGlobal('window', { localStorage: memory() });

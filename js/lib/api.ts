@@ -480,7 +480,8 @@ export interface MachineTimeline {
     subject: string;
     author: string | null; // null: a viewer doesn't see who changed a signal or detector
   }[];
-  more: boolean; // a kind had more than the API gives: choose a shorter range
+  more: boolean; // a kind had more than the API gives: its older ones are left out
+  given_from: Partial<Record<'warnings' | 'events' | 'planned' | 'changes', string>>; // of each such kind, from when it is given
 }
 
 // A signal's readings over a range (T2.10): as they are (bucket_s null), or bucketed.
@@ -794,6 +795,15 @@ export interface PlannedStops {
   stops: PlannedStop[];
   more: boolean; // more than these 500: the oldest aren't listed
   codes: string[];
+}
+
+// A detector, for what the floor reads of it: whose machine it watches (`on_asset`: its asset, else its signal's).
+export interface DetectorInfo {
+  id: string;
+  name: string;
+  signal_tag: string;
+  on_asset: string | null;
+  enabled: boolean;
 }
 
 // Line coverage (T7.01): per machine, what Tiles watches and what is missing, in the order to do it.
@@ -1963,6 +1973,7 @@ export function createApiClient(options: ApiOptions) {
         `/sites/${encodeURIComponent(siteId)}/detector-templates/${encodeURIComponent(id)}/apply`,
         { place },
       ),
+    detectors: (siteId: string) => request<DetectorInfo[]>('GET', `/sites/${encodeURIComponent(siteId)}/detectors`),
     detectorBacktest: (siteId: string, detectorId: string) =>
       request<DetectorBacktest>(
         'GET',

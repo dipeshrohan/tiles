@@ -3,11 +3,12 @@
 // one (a sweep of a design model over the machine's state), approve someone else's, reject one
 // and say when the line applied it by hand. Tiles never writes to a PLC. The limits per parameter
 // (T11.04) are set here too; the API refuses anything outside them.
-import type { ModelInfo, Recommendation, RecommendationLimit, RecommendationOutcome, SignalInfo } from '../lib/api.ts';
-import { onRetry, esc, onAction, onAll, onNavigate, onSubmit, routeOf } from '../lib/dom.ts';
-import { dateTime, number, percent, significant } from '../lib/format.ts';
-import { checkOnSubmit, showErrors, type FieldError } from '../lib/forms.ts';
-import { t } from '../lib/i18n.ts';
+import type { ModelInfo, Recommendation, RecommendationLimit, RecommendationOutcome, SignalInfo } from './api.ts';
+import { onRetry, esc, onAction, onAll, onNavigate, onSubmit, routeOf } from './dom.ts';
+import { dateTime, number, percent, significant } from './format.ts';
+import { checkOnSubmit, showErrors, type FieldError } from './forms.ts';
+import { t } from './i18n.ts';
+import { needsServer } from './sample.ts';
 import {
   MAX_SETTABLE,
   allowed,
@@ -17,9 +18,9 @@ import {
   recommendable,
   settableOf,
   stateOf,
-} from '../lib/recommendations.ts';
-import { badge, button, card, field, input, loadFailed, select, skeleton, table } from '../lib/ui.ts';
-import type { Context } from './types.ts';
+} from './recommendations.ts';
+import { badge, button, field, input, loadFailed, select, skeleton, table } from './ui.ts';
+import type { Context } from '../views/types.ts';
 
 type Loaded<T> = T | null | 'failed'; // null: loading
 
@@ -252,12 +253,12 @@ function limitsSection(ctx: Context, model: ModelInfo, limits: RecommendationLim
           <td>${esc(p.description || p.name)}${p.unit ? ` <span class="small soft">${esc(p.unit)}</span>` : ''}</td>
           <td>${input({ name: `min:${p.name}`, type: 'number', value: l ? String(l.min) : '', attrs: { ...bounds, 'aria-label': t('plant.recs.limitMin', { param: p.description || p.name }) } })}</td>
           <td>${input({ name: `max:${p.name}`, type: 'number', value: l ? String(l.max) : '', attrs: { ...bounds, 'aria-label': t('plant.recs.limitMax', { param: p.description || p.name }) } })}</td>
-          <td class="no-print"><div class="row gap-1">${button(t('plant.recs.saveLimit'), { size: 'sm', attrs: { 'data-limit-save': p.name } })}${
+          <td class="no-print"><div class="row gap-1">${button(t('plant.recs.saveLimit'), { size: 'sm', attrs: { 'data-limit-save': p.name, ...needsServer(ctx) } })}${
             l
               ? button(t('plant.recs.removeLimit'), {
                   size: 'sm',
                   variant: 'ghost',
-                  attrs: { 'data-limit-remove': p.name },
+                  attrs: { 'data-limit-remove': p.name, ...needsServer(ctx) },
                 })
               : ''
           }</div></td>
@@ -324,20 +325,15 @@ function recommendForm(model: ModelInfo, limits: RecommendationLimit[], signals:
 }
 
 // The card on a machine's page, in API mode; `signals` are the machine's linked signals.
-export function recsCard(ctx: Context, asset: string, signals: SignalInfo[]): string {
+// What the card says, under its head (js/views/plant.ts); null while it loads.
+export function recsBody(ctx: Context, asset: string, signals: SignalInfo[]): string | null {
   const site = siteOf(ctx);
-  if (!ctx.api || !site) return '';
-  const head = `<div class="card-head"><h2>${esc(t('plant.recs.title'))}</h2></div>
-    <p class="small soft">${esc(t('plant.recs.lead'))}</p>`;
-  const attrs = { 'data-recs': asset };
-  const mine = shown?.key === keyOf(site, asset) ? shown : null;
-  if (!mine || mine.recs === null || mine.models === null)
-    return card(`${head}${skeleton.table(2, 4, t('plant.recs.loading'))}`, { attrs });
-  if (mine.recs === 'failed' || mine.models === 'failed')
-    return card(`${head}${loadFailed(t('plant.recs.title'), 3)}`, { attrs });
+  const mine = site && shown?.key === keyOf(site, asset) ? shown : null;
+  if (!mine || mine.recs === null || mine.models === null) return null;
+  if (mine.recs === 'failed' || mine.models === 'failed') return loadFailed(t('plant.recs.title'), 3);
   const model = chosenModel();
   const list = recsList(ctx, mine.recs, model);
-  if (!model) return card(`${head}${list}<p class="small soft">${esc(t('plant.recs.noModel'))}</p>`, { attrs });
+  if (!model) return `${list}<p class="small soft">${esc(t('plant.recs.noModel'))}</p>`;
   const pick =
     mine.models.length > 1
       ? field(
@@ -357,7 +353,7 @@ export function recsCard(ctx: Context, asset: string, signals: SignalInfo[]): st
       : limits === 'failed'
         ? loadFailed(t('plant.recs.limitsName'), 3)
         : `${canEdit(ctx) ? recommendForm(model, limits, signals) : ''}${limitsSection(ctx, model, limits)}`;
-  return card(`${head}${list}<div class="mt-3">${pick}</div>${rest}`, { attrs });
+  return `${list}<div class="mt-3">${pick}</div>${rest}`;
 }
 
 const numberOf = (el: HTMLElement): number =>

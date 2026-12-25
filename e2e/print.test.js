@@ -96,7 +96,7 @@ const RECORDS = [
   ['a change review', () => `${apiBase}#/reviews/1`, '[data-review-detail] .review-diff'],
   ['the run history', () => `${httpBase}#/design`, '[data-run]'],
   ['an audit entry', () => `${apiBase}#/settings`, '#audit [data-key^="changes-"]'],
-  ['a machine sheet', () => `${httpBase}#/plant/m-dc02`, '.plant-sheet'],
+  ['a machine sheet', () => `${httpBase}#/plant/dc-03`, '[data-timeline] svg.chart'],
 ];
 
 // The app asks for Inter, which it doesn't ship: most people print in their system's sans-serif. The
@@ -294,6 +294,8 @@ async function splits(page, format) {
         pairs.set(lead, first);
       if (first && thead) pairs.set(thead, first);
     }
+    // And so does the line that leads a chart.
+    for (const chart of all.filter((el) => el.matches('p + svg.chart'))) pairs.set(chart.previousElementSibling, chart);
     // The title, and what comes first under it, are always at the top of a sheet: nothing prints above.
     const opening = said.find((el) => !el.closest('.page-head'))?.parentElement;
     for (const head of pairs.keys())
@@ -647,7 +649,7 @@ test('a printed warning: its chart in black and white with patterns, its payload
   await page.close();
 });
 
-test('a sample plant’s pages say on paper that they are sample data: the warnings, one open, the signals (#654)', async () => {
+test('a sample plant’s pages say on paper that they are sample data: the warnings, one open, the signals, a machine, the shopfloor (#654)', async () => {
   const page = await tab({ reducedMotion: 'reduce' });
   await open(page, `${httpBase}#/warnings`, '[data-warning-list] [data-warning]');
   const printed = async (what) => {
@@ -666,6 +668,30 @@ test('a sample plant’s pages say on paper that they are sample data: the warni
   await printed('a warning open');
   await open(page, `${httpBase}#/signals`, '[data-signal-results] [data-row]');
   await printed('the signals');
+  await open(page, `${httpBase}#/plant/dc-03`, '[data-timeline] svg.chart');
+  await printed('a machine');
+  await open(page, `${httpBase}#/shopfloor`, '.floor-card');
+  await printed('the shopfloor');
+  await page.close();
+});
+
+test('a card with one row is kept whole on paper, but not one with charts or a longer table beside it (#654)', async () => {
+  const page = await tab({ reducedMotion: 'reduce' });
+  await open(page, `${httpBase}#/plant/dc-03`, '[data-timeline] svg.chart');
+  await printMedia(page);
+  const whole = (html) =>
+    page.evaluate((inner) => {
+      const card = Object.assign(document.createElement('div'), { className: 'card', innerHTML: inner });
+      document.querySelector('#view').append(card);
+      return getComputedStyle(card).breakInside;
+    }, html);
+  const table = (rows) =>
+    `<div class="table-wrap"><table><tbody>${'<tr><td>a</td></tr>'.repeat(rows)}</tbody></table></div>`;
+  assert.equal(await whole(table(1)), 'avoid');
+  assert.equal(await whole(table(3)), 'auto');
+  // Taller than a sheet with its charts: kept whole, it would leave the sheet before it empty.
+  assert.equal(await whole(`<svg class="chart"></svg><div class="chart-box"></div>${table(1)}`), 'auto');
+  assert.equal(await whole(`${table(1)}${table(3)}`), 'auto');
   await page.close();
 });
 

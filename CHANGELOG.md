@@ -10,6 +10,7 @@ What comes after 1.0.0.
 
 ### Added
 
+- **Plant and Shopfloor without a server** (#654): opened on its own, Tiles now shows the sample plant's 55 machines on **Plant** and **Shopfloor** too: each line's coverage, components' remaining life with the next planned stop, and each machine's signals, warnings and timeline, as a Tiles server gives them. Warnings can be taken and resolved on the Shopfloor, in this browser. A plant you built or changed yourself stays one press away, as **Your plant**
 - **Room for the other lists too** (#653): **Change reviews**, **Insights** and **Documents** have the page's whole width until you open a record, as Warnings does, so each row's status and dates show. The link above the record and your browser's Back close it and leave the focus on its row
 - **The Data explorer without a server** (#654): opened on its own, Tiles now plots the sample plant's 171 signals on **Data explorer** too: the last week reading by reading, three months by the hour, the event streams and the latest shots' curves, compared, checked for wear and exported, each worked out as a Tiles server does. Before the last week, a signal read more than once an hour is shown in averages of whole hours, and the page says which. It starts with a signal worth a look, says where the readings end, and what it can't answer says why and offers a range that works. **Signals** links to it
 - **Signals without a server** (#654): opened on its own, Tiles now shows the sample plant's 171 signals on **Signals** too: search, filters, saved views, each signal's latest reading and data-quality report, and the CSV. The buttons that need a server (**Edit**, **Check quality**, **Suggest mappings**) say so
@@ -35,6 +36,14 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **A machine nothing watches is no longer called OK** (#654): on **Shopfloor** and **Plant** it says **Not watched**, a line or cell says how many of its machines are not, and the Shopfloor doesn't say all clear when no machine is
+- **The Shopfloor puts the machines something watches first** (#654): those no detector watches are folded under them, with how many they are. It notices a detector that was stopped while the page is open, places warnings without waiting for the detectors, and says when it can't read them instead of **All clear**
+- **The Plant page opens on your site** (#654), not on the few things at the top of the plant model; machines in no place have a card of their own, and a place without machines says **No machines** instead of **OK**
+- **A machine's timeline gives the latest 500 of each kind** (#654), not the oldest, and says from when they are; warnings of a detector whose machine is named on its signal alone are on it too, as they are among **similar past warnings** and in the copilot's answers
+- **Plant and Shopfloor stay quick on a large site** (#654) with hundreds of detectors
+- **Coverage counts every detector of a machine** (#654): one on a model's output that names the machine as its asset counts too, as its warnings already did, so such a machine no longer reads **No detector**
+- **A shorter timeline list** (#654): a machine's **Timeline** lists the latest 10 items, and all of them with **Show all**
+- **A machine's page reads more easily** (#654): its cards no longer touch, a signal's tag stands under its name so **Plot** isn't cut off, and a line's coverage says what each machine is missing beside its name, on a phone too
 - The list of keyboard shortcuts opens at its start rather than its end, fits the narrowest phone, and keeps key names such as Ctrl K on one line. A link to a change request or an insight that isn't there is answered by the page alone, without a message over it (#653)
 - **j and k follow the list** (#653): in a list of more than 200 records they open the next and the previous one in its order, however far it is scrolled.
 - **Charts keep their peak and labels clear** (#653): the highest reading no longer touches the chart's top edge, and the threshold and baseline are named beside the chart, each with its own dashes. On a phone, the charts of a warning, of **App Studio** and of the wear check name them below, with their values, and keep their text at a readable size.

@@ -2,16 +2,8 @@
 // recommendation changes, who may do what with it, and the form's numbers.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import {
-  allowed,
-  assetOf,
-  changes,
-  isChance,
-  ordered,
-  recommendable,
-  settableOf,
-  stateOf,
-} from '../js/lib/recommendations.ts';
+import { allowed, changes, isChance, ordered, recommendable, settableOf, stateOf } from '../js/lib/recommendations.ts';
+import { assetOf } from '../js/lib/graph-index.ts';
 
 const param = (name, unit = '', def = 0) => ({ name, unit, default: def, min: 0, max: 1000, description: name });
 const porosity = {

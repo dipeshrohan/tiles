@@ -1,6 +1,6 @@
 # The sample site
 
-Opened without a Tiles server, the pages that need one show a **sample site** instead of an empty page (#654): Aldermoor Castings, the made-up die-casting plant of [data/sample-plants/die-casting](../data/sample-plants/die-casting/README.md), in its three busiest months (March to May 2026). It comes page by page; **Warnings**, **Signals** and the **Data explorer** so far (`SAMPLED` in `js/lib/sample.ts`). The other pages still say they need the server, or show the older small demo plant.
+Opened without a Tiles server, the pages that need one show a **sample site** instead of an empty page (#654): Aldermoor Castings, the made-up die-casting plant of [data/sample-plants/die-casting](../data/sample-plants/die-casting/README.md), in its three busiest months (March to May 2026). It comes page by page; **Warnings**, **Signals**, the **Data explorer**, **Plant** and the **Shopfloor** so far (`SAMPLED` in `js/lib/sample.ts`). The other pages still say they need the server, or show the older small demo plant.
 
 ## Where its answers come from
 
@@ -8,6 +8,7 @@ Nothing it shows is made up in the browser. An answer is one of three things:
 
 - **recorded**: what the real API answered for the demo site (`docker compose --profile demo up`), written by `scripts/sample-site.js` into `js/page-sample-*.js` ([which files](#its-readings));
 - **worked out as the API does**: filters and searches, the steps people take on a warning, and readings cut into buckets for a chart, and wear checks. `test/fixtures/sample-warnings.json`, `sample-signals.json` and `sample-readings.json` hold both sides to the same results (`test/sample-site.test.js`, `test/sample-readings.test.js`, `api/tests/test_sample_site.py`);
+  A place's coverage, remaining life with the next planned stop, and a machine's timeline are worked out too, in `js/lib/sample-floor.ts` from `js/page-sample-floor.js` (each machine's coverage, the components, planned stops and design models) and the recorded readings, events and warnings; CI compares 176 of these answers with the API's own (`scripts/sample-answers.js`) and `test/sample-floor.test.js` tries the rules the plant's data doesn't;
 - **refused**: anything else says that it needs a Tiles server. A button that always would says so before it is used (`needsServer` in `js/lib/sample.ts`: a tooltip, and a message when it is pressed), such as **Edit** on Signals.
 
 The recorder changes only what differs from one load of the demo to the next: times are put back to the plant's own, ids are made from what they name, and numbers are kept to 9 significant digits, except readings (below). What happened as the demo was loaded is dated at the end of the readings, except a warning being raised: the demo's detectors ran over three months at once, so that is dated at the warning's start, the reading at which the detector decides. On a running site it is a few minutes later, once the detector job has run.
@@ -20,6 +21,10 @@ The recorder changes only what differs from one load of the demo to the next: ti
 - **Batch tables** are named by a month of the plant's own year (`X-ray results DC-01 2026-03`), which the moved dates no longer show; the sample counts its months instead (`X-ray results DC-01, month 1`).
 - **A page's own state** (its filters, the record open) is kept apart from a real site's, so nothing narrowed on the sample carries over when a server is connected.
 - **What people do** (steps on warnings, saved views) is kept in the browser under `sample`, as they wrote it and when they did it. When the data moves on, their steps are dated anew once, in the same order, so they still follow the warnings they are on. **Settings → Reset workspace** clears it.
+
+## Two plants
+
+Without a server, the Ontology builder and the site wizard work on a plant of this browser's own, which starts as a small demo. **Plant** and **Shopfloor** show the sample's, and the browser's own beside it once someone has changed it (commits or staged changes beyond the demo's: `hasOwn` in `js/lib/which-plant.ts`), so no work becomes unreachable. The two can hold the same node ids (`line-1`), so an address names the plant: `?plant=own`, or `?plant=sample` where there are two. An address that names none and a place is the sample's, unless only the browser's own plant has that place; one with no place opens the plant shown last. A named plant that isn't in this browser is said to be missing, with a way to the sample.
 
 ## Its readings
 
@@ -50,4 +55,4 @@ node scripts/sample-site.js   # TILES_API and TILES_TOKEN name another API, and 
 npm run build
 ```
 
-CI's Demo stack job runs `node scripts/sample-site.js --check` against the demo it has loaded, and fails when the recording isn't what the API answers. Only a model's outputs may differ, in their last digits, which depend on the machine that worked them out.
+CI's Demo stack job runs `node scripts/sample-site.js --check` against the demo it has loaded, and fails when the recording isn't what the API answers, or when what the sample works out for the Plant page isn't. Only a model's outputs may differ, in their last digits, which depend on the machine that worked them out.

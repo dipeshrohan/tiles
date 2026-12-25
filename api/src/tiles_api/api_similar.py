@@ -20,6 +20,7 @@ from pydantic import BaseModel
 
 from tiles_api import similar
 from tiles_api.api_ontology import Ctx
+from tiles_api.coverage import ON_ASSET
 from tiles_api.errors import Problem
 
 router = APIRouter(tags=["warnings"])
@@ -74,14 +75,14 @@ class Similar(BaseModel):
     datasets: list[SuggestedDataset]
 
 
-SEEN = """
-SELECT w.id, d.name AS detector, w.detector_id, w.signal_id, g.tag AS signal_tag, d.asset, w.side, w.peak,
+SEEN = f"""
+SELECT w.id, d.name AS detector, w.detector_id, w.signal_id, g.tag AS signal_tag, {ON_ASSET} AS asset, w.side, w.peak,
        w.baseline, w.threshold, w.started_at, w.last_at, w.ended_at, w.outcome, w.resolution_note, w.resolved_at,
        CASE WHEN w.resolved_at IS NOT NULL THEN 'resolved'
             WHEN w.acknowledged_at IS NOT NULL THEN 'acknowledged' ELSE 'raised' END AS status
 FROM warnings w JOIN detectors d ON d.id = w.detector_id JOIN signals g ON g.id = w.signal_id
 WHERE w.site_id = %(site)s
-"""
+"""  # noqa: S608 - a constant
 
 
 def _seen(r: dict[str, Any]) -> similar.Seen:
@@ -109,10 +110,10 @@ def similar_warnings(ctx: Ctx, warning_id: uuid.UUID, limit: Annotated[int, Quer
     me = _seen(this)
     rows = ctx.conn.execute(
         SEEN
-        + """
+        + f"""
           AND w.id <> %(id)s AND w.started_at < %(start)s
           AND (w.signal_id = %(signal)s OR w.detector_id = %(detector)s
-               OR (%(asset)s::text IS NOT NULL AND d.asset = %(asset)s))
+               OR (%(asset)s::text IS NOT NULL AND {ON_ASSET} = %(asset)s))
         ORDER BY w.started_at DESC LIMIT %(limit)s
         """,
         {

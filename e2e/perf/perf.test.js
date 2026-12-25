@@ -171,6 +171,49 @@ test('the ontology with 2,069 nodes: zoom, fold and search within budget', async
   );
 });
 
+test('Plant and Shopfloor of 128 machines and 384 detectors: search and opening within budget', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const ops = largePlantOps();
+  fake.commitAs('maria', ops, 'import the big plant');
+  const machines = ops.filter((o) => o.kind === 'addNode' && o.node.type === 'Machine').map((o) => o.node);
+  const signals = machines.flatMap((m) =>
+    [1, 2, 3].map((s) => ({ tag: `${m.id}.s${s}`, node_id: `${m.id}-plc-s${s}` })),
+  );
+  fake.addSignals(signals);
+  fake.setDetectors(
+    signals.map((s, i) => ({
+      id: `d${i}`,
+      name: `d${i}`,
+      signal_tag: s.tag,
+      on_asset: machines[Math.floor(i / 3)].label,
+      enabled: true,
+    })),
+  );
+  const page = await openPage(t);
+  await page.goto(`${base}?api=${encodeURIComponent(apiUrl)}#/plant/wc1-line1`);
+  await page.waitForFunction(() => document.querySelectorAll('.place-card.s-ok').length === 8, null, {
+    timeout: 30_000,
+  });
+  withinBudget(
+    await measure(page, async () => {
+      await page.click('[data-plant-search] input');
+      await page.keyboard.type('press 3', { delay: 120 });
+      await page.waitForSelector('[data-plant-results] a');
+      await page.waitForTimeout(500);
+    }),
+    'searching a line’s page',
+  );
+  withinBudget(
+    await measure(page, async () => {
+      await page.click('#nav a[href="#/shopfloor"]');
+      await page.waitForFunction(() => document.querySelectorAll('.floor-tile.s-ok').length === 128);
+    }),
+    'opening the Shopfloor',
+  );
+});
+
 test('a catalogue of 5,000 signals: search and filters within budget', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();

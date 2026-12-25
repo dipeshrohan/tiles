@@ -27,7 +27,7 @@ const HOUR = 3_600_000;
 const WEEK = 7 * 24 * HOUR;
 export const START = '2026-03'; // the demo's first month
 export const END = Date.parse('2026-06-01T00:00:00+02:00'); // the demo's three months, in the plant's time
-export const PARTS = ['plant', 'warnings', 'events', ...GROUPS.flatMap((g) => [`week-${g}`, `hours-${g}`])];
+export const PARTS = ['plant', 'warnings', 'events', 'floor', ...GROUPS.flatMap((g) => [`week-${g}`, `hours-${g}`])];
 const SHOTS = 20; // how many of the latest shots' curves are kept, each a reading every 5 ms
 
 export const fileOf = (part) => join(ROOT, `js/page-sample-${part}.js`);
@@ -180,6 +180,14 @@ export async function record() {
   }
   for (const s of similar) for (const d of s.datasets) name(d.id, `dataset ${d.name}`);
 
+  // What the Plant page asks for each machine; the names below give its ids.
+  const [coverage, life, planned, detectors, models] = await Promise.all(
+    ['coverage', 'remaining-life', 'planned-stops', 'detectors', 'models'].map((p) => get(`${root}/${p}`)),
+  );
+  if (planned.more) throw new Error('more planned stops than the API lists');
+  for (const d of detectors) name(d.id, `detector ${d.name}`);
+  for (const s of planned.stops) name(s.id, `stop ${s.asset} ${own(s.starts_at)} ${s.reason}`);
+
   const plain = (v) => {
     if (typeof v === 'number') return Number(v.toPrecision(9));
     if (typeof v === 'string')
@@ -217,6 +225,7 @@ export async function record() {
   const recorded = plain(warnings).sort(by((w) => `${w.started_at} ${w.id}`));
   const alike = new Map(warnings.map((w, i) => [names.get(w.id), plain(similar[i])]));
   return {
+    live: { root, ms, names }, // not a part: where it was recorded, and by how much it was moved on
     plant: {
       start: START,
       end: new Date(END).toISOString(),
@@ -230,6 +239,31 @@ export async function record() {
       warnings: recorded,
       similar: Object.fromEntries(recorded.map((w) => [w.id, alike.get(w.id)])),
       readings: around,
+    },
+    floor: {
+      machines: coverage.machines,
+      components: plain(life.components).map((c) => ({
+        ...c,
+        window: undefined, // depends on now: worked out when shown
+        window_needed: undefined,
+        window_safe: undefined,
+      })),
+      stops: planned.stops
+        .map(({ id, asset, starts_at, ends_at, reason }) => ({
+          ...{ id: names.get(id), asset, starts_at: own(starts_at), ends_at: own(ends_at), reason },
+        }))
+        .sort(by((s) => `${s.starts_at} ${s.ends_at} ${s.id}`)),
+      codes: planned.codes,
+      detectors: detectors
+        .map(({ id, name, signal_tag, on_asset, enabled }) => ({
+          id: names.get(id),
+          name,
+          signal_tag,
+          on_asset,
+          enabled,
+        }))
+        .sort(by((d) => d.name)),
+      models: models.filter((m) => m.kind === 'design'),
     },
     ...(await readings(site.id, signals, names, ms)),
   };
@@ -293,5 +327,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     }
   }
   if (stale) process.exit(1);
+  if (check) {
+    const { wrong } = await import('./sample-answers.js');
+    const { asked, found } = await wrong((path) => get(`${data.live.root}/${path}`), data.live, END, data);
+    for (const differs of found) console.error(`the sample site answers otherwise than the API: ${differs}`);
+    if (found.length) process.exit(1);
+    console.log(`${asked} answers worked out as the API does`);
+  }
   console.log(`sample site ${check ? 'checked' : 'recorded'}: ${data.warnings.warnings.length} warnings`);
 }

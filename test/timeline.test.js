@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { laneChart } from '../js/lib/svg.ts';
-import { itemsOf, lanesOf, rangeOf } from '../js/lib/timeline.ts';
+import { itemsOf, lanesOf, leftOut, rangeOf } from '../js/lib/timeline.ts';
 
 const tl = {
   machine: 'dc1',
@@ -42,6 +42,7 @@ const tl = {
     { at: '2026-10-15T08:00:00Z', kind: 'signal', action: 'signal.later', subject: 'dc1.friction', author: 'Ben' },
   ],
   more: false,
+  given_from: {},
 };
 
 describe('machine timeline (T10.01)', () => {
@@ -97,6 +98,23 @@ describe('machine timeline (T10.01)', () => {
     expect((svg.match(/<rect /g) ?? []).length).toBe(3); // two warnings and the planned stop
     expect((svg.match(/<circle /g) ?? []).length).toBe(6);
     expect(svg).toContain('<title>');
+  });
+  it('says from when a kind is given whose older ones are left out, on its lanes too', () => {
+    expect(leftOut(tl)).toEqual([]);
+    const some = { ...tl, more: true, given_from: { events: '2026-10-12T10:00:00Z' } };
+    const [cut, ...others] = leftOut(some);
+    expect(others).toEqual([]);
+    expect(cut.label).toMatch(
+      /^Stops, scrap and other events: the latest 3 are shown\. Those before 12 Oct 2026, .* are left out\.$/,
+    );
+    const lanes = lanesOf(itemsOf(some), leftOut(some));
+    expect(lanes.map((l) => l.since?.at)).toEqual([undefined, cut.at, cut.at, undefined, undefined]);
+    const svg = laneChart({ lanes, from: Date.parse(tl.start), to: Date.parse(tl.end), title: 'x' });
+    expect((svg.match(/<rect class="lane-cut"[^>]*><title>Stops, scrap/g) ?? []).length).toBe(2);
+    expect(svg).toMatch(/aria-label="[^"]*Those before 12 Oct 2026/); // said once, for who can't see it
+    // None of the kind since then: no "latest 0".
+    const none = leftOut({ ...tl, changes: [], given_from: { changes: '2026-10-12T10:00:00Z' } });
+    expect(none[0].label).toMatch(/^Changes: none since 12 Oct 2026, .*\. Earlier ones are left out\.$/);
   });
   it('asks for the range ending now', () => {
     const now = Date.parse('2026-10-17T12:00:00Z');

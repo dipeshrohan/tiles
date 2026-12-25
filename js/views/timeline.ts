@@ -2,15 +2,16 @@
 // changes as lanes over its readings, on one time axis, and the list of them, newest first. Asked
 // once per site, machine and range, again on Refresh.
 import type { MachineTimeline } from '../lib/api.ts';
-import { onRetry, bound, esc, onNavigate, routeOf } from '../lib/dom.ts';
+import { onAll, onRetry, bound, esc, fmt, onNavigate, routeOf } from '../lib/dom.ts';
 import { dateTime } from '../lib/format.ts';
 import { t, type MessageKey } from '../lib/i18n.ts';
+import { latestOf } from '../lib/sample.ts';
 import { gapFor, laneChart, timeChart, toPoints } from '../lib/svg.ts';
-import { itemsOf, KIND_LABEL, lanesOf, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
-import { card, loadFailed, skeleton, table, tabs } from '../lib/ui.ts';
+import { itemsOf, KIND_LABEL, lanesOf, leftOut, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
+import { button, card, loadFailed, skeleton, table, tabs } from '../lib/ui.ts';
 import type { Context } from './types.ts';
 
-const SHOWN = 100; // rows of the list
+const LATEST = 10; // rows of the list, until all are asked for
 const RANGE_LABEL: Record<Range, MessageKey> = {
   day: 'timeline.range.day',
   week: 'timeline.range.week',
@@ -18,6 +19,7 @@ const RANGE_LABEL: Record<Range, MessageKey> = {
 };
 
 let shown: { key: string; data: MachineTimeline | null | 'failed' } | null = null;
+let all: string | null = null; // the machine and range whose list is shown whole
 let asked = 0; // only the latest request's answer is shown
 // The range chosen is kept for the tab (U3.05), for every machine.
 const uiState = (ctx: Context) => ctx.ui<{ range: Range }>('plant-timeline', { range: 'week' });
@@ -27,6 +29,7 @@ const keyOf = (ctx: Context, machine: string): string =>
 // Readings come in all the time: coming back asks again.
 onNavigate((hash) => {
   if (routeOf(hash) !== 'plant') shown = null;
+  all = null;
 });
 
 onRetry(() => {
@@ -40,7 +43,7 @@ export async function loadTimeline(ctx: Context, machine: string, redraw = false
   const mine = ++asked;
   shown = { key, data: null };
   if (redraw) ctx.rerender();
-  const { from, to } = rangeOf(uiState(ctx).range, Date.now());
+  const { from, to } = rangeOf(uiState(ctx).range, latestOf(ctx));
   let data: MachineTimeline | 'failed';
   try {
     data = await ctx.api.timeline(site, machine, from, to);
@@ -58,12 +61,18 @@ export function timelineWanted(ctx: Context, machine: string): boolean {
   return shown?.key !== keyOf(ctx, machine);
 }
 
-function body(tl: MachineTimeline): string {
+function body(tl: MachineTimeline, whole: boolean): string {
   const from = Date.parse(tl.start);
   const to = Date.parse(tl.end);
   const items = itemsOf(tl);
   if (!items.length && !tl.signals.length) return `<p class="small soft">${esc(t('timeline.none'))}</p>`;
-  const lanes = laneChart({ lanes: lanesOf(items), from, to, title: t('timeline.lanesTitle', { machine: tl.label }) });
+  const cut = leftOut(tl);
+  const lanes = laneChart({
+    lanes: lanesOf(items, cut),
+    from,
+    to,
+    title: t('timeline.lanesTitle', { machine: tl.label }),
+  });
   const charts = tl.signals
     .map((s) => {
       const points = toPoints(s);
@@ -75,7 +84,7 @@ function body(tl: MachineTimeline): string {
     .join('');
   const rows = [...items]
     .reverse()
-    .slice(0, SHOWN)
+    .slice(0, whole ? items.length : LATEST)
     .map((i) => {
       const when =
         i.to === undefined
@@ -96,8 +105,8 @@ function body(tl: MachineTimeline): string {
         ? table({ headers: [t('timeline.when'), t('timeline.kind'), t('timeline.what')], rowsHtml: rows })
         : `<p class="small soft">${esc(t('timeline.nothing'))}</p>`
     }
-    ${items.length > SHOWN ? `<p class="small soft">${esc(t('timeline.moreRows', { count: SHOWN }))}</p>` : ''}
-    ${tl.more ? `<p class="small soft">${esc(t('timeline.more'))}</p>` : ''}`;
+    ${items.length > LATEST ? button(whole ? t('timeline.showLatest', { count: LATEST }) : tl.more ? t('timeline.showGiven', { count: fmt(items.length) }) : t('timeline.showAll', { count: items.length }), { size: 'sm', class: 'mt-2', attrs: { 'data-timeline-all': true, 'aria-expanded': String(whole) } }) : ''}
+    ${cut.map((c) => `<p class="small soft" data-left-out>${esc(c.label)}</p>`).join('')}`;
 }
 
 export function timelineCard(ctx: Context, machine: string): string {
@@ -113,11 +122,19 @@ export function timelineCard(ctx: Context, machine: string): string {
   const attrs = { attrs: { 'data-timeline': '' } };
   if (data === 'failed') return card(`${head}${loadFailed(t('timeline.title'), 3, true)}`, attrs);
   if (!data) return card(`${head}${skeleton.chart(t('timeline.loading'))}`, attrs);
-  return card(`${head}<p class="small soft">${esc(t('timeline.lead'))}</p>${body(data)}`, attrs);
+  return card(
+    `${head}<p class="small soft">${esc(t('timeline.lead'))}</p>${body(data, all === keyOf(ctx, machine))}`,
+    attrs,
+  );
 }
 
 export function bindTimeline(root: HTMLElement, ctx: Context, machine: string): void {
   if (!root.querySelector('[data-timeline]')) return;
+  onAll(root, '[data-timeline-all]', 'click', () => {
+    const key = keyOf(ctx, machine);
+    all = all === key ? null : key;
+    ctx.rerender();
+  });
   if (timelineWanted(ctx, machine)) void loadTimeline(ctx, machine);
   root.querySelectorAll<HTMLButtonElement>('[data-timeline-range]').forEach((b) =>
     b.addEventListener(

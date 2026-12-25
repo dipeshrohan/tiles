@@ -1078,6 +1078,31 @@ test('the style guide on a phone: a token’s value has a line of its own', asyn
   assert.ok(value.height < 60, `${value.height} px high`);
 });
 
+test('on a phone the way back is an arrow however long its name, and this page has the rest of the bar', async (t) => {
+  const own = createFakeApi();
+  t.after(() => own.close());
+  const node = (id, type, label) => ({ kind: 'addNode', node: { id, type, label, props: {} } });
+  own.commitAs(
+    'maria',
+    [
+      node('cell', 'Cell', 'Die-casting cell DC-01 in hall 3'),
+      node('machine', 'Machine', 'Cold-chamber die-casting machine DC-01'),
+      { kind: 'addEdge', edge: { id: 'e1', from: 'cell', rel: 'contains', to: 'machine' } },
+    ],
+    'A cell and its machine',
+  );
+  const url = await own.listen();
+  for (const width of [390, 320]) {
+    const { page } = await open(t, 'plant/machine', { url, viewport: { width, height: 800 } });
+    await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+    const back = await box(page, '#crumbs li:nth-last-child(2)');
+    const here = await box(page, '#crumbs li:last-child');
+    assert.ok(back.right - back.left <= 32, `the arrow takes ${back.right - back.left} px at ${width}`);
+    assert.ok(here.left - back.right <= 12, `${here.left - back.right} px empty before the name`);
+    await page.close();
+  }
+});
+
 test('a long record’s name gives way in the breadcrumbs before the pages above it; a short one takes its own width', async (t) => {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   t.after(() => own.close());

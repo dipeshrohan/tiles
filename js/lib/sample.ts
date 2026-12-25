@@ -11,10 +11,11 @@ import { fileOnDemand } from './pages.ts';
 import type { Parts, SampleSite } from './sample-site.ts';
 import { local } from './store.ts';
 import { takeSaved } from './undo.ts';
+import { showsOwn } from './which-plant.ts';
 import { badge, button, card, errorState, linkButton } from './ui.ts';
 
 // The pages on the sample site so far: the others say they need the API, or show the demo plant.
-const SAMPLED: readonly string[] = ['warnings', 'signals', 'explorer'];
+const SAMPLED: readonly string[] = ['warnings', 'signals', 'explorer', 'plant', 'shopfloor'];
 const URL = 'sample:';
 const OUTSIDE = 'sample_range';
 
@@ -95,7 +96,7 @@ async function open(ctx: Context): Promise<void> {
 // The app's context as the page `id` gets it: on the sample site when there is no API and it has it.
 let its: Context | null = null;
 export function sampleContext(ctx: Context, id: string): Context {
-  if (ctx.api || !sampled(id)) return ctx;
+  if (ctx.api || !sampled(id) || showsOwn(ctx, id)) return ctx;
   if (!site && !error) void open(ctx);
   api ??= createApiClient({
     baseUrl: URL,
@@ -143,8 +144,12 @@ export function sampleContext(ctx: Context, id: string): Context {
 
 // A button that can't work without a server says so, on pointing, focus and use (app.ts), in place of
 // failing: its attributes on the sample site.
-export const needsServer = (ctx: Context): Record<string, string> =>
-  isSample(ctx) ? { 'aria-disabled': 'true', 'data-needs-server': '', 'data-tooltip': t('sample.needsServer') } : {};
+// (A function declaration: pages.ts, which this file uses, has it in its KIT.)
+export function needsServer(ctx: Context): Record<string, string> {
+  return isSample(ctx)
+    ? { 'aria-disabled': 'true', 'data-needs-server': '', 'data-tooltip': t('sample.needsServer') }
+    : {};
+}
 
 // Under a page's head: once, quietly, that what it shows is made up, whose clock it is on (unless this
 // device's was chosen), and the way to a real site.
