@@ -400,7 +400,7 @@ const view: View = {
       eyebrow: t('plant.eyebrow', { kind }),
       title,
       actionsHtml: `<div class="row gap-2">${search}${ctx.api ? button(t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}</div>`,
-    })}${plantSwitch(ctx, 'plant')}${sampleNote(ctx)}`;
+    })}${plantSwitch(ctx, 'plant')}${ownMissing(ctx) ? '' : sampleNote(ctx)}`;
     if (ctx.api && ctx.ontology.status === 'loading')
       return `${head}<div class="card">${skeleton.card(t('plant.loading'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')

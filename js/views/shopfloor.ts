@@ -284,7 +284,7 @@ const view: View = {
           ${systemContrast() ? '' : `<button class="btn floor-btn" data-floor-contrast aria-pressed="${contrast()}">${esc(t('shopfloor.contrast'))}</button>`}
           <button class="btn floor-btn" data-floor-full aria-pressed="${ui.full}">${esc(fullLabel)}</button>
         </div>
-      </div>${plantSwitch(ctx, 'shopfloor')}${sampleNote(ctx)}`;
+      </div>${plantSwitch(ctx, 'shopfloor')}${ownMissing(ctx) ? '' : sampleNote(ctx)}`;
     if (ctx.api && ctx.ontology.status === 'loading')
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.loadingPage'))}</h1>`)}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
