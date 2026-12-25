@@ -111,8 +111,8 @@ export function machineOfWarning(
 }
 
 // The machines something watches: an enabled detector on one of its signals or on its asset, as the
-// Coverage counts them (#654). A machine
-// that none watches shows no warnings whatever happens to it, so it is never called OK.
+// Coverage counts them (#654). A machine that none watches shows no warnings whatever happens to it, so
+// it is never called OK.
 export function machinesWatched(
   graph: Graph,
   detectors: readonly DetectorInfo[],
