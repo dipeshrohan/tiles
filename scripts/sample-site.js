@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { GROUPS, groupOf, hoursOf, packEvents, packHours, packWeek, weekOf } from '../js/lib/sample-pack.ts';
+import { packJobs } from '../js/lib/sample-maintenance.ts';
 import { hourly } from '../js/lib/sample-series.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -27,7 +28,14 @@ const HOUR = 3_600_000;
 const WEEK = 7 * 24 * HOUR;
 export const START = '2026-03'; // the demo's first month
 export const END = Date.parse('2026-06-01T00:00:00+02:00'); // the demo's three months, in the plant's time
-export const PARTS = ['plant', 'warnings', 'events', 'floor', ...GROUPS.flatMap((g) => [`week-${g}`, `hours-${g}`])];
+export const PARTS = [
+  'plant',
+  'warnings',
+  'events',
+  'floor',
+  'maintenance',
+  ...GROUPS.flatMap((g) => [`week-${g}`, `hours-${g}`]),
+];
 const SHOTS = 20; // how many of the latest shots' curves are kept, each a reading every 5 ms
 
 export const fileOf = (part) => join(ROOT, `js/page-sample-${part}.js`);
@@ -188,6 +196,9 @@ export async function record() {
   for (const d of detectors) name(d.id, `detector ${d.name}`);
   for (const s of planned.stops) name(s.id, `stop ${s.asset} ${own(s.starts_at)} ${s.reason}`);
 
+  const jobs = await pages(`${root}/maintenance-jobs`, 200, (r) => r.jobs);
+  const choices = await get(`${root}/maintenance-jobs/choices`);
+
   const plain = (v) => {
     if (typeof v === 'number') return Number(v.toPrecision(9));
     if (typeof v === 'string')
@@ -265,6 +276,7 @@ export async function record() {
         .sort(by((d) => d.name)),
       models: models.filter((m) => m.kind === 'design'),
     },
+    maintenance: packJobs(plain(jobs), choices),
     ...(await readings(site.id, signals, names, ms)),
   };
 }

@@ -15,7 +15,7 @@ import { showsOwn } from './which-plant.ts';
 import { badge, button, card, errorState, linkButton } from './ui.ts';
 
 // The pages on the sample site so far: the others say they need the API, or show the demo plant.
-const SAMPLED: readonly string[] = ['warnings', 'signals', 'explorer', 'plant', 'shopfloor'];
+const SAMPLED: readonly string[] = ['warnings', 'signals', 'explorer', 'plant', 'shopfloor', 'maintenance'];
 const URL = 'sample:';
 const OUTSIDE = 'sample_range';
 
@@ -166,9 +166,10 @@ export function needsServer(ctx: Context): Record<string, string> {
 
 // Under a page's head: once, quietly, that what it shows is made up, whose clock it is on (unless this
 // device's was chosen), and the way to a real site.
-export const sampleNote = (ctx: Context): string =>
+// `also`: what else its reader must know of this page.
+export const sampleNote = (ctx: Context, also = ''): string =>
   isSample(ctx)
-    ? `<p class="row gap-2 wrap small soft mb-4" data-sample>${badge(t('sample.badge'))}<span>${esc(t('sample.note', { clock: ctx.preferences.current.timeZone }))}</span><a class="no-print" href="#/settings">${esc(t('sample.connect'))}</a></p>`
+    ? `<p class="row gap-2 wrap small soft mb-4" data-sample>${badge(t('sample.badge'))}<span>${esc(t('sample.note', { clock: ctx.preferences.current.timeZone }))}${also && ` ${esc(also)}`}</span><a class="no-print" href="#/settings">${esc(t('sample.connect'))}</a></p>`
     : '';
 
 // The sample site's files didn't load, or are of another version of Tiles than the page.

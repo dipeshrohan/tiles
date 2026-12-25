@@ -1,5 +1,5 @@
-// The sample site (#654): without the Tiles API, Warnings, Signals, the Data explorer, Plant and Shopfloor show a sample
-// plant's, from the web and from disk, worked on in this browser only; with the API, none of it is loaded.
+// The sample site (#654): without the Tiles API, Warnings, Signals, the Data explorer, Plant, Shopfloor and Maintenance history show a
+// sample plant's, from the web and from disk, worked on in this browser only; with the API, none of it is loaded.
 // Run with `npm run test:e2e`.
 
 import { test, before, after } from 'node:test';
@@ -873,7 +873,7 @@ for (const [from, base] of [
     await page.waitForSelector('[data-timeline-all][aria-expanded=false]');
     assert.equal(await listed.count(), 10);
     // A page the sample doesn't have isn't linked; what needs a server says so.
-    assert.equal(await page.locator('#view a[href*="#/maintenance"], #view a[href*="#/work-orders"]').count(), 0);
+    assert.equal(await page.locator('#view a[href*="#/work-orders"]').count(), 0);
     await page.click('[data-needs-server]:has-text("Draft")', { force: true });
     await toast(page, 'Tiles server');
     // A signal's readings, in the Data explorer.
@@ -881,6 +881,80 @@ for (const [from, base] of [
     await page.waitForSelector('[data-plot] svg.chart');
     assert.deepEqual(errors, []);
   });
+
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`the sample’s past maintenance jobs are read from their machine, searched and paged (from ${from})`, async (t) => {
+    const { page, errors } = await open(t, `${base()}#/plant/dc-03`);
+    await page.click('#view a:has-text("Past maintenance jobs")');
+    await page.waitForSelector('#view h1:has-text("Maintenance history")');
+    await page.waitForSelector('[data-sample]:has-text("order numbers stay as in the plant’s own file")');
+    await page.waitForSelector('#maintenance-filters select[name=asset] option:checked:has-text("DC-03")', {
+      state: 'attached',
+    });
+    const rows = page.locator('#view tbody tr');
+    const count = async () => Number((await page.innerText('#view [role=status]')).replace(/[^0-9]/g, ''));
+    await rows.first().waitFor();
+    const its = await count();
+    assert.ok(its > 50);
+    assert.equal(await rows.count(), 50);
+    for (const text of await rows.allInnerTexts()) assert.match(text, /DC-03/);
+    await page.fill('#maintenance-filters [name=q]', 'plunger');
+    await page.press('#maintenance-filters [name=q]', 'Enter');
+    await page.waitForFunction(
+      (n) => Number(document.querySelector('#view [role=status]')?.textContent.replace(/[^0-9]/g, '')) < n,
+      its,
+    );
+    assert.match(page.url(), /q=plunger/);
+    await page.click('[data-maintenance-clear]');
+    await page.waitForFunction(
+      (n) => Number(document.querySelector('#view [role=status]')?.textContent.replace(/[^0-9]/g, '')) > n,
+      its,
+    );
+    const first = await rows.first().innerText();
+    await page.click('[data-maintenance-page="2"]');
+    await page.waitForFunction((was) => document.querySelector('#view tbody tr').innerText !== was, first);
+    assert.match(await page.innerText('.table-paging'), /^51/);
+    // A job leads back to its machine.
+    await page.locator('#view tbody a').first().click();
+    await page.waitForSelector('.plant-sheet');
+    assert.deepEqual(errors, []);
+  });
+
+test('a link to the sample’s past jobs between two days shows the same ones weeks later', async (t) => {
+  const { page } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-25T12:00:00Z');
+  await page.goto(`${httpBase}#/maintenance`);
+  const orders = page.locator('#view tbody tr b.mono');
+  await orders.first().waitFor();
+  await page.fill('#maintenance-filters [name=from]', '2026-11-02');
+  await page.fill('#maintenance-filters [name=to]', '2026-11-08');
+  await page.click('#maintenance-filters button[type=submit]');
+  await page.waitForURL(/from=2026-11-02.*sample=\d+/);
+  await page.waitForSelector('#view [aria-busy]', { state: 'detached' });
+  const shown = await orders.allInnerTexts();
+  assert.ok(shown.length > 5);
+  const later = await open(t, 'about:blank');
+  await later.page.clock.setFixedTime('2027-03-05T12:00:00Z'); // ten weeks on
+  await later.page.goto(page.url());
+  await later.page.waitForURL(/from=2027-01-11&to=2027-01-17/);
+  await later.page.locator('#view tbody tr b.mono').first().waitFor();
+  assert.deepEqual(await later.page.locator('#view tbody tr b.mono').allInnerTexts(), shown);
+});
+
+test('the sample’s past jobs that can’t be loaded say so, and Try again loads them', async (t) => {
+  const { page } = await open(t, `${httpBase}#/help`);
+  const broken = (r) => r.abort();
+  await page.route('**/page-sample-maintenance.js*', broken);
+  await page.goto(`${httpBase}#/maintenance`);
+  await page.waitForSelector('#view button:has-text("Try again")');
+  assert.equal(await page.locator('#view tbody tr').count(), 0);
+  await page.unroute('**/page-sample-maintenance.js*', broken);
+  await page.click('#view button:has-text("Try again")');
+  await page.waitForSelector('#view tbody tr b.mono');
+});
 
 test('the sample’s warnings are taken on the Shopfloor, and stay so on Warnings', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/shopfloor`);

@@ -34,6 +34,7 @@ import {
 import { coverageOf, lifeOf, timelineOf, type FloorData } from './sample-floor.ts';
 import { cut, readHours, readSeries, shownAt, wholeHours, type Reading, type Stretch } from './sample-series.ts';
 import { canList, listSignals } from './sample-signals.ts';
+import { listJobs, unpackJobs, type JobsData } from './sample-maintenance.ts';
 import { listWarnings, Refused, similarNow, step, worked, type Worked } from './sample-warnings.ts';
 import { wearOf, wearSince } from './sample-wear.ts';
 import { dateTime } from './format.ts';
@@ -62,10 +63,13 @@ export interface WarningsData {
   readings: Record<string, Stretch[]>; // by signal id, around its warnings
 }
 // Every reading of the last week by machine, three months of them by the hour, and the event streams whole.
-export type Parts = { plant: PlantData; warnings: WarningsData; events: EventsData; floor: FloorData } & Record<
-  `week-${Group}`,
-  WeekData
-> &
+export type Parts = {
+  plant: PlantData;
+  warnings: WarningsData;
+  events: EventsData;
+  floor: FloorData;
+  maintenance: JobsData;
+} & Record<`week-${Group}`, WeekData> &
   Record<`hours-${Group}`, HoursData>;
 
 // What this browser keeps of it.
@@ -359,6 +363,15 @@ export async function sampleSite(o: {
   }
   const AREAS = ['coverage', 'remaining-life', 'timeline', 'models', 'detectors', ...NONE];
 
+  // Its past maintenance jobs, the latest reported first.
+  async function maintenance(what: string | undefined, q: URLSearchParams): Promise<unknown> {
+    const data = await o.part('maintenance');
+    if (what === 'choices') return data.choices;
+    if (what !== undefined) return refuse();
+    const jobs = once('jobs', () => unpackJobs(data, (t) => Math.min(on(t), now())));
+    return listJobs(jobs, q);
+  }
+
   // A person's saved views: kept in this browser, shared with nobody.
   function views(method: string, id: string | undefined, body: Partial<SavedView>): unknown {
     const all = kept().views;
@@ -389,6 +402,7 @@ export async function sampleSite(o: {
     if (method !== 'GET') return refuse();
     if (area === 'me' && !rest.length) return me();
     if (area === 'members') return members();
+    if (area === 'maintenance-jobs') return maintenance(rest[0], url.searchParams);
     if (area !== undefined && !rest.length && AREAS.includes(area)) return machines(area, url.searchParams);
     return refuse();
   }
