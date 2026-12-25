@@ -29,7 +29,7 @@ export const GO_KEYS: readonly (readonly [string, string])[] = [
 ];
 const GO = new Map(GO_KEYS);
 
-// Key names, as keyboards print them.
+// Keys by their English names; keyLabel says them as this language's keyboards print them.
 const UNDO = 'Ctrl Z'; // i18n-ok
 const REDO = 'Ctrl Shift Z'; // i18n-ok
 const PALETTE = 'Ctrl K'; // i18n-ok
@@ -92,7 +92,11 @@ export function keyTarget(root: ParentNode, key: string): HTMLElement | null {
 }
 
 // The words for a key in the list and in tooltips.
-export const keyLabel = (key: string): string => (key === ' ' ? t('shortcuts.space') : key);
+export const keyLabel = (key: string): string => {
+  if (key === ' ') return t('shortcuts.space');
+  return key === 'Ctrl' ? t('shortcuts.ctrl') : key === 'Shift' ? t('shortcuts.shift') : key;
+};
+const keysText = (keys: string): string => keys.split(' ').map(keyLabel).join(' ');
 const kbd = (keys: string): string =>
   keys
     .split(' ')
@@ -127,7 +131,7 @@ export function shortcutsHtml(o: Pick<ShortcutOptions, 'title'>, mac: boolean): 
     ${table(t('shortcuts.onPage'), PAGE_KEYS.map(([k, does]) => row(k, t(does))).join(''))}
     </div>
     <label class="row gap-2"><input type="checkbox" name="single-keys" data-single-keys ${shortcutsOn() ? 'checked' : ''} /> ${esc(t('shortcuts.singleKeys'))}</label>
-    <p class="small soft">${esc(t('shortcuts.singleKeysHint', { palette: mac ? '⌘ K' : PALETTE }))}</p>`;
+    <p class="small soft">${esc(t('shortcuts.singleKeysHint', { palette: mac ? '⌘ K' : keysText(PALETTE) }))}</p>`;
 }
 
 // How long g waits for its letter.

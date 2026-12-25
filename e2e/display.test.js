@@ -207,7 +207,7 @@ test('Home names whose cards they are in German, by the role', async (t) => {
   t.after(() => own.close());
   const { page } = await open(t, '', { url, lang: 'de' });
   await page.waitForSelector('#view [data-card]');
-  assert.match(await page.locator('#view').innerText(), /Karten für die Rolle Engineer\. Mit „Anpassen“/);
+  assert.match(await page.locator('#view').innerText(), /Karten für die Rolle Engineer; „Anpassen“ ändert sie\./);
 });
 
 const SITE = '11111111-1111-1111-1111-111111111111';
@@ -732,4 +732,167 @@ test('the feedback list in another language: a failure stays one, and the focus 
   await toGerman();
   await page.waitForSelector('[data-feedback-delete]:has-text("Löschen")');
   assert.equal(await page.evaluate(() => document.activeElement.mine === true), true);
+});
+
+// ---- words and layout -------------------------------------------------------------------------
+
+const PHONE = { viewport: { width: 320, height: 800 } };
+const box = (page, selector) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => {
+      const { left, right, top, bottom, height } = el.getBoundingClientRect();
+      return { left, right, top, bottom, height, middle: (top + bottom) / 2 };
+    });
+
+test('German keyboards’ key names are shown; aria-keyshortcuts keeps the names the standard gives', async (t) => {
+  const { page } = await open(t, '', { lang: 'de' });
+  await page.waitForSelector('[data-home-edit]');
+  const search = page.locator('.search-btn');
+  assert.equal(await search.locator('kbd').innerText(), 'Strg K');
+  assert.match(await search.getAttribute('aria-keyshortcuts'), /^Control\+K Meta\+K/);
+  await page.keyboard.press('?');
+  const list = page.locator('.sheet, .dialog').filter({ hasText: 'Strg' }).first();
+  await list.waitFor();
+  const keys = (await list.locator('kbd').allInnerTexts()).join(' ');
+  assert.match(keys, /Strg/);
+  assert.match(keys, /Umschalt/);
+  assert.doesNotMatch(await list.innerText(), /Ctrl|Shift/);
+});
+
+test('the types of places are named in the page’s language on Plant', async (t) => {
+  const { page } = await open(t, 'plant', { lang: 'de' });
+  await page.waitForSelector('[data-place]');
+  await page.fill('#view input[type=search]', 'DC-01');
+  await page.waitForSelector('[data-place]:has-text("DC-01")');
+  await settled(page);
+  assert.match(await page.locator('#view').innerText(), /Maschine\b/);
+  assert.doesNotMatch(
+    await page
+      .locator('#view .small.soft')
+      .allInnerTexts()
+      .then((all) => all.join('|')),
+    /\bMachine\b/,
+  );
+});
+
+test('Warning performance on a German phone: brackets keep their word, words stay in their card, numbers are German', async (t) => {
+  const { page } = await open(t, 'performance', { lang: 'de', ...PHONE });
+  await page.waitForSelector('[data-tour] .kpi, .kpi');
+  await settled(page);
+  const found = await page.evaluate(() => {
+    const out = [];
+    for (const kpi of document.querySelectorAll('.kpi')) {
+      if (kpi.scrollWidth > kpi.clientWidth) out.push(`too wide: ${kpi.innerText}`);
+    }
+    const terms = [...document.querySelectorAll('.kpi .term, th .term')].filter((el) =>
+      el.previousSibling?.textContent.endsWith('('),
+    );
+    for (const el of terms) {
+      const r = document.createRange();
+      r.setStart(el.previousSibling, el.previousSibling.length - 1);
+      r.setEnd(el.previousSibling, el.previousSibling.length);
+      if (Math.abs(r.getBoundingClientRect().bottom - el.getClientRects()[0].bottom) > 6)
+        out.push(`split: ${el.innerText}`);
+    }
+    return { out, terms: terms.length };
+  });
+  assert.deepEqual(found.out, []);
+  assert.ok(found.terms >= 2, `${found.terms} terms in brackets`);
+  const cells = await page.locator('#view table').first().locator('td').allInnerTexts();
+  assert.ok(cells.includes('0,00') || cells.some((c) => /^\d+,\d\d$/.test(c)), cells.join('|'));
+  assert.ok(!cells.some((c) => /^\d+\.\d\d$/.test(c)), cells.join('|'));
+});
+
+test('Organisation sign-in: a label with a code word in it reads as one sentence, and fits a phone', async (t) => {
+  const { page } = await open(t, 'settings', { viewport: { width: 1280, height: 800 } });
+  await page.waitForSelector('label.field:has(> code)');
+  const labels = page.locator('label.field:has(> code)');
+  for (let i = 0; i < (await labels.count()); i++) {
+    const [first, code, control] = await labels.nth(i).evaluate((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el.firstChild);
+      return [r, el.querySelector('code'), el.querySelector('input, textarea')].map((x) => {
+        const b = x.getBoundingClientRect();
+        return { top: b.top, bottom: b.bottom };
+      });
+    });
+    assert.ok(code.top < first.bottom && code.bottom > first.top, `label ${i}: its code word is on a line of its own`);
+    assert.ok(control.top >= code.bottom - 1, `label ${i}: the field is under it`);
+  }
+  await page.setViewportSize({ width: 320, height: 800 });
+  const wide = await labels.evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+  assert.equal(wide, 0);
+});
+
+test('Home on a phone: the menu’s icon is level with its neighbours, no gap above Customise, the card picker fits', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } }); // no cards chosen: some to add
+  t.after(() => own.close());
+  const { page } = await open(t, '', { url: await own.listen(), viewport: { width: 390, height: 800 } });
+  await page.waitForSelector('[data-home-edit]');
+  await settled(page);
+  const [menu, help] = [await box(page, '#menu svg'), await box(page, '#help-open svg')];
+  assert.ok(Math.abs(menu.middle - help.middle) <= 0.5, `menu ${menu.middle}, help ${help.middle}`);
+  const gap = await page.evaluate(() => {
+    const lead = document.querySelector('.home-lead');
+    const r = document.createRange();
+    r.selectNodeContents(lead);
+    return document.querySelector('[data-home-edit]').getBoundingClientRect().top - r.getBoundingClientRect().bottom;
+  });
+  assert.ok(gap <= 24, `${gap} px above Customise`);
+  await page.click('[data-home-edit]');
+  await page.waitForSelector('.home-edit select');
+  const [select, card] = [await box(page, '.home-edit select'), await box(page, '.home-edit')];
+  assert.ok(select.right <= card.right, `the list ends at ${select.right}, its card at ${card.right}`);
+});
+
+test('the menu in German: a long name breaks, the icons and counts stay in line', async (t) => {
+  const { page } = await open(t, 'plant', { lang: 'de' });
+  await page.waitForSelector('.nav-link .badge');
+  await settled(page);
+  const { icons, ends, over } = await page.evaluate(() => {
+    const links = [...document.querySelectorAll('.nav-link')].filter((l) => l.offsetParent);
+    const round = (n) => Math.round(n * 2) / 2;
+    return {
+      icons: [...new Set(links.map((l) => round(l.querySelector('.ico').getBoundingClientRect().left)))],
+      ends: [
+        ...new Set(
+          links.flatMap((l) => [...l.querySelectorAll('.badge')]).map((b) => round(b.getBoundingClientRect().right)),
+        ),
+      ],
+      over: links.filter((l) => l.scrollWidth > l.clientWidth).map((l) => l.innerText),
+    };
+  });
+  assert.deepEqual([icons.length, ends.length, over], [1, 1, []], JSON.stringify({ icons, ends, over }));
+});
+
+test('the style guide on a phone: a token’s value has a line of its own', async (t) => {
+  const { page } = await open(t, 'styleguide', PHONE);
+  await page.waitForSelector('[data-sg-value]');
+  const [value, row] = [await box(page, '[data-sg-value]'), await box(page, 'tr:has(> [data-sg-value])')];
+  assert.ok(value.right - value.left >= row.right - row.left - 2, 'the value has the row’s width');
+  assert.ok(value.height < 60, `${value.height} px high`);
+});
+
+test('a long record’s name gives way in the breadcrumbs before the pages above it', async (t) => {
+  const { page } = await open(t, 'documents/1', { lang: 'de', viewport: { width: 1045, height: 800 } });
+  await page.waitForSelector('[data-doc-record]');
+  await page.evaluate(() => {
+    document.querySelector('#crumbs li:last-child b').textContent = 'SOP-DC-01: a very long title '.repeat(6);
+  });
+  const cut = await page
+    .locator('#crumbs li')
+    .evaluateAll((all) => all.map((li) => li.querySelector('a, b')).map((el) => el.scrollWidth > el.clientWidth));
+  assert.deepEqual(cut, [false, false, true]); // Start, Dokumente, the document
+});
+
+test('a link to a change request the site doesn’t have says so, with the way to all of them', async (t) => {
+  const { page } = await open(t, 'reviews/999');
+  await page.waitForSelector('[data-review-missing]');
+  assert.match(await page.locator('[data-review-missing]').innerText(), /There is no change request #999 on this site/);
+  assert.equal(await page.evaluate(() => location.hash), '#/reviews/999');
+  await page.click('[data-review-missing] a');
+  await page.waitForFunction(() => location.hash === '#/reviews');
+  await page.waitForSelector('[data-review-missing]', { state: 'detached' });
 });

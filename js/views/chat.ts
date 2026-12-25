@@ -174,7 +174,9 @@ function answerBody(a: Answer, cited: Answer['tools'], conversation: string | nu
   const feedback =
     a.done && a.seq !== null && conversation
       ? `<div class="row gap-1_5 mt-2 items-center" data-feedback>${vote('up', '👍')}${vote('down', '👎')}${
-          a.feedback?.comment ? `<span class="small soft">“${esc(a.feedback.comment)}”</span>` : ''
+          a.feedback?.comment
+            ? `<span class="small soft">${esc(t('ui.quoted', { text: a.feedback.comment }))}</span>`
+            : ''
         }</div>${
           rating?.key === rateKey
             ? `<form class="row gap-1_5 mt-1_5" data-rate-form="${a.seq}"><input type="text" name="comment" maxlength="2000" placeholder="${esc(t('chat.whatWrong'))}" value="${esc(rating.comment)}" class="grow"><button class="btn sm" type="submit">${esc(t('chat.send'))}</button></form>`

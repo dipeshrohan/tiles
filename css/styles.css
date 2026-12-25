@@ -521,6 +521,15 @@ button.nav-group .icon {
   flex: 1;
   min-width: 0;
 }
+/* The name gives way, never the icon before it nor the count or plug after it. */
+.nav-link > :is(.ico, .badge, .nav-hint) {
+  flex: none;
+}
+.nav-link .nav-label {
+  min-width: 0;
+  hyphens: auto;
+  hyphenate-limit-chars: 10 6 5;
+}
 .nav-label {
   /* A long name takes a second line rather than an ellipsis (review H-20). */
   overflow-wrap: break-word;
@@ -820,13 +829,14 @@ button.nav-group .icon {
   align-items: center;
   white-space: nowrap;
 }
-/* Short of room, the places above give way first (to an ellipsis), then this one; on a phone only
-   the place above and this one are shown. */
+/* Short of room, a long record's name gives way first (to an ellipsis), then the places above; on a
+   phone only the place above and this one are shown. */
 .crumbs li {
   min-width: 0;
 }
-.crumbs li:not(:last-child) {
-  flex-shrink: 100;
+.crumbs li:last-child {
+  flex-shrink: 1000;
+  min-width: 8em;
 }
 .crumbs b {
   overflow: hidden;
@@ -1061,6 +1071,7 @@ main {
   font-size: var(--text-xs);
   color: var(--muted);
   margin-top: var(--space-0_5);
+  overflow-wrap: break-word;
 }
 .kpi.bad .value {
   color: var(--bad);
@@ -1360,6 +1371,17 @@ label.field {
   gap: var(--space-1);
   font-size: var(--text-sm);
   color: var(--soft);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* A label with a code word in it is a sentence, not a row for each piece. */
+label.field:has(> code) {
+  display: block;
+}
+label.field:has(> code) > :is(input, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-1);
 }
 /* Fields (shadcn/ui's Input): 36 px tall, a soft shadow, a ring when focused. */
 input[type='text'],
@@ -3354,15 +3376,16 @@ th .col-resize:focus-visible {
 .home-lead {
   display: block;
   min-height: 2lh;
+  text-wrap: balance; /* no last word alone on a line */
 }
 @media (max-width: 639px) {
-  .home-lead {
-    min-height: 3lh;
-  }
   /* Customise under the lead from the start, however short the lead is while it loads. */
   .page-head > :first-child:has(.home-lead) {
     flex-basis: 100%;
   }
+}
+.home-edit :is(.field, select) {
+  max-width: 100%;
 }
 .home-cards {
   display: grid;
@@ -3573,6 +3596,12 @@ th .col-resize:focus-visible {
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   cursor: help;
+}
+.term-aside {
+  white-space: nowrap;
+}
+.term-aside .term {
+  white-space: normal;
 }
 .term:focus-visible {
   outline: 2px solid var(--accent);
@@ -4312,7 +4341,7 @@ body.floor-full .topbar {
     transform: none;
   }
   .menu {
-    display: inline-block;
+    display: inline-grid;
   }
   main {
     padding: var(--space-4);
@@ -4417,6 +4446,19 @@ td.sg-scheme {
 .sg-tokens code,
 .sg-tokens [data-sg-value] {
   overflow-wrap: anywhere;
+}
+/* On a phone the value has a line of its own, under its token and samples. */
+@media (max-width: 640px) {
+  .sg-tokens thead th:last-child {
+    display: none;
+  }
+  .sg-tokens tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .sg-tokens [data-sg-value] {
+    grid-column: 1 / -1;
+  }
 }
 .sg-swatch {
   display: block;

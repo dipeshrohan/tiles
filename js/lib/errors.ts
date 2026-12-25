@@ -32,7 +32,13 @@ export function describeApiError(e: ApiFailure): Described {
         ? { message: e.message, action: null }
         : { message: t('errors.unreachable'), description: t('errors.unreachableWhy', { detail }), action: null };
     case e.status === 401:
-      return { message: t('errors.signedOut'), description: t('errors.signedOutWhy', { detail }), action: 'sign-in' };
+      return {
+        message: t('errors.signedOut'),
+        // The API's own "Sign in to use Tiles" would say it twice; any other reason comes first.
+        description:
+          e.code === 'auth.sign_in_required' ? t('errors.signInAgain') : t('errors.signedOutWhy', { detail }),
+        action: 'sign-in',
+      };
     case e.status === 403:
       return { message: t('errors.forbidden'), description: t('errors.forbiddenWhy', { detail }), action: null };
     case e.status === 404:

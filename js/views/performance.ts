@@ -4,6 +4,7 @@ import { duration, HORIZONS, kpis, parseCodes, PERIODS, share, spread, type Kpi 
 import { when } from '../lib/warnings.ts';
 import type { Context, View } from './types.ts';
 import {
+  bracketed,
   emptyState,
   needsApi,
   pageHead,
@@ -128,7 +129,7 @@ function kpiLabel(k: Kpi): string {
   const name = t(TERMS[k.term]);
   if (k.label.toLowerCase().startsWith(name.toLowerCase()))
     return `${term(k.term, k.label.slice(0, name.length))}${esc(k.label.slice(name.length))}`;
-  return `${esc(k.label)} (${term(k.term, name)})`;
+  return `${esc(k.label)} ${bracketed(term(k.term, name))}`;
 }
 
 function controls(shown: Ui): string {
@@ -154,7 +155,7 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
         : esc(d.asset ?? '–');
       const c = d.confirmed;
       const scored = d.matched
-        ? `<td>${d.caught} / ${d.events} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td>${d.false_per_day === null ? '–' : d.false_per_day.toFixed(2)}</td><td>${spread(d.warning_seconds)}</td>`
+        ? `<td>${d.caught} / ${d.events} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
         : `<td colspan="4" class="small soft">${esc(t('performance.noAsset'))}</td>`;
       return `<tr data-detector-row="${esc(d.id)}"><td><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td>${asset}</td><td>${d.warnings}</td>${scored}<td class="small">${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
     })
@@ -166,7 +167,7 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
       <h2>${esc(t('performance.byDetector'))}</h2>
       ${
         r.detectors.length
-          ? `<div class="table-wrap"><table><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: term('recall', t('term.recall')) })}</th><th>${tHtml('performance.head.precision', { term: term('precision', t('term.precision')) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' })) })}</th><th>${tHtml('performance.head.outcome', { term: term('outcome', t('term.outcome')) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? `<div class="table-wrap"><table><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: bracketed(term('recall', t('term.recall'))) })}</th><th>${tHtml('performance.head.precision', { term: bracketed(term('precision', t('term.precision'))) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' })) })}</th><th>${tHtml('performance.head.outcome', { term: bracketed(term('outcome', t('term.outcome'))) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
           : emptyState({
               illustration: 'chart',
               compact: true,

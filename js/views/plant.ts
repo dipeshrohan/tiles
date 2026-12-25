@@ -170,13 +170,16 @@ const badge = (state: FloorItem['state'], count: number): string => {
   return `<span class="badge ${STATE_LABEL[state][0]}">${esc(t('plant.badge', { count, state }))}</span>`;
 };
 
+// A node's type in the page's language (the Ontology page keeps the model's own names).
+const typeName = (type: string): string => t('plant.type', { type });
+
 function placeCard(ctx: Context, graph: Graph, node: OntologyNode, items: FloorItem[] | null): string {
   const under = machinesUnder(graph, node.id);
   const machines = under.length;
   const what =
     node.type === 'Machine'
-      ? 'Machine'
-      : `${node.type} · ${machines ? t('plant.machines', { count: machines }) : t('plant.noMachines')}`;
+      ? typeName(node.type)
+      : `${typeName(node.type)} · ${machines ? t('plant.machines', { count: machines }) : t('plant.noMachines')}`;
   const { state, warnings } = items ? rollUp(graph, items, node.id, under) : { state: 'ok' as const, warnings: [] };
   const doubt = items && !warnings.length ? notKnown(ctx, items) : null;
   return `<a class="place-card s-${items && doubt === null ? state : 'none'}" href="${placeLink(node.id)}" data-place="${esc(node.id)}">
@@ -249,8 +252,8 @@ const item = (n: OntologyNode, extra = ''): string => `<li><span>${esc(n.label)}
 
 const placeItem = (n: OntologyNode): string =>
   HIERARCHY.includes(n.type)
-    ? `<li><a href="${placeLink(n.id)}">${esc(n.label)}</a> <span class="small soft">${esc(n.type)}</span></li>`
-    : item(n, ` <span class="small soft">${esc(n.type)}</span>`);
+    ? `<li><a href="${placeLink(n.id)}">${esc(n.label)}</a> <span class="small soft">${esc(typeName(n.type))}</span></li>`
+    : item(n, ` <span class="small soft">${esc(typeName(n.type))}</span>`);
 
 function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: FloorItem[] | null, now: number): string {
   const sheet = machineSheet(graph, node.id);
@@ -343,7 +346,7 @@ function searchResults(graph: Graph, query: string): string {
   const rows = hits
     .map(
       (h) =>
-        `<li><a href="${placeLink(h.id)}" data-place="${esc(h.id)}">${esc(h.label)}</a> <span class="small soft">${esc(h.type)}${h.path.length ? ` · ${esc(h.path.join(' › '))}` : ''}</span></li>`,
+        `<li><a href="${placeLink(h.id)}" data-place="${esc(h.id)}">${esc(h.label)}</a> <span class="small soft">${esc(typeName(h.type))}${h.path.length ? ` · ${esc(h.path.join(' › '))}` : ''}</span></li>`,
     )
     .join('');
   return `<div class="card" data-plant-results>${
@@ -382,7 +385,7 @@ const view: View = {
     const node = id ? graph.nodes[id] : undefined;
     shownTrail = node ? trail(graph, node.id).map((n) => ({ label: n.label, href: placeLink(n.id) })) : [];
     const title = node?.label ?? t('plant.title');
-    const kind = node ? node.type : t('plant.hierarchy');
+    const kind = node ? typeName(node.type) : t('plant.hierarchy');
     const search = `<form class="plant-search" data-plant-search role="search">
         <input name="q" type="search" placeholder="${esc(t('plant.searchPlaceholder'))}" aria-label="${esc(t('plant.searchLabel'))}" value="${esc(ui.query)}" autocomplete="off"${keyAttr('/')}>
       </form>`;

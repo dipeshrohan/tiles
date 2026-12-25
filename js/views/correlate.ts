@@ -16,6 +16,7 @@ import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
 import {
+  bracketed,
   loadFailed,
   emptyState,
   errorState,
@@ -241,7 +242,7 @@ function hintsBlock(r: CorrelationResult): string {
 function resultBlock(r: CorrelationResult, split: boolean): string {
   const said = r.explanations.length
     ? `<ul class="stack gap-1" data-explanations>${r.explanations.map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul>`
-    : `<p class="small soft" data-explanations>${tHtml('correlate.noEffect', { d: term('cohens-d', 'd'), interval: term('confidence-interval', t('correlate.term.interval')) })}</p>${hintsBlock(r)}`;
+    : `<p class="small soft" data-explanations>${tHtml('correlate.noEffect', { d: bracketed(term('cohens-d', 'd')), interval: term('confidence-interval', t('correlate.term.interval')) })}</p>${hintsBlock(r)}`;
   const rows = r.findings
     .slice(0, 50)
     .map(
@@ -438,7 +439,7 @@ const view: View = {
       leadHtml: tHtml('correlate.lead', {
         batchTable: term('batch-table', t('correlate.term.batchTable')),
         effect: term('effect', t('correlate.term.effect')),
-        d: term('cohens-d'),
+        d: bracketed(term('cohens-d')),
         interval: term('confidence-interval', t('correlate.term.confidenceInterval')),
         segment: term('segment', t('correlate.term.segment')),
       }),
