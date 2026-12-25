@@ -55,7 +55,7 @@ import { bindTimeline, loadTimeline, timelineCard } from './timeline.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { isSample, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
-import { bindSwitch, hasOwn, ownMissing, plantQuery, plantSwitch } from '../lib/which-plant.ts';
+import { bindSwitch, hasOwn, ownMissing, plantMissing, plantQuery, plantSwitch } from '../lib/which-plant.ts';
 
 // The plant navigator (T5.17): the ontology's hierarchy as places to drill into, site → workcenter
 // → line or cell → machine, each with its open warnings rolled up; a machine shows what it has
@@ -420,15 +420,7 @@ const view: View = {
           ? notice(t('floor.links'), t('floor.linksBody'))
           : '';
     const results = `${searchResults(graph, ui.query)}${failed}`;
-    if (ownMissing(ctx) || (own && asked && !node))
-      return `${head}${card(
-        emptyState({
-          illustration: 'search',
-          title: t('whichPlant.missing'),
-          body: t(own ? 'whichPlant.missingPlace' : 'whichPlant.missingBody'),
-          action: linkButton(t('whichPlant.openSample'), '#/plant?plant=sample', { variant: 'primary' }),
-        }),
-      )}`;
+    if (ownMissing(ctx) || (own && asked && !node)) return `${head}${plantMissing(own)}`;
     if (asked && !node) {
       const found = ctx.ontology.status === 'local' ? 'read' : looked?.id === asked ? looked.asked : 'not';
       return `${head}${results}${

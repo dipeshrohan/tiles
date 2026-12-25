@@ -608,18 +608,18 @@ test('pages change with a view transition: a new page cross-fades, a record grow
   await rerender(page);
   assert.equal((await transitions()).length, 1); // a refresh of the same page doesn't move
   // A machine opened from its card grows from the card into its page.
-  await page.evaluate(() => (location.hash = '#/plant/wc-cast'));
-  await page.waitForSelector('.place-card:has-text("Die-cast Line 1")');
-  await page.click('.place-card:has-text("Die-cast Line 1")');
-  await page.waitForSelector('#view h1:has-text("Die-cast Line 1")');
-  assert.match((await transitions()).at(-1), /Die-cast Line 1/);
-  assert.match(await focused(), /^H1:Die-cast Line 1/);
+  await page.evaluate(() => (location.hash = '#/plant/die-casting'));
+  await page.waitForSelector('.place-card:has-text("Die-casting line 1")');
+  await page.click('.place-card:has-text("Die-casting line 1")');
+  await page.waitForSelector('#view h1:has-text("Die-casting line 1")');
+  assert.match((await transitions()).at(-1), /Die-casting line 1/);
+  assert.match(await focused(), /^H1:Die-casting line 1/);
   // Back to another place without a click (the browser's Back): no transition, the heading still focused.
   const count = (await transitions()).length;
   await page.goBack();
-  await page.waitForSelector('#view h1:has-text("Housing Casting")');
+  await page.waitForSelector('#view h1:text-is("Die casting")');
   assert.equal((await transitions()).length, count);
-  assert.match(await focused(), /^H1:Housing Casting/);
+  assert.match(await focused(), /^H1:Die casting/);
   // Less motion asked for: nothing moves, the focus still goes to the heading.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => (location.hash = '#/signals'));
@@ -6910,6 +6910,16 @@ test('a 2,000-node ontology: folded, zoomed, panned and searched on the canvas',
 });
 
 // A friction signal that climbs out of its band an hour ago, and a second warning that is over.
+// This browser's plant made someone's own (#654): a line added to the demo's in the site wizard.
+async function ownPlant(page) {
+  await page.goto(`${httpBase}#/onboarding`);
+  await page.click('button[data-step="outline"]');
+  await page.fill('#outline [name=line]', 'Line of mine');
+  await page.fill('#outline [name=machines]', 'Press of mine');
+  await page.click('#outline button[type=submit]');
+  await page.waitForSelector('#toast:has-text("Line of mine added to the ontology")');
+}
+
 function raiseFrictionWarnings(fake) {
   const now = Date.now();
   const minute = 60_000;
@@ -7807,10 +7817,11 @@ test('warnings sorted by machine are sorted again when the catalogue places them
   );
 });
 
-test("the shopfloor view in local mode shows the demo detector's warnings, read-only", async (t) => {
+test("the shopfloor of one's own plant shows the demo detector's warnings, read-only", async (t) => {
   const { page, errors } = await openPage();
   t.after(() => page.close());
-  await page.goto(`${httpBase}#/shopfloor`);
+  await ownPlant(page);
+  await page.goto(`${httpBase}#/shopfloor?plant=own`);
   await page.waitForSelector('.floor-headline:has-text("open warning")');
   await page.waitForSelector('.floor-card:has-text("Die-caster DC-02")');
   await page.waitForSelector('.floor-card:has-text("Connect to the Tiles API in Settings")');
@@ -8127,10 +8138,11 @@ test('errors name the fields whose labels are a sentence or hold code (#613)', a
   }
 });
 
-test('the plant navigator in local mode walks the demo plant', async (t) => {
+test('the plant navigator walks one’s own plant', async (t) => {
   const { page, errors } = await openPage();
   t.after(() => page.close());
-  await page.goto(`${httpBase}#/plant`);
+  await ownPlant(page);
+  await page.goto(`${httpBase}#/plant?plant=own`);
   await page.waitForSelector('.page-head h1:has-text("Demo Cell Plant")');
   await page.waitForSelector('.place-card:has-text("Housing Casting"):has-text("3 warnings")');
   await page.click('.place-card:has-text("Housing Casting")');
@@ -8407,7 +8419,7 @@ test('the site wizard runs to its end on the demo plant, without the API (U4.10)
   await page.waitForSelector('#view [role=status]:has-text("This site is set up")');
   assert.equal(await page.locator('.wizard-steps li.done').count(), 5);
   await page.click('a:has-text("Open Die-caster DC-02")');
-  await page.waitForFunction(() => location.hash === '#/plant/m-dc02');
+  await page.waitForFunction(() => location.hash === '#/plant/m-dc02?plant=own');
   await page.waitForSelector('#view h1:has-text("Die-caster DC-02")');
   // The mapping is in the ontology: the new Signal node, under the die-caster's PLC.
   await page.waitForSelector('#view:has-text("Die temperature")');

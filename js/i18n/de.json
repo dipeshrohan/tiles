@@ -3485,5 +3485,6 @@
   "whichPlant.missing": "Dieses Werk ist nicht in diesem Browser",
   "whichPlant.missingBody": "Der Link öffnet ein Werk, das jemand im eigenen Browser aufgebaut oder geändert hat. Es bleibt dort: Bitten Sie um ein Bild, oder sehen Sie sich das Beispielwerk an.",
   "whichPlant.missingPlace": "Der Link öffnet einen Ort, den Ihr Werk in diesem Browser nicht hat. Er stammt vielleicht aus einem anderen Browser, oder Sie haben ihn entfernt.",
+  "whichPlant.missingPlaceTitle": "Dieser Ort ist nicht in Ihrem Werk",
   "whichPlant.openSample": "Beispielwerk öffnen"
 }

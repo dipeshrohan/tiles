@@ -11,7 +11,7 @@ import { safeWorkingGraph } from './ontology-store.ts';
 import { placeFromHash, topPlaces } from './plant.ts';
 import { isSample } from './sample.ts';
 import { local } from './store.ts';
-import { tabs } from './ui.ts';
+import { card, emptyState, linkButton, tabs } from './ui.ts';
 import { queryOf } from './url-state.ts';
 
 const PAGES = ['plant', 'shopfloor'];
@@ -46,6 +46,16 @@ export function showsOwn(ctx: Context, page: string): boolean {
 }
 // The address names this browser's plant, which has none (a link from another browser).
 export const ownMissing = (ctx: Context): boolean => asked() === 'own' && !hasOwn(ctx.state.repo);
+// Instead of it: the sample, one press away. `place`: this browser's plant lacks only the place.
+export const plantMissing = (place = false): string =>
+  card(
+    emptyState({
+      illustration: 'search',
+      title: t(place ? 'whichPlant.missingPlaceTitle' : 'whichPlant.missing'),
+      body: t(place ? 'whichPlant.missingPlace' : 'whichPlant.missingBody'),
+      action: linkButton(t('whichPlant.openSample'), '#/plant?plant=sample', { variant: 'primary' }),
+    }),
+  );
 // What the address says of the plant shown.
 export function plantQuery(ctx: Context): { plant: Which | null } {
   if (ctx.api && !isSample(ctx)) return { plant: null };

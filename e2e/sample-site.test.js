@@ -1,5 +1,5 @@
-// The sample site (#654): without the Tiles API, Warnings, Signals and the Data explorer show a sample plant's, from the web and from
-// disk, worked on in this browser only; with the API, none of it is loaded.
+// The sample site (#654): without the Tiles API, Warnings, Signals, the Data explorer, Plant and Shopfloor show a sample
+// plant's, from the web and from disk, worked on in this browser only; with the API, none of it is loaded.
 // Run with `npm run test:e2e`.
 
 import { test, before, after } from 'node:test';
@@ -788,4 +788,166 @@ test('the count above the signals is said once and never runs under a button (#6
     });
     assert.deepEqual(seen, { under: 0, lines: 1, bar: '' }, `${width} px`);
   }
+});
+
+// ---- Plant and Shopfloor ----
+
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`the sample plant is walked down to a machine and its timeline (from ${from})`, async (t) => {
+    const { page, errors } = await open(t, `${base()}#/plant`);
+    await page.waitForSelector('.place-card:has-text("Aldermoor Castings"):has-text("8 warnings")');
+    assert.equal(await page.locator('[data-sample]').count(), 1);
+    assert.equal(await page.locator('[data-plant-switch]').count(), 0); // nobody's own plant here
+    for (const place of ['Aldermoor Castings', 'Kesselbach plant', 'Die casting'])
+      await page.click(`.place-card:has-text("${place}")`);
+    await page.waitForSelector('[data-coverage] tbody tr');
+    await page.click('.place-card:has-text("Die-casting line 2")');
+    await page.waitForSelector('#view h1:has-text("Die-casting line 2")');
+    // As the server says it: no machine has all, and each what it lacks.
+    await page.waitForSelector('[data-coverage-summary]:text-matches("^0 of [0-9]+ machines fully watched")');
+    await page.waitForSelector('[data-coverage] tr[data-key="hf-03"] .badge.warn:text-is("No detector")');
+    await page.click('[data-coverage] tr[data-key="dc-03"] a');
+    await page.waitForSelector('#view h1:has-text("DC-03 die-casting machine")');
+    await page.waitForSelector('tr:has-text("dc03.plunger_pressure_1st"):has-text("36")');
+    await page.waitForSelector('[data-timeline] svg.chart');
+    assert.ok((await page.locator('[data-timeline] svg').count()) > 5);
+    // A page the sample doesn't have isn't linked; what needs a server says so.
+    assert.equal(await page.locator('#view a[href*="#/maintenance"], #view a[href*="#/work-orders"]').count(), 0);
+    await page.click('[data-needs-server]:has-text("Draft")', { force: true });
+    await toast(page, 'Tiles server');
+    // A signal's readings, in the Data explorer.
+    await page.click('tr:has-text("dc03.cycle_time") a:has-text("Plot")');
+    await page.waitForSelector('[data-plot] svg.chart');
+    assert.deepEqual(errors, []);
+  });
+
+test('the sample’s warnings are taken on the Shopfloor, and stay so on Warnings', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/shopfloor`);
+  await page.waitForSelector('.floor-headline:has-text("8 open warnings: 8 nobody has taken")');
+  assert.equal(await page.locator('.floor-card').count(), 8);
+  await page.locator('.floor-card button:has-text("I\'m on it")').first().click();
+  await page.waitForSelector('.floor-headline:has-text("7 nobody has taken")');
+  // It is here, whatever the network does.
+  await page.context().setOffline(true);
+  await page.click('[data-floor-refresh]');
+  await page.locator('.floor-card button:has-text("I\'m on it")').first().click();
+  await page.waitForSelector('.floor-headline:has-text("6 nobody has taken")');
+  await page.context().setOffline(false);
+  await page.evaluate(() => (location.hash = '#/warnings'));
+  await page.waitForFunction(
+    (rows) => [...document.querySelectorAll(rows)].filter((r) => /Demo User/.test(r.textContent)).length === 2,
+    ROWS,
+  );
+  assert.deepEqual(errors, []);
+});
+
+const SWITCH = '[data-plant-switch]';
+const chosen = (page) => page.locator(`${SWITCH} [aria-pressed=true]`).innerText();
+async function outline(page, line, machine) {
+  await page.goto(`${httpBase}#/onboarding`);
+  await page.click('button[data-step="outline"]');
+  await page.fill('#outline [name=line]', line);
+  await page.fill('#outline [name=machines]', machine);
+  await page.click('#outline button[type=submit]');
+  await page.waitForSelector(`#toast:has-text("${line} added to the ontology")`);
+}
+
+test('a change to the demo plant is one’s own plant: switched to by its name, on both pages', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/ontology`);
+  // Staged only, not committed: a change all the same.
+  await page.fill('#node-form [name=label]', 'Press P-77');
+  await page.selectOption('#node-form [name=type]', 'Machine');
+  await page.click('#node-form button[type=submit]');
+  await page.waitForSelector('#commit-form');
+  await page.evaluate(() => (location.hash = '#/plant'));
+  await page.waitForSelector('.place-card:has-text("Aldermoor Castings")');
+  assert.equal(await chosen(page), 'Sample plant');
+  await page.click(`${SWITCH} button:has-text("Demo Cell Plant")`);
+  await page.waitForSelector('#view :text("Press P-77")');
+  assert.match(await chosen(page), /^Your plant: .*Demo Cell Plant/);
+  assert.equal(await page.locator('[data-sample]').count(), 0);
+  assert.match(page.url(), /#\/plant\?plant=own$/);
+  // The plant shown last is shown again, on the other page and after a reload.
+  await page.click('#nav a[href="#/shopfloor"]');
+  await page.waitForSelector('.floor-tile:has-text("Press P-77")');
+  await page.reload();
+  await page.waitForSelector('.floor-tile:has-text("Press P-77")');
+  // A sample's record leads to the sample's machine all the same.
+  await page.evaluate(() => (location.hash = '#/plant/dc-03'));
+  await page.waitForSelector('#view h1:has-text("DC-03 die-casting machine")');
+  await page.waitForFunction(() => location.hash === '#/plant/dc-03?plant=sample');
+  assert.deepEqual(errors, []);
+});
+
+test('a place both plants have by the same id opens in the plant its link names', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await outline(page, '1', 'Press of mine'); // line-1, as the sample's Die-casting line 1
+  await page.goto(`${httpBase}#/plant/line-1?plant=own`);
+  await page.waitForSelector('.place-card:has-text("Press of mine")');
+  // Its places keep naming it: into the machine, and up by the breadcrumbs.
+  await page.click('.place-card:has-text("Press of mine")');
+  await page.waitForSelector('#view h1:has-text("Press of mine")');
+  assert.match(page.url(), /\?plant=own$/);
+  await page.click('#crumbs a[href="#/plant/line-1?plant=own"]');
+  await page.waitForSelector('.place-card:has-text("Press of mine")');
+  await page.goto(`${httpBase}#/plant/line-1`);
+  await page.waitForSelector('#view h1:has-text("Die-casting line 1")');
+  // From before the sample was here: a place only one's own plant has opens there.
+  const mine = await page.evaluate(
+    () =>
+      Object.values(JSON.parse(localStorage.getItem('tiles:state-v2')).repo.head.nodes).find(
+        (n) => n.label === 'Press of mine',
+      ).id,
+  );
+  await page.goto(`${httpBase}#/plant/${mine}`);
+  await page.waitForSelector('#view h1:has-text("Press of mine")');
+  assert.match(page.url(), /\?plant=own$/);
+  assert.deepEqual(errors, []);
+});
+
+test('the wizard’s last links open the plant it made', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/onboarding`);
+  await page.click('button[data-step="agent"]');
+  await page.click('[data-demo-agent]');
+  await page.click('button[data-step="mapping"]');
+  await page.click('[data-map-all]');
+  await page.waitForSelector('#toast:has-text("Tags mapped")');
+  await page.click('button[data-step="dashboard"]');
+  await page.click('#view a:has-text("Shopfloor view")');
+  await page.waitForSelector('.floor-tile:has-text("Die-caster DC-02")');
+  await page.goBack();
+  await page.click('a:has-text("Open Die-caster DC-02")');
+  await page.waitForSelector('#view h1:has-text("Die-caster DC-02")');
+  assert.deepEqual(errors, []);
+});
+
+test('a link to a plant kept in another browser says so, and offers the sample', async (t) => {
+  for (const page_ of ['plant', 'plant/line-1', 'shopfloor']) {
+    const { page, errors } = await open(t, `${httpBase}#/${page_}?plant=own`);
+    await page.waitForSelector('#view :text("This plant isn’t in this browser")');
+    assert.match(page.url(), /\?plant=own$/); // as it was sent
+    assert.equal(await page.locator('.place-card, .floor-card, .floor-tile').count(), 0);
+    await page.click('a:has-text("Open the sample plant")');
+    await page.waitForSelector('.place-card:has-text("Aldermoor Castings")');
+    assert.deepEqual(errors, []);
+  }
+  // Someone's own plant here, another than the link's.
+  const { page } = await open(t, 'about:blank');
+  await outline(page, 'Line of mine', 'Press of mine');
+  await page.goto(`${httpBase}#/plant/m-elsewhere?plant=own`);
+  await page.waitForSelector('#view :text("This place isn’t in your plant")');
+});
+
+test('a machine’s timeline that cannot be loaded says so, and Try again loads it', async (t) => {
+  const { page } = await open(t, `${httpBase}#/plant`);
+  await page.waitForSelector('.place-card');
+  await page.route(/page-sample-week/, (r) => r.abort());
+  await page.evaluate(() => (location.hash = '#/plant/dc-03'));
+  await page.waitForSelector('[data-timeline] [data-reconnect]');
+  await page.unroute(/page-sample-week/);
+  await page.click('[data-timeline] [data-reconnect]');
+  await page.waitForSelector('[data-timeline] svg.chart');
 });

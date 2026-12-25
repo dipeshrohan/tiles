@@ -96,7 +96,7 @@ const RECORDS = [
   ['a change review', () => `${apiBase}#/reviews/1`, '[data-review-detail] .review-diff'],
   ['the run history', () => `${httpBase}#/design`, '[data-run]'],
   ['an audit entry', () => `${apiBase}#/settings`, '#audit [data-key^="changes-"]'],
-  ['a machine sheet', () => `${httpBase}#/plant/m-dc02`, '.plant-sheet'],
+  ['a machine sheet', () => `${httpBase}#/plant/dc-03`, '[data-timeline] svg.chart'],
 ];
 
 // The app asks for Inter, which it doesn't ship: most people print in their system's sans-serif. The
@@ -647,7 +647,7 @@ test('a printed warning: its chart in black and white with patterns, its payload
   await page.close();
 });
 
-test('a sample plant’s pages say on paper that they are sample data: the warnings, one open, the signals (#654)', async () => {
+test('a sample plant’s pages say on paper that they are sample data: the warnings, one open, the signals, a machine, the shopfloor (#654)', async () => {
   const page = await tab({ reducedMotion: 'reduce' });
   await open(page, `${httpBase}#/warnings`, '[data-warning-list] [data-warning]');
   const printed = async (what) => {
@@ -666,6 +666,10 @@ test('a sample plant’s pages say on paper that they are sample data: the warni
   await printed('a warning open');
   await open(page, `${httpBase}#/signals`, '[data-signal-results] [data-row]');
   await printed('the signals');
+  await open(page, `${httpBase}#/plant/dc-03`, '[data-timeline] svg.chart');
+  await printed('a machine');
+  await open(page, `${httpBase}#/shopfloor`, '.floor-card');
+  await printed('the shopfloor');
   await page.close();
 });
 

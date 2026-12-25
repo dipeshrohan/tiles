@@ -33,7 +33,7 @@ import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { apiUnreachable, knownAt, errorState } from '../lib/ui.ts';
 import { isSample, sampleFailed, sampleNote } from '../lib/sample.ts';
-import { bindSwitch, plantQuery, plantSwitch } from '../lib/which-plant.ts';
+import { bindSwitch, ownMissing, plantMissing, plantQuery, plantSwitch } from '../lib/which-plant.ts';
 import { openWarning } from './warnings.ts';
 import { skeleton } from '../lib/ui.ts';
 
@@ -289,6 +289,8 @@ const view: View = {
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.loadingPage'))}</h1>`)}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn), size: 'lg' })}</div>`;
+    if (ownMissing(ctx))
+      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${plantMissing()}</div>`;
     // Never read: neither "all clear" nor machines marked OK (#587). It tries again by itself too.
     if (warningsUnread()) {
       const why = freshness({ ...listed(), offline: cutOff(ctx) }, knownAt)?.text ?? '';

@@ -3485,5 +3485,6 @@
   "whichPlant.missing": "This plant isn’t in this browser",
   "whichPlant.missingBody": "The link opens a plant someone built or changed in their own browser. It stays there: ask them for a picture, or look at the sample plant.",
   "whichPlant.missingPlace": "The link opens a place your plant in this browser doesn’t have. It may be from another browser, or you removed it.",
+  "whichPlant.missingPlaceTitle": "This place isn’t in your plant",
   "whichPlant.openSample": "Open the sample plant"
 }
