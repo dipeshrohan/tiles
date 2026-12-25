@@ -21,7 +21,7 @@ import { fileOnDemand } from '../lib/pages.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { setFieldError } from '../lib/forms.ts';
-import { apiUnreachable, emptyState, pageHead, skeleton, loadFailed, fileTable } from '../lib/ui.ts';
+import { apiUnreachable, emptyState, pageHead, skeleton, table, loadFailed, fileTable } from '../lib/ui.ts';
 import { dateTime } from '../lib/format.ts';
 
 // Bulk import (T2.07): backfill readings from a CSV file or historian export. The file is
@@ -148,15 +148,19 @@ function mappingForm(l: Loaded): string {
         <label class="field">${esc(t('imports.map.unitColumn'))}<select name="unitColumn"><option value="">${esc(t('imports.map.noUnitColumn'))}</option>${options(l.header, m.long?.unitColumn ?? -1, [m.timeColumn])}</select></label>
       </div>
       <p class="small soft">${esc(t('imports.map.longHint'))}</p>`
-    : `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.map.import'))}</th><th>${esc(t('imports.map.column'))}</th><th>${esc(t('imports.map.signal'))}</th><th>${esc(t('signals.edit.unit'))}</th></tr></thead><tbody>${l.header
-        .map((h, i) =>
-          i === m.timeColumn
-            ? ''
-            : `<tr><td><input type="checkbox" name="use-${i}" ${m.columns[i] ? 'checked' : ''} aria-label="${esc(t('imports.map.importColumn', { name: h }))}"></td><td>${escTag(h)}</td>
+    : table({
+        headers: [t('imports.map.import'), t('imports.map.column'), t('imports.map.signal'), t('signals.edit.unit')],
+        rowsHtml: l.header
+          .map((h, i) =>
+            i === m.timeColumn
+              ? ''
+              : `<tr><td><input type="checkbox" name="use-${i}" ${m.columns[i] ? 'checked' : ''} aria-label="${esc(t('imports.map.importColumn', { name: h }))}"></td><td>${escTag(h)}</td>
                <td><input type="text" name="tag-${i}" value="${esc(m.columns[i] ?? slugTag(h) ?? '')}" aria-label="${esc(t('imports.map.signalFor', { name: h }))}" class="w-full min-w-field no-print"><span class="on-paper">${escTag(m.columns[i] ?? slugTag(h) ?? '')}</span></td>
                <td><input type="text" name="unit-${i}" value="${esc(m.units[i] ?? '')}" maxlength="${MAX_UNIT}" aria-label="${esc(t('imports.map.unitFor', { name: h }))}" class="w-7em no-print"><span class="on-paper">${escTag(m.units[i] ?? '')}</span></td></tr>`,
-        )
-        .join('')}</tbody></table></div>`;
+          )
+          .join(''),
+        stacks: { name: 1 },
+      });
   return `<form id="import-mapping" class="stack gap-3">
       ${kindForm(l)}
       <fieldset class="row gap-4 border-0 p-0">
@@ -337,12 +341,23 @@ export function historyTable(runs: ImportRun[]): string {
       title: t('imports.history.emptyTitle'),
       body: t('imports.history.emptyBody'),
     });
-  return `<div class="table-wrap"><table><thead><tr><th>${esc(t('imports.card.file'))}</th><th>${esc(t('imports.history.by'))}</th><th>${esc(t('imports.history.started'))}</th><th>${esc(t('imports.history.sent'))}</th><th>${esc(t('imports.history.new'))}</th><th>${esc(t('imports.history.status'))}</th></tr></thead><tbody>${runs
-    .map(
-      (r) =>
-        `<tr><td>${escTag(r.name)}</td><td>${escTag(r.created_by ?? '—')}</td><td>${esc(dateTime(r.created_at))}</td><td>${esc(t('imports.history.what', { kind: r.kind, count: r.received }))}</td><td>${esc(r.updated ? t('imports.history.changed', { stored: fmt(r.stored, 0), changed: fmt(r.updated, 0) }) : fmt(r.stored, 0))}</td><td>${r.finished_at ? `<span class="badge good">${esc(t('imports.history.finished'))}</span>` : `<span class="badge warn">${esc(t('imports.history.notFinished'))}</span>`}</td></tr>`,
-    )
-    .join('')}</tbody></table></div>`;
+  return table({
+    headers: [
+      t('imports.card.file'),
+      t('imports.history.by'),
+      t('imports.history.started'),
+      t('imports.history.sent'),
+      t('imports.history.new'),
+      t('imports.history.status'),
+    ],
+    rowsHtml: runs
+      .map(
+        (r) =>
+          `<tr><td>${escTag(r.name)}</td><td>${escTag(r.created_by ?? '—')}</td><td>${esc(dateTime(r.created_at))}</td><td>${esc(t('imports.history.what', { kind: r.kind, count: r.received }))}</td><td>${esc(r.updated ? t('imports.history.changed', { stored: fmt(r.stored, 0), changed: fmt(r.updated, 0) }) : fmt(r.stored, 0))}</td><td>${r.finished_at ? `<span class="badge good">${esc(t('imports.history.finished'))}</span>` : `<span class="badge warn">${esc(t('imports.history.notFinished'))}</span>`}</td></tr>`,
+      )
+      .join(''),
+    stacks: true,
+  });
 }
 
 async function fillHistory(root: HTMLElement, ctx: Context): Promise<void> {

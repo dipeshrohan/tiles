@@ -15,6 +15,7 @@ let base;
 let fake;
 let api;
 let warning;
+let dataset;
 
 before(async () => {
   browser = await chromium.launch();
@@ -26,6 +27,7 @@ before(async () => {
   const seeded = seedPlant(fake, { detectors: 4, events: 12 });
   warning = seeded.warningIds[0];
   await seedRecords(api, seeded);
+  dataset = fake.datasets[0].id;
   for (let i = 0; i < 3; i++) fake.auditAs('site.review_policy', { required: false }, { required: true });
 });
 
@@ -60,7 +62,33 @@ const PAGES = {
   'plant/line-hpdc': '[data-life] td',
   'plant/cell-dc01': '[data-rec-limits] td',
   physics: 'td',
+  import: '[data-import-history] td',
+  correlate: '[data-result] td',
+  design: '[data-run] td',
+  onboarding: '.wizard-panel td',
   settings: '[data-audit-rows] td',
+};
+// What a person does before a page has its table.
+const FIRST = {
+  import: (page) =>
+    page.setInputFiles('[data-import-file]', {
+      name: 'readings.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(
+        `time,${Array.from({ length: 12 }, (_, i) => `dc01.accumulator_pressure_${i}`)}\n2026-09-01T06:00:00Z${',160.5'.repeat(12)}`,
+      ),
+    }),
+  correlate: async (page) => {
+    await page.evaluate((id) => (location.hash = `#/correlate?dataset=${id}`), dataset);
+    await page.click('#correlate-form [type=submit]');
+    await page.locator('details:has(.file) summary').click();
+  },
+  design: (page) => page.click('form:has([name=note]) [type=submit]'),
+  onboarding: async (page) => {
+    await page.click('[data-step=agent]');
+    await page.click('.wizard-panel button.primary');
+    await page.click('[data-step=mapping]');
+  },
 };
 for (const [width, lang] of [
   [390, 'en'],
@@ -70,7 +98,12 @@ for (const [width, lang] of [
 ])
   test(`every record is read without scrolling its table sideways (${width} px, ${lang})`, async (t) => {
     for (const [hash, last] of [...Object.entries(PAGES), [`warnings?warning=${warning}`, '[data-similar] td']]) {
-      const page = await open(t, hash, { lang, width, url: hash === 'physics' ? null : api });
+      const page = await open(t, hash, {
+        lang,
+        width,
+        url: ['physics', 'design', 'onboarding'].includes(hash) ? null : api,
+      });
+      await FIRST[hash]?.(page);
       await page.locator(last).first().waitFor({ state: 'attached' });
       await settled(page);
       const faults = await page.evaluate(() => {
@@ -169,7 +202,15 @@ for (const width of [390, 320])
     const box = row.locator('[data-table-row]');
     await box.tap();
     assert.equal(await box.isChecked(), true);
-    const [b, n] = [await box.boundingBox(), await row.locator('.row-open').boundingBox()];
+    const [b, n] = [
+      await box.boundingBox(),
+      await row.locator('.row-open').evaluate((a) => {
+        const words = document.createRange();
+        words.selectNodeContents(a);
+        const { x, y, height } = words.getClientRects()[0]; // its first line: a long name takes two
+        return { x, y, height };
+      }),
+    ];
     assert.ok(Math.abs(b.y + b.height / 2 - (n.y + n.height / 2)) <= 6, `${b.y} ${n.y}`);
     assert.ok(b.x + b.width <= n.x, 'the name isn’t under the box');
   });
@@ -198,6 +239,140 @@ test('the blocks are sorted by a list above them, as the headers do; it is kept'
   assert.deepEqual(await titles(), up.toReversed());
   await page.setViewportSize({ width: 1280, height: 800 });
   assert.equal(await sort.isVisible(), false); // the headers are there
+});
+
+test('on a phone, the next page of a table starts at its first row, under the top bar', async (t) => {
+  for (let i = 0; i < 60; i++) fake.auditAs('site.review_policy', { required: false }, { required: i % 2 === 0 });
+  const page = await open(t, 'settings');
+  await page.waitForSelector('[data-audit-rows] tbody tr');
+  await page.locator('[data-audit-rows] [data-table-page="1"]').click();
+  const first = page.locator('[data-audit-rows] tbody tr').first();
+  const { y } = await first.boundingBox();
+  assert.ok(y >= 52 && y < 300, `${y}`);
+  assert.equal(await page.evaluate(() => document.activeElement.hasAttribute('data-table-page')), true);
+});
+
+test('Warnings on a phone: every row is selected above the list; the actions stay in view; clearing keeps the focus', async (t) => {
+  const page = await open(t, 'warnings');
+  const list = page.locator('[data-warning-list]');
+  await list.locator('[data-table-row]').first().waitFor();
+  const rows = await list.locator('[data-table-row]').count();
+  assert.ok(rows > 5);
+  await page.getByLabel('Select every row', { exact: true }).and(page.locator(':visible')).check();
+  assert.equal(await list.locator('[data-table-row]:checked').count(), rows);
+  await list.locator('tbody tr').last().scrollIntoViewIfNeeded();
+  const bar = await list.locator('.bulk-bar').boundingBox();
+  assert.ok(bar.y >= 51 && bar.y < 200, `${bar.y}`);
+  // The boxes pass under the top bar.
+  const over = await list.locator('[data-table-row]').evaluateAll((boxes) => {
+    const box = boxes[4];
+    scrollBy(0, box.getBoundingClientRect().top - 14);
+    const { x, y } = box.getBoundingClientRect();
+    return document.elementFromPoint(x + 8, y + 8) === box;
+  });
+  assert.equal(over, false);
+  await list.locator('[data-table-clear]').click();
+  assert.equal(await list.locator('[data-table-row]:checked').count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement.matches('[data-table-every]')), true);
+});
+
+test('Sort by names the column a list is sorted by, hidden or not', async (t) => {
+  const page = await open(t, 'documents', {
+    init: () =>
+      localStorage.setItem(
+        'tiles:table:documents',
+        JSON.stringify({ sort: { key: 'size', dir: 'desc' }, hidden: ['size'] }),
+      ),
+  });
+  await page.waitForSelector('[data-doc-list] tbody tr');
+  const sort = page.getByLabel('Sort by');
+  const said = () => sort.evaluate((s) => s.selectedOptions[0].text);
+  assert.equal(await said(), 'Size, descending');
+  await sort.selectOption({ label: 'As listed' });
+  assert.equal(await said(), 'As listed');
+});
+
+test('Compact draws the blocks closer', async (t) => {
+  const page = await open(t, 'documents');
+  const height = () =>
+    page
+      .locator('[data-doc-list] tbody tr')
+      .first()
+      .evaluate((r) => r.offsetHeight);
+  await page.waitForSelector('[data-doc-list] tbody tr');
+  const before = await height();
+  await page.click('[data-table-density]');
+  await page.waitForSelector('.density-compact');
+  assert.ok((await height()) < before - 8, `${before} to ${await height()}`);
+});
+
+test('Sort by isn’t printed, on narrow paper either', async (t) => {
+  const page = await open(t, 'documents');
+  await page.waitForSelector('[data-doc-list] tbody tr');
+  assert.equal(await page.locator('.stacks-sort').isVisible(), true);
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await page.locator('.stacks-sort').isVisible(), false);
+});
+
+test('Coverage on a phone shows ten machines and a button for the rest; what a badge says isn’t said again', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const url = await own.listen();
+  own.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'line-1', type: 'Line', label: 'Line 1', props: {} } },
+      { kind: 'addNode', node: { id: 'm1', type: 'Machine', label: 'Machine 1', props: {} } },
+      { kind: 'addEdge', edge: { id: 'e1', from: 'line-1', rel: 'contains', to: 'm1' } },
+    ],
+    'The line',
+  );
+  const machine = (i) => ({
+    id: `m${i}`,
+    label: `Machine ${i}`,
+    asset: `M-${i}`,
+    signal_nodes: 4,
+    signals: 3,
+    detectors: i === 2 ? 1 : 0,
+    models: 0,
+    event_streams: [],
+    missing: i === 2 ? [] : ['detector'],
+  });
+  own.setCoverage({
+    place: 'line-1',
+    machines: Array.from({ length: 14 }, (_, i) => machine(i + 1)),
+    totals: { machines: 14, covered: 1, with_signals: 14, with_detectors: 1, with_events: 0 },
+  });
+  const page = await open(t, 'plant/line-1', { url });
+  const rows = page.locator('[data-coverage] tbody tr');
+  await rows.first().waitFor();
+  const shown = () => rows.evaluateAll((all) => all.filter((r) => r.offsetHeight).length);
+  assert.equal(await shown(), 10);
+  const labels = (n) =>
+    rows.nth(n).evaluate((r) => [...r.cells].filter((c) => c.offsetHeight).map((c) => c.dataset.label));
+  assert.deepEqual(await labels(0), ['Machine', 'Missing', 'Signals', 'Event streams']);
+  assert.deepEqual(await labels(1), ['Machine', 'Missing', 'Signals', 'Detectors', 'Models', 'Event streams']);
+  const all = page.getByRole('button', { name: 'Show all 14 machines' });
+  await all.click();
+  assert.equal(await shown(), 14);
+  const fewer = page.getByRole('button', { name: 'Show the first 10 machines' });
+  assert.equal(await fewer.evaluate((b) => b === document.activeElement), true);
+  await fewer.click();
+  assert.equal(await shown(), 10);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  assert.equal(await shown(), 14);
+  assert.equal(await all.isVisible(), false);
+});
+
+test('a machine’s signal: Plot stands beside its reading (390 px, 320 px)', async (t) => {
+  for (const width of [390, 320]) {
+    const page = await open(t, 'plant/cell-dc01', { width });
+    const row = page.locator('.reads tbody tr:has(.one-line)').first();
+    await row.waitFor();
+    const [reading, plot] = [await row.locator('td').nth(1).boundingBox(), await row.locator('.btn').boundingBox()];
+    assert.ok(plot.x >= reading.x + reading.width, `${width} px`);
+    assert.ok(plot.y < reading.y + reading.height && reading.y < plot.y + plot.height, `${width} px`);
+  }
 });
 
 test('Warning performance: a detector’s name stays in view as its table scrolls sideways on a phone', async (t) => {

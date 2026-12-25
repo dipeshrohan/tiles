@@ -298,15 +298,17 @@ export function field(
 // The cells of a phone's block (#653): the record's name is its heading, each other value under its
 // column's name, left out when it has nothing to say; short values two to a line, one without a
 // neighbour, or a date with its time and zone, beside its column's name.
-export function blockCells(cells: readonly { label?: string; html: string; name?: boolean }[]): Attrs[] {
+export function blockCells(
+  cells: readonly { label?: string; html: string; name?: boolean; none?: boolean }[],
+): Attrs[] {
   let pair: Attrs | null = null; // the short value waiting for another
   const lone = (): void => {
     if (pair) pair['data-line'] = true;
     pair = null;
   };
-  const out = cells.map(({ label, html, name }): Attrs => {
+  const out = cells.map(({ label, html, name, none: said }): Attrs => {
     const text = html.replace(/<select[^]*?<\/select>|<[^>]*>|&\w+;/g, '').trim();
-    const none = !name && /^[–—]?$/.test(text) && !/<(?:input|button|select|svg)/.test(html);
+    const none = said || (!name && /^[–—]?$/.test(text) && !/<(?:input|button|select|svg)/.test(html));
     const date = /^[^,]{6,16}, \d\d:\d\d \S+$/.test(text);
     const long = !label || date || Math.max(text.length, label.length) > 20;
     const cell: Attrs = {
@@ -346,6 +348,7 @@ export function table(o: {
             label: heads[i]?.srOnly || own.includes('colspan') ? undefined : heads[i]?.label,
             html,
             name: i === (typeof o.stacks === 'object' ? o.stacks.name : 0),
+            none: own.includes('data-said'), // another cell says it
           })),
         );
         let at = 0;
@@ -366,7 +369,7 @@ export function table(o: {
 export function fileTable(names: readonly string[], rows: readonly (readonly string[])[], cls = ''): string {
   const many = names.length > 6;
   const name = (i: number): string => (many ? `<b class="on-paper">${escTag(names[i])}</b>` : '');
-  return `<div class="table-wrap"><table class="file ${cls}${many ? ' many' : ''}"><thead><tr>${names.map((n) => `<th>${escTag(n)}</th>`).join('')}</tr></thead><tbody>${rows
+  return `<div class="table-wrap"><table class="file first-stays ${cls}${many ? ' many' : ''}"><thead><tr>${names.map((n) => `<th>${escTag(n)}</th>`).join('')}</tr></thead><tbody>${rows
     .map((r) => `<tr>${names.map((_, i) => `<td>${name(i)}${esc(r[i] ?? '')}</td>`).join('')}</tr>`)
     .join('')}</tbody></table></div>`;
 }

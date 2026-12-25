@@ -196,7 +196,7 @@ function usageHtml(u: CopilotUsage): string {
           }),
         );
   const days = u.days.length
-    ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('settings.usage.col.day'))}</th><th>${esc(t('settings.usage.col.questions'))}</th><th>${esc(t('settings.usage.col.answered'))}</th><th>${esc(t('settings.usage.col.failed'))}</th><th>${esc(t('settings.usage.col.overBudget'))}</th><th>${esc(t('settings.usage.col.ungrounded'))}</th><th>${esc(t('settings.usage.col.tokens'))}</th><th>${esc(t('settings.usage.col.fromCache'))}</th><th>${esc(t('settings.usage.col.firstText'))}</th><th>${esc(t('settings.usage.col.wholeAnswer'))}</th></tr></thead><tbody>${u.days
+    ? `<div class="table-wrap"><table class="first-stays"><thead><tr><th>${esc(t('settings.usage.col.day'))}</th><th>${esc(t('settings.usage.col.questions'))}</th><th>${esc(t('settings.usage.col.answered'))}</th><th>${esc(t('settings.usage.col.failed'))}</th><th>${esc(t('settings.usage.col.overBudget'))}</th><th>${esc(t('settings.usage.col.ungrounded'))}</th><th>${esc(t('settings.usage.col.tokens'))}</th><th>${esc(t('settings.usage.col.fromCache'))}</th><th>${esc(t('settings.usage.col.firstText'))}</th><th>${esc(t('settings.usage.col.wholeAnswer'))}</th></tr></thead><tbody>${u.days
         .map(
           (d) =>
             `<tr><td>${esc(d.day)}</td><td>${fmt(d.questions)}</td><td>${fmt(d.answered)}</td><td>${fmt(d.failed)}</td><td>${fmt(d.over_budget)}</td><td>${fmt(d.ungrounded)}</td><td>${esc(tokens(d.billed_tokens))}</td><td>${esc(percent(cacheShare(d)))}</td><td>${esc(duration(d.first_text_p50_ms))} · ${esc(duration(d.first_text_p95_ms))}</td><td>${esc(duration(d.total_p50_ms))} · ${esc(duration(d.total_p95_ms))}</td></tr>`,
@@ -211,12 +211,16 @@ function usageHtml(u: CopilotUsage): string {
         }),
       });
   const users = u.users.length
-    ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('settings.usage.col.who'))}</th><th>${esc(t('settings.usage.col.questions'))}</th><th>${esc(t('settings.usage.col.tokens'))}</th></tr></thead><tbody>${u.users
-        .map(
-          (p) =>
-            `<tr><td>${esc(p.user)} <span class="soft small">${esc(p.email)}</span></td><td>${fmt(p.questions)}</td><td>${esc(tokens(p.billed_tokens))}</td></tr>`,
-        )
-        .join('')}</tbody></table></div>`
+    ? table({
+        headers: [t('settings.usage.col.who'), t('settings.usage.col.questions'), t('settings.usage.col.tokens')],
+        rowsHtml: u.users
+          .map(
+            (p) =>
+              `<tr><td>${esc(p.user)} <span class="soft small">${esc(p.email)}</span></td><td>${fmt(p.questions)}</td><td>${esc(tokens(p.billed_tokens))}</td></tr>`,
+          )
+          .join(''),
+        stacks: true,
+      })
     : '';
   return `<p data-copilot-budget>${budget}</p>
     <div class="row gap-6 wrap" data-copilot-totals>

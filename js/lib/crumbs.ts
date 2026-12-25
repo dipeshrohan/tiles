@@ -32,7 +32,11 @@ export function foldCrumbs(nav: HTMLElement): void {
     list.id = 'crumb-list';
     list.popover = 'auto'; // Escape, or a click elsewhere, closes it
     button.setAttribute('popovertarget', list.id);
-    list.addEventListener('beforetoggle', () => (list.style.left = `${button.getBoundingClientRect().left}px`));
+    list.addEventListener('beforetoggle', () => {
+      const { left } = button.getBoundingClientRect();
+      list.style.left = `${left}px`;
+      list.style.maxWidth = `calc(100vw - ${left}px - var(--space-4))`;
+    });
     between[0].before(more);
     list.append(...between);
     more.append(button, list);

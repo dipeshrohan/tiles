@@ -1966,6 +1966,8 @@
   "plant.coverage.summary": "{covered} von {machines, plural, one {# Maschine} other {# Maschinen}} vollständig überwacht.",
   "plant.coverage.noMachines": "Unter diesem Ort gibt es noch keine Maschinen: Fügen Sie sie dem Anlagenmodell hinzu.",
   "plant.coverage.machine": "Maschine",
+  "plant.coverage.showAll": "{count, plural, one {# Maschine anzeigen} other {Alle # Maschinen anzeigen}}",
+  "plant.coverage.showFirst": "{count, plural, one {Erste Maschine anzeigen} other {Nur die ersten # Maschinen anzeigen}}",
   "plant.coverage.signals": "Signale",
   "plant.coverage.signalsOf": "{linked} von {nodes} verknüpft",
   "plant.coverage.detectors": "Detektoren",

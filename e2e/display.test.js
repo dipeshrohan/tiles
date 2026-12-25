@@ -1146,7 +1146,7 @@ test('a long record’s name gives way in the breadcrumbs before the pages above
     await long.page.setViewportSize({ width, height: 800 });
     const [start, documents, record] = await names(long.page);
     assert.deepEqual([start.cut, documents.cut], [false, false], `${width} px`);
-    assert.ok(record.width >= (width < 900 ? 125 : 145), `${record.width} px at ${width}`);
+    assert.ok(record.width >= 8 * 13, `${record.width} px at ${width}`); // 8em, whatever the font
   }
   const short = await open(t, 'reviews/1', { url, lang: 'de', viewport: { width: 900, height: 800 } });
   await short.page.waitForSelector('#crumbs :text-is("#1")');
@@ -1154,6 +1154,36 @@ test('a long record’s name gives way in the breadcrumbs before the pages above
     (await names(short.page)).map(({ cut, spare }) => ({ cut, spare })),
     Array(3).fill({ cut: false, spare: 0 }),
   );
+});
+
+test('the places a long trail leaves out are listed within the window, however long their names', async (t) => {
+  const own = createFakeApi();
+  t.after(() => own.close());
+  const long =
+    'High-pressure die casting, hall 3, with the melt shop, the trimming presses and everything between them';
+  own.commitAs(
+    'maria',
+    [
+      ...['Site', 'Workcenter', 'Line', 'Machine'].map((type, i) => ({
+        kind: 'addNode',
+        node: { id: `n${i}`, type, label: `${long} ${i}`, props: {} },
+      })),
+      ...[0, 1, 2].map((i) => ({
+        kind: 'addEdge',
+        edge: { id: `e${i}`, from: `n${i}`, rel: 'contains', to: `n${i + 1}` },
+      })),
+    ],
+    'The plant',
+  );
+  const url = await own.listen();
+  const { page } = await open(t, 'plant/n3', { url, viewport: { width: 822, height: 800 } });
+  await page.click('.crumb-more button');
+  const list = page.locator('#crumb-list');
+  await list.waitFor();
+  const at = await box(page, '#crumb-list');
+  assert.ok(at.right <= 822 - 8, JSON.stringify(at));
+  const cut = await list.locator('a').evaluateAll((all) => all.filter((a) => a.scrollWidth > a.clientWidth).length);
+  assert.equal(cut, 0);
 });
 
 test('a long trail leaves out the places between, behind a button that lists them; a wide window shows all', async (t) => {
