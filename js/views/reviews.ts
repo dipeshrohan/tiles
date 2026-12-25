@@ -412,11 +412,7 @@ const view: View = {
     if (items?.length) bindTable(root, listTable(ui, items));
     followRecord('reviews', ui.selected, Boolean(items));
     rowClicks(root, '[data-review-list]', '[data-review]');
-    listKeys(
-      root,
-      '[data-review-list] [data-review]',
-      (row) => row.getAttribute('data-review') === String(ui.selected),
-    );
+    listKeys(root, '[data-review-list]');
     onAll(root, '[data-refresh-reviews]', 'click', () => {
       listing = null;
       detail = null;

@@ -414,7 +414,7 @@ const view: View = {
     const items = docs.items(ctx);
     if (items?.length) bindTable(root, listTable(ctx, items));
     followRecord('documents', opened(), Boolean(items));
-    listKeys(root, '[data-doc-list] [data-doc]', (row) => row.getAttribute('data-doc') === String(opened()));
+    listKeys(root, '[data-doc-list]');
     rowClicks(root, '[data-doc-list]', '[data-doc]');
     bindFilterBar(root, ctx, barOptions(ctx));
     onAll(root, '[data-retry-search]', 'click', () => {

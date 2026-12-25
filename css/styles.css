@@ -1529,7 +1529,14 @@ th:has(> .sr-only) {
 .chart .level {
   stroke: var(--soft);
   stroke-width: 1;
-  stroke-dasharray: 4 3;
+  stroke-dasharray: 6 3;
+}
+/* Told apart in a narrow chart's key, on paper too. */
+.chart .level.l1 {
+  stroke-dasharray: 1.5 3;
+}
+.chart .level.l2 {
+  stroke-dasharray: 8 3 2 3;
 }
 .chart .tick {
   fill: var(--muted);

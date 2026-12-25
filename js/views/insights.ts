@@ -350,11 +350,7 @@ const view: View = {
     if (items?.length) bindTable(root, listTable(n, items));
     followRecord('insights', n, Boolean(items));
     rowClicks(root, '[data-insight-list]', '[data-insight]');
-    listKeys(
-      root,
-      '[data-insight-list] [data-insight]',
-      (row) => row.getAttribute('data-insight') === String(selected()),
-    );
+    listKeys(root, '[data-insight-list]');
     onAll(root, '[data-insight-retry]', 'click', () => {
       detail = null;
       ctx.rerender();

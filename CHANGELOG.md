@@ -34,7 +34,8 @@ What comes after 1.0.0.
 
 ### Fixed
 
-- **Charts keep their peak and labels clear** (#653): the highest reading no longer touches the chart's top edge, and the baseline's name no longer lies on the dates.
+- **j and k follow the list** (#653): in a list of more than 200 records they open the next and the previous one in its order, however far it is scrolled.
+- **Charts keep their peak and labels clear** (#653): the highest reading no longer touches the chart's top edge, and the threshold and baseline are named beside the chart, or on a phone below it with their values, each with its own dashes.
 - **Phones show what was cut off at the side** (#653): the filter tabs of a list, similar past warnings (each value under its column's name) and a document's details.
 - **German pages no longer mix in English terms** (#653): recall, precision, warning time, persistence and the like are in German on **Warnings**, **Warning performance**, **Factory physics** and **Process & quality**; two German sentences on Home and the names of its cards read as German.
 - **Settings is all in your account's language** (#653): where it differs from your browser's, the feedback list and the UX analytics switch stayed in the browser's.

@@ -139,7 +139,7 @@ test('a chart keeps room above its peak and below its lowest level, whose label 
   // The levels lie on the readings' scale: 3 and 40 say where 5 and 2 are.
   const [y3, y40] = chartData(/data-chart="([^"]+)"/.exec(time)[1]).series[0].ys;
   const at = (v) => y3 + ((v - 3) / 37) * (y40 - y3);
-  const levels = [...time.matchAll(/<line class="level"[^>]* y1="([\d.]+)" y2="([\d.]+)"/g)];
+  const levels = [...time.matchAll(/<line class="level l\d"[^>]* y1="([\d.]+)" y2="([\d.]+)"/g)];
   assert.deepEqual(
     levels.map((m) => [m[1], m[2]]),
     [5, 2].map((v) => [at(v).toFixed(1), at(v).toFixed(1)]),

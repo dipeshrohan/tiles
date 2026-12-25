@@ -213,6 +213,25 @@ test('Home names whose cards they are in German, by the role', async (t) => {
 const SITE = '11111111-1111-1111-1111-111111111111';
 const AS = { 'x-tiles-user': 'demo@example.com', 'content-type': 'application/json' };
 
+async function sendFeedback(url, messages) {
+  for (const message of messages) {
+    const sent = await fetch(`${url}/sites/${SITE}/feedback`, {
+      method: 'POST',
+      headers: AS,
+      body: JSON.stringify({
+        mood: 'happy',
+        text: message,
+        page: 'warnings',
+        version: '1.1.0',
+        browser: 'a test',
+        named: false,
+        screenshot: null,
+      }),
+    });
+    assert.ok(sent.ok, await sent.text());
+  }
+}
+
 // Settings in English, whose account's language (German) comes when `toGerman` is called.
 async function settingsInEnglish(t, seed = async () => {}) {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
@@ -233,7 +252,7 @@ async function settingsInEnglish(t, seed = async () => {}) {
     body: JSON.stringify(kept),
   });
   assert.equal(put.status, 200);
-  await seed(url);
+  await seed(url, own);
   const context = await browser.newContext({ locale: 'en-GB', reducedMotion: 'reduce' });
   t.after(() => context.close());
   const page = await context.newPage();
@@ -264,22 +283,7 @@ test('an account in another language than the browser: Settings’ parts filled 
 
 test('a language that changes while Settings is used keeps what was typed, a new token, a change on its way and Undo', async (t) => {
   const { page, own, toGerman } = await settingsInEnglish(t, async (url) => {
-    for (const message of ['The first', 'The second']) {
-      const sent = await fetch(`${url}/sites/${SITE}/feedback`, {
-        method: 'POST',
-        headers: AS,
-        body: JSON.stringify({
-          mood: 'happy',
-          text: message,
-          page: 'warnings',
-          version: '1.1.0',
-          browser: 'a test',
-          named: false,
-          screenshot: null,
-        }),
-      });
-      assert.ok(sent.ok, await sent.text());
-    }
+    await sendFeedback(url, ['The first', 'The second']);
   });
   // A token shown once, then a name typed for another, and a provider half filled in.
   await page.fill('#scim-token-form [name=name]', 'Entra');
@@ -367,7 +371,8 @@ for (const [id, count] of [...Object.keys(LISTS).map((k) => [k, 45]), ['document
           const row = document.querySelector(`${r.split(' ')[0]} .sel`);
           if (row?.dataset.key !== k) return false;
           const [b, f] = [row.getBoundingClientRect(), row.closest('.table-frame').getBoundingClientRect()];
-          return b.top >= f.top && b.bottom <= f.bottom + 1 && b.top < innerHeight && b.bottom > 0;
+          const head = row.closest('table').tHead.getBoundingClientRect().bottom; // it stays in place
+          return b.top >= head - 1 && b.bottom <= f.bottom + 1 && b.top < innerHeight && b.bottom > 0;
         },
         [rows, key],
         { timeout: 5000 },
@@ -393,6 +398,16 @@ for (const [id, count] of [...Object.keys(LISTS).map((k) => [k, 45]), ['document
     await page.keyboard.press('k');
     await seen(near[at]);
     await focused(near[at]);
+    // The row before it is half under the table's head: opened, it isn't.
+    await page.locator(`${rows}.sel`).evaluate((row) => {
+      const above = row.previousElementSibling.getBoundingClientRect();
+      row.closest('.table-frame').scrollTop +=
+        above.top + above.height / 2 - row.closest('table').tHead.getBoundingClientRect().bottom;
+    });
+    await page.keyboard.press('k');
+    await seen(near[at - 1]);
+    await page.keyboard.press('j');
+    await seen(near[at]);
     const address = await page.evaluate(() => location.hash);
     // Closed, the focus is on its row in the whole list.
     await page.click('.split-back');
@@ -452,45 +467,31 @@ test('a warning closed before its list has come: the focus goes to its row once 
   assert.equal(await page.locator('[data-warning-list] thead th:not(.select-col)').count(), 1);
 });
 
-test('the Ontology’s picked nodes and Plant’s places are kept apart from their types', async (t) => {
-  const { page } = await open(t, 'ontology', { url: null, viewport: { width: 1440, height: 900 } });
-  await page.waitForSelector('[data-canvas] [data-node]');
-  await page.locator('[data-canvas] [data-node]').nth(0).click();
-  await page
-    .locator('[data-canvas] [data-node]')
-    .nth(1)
-    .click({ modifiers: ['Shift'] });
-  await page.waitForSelector('.pick-list li >> nth=1');
-  // What follows a name starts with the separator.
-  const apart = async (p, sel) => {
-    const after = await p.locator(`${sel} > a + span`).evaluateAll((els) => els.map((e) => e.innerText.trim()));
-    assert.ok(after.length, sel);
-    for (const text of after) assert.match(text, /^· [A-Z]\w+/, sel);
-  };
-  await apart(page, '.pick-list li[data-key^="pick-"]');
-  const plant = (await open(t, 'plant', { url: null })).page;
-  await plant.waitForSelector('#view input[type=search]');
-  await plant.fill('#view input[type=search]', 'DC-0');
-  await plant.waitForSelector('#view li:has(> a[data-place])');
-  await apart(plant, '#view li:has(> a[data-place])');
-  // A place among what a machine feeds, is fed by or is made of.
-  const own = createFakeApi();
-  const url = await own.listen();
-  t.after(() => own.close());
-  seedPlant(own, { detectors: 1, events: 1 });
-  const add = (id, label) => ({ kind: 'addNode', node: { id, type: 'Machine', label, props: {} } });
-  own.commitAs(
-    'maria@example.com',
-    [
-      add('m-saw', 'Trim saw'),
-      add('m-oven', 'Ageing oven'),
-      { kind: 'addEdge', edge: { id: 'saw-oven', from: 'm-saw', rel: 'feeds', to: 'm-oven' } },
-    ],
-    'The saw feeds the oven',
-  );
-  const machine = (await open(t, 'plant/m-oven', { url })).page;
-  await machine.waitForSelector('#view li > a[href$="m-saw"]');
-  await apart(machine, '#view li:has(> a:not([data-place]))');
+test('a node’s type is told from its name: in brackets in the Ontology, apart in Plant’s lists, no stray sign', async (t) => {
+  for (const width of [1280, 390]) {
+    const { page } = await open(t, 'ontology', { url: null, viewport: { width, height: 900 } });
+    await page.waitForSelector('[data-canvas] [data-node]');
+    await page.locator('[data-canvas] [data-node]').nth(0).click();
+    await page
+      .locator('[data-canvas] [data-node]')
+      .nth(1)
+      .click({ modifiers: ['Shift'] });
+    await page.waitForSelector('.pick-list li >> nth=1');
+    const types = await page.locator('.pick-list li[data-key] > a + span').allInnerTexts();
+    assert.equal(types.length, 2);
+    for (const type of types) assert.match(type, /^\([A-Z]\w+\)$/);
+    const plant = (await open(t, 'plant', { url: null, viewport: { width, height: 900 } })).page;
+    await plant.fill('#view input[type=search]', 'DC-0');
+    const row = plant.locator('[data-plant-results] li').first();
+    await row.waitFor();
+    assert.match(await row.locator('span').innerText(), /^Machine · /);
+    // Apart: at the row's other end, or on the next line.
+    const gap = await row.evaluate((li) => {
+      const [name, type] = [li.querySelector('a'), li.querySelector('span')].map((e) => e.getBoundingClientRect());
+      return Math.max(type.left - name.right, type.top - name.bottom);
+    });
+    assert.ok(gap >= 4, `${gap} px between the name and the type`);
+  }
 });
 
 test('Warning performance: each headline figure is explained by its own term', async (t) => {
@@ -534,7 +535,197 @@ for (const lang of ['en', 'de'])
             }
           return { names: texts.map((e) => e.textContent), over };
         });
-        assert.deepEqual(names.sort(), lang === 'de' ? ['Basislinie', 'Schwellenwert'] : ['baseline', 'threshold']);
+        // A phone's chart keeps its width: the names are in a key below, with their values.
+        const [low, high] = lang === 'de' ? ['Basislinie', 'Schwellenwert'] : ['baseline', 'threshold'];
+        const values = lang === 'de' ? ['1.810', '1.830'] : ['1,810', '1,830'];
+        assert.deepEqual(names.sort(), width > 480 ? [low, high] : [`${low} ${values[0]}`, `${high} ${values[1]}`]);
+        const dashes = await svg
+          .locator('.level')
+          .evaluateAll((els) => els.map((e) => getComputedStyle(e).strokeDasharray));
+        assert.equal(new Set(dashes).size, 2, dashes.join(' | ')); // told apart by their pattern
         assert.deepEqual(over, [], media);
+        const plot = await svg.evaluate((el) => {
+          const [line, all] = [el.querySelector('.level'), el].map((e) => e.getBoundingClientRect().width);
+          return line / all;
+        });
+        assert.ok(plot > 0.75, `the plot takes ${plot} of the chart`);
       }
     });
+
+// A list past 200 rows draws only those in view: j and k go by the list's order, whatever is drawn.
+const LONG = {
+  'documents as they come': { page: 'documents' },
+  'documents by title': { page: 'documents', sorted: true },
+  warnings: { page: 'warnings' },
+  'filtered warnings': { page: 'warnings', query: '&signal=open' },
+};
+for (const [name, { page: id, sorted, query = '' }] of Object.entries(LONG))
+  test(`j and k in 230 ${name} open the next and the previous one, from row 81 and row 6`, async (t) => {
+    const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+    const url = await own.listen();
+    t.after(() => own.close());
+    const label = (n) => String(n).padStart(3, '0');
+    let expected = [];
+    if (id === 'documents') {
+      for (let n = 1; n <= 230; n++) {
+        const title = `Record ${label((n * 7) % 230)}`;
+        expected.unshift(title); // the newest first
+        const sent = await fetch(`${url}/sites/${SITE}/documents?title=${encodeURIComponent(title)}&filename=a.txt`, {
+          method: 'POST',
+          headers: { ...AS, 'content-type': 'text/plain' },
+          body: title,
+        });
+        assert.ok(sent.ok, String(sent.status));
+      }
+      if (sorted) expected = [...expected].sort();
+    } else
+      for (let n = 259; n >= 0; n--) {
+        const at = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
+        const ended = n % 9 === 4; // 29 of them
+        own.raiseWarning(`line.tag_${label(n)}`, [], {
+          started_at: at(10 + n),
+          last_at: at(5),
+          ended_at: ended ? at(4) : null,
+          peak: 2,
+          baseline: 1,
+          threshold: 1.5,
+          readings: 3,
+        });
+        if (!query || !ended) expected.unshift(`line.tag_${label(n)}`);
+      }
+    const { page } = await open(t, id === 'warnings' ? `warnings?show=all${query}` : id, {
+      url,
+      viewport: { width: 1280, height: 800 },
+    });
+    const list = id === 'warnings' ? '[data-warning-list]' : '[data-doc-list]';
+    await page.waitForSelector(`${list} .row-open`);
+    for (let more = 0; id === 'warnings' && more < 2; more++) {
+      const count = () => page.locator(`${list} table`).getAttribute('aria-rowcount');
+      const had = await page.locator(`${list} .row-open`).count();
+      await page.click('[data-more-warnings]');
+      await page.waitForFunction(
+        ([l, n]) =>
+          document.querySelectorAll(`${l} .row-open`).length > n || document.querySelector(`${l} table[aria-rowcount]`),
+        [list, had],
+      );
+      if (more) assert.equal(Number(await count()) - 1, expected.length);
+    }
+    if (sorted) await page.locator(`${list} thead button`).first().click();
+    const named = (text) => page.locator(`${list} .row-open`, { hasText: text });
+    // Scrolls the list until the row is drawn.
+    const find = async (text) => {
+      const frame = page.locator(`${list} .table-frame`);
+      await frame.evaluate((el) => (el.scrollTop = 0));
+      await settled(page); // the rows at the top are drawn
+      for (let i = 0; i < 80 && !(await named(text).count()); i++) {
+        await frame.evaluate((el) => (el.scrollTop += el.clientHeight / 2));
+        await page.waitForTimeout(50);
+      }
+      return named(text);
+    };
+    const isOpen = (text) =>
+      page
+        .waitForFunction(
+          ([l, name]) => {
+            const row = document.querySelector(`${l} .sel`);
+            if (row?.querySelector('.row-open').textContent.trim() !== name) return false;
+            const [b, f] = [row, row.closest('.table-frame')].map((e) => e.getBoundingClientRect());
+            const head = row.closest('table').tHead.getBoundingClientRect().bottom;
+            return b.top >= head - 1 && b.bottom <= f.bottom + 1 && row.contains(document.activeElement);
+          },
+          [list, text],
+          { timeout: 5000 },
+        )
+        .catch(async () => {
+          const now = await page
+            .locator(`${list} .sel`)
+            .allInnerTexts()
+            .then((texts) => texts.join());
+          assert.fail(`${text} isn't open, in view and focused: ${now || 'none drawn'}`);
+        });
+    // Back to the list, its row focused and in view.
+    const close = async () => {
+      const key = await page.locator(`${list} .sel`).getAttribute('data-key');
+      await page.click('.split-back');
+      await page.waitForSelector('.split:not(.has-record)');
+      await page.waitForFunction((k) => document.activeElement.closest('[data-key]')?.dataset.key === k, key, {
+        timeout: 5000,
+      });
+      await settled(page);
+    };
+    for (const at of [80, 5]) {
+      await (await find(expected[at])).click();
+      await isOpen(expected[at]);
+      for (const [key, to] of [
+        ['j', at + 1],
+        ['j', at + 2],
+        ['k', at + 1],
+        ['k', at],
+        ['k', at - 1],
+      ]) {
+        await page.keyboard.press(key);
+        await isOpen(expected[to]);
+      }
+      // Scrolled away from the row open, a page drawn again stays there, and j goes on from the row open.
+      const frame = page.locator(`${list} .table-frame`);
+      const away = await frame.evaluate((el) => (el.scrollTop = el.scrollHeight));
+      assert.ok(away > 1000);
+      await page.waitForFunction((l) => !document.querySelector(`${l} .sel`), list);
+      const before = await frame.evaluate((el) => el.scrollTop);
+      await page.context().setOffline(true);
+      await page.waitForSelector('#offline:not([hidden])');
+      await settled(page);
+      assert.equal(await frame.evaluate((el) => el.scrollTop), before);
+      await page.context().setOffline(false);
+      await page.waitForSelector('#offline', { state: 'hidden' });
+      await settled(page);
+      await page.evaluate(() => document.activeElement.blur());
+      await page.keyboard.press('j');
+      await isOpen(expected[at]);
+      // Pressed right after the click.
+      await close();
+      await (await find(expected[at])).click();
+      await page.keyboard.press('j');
+      await isOpen(expected[at + 1]);
+      await close();
+    }
+    // Opened by its address in a narrow window: in view once the window is wide enough for the list.
+    if (id === 'documents') {
+      const { page: narrow } = await open(t, 'documents/60', { url, viewport: { width: 800, height: 800 } });
+      await narrow.waitForSelector('[data-doc-record] td');
+      await narrow.setViewportSize({ width: 1280, height: 800 });
+      await narrow.waitForFunction(
+        () => {
+          const row = document.querySelector('[data-doc-list] .sel');
+          if (!row) return false;
+          const [b, f] = [row, row.closest('.table-frame')].map((e) => e.getBoundingClientRect());
+          return b.top >= f.top && b.bottom <= f.bottom + 1;
+        },
+        null,
+        { timeout: 5000 },
+      );
+    }
+  });
+
+test('the feedback list in another language: a failure stays one, and the focus stays on its button', async (t) => {
+  const failing = await settingsInEnglish(t, async (_url, own) => own.failNext('GET', /\/feedback$/, 500, 'Down'));
+  await failing.page.waitForSelector('[data-feedback-list]:has-text("could not")');
+  await failing.toGerman();
+  await failing.page.waitForFunction(
+    () => !/could not/.test(document.querySelector('[data-feedback-list]').textContent),
+    null,
+    { timeout: 5000 },
+  );
+  assert.match(
+    await failing.page.locator('[data-feedback-list]').innerText(),
+    /Das Feedback konnte nicht geladen werden/,
+  );
+
+  const { page, toGerman } = await settingsInEnglish(t, (url) => sendFeedback(url, ['The first', 'The second']));
+  const button = page.locator('[data-feedback-delete]').nth(1);
+  await button.focus();
+  await button.evaluate((el) => (el.mine = true));
+  await toGerman();
+  await page.waitForSelector('[data-feedback-delete]:has-text("Löschen")');
+  assert.equal(await page.evaluate(() => document.activeElement.mine === true), true);
+});

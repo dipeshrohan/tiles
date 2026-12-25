@@ -648,6 +648,9 @@ export function timeAt(x: number, from: number, to: number, width = TIME_CHART.w
 
 // The space the levels' names need beside a plot, measured in the font they are drawn in.
 const LEVEL_GAP = 6;
+const NARROW = 480; // below it, the names are in a key under the plot
+const KEY_LINE = 24;
+const KEY_ROW = 16;
 const levelRoom = (names: readonly string[]): number =>
   !names.length
     ? 0
@@ -681,10 +684,16 @@ export function timeChart({
   let hi = Math.max(dataHi, ...marks);
   if (lo === hi) [lo, hi] = [lo - 1, hi + 1];
   // The levels' names stand beside the plot, clear of the lines, the readings and the shading (#653).
-  const named = levels.filter((l) => Number.isFinite(l.v));
-  const right = width - Math.max(PAD.r, levelRoom(named.map((l) => l.label)));
+  // On a narrow chart that room is the readings': they are in a key below the times, with their values.
+  const named = levels.flatMap((l, i) => (Number.isFinite(l.v) ? [{ ...l, dash: i % 3 }] : []));
+  const narrow = width < NARROW;
+  const right = width - Math.max(PAD.r, narrow ? 0 : levelRoom(named.map((l) => l.label)));
+  const keyed = named.map((l) => `${l.label} ${num(l.v)}`);
+  const keyWidth = narrow ? KEY_LINE + LEVEL_GAP + levelRoom(keyed) : 0;
+  const keysInRow = Math.max(1, Math.floor((width - PAD.l) / (keyWidth || width)));
+  const base = height - PAD.b - (narrow ? Math.ceil(named.length / keysInRow) * KEY_ROW : 0); // the plot's foot
   const x = scale(from, to, PAD.l, right);
-  const y = scale(lo, hi, height - PAD.b - ROOM, PAD.t + ROOM);
+  const y = scale(lo, hi, base - ROOM, PAD.t + ROOM);
   // Runs of points close enough to join.
   const runs: TimePoint[][] = [];
   shown.forEach((p, i) => {
@@ -718,20 +727,26 @@ export function timeChart({
     .filter(([a, b]) => b >= a)
     .map(([a, b]) => {
       const w = Math.max(2, x(b) - x(a));
-      return `<rect class="span" x="${x(a).toFixed(1)}" y="${PAD.t}" width="${w.toFixed(1)}" height="${height - PAD.b - PAD.t}" data-part="spans"/>`;
+      return `<rect class="span" x="${x(a).toFixed(1)}" y="${PAD.t}" width="${w.toFixed(1)}" height="${base - PAD.t}" data-part="spans"/>`;
     })
     .join('');
   // Each name at its line's end; those of lines close together make room for each other.
   const marked = named.map((l) => ({ ...l, at: y(l.v) })).sort((a, b) => a.at - b.at);
   const places = marked.map((l) => l.at + 4);
   places.forEach((p, i) => i && (places[i] = Math.max(p, places[i - 1]! + LABEL_LINE)));
-  for (let i = places.length - 1, most = height - PAD.b; i >= 0; i--, most = places[i + 1]! - LABEL_LINE)
+  for (let i = places.length - 1, most = base; i >= 0; i--, most = places[i + 1]! - LABEL_LINE)
     places[i] = Math.min(places[i]!, most);
   const refs = marked
-    .map(
-      (l, i) =>
-        `<g data-part="levels"><line class="level" x1="${PAD.l}" x2="${right}" y1="${l.at.toFixed(1)}" y2="${l.at.toFixed(1)}"/><text class="axis" x="${right + LEVEL_GAP}" y="${places[i]!.toFixed(1)}">${esc(l.label)}</text></g>`,
-    )
+    .map((l, i) => {
+      const line = (x1: number, x2: number, at: number): string =>
+        `<line class="level l${l.dash}" x1="${x1}" x2="${x2}" y1="${at.toFixed(1)}" y2="${at.toFixed(1)}"/>`;
+      const keyX = PAD.l + (i % keysInRow) * keyWidth;
+      const keyY = base + PAD.b + Math.floor(i / keysInRow) * KEY_ROW + 4;
+      const name = narrow
+        ? `${line(keyX, keyX + KEY_LINE, keyY)}<text class="axis" x="${keyX + KEY_LINE + LEVEL_GAP}" y="${keyY + 4}">${esc(`${l.label} ${num(l.v)}`)}</text>`
+        : `<text class="axis" x="${right + LEVEL_GAP}" y="${places[i]!.toFixed(1)}">${esc(l.label)}</text>`;
+      return `<g data-part="levels">${line(PAD.l, right, l.at)}${name}</g>`;
+    })
     .join('');
   const last = shown[shown.length - 1]!;
   const summary = [
@@ -760,7 +775,7 @@ export function timeChart({
       },
     ],
     top: PAD.t,
-    bottom: height - PAD.b,
+    bottom: base,
     csv: {
       head: ranged ? ['time', 'average', 'min', 'max'] : ['time', 'value'],
       rows: shown.map((p) =>
@@ -785,7 +800,7 @@ export function timeChart({
   ];
   const svg = `${open(width, height, title, summary.join('; '), 'chart', id)}
     ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${right}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(Number(t.toFixed(digits)) || 0, digits)}</text>`).join('')}
-    ${xt.map((t) => `<text class="tick" x="${x(t)}" y="${height - PAD.b + 16}" text-anchor="middle">${esc(tickLabel(t, step))}</text>`).join('')}
+    ${xt.map((t) => `<text class="tick" x="${x(t)}" y="${base + 16}" text-anchor="middle">${esc(tickLabel(t, step))}</text>`).join('')}
     ${shade}${band}${lines}${refs}
     ${yLabel ? `<text class="axis" x="4" y="${PAD.t - 10}">${esc(yLabel)}</text>` : ''}
   </svg>`;

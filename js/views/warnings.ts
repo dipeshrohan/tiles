@@ -972,7 +972,7 @@ const view: View = {
     });
     const items = listing?.key === listKey(ctx) ? listing.items : null;
     if (items?.length) bindTable(root, listTable(ctx, ui, items, ''));
-    listKeys(root, '[data-warning-list] [data-warning]', (row) => row.getAttribute('data-warning') === ui.selected);
+    listKeys(root, '[data-warning-list]');
     // Back to the list: no warning open, though the address keeps the filters.
     onAll(root, '.split-back', 'click', () => closeWarning(ctx));
     followRecord('warnings', ui.selected, Boolean(items));

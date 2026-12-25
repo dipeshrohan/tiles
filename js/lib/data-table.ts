@@ -409,8 +409,15 @@ export function dataTable<T>(o: TableOptions<T>): string {
 const drawRow = new WeakMap<Element, (key: string) => void>();
 // Draws the row with this key (`row-…`) in the tables under `root`, when it isn't in the window drawn.
 export function bringRow(root: ParentNode, key: string): void {
-  if (root.querySelector(`[data-key="${CSS.escape(key)}"]`)) return;
   root.querySelectorAll('.table-frame[data-virtual]').forEach((frame) => drawRow.get(frame)?.(key));
+}
+
+// The keys (`row-…`) of a list's rows in the order it shows them, those not drawn too; null when `root`
+// holds no such table.
+const rowOrder = new WeakMap<Element, () => string[]>();
+export function listOrder(root: ParentNode): string[] | null {
+  const table = root.querySelector('[data-table]');
+  return (table && rowOrder.get(table)?.()) ?? null;
 }
 
 export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
@@ -431,6 +438,7 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   };
   mixed();
   const sorted = (): T[] => ordered(o, s);
+  rowOrder.set(el, () => sorted().map((r) => `row-${o.key(r)}`));
 
   el.addEventListener(
     'click',
@@ -568,8 +576,11 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   // Virtual rows: drawn again as the frame scrolls, a frame at a time.
   const frame = el.querySelector<HTMLElement>('.table-frame[data-virtual]');
   if (!frame) return;
-  const first = frame.querySelector<HTMLElement>('tbody tr:not(.spacer)');
-  if (first && s.rowHeight === null) s.rowHeight = first.getBoundingClientRect().height || null;
+  // A row's height, measured once it can be: a list hidden on a narrow screen has none until it shows.
+  const measure = (): void => {
+    s.rowHeight ??= frame.querySelector('tbody tr:not(.spacer)')?.getBoundingClientRect().height || null;
+  };
+  measure();
   const drawFrom = (start: number, rows: readonly T[]): void => {
     s.start = start;
     const tbody = frame.querySelector('tbody');
@@ -591,6 +602,9 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   // scrolled to.
   drawWindow();
   drawRow.set(frame, (key) => {
+    const known = s.rowHeight !== null;
+    measure();
+    if (known && frame.querySelector(`[data-key="${CSS.escape(key)}"]`)) return;
     const rows = sorted();
     const at = rows.findIndex((r) => `row-${o.key(r)}` === key);
     if (at < 0) return;
@@ -598,6 +612,7 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
     // Drawn first: the space for the rows not drawn may be from before a row was measured, too little
     // to scroll that far.
     drawFrom(Math.max(0, at - 2 * OVERSCAN), rows);
+    if (!frame.clientHeight) return; // hidden (a narrow screen's record): drawn, not scrolled
     frame.scrollTop = top;
     drawWindow();
   });
