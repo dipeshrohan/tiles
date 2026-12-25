@@ -295,37 +295,67 @@ export function field(
   }</label>`;
 }
 
-// A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
-// A cell in a phone's block: under its column's name, left out when it has nothing to say, and over
-// the whole width when it is long.
-export const inBlock = (label: string | undefined, html: string): Attrs => {
-  const text = html.replace(/<[^>]*>|&\w+;/g, '').trim();
-  return {
-    'data-label': label,
-    'data-none': /^[–—]?$/.test(text) && !/<(?:input|button|select|svg)/.test(html),
-    'data-long': Math.max(text.length, label?.length ?? 0) > 22,
+// The cells of a phone's block (#653): the record's name is its heading, each other value under its
+// column's name, left out when it has nothing to say; short values two to a line, one without a
+// neighbour, or a date with its time and zone, beside its column's name.
+export function blockCells(cells: readonly { label?: string; html: string; name?: boolean }[]): Attrs[] {
+  let pair: Attrs | null = null; // the short value waiting for another
+  const lone = (): void => {
+    if (pair) pair['data-line'] = true;
+    pair = null;
   };
-};
+  const out = cells.map(({ label, html, name }): Attrs => {
+    const text = html.replace(/<select[^]*?<\/select>|<[^>]*>|&\w+;/g, '').trim();
+    const none = !name && /^[–—]?$/.test(text) && !/<(?:input|button|select|svg)/.test(html);
+    const date = /^[^,]{6,16}, \d\d:\d\d \S+$/.test(text);
+    const long = !label || date || Math.max(text.length, label.length) > 22;
+    const cell: Attrs = {
+      'data-label': label,
+      'data-name': name,
+      'data-none': none,
+      'data-long': !name && long && !date,
+      'data-line': !name && date,
+    };
+    if (none) return cell;
+    if (name || long) lone();
+    else if (pair) pair = null;
+    else pair = cell;
+    return cell;
+  });
+  lone();
+  return out;
+}
 
-// `stacks`: on a phone, a block per row, each value under its column's name (#653).
+// A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
+// `stacks`: on a phone, a block per row, headed by its first cell.
 export function table(o: {
-  headers: (string | { label: string; srOnly?: boolean })[];
+  headers: (string | { label: string; srOnly?: boolean; numeric?: boolean })[];
   rowsHtml: string;
   class?: string;
   stacks?: boolean;
 }): string {
-  const heads = o.headers.map((h) => (typeof h === 'string' ? { label: h, srOnly: false } : h));
-  let at = 0;
+  const heads: { label: string; srOnly?: boolean; numeric?: boolean }[] = o.headers.map((h) =>
+    typeof h === 'string' ? { label: h } : h,
+  );
   const rows = o.stacks
-    ? o.rowsHtml.replace(/<tr\b|<td\b([^>]*)>([^]*?)<\/td>/g, (m, own?: string, html = '') => {
-        if (own === undefined) at = 0;
-        if (own === undefined || own.includes('colspan')) return m;
-        const h = heads[at++];
-        return `<td${own}${attrs(inBlock(h?.srOnly ? undefined : h?.label, html))}>${html}</td>`;
+    ? o.rowsHtml.replace(/<tr\b[^]*?<\/tr>/g, (row) => {
+        const cells = [...row.matchAll(/<(t[dh])\b([^>]*)>([^]*?)<\/\1>/g)];
+        const block = blockCells(
+          cells.map(([, , own = '', html = ''], i) => ({
+            label: heads[i]?.srOnly || own.includes('colspan') ? undefined : heads[i]?.label,
+            html,
+            name: !i,
+          })),
+        );
+        let at = 0;
+        return row.replace(/<t[dh]\b[^>]*/g, (tag) => tag + attrs(block[at++] ?? {}));
       })
     : o.rowsHtml;
   const th = heads
-    .map((h) => `<th scope="col">${h.srOnly ? `<span class="sr-only">${esc(h.label)}</span>` : esc(h.label)}</th>`)
+    .map(
+      (h) =>
+        `<th scope="col"${h.numeric ? ' class="num"' : ''}>${h.srOnly ? `<span class="sr-only">${esc(h.label)}</span>` : esc(h.label)}</th>`,
+    )
     .join('');
   return `<div class="table-wrap"><table${attrs({ class: classes(o.stacks && 'stacks', o.class) || undefined })}><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }

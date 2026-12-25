@@ -127,7 +127,7 @@ import { forgetViews, openView, viewsFor, viewsWaiting } from './lib/filter-bar.
 import { MAX_VIEWS, menuViews, viewHref } from './lib/saved-views.ts';
 import { INBOX_POLL_MS, announcement, arrivals, bellCount, bellLabel, inboxHtml } from './lib/inbox.ts';
 import { installPalette, PALETTE_ITEMS, type PaletteItem } from './lib/palette.ts';
-import { installShortcuts, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
+import { installShortcuts, isMac, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
 import { helpHref, helpItems, helpLoaded, loadHelp, pageSection } from './lib/help.ts';
 import { GLOSSARY_LOADED, groupOf, preloadGlossary } from './lib/glossary.ts';
 import { infoDialog, panelDialog, sheet } from './lib/overlay.ts';
@@ -2156,7 +2156,7 @@ const palette = installPalette({
 });
 const searchButton = need(document, '#palette-open');
 searchButton.insertAdjacentHTML('afterbegin', icon('search'));
-if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+if (isMac()) {
   const keys = need<HTMLElement>(searchButton, 'kbd');
   delete keys.dataset.i18n; // the same in every language: a change of language leaves it
   keys.textContent = '⌘K';

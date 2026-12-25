@@ -16,7 +16,7 @@ import { bindOrgSignIn, orgSignInCard } from './org-sign-in.ts';
 import { bindUx, uxCard } from './ux-analytics.ts';
 import { bindFeedback, feedbackCard } from './feedback-admin.ts';
 import type { Context, View } from './types.ts';
-import { emptyState, linkButton, pageHead, skeleton, loadFailed } from '../lib/ui.ts';
+import { emptyState, linkButton, pageHead, skeleton, table, loadFailed } from '../lib/ui.ts';
 import { helpHref } from '../lib/help.ts';
 import { confirmDialog } from '../lib/overlay.ts';
 import { bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
@@ -109,18 +109,18 @@ async function fillAudit(root: HTMLElement, ctx: Context): Promise<void> {
       label: t('settings.audit.title'),
       columns: [
         {
-          key: 'at',
-          label: t('settings.audit.col.when'),
-          value: (e) => e.at,
-          cell: (e) => esc(dateTime(e.at)),
-        },
-        {
           key: 'what',
           label: t('settings.audit.col.what'),
           value: (e) => describeAudit(e),
           fixed: true, // it opens the entry
           cell: (e) =>
             `<button class="row-open" type="button" data-audit-entry="${e.id}" aria-expanded="${auditOpen.has(String(e.id))}">${esc(describeAudit(e))}</button>`,
+        },
+        {
+          key: 'at',
+          label: t('settings.audit.col.when'),
+          value: (e) => e.at,
+          cell: (e) => esc(dateTime(e.at)),
         },
         { key: 'who', label: t('settings.audit.col.who'), value: (e) => e.actor_name, cell: (e) => esc(e.actor_name) },
         {
@@ -447,12 +447,22 @@ async function fillNotifications(root: HTMLElement, ctx: Context): Promise<void>
   try {
     const rows = await api.notifications.deliveries(site.id, { limit: 20 });
     list.innerHTML = rows.length
-      ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('settings.delivery.col.when'))}</th><th>${esc(t('settings.delivery.col.what'))}</th><th>${esc(t('settings.delivery.col.to'))}</th><th>${esc(t('settings.delivery.col.state'))}</th><th>${esc(t('settings.delivery.col.why'))}</th></tr></thead><tbody>${rows
-          .map(
-            (d) =>
-              `<tr><td>${esc(dateTime(d.created_at))}</td><td>${esc(t(d.kind === 'warning_raised' ? 'settings.delivery.raised' : 'settings.delivery.assigned'))} · <span class="mono">${escTag(d.signal_tag)}</span></td><td>${escTag(d.recipient)}</td><td>${deliveryState(d)}</td><td class="small">${esc(d.sent_at ? '' : (d.last_error ?? ''))}</td></tr>`,
-          )
-          .join('')}</tbody></table></div>`
+      ? table({
+          headers: [
+            t('settings.delivery.col.when'),
+            t('settings.delivery.col.what'),
+            t('settings.delivery.col.to'),
+            t('settings.delivery.col.state'),
+            t('settings.delivery.col.why'),
+          ],
+          rowsHtml: rows
+            .map(
+              (d) =>
+                `<tr><td>${esc(dateTime(d.created_at))}</td><td>${esc(t(d.kind === 'warning_raised' ? 'settings.delivery.raised' : 'settings.delivery.assigned'))} · <span class="mono">${escTag(d.signal_tag)}</span></td><td>${escTag(d.recipient)}</td><td>${deliveryState(d)}</td><td class="small">${esc(d.sent_at ? '' : (d.last_error ?? ''))}</td></tr>`,
+            )
+            .join(''),
+          stacks: true,
+        })
       : emptyState({
           compact: true,
           level: 4,

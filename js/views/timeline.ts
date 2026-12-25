@@ -93,7 +93,7 @@ function body(tl: MachineTimeline): string {
     ${tl.more_signals ? `<p class="small soft">${esc(t('timeline.moreSignals', { count: tl.signals.length }))}</p>` : ''}
     ${
       items.length
-        ? table({ headers: [t('timeline.when'), t('timeline.kind'), t('timeline.what')], rowsHtml: rows })
+        ? table({ headers: [t('timeline.when'), t('timeline.kind'), t('timeline.what')], rowsHtml: rows, stacks: true })
         : `<p class="small soft">${esc(t('timeline.nothing'))}</p>`
     }
     ${items.length > SHOWN ? `<p class="small soft">${esc(t('timeline.moreRows', { count: SHOWN }))}</p>` : ''}

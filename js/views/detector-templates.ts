@@ -98,6 +98,7 @@ function appliedTable(out: TemplateApplied): string {
           { label: t('plant.templates.actions'), srOnly: true },
         ],
         rowsHtml: rows,
+        stacks: true,
       })}
       <p class="small soft">${esc(t('plant.templates.appliedHint'))}</p>
     </div>`;
@@ -169,6 +170,7 @@ export function templatesCard(ctx: Context, place: string): string {
           ...(edit ? [{ label: t('plant.templates.actions'), srOnly: true }] : []),
         ],
         rowsHtml: rows,
+        stacks: true,
       })
     : `<p class="small soft">${esc(t('plant.templates.none'))}</p>`;
   const result = applied?.key === placeKey(site, place) ? appliedTable(applied.out) : '';

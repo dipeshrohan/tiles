@@ -10,7 +10,7 @@
 // table's own state (sort, columns, scrolling) redraw only the table, through the morph, so a form
 // in a row keeps what is typed.
 import { esc, bound, download, setBusy } from './dom.ts';
-import { attrs, button, field as labelled, inBlock, select, skeleton, type Attrs } from './ui.ts';
+import { attrs, button, field as labelled, blockCells, select, skeleton, type Attrs } from './ui.ts';
 import { icon } from './icons.ts';
 import { load, save, storedKeys } from './store.ts';
 import { morph } from './morph.ts';
@@ -317,11 +317,15 @@ function rowHtml<T>(o: TableOptions<T>, s: Live, cols: Column<T>[], row: T, inde
     : '';
   const many = asBlocks(o, cols);
   const extra = o.rowAttrs?.(row) ?? {};
+  const cells = cols.map((c) => c.cell(row));
+  const block = blockCells(
+    cells.map((html, i) => ({ label: cols[i]?.srOnly ? undefined : cols[i]?.label, html, name: !i })),
+  );
   return `<tr${attrs({ ...extra, 'data-key': `row-${key}`, 'aria-rowindex': index + 2, 'aria-selected': o.select ? picked : undefined })}>${check}${cols
-    .map((c) => {
-      const cell = c.cell(row);
-      return `<td${attrs({ class: c.numeric ? 'num' : c.srOnly ? 'no-print' : undefined, ...inBlock(c.srOnly ? undefined : c.label, cell) })}>${many ? `<b class="on-paper">${esc(c.label)}</b>` : ''}${cell}</td>`;
-    })
+    .map(
+      (c, i) =>
+        `<td${attrs({ class: c.numeric ? 'num' : c.srOnly ? 'no-print' : undefined, ...block[i] })}>${many ? `<b class="on-paper">${esc(c.label)}</b>` : ''}${cells[i]}</td>`,
+    )
     .join('')}</tr>${o.after?.(row) ?? ''}`;
 }
 

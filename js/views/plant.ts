@@ -159,6 +159,7 @@ function coverageCard(ctx: Context, place: string): string {
           t('plant.coverage.missing'),
         ],
         rowsHtml: rows,
+        stacks: true,
       })}
       <p class="small soft">${esc(t('plant.coverage.hint'))}</p>`,
     { attrs: { 'data-coverage': '' } },
@@ -238,7 +239,11 @@ function signalsCard(ctx: Context, signals: OntologyNode[], now: number): string
     .join('');
   const head = ctx.api ? t('plant.latestReading') : t('plant.unit');
   return `<div class="card"><div class="card-head"><h2>${esc(t('plant.signals'))}</h2></div>
-      <div class="table-wrap"><table><thead><tr><th>${esc(t('plant.signal'))}</th>${tags ? `<th>${esc(t('plant.tag'))}</th>` : ''}<th>${esc(head)}</th><th class="no-print"><span class="sr-only">${esc(t('plant.plot'))}</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${table({
+        headers: [t('plant.signal'), ...(tags ? [t('plant.tag')] : []), head, { label: t('plant.plot'), srOnly: true }],
+        rowsHtml: rows,
+        stacks: true,
+      })}
       ${ctx.api ? `<p class="small soft">${esc(t('plant.linkHint'))}</p>` : ''}
     </div>`;
 }

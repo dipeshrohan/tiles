@@ -97,6 +97,13 @@ export const keyLabel = (key: string): string => {
   return key === 'Ctrl' ? t('shortcuts.ctrl') : key === 'Shift' ? t('shortcuts.shift') : key;
 };
 const keysText = (keys: string): string => keys.split(' ').map(keyLabel).join(' ');
+const MAC = /Mac|iPhone|iPad/;
+export const isMac = (): boolean => MAC.test(navigator.platform);
+// As this computer's keyboard names them: ⌘ for Ctrl on a Mac.
+const ofMac = (keys: string, mac: boolean): string => (mac ? keys.replace('Ctrl', '⌘') : keys);
+const onOneLine = (keys: string, mac: boolean): string => keysText(ofMac(keys, mac)).replaceAll(' ', '\u00a0');
+export const undoKeys = (): string => onOneLine(UNDO, isMac());
+export const redoKeys = (): string => onOneLine(REDO, isMac());
 const kbd = (keys: string): string =>
   keys
     .split(' ')
@@ -122,16 +129,16 @@ export function shortcutsHtml(o: Pick<ShortcutOptions, 'title'>, mac: boolean): 
     return name ? [row(`g ${k}`, name)] : [];
   }).join('');
   return `<div class="shortcut-list">
-    ${table(t('shortcuts.anywhere'), row(mac ? '⌘ K' : PALETTE, t('shortcuts.palette')) + row('?', t('shortcuts.list')))}
+    ${table(t('shortcuts.anywhere'), row(ofMac(PALETTE, mac), t('shortcuts.palette')) + row('?', t('shortcuts.list')))}
     ${table(t('shortcuts.goTo'), pages)}
     ${table(
       t('shortcuts.inList'),
       row('j', t('shortcuts.next')) + row('k', t('shortcuts.previous')) + row('Enter', t('shortcuts.focused')),
     )}
-    ${table(t('shortcuts.onPage'), PAGE_KEYS.map(([k, does]) => row(k, t(does))).join(''))}
+    ${table(t('shortcuts.onPage'), PAGE_KEYS.map(([k, does]) => row(ofMac(k, mac), t(does))).join(''))}
     </div>
     <label class="row gap-2"><input type="checkbox" name="single-keys" data-single-keys ${shortcutsOn() ? 'checked' : ''} /> ${esc(t('shortcuts.singleKeys'))}</label>
-    <p class="small soft">${esc(t('shortcuts.singleKeysHint', { palette: (mac ? '⌘ K' : keysText(PALETTE)).replace(' ', '\u00a0') }))}</p>`;
+    <p class="small soft">${esc(t('shortcuts.singleKeysHint', { palette: onOneLine(PALETTE, mac) }))}</p>`;
 }
 
 // How long g waits for its letter.
@@ -140,7 +147,7 @@ const CHORD_MS = 1500;
 export function installShortcuts(o: ShortcutOptions): { show(): void } {
   let chord: ReturnType<typeof setTimeout> | undefined;
   let showing = false;
-  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const mac = isMac();
 
   const show = (): void => {
     if (showing) return;
