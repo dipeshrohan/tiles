@@ -1057,7 +1057,8 @@ test('a machine with more events than a timeline lists shows the latest, and say
   // The newest listed is of the range's last day or two, not its first weeks.
   const newest = await page.locator('[data-timeline] tbody tr:has-text("Scrap") td').first().innerText();
   const to = await page.locator('[data-timeline] svg.lanes').getAttribute('aria-label');
-  const end = Date.parse(/ to (\d{4}-\d\d-\d\d)/.exec(to)?.[1] ?? '');
+  // Read out as its axis is drawn: on the plant's clock, not in UTC.
+  const end = Date.parse(/ to (\d+ \w+ \d{4}), \d\d:\d\d CES?T/.exec(to)?.[1] ?? '');
   assert.ok(end - Date.parse(newest.split(',')[0]) <= 3 * 86_400_000, `${newest}, of ${to.slice(0, 90)}`);
   assert.deepEqual(errors, []);
 });

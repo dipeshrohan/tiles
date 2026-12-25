@@ -14,7 +14,7 @@ import { howFar } from '../lib/warnings.ts';
 import type { Graph } from '../lib/types.ts';
 import type { Context } from './types.ts';
 import { t } from '../lib/i18n.ts';
-import { isSample } from '../lib/sample.ts';
+import { isSample, onSampleOpen } from '../lib/sample.ts';
 
 // What the Shopfloor (T5.16) and Plant (T5.17) pages share: the site's open warnings and its
 // signal catalogue's linked tags (which place warnings on machines, and give a machine's signals
@@ -107,13 +107,14 @@ export function notKnown(ctx: Context, items: readonly FloorItem[]): string | nu
   const at = warningsAsOf(ctx);
   return at === null ? null : t('floor.noneAt', { at });
 }
+let early = false; // asked for by the connection being made (earlyFloor)
 onRetry(() => {
-  stale = true; // both fetched again, what is shown kept meanwhile
+  if (!early) stale = true; // all fetched again, what is shown kept meanwhile
+  early = false;
 });
 
 // The open warnings, newest first. A quiet refresh keeps what is shown until the answer comes.
-export async function fetchWarnings(ctx: Context, quiet = false): Promise<void> {
-  const site = siteId(ctx);
+export async function fetchWarnings(ctx: Context, quiet = false, site = siteId(ctx)): Promise<void> {
   if (!ctx.api || !site) return;
   const seq = ++listSeq;
   if (!quiet || listing?.site !== site) listing = { site, items: null, at: null, more: false };
@@ -139,8 +140,7 @@ export async function fetchWarnings(ctx: Context, quiet = false): Promise<void> 
 }
 
 // Every linked signal of the site, a page at a time.
-export async function fetchCatalogue(ctx: Context): Promise<void> {
-  const site = siteId(ctx);
+export async function fetchCatalogue(ctx: Context, site = siteId(ctx)): Promise<void> {
   if (!ctx.api || !site) return;
   const seq = ++catalogueSeq;
   if (catalogue?.site !== site) catalogue = { site, signals: null, links: new Map() };
@@ -176,8 +176,7 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
 }
 
 // The site's detectors, on their own: the links place warnings whether or not they come.
-async function fetchDetectors(ctx: Context): Promise<void> {
-  const site = siteId(ctx);
+async function fetchDetectors(ctx: Context, site = siteId(ctx)): Promise<void> {
   if (!ctx.api || !site) return;
   const seq = ++detectorSeq;
   if (detecting?.site !== site) detecting = { site, list: null, failed: false };
@@ -192,6 +191,16 @@ async function fetchDetectors(ctx: Context): Promise<void> {
   clearTimeout(late);
   now(list);
 }
+
+// Asked for with the plant model rather than after it, when one of the two pages is what the app opens
+// on: they are there, or nearly, when it is drawn.
+export function earlyFloor(ctx: Context, site: string): Promise<unknown> | undefined {
+  early = shown() && listing?.site !== site && catalogue?.site !== site && detecting?.site !== site;
+  if (!early) return;
+  return Promise.all([fetchWarnings(ctx, false, site), fetchCatalogue(ctx, site), fetchDetectors(ctx, site)]);
+}
+
+onSampleOpen((ctx) => ctx.ontology.site && earlyFloor(ctx, ctx.ontology.site.id));
 
 // Starts the fetches this site hasn't had yet (bind calls it on every render).
 // Seen offline (U5.08): drawn again once the network is back (app.ts does), both are fetched afresh.
@@ -261,10 +270,10 @@ const NO_LINKS = new Map<string, string>();
 export const detectorsUnread = (ctx: Context): boolean =>
   Boolean(ctx.api && detecting?.site === siteId(ctx) && detecting.failed);
 
-// Whether something watches a machine. Null while that isn't known: the detectors unread, or no detector
-// found for it with the links unread, which may name one.
+// Whether something watches a machine. Null while that isn't known: the detectors or the links couldn't
+// be read (again), or no detector found for it with the links still on their way, which may name one.
 export function isWatched(ctx: Context, graph: Graph, machine: string): boolean | null {
-  const on = detectorsUnread(ctx) ? null : lastWatched(ctx, graph);
+  const on = detectorsUnread(ctx) || linksFailed(ctx) ? null : lastWatched(ctx, graph);
   return !on ? null : on.has(machine) || (linksUnread(ctx) ? null : false);
 }
 // Whether nothing watched it when the detectors and links were last read, whether or not that still stands.

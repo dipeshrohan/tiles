@@ -3,7 +3,7 @@
 // a page is opened, never with the API). The page gets it through its context, as it gets a site.
 import type { Context, OntologyContext } from '../views/types.ts';
 import { ApiError, createApiClient, type ApiClient } from './api.ts';
-import { esc, retryFailed } from './dom.ts';
+import { esc, retryFailed, routeOf } from './dom.ts';
 import { showApiErrors } from './forms.ts';
 import { t } from './i18n.ts';
 import type { PAGE_BUILDS } from './page-builds.ts';
@@ -79,6 +79,9 @@ async function open(ctx: Context): Promise<void> {
     return asked;
   };
   try {
+    // What these two pages ask for first comes beside the plant.
+    if (['plant', 'shopfloor'].includes(routeOf(location.hash)))
+      for (const name of ['warnings', 'floor'] as const) void part(name);
     const { sampleSite } = await file<typeof import('./sample-site.ts')>('sample');
     site = await sampleSite({ part, user: () => ctx.state.user });
   } catch (e) {
@@ -86,12 +89,22 @@ async function open(ctx: Context): Promise<void> {
     error = (e as Error).message;
     if (error !== 'missing' && error !== 'outdated') console.error(e); // a fault of Tiles' own
   }
-  opening = false;
   // A view deleted as the page was left, its Undo still showing.
   if (site) for (const r of takeSaved(local, URL)) await api?.views.remove(r.site, r.id).catch(() => undefined);
+  // Drawn with what is answered from the parts already here (some 30 ms); a part still on its way is
+  // not waited for.
+  if (site) {
+    const asked = [...openers].map((ask) => ask(sampleContext(ctx, routeOf(location.hash))));
+    await Promise.race([Promise.all(asked), new Promise((done) => setTimeout(done, 60))]);
+  }
+  opening = false;
   retryFailed();
   ctx.rerender();
 }
+
+// What a page asks for as the sample opens, before it is drawn.
+const openers = new Set<(ctx: Context) => unknown>();
+export const onSampleOpen = (ask: (ctx: Context) => unknown): void => void openers.add(ask);
 
 // The app's context as the page `id` gets it: on the sample site when there is no API and it has it.
 let its: Context | null = null;
@@ -109,7 +122,7 @@ export function sampleContext(ctx: Context, id: string): Context {
   const ontology: OntologyContext = {
     reconnect: () => void open(ctx),
     get status() {
-      return site ? 'ready' : error ? 'error' : 'loading';
+      return opening ? 'loading' : site ? 'ready' : error ? 'error' : 'loading';
     },
     get site() {
       return site?.site ?? null;

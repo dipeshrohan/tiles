@@ -7971,17 +7971,23 @@ test('a machine a linked signal says is watched is not known until the links are
       node('l1', 'Line', 'Line 1'),
       node('m1', 'Machine', 'Press 1'),
       node('m2', 'Machine', 'Press 2'),
+      node('m3', 'Machine', 'Press 3'), // watched by its asset, so there is something to fold others under
       node('s1', 'Signal', 'Press force'),
       edge('l1', 'm1'),
       edge('l1', 'm2'),
+      edge('l1', 'm3'),
       edge('m1', 's1'),
     ],
-    'two presses',
+    'three presses',
   );
   fake.addSignal('dc.force', { node_id: 's1' });
-  fake.setDetectors([{ id: 'd1', name: 'd1', signal_tag: 'dc.force', on_asset: null, enabled: true }]);
+  fake.setDetectors([
+    { id: 'd1', name: 'd1', signal_tag: 'dc.force', on_asset: null, enabled: true },
+    { id: 'd3', name: 'd3', signal_tag: 'x.y', on_asset: 'Press 3', enabled: true },
+  ]);
   const signals = /\/signals(\?|$)/;
   const notWatched = (page) => page.locator('#view :is([data-unwatched], :text("machines not watched"))').count();
+  const folded = (page) => page.locator('.floor-quiet').count();
   const links = '#view [role=alert]:has-text("The linked signals")';
 
   // Slow, then late, then there: the Shopfloor, whose first news isn’t that all is clear.
@@ -7993,10 +7999,12 @@ test('a machine a linked signal says is watched is not known until the links are
   await page.waitForSelector('.floor-headline:text-is("No open warnings")');
   await page.waitForSelector('.floor-tile:has-text("Press 1"):has-text("Not known")');
   assert.equal(await notWatched(page), 0);
+  assert.equal(await folded(page), 0); // nor folded as not watched when last read: it never was
   await page.clock.runFor(13_000);
   await page.waitForSelector(links); // said without an open warning too
   await page.waitForSelector('.floor-headline.warn:has-text("what is watched isn’t known")');
   assert.equal(await notWatched(page), 0);
+  assert.equal(await folded(page), 0);
   assert.equal(await page.locator('#view :is(.badge, .floor-headline).good').count(), 0);
   slow.release();
   await page.waitForSelector('.floor-tile.s-ok:has-text("Press 1")');
@@ -8005,10 +8013,31 @@ test('a machine a linked signal says is watched is not known until the links are
   assert.equal(await page.locator('.floor-quiet summary').innerText(), '1 machine not watched');
   assert.deepEqual(errors, []);
 
+  // Read once, then a refresh fails: nothing is OK beside a headline that says it isn’t known.
+  fake.failNext('GET', signals, 503, 'Tiles is restarting');
+  await page.click('[data-floor-refresh]');
+  await page.waitForSelector(links);
+  await page.waitForSelector('.floor-headline.warn:has-text("what is watched isn’t known")');
+  for (const press of ['Press 1', 'Press 3'])
+    await page.waitForSelector(`.floor-tile:has-text("${press}"):has-text("Not known")`);
+  assert.equal(await page.locator('#view :is(.badge, .floor-headline).good').count(), 0);
+  assert.equal(await page.locator('.floor-quiet summary').innerText(), '1 machine that wasn’t watched when last read');
+  await page.clock.runFor(31_000);
+  await page.waitForSelector('.floor-tile.s-ok:has-text("Press 1")');
+
   // Failed: the machine’s page and its line’s.
   fake.failNext('GET', signals, 503, 'Tiles is restarting');
-  const b = await openAs(t, apiUrl, null, 'plant/m1');
+  const b = await openPage();
+  t.after(() => b.page.close());
+  const asked = [];
+  b.page.on('request', (r) => {
+    const what = /\/(warnings|signals|detectors)(\?|$)/.exec(r.url());
+    if (what) asked.push(what[1]);
+  });
+  await b.page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/m1`);
   await b.page.waitForSelector(links);
+  await b.page.waitForSelector('[data-life]:not(:has([aria-busy]))'); // what else the page asks for is there
+  assert.deepEqual(asked.sort(), ['detectors', 'signals', 'warnings']); // once each, not again as it connects
   assert.equal(await notWatched(b.page), 0);
   await b.page.evaluate(() => (location.hash = '#/plant/l1'));
   await b.page.waitForSelector('.place-card:has-text("Press 1"):has-text("Not known")');
@@ -9374,6 +9403,30 @@ test('a machine’s timeline puts its warnings, events, stops and changes over i
   const reloaded = fake.timelineQueries().at(-1);
   assert.ok(Math.abs(Date.parse(reloaded.to) - Date.parse(reloaded.from) - 24 * hour) < 1000);
   assert.deepEqual(a.errors, []);
+});
+
+test('a timeline with nothing but a history cut short says from when, not that there is nothing (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.commitAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'dc1', type: 'Machine', label: 'Die-caster 1', props: {} } }],
+    'a machine',
+  );
+  const at = new Date(Date.now() - 24 * 3_600_000).toISOString();
+  const none = { signals: [], warnings: [], events: [], planned: [], changes: [] };
+  fake.setTimeline({ label: 'Die-caster 1', ...none, given_from: { changes: at } });
+  const { page } = await openAs(t, apiUrl, null, 'plant/dc1');
+  const card = page.locator('[data-timeline]');
+  await card.locator('[data-left-out]').waitFor();
+  assert.equal(await card.locator('svg.lanes').count(), 1);
+  assert.doesNotMatch(await card.innerText(), /Nothing to show yet|No warnings, events/);
+
+  // Nothing at all, and nothing left out: what to do about it.
+  fake.setTimeline({ label: 'Die-caster 1', ...none, given_from: {} });
+  await page.click('[data-timeline-range="day"]');
+  await page.waitForSelector('[data-timeline]:has-text("Nothing to show yet")');
 });
 
 test('the Plant page’s cards from a file of their own hold their shape while it loads, say when it can’t be, and come with Try again', async (t) => {

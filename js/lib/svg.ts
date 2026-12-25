@@ -273,8 +273,8 @@ const span = ([lo, hi]: [number, number], format = num): string => {
 };
 const range = (values: number[], format = num): string => span(extent(values), format);
 
-// A time as a chart's summary gives it: UTC, to the minute.
-const at = (t: number): string => `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+// A time as a chart's summary gives it: to the minute, on the site's clock as its axis is, the zone named.
+const at = (t: number): string => dateTime(t);
 
 // series: [{ values: number[] (null = gap), color, label, width }]
 // bands: [{ from, to, color }] in x index units; markers: [{ x, label, color }]

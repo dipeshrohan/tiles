@@ -92,6 +92,7 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
         node_id: `sig-dc0${i}-${m}`,
         node_label: `DC-0${i} ${m.replace('-', ' ')} ${OUTPUTS[k]}`,
         asset: `DC-0${i}`,
+        ...(i === 1 ? { wear_limit: 2000, wear_direction: 'up' } : {}), // the components below
         readings: series(-0.576036 - i * k * 1234.5),
       })),
     ),

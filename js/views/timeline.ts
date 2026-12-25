@@ -8,6 +8,7 @@ import { t, type MessageKey } from '../lib/i18n.ts';
 import { latestOf } from '../lib/sample.ts';
 import { gapFor, laneChart, timeChart, toPoints } from '../lib/svg.ts';
 import { itemsOf, KIND_LABEL, lanesOf, leftOut, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
+import { machineSignals } from '../lib/machine-signals.ts';
 import { button, card, loadFailed, skeleton, table, tabs } from '../lib/ui.ts';
 import type { Context } from './types.ts';
 
@@ -65,8 +66,8 @@ function body(tl: MachineTimeline, whole: boolean): string {
   const from = Date.parse(tl.start);
   const to = Date.parse(tl.end);
   const items = itemsOf(tl);
-  if (!items.length && !tl.signals.length) return `<p class="small soft">${esc(t('timeline.none'))}</p>`;
   const cut = leftOut(tl);
+  if (!items.length && !tl.signals.length && !cut.length) return `<p class="small soft">${esc(t('timeline.none'))}</p>`;
   const lanes = laneChart({
     lanes: lanesOf(items, cut),
     from,
@@ -103,7 +104,9 @@ function body(tl: MachineTimeline, whole: boolean): string {
     ${
       items.length
         ? table({ headers: [t('timeline.when'), t('timeline.kind'), t('timeline.what')], rowsHtml: rows })
-        : `<p class="small soft">${esc(t('timeline.nothing'))}</p>`
+        : cut.length
+          ? '' // what is left out is said below, so not that there is nothing
+          : `<p class="small soft">${esc(t('timeline.nothing'))}</p>`
     }
     ${items.length > LATEST ? button(whole ? t('timeline.showLatest', { count: LATEST }) : tl.more ? t('timeline.showGiven', { count: fmt(items.length) }) : t('timeline.showAll', { count: items.length }), { size: 'sm', class: 'mt-2', attrs: { 'data-timeline-all': true, 'aria-expanded': String(whole) } }) : ''}
     ${cut.map((c) => `<p class="small soft" data-left-out>${esc(c.label)}</p>`).join('')}`;
@@ -118,14 +121,14 @@ export function timelineCard(ctx: Context, machine: string): string {
     current: uiState(ctx).range,
     data: 'timeline-range',
   });
-  const head = `<div class="card-head"><h2>${esc(t('timeline.title'))}</h2>${choose}</div>`;
+  const top = `<div class="card-head"><h2>${esc(t('timeline.title'))}</h2>${choose}</div>`;
+  const head = `${top}<p class="small soft">${esc(t('timeline.lead'))}</p>`;
   const attrs = { attrs: { 'data-timeline': '' } };
-  if (data === 'failed') return card(`${head}${loadFailed(t('timeline.title'), 3, true)}`, attrs);
-  if (!data) return card(`${head}${skeleton.chart(t('timeline.loading'))}`, attrs);
-  return card(
-    `${head}<p class="small soft">${esc(t('timeline.lead'))}</p>${body(data, all === keyOf(ctx, machine))}`,
-    attrs,
-  );
+  if (data === 'failed') return card(`${top}${loadFailed(t('timeline.title'), 3, true)}`, attrs);
+  // The lanes and what happened as a table, or also a signal's chart.
+  const height = machineSignals(ctx.graph, machine).length ? 480 : 400;
+  if (!data) return card(`${head}${skeleton.chart(t('timeline.loading'), height)}`, attrs);
+  return card(`${head}${body(data, all === keyOf(ctx, machine))}`, attrs);
 }
 
 export function bindTimeline(root: HTMLElement, ctx: Context, machine: string): void {
