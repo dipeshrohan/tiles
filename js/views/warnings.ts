@@ -527,11 +527,11 @@ function similarCard(ctx: Context, w: WarningDetail): string {
   const rows = shown.similar
     .map(
       (s) => `<tr data-key="${esc(s.id)}">
-        <td class="nowrap" data-label="${esc(heads[0])}">${esc(ago(s.started_at))}</td>
-        <td data-label="${esc(heads[1])}"><a href="#/warnings?show=all&amp;warning=${encodeURIComponent(s.id)}">${esc(s.detector)}</a> <span class="small soft mono">${escTag(s.signal_tag)}</span></td>
-        <td data-label="${esc(heads[2])}">${esc(match(s))}</td>
-        <td data-label="${esc(heads[3])}">${s.outcome ? esc(OUTCOMES[s.outcome]) : esc(t('similar.open'))}${s.resolution_note ? ` <span class="small soft">· ${esc(s.resolution_note)}</span>` : ''}</td>
-        <td data-label="${esc(heads[4])}">${esc(followedText(s))}</td>
+        <td class="nowrap">${esc(ago(s.started_at))}</td>
+        <td><a href="#/warnings?show=all&amp;warning=${encodeURIComponent(s.id)}">${esc(s.detector)}</a> <span class="small soft mono">${escTag(s.signal_tag)}</span></td>
+        <td>${esc(match(s))}</td>
+        <td>${s.outcome ? esc(OUTCOMES[s.outcome]) : esc(t('similar.open'))}${s.resolution_note ? ` <span class="small soft">· ${esc(s.resolution_note)}</span>` : ''}</td>
+        <td>${esc(followedText(s))}</td>
       </tr>`,
     )
     .join('');
@@ -539,7 +539,7 @@ function similarCard(ctx: Context, w: WarningDetail): string {
     ? `<p class="small">${esc(summary(shown))}</p>${table({
         headers: heads,
         rowsHtml: rows,
-        class: 'stacks',
+        stacks: true,
       })}`
     : `<p class="small soft">${esc(t('similar.none', { count: shown.compared }))}</p>`;
   const finder = reaches(ctx, 'correlate');

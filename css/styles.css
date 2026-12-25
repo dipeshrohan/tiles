@@ -1487,6 +1487,12 @@ tr.selected td {
 .facts td {
   overflow-wrap: anywhere;
 }
+/* The headers sort, but a phone's blocks have none. */
+@media (min-width: 640px) {
+  .stacks-sort {
+    display: none;
+  }
+}
 /* On a phone, a block per row, each value under its column's name. */
 @media (max-width: 639px) {
   .stacks,
@@ -1510,6 +1516,24 @@ tr.selected td {
     display: block;
     color: var(--soft);
     font-size: var(--text-xs);
+  }
+  /* Its words, not its edge, in line with the values above. */
+  .stacks td > .btn.ghost:first-child {
+    margin-inline-start: calc(-1 * var(--space-2_5));
+  }
+  .stacks td[data-none] {
+    display: none;
+  }
+  .table-frame .stacks tr {
+    padding-inline: var(--space-3);
+  }
+  .table-frame .stacks tr:last-child {
+    border-bottom: 0;
+  }
+  .table-frame .stacks td {
+    position: static;
+    text-align: left;
+    background: none;
   }
 }
 th:has(> .sr-only) {

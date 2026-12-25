@@ -10,7 +10,7 @@
 // table's own state (sort, columns, scrolling) redraw only the table, through the morph, so a form
 // in a row keeps what is typed.
 import { esc, bound, download, setBusy } from './dom.ts';
-import { attrs, button, skeleton, type Attrs } from './ui.ts';
+import { attrs, button, field as labelled, inBlock, select, skeleton, type Attrs } from './ui.ts';
 import { icon } from './icons.ts';
 import { load, save, storedKeys } from './store.ts';
 import { morph } from './morph.ts';
@@ -317,10 +317,10 @@ function rowHtml<T>(o: TableOptions<T>, s: Live, cols: Column<T>[], row: T, inde
   const many = asBlocks(o, cols);
   const extra = o.rowAttrs?.(row) ?? {};
   return `<tr${attrs({ ...extra, 'data-key': `row-${key}`, 'aria-rowindex': index + 2, 'aria-selected': o.select ? picked : undefined })}>${check}${cols
-    .map(
-      (c) =>
-        `<td${attrs({ class: c.numeric ? 'num' : c.srOnly ? 'no-print' : undefined })}>${many ? `<b class="on-paper">${esc(c.label)}</b>` : ''}${c.cell(row)}</td>`,
-    )
+    .map((c) => {
+      const cell = c.cell(row);
+      return `<td${attrs({ class: c.numeric ? 'num' : c.srOnly ? 'no-print' : undefined, ...inBlock(c.srOnly ? undefined : c.label, cell) })}>${many ? `<b class="on-paper">${esc(c.label)}</b>` : ''}${cell}</td>`;
+    })
     .join('')}</tr>${o.after?.(row) ?? ''}`;
 }
 
@@ -389,13 +389,33 @@ function inner<T>(o: TableOptions<T>): string {
     o.pageSize && pages > 1
       ? `<nav class="table-paging row gap-2" aria-label="${esc(t('dataTable.pagesOf', { what: o.label }))}"><span class="small soft">${esc(t('dataTable.range', { from: s.page * o.pageSize + 1, to: Math.min(rows.length, (s.page + 1) * o.pageSize), total: rows.length }))}</span>${button(t('dataTable.previous'), { size: 'sm', disabled: s.page === 0, attrs: { 'data-table-page': -1 } })}${button(t('dataTable.next'), { size: 'sm', disabled: s.page >= pages - 1, attrs: { 'data-table-page': 1 } })}</nav>`
       : '';
+  // On a phone the headers, which sort, aren't shown.
+  const sorts = cols.filter((c) => c.value);
+  const sortBy = sorts.length
+    ? `<div class="stacks-sort">${labelled(
+        t('dataTable.sortBy'),
+        select(
+          null,
+          [
+            ['', t('dataTable.unsorted')],
+            ...sorts.flatMap((c) =>
+              (['asc', 'desc'] as const).map(
+                (dir) => [`${dir} ${c.key}`, t('dataTable.sorted', { column: c.label, dir })] as const,
+              ),
+            ),
+          ],
+          s.prefs.sort ? `${s.prefs.sort.dir} ${s.prefs.sort.key}` : '',
+          { attrs: { 'data-table-sort': true } },
+        ),
+      )}</div>`
+    : '';
   const virtual = !o.pageSize && rows.length > VIRTUAL_AFTER;
   const widths = cols.map((c) => s.prefs.widths[c.key] ?? c.width);
   const sized = cols.some((c) => s.prefs.widths[c.key] !== undefined);
   const colgroup = `<colgroup>${o.select ? '<col class="select-col">' : ''}${widths
     .map((w) => (w ? `<col style="width:${w}px">` : '<col>'))
     .join('')}</colgroup>`;
-  return `${tools}${bar}<div class="table-wrap table-frame"${virtual ? ' data-virtual' : ''} tabindex="0" role="region" aria-label="${esc(o.label)}"><table${attrs({ 'aria-rowcount': virtual ? rows.length + 1 : undefined, class: [sized && 'sized', asBlocks(o, cols) && 'many'].filter(Boolean).join(' ') || undefined })}>${colgroup}${head(o, s, cols, rows)}<tbody>${bodyHtml(o, s, cols, rows)}</tbody></table></div>${paging}`;
+  return `${tools}${bar}${sortBy}<div class="table-wrap table-frame"${virtual ? ' data-virtual' : ''} tabindex="0" role="region" aria-label="${esc(o.label)}"><table${attrs({ 'aria-rowcount': virtual ? rows.length + 1 : undefined, class: ['stacks', sized && 'sized', asBlocks(o, cols) && 'many'].filter(Boolean).join(' ') })}>${colgroup}${head(o, s, cols, rows)}<tbody>${bodyHtml(o, s, cols, rows)}</tbody></table></div>${paging}`;
 }
 
 export function dataTable<T>(o: TableOptions<T>): string {
@@ -504,6 +524,15 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
     'change',
     (e) => {
       const t = e.target;
+      if (t instanceof HTMLSelectElement && t.hasAttribute('data-table-sort')) {
+        const [dir, key] = t.value.split(' ');
+        s.prefs.sort = key ? { key, dir: dir === 'asc' ? 'asc' : 'desc' } : null;
+        s.page = 0;
+        keep(o.id, s);
+        redraw();
+        el.querySelector<HTMLElement>('[data-table-sort]')?.focus();
+        return;
+      }
       if (!(t instanceof HTMLInputElement)) return;
       if (t.dataset.tableCol) {
         const k = t.dataset.tableCol;

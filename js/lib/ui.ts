@@ -295,16 +295,33 @@ export function field(
 }
 
 // A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
+// A cell in a phone's block: under its column's name, left out when it has nothing to say.
+export const inBlock = (label: string | undefined, html: string): Attrs => ({
+  'data-label': label,
+  'data-none': !/<(?:input|button|select|svg)/.test(html) && !html.replace(/<[^>]*>|–/g, '').trim(),
+});
+
+// `stacks`: on a phone, a block per row, each value under its column's name (#653).
 export function table(o: {
   headers: (string | { label: string; srOnly?: boolean })[];
   rowsHtml: string;
   class?: string;
+  stacks?: boolean;
 }): string {
-  const th = o.headers
-    .map((h) => (typeof h === 'string' ? { label: h, srOnly: false } : h))
+  const heads = o.headers.map((h) => (typeof h === 'string' ? { label: h, srOnly: false } : h));
+  let at = 0;
+  const rows = o.stacks
+    ? o.rowsHtml.replace(/<tr\b|<td\b([^>]*)>([^]*?)<\/td>/g, (m, own?: string, html = '') => {
+        if (own === undefined) at = 0;
+        if (own === undefined || own.includes('colspan')) return m;
+        const h = heads[at++];
+        return `<td${own}${attrs(inBlock(h?.srOnly ? undefined : h?.label, html))}>${html}</td>`;
+      })
+    : o.rowsHtml;
+  const th = heads
     .map((h) => `<th scope="col">${h.srOnly ? `<span class="sr-only">${esc(h.label)}</span>` : esc(h.label)}</th>`)
     .join('');
-  return `<div class="table-wrap"><table${attrs({ class: o.class })}><thead><tr>${th}</tr></thead><tbody>${o.rowsHtml}</tbody></table></div>`;
+  return `<div class="table-wrap"><table${attrs({ class: classes(o.stacks && 'stacks', o.class) || undefined })}><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 // A file's table. With more columns than paper holds side by side it prints as a block per row, each
