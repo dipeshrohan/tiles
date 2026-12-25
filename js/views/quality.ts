@@ -1,7 +1,7 @@
 import { correlationFinder, explain, wearCheck } from '../lib/analysis.ts';
 import { CUTTER_VARIABLES, type CutterVariable } from '../lib/data.ts';
 import { mean } from '../lib/stats.ts';
-import { dumbbell, fitWidth, hbars, lineChart } from '../lib/svg.ts';
+import { dumbbell, toFit, hbars, lineChart } from '../lib/svg.ts';
 import { esc, fmt, need, onAll, signed, bound } from '../lib/dom.ts';
 import type { Material } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
@@ -73,7 +73,7 @@ const view: View = {
       <div class="grid g2 mb-4">
         <div class="card">
           <div class="card-head"><h2>${esc(t('quality.effects.title'))}</h2><p>${tHtml('quality.effects.hint', { d: term('cohens-d') })}</p></div>
-          ${hbars({ items: effects, width: 480, left: 200, title: t('quality.effects.chartTitle'), format: (x) => signedNumber(x, 2) })}
+          ${toFit('effects', 480, (width) => hbars({ items: effects, width, left: 200, title: t('quality.effects.chartTitle'), format: (x) => signedNumber(x, 2) }))}
           ${ui.split ? '' : `<p class="small soft mt-2">${tHtml('quality.effects.pooled', { link: `<a href="#/quality" data-split="1">${esc(t('quality.effects.splitLink'))}</a>` })}</p>`}
         </div>
         <div class="stack">
@@ -106,7 +106,7 @@ const view: View = {
           <select id="variable" aria-label="${esc(t('quality.dumbbell.variable'))}">${CUTTER_VARIABLES.map((x) => `<option value="${x.key}" ${x.key === ui.variable ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>
         </div>
         <div class="legend mb-1_5"><span><i class="box bg-bad round"></i>${esc(t('quality.dumbbell.failed'))}</span><span><i class="box bg-muted round"></i>${esc(t('quality.dumbbell.healthy'))}</span></div>
-        ${dumbbell({ rows: dumb, width: fitWidth(1040), domain: [Math.min(...all) - pad, Math.max(...all) + pad], xLabel: t('quality.dumbbell.xLabel', { variable: v.label, unit: v.unit }) })}
+        ${toFit('cutter', 1040, (width) => dumbbell({ rows: dumb, width, domain: [Math.min(...all) - pad, Math.max(...all) + pad], xLabel: t('quality.dumbbell.xLabel', { variable: v.label, unit: v.unit }) }))}
       </div>
 
       <div class="card">
@@ -116,24 +116,26 @@ const view: View = {
           <div class="row"><span class="badge bad">${esc(t('quality.wear.cathodeChange', { change: signed(cat.change * 100, 1) }))}</span><span class="badge">${esc(t('quality.wear.anodeChange', { change: signed(an.change * 100, 1) }))}</span></div>
         </div>
         <div class="legend mb-1_5"><span><i class="bg-bad"></i>${esc(t('quality.wear.cathodeTip'))}</span><span><i class="bg-accent"></i>${esc(t('quality.wear.anodeTip'))}</span><span><i class="box bg-band"></i>${esc(t('quality.wear.final'))}</span></div>
-        ${lineChart({
-          series: [
-            { values: series.map((s) => s.anode), color: 'var(--accent)', label: t('quality.wear.series.anode') },
-            {
-              values: series.map((s) => s.cathode),
-              color: 'var(--bad)',
-              width: 2,
-              label: t('quality.wear.series.cathode'),
-            },
-          ],
-          bands: [{ from: swapAt - 24, to: swapAt, color: 'var(--band)' }],
-          markers: [{ x: swapAt, label: t('quality.wear.swap'), color: 'var(--soft)' }],
-          xFormat: (h) => `${h}h`,
-          yLabel: t('quality.wear.yLabel'),
-          title: t('quality.wear.chartTitle'),
-          width: fitWidth(1040),
-          height: 260,
-        })}
+        ${toFit('wear', 1040, (width) =>
+          lineChart({
+            series: [
+              { values: series.map((s) => s.anode), color: 'var(--accent)', label: t('quality.wear.series.anode') },
+              {
+                values: series.map((s) => s.cathode),
+                color: 'var(--bad)',
+                width: 2,
+                label: t('quality.wear.series.cathode'),
+              },
+            ],
+            bands: [{ from: swapAt - 24, to: swapAt, color: 'var(--band)' }],
+            markers: [{ x: swapAt, label: t('quality.wear.swap'), color: 'var(--soft)' }],
+            xFormat: (h) => `${h}h`,
+            yLabel: t('quality.wear.yLabel'),
+            title: t('quality.wear.chartTitle'),
+            width,
+            height: 260,
+          }),
+        )}
         <div class="grid g2 mt-3">
           <div><h3>${esc(t('quality.wear.action'))}</h3><p class="soft">${tHtml('quality.wear.actionText', { and: `<i>${esc(t('quality.wear.and'))}</i>`, wear: term('wear', t('term.wear')), hour: wearStart })}</p></div>
           <div class="kpi"><div class="label">${esc(t('quality.wear.kpi'))}</div><div class="value">${fmt(warnHours)} h</div><div class="note">${esc(t('quality.wear.kpiNote', { threshold: fmt(threshold) }))}</div></div>

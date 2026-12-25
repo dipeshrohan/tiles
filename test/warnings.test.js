@@ -214,12 +214,30 @@ test("a record's chart is drawn at its card's width, so its text keeps its size 
   globalThis.getComputedStyle = (el) => el.style;
   try {
     assert.equal(fitBox(box(803), 900), 763); // narrower than its design width: drawn as shown
-    assert.equal(fitBox(box(200), 900), MIN_CHART); // a phone's: no narrower than this, scaled down
+    assert.equal(fitBox(box(200), 900), MIN_CHART); // a sliver's: no narrower than this, scaled down
     assert.equal(fitBox(box(5000), 900), 2700); // at most three times wider
   } finally {
     globalThis.getComputedStyle = real;
   }
   assert.equal(fitBox(null, 900), 900); // not on the page yet: fitWidth's (the design width in Node)
+});
+
+test('a level that rounds to nothing on its chart is written in its own digits (#653)', () => {
+  const key = (v, lo, hi) =>
+    timeChart({
+      points: [
+        { t: T0, v: lo, lo, hi: lo },
+        { t: T0 + H, v: hi, lo: hi, hi },
+      ],
+      from: T0,
+      to: T0 + H,
+      gap: 2 * H,
+      width: 316,
+      levels: [{ v, label: 'Threshold' }],
+    });
+  assert.match(key(-0.4, -1000000, 1000000), />Threshold -0\.4</); // not "-0"
+  assert.match(key(0.0000015, 0, 1), />Threshold 0\.0000015</); // not "0"
+  assert.match(key(0, -10, 10), />Threshold 0</);
 });
 
 test("a line chart's value ticks carry the digits they need too (Data explorer's compare, H-07)", () => {

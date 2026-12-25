@@ -1,6 +1,6 @@
 import { simulateShot, estimateFriction, PLUNGER } from '../lib/physics.ts';
 import { createRng } from '../lib/rng.ts';
-import { fitWidth, lineChart } from '../lib/svg.ts';
+import { toFit, lineChart } from '../lib/svg.ts';
 import { esc, fmt, need, onAll, bound } from '../lib/dom.ts';
 import type { Context, View } from './types.ts';
 import { badge, bracketed, demoNotice, pageHead, table, term } from '../lib/ui.ts';
@@ -56,39 +56,41 @@ const view: View = {
           <div class="legend"><span><i class="bg-accent"></i>${esc(t('physics.legend.friction'))}</span><span><i class="bg-warn"></i>${esc(t('physics.legend.threshold'))}</span><span><i class="box bg-band"></i>${esc(t('physics.legend.window'))}</span><span><i class="bg-bad"></i>${esc(t('physics.legend.downtime'))}</span></div>
         </div>
         <div id="run-chart" class="cursor-crosshair">
-        ${lineChart({
-          series: [
-            {
-              values: hist.map((h) => h.friction),
-              color: 'var(--accent)',
-              width: 1.2,
-              label: t('physics.series.friction'),
-            },
-            {
-              values: detection.thresholds,
-              color: 'var(--warn)',
-              width: 1.4,
-              dash: '4 3',
-              label: t('physics.series.threshold'),
-            },
-          ],
-          bands: detection.alerts.map((a) => ({ from: a.firstShot, to: a.lastShot, color: 'var(--band)' })),
-          markers: [
-            ...shots.downtime.map((d) => ({ x: d.shot, label: d.id, color: 'var(--bad)' })),
-            {
-              x: ui.shot,
-              label: t('physics.marker.shot', { n: ui.shot }),
-              color: 'var(--ink)',
-              width: 1,
-              bottom: true,
-            },
-          ],
-          xFormat: (i) => `${fmt(toH(i), 0)}h`,
-          yLabel: t('physics.run.yLabel'),
-          title: t('physics.run.chartTitle'),
-          width: fitWidth(1040),
-          height: 300,
-        })}
+        ${toFit('shots', 1040, (width) =>
+          lineChart({
+            series: [
+              {
+                values: hist.map((h) => h.friction),
+                color: 'var(--accent)',
+                width: 1.2,
+                label: t('physics.series.friction'),
+              },
+              {
+                values: detection.thresholds,
+                color: 'var(--warn)',
+                width: 1.4,
+                dash: '4 3',
+                label: t('physics.series.threshold'),
+              },
+            ],
+            bands: detection.alerts.map((a) => ({ from: a.firstShot, to: a.lastShot, color: 'var(--band)' })),
+            markers: [
+              ...shots.downtime.map((d) => ({ x: d.shot, label: d.id, color: 'var(--bad)' })),
+              {
+                x: ui.shot,
+                label: t('physics.marker.shot', { n: ui.shot }),
+                color: 'var(--ink)',
+                width: 1,
+                bottom: true,
+              },
+            ],
+            xFormat: (i) => `${fmt(toH(i), 0)}h`,
+            yLabel: t('physics.run.yLabel'),
+            title: t('physics.run.chartTitle'),
+            width,
+            height: 300,
+          }),
+        )}
         </div>
       </div>
 
@@ -100,20 +102,22 @@ const view: View = {
           </div>
           <input type="range" id="shot" min="0" max="${hist.length - 1}" value="${ui.shot}" aria-label="${esc(t('physics.shot.slider'))}" />
           <div class="legend mt-2 mb-2 m-0"><span><i class="bg-accent"></i>${esc(t('physics.legend.hydraulic'))}</span><span><i class="bg-warm"></i>${esc(t('physics.legend.metal'))}</span></div>
-          ${lineChart({
-            series: [
-              { values: payload.ph, color: 'var(--accent)', label: t('physics.series.hydraulic') },
-              { values: payload.pm, color: 'var(--warm)', label: t('physics.series.metal') },
-            ],
-            xFormat: (i) => `${fmt(i * PLUNGER.dt * 1000)}ms`,
-            yLabel: 'bar',
-            title: t('physics.shot.pressures', { n: ui.shot }),
-            width: fitWidth(480, 0.5),
-            height: 200,
-            yMin: 0,
-          })}
+          ${toFit('pressures', 480, (width) =>
+            lineChart({
+              series: [
+                { values: payload.ph, color: 'var(--accent)', label: t('physics.series.hydraulic') },
+                { values: payload.pm, color: 'var(--warm)', label: t('physics.series.metal') },
+              ],
+              xFormat: (i) => `${fmt(i * PLUNGER.dt * 1000)}ms`,
+              yLabel: 'bar',
+              title: t('physics.shot.pressures', { n: ui.shot }),
+              width,
+              height: 200,
+              yMin: 0,
+            }),
+          )}
           <div class="legend mt-2 mb-2 m-0"><span><i class="bg-soft"></i>${esc(t('physics.legend.velocity'))}</span></div>
-          ${lineChart({ series: [{ values: payload.v, color: 'var(--soft)', label: t('physics.series.velocity') }], xFormat: (i) => `${fmt(i * PLUNGER.dt * 1000)}ms`, yLabel: 'm/s', title: t('physics.shot.velocity', { n: ui.shot }), width: fitWidth(480, 0.5), height: 150, yMin: 0 })}
+          ${toFit('velocity', 480, (width) => lineChart({ series: [{ values: payload.v, color: 'var(--soft)', label: t('physics.series.velocity') }], xFormat: (i) => `${fmt(i * PLUNGER.dt * 1000)}ms`, yLabel: 'm/s', title: t('physics.shot.velocity', { n: ui.shot }), width, height: 150, yMin: 0 }))}
         </div>
         <div class="card">
           <div class="card-head"><h2>${esc(t('physics.how.title'))}</h2><span class="badge">${esc(t('physics.how.model', { version: '1.3' }))}</span></div>

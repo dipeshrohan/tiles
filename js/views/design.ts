@@ -1,7 +1,7 @@
 import { MODELS, evaluate, sweep, sensitivity, makeRun, runDiff, auditRecord, getModel } from '../lib/design.ts';
 import type { RunChange } from '../lib/design.ts';
 import { API_MODEL, asRun, changesOf, headOf, sweepGrid, sweepKey } from '../lib/design-runs.ts';
-import { heatmap, hbars } from '../lib/svg.ts';
+import { heatmap, hbars, toFit } from '../lib/svg.ts';
 import { onRetry, esc, field, fmt, need, onAll, onSubmit, onNavigate, routeOf, timeAgo, bound } from '../lib/dom.ts';
 import type { ApiSweep, DesignProject, DesignRun } from '../lib/api.ts';
 import type { DesignModel, ParamSpec, Params, Run } from '../lib/types.ts';
@@ -370,7 +370,7 @@ const view: View = {
         </div>
         <div class="card">
           <div class="card-head"><div><h2>${esc(t('design.sensitivity'))}</h2><p>${esc(t('design.sensitivityHint'))}</p></div></div>
-          ${hbars({ items: sens.map((s) => ({ label: s.label, value: s.delta, color: 'var(--accent)' })), width: 320, left: 120, title: t('design.sensitivityHint'), format: (x) => `${x >= 0 ? '+' : '−'}${fmt(Math.abs(x), 2)}` })}
+          ${toFit('sensitivity', 320, (width) => hbars({ items: sens.map((s) => ({ label: s.label, value: s.delta, color: 'var(--accent)' })), width, left: 120, title: t('design.sensitivityHint'), format: (x) => `${x >= 0 ? '+' : '−'}${fmt(Math.abs(x), 2)}` }))}
         </div>
       </div>
 
@@ -387,7 +387,7 @@ const view: View = {
             </div>
           </div>
           ${site0 ? sweepControls(ctx, keyNow, ctx.ontology.role !== null && ctx.ontology.role !== 'viewer') : ''}
-          ${heatmap({ ...sw, xLabel: label(xKey), yLabel: label(yKey), format: (v) => `${fmt(v, 2)} ${unit}` })}
+          ${toFit('sweep', 480, (width) => heatmap({ ...sw, width, xLabel: label(xKey), yLabel: label(yKey), format: (v) => `${fmt(v, 2)} ${unit}` }))}
         </div>
         <div class="card">
           <div class="card-head"><div><h2>${esc(t('design.history'))}</h2><p>${esc(t('design.historyHint'))}</p></div>

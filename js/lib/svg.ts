@@ -85,13 +85,12 @@ const PAD = { l: 52, r: 16, t: 24, b: 30 };
 // level's label below its line stays above the times.
 const ROOM = 12;
 
-// The width to draw a chart at so that it fills `share` of the page's content width on this screen,
-// with text at its normal size: never narrower than its design width (smaller screens scale it down),
-// and at most three times wider. Outside a browser it is the design width.
-export function fitWidth(design: number, share = 1): number {
+// The width to draw a chart at before its box is on the page: the content's, at least the chart's
+// design width and at most three times it. Outside a browser it is the design width.
+export function fitWidth(design: number): number {
   const main = typeof document === 'undefined' ? null : document.querySelector('main');
   if (!main) return design;
-  const available = (main.clientWidth - 48) * share - 40; // the page's and a card's padding
+  const available = main.clientWidth - 48 - 40; // the page's and a card's padding
   return Math.round(Math.min(design * 3, Math.max(design, available)));
 }
 
@@ -99,13 +98,23 @@ export function fitWidth(design: number, share = 1): number {
 // is drawn and its text keeps its size (review H-07: a record's chart beside a list): the box's content
 // width, at least MIN_CHART (a narrower box scales it down) and at most three times its design width.
 // Before the box is on the page, fitWidth's.
-export const MIN_CHART = 360;
+export const MIN_CHART = 240;
 export function fitBox(box: Element | null, design: number): number {
   if (!box || typeof getComputedStyle === 'undefined') return fitWidth(design);
   const style = getComputedStyle(box);
   const inner = box.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
   if (!(inner > 0)) return fitWidth(design);
   return Math.round(Math.min(design * 3, Math.max(MIN_CHART, inner)));
+}
+
+// Charts in a page's HTML, drawn at the width of the place they are given (#653): `draw` is called with
+// the width `id`'s place had last (at first a guess), and app.ts draws those whose place has another
+// width again before they are seen (fitDrawn in charts.ts).
+export const fitted = new Map<string, { design: number; width: number; draw: (width: number) => string }>();
+export function toFit(id: string, design: number, draw: (width: number) => string): string {
+  const width = fitted.get(id)?.width ?? fitWidth(design);
+  fitted.set(id, { design, width, draw });
+  return `<div data-fit="${esc(id)}">${draw(width)}</div>`;
 }
 
 // The decimals that tick values need to be written exactly ("10", "12.5"), none beyond (review H-07:
@@ -116,6 +125,21 @@ export function tickDigits(values: readonly number[], max = 3): number {
     if (values.every((v) => Math.abs(Math.round(v * f) / f - v) <= 1e-9 * Math.max(1, Math.abs(v)))) return d;
   }
   return max;
+}
+
+// A value beside its line, squeezed when it is longer than the space there (-1,000,000).
+const Y_DIGITS = 7;
+function yTick(v: number, y: number, digits: number): string {
+  const text = fmt(Number(v.toFixed(digits)) || 0, digits);
+  const room = PAD.l - 6;
+  return `<text class="tick" x="${room}" y="${y + 4}" text-anchor="end"${text.length > 7 ? ` textLength="${room}" lengthAdjust="spacingAndGlyphs"` : ''}>${text}</text>`;
+}
+// Words under their place on the axis, moved in where they would leave the chart, squeezed when they
+// are longer than it: a letter is up to 7 wide.
+function xTick(text: string, x: number, y: number, width: number, cls = 'tick'): string {
+  const half = Math.min(width / 2, text.length * 3.5);
+  const long = text.length * 6 > width ? ` textLength="${width}" lengthAdjust="spacingAndGlyphs"` : '';
+  return `<text class="${cls}" x="${Math.max(half, Math.min(width - half, x))}" y="${y}" text-anchor="middle"${long}>${esc(text)}</text>`;
 }
 
 function scale(d0: number, d1: number, r0: number, r1: number): (v: number) => number {
@@ -193,12 +217,18 @@ export function rowLabels(
 }
 
 // A row's label, ending at `x`, its lines around `y`.
-export function rowLabel(lines: readonly string[], cls: 'label' | 'tick', x: number, y: number): string {
+export function rowLabel(
+  lines: readonly string[],
+  cls: 'label' | 'tick',
+  x: number,
+  y: number,
+  anchor: 'end' | 'start' = 'end',
+): string {
   const text =
     lines.length > 1
       ? lines.map((s, i) => `<tspan x="${x}"${i ? ` dy="${LABEL_LINE}"` : ''}>${esc(s)}</tspan>`).join('')
       : esc(lines[0]);
-  return `<text class="${cls}" x="${x}" y="${y - ((lines.length - 1) * LABEL_LINE) / 2}" text-anchor="end">${text}</text>`;
+  return `<text class="${cls}" x="${x}" y="${y - ((lines.length - 1) * LABEL_LINE) / 2}" text-anchor="${anchor}">${text}</text>`;
 }
 
 // Where each row starts, and after them where the last ends: a row grows by its label's extra lines.
@@ -299,7 +329,7 @@ export function lineChart({
   // An end the page sets is the chart's edge.
   const y = scale(lo, hi, height - PAD.b - (yMin === undefined ? ROOM : 0), PAD.t + (yMax === undefined ? ROOM : 0));
   const yt = ticks(lo, hi, 4);
-  const yDigits = tickDigits(yt); // only the digits the ticks need (review H-07)
+  const yDigits = tickDigits(yt, Y_DIGITS); // only the digits the ticks need (review H-07)
   // As many of the ticks as their labels have room for, side by side: a character is about 6 wide.
   const every = ticks(0, n - 1, 6);
   const longest = Math.max(0, ...every.map((i) => String(xFormat(i)).length)) * 6 + 8;
@@ -329,6 +359,18 @@ export function lineChart({
     });
     return `<path data-part="s${k}" d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width ?? 1.5}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} stroke-linejoin="round"/>${dots}`;
   });
+  // A marker's name beside its line, on its other side where the chart ends, and a line lower than one
+  // it would meet.
+  const said: { x: number; end: number; line: number; left: boolean }[] = [];
+  for (const m of markers) {
+    const long = m.label.length * 7;
+    const left = x(m.x) + 4 + long > width;
+    const start = left ? x(m.x) - 4 - long : x(m.x) + 4;
+    const meets = m.bottom ? [] : said.filter((o) => o.x < start + long && start < o.end).map((o) => o.line);
+    let line = 0;
+    while (meets.includes(line)) line++;
+    said.push({ x: start, end: m.bottom ? -1 : start + long, line, left });
+  }
   const names = series.map(
     (s, i) => s.label ?? (series.length > 1 ? t('svg.lineN', { n: i + 1 }) : yLabel || t('svg.value')),
   );
@@ -366,10 +408,10 @@ export function lineChart({
   ].filter(Boolean);
   const svg = `${open(width, height + foot, title, summary.join('; '), 'chart', id)}
     ${bands.map((b) => `<rect class="shade" x="${x(b.from)}" y="${PAD.t}" width="${Math.max(2, x(b.to) - x(b.from))}" height="${height - PAD.t - PAD.b}" fill="${b.color}"/>`).join('')}
-    ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${width - PAD.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(Number(t.toFixed(yDigits)) || 0, yDigits)}</text>`).join('')}
-    ${xt.map((t) => `<text class="tick" x="${x(t)}" y="${height - PAD.b + 16}" text-anchor="middle">${esc(xFormat(t))}</text>`).join('')}
+    ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${width - PAD.r}" y1="${y(t)}" y2="${y(t)}"/>${yTick(t, y(t), yDigits)}`).join('')}
+    ${xt.map((t) => xTick(String(xFormat(t)), x(t), height - PAD.b + 16, width)).join('')}
     ${paths.join('')}
-    ${markers.map((m) => `<line class="marker" x1="${x(m.x)}" x2="${x(m.x)}" y1="${PAD.t}" y2="${height - PAD.b}" stroke="${m.color}" stroke-width="${m.width ?? 2}"/><text class="tick strong" x="${x(m.x) + 4}" y="${m.bottom ? height - PAD.b - 6 : PAD.t + 10}" fill="${m.color}">${esc(m.label)}</text>`).join('')}
+    ${markers.map((m, i) => `<line class="marker" x1="${x(m.x)}" x2="${x(m.x)}" y1="${PAD.t}" y2="${height - PAD.b}" stroke="${m.color}" stroke-width="${m.width ?? 2}"/><text class="tick strong" ${said[i]!.left ? `x="${x(m.x) - 4}" text-anchor="end"` : `x="${x(m.x) + 4}"`} y="${m.bottom ? height - PAD.b - 6 : PAD.t + 10 + said[i]!.line * LABEL_LINE}" fill="${m.color}">${esc(m.label)}</text>`).join('')}
     ${xLabel ? `<text class="axis" x="${width - PAD.r}" y="${height + foot - 2}" text-anchor="end">${esc(xLabel)}</text>` : ''}
     ${yLabel ? `<text class="axis" x="4" y="${PAD.t - 10}">${esc(yLabel)}</text>` : ''}
   </svg>`;
@@ -397,46 +439,56 @@ export function dumbbell({
   xLabel?: string;
   left?: number;
 }): string {
-  // Room for the longest label or the line under it (#607).
+  // Room for the longest label or the line under it (#607); on a narrow chart they stand above.
+  const narrow = width < NARROW;
   const names = rowLabels(
     rows.map((r) => r.label),
     'label',
     left - 14,
-    width / 2,
+    narrow ? width : width / 2,
   );
   const subs = rowLabels(
     rows.map((r) => r.sub ?? ''),
     'tick',
     names.room,
-    width / 2,
+    narrow ? width : width / 2,
   );
-  left = subs.room + 14;
+  left = narrow ? 20 : subs.room + 14;
   const tops = rowTops(
     names.lines.map((l, i) => [...l, ...subs.lines[i]!.slice(1)]),
-    rowH,
+    rowH + (narrow ? 24 : 0),
   );
   const height = tops.at(-1)! + 44;
   const summary = listed(rows.map((r) => t('svg.against', { label: r.label, a: fmt(r.a), b: fmt(r.b) })));
   const x = scale(domain[0], domain[1], left, width - 20);
-  const xt = ticks(domain[0], domain[1], 6);
+  const xt = ticks(domain[0], domain[1], Math.min(6, Math.floor((width - left) / 60)));
   return `${open(width, height, xLabel, summary)}
     ${xt.map((t) => `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="8" y2="${height - 30}"/><text class="tick" x="${x(t)}" y="${height - 16}" text-anchor="middle">${fmt(t)}</text>`).join('')}
     ${rows
       .map((r, i) => {
-        const cy = 30 + tops[i]!;
-        // The label's lines, then the line under it, downwards from the row's.
+        // The label's lines, then the line under it, downwards from the row's; narrow, from its top.
         const more = (names.lines[i]!.length - 1) * LABEL_LINE;
-        const under = cy + 20 + more + ((subs.lines[i]!.length - 1) * LABEL_LINE) / 2;
-        return `${rowLabel(names.lines[i]!, 'label', left - 14, cy + 4 + more / 2)}
-        ${rowLabel(subs.lines[i]!, 'tick', left - 14, under)}
+        const below = (subs.lines[i]!.length - 1) * LABEL_LINE;
+        const cy = tops[i]! + (narrow ? 64 + more + below : 30);
+        const top = narrow ? tops[i]! + 14 : cy + 4;
+        const at = narrow ? 0 : left - 14;
+        const side = narrow ? 'start' : 'end';
+        // The two values, apart where the dots are close.
+        const near = Math.abs(x(r.a) - x(r.b)) < 44;
+        const beside = (one: number, other: number): string =>
+          near
+            ? `x="${x(one) + (one < other ? 8 : -8)}" text-anchor="${one < other ? 'end' : 'start'}"`
+            : `x="${x(one)}" text-anchor="middle"`;
+        return `${rowLabel(names.lines[i]!, 'label', at, top + more / 2, side)}
+        ${rowLabel(subs.lines[i]!, 'tick', at, top + 16 + more + below / 2, side)}
         <line x1="${x(r.a)}" x2="${x(r.b)}" y1="${cy}" y2="${cy}" stroke="var(--line-strong)" stroke-width="5" stroke-linecap="round"/>
         <circle cx="${x(r.b)}" cy="${cy}" r="8" fill="var(--muted)"/>
         <circle cx="${x(r.a)}" cy="${cy}" r="8" fill="var(--bad)"/>
-        <text class="tick strong" x="${x(r.a)}" y="${cy - 14}" text-anchor="middle" fill="var(--bad)">${fmt(r.a)}</text>
-        <text class="tick" x="${x(r.b)}" y="${cy - 14}" text-anchor="middle">${fmt(r.b)}</text>`;
+        <text class="tick strong" ${beside(r.a, r.b)} y="${cy - 14}" fill="var(--bad)">${fmt(r.a)}</text>
+        <text class="tick" ${beside(r.b, r.a)} y="${cy - 14}">${fmt(r.b)}</text>`;
       })
       .join('')}
-    <text class="axis" x="${(left + width) / 2}" y="${height - 2}" text-anchor="middle">${esc(xLabel)}</text>
+    ${xTick(xLabel, (left + width) / 2, height - 2, width, 'axis')}
   </svg>`;
 }
 
@@ -460,8 +512,8 @@ export function hbars({
   const names = rowLabels(
     items.map((it) => it.label),
     'label',
-    left - 10,
-    width / 2 - 10,
+    Math.min(left - 10, width * 0.4),
+    width * 0.42,
   );
   left = names.room + 10;
   const tops = rowTops(names.lines, rowH);
@@ -495,7 +547,7 @@ export function heatmap({
   xLabel,
   yLabel,
   width = 480,
-  height = 360,
+  height = Math.min(420, Math.round(width * 0.75)),
   format = (v: number) => fmt(v, 2),
 }: HeatmapOptions): string {
   const left = 56;
@@ -540,7 +592,7 @@ export function heatmap({
     ${cells.join('')}
     ${xi.map((i) => `<text class="tick" x="${left + (i + 0.5) * cw}" y="${height - bottom + 16}" text-anchor="middle">${fmt(xs[i] ?? NaN, 1)}</text>`).join('')}
     ${yi.map((j) => `<text class="tick" x="${left - 6}" y="${10 + (ys.length - 1 - j + 0.5) * ch + 4}" text-anchor="end">${fmt(ys[j] ?? NaN, 1)}</text>`).join('')}
-    <text class="axis" x="${left + (width - left) / 2}" y="${height - 6}" text-anchor="middle">${esc(xLabel)}</text>
+    ${xTick(xLabel, (left + width) / 2, height - 6, width, 'axis')}
     <text class="axis" x="12" y="${10 + (height - bottom) / 2}" transform="rotate(-90 12 ${10 + (height - bottom) / 2})" text-anchor="middle">${esc(yLabel)}</text>
   </svg>`;
 }
@@ -643,6 +695,9 @@ export function timeTicks(from: number, to: number, n = 6): { step: number; tick
   return { step, ticks };
 }
 
+// How many times have room side by side.
+const timesIn = (room: number): number => Math.max(2, Math.min(6, Math.floor(room / 45)));
+
 export function tickLabel(t: number, step: number): string {
   // In the site's zone (format.ts, U6.02).
   if (step >= 365 * DAY) return year(t);
@@ -705,7 +760,9 @@ export function timeChart({
   const right = width - Math.max(PAD.r, narrow ? 0 : levelRoom(named.map((l) => l.label)));
   // A level's value as finely as the chart can show it: 100.5 beside 97.8, not 101.
   const fine = Math.min(6, Math.max(0, 2 - Math.floor(Math.log10(hi - lo))));
-  const levelText = (l: { v: number; label: string }): string => `${l.label} ${upTo(l.v, fine)}`;
+  // One that would read 0 without being it, in its own digits.
+  const levelText = (l: { v: number; label: string }): string =>
+    `${l.label} ${l.v && !Number(l.v.toFixed(fine)) ? num(l.v) : upTo(l.v, fine)}`;
   const keyed = named.map(levelText);
   const keyWidth = narrow ? KEY_LINE + LEVEL_GAP + levelRoom(keyed) : 0;
   const keysInRow = Math.max(1, Math.floor((width - PAD.l) / (keyWidth || width)));
@@ -738,8 +795,8 @@ export function timeChart({
     )
     .join('');
   const yt = ticks(lo, hi, 4);
-  const digits = tickDigits(yt);
-  const { step, ticks: xt } = timeTicks(from, to, Math.max(2, Math.min(6, Math.floor((right - PAD.l) / 45)))); // room for each time
+  const digits = tickDigits(yt, Y_DIGITS);
+  const { step, ticks: xt } = timeTicks(from, to, timesIn(right - PAD.l));
   const shade = spans
     .map((s) => [Math.max(s.from, from), Math.min(s.to, to)] as const)
     .filter(([a, b]) => b >= a)
@@ -817,8 +874,8 @@ export function timeChart({
     ...(shade ? [{ part: 'spans', label: t('svg.shaded'), color: 'var(--bad)' }] : []),
   ];
   const svg = `${open(width, height, title, summary.join('; '), 'chart', id)}
-    ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${right}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(Number(t.toFixed(digits)) || 0, digits)}</text>`).join('')}
-    ${xt.map((t) => `<text class="tick" x="${x(t)}" y="${base + 16}" text-anchor="middle">${esc(tickLabel(t, step))}</text>`).join('')}
+    ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${right}" y1="${y(t)}" y2="${y(t)}"/>${yTick(t, y(t), digits)}`).join('')}
+    ${xt.map((t) => xTick(tickLabel(t, step), x(t), base + 16, width)).join('')}
     ${shade}${band}${lines}${refs}
     ${yLabel ? `<text class="axis" x="4" y="${PAD.t - 10}">${esc(yLabel)}</text>` : ''}
   </svg>`;
@@ -860,7 +917,7 @@ export function laneChart({
   const height = PAD.t + lanes.length * LANE + PAD.b - 12;
   const x = scale(from, to, PAD.l, width - PAD.r);
   const clip = (v: number) => Math.min(width - PAD.r, Math.max(PAD.l, x(v)));
-  const { step, ticks: xt } = timeTicks(from, to);
+  const { step, ticks: xt } = timeTicks(from, to, timesIn(width - PAD.l - PAD.r));
   const rows = lanes
     .map((lane, i) => {
       const top = PAD.t - 12 + i * LANE;
@@ -887,7 +944,7 @@ export function laneChart({
     ...new Set(lanes.flatMap((l) => (l.since ? [l.since.label] : []))),
   ].join('; ');
   return `${open(width, height, title, summary, 'chart lanes')}
-    ${xt.map((v) => `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="${PAD.t - 12}" y2="${height - PAD.b + 4}"/><text class="tick" x="${x(v)}" y="${height - PAD.b + 18}" text-anchor="middle">${esc(tickLabel(v, step))}</text>`).join('')}
+    ${xt.map((v) => `<line class="grid" x1="${x(v)}" x2="${x(v)}" y1="${PAD.t - 12}" y2="${height - PAD.b + 4}"/>${xTick(tickLabel(v, step), x(v), height - PAD.b + 18, width)}`).join('')}
     ${rows}
   </svg>`;
 }

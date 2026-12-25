@@ -6,7 +6,7 @@ import { onAll, onRetry, bound, esc, fmt, onNavigate, routeOf } from '../lib/dom
 import { dateTime } from '../lib/format.ts';
 import { t, type MessageKey } from '../lib/i18n.ts';
 import { latestOf } from '../lib/sample.ts';
-import { gapFor, laneChart, timeChart, toPoints } from '../lib/svg.ts';
+import { gapFor, laneChart, TIME_CHART, timeChart, toFit, toPoints } from '../lib/svg.ts';
 import { itemsOf, KIND_LABEL, lanesOf, leftOut, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
 import { button, card, loadFailed, skeleton, table, tabs } from '../lib/ui.ts';
 import type { Context } from './types.ts';
@@ -67,21 +67,27 @@ function body(tl: MachineTimeline, whole: boolean): string {
   const items = itemsOf(tl);
   if (!items.length && !tl.signals.length) return `<p class="small soft">${esc(t('timeline.none'))}</p>`;
   const cut = leftOut(tl);
-  const lanes = laneChart({
-    lanes: lanesOf(items, cut),
-    from,
-    to,
-    title: t('timeline.lanesTitle', { machine: tl.label }),
-  });
-  const charts = tl.signals
-    .map((s) => {
-      const points = toPoints(s);
-      const spans = tl.warnings
-        .filter((w) => w.tag === s.tag)
-        .map((w) => ({ from: Date.parse(w.started_at), to: w.ended_at ? Date.parse(w.ended_at) : to }));
-      return timeChart({ points, from, to, gap: gapFor(s, points), yLabel: s.unit ?? '', title: s.tag, spans });
-    })
-    .join('');
+  const lanes = (width: number): string =>
+    laneChart({ lanes: lanesOf(items, cut), from, to, width, title: t('timeline.lanesTitle', { machine: tl.label }) });
+  const charts = (width: number): string =>
+    tl.signals
+      .map((s) => {
+        const points = toPoints(s);
+        const spans = tl.warnings
+          .filter((w) => w.tag === s.tag)
+          .map((w) => ({ from: Date.parse(w.started_at), to: w.ended_at ? Date.parse(w.ended_at) : to }));
+        return timeChart({
+          points,
+          from,
+          to,
+          gap: gapFor(s, points),
+          yLabel: s.unit ?? '',
+          title: s.tag,
+          spans,
+          width,
+        });
+      })
+      .join('');
   const rows = [...items]
     .reverse()
     .slice(0, whole ? items.length : LATEST)
@@ -98,7 +104,7 @@ function body(tl: MachineTimeline, whole: boolean): string {
       return `<tr><td class="nowrap">${esc(when)}</td><td>${esc(t(KIND_LABEL[i.kind]))}</td><td>${what} <span class="small soft">${esc(i.detail)}</span></td></tr>`;
     })
     .join('');
-  return `${lanes}${charts}
+  return `${toFit('timeline', TIME_CHART.width, (width) => lanes(width) + charts(width))}
     ${tl.more_signals ? `<p class="small soft">${esc(t('timeline.moreSignals', { count: tl.signals.length }))}</p>` : ''}
     ${
       items.length

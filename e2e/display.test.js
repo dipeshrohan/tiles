@@ -1256,6 +1256,48 @@ test('a long trail leaves out the places between, behind a button that lists the
   assert.deepEqual(errors, []);
 });
 
+test('charts are drawn at the width of their card, their words at full size and within them', async (t) => {
+  const measure = (page) =>
+    page.locator('#view svg.chart').evaluateAll((charts) =>
+      charts.map((c) => {
+        const box = c.getBoundingClientRect();
+        return {
+          scale: Math.round((100 * box.width) / c.viewBox.baseVal.width) / 100,
+          out: [...c.querySelectorAll('text')]
+            .filter((x) => {
+              const b = x.getBoundingClientRect();
+              return b.width && (b.left < box.left - 3 || b.right > box.right + 3);
+            })
+            .map((x) => x.textContent),
+        };
+      }),
+    );
+  for (const [hash, n, url] of [
+    ['physics', 3, null],
+    ['quality', 3, null],
+    ['design', 2, null],
+    ['plant/dc-03', 7, null],
+    ['insights/1', 1, api],
+  ])
+    for (const width of [320, 390, 1280]) {
+      const { page, errors } = await open(t, hash, { url, lang: 'de', viewport: { width, height: 800 } });
+      await page.waitForFunction((k) => document.querySelectorAll('#view svg.chart').length >= k, n);
+      for (const chart of await measure(page)) assert.deepEqual(chart, { scale: 1, out: [] }, `${hash} at ${width} px`);
+      assert.deepEqual(errors, []);
+      await page.context().close();
+    }
+});
+
+test('a chart drawn again for a window of another width keeps the focus', async (t) => {
+  const { page } = await open(t, 'physics', { url: null, viewport: { width: 1280, height: 800 } });
+  await page.focus('#run-chart svg.chart');
+  const width = () => page.locator('#run-chart svg.chart').evaluate((c) => c.viewBox.baseVal.width);
+  const before = await width();
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.waitForFunction((w) => document.querySelector('#run-chart svg.chart').viewBox.baseVal.width < w, before);
+  assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('#run-chart svg')), true);
+});
+
 test('a change request that wasn’t there is asked for again when its link is followed again', async (t) => {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   t.after(() => own.close());

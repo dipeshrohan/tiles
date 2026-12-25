@@ -111,6 +111,11 @@ test('the summary says which is higher, by how much, over how many points', () =
     summaryText({ meanA: 10, meanB: 12, diff: 2, pct: 20, shared: 5 }, ['Earlier', 'This range'], '°C'),
     'On average This range is higher by 2 °C (20%): 12 °C against 10 °C, over 5 points where both have readings.',
   );
+  // Two means as finely as the difference needs, or they would read the same (#653).
+  assert.match(
+    summaryText({ meanA: 160.241, meanB: 159.758, diff: -0.483, pct: -0.3, shared: 9 }, ['a', 'b'], 'bar'),
+    /lower by 0\.483 bar \(0\.3%\): 159\.76 bar against 160\.24 bar/,
+  );
   assert.match(
     summaryText({ meanA: 1, meanB: 0.5, diff: -0.5, pct: -50, shared: 2 }, ['a', 'b'], ''),
     /b is lower by 0\.5 \(50%\)/,
