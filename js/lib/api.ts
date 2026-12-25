@@ -527,6 +527,8 @@ export interface WearCheckResult {
   change: number | null;
   slope_per_day: number | null;
   hours_to_limit: number | null;
+  hours_to_limit_earliest?: number | null; // by Sen's 95% interval of the slope
+  hours_to_limit_latest?: number | null; // null with an earliest: perhaps never
   baseline_buckets: number;
   recent_buckets: number;
   text: string;
@@ -1264,15 +1266,18 @@ export class ApiError extends Error {
   // What went wrong, whatever the language (U6.01): the API's code (errors.py), or the client's own
   // (OFFLINE_WRITE, STREAM_CUT, UNREACHABLE, NOT_JSON); null when the API gave none.
   readonly code: string | null;
+  readonly params: Params; // what the answer says it with
   constructor(
     message: string,
     status: number,
     requestId: string | null = null,
     fields: FieldError[] = [],
     code: string | null = null,
+    params: Params = {},
   ) {
     super(message);
     this.name = 'ApiError';
+    this.params = params;
     this.status = status;
     this.requestId = requestId;
     this.fields = fields;
@@ -1390,6 +1395,7 @@ async function refusal(res: Response): Promise<ApiError> {
     res.headers.get('x-request-id'),
     typeof field === 'string' ? [{ name: field, message }] : apiFieldErrors(detailOf(body)),
     errorCode(body),
+    paramsOf((body as ErrorBody | null)?.params),
   );
 }
 

@@ -627,6 +627,29 @@ for (const lang of ['en', 'de'])
       await check(false);
     });
 
+for (const lang of ['en', 'de'])
+  for (const width of [1280, 390])
+    test(`the wear check’s baseline and limit are named, on a phone in a key with their values (${lang}, ${width} px)`, async (t) => {
+      const { page } = await open(t, 'explorer', { url: null, lang, viewport: { width, height: 900 } });
+      await page.click('[data-start] button');
+      await page.waitForSelector('[data-plot] svg.chart');
+      await page.click('[data-wear-form] button');
+      await page.click('[data-refused] button'); // a week is too long for it: the range it offers
+      await page.waitForSelector('[data-refused]', { state: 'detached' });
+      await page.waitForSelector('[data-plot] svg.chart');
+      await page.fill('[data-wear-form] [name=limit]', '100');
+      await page.click('[data-wear-form] button');
+      const svg = page.locator('[data-wear-result] svg.chart');
+      await svg.locator('[data-part=levels] text').first().waitFor();
+      const { names, over } = await svg.evaluate(levelNames);
+      assert.deepEqual(over, []);
+      assert.equal(names.length, 2);
+      const [baseline, limit] = lang === 'de' ? ['Basislinie', 'Grenzwert'] : ['baseline', 'limit'];
+      const said =
+        width < 480 ? [new RegExp(`^${baseline} [\\d.,]+$`), new RegExp(`^${limit} 100$`)] : [baseline, limit];
+      names.sort().forEach((name, i) => assert.match(name, new RegExp(said[i])));
+    });
+
 test('Signals: what a row opens stays in view on a phone, however far the columns are scrolled (#654)', async (t) => {
   const { page } = await open(t, 'signals', { viewport: { width: 390, height: 800 } });
   await page.locator('[data-edit]').first().click();

@@ -12,6 +12,17 @@ export const PAGE_BUILDS = {
   // The sample site's recorded answers, written by scripts/sample-site.js, not by the build.
   'sample-plant': '',
   'sample-warnings': '',
+  'sample-events': '',
+  'sample-week-dc01': '',
+  'sample-week-dc02': '',
+  'sample-week-dc03': '',
+  'sample-week-dc04': '',
+  'sample-week-other': '',
+  'sample-hours-dc01': '',
+  'sample-hours-dc02': '',
+  'sample-hours-dc03': '',
+  'sample-hours-dc04': '',
+  'sample-hours-other': '',
 };
 
 // The others, by name: help-data, glossary-data and messages-<code>.

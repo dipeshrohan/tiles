@@ -772,9 +772,9 @@ test('the banner’s Try again asks again for what failed too', async () => {
   await page.close();
 });
 
-test('without an API set, the Data explorer and Import data still say to connect one (#587)', async () => {
+test('without an API set, the Correlation finder and Import data still say to connect one (#587)', async () => {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
-  await page.goto(`${httpBase}?api=local#/explorer`);
+  await page.goto(`${httpBase}?api=local#/correlate`);
   await page.waitForSelector('#view :text("Connect to the Tiles API")');
   assert.equal(await page.locator('#view [data-reconnect]').count(), 0);
   await page.goto(`${httpBase}?api=local#/import`);

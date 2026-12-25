@@ -1,4 +1,4 @@
-// The sample site (#654): without the Tiles API, Warnings and Signals show a sample plant's, from the web and from
+// The sample site (#654): without the Tiles API, Warnings, Signals and the Data explorer show a sample plant's, from the web and from
 // disk, worked on in this browser only; with the API, none of it is loaded.
 // Run with `npm run test:e2e`.
 
@@ -223,8 +223,15 @@ for (const [from, base] of [
     await page.click(`${RESULTS} [data-clear-search]`);
     await count(171);
 
-    // No link leads off the sample plant, and nothing is offered for a selection.
-    assert.equal(await page.locator(`${RESULTS} td a, ${RESULTS} td input`).count(), 0);
+    // Its links lead to its readings alone, and a selection can only be plotted.
+    const links = await page.$$eval(`${RESULTS} td a`, (all) => all.map((a) => a.getAttribute('href').split('?')[0]));
+    assert.deepEqual([...new Set(links)], ['#/explorer']);
+    await page.click(`${RESULTS} tbody [data-table-row] >> nth=0`);
+    assert.deepEqual(
+      await page.$$eval(`${RESULTS} [data-table-action]`, (all) => all.map((b) => b.dataset.tableAction)),
+      ['plot'],
+    );
+    await page.click(`${RESULTS} [data-table-clear]`);
     const download = page.waitForEvent('download');
     await page.click('[data-table-csv]');
     assert.equal((await download).suggestedFilename(), 'sample-signals.csv');
@@ -277,6 +284,292 @@ test('a saved view of the sample is kept in this browser, and sharing one isn’
   await page.click('[data-views-menu] summary');
   await page.waitForSelector('[data-view-delete]');
   assert.equal(await page.locator('[data-view-share]').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+const PLOT = '[data-plot] svg[data-chart]';
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`the sample’s readings are plotted and checked for wear (from ${from})`, async (t) => {
+    const { page, errors, files } = await open(t, 'about:blank');
+    await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+    await page.goto(`${base()}#/explorer`);
+    const parts = () => [...new Set(files.map((f) => f.match(/page-sample-([\w-]+)\.js/)?.[1]).filter(Boolean))].sort();
+    // It starts with a signal that raised a warning, not with an empty chart.
+    await page.waitForSelector('[data-start]:has-text("raised a warning on")');
+    assert.equal(await page.locator('[data-sample]').count(), 1);
+    assert.deepEqual(parts(), ['plant', 'warnings']);
+    await page.click('[data-start] button');
+    await page.waitForSelector(PLOT);
+    assert.match(await page.locator('[data-sample-ends]').innerText(), /readings end on 21 Dec 2026, 00:00/);
+    // Only its machine's week was needed.
+    assert.equal(parts().length, 3);
+    assert.match(parts().at(-1), /^week-dc0\d$/);
+
+    // A week is too long for the check: why, and a range that works.
+    await page.click('[data-wear-form] button');
+    await page.waitForSelector(
+      '[data-refused]:has-text("up to two days near the end of its readings, 21 Dec 2026, 00:00")',
+    );
+    await page.click('[data-refused] button');
+    await page.waitForSelector('[data-refused]', { state: 'detached' });
+    await page.waitForSelector(PLOT);
+    await page.click('[data-wear-form] button');
+    await page.waitForSelector('[data-wear-result]:has-text("Wearing")');
+
+    // A month, from one more file: every reading, as it was read once an hour. The preset ends with the readings.
+    await page.click('[data-preset="30d"]');
+    await page.waitForSelector('[data-series-note]:text-is("500 readings")'); // not as averages of 1 h
+    await page.focus('[data-plot] svg[data-chart]');
+    await page.keyboard.press('End');
+    // A reading's own time, not the start of its hour.
+    await page.waitForSelector('#announcer:text("20 Dec 2026, 23:59 CET")', { state: 'attached' });
+    assert.match(await page.locator('[data-range-reads-as]').innerText(), /21 Nov 2026, 00:00.*21 Dec 2026, 00:00/s);
+    assert.match(page.url(), /[?&]sample=29\b/);
+    assert.equal(parts().length, 4);
+    // Saving an insight needs a server, and says so.
+    assert.equal(await page.locator('[data-save-insight]').getAttribute('aria-disabled'), 'true');
+    assert.deepEqual(errors, []);
+  });
+
+test('a link to the sample’s readings shows the same ones weeks later', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  await page.goto(`${httpBase}#/signals`);
+  await page.click('[data-signal-results] a:has-text("dc02.cycle_time")');
+  await page.waitForSelector(PLOT);
+  await page.click('[data-preset="24h"]');
+  await page.waitForFunction(() => location.hash.includes('from='));
+  await page.waitForSelector(PLOT);
+  const read = () => page.locator('[data-plot]').innerText();
+  const link = page.url();
+  const shown = await read();
+  assert.match(shown, /20 Dec/);
+
+  const later = await open(t, 'about:blank');
+  await later.page.clock.setFixedTime('2027-02-04T12:00:00Z'); // six weeks on
+  await later.page.goto(link);
+  await later.page.waitForSelector(PLOT);
+  const [then, now] = [shown, await later.page.locator('[data-plot]').innerText()];
+  const dates = /\d+ (Dec|Jan|Feb)( 202\d)?/g;
+  assert.match(now, /31 Jan/);
+  assert.equal(now.replace(dates, ''), then.replace(dates, ''));
+  assert.match(later.page.url(), /[?&]sample=35\b/);
+  assert.deepEqual([...errors, ...later.errors], []);
+});
+
+test('few averages of many readings are not hardly a reading: no other day is offered', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  for (const [tag, from, to, note] of [
+    ['dc01.accumulator_pressure', '2026-12-02T10:00:00Z', '2026-12-02T12:00:00Z', /^24 readings, as 2 averages of 1 h/],
+    ['dc01.shot.ph', '2026-12-10T11:00:00Z', '2026-12-10T12:00:00Z', /^2,\d{3} readings/],
+  ]) {
+    const id = await idOf(page, tag);
+    await page.goto(`${httpBase}#/explorer?signals=${id}&from=${from}&to=${to}&sample=29`);
+    await page.waitForFunction(
+      (n) => new RegExp(n).test(document.querySelector('[data-series-note]')?.innerText ?? ''),
+      note.source,
+    );
+    await page.waitForTimeout(500); // the offer comes with an answer of its own
+    assert.equal(await page.locator('[data-busy-day]').count(), 0, tag);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('a range with hardly a reading says so and leads to the signal’s latest busy day', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  await page.goto(`${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector(PLOT);
+  assert.equal(await page.locator('[data-busy-day]').count(), 0);
+  // The plant stands still on Sunday: one reading, at its very end.
+  await page.click('[data-preset="24h"]');
+  await page.waitForSelector('[data-busy-day]:has-text("almost no readings in this range")');
+  // Two such ranges have nothing to draw: the sentence alone.
+  await page.click('[data-compare-mode=ranges]');
+  await page.waitForSelector('[data-compare-summary]');
+  assert.equal(await page.locator('[data-compare-result] svg[data-chart]').count(), 0);
+  assert.match(await page.locator('[data-compare-summary]').innerText(), /^[A-Z]/);
+  const day = (await page.locator('[data-busy-day] button').innerText()).replace(/^Show /, '');
+  await page.click('[data-busy-day] button');
+  await page.waitForSelector('[data-busy-day]', { state: 'detached' });
+  await page.waitForSelector(PLOT);
+  assert.ok((await page.locator('[data-range-reads-as]').innerText()).startsWith(`From ${day}, 00:00`));
+  // Compared with the week before, its hourly readings join to lines.
+  await page.waitForSelector('[data-compare-result] svg[data-chart]');
+  for (const path of await page.$$eval('[data-compare-result] path[data-part]', (all) =>
+    all.map((x) => x.getAttribute('d')),
+  ))
+    assert.match(path, /L/);
+  assert.ok(Number((await page.locator('[data-series-note]').innerText()).match(/^\d+/)[0]) >= 10);
+  assert.deepEqual(errors, []);
+});
+
+// A sample signal's id, by its tag.
+const idOf = async (page, tag) => {
+  await page.goto(`${httpBase}#/signals`);
+  await page.fill('input[name=q]', tag); // the table draws the rows in sight
+  const found = await page.waitForFunction(
+    (tag) =>
+      [...document.querySelectorAll('[data-signal-results] a[href*="signal="]')].find(
+        (a) => a.textContent.trim() === tag,
+      )?.href,
+    tag,
+  );
+  return (await found.jsonValue()).split('signal=')[1];
+};
+const drawn = (page) =>
+  page.$$eval('[data-compare-result] path[data-part]', (all) => all.map((x) => /L/.test(x.getAttribute('d'))));
+
+test('a link to a comparison opens it in a browser that never saw it, also weeks later', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  const id = await idOf(page, 'dc01.cycle_time');
+  const at = (day, hour) => `2026-12-${day}T${hour}:00:00.000Z`;
+  const link = `${httpBase}#/explorer?signals=${id}&from=${at(18, 11)}&to=${at(18, 13)}&sample=29&compare=ranges&cs=${id}&against=custom&cstart=${at(17, 11)}`;
+  for (const [clock, start] of [
+    ['2026-12-24T12:00:00Z', '2026-12-17T12:00'],
+    ['2027-02-04T12:00:00Z', '2027-01-28T12:00'],
+  ]) {
+    const fresh = await open(t, 'about:blank');
+    await fresh.page.clock.setFixedTime(clock);
+    await fresh.page.goto(link);
+    await fresh.page.waitForSelector('[data-compare-summary]');
+    assert.equal(await fresh.page.inputValue('#compare-form [name=start]'), start);
+    const lines = await drawn(fresh.page);
+    assert.ok(lines.length === 3 && lines.every(Boolean), `${clock}: ${lines}`);
+    assert.deepEqual(fresh.errors, []);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('what the sample keeps by the hour: which hours are shown, and what is compared', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  const cycle = await idOf(page, 'dc01.cycle_time');
+  const shot = await idOf(page, 'dc01.shot.ph');
+  const show = async (id, from, to, rest = '') => {
+    await page.goto('about:blank');
+    await page.goto(`${httpBase}#/explorer?signals=${id}&from=${from}:00.000Z&to=${to}:00.000Z&sample=29${rest}`);
+    await page.waitForSelector(PLOT);
+  };
+  const week = (id) => `&compare=ranges&cs=${id}&against=week`;
+
+  // Not on the hour, weeks back: the whole hours in it, named.
+  await show(cycle, '2026-12-02T10:45', '2026-12-02T13:45');
+  assert.match(
+    await page.locator('[data-plot] [data-whole-hours]').innerText(),
+    /from 2 Dec 2026, 12:00 CET to 2 Dec 2026, 14:00 CET/,
+  );
+  await page.waitForSelector('[data-plot]:has-text("averages of 1 h")');
+  await show(cycle, '2026-12-02T10:00', '2026-12-02T13:00');
+  assert.equal(await page.locator('[data-whole-hours]').count(), 0);
+
+  // Two hours against a week earlier: a line; the same whole hours of both.
+  await show(cycle, '2026-12-18T10:45', '2026-12-18T13:45', week(cycle));
+  await page.waitForSelector('[data-compare-summary]:has-text("over 2 points")');
+  assert.deepEqual(await drawn(page), [true, true, true]);
+  assert.match(
+    await page.locator('[data-compare]').innerText(),
+    /shown from 18 Dec 2026, 12:00 CET to 18 Dec 2026, 14:00/,
+  );
+  assert.match(
+    await page.locator('[data-compare]').innerText(),
+    /other range: 11 Dec 2026, 12:00 CET to 11 Dec 2026, 14:00/,
+  );
+  // One hour has one average of each: no chart of a single point, its numbers in words.
+  await show(cycle, '2026-12-18T11:00', '2026-12-18T12:00', week(cycle));
+  await page.waitForSelector('[data-compare-summary]:has-text("over 1 point")');
+  assert.deepEqual(await drawn(page), []);
+
+  // Too short for the week before: why, and no button that would change nothing.
+  await page.goto(`${httpBase}#/explorer?signals=${shot}&from=2026-12-10T11:05:00Z&to=2026-12-10T11:35:00Z&sample=29`);
+  await page.click('[data-plot] [data-refused] button');
+  await page.waitForSelector(PLOT);
+  await page.click('[data-compare-mode=ranges]');
+  await page.waitForSelector('[data-compare-result] [data-refused]:has-text("holds no whole hour")');
+  assert.equal(await page.locator('[data-compare-result] button').count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('a range left in the tab moves on with the sample’s readings', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  await page.goto(`${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector(PLOT);
+  const read = async () => (await page.locator('[data-plot] [data-series-note]').innerText()).trim();
+  const was = await read();
+  await page.goto(`${httpBase}#/signals`);
+  await page.waitForSelector('[data-signal-results] a');
+  await page.clock.setFixedTime('2027-02-04T12:00:00Z');
+  await page.reload();
+  await page.waitForSelector('[data-signal-results] a');
+  await page.click('nav a[href="#/explorer"]');
+  await page.waitForSelector(PLOT);
+  assert.match(await page.locator('[data-range-reads-as]').innerText(), /25 Jan 2027, 00:00.*1 Feb 2027, 00:00/s);
+  assert.equal(await read(), was);
+  assert.match(page.url(), /[?&]sample=35\b/);
+  assert.deepEqual(errors, []);
+});
+
+test('readings that fail to load say so, and Try again loads them', async (t) => {
+  const { page } = await open(t, `${httpBase}#/explorer`);
+  await page.waitForSelector('[data-start]');
+  await page.route(/page-sample-week/, (r) => r.abort());
+  await page.click('[data-start] button');
+  await page.waitForSelector('[data-plot] [data-reconnect]');
+  assert.equal(await page.locator('[data-plot] svg.chart').count(), 0);
+  await page.unroute(/page-sample-week/);
+  await page.click('[data-plot] [data-reconnect]');
+  await page.waitForSelector(PLOT);
+
+  // Without Try again too: once the file is there, choosing the range again shows it.
+  await page.route(/page-sample-hours/, (r) => r.abort());
+  await page.click('[data-preset="30d"]');
+  await page.waitForSelector('[data-plot] [data-reconnect]');
+  await page.unroute(/page-sample-hours/);
+  await page.click('[data-preset="24h"]');
+  await page.waitForSelector(PLOT);
+  const day = await page.innerText('[data-series-note]');
+  await page.click('[data-preset="30d"]');
+  await page.waitForFunction((was) => {
+    const plot = document.querySelector('[data-plot]');
+    const said = plot?.querySelector('[data-series-note]')?.innerText;
+    return plot?.querySelector('[data-reconnect]') || (said && said !== was);
+  }, day);
+  assert.equal(await page.locator('[data-plot] [data-reconnect]').count(), 0);
+});
+
+test('charts are drawn for a phone’s width, a comparison’s times apart', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/explorer`, { viewport: { width: 390, height: 844 } });
+  await page.click('[data-start] button');
+  await page.waitForSelector(PLOT);
+  await page.click('[data-compare-mode=ranges]');
+  await page.waitForSelector('[data-compare-summary]');
+  const charts = await page.$$eval('#view svg[data-chart]', (all) =>
+    all.map((svg) => ({
+      scale: svg.getBoundingClientRect().width / svg.viewBox.baseVal.width,
+      labels: [...svg.querySelectorAll('text')].map((x) => {
+        const { left, right, top, bottom } = x.getBoundingClientRect();
+        return { text: x.textContent, left, right, top, bottom };
+      }),
+    })),
+  );
+  assert.ok(charts.length >= 3);
+  for (const { scale, labels } of charts) {
+    assert.ok(scale > 0.85, `drawn at ${scale} of its size`);
+    for (const [i, a] of labels.entries())
+      for (const b of labels.slice(i + 1))
+        assert.ok(
+          a.right <= b.left || b.right <= a.left || a.bottom <= b.top + 3 || b.bottom <= a.top + 3, // letters, not their line's height
+          `${JSON.stringify(a)} runs into ${JSON.stringify(b)}`,
+        );
+  }
   assert.deepEqual(errors, []);
 });
 
