@@ -6,6 +6,9 @@ wrong entry the same day and say so.
 
 ## 2026-12-24
 
+- **A second task beside the empty pages.** Chosen: _fix the display faults_ (#653; the lead's
+  recommendation). Turned down for now: the faults that lose changes (#655, #659); the pages that
+  jump (#651); nothing beside #654.
 - **Room in the style file** (limit 24 kB compressed, about 0.3 kB left before the empty pages are
   filled). Chosen: _raise the limit_, from 24 to 30 kB, the size named in the option. Turned down: leave
   the developers' comments out of the copy visitors download, the limit unchanged (the lead's
