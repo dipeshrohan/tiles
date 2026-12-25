@@ -14,7 +14,7 @@ import {
   statusBadge,
   type SignalOption,
 } from '../lib/apps.ts';
-import { fitWidth, TIME_CHART, timeChart } from '../lib/svg.ts';
+import { fitBox, TIME_CHART, timeChart } from '../lib/svg.ts';
 import { closeRecord } from '../lib/split.ts';
 import { recordList } from './record-list.ts';
 import type { Context, View } from './types.ts';
@@ -224,7 +224,9 @@ function detailCard(ctx: Context): string {
   else if (!r.result) body = `<p class="small soft">${esc(t('apps.couldNotRun'))}</p>`;
   else {
     const out = r.result;
-    const chart = timeChart({ ...resultChart(out), width: fitWidth(TIME_CHART.width, 0.7) });
+    // As wide as its card shows it, so its text keeps its size (H-07).
+    const box = typeof document === 'undefined' ? null : document.querySelector('[data-app-detail]');
+    const chart = timeChart({ ...resultChart(out), width: fitBox(box, TIME_CHART.width) });
     const facts = out.facts.length
       ? `<div class="row gap-6 wrap" data-app-facts>${out.facts
           .map((f) => `<div><div class="small soft">${esc(f.label)}</div><strong>${esc(factText(f))}</strong></div>`)

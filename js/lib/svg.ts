@@ -688,7 +688,10 @@ export function timeChart({
   const named = levels.flatMap((l, i) => (Number.isFinite(l.v) ? [{ ...l, dash: i % 3 }] : []));
   const narrow = width < NARROW;
   const right = width - Math.max(PAD.r, narrow ? 0 : levelRoom(named.map((l) => l.label)));
-  const keyed = named.map((l) => `${l.label} ${num(l.v)}`);
+  // A level's value as finely as the chart can show it: 100.5 beside 97.8, not 101.
+  const fine = Math.min(6, Math.max(0, 2 - Math.floor(Math.log10(hi - lo))));
+  const levelText = (l: { v: number; label: string }): string => `${l.label} ${upTo(l.v, fine)}`;
+  const keyed = named.map(levelText);
   const keyWidth = narrow ? KEY_LINE + LEVEL_GAP + levelRoom(keyed) : 0;
   const keysInRow = Math.max(1, Math.floor((width - PAD.l) / (keyWidth || width)));
   const base = height - PAD.b - (narrow ? Math.ceil(named.length / keysInRow) * KEY_ROW : 0); // the plot's foot
@@ -743,7 +746,7 @@ export function timeChart({
       const keyX = PAD.l + (i % keysInRow) * keyWidth;
       const keyY = base + PAD.b + Math.floor(i / keysInRow) * KEY_ROW + 4;
       const name = narrow
-        ? `${line(keyX, keyX + KEY_LINE, keyY)}<text class="axis" x="${keyX + KEY_LINE + LEVEL_GAP}" y="${keyY + 4}">${esc(`${l.label} ${num(l.v)}`)}</text>`
+        ? `${line(keyX, keyX + KEY_LINE, keyY)}<text class="axis" x="${keyX + KEY_LINE + LEVEL_GAP}" y="${keyY + 4}">${esc(levelText(l))}</text>`
         : `<text class="axis" x="${right + LEVEL_GAP}" y="${places[i]!.toFixed(1)}">${esc(l.label)}</text>`;
       return `<g data-part="levels">${line(PAD.l, right, l.at)}${name}</g>`;
     })
@@ -753,7 +756,7 @@ export function timeChart({
     t('svg.readings', { count: shown.length, when }),
     t('svg.valuesRange', { range: span([dataLo, dataHi]) }),
     t('svg.latest', { value: num(last.v), time: at(last.t) }),
-    ...levels.filter((l) => Number.isFinite(l.v)).map((l) => `${l.label} ${num(l.v)}`),
+    ...named.map(levelText),
     spans.length ? t('svg.shadedStretches', { count: spans.length }) : '',
   ].filter(Boolean);
   // What each reading reads out as, and the data behind the chart (U5.03).
