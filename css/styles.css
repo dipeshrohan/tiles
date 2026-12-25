@@ -4787,7 +4787,7 @@ td.sg-scheme {
   [data-evidence-series],
   .place-card,
   .floor-tile,
-  .card:has(> .table-wrap tbody > tr:only-child),
+  .card:has(> .table-wrap tbody > tr:only-child):not(.split-record *, .page-head + * > :first-child, .home-card),
   .card:not(:has(table), .split-record *, .page-head + * > :first-child, .home-card) {
     break-inside: avoid;
   }
