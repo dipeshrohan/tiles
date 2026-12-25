@@ -71,7 +71,7 @@ export function plantSwitch(ctx: Context, page: string): string {
   const name = topPlaces(graph)
     .map((id) => graph.nodes[id]?.label)
     .join(', ');
-  return `<div class="row gap-2 wrap no-print" data-plant-switch>${tabs({
+  return `<div class="row gap-2 wrap mb-4 no-print" data-plant-switch>${tabs({
     label: t('whichPlant.label'),
     items: [
       ['sample', t('whichPlant.sample')],

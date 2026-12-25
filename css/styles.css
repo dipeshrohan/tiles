@@ -3975,6 +3975,9 @@ th .col-resize:focus-visible {
   gap: var(--space-3_5);
 }
 /* Touch targets of at least 64 px with room between them: a gloved finger hits the right one. */
+[data-plant-switch] .tabs {
+  margin-bottom: 0;
+}
 .floor .tab {
   min-height: 64px;
 }
