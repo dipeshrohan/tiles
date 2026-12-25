@@ -1039,8 +1039,49 @@ test('a link to a change request the site doesn’t have says so, with the way t
   const { page } = await open(t, 'reviews/999');
   await page.waitForSelector('[data-review-missing]');
   assert.match(await page.locator('[data-review-missing]').innerText(), /There is no change request #999 on this site/);
+  // Said once, by the page: no toast over it, in the API's words. An insight's page the same.
+  assert.equal(await page.locator('.toast-item').count(), 0);
   assert.equal(await page.evaluate(() => location.hash), '#/reviews/999');
   await page.click('[data-review-missing] a');
   await page.waitForFunction(() => location.hash === '#/reviews');
   await page.waitForSelector('[data-review-missing]', { state: 'detached' });
+  await page.evaluate(() => (location.hash = '#/insights/999'));
+  await page.waitForSelector('#view h2:has-text("#999")');
+  assert.equal(await page.locator('.toast-item').count(), 0);
 });
+
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+  { width: 320, height: 700 },
+])
+  test(`the list of keyboard shortcuts opens at its title, its key names whole (${viewport.width} px)`, async (t) => {
+    const { page } = await open(t, 'warnings', { viewport, lang: 'de', url: null });
+    await page.keyboard.press('?');
+    const list = page.locator('dialog.dialog[open]');
+    await list.waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Tastenkürzel');
+    const [scrolled, long] = await list.evaluate((d) => {
+      const all = [d, ...d.querySelectorAll('*')];
+      return [
+        all.some((e) => e.scrollTop > 0),
+        all.some((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)),
+      ];
+    });
+    assert.deepEqual([scrolled, long], [false, true]);
+    assert.ok(await list.evaluate((d) => d.scrollWidth <= d.clientWidth), 'it scrolls sideways');
+    // Each "Strg Y" on one line.
+    const lines = await list.evaluate((d) => {
+      const out = [];
+      const walk = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode())
+        for (const m of walk.currentNode.data.matchAll(/(?:Strg|⌘)\s\S/g)) {
+          const r = document.createRange();
+          r.setStart(walk.currentNode, m.index);
+          r.setEnd(walk.currentNode, m.index + m[0].length);
+          out.push(new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size);
+        }
+      return out;
+    });
+    assert.ok(lines.length > 1 && lines.every((n) => n === 1), String(lines));
+  });

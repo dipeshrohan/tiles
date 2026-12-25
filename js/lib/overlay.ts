@@ -144,7 +144,7 @@ export interface InfoOptions {
 }
 
 // A dialog that shows something (the keyboard shortcuts, U4.03): its content and a Close button,
-// which has the focus. Escape, the button or a click outside closes it. `opened` gets the dialog
+// which has the focus; in a wide one its title has, so a long list opens at its start. Escape, the button or a click outside closes it. `opened` gets the dialog
 // once it is shown, for its own listeners; the promise resolves once it is gone.
 export function infoDialog(o: InfoOptions, opened?: (dialog: HTMLDialogElement) => void): Promise<void> {
   const id = nextId();
@@ -156,13 +156,13 @@ export function infoDialog(o: InfoOptions, opened?: (dialog: HTMLDialogElement) 
     <form method="dialog" class="dialog-panel">
       <div class="dialog-head">
         <div>
-          <h2 id="${id}-title">${esc(o.title)}</h2>
+          <h2 id="${id}-title" ${o.wide ? 'tabindex="-1" autofocus' : ''}>${esc(o.title)}</h2>
           ${o.body ? `<p id="${id}-body">${esc(o.body)}</p>` : ''}
         </div>
       </div>
       ${o.contentHtml}
       <div class="dialog-foot">
-        <button class="btn" value="close" autofocus>${esc(o.close ?? t('overlay.close'))}</button>
+        <button class="btn" value="close" ${o.wide ? '' : 'autofocus'}>${esc(o.close ?? t('overlay.close'))}</button>
       </div>
     </form>`;
   return new Promise((resolve) => {
