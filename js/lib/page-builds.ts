@@ -13,6 +13,7 @@ export const PAGE_BUILDS = {
   'sample-plant': '',
   'sample-warnings': '',
   'sample-events': '',
+  'sample-floor': '',
   'sample-week-dc01': '',
   'sample-week-dc02': '',
   'sample-week-dc03': '',

@@ -21,7 +21,10 @@ import { addScript } from './help.ts';
 import { bindTable, dataTable } from './data-table.ts';
 import { dateTime, upTo, zonedTime } from './format.ts';
 import { guessTimeFormat, isTimeZone, isoTime, parseNumber, parseTime } from './importer.ts';
-import { placeLink } from './plant.ts';
+import { machineSignals } from './machine-signals.ts';
+import { HIERARCHY } from './ontology.ts';
+import { machinesUnder, placeLink } from './plant.ts';
+import { assetOf } from './recommendations.ts';
 import { machineOf } from './shopfloor.ts';
 import { setFieldError } from './forms.ts';
 import { load, save } from './store.ts';
@@ -61,6 +64,7 @@ import type { Context } from '../views/types.ts';
 // What the pages' files use of the bundle; the build fails when one uses a name that isn't here.
 const KIT = {
   apiUnreachable,
+  assetOf,
   badge,
   bindTable,
   bound,
@@ -79,6 +83,7 @@ const KIT = {
   fmt,
   formValue,
   guessTimeFormat,
+  HIERARCHY,
   icon,
   iconButton,
   ICONS,
@@ -92,6 +97,8 @@ const KIT = {
   load,
   loadFailed,
   machineOf,
+  machineSignals,
+  machinesUnder,
   median,
   needsApi,
   onAction,

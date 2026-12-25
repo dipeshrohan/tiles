@@ -25,6 +25,7 @@ export const PAGES = {
     'sample-warnings.ts',
     'sample-pack.ts',
     'sample-wear.ts',
+    'sample-floor.ts',
   ], // the sample site (#654), not a page
 };
 

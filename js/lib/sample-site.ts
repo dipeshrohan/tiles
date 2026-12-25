@@ -10,7 +10,16 @@
 // across a clock change. The number of weeks is kept in this browser, so nothing moves from visit to
 // visit, until the data is STALE weeks behind. What people do here is kept as they did it, when they did
 // it; only as the data moves on is it dated anew, once, so that it still follows what it was done to.
-import type { Membership, SavedView, SignalInfo, SimilarWarnings, Site, WarningDetail, WearCheckQuery } from './api.ts';
+import type {
+  MachineTimeline,
+  Membership,
+  SavedView,
+  SignalInfo,
+  SimilarWarnings,
+  Site,
+  WarningDetail,
+  WearCheckQuery,
+} from './api.ts';
 import type { Graph } from './types.ts';
 import {
   eventsOf,
@@ -22,11 +31,13 @@ import {
   type HoursData,
   type WeekData,
 } from './sample-pack.ts';
+import { coverageOf, lifeOf, timelineOf, type FloorData } from './sample-floor.ts';
 import { cut, readHours, readSeries, shownAt, wholeHours, type Reading, type Stretch } from './sample-series.ts';
 import { canList, listSignals } from './sample-signals.ts';
 import { listWarnings, Refused, similarNow, step, worked, type Worked } from './sample-warnings.ts';
 import { wearOf, wearSince } from './sample-wear.ts';
 import { dateTime } from './format.ts';
+import { HIERARCHY } from './ontology.ts';
 import { load, save } from './store.ts';
 import { t } from './i18n.ts';
 
@@ -51,7 +62,7 @@ export interface WarningsData {
   readings: Record<string, Stretch[]>; // by signal id, around its warnings
 }
 // Every reading of the last week by machine, three months of them by the hour, and the event streams whole.
-export type Parts = { plant: PlantData; warnings: WarningsData; events: EventsData } & Record<
+export type Parts = { plant: PlantData; warnings: WarningsData; events: EventsData; floor: FloorData } & Record<
   `week-${Group}`,
   WeekData
 > &
@@ -296,11 +307,57 @@ export async function sampleSite(o: {
     if (method !== 'GET') return refuse();
     if (what === undefined) return out(signal);
     if (what !== 'series') return refuse();
-    const [start, end] = [q.get('from') ?? '', q.get('to') ?? ''];
-    const points = Number(q.get('points') ?? 1000);
-    const read = await series(signal, Date.parse(start), Date.parse(end), points);
-    return { signal_id: id, tag: signal.tag, unit: signal.unit, start, end, ...(read as object) };
+    const at = (name: string): number => Date.parse(q.get(name) ?? '');
+    return seriesOf(signal, at('from'), at('to'), Number(q.get('points') ?? 1000));
   }
+
+  const seriesOf = async (signal: SignalInfo, from: number, to: number, points: number): Promise<object> => ({
+    signal_id: signal.id,
+    tag: signal.tag,
+    unit: signal.unit,
+    start: new Date(from).toISOString(),
+    end: new Date(to).toISOString(),
+    ...((await series(signal, from, to, points)) as object),
+  });
+
+  async function timeline(q: URLSearchParams): Promise<unknown> {
+    const machine = q.get('machine') ?? '';
+    const [from, to] = [Date.parse(q.get('from') ?? ''), Date.parse(q.get('to') ?? '')];
+    const { warnings } = await o.part('warnings');
+    const done = kept().warnings;
+    const made = await timelineOf(await floor(), {
+      graph: plant.graph,
+      machine,
+      from,
+      to,
+      signals: plant.signals,
+      warnings: warnings.map((w) => worked(out(w), done[w.id])),
+      events: async (s) => (await every(s, from)) ?? [],
+      series: async (s, points) => (await seriesOf(s, from, to, points)) as MachineTimeline['signals'][number],
+    });
+    if (!made) throw new Refused(404, 'timeline.no_machine', '', { machine });
+    return made;
+  }
+
+  // The plant's machines, with its planned stops in the shown times: those to come aren't held back to now.
+  const floor = async (): Promise<FloorData> => {
+    const data = await o.part('floor');
+    return once('floor', () => ({ ...moved({ ...data, models: [] }, on), models: data.models }));
+  };
+
+  // What is set up for its machines: none of these are on the sample, as on the server it was recorded from.
+  const NONE = ['detector-templates', 'recommendations', 'recommendation-limits'];
+  async function machines(area: string, q: URLSearchParams): Promise<unknown> {
+    if (area === 'timeline') return timeline(q);
+    if (area === 'models') return (await floor()).models;
+    if (NONE.includes(area)) return [];
+    const place = q.get('place') ?? '';
+    if (!HIERARCHY.includes(plant.graph.nodes[place]?.type ?? 'Signal'))
+      throw new Refused(404, 'coverage.no_place', '', { place });
+    const data = await floor();
+    return area === 'coverage' ? coverageOf(data, plant.graph, place) : lifeOf(data, plant.graph, place, now());
+  }
+  const AREAS = ['coverage', 'remaining-life', 'timeline', 'models', ...NONE];
 
   // A person's saved views: kept in this browser, shared with nobody.
   function views(method: string, id: string | undefined, body: Partial<SavedView>): unknown {
@@ -332,6 +389,7 @@ export async function sampleSite(o: {
     if (method !== 'GET') return refuse();
     if (area === 'me' && !rest.length) return me();
     if (area === 'members') return members();
+    if (area !== undefined && !rest.length && AREAS.includes(area)) return machines(area, url.searchParams);
     return refuse();
   }
 

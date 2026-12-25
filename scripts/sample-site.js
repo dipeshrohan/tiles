@@ -27,7 +27,7 @@ const HOUR = 3_600_000;
 const WEEK = 7 * 24 * HOUR;
 export const START = '2026-03'; // the demo's first month
 export const END = Date.parse('2026-06-01T00:00:00+02:00'); // the demo's three months, in the plant's time
-export const PARTS = ['plant', 'warnings', 'events', ...GROUPS.flatMap((g) => [`week-${g}`, `hours-${g}`])];
+export const PARTS = ['plant', 'warnings', 'events', 'floor', ...GROUPS.flatMap((g) => [`week-${g}`, `hours-${g}`])];
 const SHOTS = 20; // how many of the latest shots' curves are kept, each a reading every 5 ms
 
 export const fileOf = (part) => join(ROOT, `js/page-sample-${part}.js`);
@@ -180,6 +180,13 @@ export async function record() {
   }
   for (const s of similar) for (const d of s.datasets) name(d.id, `dataset ${d.name}`);
 
+  // What the Plant page asks for each machine; the names below give its ids.
+  const [coverage, life, planned, detectors, models] = await Promise.all(
+    ['coverage', 'remaining-life', 'planned-stops', 'detectors', 'models'].map((p) => get(`${root}/${p}`)),
+  );
+  if (planned.more) throw new Error('more planned stops than the API lists');
+  for (const s of planned.stops) name(s.id, `stop ${s.asset} ${own(s.starts_at)} ${s.reason}`);
+
   const plain = (v) => {
     if (typeof v === 'number') return Number(v.toPrecision(9));
     if (typeof v === 'string')
@@ -230,6 +237,18 @@ export async function record() {
       warnings: recorded,
       similar: Object.fromEntries(recorded.map((w) => [w.id, alike.get(w.id)])),
       readings: around,
+    },
+    floor: {
+      machines: coverage.machines,
+      components: plain(life.components).map(({ window, window_needed, window_safe, ...c }) => c),
+      stops: planned.stops
+        .map(({ id, asset, starts_at, ends_at, reason }) => ({
+          ...{ id: names.get(id), asset, starts_at: own(starts_at), ends_at: own(ends_at), reason },
+        }))
+        .sort(by((s) => `${s.starts_at} ${s.ends_at} ${s.id}`)),
+      codes: planned.codes,
+      watches: Object.fromEntries(detectors.map((d) => [d.name, d.asset]).sort()),
+      models: models.filter((m) => m.kind === 'design'),
     },
     ...(await readings(site.id, signals, names, ms)),
   };
