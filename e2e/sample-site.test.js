@@ -321,7 +321,11 @@ for (const [from, base] of [
 
     // A month, from one more file: every reading, as it was read once an hour. The preset ends with the readings.
     await page.click('[data-preset="30d"]');
-    await page.waitForSelector('[data-plot]:has-text("500 readings")');
+    await page.waitForSelector('[data-series-note]:text-is("500 readings")'); // not as averages of 1 h
+    await page.focus('[data-plot] svg[data-chart]');
+    await page.keyboard.press('End');
+    // A reading's own time, not the start of its hour.
+    await page.waitForSelector('#announcer:text("20 Dec 2026, 23:59 CET")', { state: 'attached' });
     assert.match(await page.locator('[data-range-reads-as]').innerText(), /21 Nov 2026, 00:00.*21 Dec 2026, 00:00/s);
     assert.match(page.url(), /[?&]sample=29\b/);
     assert.equal(parts().length, 4);
