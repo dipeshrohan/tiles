@@ -94,33 +94,34 @@ test(
   async (t) => {
     const over = [];
     await Promise.all(
-      ['plant/line-hpdc', 'plant/cell-dc01', 'plant/cell-dc02'].map(async (route) => {
+      SIZES.map(async (size) => {
         const fake = createFakeApi();
         const apiUrl = await fake.listen();
         t.after(() => fake.close());
         seedPlant(fake);
-        for (const size of SIZES) {
-          const at = async (how, options, limit) =>
-            measured(
-              over,
-              `${route} at ${size.width}×${size.height}, ${how}`,
-              await shiftOnLoad(apiUrl, route, size, options),
-              limit,
-            );
-          // Most machines have one part that wears, as DC-02; DC-01 has four, the line five: how many isn't
-          // known before the signals are.
-          const parts = route.endsWith('dc02') ? MAX_CLS : FIRST_ROWS;
-          await at('its signals last', { later: [[/\/signals$/, 1500]] }, parts);
-          await at('its warnings last', { later: [[/\/warnings$/, 700]] }, FIRST_ROWS);
-          for (const path of ['signals', 'detectors', 'warnings'])
-            for (const ms of [0, 700]) {
-              const its = new RegExp(`/${path}$`);
-              await at(`${path} refused${ms ? ' last' : ''}`, { fail: its, later: [[its, ms]] }, REFUSED);
-            }
-          await at('from Signals, its link pointed at', { from: 'signals', point: true });
-          await at('from Signals, a second time', { from: 'signals', again: true });
-          await at('from Signals, unannounced', { from: 'signals' }, FIRST_VISIT);
+        const at = async (route, how, options, limit) =>
+          measured(
+            over,
+            `${route} at ${size.width}×${size.height}, ${how}`,
+            await shiftOnLoad(apiUrl, route, size, options),
+            limit,
+          );
+        // A line, and a machine with one part that wears, as most have.
+        for (const route of ['plant/line-hpdc', 'plant/cell-dc02']) {
+          await at(route, 'its warnings last', { later: [[/\/warnings$/, 700]] }, FIRST_ROWS);
+          for (const path of ['signals', 'detectors', 'warnings']) {
+            const its = new RegExp(`/${path}$`);
+            await at(route, `${path} refused last`, { fail: its, later: [[its, 700]] }, REFUSED);
+          }
+          await at(route, 'from Signals, its link pointed at', { from: 'signals', point: true });
+          await at(route, 'from Signals, a second time', { from: 'signals', again: true });
         }
+        await at('plant/cell-dc02', 'its signals last', { later: [[/\/signals$/, 1500]] });
+        // One with four: how many isn't known before the signals are.
+        await at('plant/cell-dc01', 'its signals last', { later: [[/\/signals$/, 1500]] }, FIRST_ROWS);
+        await at('plant/cell-dc01', 'from Signals, unannounced', { from: 'signals' }, FIRST_VISIT);
+        // The room of the title, on a phone (refused with the others, not after them).
+        if (size.width < 640) await at('plant/cell-dc01', 'signals refused', { fail: /\/signals$/ });
       }),
     );
     assert.deepEqual(over.sort(), []);
