@@ -43,6 +43,8 @@ What comes after 1.0.0.
 - **Plant and Shopfloor stay quick on a large site** (#654) with hundreds of detectors
 - **Coverage counts every detector of a machine** (#654): one on a model's output that names the machine as its asset counts too, as its warnings already did, so such a machine no longer reads **No detector**
 - **A shorter timeline list** (#654): a machine's **Timeline** lists the latest 10 items, and all of them with **Show all**
+- **Plant holds still while it loads** (#654): the open warnings and the names of places come first and stay where they are; the cards that take longer fill in below them. On a machine's page, **Remaining life** and the **Timeline** stand under the open warnings, then what the plant model says of it, and **Setpoint recommendations** last
+- **A chart is read out in the site's time** (#654), as its axis is drawn, not in UTC
 - **A machine's page reads more easily** (#654): its cards no longer touch, a signal's tag stands under its name so **Plot** isn't cut off, and a line's coverage says what each machine is missing beside its name, on a phone too
 - The list of keyboard shortcuts opens at its start rather than its end, fits the narrowest phone, and keeps key names such as Ctrl K on one line. A link to a change request or an insight that isn't there is answered by the page alone, without a message over it (#653)
 - **j and k follow the list** (#653): in a list of more than 200 records they open the next and the previous one in its order, however far it is scrolled.

@@ -301,16 +301,17 @@ const view: View = {
     const ui = uiState(ctx);
     const site = ctx.ontology.site?.name ?? (ctx.api ? '' : t('shopfloor.demoPlant'));
     const fullLabel = t(ui.full ? 'shopfloor.showNav' : 'shopfloor.fullView');
-    const head = (status: string) => `<div class="floor-head">
+    // The note comes with the headline, which would push it down.
+    const head = (status: string, note = true) => `<div class="floor-head">
         <div class="floor-status"><div class="eyebrow">${esc(site ? t('shopfloor.eyebrow', { site }) : t('app.nav.operations'))}</div>${status}</div>
         <div class="floor-tools">
           ${ctx.api ? `<button class="btn floor-btn" data-floor-refresh>${esc(t('shopfloor.refresh'))}</button>` : ''}
           ${systemContrast() ? '' : `<button class="btn floor-btn" data-floor-contrast aria-pressed="${contrast()}">${esc(t('shopfloor.contrast'))}</button>`}
           <button class="btn floor-btn" data-floor-full aria-pressed="${ui.full}">${esc(fullLabel)}</button>
         </div>
-      </div>${plantSwitch(ctx, 'shopfloor')}${ownMissing(ctx) ? '' : sampleNote(ctx)}`;
+      </div>${plantSwitch(ctx, 'shopfloor')}${ownMissing(ctx) || !note ? '' : sampleNote(ctx)}`;
     if (ctx.api && ctx.ontology.status === 'loading')
-      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.loadingPage'))}</h1>`)}</div>`;
+      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.loadingPage'))}</h1>`, false)}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn), size: 'lg' })}</div>`;
     if (ownMissing(ctx))
@@ -323,7 +324,7 @@ const view: View = {
     const graph = ctx.graph; // made afresh at each read: once for the whole page
     const list = floorItems(ctx, graph);
     if (list === null)
-      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
+      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`, false)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
     const now = Date.now();
     const watching = anyWatched(ctx, graph);
     const { tone, text } = headline(list, warningsAsOf(ctx), watching);

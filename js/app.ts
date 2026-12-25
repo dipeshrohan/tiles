@@ -84,6 +84,7 @@ import {
   withQuery,
 } from './lib/url-state.ts';
 import home from './views/home.ts';
+import { earlyFloor } from './views/floor-data.ts';
 import chat, { prefill } from './views/chat.ts';
 import ontology from './views/ontology.ts';
 import quality from './views/quality.ts';
@@ -356,6 +357,7 @@ async function connectOntology(): Promise<void> {
     siteZone = site.timezone ?? null; // its times in its own zone, named, from the start (U6.02), unless you
     applyZone(); // chose this device's (U6.06)
     const store = remoteStore(api, site);
+    void earlyFloor(ctx, site.id);
     const [repo, people] = await Promise.all([store.load(), loadPeople(api, site.id)]);
     if (seq !== connectSeq) return;
     remote = store;

@@ -14,6 +14,7 @@ import {
   rowTops,
   timeChart,
 } from '../js/lib/svg.ts';
+import { setTimeZone } from '../js/lib/format.ts';
 import { forestPlot } from '../js/lib/datasets.ts';
 
 afterEach(() => {
@@ -88,7 +89,7 @@ test('a time chart gives its span, its values and latest, its levels and shaded 
   });
   assert.equal(
     label(svg),
-    'dc1.friction. 3 readings from 2026-10-09 10:00 UTC to 2026-10-09 10:03 UTC; values 100 to 102; latest 102 at 2026-10-09 10:02 UTC; threshold 150; 1 shaded stretch',
+    'dc1.friction. 3 readings from 9 Oct 2026, 10:00 UTC to 9 Oct 2026, 10:03 UTC; values 100 to 102; latest 102 at 9 Oct 2026, 10:02 UTC; threshold 150; 1 shaded stretch',
   );
   // Small values keep three significant digits, and a range that reads as one number says it once.
   const tiny = [0.000234, 0.000912].map((v, i) => ({ t: t0 + i * 60_000, v, lo: v, hi: v }));
@@ -99,7 +100,21 @@ test('a time chart gives its span, its values and latest, its levels and shaded 
   const flat = [5.001, 5.002].map((v, i) => ({ t: t0 + i * 60_000, v, lo: v, hi: v }));
   assert.match(label(timeChart({ points: flat, from: t0, to: t0 + 120_000, gap: 1e6 })), /values 5; latest 5/);
   const empty = timeChart({ points: [], from: t0, to: t0 + 1, gap: 1, yLabel: 'N' });
-  assert.equal(label(empty), 'N. No readings from 2026-10-09 10:00 UTC to 2026-10-09 10:00 UTC');
+  assert.equal(label(empty), 'N. No readings from 9 Oct 2026, 10:00 UTC to 9 Oct 2026, 10:00 UTC');
+});
+
+test('a chart is read out in the site’s time, its zone named, as its axis is drawn (#654)', () => {
+  const t0 = Date.parse('2026-10-09T10:00:00Z');
+  const points = [0, 1].map((i) => ({ t: t0 + i * 60_000, v: 1, lo: 1, hi: 1 }));
+  setTimeZone('Europe/Berlin');
+  try {
+    assert.match(
+      label(timeChart({ points, from: t0, to: t0 + 120_000, gap: 1e6 })),
+      /from 9 Oct 2026, 12:00 CEST to 9 Oct 2026, 12:02 CEST;.* at 9 Oct 2026, 12:01 CEST/,
+    );
+  } finally {
+    setTimeZone(null);
+  }
 });
 
 test('a chart keeps room above its peak and below its lowest level, whose label stays off the times (#653)', () => {

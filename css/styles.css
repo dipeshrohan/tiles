@@ -4206,6 +4206,7 @@ body.floor-full .topbar {
   border-left: 8px solid var(--line-strong);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  container-type: inline-size;
   padding: var(--space-3_5) var(--space-4);
   min-height: 64px;
   display: flex;
@@ -4227,6 +4228,53 @@ body.floor-full .topbar {
 }
 .place-card .badge {
   align-self: flex-start;
+}
+/* The room of what comes after the name, from the start (U2.04). */
+.place-state {
+  min-height: 2rem;
+}
+.place-count {
+  min-height: 1lh;
+}
+/* "33 von 37 Maschinen nicht überwacht" takes two lines in a narrow card: held there from the start. */
+@container (max-width: 265px) {
+  .place-count:lang(de) {
+    min-height: 2lh;
+  }
+}
+.plant-none,
+[data-warnings] .plant-warning,
+[data-warnings] .skeleton-item {
+  min-height: 3.25rem;
+}
+@media (max-width: 959px) {
+  /* The search under the title, however long a place's name turns out. */
+  .page-head:has(.plant-search) > :first-child {
+    flex-basis: 100%;
+  }
+  .plant-none,
+  [data-warnings] .plant-warning,
+  [data-warnings] .skeleton-item {
+    min-height: 4.5rem;
+  }
+}
+@media (max-width: 639px) {
+  .plant-none,
+  [data-warnings] .plant-warning,
+  [data-warnings] .skeleton-item {
+    min-height: 5.75rem;
+  }
+}
+.plant-none {
+  display: flex;
+  align-items: center;
+}
+.life-waiting .skeleton {
+  display: inline-block;
+  width: 2.5em;
+}
+.life-waiting .btn .skeleton {
+  width: 9em;
 }
 .plant-sheet {
   margin-top: var(--space-3_5);
