@@ -962,6 +962,39 @@ test('Home on a phone: the menu’s icon is level with its neighbours, no gap ab
   assert.ok(select.right <= card.right, `the list ends at ${select.right}, its card at ${card.right}`);
 });
 
+// The pieces of a word as its lines show them. A letter first on its line has a box at the end of the
+// line before too: the last one counts.
+const pieces = ([selector, word]) => {
+  for (const el of document.querySelectorAll(selector)) {
+    const text = el.firstChild?.data ?? '';
+    const at = text.replaceAll('\u00ad', '').indexOf(word) < 0 ? -1 : text.indexOf(word.slice(0, 6));
+    if (at < 0) continue;
+    const lines = new Map();
+    for (let i = at; i < text.length && !/\s/.test(text[i]); i++) {
+      const r = document.createRange();
+      r.setStart(el.firstChild, i);
+      r.setEnd(el.firstChild, i + 1);
+      const box = [...r.getClientRects()].at(-1);
+      if (box?.width && text[i] !== '\u00ad') lines.set(box.top, (lines.get(box.top) ?? '') + text[i]);
+    }
+    return [...lines.values()];
+  }
+  return null;
+};
+test('long German words break between their parts: in the menu and in a card on a small phone', async (t) => {
+  const { page } = await open(t, 'plant', { lang: 'de' });
+  await page.waitForSelector('.nav-link .badge');
+  await settled(page);
+  const menu = await page.evaluate(pieces, ['.nav-label', 'Änderungsprüfungen']);
+  // One line where the font is narrow enough for it.
+  assert.ok(['Änderungs|prüfungen', 'Änderungsprüfungen'].includes(menu?.join('|')), String(menu));
+  const small = await open(t, 'physics', { lang: 'de', viewport: { width: 320, height: 800 } });
+  await small.page.waitForSelector('.kpi .note');
+  await settled(small.page);
+  const note = await small.page.evaluate(pieces, ['.kpi .note', 'Schmierungscodes']);
+  assert.deepEqual(note, ['Schmierungs', 'codes']);
+});
+
 test('the menu in German: a long name breaks, the icons and counts stay in line', async (t) => {
   const { page } = await open(t, 'plant', { lang: 'de' });
   await page.waitForSelector('.nav-link .badge');

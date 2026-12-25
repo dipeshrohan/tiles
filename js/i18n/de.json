@@ -1873,7 +1873,7 @@
   "physics.how.value": "Reibungswert für jeden Schuss",
   "physics.how.warning": "Warnung nach 3 aufeinanderfolgenden Schüssen ({persistence}) über dem {threshold}: Median + 4 {k} {sigma}",
   "physics.kpi.average": "Durchschnittliche {term}",
-  "physics.kpi.codes": "Fresser- und Schmierungscodes",
+  "physics.kpi.codes": "Fresser- und Schmierungs\u00adcodes",
   "physics.kpi.covered": "Abgedeckter Stillstand",
   "physics.kpi.hours": "{hours} h Produktion",
   "physics.kpi.leadNote": "von der ersten Warnung bis zum Stopp",

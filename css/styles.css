@@ -528,7 +528,7 @@ button.nav-group .icon {
 .nav-link .nav-label {
   min-width: 0;
   hyphens: auto;
-  hyphenate-limit-chars: 10 6 5;
+  hyphenate-limit-chars: 12 5 8;
 }
 .nav-label {
   /* A long name takes a second line rather than an ellipsis (review H-20). */
