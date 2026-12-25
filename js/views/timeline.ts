@@ -5,7 +5,7 @@ import type { MachineTimeline } from '../lib/api.ts';
 import { onAll, onRetry, bound, esc, fmt, onNavigate, routeOf } from '../lib/dom.ts';
 import { dateTime } from '../lib/format.ts';
 import { t, type MessageKey } from '../lib/i18n.ts';
-import { latestOf } from '../lib/sample.ts';
+import { latestOf, partFailed } from '../lib/sample.ts';
 import { gapFor, laneChart, timeChart, toPoints } from '../lib/svg.ts';
 import { itemsOf, KIND_LABEL, lanesOf, leftOut, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
 import { machineSignals } from '../lib/machine-signals.ts';
@@ -124,7 +124,7 @@ export function timelineCard(ctx: Context, machine: string): string {
   const top = `<div class="card-head"><h2>${esc(t('timeline.title'))}</h2>${choose}</div>`;
   const head = `${top}<p class="small soft">${esc(t('timeline.lead'))}</p>`;
   const attrs = { attrs: { 'data-timeline': '' } };
-  if (data === 'failed') return card(`${top}${loadFailed(t('timeline.title'), 3, true)}`, attrs);
+  if (data === 'failed') return card(`${top}${loadFailed(t('timeline.title'), 3, true, partFailed(ctx))}`, attrs);
   // The lanes and what happened as a table, or also a signal's chart.
   const height = data || !machineSignals(ctx.graph, machine).length ? 400 : 480;
   if (!data) return card(`${head}${skeleton.chart(t('timeline.loading'), height)}`, attrs);

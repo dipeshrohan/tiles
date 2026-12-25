@@ -4,7 +4,7 @@ import type { ComponentLife, RemainingLife } from '../lib/api.ts';
 import { onRetry, esc, onNavigate, routeOf, escTag } from '../lib/dom.ts';
 import { dateTime, duration, number } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
-import { isSample, needsServer } from '../lib/sample.ts';
+import { isSample, needsServer, partFailed } from '../lib/sample.ts';
 import { button, card, linkButton, loadFailed, table } from '../lib/ui.ts';
 import { draftHref } from '../lib/work-orders.ts';
 import { machineSignals, ownerOf } from '../lib/machine-signals.ts';
@@ -145,7 +145,7 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
     t('plant.life.windowHead'),
     ...(canEdit ? [{ label: t('workOrders.col.actions'), srOnly: true }] : []),
   ];
-  if (shown === 'failed') return card(`${head}${loadFailed(t('plant.life.title'), 3, true)}`, attrs);
+  if (shown === 'failed') return card(`${head}${loadFailed(t('plant.life.title'), 3, true, partFailed(ctx))}`, attrs);
   if (!shown) {
     const parts = wearParts(ctx, place);
     if (parts?.length === 0) return card(`${head}<p class="small soft">${esc(t('plant.life.none'))}</p>`, attrs);

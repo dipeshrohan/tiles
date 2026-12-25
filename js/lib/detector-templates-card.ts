@@ -6,7 +6,7 @@ import { onRetry, esc, onAction, onSubmit, onNavigate, routeOf, download } from 
 import { number, percent } from './format.ts';
 import { showErrors, type FieldError } from './forms.ts';
 import { t } from './i18n.ts';
-import { needsServer } from './sample.ts';
+import { needsServer, partFailed } from './sample.ts';
 import { confirmDialog } from './overlay.ts';
 import { button, field, input, loadFailed, select, table } from './ui.ts';
 import type { Context } from '../views/types.ts';
@@ -138,7 +138,7 @@ export function templatesBody(ctx: Context, place: string): string | null {
   const site = siteOf(ctx);
   const list = site && templates?.site === site ? templates.list : null;
   if (!site || !list) return null;
-  if (list === 'failed') return loadFailed(t('plant.templates.title'), 3);
+  if (list === 'failed') return loadFailed(t('plant.templates.title'), 3, false, partFailed(ctx));
   const edit = canEdit(ctx);
   const rows = list
     .map(

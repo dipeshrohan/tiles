@@ -3,7 +3,7 @@
 // scripts/pages.js makes the file from js/lib/<id>-page.ts: a classic script, so it works from
 // file:// as help does (js/lib/help.ts). It uses the bundle's own functions (KIT), never copies of
 // them: one language, one set of listeners.
-import { needsServer } from './sample.ts';
+import { needsServer, partFailed } from './sample.ts';
 import {
   bound,
   esc,
@@ -67,6 +67,7 @@ const KIT = {
   checkOnSubmit,
   download,
   needsServer,
+  partFailed,
   number,
   percent,
   showErrors,

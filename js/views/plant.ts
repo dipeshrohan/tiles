@@ -56,7 +56,7 @@ import { lifeCard, lifeWanted, loadLife } from './remaining-life.ts';
 import { bindTimeline, loadTimeline, timelineCard } from './timeline.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { t, tHtml } from '../lib/i18n.ts';
-import { isSample, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
+import { isSample, partFailed, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
 import { bindSwitch, hasOwn, ownMissing, plantMissing, plantQuery, plantSwitch } from '../lib/which-plant.ts';
 
 // The plant navigator (T5.17): the ontology's hierarchy as places to drill into, site → workcenter
@@ -213,7 +213,9 @@ function coverageCard(ctx: Context, place: string): string {
   const shown = coverage?.key === coverageKey(ctx, place) ? coverage.data : null;
   const title = `<div class="card-head"><h2>${esc(t('plant.coverage.title'))}</h2></div>`;
   if (shown === 'failed')
-    return card(`${title}${loadFailed(t('plant.coverage.title'), 3, true)}`, { attrs: { 'data-coverage': '' } });
+    return card(`${title}${loadFailed(t('plant.coverage.title'), 3, true, partFailed(ctx))}`, {
+      attrs: { 'data-coverage': '' },
+    });
   if (!shown)
     return card(`${title}${skeleton.table(machinesUnder(ctx.graph, place).length, 6, t('plant.coverage.loading'))}`, {
       attrs: { 'data-coverage': '' },
@@ -369,7 +371,8 @@ const warningsBox = (bodyHtml: string, title: string, attr: string): string =>
 // of open warnings (`short`), or above a page that has none.
 function notRead(ctx: Context): { what: string; body: string; short: string } | null {
   const asOf = warningsAsOf(ctx);
-  if (warningsUnread(ctx)) return { what: t('warnings.title'), body: t('ui.loadFailedBody'), short: '' };
+  if (warningsUnread(ctx))
+    return { what: t('warnings.title'), body: partFailed(ctx) ?? t('ui.loadFailedBody'), short: '' };
   if (asOf !== null) {
     const body = t('ui.asOf', { at: asOf, offline: cutOff(ctx) ? 'yes' : 'no' });
     return { what: t('warnings.title'), body, short: body };
@@ -394,7 +397,7 @@ function warningsCard(
   // What couldn't be read is said in the card, which stays where it is: a notice above the page would push all of it.
   const note = notRead(ctx);
   const said = note
-    ? `<div class="plant-note row gap-2 wrap small" role="alert"><span><b>${esc(t('ui.couldNotBeLoaded', { what: note.what }))}</b>${note.short ? ` ${esc(note.short)}` : ''}</span>${button(t('ui.tryAgain'), { size: 'sm', icon: 'refresh-cw', attrs: { 'data-reconnect': true } })}</div>`
+    ? `<div class="plant-note row gap-2 wrap small" role="alert"><div><b>${esc(t('ui.couldNotBeLoaded', { what: note.what }))}</b>${note.short ? `<div>${esc(note.short)}</div>` : ''}</div>${button(t('ui.tryAgain'), { size: 'sm', icon: 'refresh-cw', attrs: { 'data-reconnect': true } })}</div>`
     : '';
   const box = (bodyHtml: string) => warningsBox(`${bodyHtml}${said}`, t('plant.openWarnings'), 'data-warnings');
   if (warningsUnread(ctx)) return box('');

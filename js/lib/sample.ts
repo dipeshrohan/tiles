@@ -171,6 +171,12 @@ export const sampleNote = (ctx: Context): string =>
     ? `<p class="row gap-2 wrap small soft mb-4" data-sample>${badge(t('sample.badge'))}<span>${esc(t('sample.note', { clock: ctx.preferences.current.timeZone }))}</span><a class="no-print" href="#/settings">${esc(t('sample.connect'))}</a></p>`
     : '';
 
+// Why a part of the sample's page is missing: a file of its own wasn't loaded, never an API or its settings.
+// (A function declaration, as needsServer.)
+export function partFailed(ctx: Context): string | undefined {
+  return isSample(ctx) ? t('pages.failedBody') : undefined;
+}
+
 // The sample site's files didn't load, or are of another version of Tiles than the page.
 export function sampleFailed(): string {
   const outdated = error === 'outdated';

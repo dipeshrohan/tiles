@@ -4275,6 +4275,7 @@ body.floor-full .topbar {
 }
 /* What couldn't be read, in the card of open warnings. */
 .plant-note {
+  margin-top: var(--space-2);
   min-height: 3.25rem;
 }
 /* The room of the button that shows them all. */
