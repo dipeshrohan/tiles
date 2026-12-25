@@ -182,7 +182,7 @@ function describeOp(op: Op, graph: Graph): string {
   const label = (id: string) => graph.nodes[id]?.label ?? id;
   switch (op.kind) {
     case 'addNode':
-      return `+ ${op.node.type} “${op.node.label}”`;
+      return `+ ${op.node.type} ${t('ui.quoted', { text: op.node.label })}`;
     case 'removeNode':
       return t('ontology.op.removeNode', { id: op.id });
     case 'addEdge':

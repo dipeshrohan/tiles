@@ -8,7 +8,7 @@ import { detectFrictionAlerts, scoreAlerts } from './physics.ts';
 import { healthCheck, findNodes, neighbors, pathTo } from './ontology.ts';
 import type { CutterBatch, Graph, OntologyNode, ShotHistory, WeldData } from './types.ts';
 import { t, type MessageKey } from './i18n.ts';
-import { percent } from './format.ts';
+import { number, percent } from './format.ts';
 import { nodeHref } from './url-state.ts';
 
 export interface CopilotContext {
@@ -103,7 +103,7 @@ const SKILLS: Skill[] = [
           }),
           t('copilot.rootCause.step.pooled', {
             batches: ctx.batches.length,
-            d: Math.abs(pooled[0]?.effect ?? 0).toFixed(2),
+            d: number(Math.abs(pooled[0]?.effect ?? 0), 2),
           }),
           t('copilot.rootCause.step.split'),
         ],
@@ -133,10 +133,10 @@ const SKILLS: Skill[] = [
           t('copilot.friction.step.events', { count: ctx.shots.downtime.length }),
         ],
         text: [
-          t('copilot.friction.summary', { hit: hit.length, total: scored.length, lead: avg.toFixed(1) }),
+          t('copilot.friction.summary', { hit: hit.length, total: scored.length, lead: number(avg, 1) }),
           ...scored.map(
             (s) =>
-              `• ${s.id} (${s.code}, ${s.durationMin} min): ${s.predicted ? t('copilot.friction.warned', { hours: s.leadHours.toFixed(1) }) : t('copilot.friction.notPredicted')}`,
+              `• ${s.id} (${s.code}, ${s.durationMin} min): ${s.predicted ? t('copilot.friction.warned', { hours: number(s.leadHours, 1) }) : t('copilot.friction.notPredicted')}`,
           ),
           latest ? t('copilot.friction.latest', { n: Math.round(latest.friction) }) : t('copilot.friction.noShots'),
         ].join('\n'),

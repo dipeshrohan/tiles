@@ -23,8 +23,8 @@ test('the list names each page g reaches, escaped, and the switch to turn them o
   const html = shortcutsHtml({ title: (p) => (p === 'warnings' ? 'Warnings <now>' : p === 'chat' ? null : p) }, false);
   assert.match(html, /<kbd>g<\/kbd> <kbd>w<\/kbd><\/th><td>Warnings &lt;now&gt;<\/td>/);
   assert.doesNotMatch(html, /<kbd>c<\/kbd>/, 'a page not in the menu is left out');
-  assert.match(html, /Ctrl K/);
-  assert.match(shortcutsHtml({ title: (p) => p }, true), /⌘ K/);
+  assert.match(html, /Ctrl\u00a0K/);
+  assert.match(shortcutsHtml({ title: (p) => p }, true), /⌘\u00a0K/);
   assert.match(html, /data-single-keys checked/);
   assert.match(html, /<caption>On a page<\/caption>/);
 });

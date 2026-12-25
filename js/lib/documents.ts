@@ -1,6 +1,7 @@
 // Document search (T4.08), pure: what a file is sent as, its title, and a match's snippet with the
 // matched words marked. The Documents page draws them.
 
+import { number } from './format.ts';
 import { esc } from './dom.ts';
 import { t, type MessageKey } from './i18n.ts';
 
@@ -49,8 +50,8 @@ export function snippetHtml(snippet: string): string {
 
 export function sizeText(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  if (bytes < 1024 * 1024) return `${number(bytes / 1024)} KB`;
+  return `${number(bytes / 1024 / 1024, 1)} MB`;
 }
 
 // Where a match is in the file: a PDF opens at its page.

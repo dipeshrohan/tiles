@@ -163,6 +163,9 @@ export function iconButton(name: IconName, label: string, o: Omit<ButtonOptions,
 // from docs/ui/glossary.md in a tooltip on hover, focus or a tap. `text` is the words shown when
 // they aren't the term itself ("d" for Cohen's d); then the tooltip names the term first. Until the
 // definitions are loaded (js/lib/glossary.ts) the tooltip asks for them (js/lib/tooltip.ts).
+// A term in brackets, kept with them: a line may not end in "(".
+export const bracketed = (termHtml: string): string => `<span class="term-aside">(${termHtml})</span>`;
+
 export function term(key: GlossaryKey, text?: string): string {
   const shown = text ?? GLOSSARY[key].term;
   return `<button${attrs({ class: 'term', type: 'button', 'data-tooltip': termTip(key, shown), 'data-term': key })}>${esc(shown)}</button>`;
@@ -206,7 +209,8 @@ export function breadcrumbs(trail: readonly { label: string; href?: string }[]):
         : c.href
           ? `<a${attrs({ href: c.href })}>${esc(c.label)}</a>`
           : `<span>${esc(c.label)}</span>`;
-      return `<li>${i ? sep : ''}${item}</li>`;
+      // Only a long name gives way to the others (css: .crumbs .long).
+      return `<li${c.label.length > 20 ? ' class="long"' : ''}>${i ? sep : ''}${item}</li>`;
     })
     .join('')}</ol>`;
 }
