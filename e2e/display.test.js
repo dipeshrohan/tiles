@@ -371,7 +371,7 @@ for (const [id, count] of [...Object.keys(LISTS).map((k) => [k, 45]), ['document
           const row = document.querySelector(`${r.split(' ')[0]} .sel`);
           if (row?.dataset.key !== k) return false;
           const [b, f] = [row.getBoundingClientRect(), row.closest('.table-frame').getBoundingClientRect()];
-          const head = row.closest('table').tHead.getBoundingClientRect().bottom; // it stays in place
+          const head = row.closest('table').querySelector('th').getBoundingClientRect().bottom; // its cells stay in place
           return b.top >= head - 1 && b.bottom <= f.bottom + 1 && b.top < innerHeight && b.bottom > 0;
         },
         [rows, key],
@@ -398,13 +398,17 @@ for (const [id, count] of [...Object.keys(LISTS).map((k) => [k, 45]), ['document
     await page.keyboard.press('k');
     await seen(near[at]);
     await focused(near[at]);
-    // The row before it is half under the table's head: opened, it isn't.
-    await page.locator(`${rows}.sel`).evaluate((row) => {
-      const above = row.previousElementSibling.getBoundingClientRect();
-      row.closest('.table-frame').scrollTop +=
-        above.top + above.height / 2 - row.closest('table').tHead.getBoundingClientRect().bottom;
+    // The row before it begins under the table's head: a click on the rest of it shows all of it.
+    const rest = await page.locator(`${rows}.sel`).evaluate((row) => {
+      const above = row.previousElementSibling;
+      const head = row.closest('table').querySelector('th').getBoundingClientRect().bottom;
+      const { top } = above.getBoundingClientRect();
+      row.closest('.table-frame').scrollTop += top + 15 - head;
+      const { right, bottom } = above.getBoundingClientRect();
+      return { x: right - 12, y: bottom - 6 };
     });
-    await page.keyboard.press('k');
+    await settled(page);
+    await page.mouse.click(rest.x, rest.y);
     await seen(near[at - 1]);
     await page.keyboard.press('j');
     await seen(near[at]);
@@ -630,7 +634,7 @@ for (const [name, { page: id, sorted, query = '' }] of Object.entries(LONG))
             const row = document.querySelector(`${l} .sel`);
             if (row?.querySelector('.row-open').textContent.trim() !== name) return false;
             const [b, f] = [row, row.closest('.table-frame')].map((e) => e.getBoundingClientRect());
-            const head = row.closest('table').tHead.getBoundingClientRect().bottom;
+            const head = row.closest('table').querySelector('th').getBoundingClientRect().bottom;
             return b.top >= head - 1 && b.bottom <= f.bottom + 1 && row.contains(document.activeElement);
           },
           [list, text],
