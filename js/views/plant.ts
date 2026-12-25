@@ -361,6 +361,11 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
     ? `<dl class="plant-facts">${props.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
     : '';
   const warnings = items ? rollUp(graph, items, node.id).warnings : [];
+  // Nothing watches it: said here too, with what that means (#654).
+  const unwatched =
+    !warnings.length && watched(ctx, graph)?.has(node.id) === false
+      ? `<p class="row gap-2 wrap small soft" data-unwatched><span class="badge">${esc(t('floor.state.unwatched'))}</span><span>${esc(t('plant.unwatchedMachine'))}</span></p>`
+      : '';
   // Each signal once, though two PLCs emit it or the machine also contains it.
   const signals = [
     ...new Map([...sheet.plcs.flatMap((p) => p.signals), ...sheet.signals].map((n) => [n.id, n])).values(),
@@ -371,7 +376,7 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
   };
   const ids = new Set(signals.map((n) => n.id));
   const linked = linkedSignals(ctx).filter((s) => s.node_id !== null && ids.has(s.node_id));
-  return `<div class="stack">${warningsCard(warnings, now, true)}${lifeCard(ctx, node.id, true)}${recsCard(ctx, assetOf(node), linked)}${
+  return `<div class="stack">${unwatched}${warningsCard(warnings, now, true)}${lifeCard(ctx, node.id, true)}${recsCard(ctx, assetOf(node), linked)}${
     ctx.api && reaches(ctx, 'maintenance')
       ? `<p class="no-print">${linkButton(t('maintenance.ofMachine'), withQuery('#/maintenance', { asset: assetOf(node) }), { size: 'sm' })}</p>`
       : ''

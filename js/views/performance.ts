@@ -11,14 +11,12 @@ import {
   apiUnreachable,
   loadFailed,
   term,
-  inSentence,
   field,
   input,
   button,
   table,
   kv,
 } from '../lib/ui.ts';
-import { GLOSSARY } from '../lib/glossary-data.ts';
 import { checkOnSubmit, showErrors } from '../lib/forms.ts';
 import { dateTime, fromInput, month, number, percent } from '../lib/format.ts';
 import { bindReadsAs, datedField } from '../lib/date-fields.ts';
@@ -117,14 +115,20 @@ async function load(ctx: Context): Promise<void> {
   if (mine === seq) ctx.rerender();
 }
 
+const TERMS = {
+  recall: 'term.recall',
+  precision: 'term.precision',
+  'warning-time': 'term.warningTime',
+} as const;
+
 // A headline's label with its glossary term: the words themselves when they are the term ("Warning
 // time (median)"), else the term after them ("Events warned of (recall)").
 function kpiLabel(k: Kpi): string {
   if (!k.term) return esc(k.label);
-  const name = GLOSSARY[k.term].term;
+  const name = t(TERMS[k.term]);
   if (k.label.toLowerCase().startsWith(name.toLowerCase()))
     return `${term(k.term, k.label.slice(0, name.length))}${esc(k.label.slice(name.length))}`;
-  return `${esc(k.label)} (${term(k.term, inSentence(name))})`; // i18n-ok: the glossary is English
+  return `${esc(k.label)} (${term(k.term, name)})`;
 }
 
 function controls(shown: Ui): string {
@@ -162,7 +166,7 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
       <h2>${esc(t('performance.byDetector'))}</h2>
       ${
         r.detectors.length
-          ? `<div class="table-wrap"><table><thead><tr><th>${term('detector', 'Detector')}</th><th>${term('asset', 'Asset')}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: term('recall', 'recall') })}</th><th>${tHtml('performance.head.precision', { term: term('precision', 'precision') })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: term('percentile', 'p10 to p90') })}</th><th>${tHtml('performance.head.outcome', { term: term('outcome', 'outcome') })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? `<div class="table-wrap"><table><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: term('recall', t('term.recall')) })}</th><th>${tHtml('performance.head.precision', { term: term('precision', t('term.precision')) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' })) })}</th><th>${tHtml('performance.head.outcome', { term: term('outcome', t('term.outcome')) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
           : emptyState({
               illustration: 'chart',
               compact: true,
@@ -376,7 +380,10 @@ const view: View = {
     const head = pageHead({
       eyebrow: t('performance.eyebrow'),
       title: t('performance.title'),
-      leadHtml: tHtml('performance.lead', { warnings: term('warning', 'warnings'), events: term('event', 'events') }),
+      leadHtml: tHtml('performance.lead', {
+        warnings: term('warning', t('term.warnings')),
+        events: term('event', t('term.events')),
+      }),
     });
     if (!ctx.api) return `${head}<div class="card">${needsApi(t('performance.needsApi'))}</div>`;
     const o = ctx.ontology;

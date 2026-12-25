@@ -2,7 +2,6 @@
 // its numbers read, and the codes typed into it.
 
 import type { Distribution, Scores } from './api.ts';
-import type { GlossaryKey } from './glossary-data.ts';
 import { t } from './i18n.ts';
 import { duration as lengthOfTime, percent as percentOf } from './format.ts';
 
@@ -38,7 +37,7 @@ export interface Kpi {
   value: string;
   note: string;
   tone: '' | 'good' | 'bad';
-  term?: GlossaryKey; // the glossary's name for it (U4.05), explained beside the label
+  term?: 'recall' | 'precision' | 'warning-time'; // the glossary's name for it (U4.05), explained beside the label
 }
 
 // The headline numbers: how many events had a warning in time, how many warnings an event followed,

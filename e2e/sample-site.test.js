@@ -1020,6 +1020,15 @@ test('a machine with more events than a timeline lists shows the latest, and say
   assert.deepEqual(errors, []);
 });
 
+test('a machine nothing watches says so on its own page, with what that means', async (t) => {
+  const { page } = await open(t, `${httpBase}#/plant/tp-01`);
+  await page.waitForSelector('#view [data-unwatched]:has-text("No detector watches this machine")');
+  await page.evaluate(() => (location.hash = '#/plant/dc-03'));
+  await page.waitForSelector('#view h1:has-text("DC-03")');
+  await page.waitForSelector('.plant-warning');
+  assert.equal(await page.locator('#view [data-unwatched]').count(), 0);
+});
+
 test('every control of the sample’s Shopfloor is for gloves, the way to a real site too', async (t) => {
   const { page } = await open(t, `${httpBase}#/shopfloor`);
   await page.waitForSelector('.floor-quiet summary');

@@ -544,7 +544,7 @@ function manyPanel(graph: Graph, ids: string[], editor: boolean): string {
     .map((id) => {
       const n = graph.nodes[id];
       return n
-        ? `<li data-key="pick-${esc(id)}"><a href="${esc(nodeHref(id))}" data-goto="${esc(id)}">${esc(n.label)}</a> <span class="small soft">${esc(n.type)}</span></li>`
+        ? `<li data-key="pick-${esc(id)}"><a href="${esc(nodeHref(id))}" data-goto="${esc(id)}">${esc(n.label)}</a> <span class="small soft">(${esc(n.type)})</span></li>`
         : '';
     })
     .join('');

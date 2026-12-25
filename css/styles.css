@@ -1273,6 +1273,7 @@ main {
   border-radius: var(--radius-md);
   margin-bottom: var(--space-4);
   overflow-x: auto;
+  flex-wrap: wrap;
 }
 
 .tab {
@@ -1460,6 +1461,35 @@ tr.selected td {
 .table-wrap {
   overflow-x: auto;
 }
+/* Names and values: a long file name breaks rather than run out of its card. */
+.facts td {
+  overflow-wrap: anywhere;
+}
+/* On a phone, a block per row, each value under its column's name. */
+@media (max-width: 639px) {
+  .stacks,
+  .stacks tbody {
+    display: block;
+  }
+  .stacks thead {
+    display: none;
+  }
+  .stacks tr {
+    display: grid;
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .stacks td {
+    padding: var(--space-0_5) 0;
+    border: 0;
+  }
+  .stacks td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--soft);
+    font-size: var(--text-xs);
+  }
+}
 th:has(> .sr-only) {
   position: relative; /* else it widens the page (#605) */
 }
@@ -1503,7 +1533,14 @@ th:has(> .sr-only) {
 .chart .level {
   stroke: var(--soft);
   stroke-width: 1;
-  stroke-dasharray: 4 3;
+  stroke-dasharray: 6 3;
+}
+/* Told apart in a narrow chart's key, on paper too. */
+.chart .level.l1 {
+  stroke-dasharray: 1.5 3;
+}
+.chart .level.l2 {
+  stroke-dasharray: 8 3 2 3;
 }
 .chart .tick {
   fill: var(--muted);
@@ -2352,7 +2389,9 @@ th:has(> .sr-only) {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1_5);
-  margin-bottom: var(--space-3);
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-bottom: calc(-1 * var(--space-1));
 }
 @media (max-width: 959px) {
   .split.has-record > .split-list,
@@ -2364,24 +2403,15 @@ th:has(> .sr-only) {
   .split {
     grid-template-columns: minmax(280px, 1fr) minmax(0, 2.4fr);
   }
-  .split-back {
-    display: none;
-  }
 }
 @media (min-width: 1600px) {
   .split {
     grid-template-columns: minmax(360px, 1fr) minmax(0, 3fr);
   }
 }
-/* A list of many columns has the whole width until a record is open; then the way back is above both. */
+/* The list alone has the whole width (#653). */
 .split.roomy:not(.has-record) {
   grid-template-columns: minmax(0, 1fr);
-}
-.split.roomy > .split-back {
-  display: inline-flex;
-  grid-column: 1 / -1;
-  justify-self: start;
-  margin-bottom: calc(-1 * var(--space-1));
 }
 
 /* ---- change reviews (T2.12) ---- */
@@ -4799,6 +4829,7 @@ td.sg-scheme {
   .card-head,
   .row:has(> h2),
   .card p:has(~ * .table-wrap),
+  .card p:has(+ svg.chart),
   #view :has(+ :is(.table-wrap, .data-table, ul)) {
     break-inside: avoid;
     break-after: avoid;

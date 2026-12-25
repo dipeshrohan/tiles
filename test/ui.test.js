@@ -241,7 +241,7 @@ test('tables name their headers; an action column is for screen readers', () => 
   );
   assert.equal(
     kv([[EVIL, EVIL]], { valueClass: 'mono' }),
-    `<div class="table-wrap"><table class="small"><tbody><tr><th scope="row">${SAFE}</th><td class="mono">${SAFE}</td></tr></tbody></table></div>`,
+    `<div class="table-wrap"><table class="small facts"><tbody><tr><th scope="row">${SAFE}</th><td class="mono">${SAFE}</td></tr></tbody></table></div>`,
   );
 });
 

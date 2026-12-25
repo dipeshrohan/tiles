@@ -439,7 +439,7 @@ test('Home, left and returned to while the API fails, says what each card last k
 const EIN = { shift: 'Diese Schicht', freshness: 'Datenaktualität', quality: 'Datenqualität' };
 const MEHRERE = {
   'my-warnings': 'Meine offenen Warnungen',
-  untaken: 'Warnungen, die niemand übernommen hat',
+  untaken: 'Nicht übernommene Warnungen',
   'machines-out': 'Maschinen außerhalb des Bereichs',
   reviews: 'Prüfungen für mich',
   insights: 'Neueste Erkenntnisse',

@@ -294,6 +294,8 @@ async function splits(page, format) {
         pairs.set(lead, first);
       if (first && thead) pairs.set(thead, first);
     }
+    // And so does the line that leads a chart.
+    for (const chart of all.filter((el) => el.matches('p + svg.chart'))) pairs.set(chart.previousElementSibling, chart);
     // The title, and what comes first under it, are always at the top of a sheet: nothing prints above.
     const opening = said.find((el) => !el.closest('.page-head'))?.parentElement;
     for (const head of pairs.keys())

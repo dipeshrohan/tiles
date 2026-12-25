@@ -46,11 +46,11 @@ test('a place’s coverage is its machines’, counted', () => {
   const data = floor({
     machines: [
       machine('m1', { signals: 2, detectors: 1, event_streams: [{ tag: 'e', kind: 'scrap' }] }),
-      machine('m2', { signals: 1, missing: ['detector'] }),
+      machine('m2', { signals: 1, detectors: 1, missing: ['event_stream'] }), // watched, yet not all it needs,
     ],
   });
   const line = coverageOf(data, graph, 'line');
-  assert.deepEqual(line.totals, { machines: 2, covered: 1, with_signals: 2, with_detectors: 1, with_events: 1 });
+  assert.deepEqual(line.totals, { machines: 2, covered: 1, with_signals: 2, with_detectors: 2, with_events: 1 });
   assert.deepEqual(
     coverageOf(data, graph, 'm2').machines.map((m) => m.id),
     ['m2'],

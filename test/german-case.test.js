@@ -44,7 +44,7 @@ test('German keeps the capitals of Home’s cards, the wizard’s steps and what
   setLocale('de');
   assert.deepEqual(cards(), [
     'Wird geladen: meine offenen Warnungen…',
-    'Wird geladen: Warnungen, die niemand übernommen hat…',
+    'Wird geladen: nicht übernommene Warnungen…',
     'Wird geladen: Maschinen außerhalb des Bereichs…',
     'Wird geladen: diese Schicht…',
     'Wird geladen: Prüfungen für mich…',

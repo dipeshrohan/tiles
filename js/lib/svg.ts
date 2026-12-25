@@ -81,6 +81,9 @@ export interface HeatmapOptions {
 }
 
 const PAD = { l: 52, r: 16, t: 24, b: 30 };
+// Kept free above the highest and below the lowest value (#653): a peak doesn't touch the edge, and a
+// level's label below its line stays above the times.
+const ROOM = 12;
 
 // The width to draw a chart at so that it fills `share` of the page's content width on this screen,
 // with text at its normal size: never narrower than its design width (smaller screens scale it down),
@@ -151,7 +154,7 @@ function open(width: number, height: number, title: string, summary: string, cls
 export const LABEL_LINE = 14;
 export function rowLabels(
   texts: readonly string[],
-  cls: 'label' | 'tick',
+  cls: 'label' | 'tick' | 'axis',
   room: number,
   most: number,
 ): { room: number; lines: string[][] } {
@@ -293,7 +296,8 @@ export function lineChart({
   const lo = yMin ?? Math.min(...all);
   const hi = yMax ?? Math.max(...all);
   const x = scale(0, n - 1, PAD.l, width - PAD.r);
-  const y = scale(lo, hi, height - PAD.b, PAD.t);
+  // An end the page sets is the chart's edge.
+  const y = scale(lo, hi, height - PAD.b - (yMin === undefined ? ROOM : 0), PAD.t + (yMax === undefined ? ROOM : 0));
   const yt = ticks(lo, hi, 4);
   const yDigits = tickDigits(yt); // only the digits the ticks need (review H-07)
   // As many of the ticks as their labels have room for, side by side: a character is about 6 wide.
@@ -657,6 +661,20 @@ export function timeAt(x: number, from: number, to: number, width = TIME_CHART.w
   return from + share * (to - from);
 }
 
+// The space the levels' names need beside a plot, measured in the font they are drawn in.
+const LEVEL_GAP = 6;
+const NARROW = 480; // below it, the names are in a key under the plot
+const KEY_LINE = 24;
+const KEY_ROW = 16;
+const levelRoom = (names: readonly string[]): number =>
+  !names.length
+    ? 0
+    : LEVEL_GAP +
+      2 +
+      (typeof document === 'undefined'
+        ? 7 * Math.max(...names.map((n) => n.length))
+        : 1.08 * rowLabels(names, 'axis', 0, Infinity).room); // a chart scaled down rounds its letters up
+
 export function timeChart({
   points,
   from,
@@ -680,8 +698,20 @@ export function timeChart({
   let lo = Math.min(dataLo, ...marks);
   let hi = Math.max(dataHi, ...marks);
   if (lo === hi) [lo, hi] = [lo - 1, hi + 1];
-  const x = scale(from, to, PAD.l, width - PAD.r);
-  const y = scale(lo, hi, height - PAD.b, PAD.t);
+  // The levels' names stand beside the plot, clear of the lines, the readings and the shading (#653).
+  // On a narrow chart that room is the readings': they are in a key below the times, with their values.
+  const named = levels.flatMap((l, i) => (Number.isFinite(l.v) ? [{ ...l, dash: i % 3 }] : []));
+  const narrow = width < NARROW;
+  const right = width - Math.max(PAD.r, narrow ? 0 : levelRoom(named.map((l) => l.label)));
+  // A level's value as finely as the chart can show it: 100.5 beside 97.8, not 101.
+  const fine = Math.min(6, Math.max(0, 2 - Math.floor(Math.log10(hi - lo))));
+  const levelText = (l: { v: number; label: string }): string => `${l.label} ${upTo(l.v, fine)}`;
+  const keyed = named.map(levelText);
+  const keyWidth = narrow ? KEY_LINE + LEVEL_GAP + levelRoom(keyed) : 0;
+  const keysInRow = Math.max(1, Math.floor((width - PAD.l) / (keyWidth || width)));
+  const base = height - PAD.b - (narrow ? Math.ceil(named.length / keysInRow) * KEY_ROW : 0); // the plot's foot
+  const x = scale(from, to, PAD.l, right);
+  const y = scale(lo, hi, base - ROOM, PAD.t + ROOM);
   // Runs of points close enough to join.
   const runs: TimePoint[][] = [];
   shown.forEach((p, i) => {
@@ -709,26 +739,31 @@ export function timeChart({
     .join('');
   const yt = ticks(lo, hi, 4);
   const digits = tickDigits(yt);
-  const { step, ticks: xt } = timeTicks(from, to);
+  const { step, ticks: xt } = timeTicks(from, to, Math.max(2, Math.min(6, Math.floor((right - PAD.l) / 45)))); // room for each time
   const shade = spans
     .map((s) => [Math.max(s.from, from), Math.min(s.to, to)] as const)
     .filter(([a, b]) => b >= a)
     .map(([a, b]) => {
       const w = Math.max(2, x(b) - x(a));
-      return `<rect class="span" x="${x(a).toFixed(1)}" y="${PAD.t}" width="${w.toFixed(1)}" height="${height - PAD.b - PAD.t}" data-part="spans"/>`;
+      return `<rect class="span" x="${x(a).toFixed(1)}" y="${PAD.t}" width="${w.toFixed(1)}" height="${base - PAD.t}" data-part="spans"/>`;
     })
     .join('');
-  // Each label sits just above its line; one too close to the label above it goes below its line.
-  let lastLabel = -Infinity;
-  const refs = levels
-    .filter((l) => Number.isFinite(l.v))
-    .map((l) => ({ ...l, at: y(l.v) }))
-    .sort((a, b) => a.at - b.at)
-    .map((l) => {
-      const above = l.at - 4;
-      const labelY = above - lastLabel < 12 ? l.at + 12 : above;
-      lastLabel = labelY;
-      return `<g data-part="levels"><line class="level" x1="${PAD.l}" x2="${width - PAD.r}" y1="${l.at.toFixed(1)}" y2="${l.at.toFixed(1)}"/><text class="axis" x="${width - PAD.r}" y="${labelY.toFixed(1)}" text-anchor="end">${esc(l.label)}</text></g>`;
+  // Each name at its line's end; those of lines close together make room for each other.
+  const marked = named.map((l) => ({ ...l, at: y(l.v) })).sort((a, b) => a.at - b.at);
+  const places = marked.map((l) => l.at + 4);
+  places.forEach((p, i) => i && (places[i] = Math.max(p, places[i - 1]! + LABEL_LINE)));
+  for (let i = places.length - 1, most = base; i >= 0; i--, most = places[i + 1]! - LABEL_LINE)
+    places[i] = Math.min(places[i]!, most);
+  const refs = marked
+    .map((l, i) => {
+      const line = (x1: number, x2: number, at: number): string =>
+        `<line class="level l${l.dash}" x1="${x1}" x2="${x2}" y1="${at.toFixed(1)}" y2="${at.toFixed(1)}"/>`;
+      const keyX = PAD.l + (i % keysInRow) * keyWidth;
+      const keyY = base + PAD.b + Math.floor(i / keysInRow) * KEY_ROW + 4;
+      const name = narrow
+        ? `${line(keyX, keyX + KEY_LINE, keyY)}<text class="axis" x="${keyX + KEY_LINE + LEVEL_GAP}" y="${keyY + 4}">${esc(levelText(l))}</text>`
+        : `<text class="axis" x="${right + LEVEL_GAP}" y="${places[i]!.toFixed(1)}">${esc(l.label)}</text>`;
+      return `<g data-part="levels">${line(PAD.l, right, l.at)}${name}</g>`;
     })
     .join('');
   const last = shown[shown.length - 1]!;
@@ -736,7 +771,7 @@ export function timeChart({
     t('svg.readings', { count: shown.length, when }),
     t('svg.valuesRange', { range: span([dataLo, dataHi]) }),
     t('svg.latest', { value: num(last.v), time: at(last.t) }),
-    ...levels.filter((l) => Number.isFinite(l.v)).map((l) => `${l.label} ${num(l.v)}`),
+    ...named.map(levelText),
     spans.length ? t('svg.shadedStretches', { count: spans.length }) : '',
   ].filter(Boolean);
   // What each reading reads out as, and the data behind the chart (U5.03).
@@ -758,7 +793,7 @@ export function timeChart({
       },
     ],
     top: PAD.t,
-    bottom: height - PAD.b,
+    bottom: base,
     csv: {
       head: ranged ? ['time', 'average', 'min', 'max'] : ['time', 'value'],
       rows: shown.map((p) =>
@@ -782,8 +817,8 @@ export function timeChart({
     ...(shade ? [{ part: 'spans', label: t('svg.shaded'), color: 'var(--bad)' }] : []),
   ];
   const svg = `${open(width, height, title, summary.join('; '), 'chart', id)}
-    ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${width - PAD.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(Number(t.toFixed(digits)) || 0, digits)}</text>`).join('')}
-    ${xt.map((t) => `<text class="tick" x="${x(t)}" y="${height - PAD.b + 16}" text-anchor="middle">${esc(tickLabel(t, step))}</text>`).join('')}
+    ${yt.map((t) => `<line class="grid" x1="${PAD.l}" x2="${right}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${PAD.l - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(Number(t.toFixed(digits)) || 0, digits)}</text>`).join('')}
+    ${xt.map((t) => `<text class="tick" x="${x(t)}" y="${base + 16}" text-anchor="middle">${esc(tickLabel(t, step))}</text>`).join('')}
     ${shade}${band}${lines}${refs}
     ${yLabel ? `<text class="axis" x="4" y="${PAD.t - 10}">${esc(yLabel)}</text>` : ''}
   </svg>`;
