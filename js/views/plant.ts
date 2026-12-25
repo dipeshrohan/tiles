@@ -31,7 +31,7 @@ import {
   notKnown,
   refreshFloor,
   STATE_LABEL,
-  watched,
+  isWatched,
   warningsAsOf,
   warningsUnread,
 } from './floor-data.ts';
@@ -157,7 +157,13 @@ function fromFile(
   if (!ctx.api || !ctx.ontology.site) return '';
   const said =
     cardsAre === 'missing'
-      ? loadFailed(title, 3)
+      ? errorState({
+          title: t('ui.couldNotBeLoaded', { what: title }),
+          body: t('pages.failedBody'),
+          retry: 'cards-retry', // the file alone: the page beside it works
+          compact: true,
+          level: 3,
+        })
       : cardsAre === 'outdated'
         ? outdated(3)
         : ((cards && body(cards)) ?? skeleton.table(2, columns, loading));
@@ -262,11 +268,11 @@ function placeCard(ctx: Context, graph: Graph, node: OntologyNode, items: FloorI
     node.type === 'Machine' || empty ? node.type : `${node.type} · ${t('plant.machines', { count: machines })}`;
   const { state, warnings } = items ? rollUp(graph, items, node.id, under) : { state: 'ok' as const, warnings: [] };
   // OK only what something watches (#654): without a detector a machine shows no warnings whatever happens.
-  const watching = watched(ctx, graph);
-  const quiet = watching ? under.filter((id) => !watching.has(id)).length : 0;
+  const on = under.map((id) => isWatched(ctx, graph, id));
+  const quiet = on.filter((is) => is === false).length;
   const unwatched = machines > 0 && quiet === machines && !warnings.length;
   const doubt = items && !warnings.length ? notKnown(ctx, items) : null;
-  const unknown = doubt !== null || (watching === null && !warnings.length);
+  const unknown = doubt !== null || (on.includes(null) && !warnings.length);
   const none = empty && !warnings.length; // nothing in it that could be OK
   const plain = !items || none || unwatched || unknown;
   const said = none
@@ -363,7 +369,7 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
   const warnings = items ? rollUp(graph, items, node.id).warnings : [];
   // Nothing watches it: said here too, with what that means (#654).
   const unwatched =
-    !warnings.length && watched(ctx, graph)?.has(node.id) === false
+    !warnings.length && isWatched(ctx, graph, node.id) === false
       ? `<p class="row gap-2 wrap small soft" data-unwatched><span class="badge">${esc(t('floor.state.unwatched'))}</span><span>${esc(t('plant.unwatchedMachine'))}</span></p>`
       : '';
   // Each signal once, though two PLCs emit it or the machine also contains it.
@@ -655,6 +661,11 @@ const view: View = {
     const place = root.querySelector<HTMLElement>('[data-coverage]') ? shownPlace(ctx) : null;
     if (place && coverage?.key !== coverageKey(ctx, place)) void loadCoverage(ctx, place);
     if (place) cards?.bindTemplates(root, ctx, place, () => void loadCoverage(ctx, place, true));
+    onAll(root, '[data-cards-retry]', 'click', () => {
+      cardsAre = null;
+      loadCards(ctx);
+      ctx.rerender();
+    });
     // Remaining life (T9.01): on a place and on a machine.
     const lifePlace = root.querySelector('[data-life]') ? shownPlace(ctx) : null;
     if (lifePlace && lifeWanted(ctx, lifePlace)) void loadLife(ctx, lifePlace);

@@ -1,6 +1,6 @@
 """Machine timeline (T10.01): a machine's warnings, events, planned stops, changes and readings on one axis."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -180,3 +180,9 @@ def test_more_signals_and_commits_than_looked_at_say_so(api: TestClient, site: s
     # Only the last commit was looked at, another machine's: none before it is known.
     assert out["more"] and "ontology" not in {c["kind"] for c in out["changes"]}
     assert set(out["given_from"]) == {"changes"}
+    # Nothing is given from before that commit, though the audit log has edits from then.
+    since = datetime.fromisoformat(out["given_from"]["changes"])
+    assert [c for c in out["changes"] if datetime.fromisoformat(c["at"]) < since] == []
+    monkeypatch.setattr(api_timeline, "MAX_COMMITS", 5000)
+    every = timeline(api, site, machine="dc1")["changes"]
+    assert any(c["kind"] != "ontology" and datetime.fromisoformat(c["at"]) < since for c in every)

@@ -481,7 +481,7 @@ export interface MachineTimeline {
     author: string | null; // null: a viewer doesn't see who changed a signal or detector
   }[];
   more: boolean; // a kind had more than the API gives: its older ones are left out
-  given_from: Partial<Record<'warnings' | 'events' | 'planned' | 'changes', string>>; // from when, of each such kind
+  given_from: Partial<Record<'warnings' | 'events' | 'planned' | 'changes', string>>; // of each such kind, from when it is given
 }
 
 // A signal's readings over a range (T2.10): as they are (bucket_s null), or bucketed.

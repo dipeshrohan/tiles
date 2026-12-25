@@ -978,9 +978,29 @@ test('the sample’s warnings that couldn’t be read say nothing of one’s own
     await page.goto(`${httpBase}#/${name}?plant=sample`);
     await page.waitForSelector('#view [role=alert]');
     await page.click(`${SWITCH} button:has-text("Your plant")`);
+    // The sample's own places stand under its alert: the other plant is here once its switch is on.
+    await page.waitForSelector(`${SWITCH} [aria-pressed=true]:has-text("Your plant")`);
     await page.waitForSelector(`#view ${mine}`);
     assert.equal(await page.locator('#view [role=alert]').count(), 0);
   }
+});
+
+test('a Plant card whose file couldn’t be loaded is asked for again on its own', async (t) => {
+  const { page } = await open(t, 'about:blank');
+  await page.route(/js\/page-cards\.js/, (r) => r.abort());
+  await page.goto(`${httpBase}#/plant/line-2`);
+  const card = page.locator('[data-templates]');
+  await card.locator('[role=alert]').waitFor();
+  assert.match(await card.innerText(), /Check your connection and try again\./);
+  assert.doesNotMatch(await card.innerText(), /API/);
+  // In vain, then there: the rest of the page stays as it is.
+  await card.locator('button:has-text("Try again")').click();
+  await card.locator('[role=alert]').waitFor();
+  await page.unroute(/js\/page-cards\.js/);
+  await card.locator('button:has-text("Try again")').click();
+  await card.locator('summary:has-text("New template")').waitFor();
+  assert.equal(await page.locator('[data-coverage] tbody tr').count(), 25);
+  assert.equal(await page.locator('#view [role=alert]').count(), 0);
 });
 
 test('the sample plant opens on its site, with the machine in no place on a card of its own', async (t) => {
@@ -989,6 +1009,9 @@ test('the sample plant opens on its site, with the machine in no place on a card
   await page.waitForSelector('[data-loose] h2:text-is("Not in a place of the plant")');
   assert.equal(await page.locator('[data-loose] .place-card').count(), 1);
   assert.match(await page.locator('#crumbs').innerText(), /Aldermoor Castings/);
+  // All here, so that nothing moves while it is measured.
+  await page.waitForSelector('.place-card:has-text("Die casting") :text("machines not watched")');
+  await page.waitForFunction(() => !document.querySelector('#view .card [aria-busy=true]'));
   const [loose, next] = await Promise.all(
     ['[data-loose]', '[data-loose] + *'].map((sel) => page.locator(sel).boundingBox()),
   );

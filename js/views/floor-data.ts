@@ -40,8 +40,8 @@ interface Catalogue {
   failed?: boolean;
 }
 let catalogue: Catalogue | null = null;
-// The site's detectors, which say what is watched (#654); `list` null until read, and once the last read
-// failed or is late: then what is watched isn't known.
+// The site's detectors, which say what is watched (#654); `list` null until read. `failed`: the last read
+// failed or is late, and what is watched isn't known (the list is the one read before).
 let detecting: { site: string; list: DetectorInfo[] | null; failed: boolean } | null = null;
 let stale = false; // moved between the two pages: fetch again, showing the last meanwhile
 let lastRoute = typeof location === 'undefined' ? '' : routeOf(location.hash);
@@ -183,7 +183,8 @@ async function fetchDetectors(ctx: Context): Promise<void> {
   if (detecting?.site !== site) detecting = { site, list: null, failed: false };
   const now = (list: DetectorInfo[] | null) => {
     if (seq !== detectorSeq) return;
-    detecting = { site, list, failed: !list };
+    const last = detecting?.site === site ? detecting.list : null;
+    detecting = { site, list: list ?? last, failed: !list };
     if (shown()) ctx.rerender();
   };
   const late = setTimeout(() => now(null), LATE_MS);
@@ -242,10 +243,11 @@ function links(ctx: Context): Map<string, string> {
   return (catalogue?.site === siteId(ctx) && catalogue.links) || new Map();
 }
 
-// The machines something watches (#654); null until that is known. In local mode, the one the demo
-// detector does. Worked out once for a plant model, its links and its detectors: every place's card asks.
+// The machines something watches (#654), by the detectors and links read last; null until the detectors
+// were. In local mode, the one the demo detector does. Worked out once for a plant model, its links and
+// its detectors: every place's card asks.
 let known: { graph: Graph; list: DetectorInfo[]; map: Map<string, string>; on: ReadonlySet<string> } | null = null;
-export function watched(ctx: Context, graph: Graph): ReadonlySet<string> | null {
+function lastWatched(ctx: Context, graph: Graph): ReadonlySet<string> | null {
   if (!ctx.api) return new Set([demoMachine(graph)].filter((id): id is string => id !== null));
   const list = detecting?.site === siteId(ctx) ? detecting.list : null;
   if (!list) return null;
@@ -259,13 +261,27 @@ const NO_LINKS = new Map<string, string>();
 export const detectorsUnread = (ctx: Context): boolean =>
   Boolean(ctx.api && detecting?.site === siteId(ctx) && detecting.failed);
 
+// Whether something watches a machine. Null while that isn't known: the detectors unread, or no detector
+// found for it with the links unread, which may name one.
+export function isWatched(ctx: Context, graph: Graph, machine: string): boolean | null {
+  const on = detectorsUnread(ctx) ? null : lastWatched(ctx, graph);
+  return !on ? null : on.has(machine) || (linksUnread(ctx) ? null : false);
+}
+// Whether nothing watched it when the detectors and links were last read, whether or not that still stands.
+export const wasUnwatched = (ctx: Context, graph: Graph, machine: string): boolean =>
+  (!ctx.api || Boolean(catalogue?.site === siteId(ctx) && catalogue.read)) &&
+  lastWatched(ctx, graph)?.has(machine) === false;
+
 // Whether anything is watched: one of the plant's machines, or, while the plant model has none, any
-// signal. Null until that is known.
+// signal. Null until that is known, 'failed' when it couldn't be read.
 export function anyWatched(ctx: Context, graph: Graph): boolean | null | 'failed' {
-  const machines = watched(ctx, graph);
-  if (!machines) return detectorsUnread(ctx) ? 'failed' : null;
-  if (!ctx.api || Object.values(graph.nodes).some((n) => n.type === 'Machine')) return machines.size > 0;
-  return detecting?.list?.some((d) => d.enabled) ?? null;
+  if (detectorsUnread(ctx)) return 'failed';
+  const machines = lastWatched(ctx, graph);
+  if (!machines) return null;
+  if (ctx.api && !Object.values(graph.nodes).some((n) => n.type === 'Machine'))
+    return detecting?.list?.some((d) => d.enabled) ?? null;
+  if (linksUnread(ctx)) return linksFailed(ctx) ? 'failed' : null;
+  return machines.size > 0;
 }
 
 function demoMachine(graph: Graph): string | null {

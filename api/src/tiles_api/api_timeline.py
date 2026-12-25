@@ -85,7 +85,7 @@ class Timeline(BaseModel):
     planned: list[TimelineStop]
     changes: list[TimelineChange]
     more: bool  # a kind had more in the range than MAX_ITEMS: its older ones are left out
-    given_from: dict[Kind, datetime]  # of each such kind, the time of the oldest one given
+    given_from: dict[Kind, datetime]  # of each such kind, from when it is given: none before is
 
 
 @router.get("/sites/{site_id}/timeline", response_model=Timeline)
@@ -194,11 +194,12 @@ def read(
         ).fetchall(),
     )
     changes, unread = _changes(ctx, index, machine, nodes, tags, asset, span)
+    if unread:  # the commits before it weren't looked at, so no change from before it is given
+        given_from["changes"] = unread
+        changes = [c for c in changes if c["at"] >= unread]
     if len(changes) > MAX_ITEMS:
         changes = changes[-MAX_ITEMS:]
         given_from["changes"] = changes[0]["at"]
-    if unread:  # the commits before it weren't looked at
-        given_from["changes"] = max(unread, given_from.get("changes", unread))
     return {
         "machine": machine,
         "label": node["label"],

@@ -112,6 +112,9 @@ describe('machine timeline (T10.01)', () => {
     const svg = laneChart({ lanes, from: Date.parse(tl.start), to: Date.parse(tl.end), title: 'x' });
     expect((svg.match(/<rect class="lane-cut"[^>]*><title>Stops, scrap/g) ?? []).length).toBe(2);
     expect(svg).toMatch(/aria-label="[^"]*Those before 12 Oct 2026/); // said once, for who can't see it
+    // None of the kind since then: no "latest 0".
+    const none = leftOut({ ...tl, changes: [], given_from: { changes: '2026-10-12T10:00:00Z' } });
+    expect(none[0].label).toMatch(/^Changes: none since 12 Oct 2026, .*\. Earlier ones are left out\.$/);
   });
   it('asks for the range ending now', () => {
     const now = Date.parse('2026-10-17T12:00:00Z');

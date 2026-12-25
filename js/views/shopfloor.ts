@@ -29,7 +29,8 @@ import {
   STATE_LABEL,
   warningById,
   anyWatched,
-  watched,
+  isWatched,
+  wasUnwatched,
   cutOff,
   detectorsUnread,
 } from './floor-data.ts';
@@ -199,12 +200,12 @@ function card(ctx: Context, item: FloorItem, ui: Ui, now: number, unread: boolea
 function board(ctx: Context, graph: Graph, list: FloorItem[]): string {
   const unread = linksUnread(ctx);
   const doubt = notKnown(ctx, list);
-  const watching = watched(ctx, graph);
   // Every machine, and the open warnings no machine is found for as a tile of their own, so the
   // board doesn't read as all clear while they are open; worst first.
   const tiles = floorBoard(graph, list);
   const none = tiles.every((tile) => tile.id === null);
-  const isUnwatched = (tile: BoardTile) => tile.state === 'ok' && tile.id !== null && watching?.has(tile.id) === false;
+  const onIt = (tile: BoardTile) => (tile.id === null ? true : isWatched(ctx, graph, tile.id));
+  const isUnwatched = (tile: BoardTile) => tile.state === 'ok' && onIt(tile) === false;
   const draw = (some: BoardTile[]) =>
     some.length
       ? `<div class="floor-board">${some
@@ -216,7 +217,7 @@ function board(ctx: Context, graph: Graph, list: FloorItem[]): string {
           <b>${esc(tile.label)}</b>
           <span><span class="badge">${esc(t('floor.state.unwatched'))}</span> <span class="small">${esc(t('floor.noDetector'))}</span></span>
         </div>`;
-            if ((doubt !== null || watching === null) && tile.state === 'ok')
+            if ((doubt !== null || onIt(tile) === null) && tile.state === 'ok')
               return `<div class="floor-tile">
           <div class="floor-where">${esc(tile.path.join(' › '))}</div>
           <b>${esc(tile.label)}</b>
@@ -238,12 +239,15 @@ function board(ctx: Context, graph: Graph, list: FloorItem[]): string {
           })
           .join('')}</div>`
       : '';
-  // The machines nothing watches fold away under those something does, so that these are found.
-  const quiet = tiles.filter(isUnwatched);
-  const rest = tiles.filter((tile) => !isUnwatched(tile));
+  // The machines nothing watches fold away under those something does, so that these are found. They stay
+  // folded while what is watched can't be read again, and the fold says so.
+  const folds = (tile: BoardTile) => tile.state === 'ok' && tile.id !== null && wasUnwatched(ctx, graph, tile.id);
+  const quiet = tiles.filter(folds);
+  const rest = tiles.filter((tile) => !folds(tile));
+  const still = quiet.every(isUnwatched);
   const html =
     quiet.length && rest.length
-      ? `${draw(rest)}<details class="floor-quiet" data-key="quiet"><summary>${esc(t('shopfloor.quiet', { count: quiet.length }))}</summary>${draw(quiet)}</details>`
+      ? `${draw(rest)}<details class="floor-quiet" data-key="quiet"><summary>${esc(t(still ? 'shopfloor.quiet' : 'shopfloor.quietBefore', { count: quiet.length }))}</summary>${draw(quiet)}</details>`
       : draw(tiles);
   return none ? `${html}<p class="small soft">${esc(t('shopfloor.noMachines'))}</p>` : html;
 }
@@ -342,12 +346,11 @@ const view: View = {
     const unread = linksUnread(ctx);
     const notice = (what: string, body: string) =>
       `<div class="card mb-4">${errorState({ title: t('ui.couldNotBeLoaded', { what }), body, retry: 'reconnect', compact: true, size: 'lg' })}</div>`;
-    const failed =
-      open.length && linksFailed(ctx)
-        ? notice(t('floor.links'), t('floor.linksBody'))
-        : detectorsUnread(ctx)
-          ? notice(t('floor.detectors'), t('floor.detectorsBody'))
-          : '';
+    const failed = linksFailed(ctx)
+      ? notice(t('floor.links'), t('floor.linksBody'))
+      : detectorsUnread(ctx)
+        ? notice(t('floor.detectors'), t('floor.detectorsBody'))
+        : '';
     const cards = open.length
       ? `<div class="floor-cards">${open.map((i) => card(ctx, i, ui, now, unread)).join('')}</div>${more}`
       : '';
