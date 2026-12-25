@@ -2663,6 +2663,17 @@
             "title": "Name",
             "type": "string"
           },
+          "on_asset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Asset"
+          },
           "open_warning": {
             "title": "Open Warning",
             "type": "boolean"
@@ -2685,6 +2696,7 @@
           "config",
           "lateness_seconds",
           "asset",
+          "on_asset",
           "enabled",
           "done_until",
           "last_run_at",

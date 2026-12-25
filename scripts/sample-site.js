@@ -185,6 +185,7 @@ export async function record() {
     ['coverage', 'remaining-life', 'planned-stops', 'detectors', 'models'].map((p) => get(`${root}/${p}`)),
   );
   if (planned.more) throw new Error('more planned stops than the API lists');
+  for (const d of detectors) name(d.id, `detector ${d.name}`);
   for (const s of planned.stops) name(s.id, `stop ${s.asset} ${own(s.starts_at)} ${s.reason}`);
 
   const plain = (v) => {
@@ -253,7 +254,15 @@ export async function record() {
         }))
         .sort(by((s) => `${s.starts_at} ${s.ends_at} ${s.id}`)),
       codes: planned.codes,
-      watches: Object.fromEntries(detectors.map((d) => [d.name, d.asset]).sort()),
+      detectors: detectors
+        .map(({ id, name, signal_tag, on_asset, enabled }) => ({
+          id: names.get(id),
+          name,
+          signal_tag,
+          on_asset,
+          enabled,
+        }))
+        .sort(by((d) => d.name)),
       models: models.filter((m) => m.kind === 'design'),
     },
     ...(await readings(site.id, signals, names, ms)),

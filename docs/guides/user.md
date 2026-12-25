@@ -566,7 +566,7 @@ The Shopfloor page is the warnings page for a tablet on the line: large type, re
   - **I'm on it** acknowledges a new warning and assigns it to you. **Take it** assigns a warning someone else has to you.
   - **Resolve** asks what it was: **True alarm**, **False alarm** or **Unknown**. **Back** closes the question.
   - **Details** opens the warning on the Warnings page, with its chart, activity and comments.
-- **Machines** below show every machine of the site, coloured by its worst open warning: red for a signal out or a warning nobody has taken, amber while someone handles it, green when it has none. Open warnings Tiles can't place have a tile of their own, **Not on a machine**, sorted with the machines by its worst warning.
+- **Machines** below show every machine of the site, coloured by its worst open warning: red for a signal out or a warning nobody has taken, amber while someone handles it, green when it has none. A machine no detector watches has no colour and says **Not watched**: without a detector it would show no warnings whatever happens to it. Open warnings Tiles can't place have a tile of their own, **Not on a machine**, sorted with the machines by its worst warning.
 - The page refreshes itself every 30 seconds. **Refresh** fetches now.
 - **Full view** hides the menu and the top bar, for a tablet mounted on a machine. **Show navigation** brings them back.
 - **High contrast** makes every grey the page's darkest colour and thickens the borders, for direct light. The tablet keeps the choice. The page also follows the system's "increase contrast" setting.
@@ -581,7 +581,7 @@ Viewers see the same page without the buttons. In local mode, the page shows the
 
 The Plant page walks the site the way it is laid out: site, workcenters, lines and cells, machines. It is built from the ontology's hierarchy (the `contains` relationships between them), so it changes when the ontology does. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s plant, with the coverage, remaining life and timelines a Tiles server worked out for it. Setting limits, asking for recommendations, detector templates and work orders need a Tiles server, as their buttons say. On a plant of your own in this browser, a place shows its machines and a machine its properties and signals.
 
-- **Places.** Each place shows the places in it as cards, with how many machines they hold and their open warnings: red when a signal is out or nobody has taken a warning, amber while someone handles it, green when there are none. Its open warnings are listed below the cards. Warnings are placed on machines as on the Shopfloor; those Tiles can't place are listed at the top of the plant, under **Open warnings not on a machine**.
+- **Places.** Each place shows the places in it as cards, with how many machines they hold and their open warnings: red when a signal is out or nobody has taken a warning, amber while someone handles it, green when there are none. A machine no detector watches says **Not watched** rather than OK, and a place says how many of its machines are not. Its open warnings are listed below the cards. Warnings are placed on machines as on the Shopfloor; those Tiles can't place are listed at the top of the plant, under **Open warnings not on a machine**.
 - **The trail** under the title shows where you are; each step is a link back up. With one site, the page opens on it.
 - **A machine** shows:
   - its open warnings, with **Details** to open each on the Warnings page;

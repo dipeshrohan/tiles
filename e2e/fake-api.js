@@ -428,6 +428,7 @@ export function createFakeApi({
   const performanceQueries = [];
   // Line coverage (T7.01): what a test sets, and the places the page asked about.
   let coverageReport = null;
+  let detectorList = null;
   const coverageQueries = [];
   // The ROI report (T6.01): the report a test sets, and the requests the page sent.
   let roiReport = null;
@@ -823,6 +824,7 @@ export function createFakeApi({
         url.pathname !== `/sites/${site.id}/performance` &&
         url.pathname !== `/sites/${site.id}/roi` &&
         url.pathname !== `/sites/${site.id}/coverage` &&
+        url.pathname !== `/sites/${site.id}/detectors` &&
         url.pathname !== `/sites/${site.id}/remaining-life` &&
         url.pathname !== `/sites/${site.id}/timeline` &&
         !url.pathname.startsWith(`/sites/${site.id}/work-orders`) &&
@@ -1931,6 +1933,21 @@ export function createFakeApi({
         correlations.push(q);
         return send(200, correlationOf(d, q));
       }
+      // Every machine is watched unless a test says otherwise (#654).
+      if (url.pathname === `/sites/${site.id}/detectors`)
+        return send(
+          200,
+          detectorList ??
+            Object.values(head.nodes)
+              .filter((n) => n.type === 'Machine')
+              .map((n) => ({
+                id: `det-${n.id}`,
+                name: `watch-${n.id}`.toLowerCase(),
+                signal_tag: `watch.${n.id}`,
+                on_asset: n.props?.asset ?? n.label,
+                enabled: true,
+              })),
+        );
       if (url.pathname === `/sites/${site.id}/coverage`) {
         coverageQueries.push(url.searchParams.get('place'));
         const none = { machines: 0, covered: 0, with_signals: 0, with_detectors: 0, with_events: 0 };
@@ -3219,6 +3236,10 @@ export function createFakeApi({
     // Lets a test set the line coverage the API answers with (T7.01), and read what was asked.
     setCoverage(report) {
       coverageReport = report;
+    },
+    // The site's detectors: { name, signal_tag, on_asset, enabled } each.
+    setDetectors(list) {
+      detectorList = list;
     },
     coverageQueries: () => [...coverageQueries],
     // Lets a test set the ROI report the API answers with (T6.01), and read what was asked.

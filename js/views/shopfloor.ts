@@ -27,6 +27,7 @@ import {
   refreshFloor,
   STATE_LABEL,
   warningById,
+  watched,
   cutOff,
 } from './floor-data.ts';
 import type { Context, View } from './types.ts';
@@ -195,6 +196,7 @@ function card(ctx: Context, item: FloorItem, ui: Ui, now: number, unread: boolea
 function board(ctx: Context, graph: Graph, list: FloorItem[]): string {
   const unread = linksUnread(ctx);
   const doubt = notKnown(ctx, list);
+  const watching = watched(ctx, graph);
   // Every machine, and the open warnings no machine is found for as a tile of their own, so the
   // board doesn't read as all clear while they are open; worst first.
   const tiles = floorBoard(graph, list);
@@ -203,11 +205,18 @@ function board(ctx: Context, graph: Graph, list: FloorItem[]): string {
     ? `<div class="floor-board">${tiles
         .map((tile) => {
           const [cls, label] = STATE_LABEL[tile.state];
-          if (doubt !== null && tile.state === 'ok')
+          const unwatched = tile.state === 'ok' && tile.id !== null && watching?.has(tile.id) === false;
+          if (unwatched)
+            return `<div class="floor-tile" data-unwatched>
+          <div class="floor-where">${esc(tile.path.join(' › '))}</div>
+          <b>${esc(tile.label)}</b>
+          <span><span class="badge">${esc(t('floor.state.unwatched'))}</span> <span class="small">${esc(t('floor.noDetector'))}</span></span>
+        </div>`;
+          if ((doubt !== null || watching === null) && tile.state === 'ok')
             return `<div class="floor-tile">
           <div class="floor-where">${esc(tile.path.join(' › '))}</div>
           <b>${esc(tile.label)}</b>
-          <span><span class="badge">${esc(t('floor.state.unknown'))}</span> <span class="small">${esc(doubt)}</span></span>
+          <span><span class="badge">${esc(t('floor.state.unknown'))}</span> <span class="small">${esc(doubt ?? '')}</span></span>
         </div>`;
           const count = esc(t('shopfloor.warnings', { count: tile.warnings }));
           const badge = `<span class="badge ${cls}">${esc(tile.state === 'ok' ? t('floor.state.ok') : label)}</span>`;
@@ -301,7 +310,7 @@ const view: View = {
     if (list === null)
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
     const now = Date.now();
-    const { tone, text } = headline(list, warningsAsOf(ctx));
+    const { tone, text } = headline(list, warningsAsOf(ctx), watched(ctx, graph));
     const fresh = ctx.api && !isSample(ctx) ? freshness({ ...listed(), offline: cutOff(ctx) }, knownAt) : null;
     // Read out when it turns old or offline (a live region there from the start), not every refresh.
     const alert = `<span class="sr-only" role="status" data-floor-alert>${fresh?.tone ? esc(fresh.text) : ''}</span>`;

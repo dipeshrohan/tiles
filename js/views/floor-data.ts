@@ -1,7 +1,15 @@
 import { isOffline, LATE_MS, onRetry, fmt, onNavigate, routeOf } from '../lib/dom.ts';
 import { knownAt } from '../lib/ui.ts';
-import type { SignalInfo, WarningInfo } from '../lib/api.ts';
-import { floorOrder, machineOf, pathOf, placeWarning, type FloorItem, type FloorState } from '../lib/shopfloor.ts';
+import type { DetectorInfo, SignalInfo, WarningInfo } from '../lib/api.ts';
+import {
+  floorOrder,
+  machineOf,
+  machinesWatched,
+  pathOf,
+  placeWarning,
+  type FloorItem,
+  type FloorState,
+} from '../lib/shopfloor.ts';
 import { howFar } from '../lib/warnings.ts';
 import type { Graph } from '../lib/types.ts';
 import type { Context } from './types.ts';
@@ -29,6 +37,7 @@ interface Catalogue {
   signals: SignalInfo[] | null;
   links: Map<string, string>;
   read?: boolean;
+  detectors?: DetectorInfo[]; // none until read; the last ones stay when they can't be read again
   failed?: boolean;
 }
 let catalogue: Catalogue | null = null;
@@ -123,6 +132,8 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
   const seq = ++catalogueSeq;
   if (catalogue?.site !== site) catalogue = { site, signals: null, links: new Map() };
   const signals: SignalInfo[] = [];
+  const before = catalogue.detectors;
+  const watching = ctx.api.detectors(site).catch(() => before); // the client showed why
   let failed = false;
   const late = setTimeout(() => {
     if (seq !== catalogueSeq || !catalogue) return;
@@ -142,13 +153,15 @@ export async function fetchCatalogue(ctx: Context): Promise<void> {
   } finally {
     clearTimeout(late);
   }
+  const detectors = await watching;
+  if (seq !== catalogueSeq || !catalogue) return;
   if (failed && catalogue.read) {
     catalogue.failed = true; // the links read before still place warnings
     if (shown()) ctx.rerender();
     return;
   }
   const links = new Map(signals.flatMap((s) => (s.node_id ? [[s.tag, s.node_id] as const] : [])));
-  catalogue = { site, signals, links, read: !failed, failed }; // the pages fetched serve meanwhile
+  catalogue = { site, signals, links, read: !failed, failed, ...(detectors ? { detectors } : {}) }; // the pages fetched serve meanwhile
   if (shown()) ctx.rerender();
 }
 
@@ -177,7 +190,7 @@ export function ensureFloor(ctx: Context): void {
 // The Shopfloor's own refresh: the warnings, and the links if they could not be read.
 export function pollFloor(ctx: Context): void {
   void fetchWarnings(ctx, true);
-  if (catalogue?.failed) void fetchCatalogue(ctx);
+  if (catalogue && (catalogue.failed || !catalogue.detectors)) void fetchCatalogue(ctx);
 }
 
 // Fetches both again, keeping what is shown meanwhile.
@@ -197,6 +210,19 @@ function links(ctx: Context): Map<string, string> {
   return (catalogue?.site === siteId(ctx) && catalogue.links) || new Map();
 }
 
+// The machines something watches (#654); null until that is known. In local mode, the one the demo
+// detector does.
+export function watched(ctx: Context, graph: Graph): ReadonlySet<string> | null {
+  if (!ctx.api) return new Set([demoMachine(graph)].filter((id): id is string => id !== null));
+  const detectors = catalogue?.site === siteId(ctx) ? catalogue.detectors : undefined;
+  return detectors ? machinesWatched(graph, detectors, links(ctx)) : null;
+}
+
+function demoMachine(graph: Graph): string | null {
+  const model = Object.values(graph.nodes).find((n) => n.type === 'Model' && /friction/i.test(n.label));
+  return model ? machineOf(graph, model.id) : null;
+}
+
 // A warning by id, as the API last gave it.
 export const warningById = (id: string): WarningInfo | undefined => listing?.items?.find((w) => w.id === id);
 
@@ -204,8 +230,7 @@ export const warningById = (id: string): WarningInfo | undefined => listing?.ite
 // detector in local mode. Null while loading.
 export function floorItems(ctx: Context, graph: Graph): FloorItem[] | null {
   if (!ctx.api) {
-    const model = Object.values(graph.nodes).find((n) => n.type === 'Model' && /friction/i.test(n.label));
-    const machineId = model ? machineOf(graph, model.id) : null;
+    const machineId = demoMachine(graph);
     const machine = machineId ? graph.nodes[machineId] : undefined;
     return ctx.state.detection.alerts.map((a, i) => ({
       id: `demo-${i}`,

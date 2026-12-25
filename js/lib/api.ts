@@ -796,6 +796,15 @@ export interface PlannedStops {
   codes: string[];
 }
 
+// A detector, for what the floor reads of it: whose machine it watches (`on_asset`: its asset, else its signal's).
+export interface DetectorInfo {
+  id: string;
+  name: string;
+  signal_tag: string;
+  on_asset: string | null;
+  enabled: boolean;
+}
+
 // Line coverage (T7.01): per machine, what Tiles watches and what is missing, in the order to do it.
 export type CoverageGap = 'signal_nodes' | 'linked_tags' | 'detector' | 'event_stream';
 export interface MachineCoverage {
@@ -1961,6 +1970,7 @@ export function createApiClient(options: ApiOptions) {
         `/sites/${encodeURIComponent(siteId)}/detector-templates/${encodeURIComponent(id)}/apply`,
         { place },
       ),
+    detectors: (siteId: string) => request<DetectorInfo[]>('GET', `/sites/${encodeURIComponent(siteId)}/detectors`),
     detectorBacktest: (siteId: string, detectorId: string) =>
       request<DetectorBacktest>(
         'GET',

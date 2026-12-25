@@ -35,6 +35,8 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **A machine nothing watches is no longer called OK** (#654): on **Shopfloor** and **Plant** it says **Not watched**, a line or cell says how many of its machines are not, and the Shopfloor doesn't say all clear when no machine is
+- **A shorter timeline list** (#654): a machine's **Timeline** lists the latest 10 items, and all of them with **Show all**
 - **A machine's page reads more easily** (#654): its cards no longer touch, a signal's tag stands under its name so **Plot** isn't cut off, and a line's coverage says what each machine is missing beside its name, on a phone too
 - **Charts you can read on a phone** (#654): the Data explorer draws its charts for the width of the screen, so their words keep their size, and the labels under a comparison no longer run into each other. **Check for wear** can be pressed again after an answer, and a comparison's axis says days in German. A range with hardly a reading, such as an idle Sunday, says so and offers the signal's latest day with more. A comparison of readings an hour apart draws its lines, which were missing; one with nothing to draw gives the sentence alone; and the percentage is left out when the average it is taken of is close to zero
 - **Signals reads more plainly** (#653, #654): the number of signals is said once, and on a phone it no longer runs under **Columns**. A signal read less than once a second says how often, "every 5 min" rather than "0.003333 Hz" (the CSV and the edit form keep the number). In German, the latest reading has its decimal comma and a search its German quotation marks. **Suggest mappings** no longer says that every tag is linked when some need no node.

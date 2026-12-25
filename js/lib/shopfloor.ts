@@ -2,7 +2,7 @@
 // signal's machine in the ontology), the order a shift works through warnings in, the board of
 // machines with the worst state of each, and the line that says how things stand.
 
-import type { WarningInfo } from './api.ts';
+import type { DetectorInfo, WarningInfo } from './api.ts';
 import { incoming, machineByAsset, outgoing, signalByLabel, signalByTag } from './graph-index.ts';
 import { ownerOf } from './machine-signals.ts';
 import type { Graph, OntologyNode } from './types.ts';
@@ -110,6 +110,19 @@ export function machineOfWarning(
   return w.asset ? (machineByAsset(graph, w.asset) ?? null) : null;
 }
 
+// The machines something watches: an enabled detector whose warnings would be on it (#654). A machine
+// that none watches shows no warnings whatever happens to it, so it is never called OK.
+export function machinesWatched(
+  graph: Graph,
+  detectors: readonly DetectorInfo[],
+  links: ReadonlyMap<string, string>,
+): Set<string> {
+  const on = detectors
+    .filter((d) => d.enabled)
+    .map((d) => machineOfWarning(graph, { signal_tag: d.signal_tag, asset: d.on_asset }, links));
+  return new Set(on.filter((id): id is string => id !== null));
+}
+
 // Where a warning stands in the API's terms, as the floor reads it.
 export function placeWarning(
   graph: Graph,
@@ -201,15 +214,17 @@ export const subtitleOf = (item: Pick<FloorItem, 'machine' | 'tag'>): string | n
   item.machine === item.tag ? null : item.tag;
 
 // The page's headline: what needs someone now. `asOf`: when the list was read, if it no longer stands
-// as current; then an empty one is not "all clear" (#587).
+// as current; then an empty one is not "all clear" (#587), nor when no machine is `watched` (#654).
 export function headline(
   items: readonly FloorItem[],
   asOf: string | null = null,
+  watched: ReadonlySet<string> | null = null,
 ): { tone: 'bad' | 'warn' | 'good'; text: string } {
   const open = items.filter((i) => i.state !== 'ok');
   const out = open.filter((i) => i.state === 'out').length;
   const untaken = open.filter((i) => i.status === 'raised').length;
   if (!open.length && asOf !== null) return { tone: 'warn', text: t('shopfloor.headline.unknown', { at: asOf }) };
+  if (!open.length && watched?.size === 0) return { tone: 'warn', text: t('shopfloor.headline.unwatched') };
   if (!open.length) return { tone: 'good', text: t('shopfloor.headline.clear') };
   const parts = [
     out ? t('shopfloor.headline.out', { count: out }) : '',

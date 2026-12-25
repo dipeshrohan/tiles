@@ -11,6 +11,7 @@ import {
   headline,
   machineBoard,
   machineOf,
+  machinesWatched,
   nodeForTag,
   outSince,
   pathOf,
@@ -47,6 +48,22 @@ const warning = (over = {}) => ({
   outcome: null,
   resolution_note: '',
   ...over,
+});
+
+test('a machine is watched by an enabled detector whose warnings would be on it (#654)', () => {
+  const on = (signal_tag, on_asset = null, enabled = true) => ({
+    id: signal_tag,
+    name: 'd',
+    signal_tag,
+    on_asset,
+    enabled,
+  });
+  const links = new Map([['dc02.velocity', 'sig-vel']]);
+  const watched = (...d) => [...machinesWatched(graph, d, links)];
+  assert.deepEqual(watched(on('dc02.velocity'), on('dc02.velocity')), ['m-dc02']); // its tag is linked
+  assert.deepEqual(watched(on('a.model.output', 'Tab Welder W-03')), ['m-weld03']); // no node: by its asset
+  assert.deepEqual(watched(on('dc02.velocity', null, false)), []); // stopped
+  assert.deepEqual(watched(on('nowhere')), []);
 });
 
 test('a signal belongs to the machine its PLC controls; a model to the machine it monitors', () => {
@@ -247,6 +264,11 @@ test('the headline says what needs someone', () => {
   const place = (over) => placeWarning(graph, warning(over), links, '');
   assert.deepEqual(headline([]), { tone: 'good', text: 'All clear: no open warnings' });
   // Read too long ago to stand as current: what was last known, never that all is clear (#587).
+  assert.equal(headline([], null, new Set(['m'])).tone, 'good');
+  assert.deepEqual(headline([], null, new Set()), {
+    tone: 'warn',
+    text: 'No open warnings, but no machine is watched',
+  });
   assert.deepEqual(headline([], '14:02'), { tone: 'warn', text: 'Not known now: no open warnings at 14:02' });
   assert.equal(headline([place({})], '14:02').tone, 'bad');
   assert.deepEqual(headline([place({ status: 'acknowledged', ended_at: '2026-10-09T10:10:00Z' })]), {

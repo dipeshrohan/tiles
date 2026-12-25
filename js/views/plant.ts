@@ -28,6 +28,7 @@ import {
   notKnown,
   refreshFloor,
   STATE_LABEL,
+  watched,
   warningsAsOf,
   warningsUnread,
 } from './floor-data.ts';
@@ -186,11 +187,24 @@ function placeCard(ctx: Context, graph: Graph, node: OntologyNode, items: FloorI
       ? 'Machine'
       : `${node.type} · ${machines ? t('plant.machines', { count: machines }) : t('plant.noMachines')}`;
   const { state, warnings } = items ? rollUp(graph, items, node.id, under) : { state: 'ok' as const, warnings: [] };
+  // OK only what something watches (#654): without a detector a machine shows no warnings whatever happens.
+  const watching = watched(ctx, graph);
+  const quiet = watching ? under.filter((id) => !watching.has(id)).length : 0;
+  const unwatched = machines > 0 && quiet === machines && !warnings.length;
   const doubt = items && !warnings.length ? notKnown(ctx, items) : null;
-  return `<a class="place-card s-${items && doubt === null ? state : 'none'}" href="${placeLink(node.id)}" data-place="${esc(node.id)}">
+  const unknown = doubt !== null || (watching === null && !warnings.length);
+  const plain = !items || unwatched || unknown;
+  const said = !items
+    ? ''
+    : unwatched
+      ? `<span class="badge">${esc(t('floor.state.unwatched'))}</span> <span class="small soft">${esc(t('floor.noDetector'))}</span>`
+      : unknown
+        ? `<span class="badge">${esc(t('floor.state.unknown'))}</span> <span class="small soft">${esc(doubt ?? '')}</span>`
+        : `${badge(state, warnings.length)}${node.type !== 'Machine' && quiet ? ` <span class="small soft">${esc(t('plant.unwatched', { count: quiet, machines: fmt(machines) }))}</span>` : ''}`;
+  return `<a class="place-card s-${plain ? 'none' : state}" href="${placeLink(node.id)}" data-place="${esc(node.id)}"${unwatched ? ' data-unwatched' : ''}>
       <span class="small soft">${esc(what)}</span>
       <b>${esc(node.label)}</b>
-      ${doubt !== null ? `<span class="badge">${esc(t('floor.state.unknown'))}</span> <span class="small soft">${esc(doubt)}</span>` : items ? badge(state, warnings.length) : ''}
+      <span>${said}</span>
     </a>`;
 }
 

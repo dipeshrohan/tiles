@@ -77,12 +77,12 @@ for (const [from, base] of [
     await page.waitForSelector('[data-warning-detail] svg[data-chart]');
     await page.waitForSelector('[data-similar] table, [data-similar] p');
     const id = new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('warning');
-    // No link leads off the sample plant.
+    // No link leads off the sample plant: its machine is there too, its work orders aren't.
     const links = await page
       .locator('[data-warning-detail] a')
       .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     assert.ok(
-      links.every((href) => href.startsWith('#/warnings')),
+      links.every((href) => /^#\/(warnings|plant\/dc-0[1-4]$)/.test(href)),
       links.join(' '),
     );
 
@@ -804,6 +804,11 @@ for (const [from, base] of [
     for (const place of ['Aldermoor Castings', 'Kesselbach plant', 'Die casting'])
       await page.click(`.place-card:has-text("${place}")`);
     await page.waitForSelector('[data-coverage] tbody tr');
+    // Only the line with detectors is ever OK; the other is not watched.
+    await page.waitForSelector('.place-card[data-unwatched]:has-text("Die-casting line 1"):has-text("Not watched")');
+    await page.waitForSelector(
+      '.place-card.s-new:has-text("Die-casting line 2"):has-text("21 of 25 machines not watched")',
+    );
     await page.click('.place-card:has-text("Die-casting line 2")');
     await page.waitForSelector('#view h1:has-text("Die-casting line 2")');
     // As the server says it: no machine has all, and each what it lacks.
@@ -814,6 +819,16 @@ for (const [from, base] of [
     await page.waitForSelector('tr:has-text("dc03.plunger_pressure_1st"):has-text("36")');
     await page.waitForSelector('[data-timeline] svg.chart');
     assert.ok((await page.locator('[data-timeline] svg').count()) > 5);
+    // The latest ten of its list, all of it when asked.
+    const listed = page.locator('[data-timeline] tbody tr');
+    assert.equal(await listed.count(), 10);
+    const all = Number((await page.innerText('[data-timeline-all]')).match(/^Show (\d+) items$/)[1]);
+    await page.click('[data-timeline-all]');
+    await page.waitForSelector('[data-timeline-all][aria-expanded=true]:has-text("Show the latest 10")');
+    assert.equal(await listed.count(), all);
+    await page.click('[data-timeline-all]');
+    await page.waitForSelector('[data-timeline-all][aria-expanded=false]');
+    assert.equal(await listed.count(), 10);
     // A page the sample doesn't have isn't linked; what needs a server says so.
     assert.equal(await page.locator('#view a[href*="#/maintenance"], #view a[href*="#/work-orders"]').count(), 0);
     await page.click('[data-needs-server]:has-text("Draft")', { force: true });

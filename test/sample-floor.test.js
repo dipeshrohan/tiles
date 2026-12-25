@@ -40,7 +40,7 @@ const machine = (id, over) => ({
   ...{ id, label: id, asset: id, signal_nodes: 0, signals: 0, detectors: 0, models: 0, event_streams: [], missing: [] },
   ...over,
 });
-const floor = (over) => ({ machines: [], components: [], stops: [], codes: [], watches: {}, models: [], ...over });
+const floor = (over) => ({ machines: [], components: [], stops: [], codes: [], detectors: [], models: [], ...over });
 
 test('a place’s coverage is its machines’, counted', () => {
   const data = floor({
@@ -100,7 +100,11 @@ test('a machine’s timeline: its warnings, events, stops and first six signals,
   });
   const ask = (over = {}) =>
     timelineOf(
-      floor({ stops: [stop('pm', 'A1', 4, 5), stop('else', 'A2', 0, 9)], codes: ['PM'], watches: { mine: 'A1' } }),
+      floor({
+        stops: [stop('pm', 'A1', 4, 5), stop('else', 'A2', 0, 9)],
+        codes: ['PM'],
+        detectors: [{ name: 'mine', on_asset: 'A1' }],
+      }),
       {
         ...{ graph, machine: 'm1', from: T, to: T + 10 * H, signals },
         warnings: [

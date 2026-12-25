@@ -155,6 +155,13 @@ def test_a_detector_is_checked(api: TestClient, site: str) -> None:  # noqa: F81
     assert [(d["name"], d["signal_tag"], d["open_warning"]) for d in listed] == [
         ("dc1-friction", "dc1.friction", False)
     ]
+    # The machine its warnings are on: its signal's, until it has its own (#654).
+    assert listed[0]["on_asset"] is None
+    assert api.patch(f"/sites/{site}/signals/{signal}", json={"asset": "DC-01"}, headers=ENG).status_code == 200
+    listed = api.get(f"/sites/{site}/detectors", headers=VIEWER).json()
+    assert (listed[0]["asset"], listed[0]["on_asset"]) == (None, "DC-01")
+    own = f"/sites/{site}/detectors/{listed[0]['id']}"
+    assert api.patch(own, json={"asset": "DC-02"}, headers=ENG).json()["on_asset"] == "DC-02"
 
 
 def test_the_command_runs_every_enabled_detector(

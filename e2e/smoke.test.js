@@ -7826,8 +7826,68 @@ test("the shopfloor of one's own plant shows the demo detector's warnings, read-
   await page.waitForSelector('.floor-card:has-text("Die-caster DC-02")');
   await page.waitForSelector('.floor-card:has-text("Connect to the Tiles API in Settings")');
   await page.waitForSelector('.floor-tile.s-new:has-text("Die-caster DC-02")');
-  await page.waitForSelector('.floor-tile.s-ok:has-text("Notching Cutter C-01")');
+  // The demo's one detector watches DC-02 alone: nothing says the cutter is OK.
+  await page.waitForSelector('.floor-tile[data-unwatched]:has-text("Notching Cutter C-01"):has-text("Not watched")');
+  assert.equal(await page.locator('.floor-tile.s-ok').count(), 0);
   assert.deepEqual(errors, []);
+});
+
+test('a machine nothing watches is said to be not watched, never OK, on the Shopfloor and Plant (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const node = (id, type, label, props = {}) => ({ kind: 'addNode', node: { id, type, label, props } });
+  const edge = (from, rel, to) => ({ kind: 'addEdge', edge: { id: `${from}-${rel}-${to}`, from, rel, to } });
+  fake.commitAs(
+    'maria',
+    [
+      node('l1', 'Line', 'Line 1'),
+      node('l2', 'Line', 'Line 2'),
+      ...['1', '2', '3'].map((n) => node(`m${n}`, 'Machine', `Press ${n}`, { asset: `P-${n}` })),
+      edge('l1', 'contains', 'm1'),
+      edge('l1', 'contains', 'm2'),
+      edge('l2', 'contains', 'm3'),
+    ],
+    'two lines',
+  );
+  const on = (n, enabled = true) => ({
+    id: `d${n}`,
+    name: `d${n}`,
+    signal_tag: `x${n}.y`,
+    on_asset: `P-${n}`,
+    enabled,
+  });
+  fake.setDetectors([on('1'), on('2', false)]); // the second is stopped
+  const { page, errors } = await openAs(t, apiUrl, null, 'shopfloor');
+  const tile = (name) => page.locator(`:is(.floor-tile, .place-card):has(b:text-is("${name}"))`);
+  await tile('Press 1').locator('.badge.good:text-is("OK")').waitFor();
+  for (const name of ['Press 2', 'Press 3']) {
+    assert.match(await tile(name).innerText(), /Not watched\s+No detector/);
+    assert.equal(await tile(name).evaluate((el) => /\bs-/.test(el.className)), false); // no colour of a state
+  }
+  await page.waitForSelector('.floor-headline.good:has-text("All clear")');
+  await page.evaluate(() => (location.hash = '#/plant'));
+  await tile('Line 1').locator('.badge.good:text-is("OK")').waitFor();
+  assert.match(await tile('Line 1').innerText(), /1 of 2 machines not watched/);
+  assert.match(await tile('Line 2').innerText(), /Not watched\s+No detector/);
+  await page.evaluate(() => (location.hash = '#/plant/l1'));
+  await tile('Press 2').locator(':text("Not watched")').waitFor();
+  assert.match(await tile('Press 1').innerText(), /OK$/);
+
+  // Not one: no warnings then says nothing, and the headline doesn't call it clear.
+  fake.setDetectors([]);
+  await page.evaluate(() => (location.hash = '#/shopfloor'));
+  await page.waitForSelector('.floor-headline.warn:has-text("No open warnings, but no machine is watched")');
+  assert.equal(await page.locator('#view .badge.good').count(), 0);
+  assert.deepEqual(errors, []);
+
+  // The detectors can't be read: not known, until they can.
+  fake.setDetectors([on('1')]);
+  fake.failNext('GET', /\/detectors$/, 503, 'Tiles is restarting');
+  const b = await openAs(t, apiUrl, null, 'shopfloor');
+  await b.page.waitForSelector('.floor-tile:has-text("Press 1"):has-text("Not known")');
+  await b.page.click('[data-floor-refresh]');
+  await b.page.waitForSelector('.floor-tile.s-ok:has-text("Press 1")');
 });
 
 test('the plant navigator: drill from the workcenter to a machine, with its warnings and signals', async (t) => {
@@ -8962,9 +9022,9 @@ test('a line shows what is watched on each machine and what is missing (T7.01)',
   await a.page.waitForSelector('[data-coverage] table');
   assert.equal(await a.page.innerText('[data-coverage-summary]'), '1 of 2 machines fully watched.');
   const p1 = await a.page.locator('[data-coverage] tr[data-key="m1"]').innerText();
-  assert.match(p1, /Press 1\s+2 of 2 linked\s+1\s+0\s+mes\.m1\.downtime\s+Complete/);
+  assert.match(p1, /Press 1\s+Complete\s+2 of 2 linked\s+1\s+0\s+mes\.m1\.downtime/);
   const p2 = await a.page.locator('[data-coverage] tr[data-key="m2"]').innerText();
-  assert.match(p2, /0 of 2 linked[\s\S]*None for Press 2[\s\S]*No tags linked[\s\S]*No event stream/);
+  assert.match(p2, /No tags linked[\s\S]*No event stream[\s\S]*0 of 2 linked[\s\S]*None for Press 2/);
   assert.deepEqual(fake.coverageQueries(), ['line-a']);
   // Refresh asks again; coming back from another page (a tag linked there) asks again too.
   await a.page.click('[data-plant-refresh]');

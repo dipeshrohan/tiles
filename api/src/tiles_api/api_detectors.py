@@ -52,6 +52,8 @@ class Detector(BaseModel):
     config: dict[str, Any]
     lateness_seconds: float
     asset: str | None
+    # The machine its warnings are on, as the MES names it: its asset, else its signal's (as WarningOut).
+    on_asset: str | None
     enabled: bool
     done_until: datetime | None
     last_run_at: datetime | None
@@ -69,7 +71,8 @@ class RunOut(BaseModel):
 
 
 DETECTORS = """
-SELECT d.id, d.name, d.signal_id, g.tag AS signal_tag, d.config, d.lateness_s AS lateness_seconds, d.asset, d.enabled,
+SELECT d.id, d.name, d.signal_id, g.tag AS signal_tag, d.config, d.lateness_s AS lateness_seconds, d.asset,
+       COALESCE(d.asset, g.asset) AS on_asset, d.enabled,
        d.done_until, d.last_run_at, d.last_readings, d.created_at,
        EXISTS (SELECT 1 FROM warnings w WHERE w.detector_id = d.id AND w.ended_at IS NULL) AS open_warning
 FROM detectors d JOIN signals g ON g.id = d.signal_id

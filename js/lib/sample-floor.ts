@@ -5,6 +5,7 @@
 import type {
   ComponentLife,
   Coverage,
+  DetectorInfo,
   MachineCoverage,
   MachineTimeline,
   ModelInfo,
@@ -25,7 +26,7 @@ export interface FloorData {
   components: Omit<ComponentLife, 'window' | 'window_needed' | 'window_safe'>[]; // soonest first
   stops: Stop[]; // the planned stops, oldest first
   codes: string[]; // the MES's codes for planned downtime
-  watches: Record<string, string>; // a detector's asset, by its name
+  detectors: DetectorInfo[];
   models: ModelInfo[]; // the design models, for setpoint recommendations
 }
 
@@ -104,7 +105,7 @@ export async function timelineOf(
 
   const ids = new Set(tags.map((s) => s.id));
   const warnings = o.warnings
-    .filter((w) => ids.has(w.signal_id) || data.watches[w.detector] === asset)
+    .filter((w) => ids.has(w.signal_id) || data.detectors.some((d) => d.name === w.detector && d.on_asset === asset))
     .filter((w) => at(w.started_at) < to && (w.ended_at === null || at(w.ended_at) >= from))
     .sort((a, b) => at(a.started_at) - at(b.started_at))
     .map((w): MachineTimeline['warnings'][number] => ({

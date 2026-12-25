@@ -349,7 +349,7 @@ export async function sampleSite(o: {
   const NONE = ['detector-templates', 'recommendations', 'recommendation-limits'];
   async function machines(area: string, q: URLSearchParams): Promise<unknown> {
     if (area === 'timeline') return timeline(q);
-    if (area === 'models') return (await floor()).models;
+    if (area === 'models' || area === 'detectors') return (await floor())[area];
     if (NONE.includes(area)) return [];
     const place = q.get('place') ?? '';
     if (!HIERARCHY.includes(plant.graph.nodes[place]?.type ?? 'Signal'))
@@ -357,7 +357,7 @@ export async function sampleSite(o: {
     const data = await floor();
     return area === 'coverage' ? coverageOf(data, plant.graph, place) : lifeOf(data, plant.graph, place, now());
   }
-  const AREAS = ['coverage', 'remaining-life', 'timeline', 'models', ...NONE];
+  const AREAS = ['coverage', 'remaining-life', 'timeline', 'models', 'detectors', ...NONE];
 
   // A person's saved views: kept in this browser, shared with nobody.
   function views(method: string, id: string | undefined, body: Partial<SavedView>): unknown {
