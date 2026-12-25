@@ -356,6 +356,25 @@ test('a link to the sample’s readings shows the same ones weeks later', async 
   assert.deepEqual([...errors, ...later.errors], []);
 });
 
+test('few averages of many readings are not hardly a reading: no other day is offered', async (t) => {
+  const { page, errors } = await open(t, 'about:blank');
+  await page.clock.setFixedTime('2026-12-24T12:00:00Z');
+  for (const [tag, from, to, note] of [
+    ['dc01.accumulator_pressure', '2026-12-02T10:00:00Z', '2026-12-02T12:00:00Z', /^24 readings, as 2 averages of 1 h/],
+    ['dc01.shot.ph', '2026-12-10T11:00:00Z', '2026-12-10T12:00:00Z', /^2,\d{3} readings/],
+  ]) {
+    const id = await idOf(page, tag);
+    await page.goto(`${httpBase}#/explorer?signals=${id}&from=${from}&to=${to}&sample=29`);
+    await page.waitForFunction(
+      (n) => new RegExp(n).test(document.querySelector('[data-series-note]')?.innerText ?? ''),
+      note.source,
+    );
+    await page.waitForTimeout(500); // the offer comes with an answer of its own
+    assert.equal(await page.locator('[data-busy-day]').count(), 0, tag);
+  }
+  assert.deepEqual(errors, []);
+});
+
 test('a range with hardly a reading says so and leads to the signal’s latest busy day', async (t) => {
   const { page, errors } = await open(t, 'about:blank');
   await page.clock.setFixedTime('2026-12-24T12:00:00Z');
