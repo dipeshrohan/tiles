@@ -153,7 +153,7 @@ model's download waits when refused) too. Merged on 2026-12-24 (CET): #633 (#605
 past repairs; UI 11 and Ingest 4 archived). Merged on
 2026-12-24: #649 (#644, #640; Fix 13 archived). Also #650 (#645, #647; UI 12 archived). In progress
 (decisions, 2026-12-24): #654 with Sample 1: the design is agreed; merged: Warnings (#658), Signals (#662) and
-the Data explorer (#665); in review: Plant and Shopfloor (#666); then a filled Plant in the layout-shift guard, Work orders and Maintenance history, Warning performance, Insights
+the Data explorer (#665), Plant and Shopfloor (#666, 2026-12-25); now a filled Plant in the layout-shift guard, its shifts fixed; then Work orders and Maintenance history (a plan to the lead first), Warning performance, Insights
 and the Correlation finder, Home, then the rest. Decided by the lead (2026-12-24): a saved view's name
 that doesn't fit its button is cut with "…"; ontology changes people made in their browser are kept
 apart from the sample; the Data explorer gets hourly averages, finer around warnings; the Warnings list
@@ -165,11 +165,17 @@ of readings, about 4.2 MiB, would allow 7); "Last 24 h" counts from the end of t
 Shopfloor (decided by the lead, 2026-12-25): the sample by default, a switch to the browser's own plant only once
 someone has changed it (`?plant=own`); a machine no detector's warning could land on says "Not watched", never OK;
 Coverage counts a detector by its asset too; unwatched machines are folded on the Shopfloor. #653 with
-UI 13: #663 is merged (2026-12-25); then words and layout, tables on a phone (a block per row; By detector keeps
-scrolling, its name in view; the machine page's Signals table after #666), and charts outside the Data explorer
-(cut first and last dates, levels such as 0.0000015 read as 0). The bundle's limit stays at 215,040 bytes: page
+UI 13: #663 and the words and layout (#669) are merged (2026-12-25); now tables on a phone, then charts outside the
+Data explorer (cut first and last dates, levels such as 0.0000015 read as 0, a timeline's lanes too small on a phone).
+Decided by the lead (2026-12-25) for the tables: a block per row, short values two to a line, the page scrolls; a list
+of over 200 rows, Signals and By detector stay tables that scroll sideways, the name in view; the columns' order on the
+desktop and in every CSV stays as it was; breadcrumbs that don't fit fold into "…". For pages that jump: nothing that
+is ready is hidden to stop a shift, warnings show at once; a machine's page is open warnings, Remaining life, the
+timeline, About and Signals, then setpoints. #669 brought a fault into `main` (a phone's back arrow took the room of
+the page's name), found by UI 13 after the merge and fixed in #666: a change to the top bar is looked at on a phone
+too. CI's browser tests are three jobs since #668. The bundle's limit stays at 215,040 bytes: page
 content goes into page files. Found
-on the way, not started: #651, #655, #656, #659, #660. Codex has used up its review limit; the three-fold check goes
+on the way, not started: #651, #655, #656, #659, #660, #670 (the built-in copilot doesn't know its own suggested questions in German). Codex has used up its review limit; the three-fold check goes
 on without it. More bundle room if it is needed: audit sentences 4.2 kB, the onboarding wizard 5.7, all of Settings
 13.2, message keys as short ids 7.7 (turned down).
 Still to do: tell the
