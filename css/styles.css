@@ -1633,7 +1633,6 @@ tr.selected td {
   .table-frame .stacks .select-col {
     position: absolute;
     inset: var(--space-4) auto auto var(--space-3);
-    z-index: var(--z-sticky); /* over the name's cell, under the top bar */
     grid-column: auto; /* placed by the block, not by a cell of it */
     width: auto;
     padding: 0;

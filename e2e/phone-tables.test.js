@@ -156,6 +156,21 @@ test('what follows a table stands apart from its last block', async (t) => {
   assert.ok(gap >= 10, `${gap} px`);
 });
 
+test('Remaining life: the component heads its block, on a place and on a machine', async (t) => {
+  for (const [hash, labels] of [
+    ['plant/line-hpdc', ['Machine', 'Component']],
+    ['plant/cell-dc01', ['Component', 'Now / limit']],
+  ]) {
+    const page = await open(t, hash);
+    const row = page.locator('[data-life] tbody tr').first();
+    await row.waitFor();
+    const cells = await row.evaluate((r) => [...r.cells].slice(0, 2).map((c) => c.dataset.label));
+    assert.deepEqual(cells, labels, hash);
+    assert.equal(await row.locator('[data-name]').getAttribute('data-label'), 'Component', hash);
+    await page.close();
+  }
+});
+
 test('a name in a later column heads the block; the columns keep their order', async (t) => {
   for (const [hash, box, order, head] of [
     ['settings', '[data-audit-rows]', ['When', 'What', 'Who'], 'What'],
@@ -191,6 +206,7 @@ test('short values stand two to a line; one alone, and a date with its zone, bes
   assert.ok(size.x > pages.x);
   assert.equal(by.x, pages.x);
   assert.ok(uploaded.y > by.y);
+  assert.equal(await page.locator('[data-doc-list] tbody tr:first-child td:nth-child(5)[data-line]').count(), 1);
   assert.equal(uploaded.lines, 1); // not "25 Dec 2026, 03:56" and "CET" below it
   assert.ok(by.height < pages.height && uploaded.height < pages.height); // name and value on one line
 });
@@ -250,10 +266,15 @@ test('on a phone, the next page of a table starts at its first row, under the to
   const { y } = await first.boundingBox();
   assert.ok(y >= 52 && y < 300, `${y}`);
   assert.equal(await page.evaluate(() => document.activeElement.hasAttribute('data-table-page')), true);
+  // Sorted, it starts again at the first page, and the choice keeps the focus.
+  const sort = page.locator('[data-audit-rows] [data-table-sort]');
+  await sort.selectOption({ index: 1 });
+  assert.equal(await page.locator('[data-audit-rows] [data-table-page="-1"]').isDisabled(), true);
+  assert.equal(await sort.evaluate((s) => s === document.activeElement), true);
 });
 
 test('Warnings on a phone: every row is selected above the list; the actions stay in view; clearing keeps the focus', async (t) => {
-  const page = await open(t, 'warnings');
+  const page = await open(t, 'warnings', { hasTouch: true });
   const list = page.locator('[data-warning-list]');
   await list.locator('[data-table-row]').first().waitFor();
   const rows = await list.locator('[data-table-row]').count();
@@ -263,17 +284,14 @@ test('Warnings on a phone: every row is selected above the list; the actions sta
   await list.locator('tbody tr').last().scrollIntoViewIfNeeded();
   const bar = await list.locator('.bulk-bar').boundingBox();
   assert.ok(bar.y >= 51 && bar.y < 200, `${bar.y}`);
-  // The boxes pass under the top bar.
-  const over = await list.locator('[data-table-row]').evaluateAll((boxes) => {
-    const box = boxes[4];
-    scrollBy(0, box.getBoundingClientRect().top - 14);
-    const { x, y } = box.getBoundingClientRect();
-    return document.elementFromPoint(x + 8, y + 8) === box;
-  });
-  assert.equal(over, false);
   await list.locator('[data-table-clear]').click();
   assert.equal(await list.locator('[data-table-row]:checked').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement.matches('[data-table-every]')), true);
+  // The boxes pass under the top bar: a tap on its arrow goes back.
+  await list.locator('[data-table-row]').evaluateAll((boxes) => scrollBy(0, boxes[4].getBoundingClientRect().top - 14));
+  const back = await page.locator('#crumbs li:nth-last-child(2) a').boundingBox();
+  await page.touchscreen.tap(back.x + back.width / 2, back.y + back.height / 2);
+  await page.waitForFunction(() => location.hash === '#/', null, { timeout: 5000 });
 });
 
 test('Sort by names the column a list is sorted by, hidden or not', async (t) => {
@@ -294,16 +312,18 @@ test('Sort by names the column a list is sorted by, hidden or not', async (t) =>
 
 test('Compact draws the blocks closer', async (t) => {
   const page = await open(t, 'documents');
-  const height = () =>
-    page
-      .locator('[data-doc-list] tbody tr')
-      .first()
-      .evaluate((r) => r.offsetHeight);
-  await page.waitForSelector('[data-doc-list] tbody tr');
-  const before = await height();
+  const row = page.locator('[data-doc-list] tbody tr').first();
+  await row.waitFor();
+  const before = await row.evaluate((r) => r.offsetHeight);
   await page.click('[data-table-density]');
-  await page.waitForSelector('.density-compact');
-  assert.ok((await height()) < before - 8, `${before} to ${await height()}`);
+  // With less motion a style takes one frame more (a transition of 0.01 ms).
+  await page.waitForFunction(
+    (most) =>
+      document.querySelector('.density-compact [data-doc-list] tbody tr, [data-doc-list] .density-compact tbody tr')
+        ?.offsetHeight < most,
+    before - 24,
+    { timeout: 5000 },
+  );
 });
 
 test('Sort by isn’t printed, on narrow paper either', async (t) => {
@@ -312,6 +332,13 @@ test('Sort by isn’t printed, on narrow paper either', async (t) => {
   assert.equal(await page.locator('.stacks-sort').isVisible(), true);
   await page.emulateMedia({ media: 'print' });
   assert.equal(await page.locator('.stacks-sort').isVisible(), false);
+  // What stands before it is kept with the table after it.
+  const kept = await page.locator('.stacks-sort').evaluate((s) => {
+    const p = document.createElement('p');
+    s.before(p);
+    return getComputedStyle(p).breakAfter;
+  });
+  assert.equal(kept, 'avoid');
 });
 
 test('Coverage on a phone shows ten machines and a button for the rest; what a badge says isn’t said again', async (t) => {

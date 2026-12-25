@@ -1086,15 +1086,18 @@ test('on a phone the way back is an arrow however long its name, and this page h
     'maria',
     [
       node('cell', 'Cell', 'Die-casting cell DC-01 in hall 3'),
+      node('line', 'Line', 'High-pressure die-casting line 2'),
       node('machine', 'Machine', 'Cold-chamber die-casting machine DC-01'),
+      { kind: 'addEdge', edge: { id: 'e0', from: 'line', rel: 'contains', to: 'cell' } },
       { kind: 'addEdge', edge: { id: 'e1', from: 'cell', rel: 'contains', to: 'machine' } },
     ],
-    'A cell and its machine',
+    'A line, its cell and its machine',
   );
   const url = await own.listen();
   for (const width of [390, 320]) {
     const { page } = await open(t, 'plant/machine', { url, viewport: { width, height: 800 } });
     await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+    assert.equal(await page.locator('.crumb-more').count(), 0); // the way back is there
     const back = await box(page, '#crumbs li:nth-last-child(2)');
     const here = await box(page, '#crumbs li:last-child');
     assert.ok(back.right - back.left <= 32, `the arrow takes ${back.right - back.left} px at ${width}`);
