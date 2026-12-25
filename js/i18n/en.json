@@ -876,7 +876,7 @@
   "floor.demoMachine": "Die-caster",
   "floor.demoTag": "Plunger friction",
   "floor.detectors": "The detectors",
-  "floor.detectorsBody": "Which machines are watched isn’t known, so none is called OK.",
+  "floor.detectorsBody": "Tiles can’t tell which machines are watched. One without warnings may need attention all the same.",
   "floor.links": "The linked signals",
   "floor.linksBody": "A warning may be on a machine that doesn’t show it, and readings may be missing.",
   "floor.noneAt": "No warnings at {at}",

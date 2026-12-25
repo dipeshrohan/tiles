@@ -876,7 +876,7 @@
   "floor.demoMachine": "Druckgießmaschine",
   "floor.demoTag": "Kolbenreibung",
   "floor.detectors": "Die Detektoren",
-  "floor.detectorsBody": "Welche Maschinen überwacht werden, ist nicht bekannt; deshalb steht bei keiner OK.",
+  "floor.detectorsBody": "Tiles kann nicht sagen, welche Maschinen überwacht werden. Auch eine ohne Warnungen kann Aufmerksamkeit brauchen.",
   "floor.links": "Die verknüpften Signale",
   "floor.linksBody": "Eine Warnung kann zu einer Maschine gehören, die sie nicht anzeigt, und Messwerte können fehlen.",
   "floor.noneAt": "Keine Warnungen um {at}",
