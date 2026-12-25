@@ -52,8 +52,9 @@ after(async () => {
   await fake?.close();
 });
 
-async function open(t, hash, { url = api, lang = '', ...options } = {}) {
+async function open(t, hash, { url = api, lang = '', init, ...options } = {}) {
   const context = await browser.newContext({ reducedMotion: 'reduce', ...options });
+  if (init) await context.addInitScript(init);
   t.after(() => context.close());
   const page = await context.newPage();
   const errors = [];
@@ -993,6 +994,42 @@ test('long German words break between their parts: in the menu and in a card on 
   await settled(small.page);
   const note = await small.page.evaluate(pieces, ['.kpi .note', 'Schmierungscodes']);
   assert.deepEqual(note, ['Schmierungs', 'codes']);
+  // Broken by the browser, not by a soft hyphen in the words, which a copy would take along.
+  assert.doesNotMatch(await small.page.locator('#view').innerText(), /\u00ad/);
+  // The browser alone breaks this one within "ereignis", without room for a hyphen.
+  const events = await open(t, 'performance', { lang: 'de', viewport: { width: 320, height: 800 } });
+  await events.page.waitForSelector('.kpi .note:has-text("Stillstands")');
+  await settled(events.page);
+  assert.deepEqual(await events.page.evaluate(pieces, ['.kpi .note', 'Ausschussereignissen']), [
+    'Ausschuss',
+    'ereignissen',
+  ]);
+});
+
+test('on a Mac the search button says ⌘K, in German and after a change of language', async (t) => {
+  const { page } = await open(t, 'preferences', {
+    lang: 'de',
+    url: null,
+    init: () => Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }),
+  });
+  const keys = () => page.locator('#palette-open kbd').innerText();
+  const choose = async (code, h1) => {
+    await page.selectOption('[name=language]', code);
+    await page.waitForSelector(`#view h1:text-is("${h1}")`);
+    return keys();
+  };
+  await page.waitForSelector('[name=language]');
+  const [de, en] = ['Ihre Einstellungen', 'Your preferences'];
+  assert.equal(await page.locator('#view h1').innerText(), de);
+  assert.equal(await keys(), '⌘K');
+  assert.equal(await choose('en', en), '⌘K');
+  assert.equal(await choose('de', de), '⌘K');
+  await page.focus('#view h1');
+  await page.keyboard.press('?');
+  const list = page.locator('dialog.dialog[open]');
+  await list.waitFor();
+  assert.match(await list.innerText(), /⌘\s+K\s+Befehlspalette öffnen/);
+  assert.doesNotMatch(await list.innerText(), /Strg\s+K/);
 });
 
 test('the menu in German: a long name breaks, the icons and counts stay in line', async (t) => {
@@ -1023,16 +1060,41 @@ test('the style guide on a phone: a token’s value has a line of its own', asyn
   assert.ok(value.height < 60, `${value.height} px high`);
 });
 
-test('a long record’s name gives way in the breadcrumbs before the pages above it', async (t) => {
-  const { page } = await open(t, 'documents/1', { lang: 'de', viewport: { width: 1045, height: 800 } });
-  await page.waitForSelector('[data-doc-record]');
-  await page.evaluate(() => {
-    document.querySelector('#crumbs li:last-child b').textContent = 'SOP-DC-01: a very long title '.repeat(6);
+test('a long record’s name gives way in the breadcrumbs before the pages above it; a short one takes its own width', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const url = await own.listen();
+  const title = 'SOP-DC-01: replacing the plunger tip and honing the shot sleeve '.repeat(2).trim();
+  const sent = await fetch(`${url}/sites/${SITE}/documents?${new URLSearchParams({ title, filename: 'sop.txt' })}`, {
+    method: 'POST',
+    headers: { 'content-type': 'text/plain', 'x-tiles-user': 'demo@example.com' },
+    body: 'The text.',
   });
-  const cut = await page
-    .locator('#crumbs li')
-    .evaluateAll((all) => all.map((li) => li.querySelector('a, b')).map((el) => el.scrollWidth > el.clientWidth));
-  assert.deepEqual(cut, [false, false, true]); // Start, Dokumente, the document
+  assert.equal(sent.status, 201);
+  own.requestReviewAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'p9', type: 'Machine', label: 'Press 9', props: {} } }],
+    'Add press 9',
+  );
+  const names = (page) =>
+    page.locator('#crumbs li').evaluateAll((all) =>
+      all.map((li) => {
+        const el = li.querySelector('a, b');
+        return {
+          cut: el.scrollWidth > el.clientWidth,
+          spare: Math.round(li.getBoundingClientRect().right - el.getBoundingClientRect().right),
+        };
+      }),
+    );
+  const long = await open(t, 'documents/1', { url, lang: 'de', viewport: { width: 1045, height: 800 } });
+  await long.page.waitForSelector('[data-doc-record]');
+  assert.deepEqual(
+    (await names(long.page)).map((n) => n.cut),
+    [false, false, true],
+  ); // Start, Dokumente, the document
+  const short = await open(t, 'reviews/1', { url, lang: 'de', viewport: { width: 900, height: 800 } });
+  await short.page.waitForSelector('#crumbs :text-is("#1")');
+  assert.deepEqual(await names(short.page), Array(3).fill({ cut: false, spare: 0 }));
 });
 
 test('a link to a change request the site doesn’t have says so, with the way to all of them', async (t) => {

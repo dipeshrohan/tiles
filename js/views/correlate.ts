@@ -242,7 +242,7 @@ function hintsBlock(r: CorrelationResult): string {
 function resultBlock(r: CorrelationResult, split: boolean): string {
   const said = r.explanations.length
     ? `<ul class="stack gap-1" data-explanations>${r.explanations.map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul>`
-    : `<p class="small soft" data-explanations>${tHtml('correlate.noEffect', { d: bracketed(term('cohens-d', 'd')), interval: term('confidence-interval', t('correlate.term.interval')) })}</p>${hintsBlock(r)}`;
+    : `<p class="small soft" data-explanations>${tHtml('correlate.noEffect', { d: term('cohens-d', 'd'), interval: term('confidence-interval', t('correlate.term.interval')) })}</p>${hintsBlock(r)}`;
   const rows = r.findings
     .slice(0, 50)
     .map(

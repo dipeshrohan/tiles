@@ -836,6 +836,9 @@ button.nav-group .icon {
   min-width: 0;
 }
 .crumbs li:last-child {
+  min-width: max-content;
+}
+.crumbs li.long {
   flex-shrink: 1000;
   min-width: 8em;
 }
@@ -874,6 +877,7 @@ button.nav-group .icon {
       center / contain no-repeat;
   }
   .crumbs li:last-child {
+    min-width: 0;
     white-space: normal;
   }
   .crumbs b {
@@ -1073,6 +1077,9 @@ main {
   color: var(--muted);
   margin-top: var(--space-0_5);
   overflow-wrap: break-word;
+  /* Between a German compound's parts ("Schmierungs-codes"), not early in it. */
+  hyphens: auto;
+  hyphenate-limit-chars: 14 9 5;
 }
 .kpi.bad .value {
   color: var(--bad);
@@ -4791,7 +4798,7 @@ td.sg-scheme {
   }
 }
 @media print {
-  /* The paper has room for a whole word: no break at its soft hyphen. */
+  /* The paper has room for a whole word: no hyphen in it. */
   .kpi .note {
     hyphens: none;
   }
