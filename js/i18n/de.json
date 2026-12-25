@@ -742,7 +742,7 @@
   "errors.unreachableWhy": "{detail} Prüfen Sie Ihre Verbindung und ob die API läuft.",
   "explorer.atMost": "Höchstens {max} Signale gleichzeitig darstellen; entfernen Sie zuerst eines",
   "explorer.atMostFiveYears": "Wählen Sie höchstens fünf Jahre",
-  "explorer.averages": "{readings} Messwerte, als {averages} Mittelwerte über {bucket} mit ihrer Spannweite",
+  "explorer.averages": "{readings, plural, one {# Messwert} other {# Messwerte}}, als {averages, plural, one {# Mittelwert} other {# Mittelwerte}} über {bucket} mit {averages, plural, one {seiner} other {ihrer}} Spannweite",
   "explorer.chooseRange": "Wählen Sie zuerst einen Zeitraum",
   "explorer.compare.against": "Gegenüber",
   "explorer.compare.diffLabel": "{b} − {a}",

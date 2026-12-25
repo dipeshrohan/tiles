@@ -504,6 +504,22 @@ test('readings that fail to load say so, and Try again loads them', async (t) =>
   await page.unroute(/page-sample-week/);
   await page.click('[data-plot] [data-reconnect]');
   await page.waitForSelector(PLOT);
+
+  // Without Try again too: once the file is there, choosing the range again shows it.
+  await page.route(/page-sample-hours/, (r) => r.abort());
+  await page.click('[data-preset="30d"]');
+  await page.waitForSelector('[data-plot] [data-reconnect]');
+  await page.unroute(/page-sample-hours/);
+  await page.click('[data-preset="24h"]');
+  await page.waitForSelector(PLOT);
+  const day = await page.innerText('[data-series-note]');
+  await page.click('[data-preset="30d"]');
+  await page.waitForFunction((was) => {
+    const plot = document.querySelector('[data-plot]');
+    const said = plot?.querySelector('[data-series-note]')?.innerText;
+    return plot?.querySelector('[data-reconnect]') || (said && said !== was);
+  }, day);
+  assert.equal(await page.locator('[data-plot] [data-reconnect]').count(), 0);
 });
 
 test('charts are drawn for a phone’s width, a comparison’s times apart', async (t) => {

@@ -276,7 +276,7 @@ export function alike(part, a, b) {
   if (JSON.stringify(a) === JSON.stringify(b)) return true;
   const [of, output] = part.startsWith('week-')
     ? [(data, id) => weekOf(data, id).rows.map((r) => [r.at, r.v]), (s) => 'x' in s]
-    : [(data, id) => hoursOf(data, id).map((h) => [h.at, h.n, h.mean, h.min, h.max]), (s) => s.d > 5];
+    : [(data, id) => hoursOf(data, id).map((h) => [h.at, h.read ?? h.at, h.n, h.mean, h.min, h.max]), (s) => s.d > 5];
   if (!/^(week|hours)-/.test(part) || a.from !== b.from) return false;
   const ids = Object.keys(a.signals);
   if (ids.join() !== Object.keys(b.signals).join()) return false;

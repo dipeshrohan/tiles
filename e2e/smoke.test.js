@@ -6416,6 +6416,36 @@ test('the data explorer: plot signals, zoom in by dragging, zoom out into bucket
   assert.deepEqual(errors, []);
 });
 
+test('the data explorer: a slow answer for an earlier range never replaces the later one’s chart', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const temp = fake.addSignal('press1.temperature', { unit: '°C' });
+  const end = Date.now();
+  for (let i = 1; i <= 6000; i++)
+    fake.samples.set(`press1.temperature|${new Date(end - i * 300_000).toISOString()}`, 20 + (i % 12));
+  temp.last_at = new Date(end - 300_000).toISOString();
+  const { page, errors } = await openPage();
+  t.after(() => page.close());
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/explorer?signals=${temp.id}`);
+  await page.waitForSelector('[data-series-note]');
+  const slow = fake.holdNext('GET', /\/series/);
+  await page.click('[data-preset="30d"]');
+  await slow.arrived;
+  await page.click('[data-preset="1h"]');
+  const hour = /^1[12] readings$/;
+  await page.waitForFunction(
+    (said) => new RegExp(said).test(document.querySelector('[data-series-note]')?.textContent.trim() ?? ''),
+    hour.source,
+  );
+  const answered = page.waitForResponse((r) => /\/series/.test(r.url()));
+  slow.release();
+  await (await answered).finished();
+  await page.waitForTimeout(200); // time to draw it, were it let
+  assert.match((await page.innerText('[data-series-note]')).trim(), hour);
+  assert.deepEqual(errors, []);
+});
+
 test('on a wide screen, drag-zoom keeps the stretch dragged, and search text survives adding', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();

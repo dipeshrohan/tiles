@@ -742,7 +742,7 @@
   "errors.unreachableWhy": "{detail} Check your connection, and that the API is running.",
   "explorer.atMost": "Plot at most {max} signals at once; remove one first",
   "explorer.atMostFiveYears": "Choose at most five years",
-  "explorer.averages": "{readings} readings, as {averages} averages of {bucket} with their range",
+  "explorer.averages": "{readings, plural, one {# reading} other {# readings}}, as {averages, plural, one {# average} other {# averages}} of {bucket} with {averages, plural, one {its} other {their}} range",
   "explorer.chooseRange": "Choose a range first",
   "explorer.compare.against": "Against",
   "explorer.compare.diffLabel": "{b} − {a}",

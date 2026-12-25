@@ -71,6 +71,11 @@ test('what a series holds, in words', () => {
     describeSeries(series([reading(0, 1, { n: 3600 }), reading(60, 2, { n: 1200 })], 3600)),
     '4,800 readings, as 2 averages of 1 h with their range',
   );
+  assert.equal(
+    describeSeries(series([reading(0, 1, { n: 12 })], 3600)),
+    '12 readings, as 1 average of 1 h with its range',
+  );
+  assert.equal(describeSeries(series([reading(0, 1)], 3600)), '1 reading, as 1 average of 1 h with its range');
 });
 
 test('time ticks fall on round local times', () => {

@@ -327,7 +327,7 @@ Requests marked **Proposed by the copilot** were written by the copilot for the 
 
 ## Signals and data quality
 
-**What it's for:** the catalogue of every tag with readings on your site: its unit, sample rate, source, ontology link, latest reading and data quality. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s signals: you can search, filter and export them and read their quality reports. Changing a signal, checking quality and suggesting mappings need a Tiles server, as their buttons say, and plotting comes with your own site.
+**What it's for:** the catalogue of every tag with readings on your site: its unit, sample rate, source, ontology link, latest reading and data quality. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s signals: you can search, filter and export them and read their quality reports. Changing a signal, checking quality and suggesting mappings need a Tiles server, as their buttons say.
 
 Signals appear here once an edge agent or a file import sends readings for them.
 
