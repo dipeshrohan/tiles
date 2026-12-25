@@ -272,6 +272,25 @@ test('the sample’s signals that cannot be loaded say so in the sample’s word
   await page.waitForSelector('[data-signal-count]:has-text("171 signals")');
 });
 
+test('the Shopfloor names no plant while there is none to name', async (t) => {
+  const { page } = await open(t, 'about:blank');
+  await page.route(/page-sample-plant/, (r) => r.abort());
+  const eyebrow = page.locator('.floor-head .eyebrow');
+  for (const [lang, alone, named] of [
+    ['en', 'Operations', /^Operations · \S/],
+    ['de', 'Betrieb', /^Betrieb · \S/],
+  ]) {
+    await page.goto(`${httpBase}?lang=${lang}#/shopfloor`);
+    await page.waitForSelector('#view [role=alert]');
+    assert.equal(await eyebrow.textContent(), alone);
+    await page.unroute(/page-sample-plant/);
+    await page.click('[data-reconnect]');
+    await page.waitForSelector('.floor-tile');
+    assert.match(await eyebrow.textContent(), named);
+    await page.route(/page-sample-plant/, (r) => r.abort());
+  }
+});
+
 test('a saved view of the sample is kept in this browser, and sharing one isn’t offered', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings?who=none`);
   await page.waitForSelector(ROWS);

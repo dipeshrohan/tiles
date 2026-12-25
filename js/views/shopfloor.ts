@@ -247,7 +247,7 @@ function board(ctx: Context, graph: Graph, list: FloorItem[]): string {
   const still = quiet.every(isUnwatched);
   const html =
     quiet.length && rest.length
-      ? `${draw(rest)}<details class="floor-quiet" data-key="quiet"><summary>${esc(t(still ? 'shopfloor.quiet' : 'shopfloor.quietBefore', { count: quiet.length }))}</summary>${draw(quiet)}</details>`
+      ? `${draw(rest)}<details class="floor-quiet"><summary>${esc(t(still ? 'shopfloor.quiet' : 'shopfloor.quietBefore', { count: quiet.length }))}</summary>${draw(quiet)}</details>`
       : draw(tiles);
   return none ? `${html}<p class="small soft">${esc(t('shopfloor.noMachines'))}</p>` : html;
 }
@@ -302,7 +302,7 @@ const view: View = {
     const site = ctx.ontology.site?.name ?? (ctx.api ? '' : t('shopfloor.demoPlant'));
     const fullLabel = t(ui.full ? 'shopfloor.showNav' : 'shopfloor.fullView');
     const head = (status: string) => `<div class="floor-head">
-        <div class="floor-status"><div class="eyebrow">${esc(t('shopfloor.eyebrow', { site }))}</div>${status}</div>
+        <div class="floor-status"><div class="eyebrow">${esc(site ? t('shopfloor.eyebrow', { site }) : t('app.nav.operations'))}</div>${status}</div>
         <div class="floor-tools">
           ${ctx.api ? `<button class="btn floor-btn" data-floor-refresh>${esc(t('shopfloor.refresh'))}</button>` : ''}
           ${systemContrast() ? '' : `<button class="btn floor-btn" data-floor-contrast aria-pressed="${contrast()}">${esc(t('shopfloor.contrast'))}</button>`}
