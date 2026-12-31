@@ -111,9 +111,14 @@ export function claimants(graph: Graph, signal: string): string[] {
 
 // The one machine a Signal node is placed on: of those that have it (several when its label names
 // none of its shared PLC's machines), the one whose asset is `asset` (its catalogue tag's, or the
-// warning's), else the first.
-export function ownerOf(graph: Graph, signal: string, asset?: string | null): string | null {
-  const machines = claimants(graph, signal);
+// warning's), else the first. `of`: only among these.
+export function ownerOf(
+  graph: Graph,
+  signal: string,
+  asset?: string | null,
+  of: (machine: string) => boolean = () => true,
+): string | null {
+  const machines = claimants(graph, signal).filter(of);
   const wanted = asset?.trim();
   const named = wanted
     ? machines.find((m) => {

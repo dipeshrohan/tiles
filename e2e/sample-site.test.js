@@ -1078,6 +1078,45 @@ test('the sample’s warnings that couldn’t be read say nothing of one’s own
   }
 });
 
+test('a part of Plant or the Shopfloor that fails to load is said in the sample’s own words, not an API’s', async (t) => {
+  const says = {
+    en: 'Check your connection and try again.',
+    de: 'Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+  };
+  for (const lang of ['en', 'de'])
+    for (const [part, route, sel] of [
+      ['floor', 'plant/dc-03', '[data-life]'],
+      ['floor', 'plant/line-2', '[data-coverage]'],
+      ['events', 'plant/dc-03', '[data-timeline]'],
+      ['warnings', 'plant/dc-03', null],
+      ['warnings', 'shopfloor', null],
+    ]) {
+      const { page } = await open(t, 'about:blank');
+      await page.route(new RegExp(`page-sample-${part}`), (r) => r.abort());
+      await page.goto(`${httpBase}?lang=${lang}#/${route}`);
+      await page.waitForSelector(`${sel ?? '#view'} [role=alert]`);
+      await page.waitForFunction(() => !document.querySelector('#view [aria-busy=true]'));
+      const at = `${part} on ${route} in ${lang}`;
+      assert.doesNotMatch(await page.locator('#view').innerText(), /\bAPI\b/, at);
+      if (sel) assert.ok((await page.locator(`${sel} [role=alert]`).innerText()).includes(says[lang]), at);
+      await page.close();
+    }
+});
+
+test('a machine’s page goes from what is wrong now to what is asked for least (#654)', async (t) => {
+  const { page } = await open(t, `${httpBase}#/plant/dc-03`);
+  await page.waitForSelector('#view [data-recs]');
+  await page.waitForFunction(() => !document.querySelector('#view [aria-busy=true]'));
+  const heads = (await page.locator('#view h2').allInnerTexts()).map((h) => h.trim());
+  const want = ['Open warnings', 'Remaining life', 'Timeline', 'About', 'Signals', 'Setpoint recommendations'];
+  assert.deepEqual(
+    heads.filter((h) => want.includes(h)),
+    want,
+  );
+  assert.equal(heads[0], want[0]);
+  assert.equal(heads.at(-1), want.at(-1));
+});
+
 test('a Plant card whose file couldn’t be loaded is asked for again on its own', async (t) => {
   const { page } = await open(t, 'about:blank');
   await page.route(/js\/page-cards\.js/, (r) => r.abort());

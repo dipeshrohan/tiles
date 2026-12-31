@@ -1852,7 +1852,9 @@ export function createApiClient(options: ApiOptions) {
     },
     // Warnings and their workflow (T3.07): acknowledge, assign, resolve with an outcome, reopen, comment.
     warnings: {
-      list: (siteId: string, q: WarningQuery = {}) => request<WarningInfo[]>('GET', `${warning(siteId)}${query(q)}`),
+      // `silent`: asked for ahead of a visit, failing without a word (here and the detectors').
+      list: (siteId: string, q: WarningQuery = {}, opts: { silent?: boolean } = {}) =>
+        request<WarningInfo[]>('GET', `${warning(siteId)}${query(q)}`, undefined, { silent: opts.silent ?? false }),
       get: (siteId: string, id: string) => request<WarningDetail>('GET', warning(siteId, id)),
       similar: (siteId: string, id: string) => request<SimilarWarnings>('GET', `${warning(siteId, id)}/similar`),
       acknowledge: (siteId: string, id: string, note = '') =>
@@ -1973,7 +1975,10 @@ export function createApiClient(options: ApiOptions) {
         `/sites/${encodeURIComponent(siteId)}/detector-templates/${encodeURIComponent(id)}/apply`,
         { place },
       ),
-    detectors: (siteId: string) => request<DetectorInfo[]>('GET', `/sites/${encodeURIComponent(siteId)}/detectors`),
+    detectors: (siteId: string, opts: { silent?: boolean } = {}) =>
+      request<DetectorInfo[]>('GET', `/sites/${encodeURIComponent(siteId)}/detectors`, undefined, {
+        silent: opts.silent ?? false,
+      }),
     detectorBacktest: (siteId: string, detectorId: string) =>
       request<DetectorBacktest>(
         'GET',

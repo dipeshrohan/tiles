@@ -84,7 +84,7 @@ import {
   withQuery,
 } from './lib/url-state.ts';
 import home from './views/home.ts';
-import { earlyFloor } from './views/floor-data.ts';
+import { earlyFloor, ensureFloor, warmFloor } from './views/floor-data.ts';
 import chat, { prefill } from './views/chat.ts';
 import ontology from './views/ontology.ts';
 import quality from './views/quality.ts';
@@ -2332,6 +2332,8 @@ function navigate(): void {
   navigated = true;
   closeMenu(); // whatever link was followed: the menu's, the brand, or one in the page
   leaving(); // the page left keeps the place it was scrolled to (U3.05)
+  const to = currentView().id;
+  if (to === 'plant' || to === 'shopfloor') ensureFloor(sampleContext(ctx, to)); // before it is drawn (#654)
   const root = need(document, '#view');
   const newPage = currentView().id !== shownView;
   // The link followed to this record, when it was a click on a link to exactly this place.
@@ -2391,6 +2393,14 @@ if (api) {
   state.repo = createRepo();
   ontologyStatus = 'loading';
 }
+// A link to Plant or the Shopfloor pointed at, touched or focused: what they show is asked for (#654).
+for (const type of ['pointerover', 'focusin'])
+  document.addEventListener(type, (e) => {
+    const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="#/"]') : null;
+    const page = currentView().id;
+    // Without the API, only from a page of the sample: it is open already.
+    if (link && (api || sampled(page))) warmFloor(sampleContext(ctx, page), routeOf(link.hash));
+  });
 function start(): void {
   window.addEventListener('hashchange', navigate); // from here: before, the page isn't in its language yet
   render();

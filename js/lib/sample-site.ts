@@ -239,6 +239,14 @@ export async function sampleSite(o: {
     return unpackedOnce.get(key) as T;
   };
 
+  // A file of readings for one signal's answer. Those asked for together all wait for the same file, and
+  // unpacking them in one go holds the page up (U3.07): each has a turn of its own.
+  const readings = async <K extends `week-${Group}` | `hours-${Group}`>(name: K): Promise<Parts[K]> => {
+    const data = await o.part(name);
+    await new Promise((done) => setTimeout(done));
+    return data;
+  };
+
   // A signal's readings, every one, from `from` on: null when it begins before they are kept.
   async function every(signal: SignalInfo, from: number): Promise<readonly Reading[] | null> {
     if (typeof signal.last_value === 'string') {
@@ -250,7 +258,7 @@ export async function sampleSite(o: {
     return week && from >= on(week.from) ? week.rows : null;
   }
   async function weekFor(signal: SignalInfo): Promise<{ from: number; rows: readonly Reading[] } | null> {
-    const data = await o.part(`week-${groupOf(signal.tag)}`);
+    const data = await readings(`week-${groupOf(signal.tag)}`);
     return once(signal.id, () => {
       const week = weekOf(data, signal.id);
       return week && { from: week.from, rows: shownAt(week.rows, on) };
@@ -267,7 +275,7 @@ export async function sampleSite(o: {
     if (rows) return cut(rows, from, to, points);
     const around = readSeries((await o.part('warnings')).readings[signal.id] ?? [], from, to, points, on);
     if (around) return around;
-    const data = await o.part(`hours-${groupOf(signal.tag)}`);
+    const data = await readings(`hours-${groupOf(signal.tag)}`);
     const hours = once(`${signal.id} hours`, () => shownAt(hoursOf(data, signal.id) ?? [], on));
     // Read once an hour: every reading there is, at its own time.
     if (hours.length && hours.every((h) => h.read !== undefined))
