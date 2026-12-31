@@ -3489,7 +3489,7 @@
   "pages.reload": "Reload",
   "sample.badge": "Sample data",
   "sample.note": "A made-up die-casting plant, Aldermoor Castings. {clock, select, site {Times are the plant’s (Kesselbach, Germany). } other {}}What you change stays in this browser.",
-  "sample.orderNumbers": "Dates are moved on to today; order numbers stay as in the plant’s own file.",
+  "sample.orderNumbers": "Dates are moved on by whole weeks; order numbers stay as in the plant’s own file.",
   "sample.connect": "Connect your site",
   "sample.needsServer": "This needs a Tiles server: connect your site in Settings.",
   "sample.sharingNeedsServer": "Kept in this browser: sharing a view needs a Tiles server.",

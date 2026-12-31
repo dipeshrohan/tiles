@@ -6,6 +6,7 @@ import { t } from './i18n.ts';
 import { HISTORY_FILTERS, type HistoryFilter, type HistoryUi } from './maintenance-query.ts';
 import type { PageFile } from './pages.ts';
 import { placeLink } from './plant.ts';
+import { partFailed } from './sample.ts';
 import { apiUnreachable, button, card, emptyState, field, input, linkButton, loadFailed, select } from './ui.ts';
 import type { Context } from '../views/types.ts';
 
@@ -239,7 +240,7 @@ const page: PageFile = {
     const lost = failed === keyOf(ctx);
     const heading = `<h2 tabindex="-1" data-maintenance-list>${esc(t('maintenance.jobs'))}</h2>`;
     return `<div class="stack gap-4">${card(filtersForm(uiState(ctx), choices?.site === siteId(ctx) ? choices.of : null), { class: 'no-print' })}
-      ${card(`${heading}${lost ? loadFailed(t('maintenance.jobs'), 3) : `<div${isWaiting(ctx) ? ' aria-busy="true"' : ''}>${dataTable(tableOf(ctx))}${pager(ctx)}</div>`}`)}</div>`;
+      ${card(`${heading}${lost ? loadFailed(t('maintenance.jobs'), 3, false, partFailed(ctx)) : `<div${isWaiting(ctx) ? ' aria-busy="true"' : ''}>${dataTable(tableOf(ctx))}${pager(ctx)}</div>`}`)}</div>`;
   },
   bind(root, ctx) {
     if (ctx.ontology.status !== 'ready') return;

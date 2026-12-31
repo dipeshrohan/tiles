@@ -3489,7 +3489,7 @@
   "pages.reload": "Neu laden",
   "sample.badge": "Beispieldaten",
   "sample.note": "Ein erfundenes Druckgusswerk, Aldermoor Castings. {clock, select, site {Die Zeiten sind die des Werks (Kesselbach, Deutschland). } other {}}Was Sie ändern, bleibt in diesem Browser.",
-  "sample.orderNumbers": "Zeitangaben sind bis heute verschoben; Auftragsnummern bleiben wie in der Datei des Werks.",
+  "sample.orderNumbers": "Zeitangaben sind um ganze Wochen verschoben; Auftragsnummern bleiben wie in der Datei des Werks.",
   "sample.connect": "Ihren Standort verbinden",
   "sample.needsServer": "Dafür ist ein Tiles-Server nötig: Verbinden Sie Ihren Standort in den Einstellungen.",
   "sample.sharingNeedsServer": "Bleibt in diesem Browser: Zum Teilen einer Ansicht ist ein Tiles-Server nötig.",

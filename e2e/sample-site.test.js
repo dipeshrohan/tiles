@@ -951,6 +951,7 @@ test('the sample’s past jobs that can’t be loaded say so, and Try again load
   await page.goto(`${httpBase}#/maintenance`);
   await page.waitForSelector('#view button:has-text("Try again")');
   assert.equal(await page.locator('#view tbody tr').count(), 0);
+  assert.doesNotMatch(await page.locator('#view').innerText(), /\bAPI\b/); // there is none
   await page.unroute('**/page-sample-maintenance.js*', broken);
   await page.click('#view button:has-text("Try again")');
   await page.waitForSelector('#view tbody tr b.mono');
