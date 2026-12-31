@@ -387,6 +387,9 @@ test('Coverage on a phone shows ten machines and a button for the rest; what a b
   await rows.first().waitFor();
   const shown = () => rows.evaluateAll((all) => all.filter((r) => r.offsetHeight).length);
   assert.equal(await shown(), 10);
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await shown(), 14); // paper has no button: it has them all
+  await page.emulateMedia({ media: 'screen' });
   const labels = (n) =>
     rows.nth(n).evaluate((r) => [...r.cells].filter((c) => c.offsetHeight).map((c) => c.dataset.label));
   assert.deepEqual(await labels(0), ['Machine', 'Missing', 'Signals', 'Event streams']);
