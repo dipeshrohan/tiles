@@ -1399,3 +1399,30 @@ for (const viewport of [
     });
     assert.ok(lines.length > 1 && lines.every((n) => n === 1), String(lines));
   });
+
+test('a chart drawn again narrower stays within its frame, also with less motion (#653)', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  await page.goto(`${httpBase}#/physics`);
+  await page.waitForSelector('#run-chart svg.chart');
+  // Every frame from the window's change until the chart is drawn again: how far a line leaves it.
+  await page.evaluate(() => {
+    const svg = document.querySelector('#run-chart svg.chart');
+    const was = svg.viewBox.baseVal.width;
+    window.past = new Promise((done) => {
+      let left = 5;
+      let most = -Infinity;
+      const look = () => {
+        const edge = svg.getBoundingClientRect().right;
+        if (svg.viewBox.baseVal.width !== was) left--;
+        for (const p of svg.querySelectorAll('path')) most = Math.max(most, p.getBoundingClientRect().right - edge);
+        if (left) requestAnimationFrame(look);
+        else done(most);
+      };
+      look();
+    });
+  });
+  await page.setViewportSize({ width: 725, height: 900 });
+  const past = await page.evaluate(() => window.past);
+  assert.ok(past < 1, `a line runs ${past} px past its chart`);
+  await page.close();
+});
