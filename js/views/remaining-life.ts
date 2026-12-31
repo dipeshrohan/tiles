@@ -145,6 +145,7 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
     t('plant.life.windowHead'),
     ...(canEdit ? [{ label: t('workOrders.col.actions'), srOnly: true }] : []),
   ];
+  const stacks = { name: onMachine ? 0 : 1 }; // the component
   if (shown === 'failed') return card(`${head}${loadFailed(t('plant.life.title'), 3, true, partFailed(ctx))}`, attrs);
   if (!shown) {
     const parts = wearParts(ctx, place);
@@ -166,7 +167,7 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
       )
       .join('');
     return card(
-      `${head}${lead}<div class="life-waiting" aria-busy="true"><span class="sr-only">${esc(t('plant.life.loading'))}</span>${table({ headers, rowsHtml: rows })}</div>`,
+      `${head}${lead}<div class="life-waiting" aria-busy="true"><span class="sr-only">${esc(t('plant.life.loading'))}</span>${table({ headers, rowsHtml: rows, stacks })}</div>`,
       attrs,
     );
   }
@@ -210,7 +211,7 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
   return card(
     `${head}
       ${lead}
-      <div${life?.busy ? ' aria-busy="true"' : ''}>${table({ headers, rowsHtml: rows })}</div>
+      <div${life?.busy ? ' aria-busy="true"' : ''}>${table({ headers, rowsHtml: rows, stacks })}</div>
       ${shown.more ? `<p class="small soft">${esc(t('plant.life.more'))}</p>` : ''}`,
     attrs,
   );

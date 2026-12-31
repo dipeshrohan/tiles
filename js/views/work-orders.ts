@@ -268,6 +268,7 @@ function listCard(ctx: Context): string {
         { label: t('workOrders.col.actions'), srOnly: true },
       ],
       rowsHtml: rows,
+      stacks: { name: 1 }, // the title
     })}`,
     { attrs: { 'data-work-orders': '' } },
   );

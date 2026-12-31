@@ -45,6 +45,15 @@ let catalogue: Catalogue | null = null;
 let detecting: { site: string; list: DetectorInfo[] | null; failed: boolean } | null = null;
 let stale = false; // one of the two pages is opened: fetch again, showing the last meanwhile
 const WARM = 10_000;
+// What is shown was read before this visit, its fresh answers on their way: it stays on screen, but nothing says
+// that all is well by it. Each until its own answer comes, or fails (then that is said).
+const due = { warnings: false, links: false, detectors: false };
+const allDue = (): void => void Object.assign(due, { warnings: true, links: true, detectors: true });
+const again = (): void => {
+  stale = true;
+  allDue();
+};
+const RECENT = 45_000; // longer than the Shopfloor's own refresh, whose answers follow each other
 let warmed = 0; // when they were last asked for ahead of a visit (warmFloor), nothing changed since
 onWrite(() => (warmed = 0)); // a warning taken, a tag linked: asked for again on the visit
 let lastRoute = typeof location === 'undefined' ? '' : routeOf(location.hash);
@@ -64,8 +73,10 @@ onNavigate((hash) => {
   lastRoute = route;
   if (ROUTES.has(route)) {
     // Within a page (from place to place), what is shown stands; so does what was just asked for.
-    if (from !== route)
+    if (from !== route) {
       stale = Date.now() - warmed > WARM || Boolean(listing?.stale || catalogue?.failed || detecting?.failed);
+      if (stale) allDue();
+    }
     return;
   }
   // What was read stays for the next visit; what is on its way is dropped with the visit that has ended.
@@ -97,8 +108,13 @@ export const warningsUnread = (ctx: Context): boolean => {
 // the network is gone. Then nothing may say that all is well (#587). Null while they do.
 export const warningsAsOf = (ctx: Context): string | null => {
   const mine = listingOf(ctx);
-  return mine && mine.at !== null && (mine.stale || cutOff(ctx)) ? knownAt(mine.at) : null;
+  return mine && mine.at !== null && (mine.stale || due.warnings || cutOff(ctx)) ? knownAt(mine.at) : null;
 };
+// They couldn't be read again, rather than being on their way.
+export const warningsFailed = (ctx: Context): boolean => Boolean(listingOf(ctx)?.stale) || cutOff(ctx);
+// Something was read before this visit and its fresh answer isn't here yet.
+export const isChecking = (ctx: Context): boolean =>
+  Boolean(listingOf(ctx)?.items) && !warningsFailed(ctx) && (due.warnings || due.links || due.detectors);
 
 // The links that place warnings, not all read (still loading, or the last fetch failed): a warning
 // may then be on a machine that shows none.
@@ -112,11 +128,11 @@ export const linksUnread = (ctx: Context): boolean =>
 export function notKnown(ctx: Context, items: readonly FloorItem[]): string | null {
   if (items.length && linksUnread(ctx)) return '';
   const at = warningsAsOf(ctx);
-  return at === null ? null : t('floor.noneAt', { at });
+  return at !== null ? t('floor.noneAt', { at }) : items.length && due.links ? '' : null;
 }
 let early = false; // asked for by the connection being made (earlyFloor)
 onRetry(() => {
-  if (!early) stale = true; // all fetched again, what is shown kept meanwhile
+  if (!early) again(); // all fetched again, what is shown kept meanwhile
   early = false;
 });
 
@@ -128,6 +144,7 @@ export async function fetchWarnings(ctx: Context, quiet = false, site = siteId(c
   // Nothing to show yet (a first load, or a quiet one for another site): show none, as a loud failure
   // does, rather than load for ever; otherwise keep the list, marked as stale.
   const failed = () => {
+    due.warnings = false;
     if (listing?.items) listing.stale = true;
     else listing = { site, items: [], at: null, more: false, stale: true };
   };
@@ -138,7 +155,10 @@ export async function fetchWarnings(ctx: Context, quiet = false, site = siteId(c
   }, LATE_MS);
   try {
     const items = await ctx.api.warnings.list(site, { status: 'unresolved', limit: PAGE }, { silent });
-    if (seq === listSeq) listing = { site, items, at: Date.now(), more: items.length === PAGE };
+    if (seq === listSeq) {
+      listing = { site, items, at: Date.now(), more: items.length === PAGE };
+      due.warnings = false;
+    }
   } catch {
     if (seq === listSeq) failed(); // the client showed why
   }
@@ -155,6 +175,7 @@ export async function fetchCatalogue(ctx: Context, site = siteId(ctx), silent = 
   let failed = false;
   const late = setTimeout(() => {
     if (seq !== catalogueSeq || !catalogue) return;
+    due.links = false;
     catalogue.failed = true;
     if (shown()) ctx.rerender();
   }, LATE_MS);
@@ -172,6 +193,7 @@ export async function fetchCatalogue(ctx: Context, site = siteId(ctx), silent = 
     clearTimeout(late);
   }
   if (seq !== catalogueSeq || !catalogue) return;
+  due.links = false;
   if (failed && catalogue.read) {
     catalogue.failed = true; // the links read before still place warnings
     if (shown()) ctx.rerender();
@@ -189,6 +211,7 @@ async function fetchDetectors(ctx: Context, site = siteId(ctx), silent = false):
   if (detecting?.site !== site) detecting = { site, list: null, failed: false };
   const now = (list: DetectorInfo[] | null) => {
     if (seq !== detectorSeq) return;
+    due.detectors = false;
     const last = detecting?.site === site ? detecting.list : null;
     detecting = { site, list: list ?? last, failed: !list };
     if (shown()) ctx.rerender();
@@ -216,6 +239,7 @@ export function warmFloor(ctx: Context, route: string): void {
   if (!ROUTES.has(route) || shown() || !ctx.api || !site || ctx.ontology.status !== 'ready' || cutOff(ctx)) return;
   if (Date.now() - warmed < WARM) return;
   warmed = Date.now();
+  allDue();
   void fetchWarnings(ctx, true, site, true);
   void fetchCatalogue(ctx, site, true);
   void fetchDetectors(ctx, site, true);
@@ -233,7 +257,7 @@ export function ensureFloor(ctx: Context): void {
     if (listing?.items) listing.stale = true; // until read again, also once the network is back
   } else if (offlineSeen) {
     offlineSeen = false;
-    stale = true;
+    again();
   }
   if (stale) {
     stale = false;
@@ -246,9 +270,17 @@ export function ensureFloor(ctx: Context): void {
   if (detecting?.site !== site) void fetchDetectors(ctx);
 }
 
+// Asked for by hand, or by a tab shown again after a while: what is on screen is too old to say that all is well.
+function overdue(ctx: Context, links: boolean): void {
+  if (!listing?.items || Date.now() - (listing.at ?? 0) < RECENT) return;
+  Object.assign(due, { warnings: true, links: links || due.links, detectors: true });
+  ctx.rerender();
+}
+
 // The Shopfloor's own refresh: the warnings, the detectors (one may have been stopped: nothing is OK
 // then), and the links if they could not be read.
 export function pollFloor(ctx: Context): void {
+  overdue(ctx, Boolean(catalogue?.failed));
   void fetchWarnings(ctx, true);
   void fetchDetectors(ctx);
   if (catalogue?.failed) void fetchCatalogue(ctx);
@@ -256,6 +288,7 @@ export function pollFloor(ctx: Context): void {
 
 // Fetches all of it again, keeping what is shown meanwhile.
 export function refreshFloor(ctx: Context): void {
+  overdue(ctx, true);
   void fetchWarnings(ctx, true);
   void fetchCatalogue(ctx);
   void fetchDetectors(ctx);
@@ -294,7 +327,8 @@ export const detectorsUnread = (ctx: Context): boolean =>
 // be read (again), or no detector found for it with the links still on their way, which may name one.
 export function isWatched(ctx: Context, graph: Graph, machine: string): boolean | null {
   const on = detectorsUnread(ctx) || linksFailed(ctx) ? null : lastWatched(ctx, graph);
-  return !on ? null : on.has(machine) || (linksUnread(ctx) ? null : false);
+  if (on?.has(machine)) return due.detectors || due.links ? null : true; // stopped since, or its tag unlinked
+  return !on || linksUnread(ctx) ? null : false;
 }
 // Whether nothing watched it when the detectors and links were last read, whether or not that still stands.
 export const wasUnwatched = (ctx: Context, graph: Graph, machine: string): boolean =>
@@ -310,7 +344,7 @@ export function anyWatched(ctx: Context, graph: Graph): boolean | null | 'failed
   if (ctx.api && !Object.values(graph.nodes).some((n) => n.type === 'Machine'))
     return detecting?.list?.some((d) => d.enabled) ?? null;
   if (linksUnread(ctx)) return linksFailed(ctx) ? 'failed' : null;
-  return machines.size > 0;
+  return machines.size === 0 ? false : due.detectors || due.links ? null : true;
 }
 
 function demoMachine(graph: Graph): string | null {

@@ -30,6 +30,7 @@ import {
   warningById,
   anyWatched,
   isWatched,
+  isChecking,
   wasUnwatched,
   cutOff,
   detectorsUnread,
@@ -199,7 +200,9 @@ function card(ctx: Context, item: FloorItem, ui: Ui, now: number, unread: boolea
 
 function board(ctx: Context, graph: Graph, list: FloorItem[]): string {
   const unread = linksUnread(ctx);
-  const doubt = notKnown(ctx, list);
+  // While it checks, the line under the headline says from when: in the tiles it would take a line more.
+  const known = notKnown(ctx, list);
+  const doubt = known !== null && isChecking(ctx) ? '' : known;
   // Every machine, and the open warnings no machine is found for as a tile of their own, so the
   // board doesn't read as all clear while they are open; worst first.
   const tiles = floorBoard(graph, list);
@@ -327,8 +330,10 @@ const view: View = {
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`, false)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
     const now = Date.now();
     const watching = anyWatched(ctx, graph);
-    const { tone, text } = headline(list, warningsAsOf(ctx), watching);
-    const fresh = ctx.api && !isSample(ctx) ? freshness({ ...listed(ctx), offline: cutOff(ctx) }, knownAt) : null;
+    const checking = isChecking(ctx);
+    const { tone, text } = headline(list, warningsAsOf(ctx), watching, checking);
+    const fresh =
+      ctx.api && !isSample(ctx) ? freshness({ ...listed(ctx), offline: cutOff(ctx), checking }, knownAt) : null;
     // Read out when it turns old or offline (a live region there from the start), not every refresh.
     const alert = `<span class="sr-only" role="status" data-floor-alert>${fresh?.tone ? esc(fresh.text) : ''}</span>`;
     const updated = fresh
@@ -336,9 +341,15 @@ const view: View = {
       : ctx.api
         ? ''
         : `<div class="small soft">${esc(t('shopfloor.demoData'))}</div>`;
-    // Not told while the detectors are on their way: the headline that follows is this visit's first.
-    if (watching !== null) shownHeadline = { site: siteId(ctx), text };
-    const status = `<h1 class="floor-headline ${tone}" tabindex="-1">${esc(text)}</h1>${updated}`;
+    // Not told while the detectors are on their way: the headline that follows is this visit's first. Nor that
+    // it is checking, unless the page opened so (the heading read then): what it finds is news.
+    if (checking ? !toldHeadline : watching !== null) shownHeadline = { site: siteId(ctx), text };
+    // The room of what it will most likely say again, so that the page doesn't move when it does.
+    const room = checking && !list.some((i) => i.state !== 'ok');
+    const headlineHtml = room
+      ? `<span>${esc(text)}</span><span class="floor-room" aria-hidden="true">${esc(t('shopfloor.headline.clear'))}</span>`
+      : esc(text);
+    const status = `<h1 class="floor-headline ${tone}" tabindex="-1">${headlineHtml}</h1>${updated}`;
     const open = list.filter((i) => i.state !== 'ok');
     // A question about a warning that has left the floor (someone else resolved it) is dropped.
     if (ui.resolving && !open.some((i) => i.id === ui.resolving)) ui.resolving = null;

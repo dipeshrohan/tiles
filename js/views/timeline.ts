@@ -103,7 +103,7 @@ function body(tl: MachineTimeline, whole: boolean): string {
     ${tl.more_signals ? `<p class="small soft">${esc(t('timeline.moreSignals', { count: tl.signals.length }))}</p>` : ''}
     ${
       items.length
-        ? table({ headers: [t('timeline.when'), t('timeline.kind'), t('timeline.what')], rowsHtml: rows })
+        ? table({ headers: [t('timeline.when'), t('timeline.kind'), t('timeline.what')], rowsHtml: rows, stacks: true })
         : cut.length
           ? '' // what is left out is said below, so not that there is nothing
           : `<p class="small soft">${esc(t('timeline.nothing'))}</p>`

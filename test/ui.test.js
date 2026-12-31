@@ -6,6 +6,7 @@ import {
   apiUnreachable,
   attrs,
   badge,
+  blockCells,
   breadcrumbs,
   button,
   demoNotice,
@@ -405,4 +406,45 @@ test('a part that could not be loaded is named as one thing or several, in Germa
   assert.equal(de['ui.oneCouldNotBeLoaded'], '{what} konnte nicht geladen werden');
   assert.match(loadFailed('The report', 2, true), /The report could not be loaded[^]*didn’t send it \(/);
   assert.match(loadFailed('The signals'), /The signals could not be loaded[^]*didn’t send them \(/);
+});
+
+test('a phone’s block: its name first, short values in pairs, one alone and a date beside its label (#653)', () => {
+  const kinds = (cells) =>
+    blockCells(cells).map((c) => ['name', 'none', 'long', 'line'].filter((k) => c[`data-${k}`]).join(' '));
+  const v = (html, label = 'Label') => ({ label, html });
+  assert.deepEqual(kinds([{ ...v('A very long name for a record in a list'), name: true }, v('1'), v('2')]), [
+    'name',
+    '',
+    '',
+  ]);
+  // One without a neighbour: before a long value, and at the end; one with nothing to say isn't one.
+  assert.deepEqual(kinds([v('1'), v('–'), v('2'), v('3'), v('x'.repeat(30)), v('4')]), [
+    '',
+    'none',
+    '',
+    'line',
+    'long',
+    'line',
+  ]);
+  assert.deepEqual(kinds([v('25 Dec 2026, 03:56 CET'), v('25. Dez. 2026, 03:56 MEZ')]), ['line', 'line']);
+  // Markup isn't words; a choice's options aren't either, and an icon alone says something.
+  assert.deepEqual(kinds([v(`<select><option>${'y'.repeat(40)}</option></select>`), v('<svg></svg>'), v('')]), [
+    '',
+    '',
+    'none',
+  ]);
+  assert.deepEqual(blockCells([{ html: '<button>Open</button>' }])[0]['data-long'], true); // no label: the whole width
+});
+
+test('a table drawn as blocks marks its cells, row headers too, and leaves the others alone', () => {
+  const html = table({
+    headers: ['Name', 'Value', { label: 'Actions', srOnly: true }],
+    rowsHtml: '<tr data-key="1"><th scope="row">A</th><td class="num">–</td><td><button>Go</button></td></tr>',
+    stacks: true,
+  });
+  assert.match(html, /<table class="stacks">/);
+  assert.match(html, /<th scope="row" data-label="Name" data-name>A<\/th>/);
+  assert.match(html, /<td class="num" data-label="Value" data-none>–<\/td>/);
+  assert.match(html, /<td data-long><button>/);
+  assert.doesNotMatch(table({ headers: ['A'], rowsHtml: '<tr><td>1</td></tr>' }), /data-label|stacks/);
 });

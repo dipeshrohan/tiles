@@ -52,7 +52,7 @@ export function countsHtml(s: UxSummary): string {
     )
     .join('');
   return `<p class="small" data-ux-sessions>${esc(t('ux.sessions', { sessions: fmt(s.sessions), count: s.sessions, days: s.days }))}</p>
-    ${table({ headers: [t('ux.head.kind'), t('ux.head.name'), t('ux.head.events'), t('ux.head.sessions')], rowsHtml: rows })}`;
+    ${table({ headers: [t('ux.head.kind'), t('ux.head.name'), t('ux.head.events'), t('ux.head.sessions')], rowsHtml: rows, stacks: { name: 1 } })}`;
 }
 
 export async function bindUx(root: HTMLElement, ctx: Context): Promise<void> {

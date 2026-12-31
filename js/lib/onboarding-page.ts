@@ -169,7 +169,7 @@ function localMappingStep(ctx: Context): string {
   const left = tags.some(({ to, s }) => !to && s.kind !== 'none');
   return `<p>${esc(t('onboarding.local.sent', { count: DEMO_TAGS.length }))}</p>
     ${staged ? stagedNote(staged) : ''}
-    ${table({ headers: [t('onboarding.col.tag'), t('onboarding.col.unit'), t('onboarding.col.suggestion'), { label: t('onboarding.col.action'), srOnly: true }], rowsHtml: rows })}
+    ${table({ headers: [t('onboarding.col.tag'), t('onboarding.col.unit'), t('onboarding.col.suggestion'), { label: t('onboarding.col.action'), srOnly: true }], rowsHtml: rows, stacks: true })}
     ${left && can ? `<div>${button(t('onboarding.local.mapAll'), { variant: 'primary', attrs: { 'data-map-all': true } })}</div>` : ''}
     <p class="small soft">${tHtml('onboarding.local.signalsPage', { suggest: `<b>${esc(t('onboarding.suggestMappings'))}</b>` })}</p>`;
 }
@@ -304,7 +304,7 @@ function leftTags(data: Onboarding, signalsLink: string): string {
     .join('');
   const more = data.tags - data.mapped - left.length;
   return `<h3>${esc(t('onboarding.mapping.leftTitle'))}</h3>
-    ${table({ headers: [t('onboarding.col.tag'), t('onboarding.mapping.col.latest'), t('onboarding.mapping.col.todo')], rowsHtml: rows })}
+    ${table({ headers: [t('onboarding.col.tag'), t('onboarding.mapping.col.latest'), t('onboarding.mapping.col.todo')], rowsHtml: rows, stacks: true })}
     ${more > 0 ? `<p class="small soft">${tHtml('onboarding.mapping.more', { count: more, signals: signalsLink })}</p>` : ''}`;
 }
 

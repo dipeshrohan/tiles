@@ -282,6 +282,10 @@ test('the headline says what needs someone', () => {
     tone: 'warn',
     text: 'No open warnings, but no machine is watched',
   });
+  // This visit's answers on their way: whatever was known before, an empty list says nothing yet.
+  assert.deepEqual(headline([], null, true, true), { tone: '', text: 'Checking again…' });
+  assert.deepEqual(headline([], '14:02', true, true), { tone: '', text: 'Checking again…' });
+  assert.equal(headline([place({})], '14:02', true, true).tone, 'bad');
   assert.deepEqual(headline([], '14:02'), { tone: 'warn', text: 'Not known now: no open warnings at 14:02' });
   assert.equal(headline([place({})], '14:02').tone, 'bad');
   assert.deepEqual(headline([place({ status: 'acknowledged', ended_at: '2026-10-09T10:10:00Z' })]), {
@@ -302,6 +306,10 @@ test('the line reads how fresh the floor is: offline, after a failed refresh, or
   assert.match(freshness({ at: null, stale: true, offline: false }, clock).text, /could not be read: trying again/);
   assert.deepEqual(freshness({ at: 1, stale: false, offline: false }, clock), {
     text: 'Updated 14:02; refreshes every 30 seconds',
+    tone: '',
+  });
+  assert.deepEqual(freshness({ at: 1, stale: false, offline: false, checking: true }, clock), {
+    text: `As of ${clock(1)}: checking again`,
     tone: '',
   });
   assert.deepEqual(freshness({ at: 1, stale: true, offline: false }, clock), {

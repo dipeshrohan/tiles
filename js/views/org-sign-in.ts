@@ -8,7 +8,7 @@ import { morph } from '../lib/morph.ts';
 import type { IdentityProvider, ScimToken } from '../lib/api.ts';
 import { groupRolesText, providerFromForm, scimBaseUrl } from '../lib/org-sign-in.ts';
 import type { Context } from './types.ts';
-import { loadFailed, skeleton } from '../lib/ui.ts';
+import { loadFailed, skeleton, table } from '../lib/ui.ts';
 import { confirmDialog } from '../lib/overlay.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { dateTime } from '../lib/format.ts';
@@ -78,12 +78,21 @@ function scimHtml(ctx: Context, tokens: ScimToken[]): string {
       : '';
   const active = tokens.filter((tok) => !tok.revoked_at);
   const rows = active.length
-    ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('orgSignIn.scim.head.token'))}</th><th>${esc(t('orgSignIn.scim.head.made'))}</th><th>${esc(t('orgSignIn.scim.head.lastUsed'))}</th><th><span class="sr-only">${esc(t('orgSignIn.scim.head.actions'))}</span></th></tr></thead><tbody>${active
-        .map(
-          (tok) =>
-            `<tr><td>${esc(tok.name)}</td><td>${esc(dateTime(tok.created_at))}</td><td>${tok.last_used_at ? esc(dateTime(tok.last_used_at)) : esc(t('orgSignIn.scim.never'))}</td><td><button class="btn sm danger" type="button" data-revoke-scim="${esc(tok.id)}" data-scim-name="${esc(tok.name)}">${esc(t('orgSignIn.scim.revoke'))}</button></td></tr>`,
-        )
-        .join('')}</tbody></table></div>`
+    ? table({
+        headers: [
+          t('orgSignIn.scim.head.token'),
+          t('orgSignIn.scim.head.made'),
+          t('orgSignIn.scim.head.lastUsed'),
+          { label: t('orgSignIn.scim.head.actions'), srOnly: true },
+        ],
+        rowsHtml: active
+          .map(
+            (tok) =>
+              `<tr><td>${esc(tok.name)}</td><td>${esc(dateTime(tok.created_at))}</td><td>${tok.last_used_at ? esc(dateTime(tok.last_used_at)) : esc(t('orgSignIn.scim.never'))}</td><td><button class="btn sm danger" type="button" data-revoke-scim="${esc(tok.id)}" data-scim-name="${esc(tok.name)}">${esc(t('orgSignIn.scim.revoke'))}</button></td></tr>`,
+          )
+          .join(''),
+        stacks: true,
+      })
     : `<p class="small soft">${esc(t('orgSignIn.scim.none'))}</p>`;
   return `<p class="small">${tHtml('orgSignIn.scim.tenant', { url: `<code>${esc(scimBaseUrl(api.baseUrl))}</code>` })}</p>
     ${shown}${rows}
