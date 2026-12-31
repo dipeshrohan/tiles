@@ -10,6 +10,19 @@
 import { chartCsv, chartData, fileName, nearest, readout, step, togglePart, type ChartData } from './chart-data.ts';
 import { download } from './dom.ts';
 import { t } from './i18n.ts';
+import { morph } from './morph.ts';
+import { fitBox, fitted } from './svg.ts';
+
+// The charts whose place isn't as wide as they were drawn (toFit in svg.ts), drawn again.
+export function fitDrawn(root: Element): void {
+  root.querySelectorAll<HTMLElement>('[data-fit]').forEach((box) => {
+    const chart = fitted.get(box.dataset.fit ?? '');
+    const width = fitBox(box, chart?.design ?? 0);
+    if (!chart || width === chart.width) return;
+    chart.width = width;
+    morph(box, chart.draw(width));
+  });
+}
 
 const NS = 'http://www.w3.org/2000/svg';
 // The reading shown, per chart, and the data it is a reading of: a chart drawn again with other data

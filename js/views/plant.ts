@@ -96,8 +96,14 @@ const FIRST = 10;
 let coverageWhole = '';
 const coverageKey = (ctx: Context, place: string): string => `${ctx.ontology.site?.id ?? ''}|${place}`;
 
+// How tall each place's was when it was left, at this width: held while it is asked for again.
+const tall = new Map<string, number>();
+const tallKey = (key: string): string => `${key}|${innerWidth}`;
+
 // Tags are linked and detectors added on other pages: coming back asks again.
 onNavigate((hash) => {
+  const was = document.querySelector<HTMLElement>('[data-coverage]');
+  if (was && cards && coverage?.data) tall.set(tallKey(coverage.key), was.offsetHeight);
   if (routeOf(hash) === 'plant') return;
   coverage = null;
   whole.clear();
@@ -125,7 +131,7 @@ async function loadCoverage(ctx: Context, place: string, redraw = false): Promis
   }
 }
 
-// The cards of detector templates and setpoint recommendations: from a file of their own, asked for as the
+// Coverage, detector templates, setpoint recommendations and the timeline, drawn: from a file of their own, asked for as the
 // page opens, beside the plant itself.
 type Cards = typeof import('../lib/plant-cards.ts');
 const askCards = fileOnDemand<Cards>('cards');
@@ -216,16 +222,18 @@ function coverageCard(ctx: Context, place: string): string {
   const machines = shown && shown !== 'failed' ? shown.machines.length : machinesUnder(ctx.graph, place).length;
   const more = machines > FIRST;
   const whole = coverageWhole === coverageKey(ctx, place);
+  const height = tall.get(tallKey(coverageKey(ctx, place)));
+  const coming = shown !== 'failed' && !(shown && cards);
   const body =
     shown === 'failed'
       ? loadFailed(t('plant.coverage.title'), 3, true, partFailed(ctx))
       : (noFile(t('plant.coverage.title')) ??
         (shown && cards
           ? cards.coverageBody(shown, placeLink, more ? { first: FIRST, whole } : null)
-          : `${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}`));
+          : `<p class="small held-line"></p>${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}<p class="small soft">${esc(t('plant.coverage.hint'))}</p>`));
   return card(`<div class="card-head"><h2>${esc(t('plant.coverage.title'))}</h2></div>${body}`, {
     class: more && !whole ? 'first-rows' : undefined,
-    attrs: { 'data-coverage': '' },
+    attrs: { 'data-coverage': '', style: coming && height ? `min-height:${height}px` : undefined },
   });
 }
 
@@ -465,7 +473,7 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
   const ids = new Set(signals.map((n) => n.id));
   const linked = linkedSignals(ctx).filter((s) => s.node_id !== null && ids.has(s.node_id));
   // What can be sized while it loads comes first, the card whose size can’t be told last.
-  return `<div class="stack">${warningsCard(ctx, graph, items, node.id, isWatched(ctx, graph, node.id), now)}${lifeCard(ctx, node.id, true)}${timelineCard(ctx, node.id)}</div>
+  return `<div class="stack">${warningsCard(ctx, graph, items, node.id, isWatched(ctx, graph, node.id), now)}${lifeCard(ctx, node.id, true)}${timelineCard(ctx, node.id, cards && cards.timelineBody, noFile(t('timeline.title')))}</div>
     <div class="plant-sheet">
       ${facts ? `<div class="card"><div class="card-head"><h2>${esc(t('plant.about'))}</h2></div>${facts}</div>` : ''}
       ${signalsCard(ctx, signals, now)}

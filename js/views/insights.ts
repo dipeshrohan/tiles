@@ -15,7 +15,7 @@ import {
   when,
   type DraftText,
 } from '../lib/insights.ts';
-import { fitWidth, gapFor, TIME_CHART, timeChart, toPoints } from '../lib/svg.ts';
+import { toFit, gapFor, TIME_CHART, timeChart, toPoints } from '../lib/svg.ts';
 import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { closeRecord, followRecord, listKeys, rowClicks, split } from '../lib/split.ts';
@@ -192,20 +192,22 @@ function evidence(i: Insight): string {
       e.findings_total !== undefined && e.findings_total > r.findings.length
         ? `<p class="small soft">${esc(t('insights.kept', { shown: r.findings.length, total: e.findings_total }))}</p>`
         : '';
-    return `<p class="small soft">${esc(t('insights.counts', { count: r.rows, ng: r.ng, ok: r.ok }))}</p>${said}${forestPlot(r.findings, split)}${shown}`;
+    return `<p class="small soft">${esc(t('insights.counts', { count: r.rows, ng: r.ng, ok: r.ok }))}</p>${said}${toFit('insight', 760, (width) => forestPlot(r.findings, split, width))}${shown}`;
   }
   return (e.series ?? [])
-    .map((s) => {
+    .map((s, k) => {
       const points = toPoints(s);
-      const chart = timeChart({
-        points,
-        from: Date.parse(s.start),
-        to: Date.parse(s.end),
-        gap: gapFor(s, points),
-        yLabel: s.unit ?? '',
-        title: s.unit ? `${s.tag} (${s.unit})` : s.tag,
-        width: fitWidth(TIME_CHART.width, 0.7),
-      });
+      const chart = toFit(`insight-${k}`, TIME_CHART.width, (width) =>
+        timeChart({
+          points,
+          from: Date.parse(s.start),
+          to: Date.parse(s.end),
+          gap: gapFor(s, points),
+          yLabel: s.unit ?? '',
+          title: s.unit ? `${s.tag} (${s.unit})` : s.tag,
+          width,
+        }),
+      );
       return `<div class="stack gap-1" data-evidence-series><strong><code>${esc(s.tag)}</code></strong>${chart}</div>`;
     })
     .join('');

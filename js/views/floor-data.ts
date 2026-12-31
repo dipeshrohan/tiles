@@ -128,7 +128,7 @@ export const linksUnread = (ctx: Context): boolean =>
 export function notKnown(ctx: Context, items: readonly FloorItem[]): string | null {
   if (items.length && linksUnread(ctx)) return '';
   const at = warningsAsOf(ctx);
-  return at !== null ? t('floor.noneAt', { at }) : items.length && due.links ? '' : null;
+  return at !== null ? t('floor.noneAt', { at }) : null;
 }
 let early = false; // asked for by the connection being made (earlyFloor)
 onRetry(() => {
@@ -344,7 +344,7 @@ export function anyWatched(ctx: Context, graph: Graph): boolean | null | 'failed
   if (ctx.api && !Object.values(graph.nodes).some((n) => n.type === 'Machine'))
     return detecting?.list?.some((d) => d.enabled) ?? null;
   if (linksUnread(ctx)) return linksFailed(ctx) ? 'failed' : null;
-  return machines.size === 0 ? false : due.detectors || due.links ? null : true;
+  return machines.size > 0; // as last read: the headline says first that it is being checked
 }
 
 function demoMachine(graph: Graph): string | null {
