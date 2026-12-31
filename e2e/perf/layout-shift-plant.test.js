@@ -193,3 +193,33 @@ test('warnings and names wait for none of the other cards (#654)', async (t) => 
   for (const h of held) h.release();
   await page.waitForSelector('[data-coverage] tbody tr');
 });
+
+test('the timeline’s loading shape waits until it is known how many parts wear above it (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  seedPlant(fake);
+  const page = await browser.newPage({ viewport: SIZES[1] });
+  t.after(() => page.close());
+  const hold = async (path) => {
+    let release;
+    const gate = new Promise((resolve) => (release = resolve));
+    await page.route(new RegExp(`/${path}(\\?|$)`), (r) => gate.then(() => r.continue()).catch(() => {}));
+    return release;
+  };
+  const signals = await hold('signals');
+  const timeline = await hold('timeline');
+  await hold('remaining-life');
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/cell-dc01`);
+  await page.waitForSelector('[data-life] [data-key="unknown"]');
+  const card = page.locator('[data-timeline]');
+  await card.waitFor({ state: 'attached' });
+  assert.equal(await card.isVisible(), false);
+  await page.waitForTimeout(500); // the shape shows after 300 ms
+  assert.equal(await card.locator('.loading-shapes').isVisible(), false);
+  signals();
+  await card.waitFor(); // still loading, in its place
+  assert.equal(await card.locator('[aria-busy="true"]').count(), 1);
+  timeline();
+  await card.locator('[aria-busy="true"]').waitFor({ state: 'detached' });
+});

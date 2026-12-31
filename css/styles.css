@@ -4575,6 +4575,12 @@ body.floor-full .topbar {
 .life-waiting .btn .skeleton {
   width: 9em;
 }
+/* How many parts wear isn't known yet, so nor is where the timeline goes: its loading shape waits for it. */
+[data-life]:has([data-key='unknown']) ~ [data-timeline]:has([aria-busy='true']),
+[data-life]:has([data-key='unknown']) ~ [data-timeline] .loading-shapes {
+  visibility: hidden;
+  animation: none; /* it would show the shape */
+}
 .plant-sheet {
   margin-top: var(--space-3_5);
   display: grid;
