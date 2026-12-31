@@ -120,7 +120,7 @@ import { createTracker, keepLeft, newSession, takeLeft, ux, type UxEvent } from 
 import { breadcrumbs, button, clockTime, loadingState, resetIds } from './lib/ui.ts';
 import { createToaster } from './lib/toaster.ts';
 import { installTooltips } from './lib/tooltip.ts';
-import { installCharts } from './lib/charts.ts';
+import { fitDrawn, installCharts } from './lib/charts.ts';
 import { foldCrumbs } from './lib/crumbs.ts';
 import { installPrint } from './lib/print.ts';
 import { forgetSample, sampleContext, sampled } from './lib/sample.ts';
@@ -1017,6 +1017,7 @@ function render(): void {
   const held = again && document.activeElement?.closest('#view :is([role="alert"], [data-reconnect], h1)');
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
+  fitDrawn(root);
   rebind();
   view.bind?.(root, its);
   if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
@@ -2264,8 +2265,10 @@ need(document, '#nav').addEventListener('click', (e) => {
     const next = togglePin(prefs(), pin.dataset.navPin ?? '');
     if (next === prefs()) toast(t('app.maxPinned', { max: MAX_PINNED }));
     else setPrefs(next);
-  } else if (el?.closest('[data-nav-rail]')) setPrefs({ ...prefs(), rail: !prefs().rail });
-  else return closeMenu();
+  } else if (el?.closest('[data-nav-rail]')) {
+    setPrefs({ ...prefs(), rail: !prefs().rail });
+    window.dispatchEvent(new Event('resize')); // the page has another width, and so its charts
+  } else return closeMenu();
   renderNav(currentView());
 });
 // Escape closes the phone menu, and gives the focus back to its button.
@@ -2274,14 +2277,16 @@ document.addEventListener('keydown', (e) => {
   closeMenu(); // the focus goes back to the menu button
 });
 
-// Charts are drawn to the page's width (fitWidth in svg.ts): draw them again when it changes.
+// Charts are drawn to the width of their place (svg.ts): draw them again when it changes.
 let drawnWidth = 0;
 let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     const width = need(document, 'main').clientWidth;
-    if (Math.abs(width - drawnWidth) < 40 || !document.querySelector('#view svg.chart')) return;
+    // A few pixels: only the charts whose place changed (a grid may have lost a column).
+    if (Math.abs(width - drawnWidth) < 40) return fitDrawn(need(document, '#view'));
+    if (!document.querySelector('#view svg.chart')) return;
     drawnWidth = width;
     renderSoon();
   }, 200);

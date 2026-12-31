@@ -1289,6 +1289,48 @@ test('a long trail leaves out the places between, behind a button that lists the
   assert.deepEqual(errors, []);
 });
 
+test('charts are drawn at the width of their card, their words at full size and within them', async (t) => {
+  const measure = (page) =>
+    page.locator('#view svg.chart').evaluateAll((charts) =>
+      charts.map((c) => {
+        const box = c.getBoundingClientRect();
+        return {
+          scale: Math.round((100 * box.width) / c.viewBox.baseVal.width) / 100,
+          out: [...c.querySelectorAll('text')]
+            .filter((x) => {
+              const b = x.getBoundingClientRect();
+              return b.width && (b.left < box.left - 3 || b.right > box.right + 3);
+            })
+            .map((x) => x.textContent),
+        };
+      }),
+    );
+  for (const [hash, n, url] of [
+    ['physics', 3, null],
+    ['quality', 3, null],
+    ['design', 2, null],
+    ['plant/dc-03', 7, null],
+    ['insights/1', 1, api],
+  ])
+    for (const width of [320, 390, 1280]) {
+      const { page, errors } = await open(t, hash, { url, lang: 'de', viewport: { width, height: 800 } });
+      await page.waitForFunction((k) => document.querySelectorAll('#view svg.chart').length >= k, n);
+      for (const chart of await measure(page)) assert.deepEqual(chart, { scale: 1, out: [] }, `${hash} at ${width} px`);
+      assert.deepEqual(errors, []);
+      await page.context().close();
+    }
+});
+
+test('a chart drawn again for a window of another width keeps the focus', async (t) => {
+  const { page } = await open(t, 'physics', { url: null, viewport: { width: 1280, height: 800 } });
+  await page.focus('#run-chart svg.chart');
+  const width = () => page.locator('#run-chart svg.chart').evaluate((c) => c.viewBox.baseVal.width);
+  const before = await width();
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.waitForFunction((w) => document.querySelector('#run-chart svg.chart').viewBox.baseVal.width < w, before);
+  assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('#run-chart svg')), true);
+});
+
 test('a change request that wasn’t there is asked for again when its link is followed again', async (t) => {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   t.after(() => own.close());
@@ -1357,3 +1399,177 @@ for (const viewport of [
     });
     assert.ok(lines.length > 1 && lines.every((n) => n === 1), String(lines));
   });
+
+test('a chart drawn again narrower stays within its frame, also with less motion (#653)', async (t) => {
+  const { page } = await open(t, 'physics', { url: null, viewport: { width: 1280, height: 900 } });
+  await page.waitForSelector('#run-chart svg.chart');
+  // Every frame from the window's change until a few after the chart is drawn again (120 at most): how
+  // far a line leaves it, and whether it was drawn again.
+  await page.evaluate(() => {
+    const svg = document.querySelector('#run-chart svg.chart');
+    const was = svg.viewBox.baseVal.width;
+    window.past = new Promise((done) => {
+      let left = 5;
+      let frames = 0;
+      let most = -Infinity;
+      const look = () => {
+        const edge = svg.getBoundingClientRect().right;
+        if (svg.viewBox.baseVal.width !== was) left--;
+        for (const p of svg.querySelectorAll('path')) most = Math.max(most, p.getBoundingClientRect().right - edge);
+        if (left && ++frames < 120) requestAnimationFrame(look);
+        else done({ most, again: !left });
+      };
+      look();
+    });
+  });
+  await page.setViewportSize({ width: 725, height: 900 });
+  const { most, again } = await page.evaluate(() => window.past);
+  assert.ok(again, 'the chart was not drawn again');
+  assert.ok(most < 1, `a line runs ${most} px past its chart`);
+});
+
+// On a window between a phone and a wide screen, in German: what runs past its card, and charts drawn
+// smaller than their size.
+const past = (page) =>
+  page.evaluate(() => {
+    const out = [];
+    for (const card of document.querySelectorAll('#view :is(.card, .place-card)')) {
+      const edge = card.getBoundingClientRect().right;
+      for (const el of card.querySelectorAll('*'))
+        if (!el.closest('svg') && el.checkVisibility() && el.getBoundingClientRect().right > edge)
+          out.push((el.innerText || el.tagName).trim());
+    }
+    for (const c of document.querySelectorAll('#view svg.chart'))
+      if (c.getBoundingClientRect().width < c.viewBox.baseVal.width - 1) out.push(`chart ${c.viewBox.baseVal.width}`);
+    return out;
+  });
+
+for (const hash of ['design', 'physics', 'quality'])
+  test(`${hash}: cards side by side only where each has room for its chart and buttons (#653)`, async (t) => {
+    for (const width of [822, 960, 1100]) {
+      const { page } = await open(t, hash, { url: null, lang: 'de', viewport: { width, height: 900 } });
+      await page.waitForSelector('#view svg.chart');
+      assert.deepEqual(await past(page), [], `${width} px`);
+      await page.context().close();
+    }
+  });
+
+test('Plant: a long state takes a second line within its machine’s tile (#653)', async (t) => {
+  for (const width of [822, 1100]) {
+    const { page } = await open(t, 'plant/line-2', { url: null, lang: 'de', viewport: { width, height: 900 } });
+    await page.waitForSelector('.place-card .badge');
+    assert.deepEqual(await past(page), [], `${width} px`);
+    await page.context().close();
+  }
+});
+
+test('Maintenance history: its buttons stay within the filters in German, at any width (#653)', async (t) => {
+  const { page } = await open(t, 'maintenance', { lang: 'de', viewport: { width: 1280, height: 900 } });
+  await page.waitForSelector('#maintenance-filters');
+  for (let width = 320; width <= 1920; width += 80) {
+    await page.setViewportSize({ width, height: 900 });
+    const over = await page.evaluate(() => {
+      const row = document.querySelector('#maintenance-filters > .row');
+      const edge = row.getBoundingClientRect().right;
+      return Math.max(...[...row.children].map((b) => b.getBoundingClientRect().right - edge));
+    });
+    assert.ok(over < 1, `${Math.round(over)} px out at ${width} px`);
+  }
+});
+
+test('the Correlation finder’s plot keeps its signs, intervals and words on a narrow card (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const url = await own.listen();
+  await seedRecords(url, seedPlant(own));
+  for (const width of [320, 822, 960]) {
+    const { page } = await open(t, `correlate?dataset=${own.datasets[0].id}`, {
+      url,
+      lang: 'de',
+      viewport: { width, height: 900 },
+    });
+    await page.click('#correlate-form [type=submit]');
+    await page.waitForSelector('svg.forest');
+    const plot = await page.locator('svg.forest').evaluate((svg) => {
+      const box = svg.getBoundingClientRect();
+      const zero = svg.querySelector('line.grid').x1.baseVal.value;
+      const texts = [...svg.querySelectorAll('text')].map((x) => [x.textContent, x.getBoundingClientRect()]);
+      return {
+        wrong: [...svg.querySelectorAll('circle.ci')].filter((c) => {
+          const d = c.querySelector('title').textContent.match(/d = ([−+]?)/)[1];
+          return d && (d === '−') !== c.cx.baseVal.value < zero;
+        }).length,
+        longest: Math.max(...[...svg.querySelectorAll('line.ci')].map((l) => l.x2.baseVal.value - l.x1.baseVal.value)),
+        out: texts.filter(([, b]) => b.left < box.left - 1 || b.right > box.right + 1).map(([x]) => x),
+        met: texts.flatMap(([x, a], i) =>
+          texts
+            .slice(i + 1)
+            .filter(([, b]) => a.left < b.right && b.left < a.right && a.top + 2 < b.bottom && b.top + 2 < a.bottom)
+            .map(([y]) => `${x} | ${y}`),
+        ),
+      };
+    });
+    assert.ok(plot.longest > 30, `${width} px: the longest interval is ${plot.longest} px`);
+    assert.deepEqual({ ...plot, longest: 0 }, { wrong: 0, longest: 0, out: [], met: [] }, `${width} px`);
+  }
+});
+
+test('the first click on the shot chart picks that shot, wherever it falls (#653)', async (t) => {
+  for (const width of [800, 1280]) {
+    const { page } = await open(t, 'physics', { url: null, viewport: { width, height: 900 } });
+    const chart = page.locator('#run-chart svg.chart');
+    await chart.scrollIntoViewIfNeeded();
+    const before = await page.inputValue('#shot');
+    const box = await chart.boundingBox();
+    // As a person does: the pointer comes to a place, and presses there, on the line that shows it.
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 4 });
+    await chart.locator('.crosshair line').waitFor({ state: 'attached' });
+    const x = await chart.locator('.crosshair line').evaluate((l) => l.getBoundingClientRect().left);
+    await page.mouse.move(x, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForFunction((was) => document.querySelector('#shot').value !== was, before, { timeout: 5000 });
+  }
+});
+
+test('charts keep their size when a small change of the window, or the narrow menu, changes their place (#653)', async (t) => {
+  const { page } = await open(t, 'physics', { url: null, viewport: { width: 1280, height: 900 } });
+  const fits = () =>
+    page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('#view [data-fit]')].every((box) => {
+          const svg = box.querySelector('svg.chart');
+          return Math.abs(svg.getBoundingClientRect().width - svg.viewBox.baseVal.width) < 1.5;
+        }),
+      null,
+      { timeout: 5000 },
+    );
+  const pressures = () => page.locator('[data-fit="pressures"] svg').evaluate((c) => c.viewBox.baseVal.width);
+  // Once the page has its new width, and the time a change takes to settle (200 ms) is over.
+  const room = () => page.locator('main').evaluate((m) => m.clientWidth);
+  const before = await room();
+  await page.click('[data-nav-rail]');
+  await page.waitForFunction(
+    (was) => {
+      const now = document.querySelector('main').clientWidth;
+      const still = now > was && now === window.lastRoom;
+      window.lastRoom = now;
+      return still;
+    },
+    before,
+    { polling: 100 },
+  );
+  await page.waitForTimeout(400);
+  await fits();
+  // In steps too small to draw the page again, across the width where two charts no longer stand side by side.
+  let widest = 0;
+  let narrowest = Infinity;
+  for (let width = 700; width >= 580; width -= 30) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(400); // once the change has settled (200 ms)
+    await fits();
+    widest = Math.max(widest, await pressures());
+    narrowest = Math.min(narrowest, await pressures());
+  }
+  assert.ok(widest > narrowest * 1.5, `from ${narrowest} to ${widest}: the columns changed`);
+});

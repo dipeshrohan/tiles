@@ -3249,7 +3249,11 @@ test('on an ultrawide screen the page and its charts use the whole width', async
   assert.ok(Math.abs(wide.drawn - wide.chart) < 60, 'drawn at its shown size, so its text is not enlarged');
   // A narrower window draws it again, narrower.
   await page.setViewportSize({ width: 1360, height: 900 });
-  await page.waitForFunction(() => document.querySelector('#run-chart svg').viewBox.baseVal.width === 1040);
+  await page.waitForFunction(() => {
+    const svg = document.querySelector('#run-chart svg');
+    const drawn = svg.viewBox.baseVal.width;
+    return drawn > 1000 && drawn < 1100 && Math.abs(drawn - svg.getBoundingClientRect().width) < 1;
+  });
   assert.deepEqual(errors, []);
 });
 

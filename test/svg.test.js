@@ -28,12 +28,97 @@ test('charts are drawn to the width the page gives them, within limits', () => {
   assert.equal(fitWidth(1040), 1040); // outside a browser: the design width
   withMain(3204); // an ultrawide screen: (3204 - 48) - 40
   assert.equal(fitWidth(1040), 3116);
-  assert.equal(fitWidth(480, 0.5), 1440); // half the page would be 1538: capped at three times 480
-  assert.equal(fitWidth(600, 0.5), 1538); // (3156 / 2) - 40
-  withMain(900); // a small screen: never narrower than designed (the chart scales down instead)
+  withMain(900); // a small screen: never narrower than designed, until its place is known (toFit)
   assert.equal(fitWidth(1040), 1040);
   withMain(10000); // at most three times the design width
   assert.equal(fitWidth(1040), 3120);
+});
+
+const texts = (svg) =>
+  [...svg.matchAll(/<text class="([^"]*)"([^>]*)>([^<]*)</g)].map(([, cls, rest, text]) => ({
+    cls,
+    text,
+    ...Object.fromEntries([...rest.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]])),
+  }));
+
+test('long values beside a chart are squeezed into the space there; small ones are written out (#653)', () => {
+  const ticks = (values) =>
+    texts(lineChart({ series: [{ values, color: 'red' }] })).filter(
+      (x) => x.cls === 'tick' && x['text-anchor'] === 'end',
+    );
+  const large = ticks([-1000000, 1000000]);
+  assert.deepEqual(
+    large.map((x) => [x.text, x.textLength]),
+    [
+      ['-1,000,000', '46'],
+      ['-500,000', '46'],
+      ['0', undefined],
+      ['500,000', undefined],
+      ['1,000,000', '46'],
+    ],
+  );
+  assert.deepEqual(
+    ticks([0, 0.000002]).map((x) => x.text),
+    ['0.0000000', '0.0000005', '0.0000010', '0.0000015', '0.0000020'],
+  );
+});
+
+test('the words under a chart stay within it at both ends (#653)', () => {
+  const width = 316;
+  const svg = lineChart({
+    series: [{ values: [1, 2, 3, 4, 5, 6, 7], color: 'red' }],
+    xFormat: (i) => `${i + 10} December`,
+    width,
+  });
+  const under = texts(svg).filter((x) => x['text-anchor'] === 'middle');
+  assert.ok(under.length > 1);
+  for (const x of under) {
+    const half = x.text.length * 3.5;
+    assert.ok(Number(x.x) - half >= 0 && Number(x.x) + half <= width, `${x.text} at ${x.x}`);
+  }
+});
+
+test('the names of marks close together, or at the end of the chart, stay apart and within it (#653)', () => {
+  const marks = (width) =>
+    texts(
+      lineChart({
+        series: [{ values: Array.from({ length: 100 }, (_, i) => i), color: 'red' }],
+        markers: [
+          { x: 70, label: 'DT-102', color: 'red' },
+          { x: 95, label: 'DT-103', color: 'red' },
+        ],
+        width,
+      }),
+    ).filter((x) => x.cls === 'tick strong');
+  const [a, b] = marks(316);
+  assert.equal(a['text-anchor'], undefined);
+  assert.equal(b['text-anchor'], 'end'); // on the other side of its line
+  assert.equal(Number(b.y) - Number(a.y), LABEL_LINE); // and under the one it would meet
+  const wide = marks(900);
+  assert.equal(wide[0].y, wide[1].y);
+});
+
+test('a narrow comparison has its names above its lines, and values that don’t meet (#653)', () => {
+  const chart = (width, b = 1371) =>
+    texts(
+      dumbbell({
+        rows: [{ label: 'Cathode sheet', sub: 'stiff', a: 1237, b }],
+        domain: [1050, 1400],
+        xLabel: 'Tension',
+        width,
+      }),
+    );
+  const name = (all) => all.find((x) => x.text === 'Cathode sheet');
+  assert.equal(name(chart(1040))['text-anchor'], 'end');
+  const narrow = name(chart(316));
+  assert.deepEqual([narrow['text-anchor'], narrow.x], ['start', '0']);
+  const ticks = chart(316).filter((x) => x.cls === 'tick' && /^1,[0-9]50$|^1,[0-9]00$/.test(x.text));
+  for (let i = 1; i < ticks.length; i++) assert.ok(Number(ticks[i].x) - Number(ticks[i - 1].x) > 35);
+  const values = chart(316, 1244).filter((x) => x.text === '1,237' || x.text === '1,244');
+  assert.deepEqual(
+    values.map((x) => x['text-anchor']),
+    ['end', 'start'],
+  );
 });
 
 test('a chart grows at most one and a half times its drawn size', () => {
@@ -209,6 +294,7 @@ test('a chart’s levels are told apart: names in reach of each other, a key tha
   assert.equal(values(98, 115, 100.5), 'a 100.5');
   assert.equal(values(1500, 2400, 1809.6), 'a 1,810');
   assert.equal(values(0.001, 0.004, 0.0012), 'a 0.0012');
+  assert.equal(values(-1, 1, -0), 'a 0');
   // The line in the key is the level's own.
   const groups = [...svg.matchAll(/<g data-part="levels">(.*?)<\/g>/g)].map((m) =>
     [...m[1].matchAll(/class="level (l\d)"/g)].map((c) => c[1]),
@@ -410,4 +496,17 @@ test('lineChart: a value alone between gaps is a dot, one beside another isn’t
   assert.equal(dots([null, null, 2]).length, 1); // the last one
   assert.equal(dots([1, 2, 3]).length, 0);
   assert.match(dots([null, 2, null])[0], /data-part="s1".*fill="blue"/); // hidden with its line
+});
+
+test('the values of two dots, however close, never meet and stand on their own sides (#653)', () => {
+  for (const width of [316, 1040])
+    for (const b of [100, 100.4, 101, 103, 106, 110, 120, 140]) {
+      const all = texts(dumbbell({ rows: [{ label: 'Sheet', a: 100, b }], domain: [50, 150], width }));
+      const one = all.find((x) => x.cls === 'tick strong'); // the lower one
+      const two = all.find((x) => x.cls === 'tick' && x.y === one.y);
+      // A letter up to 7 wide.
+      const end = one['text-anchor'] === 'end' ? Number(one.x) : Number(one.x) + one.text.length * 3.5;
+      const start = two['text-anchor'] === 'start' ? Number(two.x) : Number(two.x) - two.text.length * 3.5;
+      assert.ok(start - end >= 5.9, `${width}, 100 and ${b}: ${end} to ${start}`);
+    }
 });
