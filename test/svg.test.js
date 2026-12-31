@@ -496,3 +496,16 @@ test('lineChart: a value alone between gaps is a dot, one beside another isn’t
   assert.equal(dots([1, 2, 3]).length, 0);
   assert.match(dots([null, 2, null])[0], /data-part="s1".*fill="blue"/); // hidden with its line
 });
+
+test('the values of two dots, however close, never meet and stand on their own sides (#653)', () => {
+  for (const width of [316, 1040])
+    for (const b of [100, 100.4, 101, 103, 106, 110, 120, 140]) {
+      const all = texts(dumbbell({ rows: [{ label: 'Sheet', a: 100, b }], domain: [50, 150], width }));
+      const one = all.find((x) => x.cls === 'tick strong'); // the lower one
+      const two = all.find((x) => x.cls === 'tick' && x.y === one.y);
+      // A letter up to 7 wide.
+      const end = one['text-anchor'] === 'end' ? Number(one.x) : Number(one.x) + one.text.length * 3.5;
+      const start = two['text-anchor'] === 'start' ? Number(two.x) : Number(two.x) - two.text.length * 3.5;
+      assert.ok(start - end >= 5.9, `${width}, 100 and ${b}: ${end} to ${start}`);
+    }
+});

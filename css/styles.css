@@ -3305,6 +3305,11 @@ svg[data-chart]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/* A press on a chart also focuses it, which draws the crosshair again: pressed on, it would take the
+   click with it (#653). */
+.crosshair {
+  pointer-events: none;
+}
 .crosshair line {
   stroke: var(--soft);
   stroke-width: 1;
@@ -5180,7 +5185,7 @@ td.sg-scheme {
   .card-head,
   .row:has(> h2),
   .card p:has(~ * .table-wrap),
-  .card p:has(+ :is(svg.chart, .chart-box)),
+  .card p:has(+ :is(svg.chart, .chart-box, [data-fit])),
   #view :has(+ :is(.table-wrap, .data-table, .stacks-sort, ul)) {
     break-inside: avoid;
     break-after: avoid;

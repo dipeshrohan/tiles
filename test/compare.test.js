@@ -163,3 +163,19 @@ test('almost no readings: none, one or two, however they are averaged', () => {
     assert.equal(almostNone(more), false, JSON.stringify(more));
   assert.equal(almostNone([{ n: 1, text: 'DT-1' }]), false); // a code is listed, not charted
 });
+
+test('a difference that is only rounding is none, in the words and in the drawn line (#653)', () => {
+  const span = { from: 0, to: 3 * H };
+  // The same three values, summed in another order: 160.20333333333335 against 160.2033333333333.
+  const of = (values) => values.map((v, i) => ({ t: i * H, v }));
+  const [a, b] = [of([160.1, 160.2, 160.31]), of([160.31, 160.2, 160.1])];
+  const s = summarise({ ...align(a, span, b, span, 3) });
+  assert.equal(s.diff, 0);
+  assert.equal(s.pct, 0);
+  assert.match(summaryText(s, ['a', 'b'], 'bar'), /the same/);
+  const together = align(of([0.1 + 0.2]), span, of([0.3]), span, 3);
+  assert.equal(together.diff[0], 0);
+  // Small, but there.
+  assert.ok(summarise({ a: [160], b: [160.000001], diff: [], width: H }).diff > 0);
+  assert.ok(summarise({ a: [0], b: [1e-12], diff: [], width: H }).diff > 0);
+});

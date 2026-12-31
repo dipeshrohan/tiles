@@ -76,6 +76,10 @@ export function bucketsFor(both: readonly (readonly { t: number }[])[], length: 
   return step <= length / most ? most : Math.max(1, Math.floor(length / (1.5 * step)));
 }
 
+// y − x, or 0 where it is only the rounding of a sum: under a billionth of their size.
+const minus = (y: number, x: number, size = Math.max(Math.abs(x), Math.abs(y))): number =>
+  Math.abs(y - x) <= 1e-9 * size ? 0 : y - x;
+
 export interface Aligned {
   a: (number | null)[];
   b: (number | null)[];
@@ -99,7 +103,7 @@ export function align(
     b: bm,
     diff: am.map((x, i) => {
       const y = bm[i];
-      return x === null || y === null || y === undefined ? null : y - x;
+      return x === null || y === null || y === undefined ? null : minus(y, x);
     }),
     width: (aSpan.to - aSpan.from) / buckets,
   };
@@ -132,7 +136,7 @@ export function summarise(x: Aligned): Summary {
   if (!n) return { meanA: null, meanB: null, diff: null, pct: null, shared: 0 };
   const meanA = sa / n;
   const meanB = sb / n;
-  const diff = meanB - meanA;
+  const diff = minus(meanB, meanA, Math.sqrt(squares / n)); // means near 0 are sums of larger values
   const spread = Math.sqrt(Math.max(0, squares / n - meanA * meanA));
   const near = Math.abs(meanA) < Math.max(spread, Math.abs(diff) / 10);
   const pct = meanA === 0 || near ? null : (diff / Math.abs(meanA)) * 100;

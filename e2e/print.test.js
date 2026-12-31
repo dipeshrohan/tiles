@@ -295,7 +295,8 @@ async function splits(page, format) {
       if (first && thead) pairs.set(thead, first);
     }
     // And so does the line that leads a chart.
-    for (const chart of all.filter((el) => el.matches('p + svg.chart'))) pairs.set(chart.previousElementSibling, chart);
+    for (const chart of all.filter((el) => el.matches('p + :is(svg.chart, .chart-box, [data-fit])')))
+      pairs.set(chart.previousElementSibling, chart);
     // The title, and what comes first under it, are always at the top of a sheet: nothing prints above.
     const opening = said.find((el) => !el.closest('.page-head'))?.parentElement;
     for (const head of pairs.keys())
@@ -692,6 +693,23 @@ test('a card with one row is kept whole on paper, but not one with charts or a l
   // Taller than a sheet with its charts: kept whole, it would leave the sheet before it empty.
   assert.equal(await whole(`<svg class="chart"></svg><div class="chart-box"></div>${table(1)}`), 'auto');
   assert.equal(await whole(`${table(1)}${table(3)}`), 'auto');
+  await page.close();
+});
+
+test('the line that leads a chart stays with it on paper, also one drawn to fit its card (#653)', async () => {
+  const page = await tab({ reducedMotion: 'reduce' });
+  await open(page, `${httpBase}#/plant/dc-03`, '[data-timeline] svg.chart');
+  await printMedia(page);
+  for (const chart of ['<svg class="chart"></svg>', '<div data-fit="x"><svg class="chart"></svg></div>'])
+    assert.equal(
+      await page.evaluate((html) => {
+        const card = Object.assign(document.createElement('div'), { className: 'card', innerHTML: `<p>A</p>${html}` });
+        document.querySelector('#view').append(card);
+        return getComputedStyle(card.firstElementChild).breakAfter;
+      }, chart),
+      'avoid',
+      chart,
+    );
   await page.close();
 });
 

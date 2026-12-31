@@ -473,19 +473,20 @@ export function dumbbell({
         const top = narrow ? tops[i]! + 14 : cy + 4;
         const at = narrow ? 0 : left - 14;
         const side = narrow ? 'start' : 'end';
-        // The two values, apart where the dots are close.
-        const near = Math.abs(x(r.a) - x(r.b)) < 44;
-        const beside = (one: number, other: number): string =>
-          near
-            ? `x="${x(one) + (one < other ? 8 : -8)}" text-anchor="${one < other ? 'end' : 'start'}"`
-            : `x="${x(one)}" text-anchor="middle"`;
+        // The two values, 6 apart at least where the dots are close.
+        const far = Math.abs(x(r.a) - x(r.b));
+        const over = Math.min(8, (far - 6) / 2);
+        const beside = (v: number, first: boolean): string =>
+          far < 44
+            ? `x="${x(v) + (first ? over : -over)}" text-anchor="${first ? 'end' : 'start'}"`
+            : `x="${x(v)}" text-anchor="middle"`;
         return `${rowLabel(names.lines[i]!, 'label', at, top + more / 2, side)}
         ${rowLabel(subs.lines[i]!, 'tick', at, top + 16 + more + below / 2, side)}
         <line x1="${x(r.a)}" x2="${x(r.b)}" y1="${cy}" y2="${cy}" stroke="var(--line-strong)" stroke-width="5" stroke-linecap="round"/>
         <circle cx="${x(r.b)}" cy="${cy}" r="8" fill="var(--muted)"/>
         <circle cx="${x(r.a)}" cy="${cy}" r="8" fill="var(--bad)"/>
-        <text class="tick strong" ${beside(r.a, r.b)} y="${cy - 14}" fill="var(--bad)">${fmt(r.a)}</text>
-        <text class="tick" ${beside(r.b, r.a)} y="${cy - 14}">${fmt(r.b)}</text>`;
+        <text class="tick strong" ${beside(r.a, r.a <= r.b)} y="${cy - 14}" fill="var(--bad)">${fmt(r.a)}</text>
+        <text class="tick" ${beside(r.b, r.b < r.a)} y="${cy - 14}">${fmt(r.b)}</text>`;
       })
       .join('')}
     ${xTick(xLabel, (left + width) / 2, height - 2, width, 'axis')}

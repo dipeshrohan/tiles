@@ -1513,3 +1513,50 @@ test('the Correlation finder’s plot keeps its signs, intervals and words on a 
     assert.deepEqual({ ...plot, longest: 0 }, { wrong: 0, longest: 0, out: [], met: [] }, `${width} px`);
   }
 });
+
+test('the first click on the shot chart picks that shot, wherever it falls (#653)', async (t) => {
+  for (const width of [800, 1280]) {
+    const { page } = await open(t, 'physics', { url: null, viewport: { width, height: 900 } });
+    const chart = page.locator('#run-chart svg.chart');
+    await chart.scrollIntoViewIfNeeded();
+    const before = await page.inputValue('#shot');
+    const box = await chart.boundingBox();
+    // As a person does: the pointer comes to a place, and presses there, on the line that shows it.
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 4 });
+    await chart.locator('.crosshair line').waitFor({ state: 'attached' });
+    const x = await chart.locator('.crosshair line').evaluate((l) => l.getBoundingClientRect().left);
+    await page.mouse.move(x, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForFunction((was) => document.querySelector('#shot').value !== was, before, { timeout: 5000 });
+  }
+});
+
+test('charts keep their size when a small change of the window, or the narrow menu, changes their place (#653)', async (t) => {
+  const { page } = await open(t, 'physics', { url: null, viewport: { width: 1280, height: 900 } });
+  const fits = () =>
+    page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('#view [data-fit]')].every((box) => {
+          const svg = box.querySelector('svg.chart');
+          return Math.abs(svg.getBoundingClientRect().width - svg.viewBox.baseVal.width) < 1.5;
+        }),
+      null,
+      { timeout: 5000 },
+    );
+  const pressures = () => page.locator('[data-fit="pressures"] svg').evaluate((c) => c.viewBox.baseVal.width);
+  await page.click('[data-nav-rail]');
+  await page.waitForFunction(() => document.body.classList.contains('nav-rail'));
+  await fits();
+  // In steps too small to draw the page again, across the width where two charts no longer stand side by side.
+  let widest = 0;
+  let narrowest = Infinity;
+  for (let width = 700; width >= 580; width -= 30) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(400); // once the change has settled (200 ms)
+    await fits();
+    widest = Math.max(widest, await pressures());
+    narrowest = Math.min(narrowest, await pressures());
+  }
+  assert.ok(widest > narrowest * 1.5, `from ${narrowest} to ${widest}: the columns changed`);
+});

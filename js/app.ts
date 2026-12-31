@@ -2265,8 +2265,10 @@ need(document, '#nav').addEventListener('click', (e) => {
     const next = togglePin(prefs(), pin.dataset.navPin ?? '');
     if (next === prefs()) toast(t('app.maxPinned', { max: MAX_PINNED }));
     else setPrefs(next);
-  } else if (el?.closest('[data-nav-rail]')) setPrefs({ ...prefs(), rail: !prefs().rail });
-  else return closeMenu();
+  } else if (el?.closest('[data-nav-rail]')) {
+    setPrefs({ ...prefs(), rail: !prefs().rail });
+    window.dispatchEvent(new Event('resize')); // the page has another width, and so its charts
+  } else return closeMenu();
   renderNav(currentView());
 });
 // Escape closes the phone menu, and gives the focus back to its button.
@@ -2282,7 +2284,9 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     const width = need(document, 'main').clientWidth;
-    if (Math.abs(width - drawnWidth) < 40 || !document.querySelector('#view svg.chart')) return;
+    // A few pixels: only the charts whose place changed (a grid may have lost a column).
+    if (Math.abs(width - drawnWidth) < 40) return fitDrawn(need(document, '#view'));
+    if (!document.querySelector('#view svg.chart')) return;
     drawnWidth = width;
     renderSoon();
   }, 200);
