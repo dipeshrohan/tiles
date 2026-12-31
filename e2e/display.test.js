@@ -1400,31 +1400,32 @@ for (const viewport of [
     assert.ok(lines.length > 1 && lines.every((n) => n === 1), String(lines));
   });
 
-test('a chart drawn again narrower stays within its frame, also with less motion (#653)', async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
-  await page.goto(`${httpBase}#/physics`);
+test('a chart drawn again narrower stays within its frame, also with less motion (#653)', async (t) => {
+  const { page } = await open(t, 'physics', { url: null, viewport: { width: 1280, height: 900 } });
   await page.waitForSelector('#run-chart svg.chart');
-  // Every frame from the window's change until the chart is drawn again: how far a line leaves it.
+  // Every frame from the window's change until a few after the chart is drawn again (120 at most): how
+  // far a line leaves it, and whether it was drawn again.
   await page.evaluate(() => {
     const svg = document.querySelector('#run-chart svg.chart');
     const was = svg.viewBox.baseVal.width;
     window.past = new Promise((done) => {
       let left = 5;
+      let frames = 0;
       let most = -Infinity;
       const look = () => {
         const edge = svg.getBoundingClientRect().right;
         if (svg.viewBox.baseVal.width !== was) left--;
         for (const p of svg.querySelectorAll('path')) most = Math.max(most, p.getBoundingClientRect().right - edge);
-        if (left) requestAnimationFrame(look);
-        else done(most);
+        if (left && ++frames < 120) requestAnimationFrame(look);
+        else done({ most, again: !left });
       };
       look();
     });
   });
   await page.setViewportSize({ width: 725, height: 900 });
-  const past = await page.evaluate(() => window.past);
-  assert.ok(past < 1, `a line runs ${past} px past its chart`);
-  await page.close();
+  const { most, again } = await page.evaluate(() => window.past);
+  assert.ok(again, 'the chart was not drawn again');
+  assert.ok(most < 1, `a line runs ${most} px past its chart`);
 });
 
 // On a window between a phone and a wide screen, in German: what runs past its card, and charts drawn
