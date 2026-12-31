@@ -4591,6 +4591,24 @@ body.floor-full .topbar {
 [data-warnings] .skeleton-item {
   min-height: 3.25rem;
 }
+@media (min-width: 1280px) {
+  /* Beside a long name the search is narrower, or a machine's second button would push them all under it. */
+  .page-head > .row:has(> .plant-search) {
+    flex: 1 1 27rem;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .page-head .plant-search {
+    flex: 0 1 280px;
+    min-width: 0;
+  }
+  .page-head .plant-search input {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+}
 @media (max-width: 1279px) {
   /* The search and the buttons under the title, however long a place's name turns out. */
   .page-head:has(.plant-search) > :first-child {
