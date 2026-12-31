@@ -174,7 +174,9 @@ function analysisCard(ctx: Context, ui: Ui): string {
   const d = detail?.id === ui.selected ? detail.data : null;
   if (!d && detail?.id === ui.selected)
     return `<div class="card split-record">${errorState({ title: t('correlate.loadFailed'), body: t('errors.notRead'), retry: 'dataset-retry', compact: true })}</div>`;
-  if (!d) return `<div class="card">${skeleton.card(t('correlate.loadingEffects'), { chart: 200 })}</div>`;
+  // Nor under a list on its way there: it grows, and pushes this off a phone's screen (#653).
+  if (!d)
+    return `<div class="card${listing?.items ? '' : ' split-record'}">${skeleton.card(t('correlate.loadingEffects'), { chart: 200 })}</div>`;
   const numbers = d.columns.filter((c) => c.kind === 'number').map((c) => c.name);
   const outcome =
     d.columns.find((c) => c.name === ui.outcome) ?? d.columns.find((c) => c.kind === 'bool') ?? d.columns[0];

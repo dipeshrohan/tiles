@@ -1592,23 +1592,102 @@ async function longWarnings(t) {
   return { url, open: warningIds[0] };
 }
 
-test('Warnings: every column is within the list from 1280 px, beside an open warning too; below, the edge says there is more (#653)', async (t) => {
+// How far (0 to 255) the pixel that differs most is in one picture from the other.
+const furthest = (page, ...pictures) =>
+  page.evaluate(
+    async (all) => {
+      const [a, b] = await Promise.all(
+        all.map(async (src) => {
+          const img = new Image();
+          img.src = `data:image/png;base64,${src}`;
+          await img.decode();
+          const canvas = new OffscreenCanvas(img.width, img.height).getContext('2d');
+          canvas.drawImage(img, 0, 0);
+          return canvas.getImageData(0, 0, img.width, img.height).data;
+        }),
+      );
+      return a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i])), 0);
+    },
+    pictures.map((p) => p.toString('base64')),
+  );
+
+test('Warnings: every column is within the list from 1280 px, beside an open warning too; below, a shadow says there is more until the end (#653)', async (t) => {
   const { url, open: id } = await longWarnings(t);
-  const sides = (page) =>
-    page
-      .locator('.table-frame:has([data-warning])')
-      .evaluate((f) => ({ over: f.scrollWidth - f.clientWidth, edge: getComputedStyle(f).backgroundImage !== 'none' }));
   for (const lang of ['de', 'en'])
     for (const width of [960, 1100, 1280, 1366, 1440])
       for (const hash of ['warnings?show=all', `warnings?show=all&warning=${id}`]) {
         const { page } = await open(t, hash, { url, lang, viewport: { width, height: 800 } });
         await page.waitForSelector(hash.includes('&') ? '[data-warning].sel' : '[data-warning]');
-        const { over, edge } = await sides(page);
+        const frame = page.locator('.table-frame:has([data-warning])');
+        const out = () => frame.evaluate((f) => f.scrollWidth - f.clientWidth);
         const what = `${hash.includes('&') ? 'beside' : 'alone'}, ${lang}, ${width} px`;
-        if (hash.includes('&') || width >= 1280) assert.equal(over, 0, `${what}: ${over} px out of sight`);
-        else assert.ok(edge, `${what}: nothing says that ${over} px are out of sight`);
+        if (hash.includes('&') || width >= 1280) assert.equal(await out(), 0, `${what}: columns out of sight`);
+        else {
+          // What the shadow changes: how it looks with its own background and without.
+          const shadow = async () => {
+            const { x, y, width: w, height } = await frame.boundingBox();
+            const clip = { x: x + w - 12, y: y + 60, width: 10, height: Math.min(height, 800 - y) - 70 };
+            const shown = await page.screenshot({ clip });
+            await frame.evaluate((f) => (f.style.background = 'none'));
+            const plain = await page.screenshot({ clip });
+            await frame.evaluate((f) => (f.style.background = ''));
+            return furthest(page, shown, plain);
+          };
+          await frame.scrollIntoViewIfNeeded();
+          await page.evaluate(() => scrollTo(0, document.querySelector('.table-frame').offsetTop - 100));
+          assert.ok((await out()) > 0, what);
+          assert.ok((await shadow()) >= 15, `${what}: nothing says there is more`);
+          await frame.evaluate((f) => (f.scrollLeft = f.scrollWidth));
+          assert.ok((await shadow()) < 5, `${what}: a shadow where there is no more`);
+        }
         await page.context().close();
       }
+});
+
+test('Warnings: a tag breaks after a dot, a dash or an underscore, a date in two or three lines; any word beside a record (#653)', async (t) => {
+  const { url, open: id } = await longWarnings(t);
+  // The lines an element's words take, in order.
+  const lines = (el) => {
+    const found = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node; node = walk.nextNode())
+      for (let i = 0; i < node.length; i++) {
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const { bottom } = range.getBoundingClientRect();
+        if (found.at(-1)?.bottom !== bottom) found.push({ bottom, text: '' });
+        found.at(-1).text += node.data[i];
+      }
+    return found.map((l) => l.text);
+  };
+  for (const width of [700, 960, 1100, 1280]) {
+    const { page } = await open(t, 'warnings?show=all', { url, lang: 'de', viewport: { width, height: 800 } });
+    await page.waitForSelector('[data-warning]');
+    const tags = [];
+    for (const el of await page.locator('.row-open').all()) tags.push(await el.evaluate(lines));
+    assert.ok(
+      tags.some((l) => l.length > 1),
+      `no tag breaks at ${width} px`,
+    );
+    for (const tag of tags) {
+      for (const line of tag.slice(0, -1)) assert.match(line, /[-._]$/, `${tag.join(' | ')} at ${width} px`);
+      assert.ok(tag.at(-1).length > 1, `${tag.join(' | ')} at ${width} px`);
+    }
+    const dates = [];
+    for (const el of await page.locator('[data-warning] td', { hasText: /20\d\d, \d\d:/ }).all())
+      dates.push(await el.evaluate(lines));
+    assert.ok(dates.length > 0);
+    for (const date of dates) assert.ok(date.length <= (width < 1280 ? 2 : 3), `${date.join(' | ')} at ${width} px`);
+    await page.context().close();
+  }
+  const { page } = await open(t, `warnings?warning=${id}`, { url, viewport: { width: 960, height: 800 } });
+  await page.waitForSelector('[data-warning].sel');
+  const over = await page.locator('.table-frame').evaluate((f) => {
+    f.querySelector('[data-warning] .small.soft').textContent = 'Druckgießmaschinenbedienungsanleitungsverzeichnis';
+    return f.scrollWidth - f.clientWidth;
+  });
+  assert.equal(over, 0);
 });
 
 test('on a phone a long name takes at most two lines of the top bar; the page has it whole (#653)', async (t) => {
@@ -1661,12 +1740,14 @@ test('an event’s kind is a German word on Warning performance and Signals; the
   own.addSignals([
     { tag: 'mes.dc1.downtime', event_kind: 'downtime', asset: 'DC-01' },
     { tag: 'mes.dc1.quality', event_kind: 'other' },
+    { tag: 'mes.dc1.scrap', event_kind: 'scrap' },
   ]);
   const signals = (await open(t, 'signals', { url, lang: 'de' })).page;
   await signals.waitForSelector('[data-event-badge]');
   assert.deepEqual(await signals.locator('[data-event-badge]').allInnerTexts(), [
     'Stillstandsereignisse · DC-01',
     'andere Ereignisse',
+    'Ausschussereignisse',
   ]);
   const [file] = await Promise.all([
     signals.waitForEvent('download'),
@@ -1676,28 +1757,17 @@ test('an event’s kind is a German word on Warning performance and Signals; the
   assert.match(csv, /^mes\.dc1\.downtime,downtime,DC-01,/m);
 });
 
-// How far (0 to 255) the pixel that differs most is in one picture from the other.
-const furthest = (page, ...pictures) =>
-  page.evaluate(
-    async (all) => {
-      const [a, b] = await Promise.all(
-        all.map(async (src) => {
-          const img = new Image();
-          img.src = `data:image/png;base64,${src}`;
-          await img.decode();
-          const canvas = new OffscreenCanvas(img.width, img.height).getContext('2d');
-          canvas.drawImage(img, 0, 0);
-          return canvas.getImageData(0, 0, img.width, img.height).data;
-        }),
-      );
-      return a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i])), 0);
-    },
-    pictures.map((p) => p.toString('base64')),
-  );
-
 test('on a phone no letter of a name in the top bar is cut, nor a piece of a further line shown (#653)', async (t) => {
   // Words of its own in the page's own top bar: umlauts in the first line, tails in the last; the last too long.
-  const names = ['Ägypten jßg', 'Übung jpyßg', 'dc01-charge.sag', 'Änderung Ügyptjßg', 'ÄÜÖ'.repeat(30)];
+  const names = [
+    'Ägypten jßg',
+    'Übung jpyßg',
+    'dc01-charge.sag',
+    'Änderungsprüfungen',
+    'Druckguss Halle 2 Zelle Übergabe',
+    'Hydraulikstation der Übergabe Öl Ost',
+    'ÄÜÖ'.repeat(30),
+  ];
   for (const width of [320, 390])
     for (const deviceScaleFactor of [1, 2, 3]) {
       const { page } = await open(t, 'signals', { viewport: { width, height: 700 }, deviceScaleFactor });
@@ -1713,7 +1783,12 @@ test('on a phone no letter of a name in the top bar is cut, nor a piece of a fur
           const what = `${name.slice(0, 20)} at ${width} px, ${deviceScaleFactor}×, in ${font}`;
           const shown = await item.screenshot();
           // Too long: nothing in the last pixel, where the next line's dots would be. Else: whole.
-          await style(name.length > 80 ? ['clipPath', 'inset(0 0 1px 0)'] : ['overflow', 'visible']);
+          const many = await b.evaluate((el) => {
+            const words = document.createRange();
+            words.selectNodeContents(el);
+            return new Set([...words.getClientRects()].map((r) => Math.round(r.top))).size > 2;
+          });
+          await style(many ? ['clipPath', 'inset(0 0 1px 0)'] : ['overflow', 'visible']);
           const off = await furthest(page, shown, await item.screenshot());
           assert.ok(off < 40, `${what}: ${off}`);
         }

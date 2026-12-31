@@ -3523,14 +3523,10 @@ html[data-restoring] .table-frame {
 .table-frame table {
   table-layout: auto;
 }
-/* The warnings (#653): their tags break at a dot or an underscore, their column names between words, so all
-   columns fit from 1280 px; below, a shadow at the edge says there is more. */
+/* The warnings (#653): their tags break at a dot or an underscore and, from 1280 px, their column names
+   between words, so that all columns fit; below, a shadow at the edge says there is more. */
 .table-frame:has([data-warning]) wbr {
   display: inline;
-}
-.table-frame:has([data-warning]) .th-sort {
-  white-space: normal;
-  text-align: left;
 }
 /* A word itself breaks only where the list is to fit: from 1280 px, and beside a record. */
 .has-record .table-frame:has([data-warning]) td {
@@ -3539,6 +3535,13 @@ html[data-restoring] .table-frame {
 @media (min-width: 1280px) {
   .table-frame:has([data-warning]) td {
     overflow-wrap: anywhere;
+  }
+  .table-frame:has([data-warning]) .row-open {
+    overflow-wrap: break-word; /* a tag's own pieces keep their width */
+  }
+  .table-frame:has([data-warning]) .th-sort {
+    white-space: normal;
+    text-align: left;
   }
 }
 @media screen and (min-width: 640px) and (max-width: 1365px) {
