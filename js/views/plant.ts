@@ -131,7 +131,7 @@ async function loadCoverage(ctx: Context, place: string, redraw = false): Promis
   }
 }
 
-// The cards of detector templates and setpoint recommendations: from a file of their own, asked for as the
+// Coverage, detector templates, setpoint recommendations and the timeline, drawn: from a file of their own, asked for as the
 // page opens, beside the plant itself.
 type Cards = typeof import('../lib/plant-cards.ts');
 const askCards = fileOnDemand<Cards>('cards');
@@ -473,7 +473,7 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
   const ids = new Set(signals.map((n) => n.id));
   const linked = linkedSignals(ctx).filter((s) => s.node_id !== null && ids.has(s.node_id));
   // What can be sized while it loads comes first, the card whose size can’t be told last.
-  return `<div class="stack">${warningsCard(ctx, graph, items, node.id, isWatched(ctx, graph, node.id), now)}${lifeCard(ctx, node.id, true)}${timelineCard(ctx, node.id)}</div>
+  return `<div class="stack">${warningsCard(ctx, graph, items, node.id, isWatched(ctx, graph, node.id), now)}${lifeCard(ctx, node.id, true)}${timelineCard(ctx, node.id, cards && cards.timelineBody, noFile(t('timeline.title')))}</div>
     <div class="plant-sheet">
       ${facts ? `<div class="card"><div class="card-head"><h2>${esc(t('plant.about'))}</h2></div>${facts}</div>` : ''}
       ${signalsCard(ctx, signals, now)}

@@ -31,6 +31,7 @@ import { setFieldError, checkOnSubmit, showErrors } from './forms.ts';
 import { load, save } from './store.ts';
 import { median } from './stats.ts';
 import { workingSlots } from './analysis.ts';
+import { gapFor, laneChart, TIME_CHART, timeChart, toFit, toPoints } from './svg.ts';
 import { t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
 import { assetOf, outgoing, signalByTag } from './graph-index.ts';
@@ -135,6 +136,12 @@ const KIT = {
   upTo,
   zonedTime,
   workingSlots,
+  gapFor,
+  laneChart,
+  TIME_CHART,
+  timeChart,
+  toFit,
+  toPoints,
 };
 
 // A page's content, under its head.

@@ -480,3 +480,86 @@ test('on a Mac the Ontology’s Undo and Redo name ⌘, elsewhere Ctrl; the list
     assert.equal(rows.includes('⌘'), Boolean(init));
   }
 });
+
+test('Plant’s tables stay within their cards between a phone and a wide window; a button holds its words', async (t) => {
+  for (const [hash, url] of [
+    ['plant/line-hpdc', api],
+    ['plant/cell-dc01', api],
+    ['plant/dc-03', null],
+    ['plant/line-2', null],
+  ])
+    for (const lang of ['en', 'de']) {
+      const page = await open(t, hash, { url, lang, width: 700 });
+      await page.locator('[data-life] td').first().waitFor();
+      await settled(page);
+      for (const width of [640, 700, 820, 821, 900, 1000, 1100, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        const faults = await page.evaluate(() => {
+          for (const d of document.querySelectorAll('#view details')) d.open = true;
+          const said = (e) => (e.closest('.card')?.querySelector('h2') ?? e).innerText;
+          return [
+            ...[...document.querySelectorAll('#view .table-wrap')]
+              .filter((w) => w.scrollWidth > w.clientWidth)
+              .map((w) => `${said(w)}: ${w.scrollWidth - w.clientWidth} px wider than its card`),
+            ...[...document.querySelectorAll('#view td .btn')]
+              .filter((b) => b.scrollHeight > b.clientHeight || b.offsetHeight < 24)
+              .map((b) => `cut or low: ${b.innerText}`),
+          ];
+        });
+        assert.deepEqual(faults, [], `${hash} ${lang} at ${width} px`);
+      }
+      await page.close();
+    }
+});
+
+test('Shopfloor: a long machine name breaks rather than widening the page (320 px, German)', async (t) => {
+  const page = await open(t, 'shopfloor', { lang: 'de', width: 320 });
+  await page.waitForSelector('.floor-card h2');
+  // Set by hand: the longest the plant's data gives, whatever the font.
+  const over = await page.evaluate(() => {
+    document.querySelector('.floor-card h2').textContent = 'Kaltkammerdruckgussmaschine DC-04';
+    const tag = document.querySelector('.floor-card .floor-tag');
+    if (tag) tag.textContent = 'dc04.intensification_pressure_buildup_time';
+    return document.documentElement.scrollWidth - innerWidth;
+  });
+  assert.equal(over, 0);
+});
+
+test('a machine’s timeline names the signal above each chart, with its tag', async (t) => {
+  const page = await open(t, 'plant/dc-03', { url: null });
+  await page.waitForSelector('[data-timeline] .chart-box');
+  const names = () =>
+    page.locator('[data-timeline] .chart-box').evaluateAll((all) => all.map((c) => c.previousElementSibling.innerText));
+  const said = await names();
+  assert.equal(said.length, 6);
+  assert.equal(said[0], 'DC-03 shot accumulator pressure, recharged dc03.accumulator_pressure');
+  assert.equal(new Set(said).size, 6);
+});
+
+test('a timeline’s times stand apart, above and under every chart, on a narrow phone and a wide window (#653)', async (t) => {
+  for (const width of [320, 390, 1280]) {
+    const page = await open(t, 'plant/dc-03', { url: null, width });
+    await page.waitForSelector('[data-timeline] svg.lanes');
+    for (const range of await page
+      .locator('[data-timeline-range]')
+      .evaluateAll((all) => all.map((b) => b.dataset.timelineRange))) {
+      await page.click(`[data-timeline-range="${range}"]`);
+      await page.waitForSelector(`[data-timeline-range="${range}"][aria-pressed="true"]`);
+      await page.waitForSelector('[data-timeline] svg.lanes');
+      const near = await page.locator('[data-timeline] svg.chart').evaluateAll((charts) =>
+        charts.flatMap((c) => {
+          const times = [...c.querySelectorAll('text.tick[text-anchor="middle"]')].map((x) => [
+            x.textContent,
+            x.getBoundingClientRect(),
+          ]);
+          if (times.length < 2) return [`only ${times.length} times`];
+          return times.flatMap(([text, b], i) => {
+            const next = times[i + 1];
+            return next && next[1].left - b.right < 4 ? [`${text} | ${next[0]}`] : [];
+          });
+        }),
+      );
+      assert.deepEqual(near, [], `${range} at ${width} px`);
+    }
+  }
+});

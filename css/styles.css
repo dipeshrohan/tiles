@@ -1043,6 +1043,10 @@ main {
 .g3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+/* As many columns as fit, each with room for a chart at its size (MIN_CHART in svg.ts, #653). */
+.g-fit {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
 /* Your preferences (U6.06): as many columns as fit. */
 .prefs-grid {
   display: grid;
@@ -1063,6 +1067,10 @@ main {
   gap: var(--space-3);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   align-items: start;
+}
+/* A long "Clear all" goes below its neighbour rather than out of the card. */
+#maintenance-filters > .row {
+  flex-wrap: wrap !important;
 }
 .roi-digest {
   overflow-wrap: anywhere;
@@ -1737,6 +1745,47 @@ tr.selected td {
     column-gap: var(--space-2);
   }
 }
+/* Between a phone and a wide window a card's table gives way within its card: its heads, badges, tags
+   and buttons take a second line, and a date where cards stand two to a line. */
+@media screen and (min-width: 640px) and (max-width: 1365px) {
+  .stacks:not(.table-frame > *) :is(th, td .btn, .badge) {
+    height: auto;
+    white-space: normal;
+  }
+  .stacks:not(.table-frame > *) td .btn {
+    min-height: 30px;
+  }
+  .stacks:not(.table-frame > *) thead th {
+    vertical-align: bottom;
+  }
+  .stacks:not(.table-frame > *) td > input[type='number'] {
+    width: 8rem;
+  }
+  .stacks:not(.table-frame > *) wbr {
+    display: inline;
+  }
+}
+@media screen and (min-width: 960px) and (max-width: 1365px) {
+  .stacks:not(.table-frame > *) td .btn.ghost {
+    min-width: 7rem; /* two lines rather than three */
+  }
+}
+@media screen and (min-width: 640px) and (max-width: 1279px) {
+  .stacks.reads .one-line {
+    white-space: normal;
+  }
+}
+/* And with the menu beside it, or just past a phone, closer still. */
+@media screen and (min-width: 640px) and (max-width: 959px) {
+  .stacks:not(.table-frame > *) :is(th, td) {
+    padding-inline: var(--space-1);
+  }
+  /* Only heads and buttons: a hyphen in a tag would read as part of it. */
+  .stacks:not(.table-frame > *) :is(th, td .btn) {
+    hyphens: auto;
+    hyphenate-limit-chars: 8 4 4;
+  }
+}
 th:has(> .sr-only) {
   position: relative; /* else it widens the page (#605) */
 }
@@ -1747,6 +1796,10 @@ th:has(> .sr-only) {
   display: block;
   margin-inline: auto; /* a chart grows at most 1.5× its drawn size (svg.ts), centred in its card */
   overflow: visible;
+}
+/* Drawn again at another width, a chart's lines and frame change in the same frame. */
+.chart * {
+  transition-property: none;
 }
 .lanes .lane-cut {
   fill: var(--line);
@@ -3285,6 +3338,11 @@ svg[data-chart]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/* A press on a chart also focuses it, which draws the crosshair again: pressed on, it would take the
+   click with it (#653). */
+.crosshair {
+  pointer-events: none;
+}
 .crosshair line {
   stroke: var(--soft);
   stroke-width: 1;
@@ -4361,7 +4419,11 @@ th .col-resize:focus-visible {
   flex-direction: column;
   gap: var(--space-2);
 }
+.floor-card :is(h2, .floor-tag) {
+  overflow-wrap: anywhere;
+}
 .floor-card h2 {
+  hyphens: auto;
   font-size: var(--text-3xl);
   margin: 0;
 }
@@ -4505,6 +4567,7 @@ body.floor-full .topbar {
 }
 .place-card .badge {
   align-self: flex-start;
+  white-space: normal; /* a long state takes a second line within its tile */
 }
 /* The room of what comes after the name, from the start (U2.04). */
 .place-state {
@@ -5248,8 +5311,9 @@ td.sg-scheme {
   .card-head,
   .row:has(> h2),
   .card p:has(~ * .table-wrap),
-  .card p:has(+ svg.chart),
-  #view :has(+ :is(.table-wrap, .data-table, .stacks-sort, ul)) {
+  .card p:has(+ :is(svg.chart, .chart-box, [data-fit])),
+  /* Not charts drawn to fit: where they fill a sheet with their table, it ends between them, not in a row. */
+  #view :not([data-fit]):has(+ :is(.table-wrap, .data-table, .stacks-sort, ul)) {
     break-inside: avoid;
     break-after: avoid;
   }

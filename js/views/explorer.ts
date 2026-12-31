@@ -41,6 +41,7 @@ import {
   inputValue,
   zonedParts,
   zonedTime,
+  upTo,
 } from '../lib/format.ts';
 import {
   isSample,
@@ -740,11 +741,17 @@ const compareKey = (u: Ui): string => JSON.stringify([compareOf(u), u.range, u.p
 export function summaryText(s: Summary, names: [string, string], unit: string): string {
   if (s.meanA === null || s.meanB === null || s.diff === null)
     return t('explorer.summary.none', { a: names[0], b: names[1] });
+  // Both means as finely as their difference needs: 160.24 against 160.72, not 160 against 160.
+  const digits = s.diff ? Math.min(12, Math.max(0, 1 - Math.floor(Math.log10(Math.abs(s.diff))))) : 0;
+  const mean = (x: number): string => {
+    const fine = upTo(x, digits);
+    return fine.length > num(x).length ? fine : num(x);
+  };
   const params = {
     b: names[1],
     unit: unit ? ` ${unit}` : '',
-    meanA: num(s.meanA),
-    meanB: num(s.meanB),
+    meanA: mean(s.meanA),
+    meanB: mean(s.meanB),
     count: s.shared,
     shared: s.shared,
     way: s.diff > 0 ? 'higher' : 'lower',

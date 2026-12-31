@@ -5,7 +5,7 @@ import type { CorrelationFinding, DatasetColumn, DatasetValue } from './api.ts';
 import { esc } from './dom.ts';
 import { signedNumber } from './format.ts';
 import { parseNumber } from './importer.ts';
-import { rowLabel, rowLabels, rowTops } from './svg.ts';
+import { LABEL_LINE, NARROW, rowLabel, rowLabels, rowTops } from './svg.ts';
 import { t } from './i18n.ts';
 
 const TRUE = new Set(['true', 'yes']);
@@ -82,18 +82,28 @@ export function forestPlot(findings: CorrelationFinding[], split: boolean, width
   if (!shown.length) return `<p class="small soft">${esc(t('datasets.noEffect'))}</p>`;
   const title = (f: CorrelationFinding) => (split ? `${f.segment} · ${f.variable}` : f.variable);
   // Column names come from a file: room for the longest, at most half the plot, then more lines (#607).
-  const { room: label, lines } = rowLabels(shown.map(title), 'tick', 220, width / 2);
+  // On a narrow chart they stand above their effects, which keep its whole width (#653).
+  const narrow = width < NARROW;
+  const names = rowLabels(shown.map(title), 'tick', Math.min(220, width * 0.3), narrow ? width : width / 2);
+  const { lines } = names;
+  const label = narrow ? 0 : names.room;
   const pad = 16;
-  const rowH = 24;
-  const tops = rowTops(lines, rowH);
-  const height = tops.at(-1)! + 30;
+  const tops = rowTops(lines, narrow ? 40 : 24);
+  // The words at both ends beside the 0, or together under it, or each on its own line (a letter is up to 7 wide).
+  const [lower, higher] = [t('datasets.ranLower'), t('datasets.ranHigher')];
+  const plot = (width - label - 2 * pad) / 7;
+  const under =
+    2 * Math.max(lower.length, higher.length) + 3 <= plot ? 0 : lower.length + higher.length + 2 <= plot ? 1 : 2;
+  const foot = tops.at(-1)! + 26; // where the 0 is written
+  const height = foot + 4 + under * LABEL_LINE;
   const reach = Math.max(1, ...shown.flatMap((f) => [Math.abs(f.ci_low!), Math.abs(f.ci_high!)]));
   const x = (d: number) => label + pad + ((d + reach) / (2 * reach)) * (width - label - 2 * pad);
   const rows = shown
     .map((f, i) => {
-      const y = 20 + (tops[i]! + tops[i + 1]!) / 2;
+      const y = narrow ? tops[i + 1]! : 20 + (tops[i]! + tops[i + 1]!) / 2;
+      const more = (lines[i]!.length - 1) * LABEL_LINE;
       const cls = f.clear ? (f.effect > 0 ? 'bad' : 'good') : 'muted';
-      return `${rowLabel(lines[i]!, 'tick', label, y + 4)}
+      return `${narrow ? rowLabel(lines[i]!, 'tick', 0, y - 14 - more / 2, 'start') : rowLabel(lines[i]!, 'tick', label, y + 4)}
         <line class="ci ${cls}" x1="${x(f.ci_low!).toFixed(1)}" x2="${x(f.ci_high!).toFixed(1)}" y1="${y}" y2="${y}"/>
         <circle class="ci ${cls}" cx="${x(f.effect).toFixed(1)}" cy="${y}" r="4"><title>${esc(t('datasets.pointTitle', { d: signedNumber(f.effect, 2), low: signedNumber(f.ci_low!, 2), high: signedNumber(f.ci_high!, 2) }))}</title></circle>`;
     })
@@ -116,10 +126,10 @@ export function forestPlot(findings: CorrelationFinding[], split: boolean, width
     : t('datasets.noClear');
   const summary = t('datasets.summary', { count: shown.length, detail });
   return `<svg class="chart forest" viewBox="0 0 ${width} ${height}" style="max-width:${width * 1.5}px" role="img" aria-label="${esc(summary)}"><title>${esc(summary)}</title>
-    <line class="grid" x1="${x(0)}" x2="${x(0)}" y1="12" y2="${height - 18}"/>
-    <text class="tick" x="${x(0)}" y="${height - 4}" text-anchor="middle">0</text>
-    <text class="tick" x="${x(-reach)}" y="${height - 4}">${esc(t('datasets.ranLower'))}</text>
-    <text class="tick" x="${x(reach)}" y="${height - 4}" text-anchor="end">${esc(t('datasets.ranHigher'))}</text>
+    <line class="grid" x1="${x(0)}" x2="${x(0)}" y1="12" y2="${foot - 14}"/>
+    <text class="tick" x="${x(0)}" y="${foot}" text-anchor="middle">0</text>
+    <text class="tick" x="${x(-reach)}" y="${foot + Math.min(1, under) * LABEL_LINE}">${esc(lower)}</text>
+    <text class="tick" x="${x(reach)}" y="${foot + under * LABEL_LINE}" text-anchor="end">${esc(higher)}</text>
     ${rows}
   </svg>`;
 }

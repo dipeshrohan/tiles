@@ -157,3 +157,12 @@ test('a link’s range is used only when the API would serve it', () => {
   assert.equal(at('2000-01-01T00:00:00Z', '2026-09-01T00:00:00Z'), null); // longer than five years
   assert.equal(linkRange(new URLSearchParams()), null);
 });
+
+test('a time axis has two dates or times at least, however few have room (#653)', () => {
+  const from = Date.UTC(2026, 8, 21, 7);
+  for (const hours of [1, 6, 24, 48, 72, 168, 336, 720, 2160])
+    for (const room of [3, 4, 6]) {
+      const { ticks } = timeTicks(from, from + hours * 3_600_000, room);
+      assert.ok(ticks.length >= 2 && ticks.length <= room + 1, `${hours} h, ${room}: ${ticks.length}`);
+    }
+});

@@ -5,16 +5,6 @@ import { dateTime } from './format.ts';
 import { t, type MessageKey } from './i18n.ts';
 import type { Lane } from './svg.ts';
 
-export const RANGES = ['day', 'week', 'month'] as const;
-export type Range = (typeof RANGES)[number];
-const DAY = 86_400_000;
-export const RANGE_MS: Record<Range, number> = { day: DAY, week: 7 * DAY, month: 30 * DAY };
-
-// The range ending at `now`, as the API takes it.
-export function rangeOf(range: Range, now: number): { from: string; to: string } {
-  return { from: new Date(now - RANGE_MS[range]).toISOString(), to: new Date(now).toISOString() };
-}
-
 export type ItemKind = 'warning' | 'downtime' | 'scrap' | 'other' | 'planned' | 'change';
 export interface Item {
   at: number;

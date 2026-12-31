@@ -165,13 +165,22 @@ of readings, about 4.2 MiB, would allow 7); "Last 24 h" counts from the end of t
 Shopfloor (decided by the lead, 2026-12-25): the sample by default, a switch to the browser's own plant only once
 someone has changed it (`?plant=own`); a machine no detector's warning could land on says "Not watched", never OK;
 Coverage counts a detector by its asset too; unwatched machines are folded on the Shopfloor. #653 with
-UI 13: #663 and the words and layout (#669) are merged (2026-12-25); now tables on a phone, then charts outside the
+UI 13: #663, the words and layout (#669, 2026-12-25) and the tables on a phone (#673, 2026-12-31) are merged; now charts outside the
 Data explorer (cut first and last dates, levels such as 0.0000015 read as 0, a timeline's lanes too small on a phone).
 Decided by the lead (2026-12-25) for the tables: a block per row, short values two to a line, the page scrolls; a list
 of over 200 rows, Signals and By detector stay tables that scroll sideways, the name in view; the columns' order on the
 desktop and in every CSV stays as it was; breadcrumbs that don't fit fold into "…". For pages that jump: nothing that
 is ready is hidden to stop a shift, warnings show at once; a machine's page is open warnings, Remaining life, the
-timeline, About and Signals, then setpoints. #669 brought a fault into `main` (a phone's back arrow took the room of
+timeline, About and Signals, then setpoints. Decided by the lead
+(2026-12-31): on a phone Coverage shows ten machines and a button for the rest. #674 (in review): Open
+warnings shows three and "Show all", and until this visit's answers are there nothing says that all is
+well; where 0.02 can't be met it has limits of its own, named in its table: 0.15 (warnings or signals
+last), 0.25 (from another page, its link not pointed at), 0.11 (an answer refused), 0.06 (coming back to
+a place without warnings). Then, with Sample 1, Maintenance history (1,897 past jobs with search,
+filters and export; order numbers as in the file, said in one note) and Work orders (one draft for DC-03's
+plunger, with 60 days ahead in the sample only and said so in the page's note; its reason and links in the
+draft; none for one's own plant), in two PRs that don't grow the bundle. ws 8.23.4 by a PR of the lead's
+after 2027-01-01, 18:26 CET, taking the four dated entries out again. #669 brought a fault into `main` (a phone's back arrow took the room of
 the page's name), found by UI 13 after the merge and fixed in #666: a change to the top bar is looked at on a phone
 too. CI's browser tests are three jobs since #668. The bundle's limit stays at 215,040 bytes: page
 content goes into page files. Found

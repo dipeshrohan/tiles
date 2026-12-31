@@ -3249,7 +3249,11 @@ test('on an ultrawide screen the page and its charts use the whole width', async
   assert.ok(Math.abs(wide.drawn - wide.chart) < 60, 'drawn at its shown size, so its text is not enlarged');
   // A narrower window draws it again, narrower.
   await page.setViewportSize({ width: 1360, height: 900 });
-  await page.waitForFunction(() => document.querySelector('#run-chart svg').viewBox.baseVal.width === 1040);
+  await page.waitForFunction(() => {
+    const svg = document.querySelector('#run-chart svg');
+    const drawn = svg.viewBox.baseVal.width;
+    return drawn > 1000 && drawn < 1100 && Math.abs(drawn - svg.getBoundingClientRect().width) < 1;
+  });
   assert.deepEqual(errors, []);
 });
 
@@ -9798,9 +9802,13 @@ test('the Plant page’s cards from a file of their own hold their shape while i
     await page.waitForSelector(`${card} [aria-busy=true]`);
     release();
     await page.waitForSelector(`${card} [role=alert]`);
+    // So do the others that it draws: a machine's timeline, a place's coverage.
+    const other = card === '[data-recs]' ? '[data-timeline]' : '[data-coverage]';
+    await page.waitForSelector(`${other} [role=alert] [data-cards-retry]`);
     answer = 'continue';
     await page.click(`${card} [role=alert] button`);
     await page.waitForSelector(card === '[data-recs]' ? '[data-rec-limits]' : '[data-template-new]');
+    await page.waitForSelector(`${other}:not(:has([role=alert], [aria-busy=true]))`);
     // A file of another build (Tiles updated meanwhile) is never run: reloading is what helps.
     answer = 'old';
     await page.reload();
