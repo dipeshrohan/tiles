@@ -96,8 +96,14 @@ const FIRST = 10;
 let coverageWhole = '';
 const coverageKey = (ctx: Context, place: string): string => `${ctx.ontology.site?.id ?? ''}|${place}`;
 
+// How tall each place's was when it was left, at this width: held while it is asked for again.
+const tall = new Map<string, number>();
+const tallKey = (key: string): string => `${key}|${innerWidth}`;
+
 // Tags are linked and detectors added on other pages: coming back asks again.
 onNavigate((hash) => {
+  const was = document.querySelector<HTMLElement>('[data-coverage]');
+  if (was && coverage?.data) tall.set(tallKey(coverage.key), was.offsetHeight);
   if (routeOf(hash) === 'plant') return;
   coverage = null;
   whole.clear();
@@ -225,9 +231,13 @@ function coverageCard(ctx: Context, place: string): string {
   if (!shown) {
     const machines = machinesUnder(ctx.graph, place).length;
     const more = machines > FIRST;
+    const height = tall.get(tallKey(coverageKey(ctx, place)));
     return card(
-      `${title}<p class="small">&nbsp;</p>${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}${hint}`,
-      { class: more ? 'first-rows' : undefined, attrs: { 'data-coverage': '' } },
+      `${title}<p class="small held-line"></p>${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}${hint}`,
+      {
+        class: more ? 'first-rows' : undefined,
+        attrs: { 'data-coverage': '', style: height ? `min-height:${height}px` : undefined },
+      },
     );
   }
   if (!shown.machines.length)

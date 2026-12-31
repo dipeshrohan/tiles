@@ -6,7 +6,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFakeApi } from '../fake-api.js';
 import { seedPlant } from '../print-seed.js';
-import { browser, httpBase, MAX_CLS, ROLES, SIZES, shiftOnLoad, startBrowser, stopBrowser } from './shift.js';
+import { browser, httpBase, MAX_CLS, ROLES, SIZES, shiftOnLoad, startBrowser, stopBrowser, useFont } from './shift.js';
 
 before(startBrowser);
 after(stopBrowser);
@@ -218,4 +218,36 @@ test('the timeline’s loading shape waits until it is known how many parts wear
   assert.equal(await card.locator('[aria-busy="true"]').count(), 1);
   timeline();
   await card.locator('[aria-busy="true"]').waitFor({ state: 'detached' });
+});
+
+test('Coverage holds about the room it takes, and on coming back the room it took (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  seedPlant(fake);
+  for (const size of [SIZES[2], SIZES[4]]) {
+    const page = await browser.newPage({ viewport: size, bypassCSP: true, locale: 'de-DE' });
+    await useFont(page);
+    let open;
+    const hold = () => new Promise((resolve) => (open = resolve));
+    let gate = hold();
+    await page.route(/\/coverage\?/, (r) => gate.then(() => r.continue()).catch(() => {}));
+    const height = async (sel) => {
+      const card = page.locator(`[data-coverage]:has(${sel})`);
+      await card.waitFor();
+      return (await card.boundingBox()).height;
+    };
+    await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/line-hpdc`);
+    const first = await height('.loading-table');
+    open();
+    const real = await height('table');
+    assert.ok(first > real * 0.8 && first < real * 1.2, `${size.width}: ${first} held for ${real}`);
+    gate = hold();
+    await page.evaluate(() => (location.hash = '#/help'));
+    await page.locator('[data-coverage]').waitFor({ state: 'detached' });
+    await page.evaluate(() => (location.hash = '#/plant/line-hpdc'));
+    assert.equal(Math.round(await height('.loading-table')), Math.round(real));
+    open();
+    await page.close();
+  }
 });

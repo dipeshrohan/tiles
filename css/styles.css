@@ -2029,6 +2029,13 @@ th:has(> .sr-only) {
 .skeleton-row.head .skeleton {
   height: 10px;
 }
+/* A machine's name, or what it misses, mostly takes two lines. */
+@media (min-width: 640px) {
+  [data-coverage] .skeleton-row:not(.head) {
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
 /* On a phone the coverage comes as a block per machine, the first ten and a button (#653). */
 @media (max-width: 639px) {
   [data-coverage] .skeleton-row {
@@ -4503,7 +4510,8 @@ body.floor-full .topbar {
 .place-state {
   min-height: 2rem;
 }
-.place-count {
+.place-count,
+.held-line {
   min-height: 1lh;
 }
 /* "33 von 37 Maschinen nicht überwacht" takes two lines in a narrow card: held there from the start. */
@@ -4546,7 +4554,7 @@ body.floor-full .topbar {
   }
   .card-head > [data-checking] {
     position: absolute;
-    inset: auto auto calc(-1 * var(--space-3)) 0;
+    inset: 100% auto auto 0;
     font-size: var(--text-xs);
     line-height: var(--leading-tight);
   }

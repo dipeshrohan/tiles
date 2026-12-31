@@ -9477,6 +9477,64 @@ test('a warning taken after Plant’s link was pointed at is shown there as take
   }
 });
 
+test('back online, Plant asks again for what it shows (#654)', async (t) => {
+  const { fake, apiUrl } = await warnedPlant(t, 0);
+  fake.setDetectors([{ name: 'tip', signal_tag: 'w1.tip', on_asset: null, enabled: true }]);
+  const { page } = await openAs(t, apiUrl, null, 'plant/w1');
+  await page.waitForSelector('[data-warnings]:has-text("No open warnings")');
+  await page.waitForLoadState('networkidle');
+  await page.context().setOffline(true);
+  await page.waitForSelector('[data-warnings]:has-text("Not known now")');
+  const asked = reads(page);
+  fake.raiseWarning('w1.tip', [], { detector: 'tip', peak: 9, baseline: 1, threshold: 3, readings: 5 });
+  await page.context().setOffline(false);
+  await page.waitForSelector('[data-warnings] .plant-warning');
+  await page.waitForLoadState('networkidle');
+  assert.ok(asked.warnings && asked.signals && asked.detectors, JSON.stringify(asked));
+});
+
+test('nothing on Plant or the Shopfloor changes its size or covers a button while it is checked again (#654)', async (t) => {
+  const { fake, apiUrl } = await warnedPlant(t, 0);
+  fake.setDetectors([{ name: 'tip', signal_tag: 'w1.tip', on_asset: null, enabled: true }]);
+  const { page } = await openAs(t, apiUrl, null, 'help');
+  const waiting = [];
+  let hold = false;
+  await page.route(
+    (u) => /\/(warnings|signals|detectors)$/.test(u.pathname) && !u.searchParams.has('count'),
+    (r) => (hold ? waiting.push(r) : r.continue()),
+  );
+  const box = (sel) => page.locator(sel).boundingBox();
+  for (const [route, sel, width] of [
+    ['shopfloor', '.floor-headline', 390],
+    ['plant/w1', '[data-warnings] .card-head', 320],
+  ]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${httpBase}?lang=de&api=${encodeURIComponent(apiUrl)}#/${route}`);
+    await page.waitForSelector(`${sel}:visible`);
+    await page.waitForFunction(() => /Alles in Ordnung|Keine offenen Warnungen/.test(document.body.innerText));
+    await page.waitForLoadState('networkidle');
+    const { height } = await box(sel);
+    await page.evaluate(() => (location.hash = '#/help'));
+    await page.waitForSelector('#view h1:has-text("Hilfe")');
+    hold = true;
+    await page.evaluate((to) => (location.hash = `#/${to}`), route);
+    await page.waitForSelector(`#view:has-text("Wird erneut geprüft…")`);
+    assert.equal((await box(sel)).height, height, route);
+    if (route !== 'shopfloor') {
+      const button = await box('[data-warnings] .card-head .btn');
+      const says = await box('[data-checking]');
+      const apart =
+        says.y >= button.y + button.height ||
+        says.y + says.height <= button.y ||
+        says.x >= button.x + button.width ||
+        says.x + says.width <= button.x;
+      assert.ok(apart, JSON.stringify({ button, says }));
+    }
+    hold = false;
+    await Promise.all(waiting.splice(0).map((r) => r.continue()));
+  }
+});
+
 // What says that all is well, on either page.
 const WELL = /All clear|No open warnings|(^|\s)OK(\s|$)/m;
 for (const route of ['shopfloor', 'plant', 'plant/w1'])
