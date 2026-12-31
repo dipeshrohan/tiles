@@ -53,7 +53,7 @@ import type { OntologyImport, ReviewSummary } from '../lib/api.ts';
 import type { DiffStats, Graph, HealthIssue, HealthReport, NodeType, Op, Repo } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
 import { apiUnreachable, pageHead, skeleton } from '../lib/ui.ts';
-import { keyAttr, typing } from '../lib/shortcuts.ts';
+import { keyAttr, redoKeys, typing, undoKeys } from '../lib/shortcuts.ts';
 import { currentLocale, t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { formatLocale } from '../lib/format.ts';
 import { nodeHref, oneOf } from '../lib/url-state.ts';
@@ -431,8 +431,8 @@ function canvas(ctx: Context, graph: Graph, health: HealthReport, ui: OntologyUi
             </span>${
               editor
                 ? `<span class="row gap-1">
-              <button class="btn sm" data-undo aria-keyshortcuts="Control+Z Meta+Z" data-tooltip="${esc(t('ontology.undo.tooltip'))}" ${undoable(ctx).length ? '' : 'disabled'}>${esc(t('ontology.undo.label'))}</button>
-              <button class="btn sm" data-redo aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" data-tooltip="${esc(t('ontology.redo.tooltip'))}" ${canRedo(ctx) ? '' : 'disabled'}>${esc(t('ontology.redo.label'))}</button>
+              <button class="btn sm" data-undo aria-keyshortcuts="Control+Z Meta+Z" data-tooltip="${esc(t('ontology.undo.tooltip', { keys: undoKeys() }))}" ${undoable(ctx).length ? '' : 'disabled'}>${esc(t('ontology.undo.label'))}</button>
+              <button class="btn sm" data-redo aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" data-tooltip="${esc(t('ontology.redo.tooltip', { keys: redoKeys() }))}" ${canRedo(ctx) ? '' : 'disabled'}>${esc(t('ontology.redo.label'))}</button>
               <span class="sr-only" aria-live="polite" data-undo-note>${esc(undoNote)}</span>
             </span>`
                 : ''

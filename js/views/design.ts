@@ -6,7 +6,7 @@ import { onRetry, esc, field, fmt, need, onAll, onSubmit, onNavigate, routeOf, t
 import type { ApiSweep, DesignProject, DesignRun } from '../lib/api.ts';
 import type { DesignModel, ParamSpec, Params, Run } from '../lib/types.ts';
 import type { Context, View } from './types.ts';
-import { button, apiUnreachable, loadFailed, emptyState, pageHead, skeleton } from '../lib/ui.ts';
+import { button, apiUnreachable, loadFailed, emptyState, pageHead, skeleton, table } from '../lib/ui.ts';
 import { percent, signedNumber } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 
@@ -399,15 +399,18 @@ const view: View = {
           </div>
           ${
             runs.length
-              ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('design.col.run'))}</th><th>${esc(t('design.col.changed'))}</th><th class="num">${esc(model.output.label)}</th></tr></thead><tbody>
-                ${runs
-                  .map((r) => {
-                    const diff = diffOf(r);
-                    return `<tr class="clickable" data-run="${esc(r.id)}"><td><b>v${esc(r.version)}</b> ${r.note ? esc(r.note) : `<span class="muted">${esc(t('design.untitled'))}</span>`}<div class="small muted">${esc(r.author)} · ${timeAgo(r.date)}</div></td>
+              ? table({
+                  headers: [t('design.col.run'), t('design.col.changed'), { label: model.output.label, numeric: true }],
+                  rowsHtml: runs
+                    .map((r) => {
+                      const diff = diffOf(r);
+                      return `<tr class="clickable" data-run="${esc(r.id)}"><td><b>v${esc(r.version)}</b> ${r.note ? esc(r.note) : `<span class="muted">${esc(t('design.untitled'))}</span>`}<div class="small muted">${esc(r.author)} · ${timeAgo(r.date)}</div></td>
                       <td class="diff">${r.parent ? diff.map((d) => `${esc(label(d.key))}: ${shown(d.key, d.from)} → ${shown(d.key, d.to)}`).join('<br>') || esc(t('design.noChange')) : esc(t('design.firstRun'))}</td>
                       <td class="num"><b>${fmt(r.value, 2)}</b> ${esc(unit)}</td></tr>`;
-                  })
-                  .join('')}</tbody></table></div>`
+                    })
+                    .join(''),
+                  stacks: true,
+                })
               : site && !project
                 ? emptyState({
                     illustration: 'select',

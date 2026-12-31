@@ -167,7 +167,7 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
       <h2>${esc(t('performance.byDetector'))}</h2>
       ${
         r.detectors.length
-          ? `<div class="table-wrap"><table><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: bracketed(term('recall', t('term.recall'))) })}</th><th>${tHtml('performance.head.precision', { term: bracketed(term('precision', t('term.precision'))) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' })) })}</th><th>${tHtml('performance.head.outcome', { term: bracketed(term('outcome', t('term.outcome'))) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? `<div class="table-wrap"><table class="first-stays"><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: bracketed(term('recall', t('term.recall'))) })}</th><th>${tHtml('performance.head.precision', { term: bracketed(term('precision', t('term.precision'))) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' })) })}</th><th>${tHtml('performance.head.outcome', { term: bracketed(term('outcome', t('term.outcome'))) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
           : emptyState({
               illustration: 'chart',
               compact: true,
@@ -195,7 +195,17 @@ function eventsCard(r: PerformanceReport): string {
       <h2>${esc(t('performance.events'))}</h2>
       ${
         r.events.length
-          ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('performance.head.when'))}</th><th>${esc(t('performance.head.asset'))}</th><th>${esc(t('performance.head.kind'))}</th><th>${esc(t('performance.head.code'))}</th><th>${esc(t('performance.head.warning'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? table({
+              headers: [
+                t('performance.head.when'),
+                t('performance.head.asset'),
+                t('performance.head.kind'),
+                t('performance.head.code'),
+                t('performance.head.warning'),
+              ],
+              rowsHtml: rows,
+              stacks: true,
+            })
           : emptyState({
               compact: true,
               level: 3,
@@ -224,6 +234,7 @@ function causeCard(r: PerformanceReport): string {
           ? table({
               headers: [t('performance.cause.month'), t('performance.cause.stops'), t('performance.cause.median')],
               rowsHtml: rows,
+              stacks: true,
             })
           : `<p class="small soft">${esc(t('performance.cause.none'))}</p>`
       }
@@ -269,7 +280,7 @@ function roiResult(r: RoiReport): string {
     )
     .join('');
   return `<div class="stack gap-3" data-roi-result>
-      ${table({ headers: [t('performance.roi.measure'), t('performance.roi.baseline'), t('performance.roi.pilot'), t('performance.roi.change')], rowsHtml: rows })}
+      ${table({ headers: [t('performance.roi.measure'), t('performance.roi.baseline'), t('performance.roi.pilot'), t('performance.roi.change')], rowsHtml: rows, stacks: true })}
       <h3>${esc(t('performance.roi.avoided'))}</h3>
       ${kv([
         [t('performance.roi.avoidedStops'), num(a.stops)],
@@ -278,12 +289,12 @@ function roiResult(r: RoiReport): string {
         [t('performance.roi.avoidedCost'), cost],
       ])}
       <h3>${esc(t('performance.roi.byMachine'))}</h3>
-      <div data-roi-machines>${table({ headers: [t('performance.roi.asset'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedHours'), t('performance.roi.avoidedScrap'), t('performance.roi.avoidedCost')], rowsHtml: machines })}</div>
+      <div data-roi-machines>${table({ headers: [t('performance.roi.asset'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedHours'), t('performance.roi.avoidedScrap'), t('performance.roi.avoidedCost')], rowsHtml: machines, stacks: true })}</div>
       <h3>${esc(t('performance.roi.byModel'))}</h3>
       <p class="small soft">${esc(t('performance.roi.byModelLead'))}</p>
       ${
         r.by_model.length
-          ? `<div data-roi-models>${table({ headers: [t('performance.roi.detector'), t('performance.roi.stopsWarned'), t('performance.roi.share'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedCost')], rowsHtml: models })}</div>`
+          ? `<div data-roi-models>${table({ headers: [t('performance.roi.detector'), t('performance.roi.stopsWarned'), t('performance.roi.share'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedCost')], rowsHtml: models, stacks: true })}</div>`
           : `<p class="small soft">${esc(t('performance.roi.noModels'))}</p>`
       }
       <p class="small soft">${esc(t('performance.roi.digest'))} <code class="mono roi-digest" data-roi-digest>${esc(r.digest)}</code></p>
@@ -326,7 +337,7 @@ function plannedCard(ctx: Context): string {
   ];
   const more = planned.more ? `<p class="small soft">${esc(t('performance.planned.more'))}</p>` : '';
   const list = planned.stops.length
-    ? table({ headers, rowsHtml: rows }) + more
+    ? table({ headers, rowsHtml: rows, stacks: true }) + more
     : `<p class="small soft">${esc(t('performance.planned.noStops'))}</p>`;
   const d = plannedDraft;
   const addForm = canEdit
