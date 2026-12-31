@@ -9474,6 +9474,91 @@ test('a warning taken after Plant’s link was pointed at is shown there as take
   }
 });
 
+// What says that all is well, on either page.
+const WELL = /All clear|No open warnings|(^|\s)OK(\s|$)/m;
+for (const route of ['shopfloor', 'plant', 'plant/w1'])
+  test(
+    `${route} come back to never says that all is well before this visit’s answers are there (#654)`,
+    { timeout: 90_000 },
+    async (t) => {
+      const { fake, apiUrl } = await warnedPlant(t, 0);
+      fake.setDetectors([{ name: 'tip', signal_tag: 'w1.tip', on_asset: null, enabled: true }]);
+      const { page } = await openAs(t, apiUrl, null, route);
+      const text = () => page.locator('#view').innerText();
+      const well = () =>
+        page.waitForFunction((re) => new RegExp(re, 'm').test(document.querySelector('#view').innerText), WELL.source);
+      const drawn = { shopfloor: '.floor-board', plant: '.place-card', 'plant/w1': '[data-warnings]' }[route];
+      // The page's own requests, held until let go (not the menu's count of warnings).
+      let held = [];
+      const waiting = [];
+      await page.route(
+        (u) => u.href.startsWith(apiUrl) && !u.searchParams.has('count'),
+        (r) =>
+          held.some((path) => new URL(r.request().url()).pathname.endsWith(`/${path}`))
+            ? waiting.push(r)
+            : r.continue(),
+      );
+      const letGo = async () => {
+        held = [];
+        await Promise.all(waiting.splice(0).map((r) => r.continue()));
+      };
+      const away = async () => {
+        await page.evaluate(() => (location.hash = '#/help'));
+        await page.waitForSelector('#view h1');
+        await page.waitForLoadState('networkidle');
+      };
+      const back = async () => {
+        await page.evaluate((to) => (location.hash = to), `#/${route}`);
+        await page.waitForSelector(drawn);
+        while (waiting.length < held.length) await page.waitForTimeout(20);
+        await page.waitForTimeout(200);
+      };
+      const nothingSaid = async (what) => {
+        assert.doesNotMatch(await text(), WELL, what);
+        assert.equal(
+          await page.locator('#view :is(.floor-headline.good, .badge.good, .place-card.s-ok)').count(),
+          0,
+          what,
+        );
+      };
+      await well();
+      await page.waitForLoadState('networkidle');
+
+      // Each answer late in turn, then all of them.
+      const all = ['warnings', 'signals', 'detectors'];
+      for (const late of [...all.map((path) => [path]), all]) {
+        await away();
+        held = late;
+        await back();
+        await nothingSaid(late.join());
+        if (route !== 'plant') assert.match(await text(), /Checking again…/, late.join());
+        await letGo();
+        await well();
+        await page.waitForFunction(() => !/Checking again/.test(document.querySelector('#view').innerText));
+      }
+
+      // Pointed at just before, the answers not here yet.
+      await away();
+      held = all;
+      await page.hover(`#nav a[href="#/${route.split('/')[0]}"]`);
+      await back();
+      await nothingSaid('pointed at');
+      await letGo();
+      await well();
+      await page.mouse.move(700, 700);
+
+      // A tab shown again after a while.
+      await page.clock.install();
+      held = ['warnings'];
+      await page.clock.setFixedTime(Date.now() + 3 * 3_600_000);
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      while (!waiting.length) await new Promise((r) => setTimeout(r, 20));
+      await nothingSaid('shown again');
+      await letGo();
+      await well();
+    },
+  );
+
 test('what can’t be read is said in the card of open warnings, which stays where it is (#654)', async (t) => {
   for (const [path, words, keeps] of [
     ['warnings', 'Warnings could not be loaded', 0],

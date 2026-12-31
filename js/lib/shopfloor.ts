@@ -221,15 +221,17 @@ export const subtitleOf = (item: Pick<FloorItem, 'machine' | 'tag'>): string | n
 
 // The page's headline: what needs someone now. `asOf`: when the list was read, if it no longer stands
 // as current; then an empty one is not "all clear" (#587), nor unless something is `watched` (#654; null:
-// not known yet; 'failed': it couldn't be read).
+// not known yet; 'failed': it couldn't be read), nor while this visit's answers are on their way (`checking`).
 export function headline(
   items: readonly FloorItem[],
   asOf: string | null = null,
   watched: boolean | null | 'failed' = null,
+  checking = false,
 ): { tone: 'bad' | 'warn' | 'good' | ''; text: string } {
   const open = items.filter((i) => i.state !== 'ok');
   const out = open.filter((i) => i.state === 'out').length;
   const untaken = open.filter((i) => i.status === 'raised').length;
+  if (!open.length && checking) return { tone: '', text: t('floor.checking') };
   if (!open.length && asOf !== null) return { tone: 'warn', text: t('shopfloor.headline.unknown', { at: asOf }) };
   if (!open.length && watched === false) return { tone: 'warn', text: t('shopfloor.headline.unwatched') };
   if (!open.length && watched === 'failed') return { tone: 'warn', text: t('shopfloor.headline.unread') };
@@ -266,7 +268,7 @@ export interface Freshness {
 // What the line reads under the headline: when the list is from, and, offline or after a failed
 // refresh, that it is old and what happens next. `clock` writes a time as the page does.
 export function freshness(
-  o: { at: number | null; stale: boolean; offline: boolean },
+  o: { at: number | null; stale: boolean; offline: boolean; checking?: boolean },
   clock: (t: number) => string,
 ): Freshness | null {
   // Nothing read yet: never "all clear" when nothing is known.
@@ -282,6 +284,7 @@ export function freshness(
       tone: 'warn',
     };
   if (o.stale) return { text: t('shopfloor.fresh.stale', { at }), tone: 'warn' };
+  if (o.checking) return { text: t('shopfloor.fresh.checking', { at }), tone: '' };
   return { text: t('shopfloor.fresh.updated', { at }), tone: '' };
 }
 

@@ -33,7 +33,9 @@ import {
   refreshFloor,
   STATE_LABEL,
   isWatched,
+  isChecking,
   warningsAsOf,
+  warningsFailed,
   warningsUnread,
 } from './floor-data.ts';
 import { lookAgain, type LinkedNode } from './linked-node.ts';
@@ -364,8 +366,8 @@ function warningsComing(ctx: Context, place: string): string {
   return `${skeleton.list(Math.max(1, rows), t('plant.loading'))}${count > FIRST ? '<div class="warnings-more" aria-hidden="true"></div>' : ''}`;
 }
 
-const warningsBox = (bodyHtml: string, title: string, attr: string): string =>
-  `<div class="card" ${attr}><div class="card-head"><h2>${esc(title)}</h2><a class="btn sm" href="#/shopfloor${own ? '?plant=own' : ''}">${esc(t('plant.shopfloor'))}</a></div>${bodyHtml}</div>`;
+const warningsBox = (bodyHtml: string, title: string, attr: string, checking = false): string =>
+  `<div class="card" ${attr}><div class="card-head"><h2>${esc(title)}</h2>${checking ? `<span class="small soft grow" data-checking>${esc(t('floor.checking'))}</span>` : ''}<a class="btn sm" href="#/shopfloor${own ? '?plant=own' : ''}">${esc(t('plant.shopfloor'))}</a></div>${bodyHtml}</div>`;
 
 // The warnings, links or detectors that couldn't be read (again), one at a time, the warnings first: in the card
 // of open warnings (`short`), or above a page that has none.
@@ -373,7 +375,7 @@ function notRead(ctx: Context): { what: string; body: string; short: string } | 
   const asOf = warningsAsOf(ctx);
   if (warningsUnread(ctx))
     return { what: t('warnings.title'), body: partFailed(ctx) ?? t('ui.loadFailedBody'), short: '' };
-  if (asOf !== null) {
+  if (asOf !== null && warningsFailed(ctx)) {
     const body = t('ui.asOf', { at: asOf, offline: cutOff(ctx) ? 'yes' : 'no' });
     return { what: t('warnings.title'), body, short: body };
   }
@@ -399,14 +401,16 @@ function warningsCard(
   const said = note
     ? `<div class="plant-note row gap-2 wrap small" role="alert"><div><b>${esc(t('ui.couldNotBeLoaded', { what: note.what }))}</b>${note.short ? `<div>${esc(note.short)}</div>` : ''}</div>${button(t('ui.tryAgain'), { size: 'sm', icon: 'refresh-cw', attrs: { 'data-reconnect': true } })}</div>`
     : '';
-  const box = (bodyHtml: string) => warningsBox(`${bodyHtml}${said}`, t('plant.openWarnings'), 'data-warnings');
+  const checking = isChecking(ctx);
+  const box = (bodyHtml: string) =>
+    warningsBox(`${bodyHtml}${said}`, t('plant.openWarnings'), 'data-warnings', checking);
   if (warningsUnread(ctx)) return box('');
   const onMachine = graph.nodes[id]?.type === 'Machine';
   const mine = items && rollUp(graph, items, id).warnings;
   if (mine && !linksUnread(ctx)) keepRows(ctx, id, mine.length);
   if (mine?.length) return box(warningList(ctx, mine, id, now, onMachine));
   const failed = linksFailed(ctx) || detectorsUnread(ctx);
-  if (!mine || (on === null && !failed)) return box(warningsComing(ctx, id));
+  if (!mine || (on === null && !failed && !checking)) return box(warningsComing(ctx, id));
   const asOf = warningsAsOf(ctx);
   const none =
     notKnown(ctx, items ?? []) === ''
@@ -414,7 +418,7 @@ function warningsCard(
       : asOf !== null
         ? esc(t('shopfloor.headline.unknown', { at: asOf }))
         : on === null
-          ? esc(t('shopfloor.headline.unread'))
+          ? esc(t(failed ? 'shopfloor.headline.unread' : 'floor.state.unknown'))
           : on
             ? esc(t('shopfloor.headline.none'))
             : onMachine // with what that means (#654)

@@ -4033,6 +4033,15 @@ th .col-resize:focus-visible {
   line-height: var(--leading-snug);
   margin: var(--space-1) 0;
 }
+.floor-headline:has(> .floor-room) {
+  display: grid;
+}
+.floor-headline:has(> .floor-room) > span {
+  grid-area: 1 / 1;
+}
+.floor-room {
+  visibility: hidden;
+}
 .floor-headline.bad {
   color: var(--bad);
 }
@@ -4267,6 +4276,18 @@ body.floor-full .topbar {
   [data-warnings] .plant-warning,
   [data-warnings] .skeleton-item {
     min-height: 5.75rem;
+  }
+}
+/* Under the title on a phone, where there is no room beside it: the head keeps its height. */
+@media (max-width: 639px) {
+  .card-head:has(> [data-checking]) {
+    position: relative;
+  }
+  .card-head > [data-checking] {
+    position: absolute;
+    inset: auto auto calc(-1 * var(--space-3)) 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-tight);
   }
 }
 /* Rows on their way as close together as the warnings themselves. */
