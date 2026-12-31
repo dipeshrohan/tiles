@@ -8,6 +8,7 @@ import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
 import { settled } from './held.js';
 import { seedPlant, seedRecords } from './print-seed.js';
+import { seedJobs } from './maintenance-seed.js';
 
 let browser;
 let server;
@@ -562,4 +563,48 @@ test('a timeline’s times stand apart, above and under every chart, on a narrow
       assert.deepEqual(near, [], `${range} at ${width} px`);
     }
   }
+});
+
+test('past jobs on a phone: ten of a page, and said so above Next, or all of them, page after page', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'viewer' } });
+  t.after(() => own.close());
+  seedJobs(own);
+  const page = await open(t, 'maintenance', { url: await own.listen() });
+  const rows = page.locator('[data-table=maintenance] tbody tr');
+  await rows.first().waitFor();
+  const shown = () => rows.evaluateAll((all) => all.filter((r) => r.offsetHeight).length);
+  assert.equal(await shown(), 10);
+  const said = page.getByText('The first 10 of the 50 jobs on this page are shown.');
+  const next = page.locator('.table-paging button:text-is("Next")');
+  assert.ok((await said.boundingBox()).y < (await next.boundingBox()).y);
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await shown(), 50); // paper has them all, and no button
+  assert.equal(await said.isVisible(), false);
+  await page.emulateMedia({ media: 'screen' });
+  // The next ten of another page, then all of it, and of the one after.
+  await next.click();
+  await page.waitForSelector('.table-paging:has-text("51–100 of")');
+  assert.equal(await shown(), 10);
+  await page.getByRole('button', { name: 'Show all 50 jobs' }).click();
+  assert.equal(await shown(), 50);
+  assert.equal(await said.count(), 0);
+  await next.click();
+  await page.waitForSelector('.table-paging:has-text("101–150 of")');
+  assert.equal(await shown(), 50);
+  const fewer = page.getByRole('button', { name: 'Show the first 10 jobs' });
+  await fewer.click();
+  assert.equal(await shown(), 10);
+  const button = page.locator('[data-maintenance-all]');
+  assert.equal(await button.evaluate((b) => b === document.activeElement), true);
+  const { y, height } = await button.boundingBox();
+  assert.ok(y >= 52 && y + height <= 844, `${y}`);
+  // Ten or fewer have no button; a wider screen shows them all.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  assert.equal(await shown(), 50);
+  assert.equal(await button.isVisible(), false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.fill('[name=q]', [...own.maintenance.keys()][0]);
+  await page.press('[name=q]', 'Enter');
+  await page.waitForSelector('#view [role=status]:text-is("1 job")');
+  assert.equal(await button.count(), 0);
 });

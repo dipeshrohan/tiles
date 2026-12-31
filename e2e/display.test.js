@@ -1463,6 +1463,29 @@ test('Plant: a long state takes a second line within its machine’s tile (#653)
   }
 });
 
+test('a machine’s way to its past jobs stands beside Refresh and gives its head no more height (#654)', async (t) => {
+  for (const lang of ['en', 'de'])
+    for (const width of [320, 390, 640, 1024, 1280]) {
+      const { page } = await open(t, 'plant/dc-03', { url: null, lang, viewport: { width, height: 900 } });
+      await page.waitForSelector('.page-head a.btn');
+      const [link, refresh, wide, tall, without] = await page.evaluate(() => {
+        const head = document.querySelector('.page-head');
+        const link = head.querySelector('a.btn');
+        const boxes = [link, head.querySelector('[data-plant-refresh]')].map((b) => b.getBoundingClientRect().toJSON());
+        const wide = document.documentElement.scrollWidth;
+        const tall = head.offsetHeight;
+        link.remove();
+        return [...boxes, wide, tall, head.offsetHeight];
+      });
+      const where = `${lang}, ${width} px`;
+      assert.equal(link.top, refresh.top, where);
+      assert.ok(link.left >= refresh.right && link.right <= width, where);
+      assert.equal(wide, width, where);
+      assert.equal(tall, without, where); // or what is under it would move once the place is known
+      await page.context().close();
+    }
+});
+
 test('Maintenance history: its buttons stay within the filters in German, at any width (#653)', async (t) => {
   const { page } = await open(t, 'maintenance', { lang: 'de', viewport: { width: 1280, height: 900 } });
   await page.waitForSelector('#maintenance-filters');

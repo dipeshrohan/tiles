@@ -515,11 +515,7 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
         sheet.parts.map((n) => placeItem(n)),
       )}
     </div>
-    <div class="stack mt-4">${recsCard(ctx, assetOf(node), linked)}${
-      ctx.api && reaches(ctx, 'maintenance')
-        ? `<p class="no-print">${linkButton(t('maintenance.ofMachine'), withQuery('#/maintenance', { asset: assetOf(node) }), { size: 'sm' })}</p>`
-        : ''
-    }</div>`;
+    <div class="stack mt-4">${recsCard(ctx, assetOf(node), linked)}</div>`;
 }
 
 function placePage(ctx: Context, graph: Graph, id: string, items: FloorItem[] | null, now: number): string {
@@ -620,10 +616,16 @@ const view: View = {
       : `<form class="plant-search" data-plant-search role="search">
         <input name="q" type="search" placeholder="${esc(t('plant.searchPlaceholder'))}" aria-label="${esc(t('plant.searchLabel'))}" value="${esc(ui.query)}" autocomplete="off"${keyAttr('/')}>
       </form>`;
+    const jobs =
+      ctx.api && node?.type === 'Machine' && reaches(ctx, 'maintenance')
+        ? linkButton(t('maintenance.jobs'), withQuery('#/maintenance', { asset: assetOf(node) }), {
+            attrs: { 'data-tooltip': t('maintenance.ofMachine') },
+          })
+        : '';
     const head = `${pageHead({
       eyebrow: t('plant.eyebrow', { kind }),
       title,
-      actionsHtml: `<div class="row gap-2">${search}${ctx.api && !missing ? button(t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}</div>`,
+      actionsHtml: `<div class="row">${search}${ctx.api && !missing ? button(t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}${jobs}</div>`,
     })}${plantSwitch(ctx, 'plant')}${missing || ctx.ontology.status === 'loading' ? '' : sampleNote(ctx)}`;
     if (ctx.api && ctx.ontology.status === 'loading')
       return `${head}<div class="card"${asked ? ' data-place-coming' : ''}>${skeleton.card(t('plant.loading'))}</div>`;

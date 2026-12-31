@@ -731,10 +731,10 @@ Engineers and admins draft, approve, export and close work orders; everyone sees
 
 ## Maintenance history
 
-**Maintenance history** (in Operations) lists the jobs your plant has already done, [imported from your maintenance system](#importing-past-maintenance-jobs), for everyone on the site. The latest reported come first, 50 at a time. They are kept apart from [Work orders](#work-orders), which are what Tiles proposes next. In local mode it shows the sample plant's jobs, as its maintenance system would export them and a Tiles server lists them: their dates are moved on by whole weeks with the rest of the sample, while the order numbers stay as in the plant's file.
+**Maintenance history** (in Operations) lists the jobs your plant has already done, [imported from your maintenance system](#importing-past-maintenance-jobs), for everyone on the site. The latest reported come first, 50 at a time; a phone shows the first 10 of them, with **Show all 50 jobs** below. They are kept apart from [Work orders](#work-orders), which are what Tiles proposes next. In local mode it shows the sample plant's jobs, as its maintenance system would export them and a Tiles server lists them: their dates are moved on by whole weeks with the rest of the sample, while the order numbers stay as in the plant's file.
 
 - **Find a job.** Search order numbers, descriptions and parts, or narrow the list to a machine, a type, a component, a code or the days between **Reported from** and **to**. The page's address keeps the filters, so you can send someone the same list, and Back returns to the one before.
-- **From a machine.** A machine's page on [Plant](#plant) has **Past maintenance jobs**, which opens the list for that machine.
+- **From a machine.** A machine's page on [Plant](#plant) has **Past jobs** beside **Refresh**, which opens the list for that machine.
 - **What a row says.** The order number and type, the machine, component and code, when it was reported, started and finished, the labour hours, the parts with their cost, and the description. A dash means the maintenance system's file had nothing there. **Not in the plant model** means no machine in the ontology has this name.
 
 ## Factory physics and Process & quality (demo pages)

@@ -15,6 +15,7 @@ import type { Context } from '../views/types.ts';
 // (js/page-maintenance.js), loaded when the page is opened (js/lib/pages.ts).
 
 const PAGE = 50;
+const FIRST = 10; // of them on a phone, until all are asked for
 
 interface Listing {
   key: string; // the site and the filters it answers
@@ -27,6 +28,7 @@ let listing: Listing | null = null;
 let choices: { site: string; of: MaintenanceChoices } | null = null;
 let failed: string | null = null; // the key whose load failed
 let loading: string | null = null;
+let whole = false; // on a phone, every job of a page: kept from page to page, until another page of Tiles
 let asked = 0; // only the latest request's answer is shown
 
 const uiState = (ctx: Context): HistoryUi => ctx.ui<HistoryUi>('maintenance', { page: 1 });
@@ -94,6 +96,7 @@ async function load(ctx: Context, key: string): Promise<void> {
 // Others import meanwhile: each visit asks afresh.
 const forget = (): void => {
   asked++;
+  whole = false;
   listing = choices = failed = loading = null;
 };
 
@@ -210,6 +213,20 @@ function tableOf(ctx: Context): TableOptions<MaintenanceJob> {
   };
 }
 
+// The jobs of a page that a phone shows, and all of them at a press: said above Next, which would pass the
+// rest by.
+const more = (ctx: Context): number => {
+  const count = listing?.site === siteId(ctx) ? listing.jobs.length : 0;
+  return count > FIRST ? count : 0;
+};
+function fold(ctx: Context): string {
+  const count = more(ctx);
+  if (!count) return '';
+  const label = whole ? t('maintenance.showFirst', { count: FIRST }) : t('maintenance.showAll', { count });
+  return `<div class="phone-only no-print mt-2">${whole ? '' : `<p class="small mb-2" data-first-jobs>${esc(t('maintenance.firstShown', { first: FIRST, count }))}</p>`}
+    ${button(label, { size: 'sm', class: 'mb-2', attrs: { 'data-maintenance-all': true, 'aria-expanded': String(whole) } })}</div>`;
+}
+
 function pager(ctx: Context): string {
   if (listing?.site !== siteId(ctx) || listing.total <= PAGE) return '';
   const { page } = listing; // of the jobs shown, not of those on their way
@@ -240,7 +257,7 @@ const page: PageFile = {
     const lost = failed === keyOf(ctx);
     const heading = `<h2 tabindex="-1" data-maintenance-list>${esc(t('maintenance.jobs'))}</h2>`;
     return `<div class="stack gap-4">${card(filtersForm(uiState(ctx), choices?.site === siteId(ctx) ? choices.of : null), { class: 'no-print' })}
-      ${card(`${heading}${lost ? loadFailed(t('maintenance.jobs'), 3, false, partFailed(ctx)) : `<div${isWaiting(ctx) ? ' aria-busy="true"' : ''}>${dataTable(tableOf(ctx))}${pager(ctx)}</div>`}`)}</div>`;
+      ${card(`${heading}${lost ? loadFailed(t('maintenance.jobs'), 3, false, partFailed(ctx)) : `<div${isWaiting(ctx) ? ' aria-busy="true"' : ''} class="jobs${more(ctx) && !whole ? ' first-rows' : ''}">${dataTable(tableOf(ctx))}${fold(ctx)}${pager(ctx)}</div>`}`)}</div>`;
   },
   bind(root, ctx) {
     if (ctx.ontology.status !== 'ready') return;
@@ -255,6 +272,11 @@ const page: PageFile = {
     onAll(root, '[data-maintenance-clear]', 'click', () =>
       show(ctx, Object.fromEntries(HISTORY_FILTERS.map((f) => [f, '']))),
     );
+    onAll(root, '[data-maintenance-all]', 'click', () => {
+      whole = !whole;
+      ctx.rerender();
+      root.querySelector('[data-maintenance-all]')?.scrollIntoView({ block: 'nearest' });
+    });
     onAll(root, '[data-maintenance-page]', 'click', (el) => {
       show(ctx, { page: Number(el.dataset.maintenancePage) });
       // The next jobs from the top, for the eyes and for a screen reader.

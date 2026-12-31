@@ -888,7 +888,7 @@ for (const [from, base] of [
 ])
   test(`the sample’s past maintenance jobs are read from their machine, searched and paged (from ${from})`, async (t) => {
     const { page, errors } = await open(t, `${base()}#/plant/dc-03`);
-    await page.click('#view a:has-text("Past maintenance jobs")');
+    await page.click('.page-head a:text-is("Past jobs")');
     await page.waitForSelector('#view h1:has-text("Maintenance history")');
     await page.waitForSelector('[data-sample]:has-text("order numbers stay as in the plant’s own file")');
     await page.waitForSelector('#maintenance-filters select[name=asset] option:checked:has-text("DC-03")', {
