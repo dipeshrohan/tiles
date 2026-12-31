@@ -716,6 +716,19 @@ test('the line that leads a chart stays with it on paper, also one drawn to fit 
       'avoid',
       chart,
     );
+  // And charts may leave the table under them to the next sheet: held together, a full sheet would end
+  // within the table's first row. What else leads a table stays with it.
+  const before = (html) =>
+    page.evaluate((html) => {
+      const card = Object.assign(document.createElement('div'), {
+        className: 'card',
+        innerHTML: `${html}<div class="table-wrap"><table><tbody><tr><td>a</td></tr></tbody></table></div>`,
+      });
+      document.querySelector('#view').append(card);
+      return getComputedStyle(card.firstElementChild).breakAfter;
+    }, html);
+  assert.equal(await before('<div data-fit="x"><svg class="chart"></svg></div>'), 'auto');
+  assert.equal(await before('<p>A</p>'), 'avoid');
   await page.close();
 });
 

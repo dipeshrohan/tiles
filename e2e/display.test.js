@@ -1545,8 +1545,21 @@ test('charts keep their size when a small change of the window, or the narrow me
       { timeout: 5000 },
     );
   const pressures = () => page.locator('[data-fit="pressures"] svg').evaluate((c) => c.viewBox.baseVal.width);
+  // Once the page has its new width, and the time a change takes to settle (200 ms) is over.
+  const room = () => page.locator('main').evaluate((m) => m.clientWidth);
+  const before = await room();
   await page.click('[data-nav-rail]');
-  await page.waitForFunction(() => document.body.classList.contains('nav-rail'));
+  await page.waitForFunction(
+    (was) => {
+      const now = document.querySelector('main').clientWidth;
+      const still = now > was && now === window.lastRoom;
+      window.lastRoom = now;
+      return still;
+    },
+    before,
+    { polling: 100 },
+  );
+  await page.waitForTimeout(400);
   await fits();
   // In steps too small to draw the page again, across the width where two charts no longer stand side by side.
   let widest = 0;

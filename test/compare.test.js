@@ -175,7 +175,14 @@ test('a difference that is only rounding is none, in the words and in the drawn 
   assert.match(summaryText(s, ['a', 'b'], 'bar'), /the same/);
   const together = align(of([0.1 + 0.2]), span, of([0.3]), span, 3);
   assert.equal(together.diff[0], 0);
+  // Means near 0 of larger values: 0.1 + 0.2 − 0.3 is 5.6e-17 in one order and 2.8e-17 in another.
+  const near = align(of([0.1, 0.2, -0.3]), span, of([-0.3, 0.1, 0.2]), span, 3);
+  assert.notEqual(0.1 + 0.2 - 0.3, -0.3 + 0.1 + 0.2);
+  assert.equal(summarise(near).diff, 0);
   // Small, but there.
+  const large = summarise({ a: [1_700_000_000], b: [1_700_000_001], diff: [], width: H });
+  assert.equal(large.diff, 1);
+  assert.match(summaryText(large, ['a', 'b'], ''), /higher by 1 .*1,700,000,001 against 1,700,000,000/);
   assert.ok(summarise({ a: [160], b: [160.000001], diff: [], width: H }).diff > 0);
   assert.ok(summarise({ a: [0], b: [1e-12], diff: [], width: H }).diff > 0);
 });

@@ -76,9 +76,9 @@ export function bucketsFor(both: readonly (readonly { t: number }[])[], length: 
   return step <= length / most ? most : Math.max(1, Math.floor(length / (1.5 * step)));
 }
 
-// y − x, or 0 where it is only the rounding of a sum: under a billionth of their size.
+// y − x, or 0 where it is only the rounding of a sum: under a millionth of a millionth of their size.
 const minus = (y: number, x: number, size = Math.max(Math.abs(x), Math.abs(y))): number =>
-  Math.abs(y - x) <= 1e-9 * size ? 0 : y - x;
+  Math.abs(y - x) <= 1e-12 * size ? 0 : y - x;
 
 export interface Aligned {
   a: (number | null)[];
