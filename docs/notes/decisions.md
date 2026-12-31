@@ -4,6 +4,22 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2026-12-31
+
+- **"Continue"** (the user's word): work goes on after the pause of 2026-12-25.
+- **Four advisories on ws** (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w,
+  GHSA-25qv-j4h4-x525; development only, through Lighthouse) failing CI's dependency scan everywhere,
+  with the fix 8.23.4 two weeks old on 2027-01-01 at 18:26 CET. Chosen: _a short exception_ until
+  2027-01-02, then take 8.23.4 (the lead's recommendation). Turned down: wait until the evening of
+  1 January; take 8.23.4 at once against the two-week rule.
+
+## 2026-12-25
+
+- **"Pause all activities"** (the user's words, about 11:07 CET): UI 13, Sample 1 and QA 2 stopped.
+- **Saving Sample 1's unfinished work during the pause.** Chosen: _save to two extra branches_ (the
+  lead's recommendation). Turned down: only the fix for jumping pages; nothing. Not done: the session
+  needed the user's word in its own window, and the work was still there on 2026-12-31.
+
 ## 2026-12-24
 
 - **A second task beside the empty pages.** Chosen: _fix the display faults_ (#653; the lead's
