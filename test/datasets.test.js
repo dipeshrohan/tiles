@@ -113,3 +113,28 @@ test('the forest plot writes a true minus and zero without a sign (review H-17)'
   assert.match(svg, /d = −0\.40 \(95% CI 0\.00 to 0\.34\)/);
   assert.doesNotMatch(svg, /-0\.00/);
 });
+
+test('a forest plot as narrow as 240 keeps its signs, its intervals and its words apart (#653)', () => {
+  const f = (variable, effect) => ({
+    segment: 'all',
+    variable,
+    effect,
+    ci_low: effect - 0.4,
+    ci_high: effect + 0.4,
+    clear: true,
+  });
+  const nums = (svg, re) => [...svg.matchAll(re)].map((m) => m.slice(1).map(Number));
+  for (const width of [240, 316, 479, 480, 600, 760]) {
+    const svg = forestPlot([f('higher', 1.2), f('lower', -1.2)], false, width);
+    const zero = nums(svg, /<line class="grid" x1="([\d.-]+)"/g)[0][0];
+    const [higher, lower] = nums(svg, /<circle[^>]* cx="([\d.-]+)"/g).map((c) => c[0]);
+    assert.ok(higher > zero && lower < zero, `${width}: ${lower}, ${zero}, ${higher}`);
+    for (const [from, to] of nums(svg, /<line class="ci[^"]*" x1="([\d.-]+)" x2="([\d.-]+)"/g))
+      assert.ok(from >= 0 && to <= width && to - from > 40, `${width}: ${from} to ${to}`);
+    // The words at both ends and the 0 between them: on one line only where each has room.
+    const at = (text) => Number(svg.match(new RegExp(` y="([\\d.]+)"[^>]*>${text}<`))[1]);
+    const [ran, zeroAt, over] = [at('failed ran lower'), at('0'), at('failed ran higher')];
+    if (width < 300) assert.ok(zeroAt < ran && ran < over, `${width}: ${zeroAt}, ${ran}, ${over}`);
+    if (width === 760) assert.ok(zeroAt === ran && ran === over);
+  }
+});

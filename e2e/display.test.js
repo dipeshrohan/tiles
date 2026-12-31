@@ -1476,3 +1476,40 @@ test('Maintenance history: its buttons stay within the filters in German, at any
     assert.ok(over < 1, `${Math.round(over)} px out at ${width} px`);
   }
 });
+
+test('the Correlation finder’s plot keeps its signs, intervals and words on a narrow card (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const url = await own.listen();
+  await seedRecords(url, seedPlant(own));
+  for (const width of [320, 822, 960]) {
+    const { page } = await open(t, `correlate?dataset=${own.datasets[0].id}`, {
+      url,
+      lang: 'de',
+      viewport: { width, height: 900 },
+    });
+    await page.click('#correlate-form [type=submit]');
+    await page.waitForSelector('svg.forest');
+    const plot = await page.locator('svg.forest').evaluate((svg) => {
+      const box = svg.getBoundingClientRect();
+      const zero = svg.querySelector('line.grid').x1.baseVal.value;
+      const texts = [...svg.querySelectorAll('text')].map((x) => [x.textContent, x.getBoundingClientRect()]);
+      return {
+        wrong: [...svg.querySelectorAll('circle.ci')].filter((c) => {
+          const d = c.querySelector('title').textContent.match(/d = ([−+]?)/)[1];
+          return d && (d === '−') !== c.cx.baseVal.value < zero;
+        }).length,
+        longest: Math.max(...[...svg.querySelectorAll('line.ci')].map((l) => l.x2.baseVal.value - l.x1.baseVal.value)),
+        out: texts.filter(([, b]) => b.left < box.left - 1 || b.right > box.right + 1).map(([x]) => x),
+        met: texts.flatMap(([x, a], i) =>
+          texts
+            .slice(i + 1)
+            .filter(([, b]) => a.left < b.right && b.left < a.right && a.top + 2 < b.bottom && b.top + 2 < a.bottom)
+            .map(([y]) => `${x} | ${y}`),
+        ),
+      };
+    });
+    assert.ok(plot.longest > 30, `${width} px: the longest interval is ${plot.longest} px`);
+    assert.deepEqual({ ...plot, longest: 0 }, { wrong: 0, longest: 0, out: [], met: [] }, `${width} px`);
+  }
+});

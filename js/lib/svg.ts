@@ -719,7 +719,7 @@ export function timeAt(x: number, from: number, to: number, width = TIME_CHART.w
 
 // The space the levels' names need beside a plot, measured in the font they are drawn in.
 const LEVEL_GAP = 6;
-const NARROW = 480; // below it, the names are in a key under the plot
+export const NARROW = 480; // below it, names stand above their row, or in a key under the plot
 const KEY_LINE = 24;
 const KEY_ROW = 16;
 const levelRoom = (names: readonly string[]): number =>
