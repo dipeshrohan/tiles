@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { addCatalogue, formatMessage, setLocale, currentLocale } from '../js/lib/i18n.ts';
 
 test('as HTML, the message’s words are escaped and its values put in as built', () => {
@@ -49,4 +50,17 @@ test('a locale’s messages, falling back to English for what it lacks', async (
   setLocale('nope');
   assert.equal(currentLocale(), 'en');
   assert.equal(t('feedbackAdmin.title'), 'Feedback');
+});
+
+test('in German, a page has one name wherever a message names it (#653)', () => {
+  const read = (code) => JSON.parse(readFileSync(new URL(`../js/i18n/${code}.json`, import.meta.url), 'utf8'));
+  const [en, de] = [read('en'), read('de')];
+  const strays = [];
+  // The pages of two words: one word alone ("plant", "signals") mostly isn't a page's name.
+  for (const page of ['correlate', 'explorer', 'maintenance', 'ontology', 'performance', 'physics', 'reviews'])
+    for (const [key, message] of Object.entries(en)) {
+      if (!message.toLowerCase().includes(en[`${page}.title`].toLowerCase())) continue;
+      if (!de[key].includes(de[`${page}.title`])) strays.push(`${key}: ${de[key]}`);
+    }
+  assert.deepEqual(strays, []);
 });

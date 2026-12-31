@@ -36,6 +36,12 @@ const named = (key: string, action = ''): string => {
   return own ? t(own) : (tKnown(`settings.audit.field.${key}`) ?? key);
 };
 
+// An event's code in words.
+export const EVENT_KINDS: Readonly<Record<'downtime' | 'scrap' | 'other', MessageKey>> = {
+  downtime: 'signals.edit.downtime',
+  scrap: 'signals.edit.scrap',
+  other: 'signals.edit.other',
+};
 // A code in the words its page uses for it: by the action's first part and the field, else the field.
 const CODES: Record<string, Readonly<Record<string, MessageKey>>> = {
   direction: {
@@ -47,7 +53,7 @@ const CODES: Record<string, Readonly<Record<string, MessageKey>>> = {
     either: 'plant.templates.direction.both',
   },
   wear_direction: { up: 'signals.edit.wearUp', down: 'signals.edit.wearDown' },
-  event_kind: { downtime: 'signals.edit.downtime', scrap: 'signals.edit.scrap', other: 'signals.edit.other' },
+  event_kind: EVENT_KINDS,
   dir: { asc: 'settings.audit.word.asc', desc: 'settings.audit.word.desc' },
   mood: { happy: 'feedback.mood.happy', neutral: 'feedback.mood.neutral', unhappy: 'feedback.mood.unhappy' },
   rating: { up: 'chat.helpful', down: 'chat.notHelpful' },

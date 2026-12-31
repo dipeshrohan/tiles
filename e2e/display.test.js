@@ -3,6 +3,7 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
@@ -1572,4 +1573,126 @@ test('charts keep their size when a small change of the window, or the narrow me
     narrowest = Math.min(narrowest, await pressures());
   }
   assert.ok(widest > narrowest * 1.5, `from ${narrowest} to ${widest}: the columns changed`);
+});
+
+// Assigned to someone with a long name, and some resolved: every column holds something.
+async function longWarnings(t) {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' }, timezone: 'Europe/Berlin' });
+  const url = await own.listen();
+  t.after(() => own.close());
+  const { warningIds } = seedPlant(own, { detectors: 6, events: 12 });
+  const act = (id, action, more) =>
+    fetch(`${url}/sites/${SITE}/warnings/${id}/${action}`, {
+      method: 'POST',
+      headers: AS,
+      body: JSON.stringify({ note: '', ...more }),
+    });
+  const done = await act(warningIds[1], 'resolve', { outcome: 'true_alarm' });
+  assert.ok(done.ok, await done.text());
+  return { url, open: warningIds[0] };
+}
+
+test('Warnings: every column is within the list from 1280 px, beside an open warning too; below, the edge says there is more (#653)', async (t) => {
+  const { url, open: id } = await longWarnings(t);
+  const sides = (page) =>
+    page
+      .locator('.table-frame:has([data-warning])')
+      .evaluate((f) => ({ over: f.scrollWidth - f.clientWidth, edge: getComputedStyle(f).backgroundImage !== 'none' }));
+  for (const lang of ['de', 'en'])
+    for (const width of [960, 1100, 1280, 1366, 1440])
+      for (const hash of ['warnings?show=all', `warnings?show=all&warning=${id}`]) {
+        const { page } = await open(t, hash, { url, lang, viewport: { width, height: 800 } });
+        await page.waitForSelector(hash.includes('&') ? '[data-warning].sel' : '[data-warning]');
+        const { over, edge } = await sides(page);
+        const what = `${hash.includes('&') ? 'beside' : 'alone'}, ${lang}, ${width} px`;
+        if (hash.includes('&') || width >= 1280) assert.equal(over, 0, `${what}: ${over} px out of sight`);
+        else assert.ok(edge, `${what}: nothing says that ${over} px are out of sight`);
+        await page.context().close();
+      }
+});
+
+test('on a phone a long name takes at most two lines of the top bar, no piece of a third; the page has it whole (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  const id = seedPlant(own, { detectors: 4, events: 8 }).warningIds[0];
+  const machine = 'Cold-chamber die-casting machine DC-07 with its furnace, spray robot and trimming press';
+  own.commitAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'dc7', type: 'Machine', label: machine, props: {} } }],
+    'Add DC-07',
+  );
+  for (const width of [320, 390])
+    for (const [hash, name, heading] of [
+      [`warnings?warning=${id}`, 'dc01-plunger-friction.friction_force_n', '.split-record'],
+      ['plant/dc7', machine, '#view h1'],
+    ]) {
+      const { page } = await open(t, hash, { url, viewport: { width, height: 800 } });
+      await page.waitForSelector(`#crumbs b:has-text("${name}")`);
+      assert.ok((await page.locator(heading).innerText()).includes(name), `${name} isn’t whole on its page`);
+      const { lines, piece, above, below } = await page.locator('#crumbs b').evaluate((b) => {
+        const words = document.createRange();
+        words.selectNodeContents(b);
+        const tops = [...new Set([...words.getClientRects()].map((r) => Math.round(r.top)))];
+        const frame = b.getBoundingClientRect();
+        const { paddingBottom } = getComputedStyle(b);
+        const bar = document.querySelector('.topbar').getBoundingClientRect();
+        const item = b.parentElement.getBoundingClientRect();
+        return {
+          lines: tops.filter((y) => y < frame.bottom - 2).length,
+          piece: parseFloat(paddingBottom), // where the next line's top would show
+          above: item.top - bar.top,
+          below: bar.bottom - item.bottom,
+        };
+      });
+      assert.ok(lines <= 2, `${name}: ${lines} lines at ${width} px`);
+      assert.equal(piece, 0);
+      assert.ok(above >= 4 && below >= 4, `${above} px above, ${below} px below at ${width} px`);
+      await page.context().close();
+    }
+});
+
+test('an event’s kind is a German word on Warning performance and Signals; the CSV keeps the code (#653)', async (t) => {
+  const { page } = await open(t, 'performance', { lang: 'de' });
+  const events = page.locator('.card:has(> h2:text-is("Ereignisse"))');
+  await events.waitFor();
+  const kinds = await events.locator('tbody tr td:nth-child(3)').allInnerTexts();
+  assert.deepEqual([...new Set(kinds)].sort(), ['Ausschuss', 'Stillstand']);
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  own.addSignals([
+    { tag: 'mes.dc1.downtime', event_kind: 'downtime', asset: 'DC-01' },
+    { tag: 'mes.dc1.quality', event_kind: 'other' },
+  ]);
+  const signals = (await open(t, 'signals', { url, lang: 'de' })).page;
+  await signals.waitForSelector('[data-event-badge]');
+  assert.deepEqual(await signals.locator('[data-event-badge]').allInnerTexts(), [
+    'Stillstandsereignisse · DC-01',
+    'andere Ereignisse',
+  ]);
+  const [file] = await Promise.all([
+    signals.waitForEvent('download'),
+    signals.click('button:has-text("CSV exportieren")'),
+  ]);
+  const csv = await readFile(await file.path(), 'utf8');
+  assert.match(csv, /^mes\.dc1\.downtime,downtime,DC-01,/m);
+});
+
+test('on a phone the page’s name in the top bar has its first letter whole, umlaut and all (#653)', async (t) => {
+  for (const [hash, lang] of [
+    ['reviews', 'de'],
+    ['preferences', 'en'],
+    ['warnings', 'de'],
+  ])
+    for (const width of [320, 390]) {
+      const { page } = await open(t, hash, { lang, viewport: { width, height: 700 }, deviceScaleFactor: 3 });
+      await page.waitForSelector('#view h1');
+      await page.addStyleTag({ content: '* { transition: none !important; animation: none !important; }' });
+      const name = page.locator('#crumbs li:last-child');
+      const shown = await name.screenshot();
+      await name.locator('b').evaluate((b) => (b.style.overflow = 'visible'));
+      assert.ok(shown.equals(await name.screenshot()), `${hash}: a piece of a letter is cut at ${width} px`);
+      await page.context().close();
+    }
 });
