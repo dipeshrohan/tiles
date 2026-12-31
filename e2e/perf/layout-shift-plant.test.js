@@ -81,9 +81,6 @@ test(
   },
 );
 
-// With no warning above it, the coverage of a place is in view as it comes, its rows taller than the ones held (twice when what wears comes between).
-const COVERAGE = 0.06;
-
 // What was known stands until this visit's answers come, without saying that all is well: the words that come and
 // go do so in place.
 test(
@@ -120,7 +117,6 @@ test(
                     over,
                     `${route} in ${lang} at ${size.width}×${size.height}, ${clear ? 'all clear' : 'warnings open'}, ${last} last`,
                     await shiftOnLoad(apiUrl, route, size, { lang, from: 'help', again: true, later: [[last, 500]] }),
-                    clear && route !== 'shopfloor' ? COVERAGE : MAX_CLS,
                   );
           }),
         );

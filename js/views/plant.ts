@@ -217,6 +217,7 @@ function coverageCard(ctx: Context, place: string): string {
   if (!ctx.ontology.site) return '';
   const shown = coverage?.key === coverageKey(ctx, place) ? coverage.data : null;
   const title = `<div class="card-head"><h2>${esc(t('plant.coverage.title'))}</h2></div>`;
+  const hint = `<p class="small soft">${esc(t('plant.coverage.hint'))}</p>`;
   if (shown === 'failed')
     return card(`${title}${loadFailed(t('plant.coverage.title'), 3, true, partFailed(ctx))}`, {
       attrs: { 'data-coverage': '' },
@@ -225,7 +226,7 @@ function coverageCard(ctx: Context, place: string): string {
     const machines = machinesUnder(ctx.graph, place).length;
     const more = machines > FIRST;
     return card(
-      `${title}${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}`,
+      `${title}<p class="small">&nbsp;</p>${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}${hint}`,
       { class: more ? 'first-rows' : undefined, attrs: { 'data-coverage': '' } },
     );
   }
@@ -273,7 +274,7 @@ function coverageCard(ctx: Context, place: string): string {
         stacks: true,
       })}
       ${more ? button(whole ? t('plant.coverage.showFirst', { count: FIRST }) : t('plant.coverage.showAll', { count: s.machines }), { size: 'sm', class: 'phone-only mb-2', attrs: { 'data-coverage-all': true, 'aria-expanded': String(whole) } }) : ''}
-      <p class="small soft">${esc(t('plant.coverage.hint'))}</p>`,
+      ${hint}`,
     { class: more && !whole ? 'first-rows' : undefined, attrs: { 'data-coverage': '' } },
   );
 }

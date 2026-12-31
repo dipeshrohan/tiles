@@ -118,8 +118,10 @@ export async function shiftOnLoad(
       };
       await idle();
       if (again) {
+        // Until it is drawn: on a slow machine `route` would still be there, and gone back to as it was.
+        const was = await page.title();
         await page.evaluate((to) => (location.hash = `#/${to}`), from);
-        await page.waitForTimeout(100);
+        await page.waitForFunction((title) => document.title !== title, was);
         await idle();
       }
       if (point) {

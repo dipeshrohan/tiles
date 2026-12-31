@@ -2046,7 +2046,7 @@ th:has(> .sr-only) {
     display: none;
   }
   .held-button {
-    height: 5.5rem; /* and the line under it */
+    height: calc(var(--space-2) + 2.5rem);
   }
 }
 @media (max-width: 359px) {
