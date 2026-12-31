@@ -3,7 +3,7 @@ import { createRng } from '../lib/rng.ts';
 import { fitWidth, lineChart } from '../lib/svg.ts';
 import { esc, fmt, need, onAll, bound } from '../lib/dom.ts';
 import type { Context, View } from './types.ts';
-import { badge, bracketed, demoNotice, pageHead, term } from '../lib/ui.ts';
+import { badge, bracketed, demoNotice, pageHead, table, term } from '../lib/ui.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 
 const uiState = (ctx: Context) =>
@@ -131,15 +131,23 @@ const view: View = {
 
       <div class="card">
         <div class="card-head"><h2>${esc(t('physics.events.title'))}</h2></div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>${esc(t('physics.events.event'))}</th><th>${esc(t('physics.events.code'))}</th><th class="num">${esc(t('physics.events.at'))}</th><th class="num">${esc(t('physics.events.duration'))}</th><th>${esc(t('physics.events.predicted'))}</th><th class="num">${esc(t('physics.events.lead'))}</th></tr></thead>
-          <tbody>${scored
+        ${table({
+          headers: [
+            t('physics.events.event'),
+            t('physics.events.code'),
+            { label: t('physics.events.at'), numeric: true },
+            { label: t('physics.events.duration'), numeric: true },
+            t('physics.events.predicted'),
+            { label: t('physics.events.lead'), numeric: true },
+          ],
+          rowsHtml: scored
             .map(
               (d) =>
                 `<tr class="clickable" data-goto="${d.shot - d.leadShots}"><td>${esc(d.id)}</td><td class="mono">${esc(d.code)}</td><td class="num">${esc(t('physics.events.hours', { hours: fmt(toH(d.shot), 1) }))}</td><td class="num">${esc(t('physics.kpi.minutes', { minutes: d.durationMin }))}</td><td>${d.predicted ? `<span class="badge good">${esc(t('physics.events.warned'))}</span>` : `<span class="badge bad">${esc(t('physics.events.missed'))}</span>`}</td><td class="num">${d.predicted ? esc(t('physics.events.hours', { hours: fmt(d.leadHours, 1) })) : '–'}</td></tr>`,
             )
-            .join('')}</tbody>
-        </table></div>
+            .join(''),
+          stacks: true,
+        })}
       </div>`;
   },
   bind(root, ctx) {

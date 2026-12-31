@@ -151,6 +151,7 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
           ...(canEdit ? [{ label: t('workOrders.col.actions'), srOnly: true }] : []),
         ],
         rowsHtml: rows,
+        stacks: { name: onMachine ? 0 : 1 }, // the component
       })}
       ${shown.more ? `<p class="small soft">${esc(t('plant.life.more'))}</p>` : ''}`,
     attrs,

@@ -88,6 +88,9 @@ let shownTrail: Crumb[] = [];
 
 // The coverage of the place shown (T7.01): asked once per place, again on Refresh. null: loading.
 let coverage: { key: string; data: Coverage | null | 'failed' } | null = null;
+// On a phone the first machines only (css), until every one is asked for.
+const FIRST = 10;
+let coverageWhole = '';
 const coverageKey = (ctx: Context, place: string): string => `${ctx.ontology.site?.id ?? ''}|${place}`;
 
 // Tags are linked and detectors added on other pages: coming back asks again.
@@ -222,6 +225,9 @@ function coverageCard(ctx: Context, place: string): string {
       const gaps = m.missing.length
         ? m.missing.map((g) => `<span class="badge warn">${esc(GAP_LABEL[g]())}</span>`).join(' ')
         : `<span class="badge good">${esc(t('plant.coverage.complete'))}</span>`;
+      // On a phone, "No detector" says a 0 too.
+      const count = (n: number): string =>
+        `<td${!n && m.missing.includes('detector') ? ' data-said' : ''}>${esc(fmt(n))}</td>`;
       const events = m.event_streams.length
         ? escTag(m.event_streams.map((e) => e.tag).join(', '))
         : `<span class="soft">${esc(t('plant.coverage.noEvents', { asset: m.asset }))}</span>`;
@@ -229,13 +235,15 @@ function coverageCard(ctx: Context, place: string): string {
           <td><a href="${placeLink(m.id)}" data-place="${esc(m.id)}">${esc(m.label)}</a></td>
           <td>${gaps}</td>
           <td>${esc(t('plant.coverage.signalsOf', { linked: m.signals, nodes: m.signal_nodes }))}</td>
-          <td>${esc(fmt(m.detectors))}</td>
-          <td>${esc(fmt(m.models))}</td>
+          ${count(m.detectors)}
+          ${count(m.models)}
           <td class="small">${events}</td>
         </tr>`;
     })
     .join('');
   const s = shown.totals;
+  const more = shown.machines.length > FIRST;
+  const whole = coverageWhole === coverageKey(ctx, place);
   return card(
     `${title}
       <p class="small soft" data-coverage-summary>${esc(t('plant.coverage.summary', { covered: s.covered, machines: s.machines }))}</p>
@@ -249,9 +257,11 @@ function coverageCard(ctx: Context, place: string): string {
           t('plant.coverage.events'),
         ],
         rowsHtml: rows,
+        stacks: true,
       })}
+      ${more ? button(whole ? t('plant.coverage.showFirst', { count: FIRST }) : t('plant.coverage.showAll', { count: s.machines }), { size: 'sm', class: 'phone-only mb-2', attrs: { 'data-coverage-all': true, 'aria-expanded': String(whole) } }) : ''}
       <p class="small soft">${esc(t('plant.coverage.hint'))}</p>`,
-    { attrs: { 'data-coverage': '' } },
+    { class: more && !whole ? 'first-rows' : undefined, attrs: { 'data-coverage': '' } },
   );
 }
 
@@ -348,7 +358,12 @@ function signalsCard(ctx: Context, signals: OntologyNode[], now: number): string
     .join('');
   const head = ctx.api ? t('plant.latestReading') : t('plant.unit');
   return `<div class="card"><div class="card-head"><h2>${esc(t('plant.signals'))}</h2></div>
-      <div class="table-wrap"><table><thead><tr><th>${esc(t('plant.signal'))}</th><th>${esc(head)}</th><th class="no-print"><span class="sr-only">${esc(t('plant.plot'))}</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${table({
+        headers: [t('plant.signal'), head, { label: t('plant.plot'), srOnly: true }],
+        rowsHtml: rows,
+        stacks: true,
+        class: 'reads',
+      })}
       ${ctx.api ? `<p class="small soft">${esc(t('plant.linkHint'))}</p>` : ''}
     </div>`;
 }
@@ -664,6 +679,12 @@ const view: View = {
     });
     // The coverage of a place (not a machine), asked once per place.
     const place = root.querySelector<HTMLElement>('[data-coverage]') ? shownPlace(ctx) : null;
+    onAll(root, '[data-coverage-all]', 'click', () => {
+      const key = coverageKey(ctx, place ?? '');
+      coverageWhole = coverageWhole === key ? '' : key;
+      ctx.rerender();
+      root.querySelector('[data-coverage-all]')?.scrollIntoView({ block: 'nearest' });
+    });
     if (place && coverage?.key !== coverageKey(ctx, place)) void loadCoverage(ctx, place);
     if (place) cards?.bindTemplates(root, ctx, place, () => void loadCoverage(ctx, place, true));
     onAll(root, '[data-cards-retry]', 'click', () => {

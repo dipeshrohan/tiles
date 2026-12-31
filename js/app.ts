@@ -121,13 +121,14 @@ import { breadcrumbs, button, clockTime, loadingState, resetIds } from './lib/ui
 import { createToaster } from './lib/toaster.ts';
 import { installTooltips } from './lib/tooltip.ts';
 import { installCharts } from './lib/charts.ts';
+import { foldCrumbs } from './lib/crumbs.ts';
 import { installPrint } from './lib/print.ts';
 import { forgetSample, sampleContext, sampled } from './lib/sample.ts';
 import { forgetViews, openView, viewsFor, viewsWaiting } from './lib/filter-bar.ts';
 import { MAX_VIEWS, menuViews, viewHref } from './lib/saved-views.ts';
 import { INBOX_POLL_MS, announcement, arrivals, bellCount, bellLabel, inboxHtml } from './lib/inbox.ts';
 import { installPalette, PALETTE_ITEMS, type PaletteItem } from './lib/palette.ts';
-import { installShortcuts, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
+import { installShortcuts, isMac, setShortcutsOn, shortcutsOn } from './lib/shortcuts.ts';
 import { helpHref, helpItems, helpLoaded, loadHelp, pageSection } from './lib/help.ts';
 import { GLOSSARY_LOADED, groupOf, preloadGlossary } from './lib/glossary.ts';
 import { infoDialog, panelDialog, sheet } from './lib/overlay.ts';
@@ -970,6 +971,7 @@ function renderNav(active: View): void {
 let navDrawn = '';
 let userDrawn = '';
 let shownCrumbs = '';
+new ResizeObserver(() => foldCrumbs(need(document, '#crumbs'))).observe(need(document, '#crumbs'));
 
 let addressed = ''; // the address the page last wrote itself (its query is the page's own)
 let shownView: string | null = null; // the page last shown: drawn again, it is patched in place
@@ -1030,7 +1032,11 @@ function render(): void {
     ...(view.crumbs?.(its) ?? []),
   ]);
   // The same links stay when the page is drawn again: one may have the focus.
-  if (crumbs !== shownCrumbs) need(document, '#crumbs').innerHTML = shownCrumbs = crumbs;
+  if (crumbs !== shownCrumbs) {
+    const nav = need(document, '#crumbs');
+    nav.innerHTML = shownCrumbs = crumbs;
+    foldCrumbs(nav);
+  }
   shownView = view.id;
   // The address says what the page shows, with no history entry of its own.
   ctx.address();
@@ -2157,7 +2163,7 @@ const palette = installPalette({
 });
 const searchButton = need(document, '#palette-open');
 searchButton.insertAdjacentHTML('afterbegin', icon('search'));
-if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+if (isMac()) {
   const keys = need<HTMLElement>(searchButton, 'kbd');
   delete keys.dataset.i18n; // the same in every language: a change of language leaves it
   keys.textContent = '⌘K';
