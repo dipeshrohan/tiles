@@ -294,6 +294,7 @@ test('a chart’s levels are told apart: names in reach of each other, a key tha
   assert.equal(values(98, 115, 100.5), 'a 100.5');
   assert.equal(values(1500, 2400, 1809.6), 'a 1,810');
   assert.equal(values(0.001, 0.004, 0.0012), 'a 0.0012');
+  assert.equal(values(-1, 1, -0), 'a 0');
   // The line in the key is the level's own.
   const groups = [...svg.matchAll(/<g data-part="levels">(.*?)<\/g>/g)].map((m) =>
     [...m[1].matchAll(/class="level (l\d)"/g)].map((c) => c[1]),

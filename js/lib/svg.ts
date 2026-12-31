@@ -764,7 +764,7 @@ export function timeChart({
   const fine = Math.min(6, Math.max(0, 2 - Math.floor(Math.log10(hi - lo))));
   // One that would read 0 without being it, in its own digits.
   const levelText = (l: { v: number; label: string }): string =>
-    `${l.label} ${l.v && !Number(l.v.toFixed(fine)) ? num(l.v) : upTo(l.v, fine)}`;
+    `${l.label} ${l.v && !Number(l.v.toFixed(fine)) ? num(l.v) : upTo(l.v || 0, fine)}`; /* never -0 */
   const keyed = named.map(levelText);
   const keyWidth = narrow ? KEY_LINE + LEVEL_GAP + levelRoom(keyed) : 0;
   const keysInRow = Math.max(1, Math.floor((width - PAD.l) / (keyWidth || width)));
