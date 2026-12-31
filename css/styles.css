@@ -4967,7 +4967,7 @@ td.sg-scheme {
   [data-evidence-series],
   .place-card,
   .floor-tile,
-  .card:has(> .table-wrap tbody > tr:only-child):not(
+  .card:is(:has(> .table-wrap tbody > tr:only-child), [data-life]:has(tbody > tr:only-child)):not(
       :has(.chart-box, svg.chart, tbody > tr + tr),
       .split-record *,
       .page-head + * > :first-child,
