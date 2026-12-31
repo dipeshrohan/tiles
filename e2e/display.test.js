@@ -1611,7 +1611,7 @@ test('Warnings: every column is within the list from 1280 px, beside an open war
       }
 });
 
-test('on a phone a long name takes at most two lines of the top bar, no piece of a third; the page has it whole (#653)', async (t) => {
+test('on a phone a long name takes at most two lines of the top bar; the page has it whole (#653)', async (t) => {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const url = await own.listen();
   t.after(() => own.close());
@@ -1630,23 +1630,20 @@ test('on a phone a long name takes at most two lines of the top bar, no piece of
       const { page } = await open(t, hash, { url, viewport: { width, height: 800 } });
       await page.waitForSelector(`#crumbs b:has-text("${name}")`);
       assert.ok((await page.locator(heading).innerText()).includes(name), `${name} isn’t whole on its page`);
-      const { lines, piece, above, below } = await page.locator('#crumbs b').evaluate((b) => {
+      const { lines, above, below } = await page.locator('#crumbs b').evaluate((b) => {
         const words = document.createRange();
         words.selectNodeContents(b);
         const tops = [...new Set([...words.getClientRects()].map((r) => Math.round(r.top)))];
         const frame = b.getBoundingClientRect();
-        const { paddingBottom } = getComputedStyle(b);
         const bar = document.querySelector('.topbar').getBoundingClientRect();
         const item = b.parentElement.getBoundingClientRect();
         return {
           lines: tops.filter((y) => y < frame.bottom - 2).length,
-          piece: parseFloat(paddingBottom), // where the next line's top would show
           above: item.top - bar.top,
           below: bar.bottom - item.bottom,
         };
       });
       assert.ok(lines <= 2, `${name}: ${lines} lines at ${width} px`);
-      assert.equal(piece, 0);
       assert.ok(above >= 4 && below >= 4, `${above} px above, ${below} px below at ${width} px`);
       await page.context().close();
     }
@@ -1679,20 +1676,47 @@ test('an event’s kind is a German word on Warning performance and Signals; the
   assert.match(csv, /^mes\.dc1\.downtime,downtime,DC-01,/m);
 });
 
-test('on a phone the page’s name in the top bar has its first letter whole, umlaut and all (#653)', async (t) => {
-  for (const [hash, lang] of [
-    ['reviews', 'de'],
-    ['preferences', 'en'],
-    ['warnings', 'de'],
-  ])
-    for (const width of [320, 390]) {
-      const { page } = await open(t, hash, { lang, viewport: { width, height: 700 }, deviceScaleFactor: 3 });
+// How far (0 to 255) the pixel that differs most is in one picture from the other.
+const furthest = (page, ...pictures) =>
+  page.evaluate(
+    async (all) => {
+      const [a, b] = await Promise.all(
+        all.map(async (src) => {
+          const img = new Image();
+          img.src = `data:image/png;base64,${src}`;
+          await img.decode();
+          const canvas = new OffscreenCanvas(img.width, img.height).getContext('2d');
+          canvas.drawImage(img, 0, 0);
+          return canvas.getImageData(0, 0, img.width, img.height).data;
+        }),
+      );
+      return a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i])), 0);
+    },
+    pictures.map((p) => p.toString('base64')),
+  );
+
+test('on a phone no letter of a name in the top bar is cut, nor a piece of a further line shown (#653)', async (t) => {
+  // Words of its own in the page's own top bar: umlauts in the first line, tails in the last; the last too long.
+  const names = ['Ägypten jßg', 'Übung jpyßg', 'dc01-charge.sag', 'Änderung Ügyptjßg', 'ÄÜÖ'.repeat(30)];
+  for (const width of [320, 390])
+    for (const deviceScaleFactor of [1, 2, 3]) {
+      const { page } = await open(t, 'signals', { viewport: { width, height: 700 }, deviceScaleFactor });
       await page.waitForSelector('#view h1');
       await page.addStyleTag({ content: '* { transition: none !important; animation: none !important; }' });
-      const name = page.locator('#crumbs li:last-child');
-      const shown = await name.screenshot();
-      await name.locator('b').evaluate((b) => (b.style.overflow = 'visible'));
-      assert.ok(shown.equals(await name.screenshot()), `${hash}: a piece of a letter is cut at ${width} px`);
+      const item = page.locator('#crumbs li:last-child');
+      const b = item.locator('b');
+      const style = (css) => b.evaluate((el, [k, v]) => (el.style[k] = v), css);
+      for (const font of ['Inter', 'DejaVu Sans'])
+        for (const name of names) {
+          await b.evaluate((el, text) => (el.textContent = text), name);
+          await b.evaluate((el, family) => (el.style.cssText = `font-family: "${family}"`), font);
+          const what = `${name.slice(0, 20)} at ${width} px, ${deviceScaleFactor}×, in ${font}`;
+          const shown = await item.screenshot();
+          // Too long: nothing in the last pixel, where the next line's dots would be. Else: whole.
+          await style(name.length > 80 ? ['clipPath', 'inset(0 0 1px 0)'] : ['overflow', 'visible']);
+          const off = await furthest(page, shown, await item.screenshot());
+          assert.ok(off < 40, `${what}: ${off}`);
+        }
       await page.context().close();
     }
 });

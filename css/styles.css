@@ -890,18 +890,18 @@ button.nav-group .icon {
     white-space: normal;
     background: var(--panel-2);
     border: 1px solid var(--line);
-    padding: 0 var(--space-0_5) var(--space-1);
+    padding: 0 var(--space-0_5);
     border-radius: var(--radius-md);
   }
-  /* Its frame is the item's: in padding of its own under it a piece of the next line would show. Above and
-     beside it has some, or an umlaut's dots and a Y's arm are cut. */
+  /* What doesn't fit is cut at the last line's lower edge: lines this far apart leave a g's tail whole
+     above it and an umlaut's dots of the next line below; the sides' padding, a Y's arm. */
   .crumbs li > b {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    padding: var(--space-1) var(--space-1) 0;
+    padding: 0 var(--space-1);
     border: 0;
-    line-height: var(--leading-snug);
+    line-height: var(--leading);
     overflow-wrap: anywhere;
     hyphens: auto;
   }
