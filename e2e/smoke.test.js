@@ -9507,7 +9507,7 @@ for (const route of ['shopfloor', 'plant', 'plant/w1'])
       };
       const away = async () => {
         await page.evaluate(() => (location.hash = '#/help'));
-        await page.waitForSelector('#view h1');
+        await page.waitForSelector('#view h1:has-text("Help")'); // not the page left, still there
         await page.waitForLoadState('networkidle');
       };
       const back = async () => {

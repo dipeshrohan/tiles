@@ -116,23 +116,26 @@ export async function shiftOnLoad(
         await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'));
         await page.waitForLoadState('networkidle');
       };
+      // Until the other page is drawn: on a slow machine this one would still be there, and measured or gone
+      // back to as it was.
+      const drawn = (was) => page.waitForFunction((title) => document.title !== title, was);
       await idle();
       if (again) {
-        // Until it is drawn: on a slow machine `route` would still be there, and gone back to as it was.
         const was = await page.title();
         await page.evaluate((to) => (location.hash = `#/${to}`), from);
-        await page.waitForFunction((title) => document.title !== title, was);
+        await drawn(was);
         await idle();
       }
       if (point) {
         await page.dispatchEvent(`#nav a[href="#/${route.split('/')[0]}"]`, 'pointerover');
         await page.waitForTimeout(SLOW_GET_MS + 200);
       }
+      const was = await page.title();
       await page.evaluate((to) => {
         window.layoutShifts = [];
         location.hash = `#/${to}`;
       }, route);
-      await page.waitForTimeout(100);
+      await drawn(was);
     }
     await page.waitForSelector('#view:not(:has([data-page-loading]))');
     await page.waitForLoadState('networkidle');
