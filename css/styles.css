@@ -1760,6 +1760,13 @@ tr.selected td {
   .stacks:not(.table-frame > *) wbr {
     display: inline;
   }
+}
+@media screen and (min-width: 960px) and (max-width: 1365px) {
+  .stacks:not(.table-frame > *) td .btn.ghost {
+    min-width: 7rem; /* two lines rather than three */
+  }
+}
+@media screen and (min-width: 640px) and (max-width: 1279px) {
   .stacks.reads .one-line {
     white-space: normal;
   }
