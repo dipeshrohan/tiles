@@ -70,7 +70,7 @@ const view: View = {
       })}
       ${ctx.api ? demoNotice(t('quality.demoNotice')) : ''}
 
-      <div class="grid g2 mb-4">
+      <div class="grid g-fit mb-4">
         <div class="card">
           <div class="card-head"><h2>${esc(t('quality.effects.title'))}</h2><p>${tHtml('quality.effects.hint', { d: term('cohens-d') })}</p></div>
           ${toFit('effects', 480, (width) => hbars({ items: effects, width, left: 200, title: t('quality.effects.chartTitle'), format: (x) => signedNumber(x, 2) }))}

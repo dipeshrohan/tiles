@@ -483,12 +483,13 @@ test('Plant’s tables stay within their cards between a phone and a wide window
     ['plant/line-hpdc', api],
     ['plant/cell-dc01', api],
     ['plant/dc-03', null],
+    ['plant/line-2', null],
   ])
     for (const lang of ['en', 'de']) {
       const page = await open(t, hash, { url, lang, width: 700 });
       await page.locator('[data-life] td').first().waitFor();
       await settled(page);
-      for (const width of [700, 1000, 1100, 1280]) {
+      for (const width of [640, 700, 820, 821, 900, 1000, 1100, 1280]) {
         await page.setViewportSize({ width, height: 844 });
         const faults = await page.evaluate(() => {
           for (const d of document.querySelectorAll('#view details')) d.open = true;

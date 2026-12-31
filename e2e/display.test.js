@@ -1426,3 +1426,38 @@ test('a chart drawn again narrower stays within its frame, also with less motion
   assert.ok(past < 1, `a line runs ${past} px past its chart`);
   await page.close();
 });
+
+// On a window between a phone and a wide screen, in German: what runs past its card, and charts drawn
+// smaller than their size.
+const past = (page) =>
+  page.evaluate(() => {
+    const out = [];
+    for (const card of document.querySelectorAll('#view :is(.card, .place-card)')) {
+      const edge = card.getBoundingClientRect().right;
+      for (const el of card.querySelectorAll('*'))
+        if (!el.closest('svg') && el.checkVisibility() && el.getBoundingClientRect().right > edge)
+          out.push((el.innerText || el.tagName).trim());
+    }
+    for (const c of document.querySelectorAll('#view svg.chart'))
+      if (c.getBoundingClientRect().width < c.viewBox.baseVal.width - 1) out.push(`chart ${c.viewBox.baseVal.width}`);
+    return out;
+  });
+
+for (const hash of ['design', 'physics', 'quality'])
+  test(`${hash}: cards side by side only where each has room for its chart and buttons (#653)`, async (t) => {
+    for (const width of [822, 960, 1100]) {
+      const { page } = await open(t, hash, { url: null, lang: 'de', viewport: { width, height: 900 } });
+      await page.waitForSelector('#view svg.chart');
+      assert.deepEqual(await past(page), [], `${width} px`);
+      await page.context().close();
+    }
+  });
+
+test('Plant: a long state takes a second line within its machine’s tile (#653)', async (t) => {
+  for (const width of [822, 1100]) {
+    const { page } = await open(t, 'plant/line-2', { url: null, lang: 'de', viewport: { width, height: 900 } });
+    await page.waitForSelector('.place-card .badge');
+    assert.deepEqual(await past(page), [], `${width} px`);
+    await page.context().close();
+  }
+});

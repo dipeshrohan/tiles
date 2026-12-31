@@ -1043,6 +1043,10 @@ main {
 .g3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+/* As many columns as fit, each with room for a chart at its size (MIN_CHART in svg.ts, #653). */
+.g-fit {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
 /* Your preferences (U6.06): as many columns as fit. */
 .prefs-grid {
   display: grid;
@@ -1756,10 +1760,19 @@ tr.selected td {
   .stacks:not(.table-frame > *) wbr {
     display: inline;
   }
-}
-@media screen and (min-width: 1025px) and (max-width: 1365px) {
   .stacks.reads .one-line {
     white-space: normal;
+  }
+}
+/* And with the menu beside it, or just past a phone, closer still. */
+@media screen and (min-width: 640px) and (max-width: 959px) {
+  .stacks:not(.table-frame > *) :is(th, td) {
+    padding-inline: var(--space-1);
+  }
+  /* Only heads and buttons: a hyphen in a tag would read as part of it. */
+  .stacks:not(.table-frame > *) :is(th, td .btn) {
+    hyphens: auto;
+    hyphenate-limit-chars: 8 4 4;
   }
 }
 th:has(> .sr-only) {
@@ -4495,6 +4508,7 @@ body.floor-full .topbar {
 }
 .place-card .badge {
   align-self: flex-start;
+  white-space: normal; /* a long state takes a second line within its tile */
 }
 .plant-sheet {
   margin-top: var(--space-3_5);

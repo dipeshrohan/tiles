@@ -330,7 +330,7 @@ const view: View = {
             : ''
       }
 
-      <div class="grid g3 mb-4">
+      <div class="grid g-fit mb-4">
         <div class="card">
           <div class="card-head"><div><h2>${esc(model.name)}</h2><p>${esc(model.domain)}</p></div>
             <select id="version" aria-label="${esc(t('design.version'))}">${Object.keys(model.versions)
@@ -374,7 +374,7 @@ const view: View = {
         </div>
       </div>
 
-      <div class="grid g2 mb-4">
+      <div class="grid g-fit mb-4">
         <div class="card">
           <div class="card-head"><div><h2>${esc(t('design.sweep.title'))}</h2><p>${esc(t('design.sweep.held', { range: range(sw.min, sw.max, unit) }))}</p></div>
             <div class="row no-print">

@@ -94,7 +94,7 @@ const view: View = {
         </div>
       </div>
 
-      <div class="grid g2 mb-4">
+      <div class="grid g-fit mb-4">
         <div class="card">
           <div class="card-head">
             <div><h2>${esc(t('physics.shot.title', { n: ui.shot }))}</h2><p>${flagged ? `<span class="badge bad">${esc(t('physics.shot.over'))}</span>` : `<span class="badge good">${esc(t('physics.shot.normal'))}</span>`} ${tHtml('physics.shot.estimated', { value: `<b>${esc(fmt(est))} N</b>` })}</p></div>
