@@ -1,6 +1,6 @@
 import { isOffline, LATE_MS, onRetry, fmt, onNavigate, routeOf } from '../lib/dom.ts';
 import { knownAt } from '../lib/ui.ts';
-import type { DetectorInfo, SignalInfo, WarningInfo } from '../lib/api.ts';
+import { onWrite, type DetectorInfo, type SignalInfo, type WarningInfo } from '../lib/api.ts';
 import {
   floorOrder,
   machineOf,
@@ -45,7 +45,8 @@ let catalogue: Catalogue | null = null;
 let detecting: { site: string; list: DetectorInfo[] | null; failed: boolean } | null = null;
 let stale = false; // one of the two pages is opened: fetch again, showing the last meanwhile
 const WARM = 10_000;
-let warmed = 0; // when they were last asked for ahead of a visit (warmFloor)
+let warmed = 0; // when they were last asked for ahead of a visit (warmFloor), nothing changed since
+onWrite(() => (warmed = 0)); // a warning taken, a tag linked: asked for again on the visit
 let lastRoute = typeof location === 'undefined' ? '' : routeOf(location.hash);
 let listSeq = 0;
 let catalogueSeq = 0;

@@ -1421,6 +1421,12 @@ export function normalizeBaseUrl(url: string): string {
   return url.trim().replace(/\/+$/, '');
 }
 
+// Told as a change is sent and again as it is answered (never of what is sent in the background): what was read
+// before either may not have it. For what is read ahead of a visit (floor-data.ts, #654).
+const onWrites: (() => void)[] = [];
+export const onWrite = (told: () => void): void => void onWrites.push(told);
+const wrote = (): void => onWrites.forEach((told) => told());
+
 export function createApiClient(options: ApiOptions) {
   const base = normalizeBaseUrl(options.baseUrl);
   const doFetch = options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
@@ -1464,6 +1470,8 @@ export function createApiClient(options: ApiOptions) {
     if (method !== 'GET' && options.isOffline?.()) return failed(offline());
     // `file`: sent as it is, with its own type (a document upload), instead of JSON.
     const headers = await headersFor(body, anonymous, 'application/json', file?.type);
+    const writes = method !== 'GET' && !silent;
+    if (writes) wrote();
     let res: Response;
     try {
       res = await doFetch(base + path, {
@@ -1473,6 +1481,8 @@ export function createApiClient(options: ApiOptions) {
       });
     } catch {
       return failed(unreachable(base));
+    } finally {
+      if (writes) wrote();
     }
     if (!silent) options.onAnswer?.(res.status);
     // With `quiet`, the caller shows it (e.g. a 403 that only means "not for you").
