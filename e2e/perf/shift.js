@@ -69,34 +69,74 @@ function wideFont(font) {
 
 // The page's layout shift as it loads: opened in a fresh tab, read once everything has arrived (in
 // `context`, a browser that has been here before; in `lang`, the browser's own language otherwise).
+// Without an `apiUrl`, the sample site (#654), its files as late as answers.
+// `later`: paths answered later still, [RegExp, ms], as real answers don't come together.
 // A GET whose path matches `fail` is refused, as late as the others are answered.
-export async function shiftOnLoad(apiUrl, route, size, { context = null, lang = '', fail = null } = {}) {
+// `from`: gone to from this page, once it is all there, and measured from then on; `point`: as a person does,
+// the menu's link to its page pointed at for a moment first; `again`: `route` was open before, in this tab.
+export async function shiftOnLoad(
+  apiUrl,
+  route,
+  size,
+  { context = null, lang = '', fail = null, later = [], from = null, point = false, again = false } = {},
+) {
   // The font goes in as an inline style, which the app's Content-Security-Policy refuses (as it
   // should): these tabs bypass the policy, for the test's style only.
   const page = await (context ? context.newPage() : browser.newPage({ viewport: size, bypassCSP: true }));
   try {
     await useFont(page);
     await page.addInitScript(observeShifts);
-    await page.route(`${apiUrl}/**`, async (r) => {
-      const get = r.request().method() === 'GET';
-      if (get) await new Promise((resolve) => setTimeout(resolve, SLOW_GET_MS));
-      if (get && fail?.test(new URL(r.request().url()).pathname))
-        return r
-          .fulfill({
-            status: 500,
-            headers: { 'access-control-allow-origin': '*' },
-            json: { detail: 'It broke', code: 'broke', params: {} },
-          })
-          .catch(() => {});
-      await r.continue().catch(() => {}); // the tab may close while a late answer waits
-    });
+    if (apiUrl)
+      await page.route(`${apiUrl}/**`, async (r) => {
+        const get = r.request().method() === 'GET';
+        const { pathname } = new URL(r.request().url());
+        const more = later.find(([path]) => path.test(pathname))?.[1] ?? 0;
+        if (get) await new Promise((resolve) => setTimeout(resolve, SLOW_GET_MS + more));
+        if (get && fail?.test(pathname))
+          return r
+            .fulfill({
+              status: 500,
+              headers: { 'access-control-allow-origin': '*' },
+              json: { detail: 'It broke', code: 'broke', params: {} },
+            })
+            .catch(() => {});
+        await r.continue().catch(() => {}); // the tab may close while a late answer waits
+      });
     // A page's own file (js/lib/pages.ts) late too, so its loading state is what it replaces.
     await page.route('**/js/page-*.js*', async (r) => {
       await new Promise((resolve) => setTimeout(resolve, SLOW_GET_MS));
       await r.continue().catch(() => {});
     });
-    await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}${lang && `&lang=${lang}`}#/${route}`);
+    const query = new URLSearchParams({ ...(apiUrl && { api: apiUrl }), ...(lang && { lang }) }).toString();
+    await page.goto(`${httpBase}${query && `?${query}`}#/${from && !again ? from : route}`);
     await page.waitForSelector('#view h1');
+    if (from) {
+      const idle = async () => {
+        await page.waitForLoadState('networkidle');
+        await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'));
+        await page.waitForLoadState('networkidle');
+      };
+      // Until the other page is drawn: on a slow machine this one would still be there, and measured or gone
+      // back to as it was.
+      const drawn = (was) => page.waitForFunction((title) => document.title !== title, was);
+      await idle();
+      if (again) {
+        const was = await page.title();
+        await page.evaluate((to) => (location.hash = `#/${to}`), from);
+        await drawn(was);
+        await idle();
+      }
+      if (point) {
+        await page.dispatchEvent(`#nav a[href="#/${route.split('/')[0]}"]`, 'pointerover');
+        await page.waitForTimeout(SLOW_GET_MS + 200);
+      }
+      const was = await page.title();
+      await page.evaluate((to) => {
+        window.layoutShifts = [];
+        location.hash = `#/${to}`;
+      }, route);
+      await drawn(was);
+    }
     await page.waitForSelector('#view:not(:has([data-page-loading]))');
     await page.waitForLoadState('networkidle');
     // The style guide shows skeletons as examples: they never finish.

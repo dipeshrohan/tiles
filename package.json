@@ -18,7 +18,7 @@
     "glossary": "node scripts/glossary.js",
     "study": "node scripts/study.js",
     "test:visual": "node scripts/visual.js",
-    "test:perf": "node --test --test-concurrency=1 --test-timeout=600000 e2e/perf/*.test.js"
+    "test:perf": "node --test --test-concurrency=2 --test-timeout=600000 e2e/perf/layout-shift*.test.js && node --test --test-concurrency=1 --test-timeout=600000 e2e/perf/perf.test.js"
   },
   "engines": {
     "node": ">=22.12"

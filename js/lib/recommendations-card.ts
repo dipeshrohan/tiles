@@ -8,7 +8,7 @@ import { onRetry, esc, onAction, onAll, onNavigate, onSubmit, routeOf } from './
 import { dateTime, number, percent, significant } from './format.ts';
 import { checkOnSubmit, showErrors, type FieldError } from './forms.ts';
 import { t } from './i18n.ts';
-import { needsServer } from './sample.ts';
+import { needsServer, partFailed } from './sample.ts';
 import {
   MAX_SETTABLE,
   allowed,
@@ -332,7 +332,8 @@ export function recsBody(ctx: Context, asset: string, signals: SignalInfo[]): st
   const site = siteOf(ctx);
   const mine = site && shown?.key === keyOf(site, asset) ? shown : null;
   if (!mine || mine.recs === null || mine.models === null) return null;
-  if (mine.recs === 'failed' || mine.models === 'failed') return loadFailed(t('plant.recs.title'), 3);
+  if (mine.recs === 'failed' || mine.models === 'failed')
+    return loadFailed(t('plant.recs.title'), 3, false, partFailed(ctx));
   const model = chosenModel();
   const list = recsList(ctx, mine.recs, model);
   if (!model) return `${list}<p class="small soft">${esc(t('plant.recs.noModel'))}</p>`;
@@ -353,7 +354,7 @@ export function recsBody(ctx: Context, asset: string, signals: SignalInfo[]): st
     limits === null
       ? skeleton.text()
       : limits === 'failed'
-        ? loadFailed(t('plant.recs.limitsName'), 3)
+        ? loadFailed(t('plant.recs.limitsName'), 3, false, partFailed(ctx))
         : `${canEdit(ctx) ? recommendForm(model, limits, signals) : ''}${limitsSection(ctx, model, limits)}`;
   return `${list}<div class="mt-3">${pick}</div>${rest}`;
 }

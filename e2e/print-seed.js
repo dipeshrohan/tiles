@@ -92,6 +92,7 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
         node_id: `sig-dc0${i}-${m}`,
         node_label: `DC-0${i} ${m.replace('-', ' ')} ${OUTPUTS[k]}`,
         asset: `DC-0${i}`,
+        ...(i === 1 || (i === 2 && k === 0) ? { wear_limit: 2000, wear_direction: 'up' } : {}), // the components below
         readings: series(-0.576036 - i * k * 1234.5),
       })),
     ),
@@ -275,13 +276,14 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
   });
   fake.setRemainingLife({
     place: 'line-hpdc',
-    components: MODES.map((m, k) => ({
-      machine: 'cell-dc01',
-      machine_label: 'Cold-chamber die-casting machine DC-01',
-      node_id: `sig-dc01-${m}`,
-      component: `DC-01 ${m.replace('-', ' ')} ${OUTPUTS[k]}`,
-      signal_id: `id-${m}`,
-      tag: `dc01-${m}.${OUTPUTS[k]}`,
+    // DC-01's four, and one of DC-02's.
+    components: [...MODES.map((m, k) => [1, m, k]), [2, MODES[0], 0]].map(([i, m, k]) => ({
+      machine: `cell-dc0${i}`,
+      machine_label: `Cold-chamber die-casting machine DC-0${i}`,
+      node_id: `sig-dc0${i}-${m}`,
+      component: `DC-0${i} ${m.replace('-', ' ')} ${OUTPUTS[k]}`,
+      signal_id: i === 1 ? `id-${m}` : `id-dc02-${m}`,
+      tag: `dc0${i}-${m}.${OUTPUTS[k]}`,
       unit: 'bar',
       limit: 2000,
       direction: 'up',
