@@ -660,6 +660,7 @@ const STEPS = [
   12 * HOUR,
   DAY,
   2 * DAY,
+  3 * DAY, // a week on a narrow phone has two dates at least
   7 * DAY,
   14 * DAY,
   30 * DAY,
