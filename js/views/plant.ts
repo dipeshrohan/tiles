@@ -1,5 +1,5 @@
 import { onRetry, esc, fmt, onAll, bound, onNavigate, onShown, routeOf, escTag } from '../lib/dom.ts';
-import type { Coverage, CoverageGap, SignalInfo } from '../lib/api.ts';
+import type { Coverage, SignalInfo } from '../lib/api.ts';
 import {
   findPlaces,
   machineSheet,
@@ -103,7 +103,7 @@ const tallKey = (key: string): string => `${key}|${innerWidth}`;
 // Tags are linked and detectors added on other pages: coming back asks again.
 onNavigate((hash) => {
   const was = document.querySelector<HTMLElement>('[data-coverage]');
-  if (was && coverage?.data) tall.set(tallKey(coverage.key), was.offsetHeight);
+  if (was && cards && coverage?.data) tall.set(tallKey(coverage.key), was.offsetHeight);
   if (routeOf(hash) === 'plant') return;
   coverage = null;
   whole.clear();
@@ -157,6 +157,20 @@ function loadCards(ctx: Context): void {
     });
 }
 
+// What is said in the place of a card when the file didn't come.
+const noFile = (what: string): string | null =>
+  cardsAre === 'missing'
+    ? errorState({
+        title: t('ui.couldNotBeLoaded', { what }),
+        body: t('pages.failedBody'),
+        retry: 'cards-retry', // the file alone: the page beside it works
+        compact: true,
+        level: 3,
+      })
+    : cardsAre === 'outdated'
+      ? outdated(3)
+      : null;
+
 function fromFile(
   ctx: Context,
   {
@@ -169,18 +183,7 @@ function fromFile(
   body: (cards: Cards) => string | null,
 ): string {
   if (!ctx.api || !ctx.ontology.site) return '';
-  const said =
-    cardsAre === 'missing'
-      ? errorState({
-          title: t('ui.couldNotBeLoaded', { what: title }),
-          body: t('pages.failedBody'),
-          retry: 'cards-retry', // the file alone: the page beside it works
-          compact: true,
-          level: 3,
-        })
-      : cardsAre === 'outdated'
-        ? outdated(3)
-        : ((cards && body(cards)) ?? skeleton.table(2, columns, loading));
+  const said = noFile(title) ?? (cards && body(cards)) ?? skeleton.table(2, columns, loading);
   return card(`<div class="card-head"><h2>${esc(title)}</h2></div><p class="small soft">${esc(lead)}</p>${said}`, {
     attrs,
   });
@@ -212,81 +215,26 @@ const templatesCard = (ctx: Context, place: string): string =>
     (c) => c.templatesBody(ctx, place),
   );
 
-const GAP_LABEL: Record<CoverageGap, () => string> = {
-  signal_nodes: () => t('plant.coverage.gap.signalNodes'),
-  linked_tags: () => t('plant.coverage.gap.linkedTags'),
-  detector: () => t('plant.coverage.gap.detector'),
-  event_stream: () => t('plant.coverage.gap.eventStream'),
-};
-
+// Its table is in the cards' file; what is said until then, and that it couldn't be read, is here.
 function coverageCard(ctx: Context, place: string): string {
   if (!ctx.ontology.site) return '';
   const shown = coverage?.key === coverageKey(ctx, place) ? coverage.data : null;
-  const title = `<div class="card-head"><h2>${esc(t('plant.coverage.title'))}</h2></div>`;
-  const hint = `<p class="small soft">${esc(t('plant.coverage.hint'))}</p>`;
-  if (shown === 'failed')
-    return card(`${title}${loadFailed(t('plant.coverage.title'), 3, true, partFailed(ctx))}`, {
-      attrs: { 'data-coverage': '' },
-    });
-  if (!shown) {
-    const machines = machinesUnder(ctx.graph, place).length;
-    const more = machines > FIRST;
-    const height = tall.get(tallKey(coverageKey(ctx, place)));
-    return card(
-      `${title}<p class="small held-line"></p>${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}${hint}`,
-      {
-        class: more ? 'first-rows' : undefined,
-        attrs: { 'data-coverage': '', style: height ? `min-height:${height}px` : undefined },
-      },
-    );
-  }
-  if (!shown.machines.length)
-    return card(`${title}<p class="small soft">${esc(t('plant.coverage.noMachines'))}</p>`, {
-      attrs: { 'data-coverage': '' },
-    });
-  const rows = shown.machines
-    .map((m) => {
-      const gaps = m.missing.length
-        ? m.missing.map((g) => `<span class="badge warn">${esc(GAP_LABEL[g]())}</span>`).join(' ')
-        : `<span class="badge good">${esc(t('plant.coverage.complete'))}</span>`;
-      // On a phone, "No detector" says a 0 too.
-      const count = (n: number): string =>
-        `<td${!n && m.missing.includes('detector') ? ' data-said' : ''}>${esc(fmt(n))}</td>`;
-      const events = m.event_streams.length
-        ? escTag(m.event_streams.map((e) => e.tag).join(', '))
-        : `<span class="soft">${esc(t('plant.coverage.noEvents', { asset: m.asset }))}</span>`;
-      return `<tr data-key="${esc(m.id)}">
-          <td><a href="${placeLink(m.id)}" data-place="${esc(m.id)}">${esc(m.label)}</a></td>
-          <td>${gaps}</td>
-          <td>${esc(t('plant.coverage.signalsOf', { linked: m.signals, nodes: m.signal_nodes }))}</td>
-          ${count(m.detectors)}
-          ${count(m.models)}
-          <td class="small">${events}</td>
-        </tr>`;
-    })
-    .join('');
-  const s = shown.totals;
-  const more = shown.machines.length > FIRST;
+  const machines = shown && shown !== 'failed' ? shown.machines.length : machinesUnder(ctx.graph, place).length;
+  const more = machines > FIRST;
   const whole = coverageWhole === coverageKey(ctx, place);
-  return card(
-    `${title}
-      <p class="small soft" data-coverage-summary>${esc(t('plant.coverage.summary', { covered: s.covered, machines: s.machines }))}</p>
-      ${table({
-        headers: [
-          t('plant.coverage.machine'),
-          t('plant.coverage.missing'), // on a phone, beside the machine
-          t('plant.coverage.signals'),
-          t('plant.coverage.detectors'),
-          t('plant.coverage.models'),
-          t('plant.coverage.events'),
-        ],
-        rowsHtml: rows,
-        stacks: true,
-      })}
-      ${more ? button(whole ? t('plant.coverage.showFirst', { count: FIRST }) : t('plant.coverage.showAll', { count: s.machines }), { size: 'sm', class: 'phone-only mb-2', attrs: { 'data-coverage-all': true, 'aria-expanded': String(whole) } }) : ''}
-      ${hint}`,
-    { class: more && !whole ? 'first-rows' : undefined, attrs: { 'data-coverage': '' } },
-  );
+  const height = tall.get(tallKey(coverageKey(ctx, place)));
+  const coming = shown !== 'failed' && !(shown && cards);
+  const body =
+    shown === 'failed'
+      ? loadFailed(t('plant.coverage.title'), 3, true, partFailed(ctx))
+      : (noFile(t('plant.coverage.title')) ??
+        (shown && cards
+          ? cards.coverageBody(shown, placeLink, more ? { first: FIRST, whole } : null)
+          : `<p class="small held-line"></p>${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}<p class="small soft">${esc(t('plant.coverage.hint'))}</p>`));
+  return card(`<div class="card-head"><h2>${esc(t('plant.coverage.title'))}</h2></div>${body}`, {
+    class: more && !whole ? 'first-rows' : undefined,
+    attrs: { 'data-coverage': '', style: coming && height ? `min-height:${height}px` : undefined },
+  });
 }
 
 const badge = (state: FloorItem['state'], count: number): string => {
