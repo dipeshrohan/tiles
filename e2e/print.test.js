@@ -290,11 +290,17 @@ async function splits(page, format) {
       const first = all.find((el) => list.contains(el) && el.matches('tbody tr:not(.spacer), li'));
       const lead = said.findLast((el) => el.compareDocumentPosition(list) & 4 && !el.contains(list));
       const thead = said.find((el) => list.contains(el) && el.closest('thead'));
-      if (first && lead && !lead.closest('tr, li, button') && lead.closest('.card') === list.closest('.card'))
+      // (Charts above a table don't lead it: a sheet they fill ends between the two.)
+      if (
+        first &&
+        lead &&
+        !lead.closest('tr, li, button, [data-fit]') &&
+        lead.closest('.card') === list.closest('.card')
+      )
         pairs.set(lead, first);
       if (first && thead) pairs.set(thead, first);
     }
-    // And so does the line that leads a chart.
+    // And so does the line that leads a chart, also one in a place of its own.
     for (const chart of all.filter((el) => el.matches('p + :is(svg.chart, .chart-box, [data-fit])')))
       pairs.set(chart.previousElementSibling, chart);
     // The title, and what comes first under it, are always at the top of a sheet: nothing prints above.

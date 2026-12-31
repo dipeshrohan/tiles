@@ -5186,7 +5186,8 @@ td.sg-scheme {
   .row:has(> h2),
   .card p:has(~ * .table-wrap),
   .card p:has(+ :is(svg.chart, .chart-box, [data-fit])),
-  #view :has(+ :is(.table-wrap, .data-table, .stacks-sort, ul)) {
+  /* Not charts drawn to fit: where they fill a sheet with their table, it ends between them, not in a row. */
+  #view :not([data-fit]):has(+ :is(.table-wrap, .data-table, .stacks-sort, ul)) {
     break-inside: avoid;
     break-after: avoid;
   }
