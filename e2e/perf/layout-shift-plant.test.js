@@ -62,12 +62,12 @@ test(
 );
 
 test(
-  `the sample’s Plant and Shopfloor shift at most ${MAX_CLS}, in English and German (#654)`,
+  `the sample’s Plant, Shopfloor and Maintenance history shift at most ${MAX_CLS}, in English and German (#654)`,
   { timeout: 8 * 60_000 },
   async () => {
     const over = [];
     await Promise.all(
-      ['plant', 'plant/line-2', 'plant/dc-03', 'plant/tp-01', 'shopfloor'].map(async (route) => {
+      ['plant', 'plant/line-2', 'plant/dc-03', 'plant/tp-01', 'shopfloor', 'maintenance'].map(async (route) => {
         for (const size of SIZES)
           for (const lang of ['en', 'de'])
             measured(

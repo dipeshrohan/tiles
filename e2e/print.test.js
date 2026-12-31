@@ -649,7 +649,7 @@ test('a printed warning: its chart in black and white with patterns, its payload
   await page.close();
 });
 
-test('a sample plant’s pages say on paper that they are sample data: the warnings, one open, the signals, a machine, the shopfloor (#654)', async () => {
+test('a sample plant’s pages say on paper that they are sample data: the warnings, one open, the signals, a machine, the shopfloor, the past jobs (#654)', async () => {
   const page = await tab({ reducedMotion: 'reduce' });
   await open(page, `${httpBase}#/warnings`, '[data-warning-list] [data-warning]');
   const printed = async (what) => {
@@ -657,7 +657,11 @@ test('a sample plant’s pages say on paper that they are sample data: the warni
     await printMedia(page);
     assert.equal(await page.locator('[data-sample]').isVisible(), true, what);
     // The words alone: the way to connect a site is for the screen.
-    assert.match(await page.locator('[data-sample]').innerText(), /^Sample data\s+A made-up .* browser\.$/, what);
+    assert.match(
+      await page.locator('[data-sample]').innerText(),
+      /^Sample data\s+A made-up .* (browser|own file)\.$/,
+      what,
+    );
     assert.deepEqual(await cuts(page), [], what);
     await page.emulateMedia({ media: 'screen' });
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -672,6 +676,8 @@ test('a sample plant’s pages say on paper that they are sample data: the warni
   await printed('a machine');
   await open(page, `${httpBase}#/shopfloor`, '.floor-card');
   await printed('the shopfloor');
+  await open(page, `${httpBase}#/maintenance`, '#view tbody tr b.mono');
+  await printed('the past jobs');
   await page.close();
 });
 
