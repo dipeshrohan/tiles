@@ -9325,7 +9325,7 @@ test('remaining life: each component’s time to its wear limit on a line and a 
 });
 
 // A line with one machine and `count` open warnings of it, for the open-warnings card (#654).
-async function warnedPlant(t, count) {
+async function warnedPlant(t, count, over = false) {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
@@ -9345,7 +9345,13 @@ async function warnedPlant(t, count) {
   for (let i = 0; i < count; i++) {
     const at = new Date(Date.now() - (i + 1) * 3_600_000).toISOString();
     const its = { peak: 9, baseline: 1, threshold: 3, readings: 5 };
-    fake.raiseWarning('w1.tip', [], { detector: `tip-${i}`, started_at: at, last_at: at, ...its });
+    fake.raiseWarning('w1.tip', [], {
+      detector: `tip-${i}`,
+      started_at: at,
+      last_at: at,
+      ended_at: over ? at : null,
+      ...its,
+    });
   }
   return { fake, apiUrl };
 }
@@ -9442,6 +9448,30 @@ test('Plant’s answers are asked for as its link is pointed at, once, and a fai
   await other.page.click('#nav a[href="#/plant"]'); // asked for again there
   await other.page.waitForSelector('[data-warnings] .plant-warning');
   await other.page.waitForSelector('[data-warnings]:not(:has([role=alert]))');
+});
+
+test('a warning taken after Plant’s link was pointed at is shown there as taken, also when its answer came later (#654)', async (t) => {
+  for (const late of [false, true]) {
+    const { fake, apiUrl } = await warnedPlant(t, 1, true);
+    const { page } = await openAs(t, apiUrl, null, 'warnings');
+    await page.click('[data-warning-list] .row-open');
+    await page.waitForSelector('[data-act=acknowledge]');
+    await page.waitForLoadState('networkidle');
+    const plant = page.locator('#nav a[href="#/plant"]');
+    const answered = page.waitForResponse((r) => r.url().endsWith('/acknowledge'));
+    if (late)
+      fake.slowNext('POST', /\/acknowledge$/, 1000); // under way as the link is pointed at
+    else {
+      await plant.hover();
+      await page.waitForLoadState('networkidle');
+    }
+    await page.click('[data-act=acknowledge]');
+    if (late) await plant.hover();
+    await answered;
+    // By the keyboard's way, well within the ten seconds: nothing is pointed at again.
+    await page.evaluate(() => (location.hash = '#/plant'));
+    await page.waitForSelector('[data-warnings] .plant-warning:has-text("Being handled")', { timeout: 5000 });
+  }
 });
 
 test('what can’t be read is said in the card of open warnings, which stays where it is (#654)', async (t) => {
