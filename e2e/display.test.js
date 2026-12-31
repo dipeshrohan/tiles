@@ -1461,3 +1461,17 @@ test('Plant: a long state takes a second line within its machine’s tile (#653)
     await page.context().close();
   }
 });
+
+test('Maintenance history: its buttons stay within the filters in German, at any width (#653)', async (t) => {
+  const { page } = await open(t, 'maintenance', { lang: 'de', viewport: { width: 1280, height: 900 } });
+  await page.waitForSelector('#maintenance-filters');
+  for (let width = 320; width <= 1920; width += 80) {
+    await page.setViewportSize({ width, height: 900 });
+    const over = await page.evaluate(() => {
+      const row = document.querySelector('#maintenance-filters > .row');
+      const edge = row.getBoundingClientRect().right;
+      return Math.max(...[...row.children].map((b) => b.getBoundingClientRect().right - edge));
+    });
+    assert.ok(over < 1, `${Math.round(over)} px out at ${width} px`);
+  }
+});

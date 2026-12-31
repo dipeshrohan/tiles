@@ -1068,6 +1068,10 @@ main {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   align-items: start;
 }
+/* A long "Clear all" goes below its neighbour rather than out of the card. */
+#maintenance-filters > .row {
+  flex-wrap: wrap !important;
+}
 .roi-digest {
   overflow-wrap: anywhere;
 }
