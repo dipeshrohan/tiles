@@ -281,12 +281,24 @@ test('Warnings on a phone: every row is selected above the list; the actions sta
   assert.ok(rows > 5);
   await page.getByLabel('Select every row', { exact: true }).and(page.locator(':visible')).check();
   assert.equal(await list.locator('[data-table-row]:checked').count(), rows);
+  const onEvery = () => page.evaluate(() => document.activeElement.matches('[data-table-every]'));
+  assert.equal(await onEvery(), true);
+  // Safari doesn't focus a box it is tapped on: the list does.
+  for (const checked of [false, true]) {
+    await list.locator('[data-table-every]').evaluate((box, to) => {
+      box.blur();
+      box.checked = to;
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+    }, checked);
+    assert.equal(await list.locator('[data-table-row]:checked').count(), checked ? rows : 0);
+    assert.equal(await onEvery(), true);
+  }
   await list.locator('tbody tr').last().scrollIntoViewIfNeeded();
   const bar = await list.locator('.bulk-bar').boundingBox();
   assert.ok(bar.y >= 51 && bar.y < 200, `${bar.y}`);
   await list.locator('[data-table-clear]').click();
   assert.equal(await list.locator('[data-table-row]:checked').count(), 0);
-  assert.equal(await page.evaluate(() => document.activeElement.matches('[data-table-every]')), true);
+  assert.equal(await onEvery(), true);
   // The boxes pass under the top bar: a tap on its arrow goes back.
   await list.locator('[data-table-row]').evaluateAll((boxes) => scrollBy(0, boxes[4].getBoundingClientRect().top - 14));
   const back = await page.locator('#crumbs li:nth-last-child(2) a').boundingBox();
@@ -389,6 +401,23 @@ test('Coverage on a phone shows ten machines and a button for the rest; what a b
   await page.setViewportSize({ width: 1280, height: 800 });
   assert.equal(await shown(), 14);
   assert.equal(await all.isVisible(), false);
+});
+
+test('Coverage folded again on a phone: its button is in view, below the top bar, with the focus', async (t) => {
+  for (const width of [390, 320, 639]) {
+    const page = await open(t, 'plant', { url: null, width, hasTouch: true });
+    const button = page.locator('[data-coverage-all]');
+    for (const press of [() => button.tap(), () => page.keyboard.press('Enter')]) {
+      await button.tap();
+      assert.equal(await button.getAttribute('aria-expanded'), 'true');
+      await press();
+      assert.equal(await button.getAttribute('aria-expanded'), 'false');
+      const { y, height } = await button.boundingBox();
+      assert.ok(y >= 52 && y + height <= 844, `${y} at ${width} px`);
+      assert.equal(await button.evaluate((b) => b === document.activeElement), true);
+    }
+    await page.close();
+  }
 });
 
 test('a machine’s signal: Plot stands beside its reading (390 px, 320 px)', async (t) => {
