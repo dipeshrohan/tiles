@@ -2,17 +2,16 @@
 // changes as lanes over its readings, on one time axis, and the list of them, newest first. Asked
 // once per site, machine and range, again on Refresh.
 import type { MachineTimeline } from '../lib/api.ts';
-import { onAll, onRetry, bound, esc, escTag, fmt, onNavigate, routeOf } from '../lib/dom.ts';
-import { dateTime } from '../lib/format.ts';
+import { onAll, onRetry, bound, esc, onNavigate, routeOf } from '../lib/dom.ts';
 import { t, type MessageKey } from '../lib/i18n.ts';
-import { latestOf } from '../lib/sample.ts';
-import { gapFor, laneChart, TIME_CHART, timeChart, toFit, toPoints } from '../lib/svg.ts';
-import { itemsOf, KIND_LABEL, lanesOf, leftOut, RANGES, rangeOf, type Range } from '../lib/timeline.ts';
-import { button, card, loadFailed, skeleton, table, tabs } from '../lib/ui.ts';
+import { latestOf, partFailed } from '../lib/sample.ts';
+import type { timelineBody } from '../lib/timeline-card.ts';
+import { RANGES, rangeOf, type Range } from '../lib/timeline-range.ts';
+import { machineSignals } from '../lib/machine-signals.ts';
+import { card, loadFailed, skeleton, tabs } from '../lib/ui.ts';
 import { linkedSignals } from './floor-data.ts';
 import type { Context } from './types.ts';
 
-const LATEST = 10; // rows of the list, until all are asked for
 const RANGE_LABEL: Record<Range, MessageKey> = {
   day: 'timeline.range.day',
   week: 'timeline.range.week',
@@ -62,69 +61,22 @@ export function timelineWanted(ctx: Context, machine: string): boolean {
   return shown?.key !== keyOf(ctx, machine);
 }
 
-// What a signal is called on the plant model; its tag alone when it isn't linked, or not known yet.
-function signalName(ctx: Context, tag: string): string {
-  const node = linkedSignals(ctx).find((s) => s.tag === tag)?.node_id;
-  const label = node ? ctx.graph.nodes[node]?.label : undefined;
-  const mono = `<span class="mono">${escTag(tag)}</span>`;
-  return `<p class="small mt-3">${label && label !== tag ? `<b>${esc(label)}</b> <span class="soft">${mono}</span>` : mono}</p>`;
-}
+// What a signal is called on the plant model, if it is linked and the links are known.
+const labelOf =
+  (ctx: Context) =>
+  (tag: string): string | undefined => {
+    const node = linkedSignals(ctx).find((s) => s.tag === tag)?.node_id;
+    return node ? ctx.graph.nodes[node]?.label : undefined;
+  };
 
-function body(ctx: Context, tl: MachineTimeline, whole: boolean): string {
-  const from = Date.parse(tl.start);
-  const to = Date.parse(tl.end);
-  const items = itemsOf(tl);
-  if (!items.length && !tl.signals.length) return `<p class="small soft">${esc(t('timeline.none'))}</p>`;
-  const cut = leftOut(tl);
-  const lanes = (width: number): string =>
-    laneChart({ lanes: lanesOf(items, cut), from, to, width, title: t('timeline.lanesTitle', { machine: tl.label }) });
-  const charts = (width: number): string =>
-    tl.signals
-      .map((s) => {
-        const points = toPoints(s);
-        const spans = tl.warnings
-          .filter((w) => w.tag === s.tag)
-          .map((w) => ({ from: Date.parse(w.started_at), to: w.ended_at ? Date.parse(w.ended_at) : to }));
-        return `${signalName(ctx, s.tag)}${timeChart({
-          points,
-          from,
-          to,
-          gap: gapFor(s, points),
-          yLabel: s.unit ?? '',
-          title: s.tag,
-          spans,
-          width,
-        })}`;
-      })
-      .join('');
-  const rows = [...items]
-    .reverse()
-    .slice(0, whole ? items.length : LATEST)
-    .map((i) => {
-      const when =
-        i.to === undefined
-          ? dateTime(i.at)
-          : i.ongoing
-            ? t('timeline.fromOngoing', { from: dateTime(i.at) })
-            : t('timeline.fromTo', { from: dateTime(i.at), to: dateTime(i.to) });
-      const what = i.warning
-        ? `<a href="#/warnings?show=all&amp;warning=${encodeURIComponent(i.warning)}">${esc(i.what)}</a>`
-        : esc(i.what);
-      return `<tr><td class="nowrap">${esc(when)}</td><td>${esc(t(KIND_LABEL[i.kind]))}</td><td>${what} <span class="small soft">${esc(i.detail)}</span></td></tr>`;
-    })
-    .join('');
-  return `${toFit('timeline', TIME_CHART.width, (width) => lanes(width) + charts(width))}
-    ${tl.more_signals ? `<p class="small soft">${esc(t('timeline.moreSignals', { count: tl.signals.length }))}</p>` : ''}
-    ${
-      items.length
-        ? table({ headers: [t('timeline.when'), t('timeline.kind'), t('timeline.what')], rowsHtml: rows, stacks: true })
-        : `<p class="small soft">${esc(t('timeline.nothing'))}</p>`
-    }
-    ${items.length > LATEST ? button(whole ? t('timeline.showLatest', { count: LATEST }) : tl.more ? t('timeline.showGiven', { count: fmt(items.length) }) : t('timeline.showAll', { count: items.length }), { size: 'sm', class: 'mt-2', attrs: { 'data-timeline-all': true, 'aria-expanded': String(whole) } }) : ''}
-    ${cut.map((c) => `<p class="small soft" data-left-out>${esc(c.label)}</p>`).join('')}`;
-}
-
-export function timelineCard(ctx: Context, machine: string): string {
+// Its content is drawn by the page's file of cards (`draw`, null until it is here); `noFile` says that
+// it couldn't be loaded.
+export function timelineCard(
+  ctx: Context,
+  machine: string,
+  draw: typeof timelineBody | null,
+  noFile: string | null,
+): string {
   if (!ctx.api || !ctx.ontology.site) return '';
   const data = shown?.key === keyOf(ctx, machine) ? shown.data : null;
   const choose = tabs({
@@ -133,14 +85,15 @@ export function timelineCard(ctx: Context, machine: string): string {
     current: uiState(ctx).range,
     data: 'timeline-range',
   });
-  const head = `<div class="card-head"><h2>${esc(t('timeline.title'))}</h2>${choose}</div>`;
+  const top = `<div class="card-head"><h2>${esc(t('timeline.title'))}</h2>${choose}</div>`;
+  const head = `${top}<p class="small soft">${esc(t('timeline.lead'))}</p>`;
   const attrs = { attrs: { 'data-timeline': '' } };
-  if (data === 'failed') return card(`${head}${loadFailed(t('timeline.title'), 3, true)}`, attrs);
-  if (!data) return card(`${head}${skeleton.chart(t('timeline.loading'))}`, attrs);
-  return card(
-    `${head}<p class="small soft">${esc(t('timeline.lead'))}</p>${body(ctx, data, all === keyOf(ctx, machine))}`,
-    attrs,
-  );
+  if (data === 'failed') return card(`${top}${loadFailed(t('timeline.title'), 3, true, partFailed(ctx))}`, attrs);
+  if (noFile) return card(`${top}${noFile}`, attrs);
+  // The lanes and what happened as a table, or also a signal's chart.
+  const height = data || !machineSignals(ctx.graph, machine).length ? 400 : 480;
+  if (!data || !draw) return card(`${head}${skeleton.chart(t('timeline.loading'), height)}`, attrs);
+  return card(`${head}${draw(data, all === keyOf(ctx, machine), labelOf(ctx))}`, attrs);
 }
 
 export function bindTimeline(root: HTMLElement, ctx: Context, machine: string): void {

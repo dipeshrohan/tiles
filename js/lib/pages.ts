@@ -3,7 +3,7 @@
 // scripts/pages.js makes the file from js/lib/<id>-page.ts: a classic script, so it works from
 // file:// as help does (js/lib/help.ts). It uses the bundle's own functions (KIT), never copies of
 // them: one language, one set of listeners.
-import { needsServer } from './sample.ts';
+import { needsServer, partFailed } from './sample.ts';
 import {
   bound,
   esc,
@@ -31,6 +31,7 @@ import { setFieldError, checkOnSubmit, showErrors } from './forms.ts';
 import { load, save } from './store.ts';
 import { median } from './stats.ts';
 import { workingSlots } from './analysis.ts';
+import { gapFor, laneChart, TIME_CHART, timeChart, toFit, toPoints } from './svg.ts';
 import { t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
 import { assetOf, outgoing, signalByTag } from './graph-index.ts';
@@ -67,6 +68,7 @@ const KIT = {
   checkOnSubmit,
   download,
   needsServer,
+  partFailed,
   number,
   percent,
   showErrors,
@@ -134,6 +136,12 @@ const KIT = {
   upTo,
   zonedTime,
   workingSlots,
+  gapFor,
+  laneChart,
+  TIME_CHART,
+  timeChart,
+  toFit,
+  toPoints,
 };
 
 // A page's content, under its head.

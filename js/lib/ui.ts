@@ -307,7 +307,11 @@ export function blockCells(
     pair = null;
   };
   const out = cells.map(({ label, html, name, none: said }): Attrs => {
-    const text = html.replace(/<select[^]*?<\/select>|<[^>]*>|&\w+;/g, '').trim();
+    // A word on its way takes the room of one.
+    const text = html
+      .replace(/<span class="skeleton">/g, 'skeleton')
+      .replace(/<select[^]*?<\/select>|<[^>]*>|&\w+;/g, '')
+      .trim();
     const none = said || (!name && /^[–—]?$/.test(text) && !/<(?:input|button|select|svg)/.test(html));
     const date = /^[^,]{6,16}, \d\d:\d\d \S+$/.test(text);
     const long = !label || date || Math.max(text.length, label.length) > 20;

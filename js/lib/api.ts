@@ -1421,6 +1421,12 @@ export function normalizeBaseUrl(url: string): string {
   return url.trim().replace(/\/+$/, '');
 }
 
+// Told as a change is sent and again as it is answered (never of what is sent in the background): what was read
+// before either may not have it. For what is read ahead of a visit (floor-data.ts, #654).
+const onWrites: (() => void)[] = [];
+export const onWrite = (told: () => void): void => void onWrites.push(told);
+const wrote = (): void => onWrites.forEach((told) => told());
+
 export function createApiClient(options: ApiOptions) {
   const base = normalizeBaseUrl(options.baseUrl);
   const doFetch = options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
@@ -1464,6 +1470,8 @@ export function createApiClient(options: ApiOptions) {
     if (method !== 'GET' && options.isOffline?.()) return failed(offline());
     // `file`: sent as it is, with its own type (a document upload), instead of JSON.
     const headers = await headersFor(body, anonymous, 'application/json', file?.type);
+    const writes = method !== 'GET' && !silent;
+    if (writes) wrote();
     let res: Response;
     try {
       res = await doFetch(base + path, {
@@ -1473,6 +1481,8 @@ export function createApiClient(options: ApiOptions) {
       });
     } catch {
       return failed(unreachable(base));
+    } finally {
+      if (writes) wrote();
     }
     if (!silent) options.onAnswer?.(res.status);
     // With `quiet`, the caller shows it (e.g. a 403 that only means "not for you").
@@ -1852,7 +1862,9 @@ export function createApiClient(options: ApiOptions) {
     },
     // Warnings and their workflow (T3.07): acknowledge, assign, resolve with an outcome, reopen, comment.
     warnings: {
-      list: (siteId: string, q: WarningQuery = {}) => request<WarningInfo[]>('GET', `${warning(siteId)}${query(q)}`),
+      // `silent`: asked for ahead of a visit, failing without a word (here and the detectors').
+      list: (siteId: string, q: WarningQuery = {}, opts: { silent?: boolean } = {}) =>
+        request<WarningInfo[]>('GET', `${warning(siteId)}${query(q)}`, undefined, { silent: opts.silent ?? false }),
       get: (siteId: string, id: string) => request<WarningDetail>('GET', warning(siteId, id)),
       similar: (siteId: string, id: string) => request<SimilarWarnings>('GET', `${warning(siteId, id)}/similar`),
       acknowledge: (siteId: string, id: string, note = '') =>
@@ -1973,7 +1985,10 @@ export function createApiClient(options: ApiOptions) {
         `/sites/${encodeURIComponent(siteId)}/detector-templates/${encodeURIComponent(id)}/apply`,
         { place },
       ),
-    detectors: (siteId: string) => request<DetectorInfo[]>('GET', `/sites/${encodeURIComponent(siteId)}/detectors`),
+    detectors: (siteId: string, opts: { silent?: boolean } = {}) =>
+      request<DetectorInfo[]>('GET', `/sites/${encodeURIComponent(siteId)}/detectors`, undefined, {
+        silent: opts.silent ?? false,
+      }),
     detectorBacktest: (siteId: string, detectorId: string) =>
       request<DetectorBacktest>(
         'GET',

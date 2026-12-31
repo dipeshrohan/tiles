@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { laneChart } from '../js/lib/svg.ts';
-import { itemsOf, lanesOf, leftOut, rangeOf } from '../js/lib/timeline.ts';
+import { itemsOf, lanesOf, leftOut } from '../js/lib/timeline.ts';
+import { rangeOf } from '../js/lib/timeline-range.ts';
 
 const tl = {
   machine: 'dc1',

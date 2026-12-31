@@ -4,12 +4,16 @@ import type { ComponentLife, RemainingLife } from '../lib/api.ts';
 import { onRetry, esc, onNavigate, routeOf, escTag } from '../lib/dom.ts';
 import { dateTime, duration, number } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
-import { isSample, needsServer } from '../lib/sample.ts';
-import { button, card, linkButton, loadFailed, skeleton, table } from '../lib/ui.ts';
+import { isSample, needsServer, partFailed } from '../lib/sample.ts';
+import { button, card, linkButton, loadFailed, table } from '../lib/ui.ts';
 import { draftHref } from '../lib/work-orders.ts';
+import { machineSignals, ownerOf } from '../lib/machine-signals.ts';
+import { machinesUnder } from '../lib/plant.ts';
+import { linkedSignals, linksUnread } from './floor-data.ts';
 import type { Context } from './types.ts';
 
-let life: { key: string; data: RemainingLife | null | 'failed' } | null = null;
+// `busy`: asked again, the last answer shown until the next.
+let life: { key: string; data: RemainingLife | null | 'failed'; busy?: boolean } | null = null;
 let asked = 0; // only the latest request's answer is shown
 const keyOf = (ctx: Context, place: string): string => `${ctx.ontology.site?.id ?? ''}|${place}`;
 
@@ -27,7 +31,8 @@ export async function loadLife(ctx: Context, place: string, redraw = false): Pro
   if (!ctx.api || !site) return;
   const key = keyOf(ctx, place);
   const mine = ++asked;
-  life = { key, data: null };
+  const last = life?.key === key && life.data !== 'failed' ? life.data : null;
+  life = { key, data: last, busy: last !== null };
   if (redraw) ctx.rerender();
   let data: RemainingLife | 'failed';
   try {
@@ -93,15 +98,80 @@ export function windowCell(c: ComponentLife): string {
   return `<td>${esc(text)}${late}</td>`;
 }
 
+const componentName = (label: string, tag: string): string =>
+  `${escTag(label)} <span class="small soft mono">${escTag(tag)}</span>`;
+
+const MOST = 50; // components the API answers with (api_remaining_life.py)
+
+// The components at or under a place: its machines' linked signals with a wear limit, each on the machine
+// the API gives it. Null until the whole catalogue is read.
+export function wearParts(ctx: Context, place: string) {
+  const graph = ctx.graph; // made afresh at each read
+  const under = new Set(machinesUnder(graph, place));
+  if (![...under].some((m) => machineSignals(graph, m).length)) return [];
+  if (linksUnread(ctx)) return null;
+  return linkedSignals(ctx)
+    .flatMap((s) => {
+      const machine =
+        s.wear_limit === null || s.node_id === null ? null : ownerOf(graph, s.node_id, s.asset, (m) => under.has(m));
+      return machine === null
+        ? []
+        : [
+            {
+              id: s.id,
+              tag: s.tag,
+              unit: s.unit,
+              limit: s.wear_limit,
+              component: graph.nodes[s.node_id!]?.label ?? '',
+              machine: graph.nodes[machine]?.label ?? '',
+            },
+          ];
+    })
+    .slice(0, MOST);
+}
+
 export function lifeCard(ctx: Context, place: string, onMachine = false): string {
   if (!ctx.api || !ctx.ontology.site) return '';
   const shown = life?.key === keyOf(ctx, place) ? life.data : null;
   const head = `<div class="card-head"><h2>${esc(t('plant.life.title'))}</h2></div>`;
   const attrs = { attrs: { 'data-life': '' } };
-  if (shown === 'failed') return card(`${head}${loadFailed(t('plant.life.title'), 3, true)}`, attrs);
-  if (!shown) return card(`${head}${skeleton.table(2, 4, t('plant.life.loading'))}`, attrs);
-  if (!shown.components.length) return card(`${head}<p class="small soft">${esc(t('plant.life.none'))}</p>`, attrs);
   const canEdit = ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
+  const lead = `<p class="small soft">${esc(t('plant.life.lead'))}</p>`;
+  const headers = [
+    ...(onMachine ? [] : [t('plant.coverage.machine')]),
+    t('plant.life.component'),
+    t('plant.life.level'),
+    t('plant.life.left'),
+    t('plant.life.windowHead'),
+    ...(canEdit ? [{ label: t('workOrders.col.actions'), srOnly: true }] : []),
+  ];
+  const stacks = { name: onMachine ? 0 : 1 }; // the component
+  if (shown === 'failed') return card(`${head}${loadFailed(t('plant.life.title'), 3, true, partFailed(ctx))}`, attrs);
+  if (!shown) {
+    const parts = wearParts(ctx, place);
+    if (parts?.length === 0) return card(`${head}<p class="small soft">${esc(t('plant.life.none'))}</p>`, attrs);
+    // What the catalogue knows of each component, at once; what is worked out has its room held, by as
+    // many words as it mostly takes, so that they wrap as it will.
+    const words = (n: number) => Array(n).fill('<span class="skeleton"></span>').join(' ');
+    // Before the catalogue is read, one component not yet known: most machines have one.
+    const rows = (parts ?? [null])
+      .map(
+        (s) => `<tr data-key="${esc(s?.id ?? 'unknown')}">
+          ${onMachine ? '' : `<td>${s ? esc(s.machine) : words(1)}</td>`}
+          <td>${s ? componentName(s.component, s.tag) : words(3)}</td>
+          <td>${words(1)} / ${s ? esc(value(s.limit, s.unit)) : words(1)}</td>
+          <td>${words(7)}</td>
+          <td>${words(9)}</td>
+          ${canEdit ? `<td class="no-print"><span class="btn sm ghost">${words(1)}</span></td>` : ''}
+        </tr>`,
+      )
+      .join('');
+    return card(
+      `${head}${lead}<div class="life-waiting" aria-busy="true"><span class="sr-only">${esc(t('plant.life.loading'))}</span>${table({ headers, rowsHtml: rows, stacks })}</div>`,
+      attrs,
+    );
+  }
+  if (!shown.components.length) return card(`${head}<p class="small soft">${esc(t('plant.life.none'))}</p>`, attrs);
   // Engineers draft a work order for a component heading for its limit (T9.02).
   const draftCell = (c: ComponentLife): string =>
     canEdit
@@ -130,7 +200,7 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
       const soon = c.hours_to_limit !== null && c.hours_to_limit <= 7 * 24;
       return `<tr data-key="${esc(c.signal_id)}">
           ${onMachine ? '' : `<td>${esc(c.machine_label)}</td>`}
-          <td>${escTag(c.component)} <span class="small soft mono">${escTag(c.tag)}</span></td>
+          <td>${componentName(c.component, c.tag)}</td>
           <td>${esc(value(c.level, c.unit))} / ${esc(value(c.limit, c.unit))}</td>
           <td${soon ? ' class="text-bad"' : c.verdict === 'not_enough_data' ? ' class="soft"' : ''}>${esc(timeLeft(c))}</td>
           ${windowCell(c)}
@@ -140,19 +210,8 @@ export function lifeCard(ctx: Context, place: string, onMachine = false): string
     .join('');
   return card(
     `${head}
-      <p class="small soft">${esc(t('plant.life.lead'))}</p>
-      ${table({
-        headers: [
-          ...(onMachine ? [] : [t('plant.coverage.machine')]),
-          t('plant.life.component'),
-          t('plant.life.level'),
-          t('plant.life.left'),
-          t('plant.life.windowHead'),
-          ...(canEdit ? [{ label: t('workOrders.col.actions'), srOnly: true }] : []),
-        ],
-        rowsHtml: rows,
-        stacks: { name: onMachine ? 0 : 1 }, // the component
-      })}
+      ${lead}
+      <div${life?.busy ? ' aria-busy="true"' : ''}>${table({ headers, rowsHtml: rows, stacks })}</div>
       ${shown.more ? `<p class="small soft">${esc(t('plant.life.more'))}</p>` : ''}`,
     attrs,
   );

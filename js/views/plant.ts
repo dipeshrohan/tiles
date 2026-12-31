@@ -1,5 +1,5 @@
 import { onRetry, esc, fmt, onAll, bound, onNavigate, onShown, routeOf, escTag } from '../lib/dom.ts';
-import type { Coverage, CoverageGap, SignalInfo } from '../lib/api.ts';
+import type { Coverage, SignalInfo } from '../lib/api.ts';
 import {
   findPlaces,
   machineSheet,
@@ -14,6 +14,7 @@ import {
 } from '../lib/plant.ts';
 import { assetOf } from '../lib/graph-index.ts';
 import { HIERARCHY } from '../lib/ontology.ts';
+import { tab } from '../lib/store.ts';
 import { fileOnDemand, outdated } from '../lib/pages.ts';
 import { safeWorkingGraph } from '../lib/ontology-store.ts';
 import { unplaced, type FloorItem } from '../lib/shopfloor.ts';
@@ -32,7 +33,9 @@ import {
   refreshFloor,
   STATE_LABEL,
   isWatched,
+  isChecking,
   warningsAsOf,
+  warningsFailed,
   warningsUnread,
 } from './floor-data.ts';
 import { lookAgain, type LinkedNode } from './linked-node.ts';
@@ -55,7 +58,7 @@ import { lifeCard, lifeWanted, loadLife } from './remaining-life.ts';
 import { bindTimeline, loadTimeline, timelineCard } from './timeline.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { t, tHtml } from '../lib/i18n.ts';
-import { isSample, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
+import { isSample, partFailed, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
 import { bindSwitch, hasOwn, ownMissing, plantMissing, plantQuery, plantSwitch } from '../lib/which-plant.ts';
 
 // The plant navigator (T5.17): the ontology's hierarchy as places to drill into, site → workcenter
@@ -93,9 +96,17 @@ const FIRST = 10;
 let coverageWhole = '';
 const coverageKey = (ctx: Context, place: string): string => `${ctx.ontology.site?.id ?? ''}|${place}`;
 
+// How tall each place's was when it was left, at this width: held while it is asked for again.
+const tall = new Map<string, number>();
+const tallKey = (key: string): string => `${key}|${innerWidth}`;
+
 // Tags are linked and detectors added on other pages: coming back asks again.
 onNavigate((hash) => {
-  if (routeOf(hash) !== 'plant') coverage = null;
+  const was = document.querySelector<HTMLElement>('[data-coverage]');
+  if (was && cards && coverage?.data) tall.set(tallKey(coverage.key), was.offsetHeight);
+  if (routeOf(hash) === 'plant') return;
+  coverage = null;
+  whole.clear();
 });
 
 onRetry(() => {
@@ -120,7 +131,7 @@ async function loadCoverage(ctx: Context, place: string, redraw = false): Promis
   }
 }
 
-// The cards of detector templates and setpoint recommendations: from a file of their own, asked for as the
+// Coverage, detector templates, setpoint recommendations and the timeline, drawn: from a file of their own, asked for as the
 // page opens, beside the plant itself.
 type Cards = typeof import('../lib/plant-cards.ts');
 const askCards = fileOnDemand<Cards>('cards');
@@ -146,6 +157,20 @@ function loadCards(ctx: Context): void {
     });
 }
 
+// What is said in the place of a card when the file didn't come.
+const noFile = (what: string): string | null =>
+  cardsAre === 'missing'
+    ? errorState({
+        title: t('ui.couldNotBeLoaded', { what }),
+        body: t('pages.failedBody'),
+        retry: 'cards-retry', // the file alone: the page beside it works
+        compact: true,
+        level: 3,
+      })
+    : cardsAre === 'outdated'
+      ? outdated(3)
+      : null;
+
 function fromFile(
   ctx: Context,
   {
@@ -158,18 +183,7 @@ function fromFile(
   body: (cards: Cards) => string | null,
 ): string {
   if (!ctx.api || !ctx.ontology.site) return '';
-  const said =
-    cardsAre === 'missing'
-      ? errorState({
-          title: t('ui.couldNotBeLoaded', { what: title }),
-          body: t('pages.failedBody'),
-          retry: 'cards-retry', // the file alone: the page beside it works
-          compact: true,
-          level: 3,
-        })
-      : cardsAre === 'outdated'
-        ? outdated(3)
-        : ((cards && body(cards)) ?? skeleton.table(2, columns, loading));
+  const said = noFile(title) ?? (cards && body(cards)) ?? skeleton.table(2, columns, loading);
   return card(`<div class="card-head"><h2>${esc(title)}</h2></div><p class="small soft">${esc(lead)}</p>${said}`, {
     attrs,
   });
@@ -201,68 +215,26 @@ const templatesCard = (ctx: Context, place: string): string =>
     (c) => c.templatesBody(ctx, place),
   );
 
-const GAP_LABEL: Record<CoverageGap, () => string> = {
-  signal_nodes: () => t('plant.coverage.gap.signalNodes'),
-  linked_tags: () => t('plant.coverage.gap.linkedTags'),
-  detector: () => t('plant.coverage.gap.detector'),
-  event_stream: () => t('plant.coverage.gap.eventStream'),
-};
-
+// Its table is in the cards' file; what is said until then, and that it couldn't be read, is here.
 function coverageCard(ctx: Context, place: string): string {
   if (!ctx.ontology.site) return '';
   const shown = coverage?.key === coverageKey(ctx, place) ? coverage.data : null;
-  const title = `<div class="card-head"><h2>${esc(t('plant.coverage.title'))}</h2></div>`;
-  if (shown === 'failed')
-    return card(`${title}${loadFailed(t('plant.coverage.title'), 3, true)}`, { attrs: { 'data-coverage': '' } });
-  if (!shown)
-    return card(`${title}${skeleton.table(3, 6, t('plant.coverage.loading'))}`, { attrs: { 'data-coverage': '' } });
-  if (!shown.machines.length)
-    return card(`${title}<p class="small soft">${esc(t('plant.coverage.noMachines'))}</p>`, {
-      attrs: { 'data-coverage': '' },
-    });
-  const rows = shown.machines
-    .map((m) => {
-      const gaps = m.missing.length
-        ? m.missing.map((g) => `<span class="badge warn">${esc(GAP_LABEL[g]())}</span>`).join(' ')
-        : `<span class="badge good">${esc(t('plant.coverage.complete'))}</span>`;
-      // On a phone, "No detector" says a 0 too.
-      const count = (n: number): string =>
-        `<td${!n && m.missing.includes('detector') ? ' data-said' : ''}>${esc(fmt(n))}</td>`;
-      const events = m.event_streams.length
-        ? escTag(m.event_streams.map((e) => e.tag).join(', '))
-        : `<span class="soft">${esc(t('plant.coverage.noEvents', { asset: m.asset }))}</span>`;
-      return `<tr data-key="${esc(m.id)}">
-          <td><a href="${placeLink(m.id)}" data-place="${esc(m.id)}">${esc(m.label)}</a></td>
-          <td>${gaps}</td>
-          <td>${esc(t('plant.coverage.signalsOf', { linked: m.signals, nodes: m.signal_nodes }))}</td>
-          ${count(m.detectors)}
-          ${count(m.models)}
-          <td class="small">${events}</td>
-        </tr>`;
-    })
-    .join('');
-  const s = shown.totals;
-  const more = shown.machines.length > FIRST;
+  const machines = shown && shown !== 'failed' ? shown.machines.length : machinesUnder(ctx.graph, place).length;
+  const more = machines > FIRST;
   const whole = coverageWhole === coverageKey(ctx, place);
-  return card(
-    `${title}
-      <p class="small soft" data-coverage-summary>${esc(t('plant.coverage.summary', { covered: s.covered, machines: s.machines }))}</p>
-      ${table({
-        headers: [
-          t('plant.coverage.machine'),
-          t('plant.coverage.missing'), // on a phone, beside the machine
-          t('plant.coverage.signals'),
-          t('plant.coverage.detectors'),
-          t('plant.coverage.models'),
-          t('plant.coverage.events'),
-        ],
-        rowsHtml: rows,
-        stacks: true,
-      })}
-      ${more ? button(whole ? t('plant.coverage.showFirst', { count: FIRST }) : t('plant.coverage.showAll', { count: s.machines }), { size: 'sm', class: 'phone-only mb-2', attrs: { 'data-coverage-all': true, 'aria-expanded': String(whole) } }) : ''}
-      <p class="small soft">${esc(t('plant.coverage.hint'))}</p>`,
-    { class: more && !whole ? 'first-rows' : undefined, attrs: { 'data-coverage': '' } },
-  );
+  const height = tall.get(tallKey(coverageKey(ctx, place)));
+  const coming = shown !== 'failed' && !(shown && cards);
+  const body =
+    shown === 'failed'
+      ? loadFailed(t('plant.coverage.title'), 3, true, partFailed(ctx))
+      : (noFile(t('plant.coverage.title')) ??
+        (shown && cards
+          ? cards.coverageBody(shown, placeLink, more ? { first: FIRST, whole } : null)
+          : `<p class="small held-line"></p>${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}<p class="small soft">${esc(t('plant.coverage.hint'))}</p>`));
+  return card(`<div class="card-head"><h2>${esc(t('plant.coverage.title'))}</h2></div>${body}`, {
+    class: more && !whole ? 'first-rows' : undefined,
+    attrs: { 'data-coverage': '', style: coming && height ? `min-height:${height}px` : undefined },
+  });
 }
 
 const badge = (state: FloorItem['state'], count: number): string => {
@@ -295,43 +267,146 @@ function placeCard(ctx: Context, graph: Graph, node: OntologyNode, items: FloorI
     : !items
       ? ''
       : unwatched
-        ? `<span class="badge">${esc(t('floor.state.unwatched'))}</span> <span class="small soft">${esc(t('floor.noDetector'))}</span>`
+        ? `<span class="badge">${esc(t('floor.state.unwatched'))}</span>`
         : unknown
-          ? `<span class="badge">${esc(t('floor.state.unknown'))}</span> <span class="small soft">${esc(doubt ?? '')}</span>`
+          ? `<span class="badge">${esc(t('floor.state.unknown'))}</span>`
           : badge(state, warnings.length);
-  const unwatchedToo =
-    node.type !== 'Machine' && quiet && !plain
-      ? `<span class="small soft">${esc(t('plant.unwatched', { count: quiet, machines: fmt(machines) }))}</span>`
-      : '';
+  // Under it, on a line of its own that is there from the start.
+  const more =
+    none || !items
+      ? ''
+      : unwatched
+        ? t('floor.noDetector')
+        : unknown
+          ? (doubt ?? '')
+          : node.type !== 'Machine' && quiet
+            ? t('plant.unwatched', { count: quiet, machines: fmt(machines) })
+            : '';
   return `<a class="place-card s-${plain ? 'none' : state}" href="${placeLink(node.id)}" data-place="${esc(node.id)}"${unwatched ? ' data-unwatched' : ''}>
       <span class="small soft">${esc(what)}</span>
       <b>${esc(node.label)}</b>
-      <span>${said}</span>
-      ${unwatchedToo}
+      <span class="place-state">${said}</span>
+      <span class="place-count small soft">${esc(more)}</span>
     </a>`;
 }
 
-function warningsCard(items: FloorItem[], now: number, onMachine = false, title = t('plant.openWarnings')): string {
-  if (!items.length) return '';
-  const rows = items
-    .map((i) => {
-      const [cls, label] = STATE_LABEL[i.state];
-      const about = [
-        onMachine ? '' : esc(i.machine),
-        i.startedAt ? esc(when(i.startedAt, now)) : '',
-        i.assignee ? esc(t('plant.hasIt', { name: i.assignee })) : '',
-      ].filter(Boolean);
-      return `<li class="plant-warning">
-          <span><span class="badge ${cls}">${label}</span> <b class="mono">${esc(i.tag)}</b> <span class="small soft">${about.join(' · ')}</span></span>
-          ${i.id.startsWith('demo-') ? '' : `<button class="btn sm" data-open-warning="${esc(i.id)}">${esc(t('plant.details'))}</button>`}
-        </li>`;
-    })
-    .join('');
-  return `<div class="card"><div class="card-head"><h2>${esc(title)}</h2><a class="btn sm" href="#/shopfloor${own ? '?plant=own' : ''}">${esc(t('plant.shopfloor'))}</a></div><ul class="plant-list">${rows}</ul></div>`;
+const warningRow = (i: FloorItem, now: number, onMachine: boolean): string => {
+  const [cls, label] = STATE_LABEL[i.state];
+  const about = [
+    onMachine ? '' : esc(i.machine),
+    i.startedAt ? esc(when(i.startedAt, now)) : '',
+    i.assignee ? esc(t('plant.hasIt', { name: i.assignee })) : '',
+  ].filter(Boolean);
+  return `<li class="plant-warning">
+      <span><span class="badge ${cls}">${label}</span> <b class="mono">${esc(i.tag)}</b> <span class="small soft">${about.join(' · ')}</span></span>
+      ${i.id.startsWith('demo-') ? '' : `<button class="btn sm" data-open-warning="${esc(i.id)}">${esc(t('plant.details'))}</button>`}
+    </li>`;
+};
+
+// The first few, in their order, and the rest at a press, for as long as the page is open.
+const URGENT = 3;
+const whole = new Set<string>(); // the places whose every warning is shown
+const placeKey = (ctx: Context, place: string): string => `${ctx.ontology.site?.id ?? ''}|${place}`;
+function warningList(ctx: Context, items: FloorItem[], place: string, now: number, onMachine: boolean): string {
+  const key = placeKey(ctx, place);
+  const all = whole.has(key);
+  const few = items.length <= URGENT;
+  const more = few
+    ? ''
+    : `${button(all ? t('plant.fewerWarnings') : t('plant.allWarnings', { count: fmt(items.length) }), {
+        size: 'sm',
+        attrs: { 'data-all-warnings': place, 'aria-expanded': String(all) },
+      })}${all ? '' : `<p class="on-paper small soft">${esc(t('plant.moreWarnings', { count: items.length - URGENT }))}</p>`}`;
+  return `<ul class="plant-list">${(all ? items : items.slice(0, URGENT)).map((i) => warningRow(i, now, onMachine)).join('')}</ul>${more}`;
+}
+// While they load, as many rows as the place had last in this tab, or one.
+const ROWS = 'plant-warnings';
+const lastRows = (): Record<string, number> => {
+  try {
+    return JSON.parse(tab.getItem(ROWS) ?? '{}') as Record<string, number>;
+  } catch {
+    return {};
+  }
+};
+function keepRows(ctx: Context, place: string, count: number): void {
+  const [rows, key] = [lastRows(), placeKey(ctx, place)];
+  if ((rows[key] ?? 0) !== count) tab.setItem(ROWS, JSON.stringify({ ...rows, [key]: count }));
+}
+function warningsComing(ctx: Context, place: string): string {
+  const key = placeKey(ctx, place);
+  const count = lastRows()[key] ?? 0;
+  const rows = whole.has(key) ? count : Math.min(count, URGENT);
+  return `${skeleton.list(Math.max(1, rows), t('plant.loading'))}${count > URGENT ? '<div class="warnings-more" aria-hidden="true"></div>' : ''}`;
 }
 
-const reading = (s: SignalInfo | undefined, now: number): string => {
-  if (!s || s.last_value === null || !s.last_at) return '<span class="soft">—</span>';
+const warningsBox = (bodyHtml: string, title: string, attr: string, checking = false): string =>
+  `<div class="card" ${attr}><div class="card-head"><h2>${esc(title)}</h2>${checking ? `<span class="small soft grow" data-checking>${esc(t('floor.checking'))}</span>` : ''}<a class="btn sm" href="#/shopfloor${own ? '?plant=own' : ''}">${esc(t('plant.shopfloor'))}</a></div>${bodyHtml}</div>`;
+
+// The warnings, links or detectors that couldn't be read (again), one at a time, the warnings first: in the card
+// of open warnings (`short`), or above a page that has none.
+function notRead(ctx: Context): { what: string; body: string; short: string } | null {
+  const asOf = warningsAsOf(ctx);
+  if (warningsUnread(ctx))
+    return { what: t('warnings.title'), body: partFailed(ctx) ?? t('ui.loadFailedBody'), short: '' };
+  if (asOf !== null && warningsFailed(ctx)) {
+    const body = t('ui.asOf', { at: asOf, offline: cutOff(ctx) ? 'yes' : 'no' });
+    return { what: t('warnings.title'), body, short: body };
+  }
+  if (linksFailed(ctx)) return { what: t('floor.links'), body: t('floor.linksBody'), short: t('plant.linksMissing') };
+  if (detectorsUnread(ctx))
+    return { what: t('floor.detectors'), body: t('floor.detectorsBody'), short: t('plant.watchedMissing') };
+  return null;
+}
+
+// The open warnings of the place or machine shown (`on`: whether something watches it), the card there
+// from the start, so that they push nothing down when they come: as rows, or what it means that there
+// are none.
+function warningsCard(
+  ctx: Context,
+  graph: Graph,
+  items: FloorItem[] | null,
+  id: string,
+  on: boolean | null,
+  now: number,
+): string {
+  // What couldn't be read is said in the card, which stays where it is: a notice above the page would push all of it.
+  const note = notRead(ctx);
+  const said = note
+    ? `<div class="plant-note row gap-2 wrap small" role="alert"><div><b>${esc(t('ui.couldNotBeLoaded', { what: note.what }))}</b>${note.short ? `<div>${esc(note.short)}</div>` : ''}</div>${button(t('ui.tryAgain'), { size: 'sm', icon: 'refresh-cw', attrs: { 'data-reconnect': true } })}</div>`
+    : '';
+  const checking = isChecking(ctx);
+  const box = (bodyHtml: string) =>
+    warningsBox(`${bodyHtml}${said}`, t('plant.openWarnings'), 'data-warnings', checking);
+  if (warningsUnread(ctx)) return box('');
+  const onMachine = graph.nodes[id]?.type === 'Machine';
+  const mine = items && rollUp(graph, items, id).warnings;
+  if (mine && !linksUnread(ctx)) keepRows(ctx, id, mine.length);
+  if (mine?.length) return box(warningList(ctx, mine, id, now, onMachine));
+  const failed = linksFailed(ctx) || detectorsUnread(ctx);
+  if (!mine || (on === null && !failed && !checking)) return box(warningsComing(ctx, id));
+  const asOf = warningsAsOf(ctx);
+  const none =
+    notKnown(ctx, items ?? []) === ''
+      ? esc(t('floor.state.unknown'))
+      : asOf !== null
+        ? esc(t('shopfloor.headline.unknown', { at: asOf }))
+        : on === null
+          ? esc(t(failed ? 'shopfloor.headline.unread' : 'floor.state.unknown'))
+          : on
+            ? esc(t('shopfloor.headline.none'))
+            : onMachine // with what that means (#654)
+              ? `<span class="row gap-2 wrap" data-unwatched><span class="badge">${esc(t('floor.state.unwatched'))}</span><span>${esc(t('plant.unwatchedMachine'))}</span></span>`
+              : esc(t('shopfloor.headline.unwatched'));
+  return box(`<div class="plant-none small soft">${none}</div>`);
+}
+
+const lostCard = (ctx: Context, items: FloorItem[], now: number, title: string): string =>
+  items.length ? warningsBox(warningList(ctx, items, '', now, true), title, 'data-lost') : '';
+
+const LINE = '<div class="small">\u00a0</div>'; // the room of the line that comes there
+// `coming`: the links are still on their way.
+const reading = (s: SignalInfo | undefined, now: number, coming: boolean): string => {
+  if (!s || s.last_value === null || !s.last_at) return `<span class="soft">—</span>${coming ? LINE : ''}`;
   const v =
     typeof s.last_value === 'number' ? fmt(s.last_value, Math.abs(s.last_value) < 10 ? 2 : 1) : String(s.last_value);
   return `${esc(v)}${s.unit ? ` ${esc(s.unit)}` : ''}<div class="small soft one-line">${esc(when(s.last_at, now))}</div>`;
@@ -340,6 +415,7 @@ const reading = (s: SignalInfo | undefined, now: number): string => {
 function signalsCard(ctx: Context, signals: OntologyNode[], now: number): string {
   if (!signals.length) return '';
   const catalogue = linkedSignals(ctx);
+  const coming = linksUnread(ctx) && !linksFailed(ctx);
   const byNode = new Map(catalogue.flatMap((s) => (s.node_id ? [[s.node_id, s] as const] : [])));
   const shown = signals.map((n) => {
     const own = n.props['tag'];
@@ -350,8 +426,8 @@ function signalsCard(ctx: Context, signals: OntologyNode[], now: number): string
   const rows = shown
     .map(
       ({ n, s, tag, unit }) => `<tr>
-          <td>${esc(n.label)}${tag ? `<div class="mono small soft">${escTag(tag)}</div>` : ''}</td>
-          <td>${ctx.api ? reading(s, now) : esc(unit)}</td>
+          <td>${esc(n.label)}${tag ? `<div class="mono small soft">${escTag(tag)}</div>` : coming ? LINE : ''}</td>
+          <td>${ctx.api ? reading(s, now, coming) : esc(unit)}</td>
           <td class="no-print">${s ? `<a class="btn sm" href="#/explorer?signal=${encodeURIComponent(s.id)}">${esc(t('plant.plot'))}</a>` : ''}</td>
         </tr>`,
     )
@@ -386,12 +462,6 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
   const facts = props.length
     ? `<dl class="plant-facts">${props.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
     : '';
-  const warnings = items ? rollUp(graph, items, node.id).warnings : [];
-  // Nothing watches it: said here too, with what that means (#654).
-  const unwatched =
-    !warnings.length && isWatched(ctx, graph, node.id) === false
-      ? `<p class="row gap-2 wrap small soft" data-unwatched><span class="badge">${esc(t('floor.state.unwatched'))}</span><span>${esc(t('plant.unwatchedMachine'))}</span></p>`
-      : '';
   // Each signal once, though two PLCs emit it or the machine also contains it.
   const signals = [
     ...new Map([...sheet.plcs.flatMap((p) => p.signals), ...sheet.signals].map((n) => [n.id, n])).values(),
@@ -402,11 +472,8 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
   };
   const ids = new Set(signals.map((n) => n.id));
   const linked = linkedSignals(ctx).filter((s) => s.node_id !== null && ids.has(s.node_id));
-  return `<div class="stack">${unwatched}${warningsCard(warnings, now, true)}${lifeCard(ctx, node.id, true)}${recsCard(ctx, assetOf(node), linked)}${
-    ctx.api && reaches(ctx, 'maintenance')
-      ? `<p class="no-print">${linkButton(t('maintenance.ofMachine'), withQuery('#/maintenance', { asset: assetOf(node) }), { size: 'sm' })}</p>`
-      : ''
-  }</div>
+  // What can be sized while it loads comes first, the card whose size can’t be told last.
+  return `<div class="stack">${warningsCard(ctx, graph, items, node.id, isWatched(ctx, graph, node.id), now)}${lifeCard(ctx, node.id, true)}${timelineCard(ctx, node.id, cards && cards.timelineBody, noFile(t('timeline.title')))}</div>
     <div class="plant-sheet">
       ${facts ? `<div class="card"><div class="card-head"><h2>${esc(t('plant.about'))}</h2></div>${facts}</div>` : ''}
       ${signalsCard(ctx, signals, now)}
@@ -448,12 +515,17 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
         sheet.parts.map((n) => placeItem(n)),
       )}
     </div>
-    <div class="mt-4">${timelineCard(ctx, node.id)}</div>`;
+    <div class="stack mt-4">${recsCard(ctx, assetOf(node), linked)}${
+      ctx.api && reaches(ctx, 'maintenance')
+        ? `<p class="no-print">${linkButton(t('maintenance.ofMachine'), withQuery('#/maintenance', { asset: assetOf(node) }), { size: 'sm' })}</p>`
+        : ''
+    }</div>`;
 }
 
 function placePage(ctx: Context, graph: Graph, id: string, items: FloorItem[] | null, now: number): string {
   const inside = placesIn(graph, id);
-  const warnings = items ? rollUp(graph, items, id).warnings : [];
+  const on = machinesUnder(graph, id).map((m) => isWatched(ctx, graph, m));
+  const watching = on.includes(true) || (on.includes(null) ? null : false);
   const cards = inside.length
     ? placeGrid(ctx, graph, inside, items)
     : card(
@@ -481,7 +553,7 @@ function placePage(ctx: Context, graph: Graph, id: string, items: FloorItem[] | 
           items,
         )
       : ''
-  }<div class="stack">${warningsCard(warnings, now)}${warningsCard(lost, now, true, t(linksUnread(ctx) ? 'floor.notPlaced' : 'plant.unplaced'))}${ctx.api && inside.length ? coverageCard(ctx, id) + lifeCard(ctx, id) + templatesCard(ctx, id) : ''}</div>`;
+  }<div class="stack">${on.length ? warningsCard(ctx, graph, items, id, watching, now) : ''}${lostCard(ctx, lost, now, t(linksUnread(ctx) ? 'floor.notPlaced' : 'plant.unplaced'))}${ctx.api && inside.length ? coverageCard(ctx, id) + lifeCard(ctx, id) + templatesCard(ctx, id) : ''}</div>`;
 }
 
 const placeGrid = (ctx: Context, graph: Graph, ids: string[], items: FloorItem[] | null): string =>
@@ -552,27 +624,26 @@ const view: View = {
       eyebrow: t('plant.eyebrow', { kind }),
       title,
       actionsHtml: `<div class="row gap-2">${search}${ctx.api && !missing ? button(t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}</div>`,
-    })}${plantSwitch(ctx, 'plant')}${missing ? '' : sampleNote(ctx)}`;
+    })}${plantSwitch(ctx, 'plant')}${missing || ctx.ontology.status === 'loading' ? '' : sampleNote(ctx)}`;
     if (ctx.api && ctx.ontology.status === 'loading')
-      return `${head}<div class="card">${skeleton.card(t('plant.loading'))}</div>`;
+      return `${head}<div class="card"${asked ? ' data-place-coming' : ''}>${skeleton.card(t('plant.loading'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
-    const asOf = warningsAsOf(ctx);
-    const notice = (what: string, body: string) =>
-      card(
-        errorState({ title: t('ui.couldNotBeLoaded', { what }), body, retry: 'reconnect', compact: true, level: 2 }),
-        { class: 'mb-4' },
-      );
-    // One at a time, the warnings' first, so the machines stay near the top.
-    const failed = warningsUnread(ctx)
-      ? notice(t('warnings.title'), t('ui.loadFailedBody'))
-      : asOf !== null
-        ? notice(t('warnings.title'), t('ui.asOf', { at: asOf, offline: cutOff(ctx) ? 'yes' : 'no' }))
-        : linksFailed(ctx)
-          ? notice(t('floor.links'), t('floor.linksBody'))
-          : detectorsUnread(ctx)
-            ? notice(t('floor.detectors'), t('floor.detectorsBody'))
-            : '';
+    const note = notRead(ctx);
+    const inCard = node && machinesUnder(graph, node.id).length > 0;
+    const failed =
+      note && !inCard
+        ? card(
+            errorState({
+              title: t('ui.couldNotBeLoaded', { what: note.what }),
+              body: note.body,
+              retry: 'reconnect',
+              compact: true,
+              level: 2,
+            }),
+            { class: 'mb-4' },
+          )
+        : '';
     const results = `${searchResults(graph, ui.query)}${failed}`;
     if (missing || (own && asked && !node)) return `${head}${plantMissing('plant', own)}`;
     if (asked && !node) {
@@ -603,11 +674,12 @@ const view: View = {
         : placeGrid(ctx, graph, loose, items);
       // Open warnings no machine is found for belong to no place: listed at the top, on their own.
       const lost = items ? unplaced(items).warnings : [];
-      return `${head}${results}${cards}${warningsCard(lost, now, true, t(linksUnread(ctx) ? 'floor.notPlaced' : 'plant.unplaced'))}`;
+      return `${head}${results}${cards}${lostCard(ctx, lost, now, t(linksUnread(ctx) ? 'floor.notPlaced' : 'plant.unplaced'))}`;
     }
     const body =
       node.type === 'Machine' ? machinePage(ctx, graph, node, items, now) : placePage(ctx, graph, node.id, items, now);
-    return `${head}${results}${body}`;
+    // In a box of its own, or the page drawn in place would make its first card of the loading one, and move it.
+    return `${head}${results}<div>${body}</div>`;
   },
   bind(root, ctx) {
     const ui = uiState(ctx);
@@ -705,6 +777,11 @@ const view: View = {
       if (place) void loadCoverage(ctx, place, true);
       if (lifePlace) void loadLife(ctx, lifePlace, true);
       if (machine) void loadTimeline(ctx, machine, true);
+    });
+    onAll(root, '[data-all-warnings]', 'click', (el) => {
+      const key = placeKey(ctx, el.dataset.allWarnings ?? '');
+      if (!whole.delete(key)) whole.add(key);
+      ctx.rerender();
     });
     onAll(root, '[data-open-warning]', 'click', (el) => openWarning(ctx, el.dataset.openWarning ?? ''));
   },

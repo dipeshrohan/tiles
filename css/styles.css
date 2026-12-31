@@ -2082,6 +2082,39 @@ th:has(> .sr-only) {
 .skeleton-row.head .skeleton {
   height: 10px;
 }
+/* A machine's name, or what it misses, mostly takes two lines. */
+@media (min-width: 640px) {
+  [data-coverage] .skeleton-row:not(.head) {
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+/* On a phone the coverage comes as a block per machine, the first ten and a button (#653). */
+@media (max-width: 639px) {
+  [data-coverage] .skeleton-row {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    padding-block: var(--space-4);
+    min-height: 12.25rem;
+  }
+  [data-coverage] .skeleton-row > :first-child {
+    grid-column: 1 / -1;
+  }
+  [data-coverage] .skeleton-row.head,
+  .first-rows .skeleton-row:nth-child(n + 12) {
+    display: none;
+  }
+  .held-button {
+    height: calc(var(--space-2) + 2.5rem);
+  }
+}
+@media (max-width: 359px) {
+  [data-coverage] .skeleton-row {
+    grid-template-columns: 1fr;
+    min-height: 17.25rem;
+  }
+}
 .skeleton-item {
   display: flex;
   flex-direction: column;
@@ -4326,6 +4359,15 @@ th .col-resize:focus-visible {
   line-height: var(--leading-snug);
   margin: var(--space-1) 0;
 }
+.floor-headline:has(> .floor-room) {
+  display: grid;
+}
+.floor-headline:has(> .floor-room) > span {
+  grid-area: 1 / 1;
+}
+.floor-room {
+  visibility: hidden;
+}
 .floor-headline.bad {
   color: var(--bad);
 }
@@ -4503,6 +4545,7 @@ body.floor-full .topbar {
   border-left: 8px solid var(--line-strong);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  container-type: inline-size;
   padding: var(--space-3_5) var(--space-4);
   min-height: 64px;
   display: flex;
@@ -4525,6 +4568,89 @@ body.floor-full .topbar {
 .place-card .badge {
   align-self: flex-start;
   white-space: normal; /* a long state takes a second line within its tile */
+}
+/* The room of what comes after the name, from the start (U2.04). */
+.place-state {
+  min-height: 2rem;
+}
+.place-count,
+.held-line {
+  min-height: 1lh;
+}
+/* "33 von 37 Maschinen nicht überwacht" takes two lines in a narrow card: held there from the start. */
+@container (max-width: 265px) {
+  .place-count:lang(de) {
+    min-height: 2lh;
+  }
+}
+.plant-none,
+[data-warnings] .plant-warning,
+[data-warnings] .skeleton-item {
+  min-height: 3.25rem;
+}
+@media (max-width: 959px) {
+  /* The search under the title, however long a place's name turns out. */
+  .page-head:has(.plant-search) > :first-child {
+    flex-basis: 100%;
+  }
+  .plant-none,
+  [data-warnings] .plant-warning,
+  [data-warnings] .skeleton-item {
+    min-height: 4.5rem;
+  }
+}
+@media (max-width: 639px) {
+  /* A place's name, on its way, mostly takes two lines. */
+  .page-head:has(~ [data-place-coming]) .page-title {
+    min-height: 2lh;
+  }
+  .plant-none,
+  [data-warnings] .plant-warning,
+  [data-warnings] .skeleton-item {
+    min-height: 5.75rem;
+  }
+}
+/* Under the title on a phone, where there is no room beside it: the head keeps its height. */
+@media (max-width: 639px) {
+  .card-head:has(> [data-checking]) {
+    position: relative;
+  }
+  .card-head > [data-checking] {
+    position: absolute;
+    inset: 100% auto auto 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-tight);
+  }
+}
+/* Rows on their way as close together as the warnings themselves. */
+[data-warnings] .loading-shapes {
+  gap: 0;
+}
+/* What couldn't be read, in the card of open warnings. */
+.plant-note {
+  margin-top: var(--space-2);
+  min-height: 3.25rem;
+}
+/* The room of the button that shows them all. */
+.warnings-more {
+  height: 30px;
+}
+.plant-none {
+  display: flex;
+  align-items: center;
+}
+.life-waiting .skeleton {
+  display: inline-block;
+  width: 2.5em;
+}
+.life-waiting .btn .skeleton {
+  width: 9em;
+}
+/* How many parts wear isn't known yet, so nor is where the timeline goes: its loading shape waits for it. */
+[data-life]:has([data-key='unknown']) ~ [data-timeline]:has([aria-busy='true']),
+[data-life]:has([data-key='unknown']) ~ [data-timeline] .loading-shapes {
+  visibility: hidden;
+  animation: none; /* it would show the shape */
 }
 .plant-sheet {
   margin-top: var(--space-3_5);
@@ -5201,7 +5327,7 @@ td.sg-scheme {
   [data-evidence-series],
   .place-card,
   .floor-tile,
-  .card:has(> .table-wrap tbody > tr:only-child):not(
+  .card:is(:has(> .table-wrap tbody > tr:only-child), [data-life]:has(tbody > tr:only-child)):not(
       :has(.chart-box, svg.chart, tbody > tr + tr),
       .split-record *,
       .page-head + * > :first-child,
