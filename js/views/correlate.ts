@@ -171,12 +171,12 @@ function analysisCard(ctx: Context, ui: Ui): string {
   if (!ui.selected)
     // On a narrow screen the list alone, as split() shows one at a time (U2.04): nothing under it.
     return `<div class="card split-record">${emptyState({ illustration: 'chart', title: t('correlate.choose.title'), body: t('correlate.choose.body') })}</div>`;
+  // Nor under a list on its way there: it grows, and pushes this off a phone's screen (#653).
+  const waits = listing?.items ? '' : 'split-record';
   const d = detail?.id === ui.selected ? detail.data : null;
   if (!d && detail?.id === ui.selected)
-    return `<div class="card split-record">${errorState({ title: t('correlate.loadFailed'), body: t('errors.notRead'), retry: 'dataset-retry', compact: true })}</div>`;
-  // Nor under a list on its way there: it grows, and pushes this off a phone's screen (#653).
-  if (!d)
-    return `<div class="card${listing?.items ? '' : ' split-record'}">${skeleton.card(t('correlate.loadingEffects'), { chart: 200 })}</div>`;
+    return `<div class="card ${waits}">${errorState({ title: t('correlate.loadFailed'), body: t('errors.notRead'), retry: 'dataset-retry', compact: true })}</div>`;
+  if (!d) return `<div class="card ${waits}">${skeleton.card(t('correlate.loadingEffects'), { chart: 200 })}</div>`;
   const numbers = d.columns.filter((c) => c.kind === 'number').map((c) => c.name);
   const outcome =
     d.columns.find((c) => c.name === ui.outcome) ?? d.columns.find((c) => c.kind === 'bool') ?? d.columns[0];
@@ -192,7 +192,7 @@ function analysisCard(ctx: Context, ui: Ui): string {
     : '';
   const r = result?.key === resultKey(ctx) ? result : null;
   const canEdit = ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
-  return `<div class="card stack gap-3" data-analysis>
+  return `<div class="card stack gap-3 ${waits}" data-analysis>
       <div class="row justify-between items-start gap-3">
         <div><h2>${esc(d.name)}</h2><p class="small soft">${esc(t('correlate.batches', { count: d.row_count, n: fmt(d.row_count, 0) }))}</p></div>
         ${canEdit ? `<button class="btn" type="button" data-delete-dataset ${busy ? 'disabled' : ''}>${esc(t('correlate.delete'))}</button>` : ''}

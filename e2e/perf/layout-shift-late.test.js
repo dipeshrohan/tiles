@@ -59,10 +59,22 @@ test(
     for (let i = 2; i < 12; i++)
       fake.datasets.push({ ...first, id: `${first.id.slice(0, -2)}${10 + i}`, name: `${first.name} ${i}` });
     const over = [];
-    for (const size of SIZES) {
-      const found = await shiftOnLoad(url, `correlate?dataset=${first.id}`, size);
-      if (found.cls > MAX_CLS) over.push(said(`${size.width}×${size.height}`, found));
-    }
+    const list = /\/datasets$/;
+    const table = /\/datasets\/[^/]+$/;
+    // The list and the table in either order, and each refused, first and last.
+    for (const [what, options] of Object.entries({
+      'both at once': {},
+      'the list last': { later: [[list, 1200]] },
+      'the table last': { later: [[table, 1200]] },
+      'the list refused last': { fail: list, later: [[list, 1200]] },
+      'the list refused first': { fail: list, later: [[table, 1200]] },
+      'the table refused first': { fail: table, later: [[list, 1200]] },
+      'the table refused last': { fail: table, later: [[table, 1200]] },
+    }))
+      for (const size of SIZES) {
+        const found = await shiftOnLoad(url, `correlate?dataset=${first.id}`, size, options);
+        if (found.cls > MAX_CLS) over.push(said(`${what}, ${size.width}×${size.height}`, found));
+      }
     assert.deepEqual(over, []);
   },
 );

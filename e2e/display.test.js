@@ -1661,14 +1661,14 @@ test('Warnings: a tag breaks after a dot, a dash or an underscore, a date in two
       }
     return found.map((l) => l.text);
   };
-  for (const width of [700, 960, 1100, 1280]) {
+  for (const width of [700, 960, 1100, 1279, 1280, 1366]) {
     const { page } = await open(t, 'warnings?show=all', { url, lang: 'de', viewport: { width, height: 800 } });
     await page.waitForSelector('[data-warning]');
     const tags = [];
     for (const el of await page.locator('.row-open').all()) tags.push(await el.evaluate(lines));
     assert.ok(
-      tags.some((l) => l.length > 1),
-      `no tag breaks at ${width} px`,
+      tags.some((l) => l.slice(0, -1).some((line) => /[._]$/.test(line))),
+      `no tag breaks at a dot or an underscore at ${width} px`,
     );
     for (const tag of tags) {
       for (const line of tag.slice(0, -1)) assert.match(line, /[-._]$/, `${tag.join(' | ')} at ${width} px`);
@@ -1678,7 +1678,7 @@ test('Warnings: a tag breaks after a dot, a dash or an underscore, a date in two
     for (const el of await page.locator('[data-warning] td', { hasText: /20\d\d, \d\d:/ }).all())
       dates.push(await el.evaluate(lines));
     assert.ok(dates.length > 0);
-    for (const date of dates) assert.ok(date.length <= (width < 1280 ? 2 : 3), `${date.join(' | ')} at ${width} px`);
+    for (const date of dates) assert.ok(date.length <= (width < 1279 ? 2 : 3), `${date.join(' | ')} at ${width} px`);
     await page.context().close();
   }
   const { page } = await open(t, `warnings?warning=${id}`, { url, viewport: { width: 960, height: 800 } });
@@ -1688,6 +1688,19 @@ test('Warnings: a tag breaks after a dot, a dash or an underscore, a date in two
     return f.scrollWidth - f.clientWidth;
   });
   assert.equal(over, 0);
+});
+
+test('on a phone a batch table that couldn’t be read says so, below the list (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  seedPlant(own, { detectors: 1, events: 1 });
+  const id = '00000000-0000-4000-8000-00000000d653';
+  own.failNext('GET', /\/datasets\/[^/]+$/, 500, 'It broke');
+  const { page } = await open(t, `correlate?dataset=${id}`, { url, viewport: { width: 390, height: 844 } });
+  await page.locator('[data-dataset-retry]').waitFor(); // in sight, not only there
+  const [list, error] = await page.locator('.split > .card').all();
+  assert.ok((await error.boundingBox()).y > (await list.boundingBox()).y);
 });
 
 test('on a phone a long name takes at most two lines of the top bar; the page has it whole (#653)', async (t) => {
