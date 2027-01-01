@@ -1491,6 +1491,8 @@ test('a machine’s way to its past jobs stands beside Refresh and gives its hea
     });
     const where = `${hash}, ${lang}, ${width} px`;
     assert.equal(link.top, refresh.top, where);
+    const search = await page.locator('.page-head .plant-search').boundingBox();
+    assert.ok(search.y < refresh.bottom && search.y + search.height > refresh.top, `the search’s row: ${where}`);
     assert.ok(link.left >= refresh.right && link.right <= width, where);
     assert.equal(wide, width, where);
     assert.equal(tall, without, where); // or what is under it would move once the place is known

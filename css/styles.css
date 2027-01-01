@@ -4694,13 +4694,19 @@ body.floor-full .topbar {
     flex: 1 1 auto;
   }
   .head-actions > .plant-search {
-    flex: 100 1 13rem;
-    min-width: 13rem;
+    flex: 1 1 8rem;
+    min-width: 8rem;
   }
   .plant-search > input {
     width: 0;
     min-width: 100%;
     text-overflow: ellipsis;
+  }
+}
+/* Where a machine's past jobs, or the note, would push them there: from the start, as either comes late. */
+@media (max-width: 719px), (min-width: 821px) and (max-width: 1023px) {
+  .head-actions:has(> .plant-search) {
+    flex-basis: 100%;
   }
 }
 
@@ -4770,17 +4776,6 @@ body.floor-full .topbar {
   }
 }
 @media (max-width: 639px) {
-  /* A row of their own: the search beside Refresh, a machine's past jobs beside them or across the next row. */
-  .head-actions:has(> .plant-search) {
-    flex-basis: 100%;
-  }
-  .head-actions > .plant-search {
-    flex-basis: 9.5rem;
-    min-width: 9.5rem;
-  }
-  .head-actions > .plant-search + .btn ~ .btn {
-    flex-grow: 1;
-  }
   .plant-none,
   [data-warnings] .plant-warning,
   [data-warnings] .skeleton-item {

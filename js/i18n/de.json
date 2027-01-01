@@ -1939,6 +1939,7 @@
   "plant.parts": "Teile",
   "plant.plcSignals": "{count, plural, one {# Signal} other {# Signale}}",
   "plant.plot": "Darstellen",
+  "plant.pastJobs": "Historie",
   "plant.refresh": "Aktualisieren",
   "plant.runs": "Läufe",
   "plant.searchLabel": "Ort suchen",

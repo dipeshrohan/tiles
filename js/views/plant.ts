@@ -47,6 +47,7 @@ import {
   emptyState,
   errorState,
   linkButton,
+  iconButton,
   pageHead,
   skeleton,
   apiUnreachable,
@@ -618,7 +619,7 @@ const view: View = {
       </form>`;
     const jobs =
       ctx.api && node?.type === 'Machine' && reaches(ctx, 'maintenance')
-        ? linkButton(t('maintenance.jobs'), withQuery('#/maintenance', { asset: assetOf(node) }), {
+        ? linkButton(t('plant.pastJobs'), withQuery('#/maintenance', { asset: assetOf(node) }), {
             attrs: { 'data-tooltip': t('maintenance.ofMachine') },
           })
         : '';
@@ -626,7 +627,7 @@ const view: View = {
       title,
       kind,
       noteHtml: missing || ctx.ontology.status === 'loading' ? '' : sampleNote(ctx),
-      actionsHtml: `${search}${ctx.api && !missing ? button(t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}${jobs}`,
+      actionsHtml: `${search}${ctx.api && !missing ? iconButton('refresh-cw', t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}${jobs}`,
     })}${plantSwitch(ctx, 'plant')}`;
     if (ctx.api && ctx.ontology.status === 'loading')
       return `${head}<div class="card"${asked ? ' data-place-coming' : ''}>${skeleton.card(t('plant.loading'))}</div>`;
