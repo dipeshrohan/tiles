@@ -906,8 +906,9 @@ test('Warning performance on a German phone: brackets keep their word, words sta
     for (const kpi of document.querySelectorAll('.kpi')) {
       if (kpi.scrollWidth > kpi.clientWidth) out.push(`too wide: ${kpi.innerText}`);
     }
-    const terms = [...document.querySelectorAll('.kpi .term, th .term')].filter((el) =>
-      el.previousSibling?.textContent.endsWith('('),
+    // The headings aren't shown on a phone: each block says its columns' names.
+    const terms = [...document.querySelectorAll('.kpi .term, th .term')].filter(
+      (el) => el.checkVisibility() && el.previousSibling?.textContent.endsWith('('),
     );
     for (const el of terms) {
       const r = document.createRange();

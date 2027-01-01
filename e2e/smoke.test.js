@@ -10784,13 +10784,13 @@ test('a background refresh keeps typing, focus, a scrolled table and an open tra
     { open: true, typed: 'And the coolant', focused: true, caret: 0 },
   );
 
-  // A table scrolled sideways on a phone stays where it was.
+  // A table scrolled sideways in a narrow window stays where it was.
   fake.setPerformance(performanceReport());
-  await a.page.setViewportSize({ width: 390, height: 844 });
+  await a.page.setViewportSize({ width: 660, height: 844 });
   await a.page.evaluate(() => (location.hash = '#/performance'));
   const wrap = a.page.locator('.table-wrap', { hasText: 'False per day' });
   await wrap.waitFor();
-  assert.ok(await wrap.evaluate((w) => w.scrollWidth > w.clientWidth), 'the table is wider than the phone');
+  assert.ok(await wrap.evaluate((w) => w.scrollWidth > w.clientWidth), 'the table is wider than its card');
   await wrap.evaluate((w) => (w.scrollLeft = 60));
   await refresh(a.page);
   await a.page.waitForSelector('[data-kpis]'); // drawn again with its data
