@@ -363,9 +363,10 @@ function plannedCard(ctx: Context): string {
   const fold =
     count > FIRST_ON_PHONE ? folds('planned', t('performance.planned.showAll', { count }), count > FIRST) : '';
   const more = fold + (planned.more ? `<p class="small soft">${esc(t('performance.planned.more'))}</p>` : '');
+  // Keyed, so that the table and the button under them are kept, and the focus with them, when they go.
   const said = (first: number, where: string): string =>
     first < count
-      ? `<p class="small soft ${where}">${esc(t('performance.planned.nearest', { count: first, total: number(count) }))}</p>`
+      ? `<p class="small soft ${where}" data-key="nearest-${where}">${esc(t('performance.planned.nearest', { count: first, total: number(count) }))}</p>`
       : '';
   const list = planned.stops.length
     ? (whole.planned ? '' : said(shown.length, 'wide-only') + said(near.size, 'phone-only')) +

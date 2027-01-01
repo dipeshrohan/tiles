@@ -521,6 +521,28 @@ test('Warning performance: three planned stops on a phone, ten on a wider screen
   assert.equal(await rows.count(), 483);
 });
 
+test('Warning performance: a list opened or closed by keyboard keeps the focus on its button', async (t) => {
+  const page = await open(t, 'performance', { url: null });
+  const keeps = async (width, lists) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const list of lists)
+      for (const key of ['Enter', 'Space'])
+        for (const open of ['true', 'false']) {
+          const button = `[data-whole=${list}]`;
+          await page.focus(button);
+          await page.keyboard.press(key);
+          await page.waitForSelector(`${button}[aria-expanded=${open}]:focus`);
+        }
+  };
+  await page.waitForSelector('[data-whole=planned]');
+  for (const width of [390, 1024, 1280]) await keeps(width, ['quiet', 'planned']);
+  // Every event: more than a phone shows at first.
+  await page.fill('#performance-form [name=codes]', '');
+  await page.click('#performance-form [type=submit]');
+  await page.waitForSelector('[data-whole=events]', { state: 'attached' });
+  await keeps(390, ['events', 'planned']);
+});
+
 test('Warning performance: ten events on a phone until all are asked for, so the planned stops are near', async (t) => {
   const page = await open(t, 'performance', { url: null });
   await page.locator('[data-detector-row]').first().waitFor();
@@ -532,8 +554,8 @@ test('Warning performance: ten events on a phone until all are asked for, so the
   const rows = page.locator('[data-events] tbody tr').filter({ visible: true });
   assert.equal(await rows.count(), 10);
   assert.equal(await all.innerText(), 'Show all 200 events');
-  await all.click();
-  await page.waitForSelector('[data-whole=events][aria-expanded=true]');
+  await all.press('Enter');
+  await page.waitForSelector('[data-whole=events][aria-expanded=true]:focus');
   assert.equal(await rows.count(), 200);
   await all.click();
   await page.waitForSelector('[data-whole=events][aria-expanded=false]');
