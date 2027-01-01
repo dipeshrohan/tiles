@@ -1299,7 +1299,7 @@
   "insights.saveChanges": "Änderungen speichern",
   "insights.savedBy": "Gespeichert von {name} am {when}",
   "insights.source": "{source}, Stand {when}. {link}, um es mit den heutigen Daten zu sehen.",
-  "insights.source.aDataset": "ein Datensatz",
+  "insights.source.aDataset": "einem Datensatz",
   "insights.source.correlation": "Korrelation von {name}: Ergebnis {outcome} (fehlerhaft bei {failed})",
   "insights.source.everyNumber": "jede Zahlenspalte",
   "insights.source.series": "{what} von {start} bis {end}",

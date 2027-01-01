@@ -1,6 +1,7 @@
 // Saved insights (T3.12), the page's logic: drafts, what a query says, links, who may do what.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   correlationDraft,
   mayDo,
@@ -10,6 +11,7 @@ import {
   sourceLink,
   sourceText,
 } from '../js/lib/insights.ts';
+import { addCatalogue, setLocale } from '../js/lib/i18n.ts';
 
 test('actions are one per line, bullets and blank lines dropped, and bounded', () => {
   assert.deepEqual(parseActions(' - Lower tension\n\n• Check rolls \n* Retrain'), [
@@ -66,6 +68,16 @@ test('a query says what it asked and links back to where it can be asked again',
     href: '#/correlate?dataset=d%2F1',
     text: 'Open in the correlation finder',
   });
+  // Its data gone: the words still make a sentence, in German too.
+  const gone = { ...correlation, evidence: {} };
+  assert.match(sourceText(gone), /^Correlation of a dataset: /);
+  addCatalogue('de', JSON.parse(readFileSync(new URL('../js/i18n/de.json', import.meta.url), 'utf8')));
+  setLocale('de');
+  try {
+    assert.match(sourceText(gone), /^Korrelation von einem Datensatz: /);
+  } finally {
+    setLocale('en');
+  }
   const series = {
     query: { kind: 'series', signals: ['a', 'b'], start: '2026-09-01T00:00:00Z', end: '2026-09-02T00:00:00Z' },
     evidence: { series: [{ tag: 'p.temp' }, { tag: 'p.force' }] },

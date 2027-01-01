@@ -1409,6 +1409,19 @@ for (const [from, base] of [
     for (const c of cells.filter((c) => c[2] === '–' || c[3] === '–'))
       assert.deepEqual(c.slice(4, 7), ['–', '–', '–'], c.join(' | '));
     assert.ok(cells.some((c) => c[3] === '–'));
+    // On a phone a number shows at once, and a row is as tall as what is seen of it: two lines at most.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const seen = await page.$eval('[data-result] .table-wrap', (wrap) => {
+      const edge = wrap.getBoundingClientRect().right;
+      const rows = [...wrap.querySelectorAll('tbody tr')];
+      return {
+        number: rows[0].cells[2].getBoundingClientRect().right <= edge,
+        tallest: Math.max(...rows.map((r) => r.offsetHeight)),
+        lowest: Math.min(...rows.map((r) => r.offsetHeight)),
+      };
+    });
+    assert.ok(seen.number && seen.tallest < 60 && seen.lowest < 40, JSON.stringify(seen));
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.selectOption('#correlate-form [name=split]', '');
     await page.click('#correlate-form [type=submit]');
     await page.waitForSelector('[data-result] thead th:first-child:has-text("Variable")');
