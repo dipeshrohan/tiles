@@ -335,5 +335,5 @@ test('how long a signal has been out reads as a length of time, or since when', 
   assert.equal(ago(90_000), 'Still out for 1 min');
   assert.equal(ago(2 * 3_600_000 + 10 * 60_000), 'Still out for 2 h 10 min');
   assert.match(ago(30 * 3_600_000), /^Still out since 8 Oct 2026/);
-  assert.match(ago(-60_000), /^Out since 9 Oct 2026/); // the other clock is ahead
+  assert.match(ago(-60_000), /^Still out since 9 Oct 2026/); // the other clock is ahead
 });
