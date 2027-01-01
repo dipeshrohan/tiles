@@ -288,7 +288,7 @@ const page: PageFile = {
       ctx.rerender();
       if (!whole()) return root.querySelector('[data-maintenance-all]')?.scrollIntoView({ block: 'nearest' });
       // The page stays where it is, and the focus goes on from the first job shown now: the button is far below.
-      const next = root.querySelector<HTMLElement>(`.jobs tbody tr:nth-child(${FIRST + 1})`);
+      const next = root.querySelectorAll<HTMLElement>('.jobs tbody tr')[FIRST];
       if (next) next.tabIndex = -1;
       next?.focus({ preventScroll: true });
     });
