@@ -9412,18 +9412,18 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   const result = a.page.locator('[data-roi-result]');
   assert.match(
     await result.locator('tbody tr', { hasText: 'Unplanned stops per day' }).innerText(),
-    /0\.50\s+0\.13\s+-75%/,
+    /0\.50\s+0\.13\s+−75%/,
   );
   assert.match(await result.locator('tbody tr', { hasText: 'Stops warned of' }).innerText(), /–\s+75\.0%/);
   assert.match(await result.locator('tbody tr', { hasText: 'Downtime hours' }).innerText(), /28\.1/);
-  assert.match(await result.locator('tbody tr', { hasText: 'Cost' }).innerText(), /28,275 EUR/);
+  assert.match(await result.locator('tbody tr', { hasText: 'Cost' }).innerText(), /28,275\sEUR/);
   assert.equal(await a.page.locator('[data-roi-digest]').innerText(), 'a'.repeat(64));
   // Per machine and per model (T12.01).
   const machines = await a.page.locator('[data-roi-machines] tbody tr').allInnerTexts();
-  assert.match(machines[0], /DC-01\s+12\.3\s+30\.6\s+3\.0\s+30,775 EUR/);
-  assert.match(machines[1], /DC-02\s+-1\.0\s+-2\.5\s+0\.0\s+-2,500 EUR/);
+  assert.match(machines[0], /DC-01\s+12\.3\s+30\.6\s+3\.0\s+30,775\sEUR/);
+  assert.match(machines[1], /DC-02\s+−1\.0\s+−2\.5\s+0\.0\s+−2,500\sEUR/);
   const models = await a.page.locator('[data-roi-models] tbody tr').allInnerTexts();
-  assert.match(models[0], /dc1-friction\s+2\s+67%\s+7\.5\s+18,750 EUR/);
+  assert.match(models[0], /dc1-friction\s+2\s+67%\s+7\.5\s+18,750\sEUR/);
   assert.match(models[1], /dc1-current\s+1\s+33%/);
   // On a phone too a dash is said: nobody could tell it from a figure left out.
   await a.page.setViewportSize({ width: 390, height: 844 });

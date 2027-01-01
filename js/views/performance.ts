@@ -155,7 +155,7 @@ function controls(shown: Ui): string {
         <label class="row gap-1_5">${esc(t('performance.form.last'))} <select name="days">${PERIODS.map((d) => option(d, esc(t('performance.form.days', { count: d })), u.days)).join('')}</select></label>
         <label class="row gap-1_5" title="${esc(t('performance.form.horizonHint'))}">${esc(t('performance.form.horizon'))} <select name="horizon">${HORIZONS.map((h) => option(h, esc(duration(h * 3600)), u.horizonHours)).join('')}</select></label>
         <span class="row gap-3 wrap items-center field-and-button">
-          <label class="row gap-1_5 wrap label-beside">${esc(t('performance.form.codes'))} <input type="text" name="codes" value="${esc(u.codes)}" placeholder="${esc(t('performance.form.codesPlaceholder'))}" class="grow min-w-field"></label>
+          <label class="row gap-1_5 wrap label-beside">${esc(t('performance.form.codes'))} <textarea name="codes" rows="1" placeholder="${esc(t('performance.form.codesPlaceholder'))}" class="grow min-w-field one-row">${esc(u.codes)}</textarea></label>
           <button class="btn sm primary" type="submit">${esc(t('performance.form.show'))}</button>
         </span>
       </span>
@@ -164,18 +164,48 @@ function controls(shown: Ui): string {
 
 function detectorsCard(ctx: Context, r: PerformanceReport): string {
   const canEdit = changes(ctx);
-  const rows = r.detectors
+  // Those with something to show first, each part by name as the API has them.
+  const active = (d: (typeof r.detectors)[number]): boolean => d.warnings > 0 || d.caught > 0;
+  const rows = [...r.detectors.filter(active), ...r.detectors.filter((d) => !active(d))]
     .map((d) => {
+      // On a phone, no figure of nothing: how many of no events, how often of no warnings.
+      const no = (count: number): string => (count ? '' : ' data-said');
       const asset = canEdit
         ? `<span class="on-paper">${escTag(d.asset ?? '–')}</span><form class="row gap-1_5 nowrap no-print" data-asset-form="${esc(d.id)}"><input type="text" name="asset" value="${esc(assetDrafts.get(d.id) ?? d.asset ?? '')}" maxlength="100" placeholder="${esc(t('performance.assetPlaceholder'))}" aria-label="${esc(t('performance.assetLabel', { name: d.name }))}" class="w-7em"><button class="btn sm" type="submit">${esc(t('performance.set'))}</button></form>`
         : esc(d.asset ?? '–');
       const c = d.confirmed;
       const scored = d.matched
-        ? `<td>${esc(number(d.caught))}&nbsp;/&nbsp;${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
+        ? `<td${no(d.events)}>${esc(number(d.caught))}&nbsp;/&nbsp;${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td${no(d.warnings)}>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
         : `<td colspan="4" class="small soft">${esc(t('performance.noAsset'))}</td>`;
-      return `<tr data-detector-row="${esc(d.id)}"><td><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small">${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
+      return `<tr data-detector-row="${esc(d.id)}"><td><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small"${no(d.warnings)}>${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
     })
     .join('');
+  // A heading with its term; under a phone's name, its words alone, as the figures above explain them.
+  type Word = 'recall' | 'precision' | 'outcome';
+  const head = (key: Word): { label: string; html: string } => {
+    const words = `performance.head.${key}` as const;
+    return {
+      label: t(words, { term: '' }).trim(),
+      html: tHtml(words, { term: bracketed(term(key, t(`term.${key}`))) }),
+    };
+  };
+  const [time, span] = [t('performance.head.warningTimeTerm'), t('svg.span', { lo: 'p10', hi: 'p90' })];
+  const heads = [
+    { label: t('warnings.col.detector'), html: term('detector', t('warnings.col.detector')) },
+    { label: t('performance.head.asset'), html: term('asset', t('performance.head.asset')) },
+    t('performance.head.warnings'),
+    head('recall'),
+    head('precision'),
+    { label: t('performance.head.falsePerDay'), html: term('false-per-day', t('performance.head.falsePerDay')) },
+    {
+      label: t('performance.head.warningTime', { term: time, spread: `(${span})` }),
+      html: tHtml('performance.head.warningTime', {
+        term: term('warning-time', time),
+        spread: bracketed(term('percentile', span)),
+      }),
+    },
+    head('outcome'),
+  ];
   const unwatched = r.unwatched.length
     ? `<p class="small soft" data-unwatched>${tHtml('performance.unwatched', { assets: r.unwatched.map((u) => esc(t('performance.unwatchedAsset', { asset: u.asset, count: u.events }))).join(', ') })}</p>`
     : '';
@@ -183,7 +213,7 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
       <h2>${esc(t('performance.byDetector'))}</h2>
       ${
         r.detectors.length
-          ? `<div class="table-wrap"><table class="first-stays tight flat-heads"><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: bracketed(term('recall', t('term.recall'))) })}</th><th>${tHtml('performance.head.precision', { term: bracketed(term('precision', t('term.precision'))) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: bracketed(term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' }))) })}</th><th>${tHtml('performance.head.outcome', { term: bracketed(term('outcome', t('term.outcome'))) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? table({ headers: heads, rowsHtml: rows, class: 'first-stays tight flat-heads', stacks: true })
           : emptyState({
               illustration: 'chart',
               compact: true,
@@ -273,7 +303,7 @@ function roiResult(r: RoiReport): string {
   const unit = t(perParts ? 'performance.roi.perParts' : 'performance.roi.perDay');
   const rateRow = (label: string, k: 'downtime' | 'scrap') => {
     const c = change(b.rates[k], p.rates[k]);
-    return `<tr><th scope="row">${esc(label)}</th><td>${esc(num(b.rates[k], 2))}</td><td>${esc(num(p.rates[k], 2))}</td><td>${esc(c === null ? '–' : `${c > 0 ? '+' : ''}${percent(c)}`)}</td></tr>`;
+    return `<tr><th scope="row">${esc(label)}</th><td>${esc(num(b.rates[k], 2))}</td><td>${esc(num(p.rates[k], 2))}</td><td>${esc(c === null ? '–' : `${c > 0 ? '+' : ''}${percent(c).replace('-', '−')}`)}</td></tr>`;
   };
   const warnRow = (label: string, f: (w: RoiPeriod['warnings']) => string) =>
     `<tr><th scope="row">${esc(label)}</th><td>${esc(f(b.warnings))}</td><td>${esc(f(p.warnings))}</td><td></td></tr>`;
@@ -493,6 +523,16 @@ const view: View = {
           horizonHours: Number(data.get('horizon')) || 8,
           codes: String(data.get('codes') ?? ''),
         };
+      },
+      { signal: bound() },
+    );
+    // Its codes wrap on a phone, in a field whose Enter shows the report as a line's does.
+    form?.querySelector('textarea')?.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        form.requestSubmit();
       },
       { signal: bound() },
     );

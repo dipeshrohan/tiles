@@ -656,7 +656,7 @@ Each recommendation shows what it changes (from, to, and the limit it was made w
 
 **What it's for:** how well the warnings did against the downtime and scrap your MES reported. You see which events were warned of, which warnings were followed by an event, and how far ahead.
 
-In local mode the page scores the [sample plant](#the-two-ways-tiles-runs)'s warnings. It opens with the three failures its detectors watch, warned of up to 14 days ahead; clear **Only codes** to count everything its MES reported. Changing planned stops and making an ROI report need a Tiles server.
+In local mode the page scores the [sample plant](#the-two-ways-tiles-runs)'s warnings. It opens with the three failures its detectors watch, warned of up to 14 days ahead; clear **Only codes** to count everything its MES reported. The [ROI report](#the-roi-report) works there too: the plant ran no pilot, so its last 30 days stand in for one, and the file you download says that its data is made up. Changing planned stops needs a Tiles server.
 
 Events are readings on signals marked as event streams on the **Signals** page, with their asset. A detector's warnings are matched to events of the same asset.
 
@@ -670,7 +670,7 @@ Events are readings on signals marked as event streams on the **Signals** page, 
 You see:
 
 - Four figure cards: **Events warned of**, **Warnings an event followed**, **Confirmed true by people** and **Warning time (median)**.
-- **By detector**: each detector's warnings, events warned of, the share followed by an event, false warnings per day, warning time (median, 10th to 90th percentile) and how people resolved its warnings.
+- **By detector**: each detector's warnings, events warned of, the share followed by an event, false warnings per day, warning time (median, 10th to 90th percentile) and how people resolved its warnings. Detectors with warnings come first; on a phone each is a block, without the figures there is nothing to count for.
 - **Events**: each event with its asset, kind and code, and whether it was **warned** (and how far ahead) or **missed**.
 
 ### Time to cause

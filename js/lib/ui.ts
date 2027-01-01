@@ -335,29 +335,36 @@ export function blockCells(
   return out;
 }
 
+type Head = { label: string; html?: string; srOnly?: boolean; numeric?: boolean };
+
 // A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
+// A heading's `html` (built markup, such as a term) stands for its label in the head.
 // `stacks`: on a phone, a block per row, headed by its first cell, or the one at `name`, without the cells
 // that hold only a dash, unless `dashes`.
 export function table(o: {
-  headers: (string | { label: string; srOnly?: boolean; numeric?: boolean })[];
+  headers: (string | Head)[];
   rowsHtml: string;
   class?: string;
   stacks?: boolean | { name?: number; dashes?: boolean };
 }): string {
-  const heads: { label: string; srOnly?: boolean; numeric?: boolean }[] = o.headers.map((h) =>
-    typeof h === 'string' ? { label: h } : h,
-  );
+  const heads: Head[] = o.headers.map((h) => (typeof h === 'string' ? { label: h } : h));
   const stacks = typeof o.stacks === 'object' ? o.stacks : {};
   const rows = o.stacks
     ? o.rowsHtml.replace(/<tr\b[^]*?<\/tr>/g, (row) => {
         const cells = [...row.matchAll(/<(t[dh])\b([^>]*)>([^]*?)<\/\1>/g)];
+        let column = 0;
         const block = blockCells(
-          cells.map(([, , own = '', html = ''], i) => ({
-            label: heads[i]?.srOnly || own.includes('colspan') ? undefined : heads[i]?.label,
-            html,
-            name: i === (stacks.name ?? 0),
-            none: own.includes('data-said'), // another cell says it
-          })),
+          cells.map(([, , own = '', html = ''], i) => {
+            const head = heads[column];
+            const across = Number(/colspan="(\d+)"/.exec(own)?.[1] ?? 1);
+            column += across;
+            return {
+              label: head?.srOnly || across > 1 ? undefined : head?.label,
+              html,
+              name: i === (stacks.name ?? 0),
+              none: own.includes('data-said'), // another cell says it
+            };
+          }),
           stacks.dashes,
         );
         let at = 0;
@@ -367,7 +374,7 @@ export function table(o: {
   const th = heads
     .map(
       (h) =>
-        `<th scope="col"${h.numeric ? ' class="num"' : ''}>${h.srOnly ? `<span class="sr-only">${esc(h.label)}</span>` : esc(h.label)}</th>`,
+        `<th scope="col"${h.numeric ? ' class="num"' : ''}>${h.srOnly ? `<span class="sr-only">${esc(h.label)}</span>` : (h.html ?? esc(h.label))}</th>`,
     )
     .join('');
   return `<div class="table-wrap"><table${attrs({ class: classes(o.stacks && 'stacks', o.class) || undefined })}><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>`;

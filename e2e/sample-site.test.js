@@ -1498,12 +1498,52 @@ for (const [from, base] of [
     await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);
     await page.click('[data-planned-all]');
     await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 10);
-    // Nothing would keep a change, nor make the report yet: no field to fill in for nothing.
-    assert.equal(await page.locator('#planned-form, #planned-codes, [data-detector-asset], #roi-form').count(), 0);
-    for (const button of ['[data-planned] [data-needs-server]', '#roi [data-needs-server]'])
-      assert.equal(await page.locator(button).count(), 1);
-    await page.click('#roi [data-needs-server]', { force: true });
+    // Nothing would keep a change: no field to fill in for nothing.
+    assert.equal(await page.locator('#planned-form, #planned-codes, [data-detector-asset]').count(), 0);
+    await page.click('[data-planned] [data-needs-server]', { force: true });
     await toast(page, 'This needs a Tiles server');
+    assert.deepEqual(errors, []);
+  });
+
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`the sample’s ROI report: its last 30 days against the 90 before, its file marked as made up (from ${from})`, async (t) => {
+    const { page, errors } = await open(t, `${base()}#/performance`);
+    await page.waitForSelector('#roi-form');
+    assert.match(await page.locator('#roi').innerText(), /ran no pilot: its last 30 days stand in/);
+    // Up to the last day of its readings, whatever day it is; no cost is made up for the reader.
+    const day = (name) => page.inputValue(`#roi-form [name=${name}]`).then((v) => Date.parse(v) / 86_400_000);
+    const [bFrom, bTo, pFrom, pTo] = await Promise.all(['baselineFrom', 'baselineTo', 'pilotFrom', 'pilotTo'].map(day));
+    assert.deepEqual([bTo - bFrom, pFrom - bTo, pTo - pFrom], [89, 1, 29]);
+    const ends = await page.locator('[data-sample-ends]').innerText();
+    const last = new Date(pTo * 86_400_000 + 86_400_000);
+    assert.ok(ends.includes(`${last.getUTCDate()} `), `${ends} ${last.toISOString()}`);
+    for (const name of ['hoursPerStop', 'costPerHour', 'costPerScrap', 'currency'])
+      assert.equal(await page.inputValue(`#roi-form [name=${name}]`), '');
+
+    await page.fill('#roi-form [name=hoursPerStop]', '721');
+    await page.click('#roi-form [type=submit]');
+    await page.waitForSelector('#roi-form [name=hoursPerStop][aria-invalid=true]');
+    await page.fill('#roi-form [name=hoursPerStop]', '0.75');
+    await page.fill('#roi-form [name=costPerHour]', '2000');
+    await page.fill('#roi-form [name=currency]', 'EUR');
+    await page.click('#roi-form [type=submit]');
+    await page.waitForSelector('[data-roi-result]');
+    const said = await page.locator('[data-roi-result]').innerText();
+    assert.match(said, /Stops warned of\s+42\.8%\s+100\.0%/);
+    assert.match(said, /dc01-accumulator-charge\s+2\s+50%/);
+    assert.doesNotMatch(said, /−0\.0\b|\s-\d/); // a true minus, and none before a zero
+    const digest = await page.locator('[data-roi-digest]').innerText();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-roi-download]')]);
+    const text = readFileSync(await file.path(), 'utf8');
+    assert.match(text, /^# ROI report\n\n> Sample data: .*made-up/);
+    assert.ok(text.includes(digest));
+    // Nothing in either period.
+    await page.fill('#performance-form [name=codes]', 'NONE');
+    await page.click('#performance-form [type=submit]');
+    await page.waitForSelector('[data-kpis]:has-text("0 of 0")');
     assert.deepEqual(errors, []);
   });
 
