@@ -519,6 +519,20 @@ test('Warning performance: three planned stops on a phone, ten on a wider screen
   await page.click('[data-whole=planned]');
   await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);
   assert.equal(await rows.count(), 483);
+  // By keyboard the focus stays on the button, as it opens the list and as it closes it.
+  const all = '[data-whole=planned]';
+  await page.click(all);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.focus(all);
+    for (const [key, open] of [
+      ['Enter', 'true'],
+      ['Space', 'false'],
+    ]) {
+      await page.keyboard.press(key);
+      await page.waitForSelector(`${all}[aria-expanded=${open}]:focus`);
+    }
+  }
 });
 
 test('Warning performance: ten events on a phone until all are asked for, so the planned stops are near', async (t) => {
@@ -532,8 +546,8 @@ test('Warning performance: ten events on a phone until all are asked for, so the
   const rows = page.locator('[data-events] tbody tr').filter({ visible: true });
   assert.equal(await rows.count(), 10);
   assert.equal(await all.innerText(), 'Show all 200 events');
-  await all.click();
-  await page.waitForSelector('[data-whole=events][aria-expanded=true]');
+  await all.press('Enter');
+  await page.waitForSelector('[data-whole=events][aria-expanded=true]:focus');
   assert.equal(await rows.count(), 200);
   await all.click();
   await page.waitForSelector('[data-whole=events][aria-expanded=false]');

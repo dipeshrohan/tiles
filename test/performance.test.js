@@ -26,6 +26,15 @@ test('durations and their spread read as people say them', () => {
     '37\u00a0h\u00a047\u00a0min',
   );
   assert.equal(spread({ count: 2, min: 518400, p10: 518401, median: 518410, p90: 518420, max: 518430 }), '6\u00a0days');
+  // One end apart is a range still, whichever it is.
+  assert.equal(
+    spread({ count: 3, min: 600, p10: 600, median: 600, p90: 1200, max: 1200 }),
+    '10\u00a0min (10\u00a0min to\u00a020\u00a0min)',
+  );
+  assert.equal(
+    spread({ count: 3, min: 600, p10: 600, median: 1200, p90: 1200, max: 1200 }),
+    '20\u00a0min (10\u00a0min to\u00a020\u00a0min)',
+  );
 });
 
 test('codes are split at commas and line breaks, trimmed, each once', () => {
