@@ -552,6 +552,18 @@ def test_a_slow_first_sign_in_holds_up_no_deactivation(
     assert c.get("/sites", headers=me).status_code == 403
 
 
+def test_someone_switched_off_during_their_first_sign_in_is_refused_at_once(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+) -> None:
+    c, auth = scim
+    uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
+    me = bearer(token(sub="mia", tiles_org="acme", email="mia@acme.example", name="Mia"))
+    with held_open(database_url, "sites", lambda: c.get("/sites", headers=me)) as pool:
+        assert status(pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=OFF)) == 200
+        assert status(pool.submit(c.get, "/sites", headers=me)) == 403
+
+
 def test_two_identities_with_one_email_at_once_never_share_a_person(
     scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
     database_url: str,
@@ -814,6 +826,57 @@ def test_someone_scim_makes_twice_at_once_is_made_once(
         until_waiting(database_url, 2)
     assert status(again) == 409
     assert sql(database_url, log) == [(already + 1,)]
+
+
+def test_a_scim_token_being_changed_holds_up_no_call(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+) -> None:
+    c, auth = scim
+    with ThreadPoolExecutor(1) as pool, psycopg.connect(database_url) as conn:
+        conn.execute("SELECT 1 FROM scim_tokens FOR UPDATE")
+        try:
+            assert status(pool.submit(c.get, "/scim/v2/Users", headers=auth)) == 200
+        finally:
+            conn.rollback()
+
+
+@pytest.mark.parametrize("given", ["an email", "an external ID", "a token's email"])
+def test_two_people_given_what_is_each_others_at_once_are_answered(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+    given: str,
+) -> None:
+    """Each waits for the other to let go of theirs, which the database ends: a conflict, not an error."""
+    c, auth = scim
+    uid, _, _ = made(c, auth, database_url)
+    c.post("/scim/v2/Users", headers=auth, json=entra_user("max@acme.example", externalId="max"))
+    column, mias, maxs = "email", "mia@acme.example", "max@acme.example"
+    if given == "an external ID":
+        [(mias,)] = sql(database_url, "SELECT external_id FROM users WHERE id = %s", uid)
+        column, maxs = "external_id", "max"
+
+    def give() -> Any:
+        if given == "a token's email":
+            return c.get("/sites", headers=bearer(token(sub="mia", email=maxs, tiles_org="acme")))
+        change = patch({"op": "Replace", "path": "userName" if column == "email" else "externalId", "value": maxs})
+        return c.patch(f"/scim/v2/Users/{uid}", headers=auth, json=change)
+
+    update = f"UPDATE users SET {column} = %s WHERE {column} = %s"  # noqa: S608 - from the lines above
+    if given == "a token's email":  # free as her request starts, so that it has a new email to write
+        sql(database_url, update, "elsewhere@acme.example", maxs)
+    with ThreadPoolExecutor(1) as pool, psycopg.connect(database_url) as other:
+        if given == "a token's email":
+            other.execute(update, [maxs, "elsewhere@acme.example"])
+        else:
+            other.execute(update, [f"new-{maxs}", maxs])
+        answer = pool.submit(give)
+        until_waiting(database_url, 1)
+        with pytest.raises(psycopg.errors.UniqueViolation):  # once her change is undone, hers is taken
+            other.execute(update, [mias, maxs if given == "a token's email" else f"new-{maxs}"])
+        assert status(answer) == (200 if given == "a token's email" else 409)
+        other.rollback()
+    assert sql(database_url, f"SELECT {column} FROM users WHERE id = %s", uid) == [(mias,)]  # noqa: S608 - as above
 
 
 def test_two_scim_changes_to_one_person_at_once_are_both_made(

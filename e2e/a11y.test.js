@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { quiet, track } from './quiet.js';
 import { seedJobs } from './maintenance-seed.js';
 
 const require = createRequire(import.meta.url);
@@ -626,7 +627,7 @@ async function withApi(t) {
 // Each page in turn in one tab per setting: [label, url], local mode then the API's pages.
 async function eachPage(t, options, check) {
   const api = await withApi(t);
-  const page = await browser.newPage({ reducedMotion: 'reduce', ...options });
+  const page = track(await browser.newPage({ reducedMotion: 'reduce', ...options }));
   const routes = [
     ...PAGES.map((r) => [r || 'home', `${httpBase}#/${r}`]),
     ...API_PAGES.map((r) => [`${r || 'home'} (API)`, `${api}#/${r}`]),
@@ -637,7 +638,7 @@ async function eachPage(t, options, check) {
     await page.waitForSelector('#view:not(:has([data-page-loading])) > *');
     // With the API, its answers in: nothing in the page still loading, and the menu drawn again.
     if (label.endsWith('(API)')) {
-      await page.waitForLoadState('networkidle');
+      await quiet(page);
       await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'));
     }
     await cardsIn(page);
@@ -683,10 +684,10 @@ test('a machine’s page with its limits table doesn’t scroll sideways on a ph
   );
   const wide = [];
   for (const width of [320, 390, 640]) {
-    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width, height: 800 } });
+    const page = track(await browser.newPage({ reducedMotion: 'reduce', viewport: { width, height: 800 } }));
     await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/dc-rec`);
     await page.waitForSelector('[data-rec-limits][open] th .sr-only', { state: 'attached' });
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'));
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (over > 0) wide.push(`${width} px: ${over} px too wide`);
