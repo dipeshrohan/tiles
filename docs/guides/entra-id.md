@@ -6,7 +6,7 @@ How it works:
 
 - **Sign-in.** The organisation gets **its own identity provider**. Tokens from its issuer sign in to that organisation only, whatever they claim, so a customer's tenant can never reach another organisation. Its groups or app roles map to Tiles roles.
 - **Enforced sign-in.** Once sign-in through it works, an admin can **enforce** it: no other sign-in reaches the organisation then, including the deployment's own provider.
-- **Provisioning (SCIM 2.0).** Entra ID creates people's accounts before their first sign-in, updates their names and emails, and deactivates or deletes them when they leave. A deactivated person can't sign in, even with a token they already hold.
+- **Provisioning (SCIM 2.0).** Entra ID creates people's accounts before their first sign-in, updates their names and emails, and deactivates or deletes them when they leave. A deactivated person can't sign in, even with a token they already hold: whatever they ask from then on is refused at once. Something they had already asked for, and that is still running, finishes.
 
 Everything here is on the **Settings** page under *Organisation sign-in*, shown to organisation admins, or through the API (`/org/identity-provider`, `/org/scim-tokens`; [API reference](api.md)).
 
@@ -97,6 +97,8 @@ What happens to people:
 | Name or email changed | Updated |
 | Disabled, or unassigned (soft delete) | Deactivated: they can't sign in, and their site memberships are kept for when they come back |
 | Deleted | Deleted: they can't sign in, and their site memberships end. What they did stays in the history under their name |
+
+Switching someone off never waits for what they are doing. Deleting them waits for a change of theirs that is running, so that it isn't lost; giving them a new email waits for someone who is just signing in with it for the first time. If they are also switched off, that happens first, and the audit log shows it as an entry of its own. A deletion sent twice is made once: the second gets 404.
 
 Every change is recorded in the audit log, as `SCIM: <token name>`. Revoking the token stops provisioning at once. Tokens show when they were last used.
 

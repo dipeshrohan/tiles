@@ -79,6 +79,7 @@ def get_preferences(ctx: Ctx) -> dict[str, Any]:
 def set_preferences(ctx: Editor, body: PreferencesIn) -> dict[str, Any]:
     """Choose which warnings you are told about on this site: those raised, those assigned to you, or
     both."""
+    ctx.one_at_a_time("notifications")
     before = _preferences(ctx)
     ctx.conn.execute(
         """
@@ -132,9 +133,11 @@ def set_teams(ctx: Admin, request: Request, body: TeamsIn) -> dict[str, Any]:
     keys = sealed.keys_of(request.app.state.settings)
     keep = "webhook_url" not in body.model_fields_set
     url = body.webhook_url.strip() if body.webhook_url else None
-    # Locked, so that what the audit log says it replaces is what this change replaces.
+    # Locked, so that what the audit log says it replaces is what this change replaces (a site's first
+    # channel has no row to lock).
+    ctx.one_at_a_time("notifications")
     row = ctx.conn.execute(
-        "SELECT teams_webhook_url FROM site_notifications WHERE site_id = %s FOR UPDATE", [ctx.site_id]
+        "SELECT teams_webhook_url FROM site_notifications WHERE site_id = %s FOR NO KEY UPDATE", [ctx.site_id]
     ).fetchone()
     if keep:
         stored = row["teams_webhook_url"] if row else None  # kept as it is stored

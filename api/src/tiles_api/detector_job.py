@@ -74,7 +74,7 @@ def _save(conn: Conn, detector: dict[str, Any], warnings: list[Alert]) -> dict[i
 
 def run(conn: Conn, detector_id: uuid.UUID, batches: int = MAX_BATCHES) -> RunResult:
     """Runs a detector on its new readings (at most `batches` batches) and saves its state."""
-    detector = conn.execute("SELECT * FROM detectors WHERE id = %s FOR UPDATE", [detector_id]).fetchone()
+    detector = conn.execute("SELECT * FROM detectors WHERE id = %s FOR NO KEY UPDATE", [detector_id]).fetchone()
     if detector is None:
         raise LookupError("No such detector")
     now: datetime = conn.execute("SELECT now() AS now").fetchone()["now"]  # type: ignore[index]

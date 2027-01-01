@@ -23,8 +23,9 @@ from fastapi.responses import JSONResponse, Response
 
 from tiles_api import audit
 from tiles_api.auth import EMAIL
+from tiles_api.identity import lock_email
 from tiles_api.org_sign_in import SCIM_TOKEN_PREFIX, scim_token_hash
-from tiles_api.store import Conn, DbConn, all_sites
+from tiles_api.store import Conn, DbConn, all_sites, at_end
 
 router = APIRouter(prefix="/scim/v2", tags=["provisioning"])
 
@@ -80,13 +81,23 @@ def scim_client(conn: DbConn, authorization: Annotated[str, Header()] = "") -> S
     if scheme.lower() != "bearer" or not token.startswith(SCIM_TOKEN_PREFIX):
         raise ScimError(401, "A SCIM token is required")
     row = conn.execute(
-        "UPDATE scim_tokens SET last_used_at = now() WHERE token_hash = %s AND revoked_at IS NULL"
-        " RETURNING org_id, name",
+        "SELECT id, org_id, name FROM scim_tokens WHERE token_hash = %s AND revoked_at IS NULL",
         [scim_token_hash(token.strip())],
     ).fetchone()
     if row is None:
         raise ScimError(401, "Unknown or revoked SCIM token")
+    at_end(conn, lambda: _used(conn, row["id"]))
     return ScimClient(conn, row["org_id"], f"SCIM: {row['name']}")
+
+
+def _used(conn: Conn, token_id: uuid.UUID) -> None:
+    """Keeps when a token was last used. Every call of the provider shares its row, so it is written last:
+    a call that waits for something holds up none of the others, a deactivation least of all."""
+    conn.execute(
+        "UPDATE scim_tokens SET last_used_at = now()"
+        " WHERE id = (SELECT id FROM scim_tokens WHERE id = %s FOR NO KEY UPDATE SKIP LOCKED)",
+        [token_id],
+    )
 
 
 Client = Annotated[ScimClient, Depends(scim_client, scope="function")]
@@ -214,12 +225,13 @@ def _name(fields: Fields, current: str | None, email: str) -> str:
     return current or email.split("@")[0]
 
 
-def _load(client: ScimClient, user_id: str) -> dict[str, Any]:
+def _load(client: ScimClient, user_id: str | uuid.UUID, lock: str = "") -> dict[str, Any]:
+    """The user, as they are once `lock` is had; 404 if there is none, or no longer."""
     try:
-        uid = uuid.UUID(user_id)
+        uid = uuid.UUID(str(user_id))
     except ValueError:
         raise ScimError(404, "No such user") from None
-    row: dict[str, Any] | None = client.conn.execute(f"{USER_SQL} AND id = %s", [client.org_id, uid]).fetchone()
+    row: dict[str, Any] | None = client.conn.execute(f"{USER_SQL} AND id = %s {lock}", [client.org_id, uid]).fetchone()
     if row is None:
         raise ScimError(404, "No such user")
     return row
@@ -243,8 +255,53 @@ def _audited(row: dict[str, Any]) -> dict[str, Any]:
     return {"email": row["email"], "name": row["name"], "external_id": row["external_id"], "active": row["active"]}
 
 
-def _write(client: ScimClient, user: dict[str, Any], fields: Fields) -> dict[str, Any]:
-    """Applies `fields` to an existing user; 409 if the email is another user's."""
+def _lock(client: ScimClient, user_id: uuid.UUID, email: str | None = None, deleting: bool = False) -> dict[str, Any]:
+    """The user's row, locked and as it is now, with what else the change needs: their new `email`, or
+    their memberships when they are deleted. Those may be waited for (a first sign-in with that email, an
+    admin changing a role), so they come first: nobody is kept from switching the user off meanwhile."""
+    conn = client.conn
+    if email:
+        lock_email(conn, client.org_id, email)
+    if deleting:
+        with all_sites(conn):
+            conn.execute("SELECT 1 FROM site_members WHERE user_id = %s ORDER BY site_id FOR UPDATE", [user_id])
+    # A deletion waits for whatever is adding a row that refers to the user, a first visit to a site
+    # (`identity.join`) above all: that membership ends too, and a visit that comes after finds them deleted.
+    return _load(client, user_id, "FOR UPDATE" if deleting else "FOR NO KEY UPDATE")
+
+
+def _lock_switched_off(
+    client: ScimClient, user_id: uuid.UUID, email: str | None = None, deleting: bool = False
+) -> dict[str, Any]:
+    """`_lock` for a change that also switches the user off. If it would have to wait, they are deactivated
+    first, which waits for nobody: what they ask from now on is refused, and what runs finishes."""
+    conn = client.conn
+    try:
+        with conn.transaction():
+            conn.execute("SET LOCAL lock_timeout = '10ms'")
+            user = _lock(client, user_id, email, deleting)
+            conn.execute("SET LOCAL lock_timeout = DEFAULT")
+            return user
+    except psycopg.errors.LockNotAvailable:
+        pass
+    off = conn.execute(
+        "UPDATE users SET active = false WHERE id = %s AND active AND deleted_at IS NULL"
+        " RETURNING id, email, name, external_id, active",
+        [user_id],
+    ).fetchone()
+    if off:
+        _audit(client, "scim.user.update", user_id, {**_audited(off), "active": True}, _audited(off))
+    conn.commit()
+    return _lock(client, user_id, email, deleting)
+
+
+def _write(client: ScimClient, user_id: str, fields: Fields) -> dict[str, Any]:
+    """Applies `fields` to an existing user; 409 if the email is another user's. What `fields` doesn't name
+    stays as it is when the row is had, not as it was before waiting for it."""
+    user = _load(client, user_id)
+    moved = fields.email if fields.email != user["email"] else None
+    lock = _lock_switched_off if moved and fields.active is False else _lock
+    user = lock(client, user["id"], moved)
     email = fields.email or user["email"]
     external_id = user["external_id"] if fields.external_id is None else (fields.external_id or None)
     try:
@@ -381,20 +438,21 @@ def create_user(request: Request, client: Client, body: Body) -> JSONResponse:
     try:
         with conn.transaction():
             if deleted:
-                conn.execute("UPDATE users SET deleted_at = NULL WHERE id = %s", [deleted["id"]])
-                row: dict[str, Any] = (
-                    conn.execute(
-                        "UPDATE users SET name = %s, external_id = %s, active = %s WHERE id = %s"
-                        " RETURNING id, email, name, external_id, active, created_at",
-                        [
-                            _name(fields, None, email),
-                            fields.external_id or None,
-                            True if fields.active is None else fields.active,
-                            deleted["id"],
-                        ],
-                    ).fetchone()
-                    or {}
-                )
+                # Still deleted: of two such requests at once, the second waits, then is told they exist.
+                back = conn.execute(
+                    "UPDATE users SET deleted_at = NULL, name = %s, external_id = %s, active = %s"
+                    " WHERE id = %s AND deleted_at IS NOT NULL"
+                    " RETURNING id, email, name, external_id, active, created_at",
+                    [
+                        _name(fields, None, email),
+                        fields.external_id or None,
+                        True if fields.active is None else fields.active,
+                        deleted["id"],
+                    ],
+                ).fetchone()
+                if back is None:
+                    raise ScimError(409, "A user with that userName or externalId exists", "uniqueness")
+                row: dict[str, Any] = back
             else:
                 row = (
                     conn.execute(
@@ -421,10 +479,9 @@ def create_user(request: Request, client: Client, body: Body) -> JSONResponse:
 def replace_user(user_id: str, request: Request, client: Client, body: Body) -> JSONResponse:
     """Replaces a user's attributes (those Tiles keeps)."""
     fields = _from_resource(body)
-    user = _load(client, user_id)
     if fields.external_id is None:
         fields.external_id = ""  # a replacement without it clears it
-    return scim(resource(_write(client, user, fields), request))
+    return scim(resource(_write(client, user_id, fields), request))
 
 
 @router.patch("/Users/{user_id}")
@@ -434,7 +491,6 @@ def patch_user(user_id: str, request: Request, client: Client, body: Body) -> JS
     ops = body.get("Operations") if isinstance(body, dict) else None
     if not isinstance(ops, list) or not ops:
         raise ScimError(400, "A PATCH needs Operations", "invalidSyntax")
-    user = _load(client, user_id)
     fields = Fields()
     for op in ops:
         if not isinstance(op, dict):
@@ -450,14 +506,14 @@ def patch_user(user_id: str, request: Request, client: Client, body: Body) -> JS
                 raise ScimError(400, f"{path} can't be removed", "mutability")
         else:
             raise ScimError(400, f"Unknown operation {op.get('op')!r}", "invalidSyntax")
-    return scim(resource(_write(client, user, fields), request))
+    return scim(resource(_write(client, user_id, fields), request))
 
 
 @router.delete("/Users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_id: str, client: Client) -> Response:
     """Deletes a user: they can't sign in, their site memberships end, and SCIM no longer finds
     them. What they did stays in the history, under their name."""
-    user = _load(client, user_id)
+    user = _lock_switched_off(client, _load(client, user_id)["id"], deleting=True)
     conn = client.conn
     # The external ID goes too: the provider may give it to someone provisioned later.
     conn.execute("UPDATE users SET active = false, deleted_at = now(), external_id = NULL WHERE id = %s", [user["id"]])

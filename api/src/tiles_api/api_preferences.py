@@ -53,6 +53,7 @@ def get_preferences(ctx: Ctx) -> dict[str, Any]:
 @router.put("/sites/{site_id}/me/preferences", response_model=Kept)
 def set_preferences(ctx: Ctx, body: Preferences) -> dict[str, Any]:
     """Keep your preferences (any member: they are yours alone, on every site)."""
+    ctx.one_at_a_time("preferences")
     before = _kept(ctx)["preferences"]
     after = body.model_dump()
     row = ctx.conn.execute(
