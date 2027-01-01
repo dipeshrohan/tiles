@@ -4707,16 +4707,24 @@ body.floor-full .topbar {
   padding: var(--space-2) var(--space-2_5);
   font-size: var(--text-md);
 }
-/* Short of room, the sample's words give way (its badge opens them) and the search takes what there is,
-   beside the note or, where that has no room, across a row of its own. */
+/* Short of room, the sample's words give way: its badge opens them. */
 @media (max-width: 1599px) {
   .page-head:has(.plant-search) .head-short {
     display: none;
   }
 }
 @media (max-width: 1279px) {
+  .plant-search > input {
+    width: 12.5rem;
+    min-width: 100%;
+    text-overflow: ellipsis;
+  }
+}
+/* Where the note or a machine's past jobs, which come late, would push them there: a row of their own from
+   the start. Beside the note, the search keeps its width, so that neither moves it. */
+@media (max-width: 719px), (min-width: 821px) and (max-width: 1023px) {
   .head-actions:has(> .plant-search) {
-    flex: 1 1 auto;
+    flex-basis: 100%;
   }
   .head-actions > .plant-search {
     flex: 1 1 8rem;
@@ -4724,14 +4732,6 @@ body.floor-full .topbar {
   }
   .plant-search > input {
     width: 0;
-    min-width: 100%;
-    text-overflow: ellipsis;
-  }
-}
-/* Where a machine's past jobs, or the note, would push them there: from the start, as either comes late. */
-@media (max-width: 719px), (min-width: 821px) and (max-width: 1023px) {
-  .head-actions:has(> .plant-search) {
-    flex-basis: 100%;
   }
 }
 
