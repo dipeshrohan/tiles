@@ -2228,6 +2228,97 @@ test('on a phone a place’s name is there once: the page’s heading, whole, un
       }
 });
 
+test('on a phone the arrow back leads from any machine to Home, no address twice (#687)', async (t) => {
+  const plant = async (...ops) => {
+    const own = createFakeApi();
+    t.after(() => own.close());
+    own.commitAs('maria', ops, 'A plant');
+    return own.listen();
+  };
+  const node = (id, type) => ({ kind: 'addNode', node: { id, type, label: `The ${id}`, props: {} } });
+  const holds = (from, to) => ({ kind: 'addEdge', edge: { id: `${from}-${to}`, from, to, rel: 'contains' } });
+  // Plant opens on the site, which has the enterprise above it.
+  const site = await plant(
+    node('firm', 'Enterprise'),
+    node('site', 'Site'),
+    node('line', 'Line'),
+    node('press', 'Machine'),
+    node('spare', 'Machine'),
+    holds('firm', 'site'),
+    holds('site', 'line'),
+    holds('line', 'press'),
+  );
+  // It opens on a line with nothing above, or on no place at all.
+  const line = await plant(node('line', 'Line'), node('press', 'Machine'), holds('line', 'press'));
+  const two = await plant(node('line', 'Line'), node('hall', 'Line'), node('press', 'Machine'), holds('line', 'press'));
+  for (const [url, hash, steps] of [
+    [null, 'plant/dc-03', 6],
+    [null, 'plant/cp-02', 3],
+    [null, 'ontology', 3],
+    [site, 'plant/press', 4],
+    [site, 'plant/spare', 3],
+    [line, 'plant/press', 2],
+    [two, 'plant/press', 2],
+  ]) {
+    const { page } = await open(t, hash, { url, viewport: { width: 390, height: 800 } });
+    if (hash === 'ontology') {
+      // This browser's own plant, once something in it is changed: from a machine deep in it.
+      await page.fill('#node-form [name=label]', 'Press P-77');
+      await page.selectOption('#node-form [name=type]', 'Machine');
+      await page.click('#node-form button[type=submit]');
+      await page.waitForSelector('#commit-form');
+      await page.evaluate(() => (location.hash = '#/plant/m-dc02?plant=own'));
+    }
+    await page.waitForSelector('#view .page-head:not(.coming) .plant-search');
+    const been = [];
+    for (let at = ''; at !== '#/' && been.length < 12;) {
+      const arrow = page.locator('#crumbs li:nth-last-child(2) a');
+      at = await arrow.getAttribute('href');
+      assert.ok(!been.includes(at), `${hash}: round again at ${[...been, at].join(' ')}`);
+      been.push(at);
+      await arrow.click();
+      await page.waitForFunction((to) => location.hash === to, at);
+      await settled(page);
+    }
+    assert.equal(been.at(-1), '#/', hash);
+    assert.ok(been.length >= steps, `${hash}: ${been.join(' ')}`);
+    await page.context().close();
+  }
+});
+
+test('what the line under the top bar opens stands right under it, before the buttons, as it is read (#687)', async (t) => {
+  for (const hash of ['home', 'plant/dc-03'])
+    for (const lang of ['en', 'de'])
+      for (const width of [320, 390, 641, 768, 900, 1024, 1280]) {
+        const { page } = await open(t, hash, { url: null, lang, viewport: { width, height: 800 } });
+        await page.waitForSelector('.head-note');
+        await settled(page);
+        for (const [press, words] of [
+          ['.head-about', '.head-lead'],
+          ['.head-more', '.head-text'],
+        ]) {
+          if (!(await page.locator(press).count())) continue;
+          const at = `${hash}, ${width} px, ${lang}: ${words}`;
+          const buttons = await box(page, '.head-actions');
+          await page.click(`${press} > summary`);
+          const [line, opened, after] = [
+            await box(page, '.head-note > a'),
+            await box(page, words),
+            await box(page, '.head-actions'),
+          ];
+          assert.ok(
+            opened.top >= line.bottom - 1 && opened.top - line.bottom < 16,
+            `${at} ${opened.top - line.bottom} px`,
+          );
+          // The buttons stay where they are beside the line, or come after the words.
+          assert.ok(after.top === buttons.top || after.top >= opened.bottom, at);
+          assert.ok(after.top >= opened.bottom || after.left >= opened.right, `${at} lie over each other`);
+          await page.click(`${press} > summary`);
+        }
+        await page.context().close();
+      }
+});
+
 test('the words of the line under the top bar stand on one baseline (#687)', async (t) => {
   for (const hash of ['warnings', 'home', 'plant/dc-03'])
     for (const lang of ['en', 'de'])

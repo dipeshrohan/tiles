@@ -1101,22 +1101,27 @@ main {
 }
 /* As tall with a button as without: every page starts at one height. */
 @media (min-width: 641px) {
-  .page-head:not(.bare)::before {
+  .head-actions {
+    align-self: start;
+    min-height: 36px;
+  }
+  .head-line::before {
     content: '';
     height: 36px;
     margin-right: calc(-1 * var(--space-4));
-  }
-  .page-head > .page-title {
-    order: -1;
   }
 }
 .page-head + .split {
   margin-top: 0;
 }
-/* The actions: at the right beside the line, at the left in a row of their own. */
-.head-gap {
-  flex: 1 1 0;
-  margin-left: calc(-1 * var(--space-4));
+/* The line with the words it opens; the actions at its right, or at the left in a row of their own after both. */
+.head-line {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: inherit;
 }
 .head-actions {
   display: flex;
@@ -1132,7 +1137,7 @@ main {
   color: var(--soft);
   font-size: var(--text-sm);
 }
-.page-head > .head-note {
+.head-line > .head-note {
   display: contents;
 }
 .head-note > a {
@@ -1185,11 +1190,12 @@ main {
 .head-more[open] .icon {
   transform: rotate(180deg);
 }
-/* What they open takes the whole width, under the line. */
+/* What they open stands under the line, and makes it no wider. */
 .head-lead,
 .head-text {
   order: 1;
-  flex-basis: 100%;
+  width: 0;
+  min-width: 100%;
   padding-right: calc(100% - 90ch); /* the row whole, its words no wider than they read well */
   overflow-wrap: anywhere;
 }
@@ -1222,10 +1228,16 @@ main {
   .head-note > a {
     min-height: 32px;
   }
-  .head-gap {
-    display: none;
+  .head-lead,
+  .head-text {
+    padding-bottom: var(--space-1);
+  }
+  /* A short action stands beside the line; once words are opened, after them. */
+  .head-line {
+    display: contents;
   }
   .head-actions {
+    order: 1;
     padding-block: var(--space-1);
   }
 }
