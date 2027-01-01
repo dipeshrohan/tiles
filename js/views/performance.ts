@@ -65,6 +65,8 @@ let plannedSeq = 0; // only the latest request's answer is shown
 let plannedDraft: Record<'asset' | 'from' | 'to' | 'reason', string> | null = null;
 let everyStop = false; // every planned stop listed, not only the nearest
 const FIRST = 10;
+const FIRST_ON_PHONE = 3;
+let quietOpen = false; // on a phone, the detectors that gave no warning
 const CODES_LIKE = 'PM, CHANGEOVER'; // i18n-ok: codes
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
@@ -84,6 +86,7 @@ onNavigate((hash) => {
     plannedSeq++;
     plannedDraft = null;
     everyStop = false;
+    quietOpen = false;
   }
 });
 
@@ -167,20 +170,22 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
   const canEdit = changes(ctx);
   // Those with something to show first, each part by name as the API has them.
   const active = (d: (typeof r.detectors)[number]): boolean => d.warnings > 0 || d.caught > 0;
-  const rows = [...r.detectors.filter(active), ...r.detectors.filter((d) => !active(d))]
-    .map((d) => {
-      // On a phone, no figure of nothing: how many of no events, how often of no warnings.
-      const no = (count: number): string => (count ? '' : ' data-said');
-      const asset = canEdit
-        ? `<span class="on-paper">${escTag(d.asset ?? '–')}</span><form class="row gap-1_5 nowrap no-print" data-asset-form="${esc(d.id)}"><input type="text" name="asset" value="${esc(assetDrafts.get(d.id) ?? d.asset ?? '')}" maxlength="100" placeholder="${esc(t('performance.assetPlaceholder'))}" aria-label="${esc(t('performance.assetLabel', { name: d.name }))}" class="w-7em"><button class="btn sm" type="submit">${esc(t('performance.set'))}</button></form>`
-        : esc(d.asset ?? '–');
-      const c = d.confirmed;
-      const scored = d.matched
-        ? `<td${no(d.events)}>${esc(number(d.caught))}&nbsp;/&nbsp;${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td${no(d.warnings)}>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
-        : `<td colspan="4" class="small soft">${esc(t('performance.noAsset'))}</td>`;
-      return `<tr data-detector-row="${esc(d.id)}"><td><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small"${no(d.warnings)}>${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
-    })
-    .join('');
+  const quiet = r.detectors.filter((d) => !active(d));
+  const row = (d: (typeof r.detectors)[number]): string => {
+    // On a phone, no figure of nothing: how many of no events, how often of no warnings.
+    const no = (count: number): string => (count ? '' : ' data-said');
+    const asset = canEdit
+      ? `<span class="on-paper">${escTag(d.asset ?? '–')}</span><form class="row gap-1_5 nowrap no-print" data-asset-form="${esc(d.id)}"><input type="text" name="asset" value="${esc(assetDrafts.get(d.id) ?? d.asset ?? '')}" maxlength="100" placeholder="${esc(t('performance.assetPlaceholder'))}" aria-label="${esc(t('performance.assetLabel', { name: d.name }))}" class="w-7em"><button class="btn sm" type="submit">${esc(t('performance.set'))}</button></form>`
+      : esc(d.asset ?? '–');
+    const c = d.confirmed;
+    const scored = d.matched
+      ? `<td${no(d.events)}>${esc(number(d.caught))}&nbsp;/&nbsp;${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td${no(d.warnings)}>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
+      : `<td colspan="4" class="small soft">${esc(t('performance.noAsset'))}</td>`;
+    return `<tr data-detector-row="${esc(d.id)}"${active(d) || quietOpen ? '' : ' class="wide-only"'}><td${canEdit ? '' : ' class="roomy"'}><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small">${d.warnings ? esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved })) : '–'}</td></tr>`;
+  };
+  // On a phone those without a warning are folded under one line; a table on a wider screen has them all.
+  const fold = `<tr class="phone-only no-print" data-key="quiet"><td colspan="8">${button(t('performance.quiet', { count: quiet.length }), { size: 'sm', variant: 'ghost', icon: quietOpen ? 'chevron-down' : 'chevron-right', attrs: { 'data-quiet': '', 'aria-expanded': String(quietOpen) } })}</td></tr>`;
+  const rows = [...r.detectors.filter(active).map(row), ...(quiet.length ? [fold, ...quiet.map(row)] : [])].join('');
   // A heading with its term; under a phone's name, its words alone, as the figures above explain them.
   type Word = 'recall' | 'precision' | 'outcome';
   const head = (key: Word): { label: string; html: string } => {
@@ -214,7 +219,12 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
       <h2>${esc(t('performance.byDetector'))}</h2>
       ${
         r.detectors.length
-          ? table({ headers: heads, rowsHtml: rows, class: 'first-stays tight flat-heads', stacks: true })
+          ? table({
+              headers: heads,
+              rowsHtml: rows,
+              class: 'first-stays tight flat-heads',
+              stacks: { even: true },
+            })
           : emptyState({
               illustration: 'chart',
               compact: true,
@@ -223,6 +233,7 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
               body: t('performance.noDetectorsBody'),
             })
       }
+      ${r.detectors.length ? `<p class="small soft">${esc(t('performance.byAsset'))}</p>` : ''}
       ${unwatched}
     </div>`;
 }
@@ -257,7 +268,7 @@ function eventsCard(r: PerformanceReport): string {
                 t('performance.head.warning'),
               ],
               rowsHtml: rows,
-              stacks: true,
+              stacks: { even: true },
             })
           : emptyState({
               compact: true,
@@ -287,7 +298,7 @@ function causeCard(r: PerformanceReport): string {
           ? table({
               headers: [t('performance.cause.month'), t('performance.cause.stops'), t('performance.cause.median')],
               rowsHtml: rows,
-              stacks: true,
+              stacks: { even: true },
             })
           : `<p class="small soft">${esc(t('performance.cause.none'))}</p>`
       }
@@ -333,7 +344,7 @@ function roiResult(r: RoiReport): string {
     )
     .join('');
   return `<div class="stack gap-3" data-roi-result>
-      ${table({ headers: [t('performance.roi.measure'), t('performance.roi.baseline'), t('performance.roi.pilot'), t('performance.roi.change')], rowsHtml: rows, stacks: { dashes: true } })}
+      ${table({ headers: [t('performance.roi.measure'), t('performance.roi.baseline'), t('performance.roi.pilot'), t('performance.roi.change')], rowsHtml: rows, stacks: { dashes: true, even: true } })}
       <h3>${esc(t('performance.roi.avoided'))}</h3>
       ${kv([
         [t('performance.roi.avoidedStops'), num(a.stops)],
@@ -342,12 +353,12 @@ function roiResult(r: RoiReport): string {
         [t('performance.roi.avoidedCost'), cost],
       ])}
       <h3>${esc(t('performance.roi.byMachine'))}</h3>
-      <div data-roi-machines>${table({ headers: [t('performance.roi.asset'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedHours'), t('performance.roi.avoidedScrap'), t('performance.roi.avoidedCost')], rowsHtml: machines, stacks: { dashes: true } })}</div>
+      <div data-roi-machines>${table({ headers: [t('performance.roi.asset'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedHours'), t('performance.roi.avoidedScrap'), t('performance.roi.avoidedCost')], rowsHtml: machines, stacks: { dashes: true, even: true } })}</div>
       <h3>${esc(t('performance.roi.byModel'))}</h3>
       <p class="small soft">${esc(t('performance.roi.byModelLead'))}</p>
       ${
         r.by_model.length
-          ? `<div data-roi-models>${table({ headers: [t('performance.roi.detector'), t('performance.roi.stopsWarned'), t('performance.roi.share'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedCost')], rowsHtml: models, stacks: { dashes: true } })}</div>`
+          ? `<div data-roi-models>${table({ headers: [t('performance.roi.detector'), t('performance.roi.stopsWarned'), t('performance.roi.share'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedCost')], rowsHtml: models, stacks: { dashes: true, even: true } })}</div>`
           : `<p class="small soft">${esc(t('performance.roi.noModels'))}</p>`
       }
       <p class="small soft">${esc(t('performance.roi.digest'))} <code class="mono roi-digest" data-roi-digest>${esc(r.digest)}</code></p>
@@ -371,12 +382,14 @@ function plannedCard(ctx: Context): string {
       </form>`
     : `<p class="small">${esc(t('performance.planned.codesAre', { codes: codes || t('performance.planned.none') }))}</p>`;
   const shown = everyStop ? planned.stops : nearest(planned.stops, Date.now(), FIRST);
+  const at = (iso: string): string => dateTime(iso).replace(/ (?=\S+$)/, '\u00a0'); // the clock with its zone
+  const near = new Set(nearest(shown, Date.now(), FIRST_ON_PHONE));
   const rows = shown
     .map(
-      (s) => `<tr data-key="${esc(s.id)}">
+      (s) => `<tr data-key="${esc(s.id)}"${everyStop || near.has(s) ? '' : ' class="wide-only"'}>
           <td>${esc(s.asset ?? t('performance.planned.wholeSite'))}</td>
-          <td>${esc(dateTime(s.starts_at))}</td>
-          <td>${esc(dateTime(s.ends_at))}</td>
+          <td>${esc(at(s.starts_at))}</td>
+          <td>${esc(at(s.ends_at))}</td>
           <td>${esc(s.reason)}</td>
           ${canEdit ? `<td class="no-print">${button(t('performance.planned.remove'), { size: 'sm', variant: 'ghost', attrs: { 'data-planned-remove': s.id } })}</td>` : ''}
         </tr>`,
@@ -391,15 +404,17 @@ function plannedCard(ctx: Context): string {
   ];
   const count = planned.stops.length;
   const fold =
-    count > FIRST
-      ? `<div class="no-print">${button(everyStop ? t('performance.planned.showFewer') : t('performance.planned.showAll', { count }), { size: 'sm', attrs: { 'data-planned-all': '', 'aria-expanded': String(everyStop) } })}</div>`
+    count > FIRST_ON_PHONE
+      ? `<div class="no-print${count > FIRST ? '' : ' phone-only'}">${button(everyStop ? t('performance.planned.showFewer') : t('performance.planned.showAll', { count }), { size: 'sm', attrs: { 'data-planned-all': '', 'aria-expanded': String(everyStop) } })}</div>`
       : '';
   const more = fold + (planned.more ? `<p class="small soft">${esc(t('performance.planned.more'))}</p>` : '');
+  const said = (first: number, where: string): string =>
+    first < count
+      ? `<p class="small soft ${where}">${esc(t('performance.planned.nearest', { count: first, total: number(count) }))}</p>`
+      : '';
   const list = planned.stops.length
-    ? (shown.length < count
-        ? `<p class="small soft">${esc(t('performance.planned.nearest', { count: FIRST, total: number(count) }))}</p>`
-        : '') +
-      table({ headers, rowsHtml: rows, stacks: true }) +
+    ? (everyStop ? '' : said(shown.length, 'wide-only') + said(near.size, 'phone-only')) +
+      table({ headers, rowsHtml: rows, stacks: { even: true } }) +
       more
     : `<p class="small soft">${esc(t('performance.planned.noStops'))}</p>`;
   const d = plannedDraft;
@@ -412,7 +427,7 @@ function plannedCard(ctx: Context): string {
         <div>${button(t('performance.planned.add'), { type: 'submit', variant: 'primary' })}</div>
       </form>`
     : isSample(ctx)
-      ? `<div>${button(t('performance.planned.add'), { attrs: needsServer(ctx) })}</div>`
+      ? `<div class="row gap-2 wrap items-center no-print">${button(t('performance.planned.add'), { attrs: needsServer(ctx) })}<span class="small soft">${esc(t('sample.needsServer'))}</span></div>`
       : '';
   return `<div class="card stack gap-3" data-planned>${head}${codesPart}${list}${addForm}</div>`;
 }
@@ -421,7 +436,7 @@ function roiCard(ctx: Context): string {
   const head = `<h2>${esc(t('performance.roi.title'))}</h2>
       <p class="small soft">${esc(t('performance.roi.lead'))}</p>`;
   if (isSample(ctx))
-    return `<div class="card stack gap-3" id="roi">${head}<div>${button(t('performance.roi.make'), { variant: 'primary', attrs: needsServer(ctx) })}</div></div>`;
+    return `<div class="card stack gap-3" id="roi">${head}<div class="row gap-2 wrap items-center no-print">${button(t('performance.roi.make'), { variant: 'primary', attrs: needsServer(ctx) })}<span class="small soft">${esc(t('sample.needsServer'))}</span></div></div>`;
   const f: RoiForm = roi?.form ?? defaultPeriods(Date.now());
   const date = (name: string, api: string, label: string) =>
     datedField(label, { name, kind: 'date', value: f[name] ?? '', required: true, api });
@@ -554,6 +569,10 @@ const view: View = {
       if (roi) roi = { ...roi, report: null }; // made with the planned stops as they were
       ctx.rerender();
     };
+    onAll(root, '[data-quiet]', 'click', () => {
+      quietOpen = !quietOpen;
+      ctx.rerender();
+    });
     onAll(root, '[data-planned-all]', 'click', () => {
       everyStop = !everyStop;
       ctx.rerender();

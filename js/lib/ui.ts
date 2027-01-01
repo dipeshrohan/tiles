@@ -298,13 +298,15 @@ export function field(
 // The cells of a phone's block (#653): the record's name is its heading, each other value under its
 // column's name, left out when it has nothing to say; short values two to a line, one without a
 // neighbour, or a date with its time and zone, beside its column's name. `dashes`: a dash is an answer too.
+// `even`: each value under its column's name, none beside it.
 export function blockCells(
   cells: readonly { label?: string; html: string; name?: boolean; none?: boolean }[],
   dashes = false,
+  even = false,
 ): Attrs[] {
   let pair: Attrs | null = null; // the short value waiting for another
   const lone = (): void => {
-    if (pair) pair['data-line'] = true;
+    if (pair && !even) pair['data-line'] = true;
     pair = null;
   };
   const out = cells.map(({ label, html, name, none: said }): Attrs => {
@@ -315,14 +317,14 @@ export function blockCells(
       .trim();
     const none =
       said || (!name && (dashes ? !text : /^[–—]?$/.test(text)) && !/<(?:input|button|select|svg)/.test(html));
-    const date = /^[^,]{6,16}, \d\d:\d\d \S+$/.test(text);
-    const long = !label || date || Math.max(text.length, label.length) > 20;
+    const date = /^[^,]{6,16}, \d\d:\d\d\s\S+$/.test(text);
+    const long = !label || (date ? !even : Math.max(text.length, label.length) > 20);
     const cell: Attrs = {
       'data-label': label,
       'data-name': name,
       'data-none': none,
       'data-long': !name && long && !date,
-      'data-line': !name && date,
+      'data-line': !name && date && !even,
     };
     if (none) return cell;
     if (name) return cell; // drawn first, wherever its column is
@@ -340,12 +342,12 @@ type Head = { label: string; html?: string; srOnly?: boolean; numeric?: boolean 
 // A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
 // A heading's `html` (built markup, such as a term) stands for its label in the head.
 // `stacks`: on a phone, a block per row, headed by its first cell, or the one at `name`, without the cells
-// that hold only a dash, unless `dashes`.
+// that hold only a dash, unless `dashes`; `even` as in blockCells.
 export function table(o: {
   headers: (string | Head)[];
   rowsHtml: string;
   class?: string;
-  stacks?: boolean | { name?: number; dashes?: boolean };
+  stacks?: boolean | { name?: number; dashes?: boolean; even?: boolean };
 }): string {
   const heads: Head[] = o.headers.map((h) => (typeof h === 'string' ? { label: h } : h));
   const stacks = typeof o.stacks === 'object' ? o.stacks : {};
@@ -366,6 +368,7 @@ export function table(o: {
             };
           }),
           stacks.dashes,
+          stacks.even,
         );
         let at = 0;
         return row.replace(/<t[dh]\b[^>]*/g, (tag) => tag + attrs(block[at++] ?? {}));

@@ -445,12 +445,24 @@ test('Warning performance: a block per detector on a phone, those with warnings 
   ]) {
     const page = await open(t, 'performance', { url: null, lang });
     await page.locator('[data-detector-row]').first().waitFor();
+    // Those without a warning are under one line, which says how many and opens by keyboard.
+    const rows = page.locator('[data-detector-row]').filter({ visible: true });
+    assert.equal(await rows.count(), 3, lang);
+    const fold = page.locator('[data-quiet]');
+    assert.match(await fold.innerText(), /^\s*9 /);
+    assert.equal(await fold.getAttribute('aria-expanded'), 'false');
+    await fold.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-quiet][aria-expanded=true]:focus');
+    assert.equal(await rows.count(), 12, lang);
     const blocks = await page.locator('[data-detector-row]').evaluateAll((rows) =>
       rows.map((row) => {
         const shown = [...row.cells].filter((c) => c.checkVisibility());
         return {
           name: row.querySelector('b').textContent,
           warnings: Number(row.cells[2].textContent),
+          // Each value is under its label, none beside it.
+          under: shown.slice(1).every((c) => getComputedStyle(c).display === 'block'),
           labels: shown.slice(1).map((c) => c.dataset.label),
           inside: shown.every((c) => c.getBoundingClientRect().right <= innerWidth && c.scrollWidth <= c.clientWidth),
         };
@@ -469,10 +481,34 @@ test('Warning performance: a block per detector on a phone, those with warnings 
     );
     for (const [i, word] of words.entries()) assert.ok(blocks[0].labels[i + 2].startsWith(word), `${lang}: ${word}`);
     assert.ok(
-      blocks.every((b) => b.inside),
+      blocks.every((b) => b.inside && b.under),
       lang,
     );
   }
+});
+
+test('Warning performance: three planned stops on a phone, ten on a wider screen, until all are asked for', async (t) => {
+  const page = await open(t, 'performance', { url: null });
+  const rows = page.locator('[data-planned] tbody tr').filter({ visible: true });
+  const said = page.locator('[data-planned] p', { hasText: 'nearest to now' }).filter({ visible: true });
+  await rows.first().waitFor();
+  assert.equal(await rows.count(), 3);
+  assert.equal(await said.innerText(), 'The 3 nearest to now, of 483.');
+  assert.equal(await page.locator('[data-planned] tbody [data-line]').count(), 0);
+  // What needs a server says so without being pointed at.
+  assert.match(await page.locator('[data-planned]').innerText(), /This needs a Tiles server/);
+  await page.setViewportSize({ width: 1280, height: 844 });
+  assert.equal(await rows.count(), 10);
+  assert.equal(await said.innerText(), 'The 10 nearest to now, of 483.');
+  assert.equal(await page.locator('[data-quiet]').isVisible(), false);
+  // No row of four noughts, and why a detector answers for stops it doesn't watch for.
+  const quiet = page.locator('[data-detector-row]').nth(3).locator('td');
+  assert.equal(await quiet.last().innerText(), '–');
+  assert.match(await page.locator('#view').innerText(), /every stop and scrap event of its asset/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('[data-planned-all]');
+  await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);
+  assert.equal(await rows.count(), 483);
 });
 
 test('Warning performance: every code chosen can be read on a phone, and Enter shows the report', async (t) => {

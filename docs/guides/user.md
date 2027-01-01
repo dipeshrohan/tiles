@@ -670,7 +670,7 @@ Events are readings on signals marked as event streams on the **Signals** page, 
 You see:
 
 - Four figure cards: **Events warned of**, **Warnings an event followed**, **Confirmed true by people** and **Warning time (median)**.
-- **By detector**: each detector's warnings, events warned of, the share followed by an event, false warnings per day, warning time (median, 10th to 90th percentile) and how people resolved its warnings. Detectors with warnings come first; on a phone each is a block, without the figures there is nothing to count for.
+- **By detector**: each detector's warnings, events warned of, the share followed by an event, false warnings per day, warning time (median, 10th to 90th percentile) and how people resolved its warnings. Detectors with warnings come first. On a phone each is a block, and those without a warning are under one line; press it to see them. A detector is counted against every event of its asset, also those another detector watches for.
 - **Events**: each event with its asset, kind and code, and whether it was **warned** (and how far ahead) or **missed**.
 
 ### Time to cause
