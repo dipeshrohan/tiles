@@ -4591,6 +4591,11 @@ body.floor-full .topbar {
 [data-warnings] .skeleton-item {
   min-height: 3.25rem;
 }
+/* A name of one long word breaks, rather than pushing what is beside it off the screen. */
+.page-head:has(.plant-search) > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 @media (min-width: 1280px) {
   /* Always beside the name, which comes with the plant: under it once that is long, they would move the whole page.
      The search gives way first, then the name takes a second line. */
