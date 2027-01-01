@@ -102,3 +102,12 @@ test('authors edit, reopen and delete; other engineers review; viewers read', ()
   assert.deepEqual(mayDo({ status: 'rejected', author_id: null }, null, 'engineer'), none);
   assert.deepEqual(mayDo({ status: 'proposed', author_id: null }, 'bob', 'engineer'), { ...none, review: true });
 });
+
+test('a split’s empty segment is said in words, in the draft too', () => {
+  const said = (segment, text) =>
+    correlationDraft('Shots', { rows: 3, ng: 1, explanations: [{ segment, variable: 'speed', text }] });
+  const none = said('', ': failed batches ran speed higher');
+  assert.equal(none.title, 'speed separates failed batches (none)');
+  assert.match(none.summary, /\n\(none\): failed batches ran speed higher$/);
+  assert.match(said('A', 'A: failed batches ran speed higher').summary, /\nA: failed/);
+});

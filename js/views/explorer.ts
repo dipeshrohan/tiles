@@ -1117,10 +1117,10 @@ const view: View = {
       if (!u.range) return;
       saving = {
         key: chartsKey(u),
+        // The sample's readings move on, which words people keep don't: the insight says its range itself.
         text: seriesDraft(
           u.picked.map((p) => p.tag),
-          u.range.from,
-          u.range.to,
+          isSample(ctx) ? null : u.range,
         ),
       };
       ctx.rerender();

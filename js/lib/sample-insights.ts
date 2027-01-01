@@ -1,8 +1,8 @@
 // The sample site's insights (#654), by the API's rules (api_insights.py): saved with the question asked,
 // edited and deleted by who saved them, reviewed by someone else. test/fixtures/sample-insights.json holds
 // both sides to the same steps (test/sample-tables.test.js, api/tests/test_sample_site.py). Kept in this
-// browser without their evidence: the sample's readings and batch tables never change, so the question
-// gives again what it gave (sample-site.ts).
+// browser without their evidence: the question asked again reads the same readings and batch tables
+// (sample-site.ts; across a clock change, in buckets that start an hour earlier or later).
 import type { CorrelationResult, Insight, InsightDraft, InsightSource, InsightSummary } from './api.ts';
 import { Refused, type Person } from './sample-warnings.ts';
 
