@@ -654,13 +654,32 @@ test('past jobs on a phone: all of a page open where it stood, and Back from a m
   assert.equal(await row(11).evaluate((r) => r === document.activeElement), true);
   await there(30);
   assert.equal(await shown(), 50);
-  // A reload is the same visit; the menu's link starts another, with ten.
+  // The menu's link starts another visit, with ten; Back is the one before it.
+  const menuTo = async (id) => {
+    await page.click('#menu');
+    await page.click(`#nav a[href="#/${id}"]`);
+  };
+  await menuTo('signals');
+  await page.waitForSelector('#view h1:has-text("Signals")');
+  await menuTo('maintenance');
+  await row(1).waitFor();
+  assert.equal(await shown(), 10);
+  await page.goBack();
+  await page.waitForSelector('#view h1:has-text("Signals")');
+  await page.goBack();
+  await row(1).waitFor();
+  assert.equal(await shown(), 50);
+  // A reload is the same visit.
   await page.reload();
   await row(50).waitFor();
   assert.equal(await shown(), 50);
-  await page.evaluate(() => (location.hash = '#/help'));
-  await page.waitForSelector('#view h1:has-text("Help")');
-  await page.evaluate(() => (location.hash = '#/maintenance'));
-  await row(1).waitFor();
+  // Folded from the keyboard with the list's top on the screen: its button comes into view.
+  const fewer = page.getByRole('button', { name: 'Show the first 10 jobs' });
+  await fewer.focus();
+  await page.waitForTimeout(1000); // the reload's place is put back by now
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.keyboard.press('Enter');
   assert.equal(await shown(), 10);
+  const box = await button.boundingBox();
+  assert.ok(box.y >= 52 && box.y + box.height <= 844, `${box.y}`);
 });
