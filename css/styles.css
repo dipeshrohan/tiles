@@ -1138,16 +1138,23 @@ main {
     min-height: 38px;
   }
 }
-@media (max-width: 640px) {
-  .page-head {
-    column-gap: var(--space-3);
-  }
-  /* Its words are in what the badge opens. */
+/* Its words are in what the badge opens. */
+@media (max-width: 1023px) {
   .head-short {
     display: none;
   }
+}
+@media (max-width: 640px) {
+  .page-head {
+    gap: 0 var(--space-3);
+  }
+  :is(.head-about, .head-more) > summary,
+  .head-note > a {
+    min-height: 32px;
+  }
   .head-actions {
     margin-left: 0;
+    padding-block: var(--space-1);
   }
 }
 .eyebrow {
@@ -4675,6 +4682,27 @@ body.floor-full .topbar {
   padding: var(--space-2) var(--space-2_5);
   font-size: var(--text-md);
 }
+/* Short of room, the sample's words give way (its badge opens them) and the search takes what there is,
+   beside the note or, where that has no room, across a row of its own. */
+@media (max-width: 1599px) {
+  .page-head:has(.plant-search) .head-short {
+    display: none;
+  }
+}
+@media (max-width: 1279px) {
+  .head-actions:has(> .plant-search) {
+    flex: 1 1 auto;
+  }
+  .head-actions > .plant-search {
+    flex: 100 1 13rem;
+    min-width: 13rem;
+  }
+  .plant-search > input {
+    width: 0;
+    min-width: 100%;
+    text-overflow: ellipsis;
+  }
+}
 
 .place-grid {
   display: grid;
@@ -4742,13 +4770,16 @@ body.floor-full .topbar {
   }
 }
 @media (max-width: 639px) {
-  /* The search over its buttons: a machine's second one needs no row of its own. */
-  .head-actions:has(> .plant-search),
-  .head-actions > .plant-search {
+  /* A row of their own: the search beside Refresh, a machine's past jobs beside them or across the next row. */
+  .head-actions:has(> .plant-search) {
     flex-basis: 100%;
   }
-  .head-actions:has(> .plant-search) {
-    column-gap: var(--space-1);
+  .head-actions > .plant-search {
+    flex-basis: 9.5rem;
+    min-width: 9.5rem;
+  }
+  .head-actions > .plant-search + .btn ~ .btn {
+    flex-grow: 1;
   }
   .plant-none,
   [data-warnings] .plant-warning,

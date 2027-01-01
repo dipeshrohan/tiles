@@ -3,6 +3,7 @@
 // phone shows the way back and this page only (css).
 import { t } from './i18n.ts';
 
+const WIDE = '(min-width: 641px)'; // a phone has the way back and the page alone
 const SHORT = 'li:not(.long)';
 // Measured as it is drawn: a style set for it would be read too early (with less motion, a transition).
 const cut = (trail: Element, places: string): boolean =>
@@ -26,6 +27,9 @@ export function nameInBar(): void {
   const list = document.body.classList;
   if (!name) return list.remove('name-on-page');
   name.className = '';
+  // The places above give way before the name gets smaller.
+  const nav = name.closest<HTMLElement>('#crumbs');
+  if (nav && matchMedia(WIDE).matches && !whole(name)) foldCrumbs(nav, true);
   const oneLine = name.clientHeight < 1.5 * parseFloat(getComputedStyle(name).lineHeight);
   for (const size of ['small', 'smaller', 'least']) {
     if (whole(name) && (oneLine || size !== 'small')) break;
@@ -38,7 +42,8 @@ export function nameInBar(): void {
   list.toggle('name-on-page', Boolean(heading) && !there);
 }
 
-export function foldCrumbs(nav: HTMLElement): void {
+// `all`: every place between the first two and the page, for a name that has no room beside one.
+export function foldCrumbs(nav: HTMLElement, all = false): void {
   const trail = nav.querySelector('ol');
   if (!trail) return;
   const focused = nav.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
@@ -50,8 +55,9 @@ export function foldCrumbs(nav: HTMLElement): void {
   }
   // Of four, the third, once Home and the page have no room; two long names may be cut before that.
   const n = trail.children.length;
-  const between = n > 3 && cut(trail, n > 4 ? 'li' : SHORT) ? [...trail.children].slice(2, Math.max(3, n - 2)) : [];
-  if (between[0] && matchMedia('(min-width: 641px)').matches) {
+  const between =
+    n > 3 && (all || cut(trail, n > 4 ? 'li' : SHORT)) ? [...trail.children].slice(2, Math.max(3, n - 2)) : [];
+  if (between[0] && matchMedia(WIDE).matches) {
     const more = document.createElement('li');
     more.className = 'crumb-more';
     more.append(between[0].firstElementChild?.cloneNode(true) ?? '');
@@ -71,7 +77,7 @@ export function foldCrumbs(nav: HTMLElement): void {
     list.append(...between);
     more.append(button, list);
     const next = more.nextElementSibling;
-    if (next && next !== trail.lastElementChild && cut(trail, SHORT)) list.append(next);
+    if (next && next !== trail.lastElementChild && (all || cut(trail, SHORT))) list.append(next);
     button.ariaLabel = t('app.crumbs.more', { count: list.children.length });
   }
   // Moved, a link loses the focus: it goes back to it, or to what holds it now.
