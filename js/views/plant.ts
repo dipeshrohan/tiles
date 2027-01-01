@@ -626,7 +626,7 @@ const view: View = {
     const head = `${pageHead({
       title,
       kind,
-      named: node ? true : ctx.ontology.status === 'loading' && !missing ? 'coming' : false,
+      named: !missing && (ctx.ontology.status === 'loading' ? 'coming' : true),
       noteHtml: missing || ctx.ontology.status === 'loading' ? '' : sampleNote(ctx),
       actionsHtml: `${search}${ctx.api && !missing ? iconButton('refresh-cw', t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}${jobs}`,
     })}${plantSwitch(ctx, 'plant')}`;

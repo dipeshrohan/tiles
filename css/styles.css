@@ -5122,8 +5122,8 @@ body.floor-full .topbar {
    page's name fits its two lines whatever the font. */
 @media (max-width: 360px) {
   .topbar {
-    gap: var(--space-1_5);
-    padding: 0 var(--space-3);
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
   }
 }
 @media (max-width: 480px) {
