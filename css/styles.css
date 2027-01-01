@@ -856,7 +856,7 @@ button.nav-group .icon {
 }
 /* On a phone (review H-21): this place in full, after an arrow back to the place above (its name
    kept for screen readers); a name of more than a line is smaller, and one longer than two lines hold
-   ends in "…" (the page then shows it whole: js/lib/crumbs.ts). */
+   ends in "…" (js/lib/crumbs.ts makes it smaller first, and the page then shows it whole). */
 @media (max-width: 640px) {
   .crumbs li:not(:last-child):not(:nth-last-child(2)) {
     display: none;
@@ -898,9 +898,6 @@ button.nav-group .icon {
     -webkit-line-clamp: 2;
     overflow-wrap: anywhere;
     hyphens: auto;
-  }
-  .crumbs li > b.small {
-    font-size: var(--text-sm);
   }
 }
 /* Forced colours turn a mask's currentColor background into Canvas: the arrow takes LinkText. */
@@ -977,9 +974,23 @@ button.nav-group .icon {
   line-height: var(--leading);
   transition-property: none; /* measured as soon as its size is set, also with less motion */
 }
-/* One with no room at that size (js/lib/crumbs.ts). */
+/* One with no room at that size (js/lib/crumbs.ts): smaller, then on two lines, at the least on three. */
 .crumbs b.small {
   font-size: var(--text-base);
+}
+.crumbs b:is(.smaller, .least) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.crumbs li > b.least {
+  -webkit-line-clamp: 3;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
 }
 .icon-btn {
   border: 1px solid transparent;

@@ -18,16 +18,19 @@ function whole(el: HTMLElement): boolean {
 }
 
 // The page's name is the last of the trail, large (css). One with no room for that (on a phone, one that
-// takes more than a line) is drawn smaller, on two lines on a phone; one that still isn't there whole is
-// shown on the page as well, as is a heading the trail doesn't have (body.name-on-page).
+// takes more than a line) is drawn smaller, step by step, and on more lines; one that still isn't there
+// whole is shown on the page as well, as is a heading the trail doesn't have (body.name-on-page).
 export function nameInBar(): void {
   const name = document.querySelector<HTMLElement>('#crumbs li:last-child b');
   const heading = document.querySelector('#view .page-head > h1')?.textContent;
   const list = document.body.classList;
   if (!name) return list.remove('name-on-page');
-  name.classList.remove('small');
+  name.className = '';
   const oneLine = name.clientHeight < 1.5 * parseFloat(getComputedStyle(name).lineHeight);
-  name.classList.toggle('small', !oneLine || !whole(name));
+  for (const size of ['small', 'smaller', 'least']) {
+    if (whole(name) && (oneLine || size !== 'small')) break;
+    name.className = size;
+  }
   const there =
     name.textContent === heading
       ? whole(name)
@@ -39,7 +42,7 @@ export function foldCrumbs(nav: HTMLElement): void {
   const trail = nav.querySelector('ol');
   if (!trail) return;
   const focused = nav.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
-  nav.querySelector('b.small')?.classList.remove('small'); // as large as nameInBar has it first
+  nav.querySelector('b[class]')?.removeAttribute('class'); // as large as nameInBar has it first
   const old = trail.querySelector('.crumb-more');
   if (old) {
     old.before(...old.querySelectorAll('li'));

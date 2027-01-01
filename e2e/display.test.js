@@ -1112,7 +1112,7 @@ test('a long record’s name gives way in the breadcrumbs before the pages above
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   t.after(() => own.close());
   const url = await own.listen();
-  const title = 'SOP-DC-01: replacing the plunger tip and honing the shot sleeve '.repeat(2).trim();
+  const title = 'SOP-DC-01: replacing the plunger tip and honing the shot sleeve '.repeat(3).trim();
   const sent = await fetch(`${url}/sites/${SITE}/documents?${new URLSearchParams({ title, filename: 'sop.txt' })}`, {
     method: 'POST',
     headers: { 'content-type': 'text/plain', 'x-tiles-user': 'demo@example.com' },
@@ -1134,7 +1134,10 @@ test('a long record’s name gives way in the breadcrumbs before the pages above
         const room = el.getBoundingClientRect().width - parseFloat(paddingLeft) - parseFloat(paddingRight);
         return {
           // By a fraction of a pixel too: it ends in "…".
-          cut: words.getBoundingClientRect().width > room - 2 * parseFloat(borderLeftWidth) + 0.02,
+          // By a line, where it has more than one.
+          cut:
+            words.getBoundingClientRect().width > room - 2 * parseFloat(borderLeftWidth) + 0.02 ||
+            el.scrollHeight > el.clientHeight + 1,
           width: Math.round(el.getBoundingClientRect().width),
           spare: Math.round(li.getBoundingClientRect().right - el.getBoundingClientRect().right),
         };
@@ -1265,13 +1268,13 @@ test('a long trail leaves out the places between, behind a button that lists the
   await page.setViewportSize({ width: 822, height: 800 });
   await page.evaluate(() => (location.hash = '#/plant/m-9'));
   await page.waitForSelector('#crumbs b:has-text("DC-09")');
-  assert.deepEqual(await shown(), ['Start', 'Werk', '…', 'Cold-chamber machine DC-09 (cut)']);
+  assert.deepEqual(await shown(), ['Start', 'Werk', '…', 'Cold-chamber machine DC-09']);
   await page.getByRole('button', { name: '1 Ort dazwischen anzeigen' }).waitFor();
   await page.goBack();
   await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
 
   // Narrower, Home and the page stay whole; wider, all are there, and the focus stays in the trail.
-  assert.deepEqual(await shown(), [...folded.slice(0, 3), 'Cold-chamber machine DC-01 (cut)']);
+  assert.deepEqual(await shown(), [...folded.slice(0, 3), 'Cold-chamber machine DC-01']);
   const whole = await page.locator('#crumbs').evaluate((nav) => {
     const right = (el) => el.getBoundingClientRect().right;
     return right(nav.querySelector('b')) <= right(nav) + 0.5;
@@ -1915,7 +1918,7 @@ test('the correlation finder’s list: a table deleted stays away, a refused upl
   assert.equal(await page.evaluate(() => document.activeElement.name), 'name');
 });
 
-test('on a phone a long name takes at most two lines of the top bar; the page has it whole (#653)', async (t) => {
+test('on a phone a long name takes at most three lines of the top bar, within it; the page has it whole (#653)', async (t) => {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const url = await own.listen();
   t.after(() => own.close());
@@ -1947,7 +1950,7 @@ test('on a phone a long name takes at most two lines of the top bar; the page ha
           below: bar.bottom - item.bottom,
         };
       });
-      assert.ok(lines <= 2, `${name}: ${lines} lines at ${width} px`);
+      assert.ok(lines <= 3, `${name}: ${lines} lines at ${width} px`);
       assert.ok(above >= 4 && below >= 4, `${above} px above, ${below} px below at ${width} px`);
       await page.context().close();
     }

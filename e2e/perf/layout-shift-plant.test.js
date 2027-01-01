@@ -81,24 +81,39 @@ test('a name of one long word breaks, and leaves the search and the buttons on t
   }
 });
 
-test('beside a long name the search is narrower before the name takes a second line (#654)', async (t) => {
+test('a long name is whole in the top bar, on a phone too, and never pushes the page down (#654, #687)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
   seedPlant(fake);
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, bypassCSP: true });
-  await useFont(page);
-  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/cell-dc01`);
-  await page.waitForSelector('.plant-sheet');
-  const width = async () => (await page.locator('.plant-search').boundingBox()).width;
-  const [line, name] = await page
-    .locator('#view h1')
-    .evaluate((h) => [parseFloat(getComputedStyle(h).lineHeight), h.offsetHeight]);
-  assert.ok(name < line * 1.5, `${name} px high`);
-  assert.ok((await width()) < 280);
-  await page.setViewportSize({ width: 1600, height: 720 });
-  assert.equal(await width(), 280);
-  await page.close();
+  for (const width of [320, 390, 768, 900, 1280, 1600])
+    for (const lang of ['en', 'de']) {
+      const page = await browser.newPage({ viewport: { width, height: 720 }, bypassCSP: true });
+      await useFont(page);
+      await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}&lang=${lang}#/plant/cell-dc01`);
+      await page.waitForSelector('.plant-sheet');
+      await page.waitForTimeout(100);
+      const at = `${width} px in ${lang}`;
+      const name = await page.locator('#crumbs li:last-child b').evaluate((b) => {
+        const text = document.createRange();
+        text.selectNodeContents(b);
+        const [words, box] = [text.getBoundingClientRect(), b.getBoundingClientRect()];
+        const bar = document.querySelector('.topbar').getBoundingClientRect();
+        return {
+          says: b.textContent,
+          whole: words.width <= box.width + 0.1 && b.scrollHeight <= b.clientHeight + 1,
+          inBar: box.top >= bar.top && box.bottom <= bar.bottom,
+        };
+      });
+      assert.deepEqual(name, { says: 'Cold-chamber die-casting machine DC-01', whole: true, inBar: true }, at);
+      // Its heading is there to read and to focus, and takes no room; the search keeps its width.
+      assert.ok((await page.locator('#view h1').boundingBox()).height <= 1, at);
+      if (width >= 1280) assert.equal((await page.locator('.plant-search').boundingBox()).width, 280, at);
+      // One control of the bar is as large as with a short name.
+      for (const id of ['#inbox-open', '#help-open'])
+        assert.ok((await page.locator(id).boundingBox()).width >= 34, `${id} at ${at}`);
+      await page.close();
+    }
 });
 
 // The head's search and buttons stay beside the name, or move the page as it arrives: one that only just fits, one
