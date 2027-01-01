@@ -1603,6 +1603,11 @@ tr.selected td {
 .flat-heads wbr {
   display: inline;
 }
+@media screen and (min-width: 640px) {
+  .flat-heads td:first-child {
+    min-width: 180px; /* but not into many lines while other columns have room */
+  }
+}
 /* On a phone, where the longest heading is out of view and would leave a gap above the first. */
 @media (max-width: 639px) {
   .flat-heads th {
