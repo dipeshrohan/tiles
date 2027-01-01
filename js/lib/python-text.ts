@@ -11,7 +11,9 @@ export function float(v: number): string {
   return Number.isInteger(v) ? `${v}.0` : String(v);
 }
 
-// f"{v:.2f}": a tie goes to the even digit, where toFixed rounds it up. With `grouped`, f"{v:,.2f}".
+const thousands = (whole: string): string => whole.replace(/\B(?=(\d{3})+$)/g, ',');
+
+// f"{v:z.2f}", so never "-0.00": a tie goes to the even digit, where toFixed rounds it up. With `grouped`, f"{v:z,.2f}".
 export function fixed(v: number, digits: number, grouped = true): string {
   const size = Math.abs(v);
   const exact = size < 1e21 ? size.toFixed(100) : `${BigInt(size)}.${'0'.repeat(100)}`;
@@ -20,8 +22,14 @@ export function fixed(v: number, digits: number, grouped = true): string {
   const down = exact.slice(0, cut);
   const tie = /^5?0*$/.test(exact.slice(dot + 1 + digits)) && Number(down.at(-1)) % 2 === 0;
   const [whole = '', rest] = (tie || size >= 1e21 ? down : size.toFixed(digits)).split('.');
-  const said = grouped ? whole.replace(/\B(?=(\d{3})+$)/g, ',') : whole;
-  return `${v < 0 || Object.is(v, -0) ? '-' : ''}${said}${rest ? `.${rest}` : ''}`;
+  const said = `${grouped ? thousands(whole) : whole}${rest ? `.${rest}` : ''}`;
+  return `${v < 0 && /[1-9]/.test(said) ? '-' : ''}${said}`;
+}
+
+// f"{v:,}" without the ".0" of a whole number, for a number of 0 or more.
+export function entered(v: number): string {
+  const [whole = '', rest] = float(v).split('.');
+  return `${thousands(whole)}${rest === undefined || rest === '0' ? '' : `.${rest}`}`;
 }
 
 // A time in UTC: isoformat(), which leaves out a fraction of nothing.

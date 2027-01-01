@@ -1,11 +1,11 @@
 // The ROI report's Markdown as the API writes it (roi.py's markdown()), to the letter: a document in English
 // for those who decide, whatever the page's language.
-import { fixed } from './python-text.ts';
+import { entered, fixed } from './python-text.ts';
 import type { RoiReport, RoiPeriod } from './roi.ts';
 
 const NONE = 'not measured';
 const n = (v: number | null, digits = 1): string =>
-  v === null ? NONE : Number.isInteger(v) && digits ? fixed(v + 0, 0) : fixed(v, digits);
+  v === null ? NONE : Number.isInteger(v) && digits ? fixed(v, 0) : fixed(v, digits);
 const pct = (v: number | null): string => (v === null ? NONE : `${fixed(v * 100, 0, false)}%`);
 const minutes = (s: number | null): string => (s === null ? NONE : `${fixed(s / 60, 0, false)} min`);
 // Python's str.split(), for what a field can hold.
@@ -35,15 +35,16 @@ export function markdown(r: Omit<RoiReport, 'markdown'>): string {
   const period = (x: RoiPeriod): string =>
     `${at(x.start)} to ${at(x.end)} UTC (${fixed(x.days, 1, false)} days${x.parts === null ? '' : `, ${n(x.parts, 0)} parts`})`;
   const money = (v: number | null): string => (v === null ? NONE : `${fixed(v, 0)} ${i.currency ?? ''}`.trim());
+  const each = (v: number): string => `${entered(v)} ${i.currency ?? ''}`.trim();
   const source = i.hours_source ? ` (${oneLine(i.hours_source)})` : '';
   const costs = [
-    ...(i.cost_per_hour === null ? [] : [`downtime hours x ${money(i.cost_per_hour)} per hour`]),
-    ...(i.cost_per_scrap === null ? [] : [`scrap events x ${money(i.cost_per_scrap)} each`]),
+    ...(i.cost_per_hour === null ? [] : [`downtime hours x ${each(i.cost_per_hour)} per hour`]),
+    ...(i.cost_per_scrap === null ? [] : [`scrap events x ${each(i.cost_per_scrap)} each`]),
   ];
   const method = [
     ...(i.hours_per_stop === null
       ? []
-      : [`- Downtime hours: avoided stops x ${n(i.hours_per_stop, 2)} h per stop${source}.`]),
+      : [`- Downtime hours: avoided stops x ${entered(i.hours_per_stop)} h per stop${source}.`]),
     ...(costs.length ? [`- Cost: ${costs.join(', plus ')}.`] : []),
   ];
   const change = (before: number | null, after: number | null): string => {

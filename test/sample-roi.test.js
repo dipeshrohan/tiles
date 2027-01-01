@@ -6,7 +6,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dumps, fixed, float, isoformat } from '../js/lib/python-text.ts';
+import { dumps, entered, fixed, float, isoformat } from '../js/lib/python-text.ts';
 import { roiOf } from '../js/lib/sample-roi.ts';
 import { clockOf } from '../js/lib/sample-site.ts';
 import { sha256 } from '../js/lib/sha256.ts';
@@ -38,6 +38,7 @@ const QUESTIONS = [
   ask([0, 480, 480, 960], { baseline_parts: 40_000, hours_per_stop: 720, cost_per_hour: 1e16 }), // one volume: a day
   ask([0, boundary, boundary, 960], { horizon_hours: 1, hours_per_stop: 2, cost_per_hour: 0 }),
   ask([0, 480, 964, 965], { codes: ['none'], cost_per_hour: 5 }), // nothing in either
+  ask([0, 480, 480, 960], { hours_per_stop: 0.125, cost_per_hour: 1250, cost_per_scrap: 0.4, currency: 'EUR' }),
   ask([-400, -200, -100, 0]),
   ask([0, 480, 400, 960]),
   ask([480, 480, 480, 960]),
@@ -64,6 +65,14 @@ test('the sample’s ROI report is the API’s, its document and digest to the l
   const [plain, full] = answers.map((a) => a.gives);
   assert.ok(plain.by_model.length > 1 && plain.by_machine.length > 2 && full.avoided.cost !== null);
   assert.match(full.markdown, /0\.75 h per stop \(MES export \| März\)/);
+  // What was entered is there whole, so that the sums can be made again (#701).
+  assert.ok(
+    answers.some((a) =>
+      a.gives?.markdown.includes('downtime hours x 1,250 EUR per hour, plus scrap events x 0.4 EUR each.'),
+    ),
+  );
+  assert.match(full.markdown, /scrap events x 48\.5 EUR each/);
+  assert.ok(answers.every((a) => !/-0(\.0+)?(?![\d.])/.test(a.gives?.markdown.replace(/\d{4}-\d\d-\d\d/g, '') ?? '')));
   assert.equal(answers.filter((a) => a.refused).length, 4);
 });
 
@@ -82,12 +91,14 @@ test('more events in a period than the API reads are refused', () => {
 });
 
 test('numbers, times and JSON are written as Python writes them', () => {
-  // Each from Python: f"{v:,.{d}f}", repr(v), isoformat() and json.dumps.
+  // Each from Python: f"{v:z,.{d}f}", f"{v:,}" less its ".0", repr(v), isoformat() and json.dumps.
   for (const [v, d, said] of [
     [0.5, 0, '0'],
     [1.5, 0, '2'],
     [2.5, 0, '2'],
-    [-0.4, 0, '-0'],
+    [-0.4, 0, '0'],
+    [-0.04, 1, '0.0'],
+    [-0.06, 1, '-0.1'],
     [0.25, 1, '0.2'],
     [0.35, 1, '0.3'],
     [-1234567.125, 2, '-1,234,567.12'],
@@ -95,6 +106,9 @@ test('numbers, times and JSON are written as Python writes them', () => {
     [1e21, 0, '1,000,000,000,000,000,000,000'],
   ])
     assert.equal(fixed(v, d), said, `${v}`);
+  assert.deepEqual([0, 18.5, 0.4, 0.004, 1250, 1234567.25, 1e-5, 1e15, 1e16].map(entered), [
+    ...['0', '18.5', '0.4', '0.004', '1,250', '1,234,567.25', '1e-05', '1,000,000,000,000,000', '1e+16'],
+  ]);
   assert.deepEqual([0, 8, 0.1, 1e-4, 1e-5, 1.5e-7, 1e15, 1e16, 1.25e21].map(float), [
     ...['0.0', '8.0', '0.1', '0.0001', '1e-05', '1.5e-07', '1000000000000000.0', '1e+16', '1.25e+21'],
   ]);

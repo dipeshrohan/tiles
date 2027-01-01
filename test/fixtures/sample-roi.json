@@ -777,7 +777,7 @@
           ]
         },
         "digest": "3ac84adc405f33f664d185db2a20ebb9cd02361541bd0901fdad116d1d59e6ff",
-        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-03-21 20:00 to 2026-04-10 00:00 UTC (19.2 days)\n- Downtime codes counted: E1, Ü 3\n- A warning counts when it starts up to 336 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.10 | 0.94 | -15% |\n| Scrap events per day | 0.65 | 0.94 | +44% |\n| Stops warned of | 100% | 100% | |\n| Warnings followed by a stop | 100% | 100% | |\n| False warnings per day | 0 | 0 | |\n| Median warning time | 7140 min | 16938 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 3.1 |\n| Downtime hours | 2.3 |\n| Scrap events | -5.5 |\n| Cost | 6,900 EUR |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Downtime hours: avoided stops x 0.75 h per stop (MES export | März).\n- Cost: downtime hours x 3,100 EUR per hour, plus scrap events x 48 EUR each.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 5 | 6 | 2 | 10 |\n| M-2 | 6 | 7 | 5 | 8 |\n| M-3 | 4 | 0 | 5 | 0 |\n| M-4 | 5 | 0 | 4 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 2.8 | 2.1 | -4.2 | 6,284 EUR |\n| M-2 | 0.8 | 0.6 | -1.3 | 1,681 EUR |\n| M-3 | -1.2 | -0.9 | 0 | -2,712 EUR |\n| M-4 | 0.8 | 0.6 | 0 | 1,841 EUR |\n| M-5 | -0.1 | -0.1 | 0 | -194 EUR |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 56% | 1.7 | 1.3 | 3,983 EUR |\n| a-pressure | 2 | 22% | 0.7 | 0.5 | 1,593 EUR |\n| e-edges | 2 | 22% | 0.7 | 0.5 | 1,593 EUR |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `3ac84adc405f33f664d185db2a20ebb9cd02361541bd0901fdad116d1d59e6ff`\n"
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-03-21 20:00 to 2026-04-10 00:00 UTC (19.2 days)\n- Downtime codes counted: E1, Ü 3\n- A warning counts when it starts up to 336 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.10 | 0.94 | -15% |\n| Scrap events per day | 0.65 | 0.94 | +44% |\n| Stops warned of | 100% | 100% | |\n| Warnings followed by a stop | 100% | 100% | |\n| False warnings per day | 0 | 0 | |\n| Median warning time | 7140 min | 16938 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 3.1 |\n| Downtime hours | 2.3 |\n| Scrap events | -5.5 |\n| Cost | 6,900 EUR |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Downtime hours: avoided stops x 0.75 h per stop (MES export | März).\n- Cost: downtime hours x 3,100 EUR per hour, plus scrap events x 48.5 EUR each.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 5 | 6 | 2 | 10 |\n| M-2 | 6 | 7 | 5 | 8 |\n| M-3 | 4 | 0 | 5 | 0 |\n| M-4 | 5 | 0 | 4 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 2.8 | 2.1 | -4.2 | 6,284 EUR |\n| M-2 | 0.8 | 0.6 | -1.3 | 1,681 EUR |\n| M-3 | -1.2 | -0.9 | 0 | -2,712 EUR |\n| M-4 | 0.8 | 0.6 | 0 | 1,841 EUR |\n| M-5 | -0.1 | -0.1 | 0 | -194 EUR |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 56% | 1.7 | 1.3 | 3,983 EUR |\n| a-pressure | 2 | 22% | 0.7 | 0.5 | 1,593 EUR |\n| e-edges | 2 | 22% | 0.7 | 0.5 | 1,593 EUR |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `3ac84adc405f33f664d185db2a20ebb9cd02361541bd0901fdad116d1d59e6ff`\n"
       }
     },
     {
@@ -1171,7 +1171,7 @@
           ]
         },
         "digest": "3ebfc750dca171b9cefa0d211b67b727720212a17b6e30548e6bd15e8ced4d58",
-        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days, 40,000 parts)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days, 41,500 parts)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per 1,000 parts | 0.85 | 0.80 | -6% |\n| Scrap events per 1,000 parts | 0.33 | 0.43 | +33% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 2.3 |\n| Downtime hours | not measured |\n| Scrap events | -4.5 |\n| Cost | -0 |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per 1,000 parts. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Cost: scrap events x 0 each.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0.3 | not measured | -3.8 | -0 |\n| M-2 | 2.4 | not measured | -0.7 | -0 |\n| M-3 | -0.8 | not measured | 0 | 0 |\n| M-4 | 0.3 | not measured | 0 | 0 |\n| M-5 | 0.1 | not measured | 0 | 0 |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.9 | not measured | not measured |\n| a-pressure | 3 | 25% | 0.6 | not measured | not measured |\n| b-current | 2 | 17% | 0.4 | not measured | not measured |\n| e-edges | 2 | 17% | 0.4 | not measured | not measured |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `3ebfc750dca171b9cefa0d211b67b727720212a17b6e30548e6bd15e8ced4d58`\n"
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days, 40,000 parts)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days, 41,500 parts)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per 1,000 parts | 0.85 | 0.80 | -6% |\n| Scrap events per 1,000 parts | 0.33 | 0.43 | +33% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 2.3 |\n| Downtime hours | not measured |\n| Scrap events | -4.5 |\n| Cost | 0 |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per 1,000 parts. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Cost: scrap events x 5e-05 each.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0.3 | not measured | -3.8 | 0 |\n| M-2 | 2.4 | not measured | -0.7 | 0 |\n| M-3 | -0.8 | not measured | 0 | 0 |\n| M-4 | 0.3 | not measured | 0 | 0 |\n| M-5 | 0.1 | not measured | 0 | 0 |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.9 | not measured | not measured |\n| a-pressure | 3 | 25% | 0.6 | not measured | not measured |\n| b-current | 2 | 17% | 0.4 | not measured | not measured |\n| e-edges | 2 | 17% | 0.4 | not measured | not measured |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `3ebfc750dca171b9cefa0d211b67b727720212a17b6e30548e6bd15e8ced4d58`\n"
       }
     },
     {
@@ -1565,7 +1565,7 @@
           ]
         },
         "digest": "5879ca0b6ab0e9f98aff8c1c26d1acb4f6f28ff28acf292dafb87160c2e1b547",
-        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.70 | 1.65 | -3% |\n| Scrap events per day | 0.65 | 0.90 | +38% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 1 |\n| Downtime hours | 720 |\n| Scrap events | -5 |\n| Cost | 7,200,000,000,000,000,000 |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Downtime hours: avoided stops x 720 h per stop.\n- Cost: downtime hours x 10,000,000,000,000,000 per hour.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | 0 | -4 | 0 |\n| M-2 | 2 | 1,440 | -1 | 14,400,000,000,000,000,000 |\n| M-3 | -1 | -720 | 0 | -7,200,000,000,000,000,000 |\n| M-4 | 0 | 0 | 0 | 0 |\n| M-5 | 0 | 0 | 0 | 0 |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.4 | 300 | 3,000,000,000,000,000,000 |\n| a-pressure | 3 | 25% | 0.2 | 180 | 1,800,000,000,000,000,000 |\n| b-current | 2 | 17% | 0.2 | 120 | 1,200,000,000,000,000,000 |\n| e-edges | 2 | 17% | 0.2 | 120 | 1,200,000,000,000,000,000 |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `5879ca0b6ab0e9f98aff8c1c26d1acb4f6f28ff28acf292dafb87160c2e1b547`\n"
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.70 | 1.65 | -3% |\n| Scrap events per day | 0.65 | 0.90 | +38% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 1 |\n| Downtime hours | 720 |\n| Scrap events | -5 |\n| Cost | 7,200,000,000,000,000,000 |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Downtime hours: avoided stops x 720 h per stop.\n- Cost: downtime hours x 1e+16 per hour.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | 0 | -4 | 0 |\n| M-2 | 2 | 1,440 | -1 | 14,400,000,000,000,000,000 |\n| M-3 | -1 | -720 | 0 | -7,200,000,000,000,000,000 |\n| M-4 | 0 | 0 | 0 | 0 |\n| M-5 | 0 | 0 | 0 | 0 |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.4 | 300 | 3,000,000,000,000,000,000 |\n| a-pressure | 3 | 25% | 0.2 | 180 | 1,800,000,000,000,000,000 |\n| b-current | 2 | 17% | 0.2 | 120 | 1,200,000,000,000,000,000 |\n| e-edges | 2 | 17% | 0.2 | 120 | 1,200,000,000,000,000,000 |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `5879ca0b6ab0e9f98aff8c1c26d1acb4f6f28ff28acf292dafb87160c2e1b547`\n"
       }
     },
     {
@@ -2205,6 +2205,400 @@
         },
         "digest": "4ed1258344968e5989a5c04bedcc1fd09f95fc41ccca5bccc1c8dc8235464f43",
         "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-04-10 04:00 to 2026-04-10 05:00 UTC (0.0 days)\n- Downtime codes counted: none\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 0 | 0 | not measured |\n| Scrap events per day | 0.65 | 0 | -100% |\n| Stops warned of | not measured | not measured | |\n| Warnings followed by a stop | 0% | not measured | |\n| False warnings per day | 1.15 | 0 | |\n| Median warning time | not measured | not measured | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 0 |\n| Downtime hours | not measured |\n| Scrap events | 0.0 |\n| Cost | not measured |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Cost: downtime hours x 5 per hour.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | 6 | 0 | 0 |\n| M-2 | 0 | 7 | 0 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | not measured | 0.0 | not measured |\n| M-2 | 0 | not measured | 0.0 | not measured |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\nNo detector warned of a stop in the pilot period.\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `4ed1258344968e5989a5c04bedcc1fd09f95fc41ccca5bccc1c8dc8235464f43`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T00:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": 0.125,
+        "hours_source": null,
+        "cost_per_hour": 1250,
+        "cost_per_scrap": 0.4,
+        "currency": "EUR",
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-21T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 34,
+              "scrap": 13
+            },
+            "rates": {
+              "downtime": 1.7,
+              "scrap": 0.65
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 6
+              },
+              {
+                "asset": "M-2",
+                "downtime": 11,
+                "scrap": 7
+              },
+              {
+                "asset": "M-3",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 26,
+              "events": 21,
+              "caught": 17,
+              "recall": 0.8095238095238095,
+              "precision": 0.9130434782608695,
+              "false_per_day": 0.1000000000000565,
+              "median_warning_seconds": 164591
+            }
+          },
+          "pilot": {
+            "start": "2026-03-21T00:00:00.000Z",
+            "end": "2026-04-10T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 33,
+              "scrap": 18
+            },
+            "rates": {
+              "downtime": 1.65,
+              "scrap": 0.9
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 10
+              },
+              {
+                "asset": "M-2",
+                "downtime": 9,
+                "scrap": 8
+              },
+              {
+                "asset": "M-3",
+                "downtime": 6,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 22,
+              "events": 18,
+              "caught": 12,
+              "recall": 0.6666666666666666,
+              "precision": 0.5238095238095238,
+              "false_per_day": 0.5000000000002826,
+              "median_warning_seconds": 125634.5
+            }
+          }
+        },
+        "avoided": {
+          "stops": 1,
+          "downtime_hours": 0.125,
+          "scrap": -5,
+          "cost": 154.25
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 7,
+              "scrap": 6
+            },
+            "pilot": {
+              "downtime": 7,
+              "scrap": 10
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": 0,
+              "scrap": -4,
+              "cost": -1.6
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 11,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 8
+            },
+            "avoided": {
+              "stops": 2,
+              "downtime_hours": 0.25,
+              "scrap": -1,
+              "cost": 312.1
+            }
+          },
+          {
+            "asset": "M-3",
+            "baseline": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 6,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -1,
+              "downtime_hours": -0.125,
+              "scrap": 0,
+              "cost": -156.25
+            }
+          },
+          {
+            "asset": "M-4",
+            "baseline": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": 0,
+              "scrap": 0,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-5",
+            "baseline": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": 0,
+              "scrap": 0,
+              "cost": 0
+            }
+          }
+        ],
+        "by_model": [
+          {
+            "detector": "c-heat",
+            "stops_warned": 5,
+            "share": 0.4166666666666667,
+            "stops": 0.4166666666666667,
+            "downtime_hours": 0.052083333333333336,
+            "cost": 65.10416666666667
+          },
+          {
+            "detector": "a-pressure",
+            "stops_warned": 3,
+            "share": 0.25,
+            "stops": 0.25,
+            "downtime_hours": 0.03125,
+            "cost": 39.0625
+          },
+          {
+            "detector": "b-current",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.16666666666666666,
+            "downtime_hours": 0.020833333333333332,
+            "cost": 26.041666666666664
+          },
+          {
+            "detector": "e-edges",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.16666666666666666,
+            "downtime_hours": 0.020833333333333332,
+            "cost": 26.041666666666664
+          }
+        ],
+        "inputs": {
+          "hours_per_stop": 0.125,
+          "hours_source": null,
+          "cost_per_hour": 1250,
+          "cost_per_scrap": 0.4,
+          "currency": "EUR",
+          "baseline_parts": null,
+          "pilot_parts": null,
+          "codes": [],
+          "horizon_seconds": 259200,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "4fe28e7be2afad45ae25fc5c73abde29f0444fbe9c9c17859dd0bd4dda435ec9",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.70 | 1.65 | -3% |\n| Scrap events per day | 0.65 | 0.90 | +38% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 1 |\n| Downtime hours | 0.1 |\n| Scrap events | -5 |\n| Cost | 154 EUR |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Downtime hours: avoided stops x 0.125 h per stop.\n- Cost: downtime hours x 1,250 EUR per hour, plus scrap events x 0.4 EUR each.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | 0 | -4 | -2 EUR |\n| M-2 | 2 | 0.2 | -1 | 312 EUR |\n| M-3 | -1 | -0.1 | 0 | -156 EUR |\n| M-4 | 0 | 0 | 0 | 0 EUR |\n| M-5 | 0 | 0 | 0 | 0 EUR |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.4 | 0.1 | 65 EUR |\n| a-pressure | 3 | 25% | 0.2 | 0.0 | 39 EUR |\n| b-current | 2 | 17% | 0.2 | 0.0 | 26 EUR |\n| e-edges | 2 | 17% | 0.2 | 0.0 | 26 EUR |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `4fe28e7be2afad45ae25fc5c73abde29f0444fbe9c9c17859dd0bd4dda435ec9`\n"
       }
     },
     {
