@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { quiet, track } from './quiet.js';
 import { seedPlant, seedRecords } from './print-seed.js';
 
 let server;
@@ -104,7 +105,7 @@ const RECORDS = [
 // layout-shift guard reads them, so a page must fit when its words take more room.
 const FONT = 'DejaVu Sans';
 async function tab(options, font = FONT) {
-  const page = await browser.newPage({ bypassCSP: true, ...options });
+  const page = track(await browser.newPage({ bypassCSP: true, ...options }));
   await page.clock.setFixedTime(NOW);
   if (font)
     await page.addInitScript((name) => {
@@ -131,7 +132,7 @@ async function open(page, url, ready) {
     }
   if (url.endsWith('#/settings')) await page.click('#audit .row-open');
   await page.waitForSelector(ready);
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
 }
 
 // Shows the page as printed, and waits until it is drawn so. Less motion makes every change of style
@@ -419,7 +420,7 @@ for (const [lang, font] of [
         await page.route('**/me/home', (r) => r.fulfill({ json: { cards: null, updated_at: null } }));
       await page.goto(`${httpBase}?lang=${lang}${local ? '' : `&api=${encodeURIComponent(apiUrl)}`}#/${route}`);
       await page.waitForSelector('#view:not(:has([data-page-loading])) h1');
-      await page.waitForLoadState('networkidle');
+      await quiet(page);
       // The style guide shows skeletons as examples: they never finish.
       if (route !== 'styleguide')
         await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'), null, {
