@@ -380,7 +380,9 @@ def opposed(ana: Ana, held: str, *requests: Callable[[], Any]) -> None:
 
 def readings(ana: Ana, tags: list[str]) -> Callable[[], Any]:
     run = ana.call("POST", "/imports", {"name": "a.csv"}).json()["id"]
-    samples = [{"signal": tag, "at": "2026-05-01T06:00:00+00:00", "value": 1.0} for tag in tags]
+    # A time of its own: readings an earlier test stored would be skipped, and wait for nothing.
+    [(at,)] = sql(ana.db, "SELECT coalesce(max(at), '2026-05-01T06:00Z') + interval '1 minute' FROM samples")
+    samples = [{"signal": tag, "at": at.isoformat(), "value": 1.0} for tag in tags]
     return lambda: ana.call("POST", f"/imports/{run}/samples", {"samples": samples})
 
 
