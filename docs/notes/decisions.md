@@ -4,6 +4,14 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2027-01-01
+
+- **What Warning performance counts when it opens on the sample factory** (#654; with the page's defaults,
+  8 hours ahead and every code, it says 31 of 2,580 events caught, as each scrapped shot counts). Chosen:
+  _only watched failures_: the three failures the detectors watch, up to 14 days ahead (4 of 4 caught in 30
+  days, 7 of 11 in 90), a sentence on the page saying what is counted and why, and anyone can change it (the
+  lead's recommendation). Turned down: everything, as on a server; both side by side.
+
 ## 2026-12-31
 
 - **"Continue"** (the user's word): work goes on after the pause of 2026-12-25.

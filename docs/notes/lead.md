@@ -16,7 +16,6 @@ anything.
 | TILES · QA 3 | `session_01AqW5DDaZJTzxV496vb4vvv` | as QA 1 | — | started 2026-12-21 |
 | TILES · QA 4 | `session_01AqW5DDywEZQMHmuYdo8Epv` | as QA 1 | — | started 2026-12-21 |
 | TILES · Sample 1 | `session_01AqW5DEZPdQ6MxT8XhSqnbd` | #654, a sample factory without a server, a PR per step | `claude/654-sample-site` | started 2026-12-24 |
-| TILES · UI 13 | `session_01AqW5DEEVLRW81L6YbFkvRs` | #653, the display faults, in four PRs | `claude/653-display-faults`, then `653-words` | started 2026-12-24 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -187,6 +186,17 @@ content goes into page files. Found
 on the way, not started: #651, #655, #656, #659, #660, #670 (the built-in copilot doesn't know its own suggested questions in German). Codex has used up its review limit; the three-fold check goes
 on without it. More bundle room if it is needed: audit sentences 4.2 kB, the onboarding wizard 5.7, all of Settings
 13.2, message keys as short ids 7.7 (turned down).
+Since 2026-12-31: #653 is finished and closed: #678 (charts) and #679 (the last faults: a batch table's
+name asked for again in the upload form, letters no longer cut off in the top bar); UI 13 archived. #654: merged
+#674 (a steady Plant), #680 (Maintenance history) and #682 (Work orders). Decided by the lead (2027-01-01):
+Maintenance history has its export button in the page's head and shows ten jobs at a time on a phone; on the
+sample Tiles drafts a work order 60 days before a predicted wear limit, and again at the next quarter hour
+once it is cancelled or done. Next with Sample 1, a PR each: (A) the Correlation finder with four
+of the plant's twelve X-ray tables (each casting machine's last month, loaded when opened) and Insights,
+which start empty, never an invented one; (B) Warning performance, opening as decided (2027-01-01);
+(C) the ROI report, whose button says until then that it needs a server; then Home with the menu's
+counts, the bell and search; then the rest. Found on the way, not started: #681 (a linked batch table opens alone on a
+phone) and #683 (Warning performance takes 20 seconds with a failure code chosen).
 Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
@@ -286,6 +296,10 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 
 ## Lessons
 
+- 2027-01-01: the lead's own look at Work orders ran with motion off and missed a fault QA 1 found with it
+  on (the focus lost when a row fades out). Look with motion on, and also off.
+- 2027-01-01: CI's runner draws in DejaVu Sans with the system's hinting rules; measured without them, text
+  is about 1% narrower and a shift is missed. Look at letters at 1x too: a picture at 2x hides cut ones.
 - 2026-12-23: the lead again asked in prose, after restarts had closed the question window several
   times, against the lesson of 2026-11-18. A restart is never a reason: ask in the window again.
 - 2026-12-11: the user's instruction to create the partner as a child session was never written
