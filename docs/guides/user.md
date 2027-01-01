@@ -45,11 +45,11 @@ Tiles keeps your work in one of two places. You choose which on the **Settings**
 - **This browser only** (local mode). Tiles runs on built-in demo data: a battery plant with a die-caster, a notching cutter and a tab welder. Your ontology commits, design runs and copilot chat are saved in this browser only. Nobody else sees them. This is good for learning and demos.
 - **Tiles API** (API mode). Tiles connects to a Tiles server that your team shares. Everyone on a site sees the same ontology, signals, warnings, insights and design runs. Real plant data arrives through edge agents and file imports.
 
-**Warnings**, **Signals**, the **Data explorer**, **Plant**, the **Shopfloor** and **Maintenance history** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
+**Warnings**, **Signals**, the **Data explorer**, **Plant**, the **Shopfloor**, **Maintenance history** and **Work orders** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
 
 The plant you edit in the **Ontology builder** or outline in **Set up a site** is another one: this browser's own. Once you have changed it, **Plant** and **Shopfloor** offer both by name, **Sample plant** and **Your plant**, and open the one shown last. A link to your plant ends in `?plant=own`. It works in this browser only; in another one the page says that the plant isn't there and offers the sample.
 
-Some pages only work in API mode, because their data is shared: **Change reviews**, **Warning performance**, **Work orders**, **Correlation finder**, **Insights**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
+Some pages only work in API mode, because their data is shared: **Change reviews**, **Warning performance**, **Correlation finder**, **Insights**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
 
 Three pages always show the built-in demo data, in both modes: **Home** (its key figures), **Factory physics** and **Process & quality**.
 
@@ -493,7 +493,7 @@ If the range is too short, Tiles asks you to zoom out; if it is longer than 120 
 
 ## Warnings
 
-**What it's for:** the inbox of warnings that detectors raised on your site. You see the signal around each warning and work it through: acknowledge, assign, resolve with what it turned out to be. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s warnings: the links to its machine, a work order and the correlation finder come with your own site, and so does sharing a saved view.
+**What it's for:** the inbox of warnings that detectors raised on your site. You see the signal around each warning and work it through: acknowledge, assign, resolve with what it turned out to be. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s warnings, with the way to their machine and to a work order: the link to the correlation finder comes with your own site, and so does sharing a saved view.
 
 Detectors watch signals and raise a warning when a reading moves too far from its normal level for long enough. Engineers and admins set detectors up through the Tiles API (`POST /sites/{site_id}/detectors`; there is no page for it yet); the [model-author guide](model-author.md) explains their settings.
 
@@ -579,7 +579,7 @@ Viewers see the same page without the buttons. In local mode, the page shows the
 
 ## Plant
 
-The Plant page walks the site the way it is laid out: site, workcenters, lines and cells, machines. It is built from the ontology's hierarchy (the `contains` relationships between them), so it changes when the ontology does. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s plant, with the coverage, remaining life and timelines a Tiles server worked out for it. Setting limits, asking for recommendations, detector templates and work orders need a Tiles server, as their buttons say. On a plant of your own in this browser, a place shows its machines and a machine its properties and signals.
+The Plant page walks the site the way it is laid out: site, workcenters, lines and cells, machines. It is built from the ontology's hierarchy (the `contains` relationships between them), so it changes when the ontology does. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s plant, with the coverage, remaining life and timelines a Tiles server worked out for it. You can draft a work order for a component there. Setting limits, asking for recommendations and detector templates need a Tiles server, as their buttons say. On a plant of your own in this browser, a place shows its machines and a machine its properties and signals.
 
 - **Places.** Each place shows the places in it as cards, with how many machines they hold and their open warnings: red when a signal is out or nobody has taken a warning, amber while someone handles it, green when there are none. A machine no detector watches says **Not watched** rather than OK, and a place says how many of its machines are not. A place without machines says **No machines**. Its open warnings are listed below the cards, the three most urgent first; **Show all** lists the rest. Warnings are placed on machines as on the Shopfloor; those Tiles can't place are listed at the top of the plant, under **Open warnings not on a machine**.
 - **The trail** under the title shows where you are; each step is a link back up. With one site, the page opens on it; with several, on their cards. Machines that are in no place are listed there on a card of their own, **Not in a place of the plant**.
@@ -716,7 +716,7 @@ Below that, the avoided cost is broken down:
 
 ## Work orders
 
-**Work orders** (API mode, in Operations) turns what Tiles finds into planned maintenance in your maintenance system (CMMS). Tiles only sends these work orders out: it never connects to the CMMS or changes anything in it. The jobs your plant has already done come in separately, from a file ([past maintenance jobs](#importing-past-maintenance-jobs)), and are never mixed with these.
+**Work orders** (in Operations) turns what Tiles finds into planned maintenance in your maintenance system (CMMS). Tiles only sends these work orders out: it never connects to the CMMS or changes anything in it. The jobs your plant has already done come in separately, from a file ([past maintenance jobs](#importing-past-maintenance-jobs)), and are never mixed with these.
 
 1. **Draft.** On a warning, **Draft a work order** opens a draft for its machine; on a machine's **Remaining life**, a component heading for its wear limit has one too. **Draft by hand** drafts one for any machine. Write what to do, the details, the priority and when it is due, then **Draft it**. A warning has one open work order at a time. The machine is named as the MES names it: the detector's asset, or the machine of the component's signal.
 2. **Approve.** Someone other than its drafter approves a draft (admins too), so every work order is seen by two people.
@@ -726,6 +726,8 @@ Below that, the avoided cost is broken down:
 **Drafted by Tiles.** An admin can have Tiles draft work orders itself: set **Draft automatically, days before a wear limit** (empty turns it off). Every 15 minutes, Tiles drafts one for each component whose **Remaining life** says it reaches its wear limit within that many days from now (or is there already), unless it has one open. Its details say what was predicted, it is due at the next planned stop before the limit (or at the limit), and it is high priority within two days. It is drafted by **Tiles**, so any engineer approves it; nothing goes out until someone does. A component has one open work order at a time, however it was drafted.
 
 Engineers and admins draft, approve, export and close work orders; everyone sees them. Each step is in the audit log.
+
+In local mode the page shows the sample site's. Tiles has drafted one there, for a plunger on DC-03, 60 days before its predicted wear limit: approve it, export it and close it, or draft your own from a warning, a component's remaining life or by hand. As on your own site, you can't approve what you drafted. If you cancel or close Tiles' draft, it drafts another within 15 minutes, as on your own site, because the readings still say so. How early Tiles drafts them is fixed there; changing it needs a Tiles server.
 
 ---
 

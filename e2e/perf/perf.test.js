@@ -73,19 +73,23 @@ const settle = (page) =>
 // What `act` cost: the longest task, the slowest interaction and how many interactions there were.
 async function measure(page, act) {
   await settle(page);
-  const since = await page.evaluate(() => performance.now());
+  const [since, before] = await page.evaluate(() => [performance.now(), performance.interactionCount]);
   await act();
   await settle(page);
-  return page.evaluate((since) => {
-    const { long, events } = window.__perf;
-    const slowest = new Map();
-    for (const e of events) if (e.start >= since) slowest.set(e.id, Math.max(slowest.get(e.id) ?? 0, e.duration));
-    return {
-      longTask: Math.round(Math.max(0, ...long.filter((e) => e.start >= since).map((e) => e.duration))),
-      inp: Math.max(0, ...slowest.values()),
-      interactions: slowest.size,
-    };
-  }, since);
+  return page.evaluate(
+    ([since, before]) => {
+      const { long, events } = window.__perf;
+      const slowest = new Map();
+      for (const e of events) if (e.start >= since) slowest.set(e.id, Math.max(slowest.get(e.id) ?? 0, e.duration));
+      return {
+        longTask: Math.round(Math.max(0, ...long.filter((e) => e.start >= since).map((e) => e.duration))),
+        inp: Math.max(0, ...slowest.values()),
+        // The browser's own count: one painted in under 16 ms is never reported to the observer.
+        interactions: performance.interactionCount - before,
+      };
+    },
+    [since, before],
+  );
 }
 
 function withinBudget(m, what, { interactions = true } = {}) {

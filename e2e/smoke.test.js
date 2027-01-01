@@ -7054,6 +7054,324 @@ test('a warning drafts a work order that someone else approves, exports as CSV a
   assert.deepEqual([...a.errors, ...b.errors], []);
 });
 
+// As many work orders by someone else, as the fake API keeps them, the first ones long ago.
+const manyOrders = (fake, count) => {
+  for (let number = 1; number <= count; number++)
+    fake.workOrders.push({
+      ...{ number, source: 'manual', warning_id: null, warning_tag: null, warning_started_at: null },
+      ...{ signal_id: null, signal_tag: null, asset: 'DC-01', title: `Look at part ${number}`, description: '' },
+      ...{ priority: 'medium', due_at: null, status: 'draft', drafted_by: 'eng2', drafted_by_id: 'someone-else' },
+      ...{ drafted_at: '2026-10-01T08:00:00Z', approved_by: null, approved_at: null, exported_at: null },
+      ...{ export_ref: null, outcome: null, outcome_note: '', closed_at: null },
+    });
+};
+for (const [where, viewport, reducedMotion] of [
+  ['a desktop', { width: 1280, height: 800 }, 'reduce'],
+  ['a phone', { width: 390, height: 844 }, 'reduce'],
+  ['a desktop with motion', { width: 1280, height: 800 }, 'no-preference'],
+  ['a phone with motion', { width: 390, height: 844 }, 'no-preference'],
+])
+  test(`acting on one of forty work orders keeps the list, the place and the focus (on ${where}, #654)`, async (t) => {
+    const fake = createFakeApi();
+    const apiUrl = await fake.listen();
+    t.after(() => fake.close());
+    manyOrders(fake, 40);
+    const { page, errors } = await openAs(t, apiUrl, null, 'work-orders');
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion });
+    const row = (n) => page.locator(`[data-work-orders] tr[data-key="${n}"]`);
+    const focused = () => page.evaluate(() => document.activeElement?.closest('tr')?.dataset.key ?? null);
+    const top = async (n) => (await row(n).boundingBox()).y;
+    await row(15).locator('[data-work-order-act=approve]').focus();
+    await row(15).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const was = await top(15);
+    assert.ok((await page.evaluate(() => scrollY)) > 300);
+    // Nothing is taken away while the list is read again.
+    await page.evaluate(() => {
+      window.fewest = 40;
+      new MutationObserver(() => {
+        window.fewest = Math.min(window.fewest, document.querySelectorAll('[data-work-orders] tbody tr').length);
+      }).observe(document.querySelector('#view'), { childList: true, subtree: true });
+    });
+    fake.slowNext('GET', /\/work-orders$/, 400);
+    const read = page.waitForResponse((r) => /\/work-orders\?/.test(r.url()));
+    await page.keyboard.press('Enter');
+    await row(15).locator('.badge:text-is("Approved")').waitFor();
+    assert.equal(await focused(), '15');
+    await read;
+    await page.waitForTimeout(200);
+    assert.ok(Math.abs((await top(15)) - was) < 2, `${await top(15)}, not ${was}`);
+    assert.equal(await focused(), '15');
+    assert.equal(await page.evaluate(() => window.fewest), 40);
+    // One that leaves the list hands the focus to the next, which takes its place.
+    await row(15).locator('[data-work-order-act=done]').click();
+    await row(15).waitFor({ state: 'detached' });
+    assert.equal(await focused(), '14');
+    assert.ok(Math.abs((await top(14)) - was) < 2, `${await top(14)}, not ${was}`);
+    // So does one cancelled, and one approved under Draft.
+    await row(14).locator('[data-work-order-act=cancel]').click();
+    await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
+    await row(14).waitFor({ state: 'detached' });
+    assert.equal(await focused(), '13');
+    assert.ok(Math.abs((await top(13)) - was) < 2, `${await top(13)}, not ${was}`);
+    await page.click('[data-work-orders-show=draft]');
+    await page.waitForSelector('[data-work-orders-show=draft][aria-pressed=true]');
+    await row(13).locator('[data-work-order-act=approve]').focus();
+    await row(13).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const then = await top(13);
+    await page.keyboard.press('Enter');
+    await row(13).waitFor({ state: 'detached' });
+    assert.equal(await focused(), '12');
+    assert.ok(Math.abs((await top(12)) - then) < 2, `${await top(12)}, not ${then}`);
+    // Someone who has gone on elsewhere before the answer stays there.
+    fake.slowNext('POST', /\/work-orders\/12\/approve$/, 400);
+    await page.keyboard.press('Tab');
+    await row(12).locator('[data-work-order-act=approve]').click();
+    await page.focus('[data-work-orders-show=draft]');
+    await row(12).waitFor({ state: 'detached' });
+    await settled(page);
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.workOrdersShow), 'draft');
+    // One drafted is shown, wherever its form was.
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.click('[data-draft-manual]');
+    await page.fill('#work-order-form [name=title]', 'Grease the press');
+    await page.click('#work-order-form button[type=submit]');
+    await row(41).waitFor();
+    assert.equal(await focused(), '41');
+    const box = await row(41).boundingBox();
+    assert.ok(box.y >= 52 && box.y < viewport.height, `${box.y}`);
+    assert.deepEqual(errors, []);
+  });
+
+test('a work order acted on keeps its place where its new words make the rows above it taller (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  manyOrders(fake, 40);
+  for (const o of fake.workOrders)
+    Object.assign(o, { title: `Look at the spray head and its valves on part ${o.number}`, drafted_by: 'e' });
+  const { page } = await openAs(t, apiUrl, null, 'work-orders');
+  await page.setViewportSize({ width: 1024, height: 800 });
+  // Safari keeps no place by itself.
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+  const row = page.locator('[data-work-orders] tr[data-key="5"]');
+  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  // Where it is on the page, and on the screen.
+  const at = () => row.evaluate((el) => [el.getBoundingClientRect().top + scrollY, el.getBoundingClientRect().top]);
+  const [was, seen] = await at();
+  await page.route(/\/work-orders\/5\/approve$/, async (route) => {
+    const response = await route.fetch();
+    fake.workOrders[4].approved_by = 'Maintenance-planning-of-the-whole-site';
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), approved_by: fake.workOrders[4].approved_by },
+    });
+  });
+  await row.locator('[data-work-order-act=approve]').click();
+  await row.locator('.badge:text-is("Approved")').waitFor();
+  await settled(page);
+  const [now, sees] = await at();
+  assert.ok(now > was + 20, `the rows above stayed as tall: ${was}, ${now}`);
+  assert.ok(Math.abs(sees - seen) < 2, `${seen}, ${sees}`);
+  // Gone from the list, with motion on: the rows above are as low again, and the next one is where it was.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await row.locator('[data-work-order-act=done]').click();
+  await row.waitFor({ state: 'detached' });
+  await settled(page);
+  const next = await page
+    .locator('[data-work-orders] tr[data-key="4"]')
+    .evaluate((el) => [el.getBoundingClientRect().top + scrollY, el.getBoundingClientRect().top]);
+  assert.ok(next[0] < now - 20, `the rows above stayed as tall: ${now}, ${next[0]}`);
+  assert.ok(Math.abs(next[1] - seen) < 2, `${seen}, ${next[1]}`);
+});
+
+test('a list of work orders that answers after the page was left isn’t shown on the next visit (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  manyOrders(fake, 1);
+  const { page } = await openAs(t, apiUrl, null, 'glossary');
+  const go = (id) => page.evaluate((to) => (location.hash = `#/${to}`), id);
+  const held = await holdAnswer(t, page, '/work-orders');
+  await go('work-orders');
+  await held.taken();
+  await go('glossary');
+  await page.waitForSelector('#view h1:has-text("Glossary")');
+  held.deliver();
+  await settled(page);
+  manyOrders(fake, 1);
+  fake.workOrders[1].number = 2;
+  await go('work-orders');
+  await page.waitForSelector('[data-work-orders] tr[data-key="2"]');
+  // Nor is what an action on it answers: the next visit reads the list itself.
+  const acted = await holdAnswer(t, page, '/work-orders/2/approve', 'POST');
+  await page.click('[data-work-orders] tr[data-key="2"] [data-work-order-act=approve]');
+  await acted.taken();
+  await go('glossary');
+  await page.waitForSelector('#view h1:has-text("Glossary")');
+  acted.deliver();
+  await settled(page);
+  fake.workOrders.length = 0;
+  await go('work-orders');
+  await page.waitForSelector('[data-work-orders]:has-text("No work orders here")');
+});
+
+test('what is answered after its page was left doesn’t move the next visit (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  manyOrders(fake, 40);
+  const { page } = await openAs(t, apiUrl, null, 'work-orders');
+  const go = (id) => page.evaluate((to) => (location.hash = `#/${to}`), id);
+  const away = async () => {
+    await go('glossary');
+    await page.waitForSelector('#view h1:has-text("Glossary")');
+  };
+  const atTop = async (why) => {
+    await page.waitForTimeout(300); // longer than the list takes to be read and drawn
+    assert.ok((await page.evaluate(() => scrollY)) < 5, why);
+    assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1', why);
+  };
+  const row = (n) => page.locator(`[data-work-orders] tr[data-key="${n}"]`);
+  // Approved: answered while away, and answered once back.
+  for (const [n, back] of [
+    [5, false],
+    [6, true],
+  ]) {
+    await row(n).waitFor();
+    const held = await holdAnswer(t, page, `/work-orders/${n}/approve`, 'POST');
+    await row(n).locator('[data-work-order-act=approve]').click();
+    await held.taken();
+    await away();
+    if (!back) {
+      held.deliver();
+      await settled(page);
+    }
+    await go('work-orders');
+    await row(n).waitFor();
+    if (back) held.deliver();
+    await row(n).locator('.badge:text-is("Approved")').waitFor();
+    await atTop(`approved, back: ${back}`);
+  }
+  // Drafted: the filter chosen stays too, and a draft begun meanwhile.
+  await page.click('[data-work-orders-show=all]');
+  await page.click('[data-draft-manual]');
+  await page.fill('#work-order-form [name=title]', 'Grease the press');
+  const held = await holdAnswer(t, page, '/work-orders', 'POST');
+  await page.click('#work-order-form button[type=submit]');
+  await held.taken();
+  await away();
+  await go('work-orders');
+  await page.click('[data-draft-manual]');
+  await page.fill('#work-order-form [name=title]', 'Another');
+  held.deliver();
+  await row(41).waitFor();
+  assert.equal(await page.inputValue('#work-order-form [name=title]'), 'Another');
+  assert.equal(await page.locator('[data-work-orders-show=all][aria-pressed=true]').count(), 1);
+  assert.ok((await page.evaluate(() => scrollY)) < 5);
+});
+
+test('a year of more than four figures is refused on the form (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openAs(t, apiUrl, null, 'work-orders');
+  await page.click('[data-draft-manual]');
+  await page.fill('#work-order-form [name=title]', 'Grease the press');
+  await page.evaluate(() => (document.querySelector('#work-order-form [name=due]').value = '12026-01-02T03:04'));
+  await page.click('#work-order-form button[type=submit]');
+  await page.waitForSelector('#work-order-form [name=due][aria-invalid=true]');
+  assert.equal(fake.workOrders.length, 0);
+});
+
+test('a draft left unsent is gone on the next visit (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openAs(t, apiUrl, null, 'work-orders');
+  const go = (id) => page.evaluate((to) => (location.hash = `#/${to}`), id);
+  for (const way of ['by hand', 'from a link']) {
+    if (way === 'by hand') await page.click('[data-draft-manual]');
+    else await go('work-orders?from=warning&id=gone&title=Look');
+    await page.fill('#work-order-form [name=title]', 'Grease the press');
+    await go('glossary');
+    await page.waitForSelector('#view h1:has-text("Glossary")');
+    await go('work-orders');
+    await page.waitForSelector('[data-work-orders]:has-text("No work orders here")');
+    assert.equal(await page.locator('#work-order-form').count(), 0, way);
+  }
+});
+
+test('what to do with a work order is in sight beside it at every width, in German too (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  manyOrders(fake, 1);
+  const title =
+    'Replace DC-03 shot cylinder pressure in the slow phase: rises with plunger friction before its wear limit';
+  const approved = { status: 'approved', approved_by: 'Demo User', approved_at: '2026-10-01T09:00:00Z' };
+  Object.assign(fake.workOrders[0], { title, due_at: '2026-10-01T12:00:00Z', ...approved });
+  for (const lang of ['en', 'de'])
+    for (const width of [720, 900, 960, 1024, 1100, 1280]) {
+      const { page } = await openPage();
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}&lang=${lang}#/work-orders`);
+      const list = page.locator('[data-work-orders] .table-wrap');
+      await list.locator('[data-work-order-act=done]').waitFor();
+      const over = () => list.evaluate((el) => el.scrollWidth - el.clientWidth);
+      assert.equal(await over(), 0, `${lang}, ${width} px`);
+      // In a file too: its name, and the file once more.
+      await Promise.all([page.waitForEvent('download'), page.click('[data-work-orders-export]')]);
+      await list.locator('[data-work-orders-again]').waitFor();
+      assert.equal(await over(), 0, `exported: ${lang}, ${width} px`);
+      await page.close();
+      Object.assign(fake.workOrders[0], { status: 'approved', export_ref: null, exported_at: null });
+    }
+  // On the smallest phone, the list's own buttons stay within it.
+  const { page } = await openPage();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}&lang=de#/work-orders`);
+  const edge = (sel) => page.locator(sel).evaluate((el) => el.getBoundingClientRect().right);
+  await page.waitForSelector('[data-work-orders-export]');
+  assert.ok((await edge('[data-work-orders-export]')) <= (await edge('[data-work-orders] .card-head')) + 0.5);
+  // Longer words (another language, a wider font) take a second line in it, rather than leave the card.
+  await page.locator('[data-work-orders-export]').evaluate((el) => el.append(' und an die Instandhaltung weitergeben'));
+  assert.ok((await edge('[data-work-orders-export]')) <= (await edge('[data-work-orders] .card-head')) + 0.5);
+  assert.ok((await page.locator('[data-work-orders-export]').boundingBox()).height > 30);
+});
+
+test('how early Tiles drafts: Save is level with its field, what holds now below both, at any width', async (t) => {
+  const fake = createFakeApi({ roles: { 'admin@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openAs(t, apiUrl, 'admin@example.com', 'work-orders');
+  await page.waitForSelector('#auto-drafts');
+  // Below the work orders: they come first.
+  assert.equal(await page.locator('[data-work-orders] ~ [data-auto-drafts]').count(), 1);
+  const level = async (why) => {
+    // All at one time: the page settles after a resize.
+    const [field, save, now] = await page.evaluate(() =>
+      ['input', 'button', ':scope > p'].map((sel) =>
+        document.querySelector('#auto-drafts').querySelector(sel).getBoundingClientRect().toJSON(),
+      ),
+    );
+    assert.ok(Math.abs(field.y + field.height / 2 - save.y - save.height / 2) < 2, `${why}: ${field.y}, ${save.y}`);
+    assert.ok(save.x >= field.x + field.width && now.y >= save.y + save.height, why);
+    assert.ok(now.width > field.width, why);
+    // Its words have the card's width, not the field's alone.
+    const label = await page.locator('#auto-drafts label').evaluate((el) => el.getBoundingClientRect().width);
+    assert.ok(label > field.width + 20, `${why}: ${label}, ${field.width}`);
+  };
+  for (const width of [320, 390, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await level(`${width} px`);
+  }
+  await page.fill('#auto-drafts [name=leadDays]', '400');
+  await page.click('#auto-drafts button');
+  await page.waitForSelector('#auto-drafts .field-error');
+  await level('with an error');
+});
+
 test('an admin has Tiles draft work orders for components nearing their wear limit; others read it (T9.02)', async (t) => {
   const fake = createFakeApi({ roles: { 'admin@example.com': 'admin' } });
   const apiUrl = await fake.listen();

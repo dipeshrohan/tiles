@@ -54,11 +54,11 @@ export function coverageOf(data: FloorData, graph: Graph, place: string): Covera
 }
 
 // `data` as shown (its times moved on). The next planned stop is the first, on now or later, that starts
-// before the limit is reached; safe when it does before the earliest it may be.
-export function lifeOf(data: FloorData, graph: Graph, place: string, now: number): RemainingLife {
-  const under = new Set(machinesUnder(graph, place));
+// before the limit is reached; safe when it does before the earliest it may be. `place` null: the whole plant.
+export function lifeOf(data: FloorData, graph: Graph, place: string | null, now: number): RemainingLife {
+  const under = place === null ? null : new Set(machinesUnder(graph, place));
   const components = data.components
-    .filter((c) => under.has(c.machine))
+    .filter((c) => !under || under.has(c.machine))
     .map((c): ComponentLife => {
       const none = { ...c, window: null, window_needed: false, window_safe: null };
       const machine = graph.nodes[c.machine];

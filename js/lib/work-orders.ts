@@ -1,52 +1,34 @@
-// Work orders out (T9.02): what a person may do to a work order, how it is shown, and the links that
-// draft one from a warning or a component's remaining life.
-import type { WorkOrder, WorkOrderStatus } from './api.ts';
-import { t, type MessageKey } from './i18n.ts';
+// Work orders out (T9.02): what the app needs of them before their page's own file is loaded
+// (js/lib/work-orders-page.ts): the lists they come in, the draft being written, and the links that open
+// one from a warning or a component's remaining life.
+import type { WorkOrder } from './api.ts';
 
 export const SHOWS = ['open', 'draft', 'approved', 'exported', 'done', 'cancelled', 'all'] as const;
 export type Show = (typeof SHOWS)[number];
 
-const STATUS: Record<WorkOrderStatus, MessageKey> = {
-  draft: 'workOrders.status.draft',
-  approved: 'workOrders.status.approved',
-  exported: 'workOrders.status.exported',
-  done: 'workOrders.status.done',
-  cancelled: 'workOrders.status.cancelled',
-};
-export const statusLabel = (s: WorkOrderStatus): string => t(STATUS[s]);
-
-const PRIORITY: Record<WorkOrder['priority'], MessageKey> = {
-  low: 'workOrders.priority.low',
-  medium: 'workOrders.priority.medium',
-  high: 'workOrders.priority.high',
-};
-export const priorityLabel = (p: WorkOrder['priority']): string => t(PRIORITY[p]);
-
-export type Action = 'approve' | 'done' | 'not_needed' | 'cancel';
-
-// What `role` may do to a work order now: engineers and admins act; a draft is approved by someone
-// other than its drafter, admins included.
-export function actionsFor(o: Pick<WorkOrder, 'status' | 'mine'>, role: string | null): Action[] {
-  if (role !== 'engineer' && role !== 'admin') return [];
-  if (o.status === 'draft') return [...(o.mine ? [] : (['approve'] as const)), 'cancel'];
-  if (o.status === 'approved' || o.status === 'exported') return ['done', 'not_needed', 'cancel'];
-  return [];
+export interface Draft {
+  site: string | null; // the site it is drafted on (set when the page first shows it)
+  from: 'warning' | 'component' | 'manual';
+  id: string; // the warning's or the component's signal's
+  title: string;
+  description: string;
+  priority: WorkOrder['priority'];
+  due: string; // a datetime-local value
+  asset: string;
 }
-
-// Where it came from, in words.
-export function sourceText(o: WorkOrder): string {
-  if (o.source === 'warning') return t('workOrders.from.warning', { tag: o.warning_tag ?? '' });
-  if (o.source === 'remaining_life') return t('workOrders.from.component', { tag: o.signal_tag ?? '' });
-  return t('workOrders.from.manual');
+// The draft being written, if any.
+export const drafting: { now: Draft | null } = { now: null };
+export const newDraft = (site: string | null, from: Draft['from'], id = '', title = ''): Draft => ({
+  ...{ site, from, id, title: title.slice(0, 200) },
+  ...{ description: '', priority: 'medium', due: '', asset: '' },
+});
+// It, if it is this site's: one from a link belongs to the site shown when it opened.
+export function draftHere(site: string | null): Draft | null {
+  const draft = drafting.now;
+  if (!draft) return null;
+  if (draft.site === null && site) draft.site = site;
+  return draft.site === site ? draft : null;
 }
-
-// Each action's name for a screen reader, naming the work order it acts on.
-export const ACTION_NAMED: Record<Action, MessageKey> = {
-  approve: 'workOrders.action.approveNamed',
-  done: 'workOrders.action.doneNamed',
-  not_needed: 'workOrders.action.notNeededNamed',
-  cancel: 'workOrders.action.cancelNamed',
-};
 
 // A link that opens the Work orders page with a draft from a warning or a component, its title filled in.
 export function draftHref(from: 'warning' | 'component', id: string, title: string): string {

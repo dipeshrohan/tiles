@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '../js/lib/i18n.ts';
-import { actionsFor, draftHref, priorityLabel, sourceText, statusLabel } from '../js/lib/work-orders.ts';
+import { draftHref } from '../js/lib/work-orders.ts';
+import { actionsFor, priorityLabel, sourceHtml, statusLabel } from '../js/lib/work-orders-page.ts';
 
 describe('work orders (T9.02)', () => {
   it('lets engineers and admins act, and someone else approve a draft', () => {
@@ -13,9 +14,21 @@ describe('work orders (T9.02)', () => {
     expect(actionsFor({ status: 'draft', mine: false }, 'viewer')).toEqual([]);
   });
   it('says where it came from, its status and priority', () => {
-    expect(sourceText({ source: 'warning', warning_tag: 'dc1.friction' })).toBe('From a warning on dc1.friction');
-    expect(sourceText({ source: 'remaining_life', signal_tag: 'w1.tip' })).toBe('From the remaining life of w1.tip');
-    expect(sourceText({ source: 'manual' })).toBe('Drafted by hand');
+    const graph = {
+      nodes: { 'dc-1': { id: 'dc-1', type: 'Machine', label: 'Die caster', props: { asset: 'DC-01' } } },
+      edges: {},
+    };
+    const from = (o) => sourceHtml({ asset: null, warning_id: null, signal_id: null, ...o }, graph);
+    // Each with its way there: the machine, the warning, the component's readings.
+    expect(from({ source: 'warning', warning_id: 'w 1', warning_tag: 'dc1.friction', asset: 'DC-01' })).toBe(
+      '<a href="#/plant/dc-1">DC-01</a> · From a warning on <a href="#/warnings?show=all&amp;warning=w%201">dc1.<wbr>friction</a>',
+    );
+    expect(from({ source: 'remaining_life', signal_id: 's1', signal_tag: 'w1.tip' })).toBe(
+      'From the remaining life of <a href="#/explorer?signal=s1">w1.<wbr>tip</a>',
+    );
+    // A machine the plant model doesn't have, a component that is gone: said, without a link.
+    expect(from({ source: 'manual', asset: 'Press <9>' })).toBe('Press &lt;9&gt; · Drafted by hand');
+    expect(from({ source: 'remaining_life', signal_tag: null })).toBe('From the remaining life of ');
     expect([statusLabel('done'), priorityLabel('high')]).toEqual(['Closed', 'High']);
   });
   it('links a draft with its title', () => {

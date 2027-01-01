@@ -6,6 +6,7 @@
 export const PAGE_BUILDS = {
   styleguide: '',
   maintenance: '',
+  'work-orders': '',
   jobs: '',
   cards: '',
   onboarding: '',

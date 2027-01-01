@@ -77,12 +77,12 @@ for (const [from, base] of [
     await page.waitForSelector('[data-warning-detail] svg[data-chart]');
     await page.waitForSelector('[data-similar] table, [data-similar] p');
     const id = new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('warning');
-    // No link leads off the sample plant: its machine is there too, its work orders aren't.
+    // No link leads off the sample plant: its machine and its work orders are there too.
     const links = await page
       .locator('[data-warning-detail] a')
       .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     assert.ok(
-      links.every((href) => /^#\/(warnings|plant\/dc-0[1-4]$)/.test(href)),
+      links.every((href) => /^#\/(warnings|work-orders\?from=warning|plant\/dc-0[1-4]$)/.test(href)),
       links.join(' '),
     );
 
@@ -872,10 +872,11 @@ for (const [from, base] of [
     await page.click('[data-timeline-all]');
     await page.waitForSelector('[data-timeline-all][aria-expanded=false]');
     assert.equal(await listed.count(), 10);
-    // A page the sample doesn't have isn't linked; what needs a server says so.
-    assert.equal(await page.locator('#view a[href*="#/work-orders"]').count(), 0);
-    await page.click('[data-needs-server]:has-text("Draft")', { force: true });
-    await toast(page, 'Tiles server');
+    // Its component heading for its limit has a way to a work order.
+    assert.match(
+      await page.getAttribute('[data-life] a:has-text("Draft")', 'href'),
+      /^#\/work-orders\?from=component&id=/,
+    );
     // A signal's readings, in the Data explorer.
     await page.click('tr:has-text("dc03.cycle_time") a:has-text("Plot")');
     await page.waitForSelector('[data-plot] svg.chart');
@@ -968,6 +969,90 @@ test('the sample’s past jobs that can’t be loaded say so, and Try again load
   await page.unroute('**/page-sample-maintenance.js*', broken);
   await page.click('#view button:has-text("Try again")');
   await page.waitForSelector('#view tbody tr b.mono');
+});
+
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`the sample’s work order by Tiles is approved, exported and closed, and others are drafted (from ${from})`, async (t) => {
+    const { page, errors } = await open(t, `${base()}#/work-orders`);
+    const rows = page.locator('[data-work-orders] tbody tr');
+    await rows.first().waitFor();
+    assert.equal(await page.locator('[data-sample]:has-text("60 days before a predicted wear limit")').count(), 1);
+    // Tiles' own, why, its machine and its readings, and what to do with it, in sight at once.
+    assert.equal(await rows.count(), 1);
+    assert.match(await rows.innerText(), /DC-03.*19\.555 bar.*limit 36 bar.*Next planned stop.*Drafted by Tiles/s);
+    assert.equal(await rows.locator('a').first().getAttribute('href'), '#/plant/dc-03');
+    assert.match(await rows.locator('a').nth(1).getAttribute('href'), /^#\/explorer\?signal=/);
+    assert.ok((await page.locator('[data-work-order-act=approve]').boundingBox()).y < page.viewportSize().height);
+    // How early Tiles drafts them needs a server.
+    await page.click('#auto-drafts [data-needs-server]', { force: true });
+    await toast(page, 'Tiles server');
+    await page.click('[data-work-order-act=approve]');
+    await page.waitForSelector('[data-work-orders] .badge:text-is("Approved")');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-work-orders-export]')]);
+    assert.match(file.suggestedFilename(), /^tiles-work-orders-\d{8}-\d{6}-\d{3}-1\.csv$/);
+    await page.waitForSelector('[data-work-orders] .badge:text-is("Exported")');
+    await page.click('[data-work-order-act=done]');
+    // Nothing open: a way to draft one. What one drafts someone else approves.
+    await page.waitForSelector('[data-work-orders]:has-text("No work orders here")');
+    await page.click('[data-draft-manual]');
+    await page.fill('#work-order-form [name=title]', 'Grease the press');
+    await page.click('#work-order-form button[type=submit]');
+    await page.waitForSelector('[data-work-orders] tr[data-key="2"]:has-text("You drafted it: someone else")');
+    assert.equal(await page.locator('[data-work-order-act=approve]').count(), 0);
+    // From a warning: for its machine, and once.
+    await page.goto('about:blank');
+    await page.goto(`${base()}#/warnings`);
+    await page.click(`${ROWS} .row-open`);
+    await page.click('[data-draft-work-order]');
+    await page.click('#work-order-form button[type=submit]');
+    const row = '[data-work-orders] tr[data-key="3"]';
+    await page.waitForSelector(`${row} a[href^="#/plant/dc-0"]`);
+    await page.click(`${row} a[href^="#/warnings"]`);
+    await page.click('[data-draft-work-order]');
+    await page.click('#work-order-form button[type=submit]');
+    await toast(page, 'Work order 3 is already open for this warning.');
+    // Kept for the next visit.
+    await page.goto('about:blank');
+    await page.goto(`${base()}#/work-orders?show=all`);
+    await page.waitForSelector('[data-work-orders] tr[data-key="1"]:has-text("Closed")');
+    assert.equal(await rows.count(), 3);
+    assert.deepEqual(errors, []);
+  });
+
+test('the sample’s work order by Tiles, cancelled, is drafted again at its job’s next run', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/help`);
+  await page.clock.install({ time: Date.parse('2026-12-29T09:05:00Z') });
+  await page.goto('about:blank');
+  await page.goto(`${httpBase}#/work-orders`);
+  await page.click('[data-work-order-act=cancel]');
+  await page.click('dialog button:has-text("Cancel work order")');
+  await page.waitForSelector('[data-work-orders]:has-text("No work orders here")');
+  const visit = async () => {
+    await page.click('#nav a[href="#/signals"]');
+    await page.waitForSelector('#view h1:has-text("Signals")');
+    await page.click('#nav a[href="#/work-orders"]');
+  };
+  await visit();
+  await page.waitForSelector('[data-work-orders]:has-text("No work orders here")');
+  await page.clock.fastForward('10:00');
+  await visit();
+  await page.waitForSelector('[data-work-orders] tr[data-key="2"]:has-text("Drafted by Tiles")');
+  assert.deepEqual(errors, []);
+});
+
+test('the sample’s work orders that can’t be loaded say so, and Try again loads them', async (t) => {
+  const { page } = await open(t, `${httpBase}#/help`);
+  const broken = (r) => r.abort();
+  await page.route('**/page-sample-floor.js*', broken);
+  await page.goto(`${httpBase}#/work-orders`);
+  await page.waitForSelector('[data-work-orders] button:has-text("Try again")');
+  assert.doesNotMatch(await page.locator('#view').innerText(), /\bAPI\b|No work orders/);
+  await page.unroute('**/page-sample-floor.js*', broken);
+  await page.click('[data-work-orders] button:has-text("Try again")');
+  await page.waitForSelector('[data-work-order-act=approve]');
 });
 
 test('the sample’s warnings are taken on the Shopfloor, and stay so on Warnings', async (t) => {

@@ -15,7 +15,15 @@ import { showsOwn } from './which-plant.ts';
 import { badge, button, card, errorState, linkButton } from './ui.ts';
 
 // The pages on the sample site so far: the others say they need the API, or show the demo plant.
-const SAMPLED: readonly string[] = ['warnings', 'signals', 'explorer', 'plant', 'shopfloor', 'maintenance'];
+const SAMPLED: readonly string[] = [
+  'warnings',
+  'signals',
+  'explorer',
+  'plant',
+  'shopfloor',
+  'maintenance',
+  'work-orders',
+];
 const URL = 'sample:';
 const OUTSIDE = 'sample_range';
 
