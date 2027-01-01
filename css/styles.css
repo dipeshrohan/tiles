@@ -4592,16 +4592,19 @@ body.floor-full .topbar {
   min-height: 3.25rem;
 }
 @media (min-width: 1280px) {
-  /* Beside a long name the search is narrower, or a machine's second button would push them all under it. */
-  .page-head > .row:has(> .plant-search) {
-    flex: 1 1 27rem;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-    min-width: 0;
+  /* Always beside the name, which comes with the plant: under it once that is long, they would move the whole page.
+     The search gives way first, then the name takes a second line. */
+  .page-head:has(.plant-search) {
+    display: grid;
+    grid-template-columns: auto minmax(min-content, 1fr);
   }
-  .page-head .plant-search {
-    flex: 0 1 280px;
-    min-width: 0;
+  .page-head > .row:has(> .plant-search) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: minmax(8rem, 280px);
+    align-self: start; /* by the name's first line, where a second one doesn't move it */
+    justify-self: end;
+    margin-top: var(--space-2_5);
   }
   .page-head .plant-search input {
     width: 100%;

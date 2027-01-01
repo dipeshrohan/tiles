@@ -42,7 +42,8 @@ const XRAY = {
   result: 'OK',
 };
 
-export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
+// `name`: the first machine's, instead of its own.
+export function seedPlant(fake, { detectors = 16, events = 200, name = null } = {}) {
   seedJobs(fake);
   const now = Date.now();
   const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString();
@@ -63,7 +64,7 @@ export function seedPlant(fake, { detectors = 16, events = 200 } = {}) {
         node(
           machineId(i),
           'Machine',
-          `${i === 4 ? 'Kaltkammermaschine' : 'Cold-chamber die-casting machine'} DC-0${i}`,
+          (i === 1 && name) || `${i === 4 ? 'Kaltkammermaschine' : 'Cold-chamber die-casting machine'} DC-0${i}`,
           { asset: `DC-0${i}` },
         ),
         node(`plc-dc0${i}`, 'PLC', `Cell controller DC-0${i}`),

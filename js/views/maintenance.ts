@@ -1,5 +1,5 @@
 import { t } from '../lib/i18n.ts';
-import { HISTORY_FILTERS, type HistoryUi } from '../lib/maintenance-query.ts';
+import { HISTORY_FILTERS, movedDay, type HistoryUi } from '../lib/maintenance-query.ts';
 import { pageOnDemand } from '../lib/pages.ts';
 import { isSample, sampleFailed, sampleNote, sampleWeeks } from '../lib/sample.ts';
 import { card, needsApi, pageHead, skeleton } from '../lib/ui.ts';
@@ -23,10 +23,7 @@ function settle(ctx: Context): void {
   const weeks = sampleWeeks(ctx);
   if (weeks === null) return;
   const days = (weeks - (ui.weeks ?? weeks)) * 7;
-  for (const f of ['from', 'to'] as const) {
-    const at = Date.parse(ui[f] ?? '');
-    if (days && Number.isFinite(at)) ui[f] = new Date(at + days * 86_400_000).toISOString().slice(0, 10);
-  }
+  for (const f of ['from', 'to'] as const) ui[f] = movedDay(ui[f] ?? '', days);
   ui.weeks = weeks;
 }
 

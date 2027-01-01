@@ -608,3 +608,59 @@ test('past jobs on a phone: ten of a page, and said so above Next, or all of the
   await page.waitForSelector('#view [role=status]:text-is("1 job")');
   assert.equal(await button.count(), 0);
 });
+
+test('past jobs on a phone: all of a page open where it stood, and Back from a machine returns to its job', async (t) => {
+  const page = await open(t, 'maintenance', { url: null });
+  const row = (n) => page.locator('[data-table=maintenance] tbody tr').nth(n - 1);
+  await row(1).waitFor();
+  const shown = () =>
+    page.locator('[data-table=maintenance] tbody tr').evaluateAll((all) => all.filter((r) => r.offsetHeight).length);
+  const top = (n) => row(n).evaluate((r) => Math.round(r.getBoundingClientRect().top));
+  const near = async (n, was) => {
+    await page.waitForFunction(
+      ([i, y]) => {
+        const r = document.querySelectorAll('[data-table=maintenance] tbody tr')[i - 1];
+        return r && Math.abs(r.getBoundingClientRect().top - y) < 3;
+      },
+      [n, was],
+    );
+    await page.waitForTimeout(1000); // and it stays so
+    assert.ok(Math.abs((await top(n)) - was) < 3, `job ${n} at ${await top(n)}, not ${was}`);
+  };
+  // To a job's machine and back, twice: where it was, each time.
+  const there = async (n) => {
+    await row(n).evaluate((r) => r.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(200);
+    const was = await top(n);
+    for (let i = 0; i < 2; i++) {
+      await row(n)
+        .locator('a')
+        .first()
+        .evaluate((a) => a.click());
+      await page.waitForSelector('#view .plant-sheet');
+      await page.goBack();
+      await near(n, was);
+    }
+  };
+  await there(8);
+  assert.equal(await shown(), 10);
+  const button = page.getByRole('button', { name: 'Show all 50 jobs' });
+  await button.scrollIntoViewIfNeeded();
+  const [y, tenth] = [await page.evaluate(() => scrollY), await top(10)];
+  await button.click();
+  assert.equal(await shown(), 50);
+  assert.ok(Math.abs((await page.evaluate(() => scrollY)) - y) < 3);
+  assert.ok(Math.abs((await top(10)) - tenth) < 3);
+  assert.equal(await row(11).evaluate((r) => r === document.activeElement), true);
+  await there(30);
+  assert.equal(await shown(), 50);
+  // A reload is the same visit; the menu's link starts another, with ten.
+  await page.reload();
+  await row(50).waitFor();
+  assert.equal(await shown(), 50);
+  await page.evaluate(() => (location.hash = '#/help'));
+  await page.waitForSelector('#view h1:has-text("Help")');
+  await page.evaluate(() => (location.hash = '#/maintenance'));
+  await row(1).waitFor();
+  assert.equal(await shown(), 10);
+});

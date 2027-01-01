@@ -8,6 +8,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createApiClient } from '../js/lib/api.ts';
 import { listJobs, packJobs, unpackJobs } from '../js/lib/sample-maintenance.ts';
 import { sampleSite } from '../js/lib/sample-site.ts';
+import { parseCsv } from '../js/lib/csv.ts';
+import { movedDay } from '../js/lib/maintenance-query.ts';
 import { END, fileOf } from '../scripts/sample-site.js';
 
 // [order, type, asset, component, code, reported, started, finished, hours, parts, cost, currency, description]
@@ -137,11 +139,12 @@ describe('the recorded plant', () => {
       total = page.total;
       all.push(...page.jobs);
     }
-    const [header, ...rows] = readFileSync(CSV, 'utf8').trim().split(/\r?\n/);
-    const names = header.split(',');
-    const numbers = new Set(rows.map((r) => r.split(',')[0]));
-    assert.equal(new Set(all.map((j) => j.work_order)).size, all.length);
-    assert.ok(all.length > 1000 && all.every((j) => numbers.has(j.work_order)));
+    const [names, ...rows] = parseCsv(readFileSync(CSV, 'utf8').trim());
+    // Every one reported before the sample ends: none missing, none more.
+    const reported = names.indexOf('reported');
+    const expected = rows.filter((r) => Date.parse(r[reported]) < END).map((r) => r[0]);
+    assert.ok(expected.length > 1000);
+    assert.deepEqual(all.map((j) => j.work_order).sort(), expected.sort());
     assert.ok(all.every((j) => Date.parse(j.reported_at) < END));
     // Whoever did them stays in the file.
     const who = names.findIndex((n) => /technician/i.test(n));
@@ -159,4 +162,11 @@ describe('the recorded plant', () => {
     for (const j of jobs) if (j.machine) assert.equal(site.graph.nodes[j.machine].label, j.machine_label);
     await assert.rejects(api.imports.start(site.site.id, 'cmms.csv', 'maintenance'), { status: 501 });
   });
+});
+
+test('a day in a link moves on with the sample, and what is no day is left as it was', () => {
+  assert.equal(movedDay('2026-02-23', 7), '2026-03-02');
+  assert.equal(movedDay('2026-03-02', -7), '2026-02-23');
+  for (const no of ['', '2026', '2026-13-01', '+275760-09-13', '9999-12-31', 'yesterday'])
+    assert.equal(movedDay(no, 140), no);
 });
