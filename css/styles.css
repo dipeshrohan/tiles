@@ -1615,8 +1615,8 @@ tr.selected td {
     min-width: min(276px, 25cqi); /* no asset's field beside it */
   }
 }
-/* Narrower, eight columns would be cut or a word wide: a row's name stands beside its other values, each under
-   its column's name, four to a line. */
+/* Narrower, eight columns would be cut or a word wide: a row's name stands over its asset, beside its six figures,
+   each under its column's name, in three columns on two lines. */
 @media screen and (min-width: 640px) and (max-width: 1279px) {
   .flat-heads,
   .flat-heads tbody {
@@ -1625,30 +1625,32 @@ tr.selected td {
   .flat-heads thead {
     display: none;
   }
-  .flat-heads tr:not(.phone-only) {
+  .flat-heads [data-detector-row] {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) repeat(8, minmax(0, 1fr));
-    gap: var(--space-1_5) var(--space-2);
+    grid-template-columns: minmax(200px, 4fr) minmax(0, 2.2fr) minmax(0, 3.3fr) minmax(0, 3.3fr); /* the first an asset's field and button */
+    gap: var(--space-1_5) var(--space-3);
     padding-block: var(--space-3);
     border-bottom: 1px solid var(--line);
   }
   .stacks.flat-heads.tight td {
     padding: 0;
   }
+  .stacks.flat-heads.tight [data-key='quiet'] td {
+    padding-top: var(--space-3);
+  }
   .flat-heads td {
-    grid-column: span 2;
     border: 0;
     white-space: normal;
   }
   .flat-heads [data-name] {
-    grid-area: 1 / 1 / span 2;
+    grid-area: 1 / 1;
     overflow-wrap: anywhere;
   }
-  .flat-heads :is(td:nth-child(7), td:last-child) {
-    grid-column: span 3;
+  .flat-heads [data-name] + td {
+    grid-area: 2 / 1;
   }
   .flat-heads [colspan] {
-    grid-column: span 4;
+    grid-column: span 2;
   }
   .flat-heads td:not([data-name], [data-labelled])::before {
     content: attr(data-label);
@@ -1659,12 +1661,12 @@ tr.selected td {
     color: var(--soft);
     font-size: var(--text-xs);
   }
-  .flat-heads form {
-    flex-wrap: wrap !important; /* the button under the field rather than a field too short to read */
-  }
   .flat-heads form input {
-    flex: 1 0 7em;
+    flex: 0 1 10em;
     min-width: 0;
+  }
+  .flat-heads form .btn {
+    flex: none; /* its word whole */
   }
 }
 /* A field of one line, and as many more as what is in it needs. */
@@ -1713,6 +1715,12 @@ tr.selected td {
 /* The headers sort, but a phone's blocks have none. */
 @media screen and (max-width: 639px) {
   .wide-only {
+    display: none !important; /* a row of blocks too */
+  }
+}
+/* Folded under a line that opens it, but whole on paper. */
+@media screen {
+  .folded-row {
     display: none !important; /* a row of blocks too */
   }
 }

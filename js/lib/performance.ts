@@ -16,9 +16,15 @@ export function share(x: number | null): string {
 // A length of time as people say it (format.ts, writing.md).
 export const duration = (seconds: number): string => lengthOfTime(seconds * 1000);
 
+// Whether the middle and both ends read the same, as they do for one warning: then one figure says it.
+const sameRead = (d: Distribution): boolean =>
+  duration(d.p10) === duration(d.median) && duration(d.p90) === duration(d.median);
+
 export function spread(d: Distribution | null): string {
   const whole = (s: number): string => duration(s).replaceAll(' ', '\u00a0'); // never broken inside
-  return d ? t('performance.spread', { median: whole(d.median), p10: whole(d.p10), p90: whole(d.p90) }) : '–';
+  if (!d) return '–';
+  if (sameRead(d)) return whole(d.median);
+  return t('performance.spread', { median: whole(d.median), p10: whole(d.p10), p90: whole(d.p90) });
 }
 
 // The `n` stops nearest in time to `now` (one that is on is at no distance), in the order they came.
@@ -89,12 +95,14 @@ export function kpis(s: Scores): Kpi[] {
     {
       label: t('performance.kpi.warningTime'),
       value: s.warning_seconds ? duration(s.warning_seconds.median) : '–',
-      note: s.warning_seconds
-        ? t('performance.kpi.warningTimeNote', {
-            p10: duration(s.warning_seconds.p10),
-            p90: duration(s.warning_seconds.p90),
-          })
-        : t('performance.kpi.noneYet'),
+      note: !s.warning_seconds
+        ? t('performance.kpi.noneYet')
+        : sameRead(s.warning_seconds)
+          ? ''
+          : t('performance.kpi.warningTimeNote', {
+              p10: duration(s.warning_seconds.p10),
+              p90: duration(s.warning_seconds.p90),
+            }),
       term: 'warning-time',
       tone: '',
     },

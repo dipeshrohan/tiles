@@ -54,7 +54,7 @@ let plannedSeq = 0; // only the latest request's answer is shown
 let plannedDraft: Record<'asset' | 'from' | 'to' | 'reason', string> | null = null;
 const FIRST = 10;
 const FIRST_ON_PHONE = 3;
-// What is listed whole: the detectors without a warning and every event (folded on a phone), every planned stop.
+// What is listed whole: the detectors with nothing to count, every event (folded on a phone), every planned stop.
 let whole = { quiet: false, events: false, planned: false };
 const CODES_LIKE = 'PM, CHANGEOVER'; // i18n-ok: codes
 
@@ -160,10 +160,13 @@ const folds = (list: keyof typeof whole, all: string, wide = false): string =>
 
 function detectorsCard(ctx: Context, r: PerformanceReport): string {
   const canEdit = changes(ctx);
-  // Those with something to show first, each part by name as the API has them.
-  const active = (d: (typeof r.detectors)[number]): boolean => d.warnings > 0 || d.caught > 0;
-  const quiet = r.detectors.filter((d) => !active(d));
-  const row = (d: (typeof r.detectors)[number]): string => {
+  // Those with something to show first, then those with events they didn't warn of or no asset to have events
+  // on, then, folded under a line, those with nothing to count; each part by name as the API has them.
+  type Detector = (typeof r.detectors)[number];
+  const active = (d: Detector): boolean => d.warnings > 0 || d.caught > 0;
+  const idle = (d: Detector): boolean => !active(d) && d.matched && !d.events;
+  const quiet = r.detectors.filter(idle);
+  const row = (d: Detector): string => {
     // On a phone, no figure of nothing: how many of no events, how often of no warnings.
     const no = (count: number): string => (count ? '' : ' data-said');
     const asset = canEdit
@@ -171,13 +174,16 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
       : esc(d.asset ?? '–');
     const c = d.confirmed;
     const scored = d.matched
-      ? `<td${no(d.events)}>${esc(number(d.caught))}&nbsp;/&nbsp;${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td${no(d.warnings)}>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
+      ? `<td${canEdit ? '' : ' class="one-line"'}${no(d.events)}>${esc(number(d.caught))}&nbsp;/&nbsp;${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td${no(d.warnings)}>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
       : `<td colspan="4" class="small soft">${esc(t('performance.noAsset'))}</td>`;
-    return `<tr data-detector-row="${esc(d.id)}"${active(d) || whole.quiet ? '' : ' class="wide-only"'}><td${canEdit ? '' : ' class="roomy"'}><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small">${d.warnings ? esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved })) : '–'}</td></tr>`;
+    return `<tr data-detector-row="${esc(d.id)}"${idle(d) && !whole.quiet ? ' class="folded-row"' : ''}><td${canEdit ? '' : ' class="roomy"'}><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small">${d.warnings ? esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved })) : '–'}</td></tr>`;
   };
-  // On a phone those without a warning are folded under one line; a table on a wider screen has them all.
-  const fold = `<tr class="phone-only no-print" data-key="quiet"><td colspan="8">${folds('quiet', t('performance.quiet', { count: quiet.length }))}</td></tr>`;
-  const rows = [...r.detectors.filter(active).map(row), ...(quiet.length ? [fold, ...quiet.map(row)] : [])].join('');
+  const fold = `<tr class="no-print" data-key="quiet"><td colspan="8">${folds('quiet', t('performance.quiet', { count: quiet.length }), true)}</td></tr>`;
+  const missed = r.detectors.filter((d) => !active(d) && !idle(d));
+  const rows = [
+    ...[...r.detectors.filter(active), ...missed].map(row),
+    ...(quiet.length ? [fold, ...quiet.map(row)] : []),
+  ].join('');
   // A heading with its term. On a phone the first block's labels have theirs too (`first`), but for recall and
   // precision, which the figures above explain.
   type Word = 'recall' | 'precision' | 'outcome';
@@ -248,10 +254,12 @@ function noEvents(ctx: Context): string {
 }
 
 function eventsCard(ctx: Context, r: PerformanceReport): string {
+  // Not broken at its hyphen, unless it is long.
+  const unbroken = (s: string): string => (s.length > 16 ? '' : ' one-line');
   const rows = r.events
     .map(
       (e) =>
-        `<tr><td>${esc(when(e.at, Date.now()))}</td><td>${esc(e.asset)}</td><td>${esc(t(EVENT_KINDS[e.kind]))}</td><td class="mono">${esc(e.code)}</td><td>${
+        `<tr><td class="one-line">${esc(when(e.at, Date.now()))}</td><td class="${unbroken(e.asset)}">${esc(e.asset)}</td><td>${esc(t(EVENT_KINDS[e.kind]))}</td><td class="mono${unbroken(e.code)}">${esc(e.code)}</td><td>${
           e.warned_at && e.warning_seconds !== null
             ? `<span class="badge good">${esc(t('performance.warned'))}</span> ${esc(t('performance.ahead', { duration: duration(e.warning_seconds), detector: e.detector ?? t('performance.aDetector') }))}`
             : `<span class="badge bad">${esc(t('performance.missed'))}</span>`

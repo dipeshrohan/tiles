@@ -455,4 +455,11 @@ test('a table drawn as blocks marks its cells, row headers too, and leaves the o
   assert.match(said, /<td data-label="Before">–<\/td><td data-label="After">3<\/td>/);
   assert.match(said, /<td data-label="Change" data-none><\/td>/);
   assert.doesNotMatch(table({ headers: ['A'], rowsHtml: '<tr><td>1</td></tr>' }), /data-label|stacks/);
+  // After a cell across columns, each other still has its own column's name; that one has none.
+  const across = table({
+    headers: ['Name', 'Warnings', 'Events', 'Time', 'Outcome'],
+    rowsHtml: '<tr><td>A</td><td>1</td><td colspan="2">Set its asset</td><td>0 true</td></tr>',
+    stacks: true,
+  });
+  assert.match(across, /<td colspan="2" data-long>.*<td data-label="Outcome"[^>]*>0 true</);
 });
