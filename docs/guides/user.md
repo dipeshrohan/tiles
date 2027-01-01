@@ -45,11 +45,11 @@ Tiles keeps your work in one of two places. You choose which on the **Settings**
 - **This browser only** (local mode). Tiles runs on built-in demo data: a battery plant with a die-caster, a notching cutter and a tab welder. Your ontology commits, design runs and copilot chat are saved in this browser only. Nobody else sees them. This is good for learning and demos.
 - **Tiles API** (API mode). Tiles connects to a Tiles server that your team shares. Everyone on a site sees the same ontology, signals, warnings, insights and design runs. Real plant data arrives through edge agents and file imports.
 
-**Warnings**, **Signals**, the **Data explorer**, **Plant**, the **Shopfloor**, **Maintenance history** and **Work orders** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
+**Warnings**, **Signals**, the **Data explorer**, **Plant**, the **Shopfloor**, **Maintenance history**, **Work orders**, the **Correlation finder** and **Insights** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
 
 The plant you edit in the **Ontology builder** or outline in **Set up a site** is another one: this browser's own. Once you have changed it, **Plant** and **Shopfloor** offer both by name, **Sample plant** and **Your plant**, and open the one shown last. A link to your plant ends in `?plant=own`. It works in this browser only; in another one the page says that the plant isn't there and offers the sample.
 
-Some pages only work in API mode, because their data is shared: **Change reviews**, **Warning performance**, **Correlation finder**, **Insights**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
+Some pages only work in API mode, because their data is shared: **Change reviews**, **Warning performance**, **App Studio**, **Documents** and **Import data**. In local mode, the menu marks them with a plug (said as "needs the Tiles API"), Home says what connecting adds, and the pages tell you to connect in **Settings**.
 
 Three pages always show the built-in demo data, in both modes: **Home** (its key figures), **Factory physics** and **Process & quality**.
 
@@ -493,7 +493,7 @@ If the range is too short, Tiles asks you to zoom out; if it is longer than 120 
 
 ## Warnings
 
-**What it's for:** the inbox of warnings that detectors raised on your site. You see the signal around each warning and work it through: acknowledge, assign, resolve with what it turned out to be. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s warnings, with the way to their machine and to a work order: the link to the correlation finder comes with your own site, and so does sharing a saved view.
+**What it's for:** the inbox of warnings that detectors raised on your site. You see the signal around each warning and work it through: acknowledge, assign, resolve with what it turned out to be. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s warnings, with the way to their machine, to a work order and to the batch tables the sample has. Sharing a saved view comes with your own site.
 
 Detectors watch signals and raise a warning when a reading moves too far from its normal level for long enough. Engineers and admins set detectors up through the Tiles API (`POST /sites/{site_id}/detectors`; there is no page for it yet); the [model-author guide](model-author.md) explains their settings.
 
@@ -761,7 +761,9 @@ To do the same on your own data, use the [Correlation finder](#correlation-finde
 
 ## Correlation finder
 
-**What it's for:** finding which settings separate failed batches from good ones. You upload a table with one row per batch. Tiles gives each variable's effect size (Cohen's d) with its 95% confidence interval, overall or split by material, line or shift. This page needs API mode.
+**What it's for:** finding which settings separate failed batches from good ones. You upload a table with one row per batch. Tiles gives each variable's effect size (Cohen's d) with its 95% confidence interval, overall or split by material, line or shift.
+
+In local mode it shows four of the [sample plant](#the-two-ways-tiles-runs)'s twelve batch tables: each casting machine's shots of the last month, with their process values and X-ray results. A table opens with its X-ray result chosen and the columns that are themselves results (porosity, grade, parts, scrapped) unticked; the effects are worked out as a Tiles server does. Uploading and deleting tables need a server.
 
 ### Uploading a batch table (engineers and admins)
 
@@ -796,7 +798,9 @@ Tips:
 
 ## Insights
 
-**What it's for:** findings worth keeping. Each insight has the question asked, the evidence Tiles computed for it at the time, and proposed actions. Another engineer accepts or rejects it. This page needs API mode.
+**What it's for:** findings worth keeping. Each insight has the question asked, the evidence Tiles computed for it at the time, and proposed actions. Another engineer accepts or rejects it.
+
+In local mode the page starts empty and holds the insights you save from the [sample plant](#the-two-ways-tiles-runs)'s data, in this browser. You can edit and delete them; accepting one takes another engineer, on a Tiles server.
 
 You save insights from the **Correlation finder** and the **Data explorer**. Each one gets a number, and you can link to it as `#/insights/<number>`.
 

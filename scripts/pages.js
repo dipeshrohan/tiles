@@ -40,6 +40,8 @@ export const PAGES = {
     'sample-floor.ts',
     'sample-maintenance.ts',
     'sample-orders.ts',
+    'sample-tables.ts',
+    'sample-insights.ts',
   ], // the sample site (#654), not a page
 };
 

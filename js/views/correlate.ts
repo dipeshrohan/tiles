@@ -10,9 +10,10 @@ import {
   routeOf,
   bound,
   scrollBehavior,
+  escTag,
 } from '../lib/dom.ts';
 import { detectDelimiter, parseCsv } from '../lib/csv.ts';
-import { forestPlot, freeName, inferColumns, parseNgValues, typedRows } from '../lib/datasets.ts';
+import { forestPlot, freeName, inferColumns, parseNgValues, saidOf, segmentName, typedRows } from '../lib/datasets.ts';
 import { toFit } from '../lib/svg.ts';
 import {
   ApiError,
@@ -27,8 +28,10 @@ import { bindDraft, correlationDraft, draftForm, insightLink, readDraft, type Dr
 import type { Context, View } from './types.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { isRemoving, removeLater } from '../lib/undo.ts';
+import { isSample, needsServer, partFailed, sampleFailed, sampleNote } from '../lib/sample.ts';
 import {
   bracketed,
+  button,
   loadFailed,
   emptyState,
   errorState,
@@ -82,6 +85,17 @@ function suggestName(): void {
     base,
     (listing?.items ?? []).map((d) => d.name),
   );
+}
+
+// The sample's tables open with its X-ray result chosen, and what isn't a result itself to compare (#654).
+const SAMPLE_ASKS = { outcome: 'result', ngText: 'NG' };
+const RESULTS: readonly string[] = ['parts', 'porosity', 'xray_grade', 'scrapped'];
+
+// The number columns to compare, and those chosen: all, until some are.
+function variablesOf(ctx: Context, d: DatasetDetail, outcome: string | undefined): { all: string[]; chosen: string[] } {
+  const all = d.columns.filter((c) => c.kind === 'number' && c.name !== outcome).map((c) => c.name);
+  const some = uiState(ctx).variables ?? (isSample(ctx) ? all.filter((v) => !RESULTS.includes(v)) : all);
+  return { all, chosen: all.filter((v) => some.includes(v)) };
 }
 
 // The value a yes/no outcome takes when it failed, as the file has it.
@@ -162,7 +176,7 @@ function listCard(ctx: Context, ui: Ui): string {
           )
           .join('') ||
         (listing?.failed
-          ? loadFailed(t('correlate.loadName'), 2)
+          ? loadFailed(t('correlate.loadName'), 2, false, partFailed(ctx))
           : emptyState({
               compact: true,
               title: t('correlate.empty.title'),
@@ -170,33 +184,36 @@ function listCard(ctx: Context, ui: Ui): string {
             }));
   // The form comes below the list once the list is known (U2.04).
   const form =
-    canEdit && items
-      ? `<form class="stack gap-2 mt-3" id="dataset-form">
-        <h3>${esc(t('correlate.upload.title'))}</h3>
+    canEdit && items && isSample(ctx)
+      ? `<div class="stack gap-2 mt-3"><h2 class="like-h3">${esc(t('correlate.upload.title'))}</h2>
+        <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
+        <div>${button(t('correlate.upload.submit'), { variant: 'primary', attrs: needsServer(ctx) })}</div></div>`
+      : canEdit && items
+        ? `<form class="stack gap-2 mt-3" id="dataset-form">
+        <h2 class="like-h3">${esc(t('correlate.upload.title'))}</h2>
         <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
         <label class="field">${esc(t('correlate.upload.file'))}<input type="file" name="file" accept=".csv,text/csv,text/plain"></label>
         ${chosen.file ? `<p class="small" data-chosen-file>${esc(t('correlate.upload.chosen', { name: chosen.file.name }))}</p>` : ''}
         <label class="field">${esc(t('correlate.upload.name'))}<input type="text" name="name" maxlength="200" value="${esc(chosen.name)}" placeholder="${esc(t('correlate.upload.namePlaceholder'))}"></label>
         <div><button class="btn primary" type="submit" ${busy ? 'disabled' : ''}>${esc(upload ? t('correlate.upload.progress', { done: fmt(upload.done, 0), total: fmt(upload.total, 0) }) : t('correlate.upload.submit'))}</button></div>
       </form>`
-      : '';
+        : '';
   return `<div class="card"><div class="review-list" data-dataset-list>${rows}</div>${form}</div>`;
 }
 
 function analysisCard(ctx: Context, ui: Ui): string {
   if (!ui.selected)
     // On a narrow screen the list alone, as split() shows one at a time (U2.04): nothing under it.
-    return `<div class="card split-record">${emptyState({ illustration: 'chart', title: t('correlate.choose.title'), body: t('correlate.choose.body') })}</div>`;
+    return `<div class="card split-record">${emptyState({ illustration: 'chart', title: t('correlate.choose.title'), body: t(isSample(ctx) ? 'sample.chooseTable' : 'correlate.choose.body') })}</div>`;
   // Nor under a list on its way there: it grows, and pushes this off a phone's screen (#653).
   const waits = listing?.items ? '' : 'split-record';
   const d = detail?.id === ui.selected ? detail.data : null;
   if (!d && detail?.id === ui.selected)
-    return `<div class="card ${waits}">${errorState({ title: t('correlate.loadFailed'), body: t('errors.notRead'), retry: 'dataset-retry', compact: true })}</div>`;
+    return `<div class="card ${waits}">${errorState({ title: t('correlate.loadFailed'), body: partFailed(ctx) ?? t('errors.notRead'), retry: 'dataset-retry', compact: true })}</div>`;
   if (!d) return `<div class="card ${waits}">${skeleton.card(t('correlate.loadingEffects'), { chart: 200 })}</div>`;
-  const numbers = d.columns.filter((c) => c.kind === 'number').map((c) => c.name);
   const outcome =
     d.columns.find((c) => c.name === ui.outcome) ?? d.columns.find((c) => c.kind === 'bool') ?? d.columns[0];
-  const checked = new Set(ui.variables ?? numbers.filter((n) => n !== outcome?.name));
+  const { all: numbers, chosen: checked } = variablesOf(ctx, d, outcome?.name);
   const option = (name: string, current: string) =>
     `<option value="${esc(name)}" ${name === current ? 'selected' : ''}>${esc(name)}</option>`;
   const preview = d.preview.length
@@ -211,7 +228,7 @@ function analysisCard(ctx: Context, ui: Ui): string {
   return `<div class="card stack gap-3 ${waits}" data-analysis>
       <div class="row justify-between items-start gap-3">
         <div><h2>${esc(d.name)}</h2><p class="small soft">${esc(t('correlate.batches', { count: d.row_count, n: fmt(d.row_count, 0) }))}</p></div>
-        ${canEdit ? `<button class="btn" type="button" data-delete-dataset ${busy ? 'disabled' : ''}>${esc(t('correlate.delete'))}</button>` : ''}
+        ${canEdit ? button(t('correlate.delete'), { attrs: { 'data-delete-dataset': true, disabled: Boolean(busy), ...needsServer(ctx) } }) : ''}
       </div>
       ${preview}
       <form class="stack gap-2_5" id="correlate-form">
@@ -227,10 +244,9 @@ function analysisCard(ctx: Context, ui: Ui): string {
           <button class="btn primary" type="submit" ${busy ? 'disabled' : ''}>${esc(t('correlate.form.find'))}</button>
         </div>
         <fieldset class="row gap-2_5 wrap border-0 p-0 m-0"><legend class="small soft">${esc(t('correlate.form.variables'))}</legend>${numbers
-          .filter((n) => n !== outcome?.name)
           .map(
             (n) =>
-              `<label class="row small gap-1"><input type="checkbox" name="variable" data-api="variables" value="${esc(n)}" ${checked.has(n) ? 'checked' : ''}> ${esc(n)}</label>`,
+              `<label class="row small gap-1"><input type="checkbox" name="variable" data-api="variables" value="${esc(n)}" ${checked.includes(n) ? 'checked' : ''}> ${esc(n)}</label>`,
           )
           .join('')}</fieldset>
       </form>
@@ -251,7 +267,7 @@ function hintsBlock(r: CorrelationResult): string {
     .map(
       (h) => `<div class="stack gap-1" data-key="hint-${esc(h.split)}">
         <p>${esc(t('correlate.hint.lead', { column: h.split }))}</p>
-        <ul class="stack gap-1">${h.explanations.map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul>
+        <ul class="stack gap-1">${h.explanations.map((e) => `<li>${esc(saidOf(e))}</li>`).join('')}</ul>
         <div><button class="btn sm" type="button" data-split-by="${esc(h.split)}" ${busy ? 'disabled' : ''}>${esc(t('correlate.hint.button', { column: h.split }))}</button></div>
       </div>`,
     )
@@ -260,21 +276,26 @@ function hintsBlock(r: CorrelationResult): string {
 
 function resultBlock(r: CorrelationResult, split: boolean): string {
   const said = r.explanations.length
-    ? `<ul class="stack gap-1" data-explanations>${r.explanations.map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul>`
+    ? `<ul class="stack gap-1" data-explanations>${r.explanations.map((e) => `<li>${esc(saidOf(e))}</li>`).join('')}</ul>`
     : `<p class="small soft" data-explanations>${tHtml('correlate.noEffect', { d: term('cohens-d', 'd'), interval: term('confidence-interval', t('correlate.term.interval')) })}</p>${hintsBlock(r)}`;
   const rows = r.findings
     .slice(0, 50)
-    .map(
-      (f) =>
-        `<tr><td>${esc(f.segment)}</td><td>${esc(f.variable)}</td><td>${f.ng_mean === null ? '–' : signedNumber(f.ng_mean, 2)}</td><td>${f.ok_mean === null ? '–' : signedNumber(f.ok_mean, 2)}</td><td><b>${signedNumber(f.effect, 2)}</b></td><td>${f.ci_low === null || f.ci_high === null ? '–' : esc(t('correlate.range', { low: signedNumber(f.ci_low, 2), high: signedNumber(f.ci_high, 2) }))}${f.clear ? '' : ` <span class="small soft">${esc(t('correlate.couldBeZero'))}</span>`}</td><td>${signedNumber(f.r, 2)}</td><td>${f.ng_count} / ${f.ok_count}</td></tr>`,
-    )
+    .map((f) => {
+      const mean = (v: number | null): string => (v === null ? '–' : signedNumber(v, 2));
+      const told = f.ci_low !== null && f.ci_high !== null; // else fewer than two failed or good: the API's 0 is no effect
+      const interval = told
+        ? `<span class="one-line">${esc(t('correlate.range', { low: signedNumber(f.ci_low!, 2), high: signedNumber(f.ci_high!, 2) }))}</span>${f.clear ? '' : ` <br><span class="small soft one-line">${esc(t('correlate.couldBeZero'))}</span>`}`
+        : '–';
+      const r = f.ng_mean === null || f.ok_mean === null ? '–' : signedNumber(f.r, 2);
+      return `<tr>${split ? `<td>${esc(segmentName(f.segment))}</td>` : ''}<td>${escTag(f.variable)}</td><td>${mean(f.ng_mean)}</td><td>${mean(f.ok_mean)}</td><td><b>${told ? signedNumber(f.effect, 2) : '–'}</b></td><td>${interval}</td><td>${r}</td><td><span class="one-line">${fmt(f.ng_count, 0)} /</span> <span class="one-line">${fmt(f.ok_count, 0)}</span></td></tr>`;
+    })
     .join('');
   return `<div class="stack gap-2_5" data-result>
       <p class="small soft">${esc(t('correlate.counts', { count: r.rows, rows: fmt(r.rows, 0), ng: fmt(r.ng, 0), ok: fmt(r.ok, 0) }))}</p>
       ${said}
       <p class="small soft">${tHtml('correlate.forest', { term: term('forest-plot', t('correlate.term.forestPlot')) })}</p>
       ${toFit('correlate', 760, (width) => forestPlot(r.findings, split, width))}
-      <div class="table-wrap"><table class="first-stays"><thead><tr><th>${term('segment', t('correlate.head.segment'))}</th><th>${esc(t('correlate.head.variable'))}</th><th>${esc(t('correlate.head.failedMean'))}</th><th>${esc(t('correlate.head.goodMean'))}</th><th>${term('cohens-d', 'd')}</th><th>${tHtml('correlate.head.ci', { term: term('confidence-interval', t('correlate.term.ci')) })}</th><th>${term('point-biserial-r', 'r')}</th><th>${esc(t('correlate.head.failedGood'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-wrap"><table class="first-stays tight${split ? ' short-first' : ''}"><thead><tr>${split ? `<th>${term('segment', t('correlate.head.segment'))}</th>` : ''}<th>${esc(t('correlate.head.variable'))}</th><th>${esc(t('correlate.head.failedMean'))}</th><th>${esc(t('correlate.head.goodMean'))}</th><th>${term('cohens-d', 'd')}</th><th>${tHtml('correlate.head.ci', { term: term('confidence-interval', t('correlate.term.ci')) })}</th><th>${term('point-biserial-r', 'r')}</th><th>${esc(t('correlate.head.failedGood'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
     </div>`;
 }
 
@@ -374,7 +395,7 @@ async function saveInsight(ctx: Context): Promise<void> {
   try {
     const saved = await ctx.api.insights.create(site, draft, result.source);
     saving = null;
-    ctx.toast(t('correlate.toast.saved', { number: saved.number }));
+    ctx.toast(isSample(ctx) ? t('insights.toast.saved') : t('correlate.toast.saved', { number: saved.number }));
     location.hash = insightLink(saved.number);
   } catch {
     // the client showed why
@@ -386,7 +407,8 @@ async function saveInsight(ctx: Context): Promise<void> {
 
 // Shows a batch table (null: the list alone), its form afresh.
 const select = (ctx: Context, id: string | null): void => {
-  Object.assign(uiState(ctx), { selected: id, outcome: '', ngText: '', variables: null, split: '' });
+  const asks = id !== null && isSample(ctx) ? SAMPLE_ASKS : { outcome: '', ngText: '' };
+  Object.assign(uiState(ctx), { selected: id, ...asks, variables: null, split: '' });
 };
 // The page itself asked for with a table open (the breadcrumb above it): none chosen.
 let closeOpen = false;
@@ -406,8 +428,7 @@ async function find(ctx: Context): Promise<void> {
     ctx.toast(ng);
     return;
   }
-  const numbers = d.columns.filter((c) => c.kind === 'number' && c.name !== outcome.name).map((c) => c.name);
-  const variables = (ui.variables ?? numbers).filter((v) => numbers.includes(v));
+  const variables = variablesOf(ctx, d, outcome.name).chosen;
   if (!variables.length) {
     ctx.toast(t('correlate.toast.noVariables'));
     return;
@@ -461,7 +482,7 @@ const view: View = {
   render(ctx) {
     if (closeOpen) select(ctx, null);
     closeOpen = false;
-    const head = pageHead({
+    const head = `${pageHead({
       eyebrow: t('correlate.eyebrow'),
       title: t('correlate.title'),
       leadHtml: tHtml('correlate.lead', {
@@ -471,12 +492,12 @@ const view: View = {
         interval: term('confidence-interval', t('correlate.term.confidenceInterval')),
         segment: term('segment', t('correlate.term.segment')),
       }),
-    });
+    })}${sampleNote(ctx, t('sample.tables'))}`;
     if (!ctx.api)
       return `${head}<div class="card">${needsApi(tHtml('correlate.needsApi', { link: `<a href="#/quality">${esc(t('correlate.qualityLink'))}</a>` }))}</div>`;
     const o = ctx.ontology;
     if (o.status !== 'ready' && o.status !== 'loading')
-      return `${head}${apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+      return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const ui = uiState(ctx);
     return `${head}<div class="split">${listCard(ctx, ui)}${analysisCard(ctx, ui)}</div>`;
   },

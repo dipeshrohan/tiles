@@ -65,7 +65,7 @@ import {
   apiUnreachable,
   term,
 } from '../lib/ui.ts';
-import { isSample, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
+import { hasTable, isSample, reaches, sampleFailed, sampleNote } from '../lib/sample.ts';
 import { keyAttrs } from '../lib/shortcuts.ts';
 import {
   besideRecord,
@@ -547,7 +547,7 @@ function similarCard(ctx: Context, w: WarningDetail): string {
     ? `<ul class="small m-0">${shown.datasets
         .map(
           (d) =>
-            `<li>${finder ? `<a href="#/correlate?dataset=${encodeURIComponent(d.id)}">${esc(t('similar.openDataset', { name: d.name }))}</a>` : esc(d.name)} <span class="soft">· ${esc(whyText(d))}</span></li>`,
+            `<li>${finder && hasTable(ctx, d.id) ? `<a href="#/correlate?dataset=${encodeURIComponent(d.id)}">${esc(t('similar.openDataset', { name: d.name }))}</a>` : esc(d.name)} <span class="soft">· ${esc(whyText(d))}</span></li>`,
         )
         .join('')}</ul>`
     : `<p class="small soft">${esc(t('similar.noDataset', { name: shown.asset ?? w.signal_tag }))}${finder ? ` <a href="#/correlate">${esc(t('similar.correlate'))}</a>` : ''}</p>`;

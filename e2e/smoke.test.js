@@ -12597,8 +12597,8 @@ test('without the API, the menu marks the pages that need it and Home says what 
   );
   const marked = menu.filter((m) => m.marked).map((m) => m.route);
   assert.ok(marked.length > 0, 'no page is marked'); // which: each page's own needsApi, checked below
-  assert.match(await page.locator('#nav a[href="#/insights"]').innerText(), /needs the Tiles API/);
-  assert.equal(await page.locator('#nav a[href="#/insights"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
+  assert.match(await page.locator('#nav a[href="#/reviews"]').innerText(), /needs the Tiles API/);
+  assert.equal(await page.locator('#nav a[href="#/reviews"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
   // Each page marked shows only that it needs the API; no page unmarked does.
   for (const { route, marked: needs } of menu) {
     await page.goto(`${httpBase}${route}`);

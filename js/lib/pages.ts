@@ -29,7 +29,7 @@ import { machinesUnder, placeLink } from './plant.ts';
 import { machineOf } from './shopfloor.ts';
 import { setFieldError, checkOnSubmit, showErrors } from './forms.ts';
 import { load, save } from './store.ts';
-import { median } from './stats.ts';
+import { cohensD, mean, median, pearson } from './stats.ts';
 import { workingSlots } from './analysis.ts';
 import { gapFor, laneChart, TIME_CHART, timeChart, toFit, toPoints } from './svg.ts';
 import { t, tHtml } from './i18n.ts';
@@ -119,6 +119,9 @@ const KIT = {
   machineSignals,
   machinesUnder,
   median,
+  cohensD,
+  mean,
+  pearson,
   needsApi,
   onAction,
   onAll,

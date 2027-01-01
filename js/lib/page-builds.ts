@@ -27,6 +27,10 @@ export const PAGE_BUILDS = {
   'sample-hours-dc03': '',
   'sample-hours-dc04': '',
   'sample-hours-other': '',
+  'sample-table-dc01': '',
+  'sample-table-dc02': '',
+  'sample-table-dc03': '',
+  'sample-table-dc04': '',
 };
 
 // The others, by name: help-data, glossary-data and messages-<code>.

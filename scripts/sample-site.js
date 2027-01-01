@@ -13,11 +13,16 @@
 // - numbers: to 9 significant digits, as machines differ in the last ones of a model's output. The last
 //   week's readings are kept to the last digit, as a wear check may turn on it: --check allows a model's
 //   there what machines differ by.
+//
+// The batch tables' rows aren't the API's to list: they are read from its database, by psql in the Compose
+// stack (TILES_PSQL names another way to run it, such as `docker exec my-db psql`).
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { GROUPS, groupOf, hoursOf, packEvents, packHours, packWeek, weekOf } from '../js/lib/sample-pack.ts';
+import { packTable, TABLES } from '../js/lib/sample-tables.ts';
 import { packJobs } from '../js/lib/sample-maintenance.ts';
 import { hourly } from '../js/lib/sample-series.ts';
 
@@ -35,18 +40,38 @@ export const PARTS = [
   'floor',
   'maintenance',
   ...GROUPS.flatMap((g) => [`week-${g}`, `hours-${g}`]),
+  ...TABLES.map((t) => `table-${t}`),
 ];
 const SHOTS = 20; // how many of the latest shots' curves are kept, each a reading every 5 ms
 
 export const fileOf = (part) => join(ROOT, `js/page-sample-${part}.js`);
 const TIME = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)/g;
 
-async function get(path) {
+async function get(path, body) {
   const token = process.env.TILES_TOKEN;
   const headers = token ? { Authorization: `Bearer ${token}` } : { 'X-Tiles-User': 'demo@example.com' };
-  const res = await fetch(API + path, { headers });
+  const res = await fetch(API + path, {
+    headers: { ...headers, ...(body && { 'Content-Type': 'application/json' }) },
+    ...(body && { method: 'POST', body }),
+  });
   if (!res.ok) throw new Error(`${path}: ${res.status} ${await res.text()}`);
   return res.json();
+}
+
+// A batch table's rows, in the order they were added.
+function rowsOf(id) {
+  if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error(`not a batch table's id: ${id}`);
+  const [run, ...args] = (process.env.TILES_PSQL ?? 'docker compose exec -T db psql').split(' ');
+  const sql = `SELECT row FROM dataset_rows WHERE dataset_id = '${id}' ORDER BY i`;
+  const out = execFileSync(run, [...args, '-U', 'tiles', '-d', 'tiles', '-tAc', sql], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 256 * 2 ** 20,
+  });
+  return out
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
 }
 
 async function pages(path, size, take = (x) => x) {
@@ -196,6 +221,22 @@ export async function record() {
   for (const d of detectors) name(d.id, `detector ${d.name}`);
   for (const s of planned.stops) name(s.id, `stop ${s.asset} ${own(s.starts_at)} ${s.reason}`);
 
+  // The batch tables of the last month, one of each casting machine: their rows aren't the API's to list, so
+  // they come from its database. Their times are the plant's own: the demo doesn't move them on.
+  const datasets = await get(`${root}/datasets`);
+  const last = new Date(END - 1).toISOString().slice(0, 7);
+  const rows = {};
+  const kept = await Promise.all(
+    TABLES.map(async (file) => {
+      const of = datasets.find((d) => d.name.toLowerCase().endsWith(`${file.slice(0, 2)}-${file.slice(2)} ${last}`));
+      if (!of) throw new Error(`no batch table of ${file} in ${last}`);
+      const d = { ...(await get(`${root}/datasets/${of.id}`)), preview: undefined };
+      name(d.id, `dataset ${d.name}`);
+      rows[`table-${file}`] = packTable(d.columns, rowsOf(d.id));
+      return { ...d, file };
+    }),
+  );
+
   const jobs = await pages(`${root}/maintenance-jobs`, 200, (r) => r.jobs);
   const choices = await get(`${root}/maintenance-jobs/choices`);
 
@@ -245,6 +286,8 @@ export async function record() {
       members: plain(members).sort(by((m) => m.email)),
       graph: plain(graph),
       signals: plain(signals).sort(by((s) => s.tag)),
+      tables: plain(kept),
+      tablesInAll: datasets.length,
     },
     warnings: {
       warnings: recorded,
@@ -277,6 +320,7 @@ export async function record() {
       models: models.filter((m) => m.kind === 'design'),
     },
     maintenance: packJobs(plain(jobs), choices),
+    ...rows,
     ...(await readings(site.id, signals, names, ms)),
   };
 }
@@ -341,7 +385,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (stale) process.exit(1);
   if (check) {
     const { wrong } = await import('./sample-answers.js');
-    const { asked, found } = await wrong((path) => get(`${data.live.root}/${path}`), data.live, END, data);
+    const { asked, found } = await wrong((path, body) => get(`${data.live.root}/${path}`, body), data.live, END, data);
     for (const differs of found) console.error(`the sample site answers otherwise than the API: ${differs}`);
     if (found.length) process.exit(1);
     console.log(`${asked} answers worked out as the API does`);

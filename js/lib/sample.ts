@@ -3,7 +3,7 @@
 // a page is opened, never with the API). The page gets it through its context, as it gets a site.
 import type { Context, OntologyContext } from '../views/types.ts';
 import { ApiError, createApiClient, type ApiClient } from './api.ts';
-import { esc, retryFailed, routeOf } from './dom.ts';
+import { esc, onNavigate, retryFailed, routeOf } from './dom.ts';
 import { showApiErrors } from './forms.ts';
 import { t } from './i18n.ts';
 import type { PAGE_BUILDS } from './page-builds.ts';
@@ -23,6 +23,8 @@ const SAMPLED: readonly string[] = [
   'shopfloor',
   'maintenance',
   'work-orders',
+  'correlate',
+  'insights',
 ];
 const URL = 'sample:';
 const OUTSIDE = 'sample_range';
@@ -31,6 +33,9 @@ export const isSample = (ctx: Pick<Context, 'api'>): boolean => ctx.api?.baseUrl
 export const sampled = (page: string): boolean => SAMPLED.includes(page);
 // Whether a link to `page` stays on the site shown.
 export const reaches = (ctx: Context, page: string): boolean => !isSample(ctx) || sampled(page);
+
+// Whether the site shown has that batch table: the sample has the last month's of the plant's.
+export const hasTable = (ctx: Context, id: string): boolean => !isSample(ctx) || Boolean(site?.tables.includes(id));
 
 // A file of the sample site: 'missing' when it can't be loaded, 'outdated' when it is of another build.
 const asks = new Map<string, () => Promise<unknown>>(); // one each: it knows a cache kept a broken answer
@@ -114,14 +119,50 @@ async function open(ctx: Context): Promise<void> {
 const openers = new Set<(ctx: Context) => unknown>();
 export const onSampleOpen = (ask: (ctx: Context) => unknown): void => void openers.add(ask);
 
+// Another tab, opened weeks later, has moved the plant's dates on: what this one shows is of before. Its
+// changes, which name the old dates, are refused with why, and it loads again once another page or record
+// is opened, not under what is being typed.
+let readOn = ['', '']; // the page and the record shown when the dates were last this tab's
+// The address's page, and the record its query names (a warning, a batch table, what a work order is drafted
+// from): the rest of the query is filters, written as they are typed.
+const RECORDS = ['warning', 'dataset', 'id'];
+function shownHere(): [page: string, record: string] {
+  const [page = '', query] = location.hash.split('?');
+  const params = new URLSearchParams(query);
+  return [page, RECORDS.flatMap((k) => params.get(k) ?? []).join()];
+}
+function leftBehind(): boolean {
+  const [page, record] = shownHere();
+  if (page === readOn[0] && (!record || record === readOn[1])) return false;
+  location.reload();
+  return true;
+}
+// A link may open a record that asks for nothing, such as a work order's draft.
+let connected = false; // to a server: the sample is no longer shown
+onNavigate((hash) => {
+  if (connected || !site || !sampled(routeOf(hash))) return;
+  if (site.current()) readOn = shownHere();
+  else leftBehind();
+});
+async function ask(...[input, init]: Parameters<typeof fetch>): Promise<Response> {
+  if (!site) throw new Error();
+  const current = site.current();
+  if (!current && (init?.method ?? 'GET') !== 'GET')
+    return Response.json({ detail: t('sample.movedOn') }, { status: 501 });
+  if (current) readOn = shownHere();
+  else if (leftBehind()) return new Promise(() => undefined);
+  return site.fetch(input, init);
+}
+
 // The app's context as the page `id` gets it: on the sample site when there is no API and it has it.
 let its: Context | null = null;
 export function sampleContext(ctx: Context, id: string): Context {
+  connected = Boolean(ctx.api);
   if (ctx.api || !sampled(id) || showsOwn(ctx, id)) return ctx;
   if (!site && !error) void open(ctx);
   api ??= createApiClient({
     baseUrl: URL,
-    fetch: (...args) => (site ? site.fetch(...args) : Promise.reject(new Error())),
+    fetch: ask,
     onError: (e) => {
       if (e.code === OUTSIDE) return; // said where the answer would be
       if (!showApiErrors(e.fields)) ctx.toast(e.message, { type: 'error' });

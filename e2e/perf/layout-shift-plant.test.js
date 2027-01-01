@@ -135,22 +135,23 @@ test(
 );
 
 test(
-  `the sample’s Plant, Shopfloor, Maintenance history and Work orders shift at most ${MAX_CLS}, in English and German (#654)`,
+  `the sample’s Plant, Shopfloor, jobs, work orders, batch tables and Insights shift at most ${MAX_CLS}, in English and German (#654)`,
   { timeout: 8 * 60_000 },
   async () => {
     const over = [];
     await Promise.all(
-      ['plant', 'plant/line-2', 'plant/dc-03', 'plant/tp-01', 'shopfloor', 'maintenance', 'work-orders'].map(
-        async (route) => {
-          for (const size of SIZES)
-            for (const lang of ['en', 'de'])
-              measured(
-                over,
-                `${route} in ${lang} at ${size.width}×${size.height}`,
-                await shiftOnLoad('', route, size, { lang }),
-              );
-        },
-      ),
+      [
+        ...['plant', 'plant/line-2', 'plant/dc-03', 'plant/tp-01', 'shopfloor', 'maintenance', 'work-orders'],
+        ...['correlate', 'correlate?dataset=cedf9f5436c0', 'insights'], // DC-01's shots
+      ].map(async (route) => {
+        for (const size of SIZES)
+          for (const lang of ['en', 'de'])
+            measured(
+              over,
+              `${route} in ${lang} at ${size.width}×${size.height}`,
+              await shiftOnLoad('', route, size, { lang }),
+            );
+      }),
     );
     assert.deepEqual(over.sort(), []);
   },
