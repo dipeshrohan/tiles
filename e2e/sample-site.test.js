@@ -1543,7 +1543,10 @@ for (const [from, base] of [
   test(`the sample’s ROI report: its last 30 days against the 90 before, its file marked as made up (from ${from})`, async (t) => {
     const { page, errors } = await open(t, `${base()}#/performance`);
     await page.waitForSelector('#roi-form');
-    assert.match(await page.locator('#roi').innerText(), /ran no pilot: its last 30 days stand in/);
+    assert.match(
+      await page.locator('#roi').innerText(),
+      /ran no pilot: its last 30 days stand in[^]*Among the avoided figures[^]*below 0 means there was more/,
+    );
     // Up to the last day of its readings, whatever day it is; no cost is made up for the reader.
     const day = (name) => page.inputValue(`#roi-form [name=${name}]`).then((v) => Date.parse(v) / 86_400_000);
     const [bFrom, bTo, pFrom, pTo] = await Promise.all(['baselineFrom', 'baselineTo', 'pilotFrom', 'pilotTo'].map(day));

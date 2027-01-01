@@ -3445,6 +3445,20 @@ test('a button that waited for its request has the focus again, unless the perso
   await currency.focus();
   await done();
   assert.ok(await focused(currency), 'moved on');
+
+  // Scrolled away meanwhile, the page stays where the person left it.
+  await send('Enter');
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await done();
+  assert.ok(await focused(make), 'scrolled');
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  // A button that never had the focus isn't given it.
+  await make.evaluate((b) => b.blur());
+  fake.slowNext('POST', roi, 500);
+  await page.locator('#roi-form').evaluate((f) => f.requestSubmit());
+  await page.waitForSelector('#roi-form button[aria-busy=true]');
+  await done();
+  assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
 });
 
 test('settings can switch to the Tiles API and test the connection', async (t) => {
@@ -9458,6 +9472,8 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   const pilotFrom = await a.page.inputValue('#roi-form [name=pilotFrom]');
   const baselineTo = await a.page.inputValue('#roi-form [name=baselineTo]');
   assert.equal(Date.parse(pilotFrom) - Date.parse(baselineTo), 86_400_000);
+  const pilotTo = await a.page.inputValue('#roi-form [name=pilotTo]');
+  assert.equal(pilotTo, await a.page.evaluate(() => new Date().toLocaleDateString('sv', { timeZone: 'UTC' })));
 
   // A baseline that ends before it starts is refused on the form.
   await a.page.fill('#roi-form [name=baselineFrom]', '2026-05-01');
@@ -9497,7 +9513,7 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   );
   assert.match(await result.locator('tbody tr', { hasText: 'Stops warned of' }).innerText(), /–\s+75\.0%/);
   assert.match(await result.locator('tbody tr', { hasText: 'Downtime hours' }).innerText(), /28\.1/);
-  assert.match(await result.locator('tbody tr', { hasText: 'Cost' }).innerText(), /28,275\sEUR/);
+  assert.match(await result.locator('tbody tr', { hasText: 'Cost' }).innerText(), /28,275\u00a0EUR/); // never broken
   assert.equal(await a.page.locator('[data-roi-digest]').innerText(), 'a'.repeat(64));
   // Per machine and per model (T12.01).
   const machines = await a.page.locator('[data-roi-machines] tbody tr').allInnerTexts();
@@ -9517,6 +9533,19 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   const [download] = await Promise.all([a.page.waitForEvent('download'), a.page.click('[data-roi-download]')]);
   assert.equal(download.suggestedFilename(), 'roi-2026-06-01-2026-06-30.md');
   assert.equal(readFileSync(await download.path(), 'utf8'), '# ROI report\n');
+
+  // Left and opened again, the page starts anew: no report, its first periods.
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  await a.page.waitForSelector('#roi-form', { state: 'detached' });
+  await a.page.evaluate(() => (location.hash = '#/performance'));
+  await a.page.waitForSelector('#roi-form');
+  assert.equal(await a.page.inputValue('#roi-form [name=hoursSource]'), '');
+  assert.equal(await a.page.inputValue('#roi-form [name=pilotTo]'), pilotTo);
+  assert.equal(await result.count(), 0);
+  // No machine had an event.
+  fake.setRoi({ ...roiReport(), by_machine: [], by_model: [] });
+  await a.page.click('#roi-form button[type=submit]');
+  await a.page.waitForSelector('[data-roi-result]:has-text("No unplanned stops or scrap in either period.")');
   assert.deepEqual(a.errors, []);
 });
 
@@ -9585,6 +9614,7 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   assert.equal(fake.planned().stops.length, 0);
 
   // A report made before the stop is entered goes: it counted that stop.
+  await a.page.fill('#roi-form [name=hoursSource]', 'MES export');
   await a.page.click('#roi-form button[type=submit]');
   await a.page.waitForSelector('[data-roi-result]');
   await a.page.fill('#planned-form [name=to]', '2026-06-02T10:00');
@@ -9592,6 +9622,7 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   await a.page.click('#planned-form button[type=submit]');
   await a.page.waitForSelector('[data-planned-remove]');
   await a.page.waitForSelector('[data-roi-result]', { state: 'detached' });
+  assert.equal(await a.page.inputValue('#roi-form [name=hoursSource]'), 'MES export'); // the form stays
   const [stop] = fake.planned().stops;
   assert.deepEqual([stop.asset, stop.reason], ['DC-01', 'Die change']);
   assert.equal(Date.parse(stop.ends_at) - Date.parse(stop.starts_at), 2 * 3_600_000);

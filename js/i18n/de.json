@@ -3517,7 +3517,7 @@
   "sample.evidenceGone": "Die Beispieldaten enthalten die Daten nicht mehr, aus denen diese Erkenntnis stammt. Ihre Belege lassen sich deshalb nicht zeigen.",
   "sample.movedOn": "Ein anderer Tab hat die Daten des Beispielwerks weitergeschoben. Laden Sie die Seite neu und versuchen Sie es dann erneut.",
   "sample.connect": "Ihren Standort verbinden",
-  "sample.roi": "Im Beispielwerk gab es keinen Piloten: Hier stehen seine letzten 30 Tage dafür, verglichen mit den 90 davor. Ein Wert unter 0 heißt, dass es in diesen Tagen mehr gab, nicht weniger.",
+  "sample.roi": "Im Beispielwerk gab es keinen Piloten: Hier stehen seine letzten 30 Tage dafür, verglichen mit den 90 davor. Bei den vermiedenen Werten, auch nach Maschine und nach Modell, heißt ein Wert unter 0, dass es in diesen Tagen mehr gab, nicht weniger.",
   "sample.needsServer": "Dafür ist ein Tiles-Server nötig: Verbinden Sie Ihren Standort in den Einstellungen.",
   "sample.sharingNeedsServer": "Bleibt in diesem Browser: Zum Teilen einer Ansicht ist ein Tiles-Server nötig.",
   "sample.loading": "Das Beispielwerk wird geladen…",

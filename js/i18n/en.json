@@ -3517,7 +3517,7 @@
   "sample.evidenceGone": "The sample no longer has the data this insight was saved from, so its evidence can’t be shown.",
   "sample.movedOn": "Another tab has moved the sample’s dates on. Reload the page, then try again.",
   "sample.connect": "Connect your site",
-  "sample.roi": "The sample plant ran no pilot: its last 30 days stand in for one, against the 90 before. A figure below 0 means there was more in those days, not less.",
+  "sample.roi": "The sample plant ran no pilot: its last 30 days stand in for one, against the 90 before. Among the avoided figures, also by machine and by model, one below 0 means there was more in those days, not less.",
   "sample.needsServer": "This needs a Tiles server: connect your site in Settings.",
   "sample.sharingNeedsServer": "Kept in this browser: sharing a view needs a Tiles server.",
   "sample.loading": "Loading the sample plant…",
