@@ -250,6 +250,13 @@ test('on a phone a record’s chart begins on the first screen, its actions abov
       }
       const chart = await page.locator('[data-warning-detail] svg[data-chart]').boundingBox();
       if (width === 390) assert.ok(chart.y < 744, `${lang}: the chart begins at ${chart.y}`);
+      // A list and its button share a line, however long the names in the list are.
+      if (width === 390)
+        for (const row of await page.locator('#warning-form .row:has(> label)').all()) {
+          const [list, button] = [row.locator('select'), row.locator(':scope > .btn')];
+          const [a, b] = [await list.boundingBox(), await button.boundingBox()];
+          assert.ok(b.y < a.y + a.height, `${await button.innerText()} is under its list, ${lang}`);
+        }
       await page.context().close();
     }
 });

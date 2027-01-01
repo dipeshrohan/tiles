@@ -3964,6 +3964,7 @@ tr:hover .row-open.lead > :first-child,
   .acts label {
     flex: 1 1 11rem;
     flex-wrap: nowrap;
+    min-width: 0;
   }
   .acts select {
     flex: 1;
