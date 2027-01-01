@@ -244,11 +244,12 @@ export function pageHead(o: {
   // A page's heading takes the focus when the page opens (U3.02): focusable by script, not by Tab.
   const focusable = h === 'h1' ? ' tabindex="-1"' : '';
   const lead = o.leadHtml ?? esc(o.lead ?? '');
-  return `<div class="page-head"><${h} class="page-title"${focusable}>${esc(o.title)}</${h}>${o.kind ? `<span class="head-kind">${esc(o.kind)}</span>` : ''}${
+  const bare = !(o.kind || lead || o.noteHtml || o.actionsHtml); // its name alone: no line under the top bar
+  return `<div class="page-head${bare ? ' bare' : ''}"><${h} class="page-title"${focusable}>${esc(o.title)}</${h}>${o.kind ? `<span class="head-kind">${esc(o.kind)}</span>` : ''}${
     lead
       ? `<details class="head-about"><summary>${icon('info', { size: 16 })}${esc(t('ui.aboutPage'))}</summary></details><p class="head-lead">${lead}</p>`
       : ''
-  }${o.noteHtml ?? ''}${o.actionsHtml ? `<div class="head-actions">${o.actionsHtml}</div>` : ''}</div>`;
+  }${o.noteHtml ?? ''}${o.actionsHtml ? `<span class="head-gap"></span><div class="head-actions">${o.actionsHtml}</div>` : ''}</div>`;
 }
 
 export interface InputOptions {

@@ -21,11 +21,14 @@ function whole(el: HTMLElement): boolean {
 // The page's name is the last of the trail, large (css). One with no room for that (on a phone, one that
 // takes more than a line) is drawn smaller, step by step, and on more lines; one that still isn't there
 // whole is shown on the page as well, as is a heading the trail doesn't have (body.name-on-page).
+// Measured once for a name and its heading, not as often as the page is drawn (it lays the page out).
+let measured: { name: HTMLElement; heading: string | null | undefined } | null = null;
 export function nameInBar(): void {
   const name = document.querySelector<HTMLElement>('#crumbs li:last-child b');
   const heading = document.querySelector('#view .page-head > h1')?.textContent;
   const list = document.body.classList;
   if (!name) return list.remove('name-on-page');
+  if (measured?.name === name && measured.heading === heading) return;
   name.className = '';
   // The places above give way before the name gets smaller.
   const nav = name.closest<HTMLElement>('#crumbs');
@@ -40,15 +43,18 @@ export function nameInBar(): void {
       ? whole(name)
       : [...document.querySelectorAll('#crumbs li > a')].some((a) => a.textContent === heading);
   list.toggle('name-on-page', Boolean(heading) && !there);
+  measured = { name, heading };
 }
 
 // `all`: every place between the first two and the page, for a name that has no room beside one.
 export function foldCrumbs(nav: HTMLElement, all = false): void {
   const trail = nav.querySelector('ol');
   if (!trail) return;
+  measured = null;
   const focused = nav.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
   nav.querySelector('b[class]')?.removeAttribute('class'); // as large as nameInBar has it first
   const old = trail.querySelector('.crumb-more');
+  const open = old?.querySelector('#crumb-list')?.matches(':popover-open') ?? false;
   if (old) {
     old.before(...old.querySelectorAll('li'));
     old.remove();
@@ -73,14 +79,16 @@ export function foldCrumbs(nav: HTMLElement, all = false): void {
       list.style.left = `${left}px`;
       list.style.maxWidth = `calc(100vw - ${left}px - var(--space-4))`;
     });
+    list.addEventListener('click', (e) => (e.target as Element).closest('a') && list.hidePopover());
     between[0].before(more);
     list.append(...between);
     more.append(button, list);
     const next = more.nextElementSibling;
     if (next && next !== trail.lastElementChild && (all || cut(trail, SHORT))) list.append(next);
     button.ariaLabel = t('app.crumbs.more', { count: list.children.length });
+    if (open) list.showPopover(); // as it was
   }
   // Moved, a link loses the focus: it goes back to it, or to what holds it now.
   if (focused && focused !== document.activeElement)
-    (focused.isConnected && !focused.closest('#crumb-list') ? focused : nav.querySelector('button'))?.focus();
+    (focused.isConnected && (!focused.closest('#crumb-list') || open) ? focused : nav.querySelector('button'))?.focus();
 }

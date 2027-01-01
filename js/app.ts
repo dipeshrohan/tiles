@@ -972,9 +972,16 @@ function renderNav(active: View): void {
 let navDrawn = '';
 let userDrawn = '';
 let shownCrumbs = '';
-new ResizeObserver(() => {
-  foldCrumbs(need(document, '#crumbs'));
-  nameInBar();
+// In the next frame: what it changes changes the trail's height, which this would be told of at once.
+let crumbsWide = 0;
+new ResizeObserver(([entry]) => {
+  const wide = entry?.contentRect.width ?? 0;
+  if (wide === crumbsWide) return;
+  crumbsWide = wide;
+  requestAnimationFrame(() => {
+    foldCrumbs(need(document, '#crumbs'));
+    nameInBar();
+  });
 }).observe(need(document, '#crumbs'));
 
 let addressed = ''; // the address the page last wrote itself (its query is the page's own)
@@ -1021,6 +1028,7 @@ function render(): void {
   // the focus from one (a page that loads may have another heading than when it has).
   const held =
     again && document.activeElement?.closest('#view :is([role="alert"], .error-summary, [data-reconnect], h1)');
+  root.dataset.view = view.id; // for the stylesheet: a :has() there is checked at every change of the page
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
   fitDrawn(root);

@@ -60,7 +60,7 @@ import { ux } from '../lib/analytics.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { duration, time } from '../lib/format.ts';
 
-// Home (U5.01): in local mode, the demo's hero and figures; with the Tiles API, cards set by your
+// Home (U5.01): in local mode, the demo's figures; with the Tiles API, cards set by your
 // role that each answer "what needs me now?", which you can add, remove and order (Customise).
 
 interface Ui {

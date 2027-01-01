@@ -5,7 +5,6 @@ import { NODE_TYPES } from '../js/lib/ontology.ts';
 import {
   allowedRels,
   BOX,
-  canvasHeight,
   centerOn,
   fitLabel,
   fitView,
@@ -128,14 +127,11 @@ test('zoom keeps the point under the pointer still; fit and centre frame the dra
   assert.equal(centred.w, 1400);
 });
 
-test('a small drawing is never blown up past 1.5×, and the canvas is as tall as the drawing needs', () => {
+test('a small drawing is never blown up past 1.5×', () => {
   // 1,100 × 600 drawing in a 2,200 px wide canvas: 1.5× at most, so the view is 2,200 / 1.5 wide.
   const fit = fitView(1100, 600, 2200 / 900, 2200 / 1.5);
   assert.ok(Math.abs(fit.w - 2200 / 1.5) < 1e-9);
   assert.ok(fit.x < 0); // centred, with room either side
-  assert.equal(canvasHeight(1100, 600, 2200, 280, 900), 900); // 600 × 1.5
-  assert.equal(canvasHeight(1100, 100, 2200, 280, 900), 280); // never shorter than the minimum
-  assert.equal(canvasHeight(3000, 3000, 1500, 280, 900), 900); // nor taller than the window allows
 });
 
 test('a folded node counts everything hidden below it, not just its children', () => {

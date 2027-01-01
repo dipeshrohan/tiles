@@ -1938,7 +1938,12 @@ test('on a phone a long name takes at most three lines of the top bar, within it
     ]) {
       const { page } = await open(t, hash, { url, viewport: { width, height: 800 } });
       await page.waitForSelector(`#crumbs b:has-text("${name}")`);
-      assert.ok((await page.locator(heading).innerText()).includes(name), `${name} isn’t whole on its page`);
+      const onPage = await page.locator(heading).evaluate((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        const cut = getComputedStyle(el).clipPath !== 'none' || el.scrollWidth > el.clientWidth;
+        return { text: el.innerText, seen: !cut && width > 50 && height > 15 }; // clipped words are text too
+      });
+      assert.ok(onPage.seen && onPage.text.includes(name), `${name} isn’t whole on its page at ${width} px`);
       const { lines, above, below } = await page.locator('#crumbs b').evaluate((b) => {
         const words = document.createRange();
         words.selectNodeContents(b);
@@ -2106,4 +2111,226 @@ test('what a page is stands as quiet as its neighbours, and Your preferences has
     ];
     assert.ok(Math.abs(about.y + about.height / 2 - kept.y - kept.height / 2) <= 3, `${viewport.width}: two lines`);
   }
+});
+
+test('what “About this page” opens stands under the line, which stays as it was (#687)', async (t) => {
+  for (const width of [1280, 1920, 390])
+    for (const [hash, url] of [
+      ['', null],
+      ['ontology', null],
+      ['glossary', null],
+      ['quality', null],
+      ['maintenance', null],
+      ['', api],
+    ]) {
+      const { page } = await open(t, hash, { url, viewport: { width, height: 900 } });
+      await page.waitForSelector('.head-about');
+      await settled(page);
+      const line = () =>
+        page.evaluate(() =>
+          [
+            ...document.querySelectorAll('.head-about > summary, .head-more > summary, .head-note > a, .head-actions'),
+          ].map((el) => Math.round(el.getBoundingClientRect().top)),
+        );
+      const before = await line();
+      await page.click('.head-about > summary');
+      const at = `${hash || 'home'}${url ? ' with the API' : ''} at ${width} px`;
+      assert.deepEqual(await line(), before, at);
+      const [lead, left, foot] = await page.evaluate(() => {
+        const lead = document.querySelector('.head-lead').getBoundingClientRect();
+        const shown = document.querySelectorAll('.head-about > summary, .head-note > a, .head-actions');
+        return [
+          { left: lead.left, top: lead.top },
+          document.querySelector('.page-head').getBoundingClientRect().left,
+          Math.max(...[...shown].map((el) => el.getBoundingClientRect().bottom)),
+        ];
+      });
+      assert.ok(
+        Math.abs(lead.left - left) < 1 && lead.top >= foot - 1,
+        `${at}: ${JSON.stringify({ lead, left, foot })}`,
+      );
+      await page.context().close();
+    }
+});
+
+test('every page starts at one height under the top bar, with a button or without (#687)', async (t) => {
+  for (const url of [null, api]) {
+    const tops = {};
+    for (const hash of [
+      '',
+      'chat',
+      'plant',
+      'ontology',
+      'quality',
+      'physics',
+      'signals',
+      'correlate',
+      'insights',
+      'help',
+    ]) {
+      const { page } = await open(t, hash, { url, viewport: { width: 1280, height: 800 } });
+      await page.waitForSelector('.page-head');
+      await settled(page);
+      tops[hash || 'home'] = await page.evaluate(() => {
+        let next = document.querySelector('.page-head').nextElementSibling;
+        while (next && !next.offsetHeight) next = next.nextElementSibling;
+        return Math.round(next.getBoundingClientRect().top);
+      });
+      await page.context().close();
+    }
+    assert.equal(new Set(Object.values(tops)).size, 1, JSON.stringify(tops));
+  }
+});
+
+test('a head’s buttons stand at the right beside its line, and at the left in a row of their own (#687)', async (t) => {
+  for (const [width, beside] of [
+    [1024, false],
+    [1440, true],
+  ]) {
+    const { page } = await open(t, '', { url: null, lang: 'de', viewport: { width, height: 800 } });
+    await page.waitForSelector('.head-actions');
+    await settled(page);
+    const [head, about, acts] = [
+      await box(page, '.page-head'),
+      await box(page, '.head-about'),
+      await box(page, '.head-actions'),
+    ];
+    assert.equal(acts.top < about.bottom, beside, `${width} px`);
+    assert.ok(Math.abs(beside ? acts.right - head.right : acts.left - head.left) < 1, `${width} px`);
+  }
+});
+
+test('Process & quality keeps the variable and the split chosen across a reload (#687)', async (t) => {
+  const { page } = await open(t, 'quality', { url: null });
+  await page.waitForSelector('#variable');
+  const [first, other] = await page
+    .locator('#variable')
+    .evaluate((s) => [s.value, s.options[s.options.length - 1].value]);
+  assert.notEqual(first, other);
+  await page.selectOption('#variable', other);
+  await page.click('[data-split="0"]');
+  await page.reload();
+  await page.waitForSelector('#variable');
+  assert.equal(await page.inputValue('#variable'), other);
+  assert.equal(await page.locator('[data-split="0"].active').count(), 1);
+});
+
+// A machine five places down, their names long enough to fold the trail.
+async function deepPlant(t) {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const places = [
+    ['enterprise', 'Enterprise', 'Aldermoor Castings'],
+    ['site', 'Site', 'Kesselbach'],
+    ['hall', 'Workcenter', 'Die casting, hall 3'],
+    ['line', 'Line', 'HPDC line'],
+    ['machine', 'Machine', 'Cold-chamber machine DC-01'],
+  ];
+  own.commitAs(
+    'maria',
+    [
+      ...places.map(([id, type, label]) => ({ kind: 'addNode', node: { id, type, label, props: {} } })),
+      ...places.slice(1).map(([to], i) => ({
+        kind: 'addEdge',
+        edge: { id: `e${i}`, from: places[i][0], rel: 'contains', to },
+      })),
+    ],
+    'The plant',
+  );
+  return { url: await own.listen() };
+}
+
+test('the list of places a trail leaves out stays open, and keeps the focus, while the page is drawn again (#687)', async (t) => {
+  const { url } = await deepPlant(t);
+  const { page } = await open(t, 'plant/machine', { url, viewport: { width: 900, height: 800 } });
+  await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+  await page.click('.crumb-more button');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  const held = () =>
+    page.evaluate(() => ({
+      open: document.querySelectorAll('#crumb-list:popover-open').length,
+      focus: document.activeElement.textContent,
+    }));
+  const was = await held();
+  assert.deepEqual(was, { open: 1, focus: 'Kesselbach' });
+  // Read again (Refresh, by script: a click elsewhere closes the list).
+  await page.evaluate(() => document.querySelector('[data-plant-refresh]').click());
+  await settled(page);
+  assert.deepEqual(await held(), was, 'after Refresh');
+  // Folded anew for another width.
+  await page.setViewportSize({ width: 940, height: 800 });
+  await settled(page);
+  assert.deepEqual(await held(), was, 'after a resize');
+  await page.keyboard.press('Escape');
+  assert.equal((await held()).open, 0);
+});
+
+test('the places above give way before the page’s name gets smaller, and it is large again with the room (#687)', async (t) => {
+  const { url } = await deepPlant(t);
+  const { page } = await open(t, 'plant/machine', { url, viewport: { width: 1920, height: 800 } });
+  const errors = [];
+  await page.exposeFunction('sayError', (m) => errors.push(m));
+  await page.evaluate(() => addEventListener('error', (e) => window.sayError(e.message)));
+  await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+  const size = () => page.locator('#crumbs b').evaluate((b) => parseFloat(getComputedStyle(b).fontSize));
+  await settled(page);
+  const large = await size();
+  let smaller = 0;
+  for (const width of [1500, 1280, 1100, 1000, 900, 860, 830, 700, 660]) {
+    await page.setViewportSize({ width, height: 800 });
+    await settled(page);
+    const places = await page.locator('#crumbs > ol > li').count();
+    if ((await size()) < large) {
+      smaller += 1;
+      assert.ok(places <= 4, `${width} px: smaller beside ${places - 1} places`);
+    }
+  }
+  for (const width of [320, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await settled(page);
+    if (width === 320) smaller += (await size()) < large ? 1 : 0;
+  }
+  assert.ok(smaller > 0, 'never smaller: this tries nothing');
+  assert.equal(await size(), large, 'small still, with room');
+  assert.deepEqual(errors, []); // "ResizeObserver loop completed…": measuring it changed what is observed
+});
+
+test('the Ontology’s map is as tall as its drawing at the page’s width, within the window (#687)', async (t) => {
+  for (const viewport of [
+    { width: 1920, height: 1000 },
+    { width: 1280, height: 800 },
+    PHONE.viewport,
+    { width: 1280, height: 360 },
+  ]) {
+    const { page } = await open(t, 'ontology', { url: null, viewport });
+    await page.waitForSelector('[data-canvas]');
+    await settled(page);
+    const { tall, want } = await page.evaluate(() => {
+      const wrap = document.querySelector('.canvas-wrap');
+      const [, , w, h] = wrap.querySelector('[data-minimap]').getAttribute('viewBox').split(' ').map(Number);
+      const most = innerHeight * 0.75;
+      return { tall: wrap.offsetHeight, want: Math.min(most, Math.max(280, h * Math.min(1.5, wrap.offsetWidth / w))) };
+    });
+    assert.ok(Math.abs(tall - want) <= 1.5, `${viewport.width} × ${viewport.height}: ${tall} px, not ${want}`);
+  }
+});
+
+test('on a phone a warning’s signal is whole on a machine’s page, under its badge where it has no room beside it (#687)', async (t) => {
+  const { page } = await open(t, 'plant/cell-dc01', { lang: 'de', ...PHONE });
+  await page.waitForSelector('.plant-warning b');
+  const broken = await page.locator('.plant-warning b').evaluateAll((all) =>
+    all
+      .filter((b) => {
+        const text = document.createRange();
+        text.selectNodeContents(b);
+        const lines = new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size;
+        b.style.whiteSpace = 'nowrap';
+        const fits = b.scrollWidth <= b.parentElement.clientWidth;
+        b.style.whiteSpace = '';
+        return lines > 1 && fits;
+      })
+      .map((b) => b.textContent),
+  );
+  assert.deepEqual(broken, []);
 });
