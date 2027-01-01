@@ -1,0 +1,2120 @@
+{
+  "columns": [
+    { "name": "id", "kind": "text" },
+    { "name": "line", "kind": "text" },
+    { "name": "shift", "kind": "text" },
+    { "name": "hot", "kind": "bool" },
+    { "name": "temp", "kind": "number" },
+    { "name": "force", "kind": "number" },
+    { "name": "flat", "kind": "number" },
+    { "name": "grade", "kind": "number" },
+    { "name": "ok", "kind": "text" },
+    { "name": "ng", "kind": "bool" }
+  ],
+  "rows": [
+    {
+      "id": "b1",
+      "line": "A",
+      "shift": "early",
+      "hot": null,
+      "temp": 184.75,
+      "force": 1234.592491356,
+      "flat": 2,
+      "grade": 0,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b2",
+      "line": "B",
+      "shift": "early",
+      "hot": false,
+      "temp": 182.5,
+      "force": 1241.9752068,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b3",
+      "line": "A",
+      "shift": "early",
+      "hot": false,
+      "temp": 182.375,
+      "force": 1240.7406389999999,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b4",
+      "line": "B",
+      "shift": "early",
+      "hot": false,
+      "temp": 177.75,
+      "force": 1239.5308613214238,
+      "flat": 2,
+      "grade": 3,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b5",
+      "line": "A",
+      "shift": "late",
+      "hot": false,
+      "temp": 182.125,
+      "force": 1238.2715033999998,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b6",
+      "line": "B",
+      "shift": "late",
+      "hot": true,
+      "temp": 182,
+      "force": 1237.0369356,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b7",
+      "line": "A",
+      "shift": "late",
+      "hot": false,
+      "temp": 186.375,
+      "force": 1235.8270838473559,
+      "flat": 2,
+      "grade": 2,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b8",
+      "line": "B",
+      "shift": "late",
+      "hot": null,
+      "temp": 181.75,
+      "force": 1234.5678,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b9",
+      "line": "A",
+      "shift": "",
+      "hot": false,
+      "temp": 181.625,
+      "force": 1241.9752068,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b10",
+      "line": "B",
+      "shift": "",
+      "hot": false,
+      "temp": 177,
+      "force": 1240.7654538127797,
+      "flat": 2,
+      "grade": 1,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b11",
+      "line": "A",
+      "shift": "",
+      "hot": true,
+      "temp": null,
+      "force": 1239.5060712,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b12",
+      "line": "B",
+      "shift": "",
+      "hot": false,
+      "temp": 181.25,
+      "force": 1238.2715033999998,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b13",
+      "line": "A",
+      "shift": "early",
+      "hot": false,
+      "temp": 185.625,
+      "force": 1237.061676338712,
+      "flat": 2,
+      "grade": 0,
+      "ok": null,
+      "ng": null
+    },
+    {
+      "id": "b14",
+      "line": "B",
+      "shift": "early",
+      "hot": false,
+      "temp": 181,
+      "force": 1235.8023678,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b15",
+      "line": "C",
+      "shift": "early",
+      "hot": null,
+      "temp": 180.875,
+      "force": 1234.592491356,
+      "flat": 2,
+      "grade": 2,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b16",
+      "line": null,
+      "shift": "early",
+      "hot": true,
+      "temp": 180.75,
+      "force": 1242.0000463041358,
+      "flat": 2,
+      "grade": 3,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b17",
+      "line": "A",
+      "shift": "late",
+      "hot": false,
+      "temp": 180.625,
+      "force": 1240.7406389999999,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b18",
+      "line": "B",
+      "shift": "late",
+      "hot": false,
+      "temp": 180.5,
+      "force": 1239.5060712,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b19",
+      "line": "A",
+      "shift": "late",
+      "hot": false,
+      "temp": 184.875,
+      "force": 1238.2962688300677,
+      "flat": 2,
+      "grade": 2,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b20",
+      "line": "B",
+      "shift": "late",
+      "hot": false,
+      "temp": 180.25,
+      "force": 1237.0369356,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b21",
+      "line": "A",
+      "shift": "",
+      "hot": true,
+      "temp": 182.5,
+      "force": 1235.8023678,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b22",
+      "line": "B",
+      "shift": "",
+      "hot": null,
+      "temp": null,
+      "force": 1234.592491356,
+      "flat": 2,
+      "grade": 1,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b23",
+      "line": "A",
+      "shift": "",
+      "hot": false,
+      "temp": 182.25,
+      "force": 1241.9752068,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b24",
+      "line": "B",
+      "shift": "",
+      "hot": false,
+      "temp": 182.125,
+      "force": 1240.7406389999999,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b25",
+      "line": "A",
+      "shift": "early",
+      "hot": false,
+      "temp": 186.5,
+      "force": 1239.5308613214238,
+      "flat": 2,
+      "grade": 0,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b26",
+      "line": "B",
+      "shift": "early",
+      "hot": true,
+      "temp": 181.875,
+      "force": 1238.2715033999998,
+      "flat": 2,
+      "grade": 1,
+      "ok": null,
+      "ng": null
+    },
+    {
+      "id": "b27",
+      "line": "A",
+      "shift": "early",
+      "hot": false,
+      "temp": 181.75,
+      "force": 1237.0369356,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b28",
+      "line": "B",
+      "shift": "early",
+      "hot": false,
+      "temp": 177.125,
+      "force": 1235.8270838473559,
+      "flat": 2,
+      "grade": 3,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b29",
+      "line": "A",
+      "shift": "late",
+      "hot": null,
+      "temp": 181.5,
+      "force": 1234.5678,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b30",
+      "line": "B",
+      "shift": "late",
+      "hot": false,
+      "temp": 181.375,
+      "force": 1241.9752068,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b31",
+      "line": "C",
+      "shift": "late",
+      "hot": true,
+      "temp": 181.25,
+      "force": 1240.7406389999999,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b32",
+      "line": null,
+      "shift": "late",
+      "hot": false,
+      "temp": 181.125,
+      "force": 1239.5060712,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b33",
+      "line": "A",
+      "shift": "",
+      "hot": false,
+      "temp": null,
+      "force": 1238.2715033999998,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b34",
+      "line": "B",
+      "shift": "",
+      "hot": false,
+      "temp": 176.375,
+      "force": 1237.061676338712,
+      "flat": 2,
+      "grade": 1,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b35",
+      "line": "A",
+      "shift": "",
+      "hot": false,
+      "temp": 180.75,
+      "force": 1235.8023678,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b36",
+      "line": "B",
+      "shift": "",
+      "hot": null,
+      "temp": 180.625,
+      "force": 1234.5678,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b37",
+      "line": "A",
+      "shift": "early",
+      "hot": false,
+      "temp": 185,
+      "force": 1242.0000463041358,
+      "flat": 2,
+      "grade": 0,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b38",
+      "line": "B",
+      "shift": "early",
+      "hot": false,
+      "temp": 180.375,
+      "force": 1240.7406389999999,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b39",
+      "line": "A",
+      "shift": "early",
+      "hot": false,
+      "temp": 180.25,
+      "force": 1239.5060712,
+      "flat": 2,
+      "grade": 2,
+      "ok": null,
+      "ng": null
+    },
+    {
+      "id": "b40",
+      "line": "B",
+      "shift": "early",
+      "hot": false,
+      "temp": 178,
+      "force": 1238.2962688300677,
+      "flat": 2,
+      "grade": 3,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b41",
+      "line": "A",
+      "shift": "late",
+      "hot": true,
+      "temp": 182.375,
+      "force": 1237.0369356,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b42",
+      "line": "B",
+      "shift": "late",
+      "hot": false,
+      "temp": 182.25,
+      "force": 1235.8023678,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b43",
+      "line": "A",
+      "shift": "late",
+      "hot": null,
+      "temp": 186.625,
+      "force": 1234.592491356,
+      "flat": 2,
+      "grade": 2,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b44",
+      "line": "B",
+      "shift": "late",
+      "hot": false,
+      "temp": null,
+      "force": 1241.9752068,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b45",
+      "line": "A",
+      "shift": "",
+      "hot": false,
+      "temp": 181.875,
+      "force": 1240.7406389999999,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b46",
+      "line": "B",
+      "shift": "",
+      "hot": true,
+      "temp": 177.25,
+      "force": 1239.5308613214238,
+      "flat": 2,
+      "grade": 1,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b47",
+      "line": "C",
+      "shift": "",
+      "hot": false,
+      "temp": 181.625,
+      "force": 1238.2715033999998,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b48",
+      "line": null,
+      "shift": "",
+      "hot": false,
+      "temp": 181.5,
+      "force": 1237.0369356,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b49",
+      "line": "A",
+      "shift": "early",
+      "hot": false,
+      "temp": 185.875,
+      "force": 1235.8270838473559,
+      "flat": 2,
+      "grade": 0,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b50",
+      "line": "B",
+      "shift": "early",
+      "hot": null,
+      "temp": 181.25,
+      "force": 1234.5678,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b51",
+      "line": "A",
+      "shift": "early",
+      "hot": true,
+      "temp": 181.125,
+      "force": 1241.9752068,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b52",
+      "line": "B",
+      "shift": "early",
+      "hot": false,
+      "temp": 176.5,
+      "force": 1240.7654538127797,
+      "flat": 2,
+      "grade": 3,
+      "ok": null,
+      "ng": null
+    },
+    {
+      "id": "b53",
+      "line": "A",
+      "shift": "late",
+      "hot": false,
+      "temp": 180.875,
+      "force": 1239.5060712,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b54",
+      "line": "B",
+      "shift": "late",
+      "hot": false,
+      "temp": 180.75,
+      "force": 1238.2715033999998,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b55",
+      "line": "A",
+      "shift": "late",
+      "hot": false,
+      "temp": null,
+      "force": 1237.061676338712,
+      "flat": 2,
+      "grade": 2,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b56",
+      "line": "B",
+      "shift": "late",
+      "hot": true,
+      "temp": 180.5,
+      "force": 1235.8023678,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b57",
+      "line": "A",
+      "shift": "",
+      "hot": null,
+      "temp": 180.375,
+      "force": 1234.5678,
+      "flat": 2,
+      "grade": 0,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b58",
+      "line": "B",
+      "shift": "",
+      "hot": false,
+      "temp": 175.75,
+      "force": 1242.0000463041358,
+      "flat": 2,
+      "grade": 1,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b59",
+      "line": "A",
+      "shift": "",
+      "hot": false,
+      "temp": 182.5,
+      "force": 1240.7406389999999,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b60",
+      "line": "B",
+      "shift": "",
+      "hot": false,
+      "temp": 182.375,
+      "force": 1239.5060712,
+      "flat": 2,
+      "grade": 3,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b61",
+      "line": "A",
+      "shift": "early",
+      "hot": true,
+      "temp": 186.75,
+      "force": 1238.2962688300677,
+      "flat": 2,
+      "grade": 0,
+      "ok": "NG",
+      "ng": true
+    },
+    {
+      "id": "b62",
+      "line": "B",
+      "shift": "early",
+      "hot": false,
+      "temp": 182.125,
+      "force": 1237.0369356,
+      "flat": 2,
+      "grade": 1,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b63",
+      "line": "C",
+      "shift": "early",
+      "hot": false,
+      "temp": 182,
+      "force": 1235.8023678,
+      "flat": 2,
+      "grade": 2,
+      "ok": "OK",
+      "ng": false
+    },
+    {
+      "id": "b64",
+      "line": null,
+      "shift": "early",
+      "hot": null,
+      "temp": 181.875,
+      "force": 1234.592491356,
+      "flat": 2,
+      "grade": 3,
+      "ok": "NG",
+      "ng": true
+    }
+  ],
+  "splits": ["hot", "ok", "ng", "shift", "line"],
+  "answers": [
+    {
+      "q": { "outcome": "ng" },
+      "gives": {
+        "rows": 60,
+        "ng": 20,
+        "ok": 40,
+        "findings": [
+          {
+            "segment": "all",
+            "variable": "force",
+            "ng_mean": 1237.7407022089576,
+            "ok_mean": 1238.39496018,
+            "ng_count": 20,
+            "ok_count": 40,
+            "effect": -0.25497510926582206,
+            "ci_low": -0.7936685245766575,
+            "ci_high": 0.2837183060450133,
+            "clear": false,
+            "r": -0.12134777771062691
+          },
+          {
+            "segment": "all",
+            "variable": "temp",
+            "ng_mean": 181.63888888888889,
+            "ok_mean": 181.48986486486487,
+            "ng_count": 18,
+            "ok_count": 37,
+            "effect": 0.060835015122142864,
+            "ci_low": -0.5025181906030151,
+            "ci_high": 0.6241882208473007,
+            "clear": false,
+            "r": 0.02906617758245908
+          },
+          {
+            "segment": "all",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 20,
+            "ok_count": 40,
+            "effect": 0,
+            "ci_low": -0.5367582431151471,
+            "ci_high": 0.5367582431151471,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "all",
+            "variable": "grade",
+            "ng_mean": 1.5,
+            "ok_mean": 1.5,
+            "ng_count": 20,
+            "ok_count": 40,
+            "effect": 0,
+            "ci_low": -0.5367582431151471,
+            "ci_high": 0.5367582431151471,
+            "clear": false,
+            "r": -2.106500081146021e-17
+          }
+        ],
+        "explanations": [],
+        "hints": [
+          {
+            "split": "shift",
+            "explanations": [
+              {
+                "segment": "",
+                "variable": "temp",
+                "text": ": failed batches ran temp lower (176.6 vs 181.6 in good ones; d = -7.08, 95% CI -9.71 to -4.45)."
+              },
+              {
+                "segment": "late",
+                "variable": "temp",
+                "text": "late: failed batches ran temp higher (186 vs 181.3 in good ones; d = 6.37, 95% CI 3.95 to 8.79)."
+              }
+            ]
+          },
+          {
+            "split": "line",
+            "explanations": [
+              {
+                "segment": "B",
+                "variable": "temp",
+                "text": "B: failed batches ran temp lower (177 vs 181.4 in good ones; d = -5.58, 95% CI -7.38 to -3.77)."
+              },
+              {
+                "segment": "A",
+                "variable": "temp",
+                "text": "A: failed batches ran temp higher (185.8 vs 181.6 in good ones; d = 5.44, 95% CI 3.65 to 7.23)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "q": { "outcome": "ng", "split": "line" },
+      "gives": {
+        "rows": 60,
+        "ng": 20,
+        "ok": 40,
+        "findings": [
+          {
+            "segment": "B",
+            "variable": "temp",
+            "ng_mean": 177.03571428571428,
+            "ok_mean": 181.35294117647058,
+            "ng_count": 7,
+            "ok_count": 17,
+            "effect": -5.5764899478781755,
+            "ci_low": -7.3829982702828225,
+            "ci_high": -3.7699816254735286,
+            "clear": true,
+            "r": -0.9354865790078207
+          },
+          {
+            "segment": "A",
+            "variable": "temp",
+            "ng_mean": 185.84375,
+            "ok_mean": 181.64166666666668,
+            "ng_count": 8,
+            "ok_count": 15,
+            "effect": 5.442328982323719,
+            "ci_low": 3.650749532736695,
+            "ci_high": 7.233908431910743,
+            "clear": true,
+            "r": 0.9382775718085101
+          },
+          {
+            "segment": "A",
+            "variable": "force",
+            "ng_mean": 1237.3360302256797,
+            "ok_mean": 1238.779854847059,
+            "ng_count": 9,
+            "ok_count": 17,
+            "effect": -0.5681973072839236,
+            "ci_low": -1.3907829121964577,
+            "ci_high": 0.25438829762861037,
+            "clear": false,
+            "r": -0.27083805990942406
+          },
+          {
+            "segment": "B",
+            "variable": "force",
+            "ng_mean": 1238.4505928914873,
+            "ok_mean": 1238.0657421,
+            "ng_count": 8,
+            "ok_count": 18,
+            "effect": 0.14737680433308611,
+            "ci_low": -0.6864105028294746,
+            "ci_high": 0.9811641114956468,
+            "clear": false,
+            "r": 0.07062076213395165
+          },
+          {
+            "segment": "B",
+            "variable": "grade",
+            "ng_mean": 1.75,
+            "ok_mean": 1.8888888888888888,
+            "ng_count": 8,
+            "ok_count": 18,
+            "effect": -0.13533299049019165,
+            "ci_low": -0.9689694454202756,
+            "ci_high": 0.6983034644398923,
+            "clear": false,
+            "r": -0.06487491201346031
+          },
+          {
+            "segment": "A",
+            "variable": "grade",
+            "ng_mean": 0.8888888888888888,
+            "ok_mean": 0.8235294117647058,
+            "ng_count": 9,
+            "ok_count": 17,
+            "effect": 0.06358344324668255,
+            "ci_low": -0.7445598524840974,
+            "ci_high": 0.8717267389774624,
+            "clear": false,
+            "r": 0.03146895466872342
+          },
+          {
+            "segment": "(blank)",
+            "variable": "force",
+            "ng_mean": 1238.296268830068,
+            "ok_mean": 1238.2715034,
+            "ng_count": 2,
+            "ok_count": 2,
+            "effect": 0.0063434148046848,
+            "ci_low": -1.9536254989052393,
+            "ci_high": 1.966312328514609,
+            "clear": false,
+            "r": 0.00448542650232883
+          },
+          {
+            "segment": "A",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 9,
+            "ok_count": 17,
+            "effect": 0,
+            "ci_low": -0.8079584913707428,
+            "ci_high": 0.8079584913707428,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "B",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 8,
+            "ok_count": 18,
+            "effect": 0,
+            "ci_low": -0.8328245502590669,
+            "ci_high": 0.8328245502590669,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "C",
+            "variable": "temp",
+            "ng_mean": 180.875,
+            "ok_mean": 181.625,
+            "ng_count": 1,
+            "ok_count": 3,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": -0.7745966692414834
+          },
+          {
+            "segment": "C",
+            "variable": "force",
+            "ng_mean": 1234.592491356,
+            "ok_mean": 1238.2715034,
+            "ng_count": 1,
+            "ok_count": 3,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": -0.6740241648921989
+          },
+          {
+            "segment": "C",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 1,
+            "ok_count": 3,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "C",
+            "variable": "grade",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 1,
+            "ok_count": 3,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "(blank)",
+            "variable": "temp",
+            "ng_mean": 181.3125,
+            "ok_mean": 181.3125,
+            "ng_count": 2,
+            "ok_count": 2,
+            "effect": 0,
+            "ci_low": -1.959963984540054,
+            "ci_high": 1.959963984540054,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "(blank)",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 2,
+            "ok_count": 2,
+            "effect": 0,
+            "ci_low": -1.959963984540054,
+            "ci_high": 1.959963984540054,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "(blank)",
+            "variable": "grade",
+            "ng_mean": 3,
+            "ok_mean": 3,
+            "ng_count": 2,
+            "ok_count": 2,
+            "effect": 0,
+            "ci_low": -1.959963984540054,
+            "ci_high": 1.959963984540054,
+            "clear": false,
+            "r": 0
+          }
+        ],
+        "explanations": [
+          {
+            "segment": "B",
+            "variable": "temp",
+            "text": "B: failed batches ran temp lower (177 vs 181.4 in good ones; d = -5.58, 95% CI -7.38 to -3.77)."
+          },
+          {
+            "segment": "A",
+            "variable": "temp",
+            "text": "A: failed batches ran temp higher (185.8 vs 181.6 in good ones; d = 5.44, 95% CI 3.65 to 7.23)."
+          }
+        ],
+        "hints": []
+      }
+    },
+    {
+      "q": { "outcome": "ng", "split": "hot", "variables": ["temp", "flat"] },
+      "gives": {
+        "rows": 60,
+        "ng": 20,
+        "ok": 40,
+        "findings": [
+          {
+            "segment": "(blank)",
+            "variable": "temp",
+            "ng_mean": 183.53125,
+            "ok_mean": 181.1,
+            "ng_count": 4,
+            "ok_count": 5,
+            "effect": 1.364858270758492,
+            "ci_low": -0.09329566669388356,
+            "ci_high": 2.8230122082108675,
+            "clear": false,
+            "r": 0.609601064435024
+          },
+          {
+            "segment": "false",
+            "variable": "temp",
+            "ng_mean": 180.9659090909091,
+            "ok_mean": 181.53365384615384,
+            "ng_count": 11,
+            "ok_count": 26,
+            "effect": -0.22327670723655244,
+            "ci_low": -0.9300721996059781,
+            "ci_high": 0.48351878513287316,
+            "clear": false,
+            "r": -0.10435514082238316
+          },
+          {
+            "segment": "true",
+            "variable": "temp",
+            "ng_mean": 181.58333333333334,
+            "ok_mean": 181.625,
+            "ng_count": 3,
+            "ok_count": 6,
+            "effect": -0.015701857325529624,
+            "ci_low": -1.4016246644487804,
+            "ci_high": 1.3702209497977211,
+            "clear": false,
+            "r": -0.008392700182632974
+          },
+          {
+            "segment": "(blank)",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 5,
+            "ok_count": 5,
+            "effect": 0,
+            "ci_low": -1.2395900646091231,
+            "ci_high": 1.2395900646091231,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "false",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 12,
+            "ok_count": 28,
+            "effect": 0,
+            "ci_low": -0.6762518216412509,
+            "ci_high": 0.6762518216412509,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "true",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 3,
+            "ok_count": 7,
+            "effect": 0,
+            "ci_low": -1.3525036432825017,
+            "ci_high": 1.3525036432825017,
+            "clear": false,
+            "r": 0
+          }
+        ],
+        "explanations": [],
+        "hints": []
+      }
+    },
+    {
+      "q": { "outcome": "ok", "ng_values": ["NG"], "split": "shift" },
+      "gives": {
+        "rows": 60,
+        "ng": 20,
+        "ok": 40,
+        "findings": [
+          {
+            "segment": "",
+            "variable": "temp",
+            "ng_mean": 176.59375,
+            "ok_mean": 181.64423076923077,
+            "ng_count": 4,
+            "ok_count": 13,
+            "effect": -7.080463707913905,
+            "ci_low": -9.711069866813583,
+            "ci_high": -4.449857549014228,
+            "clear": true,
+            "r": -0.954410183228328
+          },
+          {
+            "segment": "late",
+            "variable": "temp",
+            "ng_mean": 185.95833333333334,
+            "ok_mean": 181.28333333333333,
+            "ng_count": 3,
+            "ok_count": 15,
+            "effect": 6.369707133221815,
+            "ci_low": 3.9477177946907704,
+            "ci_high": 8.791696471752859,
+            "clear": true,
+            "r": 0.9293825944766461
+          },
+          {
+            "segment": "late",
+            "variable": "force",
+            "ng_mean": 1236.444380093034,
+            "ok_mean": 1238.2715033999998,
+            "ng_count": 4,
+            "ok_count": 16,
+            "effect": -0.7910759846984871,
+            "ci_low": -1.9138206668338933,
+            "ci_high": 0.3316686974369193,
+            "clear": false,
+            "r": -0.3164101135633141
+          },
+          {
+            "segment": "",
+            "variable": "grade",
+            "ng_mean": 1,
+            "ok_mean": 1.6666666666666667,
+            "ng_count": 5,
+            "ok_count": 15,
+            "effect": -0.5855400437691199,
+            "ci_low": -1.6137986730756921,
+            "ci_high": 0.44271858553745214,
+            "clear": false,
+            "r": -0.25819888974716115
+          },
+          {
+            "segment": "late",
+            "variable": "grade",
+            "ng_mean": 2,
+            "ok_mean": 1.375,
+            "ng_count": 4,
+            "ok_count": 16,
+            "effect": 0.5441071875825088,
+            "ci_low": -0.5644449001838401,
+            "ci_high": 1.6526592753488576,
+            "clear": false,
+            "r": 0.2236067977499789
+          },
+          {
+            "segment": "early",
+            "variable": "temp",
+            "ng_mean": 182.29545454545453,
+            "ok_mean": 181.61111111111111,
+            "ng_count": 11,
+            "ok_count": 9,
+            "effect": 0.24699596956605915,
+            "ci_low": -0.6372614504358056,
+            "ci_high": 1.131253389567924,
+            "clear": false,
+            "r": 0.12845273987735245
+          },
+          {
+            "segment": "early",
+            "variable": "force",
+            "ng_mean": 1237.735090424906,
+            "ok_mean": 1238.4086776,
+            "ng_count": 11,
+            "ok_count": 9,
+            "effect": -0.23428773929031618,
+            "ci_low": -1.1182129625992927,
+            "ci_high": 0.6496374840186603,
+            "clear": false,
+            "r": -0.12194460015993953
+          },
+          {
+            "segment": "",
+            "variable": "force",
+            "ng_mean": 1238.7901058266102,
+            "ok_mean": 1238.51841696,
+            "ng_count": 5,
+            "ok_count": 15,
+            "effect": 0.10335835773963757,
+            "ci_low": -0.9092693979907145,
+            "ci_high": 1.1159861134699895,
+            "clear": false,
+            "r": 0.04712400923761593
+          },
+          {
+            "segment": "early",
+            "variable": "grade",
+            "ng_mean": 1.5454545454545454,
+            "ok_mean": 1.4444444444444444,
+            "ng_count": 11,
+            "ok_count": 9,
+            "effect": 0.08579661993714517,
+            "ci_low": -0.795542825015748,
+            "ci_high": 0.9671360648900383,
+            "clear": false,
+            "r": 0.044946657497549454
+          },
+          {
+            "segment": "early",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 11,
+            "ok_count": 9,
+            "effect": 0,
+            "ci_low": -0.8809382992065415,
+            "ci_high": 0.8809382992065415,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "late",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 4,
+            "ok_count": 16,
+            "effect": 0,
+            "ci_low": -1.095653175720727,
+            "ci_high": 1.095653175720727,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 5,
+            "ok_count": 15,
+            "effect": 0,
+            "ci_low": -1.0121210495053279,
+            "ci_high": 1.0121210495053279,
+            "clear": false,
+            "r": 0
+          }
+        ],
+        "explanations": [
+          {
+            "segment": "",
+            "variable": "temp",
+            "text": ": failed batches ran temp lower (176.6 vs 181.6 in good ones; d = -7.08, 95% CI -9.71 to -4.45)."
+          },
+          {
+            "segment": "late",
+            "variable": "temp",
+            "text": "late: failed batches ran temp higher (186 vs 181.3 in good ones; d = 6.37, 95% CI 3.95 to 8.79)."
+          }
+        ],
+        "hints": []
+      }
+    },
+    {
+      "q": { "outcome": "ok", "ng_values": ["OK", null], "variables": ["force"] },
+      "gives": {
+        "rows": 60,
+        "ng": 40,
+        "ok": 20,
+        "findings": [
+          {
+            "segment": "all",
+            "variable": "force",
+            "ng_mean": 1238.39496018,
+            "ok_mean": 1237.7407022089576,
+            "ng_count": 40,
+            "ok_count": 20,
+            "effect": 0.25497510926582206,
+            "ci_low": -0.2837183060450133,
+            "ci_high": 0.7936685245766575,
+            "clear": false,
+            "r": 0.12134777771062696
+          }
+        ],
+        "explanations": [],
+        "hints": []
+      }
+    },
+    {
+      "q": { "outcome": "grade", "ng_values": [3, 2], "split": "line" },
+      "gives": {
+        "rows": 64,
+        "ng": 32,
+        "ok": 32,
+        "findings": [
+          {
+            "segment": "A",
+            "variable": "force",
+            "ng_mean": 1238.5883881476777,
+            "ok_mean": 1238.049305887356,
+            "ng_count": 12,
+            "ok_count": 16,
+            "effect": 0.2119288286951081,
+            "ci_low": -0.5386001314953617,
+            "ci_high": 0.9624577888855779,
+            "clear": false,
+            "r": 0.10819766304494517
+          },
+          {
+            "segment": "A",
+            "variable": "temp",
+            "ng_mean": 182.8875,
+            "ok_mean": 183.225,
+            "ng_count": 10,
+            "ok_count": 15,
+            "effect": -0.14871536485639864,
+            "ci_low": -0.9499283894658777,
+            "ci_high": 0.6524976597530805,
+            "clear": false,
+            "r": -0.07573878365952971
+          },
+          {
+            "segment": "B",
+            "variable": "temp",
+            "ng_mean": 179.8409090909091,
+            "ok_mean": 180.15833333333333,
+            "ng_count": 11,
+            "ok_count": 15,
+            "effect": -0.14141323105581466,
+            "ci_low": -0.9203856941504636,
+            "ci_high": 0.6375592320388344,
+            "clear": false,
+            "r": -0.07252613013211458
+          },
+          {
+            "segment": "B",
+            "variable": "force",
+            "ng_mean": 1238.0739993009688,
+            "ok_mean": 1238.4335666583158,
+            "ng_count": 12,
+            "ok_count": 16,
+            "effect": -0.14061506509552466,
+            "ci_low": -0.8899942047563238,
+            "ci_high": 0.6087640745652745,
+            "clear": false,
+            "r": -0.07202567723225536
+          },
+          {
+            "segment": "A",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 12,
+            "ok_count": 16,
+            "effect": 0,
+            "ci_low": -0.7484736098785046,
+            "ci_high": 0.7484736098785046,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "B",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": 2,
+            "ng_count": 12,
+            "ok_count": 16,
+            "effect": 0,
+            "ci_low": -0.7484736098785046,
+            "ci_high": 0.7484736098785046,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "C",
+            "variable": "temp",
+            "ng_mean": 181.4375,
+            "ok_mean": null,
+            "ng_count": 4,
+            "ok_count": 0,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "C",
+            "variable": "force",
+            "ng_mean": 1237.3517503889998,
+            "ok_mean": null,
+            "ng_count": 4,
+            "ok_count": 0,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "C",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": null,
+            "ng_count": 4,
+            "ok_count": 0,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "(blank)",
+            "variable": "temp",
+            "ng_mean": 181.3125,
+            "ok_mean": null,
+            "ng_count": 4,
+            "ok_count": 0,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "(blank)",
+            "variable": "force",
+            "ng_mean": 1238.283886115034,
+            "ok_mean": null,
+            "ng_count": 4,
+            "ok_count": 0,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "(blank)",
+            "variable": "flat",
+            "ng_mean": 2,
+            "ok_mean": null,
+            "ng_count": 4,
+            "ok_count": 0,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          }
+        ],
+        "explanations": [],
+        "hints": []
+      }
+    },
+    {
+      "q": { "outcome": "grade", "ng_values": ["3"] },
+      "gives": {
+        "rows": 64,
+        "ng": 0,
+        "ok": 64,
+        "findings": [
+          {
+            "segment": "all",
+            "variable": "temp",
+            "ng_mean": null,
+            "ok_mean": 181.50635593220338,
+            "ng_count": 0,
+            "ok_count": 59,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "all",
+            "variable": "force",
+            "ng_mean": null,
+            "ok_mean": 1238.2221430645416,
+            "ng_count": 0,
+            "ok_count": 64,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          },
+          {
+            "segment": "all",
+            "variable": "flat",
+            "ng_mean": null,
+            "ok_mean": 2,
+            "ng_count": 0,
+            "ok_count": 64,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0
+          }
+        ],
+        "explanations": [],
+        "hints": []
+      }
+    },
+    {
+      "q": { "outcome": "ng", "ng_values": [false], "split": "line", "variables": ["temp"] },
+      "gives": {
+        "rows": 60,
+        "ng": 40,
+        "ok": 20,
+        "findings": [
+          {
+            "segment": "B",
+            "variable": "temp",
+            "ng_mean": 181.35294117647058,
+            "ok_mean": 177.03571428571428,
+            "ng_count": 17,
+            "ok_count": 7,
+            "effect": 5.5764899478781755,
+            "ci_low": 3.7699816254735286,
+            "ci_high": 7.3829982702828225,
+            "clear": true,
+            "r": 0.9354865790078207
+          },
+          {
+            "segment": "A",
+            "variable": "temp",
+            "ng_mean": 181.64166666666668,
+            "ok_mean": 185.84375,
+            "ng_count": 15,
+            "ok_count": 8,
+            "effect": -5.442328982323719,
+            "ci_low": -7.233908431910743,
+            "ci_high": -3.650749532736695,
+            "clear": true,
+            "r": -0.9382775718085101
+          },
+          {
+            "segment": "C",
+            "variable": "temp",
+            "ng_mean": 181.625,
+            "ok_mean": 180.875,
+            "ng_count": 3,
+            "ok_count": 1,
+            "effect": 0,
+            "ci_low": null,
+            "ci_high": null,
+            "clear": false,
+            "r": 0.7745966692414834
+          },
+          {
+            "segment": "(blank)",
+            "variable": "temp",
+            "ng_mean": 181.3125,
+            "ok_mean": 181.3125,
+            "ng_count": 2,
+            "ok_count": 2,
+            "effect": 0,
+            "ci_low": -1.959963984540054,
+            "ci_high": 1.959963984540054,
+            "clear": false,
+            "r": 0
+          }
+        ],
+        "explanations": [
+          {
+            "segment": "B",
+            "variable": "temp",
+            "text": "B: failed batches ran temp higher (181.4 vs 177 in good ones; d = 5.58, 95% CI 3.77 to 7.38)."
+          },
+          {
+            "segment": "A",
+            "variable": "temp",
+            "text": "A: failed batches ran temp lower (181.6 vs 185.8 in good ones; d = -5.44, 95% CI -7.23 to -3.65)."
+          }
+        ],
+        "hints": []
+      }
+    },
+    {
+      "q": { "outcome": "ng", "split": "grade", "variables": ["temp"] },
+      "gives": {
+        "rows": 60,
+        "ng": 20,
+        "ok": 40,
+        "findings": [
+          {
+            "segment": "1",
+            "variable": "temp",
+            "ng_mean": 176.59375,
+            "ok_mean": 181.4125,
+            "ng_count": 4,
+            "ok_count": 10,
+            "effect": -6.478839094158977,
+            "ci_low": -9.144044111946544,
+            "ci_high": -3.813634076371411,
+            "clear": true,
+            "r": -0.9534371455457794
+          },
+          {
+            "segment": "0",
+            "variable": "temp",
+            "ng_mean": 185.775,
+            "ok_mean": 181.54166666666666,
+            "ng_count": 5,
+            "ok_count": 9,
+            "effect": 5.231972369134521,
+            "ci_low": 3.0069709116623455,
+            "ci_high": 7.4569738266066965,
+            "clear": true,
+            "r": 0.9380744278956252
+          },
+          {
+            "segment": "2",
+            "variable": "temp",
+            "ng_mean": 184.6875,
+            "ok_mean": 181.73611111111111,
+            "ng_count": 4,
+            "ok_count": 9,
+            "effect": 1.9942804326885,
+            "ci_low": 0.5890004843988297,
+            "ci_high": 3.39956038097817,
+            "clear": true,
+            "r": 0.7073261107609863
+          },
+          {
+            "segment": "3",
+            "variable": "temp",
+            "ng_mean": 179.1,
+            "ok_mean": 181.27777777777777,
+            "ng_count": 5,
+            "ok_count": 9,
+            "effect": -1.6209023741628126,
+            "ci_low": -2.8681297780528605,
+            "ci_high": -0.37367497027276464,
+            "clear": true,
+            "r": -0.6426963616109563
+          }
+        ],
+        "explanations": [
+          {
+            "segment": "1",
+            "variable": "temp",
+            "text": "1: failed batches ran temp lower (176.6 vs 181.4 in good ones; d = -6.48, 95% CI -9.14 to -3.81)."
+          },
+          {
+            "segment": "0",
+            "variable": "temp",
+            "text": "0: failed batches ran temp higher (185.8 vs 181.5 in good ones; d = 5.23, 95% CI 3.01 to 7.46)."
+          },
+          {
+            "segment": "2",
+            "variable": "temp",
+            "text": "2: failed batches ran temp higher (184.7 vs 181.7 in good ones; d = 1.99, 95% CI 0.59 to 3.40)."
+          },
+          {
+            "segment": "3",
+            "variable": "temp",
+            "text": "3: failed batches ran temp lower (179.1 vs 181.3 in good ones; d = -1.62, 95% CI -2.87 to -0.37)."
+          }
+        ],
+        "hints": []
+      }
+    },
+    { "q": { "outcome": "ng", "split": "id" }, "gives": { "status": 422, "code": "dataset.too_many_segments" } },
+    { "q": { "outcome": "nope" }, "gives": { "status": 422, "code": "dataset.no_column" } },
+    { "q": { "outcome": "ng", "split": "nope" }, "gives": { "status": 422, "code": "dataset.no_column" } },
+    { "q": { "outcome": "ok" }, "gives": { "status": 422, "code": "dataset.ng_values_missing" } },
+    {
+      "q": { "outcome": "ng", "variables": ["temp", "line"] },
+      "gives": { "status": 422, "code": "dataset.not_number_column" }
+    },
+    {
+      "q": {
+        "outcome": "ng",
+        "ng_values": [
+          0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+          30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56,
+          57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83,
+          84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100
+        ]
+      },
+      "gives": { "status": 422, "code": null }
+    }
+  ],
+  "steps": [
+    {
+      "as": "eng",
+      "path": "",
+      "body": {
+        "title": "Line A fails hot",
+        "summary": "And B cold.",
+        "actions": ["Cool A"],
+        "source": { "kind": "correlation", "dataset_id": "table", "outcome": "ng", "split": "line" }
+      },
+      "status": 201,
+      "gives": {
+        "number": 1,
+        "title": "Line A fails hot",
+        "summary": "And B cold.",
+        "actions": ["Cool A"],
+        "kind": "correlation",
+        "status": "proposed",
+        "author": "eng",
+        "reviewer": null,
+        "review_note": "",
+        "query": {
+          "ng_values": null,
+          "variables": null,
+          "split": "line",
+          "kind": "correlation",
+          "dataset_id": "table",
+          "outcome": "ng",
+          "min_effect": 0.8
+        },
+        "reviewed": false
+      }
+    },
+    {
+      "as": "eng",
+      "path": "",
+      "body": {
+        "title": "Second",
+        "summary": "",
+        "actions": [],
+        "source": { "kind": "correlation", "dataset_id": "table", "outcome": "ng", "split": "line" }
+      },
+      "status": 201,
+      "gives": {
+        "number": 2,
+        "title": "Second",
+        "summary": "",
+        "actions": [],
+        "kind": "correlation",
+        "status": "proposed",
+        "author": "eng",
+        "reviewer": null,
+        "review_note": "",
+        "query": {
+          "ng_values": null,
+          "variables": null,
+          "split": "line",
+          "kind": "correlation",
+          "dataset_id": "table",
+          "outcome": "ng",
+          "min_effect": 0.8
+        },
+        "reviewed": false
+      }
+    },
+    {
+      "as": "eng",
+      "path": "/1/review",
+      "body": { "decision": "accepted" },
+      "status": 403,
+      "code": "insight.own_review"
+    },
+    {
+      "as": "admin",
+      "path": "",
+      "body": {
+        "title": "Third",
+        "summary": "",
+        "actions": [],
+        "source": { "kind": "correlation", "dataset_id": "table", "outcome": "ng", "split": "line" }
+      },
+      "status": 201,
+      "gives": {
+        "number": 3,
+        "title": "Third",
+        "summary": "",
+        "actions": [],
+        "kind": "correlation",
+        "status": "proposed",
+        "author": "admin",
+        "reviewer": null,
+        "review_note": "",
+        "query": {
+          "ng_values": null,
+          "variables": null,
+          "split": "line",
+          "kind": "correlation",
+          "dataset_id": "table",
+          "outcome": "ng",
+          "min_effect": 0.8
+        },
+        "reviewed": false
+      }
+    },
+    {
+      "as": "admin",
+      "path": "/3/review",
+      "body": { "decision": "accepted" },
+      "status": 403,
+      "code": "insight.own_review"
+    },
+    { "as": "eng2", "path": "/3", "body": { "title": "Mine" }, "status": 403, "code": "insight.edit_not_author" },
+    { "as": "eng2", "path": "/3", "body": null, "status": 403, "code": "insight.delete_not_author" },
+    { "as": "admin", "path": "/2", "body": null, "status": 204 },
+    { "as": "eng", "path": "/2", "body": null, "status": 404, "code": "insight.not_found" },
+    {
+      "as": "eng",
+      "path": "",
+      "body": {
+        "title": "Fourth",
+        "summary": "",
+        "actions": [],
+        "source": { "kind": "correlation", "dataset_id": "table", "outcome": "ng", "split": "line" }
+      },
+      "status": 201,
+      "gives": {
+        "number": 4,
+        "title": "Fourth",
+        "summary": "",
+        "actions": [],
+        "kind": "correlation",
+        "status": "proposed",
+        "author": "eng",
+        "reviewer": null,
+        "review_note": "",
+        "query": {
+          "ng_values": null,
+          "variables": null,
+          "split": "line",
+          "kind": "correlation",
+          "dataset_id": "table",
+          "outcome": "ng",
+          "min_effect": 0.8
+        },
+        "reviewed": false
+      }
+    },
+    {
+      "as": "eng",
+      "path": "/1",
+      "body": { "title": "Line A fails hot, B cold", "actions": ["Cool A", "Heat B"] },
+      "status": 200,
+      "gives": {
+        "number": 1,
+        "title": "Line A fails hot, B cold",
+        "summary": "And B cold.",
+        "actions": ["Cool A", "Heat B"],
+        "kind": "correlation",
+        "status": "proposed",
+        "author": "eng",
+        "reviewer": null,
+        "review_note": "",
+        "query": {
+          "ng_values": null,
+          "variables": null,
+          "split": "line",
+          "kind": "correlation",
+          "dataset_id": "table",
+          "outcome": "ng",
+          "min_effect": 0.8
+        },
+        "reviewed": false
+      }
+    },
+    {
+      "as": "eng",
+      "path": "/1",
+      "body": {},
+      "status": 200,
+      "gives": {
+        "number": 1,
+        "title": "Line A fails hot, B cold",
+        "summary": "And B cold.",
+        "actions": ["Cool A", "Heat B"],
+        "kind": "correlation",
+        "status": "proposed",
+        "author": "eng",
+        "reviewer": null,
+        "review_note": "",
+        "query": {
+          "ng_values": null,
+          "variables": null,
+          "split": "line",
+          "kind": "correlation",
+          "dataset_id": "table",
+          "outcome": "ng",
+          "min_effect": 0.8
+        },
+        "reviewed": false
+      }
+    },
+    {
+      "as": "eng2",
+      "path": "/1/review",
+      "body": { "decision": "rejected", "note": "  " },
+      "status": 422,
+      "code": "insight.reason_needed"
+    },
+    {
+      "as": "eng2",
+      "path": "/1/review",
+      "body": { "decision": "rejected", "note": " Too few batches " },
+      "status": 200,
+      "gives": {
+        "number": 1,
+        "title": "Line A fails hot, B cold",
+        "summary": "And B cold.",
+        "actions": ["Cool A", "Heat B"],
+        "kind": "correlation",
+        "status": "rejected",
+        "author": "eng",
+        "reviewer": "eng2",
+        "review_note": "Too few batches",
+        "query": {
+          "ng_values": null,
+          "variables": null,
+          "split": "line",
+          "kind": "correlation",
+          "dataset_id": "table",
+          "outcome": "ng",
+          "min_effect": 0.8
+        },
+        "reviewed": true
+      }
+    },
+    {
+      "as": "eng2",
+      "path": "/1/review",
+      "body": { "decision": "accepted" },
+      "status": 409,
+      "code": "insight.already_decided"
+    },
+    { "as": "eng", "path": "/1", "body": { "title": "Again" }, "status": 409, "code": "insight.closed" },
+    { "as": "eng2", "path": "/1/reopen", "body": {}, "status": 403, "code": "insight.reopen_not_author" },
+    {
+      "as": "eng",
+      "path": "/1/reopen",
+      "body": {},
+      "status": 200,
+      "gives": {
+        "number": 1,
+        "title": "Line A fails hot, B cold",
+        "summary": "And B cold.",
+        "actions": ["Cool A", "Heat B"],
+        "kind": "correlation",
+        "status": "proposed",
+        "author": "eng",
+        "reviewer": null,
+        "review_note": "",
+        "query": {
+          "ng_values": null,
+          "variables": null,
+          "split": "line",
+          "kind": "correlation",
+          "dataset_id": "table",
+          "outcome": "ng",
+          "min_effect": 0.8
+        },
+        "reviewed": false
+      }
+    },
+    { "as": "eng", "path": "/1/reopen", "body": {}, "status": 409, "code": "insight.already_waiting" },
+    {
+      "as": "eng2",
+      "path": "/1/review",
+      "body": { "decision": "accepted", "note": "" },
+      "status": 200,
+      "gives": {
+        "number": 1,
+        "title": "Line A fails hot, B cold",
+        "summary": "And B cold.",
+        "actions": ["Cool A", "Heat B"],
+        "kind": "correlation",
+        "status": "accepted",
+        "author": "eng",
+        "reviewer": "eng2",
+        "review_note": "",
+        "query": {
+          "ng_values": null,
+          "variables": null,
+          "split": "line",
+          "kind": "correlation",
+          "dataset_id": "table",
+          "outcome": "ng",
+          "min_effect": 0.8
+        },
+        "reviewed": true
+      }
+    },
+    { "as": "eng", "path": "/4", "body": null, "status": 204 },
+    {
+      "as": "eng2",
+      "path": "/9/review",
+      "body": { "decision": "accepted" },
+      "status": 404,
+      "code": "insight.not_found"
+    }
+  ],
+  "lists": [
+    ["", [3, 1]],
+    ["proposed", [3]],
+    ["accepted", [1]],
+    ["rejected", []]
+  ]
+}

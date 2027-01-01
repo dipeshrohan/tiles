@@ -82,7 +82,7 @@ for (const [from, base] of [
       .locator('[data-warning-detail] a')
       .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     assert.ok(
-      links.every((href) => /^#\/(warnings|work-orders\?from=warning|plant\/dc-0[1-4]$)/.test(href)),
+      links.every((href) => /^#\/(warnings|work-orders\?from=warning|plant\/dc-0[1-4]$|correlate)/.test(href)),
       links.join(' '),
     );
 
@@ -348,8 +348,6 @@ for (const [from, base] of [
     assert.match(await page.locator('[data-range-reads-as]').innerText(), /21 Nov 2026, 00:00.*21 Dec 2026, 00:00/s);
     assert.match(page.url(), /[?&]sample=29\b/);
     assert.equal(parts().length, 4);
-    // Saving an insight needs a server, and says so.
-    assert.equal(await page.locator('[data-save-insight]').getAttribute('aria-disabled'), 'true');
     assert.deepEqual(errors, []);
   });
 
@@ -1355,4 +1353,122 @@ test('a machine’s timeline that cannot be loaded says so, and Try again loads 
   await page.unroute(/page-sample-week/);
   await page.click('[data-timeline] [data-reconnect]');
   await page.waitForSelector('[data-timeline] svg.chart');
+});
+
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`what fails the sample’s shots is found, saved as an insight and kept (from ${from})`, async (t) => {
+    const { page, errors, files } = await open(t, `${base()}#/insights`);
+    // Nothing is there until someone saves it, and the page says who can accept one.
+    await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+    assert.match(await page.locator('[data-sample]').innerText(), /Accepting an insight takes another engineer/);
+    await page.click('[data-insight-list] a[href="#/correlate"]');
+    await page.waitForSelector('[data-dataset]');
+    assert.equal(await page.locator('[data-dataset]').count(), 4);
+    assert.match(await page.locator('[data-sample]').innerText(), /Four of the plant’s twelve batch tables/);
+    const tables = () => files.filter((url) => url.includes('sample-table'));
+    assert.equal(tables().length, 0); // the list needs no rows
+
+    // No file can be sent: the button says so, and there is no field to fill in for nothing.
+    assert.equal(await page.locator('#dataset-form, [type=file]').count(), 0);
+    await page.click('[data-dataset-list] ~ div [data-needs-server]', { force: true });
+    await toast(page, 'This needs a Tiles server');
+
+    await page.click('[data-dataset]:has-text("DC-01")');
+    await page.waitForSelector('#correlate-form');
+    assert.equal(tables().length, 1);
+    assert.equal(await page.inputValue('#correlate-form [name=outcome]'), 'result');
+    assert.equal(await page.inputValue('#correlate-form [name=ng]'), 'NG');
+    // What is a result itself isn't compared until someone asks for it.
+    assert.deepEqual(await page.$$eval('[name=variable]:not(:checked)', (els) => els.map((el) => el.value)), [
+      'porosity',
+      'xray_grade',
+      'parts',
+      'scrapped',
+    ]);
+    await page.click('#correlate-form [type=submit]');
+    await page.waitForSelector('[data-explanations]:has-text("failed batches ran die_temp_fixed lower")');
+    assert.equal(await page.locator('[data-result] tbody tr').count(), 14);
+    // Not split: no column saying “all” in each row, and each interval is on one line.
+    assert.equal(await page.locator('[data-result] thead th').first().innerText(), 'Variable');
+    const lines = await page.$$eval('[data-result] td .one-line', (els) => els.map((el) => el.getClientRects().length));
+    assert.ok(lines.length === 14 && lines.every((n) => n === 1), lines.join());
+    await page.selectOption('#correlate-form [name=split]', 'defect');
+    await page.click('#correlate-form [type=submit]');
+    await page.waitForSelector('[data-result] thead th:has-text("Segment")');
+    await page.selectOption('#correlate-form [name=split]', '');
+    await page.click('#correlate-form [type=submit]');
+    await page.waitForSelector('[data-result] thead th:first-child:has-text("Variable")');
+
+    await page.click('[data-save-insight]');
+    await page.fill('#insight-save [name=actions]', 'Warm the die before the first shots');
+    await page.click('#insight-save [type=submit]');
+    await page.waitForSelector('[data-insight-detail]:has-text("#1 die_temp_fixed separates failed batches")');
+    assert.match(await page.locator('[data-insight-detail]').innerText(), /15,129 batches.*380 failed, 14,749 good/s);
+    assert.equal(await page.locator('#insight-review').count(), 0); // nobody accepts their own
+
+    // Kept over a reload, edited, and deleted.
+    await page.goto('about:blank');
+    await page.goto(`${base()}#/insights/1`);
+    await page.waitForSelector('[data-insight-detail] .forest');
+    await page.click('[data-edit]');
+    await page.fill('#insight-edit [name=title]', 'Cold dies fail');
+    await page.click('#insight-edit [type=submit]');
+    await page.waitForSelector('[data-insight-list]:has-text("Cold dies fail")');
+    await page.click('[data-remove]');
+    await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
+    await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+    assert.deepEqual(errors, []);
+  });
+
+test('the sample’s charts are saved as an insight, whose link shows the same readings', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector('svg[data-chart]');
+  await page.click('[data-save-insight]');
+  await page.click('#insight-save [type=submit]');
+  await page.waitForSelector('[data-insight-detail] [data-evidence-series] svg[data-chart]');
+  await toast(page, 'Insight saved');
+  const shown = await page.locator('[data-evidence-series] svg[data-chart]').getAttribute('aria-label');
+  assert.ok(shown);
+  await page.click('[data-source] a');
+  await page.waitForSelector('[data-plot] svg[data-chart]');
+  assert.match(page.url(), /#\/explorer\?.*sample=\d+/);
+  assert.equal(await page.locator('[data-plot] svg[data-chart]').getAttribute('aria-label'), shown);
+  assert.deepEqual(errors, []);
+});
+
+test('a batch table of the sample that cannot be loaded says so, and Try again loads it', async (t) => {
+  const { page } = await open(t, `${httpBase}#/correlate`);
+  await page.waitForSelector('[data-dataset]');
+  await page.route(/page-sample-table/, (route) => route.abort());
+  await page.click('[data-dataset]');
+  await page.waitForSelector('[data-dataset-retry]');
+  await page.unroute(/page-sample-table/);
+  await page.click('[data-dataset-retry]');
+  await page.waitForSelector('#correlate-form');
+});
+
+test('the list of insights keeps its place while it is read again', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const at = new Date().toISOString();
+  const base = { summary: '', actions: [], kind: 'series', status: 'proposed', author: 'eng', author_id: 'eng' };
+  for (const number of [1, 2])
+    fake.insights.push({
+      ...{ ...base, number, title: `Finding ${number}`, created_at: at, updated_at: at },
+      ...{ reviewer: null, reviewed_at: null, review_note: '', query: { kind: 'series', signals: [] }, evidence: {} },
+    });
+  const { page, errors } = await open(t, `${httpBase}?api=${encodeURIComponent(apiUrl)}#/insights/1`);
+  await page.waitForSelector('[data-insight-detail]:has-text("Finding 1")');
+  await page.waitForSelector('[data-insight="2"]');
+  fake.slowNext('GET', /\/insights$/, 1200);
+  await page.evaluate(() => (location.hash = '#/insights'));
+  await page.waitForSelector('[data-insight-detail]', { state: 'detached' });
+  await page.waitForTimeout(500); // longer than a skeleton waits to show
+  assert.equal(await page.locator('[data-insight-list] [data-insight]').count(), 2);
+  assert.deepEqual(errors, []);
 });

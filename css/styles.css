@@ -2892,6 +2892,7 @@ textarea[aria-invalid='true']:focus {
 }
 .error-summary {
   flex-basis: 100%;
+  margin-top: var(--space-1); /* room for its focus ring under a line of text */
   padding: var(--space-2_5) var(--space-3);
   border: 1px solid var(--bad-line);
   border-radius: var(--radius-md);

@@ -10,6 +10,7 @@ What comes after 1.0.0.
 
 ### Added
 
+- **Correlation finder and Insights without a server** (#654): opened on its own, Tiles now finds what separates failed shots from good ones in the sample plant's X-ray results: four of its twelve batch tables, one month of each casting machine, some 69,000 shots, with the effects, intervals and sentences a Tiles server gives. What you find there or in the **Data explorer** can be saved on **Insights**, edited and deleted, in this browser. Uploading a table needs a server, and its button says so.
 - **Work orders without a server** (#654): opened on its own, Tiles now shows the sample plant's work orders: one that Tiles drafted itself, for a plunger nearing its wear limit, to approve, export as CSV and close, and your own, drafted from a warning, a component's remaining life or by hand. The rules are a Tiles server's, so someone else approves what you drafted. What you do stays in this browser.
 - **A work order leads to what it is about** (#654): its machine, its warning or its component's readings, one press away. An admin who drafted one is told, as engineers were, that someone else approves it. The list comes first on the page; how early Tiles drafts them is below it.
 - **Maintenance history without a server** (#654): opened on its own, Tiles now shows the sample plant's past maintenance jobs, searched, filtered and paged as a Tiles server does, also from a machine's page. Their dates move on with the rest of the sample; order numbers stay as in the plant's file

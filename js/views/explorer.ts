@@ -43,16 +43,7 @@ import {
   zonedTime,
   upTo,
 } from '../lib/format.ts';
-import {
-  isSample,
-  latestOf,
-  needsServer,
-  rangeRefused,
-  sampleFailed,
-  sampleNote,
-  sampleWeeks,
-  sinceLink,
-} from '../lib/sample.ts';
+import { isSample, latestOf, rangeRefused, sampleFailed, sampleNote, sampleWeeks, sinceLink } from '../lib/sample.ts';
 import { bindReadsAs, datedField, datedInput, readsAsOutput } from '../lib/date-fields.ts';
 
 // Data Explorer (T2.10): plot any of the site's signals over a time range. The API downsamples
@@ -633,10 +624,11 @@ async function saveInsight(ctx: Context): Promise<void> {
   try {
     const saved = await ctx.api.insights.create(site.id, draft, source);
     saving = null;
-    ctx.toast(t('explorer.saved', { number: saved.number }));
+    ctx.toast(isSample(ctx) ? t('insights.toast.saved') : t('explorer.saved', { number: saved.number }));
     location.hash = insightLink(saved.number);
-  } catch {
-    // the client showed why
+  } catch (e) {
+    const refused = rangeRefused(e); // the sample's: else the client showed why
+    if (refused) ctx.toast(refused.why, { type: 'error' });
   } finally {
     savingBusy = false;
     ctx.rerender();
@@ -1052,7 +1044,7 @@ const view: View = {
           <button class="btn sm" type="button" data-zoom-out>${esc(t('explorer.range.zoomOut'))}</button>
           ${u.zoomedFrom ? `<button class="btn sm" type="button" data-zoom-reset>${esc(t('explorer.range.reset'))}</button>` : ''}
           <button class="btn sm" type="button" data-pan="1" aria-label="${esc(t('explorer.range.later'))}">→</button>
-          ${canSave && saving?.key !== chartsKey(u) ? button(t('explorer.range.save'), { size: 'sm', attrs: { 'data-save-insight': true, ...needsServer(ctx) } }) : ''}
+          ${canSave && saving?.key !== chartsKey(u) ? button(t('explorer.range.save'), { size: 'sm', attrs: { 'data-save-insight': true } }) : ''}
         </form>
         <p class="small soft" data-range-reads-as>${tHtml('explorer.range.readsAs', { from: readsAsOutput('from', localInput(range.from), 'datetime-local'), to: readsAsOutput('to', localInput(range.to), 'datetime-local') })}</p>${ends}
         ${canSave && saving?.key === chartsKey(u) ? `<div class="stack gap-1_5"><h3>${esc(t('explorer.save.title'))}</h3><p class="small soft">${esc(t('explorer.save.hint'))}</p>${draftForm('insight-save', saving.text, savingBusy)}</div>` : ''}`

@@ -12,6 +12,8 @@
 // it; only as the data moves on is it dated anew, once, so that it still follows what it was done to.
 import type {
   MachineTimeline,
+  InsightDraft,
+  InsightSource,
   Membership,
   SavedView,
   SignalInfo,
@@ -51,6 +53,18 @@ import {
   type Order,
   type OrdersOf,
 } from './sample-orders.ts';
+import { columnOf, correlate, type Question, type Table, type TableData, type TableInfo } from './sample-tables.ts';
+import {
+  insightOf,
+  insightStep,
+  keptResult,
+  listInsights,
+  NO_INSIGHTS,
+  readableInsights,
+  savedInsight,
+  type Insights,
+  type KeptInsight,
+} from './sample-insights.ts';
 import { wearOf, wearSince } from './sample-wear.ts';
 import { dateTime } from './format.ts';
 import { assetOf } from './graph-index.ts';
@@ -73,6 +87,8 @@ export interface PlantData {
   members: Membership[];
   graph: Graph;
   signals: SignalInfo[];
+  tables: TableInfo[]; // the batch tables recorded, a file each
+  tablesInAll: number; // of how many
 }
 export interface WarningsData {
   warnings: WarningDetail[];
@@ -87,7 +103,8 @@ export type Parts = {
   floor: FloorData;
   maintenance: JobsData;
 } & Record<`week-${Group}`, WeekData> &
-  Record<`hours-${Group}`, HoursData>;
+  Record<`hours-${Group}`, HoursData> &
+  Record<`table-${Table}`, TableData>;
 
 // What this browser keeps of it.
 interface Kept {
@@ -95,6 +112,7 @@ interface Kept {
   warnings: Record<string, Worked>;
   views: SavedView[];
   orders: Order[] | null; // null: nobody has changed one
+  insights: Insights;
 }
 
 // Of the saved views kept here, those that can be read.
@@ -155,15 +173,16 @@ export function moved<T>(value: T, on: (t: number) => number): T {
 // as long after it as it was after the old one (`from`), but drawn together so that none is past `now`.
 // Their order stays.
 export function redated(
-  { warnings, orders }: Pick<Kept, 'warnings' | 'orders'>,
+  { warnings, orders, insights }: Pick<Kept, 'warnings' | 'orders' | 'insights'>,
   from: number,
   to: number,
   now: number,
   plant: (t: number) => number, // where a time of the plant's goes: a planned stop, a day something is due
-): Pick<Kept, 'warnings' | 'orders'> {
+): Pick<Kept, 'warnings' | 'orders' | 'insights'> {
   const all = [
     ...Object.values(warnings).flatMap((w) => w.steps.map((s) => s.at)),
     ...(orders ?? []).flatMap((o) => [o.drafted_at, o.approved_at, o.exported_at, o.closed_at]),
+    ...insights.all.flatMap((i) => [i.created_at, i.updated_at, i.reviewed_at]),
   ].flatMap((at) => (at === null ? [] : [Date.parse(at) - from]));
   const pace = Math.min(1, Math.max(0, now - to) / Math.max(1, ...all));
   const on = (at: string): string => new Date(to + Math.max(0, Date.parse(at) - from) * pace).toISOString();
@@ -197,6 +216,20 @@ export function redated(
         due_at: o.due_at && withPlant(o.due_at),
         description: o.drafted_by_id === null ? restamped(o.description, withPlant) : o.description,
       })),
+    insights: {
+      ...insights,
+      all: insights.all.map((i) => ({
+        ...i,
+        created_at: on(i.created_at),
+        updated_at: on(i.updated_at),
+        reviewed_at: i.reviewed_at && on(i.reviewed_at),
+        // The readings it asked about, where they are now.
+        query:
+          i.query.kind === 'series'
+            ? { ...i.query, start: withPlant(i.query.start), end: withPlant(i.query.end) }
+            : i.query,
+      })),
+    },
   };
 }
 
@@ -209,6 +242,7 @@ export interface SampleSite {
   me: Membership;
   members: Membership[];
   graph: Graph;
+  tables: readonly string[]; // the ids of the batch tables it has
   fetch: typeof fetch;
 }
 
@@ -219,7 +253,7 @@ export async function sampleSite(o: {
 }): Promise<SampleSite> {
   const now = o.now ?? Date.now;
   const plant = await o.part('plant');
-  const none: Kept = { weeks: -1, warnings: {}, views: [], orders: null };
+  const none: Kept = { weeks: -1, warnings: {}, views: [], orders: null, insights: NO_INSIGHTS };
   let memory: Kept | null = null; // when storage is blocked
   // Read at each request: another tab may have changed it.
   const kept = (): Kept => {
@@ -229,6 +263,7 @@ export async function sampleSite(o: {
       warnings: readableSteps(k.warnings),
       views: readableViews(k.views),
       orders: readable(k.orders),
+      insights: readableInsights(k.insights),
     };
   };
   const keep = (change: Partial<Kept>): void => {
@@ -489,6 +524,80 @@ export async function sampleSite(o: {
     return given(next.find((x) => x.number === number));
   }
 
+  // Its batch tables, and the correlation finder run over one.
+  const named = (d: TableInfo): TableInfo => ({ ...out(d), name: monthsOf(d.name) });
+  async function tables(method: string, [id, what]: string[], body: unknown): Promise<unknown> {
+    if (id === undefined) {
+      if (method !== 'GET') return refuse();
+      return plant.tables.map((d) => ({ ...named(d), splits: undefined, file: undefined }));
+    }
+    const d = plant.tables.find((x) => x.id === id);
+    if (!d) throw new Refused(404, 'dataset.not_found');
+    if (method === 'POST' && what === 'correlate') return correlation(d, body as Question);
+    if (method !== 'GET' || what !== undefined) return refuse();
+    const column = await columns(d);
+    const first = await Promise.all(d.columns.map(async (c) => [c.name, (await column(c.name)).slice(0, 20)] as const));
+    const preview = Array.from({ length: Math.min(20, d.row_count) }, (_x, i) =>
+      Object.fromEntries(first.map(([name, values]) => [name, values[i] ?? null])),
+    );
+    return { ...named(d), file: undefined, preview };
+  }
+  // A table's columns, each unpacked once, in a turn of its own: a month of shots holds the page up (U3.07).
+  async function columns(d: TableInfo) {
+    const data = await o.part(`table-${d.file}`);
+    return async (name: string) => {
+      await pause();
+      return once(`${d.id} ${name}`, () => columnOf(data, name, (t) => Math.min(on(t), now())));
+    };
+  }
+  let busySince = 0;
+  const pause = async (): Promise<void> => {
+    if (performance.now() - busySince < 12) return;
+    await new Promise((done) => setTimeout(done));
+    busySince = performance.now();
+  };
+  const correlation = async (d: TableInfo, q: Question) => correlate(d, await columns(d), q, pause);
+
+  // What people save of it, its evidence worked out from the question each time: the data never changes.
+  async function evidenceOf(q: InsightSource): Promise<object> {
+    if (q.kind === 'correlation') {
+      const d = plant.tables.find((x) => x.id === q.dataset_id);
+      if (!d) throw new Refused(404, 'dataset.not_found');
+      const result = await correlation(d, q);
+      return {
+        dataset: { id: d.id, name: monthsOf(d.name), row_count: d.row_count },
+        result: keptResult(result),
+        findings_total: result.findings.length,
+      };
+    }
+    const [from, to] = [Date.parse(q.start), Date.parse(q.end)];
+    const of = q.signals.map((id) => {
+      const signal = plant.signals.find((s) => s.id === id);
+      if (!signal) throw new Refused(404, 'signal.not_found');
+      return signal;
+    });
+    return { series: await Promise.all(of.map((s) => seriesOf(s, from, to, q.points ?? 600))) };
+  }
+  async function insights(method: string, path: string[], q: URLSearchParams, body: unknown): Promise<unknown> {
+    const [what, action] = path;
+    const at = new Date(now()).toISOString();
+    const whole = async (i: KeptInsight) => ({ ...i, evidence: await evidenceOf(i.query) });
+    if (what === undefined) {
+      if (method === 'GET') return listInsights(kept().insights, q);
+      const draft = body as InsightDraft & { source: InsightSource };
+      const evidence = await evidenceOf(draft.source);
+      const next = savedInsight(kept().insights, draft, me(), at);
+      keep({ insights: next });
+      return { ...insightOf(next, next.last), evidence };
+    }
+    const number = Number(what);
+    if (method === 'GET') return whole(insightOf(kept().insights, number));
+    const step = method === 'DELETE' ? 'delete' : action;
+    const next = insightStep(kept().insights, number, step, body ?? {}, me(), at);
+    keep({ insights: next });
+    return step === 'delete' ? undefined : whole(insightOf(next, number));
+  }
+
   // A person's saved views: kept in this browser, shared with nobody.
   function views(method: string, id: string | undefined, body: Partial<SavedView>): unknown {
     const all = kept().views;
@@ -517,6 +626,8 @@ export async function sampleSite(o: {
     if (area === 'views') return views(method, rest[0], (body ?? {}) as Partial<SavedView>);
     if (area === 'signals') return signals(method, rest, url.searchParams, body);
     if (area === 'work-orders') return orders(method, rest, url.searchParams, body);
+    if (area === 'datasets') return tables(method, rest, body);
+    if (area === 'insights') return insights(method, rest, url.searchParams, body);
     if (method !== 'GET') return refuse();
     if (area === 'me' && !rest.length) return me();
     if (area === 'members') return members();
@@ -536,6 +647,7 @@ export async function sampleSite(o: {
     me: me(),
     members: members(),
     graph: plant.graph,
+    tables: plant.tables.map((d) => d.id),
     // In place of the browser's: the client sends `sample:/sites/…`, and nothing leaves the page.
     fetch: async (input, init) => {
       const url = new URL(String(input).replace(/^sample:/, ''), 'http://sample.invalid');

@@ -23,6 +23,8 @@ const SAMPLED: readonly string[] = [
   'shopfloor',
   'maintenance',
   'work-orders',
+  'correlate',
+  'insights',
 ];
 const URL = 'sample:';
 const OUTSIDE = 'sample_range';
@@ -31,6 +33,9 @@ export const isSample = (ctx: Pick<Context, 'api'>): boolean => ctx.api?.baseUrl
 export const sampled = (page: string): boolean => SAMPLED.includes(page);
 // Whether a link to `page` stays on the site shown.
 export const reaches = (ctx: Context, page: string): boolean => !isSample(ctx) || sampled(page);
+
+// Whether the site shown has that batch table: the sample has the last month's of the plant's.
+export const hasTable = (ctx: Context, id: string): boolean => !isSample(ctx) || Boolean(site?.tables.includes(id));
 
 // A file of the sample site: 'missing' when it can't be loaded, 'outdated' when it is of another build.
 const asks = new Map<string, () => Promise<unknown>>(); // one each: it knows a cache kept a broken answer
