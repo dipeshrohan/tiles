@@ -7148,6 +7148,24 @@ test('a list of work orders that answers after the page was left isn’t shown o
   await page.waitForSelector('[data-work-orders]:has-text("No work orders here")');
 });
 
+test('a draft left unsent is gone on the next visit (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const { page } = await openAs(t, apiUrl, null, 'work-orders');
+  const go = (id) => page.evaluate((to) => (location.hash = `#/${to}`), id);
+  for (const way of ['by hand', 'from a link']) {
+    if (way === 'by hand') await page.click('[data-draft-manual]');
+    else await go('work-orders?from=warning&id=gone&title=Look');
+    await page.fill('#work-order-form [name=title]', 'Grease the press');
+    await go('glossary');
+    await page.waitForSelector('#view h1:has-text("Glossary")');
+    await go('work-orders');
+    await page.waitForSelector('[data-work-orders]:has-text("No work orders here")');
+    assert.equal(await page.locator('#work-order-form').count(), 0, way);
+  }
+});
+
 test('what to do with a work order is in sight beside it at every width, in German too (#654)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
@@ -7164,9 +7182,22 @@ test('what to do with a work order is in sight beside it at every width, in Germ
       await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}&lang=${lang}#/work-orders`);
       const list = page.locator('[data-work-orders] .table-wrap');
       await list.locator('[data-work-order-act=done]').waitFor();
-      assert.equal(await list.evaluate((el) => el.scrollWidth - el.clientWidth), 0, `${lang}, ${width} px`);
+      const over = () => list.evaluate((el) => el.scrollWidth - el.clientWidth);
+      assert.equal(await over(), 0, `${lang}, ${width} px`);
+      // In a file too: its name, and the file once more.
+      await Promise.all([page.waitForEvent('download'), page.click('[data-work-orders-export]')]);
+      await list.locator('[data-work-orders-again]').waitFor();
+      assert.equal(await over(), 0, `exported: ${lang}, ${width} px`);
       await page.close();
+      Object.assign(fake.workOrders[0], { status: 'approved', export_ref: null, exported_at: null });
     }
+  // On the smallest phone, the list's own buttons stay within it.
+  const { page } = await openPage();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}&lang=de#/work-orders`);
+  const edge = (sel) => page.locator(sel).evaluate((el) => el.getBoundingClientRect().right);
+  await page.waitForSelector('[data-work-orders-export]');
+  assert.ok((await edge('[data-work-orders-export]')) <= (await edge('[data-work-orders] .card-head')) + 0.5);
 });
 
 test('how early Tiles drafts: Save is level with its field, what holds now below both, at any width', async (t) => {
@@ -7175,6 +7206,8 @@ test('how early Tiles drafts: Save is level with its field, what holds now below
   t.after(() => fake.close());
   const { page } = await openAs(t, apiUrl, 'admin@example.com', 'work-orders');
   await page.waitForSelector('#auto-drafts');
+  // Below the work orders: they come first.
+  assert.equal(await page.locator('[data-work-orders] ~ [data-auto-drafts]').count(), 1);
   const level = async (why) => {
     // All at one time: the page settles after a resize.
     const [field, save, now] = await page.evaluate(() =>

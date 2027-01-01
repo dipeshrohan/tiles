@@ -4518,6 +4518,12 @@ body.floor-full .sidebar,
 body.floor-full .topbar {
   display: none;
 }
+/* Words longer than a small phone's card take a second line. */
+[data-work-orders] .card-head .btn {
+  height: auto;
+  min-height: 30px;
+  white-space: normal;
+}
 /* When it is due, on one line where that leaves room for what to do with it. */
 @media (min-width: 1100px) {
   .order-due {
