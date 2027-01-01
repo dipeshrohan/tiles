@@ -1480,6 +1480,7 @@ for (const [from, base] of [
     const kpis = () => page.locator('[data-kpis]').innerText();
     await page.waitForSelector('[data-kpis]:has-text("4 of 4")');
     // What is counted, and why, is said on the page and set in its form.
+    await page.click('[data-sample] summary'); // the rest is behind its badge
     assert.match(
       await page.locator('[data-sample]').innerText(),
       /three failures its detectors watch.*DT-HYD.*left out/s,

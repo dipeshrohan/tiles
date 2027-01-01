@@ -571,6 +571,7 @@ button.nav-group .icon {
   }
   .nav-row > .nav-link {
     min-height: 25px;
+    padding-block: 0; /* no taller once its count is there */
   }
 }
 /* Settings and Help stay at its foot. */
@@ -1225,7 +1226,7 @@ main {
   }
   .head-lead,
   .head-text {
-    padding-bottom: var(--space-1);
+    padding-block: var(--space-1_5) var(--space-1); /* clear of the focus ring above */
   }
   /* A short action stands beside the line; once words are opened, after them. */
   .head-line {
@@ -1236,10 +1237,11 @@ main {
     padding-block: var(--space-1);
   }
   /* As high as the short action beside it, also once that has gone below the words. */
-  .page-head.action-beside::before {
-    content: '';
-    height: 44px;
-    margin-right: calc(-1 * var(--space-4));
+  .action-beside .head-about {
+    margin-block: var(--space-1_5);
+  }
+  .action-beside .head-lead {
+    padding-top: 0; /* the same room under a higher line */
   }
 }
 .eyebrow {
@@ -2509,6 +2511,7 @@ th:has(> .sr-only) {
 @media (max-width: 1279px) {
   .kept-api {
     flex-basis: 100%;
+    order: 1; /* after what the line opens, as it is read */
   }
 }
 @media (max-width: 639px) {
