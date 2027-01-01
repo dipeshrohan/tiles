@@ -823,6 +823,7 @@ button.nav-group .icon {
   color: var(--muted);
   font-size: var(--text-sm);
   flex: 1;
+  align-self: stretch; /* as high as the bar, so that a name of more lines doesn't move it */
   min-width: 0;
 }
 .crumbs ol {
