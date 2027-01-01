@@ -1464,6 +1464,36 @@ test('Plant: a long state takes a second line within its machine’s tile (#653)
   }
 });
 
+test('a machine’s way to its past jobs stands beside Refresh and gives its head no more height (#654)', async (t) => {
+  // The sample's DC-03, and a machine with a longer name on a site.
+  const places = [
+    ['plant/dc-03', { url: null }, [320, 390, 640, 1024, 1280]],
+    ['plant/cell-dc01', {}, [320, 390, 1024, 1280, 1366]],
+  ];
+  const cases = places.flatMap(([hash, at, widths]) =>
+    ['en', 'de'].flatMap((lang) => widths.map((width) => ({ hash, at, lang, width }))),
+  );
+  for (const { hash, at, lang, width } of cases) {
+    const { page } = await open(t, hash, { ...at, lang, viewport: { width, height: 900 } });
+    await page.waitForSelector('.page-head a.btn');
+    const [link, refresh, wide, tall, without] = await page.evaluate(() => {
+      const head = document.querySelector('.page-head');
+      const link = head.querySelector('a.btn');
+      const boxes = [link, head.querySelector('[data-plant-refresh]')].map((b) => b.getBoundingClientRect().toJSON());
+      const wide = document.documentElement.scrollWidth;
+      const tall = head.offsetHeight;
+      link.remove();
+      return [...boxes, wide, tall, head.offsetHeight];
+    });
+    const where = `${hash}, ${lang}, ${width} px`;
+    assert.equal(link.top, refresh.top, where);
+    assert.ok(link.left >= refresh.right && link.right <= width, where);
+    assert.equal(wide, width, where);
+    assert.equal(tall, without, where); // or what is under it would move once the place is known
+    await page.context().close();
+  }
+});
+
 test('Maintenance history: its buttons stay within the filters in German, at any width (#653)', async (t) => {
   const { page } = await open(t, 'maintenance', { lang: 'de', viewport: { width: 1280, height: 900 } });
   await page.waitForSelector('#maintenance-filters');

@@ -1,6 +1,6 @@
 // What the sample site works out for the Plant page (js/lib/sample-floor.ts) against the API's own answers:
-// every place's coverage and remaining life, and the timelines of the machines with readings and of one
-// without. Part of `node scripts/sample-site.js --check`, on the site the parts were recorded from.
+// every place's coverage and remaining life, the timelines of the machines with readings and of one
+// without, and the past maintenance jobs, searched and narrowed. Part of `node scripts/sample-site.js --check`, on the site the parts were recorded from.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HIERARCHY } from '../js/lib/ontology.ts';
@@ -62,11 +62,23 @@ export async function wrong(ask, { ms, names }, end, parts) {
   const { machines } = parts.floor;
   for (const m of [...machines.filter((m) => m.signals > 0), machines.find((m) => m.signals === 0)])
     for (const days of [1, 7]) asks.push(['timeline', { machine: m.id, from: end - days * DAY, to: end }, all]);
+  // The past maintenance jobs, narrowed each way the page can.
+  const [{ asset }] = machines.filter((m) => m.signals > 0);
+  const { types, components, codes } = parts.maintenance.choices;
+  asks.push(['maintenance-jobs/choices', {}, all]);
+  for (const q of [
+    { offset: 50 },
+    { asset },
+    { type: types[0], component: components[0] },
+    { code: codes[0], limit: 200 },
+    { q: 'plunger', from: end - 60 * DAY, to: end - 30 * DAY },
+  ])
+    asks.push(['maintenance-jobs', q, all]);
   const found = [];
   for (const [area, q, of] of asks) {
     const path = (moved) =>
       `${area}?${new URLSearchParams(
-        Object.entries(q).map(([k, v]) => [k, typeof v === 'number' ? new Date(v + moved).toISOString() : v]),
+        Object.entries(q).map(([k, v]) => [k, v > 1e9 ? new Date(v + moved).toISOString() : v]),
       )}`;
     const [theirs, res] = await Promise.all([ask(path(ms)), site.fetch(`sample:/sites/${site.site.id}/${path(0)}`)]);
     const differs = difference(of(own(theirs)), res.ok ? of(await res.json()) : await res.text(), path(0));
