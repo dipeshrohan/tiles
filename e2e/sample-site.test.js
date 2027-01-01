@@ -1551,6 +1551,9 @@ test('a cause recorded on Warnings is counted on Warning performance; a file tha
   await other.page.route(/page-sample-events/, (r) => r.abort());
   await other.page.goto(`${httpBase}#/performance`);
   await other.page.waitForSelector('#view [data-reconnect]');
+  // In words for a file, not for a server.
+  assert.match(await other.page.locator('#view [role=alert]').innerText(), /Check your connection and try again\./);
+  assert.doesNotMatch(await other.page.locator('#view').innerText(), /API/);
   await other.page.unroute(/page-sample-events/);
   await other.page.click('#view [data-reconnect]');
   await other.page.waitForSelector('[data-kpis]:has-text("4 of 4")');

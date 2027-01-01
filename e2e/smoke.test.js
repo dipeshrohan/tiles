@@ -9309,6 +9309,46 @@ test('warning performance: what the warnings caught, per detector, for the codes
   assert.deepEqual([...a.errors, ...v.errors], []);
 });
 
+test('warning performance: detectors with something to show first, those with nothing to count folded', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const report = performanceReport();
+  const [one] = report.detectors;
+  const nothing = { warnings: 0, true_warnings: 0, caught: 0, recall: null, precision: null, warning_seconds: null };
+  const detector = (name, extra) => ({ ...one, ...nothing, events: 0, id: name, name, ...extra });
+  fake.setPerformance({
+    ...report,
+    detectors: [
+      detector('a-nothing'),
+      detector('b-missed', { events: 2, recall: 0 }),
+      detector('c-no-asset', { asset: null, matched: false }),
+      detector('d-earlier', { events: 1, caught: 1, recall: 1 }), // by a warning from before the period
+      detector('e-many', { warnings: 1234 }),
+    ],
+  });
+  const a = await openAs(t, apiUrl, null, 'performance');
+  const names = () => a.page.locator('[data-detector-row] b').filter({ visible: true }).allInnerTexts();
+  await a.page.waitForSelector('[data-detector-row]');
+  const shown = ['d-earlier', 'e-many', 'b-missed', 'c-no-asset'];
+  assert.deepEqual(await names(), shown);
+  assert.equal(await a.page.locator('[data-detector-row="e-many"] td').nth(2).innerText(), '1,234');
+  const fold = a.page.locator('[data-whole=quiet]');
+  assert.equal(await fold.innerText(), 'Show 1 detector with nothing to count');
+  await fold.click();
+  await a.page.waitForSelector('[data-whole=quiet][aria-expanded=true]');
+  assert.deepEqual(await names(), [...shown, 'a-nothing']);
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  await a.page.waitForSelector('[data-detector-row]', { state: 'detached' });
+  await a.page.evaluate(() => (location.hash = '#/performance'));
+  await a.page.waitForSelector('[data-detector-row]');
+  assert.deepEqual(await names(), shown);
+  // On paper every one is there.
+  await a.page.emulateMedia({ media: 'print' });
+  assert.equal((await names()).length, 5);
+  assert.deepEqual(a.errors, []);
+});
+
 function roiReport() {
   const period = (start, end, downtime, scrap, warnings) => ({
     start,
@@ -9484,21 +9524,29 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   // One far from now is shown in a long list too: the list opens.
   const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
   fake.setPlannedStops(
+    // The latest first, as the API lists them: the ten nearest aren't its first ten.
     Array.from({ length: 12 }, (_, n) => ({
-      ...{ id: `p${n}`, asset: 'DC-02', reason: '' },
-      ...{ starts_at: day(n + 1), ends_at: day(n + 1.1) },
+      ...{ id: `p${n}`, asset: `DC-${12 - n}`, reason: '' },
+      ...{ starts_at: day(12 - n), ends_at: day(12.1 - n) },
     })),
   );
   await a.page.reload();
   const rows = a.page.locator('[data-planned] tbody tr');
   await rows.first().waitFor();
-  assert.equal(await rows.count(), 10);
+  const nearest = Array.from({ length: 10 }, (_, n) => `DC-${10 - n}`);
+  assert.deepEqual(await rows.locator('td:first-child').allInnerTexts(), nearest);
   await a.page.fill('#planned-form [name=from]', '2020-06-02T08:00');
   await a.page.fill('#planned-form [name=to]', '2020-06-02T10:00');
   await a.page.fill('#planned-form [name=reason]', 'Long ago');
   await a.page.click('#planned-form button[type=submit]');
   await a.page.waitForSelector('[data-planned] tbody tr:has-text("Long ago")');
   assert.equal(await rows.count(), 13);
+  // Left and opened again, it is folded again.
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  await a.page.waitForSelector('#planned-form', { state: 'detached' });
+  await a.page.evaluate(() => (location.hash = '#/performance'));
+  await rows.first().waitFor();
+  assert.equal(await rows.count(), 10);
   fake.setPlannedStops([]);
 
   // A viewer sees the codes, not the forms.

@@ -1782,7 +1782,7 @@
   "performance.signalsLink": "Signale",
   "performance.spread": "{median} ({p10} bis {p90})",
   "performance.title": "Warnungsleistung",
-  "performance.quiet": "{count, plural, one {# Detektor ohne Warnung anzeigen} other {# Detektoren ohne Warnung anzeigen}}",
+  "performance.quiet": "{count, plural, one {# Detektor ohne Werte anzeigen} other {# Detektoren ohne Werte anzeigen}}",
   "performance.unwatched": "Kein Detektor überwacht {assets}: Legen Sie die Anlage eines Detektors fest, um sie zu zählen.",
   "performance.unwatchedAsset": "{asset} ({count, plural, one {# Ereignis} other {# Ereignisse}})",
   "performance.warned": "gewarnt",

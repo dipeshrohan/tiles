@@ -445,11 +445,11 @@ test('Warning performance: a block per detector on a phone, those with warnings 
   ]) {
     const page = await open(t, 'performance', { url: null, lang, hasTouch: true });
     await page.locator('[data-detector-row]').first().waitFor();
-    // Those without a warning are under one line, which says how many and opens by keyboard.
+    // Those with nothing to count are under one line, which says how many and opens by keyboard.
     const rows = page.locator('[data-detector-row]').filter({ visible: true });
-    assert.equal(await rows.count(), 3, lang);
+    assert.equal(await rows.count(), 9, lang);
     const fold = page.locator('[data-whole=quiet]');
-    assert.match(await fold.innerText(), /\b9 (?:detectors without|Detektoren ohne)/);
+    assert.match(await fold.innerText(), /\b3 (?:detectors with nothing to count|Detektoren ohne Werte)/);
     assert.equal(await fold.getAttribute('aria-expanded'), 'false');
     await fold.focus();
     await page.keyboard.press('Enter');
@@ -461,6 +461,7 @@ test('Warning performance: a block per detector on a phone, those with warnings 
         return {
           name: row.querySelector('b').textContent,
           warnings: Number(row.cells[2].textContent),
+          events: !row.cells[3].textContent.includes('/\u00a00 '),
           // Each value is under its label, none beside it.
           under: shown.slice(1).every((c) => getComputedStyle(c).display === 'block'),
           labels: shown.slice(1).map((c) => c.dataset.label),
@@ -471,7 +472,11 @@ test('Warning performance: a block per detector on a phone, those with warnings 
     assert.equal(blocks.length, 12);
     const quiet = blocks.findIndex((b) => !b.warnings);
     assert.equal(quiet, 3, lang);
-    for (const part of [blocks.slice(0, quiet), blocks.slice(quiet)]) {
+    assert.deepEqual(
+      blocks.slice(quiet).map((b) => b.events),
+      [...Array(6).fill(true), ...Array(3).fill(false)],
+    );
+    for (const part of [blocks.slice(0, 3), blocks.slice(3, 9), blocks.slice(9)]) {
       const names = part.map((b) => b.name);
       assert.deepEqual(names, [...names].sort(), lang);
     }
@@ -505,7 +510,7 @@ test('Warning performance: three planned stops on a phone, ten on a wider screen
   await page.setViewportSize({ width: 1280, height: 844 });
   assert.equal(await rows.count(), 10);
   assert.equal(await said.innerText(), 'The 10 nearest to now, of 483.');
-  assert.equal(await page.locator('[data-whole=quiet]').isVisible(), false);
+  assert.equal(await page.locator('[data-whole=quiet]').isVisible(), true); // on every screen
   // No row of four noughts, and why a detector answers for stops it doesn't watch for.
   const quiet = page.locator('[data-detector-row]').nth(3).locator('td');
   assert.equal(await quiet.last().innerText(), '–');
@@ -547,6 +552,19 @@ test('Warning performance: between a phone and a desktop every figure is in view
     for (const width of [640, 700, 900, 1024, 1279]) {
       const page = await open(t, 'performance', { url, lang, width });
       await page.locator('[data-detector-row]').first().waitFor();
+      if (url === null) await page.click('[data-whole=quiet]');
+      if (url === null) await page.waitForSelector('[data-whole=quiet][aria-expanded=true]');
+      // No asset, date or short code is broken.
+      const events = page.locator('[data-events] tbody tr').first().locator('td');
+      for (const n of url === null ? [0, 1, 3] : [0, 1])
+        assert.ok(
+          (await events.nth(n).evaluate((c) => {
+            const range = document.createRange();
+            range.selectNodeContents(c);
+            return range.getBoundingClientRect().height;
+          })) < 24,
+          `${lang} ${width}: ${n}`,
+        );
       const rows = await page.locator('[data-detector-row]').evaluateAll((all) =>
         all.map((row) => {
           const cells = [...row.cells];

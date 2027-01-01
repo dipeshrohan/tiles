@@ -1625,15 +1625,18 @@ tr.selected td {
   .flat-heads thead {
     display: none;
   }
-  .flat-heads tr:not(.phone-only) {
+  .flat-heads [data-detector-row] {
     display: grid;
-    grid-template-columns: minmax(188px, 4fr) repeat(3, minmax(0, 3fr)); /* an asset's field and its button */
-    gap: var(--space-1_5) var(--space-2);
+    grid-template-columns: minmax(188px, 4fr) minmax(0, 2fr) minmax(0, 3.3fr) minmax(0, 3.3fr); /* the first an asset's field and button */
+    gap: var(--space-1_5) var(--space-3);
     padding-block: var(--space-3);
     border-bottom: 1px solid var(--line);
   }
   .stacks.flat-heads.tight td {
     padding: 0;
+  }
+  .stacks.flat-heads.tight [data-key='quiet'] td {
+    padding-top: var(--space-3);
   }
   .flat-heads td {
     border: 0;
@@ -1659,6 +1662,7 @@ tr.selected td {
     font-size: var(--text-xs);
   }
   .flat-heads form input {
+    flex: 0 1 10em;
     min-width: 0;
   }
 }
@@ -1708,6 +1712,12 @@ tr.selected td {
 /* The headers sort, but a phone's blocks have none. */
 @media screen and (max-width: 639px) {
   .wide-only {
+    display: none !important; /* a row of blocks too */
+  }
+}
+/* Folded under a line that opens it, but whole on paper. */
+@media screen {
+  .folded {
     display: none !important; /* a row of blocks too */
   }
 }
