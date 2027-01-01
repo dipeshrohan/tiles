@@ -6,7 +6,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from test_agents import ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
-from test_performance import HORIZON_H, STREAMS, many_streams, most_scans, plant, send
+from test_performance import HORIZON_H, STREAMS, event_signal, many_streams, most_scans, plant, send
+
+from tiles_api import performance
+from tiles_api import roi as roi_report
 
 
 def roi(api: TestClient, site: str, status: int = 200, **body: Any) -> Any:  # noqa: F811
@@ -217,3 +220,77 @@ def test_the_readings_are_read_once_not_once_per_event_stream(
         counts = tuple(out["periods"][p]["counts"]["downtime"] for p in ("baseline", "pilot"))
         assert counts == tuple(STREAMS * n for n in stops)
         assert 0 < scans <= 2 * once, f"{scans} reads of the readings' chunks for {codes}; one pass is {once}"
+
+
+def test_only_stops_and_scrap_of_an_asset_are_counted(api: TestClient, site: str) -> None:  # noqa: F811
+    s = setup(api, site)
+    s.pop("pilot_days")
+    before = roi(api, site, **s)
+    at = datetime.fromisoformat(s["pilot_start"]) + timedelta(hours=1)
+    event_signal(api, site, "mes.line.downtime", [(at, "DT-HYD")], asset=None)
+    event_signal(api, site, "mes.line.scrap", [(at, 4)], kind="scrap", asset=None)
+    event_signal(api, site, "mes.dc9.changeover", [(at, "CO")], kind="other", asset="DC-09")
+    assert roi(api, site, **s) == before
+
+
+def test_a_yes_or_no_reading_is_an_event_when_it_is_yes(api: TestClient, site: str) -> None:  # noqa: F811
+    s = setup(api, site)
+    s.pop("pilot_days")
+    at = datetime.fromisoformat(s["pilot_start"]) + timedelta(hours=1)
+    event_signal(api, site, "mes.dc1.stopped", [(at, True), (at + timedelta(hours=1), False)])
+    counts = roi(api, site, **s, codes=["true"])["periods"]
+    assert (counts["baseline"]["counts"]["downtime"], counts["pilot"]["counts"]["downtime"]) == (0, 1)
+    assert roi(api, site, **s, codes=["false"])["periods"]["pilot"]["counts"]["downtime"] == 0
+
+
+def test_the_limit_itself_is_accepted_and_one_more_event_refused(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    s = setup(api, site)
+    s.pop("pilot_days")
+    monkeypatch.setattr(performance, "MAX_EVENTS", 14)  # the baseline's stops and scrap
+    assert roi(api, site, **s)["periods"]["baseline"]["counts"] == {"downtime": 10, "scrap": 4}
+    monkeypatch.setattr(performance, "MAX_EVENTS", 13)
+    refused = roi(api, site, 422, **s)
+    assert (refused["code"], refused["params"]["limit"]) == ("roi.too_many", 13)
+
+
+def test_the_digest_takes_events_at_the_same_moment_in_one_order(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """However the database reads them: everything the digest holds of an event is in the query's order."""
+    s = setup(api, site)
+    s.pop("pilot_days")
+    at = datetime.fromisoformat(s["pilot_start"]) + timedelta(hours=1)
+    for i in reversed(range(9)):
+        kind, asset = ("scrap", "downtime")[i % 2], f"DC-{20 + i // 4}"
+        event_signal(api, site, f"mes.s{i}", [(at, f"C-{i}")], kind=kind, asset=asset)
+    seen: list[dict[str, Any]] = []
+    digest = roi_report.digest
+
+    def spy(*args: Any) -> str:
+        seen.append(args[2])
+        return digest(*args)
+
+    monkeypatch.setattr(roi_report, "digest", spy)
+    roi(api, site, **s)
+    same = [(e["asset"], e["kind"], e["code"]) for e in seen[0]["pilot"] if e["at"] == at]
+    assert len(same) == 9 and same == sorted(same)
+
+
+def test_planned_work_leaves_scrap_in(api: TestClient, site: str) -> None:  # noqa: F811
+    """Planned stops over both periods, and a planned code, leave out downtime only."""
+    s = setup(api, site)
+    s.pop("pilot_days")
+    at = datetime.fromisoformat(s["pilot_start"]) + timedelta(hours=1)
+    event_signal(api, site, "mes.dc2.rejects", [(at, "PM")], kind="scrap", asset="DC-02")
+    assert api.put(f"/sites/{site}/planned-codes", json={"codes": ["PM"]}, headers=ENG).is_success
+    stop = {"asset": "DC-01", "starts_at": s["baseline_start"], "ends_at": s["pilot_end"]}
+    assert api.post(f"/sites/{site}/planned-stops", json=stop, headers=ENG).status_code == 201
+    periods = roi(api, site, **s)["periods"]
+    assert periods["baseline"]["counts"] == {"downtime": 0, "scrap": 4}
+    assert periods["pilot"]["counts"] == {"downtime": 1, "scrap": 2}

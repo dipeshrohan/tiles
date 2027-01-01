@@ -97,7 +97,9 @@ def report(
         FROM readings r JOIN signals g ON g.id = r.signal_id
         -- Planned downtime (T7.03): a planned code, or a stop within a planned stop for its asset.
         WHERE NOT (g.event_kind = 'downtime' AND tiles_planned(g.site_id, g.asset, r.at, r.code))
-        ORDER BY r.at LIMIT %(limit)s
+        -- Events at the same moment in one order whatever the plan (a tag is unique on its site), as the
+        -- page lists the latest 200.
+        ORDER BY r.at, g.asset, g.tag LIMIT %(limit)s
         """,
         {"site": site_id, "start": start, "end": end, "codes": codes, "kinds": event_kinds, "limit": MAX_EVENTS + 1},
     ).fetchall()
