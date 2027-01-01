@@ -928,7 +928,7 @@ test('Warning performance on a German phone: brackets keep their word, words sta
       return open.map((el) => getComputedStyle(el.parentElement).whiteSpace);
     }),
   );
-  assert.deepEqual(heads, ['nowrap', 'nowrap', 'nowrap']); // recall, precision, outcome
+  assert.deepEqual(heads, ['nowrap', 'nowrap', 'nowrap', 'nowrap']); // recall, precision, p10 to p90, outcome
   await page.emulateMedia({ media: 'screen' });
   const cells = await page.locator('#view table').first().locator('td').allInnerTexts();
   assert.ok(cells.includes('0,00') || cells.some((c) => /^\d+,\d\d$/.test(c)), cells.join('|'));
