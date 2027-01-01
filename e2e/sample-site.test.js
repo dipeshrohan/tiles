@@ -1560,8 +1560,10 @@ for (const [from, base] of [
     await page.fill('#roi-form [name=hoursPerStop]', '0.75');
     await page.fill('#roi-form [name=costPerHour]', '2000');
     await page.fill('#roi-form [name=currency]', 'EUR');
-    await page.click('#roi-form [type=submit]');
+    await page.focus('#roi-form [type=submit]');
+    await page.keyboard.press('Enter');
     await page.waitForSelector('[data-roi-result]');
+    await page.waitForSelector('#roi-form [type=submit]:focus'); // where the person left it
     const said = await page.locator('[data-roi-result]').innerText();
     assert.match(said, /Stops warned of\s+42\.8%\s+100\.0%/);
     assert.match(said, /dc01-accumulator-charge\s+2\s+50%/);

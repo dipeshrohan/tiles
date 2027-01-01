@@ -3409,6 +3409,44 @@ test('with a slow API, buttons wait and nothing is sent twice; quick changes rol
   );
 });
 
+test('a button that waited for its request has the focus again, unless the person moved on (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.setPerformance(performanceReport());
+  fake.setRoi(roiReport());
+  const { page } = await openAs(t, apiUrl, null, 'performance');
+  const make = page.locator('#roi-form button[type=submit]');
+  await make.waitFor();
+  const roi = /\/roi$/;
+  // Sent by key, its button busy until the answer.
+  const send = async (key) => {
+    fake.slowNext('POST', roi, 500);
+    await make.focus();
+    await page.keyboard.press(key);
+    assert.equal(await make.getAttribute('aria-busy'), 'true');
+  };
+  const done = () => page.waitForSelector('#roi-form button[type=submit]:not([aria-busy])');
+  const focused = (el) => el.evaluate((b) => b === document.activeElement);
+
+  for (const key of ['Enter', 'Space']) {
+    await send(key);
+    await done();
+    await page.waitForSelector('[data-roi-result]');
+    assert.ok(await focused(make), key);
+  }
+  fake.failNext('POST', roi, 503, 'The API is restarting');
+  await send('Enter');
+  await done();
+  assert.ok(await focused(make), 'refused');
+
+  const currency = page.locator('#roi-form [name=currency]');
+  await send('Enter');
+  await currency.focus();
+  await done();
+  assert.ok(await focused(currency), 'moved on');
+});
+
 test('settings can switch to the Tiles API and test the connection', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
