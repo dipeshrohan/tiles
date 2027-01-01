@@ -43,6 +43,10 @@ export const PAGES = {
     'sample-tables.ts',
     'sample-insights.ts',
     'sample-performance.ts',
+    'sample-roi.ts',
+    'sample-roi-text.ts',
+    'python-text.ts',
+    'sha256.ts',
   ], // the sample site (#654), not a page
 };
 

@@ -8,6 +8,7 @@ insights in sample-tables.json (test/sample-tables.test.js); and how its warning
 sample-performance.json (test/sample-performance.test.js)."""
 
 import json
+import re
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -333,60 +334,85 @@ def test_the_sample_sites_tables_and_insights_are_as_here(api: TestClient, site:
         assert [i["number"] for i in listed["insights"]] == numbers, status
 
 
+def load_warned(conn: psycopg.Connection[dict[str, Any]], site: str, plant: dict[str, Any]) -> None:  # noqa: F811
+    """The small site of sample-performance.json, with the readings its events are made of."""
+    scope_to_site(conn, uuid.UUID(site))
+    conn.execute("UPDATE sites SET timezone = 'Europe/Berlin' WHERE id = %s", [site])
+    streams = {(e["signal_tag"], e["kind"], e["asset"]) for e in plant["events"]}
+    signals = {}
+    for tag, kind, asset in [*streams, *((d["signal_tag"], None, None) for d in plant["detectors"])]:
+        row = conn.execute(
+            "INSERT INTO signals (site_id, tag, event_kind, asset) VALUES (%s, %s, %s, %s) RETURNING id",
+            [site, tag, kind, asset],
+        ).fetchone()
+        assert row
+        signals[tag] = row["id"]
+    for e in plant["events"]:
+        conn.execute(
+            "INSERT INTO samples (signal_id, at, value_text) VALUES (%s, %s, %s)",
+            [signals[e["signal_tag"]], e["at"], e["code"]],
+        )
+    detectors = {}
+    for d in plant["detectors"]:
+        signal = signals[d["signal_tag"]]
+        conn.execute("INSERT INTO samples (signal_id, at, value) VALUES (%s, %s, 1)", [signal, d["from"]])
+        row = conn.execute(
+            "INSERT INTO detectors (site_id, signal_id, name, asset, config, done_until)"
+            " VALUES (%s, %s, %s, %s, '{}', %s) RETURNING id",
+            [site, signal, d["name"], d["asset"], d["until"]],
+        ).fetchone()
+        assert row
+        detectors[d["name"]] = (row["id"], signal)
+    for w in plant["warnings"]:
+        conn.execute(
+            "INSERT INTO warnings (site_id, detector_id, signal_id, started_at, last_at, side, peak, baseline,"
+            " threshold, readings, outcome, resolved_at, acknowledged_at)"
+            " VALUES (%s, %s, %s, %s, %s, 'above', 3, 1, 2, 5, %s, %s, %s)",
+            [
+                *(site, *detectors[w["detector"]], w["started_at"], w["started_at"]),
+                *(w["outcome"], w["resolved_at"], w["resolved_at"]),
+            ],
+        )
+    for s in plant["stops"]:
+        conn.execute(
+            "INSERT INTO planned_stops (site_id, asset, starts_at, ends_at) VALUES (%s, %s, %s, %s)",
+            [site, s["asset"], s["starts_at"], s["ends_at"]],
+        )
+    for code in plant["planned"]:
+        conn.execute("INSERT INTO planned_codes (site_id, code) VALUES (%s, %s)", [site, code])
+
+
 def test_the_sample_sites_warning_performance_is_as_here(api: TestClient, site: str, database_url: str) -> None:  # noqa: F811
     fixture = json.loads((FIXTURES / "sample-performance.json").read_text())
     plant = fixture["site"]
     with psycopg.connect(database_url, row_factory=dict_row) as conn:
-        scope_to_site(conn, uuid.UUID(site))
-        conn.execute("UPDATE sites SET timezone = 'Europe/Berlin' WHERE id = %s", [site])
-        streams = {(e["signal_tag"], e["kind"], e["asset"]) for e in plant["events"]}
-        signals = {}
-        for tag, kind, asset in [*streams, *((d["signal_tag"], None, None) for d in plant["detectors"])]:
-            row = conn.execute(
-                "INSERT INTO signals (site_id, tag, event_kind, asset) VALUES (%s, %s, %s, %s) RETURNING id",
-                [site, tag, kind, asset],
-            ).fetchone()
-            assert row
-            signals[tag] = row["id"]
-        for e in plant["events"]:
-            conn.execute(
-                "INSERT INTO samples (signal_id, at, value_text) VALUES (%s, %s, %s)",
-                [signals[e["signal_tag"]], e["at"], e["code"]],
-            )
-        detectors = {}
-        for d in plant["detectors"]:
-            signal = signals[d["signal_tag"]]
-            conn.execute("INSERT INTO samples (signal_id, at, value) VALUES (%s, %s, 1)", [signal, d["from"]])
-            row = conn.execute(
-                "INSERT INTO detectors (site_id, signal_id, name, asset, config, done_until)"
-                " VALUES (%s, %s, %s, %s, '{}', %s) RETURNING id",
-                [site, signal, d["name"], d["asset"], d["until"]],
-            ).fetchone()
-            assert row
-            detectors[d["name"]] = (row["id"], signal)
-        for w in plant["warnings"]:
-            conn.execute(
-                "INSERT INTO warnings (site_id, detector_id, signal_id, started_at, last_at, side, peak, baseline,"
-                " threshold, readings, outcome, resolved_at, acknowledged_at)"
-                " VALUES (%s, %s, %s, %s, %s, 'above', 3, 1, 2, 5, %s, %s, %s)",
-                [
-                    *(site, *detectors[w["detector"]], w["started_at"], w["started_at"]),
-                    *(w["outcome"], w["resolved_at"], w["resolved_at"]),
-                ],
-            )
-        for s in plant["stops"]:
-            conn.execute(
-                "INSERT INTO planned_stops (site_id, asset, starts_at, ends_at) VALUES (%s, %s, %s, %s)",
-                [site, s["asset"], s["starts_at"], s["ends_at"]],
-            )
-        for code in plant["planned"]:
-            conn.execute("INSERT INTO planned_codes (site_id, code) VALUES (%s, %s)", [site, code])
+        load_warned(conn, site, plant)
         for q in fixture["answers"]:
             start, end = (datetime.fromisoformat(q[k]) for k in ("start", "end"))
             got = performance.report(conn, uuid.UUID(site), start, end, timedelta(hours=q["horizon"]), q["codes"])
             for d in got["detectors"]:
                 d["id"] = d["name"]
             assert near(plain(got), q["gives"]), q["start"]
+
+
+def test_the_sample_sites_roi_report_is_as_here(api: TestClient, site: str, database_url: str) -> None:  # noqa: F811
+    fixture = json.loads((FIXTURES / "sample-roi.json").read_text())
+    plant = json.loads((FIXTURES / "sample-performance.json").read_text())["site"]
+    with psycopg.connect(database_url, row_factory=dict_row) as conn:
+        load_warned(conn, site, plant)
+    for q in fixture["answers"]:
+        got = api.post(f"/sites/{site}/roi", json=q["asks"], headers=VIEWER)
+        if "refused" in q:
+            said = got.json()
+            code, field = q["refused"]["code"], q["refused"]["field"]
+            assert (got.status_code, said["code"]) == (422, code or "validation"), said
+            assert field == (said["field"] if code else said["detail"][0]["loc"][-1]), said
+            continue
+        assert got.status_code == 200, got.text
+        # The document and the digest to the letter.
+        assert got.json()["markdown"] == q["gives"]["markdown"]
+        whole = json.loads(re.sub(r'(:\d\d)Z"', r'\1.000Z"', got.text))  # as the browser writes a whole second
+        assert near(whole, q["gives"]), q["asks"]
 
 
 def plain(x: Any) -> Any:

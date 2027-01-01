@@ -20,7 +20,7 @@ import {
   kv,
 } from '../lib/ui.ts';
 import { checkOnSubmit, showErrors } from '../lib/forms.ts';
-import { dateTime, fromInput, month, number, percent } from '../lib/format.ts';
+import { dateTime, fromInput, month, number, percent, signedNumber } from '../lib/format.ts';
 import { bindReadsAs, datedField } from '../lib/date-fields.ts';
 import {
   change,
@@ -264,7 +264,7 @@ function causeCard(r: PerformanceReport): string {
 }
 
 // A number for the report: a dash when there is none.
-const num = (v: number | null, digits = 1): string => (v === null ? '–' : number(v, digits));
+const num = (v: number | null, digits = 1): string => (v === null ? '–' : signedNumber(v, digits));
 
 function roiResult(r: RoiReport): string {
   const b = r.periods.baseline;
@@ -287,7 +287,7 @@ function roiResult(r: RoiReport): string {
     warnRow(t('performance.roi.warningTime'), (w) => minutes(w.median_warning_seconds));
   const a = r.avoided;
   const currency = typeof r.inputs.currency === 'string' ? r.inputs.currency : '';
-  const money = (v: number | null): string => (v === null ? '–' : `${number(v)}${currency ? ` ${currency}` : ''}`);
+  const money = (v: number | null): string => (v === null ? '–' : `${num(v, 0)}${currency ? `\u00a0${currency}` : ''}`);
   const cost = money(a.cost);
   const machines = r.by_machine
     .map(
@@ -311,7 +311,11 @@ function roiResult(r: RoiReport): string {
         [t('performance.roi.avoidedCost'), cost],
       ])}
       <h3>${esc(t('performance.roi.byMachine'))}</h3>
-      <div data-roi-machines>${table({ headers: [t('performance.roi.asset'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedHours'), t('performance.roi.avoidedScrap'), t('performance.roi.avoidedCost')], rowsHtml: machines, stacks: { dashes: true } })}</div>
+      ${
+        r.by_machine.length
+          ? `<div data-roi-machines>${table({ headers: [t('performance.roi.asset'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedHours'), t('performance.roi.avoidedScrap'), t('performance.roi.avoidedCost')], rowsHtml: machines, stacks: { dashes: true } })}</div>`
+          : `<p class="small soft">${esc(t('performance.roi.noMachines'))}</p>`
+      }
       <h3>${esc(t('performance.roi.byModel'))}</h3>
       <p class="small soft">${esc(t('performance.roi.byModelLead'))}</p>
       ${
@@ -388,10 +392,9 @@ function plannedCard(ctx: Context): string {
 
 function roiCard(ctx: Context): string {
   const head = `<h2>${esc(t('performance.roi.title'))}</h2>
-      <p class="small soft">${esc(t('performance.roi.lead'))}</p>`;
-  if (isSample(ctx))
-    return `<div class="card stack gap-3" id="roi">${head}<div>${button(t('performance.roi.make'), { variant: 'primary', attrs: needsServer(ctx) })}</div></div>`;
-  const f: RoiForm = roi?.form ?? defaultPeriods(Date.now());
+      <p class="small soft">${esc(t('performance.roi.lead'))}</p>${isSample(ctx) ? `<p class="small soft">${esc(t('sample.roi'))}</p>` : ''}`;
+  // The sample's last day is the one before its readings end, at midnight.
+  const f: RoiForm = roi?.form ?? defaultPeriods(isSample(ctx) ? latestOf(ctx) - 1 : Date.now());
   const date = (name: string, api: string, label: string) =>
     datedField(label, { name, kind: 'date', value: f[name] ?? '', required: true, api });
   const amount = (name: string, label: string, hint?: string) =>
