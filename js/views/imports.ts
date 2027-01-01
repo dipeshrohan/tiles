@@ -487,7 +487,7 @@ const view: View = {
   },
   icon: 'upload',
   render(ctx) {
-    const head = pageHead({ eyebrow: t('imports.eyebrow'), title: t('imports.title'), lead: t('imports.lead') });
+    const head = pageHead({ title: t('imports.title'), lead: t('imports.lead') });
     if (ctx.ontology.status === 'error')
       return `${head}${apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     return `${head}

@@ -58,7 +58,7 @@ const view: View = {
       ...ctx.preferences.pages.filter((v) => v.id !== 'home').map((v): [string, string] => [v.id, v.title]),
     ];
     return `
-      ${pageHead({ eyebrow: t('preferences.eyebrow'), title: t('preferences.title'), lead: t('preferences.lead') })}
+      ${pageHead({ title: t('preferences.title'), lead: t('preferences.lead') })}
       <p class="small soft mb-4${ctx.api ? ' kept-api' : ''}" data-kept>${esc(kept)}</p>
       <form class="prefs-grid" id="preferences" novalidate>
         ${card(

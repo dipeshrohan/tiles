@@ -181,13 +181,14 @@ export function navHtml(o: NavDraw): string {
       t('nav.savedViews'),
       (o.views ?? []).map((v) => viewRow(v, o)),
     ),
+    ...o.groups.map((g, i) =>
+      section(g.id, g.title, g.pages.map((p) => row(p, o, 'menu')).join(''), Boolean(g.title), folded(g.id), i > 0),
+    ),
+    // Last: it changes with every page opened, and nothing under it is moved.
     own(
       'recent',
       t('common.recent'),
       recent.map((p) => row(p, o, 'recent')),
-    ),
-    ...o.groups.map((g, i) =>
-      section(g.id, g.title, g.pages.map((p) => row(p, o, 'menu')).join(''), Boolean(g.title), folded(g.id), i > 0),
     ),
   ].join('');
 }

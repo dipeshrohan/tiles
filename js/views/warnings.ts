@@ -908,7 +908,6 @@ const view: View = {
     closeOpen = false;
     openLinked(ctx); // a linked warning waiting for the site
     const head = `${pageHead({
-      eyebrow: t('warnings.eyebrow'),
       title: t('warnings.title'),
       lead: t('warnings.lead'),
     })}${sampleNote(ctx)}`;

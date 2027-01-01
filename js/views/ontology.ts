@@ -1172,7 +1172,6 @@ function reviewControls(ctx: Context): string {
 
 const ontologyHead = (): string =>
   pageHead({
-    eyebrow: t('ontology.eyebrow'),
     title: t('ontology.title'),
     lead: t('ontology.lead'),
   });

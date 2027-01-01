@@ -34,7 +34,6 @@ const view: View = {
 
     return `
       ${pageHead({
-        eyebrow: t('common.eyebrow.virtualSensor'),
         title: t('physics.title'),
         lead: t('physics.lead'),
         actionsHtml: badge(

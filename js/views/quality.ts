@@ -60,7 +60,6 @@ const view: View = {
 
     return `
       ${pageHead({
-        eyebrow: t('quality.eyebrow'),
         title: t('quality.title'),
         lead: t('quality.lead', { ng, total: rows.length }),
         actionsHtml: `<div class="seg" role="group" aria-label="${esc(t('quality.segmentation'))}">
