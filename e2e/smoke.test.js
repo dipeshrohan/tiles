@@ -7143,6 +7143,38 @@ for (const [where, viewport, reducedMotion] of [
     assert.deepEqual(errors, []);
   });
 
+test('a work order acted on keeps its place where its new words make the rows above it taller (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  manyOrders(fake, 40);
+  for (const o of fake.workOrders)
+    Object.assign(o, { title: `Look at the spray head and its valves on part ${o.number}`, drafted_by: 'e' });
+  const { page } = await openAs(t, apiUrl, null, 'work-orders');
+  await page.setViewportSize({ width: 1024, height: 800 });
+  // Safari keeps no place by itself.
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+  const row = page.locator('[data-work-orders] tr[data-key="5"]');
+  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  // Where it is on the page, and on the screen.
+  const at = () => row.evaluate((el) => [el.getBoundingClientRect().top + scrollY, el.getBoundingClientRect().top]);
+  const [was, seen] = await at();
+  await page.route(/\/work-orders\/5\/approve$/, async (route) => {
+    const response = await route.fetch();
+    fake.workOrders[4].approved_by = 'Maintenance-planning-of-the-whole-site';
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), approved_by: fake.workOrders[4].approved_by },
+    });
+  });
+  await row.locator('[data-work-order-act=approve]').click();
+  await row.locator('.badge:text-is("Approved")').waitFor();
+  await settled(page);
+  const [now, sees] = await at();
+  assert.ok(now > was + 20, `the rows above stayed as tall: ${was}, ${now}`);
+  assert.ok(Math.abs(sees - seen) < 2, `${seen}, ${sees}`);
+});
+
 test('a list of work orders that answers after the page was left isn’t shown on the next visit (#654)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
