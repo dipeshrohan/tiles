@@ -2422,7 +2422,7 @@ test('a node of a large ontology by its link: open, centred and with the same br
   assert.deepEqual([...a.errors, ...b.errors], []);
 });
 
-test('each page with a record says which in its breadcrumb, after a reload and by its link too; the place above closes it (U1.06)', async (t) => {
+test('each page with a record says which in its breadcrumb (an open warning in its heading and the tab), after a reload and by its link too; the place above closes it (U1.06)', async (t) => {
   const fake = createFakeApi({ copilot: true });
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
@@ -2433,7 +2433,6 @@ test('each page with a record says which in its breadcrumb, after a reload and b
   assert.ok((await sent('/copilot/conversations', {})).ok);
   assert.ok((await sent('/datasets', { name: 'Cutter', columns: [{ name: 'ng', kind: 'bool' }] })).ok);
   for (const [route, row, title] of [
-    ['warnings', '[data-warning-list] [data-warning] .row-open', 'Warnings'],
     ['reviews', '[data-review-list] [data-review] .row-open', 'Change reviews'],
     ['insights', '[data-insight-list] [data-insight] .row-open', 'Insights'],
     ['documents', '[data-doc-list] [data-doc] .row-open', 'Documents'],
@@ -2455,6 +2454,25 @@ test('each page with a record says which in its breadcrumb, after a reload and b
     assert.deepEqual([...a.errors, ...b.errors], [], route);
     await Promise.all([a.page.close(), b.page.close()]);
   }
+  // An open warning says it in its own heading and the browser's tab, and the bar keeps the page's name (#687).
+  const a = await openAs(t, apiUrl, null, 'warnings');
+  await a.page.locator('[data-warning-list] [data-warning] .row-open').first().click();
+  const named = (page) => page.waitForFunction(() => / · Warnings · Tiles$/.test(document.title));
+  await named(a.page);
+  const [here, title] = [await place(a.page), await a.page.title()];
+  assert.match(here.hash, /^#\/warnings\?warning=/);
+  assert.equal(here.crumbs, 'Home › Warnings');
+  assert.ok(title.includes(await a.page.locator('.record-head h2').innerText()), title);
+  await a.page.reload();
+  await named(a.page);
+  await placed(a.page, here.hash, here.crumbs);
+  const b = await openAs(t, apiUrl, null, here.hash.slice(2));
+  await named(b.page);
+  assert.deepEqual([await a.page.title(), await b.page.title()], [title, title]);
+  await b.page.click('.split-back');
+  await placed(b.page, '#/warnings', 'Home › Warnings');
+  assert.equal(await b.page.title(), 'Warnings · Tiles');
+  assert.deepEqual([...a.errors, ...b.errors], [], 'warnings');
 });
 
 test('the design studio says which shared project is shown, in its breadcrumb and address; one that is gone is said plainly (U1.06)', async (t) => {
