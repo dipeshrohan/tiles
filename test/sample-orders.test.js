@@ -255,6 +255,20 @@ describe('on the recorded plant', () => {
       assert.deepEqual(await reads({ ...kept, weeks: b }), { orders: ['1 approved'], taken: 1, views: 1 });
       assert.deepEqual(await reads(b), none);
     }
+    // Weeks that are a number, and no date's: every page stopped.
+    for (const weeks of [1e5, 1e9, 1e15, 1e300, -1e15, 1.5])
+      assert.deepEqual(await reads({ ...kept, weeks }), { orders: ['1 approved'], taken: 1, views: 1 }, `${weeks}`);
+    // A warning's steps with a time that isn't one go; the page that would move it on opens.
+    const [id, done] = Object.entries(kept.warnings)[0];
+    const said = { id: 'x', kind: 'comment', body: '', author: 'Demo User' };
+    for (const broken of [
+      { ...done, acknowledged_at: 'yesterday' },
+      { ...done, acknowledged_at: 5 },
+      { ...done, resolved_at: {} },
+      { ...done, steps: [{ ...done.steps[0], ...said, at: 'soon' }] },
+      { ...done, steps: [{ ...done.steps[0], at: null }] },
+    ])
+      assert.equal((await reads({ ...kept, warnings: { [id]: broken } })).taken, 0, JSON.stringify(broken));
     // One broken field is enough, and only that order goes; its number isn't given again below another's.
     for (const field of Object.keys(order)) {
       const b = { ...order, number: 2, [field]: field === 'outcome_note' ? null : { a: 1 } };

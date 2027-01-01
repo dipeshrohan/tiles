@@ -91,8 +91,10 @@ let asked = 0; // only the latest request's answer is shown
 // The work order just acted on, and where it was in the list and on the screen: once the list is drawn again the
 // focus goes to it, still there. `y` is null for one just drafted, which comes into view instead.
 let acted: { number: number; at: number; y: number | null } | null = null;
+let visit = 0; // an answer that comes after its page was left moves nothing on the next visit
+// A row that has left the list fades out first, inert (js/lib/micro.ts): it isn't one to go to.
 const rowOf = (root: ParentNode, number: number): HTMLElement | null =>
-  root.querySelector<HTMLElement>(`[data-work-orders] tr[data-key="${number}"]`);
+  root.querySelector<HTMLElement>(`[data-work-orders] tr[data-key="${number}"]:not([inert])`);
 // Whether Tiles drafts work orders for components nearing their wear limit (per site).
 let policy: { site: string; leadDays: number | null | undefined } | null = null;
 
@@ -104,6 +106,7 @@ const canEdit = (ctx: Context): boolean => ctx.ontology.role === 'engineer' || c
 onNavigate((hash) => {
   if (routeOf(hash) !== 'work-orders') {
     asked++; // an answer still on its way is for a page that has gone
+    visit++;
     listing = null;
     listed = false;
     policy = null;
@@ -159,7 +162,7 @@ function focusActed(root: ParentNode, ctx: Context): void {
   if (!acted || listing?.key !== listKey(ctx) || !Array.isArray(listing.items)) return;
   const { number, at, y } = acted;
   acted = null;
-  const rows = [...root.querySelectorAll<HTMLElement>('[data-work-orders] tbody tr')];
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-work-orders] tbody tr:not([inert])')];
   const to =
     rowOf(root, number) ??
     rows[Math.min(at, rows.length - 1)] ??
@@ -169,8 +172,12 @@ function focusActed(root: ParentNode, ctx: Context): void {
   if (y !== null && on && on !== document.body && !on.closest('[data-work-orders] tbody')) return;
   to?.focus({ preventScroll: true });
   if (y === null) to?.scrollIntoView({ block: 'nearest' });
-  // Its new words can make the columns narrower, and every row above it taller.
-  else if (to) scrollBy({ top: to.getBoundingClientRect().top - y, behavior: 'instant' });
+  // Its new words can make the columns narrower, and every row above it taller. One fading out is soon gone.
+  else if (to) {
+    const going = to.previousElementSibling;
+    const gone = going?.hasAttribute('inert') ? going.getBoundingClientRect().height : 0;
+    scrollBy({ top: to.getBoundingClientRect().top - gone - y, behavior: 'instant' });
+  }
 }
 
 const PRIORITIES = (): [WorkOrder['priority'], string][] =>
@@ -259,7 +266,9 @@ function policyCard(ctx: Context): string {
   return card(
     `<form id="auto-drafts" class="stack gap-1">
       <div class="auto-drafts">
-      ${field(t('workOrders.auto.label'), input({ name: 'leadDays', type: 'number', value: shown === null ? '' : String(shown), attrs: { min: '1', max: '365', step: '1' } }), { hint: t('workOrders.auto.hint') })}
+      <label class="field" for="auto-lead">${esc(t('workOrders.auto.label'))}</label>
+      ${input({ name: 'leadDays', type: 'number', value: shown === null ? '' : String(shown), attrs: { id: 'auto-lead', min: '1', max: '365', step: '1', 'aria-describedby': 'auto-lead-hint' } })}
+      <span class="small soft" id="auto-lead-hint">${esc(t('workOrders.auto.hint'))}</span>
       ${button(t('workOrders.auto.save'), { type: 'submit', attrs: needsServer(ctx) })}
       </div>
       <p class="small soft m-0">${esc(now)}</p>
@@ -415,14 +424,16 @@ export function bind(root: ParentNode, ctx: Context): void {
       priority: d.priority,
       due_at: d.due ? new Date(fromInput(d.due)).toISOString() : null,
     };
+    const mine = visit;
     return ctx.api.workOrders.draft(site, body).then(
       (made) => {
-        drafting.now = null;
+        if (drafting.now === d) drafting.now = null; // not another begun since
         ctx.toast(t('workOrders.drafted', { number: made.number }));
-        if (!listing) return; // the page has been left
-        uiState(ctx).show = 'open';
-        put(ctx, made);
-        acted = { number: made.number, at: 0, y: null };
+        if (mine === visit) {
+          uiState(ctx).show = 'open';
+          put(ctx, made);
+          acted = { number: made.number, at: 0, y: null };
+        }
         readAgain(ctx);
       },
       () => undefined, // the client showed why
@@ -444,6 +455,7 @@ export function bind(root: ParentNode, ctx: Context): void {
       });
       if (!sure) return;
     }
+    const mine = visit;
     const done =
       act === 'approve'
         ? api.workOrders.approve(site, n)
@@ -454,11 +466,12 @@ export function bind(root: ParentNode, ctx: Context): void {
       (o) => {
         ctx.toast(t('workOrders.changed', { number: o.number, status: statusLabel(o.status) }));
         const items = listing?.items;
-        acted = {
-          number: n,
-          at: Array.isArray(items) ? items.findIndex((x) => x.number === n) : 0,
-          y: rowOf(document, n)?.getBoundingClientRect().top ?? null,
-        };
+        if (mine === visit)
+          acted = {
+            number: n,
+            at: Array.isArray(items) ? items.findIndex((x) => x.number === n) : 0,
+            y: rowOf(document, n)?.getBoundingClientRect().top ?? null,
+          };
         put(ctx, o);
         readAgain(ctx);
       },

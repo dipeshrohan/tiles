@@ -225,7 +225,7 @@ export async function sampleSite(o: {
   const kept = (): Kept => {
     const k = { ...none, ...load<Partial<Record<keyof Kept, unknown>> | null>(KEY, memory ?? {}) };
     return {
-      weeks: Number.isSafeInteger(k.weeks) ? (k.weeks as number) : -1,
+      weeks: Number.isInteger(k.weeks) && (k.weeks as number) <= 99_999 ? (k.weeks as number) : -1, // more is no date
       warnings: readableSteps(k.warnings),
       views: readableViews(k.views),
       orders: readable(k.orders),

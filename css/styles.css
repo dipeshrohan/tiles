@@ -4576,9 +4576,6 @@ body.floor-full .topbar {
   justify-content: start;
   gap: var(--space-1) var(--space-3);
 }
-.auto-drafts > label.field {
-  display: contents;
-}
 .auto-drafts > .btn {
   align-self: center;
   grid-area: 2 / 2;
@@ -4587,7 +4584,7 @@ body.floor-full .topbar {
   grid-area: 2 / 1;
   width: 100%;
 }
-.auto-drafts span {
+.auto-drafts > :is(label, span) {
   grid-column: 1 / -1;
 }
 
