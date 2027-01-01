@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { quiet, track } from './quiet.js';
 import { holdAnswer, settled } from './held.js';
 
 const VIEWS = join(import.meta.dirname, '../js/views');
@@ -43,7 +44,7 @@ async function open(t, route, { held = true, seed, ...options } = {}) {
   fake.addSignal('press1.temperature', { source: 'edge:shop' });
   fake.addSignal('oven.pressure', { source: 'edge:shop' });
   seed?.(fake);
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const page = track(await browser.newPage({ reducedMotion: 'reduce' }), 5000);
   t.after(() => page.close());
   page.setDefaultTimeout(5000);
   const tab = { fake, apiUrl, page, loads: 0, errors: [] };
@@ -295,7 +296,7 @@ for (const there of [true, false])
     const tab = await open(t, 'chat', { copilot: true, held: false });
     const { page, fake } = tab;
     await page.waitForSelector('[data-new-conversation]');
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     const id = there ? await conversation(tab) : 'gone';
     const list = fake.holdNext('GET', /\/copilot\/conversations$/);
     await page.evaluate((x) => (location.hash = `#/chat?conversation=${x}`), id);
@@ -326,9 +327,9 @@ async function notAsked(tab, text) {
   await idle(page, askButton);
   return async () => {
     await page.waitForSelector('[data-new-conversation]');
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await redraw(page);
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     assert.equal(await page.inputValue(question), text);
     assert.deepEqual(fake.copilotQuestions, []);
     assert.equal(tab.sent('POST', /\/copilot\/conversations/), tab.made);
@@ -390,7 +391,7 @@ test('Copilot: a question asked before any site has answered goes to the one tha
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#inbox-open')?.checkVisibility());
   await toPlantTwo();
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   tab.holdReads();
   await page.goto(`${httpBase}#/chat`); // without ?api=, which opens the API's first site
   await page.fill(question, 'How hot is it?');
@@ -417,7 +418,7 @@ for (const [what, go] of Object.entries(ELSEWHERE))
     const other = await conversation(tab);
     await page.evaluate(() => (location.hash = '#/chat'));
     await page.waitForSelector(`[data-conversation="${other}"]`);
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     const id = await conversation(tab);
     tab.made = 2;
     const list = fake.holdNext('GET', /\/copilot\/conversations$/);
@@ -525,7 +526,7 @@ test('Settings: the sign-in forms keep what is typed when drawn again, and work 
   // The one being typed in keeps the focus.
   assert.equal(await page.evaluate(() => document.activeElement?.closest('form')?.id), 'scim-token-form');
   await tab.release();
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   assert.deepEqual(await typed(), was, 'once the API has answered');
 
   // Sent while the page asks the API again.
@@ -543,7 +544,7 @@ test('Settings: the sign-in forms keep what is typed when drawn again, and work 
   assert.equal(await page.inputValue('#scim-token-form [name=name]'), '', 'made: ready for another');
 
   // So are its buttons, once each.
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   tab.holdReads();
   await redraw(page);
   await page.click('[data-org-provider-remove]');
@@ -564,7 +565,7 @@ test('Settings: a sign-in card that could not be read again says so, and keeps w
   const tab = await open(t, 'settings', { held: false });
   const { page, fake } = tab;
   await page.waitForSelector('#scim-token-form');
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   await page.fill('#org-provider-form [name=issuer]', 'https://idp.example.com/v2.0');
   await page.fill('#scim-token-form [name=name]', 'Entra ID');
   fake.failNext('GET', /\/org\/scim-tokens$/, 500, 'down');
@@ -607,7 +608,7 @@ test('Signals: an edit in progress stays when the page is drawn again, and is sa
   const tab = await open(t, 'signals', { held: false, seed });
   const { page } = tab;
   await page.waitForSelector('[data-signal-results] tbody tr [data-edit]');
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   await page.waitForFunction(() => {
     const f = document.querySelector('.table-frame');
     f.scrollTop = f.scrollHeight - (f.scrollTop % 2); // moved each time, or it says nothing
@@ -627,7 +628,7 @@ test('Signals: an edit in progress stays when the page is drawn again, and is sa
   };
   await check('at once');
   await tab.release();
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   await check('once the list has answered');
   tab.holdReads();
   await redraw(page);
@@ -647,7 +648,7 @@ for (const [what, start, end, direction] of [
     const { page } = tab;
     await page.locator('tr', { hasText: 'oven.pressure' }).locator('[data-edit]').click();
     await page.fill('#signal-form [name=description]', 'Zone 3 north');
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await page.evaluate(
       (at) => document.querySelector('#signal-form [name=description]').setSelectionRange(...at),
       [start, end, direction],
@@ -663,7 +664,7 @@ for (const [what, start, end, direction] of [
     await redraw(page);
     assert.deepEqual(await at(), was, 'at once');
     await tab.release();
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     assert.deepEqual(await at(), was, 'once the list has answered');
     await page.keyboard.type('X');
     assert.equal(

@@ -9,6 +9,7 @@ export const PAGE_BUILDS = {
   'work-orders': '',
   jobs: '',
   cards: '',
+  roi: '',
   onboarding: '',
   sample: '',
   // The sample site's recorded answers, written by scripts/sample-site.js, not by the build.

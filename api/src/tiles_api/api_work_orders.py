@@ -139,7 +139,7 @@ def _out(ctx: SiteContext, row: dict[str, Any]) -> dict[str, Any]:
 def get(ctx: SiteContext, number: int, lock: bool = False) -> dict[str, Any]:
     if lock:
         ctx.conn.execute(
-            "SELECT 1 FROM work_orders WHERE site_id = %s AND number = %s FOR UPDATE", [ctx.site_id, number]
+            "SELECT 1 FROM work_orders WHERE site_id = %s AND number = %s FOR NO KEY UPDATE", [ctx.site_id, number]
         )
     row: dict[str, Any] | None = ctx.conn.execute(
         SELECT + " AND o.number = %(n)s", {"site": ctx.site_id, "n": number}
@@ -195,6 +195,7 @@ def get_policy(ctx: Ctx) -> dict[str, Any]:
 def set_policy(ctx: Admin, body: WorkOrderPolicy) -> dict[str, Any]:
     """Sets how many days before a component's predicted wear limit Tiles drafts a work order for it,
     or turns that off (admins). Audited."""
+    ctx.conn.execute("SELECT 1 FROM sites WHERE id = %s FOR NO KEY UPDATE", [ctx.site_id])
     before = get_policy(ctx)
     ctx.conn.execute("UPDATE sites SET work_order_lead_days = %s WHERE id = %s", [body.lead_days, ctx.site_id])
     ctx.audit("work_order.policy", "site", str(ctx.site_id), before=before, after=body.model_dump())
@@ -257,7 +258,7 @@ def draft(ctx: Editor, body: WorkOrderIn) -> dict[str, Any]:
     asset = _asset_of(ctx, body)
     if body.warning_id is not None:
         # One open work order per warning, whoever drafts it.
-        ctx.conn.execute("SELECT 1 FROM warnings WHERE id = %s FOR UPDATE", [body.warning_id])
+        ctx.conn.execute("SELECT 1 FROM warnings WHERE id = %s FOR NO KEY UPDATE", [body.warning_id])
         taken = ctx.conn.execute(
             "SELECT number FROM work_orders WHERE site_id = %s AND warning_id = %s AND status = ANY(%s)",
             [ctx.site_id, body.warning_id, list(OPEN)],
@@ -293,7 +294,7 @@ def draft(ctx: Editor, body: WorkOrderIn) -> dict[str, Any]:
 def open_for_component(conn: Conn, site_id: uuid.UUID, signal_id: uuid.UUID) -> int | None:
     """The number of the component's open work order, if it has one (locking the signal, so two
     drafts at once can't both find none)."""
-    conn.execute("SELECT 1 FROM signals WHERE site_id = %s AND id = %s FOR UPDATE", [site_id, signal_id])
+    conn.execute("SELECT 1 FROM signals WHERE site_id = %s AND id = %s FOR NO KEY UPDATE", [site_id, signal_id])
     row = conn.execute(
         "SELECT number FROM work_orders WHERE site_id = %s AND signal_id = %s AND source = 'remaining_life'"
         " AND status = ANY(%s)",
@@ -448,7 +449,7 @@ def export(ctx: Editor, body: WorkOrderExportIn | None = None) -> dict[str, Any]
         name = again
     else:
         rows = ctx.conn.execute(
-            SELECT + " AND o.status = 'approved' ORDER BY o.number FOR UPDATE OF o", {"site": ctx.site_id}
+            SELECT + " AND o.status = 'approved' ORDER BY o.number FOR NO KEY UPDATE OF o", {"site": ctx.site_id}
         ).fetchall()
         if not rows:
             raise Problem(status.HTTP_409_CONFLICT, "work_order.none_approved", "No approved work order to export")

@@ -132,6 +132,7 @@ class ReadIn(BaseModel):
 def mark_read(ctx: Ctx, body: Annotated[ReadIn, Body()]) -> dict[str, Any]:
     """Mark items of your inbox read (`keys`), or all of them (an empty list). Only items in your
     inbox now are marked. Marks of items no longer waiting go after 90 days. Returns the inbox."""
+    ctx.one_at_a_time("inbox")  # two places marking the same items in different orders would deadlock
     items = _items(ctx)
     present = {i["key"] for i in items}
     keys = [k for k in (body.keys or list(present)) if k in present]

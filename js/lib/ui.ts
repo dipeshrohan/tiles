@@ -298,13 +298,15 @@ export function field(
 // The cells of a phone's block (#653): the record's name is its heading, each other value under its
 // column's name, left out when it has nothing to say; short values two to a line, one without a
 // neighbour, or a date with its time and zone, beside its column's name. `dashes`: a dash is an answer too.
+// `even`: each value under its column's name, none beside it.
 export function blockCells(
   cells: readonly { label?: string; html: string; name?: boolean; none?: boolean }[],
   dashes = false,
+  even = false,
 ): Attrs[] {
   let pair: Attrs | null = null; // the short value waiting for another
   const lone = (): void => {
-    if (pair) pair['data-line'] = true;
+    if (pair && !even) pair['data-line'] = true;
     pair = null;
   };
   const out = cells.map(({ label, html, name, none: said }): Attrs => {
@@ -315,14 +317,14 @@ export function blockCells(
       .trim();
     const none =
       said || (!name && (dashes ? !text : /^[–—]?$/.test(text)) && !/<(?:input|button|select|svg)/.test(html));
-    const date = /^[^,]{6,16}, \d\d:\d\d \S+$/.test(text);
-    const long = !label || date || Math.max(text.length, label.length) > 20;
+    const date = /^[^,]{6,16}, \d\d:\d\d\s\S+$/.test(text);
+    const long = !label || (date ? !even : Math.max(text.length, label.length) > 20);
     const cell: Attrs = {
       'data-label': label,
       'data-name': name,
       'data-none': none,
       'data-long': !name && long && !date,
-      'data-line': !name && date,
+      'data-line': !name && date && !even,
     };
     if (none) return cell;
     if (name) return cell; // drawn first, wherever its column is
@@ -335,29 +337,33 @@ export function blockCells(
   return out;
 }
 
-type Head = { label: string; html?: string; srOnly?: boolean; numeric?: boolean };
+type Head = { label: string; html?: string; first?: boolean; srOnly?: boolean; numeric?: boolean };
 
 // A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
-// A heading's `html` (built markup, such as a term) stands for its label in the head.
+// A heading's `html` (built markup, such as a term) stands for its label in the head; with `first`, also over
+// its value in a phone's first block, as the head isn't shown there.
 // `stacks`: on a phone, a block per row, headed by its first cell, or the one at `name`, without the cells
-// that hold only a dash, unless `dashes`.
+// that hold only a dash, unless `dashes`; `even` as in blockCells.
 export function table(o: {
   headers: (string | Head)[];
   rowsHtml: string;
   class?: string;
-  stacks?: boolean | { name?: number; dashes?: boolean };
+  stacks?: boolean | { name?: number; dashes?: boolean; even?: boolean };
 }): string {
   const heads: Head[] = o.headers.map((h) => (typeof h === 'string' ? { label: h } : h));
   const stacks = typeof o.stacks === 'object' ? o.stacks : {};
+  let first = true; // the first block, whose labels have their terms
   const rows = o.stacks
     ? o.rowsHtml.replace(/<tr\b[^]*?<\/tr>/g, (row) => {
         const cells = [...row.matchAll(/<(t[dh])\b([^>]*)>([^]*?)<\/\1>/g)];
+        const labels: string[] = [];
         let column = 0;
         const block = blockCells(
           cells.map(([, , own = '', html = ''], i) => {
             const head = heads[column];
             const across = Number(/colspan="(\d+)"/.exec(own)?.[1] ?? 1);
             column += across;
+            labels.push(first && head?.first ? `<span class="phone-only block-label">${head.html ?? ''}</span>` : '');
             return {
               label: head?.srOnly || across > 1 ? undefined : head?.label,
               html,
@@ -366,9 +372,14 @@ export function table(o: {
             };
           }),
           stacks.dashes,
+          stacks.even,
         );
+        first = false;
         let at = 0;
-        return row.replace(/<t[dh]\b[^>]*/g, (tag) => tag + attrs(block[at++] ?? {}));
+        return row.replace(/(<t[dh]\b[^>]*)>/g, (_tag, start: string) => {
+          const label = labels[at] ?? '';
+          return `${start}${attrs({ ...block[at++], 'data-labelled': Boolean(label) })}>${label}`;
+        });
       })
     : o.rowsHtml;
   const th = heads

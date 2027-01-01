@@ -29,6 +29,7 @@ export const PAGES = {
     'timeline-card.ts',
     'timeline.ts',
   ],
+  roi: ['roi-page.ts', 'roi.ts'], // the ROI report's form and the report, on Warning performance, not a page
   onboarding: ['onboarding-page.ts', 'onboarding.ts'],
   sample: [
     'sample-site.ts',

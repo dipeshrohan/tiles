@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { quiet, track } from './quiet.js';
 import { seedJobs } from './maintenance-seed.js';
 import { holdAnswer, inTime, settled } from './held.js';
 import { largePlantOps } from '../test/fixtures/large-plant.js';
@@ -88,7 +89,7 @@ async function confirmIn(page, typed) {
 // Pages open asking for less motion, so a page changes in the same task as its URL (no view
 // transition, U3.02) and a test can act on it at once; the transition test asks for motion.
 async function openPage(options = {}) {
-  const page = await browser.newPage({ reducedMotion: 'reduce', ...options });
+  const page = track(await browser.newPage({ reducedMotion: 'reduce', ...options }));
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -735,7 +736,7 @@ test('pages that load from the API hold still as they fill: layout shift under 0
     await page.waitForSelector('#view h1');
     // Settled: nothing busy, and no request in flight (a phase that loads later shifts it too).
     await page.waitForFunction(() => !document.querySelector('#view [aria-busy=true]'), null, { timeout: 10000 });
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await page.waitForTimeout(500);
     shifts[route] = await page.evaluate(() => window.__cls);
     assert.deepEqual(errors, [], route);
@@ -890,7 +891,7 @@ test('the style guide: its file missing says so, and Try again or the network ba
   let missing = true;
   await page.route(PAGE_FILE, (r) => (asked++, missing ? r.abort() : r.continue()));
   await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/settings`);
-  await page.waitForLoadState('networkidle'); // connecting asks again too
+  await quiet(page); // connecting asks again too
   await page.evaluate(() => (location.hash = '#/styleguide'));
   const said = page.locator('#view [role=alert]:has-text("This page couldn’t be loaded")');
   await said.waitFor();
@@ -4236,7 +4237,7 @@ test("a click acts once when the audit log and the copilot's setting are answere
     const open = page.locator(`#audit [data-audit-entry="${id}"]`);
     const detail = page.locator(`#audit [data-key="changes-${id}"]`);
     await open.waitFor();
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     const loads = fake.requests.slice(from).filter((r) => r.endsWith('/audit')).length;
     assert.equal(loads, 2, `${ms} ms: drawn twice, or this tests nothing`);
     await open.click();
@@ -4251,7 +4252,7 @@ test("a click acts once when the audit log and the copilot's setting are answere
     const before = sent();
     await page.click('[data-copilot-enabled]');
     await page.waitForSelector('[data-copilot-enabled]:not(:disabled)');
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     assert.equal(sent() - before, 1, `${ms} ms: the copilot's setting sent once`);
     assert.deepEqual(errors, []);
     await page.close();
@@ -6335,7 +6336,7 @@ test('compare mode: this day against a week earlier, shift-aligned with the diff
   await page.selectOption('#compare-form [name=against]', 'custom');
   await card.locator('[data-compare-result]:has-text("Choose where the other range starts")').waitFor();
   slow.release();
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   await page.waitForTimeout(200);
   assert.match(await card.locator('[data-compare-result]').innerText(), /^Choose where the other range starts/);
   assert.ok(await chart.evaluate((el) => el.isConnected), 'the charts stay as they are');
@@ -9480,6 +9481,26 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   assert.equal(fake.planned().stops.length, 0);
   assert.deepEqual(a.errors, []);
 
+  // One far from now is shown in a long list too: the list opens.
+  const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
+  fake.setPlannedStops(
+    Array.from({ length: 12 }, (_, n) => ({
+      ...{ id: `p${n}`, asset: 'DC-02', reason: '' },
+      ...{ starts_at: day(n + 1), ends_at: day(n + 1.1) },
+    })),
+  );
+  await a.page.reload();
+  const rows = a.page.locator('[data-planned] tbody tr');
+  await rows.first().waitFor();
+  assert.equal(await rows.count(), 10);
+  await a.page.fill('#planned-form [name=from]', '2020-06-02T08:00');
+  await a.page.fill('#planned-form [name=to]', '2020-06-02T10:00');
+  await a.page.fill('#planned-form [name=reason]', 'Long ago');
+  await a.page.click('#planned-form button[type=submit]');
+  await a.page.waitForSelector('[data-planned] tbody tr:has-text("Long ago")');
+  assert.equal(await rows.count(), 13);
+  fake.setPlannedStops([]);
+
   // A viewer sees the codes, not the forms.
   fake.setRole('demo@example.com', 'viewer');
   const v = await openAs(t, apiUrl, null, 'performance');
@@ -9754,21 +9775,21 @@ test('Plant’s answers are asked for as its link is pointed at, once, and a fai
   const { fake, apiUrl } = await warnedPlant(t, 2);
   const { page } = await openAs(t, apiUrl, null, 'help');
   const asked = reads(page);
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   assert.deepEqual(asked, { warnings: asked.warnings, signals: 0, detectors: 0 }); // never for everybody
   const before = asked.warnings; // the menu's count
   await page.hover('#nav a[href="#/plant"]');
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   await page.hover('#nav a[href="#/shopfloor"]'); // theirs are the same
   await page.hover('#nav a[href="#/plant"]');
   assert.deepEqual(asked, { warnings: before + 1, signals: 1, detectors: 1 });
   await page.click('#nav a[href="#/plant"]');
   await page.waitForSelector('[data-warnings] .plant-warning');
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   assert.deepEqual(asked, { warnings: before + 1, signals: 1, detectors: 1 });
 
   const other = await openAs(t, apiUrl, null, 'help');
-  await other.page.waitForLoadState('networkidle');
+  await quiet(other.page);
   fake.failNext('GET', /\/detectors$/, 500, 'broken');
   const failed = other.page.waitForResponse((r) => r.url().endsWith('/detectors') && r.status() >= 400);
   await other.page.hover('#nav a[href="#/plant"]');
@@ -9786,14 +9807,14 @@ test('a warning taken after Plant’s link was pointed at is shown there as take
     const { page } = await openAs(t, apiUrl, null, 'warnings');
     await page.click('[data-warning-list] .row-open');
     await page.waitForSelector('[data-act=acknowledge]');
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     const plant = page.locator('#nav a[href="#/plant"]');
     const answered = page.waitForResponse((r) => r.url().endsWith('/acknowledge'));
     if (late)
       fake.slowNext('POST', /\/acknowledge$/, 1000); // under way as the link is pointed at
     else {
       await plant.hover();
-      await page.waitForLoadState('networkidle');
+      await quiet(page);
     }
     await page.click('[data-act=acknowledge]');
     if (late) await plant.hover();
@@ -9809,14 +9830,14 @@ test('back online, Plant asks again for what it shows (#654)', async (t) => {
   fake.setDetectors([{ name: 'tip', signal_tag: 'w1.tip', on_asset: null, enabled: true }]);
   const { page } = await openAs(t, apiUrl, null, 'plant/w1');
   await page.waitForSelector('[data-warnings]:has-text("No open warnings")');
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   await page.context().setOffline(true);
   await page.waitForSelector('[data-warnings]:has-text("Not known now")');
   const asked = reads(page);
   fake.raiseWarning('w1.tip', [], { detector: 'tip', peak: 9, baseline: 1, threshold: 3, readings: 5 });
   await page.context().setOffline(false);
   await page.waitForSelector('[data-warnings] .plant-warning');
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   assert.ok(asked.warnings && asked.signals && asked.detectors, JSON.stringify(asked));
 });
 
@@ -9839,7 +9860,7 @@ test('nothing on Plant or the Shopfloor changes its size or covers a button whil
     await page.goto(`${httpBase}?lang=de&api=${encodeURIComponent(apiUrl)}#/${route}`);
     await page.waitForSelector(`${sel}:visible`);
     await page.waitForFunction(() => /Alles in Ordnung|Keine offenen Warnungen/.test(document.body.innerText));
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     const { height } = await box(sel);
     await page.evaluate(() => (location.hash = '#/help'));
     await page.waitForSelector('#view h1:has-text("Hilfe")');
@@ -9893,7 +9914,7 @@ for (const route of ['shopfloor', 'plant', 'plant/w1'])
       const away = async () => {
         await page.evaluate(() => (location.hash = '#/help'));
         await page.waitForSelector('#view h1:has-text("Help")'); // not the page left, still there
-        await page.waitForLoadState('networkidle');
+        await quiet(page);
       };
       const back = async () => {
         await page.evaluate((to) => (location.hash = to), `#/${route}`);
@@ -9910,7 +9931,7 @@ for (const route of ['shopfloor', 'plant', 'plant/w1'])
         );
       };
       await well();
-      await page.waitForLoadState('networkidle');
+      await quiet(page);
 
       // Each answer late in turn, then all of them.
       const all = ['warnings', 'signals', 'detectors'];
@@ -10784,16 +10805,15 @@ test('a background refresh keeps typing, focus, a scrolled table and an open tra
     { open: true, typed: 'And the coolant', focused: true, caret: 0 },
   );
 
-  // A table scrolled sideways on a phone stays where it was.
-  fake.setPerformance(performanceReport());
-  await a.page.setViewportSize({ width: 390, height: 844 });
-  await a.page.evaluate(() => (location.hash = '#/performance'));
-  const wrap = a.page.locator('.table-wrap', { hasText: 'False per day' });
+  // A table scrolled sideways in a narrow window stays where it was.
+  for (let i = 0; i < 3; i++) fake.addSignal(`press${i}.a_long_name_of_a_temperature`, { unit: '°C' });
+  await a.page.setViewportSize({ width: 660, height: 844 });
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  const wrap = a.page.locator('[data-signal-results] .table-frame');
   await wrap.waitFor();
-  assert.ok(await wrap.evaluate((w) => w.scrollWidth > w.clientWidth), 'the table is wider than the phone');
+  assert.ok(await wrap.evaluate((w) => w.scrollWidth > w.clientWidth), 'the table is wider than its card');
   await wrap.evaluate((w) => (w.scrollLeft = 60));
   await refresh(a.page);
-  await a.page.waitForSelector('[data-kpis]'); // drawn again with its data
   assert.equal(await wrap.evaluate((w) => w.scrollLeft), 60);
   assert.deepEqual(a.errors, []);
 });
@@ -11075,7 +11095,7 @@ for (const size of [
       }
       // And it stays there once everything has arrived and settled (charts drawn, skeletons gone: the
       // browser's scroll anchoring may move the page as what is above changes height).
-      await page.waitForLoadState('networkidle');
+      await quiet(page);
       await page.waitForTimeout(1500);
       await scrollSettled(page);
       const now = await place();
@@ -11125,7 +11145,7 @@ for (const how of ['wheel', 'PageDown'])
     await page.waitForTimeout(100); // the input reaches the page before the list does
     held.release();
     await rows.first().waitFor();
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await page.waitForTimeout(1000);
     const top = await frame.evaluate((f) => f.scrollTop);
     assert.ok(top < was - 500, `the list was put back to ${top} after the person scrolled (saved ${was})`);
@@ -11211,7 +11231,7 @@ test('back gives up putting a list back after 3 seconds (U3.05)', async (t) => {
   await page.waitForTimeout(Math.max(0, 4000 - (Date.now() - back)));
   held.release();
   await rows.first().waitFor();
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   await page.waitForTimeout(1000);
   const top = await frame.evaluate((f) => f.scrollTop);
   assert.ok(top < 50, `the list was put back to ${top} after the restore gave up (saved ${was})`);
@@ -11272,7 +11292,7 @@ test('a reload keeps the scroll of pages that load their data, and of their list
     await page.goto('about:blank');
     await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/${p.id}`);
     await page.locator(p.rows).first().waitFor();
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     if (p.framed) await page.locator('#view .table-frame').first().hover();
     else await page.mouse.move(640, 300);
     for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 200);
@@ -11282,7 +11302,7 @@ test('a reload keeps the scroll of pages that load their data, and of their list
     fake.slowNext('GET', ...p.slow);
     await page.reload();
     await page.locator(p.rows).first().waitFor();
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await restoreEnded(page);
     const now = await place();
     assert.ok(
@@ -11315,7 +11335,7 @@ test("a scroll of one's own while a reload waits for the site wins over putting 
   await page.waitForSelector('html:not([data-restoring])', { state: 'attached' });
   held.release();
   await rows.first().waitFor();
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   await page.waitForTimeout(500);
   assert.ok((await page.evaluate(() => scrollY)) < 1000, 'put back after the person scrolled');
   assert.deepEqual(errors, []);

@@ -247,6 +247,7 @@ test('a button of the sample that needs a server says so, pointed at, focused or
     await it.focus();
     await page.waitForSelector('#tooltip:visible:has-text("This needs a Tiles server")');
     await page.keyboard.press('Enter');
+    await page.waitForSelector('#tooltip', { state: 'hidden' }); // the message says the same
     const said = page.locator('#toast .toast-item:has-text("This needs a Tiles server")');
     await said.waitFor();
     await said.locator('.toast-close').press('Enter'); // by key, so that the next focus shows
@@ -1232,6 +1233,22 @@ test('a Plant card whose file couldn’t be loaded is asked for again on its own
   assert.equal(await page.locator('#view [role=alert]').count(), 0);
 });
 
+test('the ROI report whose file couldn’t be loaded says so in its place, and is asked for again on its own', async (t) => {
+  const { page } = await open(t, 'about:blank');
+  await page.route(/js\/page-roi\.js/, (r) => r.abort());
+  await page.goto(`${httpBase}#/performance`);
+  const card = page.locator('#roi');
+  await card.locator('[role=alert]').waitFor();
+  assert.match(await card.innerText(), /^ROI report\n/);
+  assert.equal(await page.locator('[data-events] tbody tr').count(), 4); // the rest is there
+  await card.locator('button:has-text("Try again")').click();
+  await card.locator('[role=alert]').waitFor();
+  await page.unroute(/js\/page-roi\.js/);
+  await card.locator('button:has-text("Try again")').click();
+  await page.waitForSelector('#roi-form');
+  assert.equal(await page.locator('#view [role=alert]').count(), 0);
+});
+
 test('the sample plant opens on its site, with the machine in no place on a card of its own', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/plant`);
   await page.waitForSelector('#view h1:has-text("Kesselbach plant")');
@@ -1494,14 +1511,28 @@ for (const [from, base] of [
 
     // The planned stops left out, the ten nearest to now until someone asks for all 483.
     assert.equal(await page.locator('[data-planned] tbody tr').count(), 10);
-    await page.click('[data-planned-all]');
+    await page.click('[data-whole=planned]');
     await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);
-    await page.click('[data-planned-all]');
+    await page.click('[data-whole=planned]');
     await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 10);
     // Nothing would keep a change: no field to fill in for nothing.
     assert.equal(await page.locator('#planned-form, #planned-codes, [data-detector-asset]').count(), 0);
-    await page.click('[data-planned] [data-needs-server]', { force: true });
-    await toast(page, 'This needs a Tiles server');
+    // Why stands beside the button, once: no tooltip and no message that repeat it.
+    const button = page.locator('[data-planned] [data-needs-server]');
+    const why = page.locator(`#${await button.getAttribute('aria-describedby')}`);
+    assert.match(await why.innerText(), /^This needs a Tiles server/);
+    await button.hover({ force: true });
+    await button.click({ force: true });
+    await page.waitForTimeout(600); // longer than a tooltip waits
+    assert.equal(await page.getByText('This needs a Tiles server').filter({ visible: true }).count(), 1);
+    // No hint that leads nowhere here: nobody sets an asset or marks a signal on the sample.
+    assert.match(await page.locator('[data-unwatched]').innerText(), /so they aren’t counted/);
+    await page.fill('#performance-form [name=codes]', '</textarea><b id="typed">X</b>');
+    await page.click('#performance-form [type=submit]');
+    await page.waitForSelector('[data-events]:has-text("has these codes")');
+    assert.equal(await page.locator('#typed').count(), 0);
+    assert.equal(await page.inputValue('#performance-form [name=codes]'), '</textarea><b id="typed">X</b>');
+    assert.equal(await page.locator('[data-events] a').count(), 0);
     assert.deepEqual(errors, []);
   });
 

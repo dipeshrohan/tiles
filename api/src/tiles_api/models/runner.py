@@ -304,7 +304,7 @@ def run(
     binding = conn.execute(
         """
         SELECT b.*, m.key AS model_key, m.version AS model_version, m.org_id AS model_org FROM model_bindings b
-        JOIN models m ON m.id = b.model_id WHERE b.id = %s FOR UPDATE OF b
+        JOIN models m ON m.id = b.model_id WHERE b.id = %s FOR NO KEY UPDATE OF b
         """,
         [binding_id],
     ).fetchone()

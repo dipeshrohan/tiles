@@ -3,6 +3,9 @@
 
 import { chromium } from 'playwright';
 import { createTilesServer } from '../../server.js';
+import { quietOf } from '../quiet.js';
+
+export { quietOf };
 
 export const MAX_CLS = 0.02;
 // The app's user in API mode without sign-in (the development identity), in each role.
@@ -65,43 +68,6 @@ function wideFont(font) {
     style.textContent = `:root { --font: '${font}', sans-serif; }`;
     document.head.append(style);
   });
-}
-
-// Waits until `page` has loaded, every request of it is answered and none was asked for in half a second;
-// made before the page is gone to. Not Playwright's 'networkidle', which can wait for ever on a slow machine
-// (#685): called idle in a pause before the page's own files are asked for, it is taken back at the `load`
-// event, and its timer isn't started again. What it waited for is in the message, with `where`.
-const QUIET_MS = 500;
-export function quietOf(page, where, most = 30_000) {
-  const began = Date.now();
-  const asked = new Map(); // each request, and how it went
-  const open = new Set();
-  let last = began;
-  const note = (how) => (q) => {
-    last = Date.now();
-    asked.set(q, `${asked.get(q) ?? ''} ${how} ${last - began} ms`);
-    if (how === 'asked') open.add(q);
-    else open.delete(q);
-  };
-  page.on('request', note('asked'));
-  page.on('requestfinished', note('answered'));
-  page.on('requestfailed', note('failed'));
-  return async () => {
-    const until = Date.now() + most;
-    // A page at work may be about to ask for more: it answers once it is free.
-    const loaded = () => page.evaluate(() => document.readyState === 'complete').catch(() => false);
-    const still = () => !open.size && Date.now() - last >= QUIET_MS;
-    while (!still() || !(await loaded()) || !still()) {
-      if (Date.now() > until)
-        throw new Error(
-          `${where}: not quiet in ${most} ms, ${open.size} requests without an answer. The last:\n${[...asked]
-            .slice(-12)
-            .map(([q, how]) => `${q.method()} ${q.url()}${how}`)
-            .join('\n')}`,
-        );
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-  };
 }
 
 // The page's layout shift as it loads: opened in a fresh tab, read once everything has arrived (in

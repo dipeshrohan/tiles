@@ -15,7 +15,7 @@ import {
 import { assetOf } from '../lib/graph-index.ts';
 import { HIERARCHY } from '../lib/ontology.ts';
 import { tab } from '../lib/store.ts';
-import { fileOnDemand, outdated } from '../lib/pages.ts';
+import { partOnDemand } from '../lib/pages.ts';
 import { safeWorkingGraph } from '../lib/ontology-store.ts';
 import { unplaced, type FloorItem } from '../lib/shopfloor.ts';
 import { nodeHref, withQuery } from '../lib/url-state.ts';
@@ -103,7 +103,7 @@ const tallKey = (key: string): string => `${key}|${innerWidth}`;
 // Tags are linked and detectors added on other pages: coming back asks again.
 onNavigate((hash) => {
   const was = document.querySelector<HTMLElement>('[data-coverage]');
-  if (was && cards && coverage?.data) tall.set(tallKey(coverage.key), was.offsetHeight);
+  if (was && cardsFile.made && coverage?.data) tall.set(tallKey(coverage.key), was.offsetHeight);
   if (routeOf(hash) === 'plant') return;
   coverage = null;
   whole.clear();
@@ -134,42 +134,7 @@ async function loadCoverage(ctx: Context, place: string, redraw = false): Promis
 // Coverage, detector templates, setpoint recommendations and the timeline, drawn: from a file of their own, asked for as the
 // page opens, beside the plant itself.
 type Cards = typeof import('../lib/plant-cards.ts');
-const askCards = fileOnDemand<Cards>('cards');
-let cards: Cards | null = null;
-let cardsAre: 'asked' | 'missing' | 'outdated' | null = null;
-onRetry(() => {
-  if (cardsAre === 'missing') cardsAre = null;
-});
-
-function loadCards(ctx: Context): void {
-  if (cards || cardsAre) return;
-  cardsAre = 'asked';
-  askCards()
-    .then(
-      (made) => {
-        cards = made;
-        if (!made) cardsAre = 'outdated';
-      },
-      () => (cardsAre = 'missing'),
-    )
-    .finally(() => {
-      if (routeOf(location.hash) === 'plant') ctx.rerender();
-    });
-}
-
-// What is said in the place of a card when the file didn't come.
-const noFile = (what: string): string | null =>
-  cardsAre === 'missing'
-    ? errorState({
-        title: t('ui.couldNotBeLoaded', { what }),
-        body: t('pages.failedBody'),
-        retry: 'cards-retry', // the file alone: the page beside it works
-        compact: true,
-        level: 3,
-      })
-    : cardsAre === 'outdated'
-      ? outdated(3)
-      : null;
+const cardsFile = partOnDemand<Cards>('cards', 'plant');
 
 function fromFile(
   ctx: Context,
@@ -183,7 +148,8 @@ function fromFile(
   body: (cards: Cards) => string | null,
 ): string {
   if (!ctx.api || !ctx.ontology.site) return '';
-  const said = noFile(title) ?? (cards && body(cards)) ?? skeleton.table(2, columns, loading);
+  const said =
+    cardsFile.failed(title) ?? (cardsFile.made && body(cardsFile.made)) ?? skeleton.table(2, columns, loading);
   return card(`<div class="card-head"><h2>${esc(title)}</h2></div><p class="small soft">${esc(lead)}</p>${said}`, {
     attrs,
   });
@@ -223,13 +189,13 @@ function coverageCard(ctx: Context, place: string): string {
   const more = machines > FIRST;
   const whole = coverageWhole === coverageKey(ctx, place);
   const height = tall.get(tallKey(coverageKey(ctx, place)));
-  const coming = shown !== 'failed' && !(shown && cards);
+  const coming = shown !== 'failed' && !(shown && cardsFile.made);
   const body =
     shown === 'failed'
       ? loadFailed(t('plant.coverage.title'), 3, true, partFailed(ctx))
-      : (noFile(t('plant.coverage.title')) ??
-        (shown && cards
-          ? cards.coverageBody(shown, placeLink, more ? { first: FIRST, whole } : null)
+      : (cardsFile.failed(t('plant.coverage.title')) ??
+        (shown && cardsFile.made
+          ? cardsFile.made.coverageBody(shown, placeLink, more ? { first: FIRST, whole } : null)
           : `<p class="small held-line"></p>${skeleton.table(machines, 6, t('plant.coverage.loading'))}${more ? '<div class="phone-only held-button"></div>' : ''}<p class="small soft">${esc(t('plant.coverage.hint'))}</p>`));
   return card(`<div class="card-head"><h2>${esc(t('plant.coverage.title'))}</h2></div>${body}`, {
     class: more && !whole ? 'first-rows' : undefined,
@@ -473,7 +439,7 @@ function machinePage(ctx: Context, graph: Graph, node: OntologyNode, items: Floo
   const ids = new Set(signals.map((n) => n.id));
   const linked = linkedSignals(ctx).filter((s) => s.node_id !== null && ids.has(s.node_id));
   // What can be sized while it loads comes first, the card whose size can’t be told last.
-  return `<div class="stack">${warningsCard(ctx, graph, items, node.id, isWatched(ctx, graph, node.id), now)}${lifeCard(ctx, node.id, true)}${timelineCard(ctx, node.id, cards && cards.timelineBody, noFile(t('timeline.title')))}</div>
+  return `<div class="stack">${warningsCard(ctx, graph, items, node.id, isWatched(ctx, graph, node.id), now)}${lifeCard(ctx, node.id, true)}${timelineCard(ctx, node.id, cardsFile.made?.timelineBody ?? null, cardsFile.failed(t('timeline.title')))}</div>
     <div class="plant-sheet">
       ${facts ? `<div class="card"><div class="card-head"><h2>${esc(t('plant.about'))}</h2></div>${facts}</div>` : ''}
       ${signalsCard(ctx, signals, now)}
@@ -687,7 +653,7 @@ const view: View = {
     const ui = uiState(ctx);
     bindSwitch(root, ctx, 'plant');
     ensureFloor(ctx);
-    if (ctx.api) loadCards(ctx);
+    if (ctx.api) cardsFile.bind(root, ctx);
     const asked = placeFromHash(location.hash);
     // A link from before the sample was here, to a place only this browser's plant has.
     if (asked && isSample(ctx) && ctx.ontology.status === 'ready' && !ctx.graph.nodes[asked] && !ownMissing(ctx)) {
@@ -760,12 +726,7 @@ const view: View = {
       root.querySelector('[data-coverage-all]')?.scrollIntoView({ block: 'nearest' });
     });
     if (place && coverage?.key !== coverageKey(ctx, place)) void loadCoverage(ctx, place);
-    if (place) cards?.bindTemplates(root, ctx, place, () => void loadCoverage(ctx, place, true));
-    onAll(root, '[data-cards-retry]', 'click', () => {
-      cardsAre = null;
-      loadCards(ctx);
-      ctx.rerender();
-    });
+    if (place) cardsFile.made?.bindTemplates(root, ctx, place, () => void loadCoverage(ctx, place, true));
     // Remaining life (T9.01): on a place and on a machine.
     const lifePlace = root.querySelector('[data-life]') ? shownPlace(ctx) : null;
     if (lifePlace && lifeWanted(ctx, lifePlace)) void loadLife(ctx, lifePlace);
@@ -773,7 +734,7 @@ const view: View = {
     const machine = root.querySelector('[data-timeline]') ? shownPlace(ctx) : null;
     if (machine) bindTimeline(root, ctx, machine);
     // Setpoint recommendations (T11.02): on a machine.
-    cards?.bindRecs(root, ctx);
+    cardsFile.made?.bindRecs(root, ctx);
     onAll(root, '[data-plant-refresh]', 'click', () => {
       refreshFloor(ctx);
       if (place) void loadCoverage(ctx, place, true);
