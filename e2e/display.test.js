@@ -2474,7 +2474,9 @@ test('what a page is stands as quiet as its neighbours, and Your preferences has
 });
 
 test('what “About this page” opens stands under the line, which stays as it was (#687)', async (t) => {
-  for (const width of [1280, 1920, 390])
+  for (const width of [1280, 1920, 390]) {
+    // On a phone the buttons are on a line of their own, under what is opened (the test before this one).
+    const buttons = width > 640 ? ', .head-actions' : '';
     for (const [hash, url] of [
       ['', null],
       ['ontology', null],
@@ -2487,30 +2489,33 @@ test('what “About this page” opens stands under the line, which stays as it 
       await page.waitForSelector('.head-about');
       await settled(page);
       const line = () =>
-        page.evaluate(() =>
-          [
-            ...document.querySelectorAll('.head-about > summary, .head-more > summary, .head-note > a, .head-actions'),
-          ].map((el) => Math.round(el.getBoundingClientRect().top)),
+        page.evaluate(
+          (buttons) =>
+            [...document.querySelectorAll(`.head-about > summary, .head-more > summary, .head-note > a${buttons}`)].map(
+              (el) => Math.round(el.getBoundingClientRect().top),
+            ),
+          buttons,
         );
       const before = await line();
       await page.click('.head-about > summary');
       const at = `${hash || 'home'}${url ? ' with the API' : ''} at ${width} px`;
       assert.deepEqual(await line(), before, at);
-      const [lead, left, foot] = await page.evaluate(() => {
+      const [lead, left, foot] = await page.evaluate((buttons) => {
         const lead = document.querySelector('.head-lead').getBoundingClientRect();
-        const shown = document.querySelectorAll('.head-about > summary, .head-note > a, .head-actions');
+        const shown = document.querySelectorAll(`.head-about > summary, .head-note > a${buttons}`);
         return [
           { left: lead.left, top: lead.top },
           document.querySelector('.page-head').getBoundingClientRect().left,
           Math.max(...[...shown].map((el) => el.getBoundingClientRect().bottom)),
         ];
-      });
+      }, buttons);
       assert.ok(
         Math.abs(lead.left - left) < 1 && lead.top >= foot - 1,
         `${at}: ${JSON.stringify({ lead, left, foot })}`,
       );
       await page.context().close();
     }
+  }
 });
 
 test('every page starts at one height under the top bar, with a button or without (#687)', async (t) => {
