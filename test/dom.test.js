@@ -16,7 +16,8 @@ test('routeOf reads the page a hash names as the router does', () => {
 
 test('a tag may break after its dots and underscores, and is escaped (U6.05)', () => {
   assert.equal(escTag('dc01.shot_ph'), 'dc01.<wbr>shot_<wbr>ph');
-  assert.equal(escTag('<b>.x'), '&lt;b&gt;.<wbr>x');
+  assert.equal(escTag('<b>.xy'), '&lt;b&gt;.<wbr>xy');
+  assert.equal(escTag('friction_force_n'), 'friction_<wbr>force_n'); // no letter alone on a line
   assert.equal(escTag('charge@1.0.0'), 'charge@<wbr>1.0.0'); // a number stays whole
   assert.equal(escTag('a'.repeat(24)), 'a'.repeat(24));
   assert.equal(escTag('a'.repeat(25)), `${'a'.repeat(12)}<wbr>${'a'.repeat(12)}<wbr>a`);

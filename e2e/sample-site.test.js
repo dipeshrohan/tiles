@@ -609,7 +609,7 @@ test('a sample signal’s latest reading is the plant’s own, with its unit, on
   assert.match(lines[0], /^Tag,Events,Asset,Description,Unit,/);
   const line = (tag) => lines.find((l) => l.startsWith(`${tag},`));
   assert.match(line('cp01.header_pressure'), /^cp01\.header_pressure,,CP-01,.*,"6\.84 bar · 20 Dec 2026, 23:55 /);
-  assert.match(line('mes.cnc01.downtime'), /^mes\.cnc01\.downtime,downtime events,CNC-01,/);
+  assert.match(line('mes.cnc01.downtime'), /^mes\.cnc01\.downtime,downtime,CNC-01,/);
   assert.match(line('dc01-furnace-heater.bath_deficit'), /,"-0\.3 °C · 20 Dec 2026, 23:55 /);
   assert.deepEqual(errors, []);
 });

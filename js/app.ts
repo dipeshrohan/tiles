@@ -1016,7 +1016,8 @@ function render(): void {
   const was = again ? before(root) : null;
   // What may go with this drawing while it has the focus: a failure's button, or the heading that took
   // the focus from one (a page that loads may have another heading than when it has).
-  const held = again && document.activeElement?.closest('#view :is([role="alert"], [data-reconnect], h1)');
+  const held =
+    again && document.activeElement?.closest('#view :is([role="alert"], .error-summary, [data-reconnect], h1)');
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
   fitDrawn(root);
@@ -1025,7 +1026,7 @@ function render(): void {
   if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
-  if (held) keepFocus();
+  if (held) keepFocus(held.matches('.error-summary'));
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
   const crumbs = breadcrumbs([
@@ -1062,12 +1063,14 @@ need(document, '#view').addEventListener('submit', (e) => {
 });
 
 // "Try again" goes once pressed, and the focus with it: the page's heading takes it (#587), unless
-// the person has moved on. (A hidden button keeps the focus until the next frame.)
-function keepFocus(): void {
+// the person has moved on. (A hidden button keeps the focus until the next frame.) A form's errors, drawn
+// again with their page, keep it themselves (`errors`).
+function keepFocus(errors = false): void {
   const active = document.activeElement;
   if (active && active !== document.body && active.checkVisibility()) return;
   const view = need(document, '#view');
-  (view.querySelector<HTMLElement>('h1[tabindex="-1"]') ?? view).focus({ preventScroll: true });
+  const summary = errors && view.querySelector<HTMLElement>('.error-summary');
+  (summary || view.querySelector<HTMLElement>('h1[tabindex="-1"]') || view).focus({ preventScroll: true });
 }
 
 // Re-render after something finished in the background (a fetch, a sign-in check). The page is

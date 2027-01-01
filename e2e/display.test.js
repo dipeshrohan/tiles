@@ -3,6 +3,7 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
@@ -1602,4 +1603,419 @@ test('charts keep their size when a small change of the window, or the narrow me
     narrowest = Math.min(narrowest, await pressures());
   }
   assert.ok(widest > narrowest * 1.5, `from ${narrowest} to ${widest}: the columns changed`);
+});
+
+// Assigned to someone with a long name, and some resolved: every column holds something.
+async function longWarnings(t) {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' }, timezone: 'Europe/Berlin' });
+  const url = await own.listen();
+  t.after(() => own.close());
+  const { warningIds } = seedPlant(own, { detectors: 6, events: 12 });
+  const act = (id, action, more) =>
+    fetch(`${url}/sites/${SITE}/warnings/${id}/${action}`, {
+      method: 'POST',
+      headers: AS,
+      body: JSON.stringify({ note: '', ...more }),
+    });
+  const done = await act(warningIds[1], 'resolve', { outcome: 'true_alarm' });
+  assert.ok(done.ok, await done.text());
+  return { url, open: warningIds[0] };
+}
+
+// How far (0 to 255) the pixel that differs most is in one picture from the other.
+const furthest = (page, ...pictures) =>
+  page.evaluate(
+    async (all) => {
+      const [a, b] = await Promise.all(
+        all.map(async (src) => {
+          const img = new Image();
+          img.src = `data:image/png;base64,${src}`;
+          await img.decode();
+          const canvas = new OffscreenCanvas(img.width, img.height).getContext('2d');
+          canvas.drawImage(img, 0, 0);
+          return canvas.getImageData(0, 0, img.width, img.height).data;
+        }),
+      );
+      return a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i])), 0);
+    },
+    pictures.map((p) => p.toString('base64')),
+  );
+
+test('Warnings: every column is within the list from 1280 px, beside an open warning too; below, a shadow says there is more until the end (#653)', async (t) => {
+  const { url, open: id } = await longWarnings(t);
+  for (const lang of ['de', 'en'])
+    for (const width of [960, 1100, 1280, 1366, 1440])
+      for (const hash of ['warnings?show=all', `warnings?show=all&warning=${id}`]) {
+        const { page } = await open(t, hash, { url, lang, viewport: { width, height: 800 } });
+        await page.waitForSelector(hash.includes('&') ? '[data-warning].sel' : '[data-warning]');
+        const frame = page.locator('.table-frame:has([data-warning])');
+        const out = () => frame.evaluate((f) => f.scrollWidth - f.clientWidth);
+        const what = `${hash.includes('&') ? 'beside' : 'alone'}, ${lang}, ${width} px`;
+        if (hash.includes('&') || width >= 1280) assert.equal(await out(), 0, `${what}: columns out of sight`);
+        else {
+          // What the shadow changes: how it looks with its own background and without.
+          const shadow = async () => {
+            const { x, y, width: w, height } = await frame.boundingBox();
+            const clip = { x: x + w - 12, y: y + 60, width: 10, height: Math.min(height, 800 - y) - 70 };
+            const shown = await page.screenshot({ clip });
+            await frame.evaluate((f) => (f.style.background = 'none'));
+            const plain = await page.screenshot({ clip });
+            await frame.evaluate((f) => (f.style.background = ''));
+            return furthest(page, shown, plain);
+          };
+          await frame.scrollIntoViewIfNeeded();
+          await page.evaluate(() => scrollTo(0, document.querySelector('.table-frame').offsetTop - 100));
+          assert.ok((await out()) > 0, what);
+          assert.ok((await shadow()) >= 15, `${what}: nothing says there is more`);
+          await frame.evaluate((f) => (f.scrollLeft = f.scrollWidth));
+          assert.ok((await shadow()) < 5, `${what}: a shadow where there is no more`);
+        }
+        await page.context().close();
+      }
+});
+
+test('Warnings: a tag breaks after a dot, a dash or an underscore, a date in two or three lines; any word beside a record (#653)', async (t) => {
+  const { url, open: id } = await longWarnings(t);
+  // The lines an element's words take, in order.
+  const lines = (el) => {
+    const found = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node; node = walk.nextNode())
+      for (let i = 0; i < node.length; i++) {
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const { bottom } = range.getBoundingClientRect();
+        if (found.at(-1)?.bottom !== bottom) found.push({ bottom, text: '' });
+        found.at(-1).text += node.data[i];
+      }
+    return found.map((l) => l.text);
+  };
+  for (const width of [700, 960, 1100, 1279, 1280, 1366]) {
+    const { page } = await open(t, 'warnings?show=all', { url, lang: 'de', viewport: { width, height: 800 } });
+    await page.waitForSelector('[data-warning]');
+    const tags = [];
+    for (const el of await page.locator('.row-open').all()) tags.push(await el.evaluate(lines));
+    assert.ok(
+      tags.some((l) => l.slice(0, -1).some((line) => /[._]$/.test(line))),
+      `no tag breaks at a dot or an underscore at ${width} px`,
+    );
+    for (const tag of tags) {
+      for (const line of tag.slice(0, -1)) assert.match(line, /[-._]$/, `${tag.join(' | ')} at ${width} px`);
+      assert.ok(tag.at(-1).length > 1, `${tag.join(' | ')} at ${width} px`);
+    }
+    const dates = [];
+    for (const el of await page.locator('[data-warning] td', { hasText: /20\d\d, \d\d:/ }).all())
+      dates.push(await el.evaluate(lines));
+    assert.ok(dates.length > 0);
+    for (const date of dates) assert.ok(date.length <= (width < 1279 ? 2 : 3), `${date.join(' | ')} at ${width} px`);
+    await page.context().close();
+  }
+  const { page } = await open(t, `warnings?warning=${id}`, { url, viewport: { width: 960, height: 800 } });
+  await page.waitForSelector('[data-warning].sel');
+  const over = await page.locator('.table-frame').evaluate((f) => {
+    f.querySelector('[data-warning] .small.soft').textContent = 'Druckgießmaschinenbedienungsanleitungsverzeichnis';
+    return f.scrollWidth - f.clientWidth;
+  });
+  assert.equal(over, 0);
+});
+
+test('on a phone a batch table that couldn’t be read says so, below the list (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  seedPlant(own, { detectors: 1, events: 1 });
+  const id = '00000000-0000-4000-8000-00000000d653';
+  own.failNext('GET', /\/datasets\/[^/]+$/, 500, 'It broke');
+  const { page } = await open(t, `correlate?dataset=${id}`, { url, viewport: { width: 390, height: 844 } });
+  await page.locator('[data-dataset-retry]').waitFor(); // in sight, not only there
+  const [list, error] = await page.locator('.split > .card').all();
+  assert.ok((await error.boundingBox()).y > (await list.boundingBox()).y);
+});
+
+test('on a phone a linked batch table is shown when the list above it is refused, and after Try again (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  const [id] = batchTables(own, 1);
+  own.failNext('GET', /\/datasets$/, 500, 'It broke');
+  const { page } = await open(t, `correlate?dataset=${id}`, { url, viewport: { width: 390, height: 844 } });
+  await page.waitForSelector('[data-dataset-list] .empty-state, [data-dataset-list] [role=alert]');
+  await page.waitForSelector('[data-analysis]'); // in sight
+  await page.click('[data-dataset-list] button');
+  await page.waitForSelector(`[data-dataset="${id}"].sel`);
+  await page.waitForSelector('[data-analysis]');
+});
+
+// `n` batch tables on the site; their ids.
+function batchTables(own, n) {
+  const columns = [
+    { name: 'speed', kind: 'number' },
+    { name: 'ng', kind: 'bool' },
+  ];
+  const rows = Array.from({ length: 20 }, (_, i) => ({ speed: i, ng: i % 5 === 0 }));
+  for (let i = 0; i < n; i++)
+    own.datasets.push({
+      id: `00000000-0000-4000-8000-0000000065${10 + i}`,
+      name: `Batches ${10 + i}`,
+      description: '',
+      columns,
+      rows,
+      created_by: 'maria',
+      created_at: new Date().toISOString(),
+    });
+  return own.datasets.map((d) => d.id);
+}
+
+test('the correlation finder keeps the reader’s place while its list is read again, after an upload or a deletion (#653)', async (t) => {
+  // Where the page is, and how far up it went since `watch`.
+  const watch = (page) =>
+    page.evaluate(() => {
+      window.top = window.least = scrollY;
+      const each = () => {
+        window.least = Math.min(window.least, scrollY);
+        requestAnimationFrame(each);
+      };
+      each();
+      return scrollY;
+    });
+  const least = (page) => page.evaluate(() => window.least);
+  const settled = async (page) => {
+    for (let was = null, now = await page.evaluate(() => scrollY); was !== now;) {
+      await page.waitForTimeout(300);
+      [was, now] = [now, await page.evaluate(() => scrollY)];
+    }
+  };
+  for (const width of [390, 768, 1280])
+    for (const late of [0, 1500])
+      for (const linked of [true, false]) {
+        const what = `${width} px, the list ${late ? 'late' : 'at once'}, ${linked ? 'a' : 'no'} table open`;
+        const own = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+        const url = await own.listen();
+        t.after(() => own.close());
+        const ids = batchTables(own, 24);
+        const { page } = await open(t, `correlate${linked ? `?dataset=${ids[0]}` : ''}`, {
+          url,
+          viewport: { width, height: 700 },
+        });
+        await page.waitForSelector(`[data-dataset="${ids.at(-1)}"]`);
+        if (linked) await page.waitForSelector('[data-analysis]');
+        // An upload: the form stays, or goes up as the new table under it comes into view; beside the
+        // list, the page goes to the table.
+        const csv = `speed,ng\n${Array.from({ length: 20 }, (_, i) => `${i},${i % 5 === 0}`).join('\n')}`;
+        await page.setInputFiles('#dataset-form [name=file]', {
+          name: 'new.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(csv),
+        });
+        await page.waitForSelector('[data-chosen-file]');
+        const send = page.locator('#dataset-form button[type=submit]');
+        await send.evaluate((b) => b.scrollIntoView({ block: 'center' }));
+        const from = await watch(page);
+        assert.ok(from > 500, what);
+        if (late) own.slowNext('GET', /\/datasets$/, late);
+        await send.click();
+        await page.waitForSelector('[data-analysis] h2:text-is("new")');
+        await page.waitForSelector('[data-dataset].sel:has-text("new")');
+        await settled(page);
+        // The line with the chosen file goes from the form: no further up than that.
+        if (width < 960)
+          assert.ok((await least(page)) >= from - 60, `${what}: from ${from} up to ${await least(page)}`);
+        const box = await page.locator('[data-analysis]').boundingBox();
+        // Its name and first fields, at least, between the top bar and the window's end.
+        assert.ok(box.y > 52 && box.y + 150 < 700, `${what}: the new table is at ${box.y}`);
+        if (width > 959) {
+          await page.context().close();
+          continue;
+        }
+
+        // Its deletion, undone and then sent: the list stays where it is.
+        for (const undo of [true, false]) {
+          await page.locator('[data-delete-dataset]').click();
+          await page.waitForSelector('[data-analysis]', { state: 'detached' });
+          const after = await watch(page);
+          assert.ok(after > 500, `${what}: deleted, at ${after}`);
+          if (undo) await page.click('.toast-item:has-text("new") button:text-is("Undo")');
+          else {
+            if (late) own.slowNext('GET', /\/datasets$/, late);
+            const read = page.waitForResponse((r) => r.request().method() === 'GET' && /\/datasets$/.test(r.url()));
+            await page.click(
+              '.toast-item:has-text("deleted") [data-toast-close], .toast-item:has-text("deleted") .toast-close',
+            );
+            await read;
+          }
+          if (undo) await page.waitForSelector('[data-analysis]');
+          await settled(page);
+          assert.equal(await page.locator('[data-dataset]:has-text("new")').count(), undo ? 1 : 0, what);
+          assert.ok(
+            (await least(page)) >= after - 1,
+            `${what}: ${undo ? 'undone' : 'sent'}, ${after} up to ${await least(page)}`,
+          );
+        }
+        await page.context().close();
+      }
+});
+
+test('the correlation finder’s list: a table deleted stays away, a refused upload keeps the list and says so at the form (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  const ids = batchTables(own, 24);
+  const { page } = await open(t, `correlate?dataset=${ids[1]}`, { url, viewport: { width: 390, height: 700 } });
+  await page.waitForSelector('[data-analysis]');
+  await page.waitForSelector(`[data-dataset="${ids[1]}"]`);
+  // The fewest and the most rows drawn from here on, and whether `id`'s was among them.
+  const watch = (id) =>
+    page.evaluate((id) => {
+      const list = () => document.querySelectorAll('[data-dataset]');
+      const seen = (window.seen = { least: list().length, most: list().length, back: false });
+      window.watching?.disconnect();
+      window.watching = new MutationObserver(() => {
+        seen.least = Math.min(seen.least, list().length);
+        seen.most = Math.max(seen.most, list().length);
+        seen.back ||= [...list()].some((el) => el.dataset.dataset === id);
+      });
+      window.watching.observe(document.querySelector('#view'), { childList: true, subtree: true, attributes: true });
+    }, id);
+
+  // Deleted and sent, the list read again slowly, and the page drawn meanwhile.
+  await page.click('[data-delete-dataset]');
+  await page.waitForSelector(`[data-dataset="${ids[1]}"]`, { state: 'detached' });
+  await watch(ids[1]);
+  const read = own.holdNext('GET', /\/datasets$/);
+  await page.click('.toast-item:has-text("deleted") .toast-close');
+  await read.arrived;
+  await page.click(`[data-dataset="${ids[2]}"]`);
+  await page.waitForSelector('[data-analysis] h2:text-is("Batches 12")');
+  assert.deepEqual(await page.evaluate(() => window.seen), { least: 23, most: 23, back: false });
+  read.release();
+
+  // An upload refused for its name, the list read again slowly.
+  await page.setInputFiles('#dataset-form [name=file]', {
+    name: 'new.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('speed,ng\n1,true\n2,false'),
+  });
+  await page.fill('#dataset-form [name=name]', 'Batches 15');
+  await watch('');
+  const again = own.holdNext('GET', /\/datasets$/);
+  const focused = () => page.evaluate(() => document.activeElement.className);
+  await page.click('#dataset-form button[type=submit]');
+  await again.arrived;
+  await page.waitForSelector('#dataset-form [name=name][aria-invalid=true]');
+  assert.equal(await focused(), 'error-summary');
+  again.release();
+  await page.waitForTimeout(300); // drawn again with the answer
+  assert.deepEqual(await page.evaluate(() => window.seen), { least: 23, most: 23, back: false });
+  assert.equal(await focused(), 'error-summary');
+  // Its link leads to the name.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.name), 'name');
+});
+
+test('on a phone a long name takes at most two lines of the top bar; the page has it whole (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  const id = seedPlant(own, { detectors: 4, events: 8 }).warningIds[0];
+  const machine = 'Cold-chamber die-casting machine DC-07 with its furnace, spray robot and trimming press';
+  own.commitAs(
+    'maria',
+    [{ kind: 'addNode', node: { id: 'dc7', type: 'Machine', label: machine, props: {} } }],
+    'Add DC-07',
+  );
+  for (const width of [320, 390])
+    for (const [hash, name, heading] of [
+      [`warnings?warning=${id}`, 'dc01-plunger-friction.friction_force_n', '.split-record'],
+      ['plant/dc7', machine, '#view h1'],
+    ]) {
+      const { page } = await open(t, hash, { url, viewport: { width, height: 800 } });
+      await page.waitForSelector(`#crumbs b:has-text("${name}")`);
+      assert.ok((await page.locator(heading).innerText()).includes(name), `${name} isn’t whole on its page`);
+      const { lines, above, below } = await page.locator('#crumbs b').evaluate((b) => {
+        const words = document.createRange();
+        words.selectNodeContents(b);
+        const tops = [...new Set([...words.getClientRects()].map((r) => Math.round(r.top)))];
+        const frame = b.getBoundingClientRect();
+        const bar = document.querySelector('.topbar').getBoundingClientRect();
+        const item = b.parentElement.getBoundingClientRect();
+        return {
+          lines: tops.filter((y) => y < frame.bottom - 2).length,
+          above: item.top - bar.top,
+          below: bar.bottom - item.bottom,
+        };
+      });
+      assert.ok(lines <= 2, `${name}: ${lines} lines at ${width} px`);
+      assert.ok(above >= 4 && below >= 4, `${above} px above, ${below} px below at ${width} px`);
+      await page.context().close();
+    }
+});
+
+test('an event’s kind is a German word on Warning performance and Signals; the CSV keeps the code (#653)', async (t) => {
+  const { page } = await open(t, 'performance', { lang: 'de' });
+  const events = page.locator('.card:has(> h2:text-is("Ereignisse"))');
+  await events.waitFor();
+  const kinds = await events.locator('tbody tr td:nth-child(3)').allInnerTexts();
+  assert.deepEqual([...new Set(kinds)].sort(), ['Ausschuss', 'Stillstand']);
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  own.addSignals([
+    { tag: 'mes.dc1.downtime', event_kind: 'downtime', asset: 'DC-01' },
+    { tag: 'mes.dc1.quality', event_kind: 'other' },
+    { tag: 'mes.dc1.scrap', event_kind: 'scrap' },
+  ]);
+  const signals = (await open(t, 'signals', { url, lang: 'de' })).page;
+  await signals.waitForSelector('[data-event-badge]');
+  assert.deepEqual(await signals.locator('[data-event-badge]').allInnerTexts(), [
+    'Stillstandsereignisse · DC-01',
+    'andere Ereignisse',
+    'Ausschussereignisse',
+  ]);
+  const [file] = await Promise.all([
+    signals.waitForEvent('download'),
+    signals.click('button:has-text("CSV exportieren")'),
+  ]);
+  const csv = await readFile(await file.path(), 'utf8');
+  assert.match(csv, /^mes\.dc1\.downtime,downtime,DC-01,/m);
+});
+
+test('on a phone no letter of a name in the top bar is cut, nor a piece of a further line shown (#653)', async (t) => {
+  // Words of its own in the page's own top bar: umlauts in the first line, tails in the last; the last too long.
+  const names = [
+    'Ägypten jßg',
+    'Übung jpyßg',
+    'dc01-charge.sag',
+    'Änderungsprüfungen',
+    'Druckguss Halle 2 Zelle Übergabe',
+    'Hydraulikstation der Übergabe Öl Ost',
+    'ÄÜÖ'.repeat(30),
+  ];
+  for (const width of [320, 390])
+    for (const deviceScaleFactor of [1, 2, 3]) {
+      const { page } = await open(t, 'signals', { viewport: { width, height: 700 }, deviceScaleFactor });
+      await page.waitForSelector('#view h1');
+      await page.addStyleTag({ content: '* { transition: none !important; animation: none !important; }' });
+      const item = page.locator('#crumbs li:last-child');
+      const b = item.locator('b');
+      const style = (css) => b.evaluate((el, [k, v]) => (el.style[k] = v), css);
+      for (const font of ['Inter', 'DejaVu Sans'])
+        for (const name of names) {
+          await b.evaluate((el, text) => (el.textContent = text), name);
+          await b.evaluate((el, family) => (el.style.cssText = `font-family: "${family}"`), font);
+          const what = `${name.slice(0, 20)} at ${width} px, ${deviceScaleFactor}×, in ${font}`;
+          const shown = await item.screenshot();
+          // Too long: nothing in the last pixel, where the next line's dots would be. Else: whole.
+          const many = await b.evaluate((el) => {
+            const words = document.createRange();
+            words.selectNodeContents(el);
+            return new Set([...words.getClientRects()].map((r) => Math.round(r.top))).size > 2;
+          });
+          await style(many ? ['clipPath', 'inset(0 0 1px 0)'] : ['overflow', 'visible']);
+          const off = await furthest(page, shown, await item.screenshot());
+          assert.ok(off < 40, `${what}: ${off}`);
+        }
+      await page.context().close();
+    }
 });
