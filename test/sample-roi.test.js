@@ -79,7 +79,7 @@ test('the sample’s ROI report is the API’s, its document and digest to the l
   );
   assert.match(full.markdown, /scrap events x 48\.5 EUR each/);
   assert.ok(answers.every((a) => !/-0(\.0+)?(?![\d.])/.test(a.gives?.markdown.replace(/\d{4}-\d\d-\d\d/g, '') ?? '')));
-  assert.equal(answers.filter((a) => / \| 0% \|/.test(a.gives?.markdown ?? '')).length, 2);
+  assert.equal(answers.filter((a) => /^\| Unplanned stops .* \| 0% \|$/m.test(a.gives?.markdown ?? '')).length, 2);
   assert.equal(answers.filter((a) => a.refused).length, 4);
 });
 
