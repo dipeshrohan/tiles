@@ -435,7 +435,10 @@ jobs:
       - name: A scheduled job runs to completion
         run: |
           for job in tiles-check-quality tiles-notify; do
-            kubectl create job "$job-now" --from="cronjob/$job"
+            # Without its owner: a CronJob keeps one finished job, and a scheduled run that ends before the
+            # logs are read would delete this one.
+            kubectl create job "$job-now" --from="cronjob/$job" --dry-run=client -o json |
+              jq 'del(.metadata.ownerReferences)' | kubectl create -f -
             kubectl wait --for=condition=complete "job/$job-now" --timeout=180s
             kubectl logs "job/$job-now"
           done
