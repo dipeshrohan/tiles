@@ -92,9 +92,8 @@ let asked = 0; // only the latest request's answer is shown
 // focus goes to it, still there. `y` is null for one just drafted, which comes into view instead.
 let acted: { number: number; at: number; y: number | null } | null = null;
 let visit = 0; // an answer that comes after its page was left moves nothing on the next visit
-// A row that has left the list fades out first, inert (js/lib/micro.ts): it isn't one to go to.
 const rowOf = (root: ParentNode, number: number): HTMLElement | null =>
-  root.querySelector<HTMLElement>(`[data-work-orders] tr[data-key="${number}"]:not([inert])`);
+  root.querySelector<HTMLElement>(`[data-work-orders] tr[data-key="${number}"]`);
 // Whether Tiles drafts work orders for components nearing their wear limit (per site).
 let policy: { site: string; leadDays: number | null | undefined } | null = null;
 
@@ -162,7 +161,10 @@ function focusActed(root: ParentNode, ctx: Context): void {
   if (!acted || listing?.key !== listKey(ctx) || !Array.isArray(listing.items)) return;
   const { number, at, y } = acted;
   acted = null;
-  const rows = [...root.querySelectorAll<HTMLElement>('[data-work-orders] tbody tr:not([inert])')];
+  // A row that has left fades out first (js/lib/micro.ts), still taking its height and its columns' width.
+  // Here it goes at once, so that the next one is where it stays.
+  for (const gone of root.querySelectorAll('[data-work-orders] tr[inert]')) gone.remove();
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-work-orders] tbody tr')];
   const to =
     rowOf(root, number) ??
     rows[Math.min(at, rows.length - 1)] ??
@@ -172,12 +174,8 @@ function focusActed(root: ParentNode, ctx: Context): void {
   if (y !== null && on && on !== document.body && !on.closest('[data-work-orders] tbody')) return;
   to?.focus({ preventScroll: true });
   if (y === null) to?.scrollIntoView({ block: 'nearest' });
-  // Its new words can make the columns narrower, and every row above it taller. One fading out is soon gone.
-  else if (to) {
-    const going = to.previousElementSibling;
-    const gone = going?.hasAttribute('inert') ? going.getBoundingClientRect().height : 0;
-    scrollBy({ top: to.getBoundingClientRect().top - gone - y, behavior: 'instant' });
-  }
+  // Its new words can make the columns narrower, and every row above it taller.
+  else if (to) scrollBy({ top: to.getBoundingClientRect().top - y, behavior: 'instant' });
 }
 
 const PRIORITIES = (): [WorkOrder['priority'], string][] =>

@@ -7107,7 +7107,7 @@ for (const [where, viewport, reducedMotion] of [
     await row(15).locator('[data-work-order-act=done]').click();
     await row(15).waitFor({ state: 'detached' });
     assert.equal(await focused(), '14');
-    assert.ok(Math.abs((await top(14)) - was) < 2);
+    assert.ok(Math.abs((await top(14)) - was) < 2, `${await top(14)}, not ${was}`);
     // So does one cancelled, and one approved under Draft.
     await row(14).locator('[data-work-order-act=cancel]').click();
     await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
@@ -7173,6 +7173,16 @@ test('a work order acted on keeps its place where its new words make the rows ab
   const [now, sees] = await at();
   assert.ok(now > was + 20, `the rows above stayed as tall: ${was}, ${now}`);
   assert.ok(Math.abs(sees - seen) < 2, `${seen}, ${sees}`);
+  // Gone from the list, with motion on: the rows above are as low again, and the next one is where it was.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await row.locator('[data-work-order-act=done]').click();
+  await row.waitFor({ state: 'detached' });
+  await settled(page);
+  const next = await page
+    .locator('[data-work-orders] tr[data-key="4"]')
+    .evaluate((el) => [el.getBoundingClientRect().top + scrollY, el.getBoundingClientRect().top]);
+  assert.ok(next[0] < now - 20, `the rows above stayed as tall: ${now}, ${next[0]}`);
+  assert.ok(Math.abs(next[1] - seen) < 2, `${seen}, ${next[1]}`);
 });
 
 test('a list of work orders that answers after the page was left isn’t shown on the next visit (#654)', async (t) => {
