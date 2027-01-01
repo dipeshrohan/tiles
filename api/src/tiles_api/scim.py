@@ -25,7 +25,7 @@ from tiles_api import audit
 from tiles_api.auth import EMAIL
 from tiles_api.identity import lock_email
 from tiles_api.org_sign_in import SCIM_TOKEN_PREFIX, scim_token_hash
-from tiles_api.store import Conn, DbConn, all_sites, at_end
+from tiles_api.store import TAKEN, Conn, DbConn, all_sites, at_end
 
 router = APIRouter(prefix="/scim/v2", tags=["provisioning"])
 
@@ -320,7 +320,7 @@ def _write(client: ScimClient, user_id: str, fields: Fields) -> dict[str, Any]:
                 ).fetchone()
                 or {}
             )
-    except psycopg.errors.UniqueViolation:
+    except TAKEN:
         raise ScimError(409, "Another user has that userName or externalId", "uniqueness") from None
     if _audited(row) != _audited(user):
         _audit(client, "scim.user.update", row["id"], _audited(user), _audited(row))
@@ -468,7 +468,7 @@ def create_user(request: Request, client: Client, body: Body) -> JSONResponse:
                     ).fetchone()
                     or {}
                 )
-    except psycopg.errors.UniqueViolation:
+    except TAKEN:
         raise ScimError(409, "A user with that userName or externalId exists", "uniqueness") from None
     _audit(client, "scim.user.create", row["id"], after=_audited(row))
     body = resource(row, request)
