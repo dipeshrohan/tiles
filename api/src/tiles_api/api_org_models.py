@@ -274,7 +274,7 @@ def admin_first(principal: Auth, request: Request, org: Annotated[str | None, Qu
     """The organisation-admin check, on a short connection of its own given back before anything
     is fetched: no one else makes Tiles fetch, and a slow download holds no connection."""
     with side_pool(request.app.state).connection() as conn:
-        org_admin(principal, conn, org)
+        org_admin(request, principal, conn, org)
 
 
 def fetched_model(body: GithubModelIn, _admin: Annotated[None, Depends(admin_first)], request: Request) -> Fetched:

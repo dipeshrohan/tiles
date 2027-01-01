@@ -40,6 +40,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **A slow answer no longer holds up your other pages** (#691): while Tiles worked on something long for you, such as a Warning performance report over months, whatever else you opened waited until it was done, and some pages of your colleagues did too. Now they answer at once. A first sign-in that asks for several things at once is no longer told now and then that the email belongs to another sign-in
 - **A machine nothing watches is no longer called OK** (#654): on **Shopfloor** and **Plant** it says **Not watched**, a line or cell says how many of its machines are not, and the Shopfloor doesn't say all clear when no machine is
 - **The Shopfloor puts the machines something watches first** (#654): those no detector watches are folded under them, with how many they are. It notices a detector that was stopped while the page is open, places warnings without waiting for the detectors, and says when it can't read them instead of **All clear**
 - **The Plant page opens on your site** (#654), not on the few things at the top of the plant model; machines in no place have a card of their own, and a place without machines says **No machines** instead of **OK**

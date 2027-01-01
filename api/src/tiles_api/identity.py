@@ -6,6 +6,11 @@ carries tiles-engineer or tiles-admin); after that the stored membership is
 what counts, so admins can change it (T1.17). A user deactivated or deleted
 (through SCIM, T5.05) can't sign in, and an organisation that enforces its own
 identity provider takes no other sign-in.
+
+Every request does this first, in the transaction that lasts as long as it does, so what it writes
+here stays locked until it ends. It therefore only reads, unless there is something to write: a
+request of someone's that takes long must hold up neither their others nor their colleagues' (#691).
+What is decided here comes from the rows as they are now, never from one remembered.
 """
 
 import uuid
@@ -27,7 +32,15 @@ class User:
     role: str
 
 
+# How long `users.last_seen_at` may lag behind: it is written at most this often.
+LAST_SEEN_EVERY = "1 minute"
+
+
 def ensure_org(conn: Conn, slug: str) -> uuid.UUID:
+    known = conn.execute("SELECT id FROM orgs WHERE slug = %s", [slug]).fetchone()
+    if known:
+        known_id: uuid.UUID = known["id"]
+        return known_id
     name = slug.replace("-", " ").title()
     row = one(
         conn.execute(
@@ -40,17 +53,29 @@ def ensure_org(conn: Conn, slug: str) -> uuid.UUID:
     return org_id
 
 
+PROVIDER = (
+    "SELECT p.issuer, p.enforced, p.verified_at, u.email AS confirmer FROM org_identity_providers p"
+    " LEFT JOIN users u ON u.id = p.saved_by WHERE p.org_id = %s"
+)
+
+
+def lock_org(conn: Conn, org_id: uuid.UUID) -> None:
+    """Changes to an organisation one at a time: for what checks the organisation, then writes it
+    (its admins' changes, confirming its provider). Reading the organisation never waits for it."""
+    conn.execute("SELECT 1 FROM orgs WHERE id = %s FOR NO KEY UPDATE", [org_id])
+
+
 def ensure_user(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, object]:
     """The user `p` is in the organisation, created or linked on first sign-in; 403 when they may
     not sign in (deactivated, or not through the organisation's enforced provider). The
     organisation's provider is read here on every request, so removing it, or enforcing it, takes
     effect at once on every API process; a pending one is confirmed by its first sign-in, which
     only the admin who saved it can make."""
-    provider = conn.execute(
-        "SELECT p.issuer, p.enforced, p.verified_at, u.email AS confirmer FROM org_identity_providers p"
-        " LEFT JOIN users u ON u.id = p.saved_by WHERE p.org_id = %s",
-        [org_id],
-    ).fetchone()
+    provider = conn.execute(PROVIDER, [org_id]).fetchone()
+    if p.org_provider and provider is not None and provider["verified_at"] is None:
+        # About to confirm it: what is confirmed is the provider as no one can change it meanwhile.
+        lock_org(conn, org_id)
+        provider = conn.execute(PROVIDER, [org_id]).fetchone()
     confirming = False
     if p.org_provider:
         if provider is None or provider["issuer"] != p.issuer:
@@ -65,12 +90,16 @@ def ensure_user(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, object
         raise Problem(403, "sign_in.use_own_provider", "Your organisation signs in through its own identity provider")
     user = _ensure_user(conn, p, org_id)
     if not user["active"] or user["deleted_at"] is not None:
-        raise Problem(
-            403, "account.deactivated", "Your account has been deactivated; ask your organisation's administrator"
-        )
+        raise _deactivated()
     if confirming:
         _confirm(conn, org_id, user)
     return user
+
+
+def _deactivated() -> Problem:
+    return Problem(
+        403, "account.deactivated", "Your account has been deactivated; ask your organisation's administrator"
+    )
 
 
 def _confirm(conn: Conn, org_id: uuid.UUID, user: dict[str, object]) -> None:
@@ -94,23 +123,61 @@ def _confirm(conn: Conn, org_id: uuid.UUID, user: dict[str, object]) -> None:
     )
 
 
+# A user, and whether they were last seen longer than LAST_SEEN_EVERY ago (or never).
+USER = (
+    "SELECT id, name, email, org_admin, org_id, active, deleted_at,"
+    f" (last_seen_at > now() - interval '{LAST_SEEN_EVERY}') IS NOT TRUE AS seen_long_ago"
+)
+
+
+def _refresh(conn: Conn, row: dict[str, object], name: str, email: str) -> dict[str, object]:
+    """The user's row with this name and email, written only if they are new or the user was last
+    seen long ago. Never waits: while another transaction is writing the row, this one leaves it, and
+    the user's next request finds the same to write. Someone who may not sign in is left as they are."""
+    renamed, moved = name != row["name"], email != row["email"]
+    if row["active"] and row["deleted_at"] is None and (renamed or moved or row["seen_long_ago"]):
+        # The email is in a key that other tables could refer to, so a new one needs the stronger lock;
+        # without it, rows that refer to the user (an audit entry) can still be added meanwhile.
+        lock = "UPDATE" if moved else "NO KEY UPDATE"
+        written = conn.execute(
+            "UPDATE users SET name = coalesce(%s, name), email = coalesce(%s, email), last_seen_at = now()"  # noqa: S608
+            f" WHERE id = (SELECT id FROM users WHERE id = %s FOR {lock} SKIP LOCKED)"
+            " RETURNING id, name, email, org_admin, org_id, active, deleted_at",
+            [name if renamed else None, email if moved else None, row["id"]],
+        ).fetchone()
+        if written:
+            return written
+    return {**row, "name": name, "email": email}
+
+
+def _known(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, object] | None:
+    """The user this identity-provider subject is, with the token's name and email (unless the email
+    is another user's now: SCIM may have renamed them, and given it to someone else)."""
+    row = conn.execute(
+        f"{USER}, CASE WHEN EXISTS"  # noqa: S608 - constants
+        " (SELECT 1 FROM users o WHERE o.org_id = users.org_id AND o.email = %s AND o.id <> users.id)"
+        " THEN email ELSE %s END AS new_email FROM users WHERE oidc_issuer = %s AND oidc_subject = %s",
+        [p.email, p.email, p.issuer, p.subject],
+    ).fetchone()
+    if row is None:
+        return None
+    if row["org_id"] != org_id:
+        # Policy: an identity belongs to one organisation; moving it is an admin task.
+        raise Problem(403, "sign_in.other_organisation", "Your sign-in belongs to another organisation")
+    return _refresh(conn, row, p.name, row["new_email"])
+
+
 def _ensure_user(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, object]:
     if p.subject:
-        # Known by their identity-provider subject: refresh name and email (unless the email is
-        # another user's now: SCIM may have renamed them, and given it to someone else).
-        row = conn.execute(
-            "UPDATE users SET name = %s, last_seen_at = now(), email = CASE WHEN EXISTS"
-            " (SELECT 1 FROM users o WHERE o.org_id = users.org_id AND o.email = %s AND o.id <> users.id)"
-            " THEN email ELSE %s END"
-            " WHERE oidc_issuer = %s AND oidc_subject = %s"
-            " RETURNING id, name, email, org_admin, org_id, active, deleted_at",
-            [p.name, p.email, p.email, p.issuer, p.subject],
-        ).fetchone()
-        if row:
-            if row["org_id"] != org_id:
-                # Policy: an identity belongs to one organisation; moving it is an admin task.
-                raise Problem(403, "sign_in.other_organisation", "Your sign-in belongs to another organisation")
-            return row
+        known = _known(conn, p, org_id)
+        if known:
+            return known
+        # Their first sign-in here. Two of their requests may be the first at once (a page sends
+        # several): one makes the user, and the other waits for it, then finds them known.
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"sign-in:{p.issuer} {p.subject}"])
+        known = _known(conn, p, org_id)
+        if known:
+            return known
         # A user created before sign-in (same email, no subject yet: by an admin or SCIM): link
         # them. A user bound to another issuer moves too: to the organisation's own provider from
         # this deployment's (before the organisation had one), and back if it is removed. Never
@@ -132,7 +199,10 @@ def _ensure_user(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, objec
             # The email belongs to a user bound to a different sign-in: never hand it over.
             raise Problem(409, "sign_in.email_taken", "This email already belongs to another sign-in")
         return row
-    # The dev identity (never in production) acts as whoever owns the email.
+    # The dev identity (never in production) acts as whoever owns the email, and never renames them.
+    row = conn.execute(f"{USER} FROM users WHERE org_id = %s AND email = %s", [org_id, p.email]).fetchone()
+    if row:
+        return _refresh(conn, row, row["name"], row["email"])
     return one(
         conn.execute(
             "INSERT INTO users (org_id, email, name) VALUES (%s, %s, %s)"
@@ -148,6 +218,15 @@ def resolve_user(conn: Conn, p: Principal, site_id: uuid.UUID, org_id: uuid.UUID
     if p.org is not None and p.org != org_slug:
         raise Problem(403, "site.other_organisation", "This site belongs to another organisation")
     user = ensure_user(conn, p, org_id)
+    member = conn.execute(
+        "SELECT role FROM site_members WHERE site_id = %s AND user_id = %s", [site_id, user["id"]]
+    ).fetchone() or _join(conn, p, site_id, user["id"])
+    role = "admin" if user["org_admin"] else str(member["role"])
+    return User(id=user["id"], name=str(user["name"]), email=str(user["email"]), role=role)  # type: ignore[arg-type]
+
+
+def _join(conn: Conn, p: Principal, site_id: uuid.UUID, user_id: object) -> dict[str, object]:
+    """The membership a user's first visit to a site makes."""
     member = one(
         conn.execute(
             """
@@ -155,8 +234,10 @@ def resolve_user(conn: Conn, p: Principal, site_id: uuid.UUID, org_id: uuid.UUID
             ON CONFLICT (site_id, user_id) DO UPDATE SET role = site_members.role
             RETURNING role
             """,
-            [site_id, user["id"], p.role],
+            [site_id, user_id, p.role],
         ).fetchone()
     )
-    role = "admin" if user["org_admin"] else str(member["role"])
-    return User(id=user["id"], name=str(user["name"]), email=str(user["email"]), role=role)  # type: ignore[arg-type]
+    # Deleted since their row was read: SCIM has ended their memberships, and this would be a new one.
+    if not conn.execute("SELECT 1 FROM users WHERE id = %s AND deleted_at IS NULL", [user_id]).fetchone():
+        raise _deactivated()
+    return member
