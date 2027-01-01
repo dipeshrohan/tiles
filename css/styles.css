@@ -1115,7 +1115,8 @@ main {
   text-underline-offset: 2px;
 }
 :is(.head-about, .head-more) > summary {
-  display: flex;
+  display: inline-flex;
+  vertical-align: top; /* no room under it for a g's tail: both stand on one line */
   align-items: center;
   gap: var(--space-1);
   min-height: var(--target-min);
