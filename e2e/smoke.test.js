@@ -5220,7 +5220,7 @@ test('everyone reads the past jobs: found, narrowed, paged, by address and from 
   const { page, errors } = await openPage();
   t.after(() => page.close());
   await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/m1`);
-  await page.click('#view a:has-text("Past maintenance jobs")');
+  await page.click('.page-head a:text-is("Past jobs")');
   const count = (n) => page.waitForSelector(`#view [role=status]:text-is("${n.toLocaleString('en-GB')} jobs")`);
   const ofOne = all.filter((j) => j.asset === 'DC-01');
   await count(ofOne.length);

@@ -37,6 +37,7 @@ export const PAGES = {
     'sample-pack.ts',
     'sample-wear.ts',
     'sample-floor.ts',
+    'sample-maintenance.ts',
   ], // the sample site (#654), not a page
 };
 

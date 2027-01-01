@@ -4520,6 +4520,9 @@ body.floor-full .topbar {
 }
 
 /* ---- plant navigator (T5.17) ---- */
+.row:has(> .plant-search) {
+  gap: var(--space-2);
+}
 .plant-search input {
   min-width: min(280px, 60vw);
   border: 1px solid var(--line-strong);
@@ -4588,11 +4591,39 @@ body.floor-full .topbar {
 [data-warnings] .skeleton-item {
   min-height: 3.25rem;
 }
-@media (max-width: 959px) {
-  /* The search under the title, however long a place's name turns out. */
+/* A name of one long word breaks, rather than pushing what is beside it off the screen. */
+.page-head:has(.plant-search) > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1280px) {
+  /* Always beside the name, which comes with the plant: under it once that is long, they would move the whole page.
+     The search gives way first, then the name takes a second line. */
+  .page-head:has(.plant-search) {
+    display: grid;
+    grid-template-columns: auto minmax(min-content, 1fr);
+  }
+  .page-head > .row:has(> .plant-search) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: minmax(8rem, 280px);
+    align-self: start; /* by the name's first line, where a second one doesn't move it */
+    justify-self: end;
+    margin-top: var(--space-2_5);
+  }
+  .page-head .plant-search input {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 1279px) {
+  /* The search and the buttons under the title, however long a place's name turns out. */
   .page-head:has(.plant-search) > :first-child {
     flex-basis: 100%;
   }
+}
+@media (max-width: 959px) {
   .plant-none,
   [data-warnings] .plant-warning,
   [data-warnings] .skeleton-item {
@@ -4603,6 +4634,16 @@ body.floor-full .topbar {
   /* A place's name, on its way, mostly takes two lines. */
   .page-head:has(~ [data-place-coming]) .page-title {
     min-height: 2lh;
+  }
+  /* And the buttons under the search: a machine's second one needs no row of its own. */
+  .page-head:has(.plant-search) > :last-child {
+    flex-basis: 100%;
+  }
+  .page-head .row:has(> .plant-search) {
+    column-gap: var(--space-1);
+  }
+  .page-head .plant-search {
+    flex-basis: 100%;
   }
   .plant-none,
   [data-warnings] .plant-warning,

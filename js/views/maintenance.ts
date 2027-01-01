@@ -1,6 +1,7 @@
 import { t } from '../lib/i18n.ts';
-import { HISTORY_FILTERS, type HistoryUi } from '../lib/maintenance-query.ts';
+import { HISTORY_FILTERS, movedDay, type HistoryUi } from '../lib/maintenance-query.ts';
 import { pageOnDemand } from '../lib/pages.ts';
+import { isSample, sampleFailed, sampleNote, sampleWeeks } from '../lib/sample.ts';
 import { card, needsApi, pageHead, skeleton } from '../lib/ui.ts';
 import { esc } from '../lib/dom.ts';
 import type { Context, View } from './types.ts';
@@ -15,6 +16,17 @@ const content = pageOnDemand(
 );
 const uiState = (ctx: Context): HistoryUi => ctx.ui<HistoryUi>('maintenance', { page: 1 });
 
+// A link to the sample from before its dates moved on, or days kept in this tab from then: the same jobs,
+// where they are now.
+function settle(ctx: Context): void {
+  const ui = uiState(ctx);
+  const weeks = sampleWeeks(ctx);
+  if (weeks === null) return;
+  const days = (weeks - (ui.weeks ?? weeks)) * 7;
+  for (const f of ['from', 'to'] as const) ui[f] = movedDay(ui[f] ?? '', days);
+  ui.weeks = weeks;
+}
+
 const view: View = {
   id: 'maintenance',
   needsApi: true,
@@ -27,21 +39,26 @@ const view: View = {
       const ui = uiState(ctx);
       for (const f of HISTORY_FILTERS) ui[f] = params.get(f) ?? '';
       ui.page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
+      ui.weeks = /^\d{1,5}$/.test(params.get('sample') ?? '') ? Number(params.get('sample')) : null;
     },
     // The page is always written: Back from the second to the first has an address to read.
     write(ctx) {
-      const { page, ...filters } = uiState(ctx);
-      return { ...filters, page: String(page) };
+      const { page, weeks, ...filters } = uiState(ctx);
+      const dated = isSample(ctx) && (filters.from || filters.to);
+      return { ...filters, page: String(page), sample: dated ? (weeks?.toString() ?? null) : null };
     },
   },
   // Another site has its own machines, components and codes, and its own pages of them (#610).
   leaveSite(ctx) {
     Object.assign(uiState(ctx), { asset: '', type: '', component: '', code: '', page: 1 });
   },
-  render: (ctx) =>
-    `${pageHead({ title: t('maintenance.title'), lead: t('maintenance.lead') })}${
-      ctx.api ? content.render(ctx) : card(needsApi(esc(t('maintenance.needsApi'))))
-    }`,
+  render(ctx) {
+    const head = `${pageHead({ title: t('maintenance.title'), lead: t('maintenance.lead') })}${sampleNote(ctx, t('sample.orderNumbers'))}`;
+    if (!ctx.api) return `${head}${card(needsApi(esc(t('maintenance.needsApi'))))}`;
+    if (isSample(ctx) && ctx.ontology.status === 'error') return `${head}${sampleFailed()}`;
+    if (ctx.ontology.status === 'ready') settle(ctx);
+    return `${head}${content.render(ctx)}`;
+  },
   bind: (root, ctx) => ctx.api && content.bind(root, ctx),
 };
 

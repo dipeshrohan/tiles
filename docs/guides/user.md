@@ -45,7 +45,7 @@ Tiles keeps your work in one of two places. You choose which on the **Settings**
 - **This browser only** (local mode). Tiles runs on built-in demo data: a battery plant with a die-caster, a notching cutter and a tab welder. Your ontology commits, design runs and copilot chat are saved in this browser only. Nobody else sees them. This is good for learning and demos.
 - **Tiles API** (API mode). Tiles connects to a Tiles server that your team shares. Everyone on a site sees the same ontology, signals, warnings, insights and design runs. Real plant data arrives through edge agents and file imports.
 
-**Warnings**, **Signals**, the **Data explorer**, **Plant** and the **Shopfloor** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
+**Warnings**, **Signals**, the **Data explorer**, **Plant**, the **Shopfloor** and **Maintenance history** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** under the page's title. Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
 
 The plant you edit in the **Ontology builder** or outline in **Set up a site** is another one: this browser's own. Once you have changed it, **Plant** and **Shopfloor** offer both by name, **Sample plant** and **Your plant**, and open the one shown last. A link to your plant ends in `?plant=own`. It works in this browser only; in another one the page says that the plant isn't there and offers the sample.
 
@@ -731,10 +731,10 @@ Engineers and admins draft, approve, export and close work orders; everyone sees
 
 ## Maintenance history
 
-**Maintenance history** (API mode, in Operations) lists the jobs your plant has already done, [imported from your maintenance system](#importing-past-maintenance-jobs), for everyone on the site. The latest reported come first, 50 at a time. They are kept apart from [Work orders](#work-orders), which are what Tiles proposes next.
+**Maintenance history** (in Operations) lists the jobs your plant has already done, [imported from your maintenance system](#importing-past-maintenance-jobs), for everyone on the site. The latest reported come first, 50 at a time; a phone shows the first 10 of them, with **Show all 50 jobs** below. They are kept apart from [Work orders](#work-orders), which are what Tiles proposes next. In local mode it shows the sample plant's jobs, as its maintenance system would export them and a Tiles server lists them: their dates are moved on by whole weeks with the rest of the sample, while the order numbers stay as in the plant's file.
 
 - **Find a job.** Search order numbers, descriptions and parts, or narrow the list to a machine, a type, a component, a code or the days between **Reported from** and **to**. The page's address keeps the filters, so you can send someone the same list, and Back returns to the one before.
-- **From a machine.** A machine's page on [Plant](#plant) has **Past maintenance jobs**, which opens the list for that machine.
+- **From a machine.** A machine's page on [Plant](#plant) has **Past jobs** beside **Refresh**, which opens the list for that machine.
 - **What a row says.** The order number and type, the machine, component and code, when it was reported, started and finished, the labour hours, the parts with their cost, and the description. A dash means the maintenance system's file had nothing there. **Not in the plant model** means no machine in the ontology has this name.
 
 ## Factory physics and Process & quality (demo pages)

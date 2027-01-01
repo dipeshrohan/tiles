@@ -15,6 +15,7 @@ export const PAGE_BUILDS = {
   'sample-warnings': '',
   'sample-events': '',
   'sample-floor': '',
+  'sample-maintenance': '',
   'sample-week-dc01': '',
   'sample-week-dc02': '',
   'sample-week-dc03': '',

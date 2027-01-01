@@ -184,3 +184,21 @@ def test_the_sample_sites_hours_and_wear_checks_are_as_here(api: TestClient, sit
         assert {k: v for k, v in got.items() if k not in numbers} == {
             k: v for k, v in expected.items() if k not in numbers
         }
+
+
+def test_the_sample_sites_maintenance_jobs_are_listed_as_here(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+) -> None:
+    fixture = json.loads((FIXTURES / "sample-maintenance.json").read_text())
+    imp = api.post(f"/sites/{site}/imports", json={"name": "cmms", "kind": "maintenance"}, headers=ENG).json()["id"]
+    unknown = {"machine", "machine_label", "currency"}
+    jobs = [{k: v for k, v in j.items() if k not in unknown} for j in fixture["jobs"]]
+    res = api.post(f"/sites/{site}/imports/{imp}/maintenance-jobs", json={"jobs": jobs, "currency": "EUR"}, headers=ENG)
+    assert res.is_success, res.text
+    path = f"/sites/{site}/maintenance-jobs"
+    for query, total, orders in fixture["lists"]:
+        page = api.get(f"{path}?{query}", headers=VIEWER).json()
+        assert (page["total"], [j["work_order"] for j in page["jobs"]]) == (total, orders), query
+    assert api.get(f"{path}/choices", headers=VIEWER).json() == fixture["choices"]
