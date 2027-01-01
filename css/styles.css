@@ -1581,7 +1581,7 @@ tr.selected td {
   .first-rows tr:nth-child(n + 11) {
     display: none;
   }
-  .first-stays :is(th, td):first-child {
+  .first-stays:not(.stacks) :is(th, td):first-child {
     position: sticky;
     left: 0;
     z-index: var(--z-sticky);
@@ -1612,11 +1612,11 @@ tr.selected td {
     min-width: 180px; /* but not into many lines while other columns have room */
   }
 }
-/* On a phone, where the longest heading is out of view and would leave a gap above the first. */
-@media (max-width: 639px) {
-  .flat-heads th {
-    white-space: nowrap;
-  }
+/* A field of one line, and as many more as what is in it needs. */
+.one-row {
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
 }
 /* A form's last field with its button: on the next line together before the field is too short to read, and
    on a phone the button below. */

@@ -43,7 +43,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
-- **Warning performance fits its page** (#654): in German, **Geplanten Stillstand hinzufügen** ran out of a 1440 px window; on a phone, the ROI report left out every “–”, so that a measure seemed to have only one of its two figures
+- **Warning performance fits its page** (#654): in German, **Geplanten Stillstand hinzufügen** ran out of a 1440 px window; on a phone, the ROI report left out every “–”, so that a measure seemed to have only one of its two figures. On a phone each detector is now a block with its figures, which had been out of sight to the right, and every code chosen can be read; on every screen, detectors with warnings come first
 - **A long file name stays within its card** (#654) on the **Correlation finder** and **Import data**
 - **Warning performance and the ROI report are quick with failure codes chosen** (#683): on a year of a plant's readings a code made the report take most of a minute; it now takes under a second, with the same answers
 - **A machine nothing watches is no longer called OK** (#654): on **Shopfloor** and **Plant** it says **Not watched**, a line or cell says how many of its machines are not, and the Shopfloor doesn't say all clear when no machine is

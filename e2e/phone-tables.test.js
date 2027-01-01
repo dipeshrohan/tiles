@@ -435,19 +435,61 @@ test('a machine’s signal: Plot stands beside its reading (390 px, 320 px)', as
   }
 });
 
-test('Warning performance: a detector’s name stays in view as its table scrolls sideways on a phone', async (t) => {
-  const page = await open(t, 'performance');
-  const table = page.locator('.table-wrap:has(.first-stays)');
-  await table.waitFor();
-  const name = table.locator('tbody td').first();
-  const before = await name.boundingBox();
-  await table.evaluate((w) => w.scrollTo(400, 0));
-  assert.ok((await table.evaluate((w) => w.scrollLeft)) > 100);
-  assert.equal((await name.boundingBox()).x, before.x);
-  assert.ok(before.width < 390 / 2, `${before.width}`); // with room for the rest
+test('Warning performance: a block per detector on a phone, those with warnings first, without figures of nothing', async (t) => {
+  for (const [lang, words] of [
+    ['en', ['Events warned of', 'Followed by an event', 'False per day', 'Warning time', 'Resolved as']],
+    [
+      'de',
+      ['Gewarnte Ereignisse', 'Mit folgendem Ereignis', 'Fehl\u00adalarme pro Tag', 'Vorwarnzeit', 'Abgeschlossen als'],
+    ],
+  ]) {
+    const page = await open(t, 'performance', { url: null, lang });
+    await page.locator('[data-detector-row]').first().waitFor();
+    const blocks = await page.locator('[data-detector-row]').evaluateAll((rows) =>
+      rows.map((row) => {
+        const shown = [...row.cells].filter((c) => c.checkVisibility());
+        return {
+          name: row.querySelector('b').textContent,
+          warnings: Number(row.cells[2].textContent),
+          labels: shown.slice(1).map((c) => c.dataset.label),
+          inside: shown.every((c) => c.getBoundingClientRect().right <= innerWidth && c.scrollWidth <= c.clientWidth),
+        };
+      }),
+    );
+    assert.equal(blocks.length, 12);
+    const quiet = blocks.findIndex((b) => !b.warnings);
+    assert.equal(quiet, 3, lang);
+    for (const part of [blocks.slice(0, quiet), blocks.slice(quiet)]) {
+      const names = part.map((b) => b.name);
+      assert.deepEqual(names, [...names].sort(), lang);
+    }
+    assert.ok(
+      blocks.slice(quiet).every((b) => !b.warnings && b.labels.length <= 3),
+      lang,
+    );
+    for (const [i, word] of words.entries()) assert.ok(blocks[0].labels[i + 2].startsWith(word), `${lang}: ${word}`);
+    assert.ok(
+      blocks.every((b) => b.inside),
+      lang,
+    );
+  }
 });
 
-test('Warning performance: its detectors fit at 1280 px, no gap above them on a phone, and Show is level with the codes', async (t) => {
+test('Warning performance: every code chosen can be read on a phone, and Enter shows the report', async (t) => {
+  const page = await open(t, 'performance', { url: null });
+  const codes = page.locator('#performance-form [name=codes]');
+  await page.locator('[data-detector-row]').first().waitFor();
+  const before = (await codes.boundingBox()).height;
+  await codes.fill('DT-HYD, DT-FUR, DT-DIE, DT-ELE, DT-TOOL, SC-POR, SC-FLA');
+  assert.ok((await codes.boundingBox()).height > before);
+  assert.ok(await codes.evaluate((c) => c.scrollWidth <= c.clientWidth && c.scrollHeight <= c.clientHeight));
+  await codes.fill('DT-HYD');
+  await codes.press('Enter');
+  await page.waitForSelector('[data-kpis]:not(:has-text("4 of 4"))');
+  assert.equal(await codes.inputValue(), 'DT-HYD');
+});
+
+test('Warning performance: its detectors fit at 1280 px, and Show is level with the codes', async (t) => {
   for (const lang of ['en', 'de']) {
     const page = await open(t, 'performance', { lang, width: 1280 });
     const table = page.locator('.table-wrap:has(.first-stays)');
@@ -466,9 +508,6 @@ test('Warning performance: its detectors fit at 1280 px, no gap above them on a 
       assert.ok(Math.abs(middle(codes) - middle(show)) <= 1, `${lang} ${width} px`);
       assert.ok(codes.width >= 200, `${lang} ${width} px: ${codes.width}`);
     }
-    await page.setViewportSize({ width: 390, height: 844 });
-    const head = await table.locator('thead').boundingBox();
-    assert.ok(head.height < 50, `${lang}: ${head.height}`); // one line
   }
 });
 
