@@ -138,6 +138,10 @@ def get_conn(request: Request, _slot: Annotated[None, Depends(db_slot, scope="fu
         yield conn
 
 
+# What writing a unique value that is someone else's raises: at once, or, when two people are given each
+# other's in the same moment, as the deadlock of each waiting for the other to let go of it.
+TAKEN = (psycopg.errors.UniqueViolation, psycopg.errors.DeadlockDetected)
+
 _at_end: dict[int, list[Callable[[], None]]] = {}  # by the connection each running transaction holds
 
 
