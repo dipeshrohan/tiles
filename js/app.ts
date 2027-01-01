@@ -1050,7 +1050,9 @@ function render(): void {
     nav.innerHTML = shownCrumbs = crumbs;
     foldCrumbs(nav);
   }
-  nameInBar();
+  // Measured in the frame that paints it, after the page's own sizes are set there (the Ontology's map):
+  // here it would lay the page out twice, and count as a shift.
+  requestAnimationFrame(nameInBar);
   shownView = view.id;
   // The address says what the page shows, with no history entry of its own.
   ctx.address();

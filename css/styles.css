@@ -2282,6 +2282,11 @@ th:has(> .sr-only) {
     height: 7.875rem; /* two to a row: the labels on one line */
   }
 }
+@media (max-width: 479px) {
+  .loading-cards .kpi:nth-child(n + 3) {
+    height: 12.5rem; /* two narrow cards to a row: the last two's notes take more lines */
+  }
+}
 /* With the API, where it says your preferences are kept: two lines on a phone while it asks (U2.04). */
 @media (max-width: 639px) {
   .kept-api {
