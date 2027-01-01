@@ -138,7 +138,8 @@ function leftBehind(): boolean {
   return true;
 }
 // A link may open a record that asks for nothing, such as a work order's draft.
-onNavigate((hash) => site && sampled(routeOf(hash)) && !site.current() && leftBehind());
+let connected = false; // to a server: the sample is no longer shown
+onNavigate((hash) => !connected && site && sampled(routeOf(hash)) && !site.current() && leftBehind());
 async function ask(...[input, init]: Parameters<typeof fetch>): Promise<Response> {
   if (!site) throw new Error();
   const current = site.current();
@@ -153,6 +154,7 @@ async function ask(...[input, init]: Parameters<typeof fetch>): Promise<Response
 // The app's context as the page `id` gets it: on the sample site when there is no API and it has it.
 let its: Context | null = null;
 export function sampleContext(ctx: Context, id: string): Context {
+  connected = Boolean(ctx.api);
   if (ctx.api || !sampled(id) || showsOwn(ctx, id)) return ctx;
   if (!site && !error) void open(ctx);
   api ??= createApiClient({

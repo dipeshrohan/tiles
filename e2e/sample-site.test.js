@@ -1609,6 +1609,19 @@ test('a tab left behind loads again once another record is opened, not as a filt
   await page.keyboard.press('Enter');
   await page.waitForURL(/q=plunger/);
   await search.same();
+
+  // Connected to a server, no link loads the app again: what it shows is the server's.
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.check('#datasource [name=mode][value=api]');
+  await page.fill('#datasource [name=apiUrl]', apiUrl);
+  await page.click('#datasource button[type=submit]');
+  const connected = await staysOrLoads(page);
+  await page.evaluate(() => (location.hash = '#/warnings?warning=1'));
+  await page.waitForSelector('#view h1:has-text("Warnings")');
+  await connected.same();
 });
 
 test('a tab left open while another moves the sample’s dates on refuses changes, then loads again', async (t) => {
