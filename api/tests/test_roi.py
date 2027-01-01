@@ -3,9 +3,10 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from test_agents import ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
-from test_performance import HORIZON_H, plant, send
+from test_performance import HORIZON_H, STREAMS, many_streams, most_scans, plant, send
 
 
 def roi(api: TestClient, site: str, status: int = 200, **body: Any) -> Any:  # noqa: F811
@@ -189,3 +190,30 @@ def test_no_detector_warned_of_a_stop(api: TestClient, site: str) -> None:  # no
     out = roi(api, site, **s)
     assert out["by_model"] == []
     assert "No detector warned of a stop in the pilot period." in out["markdown"]
+
+
+def test_the_readings_are_read_once_not_once_per_event_stream(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#683: as Warning performance, which this report asks for both periods, and its own reading of events."""
+    first = many_streams(api, site)
+    times: dict[str, Any] = {
+        "baseline_start": (first - timedelta(hours=1)).isoformat(),
+        "baseline_end": (first + timedelta(days=2, hours=12)).isoformat(),
+        "pilot_start": (first + timedelta(days=2, hours=12)).isoformat(),
+        "pilot_end": (first + timedelta(days=5, hours=1)).isoformat(),
+    }
+    for codes, stops in (([], (3, 3)), (["DT-HYD"], (2, 0))):
+        out, scans, once = most_scans(
+            api,
+            site,
+            database_url,
+            monkeypatch,
+            lambda c=codes: roi(api, site, codes=c, **times),  # type: ignore[misc]
+        )
+        counts = tuple(out["periods"][p]["counts"]["downtime"] for p in ("baseline", "pilot"))
+        assert counts == tuple(STREAMS * n for n in stops)
+        assert 0 < scans <= 2 * once, f"{scans} reads of the readings' chunks for {codes}; one pass is {once}"
