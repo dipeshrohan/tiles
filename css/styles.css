@@ -708,8 +708,8 @@ button.nav-group .icon {
 .nav-row:has(.nav-pin[aria-pressed='true']) .nav-link :is(.badge, .nav-hint) {
   margin-right: var(--space-6);
 }
-/* The theme in the menu, on a phone only (below 640 px; the user, 2026-12-08): a switch, on when the
-   dark theme is, so the top bar's room goes to the page's name. */
+/* The theme in the menu, on a phone only (the user, 2026-12-08): a switch, on when dark, so the top
+   bar's room goes to the page's name. */
 .nav-theme {
   display: none;
   align-items: center;
@@ -752,8 +752,8 @@ button.nav-group .icon {
   border-color: var(--accent);
   background: radial-gradient(circle at 70% 50%, var(--panel) 28%, transparent 32%) var(--accent);
 }
-/* In forced colours the knob (a gradient) would be dropped and the two states look alike: drawn in
-   the system's colours instead, off as an outlined track with its knob at the start, on filled. */
+/* Forced colours drop the knob (a gradient): off is an outlined track, its knob at the start, on a
+   filled one. */
 @media (forced-colors: active) {
   .nav-theme::after {
     forced-color-adjust: none;
@@ -1288,8 +1288,8 @@ label.row > input[type='checkbox'] {
   color: var(--good);
 }
 
-/* Buttons (shadcn/ui's): outline by default; .primary, .secondary, .ghost, .danger and .destructive;
-   .sm, .lg and .icon sizes. They press in, and their icons are 16 px. */
+/* Buttons (shadcn/ui's): outline unless .primary, .secondary, .ghost, .danger or .destructive; .sm, .lg,
+   .icon. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1617,8 +1617,8 @@ input::placeholder,
 textarea::placeholder {
   color: var(--muted);
 }
-/* Hover, press and focus on every control (U3.04): a field darkens its border under the pointer;
-   tabs, segments, rows and cards give a little when pressed, as buttons and chips do. */
+/* Hover, press and focus on every control (U3.04): a field's border darkens; what is pressed gives a
+   little. */
 :is(input, select, textarea):hover:not(:focus, :disabled) {
   border-color: var(--muted);
 }
@@ -2843,8 +2843,7 @@ th:has(> .sr-only) {
 }
 
 /* ---- split view for records (U3.08): Warnings, Change reviews, Insights, Documents ---- */
-/* Wide: the list and the open record side by side, the record taking what the screen has. Narrow:
-   one at a time, the record (with a way back) when one is open. */
+/* Wide: the list and the open record side by side. Narrow: one at a time, the record with a way back. */
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3423,8 +3422,7 @@ kbd {
   margin-top: var(--space-4);
 }
 
-/* Charts v2 (U5.03): each chart's tools above it (its legend, PNG and CSV), the crosshair at the
-   reading pointed at or stepped to, and the parts the legend hid. */
+/* Charts v2 (U5.03): each chart's tools above it, the crosshair, and the parts its legend hid. */
 .chart-box {
   display: flex;
   flex-direction: column;
@@ -3505,9 +3503,8 @@ svg[data-chart]:focus-visible {
   fill: var(--soft);
 }
 
-/* Tables v2 (U5.02): a table in a frame that scrolls both ways, its header row and first column
-   stuck to it; tools above (columns, density, export); a bar of bulk actions while rows are
-   selected. Compact density halves the cells' padding. */
+/* Tables v2 (U5.02): a frame that scrolls both ways, its header row and first column stuck to it; tools
+   above; a bar of bulk actions while rows are selected. */
 .data-table {
   display: flex;
   flex-direction: column;
@@ -3830,6 +3827,7 @@ th .col-resize:focus-visible {
 }
 .quiet .views-menu > .btn span {
   position: absolute;
+  width: 1px;
   clip-path: inset(50%);
 }
 @media (min-width: 1200px) {
@@ -3855,6 +3853,7 @@ th .col-resize:focus-visible {
     padding: 0 var(--space-2_5);
     span {
       position: static;
+      width: auto;
       clip-path: none;
     }
   }
@@ -4034,8 +4033,7 @@ tr:hover .row-open.lead > :first-child,
   align-items: center;
 }
 
-/* Home by role (U5.01): cards that each answer "what needs me now?", side by side as space allows
-   (filling an ultrawide screen), with their figure and a short list. */
+/* Home by role (U5.01): cards side by side as space allows, each with its figure and a short list. */
 .home-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -4150,8 +4148,8 @@ tr:hover .row-open.lead > :first-child,
   padding-top: var(--space-3);
 }
 
-/* A guided tour (U4.07): the page dimmed but for the part a step is about (clicks still reach the
-   page), and the step's popover beside it. Over the page and its menus, under dialogs' toasts. */
+/* A guided tour (U4.07): the page dimmed but for the part a step is about (clicks reach it), and the
+   step's popover beside it; under dialogs' toasts. */
 .tour-spot {
   position: fixed;
   z-index: calc(var(--z-dialog) + 1);
@@ -4854,9 +4852,8 @@ tr:hover .row-open.lead > :first-child,
   cursor: pointer;
   font-size: var(--text-xl);
 }
-/* High contrast (U5.08), for direct light: chosen on the page, or asked for by the system (the page
-   then sets the same class). Every grey becomes the ink, lines and borders thicken, the page is the
-   panel's colour. */
+/* High contrast (U5.08), for direct light, chosen or the system's: greys become the ink, lines thicken,
+   the page is the panel's colour. */
 body.floor-contrast .floor {
   --soft: var(--ink);
   --muted: var(--ink);
@@ -5417,9 +5414,8 @@ td.sg-scheme {
   flex-direction: column;
 }
 
-/* ---- Utilities (U1.03) in place of inline styles. They win over component rules (!important), media
-   queries too: a layout that changes with the screen gets a class. The margin reset comes before the
-   sides it leaves; `hidden` still hides `.contents`. */
+/* ---- Utilities (U1.03), not inline styles. !important, so they win over component rules and media
+   queries. The margin reset comes before the sides it leaves; `hidden` still hides `.contents`. */
 .m-0 {
   margin: 0 !important;
 }
@@ -5630,10 +5626,8 @@ td.sg-scheme {
   background: var(--line-strong) !important;
 }
 
-/* What is chosen (the page you're on, the section or step you're at, a pressed filter, a selected
-   row) shows by colour and background, which forced colours (Windows High Contrast) replace: an
-   outline in the system's highlight instead (U6.04). The focus is outside and thicker, so a chosen
-   control shows when it has it too. */
+/* What is chosen shows by colour, which forced colours (Windows High Contrast) replace: an outline in
+   the system's highlight instead (U6.04); the focus is outside it and thicker. */
 @media (forced-colors: active) {
   :where(
     .nav-link.active,
