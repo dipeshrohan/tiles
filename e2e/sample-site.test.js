@@ -1460,7 +1460,7 @@ for (const [from, base] of [
     assert.match(await kpis(), /31 of 2,580/);
     assert.match(await page.locator('[data-events]').innerText(), /The latest 200 of 2,580\./);
 
-    // The planned stops left out, the latest ten until someone asks for all 483.
+    // The planned stops left out, the ten nearest to now until someone asks for all 483.
     assert.equal(await page.locator('[data-planned] tbody tr').count(), 10);
     await page.click('[data-planned-all]');
     await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);

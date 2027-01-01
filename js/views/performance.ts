@@ -1,6 +1,6 @@
 import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound, onAction, download, escTag } from '../lib/dom.ts';
 import type { PerformanceReport, PlannedStops } from '../lib/api.ts';
-import { duration, HORIZONS, kpis, parseCodes, PERIODS, share, spread, type Kpi } from '../lib/performance.ts';
+import { duration, HORIZONS, kpis, parseCodes, PERIODS, share, spread, type Kpi, nearest } from '../lib/performance.ts';
 import { when } from '../lib/warnings.ts';
 import { EVENT_KINDS } from '../lib/audit.ts';
 import type { Context, View } from './types.ts';
@@ -63,7 +63,7 @@ let planned: PlannedStops | null | 'failed' = null;
 let plannedSeq = 0; // only the latest request's answer is shown
 // What the add form held when sent, drawn again until the stop is added (a check that fails keeps it).
 let plannedDraft: Record<'asset' | 'from' | 'to' | 'reason', string> | null = null;
-let everyStop = false; // every planned stop listed, not only the first
+let everyStop = false; // every planned stop listed, not only the nearest
 const FIRST = 10;
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
@@ -151,11 +151,13 @@ function controls(shown: Ui): string {
   const option = (v: number, label: string, current: number) =>
     `<option value="${v}" ${v === current ? 'selected' : ''}>${label}</option>`;
   return `<form class="card source-bar small" id="performance-form">
-      <span class="row gap-3 wrap items-end">
+      <span class="row gap-3 wrap items-center grow">
         <label class="row gap-1_5">${esc(t('performance.form.last'))} <select name="days">${PERIODS.map((d) => option(d, esc(t('performance.form.days', { count: d })), u.days)).join('')}</select></label>
         <label class="row gap-1_5" title="${esc(t('performance.form.horizonHint'))}">${esc(t('performance.form.horizon'))} <select name="horizon">${HORIZONS.map((h) => option(h, esc(duration(h * 3600)), u.horizonHours)).join('')}</select></label>
-        <label class="row gap-1_5 grow min-w-field">${esc(t('performance.form.codes'))} <input type="text" name="codes" value="${esc(u.codes)}" placeholder="${esc(t('performance.form.codesPlaceholder'))}" class="grow"></label>
-        <button class="btn sm primary" type="submit">${esc(t('performance.form.show'))}</button>
+        <span class="row gap-3 wrap items-center field-and-button">
+          <label class="row gap-1_5 wrap label-beside">${esc(t('performance.form.codes'))} <input type="text" name="codes" value="${esc(u.codes)}" placeholder="${esc(t('performance.form.codesPlaceholder'))}" class="grow min-w-field"></label>
+          <button class="btn sm primary" type="submit">${esc(t('performance.form.show'))}</button>
+        </span>
       </span>
     </form>`;
 }
@@ -169,9 +171,9 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
         : esc(d.asset ?? '–');
       const c = d.confirmed;
       const scored = d.matched
-        ? `<td>${esc(number(d.caught))} / ${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
+        ? `<td>${esc(number(d.caught))}&nbsp;/&nbsp;${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
         : `<td colspan="4" class="small soft">${esc(t('performance.noAsset'))}</td>`;
-      return `<tr data-detector-row="${esc(d.id)}"><td><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td${isSample(ctx) ? ' class="one-line"' : ''}>${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small">${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
+      return `<tr data-detector-row="${esc(d.id)}"><td><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small">${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
     })
     .join('');
   const unwatched = r.unwatched.length
@@ -181,7 +183,7 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
       <h2>${esc(t('performance.byDetector'))}</h2>
       ${
         r.detectors.length
-          ? `<div class="table-wrap"><table class="first-stays"><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: bracketed(term('recall', t('term.recall'))) })}</th><th>${tHtml('performance.head.precision', { term: bracketed(term('precision', t('term.precision'))) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' })) })}</th><th>${tHtml('performance.head.outcome', { term: bracketed(term('outcome', t('term.outcome'))) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? `<div class="table-wrap"><table class="first-stays tight flat-heads"><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: bracketed(term('recall', t('term.recall'))) })}</th><th>${tHtml('performance.head.precision', { term: bracketed(term('precision', t('term.precision'))) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: bracketed(term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' }))) })}</th><th>${tHtml('performance.head.outcome', { term: bracketed(term('outcome', t('term.outcome'))) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
           : emptyState({
               illustration: 'chart',
               compact: true,
@@ -194,7 +196,7 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
     </div>`;
 }
 
-function eventsCard(ctx: Context, r: PerformanceReport): string {
+function eventsCard(r: PerformanceReport): string {
   const rows = r.events
     .map(
       (e) =>
@@ -207,7 +209,7 @@ function eventsCard(ctx: Context, r: PerformanceReport): string {
     .join('');
   const { events } = r.totals;
   const latest =
-    isSample(ctx) && events > r.events.length // a real site's page stays as it is
+    events > r.events.length
       ? t('performance.latestEvents', { shown: number(r.events.length), events: number(events) })
       : '';
   return `<div class="card stack gap-2_5" data-events>
@@ -337,7 +339,7 @@ function plannedCard(ctx: Context): string {
         ${button(t('performance.planned.saveCodes'), { type: 'submit', size: 'sm' })}
       </form>`
     : `<p class="small">${esc(t('performance.planned.codesAre', { codes: codes || t('performance.planned.none') }))}</p>`;
-  const shown = everyStop ? planned.stops : planned.stops.slice(0, FIRST);
+  const shown = everyStop ? planned.stops : nearest(planned.stops, Date.now(), FIRST);
   const rows = shown
     .map(
       (s) => `<tr data-key="${esc(s.id)}">
@@ -359,11 +361,15 @@ function plannedCard(ctx: Context): string {
   const count = planned.stops.length;
   const fold =
     count > FIRST
-      ? `<div class="no-print">${button(everyStop ? t('performance.planned.showFirst', { count: FIRST }) : t('performance.planned.showAll', { count }), { size: 'sm', attrs: { 'data-planned-all': '', 'aria-expanded': String(everyStop) } })}</div>`
+      ? `<div class="no-print">${button(everyStop ? t('performance.planned.showFewer') : t('performance.planned.showAll', { count }), { size: 'sm', attrs: { 'data-planned-all': '', 'aria-expanded': String(everyStop) } })}</div>`
       : '';
   const more = fold + (planned.more ? `<p class="small soft">${esc(t('performance.planned.more'))}</p>` : '');
   const list = planned.stops.length
-    ? table({ headers, rowsHtml: rows, stacks: true }) + more
+    ? (shown.length < count
+        ? `<p class="small soft">${esc(t('performance.planned.nearest', { count: FIRST, total: number(count) }))}</p>`
+        : '') +
+      table({ headers, rowsHtml: rows, stacks: true }) +
+      more
     : `<p class="small soft">${esc(t('performance.planned.noStops'))}</p>`;
   const d = plannedDraft;
   const addForm = canEdit
@@ -455,7 +461,7 @@ const view: View = {
             `<div class="card kpi ${k.tone}"><div class="label">${kpiLabel(k)}</div><div class="value">${esc(k.value)}</div><div class="note">${esc(k.note)}</div></div>`,
         )
         .join('');
-      body = `<div class="grid g4" data-kpis>${tiles}</div>${detectorsCard(ctx, r)}${eventsCard(ctx, r)}${causeCard(r)}${plannedCard(ctx)}${roiCard(ctx)}`;
+      body = `<div class="grid g4" data-kpis>${tiles}</div>${detectorsCard(ctx, r)}${eventsCard(r)}${causeCard(r)}${plannedCard(ctx)}${roiCard(ctx)}`;
     }
     return `${head}${controls(u)}<div class="stack gap-4 mt-4">${ends}${body}</div>`;
   },
@@ -547,6 +553,7 @@ const view: View = {
         .then(
           () => {
             plannedDraft = null;
+            everyStop = true; // the new one may be far from now
             form.reset();
             ctx.toast(t('performance.planned.added'));
             changed();

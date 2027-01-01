@@ -683,7 +683,7 @@ A detector with no asset can't be scored. In **By detector**, type the asset (fo
 
 ### Planned stops (engineers and admins)
 
-Planned downtime, such as a die change or planned maintenance, isn't a stop a warning could have prevented, so the report and the ROI report leave it out. Everyone sees the **Planned stops** card; engineers and admins change it.
+Planned downtime, such as a die change or planned maintenance, isn't a stop a warning could have prevented, so the report and the ROI report leave it out. Everyone sees the **Planned stops** card; engineers and admins change it. A long list shows the ten stops nearest to now; **Show all** lists the rest.
 
 - **Planned-downtime codes:** the codes your MES uses for planned downtime, for example `PM, CHANGEOVER`. Click **Save codes**. A downtime event with one of them is planned.
 - **Add a planned stop:** an **Asset** (empty for the whole site), **From** and **To** on the site's clock (written out under each field in Tiles' format) and an optional **Reason**, then **Add planned stop**. A downtime event of that asset (or any asset, for the whole site) that starts within it is planned.

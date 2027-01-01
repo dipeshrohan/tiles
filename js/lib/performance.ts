@@ -17,7 +17,19 @@ export function share(x: number | null): string {
 export const duration = (seconds: number): string => lengthOfTime(seconds * 1000);
 
 export function spread(d: Distribution | null): string {
-  return d ? t('performance.spread', { median: duration(d.median), p10: duration(d.p10), p90: duration(d.p90) }) : '–';
+  const whole = (s: number): string => duration(s).replaceAll(' ', '\u00a0'); // never broken inside
+  return d ? t('performance.spread', { median: whole(d.median), p10: whole(d.p10), p90: whole(d.p90) }) : '–';
+}
+
+// The `n` stops nearest in time to `now` (one that is on is at no distance), in the order they came.
+export function nearest<T extends { starts_at: string; ends_at: string }>(
+  stops: readonly T[],
+  now: number,
+  n: number,
+): T[] {
+  const away = (s: T): number => Math.max(0, Date.parse(s.starts_at) - now, now - Date.parse(s.ends_at));
+  const near = new Set([...stops].sort((a, b) => away(a) - away(b)).slice(0, n));
+  return stops.filter((s) => near.has(s));
 }
 
 // The codes typed in: split at commas or line breaks, trimmed, each once, at most 50.

@@ -447,6 +447,29 @@ test('Warning performance: a detector’s name stays in view as its table scroll
   assert.ok(before.width < 390 / 2, `${before.width}`); // with room for the rest
 });
 
+test('Warning performance: its detectors fit at 1280 px, no gap above them on a phone, and Show is level with the codes', async (t) => {
+  for (const lang of ['en', 'de']) {
+    const page = await open(t, 'performance', { lang, width: 1280 });
+    const table = page.locator('.table-wrap:has(.first-stays)');
+    await table.waitFor();
+    assert.equal(await table.evaluate((w) => w.scrollWidth - w.clientWidth), 0, lang);
+    const form = page.locator('#performance-form');
+    for (const width of [1280, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      const [codes, show] = [
+        await form.locator('[name=codes]').boundingBox(),
+        await form.locator('[type=submit]').boundingBox(),
+      ];
+      const middle = (b) => b.y + b.height / 2;
+      assert.ok(Math.abs(middle(codes) - middle(show)) <= 1, `${lang} ${width} px`);
+      assert.ok(codes.width >= 200, `${lang} ${width} px: ${codes.width}`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    const head = await table.locator('thead').boundingBox();
+    assert.ok(head.height < 50, `${lang}: ${head.height}`); // one line
+  }
+});
+
 test('a box to tick stays beside its words, however long (320 px, German)', async (t) => {
   const beside = (label) =>
     label.evaluate((el) => {

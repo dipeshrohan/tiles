@@ -1595,6 +1595,21 @@ tr.selected td {
   white-space: normal;
   vertical-align: bottom;
 }
+/* On a phone, where the longest heading is out of view and would leave a gap above the first. */
+@media (max-width: 639px) {
+  .flat-heads th {
+    white-space: nowrap;
+  }
+}
+/* A form's last field with its button: on the next line together before the field is too short to read, and
+   on a phone the button below. */
+.field-and-button {
+  flex: 1 1 380px;
+  max-width: 560px;
+}
+.label-beside {
+  flex: 1 1 280px;
+}
 /* Names and values: a long file name breaks rather than run out of its card. */
 .facts td {
   overflow-wrap: anywhere;

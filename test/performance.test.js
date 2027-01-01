@@ -1,7 +1,7 @@
 // The warning performance page's logic (T3.10): how its numbers read, and the codes typed in.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { duration, kpis, parseCodes, share, spread } from '../js/lib/performance.ts';
+import { duration, kpis, nearest, parseCodes, share, spread } from '../js/lib/performance.ts';
 
 test('shares round down, so nearly all never reads as all', () => {
   assert.deepEqual(
@@ -17,7 +17,7 @@ test('durations and their spread read as people say them', () => {
   );
   assert.equal(
     spread({ count: 3, min: 1, p10: 600, median: 7790, p90: 9000, max: 9001 }),
-    '2 h 10 min (10 min to 2 h 30 min)',
+    '2\u00a0h\u00a010\u00a0min (10\u00a0min to\u00a02\u00a0h\u00a030\u00a0min)', // never broken inside a time,
   );
   assert.equal(spread(null), '–');
 });
@@ -65,4 +65,17 @@ test('the headline numbers', () => {
   );
   assert.equal(none[3].note, 'no event warned of yet');
   assert.equal(kpis({ ...totals, recall: 0.25 })[0].tone, 'bad');
+});
+
+test('the planned stops nearest to now come first, one that is on among them, in the order of the list', () => {
+  const stop = (id, from, to) => ({ id, starts_at: `2026-03-${from}T00:00:00Z`, ends_at: `2026-03-${to}T00:00:00Z` });
+  const stops = [
+    stop('far', 28, 29),
+    stop('next', 12, 13),
+    stop('on', '05', 15),
+    stop('past', '08', '09'),
+    stop('old', '01', '02'),
+  ];
+  const ids = (n) => nearest(stops, Date.parse('2026-03-10T00:00:00Z'), n).map((s) => s.id);
+  assert.deepEqual([ids(1), ids(3), ids(9)], [['on'], ['next', 'on', 'past'], ['far', 'next', 'on', 'past', 'old']]);
 });
