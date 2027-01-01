@@ -2,9 +2,11 @@
 as the API does: test/fixtures/sample-warnings.json and sample-signals.json hold what js/lib/sample-warnings.ts,
 sample-series.ts and sample-signals.ts give (test/sample-site.test.js makes them), and the API must give the same.
 So must it the charts drawn from averages by the hour and the wear checks (sample-wear.ts) in
-sample-readings.json (test/sample-readings.test.js)."""
+sample-readings.json (test/sample-readings.test.js), and work orders, Tiles' own drafts too, those in
+sample-orders.json (test/sample-orders.test.js)."""
 
 import json
+import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -13,8 +15,15 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from test_agents import ADMIN, ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
+from test_performance import plant as warned_plant
+from test_performance import signal_id
+from test_remaining_life import plant as worn_plant
 from test_signals import commit_nodes
 from test_warnings import ENG2, raise_warnings, steps, user_id
+
+from tiles_api import api_remaining_life, work_order_job
+from tiles_api.settings import Settings
+from tiles_api.store import connect_job
 
 FIXTURES = Path(__file__).parents[2] / "test/fixtures"
 FIXTURE = json.loads((FIXTURES / "sample-warnings.json").read_text())
@@ -202,3 +211,73 @@ def test_the_sample_sites_maintenance_jobs_are_listed_as_here(
         page = api.get(f"{path}?{query}", headers=VIEWER).json()
         assert (page["total"], [j["work_order"] for j in page["jobs"]]) == (total, orders), query
     assert api.get(f"{path}/choices", headers=VIEWER).json() == fixture["choices"]
+
+
+def test_the_sample_sites_work_orders_are_drafted_by_tiles_as_here(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fixture = json.loads((FIXTURES / "sample-orders.json").read_text())
+
+    def at(time: str | None) -> datetime | None:
+        return time and datetime.fromisoformat(time)  # type: ignore[return-value]
+
+    commit_nodes(api, site, {"id": "m1", "type": "Machine", "label": "Press 1", "props": {"asset": "P-1"}})
+    made = api.post(f"/sites/{site}/imports", json={"name": "fixture"}, headers=ENG).json()["id"]
+    samples = [{"signal": c["tag"], "at": c["end"], "value": 1} for c in fixture["components"]]
+    assert api.post(f"/sites/{site}/imports/{made}/samples", json={"samples": samples}, headers=ENG).is_success
+    components = []
+    for c in fixture["components"]:
+        signal = signal_id(api, site, c["tag"])
+        assert api.patch(f"/sites/{site}/signals/{signal}", json={"asset": "P-1"}, headers=ENG).is_success
+        window = c["window"] and {**c["window"], "starts_at": at(c["window"]["starts_at"])}
+        components.append({**c, "signal_id": uuid.UUID(signal), "end": at(c["end"]), "window": window})
+    monkeypatch.setattr(api_remaining_life, "assess", lambda *_: (components, False))
+    policy = f"/sites/{site}/work-orders/policy"
+    assert api.put(policy, json={"lead_days": fixture["days"]}, headers=ADMIN).is_success
+    with connect_job(Settings(_env_file=None, database_url=database_url)) as conn:
+        numbers = work_order_job.run(conn, uuid.UUID(site), now=at(fixture["now"]))
+        conn.commit()
+    assert numbers == [o["number"] for o in fixture["tiles"]]
+    orders = {o["number"]: o for o in api.get(f"/sites/{site}/work-orders", headers=VIEWER).json()}
+    for expected in fixture["tiles"]:
+        got = orders[expected["number"]]
+        assert {**{k: got[k] for k in expected}, "due_at": at(got["due_at"])} == {
+            **expected,
+            "due_at": at(expected["due_at"]),
+        }
+
+
+def test_the_sample_sites_work_orders_are_worked_as_here(api: TestClient, site: str) -> None:  # noqa: F811
+    fixture = json.loads((FIXTURES / "sample-orders.json").read_text())
+    warned_plant(api, site)
+    worn_plant(api, site)
+    warning = api.get(f"/sites/{site}/warnings", params={"state": "all"}, headers=VIEWER).json()[0]
+    none = "00000000-0000-0000-0000-000000000000"
+    ids = {"w": warning["id"], "tip": signal_id(api, site, "w1.tip"), "none": none}
+    started = datetime.fromisoformat(warning["started_at"]).isoformat()
+    path = f"/sites/{site}/work-orders"
+    file = None
+    for n, s in enumerate(fixture["steps"]):
+        body = {k: ids.get(v, v) if k in ("warning_id", "signal_id") else v for k, v in s["body"].items()}
+        if body.get("again") == "FILE":
+            body["again"] = file
+        res = api.post(path + s["path"], json=body, headers=AS[s["as"]])
+        assert res.status_code == s["status"], (n, res.text)
+        got = res.json()
+        if "gives" not in s:
+            if s["code"]:
+                assert (got["code"], got["params"]) == (s["code"], s["params"]), n
+            continue
+        if s["path"] == "/export":
+            file = file or got["name"]
+            assert got["name"] == file and file.endswith("-1.csv")
+            got["csv"] = got["csv"].replace(started, "2026-03-01T10:00:00.250000+00:00")
+        else:
+            got["closed"] = got["closed_at"] is not None
+        assert {k: got[k] for k in s["gives"]} == s["gives"], n
+    for show, numbers in fixture["lists"]:
+        listed = api.get(path, params={"show": show}, headers=VIEWER).json()
+        assert [o["number"] for o in listed] == numbers, show

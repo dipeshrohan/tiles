@@ -16,6 +16,7 @@ const ROOT = join(import.meta.dirname, '..');
 export const PAGES = {
   styleguide: ['styleguide-page.ts', 'styleguide.ts'],
   maintenance: ['maintenance-page.ts', 'maintenance-query.ts'],
+  'work-orders': ['work-orders-page.ts'],
   jobs: ['jobs-page.ts', 'maintenance.ts'], // the import form for past maintenance jobs, not a page
   // Four of the Plant page's cards, not a page.
   cards: [
@@ -38,6 +39,7 @@ export const PAGES = {
     'sample-wear.ts',
     'sample-floor.ts',
     'sample-maintenance.ts',
+    'sample-orders.ts',
   ], // the sample site (#654), not a page
 };
 
@@ -111,7 +113,7 @@ async function make(id, plugins) {
   if (mixed.length) throw new Error(`js/lib/${own[0]} uses ${mixed.join(', ')}: give it another name in the KIT`);
   const made = digest(chunk.code);
   const code = `// Generated from js/lib/${own[0]} by scripts/pages.js. Do not edit; run \`npm run build\`.
-(window.tilesPages ||= {}).${id} = { build: '${made}', make(kit) { ${chunk.code.trim()}
+(window.tilesPages ||= {})${/^\w+$/.test(id) ? `.${id}` : `['${id}']`} = { build: '${made}', make(kit) { ${chunk.code.trim()}
 return page; } };
 `;
   return { digest: made, code, sources: own.map((f) => join(ROOT, 'js/lib', f)) };

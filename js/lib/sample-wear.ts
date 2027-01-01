@@ -45,19 +45,18 @@ export function python(x: number, decimals: number): string {
   return `${x < 0 ? '-' : ''}${digits.slice(0, cut)}${decimals ? `.${digits.slice(cut)}` : ''}`;
 }
 const grouped = (digits: string): string => digits.replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
-// notify.number_text: four significant digits, or whole from 1,000 on.
-export function numberText(x: number): string {
-  const a = Math.abs(x);
-  if (a >= 1000) return grouped(python(x, 0));
-  if (a === 0) return '0';
-  const power = Math.floor(Math.log10(a));
-  const [m = '', e = ''] = x.toExponential(3).split('e');
-  if (Number(e) < -4) {
-    return `${m.replace(/\.?0+$/, '')}e-${e.slice(1).padStart(2, '0')}`;
-  }
-  const text = python(x, 3 - power);
-  return grouped(text.includes('.') ? text.replace(/\.?0+$/, '') : text); // 999.96 is 1,000
+const trimmed = (digits: string): string => (digits.includes('.') ? digits.replace(/\.?0+$/, '') : digits);
+// `x` with that many significant digits, as Python's `:g` writes it.
+export function general(x: number, digits = 6): string {
+  if (!x) return '0';
+  const [m = '', e = ''] = x.toExponential(digits - 1).split('e');
+  const power = Number(e); // once rounded: 999.96 is 1,000 with four
+  return power < -4 || power >= digits
+    ? `${trimmed(m)}e${e.slice(0, 1)}${e.slice(1).padStart(2, '0')}`
+    : trimmed(python(x, digits - 1 - power));
 }
+// notify.number_text: four significant digits, or whole from 1,000 on.
+export const numberText = (x: number): string => grouped(Math.abs(x) >= 1000 ? python(x, 0) : general(x, 4));
 const withUnit = (x: number, unit: string | null): string => (unit ? `${numberText(x)} ${unit}` : numberText(x));
 const lasting = (hours: number): string =>
   hours < 1

@@ -21,9 +21,9 @@ import {
 } from './dom.ts';
 import { addScript } from './help.ts';
 import { bindTable, dataTable } from './data-table.ts';
-import { dateTime, upTo, zonedTime, number, percent, significant, textOrder } from './format.ts';
+import { dateTime, fromInput, upTo, zonedTime, number, percent, significant, textOrder } from './format.ts';
 import { guessTimeFormat, isTimeZone, isoTime, parseNumber, parseTime } from './importer.ts';
-import { machineSignals } from './machine-signals.ts';
+import { machineSignals, ownerOf } from './machine-signals.ts';
 import { HIERARCHY } from './ontology.ts';
 import { machinesUnder, placeLink } from './plant.ts';
 import { machineOf } from './shopfloor.ts';
@@ -34,7 +34,7 @@ import { workingSlots } from './analysis.ts';
 import { gapFor, laneChart, TIME_CHART, timeChart, toFit, toPoints } from './svg.ts';
 import { t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
-import { assetOf, outgoing, signalByTag } from './graph-index.ts';
+import { assetOf, machineByAsset, outgoing, signalByTag } from './graph-index.ts';
 import { icon } from './icons.ts';
 import { ILLUSTRATIONS, illustration } from './illustrations.ts';
 import { confirmDialog } from './overlay.ts';
@@ -61,10 +61,18 @@ import {
   fileTable,
   loadFailed,
 } from './ui.ts';
+import { draftHere, drafting, newDraft, SHOWS } from './work-orders.ts';
 import type { Context } from '../views/types.ts';
 
 // What the pages' files use of the bundle; the build fails when one uses a name that isn't here.
 const KIT = {
+  draftHere,
+  drafting,
+  fromInput,
+  machineByAsset,
+  newDraft,
+  ownerOf,
+  SHOWS,
   checkOnSubmit,
   download,
   needsServer,

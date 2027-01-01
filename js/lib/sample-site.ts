@@ -19,6 +19,7 @@ import type {
   Site,
   WarningDetail,
   WearCheckQuery,
+  WorkOrderIn,
 } from './api.ts';
 import type { Graph } from './types.ts';
 import {
@@ -36,8 +37,22 @@ import { cut, readHours, readSeries, shownAt, wholeHours, type Reading, type Str
 import { canList, listSignals } from './sample-signals.ts';
 import { listJobs, unpackJobs, type JobsData } from './sample-maintenance.ts';
 import { listWarnings, Refused, similarNow, step, worked, type Worked } from './sample-warnings.ts';
+import {
+  drafted,
+  draftsOf,
+  exported,
+  LEAD_DAYS,
+  listOrders,
+  restamped,
+  shownOrder,
+  stepped,
+  type Order,
+  type OrdersOf,
+} from './sample-orders.ts';
 import { wearOf, wearSince } from './sample-wear.ts';
 import { dateTime } from './format.ts';
+import { assetOf } from './graph-index.ts';
+import { ownerOf } from './machine-signals.ts';
 import { HIERARCHY } from './ontology.ts';
 import { load, save } from './store.ts';
 import { t } from './i18n.ts';
@@ -77,6 +92,7 @@ interface Kept {
   weeks: number;
   warnings: Record<string, Worked>;
   views: SavedView[];
+  orders: Order[] | null; // null: nobody has changed one, so Tiles' own draft is as it would be made now
 }
 
 // A clock's distance from UTC at `t` (the plant's, whatever clock the page shows). It changes on the hour.
@@ -127,25 +143,42 @@ export function moved<T>(value: T, on: (t: number) => number): T {
 // as long after it as it was after the old one (`from`), but drawn together so that none is past `now`.
 // Their order stays.
 export function redated(
-  warnings: Record<string, Worked>,
+  { warnings, orders }: Pick<Kept, 'warnings' | 'orders'>,
   from: number,
   to: number,
   now: number,
-): Record<string, Worked> {
-  const all = Object.values(warnings).flatMap((w) => w.steps.map((s) => Date.parse(s.at) - from));
+  plant: (t: number) => number, // where a time of the plant's goes: a planned stop, a day something is due
+): Pick<Kept, 'warnings' | 'orders'> {
+  const all = [
+    ...Object.values(warnings).flatMap((w) => w.steps.map((s) => s.at)),
+    ...(orders ?? []).flatMap((o) => [o.drafted_at, o.approved_at, o.exported_at, o.closed_at]),
+  ].flatMap((at) => (at === null ? [] : [Date.parse(at) - from]));
   const pace = Math.min(1, Math.max(0, now - to) / Math.max(1, ...all));
   const on = (at: string): string => new Date(to + Math.max(0, Date.parse(at) - from) * pace).toISOString();
-  return Object.fromEntries(
-    Object.entries(warnings).map(([id, w]) => [
-      id,
-      {
-        ...w,
-        acknowledged_at: w.acknowledged_at && on(w.acknowledged_at),
-        resolved_at: w.resolved_at && on(w.resolved_at),
-        steps: w.steps.map((s) => ({ ...s, at: on(s.at) })),
-      },
-    ]),
-  );
+  return {
+    warnings: Object.fromEntries(
+      Object.entries(warnings).map(([id, w]) => [
+        id,
+        {
+          ...w,
+          acknowledged_at: w.acknowledged_at && on(w.acknowledged_at),
+          resolved_at: w.resolved_at && on(w.resolved_at),
+          steps: w.steps.map((s) => ({ ...s, at: on(s.at) })),
+        },
+      ]),
+    ),
+    orders:
+      orders &&
+      orders.map((o) => ({
+        ...o,
+        drafted_at: on(o.drafted_at),
+        approved_at: o.approved_at && on(o.approved_at),
+        exported_at: o.exported_at && on(o.exported_at),
+        closed_at: o.closed_at && on(o.closed_at),
+        due_at: o.due_at && new Date(plant(Date.parse(o.due_at))).toISOString(),
+        description: o.drafted_by_id === null ? restamped(o.description, plant) : o.description,
+      })),
+  };
 }
 
 export interface SampleSite {
@@ -167,7 +200,7 @@ export async function sampleSite(o: {
 }): Promise<SampleSite> {
   const now = o.now ?? Date.now;
   const plant = await o.part('plant');
-  const none: Kept = { weeks: -1, warnings: {}, views: [] };
+  const none: Kept = { weeks: -1, warnings: {}, views: [], orders: null };
   let memory: Kept | null = null; // when storage is blocked
   // Read at each request: another tab may have changed it.
   const kept = (): Kept => ({ ...none, ...load<Partial<Kept>>(KEY, memory ?? {}) });
@@ -182,7 +215,7 @@ export async function sampleSite(o: {
   const weeks = weeksFor(end + clock(end), now() + clock(now()), was < 0 ? null : was);
   const on = mover(clock, weeks);
   if (was >= 0 && weeks !== was)
-    keep({ weeks, warnings: redated(kept().warnings, mover(clock, was)(end), on(end), now()) });
+    keep({ weeks, ...redated(kept(), mover(clock, was)(end), on(end), now(), mover(clock, weeks - was)) });
   else if (weeks !== was) keep({ weeks });
   const out = <T>(v: T): T => moved(v, (t) => Math.min(on(t), now())); // now is before the end: a clock put back
 
@@ -380,6 +413,53 @@ export async function sampleSite(o: {
     return listJobs(jobs, q);
   }
 
+  // Its work orders: Tiles' own draft and what people did to it or drafted here, kept in this browser.
+  async function orders(method: string, path: string[], q: URLSearchParams, body: unknown): Promise<unknown> {
+    const [what, action] = path;
+    // How early Tiles drafts them is the sample's own; the job that does runs on a server.
+    if (what === 'policy') return method === 'GET' ? { lead_days: LEAD_DAYS } : refuse();
+    const { warnings } = await o.part('warnings');
+    const asset = (signal: string): string | null => {
+      const s = plant.signals.find((x) => x.id === signal);
+      const machine = plant.graph.nodes[(s?.node_id && ownerOf(plant.graph, s.node_id, s.asset)) || ''];
+      return (machine ? assetOf(machine) : s?.asset) || null;
+    };
+    const of: OrdersOf = {
+      asset,
+      signal: (id) => plant.signals.find((s) => s.id === id),
+      warning: (id) => {
+        const w = warnings.find((x) => x.id === id);
+        return w && out(w);
+      },
+    };
+    const components = lifeOf(await floor(), plant.graph, null, now()).components;
+    const all = kept().orders ?? draftsOf([], components, { now: Math.floor(now() / HOUR) * HOUR, asset });
+    const mine = me();
+    const given = (order: Order | undefined) => order && shownOrder(order, of, mine.user_id);
+    const number = Number(what);
+    if (method === 'GET') {
+      if (what === undefined) return listOrders(all, q.get('show') ?? 'open').map(given);
+      const one = given(all.find((x) => x.number === number));
+      if (!one) throw new Refused(404, 'work_order.not_found', '', { number: what });
+      return one;
+    }
+    const at = new Date(now()).toISOString();
+    if (what === 'export') {
+      const made = exported(all, (body as { again?: string } | undefined)?.again, of, at);
+      keep({ orders: [...made.orders] });
+      return made.file;
+    }
+    if (what === undefined) {
+      const next = drafted(all, body as WorkOrderIn, of, mine, at);
+      keep({ orders: next });
+      return given(next.at(-1));
+    }
+    if (action === undefined) return refuse();
+    const next = stepped(all, number, action, body ?? {}, mine, at);
+    keep({ orders: next });
+    return given(next.find((x) => x.number === number));
+  }
+
   // A person's saved views: kept in this browser, shared with nobody.
   function views(method: string, id: string | undefined, body: Partial<SavedView>): unknown {
     const all = kept().views;
@@ -407,6 +487,7 @@ export async function sampleSite(o: {
     if (area === 'warnings') return warnings(method, rest, url.searchParams, body);
     if (area === 'views') return views(method, rest[0], (body ?? {}) as Partial<SavedView>);
     if (area === 'signals') return signals(method, rest, url.searchParams, body);
+    if (area === 'work-orders') return orders(method, rest, url.searchParams, body);
     if (method !== 'GET') return refuse();
     if (area === 'me' && !rest.length) return me();
     if (area === 'members') return members();
