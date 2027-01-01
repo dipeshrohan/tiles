@@ -1490,12 +1490,12 @@ test('the list of insights keeps its place while it is read again', async (t) =>
   // One deleted is out of the count too, before the list is read again.
   await page.click('[data-insight="2"] a');
   await page.waitForSelector('[data-insight-detail] [data-remove]');
-  const held = fake.holdNext('GET', /\/insights$/);
+  const held = [1, 2].map(() => fake.holdNext('GET', /\/insights$/)); // on deleting, and on going to the list
   await page.click('[data-remove]');
   await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
   await page.waitForSelector('[data-insight="2"]', { state: 'detached' });
   assert.doesNotMatch(await page.locator('#view').innerText(), /newest/);
-  held.release();
+  for (const h of held) h.release();
   assert.deepEqual(errors, []);
 });
 
