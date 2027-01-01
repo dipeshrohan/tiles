@@ -19,6 +19,8 @@ from fastapi.testclient import TestClient
 from test_auth import bearer, prod, site, token  # noqa: F401 - prod and site are fixtures
 from test_sign_in_row import held_open, sql, status, until_waiting
 
+from tiles_api.api_views import MAX_VIEWS
+
 ANA = {"realm_access": {"roles": ["tiles-admin"]}}
 PREFS = {
     "theme": "dark",
@@ -97,6 +99,43 @@ def test_the_second_change_replaces_the_first(
     assert other.status_code == 200, other.text
     [(_, _, one_after), (_, two_before, two_after)] = ana.audited()
     assert (one_after[key], two_before[key], two_after[key]) == (first[key], first[key], second[key])
+
+
+def test_a_home_reset_while_it_is_changed_is_reset(ana: Ana) -> None:
+    other = ana.at_once(lambda: ana.call("PUT", "/me/home", {"cards": CARDS}), lambda: ana.call("DELETE", "/me/home"))
+    assert other.status_code == 204
+    assert [b and b["cards"] for _, b, _ in ana.audited()][1:] == [CARDS]
+    assert ana.call("GET", "/me/home").json()["cards"] is None
+
+
+def test_the_limit_of_saved_views_holds(ana: Ana) -> None:
+    sql(
+        ana.db,
+        "INSERT INTO saved_views (site_id, owner_id, page, name, query)"
+        " SELECT %s, %s, 'signals', 'View ' || n, '{}' FROM generate_series(1, %s) n",
+        ana.site,
+        ana.id,
+        MAX_VIEWS - 1,
+    )
+
+    def save(name: str) -> Any:
+        return ana.call("POST", "/views", {"name": name, "page": "signals", "query": {"q": "press"}})
+
+    other = ana.at_once(lambda: save("The last"), lambda: save("One more"), 201)
+    assert (other.status_code, other.json()["code"]) == (409, "view.too_many")
+
+
+def test_two_views_given_one_name_at_once(ana: Ana) -> None:
+    def save(name: str) -> str:
+        body = {"name": name, "page": "signals", "query": {"q": "press"}}
+        return str(ana.call("POST", "/views", body).json()["id"])
+
+    one, two = save("One"), save("Two")
+    other = ana.at_once(
+        lambda: ana.call("PATCH", f"/views/{one}", {"name": "Mine"}),
+        lambda: ana.call("PATCH", f"/views/{two}", {"name": "Mine"}),
+    )
+    assert (other.status_code, other.json()["code"]) == (409, "view.name_taken")
 
 
 def test_a_view_is_deleted_once(ana: Ana) -> None:
@@ -249,6 +288,28 @@ def test_nothing_runs_once_it_is_stopped(ana: Ana, thing: Callable[[Ana], str]) 
     assert other.status_code == 409, other.text
 
 
+def test_each_change_to_a_detector_replaces_the_last(ana: Ana) -> None:
+    path = detector(ana)
+    other = ana.at_once(
+        lambda: ana.call("PATCH", path, {"asset": "DC-01"}), lambda: ana.call("PATCH", path, {"asset": "DC-02"})
+    )
+    assert other.status_code == 200, other.text
+    assert [b["asset"] for _, b, _ in ana.audited()] == [None, "DC-01"]
+
+
+def test_each_change_to_an_app_replaces_the_last(ana: Ana) -> None:
+    config = {"signal": signal(ana)}
+    made = ana.call("POST", "/apps", {"name": "Wear", "template": "wear-check", "config": config})
+    assert made.status_code == 201, made.text
+    path = f"/apps/{made.json()['number']}"
+
+    def rename(name: str) -> Any:
+        return ana.call("PUT", path, {"name": name, "config": config})
+
+    assert ana.at_once(lambda: rename("One"), lambda: rename("Two")).status_code == 200
+    assert [b["name"] for _, b, _ in ana.audited()] == ["Wear", "One"]
+
+
 def test_a_sweep_is_cancelled_once(ana: Ana) -> None:
     sweep = ana.made(
         "INSERT INTO sweeps (site_id, model_id, model_key, version, params, x, cache_key, total, created_by)"
@@ -300,6 +361,57 @@ def test_the_same_readings_imported_in_two_orders_at_once(ana: Ana) -> None:
             conn.rollback()
         assert [status(a) for a in answers] == [200, 200]
     assert sql(ana.db, "SELECT count(*) FROM samples WHERE signal_id = %s", press) == [(3,)]
+
+
+TAGS = ["press.a", "press.b", "press.c"]
+
+
+def opposed(ana: Ana, held: str, *requests: Callable[[], Any]) -> None:
+    """Sends requests that lock the same rows in opposite orders, while the middle row is held: each
+    has its first by then, and waits. All must answer."""
+    with ThreadPoolExecutor(len(requests)) as pool:
+        with psycopg.connect(ana.db) as conn:
+            conn.execute(held)
+            answers = [pool.submit(r) for r in requests]
+            until_waiting(ana.db, len(requests))
+            conn.rollback()
+        assert [status(a) for a in answers] == [200] * len(requests)
+
+
+def readings(ana: Ana, tags: list[str]) -> Callable[[], Any]:
+    run = ana.call("POST", "/imports", {"name": "a.csv"}).json()["id"]
+    samples = [{"signal": tag, "at": "2026-05-01T06:00:00+00:00", "value": 1.0} for tag in tags]
+    return lambda: ana.call("POST", f"/imports/{run}/samples", {"samples": samples})
+
+
+MIDDLE = "SELECT 1 FROM signals WHERE tag = 'press.b' FOR UPDATE"
+
+
+def test_signals_checked_while_their_readings_are_imported(ana: Ana) -> None:
+    for tag in TAGS:
+        signal(ana, tag)
+    opposed(ana, MIDDLE, readings(ana, TAGS[::-1]), lambda: ana.call("POST", "/signals/quality", {}))
+
+
+def test_units_of_one_file_while_anothers_readings_are_imported(ana: Ana) -> None:
+    for tag in TAGS:
+        signal(ana, tag)
+    run = ana.call("POST", "/imports", {"name": "b.csv"}).json()["id"]
+    units = {"units": dict.fromkeys(TAGS, "bar")}
+    opposed(ana, MIDDLE, readings(ana, TAGS[::-1]), lambda: ana.call("POST", f"/imports/{run}/units", units))
+
+
+def test_the_same_past_jobs_imported_in_two_orders_at_once(ana: Ana) -> None:
+    def send(coded: list[str], plain: str) -> Callable[[], Any]:
+        run = ana.call("POST", "/imports", {"name": "jobs.csv", "kind": "maintenance"}).json()["id"]
+        job = {"type": "repair", "asset": "DC-01", "reported_at": "2026-05-01T06:00:00+00:00"}
+        # Jobs with the same fields are stored together: those with a code first, in one statement.
+        jobs = [{**job, "work_order": n, "code": "E1"} for n in coded] + [{**job, "work_order": plain}]
+        return lambda: ana.call("POST", f"/imports/{run}/maintenance-jobs", {"jobs": jobs})
+
+    first, second = send(["1", "3"], "2"), send(["2", "3"], "1")
+    assert first().status_code == 200
+    opposed(ana, "SELECT 1 FROM maintenance_jobs WHERE work_order = '3' FOR UPDATE", first, second)
 
 
 def test_each_change_to_the_sites_settings_replaces_the_last(ana: Ana) -> None:

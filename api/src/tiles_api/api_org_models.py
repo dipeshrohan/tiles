@@ -24,7 +24,7 @@ from tiles_api.errors import Problem
 from tiles_api.models import github, remote, store
 from tiles_api.models.registry import ModelError, ModelSpec, Param, Port, registry
 from tiles_api.models.store import OWN_MODELS
-from tiles_api.store import one, side_pool
+from tiles_api.store import one, side_pool, transaction
 
 router = APIRouter(tags=["models"])
 
@@ -273,7 +273,7 @@ class Fetched:
 def admin_first(principal: Auth, request: Request, org: Annotated[str | None, Query()] = None) -> None:
     """The organisation-admin check, on a short connection of its own given back before anything
     is fetched: no one else makes Tiles fetch, and a slow download holds no connection."""
-    with side_pool(request.app.state).connection() as conn:
+    with transaction(side_pool(request.app.state)) as conn:
         org_admin(request, principal, conn, org)
 
 

@@ -59,9 +59,12 @@ FROM imports i LEFT JOIN users u ON u.id = i.created_by
 def lock_open(ctx: Any, import_id: uuid.UUID, kind: Kind) -> None:
     """Locks an import's row until this request is done, so finishing waits for it (and what arrives after
     the finish is refused): the counts the finish records are final. 404 and 409 when it can't take more,
-    or takes the other kind."""
+    or takes the other kind. One person's imports (two tabs) take turns: they may hold the same readings,
+    signals or jobs in different orders, which would deadlock."""
+    ctx.one_at_a_time("imports")
     row = ctx.conn.execute(
-        "SELECT kind, finished_at FROM imports WHERE id = %s AND site_id = %s FOR UPDATE", [import_id, ctx.site_id]
+        "SELECT kind, finished_at FROM imports WHERE id = %s AND site_id = %s FOR NO KEY UPDATE",
+        [import_id, ctx.site_id],
     ).fetchone()
     if row is None:
         raise Problem(status.HTTP_404_NOT_FOUND, "import.not_found", "No such import on this site")
@@ -106,8 +109,6 @@ def start_import(ctx: Editor, body: ImportIn) -> Import:
 def import_samples(ctx: Editor, import_id: uuid.UUID, body: SamplesIn) -> SamplesOut:
     """One batch of an import's readings (at most 10,000). All or nothing: one invalid reading
     and the batch is refused (422), naming it."""
-    # Two imports at once (two tabs) would otherwise lock the same readings in different orders.
-    ctx.one_at_a_time("imports")
     lock_open(ctx, import_id, "readings")
     imp = get_import(ctx, import_id)
     stored = store_samples(ctx.conn, ctx.site_id, f"import:{imp.name}", body.samples)

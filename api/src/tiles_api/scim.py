@@ -243,8 +243,29 @@ def _audited(row: dict[str, Any]) -> dict[str, Any]:
     return {"email": row["email"], "name": row["name"], "external_id": row["external_id"], "active": row["active"]}
 
 
+def _switch_off(client: ScimClient, user: dict[str, Any]) -> dict[str, Any]:
+    """Before a change that also takes the user's row from everyone else (a deletion, a new email). A
+    request of theirs that is running finishes, and that change waits for it: so they are deactivated
+    first, which waits for nothing and refuses whatever they ask from now on. Returns the user, locked
+    when nothing was in the way."""
+    conn = client.conn
+    try:
+        with conn.transaction():
+            conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE NOWAIT", [user["id"]])
+    except psycopg.errors.LockNotAvailable:
+        if user["active"]:
+            conn.execute("UPDATE users SET active = false WHERE id = %s", [user["id"]])
+            off = {**user, "active": False}
+            _audit(client, "scim.user.update", user["id"], _audited(user), _audited(off))
+            user = off
+        conn.commit()
+    return user
+
+
 def _write(client: ScimClient, user: dict[str, Any], fields: Fields) -> dict[str, Any]:
     """Applies `fields` to an existing user; 409 if the email is another user's."""
+    if fields.active is False and fields.email not in (None, user["email"]):
+        user = _switch_off(client, user)
     email = fields.email or user["email"]
     external_id = user["external_id"] if fields.external_id is None else (fields.external_id or None)
     try:
@@ -457,7 +478,7 @@ def patch_user(user_id: str, request: Request, client: Client, body: Body) -> JS
 def delete_user(user_id: str, client: Client) -> Response:
     """Deletes a user: they can't sign in, their site memberships end, and SCIM no longer finds
     them. What they did stays in the history, under their name."""
-    user = _load(client, user_id)
+    user = _switch_off(client, _load(client, user_id))
     conn = client.conn
     # Waits for a first visit to a site that is making them a member (`identity.join`), so that
     # membership ends too; one that comes after finds them deleted.

@@ -161,7 +161,9 @@ def _filename(name: str) -> str:
 
 def _document(ctx: SiteContext, number: int, *, lock: bool = False) -> dict[str, Any]:
     if lock:
-        ctx.conn.execute("SELECT 1 FROM documents WHERE site_id = %s AND number = %s FOR UPDATE", [ctx.site_id, number])
+        ctx.conn.execute(
+            "SELECT 1 FROM documents WHERE site_id = %s AND number = %s FOR NO KEY UPDATE", [ctx.site_id, number]
+        )
     row: dict[str, Any] | None = ctx.conn.execute(f"{DOC_SQL} AND number = %s", [ctx.site_id, number]).fetchone()
     if row is None:
         raise Problem(status.HTTP_404_NOT_FOUND, "document.not_found", "No such document on this site")

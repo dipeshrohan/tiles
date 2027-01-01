@@ -2,6 +2,7 @@
 line, each tuned by a backtest on its own history and kept with its report."""
 
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Any
 
 import pytest
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 from test_agents import ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
 from test_detectors import FIXTURE
 from test_performance import EVERY, HORIZON_H, send, signal_id
+from test_sign_in_row import held_open, sql, until_waiting
 
 from tiles_api import backtest
 from tiles_api.api_detector_templates import detector_name
@@ -128,6 +130,45 @@ def test_a_template_makes_a_tuned_detector_for_each_die_caster_on_the_line(
     entries = audit["entries"] if isinstance(audit, dict) else audit
     actions = [e["action"] for e in entries]
     assert {"detector_template.create", "detector_template.apply", "detector.create"} <= set(actions)
+
+
+def test_a_template_applied_twice_at_once_makes_each_detector_once(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+) -> None:
+    plant(api, site)
+    templates = [
+        api.post(f"/sites/{site}/detector-templates", json=TEMPLATE | {"name": name}, headers=ENG).json()["id"]
+        for name in ("dc-friction", "dc-wear")
+    ]
+
+    def apply(template: str, place: str) -> Any:
+        path = f"/sites/{site}/detector-templates/{template}/apply"
+        return api.post(path, json={"place": place}, headers=ENG)
+
+    for place, again in (("dc1", templates[0]), ("dc2", templates[1])):  # pressed twice; two templates
+        with held_open(database_url, "audit_log", partial(apply, templates[0], place)) as pool:
+            other = pool.submit(apply, again, place)
+            until_waiting(database_url, 2)
+        assert [m["result"] for m in other.result(10).json()["machines"]] == ["exists"]
+    assert sql(database_url, "SELECT count(*) FROM detectors") == [(2,)]
+
+
+def test_a_template_removed_while_it_is_applied_goes_after(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+) -> None:
+    plant(api, site)
+    template = api.post(f"/sites/{site}/detector-templates", json=TEMPLATE, headers=ENG).json()["id"]
+    path = f"/sites/{site}/detector-templates/{template}"
+    # Held while it reads the history, before it writes anything.
+    with held_open(database_url, "samples", lambda: api.post(f"{path}/apply", json={"place": "dc1"}, headers=ENG)) as p:
+        removed = p.submit(api.delete, path, headers={"X-Tiles-User": "admin@example.com"})
+        until_waiting(database_url, 2)
+    assert removed.result(10).status_code == 204
+    assert sql(database_url, "SELECT name FROM detectors") == [("dc-friction-dc-01",)]
 
 
 def test_templates_are_engineers_and_named_once(api: TestClient, site: str) -> None:  # noqa: F811

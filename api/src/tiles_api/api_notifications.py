@@ -137,7 +137,7 @@ def set_teams(ctx: Admin, request: Request, body: TeamsIn) -> dict[str, Any]:
     # channel has no row to lock).
     ctx.one_at_a_time("notifications")
     row = ctx.conn.execute(
-        "SELECT teams_webhook_url FROM site_notifications WHERE site_id = %s FOR UPDATE", [ctx.site_id]
+        "SELECT teams_webhook_url FROM site_notifications WHERE site_id = %s FOR NO KEY UPDATE", [ctx.site_id]
     ).fetchone()
     if keep:
         stored = row["teams_webhook_url"] if row else None  # kept as it is stored

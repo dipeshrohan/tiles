@@ -112,7 +112,7 @@ def _shown(ctx: SiteContext, rows: list[dict[str, Any]]) -> list[dict[str, Any]]
 def _get(ctx: SiteContext, binding_id: uuid.UUID, *, lock: bool = False) -> dict[str, Any]:
     if lock:  # before it is read: it can't be stopped, or stopped twice, meanwhile
         ctx.conn.execute(
-            "SELECT 1 FROM model_bindings WHERE id = %s AND site_id = %s FOR UPDATE", [binding_id, ctx.site_id]
+            "SELECT 1 FROM model_bindings WHERE id = %s AND site_id = %s FOR NO KEY UPDATE", [binding_id, ctx.site_id]
         )
     rows = ctx.conn.execute(SELECT + " AND b.id = %s", [ctx.site_id, binding_id]).fetchall()
     if not rows:

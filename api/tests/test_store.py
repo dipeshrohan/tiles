@@ -50,6 +50,22 @@ def test_concurrent_first_requests_share_one_pool(monkeypatch: pytest.MonkeyPatc
     assert state.pool is created[0]
 
 
+def test_what_is_kept_for_the_end_is_written_last_and_not_after_a_failure(database_url: str) -> None:
+    settings = Settings(_env_file=None, env="test", database_url=database_url)
+    done: list[str] = []
+    with store.open_pool(settings) as pool:
+        with store.transaction(pool) as conn:
+            store.at_end(conn, lambda: done.append("the end"))
+            done.append("the request")
+        assert done == ["the request", "the end"]
+        with pytest.raises(RuntimeError, match="it failed"), store.transaction(pool) as conn:
+            store.at_end(conn, lambda: done.append("after a failure"))
+            raise RuntimeError("it failed")
+        with store.transaction(pool):  # the same connection, for someone else
+            pass
+    assert done == ["the request", "the end"]
+
+
 def test_more_requests_than_connections_wait_their_turn(database_url: str) -> None:
     """Many more requests than connections (the load test, T5.15): they queue for a connection
     without holding worker threads, so every one is answered, and quickly. Before, the threads

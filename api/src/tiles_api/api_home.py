@@ -76,6 +76,7 @@ def set_home(ctx: Ctx, body: LayoutIn) -> dict[str, Any]:
 @router.delete("/sites/{site_id}/me/home", status_code=status.HTTP_204_NO_CONTENT)
 def reset_home(ctx: Ctx) -> Response:
     """Go back to your role's cards on this site."""
+    ctx.one_at_a_time("home")
     gone = ctx.conn.execute(
         "DELETE FROM home_layouts WHERE site_id = %s AND user_id = %s RETURNING cards",
         [ctx.site_id, ctx.user.id],

@@ -108,7 +108,7 @@ WHERE r.site_id = %s
 def _find(ctx: SiteContext, number: int, *, lock: bool = False) -> dict[str, Any]:
     """A change request with its ops (the list leaves them out: they can be thousands)."""
     row = ctx.conn.execute(
-        SUMMARY + " AND r.number = %s" + (" FOR UPDATE OF r" if lock else ""), [ctx.site_id, number]
+        SUMMARY + " AND r.number = %s" + (" FOR NO KEY UPDATE OF r" if lock else ""), [ctx.site_id, number]
     ).fetchone()
     if row is None:
         raise Problem(

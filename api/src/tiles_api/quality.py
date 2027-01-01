@@ -312,7 +312,7 @@ def check_site(
     for row in ids:
         # Each signal is read locked, as an edit locks it: an edit made meanwhile waits, then checks again
         # with its new settings, rather than this report (from the old ones) landing after it.
-        signal = conn.execute(SIGNAL + " WHERE g.id = %s FOR UPDATE OF g", [row["id"]]).fetchone()
+        signal = conn.execute(SIGNAL + " WHERE g.id = %s FOR NO KEY UPDATE OF g", [row["id"]]).fetchone()
         if signal is not None:
             counts[check_signal(conn, signal, now, hours).badge] += 1
     return counts

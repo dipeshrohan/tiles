@@ -43,7 +43,7 @@ def take_units(conn: Any, site_id: uuid.UUID, units: dict[str, str]) -> tuple[di
     doesn't have. A model's derived signals have their model's unit, so what a source says of one is ignored."""
     rows = conn.execute(
         "SELECT id, tag, unit, source, source_unit, unit_by_person FROM signals WHERE site_id = %s AND tag = ANY(%s)"
-        " ORDER BY tag FOR UPDATE",
+        " ORDER BY tag FOR NO KEY UPDATE",
         [site_id, list(units)],
     ).fetchall()
     filled: dict[str, str] = {}

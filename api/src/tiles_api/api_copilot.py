@@ -237,7 +237,7 @@ def _enabled(conn: Conn, site_id: uuid.UUID, *, lock: bool = False) -> bool:
 
 
 ENABLED = "SELECT copilot_enabled FROM sites WHERE id = %s"
-ENABLED_FOR_UPDATE = ENABLED + " FOR UPDATE"
+ENABLED_FOR_UPDATE = ENABLED + " FOR NO KEY UPDATE"
 
 
 @router.get("/sites/{site_id}/copilot/conversations", response_model=list[Conversation])

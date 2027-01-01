@@ -31,7 +31,7 @@ def iso(ts: datetime) -> str:
 
 def lock_site(conn: Conn, site_id: uuid.UUID) -> bool:
     """Locks the site and returns whether its changes need a review."""
-    row = conn.execute("SELECT review_required FROM sites WHERE id = %s FOR UPDATE", [site_id]).fetchone()
+    row = conn.execute("SELECT review_required FROM sites WHERE id = %s FOR NO KEY UPDATE", [site_id]).fetchone()
     if row is None:
         raise NotFound("Site not found")
     return bool(row["review_required"])

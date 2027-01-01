@@ -84,7 +84,7 @@ WHERE d.site_id = %s
 def _get(ctx: SiteContext, detector_id: uuid.UUID, *, lock: bool = False) -> dict[str, Any]:
     if lock:  # before it is read, so that `before` (for the audit log) is what this change replaces
         ctx.conn.execute(
-            "SELECT 1 FROM detectors WHERE id = %s AND site_id = %s FOR UPDATE", [detector_id, ctx.site_id]
+            "SELECT 1 FROM detectors WHERE id = %s AND site_id = %s FOR NO KEY UPDATE", [detector_id, ctx.site_id]
         )
     row = ctx.conn.execute(DETECTORS + " AND d.id = %s", [ctx.site_id, detector_id]).fetchone()
     if row is None:

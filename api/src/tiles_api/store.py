@@ -134,6 +134,17 @@ def get_conn(request: Request, _slot: Annotated[None, Depends(db_slot, scope="fu
             if state.pool is None:
                 state.pool = open_pool(state.settings)
     pool: ConnectionPool[Conn] = state.pool
+    with transaction(pool) as conn:
+        yield conn
+
+
+_at_end: dict[int, list[Callable[[], None]]] = {}  # by the connection each running transaction holds
+
+
+@contextmanager
+def transaction(pool: ConnectionPool[Conn]) -> Iterator[Conn]:
+    """A connection and its transaction, with what `at_end` keeps for its end. Whatever finds out who
+    is asking (`identity.ensure_user`) needs one of these, not a bare `pool.connection()`."""
     with pool.connection() as conn:
         writes = _at_end[id(conn)] = []
         try:
@@ -144,11 +155,8 @@ def get_conn(request: Request, _slot: Annotated[None, Depends(db_slot, scope="fu
             del _at_end[id(conn)]
 
 
-_at_end: dict[int, list[Callable[[], None]]] = {}  # by the connection each running request holds
-
-
 def at_end(conn: Conn, write: Callable[[], None]) -> None:
-    """Runs `write` as the last thing in the request's transaction, just before it commits (not if the
+    """Runs `write` as the last thing in the `transaction`, just before it commits (not if the
     request fails): for a write whose lock others wait for, so that nothing is waited for while holding
     it."""
     _at_end[id(conn)].append(write)

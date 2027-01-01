@@ -23,16 +23,18 @@ import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
+from dataclasses import replace
 from typing import Any
 
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from test_auth import ISSUER, bearer, make_client, prod, site, token  # noqa: F401 - prod and site are fixtures
-from test_org_sign_in import PROVIDER, acme_admin, lee_in_entra
+from test_org_sign_in import PROVIDER, acme_admin, entra, lee_in_entra
 from test_scim import entra_user, patch, scim  # noqa: F401 - scim is a fixture
 
-from tiles_api import identity
+from tiles_api import auth, identity, store
+from tiles_api.errors import Problem
 
 DEV = {"X-Tiles-User": "ana@example.com"}
 ANSWERS_WITHIN = 10  # seconds; a request that waits for the held one never answers
@@ -134,7 +136,7 @@ def test_a_new_name_or_email_is_kept_at_once(
     assert sql(database_url, "SELECT name FROM users WHERE email = 'bo@example.com'") == [("Bo",)]
 
 
-@pytest.mark.parametrize("change", ["active = false", "active = false, deleted_at = now()"])
+@pytest.mark.parametrize("change", ["active = false", "deleted_at = now()", "active = false, deleted_at = now()"])
 def test_a_deactivated_or_deleted_person_is_refused_at_once(
     person: tuple[TestClient, dict[str, str]],
     database_url: str,
@@ -165,6 +167,19 @@ def test_a_role_an_admin_changes_counts_at_once(
         assert client.get(f"/sites/{site}/me", headers=me).json()["role"] == role
     sql(database_url, "UPDATE users SET org_admin = true")
     assert client.get(f"/sites/{site}/me", headers=me).json()["role"] == "admin"
+
+
+def test_an_organisations_admin_does_what_a_sites_admin_does(
+    person: tuple[TestClient, dict[str, str]],
+    database_url: str,
+    site: str,  # noqa: F811 - a fixture
+) -> None:
+    client, me = person
+    assert client.get(f"/sites/{site}/me", headers=me).status_code == 200
+    sql(database_url, "UPDATE site_members SET role = 'viewer'")
+    assert client.get(f"/sites/{site}/audit", headers=me).status_code == 403
+    sql(database_url, "UPDATE users SET org_admin = true")
+    assert client.get(f"/sites/{site}/audit", headers=me).status_code == 200
 
 
 def test_the_development_identity_never_renames_a_person(
@@ -221,6 +236,54 @@ def test_confirming_a_provider_is_in_the_audit_log_once(
     for _ in range(3):
         assert prod.get("/sites", headers=lee_in_entra()).status_code == 200
     assert sql(database_url, confirmed) == [("Lee Park", True)]
+
+
+def test_only_who_saved_a_provider_confirms_it_wherever_it_is_checked(
+    prod: TestClient,  # noqa: F811 - a fixture
+    database_url: str,
+    site: str,  # noqa: F811 - a fixture
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    beta = acme_admin(sub="kim", email="kim@beta.example", tiles_org="beta")
+    for admin in (beta, acme_admin()):  # beta claims acme's tenant, and did so first
+        assert prod.put("/org/identity-provider", headers=admin, json=PROVIDER).status_code == 200
+    kept = (
+        "SELECT p.verified_at FROM org_identity_providers p JOIN orgs o ON o.id = p.org_id"
+        " WHERE o.slug = 'acme' OR p.verified_at IS NOT NULL"
+    )
+    # As the token is read: it goes to the organisation whose admin it names, and to none otherwise.
+    other = entra().popitem()[1].removeprefix("Bearer ")
+    lee = lee_in_entra().popitem()[1].removeprefix("Bearer ")
+    verifiers = prod.app.state.verifiers  # type: ignore[attr-defined]
+    who = verifiers.principal(lee)
+    assert who.org == "acme"
+    with pytest.raises(Problem) as refused:
+        verifiers.principal(other)
+    assert refused.value.code == "auth.issuer_not_accepted"
+    # And once more on what was verified, whatever was read before.
+    with monkeypatch.context() as m, pytest.raises(Problem) as refused:
+        read = auth.email_from_claims
+        said = iter(["lee@acme.example"])
+        m.setattr(auth, "email_from_claims", lambda claims: next(said, None) or read(claims))
+        verifiers.principal(other)
+    assert refused.value.code == "auth.issuer_not_accepted"
+    # As the user is found: someone else, had the token been let through.
+    with store.transaction(store.side_pool(prod.app.state)) as conn:  # type: ignore[attr-defined]
+        org = conn.execute("SELECT id FROM orgs WHERE slug = 'acme'").fetchone()
+        assert org
+        with pytest.raises(Problem) as refused:
+            identity.ensure_user(conn, replace(who, email="mia@acme.example", subject="mia"), org["id"])
+        assert refused.value.code == "sign_in.not_confirmed"
+    assert sql(database_url, kept) == [(None,)]
+    # Once confirmed, it stays as it was confirmed.
+    assert prod.get("/sites", headers=lee_in_entra()).status_code == 200
+    confirmed = sql(database_url, kept)
+    assert confirmed != [(None,)]
+    with store.transaction(store.side_pool(prod.app.state)) as conn:  # type: ignore[attr-defined]
+        user = conn.execute("SELECT id, name FROM users WHERE email = 'lee@acme.example'").fetchone()
+        assert user
+        identity._confirm(conn, org["id"], user)
+    assert sql(database_url, kept) == confirmed
 
 
 def test_changes_to_an_organisations_sign_in_are_made_one_at_a_time(
@@ -366,26 +429,21 @@ def test_two_first_visits_while_scim_deletes_the_person_all_answer(
         assert sql(database_url, "SELECT count(*) FROM site_members WHERE user_id = %s", uid) == [(0,)]
 
 
-@pytest.mark.parametrize("name", ["Ana Lopez", "Ana Ruiz"])
-def test_a_person_deactivated_between_the_read_and_the_write_is_refused(
+@pytest.mark.parametrize("new", [{}, {"name": "Ana Ruiz"}, {"email": "ana.ruiz@example.com"}])
+def test_a_person_deactivated_while_a_request_of_theirs_runs_stays_as_scim_left_them(
     prod: TestClient,  # noqa: F811 - a fixture
     database_url: str,
     site: str,  # noqa: F811 - a fixture
-    monkeypatch: pytest.MonkeyPatch,
-    name: str,
+    new: dict[str, str],
 ) -> None:
     assert prod.get(f"/sites/{site}/me", headers=bearer(token())).status_code == 200
     sql(database_url, "UPDATE users SET last_seen_at = NULL")
-    refresh = identity._refresh
-
-    def late(*args: Any) -> Any:
-        sql(database_url, "UPDATE users SET active = false")
-        return refresh(*args)
-
-    monkeypatch.setattr(identity, "_refresh", late)
-    refused = prod.get(f"/sites/{site}/me", headers=bearer(token(name=name)))
+    me = bearer(token(**new))
+    with held_open(database_url, "signals", lambda: prod.get(f"/sites/{site}/signals", headers=me)):
+        sql(database_url, "SET lock_timeout = '5s'; UPDATE users SET active = false")
+    refused = prod.get(f"/sites/{site}/me", headers=me)
     assert (refused.status_code, refused.json()["code"]) == (403, "account.deactivated")
-    assert sql(database_url, "SELECT name, last_seen_at FROM users") == [("Ana Lopez", None)]
+    assert sql(database_url, "SELECT name, email, last_seen_at FROM users") == [("Ana Lopez", "ana@example.com", None)]
 
 
 def test_two_people_given_one_new_email_at_once_both_answer_and_one_has_it(
@@ -421,6 +479,21 @@ def test_an_email_scim_changes_meanwhile_stays(
     assert sql(database_url, "SELECT email FROM users WHERE id = %s", uid) == [("mia.berg@acme.example",)]
 
 
+def test_a_name_scim_changes_meanwhile_stays(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+) -> None:
+    c, auth = scim
+    uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
+    mia = {"sub": "mia", "tiles_org": "acme", "email": "mia@acme.example"}
+    assert c.get("/sites", headers=bearer(token(**mia, name="Mia Chen"))).status_code == 200
+    renamed = bearer(token(**mia, name="Mia"))
+    change = patch({"op": "Replace", "path": "displayName", "value": "Mia Berg"})
+    with held_open(database_url, "sites", lambda: c.get("/sites", headers=renamed)) as pool:
+        assert status(pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=change)) == 200
+    assert sql(database_url, "SELECT name FROM users WHERE id = %s", uid) == [("Mia Berg",)]
+
+
 # --- nobody waits -----------------------------------------------------------------------------
 
 
@@ -442,13 +515,130 @@ def test_a_slow_request_holds_up_none_of_the_same_persons(
         assert status(pool.submit(client.post, f"/sites/{site}/views", headers=me, json=view)) == 201
 
 
+@pytest.mark.parametrize("new", [{}, {"name": "Mia"}, {"email": "mia.chen@acme.example"}])
+def test_a_slow_request_holds_up_no_deactivation(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+    new: dict[str, str],
+) -> None:
+    """Whatever it has to write of the person: when they were last seen, a new name or a new email."""
+    c, auth = scim
+    uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
+    mia = {"sub": "mia", "tiles_org": "acme", "name": "Mia Chen", "email": "mia@acme.example"}
+    assert c.get("/sites", headers=bearer(token(**mia))).status_code == 200
+    sql(database_url, "UPDATE users SET last_seen_at = NULL WHERE id = %s", uid)
+    me = bearer(token(**{**mia, **new}))
+    off = patch({"op": "Replace", "path": "active", "value": False})
+    with held_open(database_url, "sites", lambda: c.get("/sites", headers=me)) as pool:
+        assert status(pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=off)) == 200
+    assert sql(database_url, "SELECT name, active FROM users WHERE id = %s", uid) == [("Mia Chen", False)]
+
+
+def test_a_slow_first_sign_in_holds_up_no_deactivation(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+) -> None:
+    """Someone SCIM made signs in for the first time: their sign-in is kept last, so they can be switched
+    off meanwhile; the request that runs finishes, and the next is refused."""
+    c, auth = scim
+    uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
+    me = bearer(token(sub="mia", tiles_org="acme", email="mia@acme.example", name="Mia"))
+    off = patch({"op": "Replace", "path": "active", "value": False})
+    with held_open(database_url, "sites", lambda: c.get("/sites", headers=me)) as pool:
+        assert status(pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=off)) == 200
+    assert sql(database_url, "SELECT oidc_subject, active FROM users WHERE id = %s", uid) == [(None, False)]
+    assert c.get("/sites", headers=me).status_code == 403
+
+
+def test_two_identities_with_one_email_at_once_never_share_a_person(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+) -> None:
+    c, auth = scim
+    c.post("/scim/v2/Users", headers=auth, json=entra_user())
+    one, two = (bearer(token(sub=sub, tiles_org="acme", email="mia@acme.example")) for sub in ("mia", "max"))
+    with held_open(database_url, "sites", lambda: c.get("/sites", headers=one)) as pool:
+        other = pool.submit(c.get, "/sites", headers=two)
+        until_waiting(database_url, 2)
+    assert (status(other), other.result().json()["code"]) == (409, "sign_in.email_taken")
+
+
+@pytest.mark.parametrize("change", ["deleted", "deactivated and renamed"])
+def test_someone_switched_off_while_a_change_of_theirs_runs_is_refused_at_once(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+    change: str,
+) -> None:
+    """A deletion, and a new email, wait for a running change that refers to the person. What they ask
+    meanwhile is refused all the same, and the running change is made."""
+    c, auth = scim
+    uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
+    mia = bearer(token(sub="mia", email="mia@acme.example", tiles_org="acme"))
+    with psycopg.connect(database_url) as conn:
+        made = "INSERT INTO sites (org_id, slug, name) SELECT id, 'works', 'Works' FROM orgs WHERE slug = 'acme'"
+        ((plant,),) = conn.execute(made + " RETURNING id").fetchall()
+    assert c.get(f"/sites/{plant}/me", headers=mia).status_code == 200
+
+    def switch_off() -> Any:
+        if change == "deleted":
+            return c.delete(f"/scim/v2/Users/{uid}", headers=auth)
+        ops: list[dict[str, Any]] = [
+            {"op": "Replace", "path": "active", "value": False},
+            {"op": "Replace", "path": "userName", "value": "gone@acme.example"},
+        ]
+        return c.patch(f"/scim/v2/Users/{uid}", headers=auth, json=patch(*ops))
+
+    with ThreadPoolExecutor(1) as alone, psycopg.connect(database_url) as running:
+        running.execute("SELECT 1 FROM users WHERE id = %s FOR KEY SHARE", [uid])  # as a row that refers to them
+        off = alone.submit(switch_off)
+        until_waiting(database_url, 1)
+        refused = c.get(f"/sites/{plant}/me", headers=mia)
+        assert (refused.status_code, refused.json()["code"]) == (403, "account.deactivated")
+        assert not off.done()
+        running.rollback()
+        assert status(off) in (200, 204)
+    gone = sql(database_url, "SELECT email, active, deleted_at IS NOT NULL FROM users WHERE id = %s", uid)
+    assert gone == [("mia@acme.example", False, True) if change == "deleted" else ("gone@acme.example", False, False)]
+    log = sql(
+        database_url,
+        "SELECT action, before->>'active', after->>'active' FROM audit_log WHERE entity_id = %s ORDER BY id DESC"
+        " LIMIT 2",
+        uid,
+    )
+    last = ("scim.user.delete", "false", None) if change == "deleted" else ("scim.user.update", "false", "false")
+    assert log == [last, ("scim.user.update", "true", "false")]
+
+
+@pytest.mark.parametrize("new", [{"name": "Ana Ruiz"}, {"email": "ana.ruiz@example.com"}])
+def test_what_is_written_last_waits_for_nobody_either(
+    prod: TestClient,  # noqa: F811 - a fixture
+    database_url: str,
+    site: str,  # noqa: F811 - a fixture
+    new: dict[str, str],
+) -> None:
+    """While another transaction uses the person's row, a new name or email is left for the next request."""
+    assert prod.get(f"/sites/{site}/me", headers=bearer(token())).status_code == 200
+    me = bearer(token(**new))
+    kept = f"SELECT {next(iter(new))} FROM users"  # noqa: S608 - from the parameters above
+    with ThreadPoolExecutor(1) as pool, psycopg.connect(database_url) as conn:
+        conn.execute("SELECT 1 FROM users FOR NO KEY UPDATE")
+        answer = pool.submit(prod.get, f"/sites/{site}/me", headers=me)
+        try:
+            assert status(answer) == 200
+        finally:
+            conn.rollback()
+    assert sql(database_url, kept) != [tuple(new.values())]
+    assert prod.get(f"/sites/{site}/me", headers=me).status_code == 200
+    assert sql(database_url, kept) == [tuple(new.values())]
+
+
 def test_a_new_name_waits_for_no_request_and_is_kept_by_the_next(
     prod: TestClient,  # noqa: F811 - a fixture
     database_url: str,
     site: str,  # noqa: F811 - a fixture
 ) -> None:
     assert prod.get(f"/sites/{site}/me", headers=bearer(token())).status_code == 200
-    sql(database_url, "UPDATE users SET last_seen_at = NULL")  # the slow request writes the row, and holds it
+    sql(database_url, "UPDATE users SET last_seen_at = NULL")  # the slow request writes the row, last
     old, renamed = bearer(token()), bearer(token(name="Ana Ruiz"))
     with held_open(database_url, "signals", lambda: prod.get(f"/sites/{site}/signals", headers=old)) as pool:
         assert status(pool.submit(prod.get, f"/sites/{site}/me", headers=renamed)) == 200
@@ -490,6 +680,19 @@ def test_a_slow_request_holds_up_no_colleague(
     assert prod.get("/sites", headers=colleague).status_code == 200
     with held_open(database_url, "scim_tokens", lambda: prod.get("/org/scim-tokens", headers=acme_admin())) as pool:
         assert status(pool.submit(prod.get, "/sites", headers=colleague)) == 200
+
+
+def test_what_an_admin_reads_slowly_holds_up_no_other_admin(
+    prod: TestClient,  # noqa: F811 - a fixture
+    database_url: str,
+    site: str,  # noqa: F811 - a fixture
+) -> None:
+    """Changes to an organisation are made one at a time; reading it waits for none."""
+    jo = acme_admin(sub="jo", email="jo@acme.example")
+    for admin in (acme_admin(), jo):
+        assert prod.get("/sites", headers=admin).status_code == 200
+    with held_open(database_url, "scim_tokens", lambda: prod.get("/org/scim-tokens", headers=acme_admin())) as pool:
+        assert status(pool.submit(prod.get, "/org/identity-provider", headers=jo)) == 200
 
 
 def test_last_seen_is_written_at_most_once_a_minute_and_right_to_the_minute(

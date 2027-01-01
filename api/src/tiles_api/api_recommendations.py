@@ -215,7 +215,7 @@ def set_limit(ctx: Editor, model: str, param: str, body: LimitIn, request: Reque
         )
     ctx.one_at_a_time("recommendation limits")  # a first limit has no row to lock
     before = ctx.conn.execute(
-        "SELECT min, max FROM recommendation_limits WHERE site_id = %s AND model = %s AND param = %s FOR UPDATE",
+        "SELECT min, max FROM recommendation_limits WHERE site_id = %s AND model = %s AND param = %s FOR NO KEY UPDATE",
         [ctx.site_id, model, param],
     ).fetchone()
     ctx.conn.execute(
@@ -343,7 +343,8 @@ def _out(ctx: SiteContext, row: dict[str, Any]) -> dict[str, Any]:
 
 def get(ctx: SiteContext, number: int, lock: bool = False) -> dict[str, Any]:
     row: dict[str, Any] | None = ctx.conn.execute(
-        SELECT + " AND r.number = %(n)s" + (" FOR UPDATE OF r" if lock else ""), {"site": ctx.site_id, "n": number}
+        SELECT + " AND r.number = %(n)s" + (" FOR NO KEY UPDATE OF r" if lock else ""),
+        {"site": ctx.site_id, "n": number},
     ).fetchone()
     if row is None:
         raise Problem(

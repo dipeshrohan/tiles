@@ -183,7 +183,7 @@ def get_sweep(ctx: Ctx, sweep_id: uuid.UUID) -> dict[str, Any]:
 def cancel_sweep(ctx: Editor, sweep_id: uuid.UUID) -> dict[str, Any]:
     """Stop a sweep: one still queued at once, a running one after the chunk it is on."""
     # Locked first: what the audit log says it was is what this stops.
-    ctx.conn.execute("SELECT 1 FROM sweeps WHERE site_id = %s AND id = %s FOR UPDATE", [ctx.site_id, sweep_id])
+    ctx.conn.execute("SELECT 1 FROM sweeps WHERE site_id = %s AND id = %s FOR NO KEY UPDATE", [ctx.site_id, sweep_id])
     row = _sweep(ctx, sweep_id, result=False)
     if row["status"] not in ("queued", "running"):
         raise Problem(

@@ -151,7 +151,7 @@ Outside production (`TILES_ENV` is `development` or `test`) and without an OIDC 
 
 - **Organisations** are created on the first sign-in that names them, from the `tiles_org` claim or `TILES_OIDC_DEFAULT_ORG`.
 - **Users** are created on first sign-in and are known by their issuer and subject. An identity belongs to one organisation. A user who later signs in with another organisation's claim gets 403.
-- **Or users are provisioned** by the organisation's directory through SCIM, before their first sign-in, and deactivated or deleted there. A deactivated user gets 403 ([Entra ID and SCIM](entra-id.md)).
+- **Or users are provisioned** by the organisation's directory through SCIM, before their first sign-in, and deactivated or deleted there. A deactivated user gets 403 from their next request on; one already running finishes ([Entra ID and SCIM](entra-id.md)).
 - **Memberships** are created on a user's first visit to a site. They get the highest role their token grants: `tiles-admin` gives admin, `tiles-engineer` gives engineer, anything else gives viewer.
 - **After that, the stored membership counts.** Changing someone's roles at the identity provider doesn't change their role on a site they have already visited.
 - Users see only their own organisation's sites.

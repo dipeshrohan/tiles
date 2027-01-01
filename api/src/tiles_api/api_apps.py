@@ -150,7 +150,9 @@ def _config(ctx: SiteContext, template: Template, config: dict[str, Any]) -> dic
 
 def _app(ctx: SiteContext, number: int, *, lock: bool = False) -> dict[str, Any]:
     if lock:  # before it is read: what the audit log says a change replaces is what it replaces
-        ctx.conn.execute("SELECT 1 FROM apps WHERE site_id = %s AND number = %s FOR UPDATE", [ctx.site_id, number])
+        ctx.conn.execute(
+            "SELECT 1 FROM apps WHERE site_id = %s AND number = %s FOR NO KEY UPDATE", [ctx.site_id, number]
+        )
     row: dict[str, Any] | None = ctx.conn.execute(f"{APP_SQL} AND a.number = %s", [ctx.site_id, number]).fetchone()
     if row is None:
         raise Problem(status.HTTP_404_NOT_FOUND, "app.not_found", "No such app on this site")

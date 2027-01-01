@@ -133,24 +133,29 @@ USER = (
 
 def _refresh(conn: Conn, row: dict[str, object], name: str, email: str) -> dict[str, object]:
     """The user's row with this name and email, written only if they are new or the user was last
-    seen long ago. Never waits: while another transaction is writing the row, this one leaves it, and
-    the user's next request finds the same to write. Someone who may not sign in is left as they are."""
+    seen long ago, and then last in the request (`at_end`): a slow request holds nothing of theirs
+    that SCIM, or another of their requests, would wait for. Someone who may not sign in is left as
+    they are."""
     if not row["active"] or row["deleted_at"] is not None:
         return row
     renamed = name != row["name"]
     if renamed or row["seen_long_ago"]:
-        # This lock lets rows that refer to the user (a view they save) still be added meanwhile.
-        written = conn.execute(
-            "UPDATE users SET name = coalesce(%s, name), last_seen_at = now()"
-            " WHERE id = (SELECT id FROM users WHERE id = %s FOR NO KEY UPDATE SKIP LOCKED)"
-            " RETURNING id, name, email, org_admin, org_id, active, deleted_at",
-            [name if renamed else None, row["id"]],
-        ).fetchone()
-        if written:  # as it is now: they may have been deactivated since it was read
-            row = written
+        at_end(conn, lambda: _seen(conn, row, name if renamed else None))
     if email != row["email"]:
         at_end(conn, lambda: _move(conn, row, email))
     return {**row, "name": name, "email": email}
+
+
+def _seen(conn: Conn, row: dict[str, object], name: str | None) -> None:
+    """Keeps when a user was last seen, and their token's new name. Left for their next request while
+    another transaction writes the row; not done if they may no longer sign in, and no new name if
+    SCIM has changed it since the row was read."""
+    conn.execute(
+        "UPDATE users SET name = CASE WHEN name = %s THEN coalesce(%s, name) ELSE name END, last_seen_at = now()"
+        " WHERE id = (SELECT id FROM users WHERE id = %s AND active AND deleted_at IS NULL"
+        " FOR NO KEY UPDATE SKIP LOCKED)",
+        [row["name"], name, row["id"]],
+    )
 
 
 def _move(conn: Conn, row: dict[str, object], email: str) -> None:
@@ -166,6 +171,21 @@ def _move(conn: Conn, row: dict[str, object], email: str) -> None:
             " FOR UPDATE SKIP LOCKED)",
             [email, row["id"], row["email"]],
         )
+
+
+# A user of the organisation with this email, whom this issuer's identity may become.
+LINKABLE = "org_id = %s AND email = %s AND (oidc_subject IS NULL OR oidc_issuer IS DISTINCT FROM %s)"
+
+
+def _link(conn: Conn, p: Principal, org_id: uuid.UUID) -> None:
+    """Makes the user with this email the one this identity signs in as. Last in the request, as the rest
+    of what is written of a person (`_refresh`), and left for their next request in the same cases."""
+    conn.execute(
+        "UPDATE users SET oidc_issuer = %s, oidc_subject = %s, name = %s, last_seen_at = now()"  # noqa: S608
+        f" WHERE id = (SELECT id FROM users WHERE {LINKABLE} AND active AND deleted_at IS NULL"
+        " FOR UPDATE SKIP LOCKED)",
+        [p.issuer, p.subject, p.name, org_id, p.email, p.issuer],
+    )
 
 
 def _known(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, object] | None:
@@ -199,15 +219,13 @@ def _ensure_user(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, objec
         # A user created before sign-in (same email, no subject yet: by an admin or SCIM): link
         # them. A user bound to another issuer moves too: to the organisation's own provider from
         # this deployment's (before the organisation had one), and back if it is removed. Never
-        # to another identity of the same issuer.
-        row = conn.execute(
-            "UPDATE users SET oidc_issuer = %s, oidc_subject = %s, name = %s, last_seen_at = now()"
-            " WHERE org_id = %s AND email = %s AND (oidc_subject IS NULL OR oidc_issuer IS DISTINCT FROM %s)"
-            " RETURNING id, name, email, org_admin, org_id, active, deleted_at",
-            [p.issuer, p.subject, p.name, org_id, p.email, p.issuer],
-        ).fetchone()
+        # to another identity of the same issuer: one with the same email waits here, then sees them
+        # linked.
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"sign-in:{org_id} {p.email}"])
+        row = conn.execute(f"{USER} FROM users WHERE {LINKABLE}", [org_id, p.email, p.issuer]).fetchone()
         if row:
-            return row
+            at_end(conn, lambda: _link(conn, p, org_id))
+            return {**row, "name": p.name}
         row = conn.execute(
             "INSERT INTO users (org_id, email, name, oidc_issuer, oidc_subject) VALUES (%s, %s, %s, %s, %s)"
             " ON CONFLICT (org_id, email) DO NOTHING RETURNING id, name, email, org_admin, org_id, active, deleted_at",
