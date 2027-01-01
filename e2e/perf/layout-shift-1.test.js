@@ -7,7 +7,7 @@
 // skeleton that lost its shape (#585's planted bugs: 0.029 to 0.121). The pages are dealt to
 // this file and the ones numbered after it (pages.js); sites with little on them are in
 // layout-shift-sites.test.js. Run with
-// `npm run test:perf` (CI's Performance budget job): layout shift is a web vital.
+// `npm run test:perf` (CI's Layout shift jobs): layout shift is a web vital.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

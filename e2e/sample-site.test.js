@@ -1694,7 +1694,17 @@ const staysOrLoads = async (page) => {
       assert.equal(await page.evaluate(() => window.same), true);
     },
     again: async (act) => {
-      const loaded = page.waitForEvent('load', { timeout: 10_000 });
+      const now = () =>
+        page.evaluate(() => ({
+          at: location.hash,
+          same: window.same ?? 'gone: loaded already',
+          weeks: JSON.parse(localStorage.getItem('tiles:sample') ?? '{}').weeks,
+          page: document.querySelector('#view').innerText.slice(0, 300),
+        }));
+      const before = await now();
+      const loaded = page.waitForEvent('load', { timeout: 10_000 }).catch(async () => {
+        assert.fail(`not loaded again. Before: ${JSON.stringify(before)}. After: ${JSON.stringify(await now())}`);
+      });
       await act();
       await loaded;
       assert.equal(await page.evaluate(() => window.same), undefined);

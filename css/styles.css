@@ -2596,15 +2596,12 @@ th:has(> .sr-only) {
   height: calc(100dvh - 130px);
   min-height: 420px;
 }
-/* Down to the foot of the screen, whatever stands above it. */
+/* Down to the foot of the screen, whatever stands above it: at least as high, so that nothing is squeezed. */
 @media screen {
   main[data-view='chat'] {
     display: flex;
     flex-direction: column;
     min-height: calc(100dvh - 52px);
-  }
-  main[data-view='chat'] > * {
-    flex: none; /* a note isn't squeezed */
   }
   main > .chat {
     flex: 1 0 auto;
