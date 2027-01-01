@@ -22,7 +22,7 @@ import psycopg
 from tiles_api import audit
 from tiles_api.auth import INVALID_TOKEN, Principal
 from tiles_api.errors import Problem
-from tiles_api.store import Conn, at_end, one
+from tiles_api.store import TAKEN, Conn, at_end, one
 
 
 @dataclass(frozen=True)
@@ -162,7 +162,7 @@ def _move(conn: Conn, row: dict[str, object], email: str) -> None:
     """Gives a user their token's new email. Left for their next request while another transaction writes
     the row, or someone signs in for the first time with this email; not done if SCIM has changed their
     email, or given this one to someone else, since the row was read."""
-    with contextlib.suppress(psycopg.errors.UniqueViolation), conn.transaction():
+    with contextlib.suppress(*TAKEN), conn.transaction():
         conn.execute(
             "UPDATE users SET email = %s WHERE id ="
             " (SELECT id FROM users WHERE id = %s AND email = %s AND active AND deleted_at IS NULL"
@@ -220,6 +220,10 @@ def _ensure_user(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, objec
         known = _known(conn, p, org_id)
         if known:
             return known
+        linkable = f"{USER} FROM users WHERE {LINKABLE}"
+        row = conn.execute(linkable, [org_id, p.email, p.issuer]).fetchone()
+        if row and (not row["active"] or row["deleted_at"] is not None):
+            raise _deactivated()  # at once, also while their first sign-in still runs
         # Their first sign-in here. Two of their requests may be the first at once (a page sends
         # several): one makes the user, and the other waits for it, then finds them known.
         conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"sign-in:{p.issuer} {p.subject}"])
@@ -232,7 +236,6 @@ def _ensure_user(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, objec
         # to another identity of the same issuer: one with the same email waits here, then sees them
         # linked.
         lock_email(conn, org_id, p.email)
-        linkable = f"{USER} FROM users WHERE {LINKABLE}"
         row = conn.execute(linkable, [org_id, p.email, p.issuer]).fetchone()
         if row:
             # One first sign-in per person too: SCIM may give them a new email while it runs, and someone
