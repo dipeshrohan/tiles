@@ -916,6 +916,20 @@
         "kind": "other",
         "code": "note",
         "signal_tag": "M-2.other"
+      },
+      {
+        "at": "2026-04-09T14:00:00.000Z",
+        "asset": "M-1",
+        "kind": "scrap",
+        "code": "E1",
+        "signal_tag": "M-1.scrap"
+      },
+      {
+        "at": "2026-04-09T14:00:00.000Z",
+        "asset": "M-1",
+        "kind": "downtime",
+        "code": "E1",
+        "signal_tag": "M-1.downtime"
       }
     ],
     "warnings": [
@@ -1323,9 +1337,9 @@
           "true_warnings": 13,
           "false_warnings": 30,
           "pending_warnings": 0,
-          "events": 70,
+          "events": 72,
           "caught": 12,
-          "recall": 0.17142857142857143,
+          "recall": 0.16666666666666666,
           "precision": 0.3023255813953488,
           "false_per_day": 0.7461139896373057,
           "warning_seconds": {
@@ -1388,9 +1402,9 @@
             "true_warnings": 2,
             "false_warnings": 5,
             "pending_warnings": 0,
-            "events": 17,
+            "events": 19,
             "caught": 1,
-            "recall": 0.058823529411764705,
+            "recall": 0.05263157894736842,
             "precision": 0.2857142857142857,
             "false_per_day": 0.18181818181818182,
             "warning_seconds": {
@@ -1479,6 +1493,28 @@
             "kind": "scrap",
             "signal_tag": "M-1.scrap",
             "code": "POR",
+            "warned_at": null,
+            "warning_seconds": null,
+            "detector": null,
+            "cause_seconds": null
+          },
+          {
+            "at": "2026-04-09T14:00:00.000Z",
+            "asset": "M-1",
+            "kind": "downtime",
+            "signal_tag": "M-1.downtime",
+            "code": "E1",
+            "warned_at": null,
+            "warning_seconds": null,
+            "detector": null,
+            "cause_seconds": null
+          },
+          {
+            "at": "2026-04-09T14:00:00.000Z",
+            "asset": "M-1",
+            "kind": "scrap",
+            "signal_tag": "M-1.scrap",
+            "code": "E1",
             "warned_at": null,
             "warning_seconds": null,
             "detector": null,
@@ -2277,17 +2313,17 @@
           "true_warnings": 24,
           "false_warnings": 18,
           "pending_warnings": 1,
-          "events": 25,
-          "caught": 19,
-          "recall": 0.76,
+          "events": 27,
+          "caught": 21,
+          "recall": 0.7777777777777778,
           "precision": 0.5714285714285714,
           "false_per_day": 0.4476683937823834,
           "warning_seconds": {
-            "count": 19,
+            "count": 21,
             "min": 85191,
-            "p10": 100364.4,
-            "median": 167690,
-            "p90": 231844.8,
+            "p10": 101611,
+            "median": 173740,
+            "p90": 244865,
             "max": 258931
           },
           "confirmed": {
@@ -2342,17 +2378,17 @@
             "true_warnings": 2,
             "false_warnings": 5,
             "pending_warnings": 0,
-            "events": 6,
-            "caught": 2,
-            "recall": 0.3333333333333333,
+            "events": 8,
+            "caught": 4,
+            "recall": 0.5,
             "precision": 0.2857142857142857,
             "false_per_day": 0.18181818181818182,
             "warning_seconds": {
-              "count": 2,
+              "count": 4,
               "min": 118115,
-              "p10": 131523.9,
-              "median": 185159.5,
-              "p90": 238795.1,
+              "p10": 156140,
+              "median": 244865,
+              "p90": 250002.3,
               "max": 252204
             },
             "confirmed": {
@@ -2434,6 +2470,28 @@
           }
         ],
         "events": [
+          {
+            "at": "2026-04-09T14:00:00.000Z",
+            "asset": "M-1",
+            "kind": "downtime",
+            "signal_tag": "M-1.downtime",
+            "code": "E1",
+            "warned_at": "2026-04-06T17:58:55.000Z",
+            "warning_seconds": 244865,
+            "detector": "b-current",
+            "cause_seconds": null
+          },
+          {
+            "at": "2026-04-09T14:00:00.000Z",
+            "asset": "M-1",
+            "kind": "scrap",
+            "signal_tag": "M-1.scrap",
+            "code": "E1",
+            "warned_at": "2026-04-06T17:58:55.000Z",
+            "warning_seconds": 244865,
+            "detector": "b-current",
+            "cause_seconds": null
+          },
           {
             "at": "2026-04-09T06:58:41.000Z",
             "asset": "M-2",
@@ -2724,7 +2782,7 @@
         ],
         "caught_by": {
           "a-pressure": 6,
-          "b-current": 3,
+          "b-current": 5,
           "c-heat": 9,
           "d-idle": 1
         }
@@ -3299,7 +3357,7 @@
           "true_warnings": 0,
           "false_warnings": 0,
           "pending_warnings": 0,
-          "events": 3,
+          "events": 5,
           "caught": 0,
           "recall": 0,
           "precision": null,
@@ -3350,7 +3408,7 @@
             "true_warnings": 0,
             "false_warnings": 0,
             "pending_warnings": 0,
-            "events": 1,
+            "events": 3,
             "caught": 0,
             "recall": 0,
             "precision": null,
@@ -3427,6 +3485,28 @@
             "kind": "scrap",
             "signal_tag": "M-1.scrap",
             "code": "POR",
+            "warned_at": null,
+            "warning_seconds": null,
+            "detector": null,
+            "cause_seconds": null
+          },
+          {
+            "at": "2026-04-09T14:00:00.000Z",
+            "asset": "M-1",
+            "kind": "downtime",
+            "signal_tag": "M-1.downtime",
+            "code": "E1",
+            "warned_at": null,
+            "warning_seconds": null,
+            "detector": null,
+            "cause_seconds": null
+          },
+          {
+            "at": "2026-04-09T14:00:00.000Z",
+            "asset": "M-1",
+            "kind": "scrap",
+            "signal_tag": "M-1.scrap",
+            "code": "E1",
             "warned_at": null,
             "warning_seconds": null,
             "detector": null,

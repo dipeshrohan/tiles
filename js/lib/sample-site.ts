@@ -474,19 +474,17 @@ export async function sampleSite(o: {
     const [data, { warnings }, streams] = await Promise.all([floor(), o.part('warnings'), o.part('events')]);
     const done = kept().warnings;
     const events = once('scored', () =>
-      plant.signals
-        .flatMap(({ id, tag, asset, event_kind: kind }): SiteEvent[] =>
-          asset && kind
-            ? (eventsOf(streams, id) ?? []).map((e) => ({
-                at: on(e.at),
-                asset,
-                kind,
-                signal_tag: tag,
-                code: e.text ?? '',
-              }))
-            : [],
-        )
-        .sort((a, b) => a.at - b.at),
+      plant.signals.flatMap(({ id, tag, asset, event_kind: kind }): SiteEvent[] =>
+        asset && kind
+          ? (eventsOf(streams, id) ?? []).map((e) => ({
+              at: on(e.at),
+              asset,
+              kind,
+              signal_tag: tag,
+              code: e.text ?? '',
+            }))
+          : [],
+      ),
     );
     return performanceOf({
       start: last - Number(q.get('days') ?? 30) * DAY,

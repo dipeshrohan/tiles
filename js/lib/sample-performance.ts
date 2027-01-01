@@ -28,7 +28,7 @@ export interface Scored {
   codes: readonly string[]; // none: every event
   detectors: readonly Judged[];
   warnings: readonly WarningInfo[];
-  events: readonly SiteEvent[]; // in the order of their times
+  events: readonly SiteEvent[];
   stops: readonly Pick<PlannedStop, 'asset' | 'starts_at' | 'ends_at'>[];
   planned: readonly string[]; // the MES's codes for planned downtime
   clock: (t: number) => number; // the site's distance from UTC
@@ -113,6 +113,9 @@ export function performanceOf(o: Scored): PerformanceReport & { caught_by: Recor
       (!o.codes.length || o.codes.includes(e.code)) &&
       !(e.kind === 'downtime' && (o.planned.includes(e.code) || within(e.at, e.asset))),
   );
+  // At the same moment in the API's order, or the latest listed would differ.
+  const order = (x: string, y: string): number => (x < y ? -1 : x > y ? 1 : 0);
+  events.sort((a, b) => a.at - b.at || order(a.asset, b.asset) || order(a.signal_tag, b.signal_tag));
   if (events.length > MAX_EVENTS) {
     const reason = `More than ${MAX_EVENTS} events in this period: choose a shorter one, or some codes`; // i18n-ok: the API's
     throw new Refused(422, 'performance.invalid', reason, { reason });

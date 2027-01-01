@@ -34,18 +34,20 @@ def _events(conn: Conn, site_id: uuid.UUID, start: datetime, end: datetime, code
     `codes` of downtime when given; scrap is never filtered by them)."""
     rows = conn.execute(
         """
-        SELECT s.at, g.asset, g.event_kind AS kind,
-               coalesce(s.value_text, s.value::text, s.value_bool::text) AS code
-        FROM site_samples s JOIN signals g ON g.id = s.signal_id
-        WHERE g.site_id = %(site)s AND g.event_kind = ANY(%(kinds)s::text[]) AND g.asset IS NOT NULL
-          AND s.at >= %(start)s AND s.at < %(end)s
-          AND coalesce(s.value <> 0, s.value_bool, s.value_text <> '')
-          AND (g.event_kind <> 'downtime' OR cardinality(%(codes)s::text[]) = 0
-               OR coalesce(s.value_text, s.value::text, s.value_bool::text) = ANY(%(codes)s::text[]))
-          AND NOT (g.event_kind = 'downtime'
-                   AND tiles_planned(g.site_id, g.asset, s.at,
-                                     coalesce(s.value_text, s.value::text, s.value_bool::text)))
-        ORDER BY s.at, g.asset, g.event_kind, code LIMIT %(limit)s
+        -- The event signals' readings first, read once, as in performance.report (#683).
+        WITH readings AS MATERIALIZED (
+            SELECT s.signal_id, s.at, coalesce(s.value_text, s.value::text, s.value_bool::text) AS code
+            FROM site_samples s
+            WHERE s.signal_id = ANY(ARRAY(SELECT e.id FROM signals e WHERE e.site_id = %(site)s
+                                            AND e.event_kind = ANY(%(kinds)s::text[]) AND e.asset IS NOT NULL))
+              AND s.at >= %(start)s AND s.at < %(end)s
+              AND coalesce(s.value <> 0, s.value_bool, s.value_text <> '')
+        )
+        SELECT r.at, g.asset, g.event_kind AS kind, r.code
+        FROM readings r JOIN signals g ON g.id = r.signal_id
+        WHERE (g.event_kind <> 'downtime' OR cardinality(%(codes)s::text[]) = 0 OR r.code = ANY(%(codes)s::text[]))
+          AND NOT (g.event_kind = 'downtime' AND tiles_planned(g.site_id, g.asset, r.at, r.code))
+        ORDER BY r.at, g.asset, g.event_kind, r.code LIMIT %(limit)s
         """,
         {
             "site": site_id,

@@ -32,6 +32,9 @@ function made() {
     ...some(30, () => [pick(['M-1', 'M-2']), 'scrap', pick(['E1', 'POR', 'PM'])]),
     ...some(6, () => ['M-2', 'other', 'note']),
   ].map(([asset, kind, code]) => ({ at: iso(random() * 970), asset, kind, code, signal_tag: `${asset}.${kind}` }));
+  // A part scrapped as its machine stops: listed in the order of their signals' tags.
+  for (const kind of ['scrap', 'downtime'])
+    events.push({ at: iso(950), asset: 'M-1', kind, code: 'E1', signal_tag: `M-1.${kind}` });
   const warnings = detectors.flatMap((d, k) =>
     some(k === 3 ? 2 : 14, (_x, i) => {
       const at = k === 1 && i === 0 ? 500 : k === 0 && i === 0 ? 500 : random() * (k === 3 ? 100 : 950); // at one moment
@@ -62,7 +65,7 @@ const asked = (site, q) =>
     warnings: [...site.warnings]
       .sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))
       .map((w) => ({ ...w, detector_id: w.detector })),
-    events: site.events.map((e) => ({ ...e, at: Date.parse(e.at) })).sort((a, b) => a.at - b.at),
+    events: site.events.map((e) => ({ ...e, at: Date.parse(e.at) })),
     ...{ stops: site.stops, planned: site.planned, clock: berlin },
   });
 
