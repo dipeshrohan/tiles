@@ -1783,6 +1783,7 @@
       }
     },
     { "q": { "outcome": "ng", "split": "id" }, "gives": { "status": 422, "code": "dataset.too_many_segments" } },
+    { "q": { "outcome": "ng", "split": "ng" }, "gives": { "status": 422, "code": null } },
     { "q": { "outcome": "nope" }, "gives": { "status": 422, "code": "dataset.no_column" } },
     { "q": { "outcome": "ng", "split": "nope" }, "gives": { "status": 422, "code": "dataset.no_column" } },
     { "q": { "outcome": "ok" }, "gives": { "status": 422, "code": "dataset.ng_values_missing" } },

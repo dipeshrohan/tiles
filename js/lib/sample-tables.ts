@@ -70,7 +70,7 @@ export interface Question {
   split?: string | null;
   min_effect?: number;
 }
-const MAX_WORK = 2_000_000;
+export const MAX_WORK = 2_000_000;
 const MAX_SEGMENTS = 50;
 const MAX_HINTS = 5;
 const MAX_NG = 100;
@@ -107,6 +107,7 @@ export async function correlate(
   };
   const given = q.ng_values?.length ?? 0;
   if (given > MAX_NG) throw new Refused(422, null, TOO_MANY.replace('#', String(given)), { field: 'ng_values' });
+  if (split === q.outcome) throw new Refused(422, null, 'Value error, Split by another column than the outcome', {}); // i18n-ok: the API's
   for (const name of [q.outcome, ...(split ? [split] : []), ...(q.variables ?? [])])
     if (!kinds.has(name)) no('dataset.no_column', { column: name });
   if (!q.ng_values && kinds.get(q.outcome) !== 'bool')
