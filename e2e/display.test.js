@@ -1703,6 +1703,129 @@ test('on a phone a batch table that couldn’t be read says so, below the list (
   assert.ok((await error.boundingBox()).y > (await list.boundingBox()).y);
 });
 
+test('on a phone a linked batch table is shown when the list above it is refused, and after Try again (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  const [id] = batchTables(own, 1);
+  own.failNext('GET', /\/datasets$/, 500, 'It broke');
+  const { page } = await open(t, `correlate?dataset=${id}`, { url, viewport: { width: 390, height: 844 } });
+  await page.waitForSelector('[data-dataset-list] .empty-state, [data-dataset-list] [role=alert]');
+  await page.waitForSelector('[data-analysis]'); // in sight
+  await page.click('[data-dataset-list] button');
+  await page.waitForSelector(`[data-dataset="${id}"].sel`);
+  await page.waitForSelector('[data-analysis]');
+});
+
+// `n` batch tables on the site; their ids.
+function batchTables(own, n) {
+  const columns = [
+    { name: 'speed', kind: 'number' },
+    { name: 'ng', kind: 'bool' },
+  ];
+  const rows = Array.from({ length: 20 }, (_, i) => ({ speed: i, ng: i % 5 === 0 }));
+  for (let i = 0; i < n; i++)
+    own.datasets.push({
+      id: `00000000-0000-4000-8000-0000000065${10 + i}`,
+      name: `Batches ${10 + i}`,
+      description: '',
+      columns,
+      rows,
+      created_by: 'maria',
+      created_at: new Date().toISOString(),
+    });
+  return own.datasets.map((d) => d.id);
+}
+
+test('the correlation finder keeps the reader’s place while its list is read again, after an upload or a deletion (#653)', async (t) => {
+  // Where the page is, and how far up it went since `watch`.
+  const watch = (page) =>
+    page.evaluate(() => {
+      window.top = window.least = scrollY;
+      const each = () => {
+        window.least = Math.min(window.least, scrollY);
+        requestAnimationFrame(each);
+      };
+      each();
+      return scrollY;
+    });
+  const least = (page) => page.evaluate(() => window.least);
+  const settled = async (page) => {
+    for (let was = null, now = await page.evaluate(() => scrollY); was !== now;) {
+      await page.waitForTimeout(300);
+      [was, now] = [now, await page.evaluate(() => scrollY)];
+    }
+  };
+  for (const width of [390, 768, 1280])
+    for (const late of [0, 1500])
+      for (const linked of [true, false]) {
+        const what = `${width} px, the list ${late ? 'late' : 'at once'}, ${linked ? 'a' : 'no'} table open`;
+        const own = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+        const url = await own.listen();
+        t.after(() => own.close());
+        const ids = batchTables(own, 24);
+        const { page } = await open(t, `correlate${linked ? `?dataset=${ids[0]}` : ''}`, {
+          url,
+          viewport: { width, height: 700 },
+        });
+        await page.waitForSelector(`[data-dataset="${ids.at(-1)}"]`);
+        if (linked) await page.waitForSelector('[data-analysis]');
+        // An upload: the form stays, or goes up as the new table under it comes into view; beside the
+        // list, the page goes to the table.
+        const csv = `speed,ng\n${Array.from({ length: 20 }, (_, i) => `${i},${i % 5 === 0}`).join('\n')}`;
+        await page.setInputFiles('#dataset-form [name=file]', {
+          name: 'new.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(csv),
+        });
+        await page.waitForSelector('[data-chosen-file]');
+        const send = page.locator('#dataset-form button[type=submit]');
+        await send.evaluate((b) => b.scrollIntoView({ block: 'center' }));
+        const from = await watch(page);
+        assert.ok(from > 500, what);
+        if (late) own.slowNext('GET', /\/datasets$/, late);
+        await send.click();
+        await page.waitForSelector('[data-analysis] h2:text-is("new")');
+        await page.waitForSelector('[data-dataset].sel:has-text("new")');
+        await settled(page);
+        // The line with the chosen file goes from the form: no further up than that.
+        if (width < 960)
+          assert.ok((await least(page)) >= from - 60, `${what}: from ${from} up to ${await least(page)}`);
+        const box = await page.locator('[data-analysis]').boundingBox();
+        // Its name and first fields, at least, between the top bar and the window's end.
+        assert.ok(box.y > 52 && box.y + 150 < 700, `${what}: the new table is at ${box.y}`);
+        if (width > 959) {
+          await page.context().close();
+          continue;
+        }
+
+        // Its deletion, undone and then sent: the list stays where it is.
+        for (const undo of [true, false]) {
+          await page.locator('[data-delete-dataset]').click();
+          await page.waitForSelector('[data-analysis]', { state: 'detached' });
+          const after = await watch(page);
+          assert.ok(after > 500, `${what}: deleted, at ${after}`);
+          if (undo) await page.click('.toast-item:has-text("new") button:text-is("Undo")');
+          else {
+            if (late) own.slowNext('GET', /\/datasets$/, late);
+            const read = page.waitForResponse((r) => r.request().method() === 'GET' && /\/datasets$/.test(r.url()));
+            await page.click(
+              '.toast-item:has-text("deleted") [data-toast-close], .toast-item:has-text("deleted") .toast-close',
+            );
+            await read;
+          }
+          if (undo) await page.waitForSelector('[data-analysis]');
+          await settled(page);
+          assert.equal(await page.locator('[data-dataset]:has-text("new")').count(), undo ? 1 : 0, what);
+          assert.ok(
+            (await least(page)) >= after - 1,
+            `${what}: ${undo ? 'undone' : 'sent'}, ${after} up to ${await least(page)}`,
+          );
+        }
+        await page.context().close();
+      }
+});
+
 test('on a phone a long name takes at most two lines of the top bar; the page has it whole (#653)', async (t) => {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const url = await own.listen();

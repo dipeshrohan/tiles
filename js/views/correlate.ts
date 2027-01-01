@@ -1,5 +1,16 @@
 import { signedNumber } from '../lib/format.ts';
-import { onRetry, esc, fmt, onAll, onSubmit, onNavigate, onPageItself, routeOf, bound } from '../lib/dom.ts';
+import {
+  onRetry,
+  esc,
+  fmt,
+  onAll,
+  onSubmit,
+  onNavigate,
+  onPageItself,
+  routeOf,
+  bound,
+  scrollBehavior,
+} from '../lib/dom.ts';
 import { detectDelimiter, parseCsv } from '../lib/csv.ts';
 import { forestPlot, freeName, inferColumns, parseNgValues, typedRows } from '../lib/datasets.ts';
 import { toFit } from '../lib/svg.ts';
@@ -45,8 +56,8 @@ interface Ui {
 const uiState = (ctx: Context) =>
   ctx.ui<Ui>('correlate', { selected: null, outcome: '', ngText: '', variables: null, split: '' });
 
-let listing: { site: string; items: Dataset[] | null; failed?: boolean } | null = null;
-let formFor: string | null = null; // the site whose upload form is drawn
+type Listing = { site: string; items: Dataset[] | null; failed?: boolean };
+let listing: Listing | null = null; // null until this page's first reading of it, `items` until its answer
 let detail: { id: string; data: DatasetDetail | null } | null = null;
 let result: { key: string; data: CorrelationResult; split: boolean; source: InsightSource; dataset: string } | null =
   null;
@@ -93,8 +104,9 @@ onRetry(() => {
 async function loadList(ctx: Context): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
-  // Only the latest reading counts: one from before an upload lacks its table.
-  const mine = (listing = { site, items: null });
+  // Only the latest reading counts: one from before an upload lacks its table. What is there stays until
+  // it answers, so the page keeps its height and the reader their place (#653).
+  const mine: Listing = (listing = listing?.site === site ? { ...listing } : { site, items: null });
   try {
     const items = await ctx.api.datasets.list(site);
     if (listing === mine) listing = { site, items };
@@ -104,6 +116,11 @@ async function loadList(ctx: Context): Promise<void> {
   suggestName();
   ctx.rerender();
 }
+
+// Something changed on the list: read again, if this page is still open (else its next visit reads it).
+const readAgain = (ctx: Context): void => {
+  if (listing) void loadList(ctx);
+};
 
 // The table being read: once, however often the page is drawn meanwhile. Only the latest read's answer
 // counts: one from before it may be out of date.
@@ -133,8 +150,6 @@ function listCard(ctx: Context, ui: Ui): string {
   const removing = (id: string) =>
     isRemoving({ kind: 'dataset', api: ctx.api?.baseUrl ?? '', site: siteId(ctx) ?? '', id });
   const items = listing?.items?.filter((d) => !removing(d.id));
-  // The form comes below the list once the list is known, and stays while it is read again (U2.04).
-  if (items) formFor = siteId(ctx);
   const rows =
     items === null || items === undefined
       ? skeleton.list(3)
@@ -153,8 +168,9 @@ function listCard(ctx: Context, ui: Ui): string {
               title: t('correlate.empty.title'),
               body: canEdit ? t('correlate.empty.body') : undefined,
             }));
+  // The form comes below the list once the list is known (U2.04).
   const form =
-    canEdit && formFor === siteId(ctx)
+    canEdit && items
       ? `<form class="stack gap-2 mt-3" id="dataset-form">
         <h3>${esc(t('correlate.upload.title'))}</h3>
         <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
@@ -279,6 +295,7 @@ async function uploadFile(ctx: Context, file: File, name: string): Promise<void>
   upload = { done: 0, total: rows.length };
   ctx.rerender();
   let created: string | null = null;
+  let made: string | null = null;
   try {
     const d = await api.datasets.create(site, name, columns);
     created = d.id;
@@ -296,8 +313,10 @@ async function uploadFile(ctx: Context, file: File, name: string): Promise<void>
     select(ctx, d.id);
     chosen = { ...NONE_CHOSEN };
     detail = null;
-    listing = null;
+    readAgain(ctx);
     created = null;
+    await loadDetail(ctx, d.id);
+    made = d.id;
   } catch (e) {
     // The client showed why. A name taken (review H-10), said under the name: the file is kept to
     // send again. A half-uploaded table would mislead: remove it.
@@ -305,12 +324,15 @@ async function uploadFile(ctx: Context, file: File, name: string): Promise<void>
     if (e instanceof ApiError && e.code === NAME_TAKEN)
       chosen.name = freeName(name, [...(listing?.items ?? []).map((d) => d.name), name]);
     if (created) await api.datasets.remove(site, created).catch(() => undefined);
-    listing = null;
+    readAgain(ctx);
   } finally {
     busy = '';
     upload = null;
     ctx.rerender();
   }
+  // The new table comes into view: the form sent is below the list, far from it beside a long one (#653).
+  if (made && listing && uiState(ctx).selected === made)
+    document.querySelector('[data-analysis]')?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
 }
 
 // Deleted at once, with Undo (U2.03): sent when the toast goes, so Undo needs nothing back.
@@ -336,8 +358,8 @@ function removeDataset(ctx: Context): void {
     send: () => api.datasets.remove(site, d.id),
     sent: () => {
       if (detail?.id === d.id) detail = null;
-      listing = null;
-      ctx.rerender();
+      if (listing?.items) listing.items = listing.items.filter((x) => x.id !== d.id);
+      readAgain(ctx);
     },
   });
 }

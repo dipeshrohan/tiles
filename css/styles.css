@@ -1595,7 +1595,8 @@ tr.selected td {
     display: none;
   }
 }
-.phone-only {
+.phone-only,
+[data-analysis] {
   scroll-margin-block: calc(52px + var(--space-4)); /* under the top bar */
 }
 /* On a phone, a block per row, headed by the record's name, each other value under its column's name:
