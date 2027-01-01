@@ -400,7 +400,8 @@ h2 {
   font-size: var(--text-lg);
   font-weight: 620;
 }
-h3 {
+h3,
+h2.like-h3 {
   font-size: var(--text-base);
   font-weight: 620;
 }
@@ -1593,6 +1594,30 @@ tr.selected td {
 .tight th {
   white-space: normal;
   vertical-align: bottom;
+}
+/* Too narrow for them all: what scrolls out of sight stays on one line, or its second would make each row
+   look half empty. */
+.table-wrap:has(> .tight) {
+  container-type: inline-size;
+}
+@container (max-width: 600px) {
+  .tight td:has(.one-line) {
+    white-space: nowrap;
+  }
+  .tight td br {
+    display: none;
+  }
+  .tight wbr {
+    display: inline; /* a name breaks at an underscore, leaving the numbers room */
+  }
+}
+/* A first column of short names, such as a split's groups, leaves a phone room for numbers. */
+@media screen and (max-width: 639px) {
+  .first-stays.short-first :is(th, td):first-child {
+    min-width: 0;
+    max-width: 24vw;
+    overflow-wrap: break-word;
+  }
 }
 /* Names and values: a long file name breaks rather than run out of its card. */
 .facts td {

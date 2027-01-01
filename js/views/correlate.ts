@@ -10,6 +10,7 @@ import {
   routeOf,
   bound,
   scrollBehavior,
+  escTag,
 } from '../lib/dom.ts';
 import { detectDelimiter, parseCsv } from '../lib/csv.ts';
 import { forestPlot, freeName, inferColumns, parseNgValues, saidOf, segmentName, typedRows } from '../lib/datasets.ts';
@@ -184,12 +185,12 @@ function listCard(ctx: Context, ui: Ui): string {
   // The form comes below the list once the list is known (U2.04).
   const form =
     canEdit && items && isSample(ctx)
-      ? `<div class="stack gap-2 mt-3"><h2>${esc(t('correlate.upload.title'))}</h2>
+      ? `<div class="stack gap-2 mt-3"><h2 class="like-h3">${esc(t('correlate.upload.title'))}</h2>
         <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
         <div>${button(t('correlate.upload.submit'), { variant: 'primary', attrs: needsServer(ctx) })}</div></div>`
       : canEdit && items
         ? `<form class="stack gap-2 mt-3" id="dataset-form">
-        <h2>${esc(t('correlate.upload.title'))}</h2>
+        <h2 class="like-h3">${esc(t('correlate.upload.title'))}</h2>
         <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
         <label class="field">${esc(t('correlate.upload.file'))}<input type="file" name="file" accept=".csv,text/csv,text/plain"></label>
         ${chosen.file ? `<p class="small" data-chosen-file>${esc(t('correlate.upload.chosen', { name: chosen.file.name }))}</p>` : ''}
@@ -283,10 +284,10 @@ function resultBlock(r: CorrelationResult, split: boolean): string {
       const mean = (v: number | null): string => (v === null ? '–' : signedNumber(v, 2));
       const told = f.ci_low !== null && f.ci_high !== null; // else fewer than two failed or good: the API's 0 is no effect
       const interval = told
-        ? `<span class="one-line">${esc(t('correlate.range', { low: signedNumber(f.ci_low!, 2), high: signedNumber(f.ci_high!, 2) }))}</span>${f.clear ? '' : `<br><span class="small soft one-line">${esc(t('correlate.couldBeZero'))}</span>`}`
+        ? `<span class="one-line">${esc(t('correlate.range', { low: signedNumber(f.ci_low!, 2), high: signedNumber(f.ci_high!, 2) }))}</span>${f.clear ? '' : ` <br><span class="small soft one-line">${esc(t('correlate.couldBeZero'))}</span>`}`
         : '–';
       const r = f.ng_mean === null || f.ok_mean === null ? '–' : signedNumber(f.r, 2);
-      return `<tr>${split ? `<td>${esc(segmentName(f.segment))}</td>` : ''}<td>${esc(f.variable)}</td><td>${mean(f.ng_mean)}</td><td>${mean(f.ok_mean)}</td><td><b>${told ? signedNumber(f.effect, 2) : '–'}</b></td><td>${interval}</td><td>${r}</td><td><span class="one-line">${fmt(f.ng_count, 0)} /</span> <span class="one-line">${fmt(f.ok_count, 0)}</span></td></tr>`;
+      return `<tr>${split ? `<td>${esc(segmentName(f.segment))}</td>` : ''}<td>${escTag(f.variable)}</td><td>${mean(f.ng_mean)}</td><td>${mean(f.ok_mean)}</td><td><b>${told ? signedNumber(f.effect, 2) : '–'}</b></td><td>${interval}</td><td>${r}</td><td><span class="one-line">${fmt(f.ng_count, 0)} /</span> <span class="one-line">${fmt(f.ok_count, 0)}</span></td></tr>`;
     })
     .join('');
   return `<div class="stack gap-2_5" data-result>
@@ -294,7 +295,7 @@ function resultBlock(r: CorrelationResult, split: boolean): string {
       ${said}
       <p class="small soft">${tHtml('correlate.forest', { term: term('forest-plot', t('correlate.term.forestPlot')) })}</p>
       ${toFit('correlate', 760, (width) => forestPlot(r.findings, split, width))}
-      <div class="table-wrap"><table class="first-stays tight"><thead><tr>${split ? `<th>${term('segment', t('correlate.head.segment'))}</th>` : ''}<th>${esc(t('correlate.head.variable'))}</th><th>${esc(t('correlate.head.failedMean'))}</th><th>${esc(t('correlate.head.goodMean'))}</th><th>${term('cohens-d', 'd')}</th><th>${tHtml('correlate.head.ci', { term: term('confidence-interval', t('correlate.term.ci')) })}</th><th>${term('point-biserial-r', 'r')}</th><th>${esc(t('correlate.head.failedGood'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-wrap"><table class="first-stays tight${split ? ' short-first' : ''}"><thead><tr>${split ? `<th>${term('segment', t('correlate.head.segment'))}</th>` : ''}<th>${esc(t('correlate.head.variable'))}</th><th>${esc(t('correlate.head.failedMean'))}</th><th>${esc(t('correlate.head.goodMean'))}</th><th>${term('cohens-d', 'd')}</th><th>${tHtml('correlate.head.ci', { term: term('confidence-interval', t('correlate.term.ci')) })}</th><th>${term('point-biserial-r', 'r')}</th><th>${esc(t('correlate.head.failedGood'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
     </div>`;
 }
 

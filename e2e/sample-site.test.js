@@ -1396,6 +1396,31 @@ for (const [from, base] of [
     assert.ok(await page.$eval('[data-result] .table-wrap', (el) => el.scrollWidth <= el.clientWidth)); // at 1280 px
     const lines = await page.$$eval('[data-result] td .one-line', (els) => els.map((el) => el.getClientRects().length));
     assert.ok(lines.length >= 14 && lines.every((n) => n === 1), lines.join());
+    // Its headings wrap, or the longest language's would not fit.
+    assert.equal(await page.$eval('[data-result] th', (el) => getComputedStyle(el).whiteSpace), 'normal');
+    // On a phone both means show at once, and a row is as tall as what is seen of it: its name's lines.
+    const onPhone = async (what, good) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const seen = await page.$eval(
+        '[data-result] .table-wrap',
+        (wrap, good) => {
+          const edge = wrap.getBoundingClientRect().right;
+          const rows = [...wrap.querySelectorAll('tbody tr')];
+          const heights = rows.map((r) => r.offsetHeight);
+          return {
+            means: rows.every((r) => r.cells[good].getBoundingClientRect().right <= edge),
+            tallest: Math.max(...heights),
+            lowest: Math.min(...heights),
+            joined: rows.map((r) => r.innerText).filter((text) => /\d\(/.test(text)),
+          };
+        },
+        good,
+      );
+      assert.deepEqual(seen.joined, [], 'a space between the interval and “(could be 0)”');
+      assert.ok(seen.means && seen.tallest < 60 && seen.lowest < 40, `${what}: ${JSON.stringify(seen)}`);
+      await page.setViewportSize({ width: 1280, height: 800 });
+    };
+    await onPhone('not split', 2);
     await page.selectOption('#correlate-form [name=split]', 'defect');
     await page.click('#correlate-form [type=submit]');
     await page.waitForSelector('[data-result] thead th:has-text("Segment")');
@@ -1407,6 +1432,7 @@ for (const [from, base] of [
     for (const c of cells.filter((c) => c[2] === '–' || c[3] === '–'))
       assert.deepEqual(c.slice(4, 7), ['–', '–', '–'], c.join(' | '));
     assert.ok(cells.some((c) => c[3] === '–'));
+    await onPhone('split', 3);
     await page.selectOption('#correlate-form [name=split]', '');
     await page.click('#correlate-form [type=submit]');
     await page.waitForSelector('[data-result] thead th:first-child:has-text("Variable")');
@@ -1535,6 +1561,91 @@ test('an insight the sample can’t work out any more says so, and is still dele
   await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
   await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
   assert.deepEqual(errors, []);
+});
+
+// The sample opened `days` later in another tab, which moves its dates on.
+async function movedOn(page, hash, days = 42) {
+  const later = await page.context().newPage();
+  await later.clock.setFixedTime(Date.now() + days * 24 * 3_600_000);
+  await later.goto(`${httpBase}#/${hash}`);
+  await later.waitForFunction(() => JSON.parse(localStorage.getItem('tiles:sample') ?? '{}').weeks);
+  await later.close();
+}
+
+const staysOrLoads = async (page) => {
+  await page.evaluate(() => (window.same = true));
+  return {
+    same: async () => {
+      await page.waitForTimeout(600);
+      assert.equal(await page.evaluate(() => window.same), true);
+    },
+    again: async (act) => {
+      const loaded = page.waitForEvent('load', { timeout: 10_000 });
+      await act();
+      await loaded;
+      assert.equal(await page.evaluate(() => window.same), undefined);
+    },
+  };
+};
+
+test('a tab left behind loads again once another record is opened, not as a filter or a search changes', async (t) => {
+  // A warning: the note being typed stays as the list is filtered.
+  const { page } = await open(t, `${httpBase}#/warnings?show=all`);
+  const rows = page.locator(ROWS);
+  await page.locator(`${ROWS} .row-open`).first().click();
+  await page.waitForSelector('#warning-form textarea');
+  await page.fill('#warning-form textarea', 'Typed here');
+  await movedOn(page, 'warnings');
+  const warning = await staysOrLoads(page);
+  await page.click('[data-show=raised]');
+  await page.waitForURL(/show=raised|#\/warnings\?warning=/);
+  await page.click('[data-show=all]');
+  await page.waitForURL(/show=all/);
+  await warning.same();
+  assert.equal(await page.inputValue('#warning-form textarea'), 'Typed here');
+  await warning.again(() => page.locator(`${ROWS} .row-open`).nth(1).click());
+  await page.waitForSelector('#warning-form textarea');
+  await page.click('[data-warning-detail] [data-act=acknowledge]');
+  await page.waitForSelector('[data-warning-detail]:has-text("Acknowledged")'); // its dates are the plant's again
+
+  // A batch table, and what a work order is drafted from.
+  const ids = await rows.evaluateAll((els) => els.map((el) => el.dataset.warning));
+  const draft = (id) => `#/work-orders?from=warning&id=${id}&title=Look`;
+  let days = 42;
+  for (const [hash, shown, next] of [
+    ['correlate', '#correlate-form', () => page.locator('[data-dataset]').nth(1).click()],
+    [draft(ids[2]).slice(2), '[data-work-orders]', () => page.evaluate((to) => (location.hash = to), draft(ids[3]))],
+  ]) {
+    await page.evaluate((to) => (location.hash = `#/${to}`), hash);
+    if (hash === 'correlate') await page.locator('[data-dataset]').first().click();
+    await page.waitForSelector(shown);
+    await movedOn(page, 'warnings', (days += 42));
+    await (await staysOrLoads(page)).again(next);
+    await page.waitForSelector(shown);
+  }
+
+  // A search, which is in the address too.
+  await page.evaluate(() => (location.hash = '#/signals'));
+  await page.waitForSelector('[data-signal-results] tbody tr');
+  await movedOn(page, 'warnings', days + 42);
+  const search = await staysOrLoads(page);
+  await page.fill('#signal-search [name=q]', 'plunger');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/q=plunger/);
+  await search.same();
+
+  // Connected to a server, no link loads the app again: what it shows is the server's.
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.check('#datasource [name=mode][value=api]');
+  await page.fill('#datasource [name=apiUrl]', apiUrl);
+  await page.click('#datasource button[type=submit]');
+  const connected = await staysOrLoads(page);
+  await page.evaluate(() => (location.hash = '#/warnings?warning=1'));
+  await page.waitForSelector('#view h1:has-text("Warnings")');
+  await connected.same();
 });
 
 test('a tab left open while another moves the sample’s dates on refuses changes, then loads again', async (t) => {
