@@ -238,3 +238,19 @@ test(
     assert.deepEqual(over.sort(), []);
   },
 );
+
+// The map's height was set a frame after the page appeared: what is under it jumped by up to 200 px (#687).
+test(`the Ontology come to from another page shifts at most ${MAX_CLS}, with the API and without`, async (t) => {
+  const { url } = await site(t, 'engineer');
+  const over = [];
+  for (const api of [url, ''])
+    for (const size of [
+      { width: 1280, height: 800 },
+      { width: 900, height: 1000 },
+      { width: 390, height: 844 },
+    ]) {
+      const measured = await shiftOnLoad(api, 'ontology', size, { from: 'signals' });
+      if (measured.cls > MAX_CLS) over.push(said(`${api ? 'API' : 'local'}, ${size.width} px`, measured));
+    }
+  assert.deepEqual(over, []);
+});

@@ -108,9 +108,16 @@ test('a long name is whole in the top bar, on a phone too, and never pushes the 
           inBar: box.top >= bar.top && box.bottom <= bar.bottom,
         };
       });
-      assert.deepEqual(name, { says: 'Cold-chamber die-casting machine DC-01', whole: true, inBar: true }, at);
-      // Its heading is there to read and to focus, and takes no room; the search keeps its width.
-      assert.ok((await page.locator('#view h1').boundingBox()).height <= 1, at);
+      const phone = width <= 640; // the bar has the page's title, its heading the name
+      const bar = lang === 'de' ? 'Werk' : 'Plant';
+      assert.deepEqual(
+        name,
+        { says: phone ? bar : 'Cold-chamber die-casting machine DC-01', whole: true, inBar: true },
+        at,
+      );
+      // Its heading is there to read and to focus, and takes no room beside one in the bar; the search keeps its width.
+      const heading = await page.locator('#view h1').boundingBox();
+      assert.ok(phone ? heading.height > 20 && heading.width > 200 : heading.height <= 1, at);
       if (width >= 1280) assert.equal((await page.locator('.plant-search').boundingBox()).width, 280, at);
       // One control of the bar is as large as with a short name.
       for (const id of ['#inbox-open', '#help-open'])
@@ -266,6 +273,27 @@ test(
     assert.deepEqual(over.sort(), []);
   },
 );
+
+// Its timeline held the room of a full one, then said in a line that there is nothing: 0.1 on a tablet (#687).
+test(`a machine nothing is connected to shifts at most ${MAX_CLS} (#687)`, async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const long = 'Cold-chamber die-casting machine DC-07 with its furnace, spray robot and press';
+  fake.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'dc7', type: 'Machine', label: long, props: {} } },
+      { kind: 'addNode', node: { id: 'dc9', type: 'Machine', label: 'DC-09', props: {} } },
+    ],
+    'Two machines',
+  );
+  const over = [];
+  for (const route of ['plant/dc7', 'plant/dc9'])
+    for (const width of [1280, 820, 390])
+      measured(over, `${route} at ${width}`, await shiftOnLoad(apiUrl, route, { width, height: 720 }, { lang: 'en' }));
+  assert.deepEqual(over, []);
+});
 
 test('warnings and names wait for none of the other cards (#654)', async (t) => {
   const fake = createFakeApi();

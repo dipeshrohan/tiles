@@ -109,7 +109,11 @@ def _shown(ctx: SiteContext, rows: list[dict[str, Any]]) -> list[dict[str, Any]]
     ]
 
 
-def _get(ctx: SiteContext, binding_id: uuid.UUID) -> dict[str, Any]:
+def _get(ctx: SiteContext, binding_id: uuid.UUID, *, lock: bool = False) -> dict[str, Any]:
+    if lock:  # before it is read: it can't be stopped, or stopped twice, meanwhile
+        ctx.conn.execute(
+            "SELECT 1 FROM model_bindings WHERE id = %s AND site_id = %s FOR NO KEY UPDATE", [binding_id, ctx.site_id]
+        )
     rows = ctx.conn.execute(SELECT + " AND b.id = %s", [ctx.site_id, binding_id]).fetchall()
     if not rows:
         raise Problem(status.HTTP_404_NOT_FOUND, "model_binding.not_found", "No such model binding")
@@ -167,6 +171,7 @@ def bind(ctx: Editor, body: BindingIn, request: Request) -> dict[str, Any]:
             "; ".join(problems),
             problems="; ".join(problems),
         )
+    ctx.one_at_a_time("model bindings")  # pressed twice, the second is told the name is taken
     if ctx.conn.execute(
         "SELECT 1 FROM model_bindings WHERE site_id = %s AND name = %s", [ctx.site_id, body.name]
     ).fetchone():
@@ -236,7 +241,7 @@ def bind(ctx: Editor, body: BindingIn, request: Request) -> dict[str, Any]:
 def run_now(ctx: Editor, binding_id: uuid.UUID, request: Request) -> dict[str, Any]:
     """Run the binding on its new data now (one batch of readings: `caught_up` says whether more
     is left, for the next call or the scheduled runs)."""
-    binding = _get(ctx, binding_id)
+    binding = _get(ctx, binding_id, lock=True)
     if not binding["enabled"]:
         raise Problem(status.HTTP_409_CONFLICT, "model_binding.stopped", "This model binding is stopped")
     result = runner.run(
@@ -259,7 +264,7 @@ def run_now(ctx: Editor, binding_id: uuid.UUID, request: Request) -> dict[str, A
 @router.delete("/sites/{site_id}/model-bindings/{binding_id}", status_code=status.HTTP_204_NO_CONTENT)
 def stop(ctx: Editor, binding_id: uuid.UUID) -> None:
     """Stop running the binding. What it computed stays; its derived signals keep their readings."""
-    binding = _get(ctx, binding_id)
+    binding = _get(ctx, binding_id, lock=True)
     if binding["enabled"]:
         ctx.conn.execute("UPDATE model_bindings SET enabled = false WHERE id = %s", [binding_id])
         before, after = {"name": binding["name"], "enabled": True}, {"name": binding["name"], "enabled": False}

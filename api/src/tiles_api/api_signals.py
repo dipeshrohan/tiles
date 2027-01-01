@@ -199,7 +199,7 @@ def update_signal(ctx: Editor, signal_id: uuid.UUID, body: SignalPatch) -> Signa
     """Sets a signal's unit, sample rate, description or ontology link (engineers and admins).
     A link must name a Signal node of the committed ontology that no other tag is linked to."""
     # Lock the row first, so that `before` (for the audit log) is what this change replaces.
-    ctx.conn.execute("SELECT 1 FROM signals WHERE id = %s AND site_id = %s FOR UPDATE", [signal_id, ctx.site_id])
+    ctx.conn.execute("SELECT 1 FROM signals WHERE id = %s AND site_id = %s FOR NO KEY UPDATE", [signal_id, ctx.site_id])
     before = _get(ctx, signal_id)
     changes = {k: getattr(body, k) for k in EDITABLE if k in body.model_fields_set}
     if "description" in changes and changes["description"] is None:
@@ -291,7 +291,7 @@ def mark_sensor(ctx: Editor, signal_id: uuid.UUID) -> Signal:
     (`dc01.emergency.stop`) that is a reading. From then on the suggestions offer it a Signal node and the
     onboarding counts it as a tag to map; it is never treated as an event stream by its name again. Audited
     as a change to the signal; marking it again changes nothing."""
-    ctx.conn.execute("SELECT 1 FROM signals WHERE id = %s AND site_id = %s FOR UPDATE", [signal_id, ctx.site_id])
+    ctx.conn.execute("SELECT 1 FROM signals WHERE id = %s AND site_id = %s FOR NO KEY UPDATE", [signal_id, ctx.site_id])
     before = _get(ctx, signal_id)
     if before.sensor:
         return before

@@ -91,7 +91,9 @@ export function timelineCard(
   if (data === 'failed') return card(`${top}${loadFailed(t('timeline.title'), 3, true, partFailed(ctx))}`, attrs);
   if (noFile) return card(`${top}${noFile}`, attrs);
   // The lanes and what happened as a table, or also a signal's chart.
-  const height = data || !machineSignals(ctx.graph, machine).length ? 400 : 480;
+  // One nothing is connected to has a line that says so.
+  const bare = !data && !Object.values(ctx.graph.edges).some((e) => e.from === machine);
+  const height = bare ? 20 : data || !machineSignals(ctx.graph, machine).length ? 400 : 480;
   if (!data || !draw) return card(`${head}${skeleton.chart(t('timeline.loading'), height)}`, attrs);
   return card(`${head}${draw(data, all === keyOf(ctx, machine), labelOf(ctx))}`, attrs);
 }

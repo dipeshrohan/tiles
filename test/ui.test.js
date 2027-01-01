@@ -196,12 +196,12 @@ test('a page head has a title, what the page shows, what it is for one press awa
   const html = pageHead({ title: EVIL, kind: EVIL, lead: EVIL, noteHtml: '<i>note</i>', actionsHtml: '<a>x</a>' });
   assert.equal(
     html.replace(/<svg.*?<\/svg>/g, ''),
-    `<div class="page-head"><h1 class="page-title" tabindex="-1">${SAFE}</h1><span class="head-kind">${SAFE}</span><details class="head-about"><summary>About this page</summary></details><p class="head-lead">${SAFE}</p><i>note</i><div class="head-actions"><a>x</a></div></div>`,
+    `<div class="page-head"><h1 class="page-title" tabindex="-1">${SAFE}</h1><span class="head-kind">${SAFE}</span><details class="head-about"><summary>About this page</summary></details><p class="head-lead">${SAFE}</p><i>note</i><span class="head-gap"></span><div class="head-actions"><a>x</a></div></div>`,
   );
   // Nothing to say: its heading alone.
   assert.equal(
     pageHead({ title: 'Settings' }),
-    '<div class="page-head"><h1 class="page-title" tabindex="-1">Settings</h1></div>',
+    '<div class="page-head bare"><h1 class="page-title" tabindex="-1">Settings</h1></div>',
   );
   // Its heading takes the focus when the page opens (U3.02). An example of one inside a page isn't a
   // second title for it, nor focused.

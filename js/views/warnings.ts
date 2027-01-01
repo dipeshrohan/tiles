@@ -44,9 +44,10 @@ import {
 import { allLinks } from './home-data.ts';
 import type { Context, View } from './types.ts';
 import { followedText, match, summary, whyText } from '../lib/similar.ts';
+import { isPhone } from '../lib/crumbs.ts';
 import { draftHref } from '../lib/work-orders.ts';
 import { bindFilterBar, filterBar, type BarOptions } from '../lib/filter-bar.ts';
-import { focusRow, followRecord, listKeys, rowTarget, split } from '../lib/split.ts';
+import { backTo, focusRow, followRecord, listKeys, rowTarget, split } from '../lib/split.ts';
 import { withQuery } from '../lib/url-state.ts';
 import {
   loadFailed,
@@ -918,6 +919,8 @@ export function openWarning(ctx: Context, id: string): void {
   location.hash = '#/warnings';
 }
 
+const listHref = (ui: Ui): string => withQuery('#/warnings', filtersQuery(ui.filters));
+
 const view: View = {
   id: 'warnings',
   needsApi: true,
@@ -944,10 +947,17 @@ const view: View = {
       return { ...filtersQuery(ui.filters), warning: linkedWarning ?? (ui.site === siteId(ctx) ? ui.selected : null) };
     },
   },
-  // The warning open beside the list (kept in the page's state, so a reload shows it again).
-  crumbs(ctx) {
-    const w = uiState(ctx).selected !== null && detail?.key === detailKey(ctx) ? detail.warning : null;
-    return ctx.api && w ? [{ label: machineOf(ctx, w)?.label ?? problem(ctx, w) }] : [];
+  // The warning open has its machine's name as its own heading: the bar keeps the page's, and the tab says both.
+  back(ctx) {
+    const ui = uiState(ctx);
+    if (!ctx.api || (ui.selected === null && !linkedWarning)) return null;
+    const w = ui.selected !== null && detail?.key === detailKey(ctx) ? detail.warning : null;
+    const machine = w && machineOf(ctx, w)?.label;
+    return {
+      label: backTo(t('warnings.splitLabel')),
+      href: listHref(ui),
+      tab: w ? [machine, problem(ctx, w)].filter(Boolean).join(': ') : undefined,
+    };
   },
   render(ctx) {
     if (closeOpen) closeWarning(ctx);
@@ -966,8 +976,9 @@ const view: View = {
     const ui = uiState(ctx);
     return `${head}${split(listCard(ctx, ui), detailCard(ctx, ui), {
       open: ui.selected !== null,
-      back: withQuery('#/warnings', filtersQuery(ui.filters)),
+      back: listHref(ui),
       label: t('warnings.splitLabel'),
+      inBar: true,
     })}`;
   },
   bind(root, ctx) {
@@ -1014,7 +1025,7 @@ const view: View = {
       ui.selected = row.dataset.warning ?? null;
       if (alone) ctx.address({ entry: true }); // Back returns to the list
       ctx.rerender();
-      if (row.dataset.key) focusRow(row.dataset.key, '.split-back');
+      if (row.dataset.key) focusRow(row.dataset.key, isPhone() ? '#crumbs a' : '.split-back');
     });
     const items = listing?.key === listKey(ctx) ? listing.items : null;
     if (items?.length) bindTable(root, listTable(ctx, ui, items, ''));

@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { quiet, track } from './quiet.js';
 
 const VIEWS = join(import.meta.dirname, '../js/views');
 const SOURCES = readdirSync(VIEWS)
@@ -95,7 +96,7 @@ after(async () => {
 
 // A tab whose API answers, or doesn't (`api.down`), as with nothing at its address.
 async function openTab() {
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const page = track(await browser.newPage({ reducedMotion: 'reduce' }));
   const api = { down: true };
   await page.route(`${apiUrl}/**`, (r) => (api.down ? r.abort('connectionrefused') : r.continue()));
   return { page, api };
@@ -184,13 +185,13 @@ test('the API gone down after the site loaded: a page says what it could not loa
       api.down = false;
       await page.goto(address('glossary'));
       await page.waitForFunction(() => document.querySelector('#inbox-open')?.checkVisibility());
-      await page.waitForLoadState('networkidle');
+      await quiet(page);
       api.down = true;
       await page.evaluate((hash) => (location.hash = hash), `#/${id === 'home' ? '' : id}`);
       const again = page.locator(`${ALERT} button:not([data-copy-details])`).first();
       await again.waitFor({ timeout: 5000 });
       assert.equal(await page.locator('#view .empty:has-text("Nothing"), #view :text("All clear")').count(), 0);
-      await page.waitForLoadState('networkidle');
+      await quiet(page);
       api.down = false;
       await again.click();
       await filled(page);
@@ -206,7 +207,7 @@ async function openedLate(route) {
   api.down = false;
   await page.goto(address('glossary'));
   await page.waitForFunction(() => document.querySelector('#inbox-open')?.checkVisibility());
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   api.down = true;
   await page.evaluate((hash) => (location.hash = hash), route);
   return { page, api };
@@ -221,7 +222,7 @@ test('each part of a page that failed says so, and one Try again brings them all
   for (const [route, names] of Object.entries(parts)) {
     const { page, api } = await openedLate(route);
     for (const name of names) await page.waitForSelector(`${ALERT}:has-text("${name}")`, { timeout: 5000 });
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     api.down = false;
     await page.locator('#view [data-reconnect]').first().click();
     await filled(page);
@@ -276,7 +277,7 @@ async function linkedPlant(t) {
     threshold: 3,
     readings: 5,
   });
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const page = track(await browser.newPage({ reducedMotion: 'reduce' }));
   t.after(() => page.close());
   const links = { down: true };
   await page.route(
@@ -323,7 +324,7 @@ test('a machine keeps its warning when a refresh of the linked signals fails (#5
     const failed = page.waitForEvent('requestfailed', (r) => r.url().includes('linked=yes'));
     await page.click('[data-floor-refresh], [data-plant-refresh]');
     await failed;
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     assert.match(await tile.innerText(), /still out/i, route);
     if (route === '#/shopfloor') continue;
     // The machine's own page lists it too.
@@ -351,7 +352,7 @@ const FAILURES = {
 };
 // A tab on a plant with no warnings; `api.fail` answers the requests whose address matches `api.only`.
 async function quietPlant(t, options = {}) {
-  const page = await browser.newPage({ reducedMotion: 'reduce', locale: options.locale ?? 'en-GB' });
+  const page = track(await browser.newPage({ reducedMotion: 'reduce', locale: options.locale ?? 'en-GB' }));
   t.after(() => page.close());
   if (options.clock) await page.clock.install();
   const api = { fail: null, only: /./ };
@@ -398,7 +399,7 @@ test('a refresh that never answers counts as failed after 12 seconds, on the Sho
       .locator(route === 'home' ? '#view [data-card="untaken"]' : '#view .badge.good')
       .first()
       .waitFor();
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     api.fail = () => undefined; // held for good
     if (route === 'home') {
       await go('#/glossary');
@@ -417,14 +418,14 @@ test('Home, left and returned to while the API fails, says what each card last k
   for (const [how, fail] of Object.entries(FAILURES)) {
     const { page, api, go } = await quietPlant(t, { route: 'home' });
     await page.waitForSelector('#view :text("Every open warning has someone")');
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     api.fail = fail;
     await go('#/glossary');
     await go('#/');
     const card = page.locator('#view [data-card="untaken"]');
     await card.locator(':text("could not be loaded")').waitFor({ timeout: 5000 });
     assert.match(await card.innerText(), /At \d\d:\d\d: Every open warning has someone/, how);
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     // Every card says so: none states a good outcome as if it were now.
     for (const c of await page.locator('#view [data-card]').all()) assert.match(await c.innerText(), /\d\d:\d\d/, how);
     assert.equal(await page.locator(SHOWN).count(), 0, how);
@@ -455,7 +456,7 @@ test('a card of Home that could not be loaded says so of one thing or of several
   await page.route(/\/(reviews|menu-counts)\b/, (r) =>
     fail || r.request().url().includes('/menu-counts') ? FAILURES[500](r) : r.fulfill({ json: [] }),
   );
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   const said = async (when, bodies) => {
     for (const [verb, titles, body] of [
       ['konnte', EIN, bodies[0]],
@@ -483,7 +484,7 @@ test('a card of Home that could not be loaded says so of one thing or of several
       !document.querySelector('#view [data-reconnect]'),
     cards.length,
   );
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   api.fail = FAILURES[500];
   fail = true;
   await go('#/glossary');
@@ -496,7 +497,7 @@ test('Home keeps the warnings it showed when a refresh fails, marked as of then 
   await open('#/');
   const card = page.locator('#view [data-card="untaken"]');
   await card.locator('a:text("plc7.db4")').waitFor();
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   await page.route('**/sites/*/**', (r) => r.fulfill({ status: 500, json: { detail: 'broken' } }));
   await page.evaluate(() => (location.hash = '#/glossary'));
   await page.evaluate(() => (location.hash = '#/'));
@@ -579,7 +580,7 @@ const showTab = (page, shown) =>
 test('Try again on the Shopfloor keeps the focus on the heading, through the loading one to the headline (#587)', async (t) => {
   for (const only of [/./, /\/warnings/]) {
     const { page, api, go } = await quietPlant(t, { route: 'glossary' });
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     Object.assign(api, { fail: FAILURES.down, only });
     if (only.source === '.') await page.goto('about:blank').then(() => page.goto(address('shopfloor')));
     else await go('#/shopfloor');
@@ -604,9 +605,9 @@ test('what was read stays current while nothing fails: no late answer is made up
   for (const [route, [refresh, well, last]] of Object.entries(STANDING)) {
     const { page } = await quietPlant(t, { route, clock: true });
     await seen(page, well);
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await again(page, refresh);
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await page.clock.runFor(13_000);
     await settled(page);
     assert.equal(await page.locator(last).count(), 0, `${route}: a good read turned old`);
@@ -635,7 +636,7 @@ test('the newest read stands, whatever becomes of an older one: late, answered o
       await page.clock.install();
       await open(route);
       await seen(page, shown);
-      await page.waitForLoadState('networkidle');
+      await quiet(page);
       const { held, until, letGo } = await hold(page, /\/warnings\?|linked=yes/);
       await again(page, refresh);
       await until(refresh ? 2 : 1);
@@ -665,7 +666,7 @@ test('going offline with a page open, nothing it says stands as current, until r
   for (const [route, [, well]] of Object.entries(STANDING)) {
     const { page } = await quietPlant(t, { route });
     await seen(page, well);
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await page.context().setOffline(true);
     await page.waitForFunction(() => /offline/i.test(document.querySelector('#view').innerText), null, {
       timeout: 5000,
@@ -693,7 +694,7 @@ test('a tab shown again reads how things stand at once (#587)', async (t) => {
   for (const [route, [, well, last]] of Object.entries(STANDING)) {
     const { page, api } = await quietPlant(t, { route });
     await seen(page, well);
-    await page.waitForLoadState('networkidle');
+    await quiet(page);
     await showTab(page, false);
     api.fail = FAILURES.down;
     await showTab(page, true);
@@ -720,7 +721,7 @@ test('linked signals still loading, or with no answer, are not taken as read (#5
 
 test('Home shows its cards when what they are has no answer, and takes only the last visit’s (#587)', async (t) => {
   const { page } = await quietPlant(t, { route: 'glossary', clock: true });
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   const { held, until } = await hold(page, /\/me\/home$/);
   await page.evaluate(() => (location.hash = '#/'));
   await until(1);
@@ -743,12 +744,12 @@ test('Home shows its cards when what they are has no answer, and takes only the 
 test('Home’s Try again keeps what was last known until the answer comes (#587)', async (t) => {
   const { page, api } = await quietPlant(t, { route: 'home' });
   await seen(page, STANDING.home[1]);
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   api.fail = FAILURES.down;
   await again(page, null);
   const card = page.locator(TAB);
   await seen(page, STANDING.home[2]);
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   api.fail = null;
   const { until } = await hold(page, /\/warnings\?/);
   await card.locator('[data-reconnect]').click();
@@ -761,7 +762,7 @@ test('the banner’s Try again asks again for what failed too', async () => {
   const { page, api } = await openTab();
   api.down = false;
   await page.goto(address('glossary'));
-  await page.waitForLoadState('networkidle');
+  await quiet(page);
   api.down = true;
   await page.evaluate(() => (location.hash = '#/work-orders'));
   await page.waitForSelector(ALERT);

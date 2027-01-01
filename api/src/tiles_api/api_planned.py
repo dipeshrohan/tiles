@@ -122,10 +122,11 @@ def remove_planned_stop(ctx: Editor, stop_id: uuid.UUID) -> Response:
 def set_planned_codes(ctx: Editor, body: CodesIn) -> dict[str, Any]:
     """Sets the MES's planned-downtime codes: a downtime event with one of them is planned, and
     Warning performance and the ROI report leave it out. Engineers and admins; audited."""
-    before = _codes(ctx)
     after = sorted(set(body.codes))
-    # One change of a site's codes at a time, so two at once can't both insert a code.
+    # One change of a site's codes at a time, so two at once can't both insert a code, and what the audit
+    # log says it replaces is what it replaces.
     ctx.conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('planned_codes:' || %s::text, 0))", [ctx.site_id])
+    before = _codes(ctx)
     ctx.conn.execute("DELETE FROM planned_codes WHERE site_id = %s", [ctx.site_id])
     ctx.conn.execute("INSERT INTO planned_codes (site_id, code) SELECT %s, unnest(%s::text[])", [ctx.site_id, after])
     if before != after:

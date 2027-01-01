@@ -359,7 +359,9 @@ test('a warning’s link that is no id is let go, as one that is gone; one not r
   // Raised since the list was read: it is asked for itself, so it opens.
   const later = warned(api, 'press.speed');
   await go(`#/warnings?warning=${later}`);
-  await crumb(page, 'Press speed detector: higher than usual'); // no machine: what is wrong
+  // No machine: what is wrong, in the record's heading and the browser's tab.
+  await page.waitForSelector('.record-head h2:has-text("Press speed detector: higher than usual")', { timeout: 5000 });
+  assert.match(await page.title(), /^Press speed detector: higher than usual · Warnings · /);
   api.fake.failNext('GET', new RegExp(`/warnings/${id}$`), 500, 'It broke');
   await go(`#/warnings?warning=${id}`);
   await shows(page, 'This warning could not be loaded');

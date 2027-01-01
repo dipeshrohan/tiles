@@ -134,6 +134,7 @@ def record_ux_events(body: Events, ctx: Ctx) -> dict[str, int]:
     copilot conversations, they change nothing on the site, and are about using the app."""
     if not body.events or not _enabled(ctx.conn, ctx.org_id):
         return {"stored": 0}
+    ctx.one_at_a_time("ux")  # so the session's share holds
     session = session_hash(body.session)
     recent = ctx.conn.execute(RECENT, [session, ctx.site_id]).fetchone() or {"site": 0, "session": 0}
     room = min(SITE_PER_HOUR - int(recent["site"]), SESSION_PER_HOUR - int(recent["session"]))

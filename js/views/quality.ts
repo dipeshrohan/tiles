@@ -10,7 +10,10 @@ const content = pageOnDemand(
   'quality',
   () => `<div class="stack">${card(skeleton.chart())}${card(skeleton.chart())}</div>`,
 );
-const uiState = (ctx: Context) => ctx.ui<{ split: boolean }>('quality', { split: true });
+// The defaults of both: what a page keeps and these don't name is dropped at a reload (the content's, as it
+// asks second).
+const uiState = (ctx: Context) =>
+  ctx.ui<{ split: boolean; variable: string }>('quality', { split: true, variable: 'tension' });
 
 const view: View = {
   id: 'quality',

@@ -190,7 +190,9 @@ for (const width of [960, 1280])
     assert.equal(hash(), list);
     await page.locator(ROWS).nth(1).locator('td').last().click(); // anywhere in the row
     await settles({ open: ids[1], focus: ids[1] });
-    await page.click('#crumbs a:has-text("Warnings")');
+    // Its machine is the record's heading: the bar keeps the page's name (#687).
+    assert.equal(await page.locator('#crumbs [aria-current=page]').innerText(), 'Warnings');
+    await page.click('.split-back');
     await settles({ open: null, focus: ids[1] });
     assert.deepEqual(errors, []);
   });
@@ -737,9 +739,9 @@ for (const name of ['sample', 'sample-plant', 'sample-warnings'])
 test('on a phone the way back has the focus as a warning takes the list’s place, and its row on the way back', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings`, { viewport: { width: 390, height: 844 } });
   await page.locator(`${ROWS} .row-open`).nth(3).click();
-  await page.waitForSelector('.split-back:focus');
+  await page.waitForSelector('#crumbs a:focus');
   await page.waitForSelector('[data-warning-detail] svg[data-chart]');
-  assert.equal(await page.locator('.split-back:focus').count(), 1);
+  assert.equal(await page.locator('#crumbs a:focus').count(), 1);
   await page.keyboard.press('Enter');
   await page.waitForSelector('[data-warning-list] [data-warning]:nth-child(4) :focus');
   assert.deepEqual(errors, []);

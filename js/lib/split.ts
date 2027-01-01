@@ -13,13 +13,16 @@ export interface SplitOptions {
   open: boolean; // a record is open (on a narrow screen it takes the list's place)
   back: string; // the list's address, for the way back
   label?: string; // what the list is ("warnings"), for the way back's words
+  inBar?: boolean; // on a phone the top bar's arrow is the way back (the View's `back`)
 }
+
+export const backTo = (list: string): string => t('split.backTo', { list });
 
 // The list, and the record once one is open. Each is given as built HTML (a card, usually).
 export function split(listHtml: string, recordHtml: string, o: SplitOptions): string {
   const list = `<div class="split-list">${listHtml}</div>`;
   if (!o.open) return `<div class="split roomy">${list}</div>`;
-  const back = `<a class="split-back" href="${esc(o.back)}">${icon('arrow-left', { size: 14 })}${esc(t('split.backTo', { list: o.label ?? t('split.list') }))}</a>`;
+  const back = `<a class="split-back${o.inBar ? ' in-bar' : ''}" href="${esc(o.back)}">${icon('arrow-left', { size: 14 })}${esc(backTo(o.label ?? t('split.list')))}</a>`;
   return `<div class="split roomy has-record">${back}${list}<div class="split-record">${recordHtml}</div></div>`;
 }
 

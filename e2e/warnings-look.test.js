@@ -324,3 +324,52 @@ test('Shopfloor: the line under the headline stands on one baseline', async (t) 
       await page.context().close();
     }
 });
+
+test('an open warning says its machine’s name once; on a phone the bar’s arrow leads back to its row', async (t) => {
+  const words = {
+    en: ['Warnings', 'Back to the warnings', 'Shot accumulator: pressure builds up too slowly'],
+    de: ['Warnungen', 'Zurück: Warnungen', 'Druckspeicher: Druck baut sich zu langsam auf'],
+  };
+  const NAME = 'DC-01 die-casting machine';
+  for (const lang of LANGS)
+    for (const width of WIDTHS) {
+      const [title, back, what] = words[lang];
+      const page = await open(t, 'warnings', { lang, width, height: 600 });
+      const row = page.locator('[data-warning]', { hasText: what }).first();
+      await row.scrollIntoViewIfNeeded();
+      const [key, at] = [await row.getAttribute('data-key'), await page.evaluate(() => scrollY)];
+      // Whether the page's own heading is ever shown while the warning opens.
+      await page.evaluate(() => {
+        new MutationObserver(() => (window.named ||= document.body.classList.contains('name-on-page'))).observe(
+          document.body,
+          { attributes: true },
+        );
+      });
+      await row.locator('.row-open').click();
+      await page.waitForSelector('.record-head h2');
+      const where = `${lang}, ${width} px`;
+      const said = await page.evaluate((name) => {
+        const bar = document.querySelector('.topbar').innerText;
+        const record = document.querySelector('[data-warning-detail] .record-head').innerText;
+        return (bar + record).split(name).length - 1;
+      }, NAME);
+      assert.equal(said, 1, where);
+      assert.equal(await page.locator('#crumbs [aria-current=page]').innerText(), title, where);
+      assert.equal(await page.title(), `${NAME}: ${what} · ${title} · Tiles`, where);
+      const phone = width <= 640;
+      assert.equal(await page.locator('.split-back').isVisible(), !phone, `${where}: the way back above the record`);
+      const arrow = page.locator('#crumbs a', { hasText: back });
+      assert.equal(await arrow.count(), phone ? 1 : 0, `${where}: the arrow`);
+      assert.equal(await page.evaluate(() => window.named ?? false), false, `${where}: the heading stays in the bar`);
+      await (phone ? arrow : page.locator('.split-back')).click();
+      await page.waitForFunction((k) => document.activeElement?.closest('[data-key]')?.dataset.key === k, key);
+      assert.equal(await page.locator('.has-record').count(), 0, where);
+      assert.equal(await page.title(), `${title} · Tiles`, where);
+      const seen = await page
+        .locator(`[data-key="${key}"]`)
+        .evaluate((e) => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= innerHeight);
+      assert.ok(seen, `${where}: its row is in view`);
+      if (phone) assert.ok(Math.abs((await page.evaluate(() => scrollY)) - at) < 300, `${where}: where the list was`);
+      await page.context().close();
+    }
+});
