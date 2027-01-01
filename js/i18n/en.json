@@ -2896,7 +2896,7 @@
   "signals.error.rangeOrder": "The expected range's maximum must be above its minimum.",
   "signals.error.rate": "The sample rate is a number of readings per second, above 0.",
   "signals.error.stuck": "Stuck after is a number of minutes, above 0 and at most 30 days.",
-  "signals.eventKind": "{kind} events",
+  "signals.eventKind": "{kind, select, downtime {downtime events} scrap {scrap events} other {other events}}",
   "signals.eyebrow": "Data",
   "signals.filter.any": "Any",
   "signals.filter.edge": "Edge agents",

@@ -855,7 +855,7 @@ button.nav-group .icon {
   text-overflow: ellipsis;
 }
 /* On a phone (review H-21): this place in full, after an arrow back to the place above (its name
-   kept for screen readers); a long name takes two lines, or three in a narrow bar. */
+   kept for screen readers); a longer name than two lines hold ends in "…" (the page has it whole). */
 @media (max-width: 640px) {
   .crumbs li:not(:last-child):not(:nth-last-child(2)) {
     display: none;
@@ -888,13 +888,20 @@ button.nav-group .icon {
   .crumbs li:last-child {
     min-width: 0;
     white-space: normal;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    padding: 0 var(--space-0_5);
+    border-radius: var(--radius-md);
   }
-  .crumbs b {
+  /* What doesn't fit is cut at the last line's lower edge: lines this far apart leave a g's tail whole
+     above it and an umlaut's dots of the next line below; the sides' padding, a Y's arm. */
+  .crumbs li > b {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3; /* 3 × 13 px × 1.15, its padding and border: within the bar's 52 px */
-    padding-inline: var(--space-1_5);
-    line-height: var(--leading-snug);
+    -webkit-line-clamp: 2;
+    padding: 0 var(--space-1);
+    border: 0;
+    line-height: var(--leading);
     overflow-wrap: anywhere;
     hyphens: auto;
   }
@@ -1588,7 +1595,8 @@ tr.selected td {
     display: none;
   }
 }
-.phone-only {
+.phone-only,
+[data-analysis] {
   scroll-margin-block: calc(52px + var(--space-4)); /* under the top bar */
 }
 /* On a phone, a block per row, headed by the record's name, each other value under its column's name:
@@ -3549,6 +3557,37 @@ html[data-restoring] .table-frame {
 .table-frame table {
   table-layout: auto;
 }
+/* The warnings (#653): their tags break at a dot or an underscore and, from 1280 px, their column names
+   between words, so that all columns fit; below, a shadow at the edge says there is more. */
+.table-frame:has([data-warning]) wbr {
+  display: inline;
+}
+/* A word itself breaks only where the list is to fit: from 1280 px, and beside a record. */
+.has-record .table-frame:has([data-warning]) td {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1280px) {
+  .table-frame:has([data-warning]) td {
+    overflow-wrap: anywhere;
+  }
+  .table-frame:has([data-warning]) .row-open {
+    overflow-wrap: break-word; /* a tag's own pieces keep their width */
+  }
+  .table-frame:has([data-warning]) .th-sort {
+    white-space: normal;
+    text-align: left;
+  }
+}
+@media screen and (min-width: 640px) and (max-width: 1365px) {
+  .table-frame:has([data-warning]) :is(th, td) {
+    padding-inline: var(--space-1_5);
+  }
+  .table-frame:has([data-warning]) {
+    background:
+      linear-gradient(to left, var(--panel) 50%, transparent) right / var(--space-8) 100% no-repeat local,
+      linear-gradient(to left, var(--line-strong), transparent) right / var(--space-4) 100% no-repeat;
+  }
+}
 /* The signal catalogue loading: as tall as when last shown, else a full table (#618). */
 [data-signal-results] .loading-table {
   height: var(--h, calc(min(70vh, 720px) + 2.75rem));
@@ -4865,14 +4904,14 @@ body.floor-full .topbar {
   }
 }
 /* The narrowest phones (review H-21): a little less room around the top bar's controls, so the
-   page's name fits its three lines whatever the font. */
+   page's name fits its two lines whatever the font. */
 @media (max-width: 360px) {
   .topbar {
     gap: var(--space-1_5);
     padding: 0 var(--space-3);
   }
-  .crumbs b {
-    padding-inline: var(--space-1);
+  .crumbs li:last-child {
+    padding-inline: 0;
   }
 }
 @media (max-width: 480px) {

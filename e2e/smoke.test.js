@@ -12188,7 +12188,7 @@ test("menu names aren't cut at 1440 px; on a phone the breadcrumb shows this pag
   assert.deepEqual(errors, []);
 });
 
-test('with the API at 320 px, a long page name in the top bar takes a third line rather than being cut (review H-21)', async (t) => {
+test('with the API at 320 px, a long page name in the top bar takes a second line rather than being cut (review H-21)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
   t.after(() => fake.close());

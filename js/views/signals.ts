@@ -373,7 +373,8 @@ export function tableOptions(
       key: 'events',
       label: t('signals.edit.events'),
       csvOnly: true,
-      cell: (s) => (s.event_kind ? esc(t('signals.eventKind', { kind: s.event_kind })) : ''),
+      csv: (s) => s.event_kind ?? '',
+      cell: () => '',
     },
     { key: 'asset', label: t('signals.edit.asset'), csvOnly: true, csv: (s) => s.asset ?? '', cell: () => '' },
     {

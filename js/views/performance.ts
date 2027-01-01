@@ -2,6 +2,7 @@ import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound, onAction, do
 import type { PerformanceReport, PlannedStops } from '../lib/api.ts';
 import { duration, HORIZONS, kpis, parseCodes, PERIODS, share, spread, type Kpi } from '../lib/performance.ts';
 import { when } from '../lib/warnings.ts';
+import { EVENT_KINDS } from '../lib/audit.ts';
 import type { Context, View } from './types.ts';
 import {
   bracketed,
@@ -184,7 +185,7 @@ function eventsCard(r: PerformanceReport): string {
   const rows = r.events
     .map(
       (e) =>
-        `<tr><td>${esc(when(e.at, Date.now()))}</td><td>${esc(e.asset)}</td><td>${esc(e.kind)}</td><td class="mono">${esc(e.code)}</td><td>${
+        `<tr><td>${esc(when(e.at, Date.now()))}</td><td>${esc(e.asset)}</td><td>${esc(t(EVENT_KINDS[e.kind]))}</td><td class="mono">${esc(e.code)}</td><td>${
           e.warned_at && e.warning_seconds !== null
             ? `<span class="badge good">${esc(t('performance.warned'))}</span> ${esc(t('performance.ahead', { duration: duration(e.warning_seconds), detector: e.detector ?? t('performance.aDetector') }))}`
             : `<span class="badge bad">${esc(t('performance.missed'))}</span>`

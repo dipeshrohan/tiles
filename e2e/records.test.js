@@ -601,6 +601,24 @@ test('switching site with an App Studio form open: a new app’s stays, a change
   assert.equal(await page.inputValue('#app-form [name=__name]'), 'Mine');
 });
 
+test('the batch tables of the site left go at once, while the other site’s are on their way (#653)', async (t) => {
+  const { page, here, other, switchTo } = await twoSites(t, 'correlate');
+  const columns = [{ name: 'speed', kind: 'number' }];
+  await here.post('/datasets', { name: 'Only here', columns });
+  await other.post('/datasets', { name: 'Only there', columns });
+  await page.reload();
+  await page.waitForSelector('[data-dataset]:has-text("Only here")');
+  const list = other.fake.holdNext('GET', /\/datasets$/);
+  const switched = switchTo('Plant 2');
+  await list.arrived;
+  assert.equal(await page.locator('[data-dataset], #dataset-form').count(), 0);
+  await page.waitForSelector('[data-dataset-list] [aria-busy=true]');
+  list.release();
+  await switched;
+  await page.waitForSelector('[data-dataset]:has-text("Only there")');
+  assert.equal(await page.locator('[data-dataset]').count(), 1);
+});
+
 test('without the API, a place that isn’t in the plant is said to be gone at once (#612)', async (t) => {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   t.after(() => page.close());
