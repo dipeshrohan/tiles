@@ -82,7 +82,7 @@ for (const [from, base] of [
       .locator('[data-warning-detail] a')
       .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     assert.ok(
-      links.every((href) => /^#\/(warnings|work-orders\?from=warning|plant\/dc-0[1-4]$)/.test(href)),
+      links.every((href) => /^#\/(warnings|work-orders\?from=warning|plant\/dc-0[1-4]$|correlate)/.test(href)),
       links.join(' '),
     );
 
@@ -348,8 +348,6 @@ for (const [from, base] of [
     assert.match(await page.locator('[data-range-reads-as]').innerText(), /21 Nov 2026, 00:00.*21 Dec 2026, 00:00/s);
     assert.match(page.url(), /[?&]sample=29\b/);
     assert.equal(parts().length, 4);
-    // Saving an insight needs a server, and says so.
-    assert.equal(await page.locator('[data-save-insight]').getAttribute('aria-disabled'), 'true');
     assert.deepEqual(errors, []);
   });
 
@@ -1355,4 +1353,340 @@ test('a machine’s timeline that cannot be loaded says so, and Try again loads 
   await page.unroute(/page-sample-week/);
   await page.click('[data-timeline] [data-reconnect]');
   await page.waitForSelector('[data-timeline] svg.chart');
+});
+
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`what fails the sample’s shots is found, saved as an insight and kept (from ${from})`, async (t) => {
+    const { page, errors, files } = await open(t, `${base()}#/insights`);
+    // Nothing is there until someone saves it, and the page says who can accept one.
+    await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+    assert.match(await page.locator('[data-sample]').innerText(), /Accepting an insight takes another engineer/);
+    await page.click('[data-insight-list] a[href="#/correlate"]');
+    await page.waitForSelector('[data-dataset]');
+    assert.equal(await page.locator('[data-dataset]').count(), 4);
+    assert.match(await page.locator('[data-sample]').innerText(), /Four of the plant’s twelve batch tables/);
+    const tables = () => files.filter((url) => url.includes('sample-table'));
+    assert.equal(tables().length, 0); // the list needs no rows
+
+    // No file can be sent: the button says so, and there is no field to fill in for nothing.
+    assert.equal(await page.locator('#dataset-form, [type=file]').count(), 0);
+    await page.click('[data-dataset-list] ~ div [data-needs-server]', { force: true });
+    await toast(page, 'This needs a Tiles server');
+
+    await page.click('[data-dataset]:has-text("DC-01")');
+    await page.waitForSelector('#correlate-form');
+    assert.equal(tables().length, 1);
+    assert.equal(await page.inputValue('#correlate-form [name=outcome]'), 'result');
+    assert.equal(await page.inputValue('#correlate-form [name=ng]'), 'NG');
+    // What is a result itself isn't compared until someone asks for it.
+    assert.deepEqual(await page.$$eval('[name=variable]:not(:checked)', (els) => els.map((el) => el.value)), [
+      'porosity',
+      'xray_grade',
+      'parts',
+      'scrapped',
+    ]);
+    await page.click('#correlate-form [type=submit]');
+    await page.waitForSelector('[data-explanations]:has-text("failed batches ran die_temp_fixed lower")');
+    assert.equal(await page.locator('[data-result] tbody tr').count(), 14);
+    // Not split: no column saying “all” in each row, and each interval is on one line.
+    assert.equal(await page.locator('[data-result] thead th').first().innerText(), 'Variable');
+    assert.ok(await page.$eval('[data-result] .table-wrap', (el) => el.scrollWidth <= el.clientWidth)); // at 1280 px
+    const lines = await page.$$eval('[data-result] td .one-line', (els) => els.map((el) => el.getClientRects().length));
+    assert.ok(lines.length >= 14 && lines.every((n) => n === 1), lines.join());
+    // Its headings wrap, or the longest language's would not fit.
+    assert.equal(await page.$eval('[data-result] th', (el) => getComputedStyle(el).whiteSpace), 'normal');
+    // On a phone both means show at once, and a row is as tall as what is seen of it: its name's lines.
+    const onPhone = async (what, good) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const seen = await page.$eval(
+        '[data-result] .table-wrap',
+        (wrap, good) => {
+          const edge = wrap.getBoundingClientRect().right;
+          const rows = [...wrap.querySelectorAll('tbody tr')];
+          const heights = rows.map((r) => r.offsetHeight);
+          return {
+            means: rows.every((r) => r.cells[good].getBoundingClientRect().right <= edge),
+            tallest: Math.max(...heights),
+            lowest: Math.min(...heights),
+            tall: rows.flatMap((r) => {
+              const words = document.createRange(); // its name, in the column before the means
+              words.selectNodeContents(r.cells[good - 2]);
+              return r.offsetHeight > words.getBoundingClientRect().height + 24 ? r.innerText : [];
+            }),
+            joined: rows.map((r) => r.innerText).filter((text) => /\d\(/.test(text)),
+          };
+        },
+        good,
+      );
+      assert.deepEqual(seen.tall, [], 'no row taller than its name');
+      assert.deepEqual(seen.joined, [], 'a space between the interval and “(could be 0)”');
+      assert.ok(seen.means && seen.tallest < 60 && seen.lowest < 40, `${what}: ${JSON.stringify(seen)}`);
+      await page.setViewportSize({ width: 1280, height: 800 });
+    };
+    await onPhone('not split', 2);
+    await page.selectOption('#correlate-form [name=split]', 'defect');
+    await page.click('#correlate-form [type=submit]');
+    await page.waitForSelector('[data-result] thead th:has-text("Segment")');
+    // Good shots have no defect: said in words, and what nothing could be measured of is no 0.
+    const cells = await page.$$eval('[data-result] tbody tr', (rows) =>
+      rows.map((r) => [...r.cells].map((c) => c.innerText.replace(/\s+/g, ' ').trim())),
+    );
+    assert.ok(cells.some((c) => c[0] === '(none)') && cells.every((c) => c[0] !== ''));
+    for (const c of cells.filter((c) => c[2] === '–' || c[3] === '–'))
+      assert.deepEqual(c.slice(4, 7), ['–', '–', '–'], c.join(' | '));
+    assert.ok(cells.some((c) => c[3] === '–'));
+    await onPhone('split', 3);
+    await page.selectOption('#correlate-form [name=split]', '');
+    await page.click('#correlate-form [type=submit]');
+    await page.waitForSelector('[data-result] thead th:first-child:has-text("Variable")');
+
+    await page.click('[data-save-insight]');
+    await page.fill('#insight-save [name=actions]', 'Warm the die before the first shots');
+    await page.click('#insight-save [type=submit]');
+    await page.waitForSelector('[data-insight-detail]:has-text("#1 die_temp_fixed separates failed batches")');
+    assert.match(await page.locator('[data-insight-detail]').innerText(), /15,129 batches.*380 failed, 14,749 good/s);
+    assert.equal(await page.locator('#insight-review').count(), 0); // nobody accepts their own
+
+    // Kept over a reload, edited, and deleted.
+    await page.goto('about:blank');
+    await page.goto(`${base()}#/insights/1`);
+    await page.waitForSelector('[data-insight-detail] .forest');
+    await page.click('[data-edit]');
+    await page.fill('#insight-edit [name=title]', 'Cold dies fail');
+    await page.click('#insight-edit [type=submit]');
+    await page.waitForSelector('[data-insight-list]:has-text("Cold dies fail")');
+    await page.click('[data-remove]');
+    await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
+    await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+    assert.deepEqual(errors, []);
+  });
+
+test('the sample’s charts are saved as an insight, whose link shows the same readings', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector('svg[data-chart]');
+  await page.click('[data-save-insight]');
+  await page.click('#insight-save [type=submit]');
+  await page.waitForSelector('[data-insight-detail] [data-evidence-series] svg[data-chart]');
+  await toast(page, 'Insight saved');
+  const shown = await page.locator('[data-evidence-series] svg[data-chart]').getAttribute('aria-label');
+  assert.ok(shown);
+  assert.match(await page.getAttribute('[data-source] a', 'href'), /&sample=\d+$/); // shown weeks later too
+  await page.click('[data-source] a');
+  await page.waitForSelector('[data-plot] svg[data-chart]');
+  assert.match(page.url(), /#\/explorer\?.*sample=\d+/);
+  assert.equal(await page.locator('[data-plot] svg[data-chart]').getAttribute('aria-label'), shown);
+  assert.deepEqual(errors, []);
+});
+
+test('a batch table of the sample that cannot be loaded says so, and Try again loads it', async (t) => {
+  const { page } = await open(t, `${httpBase}#/correlate`);
+  await page.waitForSelector('[data-dataset]');
+  await page.route(/page-sample-table/, (route) => route.abort());
+  await page.click('[data-dataset]');
+  await page.waitForSelector('[data-dataset-retry]');
+  await page.unroute(/page-sample-table/);
+  await page.click('[data-dataset-retry]');
+  await page.waitForSelector('#correlate-form');
+});
+
+test('the list of insights keeps its place while it is read again', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  const at = new Date().toISOString();
+  const base = {
+    summary: '',
+    actions: [],
+    kind: 'series',
+    status: 'proposed',
+    author: 'eng',
+    author_id: 'demo@example.com',
+  };
+  for (const number of [1, 2])
+    fake.insights.push({
+      ...{ ...base, number, title: `Finding ${number}`, created_at: at, updated_at: at },
+      ...{ reviewer: null, reviewed_at: null, review_note: '', query: { kind: 'series', signals: [] }, evidence: {} },
+    });
+  const { page, errors } = await open(t, `${httpBase}?api=${encodeURIComponent(apiUrl)}#/insights/1`);
+  await page.waitForSelector('[data-insight-detail]:has-text("Finding 1")');
+  await page.waitForSelector('[data-insight="2"]');
+  fake.slowNext('GET', /\/insights$/, 1200);
+  await page.evaluate(() => (location.hash = '#/insights'));
+  await page.waitForSelector('[data-insight-detail]', { state: 'detached' });
+  await page.waitForTimeout(500); // longer than a skeleton waits to show
+  assert.equal(await page.locator('[data-insight-list] [data-insight]').count(), 2);
+  // One deleted is out of the count too, before the list is read again.
+  await page.click('[data-insight="2"] a');
+  await page.waitForSelector('[data-insight-detail] [data-remove]');
+  const held = [1, 2].map(() => fake.holdNext('GET', /\/insights$/)); // on deleting, and on going to the list
+  await page.click('[data-remove]');
+  await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
+  await page.waitForSelector('[data-insight="2"]', { state: 'detached' });
+  assert.doesNotMatch(await page.locator('#view').innerText(), /newest/);
+  for (const h of held) h.release();
+  assert.deepEqual(errors, []);
+});
+
+test('a warning names every batch table of its machine, and links the one the sample has', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/warnings?show=all&warning=f6ab98236d55`);
+  const tables = page.locator('[data-similar] li:has-text("X-ray results DC-01")');
+  await tables.nth(2).waitFor();
+  const links = await tables.evaluateAll((els) =>
+    els.map((el) => [el.textContent.match(/month \d/)[0], !!el.querySelector('a')]),
+  );
+  assert.deepEqual(links.sort(), [
+    ['month 1', false],
+    ['month 2', false],
+    ['month 3', true],
+  ]);
+  await tables.locator('a').click();
+  await page.waitForSelector('#correlate-form');
+  assert.deepEqual(errors, []);
+});
+
+test('an insight the sample can’t work out any more says so, and is still deleted', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector('svg[data-chart]');
+  await page.click('[data-save-insight]');
+  assert.equal(await page.inputValue('#insight-save [name=summary]'), ''); // no dates that will have moved on
+  await page.click('#insight-save [type=submit]');
+  await page.waitForSelector('[data-insight-detail] [data-evidence-series]');
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('tiles:sample'));
+    kept.insights.all[0].query.signals = ['of-another-recording'];
+    localStorage.setItem('tiles:sample', JSON.stringify(kept));
+  });
+  await page.reload();
+  await page.waitForSelector('[data-evidence-gone]');
+  await page.click('[data-remove]');
+  await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
+  await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+  assert.deepEqual(errors, []);
+});
+
+// The sample opened `days` later in another tab, which moves its dates on.
+async function movedOn(page, hash, days = 42) {
+  const later = await page.context().newPage();
+  await later.clock.setFixedTime(Date.now() + days * 24 * 3_600_000);
+  await later.goto(`${httpBase}#/${hash}`);
+  await later.waitForFunction(() => JSON.parse(localStorage.getItem('tiles:sample') ?? '{}').weeks);
+  await later.close();
+}
+
+const staysOrLoads = async (page) => {
+  await page.evaluate(() => (window.same = true));
+  return {
+    same: async () => {
+      await page.waitForTimeout(600);
+      assert.equal(await page.evaluate(() => window.same), true);
+    },
+    again: async (act) => {
+      const loaded = page.waitForEvent('load', { timeout: 10_000 });
+      await act();
+      await loaded;
+      assert.equal(await page.evaluate(() => window.same), undefined);
+    },
+  };
+};
+
+test('a tab left behind loads again once another record is opened, not as a filter or a search changes', async (t) => {
+  // A warning: the note being typed stays as the list is filtered.
+  const { page } = await open(t, `${httpBase}#/warnings?show=all`);
+  const rows = page.locator(ROWS);
+  await page.locator(`${ROWS} .row-open`).first().click();
+  await page.waitForSelector('#warning-form textarea');
+  await page.fill('#warning-form textarea', 'Typed here');
+  await movedOn(page, 'warnings');
+  const warning = await staysOrLoads(page);
+  await page.click('[data-show=raised]');
+  await page.waitForURL(/show=raised|#\/warnings\?warning=/);
+  await page.click('[data-show=all]');
+  await page.waitForURL(/show=all/);
+  await warning.same();
+  assert.equal(await page.inputValue('#warning-form textarea'), 'Typed here');
+  // Closed by its page's own link, nothing is opened: only another one loads it again.
+  await page.evaluate(() => (location.hash = '#/warnings'));
+  await page.waitForSelector('[data-warning-detail]', { state: 'detached' });
+  await warning.same();
+  await warning.again(() => page.locator(`${ROWS} .row-open`).nth(1).click());
+  await page.waitForSelector('#warning-form textarea');
+  await page.click('[data-warning-detail] [data-act=acknowledge]');
+  await page.waitForSelector('[data-warning-detail]:has-text("Acknowledged")'); // its dates are the plant's again
+
+  // A batch table, and what a work order is drafted from.
+  const ids = await rows.evaluateAll((els) => els.map((el) => el.dataset.warning));
+  const draft = (id) => `#/work-orders?from=warning&id=${id}&title=Look`;
+  let days = 42;
+  for (const [hash, shown, next] of [
+    ['correlate', '#correlate-form', () => page.locator('[data-dataset]').nth(1).click()],
+    [draft(ids[2]).slice(2), '[data-work-orders]', () => page.evaluate((to) => (location.hash = to), draft(ids[3]))],
+  ]) {
+    await page.evaluate((to) => (location.hash = `#/${to}`), hash);
+    if (hash === 'correlate') await page.locator('[data-dataset]').first().click();
+    await page.waitForSelector(shown);
+    await movedOn(page, 'warnings', (days += 42));
+    await (await staysOrLoads(page)).again(next);
+    await page.waitForSelector(shown);
+  }
+
+  // A second draft by link, while the dates were still this tab's, is the one being typed.
+  for (const id of [ids[1], ids[2]]) await page.evaluate((to) => (location.hash = to), draft(id));
+  await page.waitForURL(new RegExp(`id=${ids[2]}`));
+  await page.fill('#work-order-form [name=title]', 'Typed here');
+  await movedOn(page, 'warnings', (days += 42));
+  const second = await staysOrLoads(page);
+  await page.click('[data-work-orders-show=all]');
+  await second.same();
+  assert.equal(await page.inputValue('#work-order-form [name=title]'), 'Typed here');
+  await page.reload();
+
+  // A search, which is in the address too.
+  await page.evaluate(() => (location.hash = '#/signals'));
+  await page.waitForSelector('[data-signal-results] tbody tr');
+  await movedOn(page, 'warnings', days + 42);
+  const search = await staysOrLoads(page);
+  await page.fill('#signal-search [name=q]', 'plunger');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/q=plunger/);
+  await search.same();
+
+  // Connected to a server, no link loads the app again: what it shows is the server's.
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.check('#datasource [name=mode][value=api]');
+  await page.fill('#datasource [name=apiUrl]', apiUrl);
+  await page.click('#datasource button[type=submit]');
+  const connected = await staysOrLoads(page);
+  await page.evaluate(() => (location.hash = '#/warnings?warning=1'));
+  await page.waitForSelector('#view h1:has-text("Warnings")');
+  await connected.same();
+});
+
+test('a tab left open while another moves the sample’s dates on refuses changes, then loads again', async (t) => {
+  const { page } = await open(t, `${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector('svg[data-chart]');
+  await page.click('[data-save-insight]');
+  await page.fill('#insight-save [name=summary]', 'Typed here');
+  const later = await page.context().newPage();
+  await later.clock.setFixedTime(Date.now() + 42 * 24 * 3_600_000);
+  await later.goto(`${httpBase}#/insights`);
+  await later.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+  const weeks = () => later.evaluate(() => JSON.parse(localStorage.getItem('tiles:sample')).weeks);
+  const moved = await weeks();
+  await page.click('#insight-save [type=submit]');
+  await toast(page, 'Another tab has moved the sample’s dates on');
+  assert.equal(await page.inputValue('#insight-save [name=summary]'), 'Typed here');
+  const reloaded = page.waitForEvent('load');
+  await page.evaluate(() => (location.hash = '#/insights'));
+  await reloaded;
+  await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+  assert.equal(await weeks(), moved);
 });

@@ -4,7 +4,18 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFakeApi } from '../fake-api.js';
-import { browser, httpBase, MAX_CLS, ROLES, SIZES, shiftOnLoad, startBrowser, stopBrowser, useFont } from './shift.js';
+import {
+  browser,
+  httpBase,
+  MAX_CLS,
+  ROLES,
+  SIZES,
+  quietOf,
+  shiftOnLoad,
+  startBrowser,
+  stopBrowser,
+  useFont,
+} from './shift.js';
 
 before(startBrowser);
 after(stopBrowser);
@@ -35,10 +46,11 @@ test(
             const context = await browser.newContext({ viewport: size, bypassCSP: true });
             const where = `${count} signals as ${role} at ${size.width}×${size.height}`;
             const first = await context.newPage();
+            const quiet = quietOf(first, where);
             await useFont(first);
             await first.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/signals`);
             await first.waitForSelector('[data-signal-results] :is(tbody tr, .empty-state)');
-            await first.waitForLoadState('networkidle');
+            await quiet();
             const room = await first.evaluate(() => {
               const box = document.querySelector('[data-signal-results]');
               return box.getBoundingClientRect().bottom - box.lastElementChild.getBoundingClientRect().bottom;
@@ -107,3 +119,29 @@ test(
     assert.deepEqual(over.sort(), []);
   },
 );
+
+// What held up the guard on a slow runner (#685): a pause before the page asks for its own files, `load` after them.
+test('a page is waited for until its requests are answered, however late it asks, and named when they never are', async () => {
+  const page = await browser.newPage();
+  const quiet = quietOf(page, 'the page');
+  const busy = '{ const t = performance.now(); while (performance.now() - t < 900); }';
+  await page.route('http://slow.example.com/**', async (r) => {
+    const path = new URL(r.request().url()).pathname;
+    if (path === '/never') return;
+    if (path === '/b.js') await new Promise((resolve) => setTimeout(resolve, 400));
+    const add = (src, then = '') =>
+      `{ const s = document.createElement('script'); s.src = '${src}'; s.onload = () => { ${then} }; document.head.append(s); }`;
+    const body =
+      path === '/'
+        ? `<h1>Page</h1><script>${add('/a.js', `setTimeout(() => {}); ${busy} ${add('/b.js', 'window.done = true')}`)}</script>`
+        : ' ';
+    await r.fulfill({ contentType: path === '/' ? 'text/html' : 'text/javascript', body });
+  });
+  await page.goto('http://slow.example.com/', { waitUntil: 'commit' });
+  await quiet();
+  assert.equal(await page.evaluate(() => window.done), true);
+  const impatient = quietOf(page, 'the page', 1000);
+  await page.evaluate(() => void fetch('/never').catch(() => {}));
+  await assert.rejects(impatient(), /^Error: the page: not quiet in 1000 ms, 1 requests without[^]*\/never asked/);
+  await page.close();
+});

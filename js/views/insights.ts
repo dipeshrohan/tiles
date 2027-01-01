@@ -1,5 +1,5 @@
-import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
-import { forestPlot } from '../lib/datasets.ts';
+import { onRetry, esc, fmt, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
+import { forestPlot, saidOf } from '../lib/datasets.ts';
 import { isGone, type Insight, type InsightStatus, type InsightSummary } from '../lib/api.ts';
 import {
   bindDraft,
@@ -21,6 +21,7 @@ import { t, tHtml } from '../lib/i18n.ts';
 import { closeRecord, followRecord, listKeys, rowClicks, split } from '../lib/split.ts';
 import { confirmDialog } from '../lib/overlay.ts';
 import { loadFailed, emptyState, errorState, needsApi, pageHead, skeleton, apiUnreachable } from '../lib/ui.ts';
+import { isSample, partFailed, sampleFailed, sampleNote, sampleWeeks } from '../lib/sample.ts';
 import { keyAttr } from '../lib/shortcuts.ts';
 import { besideRecord, bindTable, dataTable, type TableOptions } from '../lib/data-table.ts';
 
@@ -36,6 +37,7 @@ const uiState = (ctx: Context) => ctx.ui<Ui>('insights', { status: 'proposed' })
 
 let listing: { key: string; items: InsightSummary[] | null; total: number; failed?: boolean } | null = null;
 // `without`: why there is none (null insight, neither: on its way).
+let again = false; // what is listed is read again, shown meanwhile (#653)
 let detail: { key: string; insight: Insight | null; without?: 'gone' | 'failed' } | null = null;
 let busy = false;
 let editing: { key: string; text: DraftText } | null = null; // the edit form, kept across re-renders
@@ -49,8 +51,10 @@ const detailKey = (ctx: Context): string => `${siteId(ctx)}|${selected()}`;
 // Others save and review while you are elsewhere: each visit to the page fetches afresh.
 onNavigate((hash) => {
   // Back to the list (or away): what others did meanwhile shows when you come back.
-  if (routeOf(hash) !== 'insights' || numberFromHash(hash) === null) {
-    listing = null;
+  const away = routeOf(hash) !== 'insights';
+  if (away || numberFromHash(hash) === null) {
+    if (away) listing = null;
+    again = true;
     detail = null;
     editing = null;
   }
@@ -66,7 +70,9 @@ async function loadList(ctx: Context): Promise<void> {
   if (!ctx.api || !site) return;
   const key = listKey(ctx);
   // Only the latest reading counts, of the list and of an insight: an older one, late, says less.
-  const mine = (listing = { key, items: null, total: 0 });
+  // What is there stays until it answers, so the page keeps its height and the reader their place (#653).
+  const mine: typeof listing = (listing = { items: null, total: 0, ...(listing?.key === key && listing), key });
+  again = false;
   const status = uiState(ctx).status || undefined;
   try {
     const got = await ctx.api.insights.list(site, { status });
@@ -95,7 +101,7 @@ async function loadDetail(ctx: Context, n: number): Promise<void> {
 const INSIGHT_RANK: Record<string, number> = { proposed: 0, accepted: 1, rejected: 2 };
 
 // The insights as a table (U5.02): each one's link opens it beside the list.
-function listTable(n: number | null, items: InsightSummary[]): TableOptions<InsightSummary> {
+function listTable(ctx: Context, n: number | null, items: InsightSummary[]): TableOptions<InsightSummary> {
   const link = (i: InsightSummary): string =>
     `<a class="row-open" href="${insightLink(i.number)}"${n === i.number ? ' aria-current="true"' : ''}>#${i.number} ${esc(i.title)}</a>`;
   const full: TableOptions<InsightSummary> = {
@@ -141,7 +147,7 @@ function listTable(n: number | null, items: InsightSummary[]): TableOptions<Insi
     key: (i) => String(i.number),
     empty: '',
     rowAttrs: (i) => ({ 'data-insight': i.number, class: n === i.number ? 'sel' : undefined }),
-    csv: 'insights.csv',
+    csv: isSample(ctx) ? 'sample-insights.csv' : 'insights.csv',
   };
   if (n === null) return full;
   return besideRecord(
@@ -162,7 +168,7 @@ function listCard(ctx: Context, ui: Ui): string {
   const items = listing?.key === listKey(ctx) ? listing.items : null;
   const n = selected();
   const empty = listing?.failed
-    ? loadFailed(t('insights.title'), 2)
+    ? loadFailed(t('insights.title'), 2, false, partFailed(ctx))
     : emptyState({
         illustration: ui.status === 'proposed' ? 'done' : 'inbox',
         compact: true,
@@ -172,7 +178,7 @@ function listCard(ctx: Context, ui: Ui): string {
           explorer: `<a href="#/explorer">${esc(t('insights.empty.explorer'))}</a>`,
         }),
       });
-  const rows = items === null ? skeleton.list() : items.length ? dataTable(listTable(n, items)) : empty;
+  const rows = items === null ? skeleton.list() : items.length ? dataTable(listTable(ctx, n, items)) : empty;
   const more =
     items && listing && listing.total > items.length
       ? `<p class="small soft">${esc(t('insights.newest', { shown: items.length, total: listing.total }))}</p>`
@@ -180,19 +186,20 @@ function listCard(ctx: Context, ui: Ui): string {
   return `<div class="card"><div class="tabs" role="tablist">${tabs}</div><div data-insight-list>${rows}</div>${more}</div>`;
 }
 
-function evidence(i: Insight): string {
+function evidence(ctx: Context, i: Insight): string {
   const e = i.evidence;
+  if (isSample(ctx) && !e.result && !e.series) return `<p data-evidence-gone>${esc(t('sample.evidenceGone'))}</p>`;
   if (i.query.kind === 'correlation' && e.result) {
     const r = e.result;
     const split = Boolean(i.query.split);
     const said = r.explanations.length
-      ? `<ul class="stack gap-1">${r.explanations.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>`
+      ? `<ul class="stack gap-1">${r.explanations.map((x) => `<li>${esc(saidOf(x))}</li>`).join('')}</ul>`
       : `<p class="small soft">${esc(t('insights.noEffect'))}</p>`;
     const shown =
       e.findings_total !== undefined && e.findings_total > r.findings.length
         ? `<p class="small soft">${esc(t('insights.kept', { shown: r.findings.length, total: e.findings_total }))}</p>`
         : '';
-    return `<p class="small soft">${esc(t('insights.counts', { count: r.rows, ng: r.ng, ok: r.ok }))}</p>${said}${toFit('insight', 760, (width) => forestPlot(r.findings, split, width))}${shown}`;
+    return `<p class="small soft">${esc(t('correlate.counts', { count: r.rows, rows: fmt(r.rows, 0), ng: fmt(r.ng, 0), ok: fmt(r.ok, 0) }))}</p>${said}${toFit('insight', 760, (width) => forestPlot(r.findings, split, width))}${shown}`;
   }
   return (e.series ?? [])
     .map((s, k) => {
@@ -220,12 +227,14 @@ function detailCard(ctx: Context): string {
   if (here?.without === 'gone')
     return `<div class="card">${emptyState({ illustration: 'search', title: t('insights.missing.title', { number: n }), body: t('insights.missing.body'), action: `<a class="btn" href="#/insights">${esc(t('insights.missing.all'))}</a>` })}</div>`;
   if (here?.without)
-    return `<div class="card">${errorState({ title: t('insights.failed.title', { number: n }), body: t('errors.notRead'), retry: 'insight-retry', compact: true })}</div>`;
+    return `<div class="card">${errorState({ title: t('insights.failed.title', { number: n }), body: partFailed(ctx) ?? t('errors.notRead'), retry: 'insight-retry', compact: true })}</div>`;
   const i = here?.insight;
   if (!i) return `<div class="card">${skeleton.card()}</div>`;
   const may = mayDo(i, ctx.ontology.userId, ctx.ontology.role);
   const key = `${detailKey(ctx)}|${i.updated_at}`;
   const link = sourceLink(i);
+  const weeks = i.query.kind === 'series' ? sampleWeeks(ctx) : null; // the sample's readings move on (#654)
+  if (weeks !== null) link.href += `&sample=${weeks}`;
   const head = `<div class="row justify-between items-start gap-3 wrap">
       <div><h2>#${i.number} ${esc(i.title)}</h2>
       <p class="small soft">${esc(t('insights.savedBy', { name: i.author, when: when(i.created_at) }))}${i.updated_at !== i.created_at ? ` · ${esc(t('insights.changed', { when: when(i.updated_at) }))}` : ''}</p></div>
@@ -265,7 +274,7 @@ function detailCard(ctx: Context): string {
       ${body}
       <div class="stack gap-1_5"><h3>${esc(t('insights.evidence'))}</h3>
         <p class="small soft" data-source>${tHtml('insights.source', { source: esc(sourceText(i)), when: esc(when(i.created_at)), link: `<a href="${esc(link.href)}">${esc(link.text)}</a>` })}</p>
-        ${evidence(i)}
+        ${evidence(ctx, i)}
       </div>
       ${reviewed}
       ${review}
@@ -298,7 +307,9 @@ async function act(
     ctx.toast(done);
     detail = got ? { key: detailKey(ctx), insight: got } : null;
     editing = null;
-    listing = null;
+    again = true;
+    if (!got && listing?.items)
+      Object.assign(listing, { items: listing.items.filter((i) => i.number !== n), total: listing.total - 1 });
     if (!got) location.hash = '#/insights';
   } catch {
     // the client showed why
@@ -321,16 +332,16 @@ const view: View = {
     return ctx.api && ctx.ontology.status === 'ready' && n !== null ? [{ label: `#${n}`, href: insightLink(n) }] : [];
   },
   render(ctx) {
-    const head = pageHead({
+    const head = `${pageHead({
       eyebrow: t('insights.eyebrow'),
       title: t('insights.title'),
       lead: t('insights.lead'),
-    });
+    })}${sampleNote(ctx, t('sample.insights'))}`;
     if (!ctx.api) return `${head}<div class="card">${needsApi(esc(t('insights.needsApi')))}</div>`;
     const o = ctx.ontology;
     if (o.status === 'loading') return `${head}<div class="card">${skeleton.card(t('insights.loading'))}</div>`;
     if (o.status !== 'ready')
-      return `${head}${apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+      return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     return `${head}${split(listCard(ctx, uiState(ctx)), detailCard(ctx), {
       open: selected() !== null,
       back: '#/insights',
@@ -341,7 +352,7 @@ const view: View = {
     const api = ctx.api;
     if (!api || ctx.ontology.status !== 'ready') return;
     const ui = uiState(ctx);
-    if (listing?.key !== listKey(ctx)) void loadList(ctx);
+    if (again || listing?.key !== listKey(ctx)) void loadList(ctx);
     const n = selected();
     if (n !== null && detail?.key !== detailKey(ctx)) void loadDetail(ctx, n);
     onAll(root, '[data-status]', 'click', (el) => {
@@ -349,7 +360,7 @@ const view: View = {
       ctx.rerender();
     });
     const items = listing?.key === listKey(ctx) ? listing.items : null;
-    if (items?.length) bindTable(root, listTable(n, items));
+    if (items?.length) bindTable(root, listTable(ctx, n, items));
     followRecord('insights', n, Boolean(items));
     rowClicks(root, '[data-insight-list]', '[data-insight]');
     listKeys(root, '[data-insight-list]');

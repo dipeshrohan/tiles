@@ -400,7 +400,8 @@ h2 {
   font-size: var(--text-lg);
   font-weight: 620;
 }
-h3 {
+h3,
+h2.like-h3 {
   font-size: var(--text-base);
   font-weight: 620;
 }
@@ -1563,16 +1564,18 @@ tr.selected td {
 .table-wrap {
   overflow-x: auto;
 }
-/* A table too wide for blocks: on a phone its first column stays as the rest scrolls sideways, and a
-   shadow at the edge says there is more. */
-@media screen and (max-width: 639px) {
-  .first-rows tr:nth-child(n + 11) {
-    display: none;
-  }
+/* A table too wide for blocks: a shadow at the edge says there is more, and on a phone its first column
+   stays as the rest scrolls sideways. */
+@media screen {
   .table-wrap:has(> .first-stays) {
     background:
       linear-gradient(to left, var(--panel) 50%, transparent) right / var(--space-8) 100% no-repeat local,
       linear-gradient(to left, var(--line-strong), transparent) right / var(--space-4) 100% no-repeat;
+  }
+}
+@media screen and (max-width: 639px) {
+  .first-rows tr:nth-child(n + 11) {
+    display: none;
   }
   .first-stays :is(th, td):first-child {
     position: sticky;
@@ -1582,6 +1585,38 @@ tr.selected td {
     max-width: 38vw;
     background: var(--panel);
     overflow-wrap: anywhere;
+  }
+}
+/* Many columns of short numbers: closer together, their headings on two lines. */
+.tight :is(th, td) {
+  padding-inline: var(--space-1_5);
+}
+.tight th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+/* Too narrow for them all: what scrolls out of sight stays on one line, or its second would make each row
+   look half empty. */
+.table-wrap:has(> .tight) {
+  container-type: inline-size;
+}
+@container (max-width: 600px) {
+  .tight td:has(.one-line) {
+    white-space: nowrap;
+  }
+  .tight td br {
+    display: none;
+  }
+  .tight wbr {
+    display: inline; /* a name breaks at an underscore, leaving the numbers room */
+  }
+}
+/* A first column of short names, such as a split's groups, leaves a phone room for numbers. */
+@media screen and (max-width: 639px) {
+  .first-stays.short-first :is(th, td):first-child {
+    min-width: 0;
+    max-width: 24vw;
+    overflow-wrap: break-word;
   }
 }
 /* Names and values: a long file name breaks rather than run out of its card. */
@@ -2892,6 +2927,7 @@ textarea[aria-invalid='true']:focus {
 }
 .error-summary {
   flex-basis: 100%;
+  margin-top: var(--space-1); /* room for its focus ring under a line of text */
   padding: var(--space-2_5) var(--space-3);
   border: 1px solid var(--bad-line);
   border-radius: var(--radius-md);

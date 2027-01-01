@@ -3,7 +3,8 @@ as the API does: test/fixtures/sample-warnings.json and sample-signals.json hold
 sample-series.ts and sample-signals.ts give (test/sample-site.test.js makes them), and the API must give the same.
 So must it the charts drawn from averages by the hour and the wear checks (sample-wear.ts) in
 sample-readings.json (test/sample-readings.test.js), and work orders, Tiles' own drafts too, those in
-sample-orders.json (test/sample-orders.test.js)."""
+sample-orders.json (test/sample-orders.test.js); and the correlation finder's answers and the steps on
+insights in sample-tables.json (test/sample-tables.test.js)."""
 
 import json
 import uuid
@@ -281,3 +282,50 @@ def test_the_sample_sites_work_orders_are_worked_as_here(api: TestClient, site: 
     for show, numbers in fixture["lists"]:
         listed = api.get(path, params={"show": show}, headers=VIEWER).json()
         assert [o["number"] for o in listed] == numbers, show
+
+
+def near(a: Any, b: Any) -> bool:
+    """Whether two answers are one, but for the last digits of what was worked out."""
+    if type(a) is float or type(b) is float:
+        return bool(a == pytest.approx(b, rel=1e-9, abs=1e-9))
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(near(x, y) for x, y in zip(a, b, strict=True))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(near(a[k], b[k]) for k in a)
+    return bool(a == b)
+
+
+def test_the_sample_sites_tables_and_insights_are_as_here(api: TestClient, site: str) -> None:  # noqa: F811
+    fixture = json.loads((FIXTURES / "sample-tables.json").read_text())
+    body = {"name": "batches", "columns": fixture["columns"]}
+    table = api.post(f"/sites/{site}/datasets", json=body, headers=ENG).json()["id"]
+    path = f"/sites/{site}/datasets/{table}"
+    assert api.post(f"{path}/rows", json={"rows": fixture["rows"]}, headers=ENG).status_code == 200
+    assert sorted(api.get(path, headers=VIEWER).json()["splits"]) == sorted(fixture["splits"])
+    for answer in fixture["answers"]:
+        res = api.post(f"{path}/correlate", json=answer["q"], headers=VIEWER)
+        if "status" in answer["gives"]:
+            code = answer["gives"]["code"] or "validation"
+            assert (res.status_code, res.json()["code"]) == (answer["gives"]["status"], code)
+        else:
+            assert near(res.json(), answer["gives"]), (answer["q"], res.json())
+
+    path = f"/sites/{site}/insights"
+    for n, s in enumerate(fixture["steps"]):
+        said = json.loads(json.dumps(s["body"]).replace('"table"', f'"{table}"'))
+        if said is None:
+            res = api.delete(path + s["path"], headers=AS[s["as"]])
+        elif s["path"] and s["path"].count("/") == 1:
+            res = api.patch(path + s["path"], json=said, headers=AS[s["as"]])
+        else:
+            res = api.post(path + s["path"], json=said, headers=AS[s["as"]])
+        assert res.status_code == s["status"], (n, res.text)
+        if "code" in s:
+            assert res.json()["code"] == s["code"], n
+        elif said is not None:
+            got = res.json() | {"reviewed": res.json()["reviewed_at"] is not None}
+            got["query"]["dataset_id"] = "table"
+            assert {k: got[k] for k in s["gives"]} == s["gives"], n
+    for status, numbers in fixture["lists"]:
+        listed = api.get(path, params={"status": status} if status else {}, headers=VIEWER).json()
+        assert [i["number"] for i in listed["insights"]] == numbers, status

@@ -1,6 +1,6 @@
 // What the sample site works out for the Plant page (js/lib/sample-floor.ts) against the API's own answers:
 // every place's coverage and remaining life, the timelines of the machines with readings and of one
-// without, and the past maintenance jobs, searched and narrowed. Part of `node scripts/sample-site.js --check`, on the site the parts were recorded from.
+// without, the correlation finder over each batch table, and the past maintenance jobs, searched and narrowed. Part of `node scripts/sample-site.js --check`, on the site the parts were recorded from.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HIERARCHY } from '../js/lib/ontology.ts';
@@ -30,7 +30,7 @@ export function difference(a, b, at = '') {
 
 const TIMES = /"(\d{4}-\d\d-\d\dT[^"]+)"/g;
 
-// `ask(path)` asks the site the parts were recorded from, whose times are moved on by `ms` from the
+// `ask(path, body)` asks the site the parts were recorded from, whose times are moved on by `ms` from the
 // plant's own (whose readings end at `end`), and whose ids are the recording's by `names`; `parts` are the recorded parts.
 export async function wrong(ask, { ms, names }, end, parts) {
   const window = (globalThis.window ??= {});
@@ -83,6 +83,40 @@ export async function wrong(ask, { ms, names }, end, parts) {
     const [theirs, res] = await Promise.all([ask(path(ms)), site.fetch(`sample:/sites/${site.site.id}/${path(0)}`)]);
     const differs = difference(of(own(theirs)), res.ok ? of(await res.json()) : await res.text(), path(0));
     if (differs) found.push(differs);
+  }
+  // The batch tables: their times are the plant's own on both, and a month's name is the sample's own.
+  const post = async (path, body) => {
+    const res = await site.fetch(`sample:/sites/${site.site.id}/${path}`, { method: body ? 'POST' : 'GET', body });
+    return res.ok ? res.json() : res.text();
+  };
+  const theirId = new Map([...names].map(([id, own]) => [own, id]));
+  for (const d of parts.plant.tables) {
+    const split = d.splits[0] === 'result' ? 'defect' : d.splits[0];
+    const numbers = d.columns.filter((c) => c.kind === 'number').map((c) => c.name);
+    const questions = [
+      { outcome: 'result', ng_values: ['NG'] },
+      { outcome: 'result', ng_values: ['NG'], split },
+      { outcome: 'defect', ng_values: ['POR', 'GP'], variables: numbers.slice(0, 15) },
+      { outcome: 'xray_grade', ng_values: [3, 4], split: 'result' },
+      { outcome: 'result', ng_values: ['none such'] }, // nothing found: its hints
+      { outcome: 'result', ng_values: ['NG'], split: 'shot_id' }, // refused
+      { outcome: 'result' }, // refused
+    ].map((q) => JSON.stringify(q));
+    for (const body of [undefined, ...questions]) {
+      const path = (id) => `datasets/${id}${body ? '/correlate' : ''}`;
+      const [theirs, ours] = await Promise.all([
+        ask(path(theirId.get(d.id)), body).catch(String),
+        post(path(d.id), body),
+      ]);
+      const whole = { id: 0, name: 0, created_at: 0 };
+      asks.push(path(d.id));
+      const code = (said) => /"code":"([^"]+)"/.exec(said)?.[1] ?? said;
+      const differs =
+        typeof theirs === 'string' || typeof ours === 'string'
+          ? difference(code(String(theirs)), code(String(ours)))
+          : difference({ ...theirs, ...whole }, { ...ours, ...whole });
+      if (differs) found.push(`${d.name} ${body ?? ''}${differs}`);
+    }
   }
   return { asked: asks.length, found };
 }
