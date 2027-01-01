@@ -80,20 +80,26 @@ def report(
     zone = one(conn.execute("SELECT timezone FROM sites WHERE id = %s", [site_id]).fetchone())["timezone"]
     events = conn.execute(
         """
-        SELECT s.at, g.asset, g.event_kind AS kind, g.tag AS signal_tag,
-               coalesce(s.value_text, s.value::text, s.value_bool::text) AS code
-        FROM site_samples s JOIN signals g ON g.id = s.signal_id
-        WHERE g.site_id = %(site)s AND g.event_kind IS NOT NULL AND g.asset IS NOT NULL
-          AND s.at >= %(start)s AND s.at <= %(end)s
-          AND coalesce(s.value <> 0, s.value_bool, s.value_text <> '')
-          AND (cardinality(%(codes)s::text[]) = 0
-               OR coalesce(s.value_text, s.value::text, s.value_bool::text) = ANY(%(codes)s::text[]))
-          AND (%(kinds)s::text[] IS NULL OR g.event_kind = ANY(%(kinds)s::text[]))
-          -- Planned downtime (T7.03): a planned code, or a stop within a planned stop for its asset.
-          AND NOT (g.event_kind = 'downtime'
-                   AND tiles_planned(g.site_id, g.asset, s.at,
-                                     coalesce(s.value_text, s.value::text, s.value_bool::text)))
-        ORDER BY s.at LIMIT %(limit)s
+        -- The event signals' readings first, read once (#683): joined to their signals directly, the
+        -- planner may expect one event signal and read the site's readings again for each of them.
+        WITH readings AS MATERIALIZED (
+            SELECT s.signal_id, s.at, coalesce(s.value_text, s.value::text, s.value_bool::text) AS code
+            FROM site_samples s
+            WHERE s.signal_id = ANY(ARRAY(SELECT e.id FROM signals e WHERE e.site_id = %(site)s
+                                            AND e.event_kind IS NOT NULL AND e.asset IS NOT NULL
+                                            AND (%(kinds)s::text[] IS NULL OR e.event_kind = ANY(%(kinds)s::text[]))))
+              AND s.at >= %(start)s AND s.at <= %(end)s
+              AND coalesce(s.value <> 0, s.value_bool, s.value_text <> '')
+              AND (cardinality(%(codes)s::text[]) = 0
+                   OR coalesce(s.value_text, s.value::text, s.value_bool::text) = ANY(%(codes)s::text[]))
+        )
+        SELECT r.at, g.asset, g.event_kind AS kind, g.tag AS signal_tag, r.code
+        FROM readings r JOIN signals g ON g.id = r.signal_id
+        -- Planned downtime (T7.03): a planned code, or a stop within a planned stop for its asset.
+        WHERE NOT (g.event_kind = 'downtime' AND tiles_planned(g.site_id, g.asset, r.at, r.code))
+        -- Events at the same moment in one order whatever the plan (a tag is unique on its site), as the
+        -- page lists the latest 200.
+        ORDER BY r.at, g.asset, g.tag LIMIT %(limit)s
         """,
         {"site": site_id, "start": start, "end": end, "codes": codes, "kinds": event_kinds, "limit": MAX_EVENTS + 1},
     ).fetchall()
