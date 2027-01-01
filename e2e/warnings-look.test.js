@@ -304,3 +304,23 @@ test('a ticked row is said to be selected and tinted, paler than the open one; f
       await page.context().close();
     }
 });
+
+test('Shopfloor: the line under the headline stands on one baseline', async (t) => {
+  for (const lang of LANGS)
+    for (const width of [1280, 820]) {
+      const page = await open(t, 'shopfloor', { lang, width });
+      const stands = await page.evaluate(() => {
+        const pen = document.createElement('canvas').getContext('2d');
+        return ['.floor-line > span', '.floor-line .badge', '.floor-line .head-note > a'].map((sel) => {
+          const el = document.querySelector(sel);
+          const style = getComputedStyle(el);
+          const words = document.createRange();
+          words.selectNodeContents(el);
+          pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          return words.getBoundingClientRect().bottom - pen.measureText('x').fontBoundingBoxDescent;
+        });
+      });
+      assert.ok(Math.max(...stands) - Math.min(...stands) < 0.6, `${lang}, ${width} px: ${stands}`);
+      await page.context().close();
+    }
+});
