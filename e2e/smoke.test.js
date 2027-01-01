@@ -9439,6 +9439,7 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   await a.page.fill('#roi-form [name=currency]', 'eur');
   await a.page.click('#roi-form button[type=submit]');
   await a.page.waitForSelector('[data-roi-result]');
+  assert.match(await a.page.locator('[data-roi-result]').innerText(), /Median warning time\s+–\s+1 h 49 min/);
   const sent = fake.roiRequests().at(-1);
   const day = 86_400_000;
   assert.equal(Date.parse(sent.baseline_end) - Date.parse(sent.baseline_start), 30 * day);

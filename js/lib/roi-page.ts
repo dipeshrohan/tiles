@@ -32,14 +32,14 @@ function roiResult(r: RoiReport): string {
   };
   const warnRow = (label: string, f: (w: RoiPeriod['warnings']) => string) =>
     `<tr><th scope="row">${esc(label)}</th><td>${esc(f(b.warnings))}</td><td>${esc(f(p.warnings))}</td><td></td></tr>`;
-  const minutes = (s: number | null) => (s === null ? '–' : duration(s));
+  const length = (s: number | null) => (s === null ? '–' : duration(s * 1000));
   const rows =
     rateRow(t('performance.roi.stops', { unit }), 'downtime') +
     rateRow(t('performance.roi.scrap', { unit }), 'scrap') +
     warnRow(t('performance.roi.recall'), (w) => share(w.recall)) +
     warnRow(t('performance.roi.precision'), (w) => share(w.precision)) +
     warnRow(t('performance.roi.falsePerDay'), (w) => num(w.false_per_day, 2)) +
-    warnRow(t('performance.roi.warningTime'), (w) => minutes(w.median_warning_seconds));
+    warnRow(t('performance.roi.warningTime'), (w) => length(w.median_warning_seconds));
   const a = r.avoided;
   const currency = typeof r.inputs.currency === 'string' ? r.inputs.currency : '';
   const money = (v: number | null): string => (v === null ? '–' : `${num(v, 0)}${currency ? `\u00a0${currency}` : ''}`);
