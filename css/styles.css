@@ -1663,7 +1663,7 @@ tr.selected td {
     flex-wrap: wrap !important; /* the button under the field rather than a field too short to read */
   }
   .flat-heads form input {
-    flex: 1 0 6em;
+    flex: 1 0 7em;
     min-width: 0;
   }
 }
