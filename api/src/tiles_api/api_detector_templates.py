@@ -341,9 +341,9 @@ def apply_template(ctx: Editor, template_id: uuid.UUID, body: ApplyIn) -> dict[s
     one): a detector for each, tuned by a backtest on that machine's history and unplanned downtime,
     kept with its report. Machines that already have it are left as they are. Engineers and admins;
     audited."""
-    # Pressed twice, or two templates at once: the second finds the detectors the first made. The
-    # template can't be removed while it is applied.
-    ctx.one_at_a_time("detector templates")
+    # Pressed twice, by one engineer or two, or two templates at once: the second finds the detectors the
+    # first made. The template can't be removed while it is applied.
+    ctx.conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"detector templates:{ctx.site_id}"])
     ctx.conn.execute(
         "SELECT 1 FROM detector_templates WHERE site_id = %s AND id = %s FOR NO KEY UPDATE", [ctx.site_id, template_id]
     )

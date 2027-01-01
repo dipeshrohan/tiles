@@ -159,17 +159,15 @@ def _seen(conn: Conn, row: dict[str, object], name: str | None) -> None:
 
 
 def _move(conn: Conn, row: dict[str, object], email: str) -> None:
-    """Gives a user their token's new email. An email is part of a key, so writing it locks out every
-    row that refers to the user: done last in the request (`at_end`), when it waits for nothing that
-    another of their requests may hold while adding such a row. Left for their next request while
-    another transaction uses the row; not done if SCIM has changed their email, or given this one to
-    someone else, since the row was read."""
+    """Gives a user their token's new email. Left for their next request while another transaction writes
+    the row, or someone signs in for the first time with this email; not done if SCIM has changed their
+    email, or given this one to someone else, since the row was read."""
     with contextlib.suppress(psycopg.errors.UniqueViolation), conn.transaction():
         conn.execute(
             "UPDATE users SET email = %s WHERE id ="
             " (SELECT id FROM users WHERE id = %s AND email = %s AND active AND deleted_at IS NULL"
-            " FOR UPDATE SKIP LOCKED)",
-            [email, row["id"], row["email"]],
+            " AND pg_try_advisory_xact_lock(hashtextextended(%s, 0)) FOR NO KEY UPDATE SKIP LOCKED)",
+            [email, row["id"], row["email"], _email_key(row["org_id"], email)],
         )
 
 
@@ -177,15 +175,27 @@ def _move(conn: Conn, row: dict[str, object], email: str) -> None:
 LINKABLE = "org_id = %s AND email = %s AND (oidc_subject IS NULL OR oidc_issuer IS DISTINCT FROM %s)"
 
 
-def _link(conn: Conn, p: Principal, org_id: uuid.UUID) -> None:
-    """Makes the user with this email the one this identity signs in as. Last in the request, as the rest
-    of what is written of a person (`_refresh`), and left for their next request in the same cases."""
+def _link(conn: Conn, p: Principal, row: dict[str, object]) -> None:
+    """Makes this user the one this identity signs in as. Last in the request, as the rest of what is
+    written of a person (`_refresh`), so that a slow first sign-in holds up no deactivation. Unlike the
+    rest it is never left for later: until it is written, another identity could be taken for them. So it
+    waits for who is writing the row (never for a request, which at most refers to it), and is made even
+    if they were switched off or given another email meanwhile. The name stays if SCIM changed it."""
     conn.execute(
-        "UPDATE users SET oidc_issuer = %s, oidc_subject = %s, name = %s, last_seen_at = now()"  # noqa: S608
-        f" WHERE id = (SELECT id FROM users WHERE {LINKABLE} AND active AND deleted_at IS NULL"
-        " FOR UPDATE SKIP LOCKED)",
-        [p.issuer, p.subject, p.name, org_id, p.email, p.issuer],
+        "UPDATE users SET oidc_issuer = %s, oidc_subject = %s, last_seen_at = now(),"
+        " name = CASE WHEN name = %s THEN %s ELSE name END WHERE id = %s",
+        [p.issuer, p.subject, row["name"], p.name, row["id"]],
     )
+
+
+def _email_key(org_id: object, email: str) -> str:
+    return f"sign-in:{org_id} {email}"
+
+
+def lock_email(conn: Conn, org_id: uuid.UUID, email: str) -> None:
+    """Until the transaction ends, nobody else signs in for the first time with this email, or is renamed
+    to it by SCIM. Taken before any row, so that whoever waits for it holds nothing others need."""
+    conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [_email_key(org_id, email)])
 
 
 def _known(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, object] | None:
@@ -221,14 +231,22 @@ def _ensure_user(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, objec
         # this deployment's (before the organisation had one), and back if it is removed. Never
         # to another identity of the same issuer: one with the same email waits here, then sees them
         # linked.
-        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"sign-in:{org_id} {p.email}"])
-        row = conn.execute(f"{USER} FROM users WHERE {LINKABLE}", [org_id, p.email, p.issuer]).fetchone()
+        lock_email(conn, org_id, p.email)
+        linkable = f"{USER} FROM users WHERE {LINKABLE}"
+        row = conn.execute(linkable, [org_id, p.email, p.issuer]).fetchone()
         if row:
-            at_end(conn, lambda: _link(conn, p, org_id))
+            # One first sign-in per person too: SCIM may give them a new email while it runs, and someone
+            # else may sign in with that one. They wait here, then no longer find a user to link.
+            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"sign-in:{row['id']}"])
+            row = conn.execute(f"{linkable} AND id = %s", [org_id, p.email, p.issuer, row["id"]]).fetchone()
+        if row:
+            person = row
+            at_end(conn, lambda: _link(conn, p, person))
             return {**row, "name": p.name}
         row = conn.execute(
             "INSERT INTO users (org_id, email, name, oidc_issuer, oidc_subject) VALUES (%s, %s, %s, %s, %s)"
-            " ON CONFLICT (org_id, email) DO NOTHING RETURNING id, name, email, org_admin, org_id, active, deleted_at",
+            " ON CONFLICT (org_id, email) WHERE email IS NOT NULL DO NOTHING"
+            " RETURNING id, name, email, org_admin, org_id, active, deleted_at",
             [org_id, p.email, p.name, p.issuer, p.subject],
         ).fetchone()
         if row is None:
@@ -242,7 +260,7 @@ def _ensure_user(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, objec
     return one(
         conn.execute(
             "INSERT INTO users (org_id, email, name) VALUES (%s, %s, %s)"
-            " ON CONFLICT (org_id, email) DO UPDATE SET last_seen_at = now()"
+            " ON CONFLICT (org_id, email) WHERE email IS NOT NULL DO UPDATE SET last_seen_at = now()"
             " RETURNING id, name, email, org_admin, org_id, active, deleted_at",
             [org_id, p.email, p.name],
         ).fetchone()

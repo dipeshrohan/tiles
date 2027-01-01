@@ -143,13 +143,14 @@ def test_a_template_applied_twice_at_once_makes_each_detector_once(
         for name in ("dc-friction", "dc-wear")
     ]
 
-    def apply(template: str, place: str) -> Any:
+    def apply(template: str, place: str, who: dict[str, str] = ENG) -> Any:
         path = f"/sites/{site}/detector-templates/{template}/apply"
-        return api.post(path, json={"place": place}, headers=ENG)
+        return api.post(path, json={"place": place}, headers=who)
 
-    for place, again in (("dc1", templates[0]), ("dc2", templates[1])):  # pressed twice; two templates
+    # Pressed twice by one engineer; two templates at once, by two.
+    for place, again, who in (("dc1", templates[0], ENG), ("dc2", templates[1], {"X-Tiles-User": "admin@example.com"})):
         with held_open(database_url, "audit_log", partial(apply, templates[0], place)) as pool:
-            other = pool.submit(apply, again, place)
+            other = pool.submit(apply, again, place, who)
             until_waiting(database_url, 2)
         assert [m["result"] for m in other.result(10).json()["machines"]] == ["exists"]
     assert sql(database_url, "SELECT count(*) FROM detectors") == [(2,)]

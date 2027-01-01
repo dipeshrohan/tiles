@@ -58,11 +58,13 @@ def sql(database_url: str, query: str, *args: Any) -> list[tuple[Any, ...]]:
 
 
 def waiting(database_url: str) -> int:
-    """How many of the API's statements wait for a lock."""
+    """How many of the API's statements wait for a lock, and not just for the moment SCIM gives one before
+    it switches someone off first (`scim._lock_switched_off`)."""
     return int(
         sql(
             database_url,
-            "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'",
+            "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
+            " AND clock_timestamp() - query_start > interval '50 ms'",
         )[0][0]
     )
 
@@ -539,14 +541,14 @@ def test_a_slow_first_sign_in_holds_up_no_deactivation(
     database_url: str,
 ) -> None:
     """Someone SCIM made signs in for the first time: their sign-in is kept last, so they can be switched
-    off meanwhile; the request that runs finishes, and the next is refused."""
+    off meanwhile; the request that runs finishes, and the next is refused. Who they are is kept."""
     c, auth = scim
     uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
     me = bearer(token(sub="mia", tiles_org="acme", email="mia@acme.example", name="Mia"))
     off = patch({"op": "Replace", "path": "active", "value": False})
     with held_open(database_url, "sites", lambda: c.get("/sites", headers=me)) as pool:
         assert status(pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=off)) == 200
-    assert sql(database_url, "SELECT oidc_subject, active FROM users WHERE id = %s", uid) == [(None, False)]
+    assert sql(database_url, "SELECT oidc_subject, active FROM users WHERE id = %s", uid) == [("mia", False)]
     assert c.get("/sites", headers=me).status_code == 403
 
 
@@ -563,14 +565,24 @@ def test_two_identities_with_one_email_at_once_never_share_a_person(
     assert (status(other), other.result().json()["code"]) == (409, "sign_in.email_taken")
 
 
-@pytest.mark.parametrize("change", ["deleted", "deactivated and renamed"])
+# What a switching off waits for, held by another transaction.
+HOLDS = {
+    "deleted": "SELECT 1 FROM users WHERE id = %(id)s FOR KEY SHARE",  # a row that refers to them
+    "deleted with a role": "SELECT 1 FROM site_members WHERE user_id = %(id)s FOR UPDATE",  # an admin changes it
+    # Someone signs in with that email for the first time.
+    "deactivated and renamed": "SELECT pg_advisory_xact_lock("
+    "hashtextextended('sign-in:' || org_id || ' gone@acme.example', 0)) FROM users WHERE id = %(id)s",
+}
+
+
+@pytest.mark.parametrize("change", HOLDS)
 def test_someone_switched_off_while_a_change_of_theirs_runs_is_refused_at_once(
     scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
     database_url: str,
     change: str,
 ) -> None:
-    """A deletion, and a new email, wait for a running change that refers to the person. What they ask
-    meanwhile is refused all the same, and the running change is made."""
+    """A deletion waits for a running change that refers to the person, and a new email for a first sign-in
+    with it. What they ask meanwhile is refused all the same, and what runs is done."""
     c, auth = scim
     uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
     mia = bearer(token(sub="mia", email="mia@acme.example", tiles_org="acme"))
@@ -580,7 +592,7 @@ def test_someone_switched_off_while_a_change_of_theirs_runs_is_refused_at_once(
     assert c.get(f"/sites/{plant}/me", headers=mia).status_code == 200
 
     def switch_off() -> Any:
-        if change == "deleted":
+        if change.startswith("deleted"):
             return c.delete(f"/scim/v2/Users/{uid}", headers=auth)
         ops: list[dict[str, Any]] = [
             {"op": "Replace", "path": "active", "value": False},
@@ -589,7 +601,7 @@ def test_someone_switched_off_while_a_change_of_theirs_runs_is_refused_at_once(
         return c.patch(f"/scim/v2/Users/{uid}", headers=auth, json=patch(*ops))
 
     with ThreadPoolExecutor(1) as alone, psycopg.connect(database_url) as running:
-        running.execute("SELECT 1 FROM users WHERE id = %s FOR KEY SHARE", [uid])  # as a row that refers to them
+        running.execute(HOLDS[change], {"id": uid})
         off = alone.submit(switch_off)
         until_waiting(database_url, 1)
         refused = c.get(f"/sites/{plant}/me", headers=mia)
@@ -598,15 +610,293 @@ def test_someone_switched_off_while_a_change_of_theirs_runs_is_refused_at_once(
         running.rollback()
         assert status(off) in (200, 204)
     gone = sql(database_url, "SELECT email, active, deleted_at IS NOT NULL FROM users WHERE id = %s", uid)
-    assert gone == [("mia@acme.example", False, True) if change == "deleted" else ("gone@acme.example", False, False)]
+    assert gone == [
+        ("mia@acme.example", False, True) if change.startswith("deleted") else ("gone@acme.example", False, False)
+    ]
     log = sql(
         database_url,
         "SELECT action, before->>'active', after->>'active' FROM audit_log WHERE entity_id = %s ORDER BY id DESC"
         " LIMIT 2",
         uid,
     )
-    last = ("scim.user.delete", "false", None) if change == "deleted" else ("scim.user.update", "false", "false")
+    last = (
+        ("scim.user.delete", "false", None) if change.startswith("deleted") else ("scim.user.update", "false", "false")
+    )
     assert log == [last, ("scim.user.update", "true", "false")]
+
+
+@pytest.mark.parametrize("same", ["email", "sign-in"])
+def test_an_email_and_a_sign_in_are_one_persons_however_close_the_requests(
+    prod: TestClient,  # noqa: F811 - a fixture
+    database_url: str,
+    site: str,  # noqa: F811 - a fixture
+    same: str,
+) -> None:
+    """Two requests at the same moment never give two people one email, or one identity."""
+    for n in range(10):  # the moment is short: several chances to meet in it
+        one = {"sub": f"one-{n}", "email": f"one-{n}@example.com"}
+        two = {**one, "sub": f"two-{n}"} if same == "email" else {**one, "email": f"two-{n}@example.com"}
+        start = threading.Barrier(2)
+
+        def sign_in(who: dict[str, str], start: threading.Barrier = start) -> int:
+            start.wait()
+            return prod.get("/sites", headers=bearer(token(**who))).status_code
+
+        with ThreadPoolExecutor(2) as pool:
+            answers = sorted(pool.map(sign_in, (one, two)))
+        assert answers == ([200, 409] if same == "email" else [200, 200])
+        people = "SELECT count(*) FROM users WHERE email LIKE %s OR oidc_subject LIKE %s"
+        assert sql(database_url, people, f"%-{n}@example.com", f"%-{n}") == [(1,)]
+
+
+@pytest.mark.parametrize("same", ["email", "sign-in"])
+def test_the_database_itself_refuses_a_second_person_with_an_email_or_a_sign_in(
+    database_url: str,
+    site: str,  # noqa: F811 - a fixture
+    same: str,
+) -> None:
+    """Whatever the API's locks miss: the second of two transactions waits for the first, then is refused."""
+    insert = (
+        "INSERT INTO users (org_id, email, name, oidc_issuer, oidc_subject) SELECT org_id, %s, 'X', 'https://idp', %s"
+        " FROM sites LIMIT 1"
+    )
+    two = ("one@example.com", "two") if same == "email" else ("two@example.com", "one")
+    with ThreadPoolExecutor(1) as pool, psycopg.connect(database_url) as first:
+        first.execute(insert, ["one@example.com", "one"])
+        second = pool.submit(sql, database_url, insert, *two)
+        until_waiting(database_url, 1)
+        first.commit()
+        with pytest.raises(psycopg.errors.UniqueViolation):
+            second.result(ANSWERS_WITHIN)
+    assert sql(database_url, "SELECT count(*) FROM users WHERE name = 'X'") == [(1,)]
+
+
+def made(c: TestClient, auth: dict[str, str], database_url: str) -> tuple[str, str, dict[str, str]]:
+    """Mia, made by SCIM and signed in: her ID, her organisation's site and her headers."""
+    uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
+    insert = "INSERT INTO sites (org_id, slug, name) SELECT id, 'works', 'Works' FROM orgs WHERE slug = 'acme'"
+    [(plant,)] = sql(database_url, insert + " RETURNING id")
+    mia = bearer(token(sub="mia", email="mia@acme.example", tiles_org="acme"))
+    assert c.get(f"/sites/{plant}/me", headers=mia).status_code == 200
+    return uid, str(plant), mia
+
+
+OFF = patch({"op": "Replace", "path": "active", "value": False})
+ON = patch({"op": "Replace", "path": "active", "value": True})
+
+
+@pytest.mark.parametrize("name", ["userName", "displayName"])
+def test_someone_renamed_while_a_change_of_theirs_runs_is_switched_off_at_once(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+    name: str,
+) -> None:
+    """Every call of the provider carries one token: neither the rename nor what follows it waits for a
+    request of the person's that refers to their row, as a first visit to a site or a saved view does."""
+    c, auth = scim
+    uid, plant, mia = made(c, auth, database_url)
+    sql(database_url, "DELETE FROM site_members")
+    rename = patch({"op": "Replace", "path": name, "value": "mia.berg@acme.example"})
+    with held_open(database_url, "signals", lambda: c.get(f"/sites/{plant}/signals", headers=mia)) as pool:
+        renamed = pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=rename)
+        time.sleep(0.5)
+        assert status(pool.submit(c.get, "/scim/v2/Users", headers=auth)) == 200
+        assert status(pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=OFF)) == 200
+        assert c.get(f"/sites/{plant}/me", headers=mia).status_code == 403
+        assert status(renamed) == 200
+    assert sql(database_url, "SELECT active FROM users WHERE id = %s", uid) == [(False,)]
+
+
+@pytest.mark.parametrize("call", ["a rename", "a new person"])
+def test_a_scim_call_that_waits_holds_up_no_other(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+    call: str,
+) -> None:
+    """Someone signs in for the first time, slowly. A call about their email waits; the provider's others,
+    with the same token, don't: Mia is switched off at once, and stays so once the rename is made."""
+    c, auth = scim
+    uid, plant, mia = made(c, auth, database_url)
+    new = "max@acme.example"
+
+    def waits() -> Any:
+        if call == "a rename":
+            change = patch({"op": "Replace", "path": "userName", "value": new})
+            return c.patch(f"/scim/v2/Users/{uid}", headers=auth, json=change)
+        return c.post("/scim/v2/Users", headers=auth, json=entra_user(new, externalId="max"))
+
+    with ThreadPoolExecutor(2) as pool, psycopg.connect(database_url) as running:
+        [(org,)] = running.execute("SELECT org_id FROM users WHERE id = %s", [uid]).fetchall()
+        insert = "INSERT INTO users (org_id, email, name) VALUES (%s, %s, 'Max')"
+        running.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"sign-in:{org} {new}"])
+        running.execute(insert, [org, new])
+        other = pool.submit(waits)
+        until_waiting(database_url, 1)
+        assert status(pool.submit(c.get, "/scim/v2/Users", headers=auth)) == 200
+        assert status(pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=OFF)) == 200
+        assert c.get(f"/sites/{plant}/me", headers=mia).status_code == 403
+        # Nor an admin who revokes the token.
+        tokens = c.get("/org/scim-tokens", headers=acme_admin()).json()
+        revoked = pool.submit(c.delete, f"/org/scim-tokens/{tokens[0]['id']}", headers=acme_admin())
+        assert status(revoked) == 204
+        assert not other.done()
+        running.rollback()
+        assert status(other) == (200 if call == "a rename" else 201)
+    email = new if call == "a rename" else "mia@acme.example"
+    assert sql(database_url, "SELECT email, active FROM users WHERE id = %s", uid) == [(email, False)]
+    assert c.get(f"/sites/{plant}/me", headers=mia).status_code == 403
+
+
+def test_a_change_of_theirs_holds_up_no_new_email(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+) -> None:
+    c, auth = scim
+    uid, _, _ = made(c, auth, database_url)
+    both = patch(
+        {"op": "Replace", "path": "active", "value": False},
+        {"op": "Replace", "path": "userName", "value": "mia.berg@acme.example"},
+    )
+    with ThreadPoolExecutor(1) as pool, psycopg.connect(database_url) as running:
+        running.execute("SELECT 1 FROM users WHERE id = %s FOR KEY SHARE", [uid])  # as a row that refers to them
+        try:
+            assert status(pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=both)) == 200
+        finally:
+            running.rollback()
+    log = (
+        "SELECT before->>'active', after->>'active' FROM audit_log WHERE entity_id = %s AND action = 'scim.user.update'"
+    )
+    assert sql(database_url, log, uid) == [("true", "false")]
+
+
+@pytest.mark.parametrize("between", [None, ON])
+def test_someone_deleted_twice_at_once_is_deleted_once(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+    between: Any,
+) -> None:
+    """A provider sends a deletion again that takes long. The second finds no one; the log has one
+    deletion, of the person as they were then."""
+    c, auth = scim
+    uid, _, _ = made(c, auth, database_url)
+    with ThreadPoolExecutor(2) as pool, psycopg.connect(database_url) as running:
+        running.execute("SELECT 1 FROM users WHERE id = %s FOR KEY SHARE", [uid])
+        both = []
+        for n in (1, 2):
+            both.append(pool.submit(c.delete, f"/scim/v2/Users/{uid}", headers=auth))
+            until_waiting(database_url, n)
+        if between:
+            assert c.patch(f"/scim/v2/Users/{uid}", headers=auth, json=between).status_code == 200
+        running.rollback()
+        assert sorted(map(status, both)) == [204, 404]
+    log = "SELECT before->>'active' FROM audit_log WHERE entity_id = %s AND action = 'scim.user.delete'"
+    assert sql(database_url, log, uid) == [("true" if between else "false",)]
+
+
+@pytest.mark.parametrize("before", ["nobody", "deleted"])
+def test_someone_scim_makes_twice_at_once_is_made_once(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+    before: str,
+) -> None:
+    c, auth = scim
+    if before == "deleted":
+        uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
+        assert c.delete(f"/scim/v2/Users/{uid}", headers=auth).status_code == 204
+    log = "SELECT count(*) FROM audit_log WHERE action = 'scim.user.create'"
+    [(already,)] = sql(database_url, log)
+
+    def make() -> Any:
+        return c.post("/scim/v2/Users", headers=auth, json=entra_user())
+
+    with held_open(database_url, "audit_log", make, 201) as pool:
+        again = pool.submit(make)
+        until_waiting(database_url, 2)
+    assert status(again) == 409
+    assert sql(database_url, log) == [(already + 1,)]
+
+
+def test_two_scim_changes_to_one_person_at_once_are_both_made(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+) -> None:
+    """Each is audited with what the other left."""
+    c, auth = scim
+    uid, _, _ = made(c, auth, database_url)
+
+    def change(path: str, value: Any) -> Any:
+        body = patch({"op": "Replace", "path": path, "value": value})
+        return c.patch(f"/scim/v2/Users/{uid}", headers=auth, json=body)
+
+    with held_open(database_url, "audit_log", lambda: change("displayName", "Mia Berg")) as pool:
+        other = pool.submit(change, "externalId", "other")
+        until_waiting(database_url, 2)
+    assert status(other) == 200
+    assert sql(database_url, "SELECT name, external_id FROM users WHERE id = %s", uid) == [("Mia Berg", "other")]
+    log = "SELECT before->>'name', after->>'name' FROM audit_log WHERE entity_id = %s AND action = 'scim.user.update'"
+    assert sql(database_url, log + " ORDER BY id DESC LIMIT 1", uid) == [("Mia Berg", "Mia Berg")]
+
+
+@pytest.mark.parametrize("busy", ["NO KEY UPDATE", "KEY SHARE"])
+def test_a_first_sign_in_is_kept_even_while_the_person_is_in_use(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+    busy: str,
+) -> None:
+    """Another identity with their email is never taken for them: the sign-in is certain once it answered.
+    It waits for who writes the row, not for a request that refers to it."""
+    c, auth = scim
+    uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
+    one, two = (bearer(token(sub=sub, tiles_org="acme", email="mia@acme.example")) for sub in ("mia", "max"))
+    with ThreadPoolExecutor(1) as pool, psycopg.connect(database_url) as conn:
+        conn.execute(f"SELECT 1 FROM users WHERE id = %s FOR {busy}", [uid])  # noqa: S608
+        first = pool.submit(c.get, "/sites", headers=one)
+        try:
+            if busy == "KEY SHARE":
+                assert status(first) == 200
+            else:
+                until_waiting(database_url, 1)
+        finally:
+            conn.rollback()
+        assert status(first) == 200
+    assert sql(database_url, "SELECT oidc_subject FROM users WHERE id = %s", uid) == [("mia",)]
+    refused = c.get("/sites", headers=two)
+    assert (refused.status_code, refused.json()["code"]) == (409, "sign_in.email_taken")
+
+
+def test_someone_given_a_new_email_during_their_first_sign_in_stays_one_person(
+    scim: tuple[TestClient, dict[str, str]],  # noqa: F811 - a fixture
+    database_url: str,
+) -> None:
+    c, auth = scim
+    uid = c.post("/scim/v2/Users", headers=auth, json=entra_user()).json()["id"]
+    one = bearer(token(sub="mia", tiles_org="acme", email="mia@acme.example", name="Mia"))
+    two = bearer(token(sub="max", tiles_org="acme", email="mia.berg@acme.example"))
+    rename = patch(
+        {"op": "Replace", "path": "userName", "value": "mia.berg@acme.example"},
+        {"op": "Replace", "path": "displayName", "value": "Mia Berg"},
+    )
+    with held_open(database_url, "sites", lambda: c.get("/sites", headers=one)) as pool:
+        assert status(pool.submit(c.patch, f"/scim/v2/Users/{uid}", headers=auth, json=rename)) == 200
+        other = pool.submit(c.get, "/sites", headers=two)
+        until_waiting(database_url, 2)
+    assert (status(other), other.result().json()["code"]) == (409, "sign_in.email_taken")
+    kept = sql(database_url, "SELECT oidc_subject, email, name FROM users WHERE id = %s", uid)
+    assert kept == [("mia", "mia.berg@acme.example", "Mia Berg")]
+
+
+def test_a_new_email_someone_first_signs_in_with_holds_up_nothing(
+    prod: TestClient,  # noqa: F811 - a fixture
+    database_url: str,
+    site: str,  # noqa: F811 - a fixture
+) -> None:
+    """Left for the next request: the person's row isn't held while that sign-in runs."""
+    assert prod.get(f"/sites/{site}/me", headers=bearer(token())).status_code == 200
+    bo = bearer(token(sub="bo", email="bo@example.com"))
+    with held_open(database_url, "signals", lambda: prod.get(f"/sites/{site}/signals", headers=bo)) as pool:
+        moved = bearer(token(email="bo@example.com"))
+        assert status(pool.submit(prod.get, f"/sites/{site}/me", headers=moved)) == 200
+    assert sql(database_url, "SELECT email FROM users WHERE oidc_subject = 'user-1'") == [("ana@example.com",)]
 
 
 @pytest.mark.parametrize("new", [{"name": "Ana Ruiz"}, {"email": "ana.ruiz@example.com"}])

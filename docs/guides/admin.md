@@ -540,7 +540,7 @@ Follow [releasing.md](../releasing.md). In outline:
 2. Pin the new version in `images.api.tag` and `images.web.tag` and run `helm upgrade`. The API pods apply new migrations as they start, one at a time.
 3. Check `/ready` and the app, then watch the jobs' next runs.
 
-Read the release notes before upgrading. For example, the upgrade that introduced `api.workers` doubled the API's database connections.
+Read the release notes before upgrading. For example, the upgrade that introduced `api.workers` doubled the API's database connections. The upgrade to 1.1 has one such effect: while the API's pods are being replaced, someone who signs in for the very first time may get an error from one still on the old version; trying again once the update is done works.
 
 ### Capacity
 

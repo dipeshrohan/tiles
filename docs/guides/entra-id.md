@@ -98,7 +98,7 @@ What happens to people:
 | Disabled, or unassigned (soft delete) | Deactivated: they can't sign in, and their site memberships are kept for when they come back |
 | Deleted | Deleted: they can't sign in, and their site memberships end. What they did stays in the history under their name |
 
-Switching someone off never waits for what they are doing. Deleting them waits for a change of theirs that is running, so that it isn't lost; until then they are already deactivated, which the audit log shows as an entry of its own.
+Switching someone off never waits for what they are doing. Deleting them waits for a change of theirs that is running, so that it isn't lost; giving them a new email waits for someone who is just signing in with it for the first time. If they are also switched off, that happens first, and the audit log shows it as an entry of its own. A deletion sent twice is made once: the second gets 404.
 
 Every change is recorded in the audit log, as `SCIM: <token name>`. Revoking the token stops provisioning at once. Tokens show when they were last used.
 
