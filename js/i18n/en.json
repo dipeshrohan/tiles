@@ -1774,7 +1774,7 @@
   "performance.noDetectorsBody": "Detectors watch a signal and raise warnings; an engineer sets them up through the Tiles API (see the admin guide). Their warnings are scored here against the events that followed.",
   "performance.noEvents": "No events in this period",
   "performance.noEventsBody": "Events are readings on signals marked as downtime or scrap, with their asset. Mark them on the {link} page, or pick a longer period.",
-  "performance.outcomes": "{trueAlarm} true\u00a0· {falseAlarm} false\u00a0· {unknown} unknown\u00a0· {open} open",
+  "performance.outcomes": "{trueAlarm}\u00a0true, {falseAlarm}\u00a0false, {unknown}\u00a0unknown, {open}\u00a0open",
   "performance.pending": "({count} pending)",
   "performance.report": "The report",
   "performance.set": "Set",

@@ -297,9 +297,10 @@ export function field(
 
 // The cells of a phone's block (#653): the record's name is its heading, each other value under its
 // column's name, left out when it has nothing to say; short values two to a line, one without a
-// neighbour, or a date with its time and zone, beside its column's name.
+// neighbour, or a date with its time and zone, beside its column's name. `dashes`: a dash is an answer too.
 export function blockCells(
   cells: readonly { label?: string; html: string; name?: boolean; none?: boolean }[],
+  dashes = false,
 ): Attrs[] {
   let pair: Attrs | null = null; // the short value waiting for another
   const lone = (): void => {
@@ -312,7 +313,8 @@ export function blockCells(
       .replace(/<span class="skeleton">/g, 'skeleton')
       .replace(/<select[^]*?<\/select>|<[^>]*>|&\w+;/g, '')
       .trim();
-    const none = said || (!name && /^[–—]?$/.test(text) && !/<(?:input|button|select|svg)/.test(html));
+    const none =
+      said || (!name && (dashes ? !text : /^[–—]?$/.test(text)) && !/<(?:input|button|select|svg)/.test(html));
     const date = /^[^,]{6,16}, \d\d:\d\d \S+$/.test(text);
     const long = !label || date || Math.max(text.length, label.length) > 20;
     const cell: Attrs = {
@@ -334,16 +336,18 @@ export function blockCells(
 }
 
 // A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
-// `stacks`: on a phone, a block per row, headed by its first cell, or the one at `name`.
+// `stacks`: on a phone, a block per row, headed by its first cell, or the one at `name`, without the cells
+// that hold only a dash, unless `dashes`.
 export function table(o: {
   headers: (string | { label: string; srOnly?: boolean; numeric?: boolean })[];
   rowsHtml: string;
   class?: string;
-  stacks?: boolean | { name: number };
+  stacks?: boolean | { name?: number; dashes?: boolean };
 }): string {
   const heads: { label: string; srOnly?: boolean; numeric?: boolean }[] = o.headers.map((h) =>
     typeof h === 'string' ? { label: h } : h,
   );
+  const stacks = typeof o.stacks === 'object' ? o.stacks : {};
   const rows = o.stacks
     ? o.rowsHtml.replace(/<tr\b[^]*?<\/tr>/g, (row) => {
         const cells = [...row.matchAll(/<(t[dh])\b([^>]*)>([^]*?)<\/\1>/g)];
@@ -351,9 +355,10 @@ export function table(o: {
           cells.map(([, , own = '', html = ''], i) => ({
             label: heads[i]?.srOnly || own.includes('colspan') ? undefined : heads[i]?.label,
             html,
-            name: i === (typeof o.stacks === 'object' ? o.stacks.name : 0),
+            name: i === (stacks.name ?? 0),
             none: own.includes('data-said'), // another cell says it
           })),
+          stacks.dashes,
         );
         let at = 0;
         return row.replace(/<t[dh]\b[^>]*/g, (tag) => tag + attrs(block[at++] ?? {}));

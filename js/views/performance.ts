@@ -302,7 +302,7 @@ function roiResult(r: RoiReport): string {
     )
     .join('');
   return `<div class="stack gap-3" data-roi-result>
-      ${table({ headers: [t('performance.roi.measure'), t('performance.roi.baseline'), t('performance.roi.pilot'), t('performance.roi.change')], rowsHtml: rows, stacks: true })}
+      ${table({ headers: [t('performance.roi.measure'), t('performance.roi.baseline'), t('performance.roi.pilot'), t('performance.roi.change')], rowsHtml: rows, stacks: { dashes: true } })}
       <h3>${esc(t('performance.roi.avoided'))}</h3>
       ${kv([
         [t('performance.roi.avoidedStops'), num(a.stops)],
@@ -311,12 +311,12 @@ function roiResult(r: RoiReport): string {
         [t('performance.roi.avoidedCost'), cost],
       ])}
       <h3>${esc(t('performance.roi.byMachine'))}</h3>
-      <div data-roi-machines>${table({ headers: [t('performance.roi.asset'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedHours'), t('performance.roi.avoidedScrap'), t('performance.roi.avoidedCost')], rowsHtml: machines, stacks: true })}</div>
+      <div data-roi-machines>${table({ headers: [t('performance.roi.asset'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedHours'), t('performance.roi.avoidedScrap'), t('performance.roi.avoidedCost')], rowsHtml: machines, stacks: { dashes: true } })}</div>
       <h3>${esc(t('performance.roi.byModel'))}</h3>
       <p class="small soft">${esc(t('performance.roi.byModelLead'))}</p>
       ${
         r.by_model.length
-          ? `<div data-roi-models>${table({ headers: [t('performance.roi.detector'), t('performance.roi.stopsWarned'), t('performance.roi.share'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedCost')], rowsHtml: models, stacks: true })}</div>`
+          ? `<div data-roi-models>${table({ headers: [t('performance.roi.detector'), t('performance.roi.stopsWarned'), t('performance.roi.share'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedCost')], rowsHtml: models, stacks: { dashes: true } })}</div>`
           : `<p class="small soft">${esc(t('performance.roi.noModels'))}</p>`
       }
       <p class="small soft">${esc(t('performance.roi.digest'))} <code class="mono roi-digest" data-roi-digest>${esc(r.digest)}</code></p>

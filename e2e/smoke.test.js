@@ -9425,6 +9425,11 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   const models = await a.page.locator('[data-roi-models] tbody tr').allInnerTexts();
   assert.match(models[0], /dc1-friction\s+2\s+67%\s+7\.5\s+18,750 EUR/);
   assert.match(models[1], /dc1-current\s+1\s+33%/);
+  // On a phone too a dash is said: nobody could tell it from a figure left out.
+  await a.page.setViewportSize({ width: 390, height: 844 });
+  const warned = result.locator('tbody tr', { hasText: 'Stops warned of' }).first();
+  assert.match(await warned.innerText(), /–\s+75\.0%/);
+  await a.page.setViewportSize({ width: 1280, height: 800 });
   // The form keeps what was sent.
   assert.equal(await a.page.inputValue('#roi-form [name=hoursSource]'), 'MES export, June');
 

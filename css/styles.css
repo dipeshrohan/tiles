@@ -1076,6 +1076,10 @@ main {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   align-items: start;
 }
+/* The planned stop's button below its fields: beside them a longer language's ran out of the page. */
+#planned-form > :last-child {
+  grid-column: 1 / -1;
+}
 /* A long "Clear all" goes below its neighbour rather than out of the card. */
 #maintenance-filters > .row {
   flex-wrap: wrap !important;
@@ -1594,6 +1598,10 @@ tr.selected td {
 .tight th {
   white-space: normal;
   vertical-align: bottom;
+}
+/* A signal's long name breaks at a dot or an underscore before its table is too wide. */
+.flat-heads wbr {
+  display: inline;
 }
 /* On a phone, where the longest heading is out of view and would leave a gap above the first. */
 @media (max-width: 639px) {

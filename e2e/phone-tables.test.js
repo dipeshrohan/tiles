@@ -454,8 +454,10 @@ test('Warning performance: its detectors fit at 1280 px, no gap above them on a 
     await table.waitFor();
     assert.equal(await table.evaluate((w) => w.scrollWidth - w.clientWidth), 0, lang);
     const form = page.locator('#performance-form');
-    for (const width of [1280, 1024]) {
+    for (const width of [1440, 1280, 1024]) {
       await page.setViewportSize({ width, height: 844 });
+      // No wider than the window: the German button under the planned stops was.
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} ${width} px`);
       const [codes, show] = [
         await form.locator('[name=codes]').boundingBox(),
         await form.locator('[type=submit]').boundingBox(),

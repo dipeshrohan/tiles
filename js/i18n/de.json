@@ -1774,7 +1774,7 @@
   "performance.noDetectorsBody": "Detektoren überwachen ein Signal und lösen Warnungen aus; ein Engineer richtet sie über die Tiles API ein (siehe Admin-Handbuch). Ihre Warnungen werden hier an den nachfolgenden Ereignissen gemessen.",
   "performance.noEvents": "Keine Ereignisse in diesem Zeitraum",
   "performance.noEventsBody": "Ereignisse sind Messwerte auf Signalen, die als Stillstand oder Ausschuss markiert sind, mit ihrer Anlage. Markieren Sie sie auf der Seite {link} oder wählen Sie einen längeren Zeitraum.",
-  "performance.outcomes": "{trueAlarm} echt\u00a0· {falseAlarm} falsch\u00a0· {unknown} unbekannt\u00a0· {open} offen",
+  "performance.outcomes": "{trueAlarm}\u00a0echt, {falseAlarm}\u00a0falsch, {unknown}\u00a0unbekannt, {open}\u00a0offen",
   "performance.pending": "({count} ausstehend)",
   "performance.report": "Der Bericht",
   "performance.set": "Festlegen",
