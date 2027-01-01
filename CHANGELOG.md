@@ -46,6 +46,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **A slow answer no longer holds up your other pages** (#691): while Tiles worked on something long for you, such as a Warning performance report over months, whatever else you opened waited until it was done, and some pages of your colleagues did too. Now they answer at once. A first sign-in that asks for several things at once is no longer told now and then that the email belongs to another sign-in. Someone switched off in your directory is refused at once, even while something they asked for earlier is still running. During the update to this version: while the API's pods are being replaced, someone who signs in for the very first time may get an error from one still on the old version; trying again once the update is done works
 - **Warning performance and the ROI report are quick with failure codes chosen** (#683): on a year of a plant's readings a code made the report take most of a minute; it now takes under a second, with the same answers
 - **A machine nothing watches is no longer called OK** (#654): on **Shopfloor** and **Plant** it says **Not watched**, a line or cell says how many of its machines are not, and the Shopfloor doesn't say all clear when no machine is
 - **The Shopfloor puts the machines something watches first** (#654): those no detector watches are folded under them, with how many they are. It notices a detector that was stopped while the page is open, places warnings without waiting for the detectors, and says when it can't read them instead of **All clear**

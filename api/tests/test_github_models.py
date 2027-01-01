@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from test_agents import ADMIN, ENG, VIEWER, site  # noqa: F401 - site is a fixture
+from test_auth import bearer, prod, token  # noqa: F401 - prod is a fixture
 from test_http_models import KEYS
 from test_onboarding import make_org_admin
 from test_sandbox import TOKEN, sandbox  # noqa: F401 - sandbox is a fixture
@@ -193,6 +194,21 @@ def test_a_version_never_changes_and_has_no_endpoint(api: TestClient, admin: str
     assert (res.status_code, "has no endpoint or token" in res.json()["detail"]) == (422, True)
     assert api.patch(path, headers=ADMIN, json={"archived": True}).json()["archived_at"] is not None
     assert api.post(f"/sites/{admin}/models/beam-fe/evaluate", headers=VIEWER, json={}).status_code == 404
+
+
+def test_an_admin_whose_sign_in_has_a_new_name_and_email_registers_a_model(
+    prod: TestClient,  # noqa: F811 - a fixture
+    database_url: str,
+) -> None:
+    """Who asks is found on a connection of its own here, which keeps what it has to write too."""
+    me = {"sub": "ada", "realm_access": {"roles": ["tiles-admin"]}}
+    assert prod.get("/sites", headers=bearer(token(**me, email="ada@example.com"))).status_code == 200
+    moved = bearer(token(**me, email="ada.byron@example.com", name="Ada Byron"))
+    res = prod.post("/org/models/github", headers=moved, json={"repo": "a/b", "commit": COMMIT, "path": "m"})
+    assert (res.status_code, res.json()["code"]) == (422, "org_model.no_sandbox")
+    with psycopg.connect(database_url) as conn:
+        kept = conn.execute("SELECT name, email FROM users WHERE oidc_subject = 'ada'").fetchall()
+    assert kept == [("Ada Byron", "ada.byron@example.com")]
 
 
 def test_the_models_failures_and_the_sandbox_being_down(

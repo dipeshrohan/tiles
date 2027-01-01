@@ -137,12 +137,9 @@ def _may_share(ctx: Any) -> None:
         )
 
 
-def _lock_owner(ctx: Any) -> None:
-    """One change to a person's views on a site at a time: the name check and the limit hold."""
-    ctx.conn.execute(
-        "SELECT pg_advisory_xact_lock(hashtextextended('saved_views:' || %s::text || ':' || %s::text, 0))",
-        [ctx.site_id, ctx.user.id],
-    )
+def _lock_view(ctx: Any, view_id: uuid.UUID) -> None:
+    """One change to a view at a time, whoever makes it: its owner, or an admin deleting it."""
+    ctx.conn.execute("SELECT 1 FROM saved_views WHERE site_id = %s AND id = %s FOR UPDATE", [ctx.site_id, view_id])
 
 
 def _audited(row: dict[str, Any]) -> dict[str, Any]:
@@ -163,7 +160,7 @@ def create_view(ctx: Ctx, body: ViewIn) -> dict[str, Any]:
     A name you already use on the page is refused (409)."""
     if body.shared:
         _may_share(ctx)
-    _lock_owner(ctx)
+    ctx.one_at_a_time("views")  # the limit holds
     count = ctx.conn.execute(
         "SELECT count(*) AS n FROM saved_views WHERE site_id = %s AND owner_id = %s", [ctx.site_id, ctx.user.id]
     ).fetchone()
@@ -208,7 +205,8 @@ def create_view(ctx: Ctx, body: ViewIn) -> dict[str, Any]:
 def update_view(ctx: Ctx, view_id: uuid.UUID, body: ViewPatch) -> dict[str, Any]:
     """Rename a view of yours, change what it keeps, or share or unshare it. A shared view (or one
     being shared) is the site's: changing it needs engineer or above."""
-    _lock_owner(ctx)
+    ctx.one_at_a_time("views")  # the name check holds
+    _lock_view(ctx, view_id)
     before = _one(ctx, view_id)
     if not before["mine"]:
         raise Problem(status.HTTP_403_FORBIDDEN, "view.not_owner", "Only its owner changes a view")
@@ -260,6 +258,7 @@ def update_view(ctx: Ctx, view_id: uuid.UUID, body: ViewPatch) -> dict[str, Any]
 @router.delete("/sites/{site_id}/views/{view_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_view(ctx: Ctx, view_id: uuid.UUID) -> Response:
     """Delete a view of yours; a site admin may also delete a shared one."""
+    _lock_view(ctx, view_id)
     view = _one(ctx, view_id)
     if not view["mine"] and ROLE_RANK.get(ctx.user.role, -1) < ROLE_RANK["admin"]:
         raise Problem(

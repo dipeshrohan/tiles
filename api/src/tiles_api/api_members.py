@@ -46,7 +46,8 @@ def my_membership(ctx: Ctx) -> dict[str, Any]:
     row = ctx.conn.execute(MEMBERS_SQL + " AND u.id = %s", [ctx.site_id, ctx.user.id]).fetchone()
     if row is None:  # pragma: no cover - site_context just created it
         raise Problem(status.HTTP_404_NOT_FOUND, "member.not_found", "Not a member")
-    return row
+    # As they are now: their sign-in's new name and email are written at the request's end (identity._refresh).
+    return row | {"name": ctx.user.name, "email": ctx.user.email}
 
 
 @router.get("/sites/{site_id}/members", response_model=list[Member])

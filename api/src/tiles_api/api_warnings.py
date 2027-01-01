@@ -201,7 +201,7 @@ def _lock(ctx: SiteContext, warning_id: uuid.UUID, resolved: bool) -> dict[str, 
     """The warning's row, locked until the change commits, so two people's steps go one at a time;
     409 unless it is resolved (or not) as the step needs."""
     row = ctx.conn.execute(
-        "SELECT * FROM warnings WHERE site_id = %s AND id = %s FOR UPDATE", [ctx.site_id, warning_id]
+        "SELECT * FROM warnings WHERE site_id = %s AND id = %s FOR NO KEY UPDATE", [ctx.site_id, warning_id]
     ).fetchone()
     if row is None:
         raise Problem(status.HTTP_404_NOT_FOUND, "warning.not_found", "No such warning")

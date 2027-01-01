@@ -148,7 +148,11 @@ def _config(ctx: SiteContext, template: Template, config: dict[str, Any]) -> dic
     return clean
 
 
-def _app(ctx: SiteContext, number: int) -> dict[str, Any]:
+def _app(ctx: SiteContext, number: int, *, lock: bool = False) -> dict[str, Any]:
+    if lock:  # before it is read: what the audit log says a change replaces is what it replaces
+        ctx.conn.execute(
+            "SELECT 1 FROM apps WHERE site_id = %s AND number = %s FOR NO KEY UPDATE", [ctx.site_id, number]
+        )
     row: dict[str, Any] | None = ctx.conn.execute(f"{APP_SQL} AND a.number = %s", [ctx.site_id, number]).fetchone()
     if row is None:
         raise Problem(status.HTTP_404_NOT_FOUND, "app.not_found", "No such app on this site")
@@ -197,7 +201,7 @@ def create_app_(ctx: Editor, body: AppIn) -> dict[str, Any]:
 @router.put("/sites/{site_id}/apps/{number}", response_model=AppOut)
 def update_app(ctx: Editor, number: int, body: AppUpdate) -> dict[str, Any]:
     """Renames an app or changes its settings, for the template version it was made with."""
-    before = _app(ctx, number)
+    before = _app(ctx, number, lock=True)
     template = _template(before["template"])
     if template.version != before["template_version"]:
         raise Problem(status.HTTP_409_CONFLICT, "app.template_gone", "This app's template version is no longer served")
@@ -219,7 +223,7 @@ def update_app(ctx: Editor, number: int, body: AppUpdate) -> dict[str, Any]:
 @router.delete("/sites/{site_id}/apps/{number}", status_code=status.HTTP_204_NO_CONTENT)
 def archive_app(ctx: Editor, number: int) -> Response:
     """Archives an app: it leaves the list, and its number isn't reused."""
-    before = _app(ctx, number)
+    before = _app(ctx, number, lock=True)
     ctx.conn.execute("UPDATE apps SET archived_at = now() WHERE site_id = %s AND number = %s", [ctx.site_id, number])
     ctx.audit("app.archive", "app", str(number), before={"name": before["name"], "template": before["template"]})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
