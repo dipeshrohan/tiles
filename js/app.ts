@@ -958,6 +958,10 @@ function renderNav(active: View): void {
   // Drawn as before (most redraws of a page): nothing to patch (U3.07).
   if (html !== navDrawn) morph(need(document, '#nav'), html);
   navDrawn = html;
+  // Its page's row in sight as a page opens, and as the menu fills: not under the foot, which stays.
+  const filled = `${active.id}|${!!known}|${!!navFor}`;
+  if (filled !== navFilled) requestAnimationFrame(showHere);
+  navFilled = filled;
   refreshCounts();
   const initials = state.user.name
     .split(/\s+/)
@@ -970,6 +974,16 @@ function renderNav(active: View): void {
   userDrawn = user;
 }
 let navDrawn = '';
+let navFilled = '';
+function showHere(): void {
+  const row = document.querySelector<HTMLElement>('#nav .nav-section:not(.apart) [aria-current="page"]');
+  const foot = document.querySelector<HTMLElement>('#nav .apart');
+  if (!row?.offsetParent || !foot) return;
+  const [at, line] = [row.getBoundingClientRect(), foot.getBoundingClientRect().top];
+  const over = at.bottom - line + FADE;
+  if (over > 0) need(document, '#sidebar').scrollTop += over;
+}
+const FADE = 12; // above the foot's line, the rows fade (px)
 let userDrawn = '';
 let shownCrumbs = '';
 // In the next frame: what it changes changes the trail's height, which this would be told of at once.

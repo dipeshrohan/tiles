@@ -447,7 +447,7 @@ function canvas(ctx: Context, graph: Graph, health: HealthReport, ui: OntologyUi
           </div>
           <div class="canvas-wrap" data-tour="onto-canvas" style="--w:${width};--h:${height}">
             <svg data-canvas data-morph="replace" viewBox="${view.x} ${view.y} ${view.w} ${view.h}" preserveAspectRatio="xMidYMid meet"><defs>${clipDefs(clips)}</defs>${edges}${nodes}</svg>
-            <svg class="minimap" data-minimap data-morph="replace" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="mini-nodes" d="${minimapPath(pos)}"/><rect class="mini-view" data-mini-view x="${view.x}" y="${view.y}" width="${view.w}" height="${view.h}"/></svg>
+            <svg class="minimap${ui.view ? '' : ' whole'}" data-minimap data-morph="replace" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="mini-nodes" d="${minimapPath(pos)}"/><rect class="mini-view" data-mini-view x="${view.x}" y="${view.y}" width="${view.w}" height="${view.h}"/></svg>
           </div>
           <div class="statusbar">
             <span>${esc(t('ontology.status.nodes', { total, shown: pos.size, hidden: pos.size < total ? 'yes' : 'no' }))}</span><span>${esc(t('ontology.status.edges', { count: Object.keys(graph.edges).length }))}</span>
@@ -706,6 +706,9 @@ function bindCanvas(root: HTMLElement, ctx: Context, ui: OntologyUi): void {
   const miniView = root.querySelector<SVGRectElement>('[data-mini-view]');
   const frame = (v: ViewBox) => {
     if (!miniView) return;
+    // With the whole map in sight it says nothing, and would lie over some nodes (#687).
+    const whole = v.x <= 1 && v.y <= 1 && v.x + v.w >= limits.width - 1 && v.y + v.h >= limits.height - 1;
+    miniView.ownerSVGElement?.classList.toggle('whole', whole);
     miniView.setAttribute('x', String(v.x));
     miniView.setAttribute('y', String(v.y));
     miniView.setAttribute('width', String(v.w));

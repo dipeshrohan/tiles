@@ -181,7 +181,7 @@ Relationships: `contains`, `runs`, `consumes`, `controlledBy`, `emits`, `describ
 ### Moving around the canvas
 
 - **Zoom**: scroll the mouse wheel, or use the **+** and **−** buttons. **Fit to screen** shows the whole map, and **Focus selection** zooms to the nodes selected.
-- **Move**: drag the canvas, or press or drag on the minimap in its corner (the frame on it is what you see).
+- **Move**: drag the canvas, or press or drag on the minimap, which is in its corner while you see only a part (the frame on it is what you see).
 - **Select a node**: click it (or tab to it and press Enter). Its details open in the panel on the right.
 - **Move between nodes**: with a node focused, the arrow keys go to the nearest node that way. Escape clears the selection.
 - **Select several**: Shift-click each node, or hold Shift and drag a box around them. Shift-click a selected node to take it out.

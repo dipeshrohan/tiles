@@ -582,6 +582,7 @@ button.nav-group .icon {
   .nav-section.apart {
     position: sticky;
     bottom: 48px;
+    margin-top: var(--space-3); /* as tall as the fade: the last row is clear of it */
     padding-bottom: var(--space-1);
     background: var(--panel);
   }
@@ -589,7 +590,7 @@ button.nav-group .icon {
     content: '';
     position: absolute;
     inset: auto 0 calc(100% + 1px); /* above its line */
-    height: 20px;
+    height: var(--space-3);
     background: linear-gradient(transparent, var(--panel));
     pointer-events: none;
   }
@@ -2683,6 +2684,9 @@ th:has(> .sr-only) {
   stroke: var(--accent);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
+}
+.canvas-wrap svg.minimap.whole {
+  display: none;
 }
 @media (max-width: 639px) {
   .canvas-wrap svg.minimap {

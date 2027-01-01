@@ -2142,6 +2142,39 @@ test('the whole menu fits a laptop’s screen; with a server’s pages too, Sett
     }
 });
 
+test('the menu opens at the page shown, clear of its foot; folded or scrolled since, it stays (#687)', async (t) => {
+  for (const url of [null, api])
+    for (const id of ['documents', 'import', 'home']) {
+      const { page } = await open(t, id, { url, viewport: { width: 1280, height: 620 } });
+      await page.waitForSelector('#nav [aria-current="page"]');
+      await settled(page);
+      const row = await box(page, '#nav [aria-current="page"]');
+      const foot = await box(page, '#nav .apart');
+      assert.ok(row.top >= 0 && row.bottom <= foot.top - 11, `${id}, ${url ? 'with' : 'without'} a server`);
+      // Drawn again on the same page, the menu is left where it was put.
+      await page.locator('#sidebar').evaluate((m) => (m.scrollTop = 7));
+      await page.evaluate(() => document.dispatchEvent(new Event('tiles:views')));
+      await settled(page);
+      assert.equal(await page.locator('#sidebar').evaluate((m) => m.scrollTop), 7, id);
+      await page.context().close();
+    }
+});
+
+test('the whole map in sight, nothing lies over its nodes; zoomed in, the minimap shows where (#687)', async (t) => {
+  for (const width of [1280, 820]) {
+    const { page } = await open(t, 'ontology', { viewport: { width, height: 800 } });
+    await page.waitForSelector('[data-canvas] [data-node]');
+    await settled(page);
+    const mini = page.locator('[data-minimap]');
+    assert.equal(await mini.isVisible(), false, `${width} px`);
+    await page.click('[data-zoom="in"]');
+    await mini.waitFor();
+    await page.click('[data-zoom="fit"]');
+    await mini.waitFor({ state: 'hidden' });
+    await page.context().close();
+  }
+});
+
 test('letters enlarged past the top bar: a page’s name is whole on the page, never cut in two (#687)', async (t) => {
   for (const [hash, url, width, px] of [
     ['quality', null, 390, 32],
