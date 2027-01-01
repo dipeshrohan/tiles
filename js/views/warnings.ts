@@ -180,7 +180,9 @@ const outMs = (w: WarningInfo): number =>
 // Whether it is still out, or since when it is back: said in words, not by colour alone.
 const outOrBack = (w: WarningInfo, brief = false): string => {
   const time = roughly(outMs(w));
-  if (!w.ended_at) return `<b class="text-bad one-line says-it">${esc(t('warnings.stillOutFor', { time }))}</b>`;
+  // Beside a record not in red: on the open one's row it would be hard to read.
+  if (!w.ended_at)
+    return `<b class="${brief ? '' : 'text-bad '}one-line says-it">${esc(t('warnings.stillOutFor', { time }))}</b>`;
   const back = t('warnings.backSince', { when: shortWhen(w.ended_at, Date.now()) });
   const was = brief ? '' : ` <span class="one-line soft">${esc(t('warnings.wasOut', { time }))}</span>`;
   return `<span class="one-line says-it">${esc(back)}${brief ? '' : ','}</span>${was}`;

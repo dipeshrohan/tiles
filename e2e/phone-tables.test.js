@@ -281,7 +281,7 @@ test('Warnings on a phone: every row is selected above the list; the actions sta
   await list.locator('[data-table-row]').first().waitFor();
   const rows = await list.locator('[data-table-row]').count();
   assert.ok(rows > 5);
-  await page.getByLabel('Select all', { exact: true }).and(page.locator(':visible')).check();
+  await page.getByLabel(`Select all ${rows}`, { exact: true }).and(page.locator(':visible')).check();
   assert.equal(await list.locator('[data-table-row]:checked').count(), rows);
   const onEvery = () => page.evaluate(() => document.activeElement.matches('[data-table-every]'));
   assert.equal(await onEvery(), true);
