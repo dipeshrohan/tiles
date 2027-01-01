@@ -4753,7 +4753,15 @@ body.floor-full .topbar {
   .plant-none,
   [data-warnings] .plant-warning,
   [data-warnings] .skeleton-item {
-    min-height: 5.75rem;
+    min-height: 4.75rem;
+  }
+  /* Its button beside its words, not in a row of its own. */
+  [data-warnings] .plant-warning {
+    flex-wrap: nowrap;
+  }
+  .plant-warning > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 /* Under the title on a phone, where there is no room beside it: the head keeps its height. */

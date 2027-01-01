@@ -74,7 +74,10 @@ test('a name of one long word breaks, and leaves the search and the buttons on t
     await page.waitForSelector('.plant-sheet');
     const { x, width: w } = await page.locator('.page-head a:text-is("Past jobs")').boundingBox();
     assert.ok(x + w <= width, `${x + w} at ${width} px`);
-    const title = await page.locator('#view h1').evaluate((h) => [h.scrollWidth, h.clientWidth]);
+    // Where it is read: in the top bar, or on the page when the bar hasn't the room.
+    const title = await page
+      .locator('body.name-on-page #view h1, body:not(.name-on-page) #crumbs li:last-child b')
+      .evaluate((h) => [h.scrollWidth, h.clientWidth]);
     assert.ok(title[0] <= title[1], `the name at ${width} px: ${title}`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width} px`);
     await page.close();
