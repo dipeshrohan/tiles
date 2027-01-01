@@ -623,10 +623,11 @@ const view: View = {
           })
         : '';
     const head = `${pageHead({
-      eyebrow: t('plant.eyebrow', { kind }),
       title,
-      actionsHtml: `<div class="row">${search}${ctx.api && !missing ? button(t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}${jobs}</div>`,
-    })}${plantSwitch(ctx, 'plant')}${missing || ctx.ontology.status === 'loading' ? '' : sampleNote(ctx)}`;
+      kind,
+      noteHtml: missing || ctx.ontology.status === 'loading' ? '' : sampleNote(ctx),
+      actionsHtml: `${search}${ctx.api && !missing ? button(t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}${jobs}`,
+    })}${plantSwitch(ctx, 'plant')}`;
     if (ctx.api && ctx.ontology.status === 'loading')
       return `${head}<div class="card"${asked ? ' data-place-coming' : ''}>${skeleton.card(t('plant.loading'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')

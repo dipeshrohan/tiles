@@ -9,10 +9,37 @@ const cut = (trail: Element, places: string): boolean =>
   [...trail.querySelectorAll(`:scope > ${places} > :is(a, b)`)].some((el) => el.scrollWidth > el.clientWidth) ||
   trail.scrollWidth > trail.clientWidth;
 
+// Whether all of a name is shown: its text measured, as a fraction of a pixel short already ends it in "…".
+function whole(el: HTMLElement): boolean {
+  const text = document.createRange();
+  text.selectNodeContents(el);
+  const room = el.getBoundingClientRect().width + 0.1;
+  return text.getBoundingClientRect().width <= room && el.scrollHeight <= el.clientHeight + 1;
+}
+
+// The page's name is the last of the trail, large (css). One with no room for that (on a phone, one that
+// takes more than a line) is drawn smaller, on two lines on a phone; one that still isn't there whole is
+// shown on the page as well, as is a heading the trail doesn't have (body.name-on-page).
+export function nameInBar(): void {
+  const name = document.querySelector<HTMLElement>('#crumbs li:last-child b');
+  const heading = document.querySelector('#view .page-head > h1')?.textContent;
+  const list = document.body.classList;
+  if (!name) return list.remove('name-on-page');
+  name.classList.remove('small');
+  const oneLine = name.clientHeight < 1.5 * parseFloat(getComputedStyle(name).lineHeight);
+  name.classList.toggle('small', !oneLine || !whole(name));
+  const there =
+    name.textContent === heading
+      ? whole(name)
+      : [...document.querySelectorAll('#crumbs li > a')].some((a) => a.textContent === heading);
+  list.toggle('name-on-page', Boolean(heading) && !there);
+}
+
 export function foldCrumbs(nav: HTMLElement): void {
   const trail = nav.querySelector('ol');
   if (!trail) return;
   const focused = nav.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+  nav.querySelector('b.small')?.classList.remove('small'); // as large as nameInBar has it first
   const old = trail.querySelector('.crumb-more');
   if (old) {
     old.before(...old.querySelectorAll('li'));

@@ -980,10 +980,11 @@ const view: View = {
     },
   },
   render(ctx) {
-    const head = `${pageHead({
+    const head = pageHead({
       title: t('explorer.title'),
       lead: t('explorer.lead'),
-    })}${sampleNote(ctx)}`;
+      noteHtml: sampleNote(ctx),
+    });
     // The search, then what is picked (or the hint), then the signals found: those found come last,
     // so however many arrive they push nothing in the card down (U2.04).
     const search = (between: string, off = '') =>

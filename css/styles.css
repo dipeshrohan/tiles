@@ -31,16 +31,6 @@
   --tab-shadow: light-dark(rgba(20, 30, 28, 0.1), rgba(0, 0, 0, 0.4));
   --ring: light-dark(rgba(31, 95, 91, 0.32), rgba(95, 179, 168, 0.4)); /* focus rings, around the outline */
   --hover: light-dark(rgba(29, 43, 42, 0.05), rgba(230, 235, 233, 0.06)); /* ghost controls under the pointer */
-  /* The Home hero: white text on a dark teal gradient, the same in both themes (the dark theme's
-     accent is too light for white text). */
-  --hero-from: #1f5f5b;
-  --hero-to: #173f3c;
-  --hero-ink: #ffffff;
-  --hero-soft: #a9d6cf;
-  --hero-line: rgba(255, 255, 255, 0.4);
-  --hero-surface: rgba(255, 255, 255, 0.08);
-  --hero-surface-line: rgba(255, 255, 255, 0.18);
-  --hero-pill: rgba(255, 255, 255, 0.12);
 
   /* Spacing: a 4 px scale with half steps; --space-N is N × 4 px. */
   --space-px: 1px;
@@ -387,14 +377,6 @@ h1,
 .page-title {
   font-size: var(--text-2xl);
   font-weight: 650;
-}
-/* A long German word is broken rather than run off a phone. */
-@media (max-width: 640px) {
-  .page-title {
-    overflow-wrap: anywhere;
-    hyphens: auto;
-    hyphenate-limit-chars: 18;
-  }
 }
 h2 {
   font-size: var(--text-lg);
@@ -853,8 +835,8 @@ button.nav-group .icon {
   align-items: center;
   white-space: nowrap;
 }
-/* Short of room, a long record's name gives way first (to an ellipsis), then the places above; on a
-   phone only the place above and this one are shown. */
+/* Short of room, a place above with a long name gives way first (to an ellipsis), then this one's, then
+   the others; on a phone only the place above and this one are shown. */
 .crumbs li {
   min-width: 0;
 }
@@ -862,15 +844,19 @@ button.nav-group .icon {
   min-width: max-content;
 }
 .crumbs li.long {
-  flex-shrink: 100000; /* the others not by a fraction of a pixel, which ends them in "…" too */
+  flex-shrink: 10000000000; /* the others not by a fraction of a pixel, which ends them in "…" too */
   min-width: 8em;
+}
+.crumbs li.long:last-child {
+  flex-shrink: 100000; /* the page's own name after the long places above it */
 }
 .crumbs b {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 /* On a phone (review H-21): this place in full, after an arrow back to the place above (its name
-   kept for screen readers); a longer name than two lines hold ends in "…" (the page has it whole). */
+   kept for screen readers); a name of more than a line is smaller, and one longer than two lines hold
+   ends in "…" (the page then shows it whole: js/lib/crumbs.ts). */
 @media (max-width: 640px) {
   .crumbs li:not(:last-child):not(:nth-last-child(2)) {
     display: none;
@@ -903,10 +889,6 @@ button.nav-group .icon {
   .crumbs li:last-child {
     min-width: 0;
     white-space: normal;
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    padding: 0 var(--space-0_5);
-    border-radius: var(--radius-md);
   }
   /* What doesn't fit is cut at the last line's lower edge: lines this far apart leave a g's tail whole
      above it and an umlaut's dots of the next line below; the sides' padding, a Y's arm. */
@@ -914,11 +896,11 @@ button.nav-group .icon {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    padding: 0 var(--space-1);
-    border: 0;
-    line-height: var(--leading);
     overflow-wrap: anywhere;
     hyphens: auto;
+  }
+  .crumbs li > b.small {
+    font-size: var(--text-sm);
   }
 }
 /* Forced colours turn a mask's currentColor background into Canvas: the arrow takes LinkText. */
@@ -987,13 +969,17 @@ button.nav-group .icon {
   opacity: 0.7;
 }
 
+/* The page's name. */
 .crumbs b {
   color: var(--ink);
-  font-weight: 600;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  padding: var(--space-0_5) var(--space-2);
-  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: var(--leading);
+  transition-property: none; /* measured as soon as its size is set, also with less motion */
+}
+/* One with no room at that size (js/lib/crumbs.ts). */
+.crumbs b.small {
+  font-size: var(--text-base);
 }
 .icon-btn {
   border: 1px solid transparent;
@@ -1024,28 +1010,134 @@ button.nav-group .icon {
 }
 /* The content uses the whole width, however wide the screen (ultrawide monitors included). */
 main {
-  padding: var(--space-6);
+  padding: var(--space-3) var(--space-6) var(--space-6);
   width: 100%;
   min-width: 0;
   outline: none;
 }
 
 /* ---- building blocks ---- */
+/* One quiet line under the top bar, which has the page's name: what the page is for and what its data is,
+   each one press away, and its actions at the end (js/lib/ui.ts, pageHead). */
 .page-head {
+  min-height: 1px; /* one with its name alone keeps a box, which a page change moves between */
+  position: relative;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
   flex-wrap: wrap;
-}
-.page-head p {
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
   color: var(--soft);
-  margin-top: var(--space-1);
-  max-width: 70ch;
-  /* A run longer than a phone's width (the pseudo-locale's padding, a long compound word) breaks
-     rather than pushing the page sideways. */
+  font-size: var(--text-sm);
+}
+.page-head > .page-title {
+  flex-basis: 100%;
+  color: var(--ink);
+  font-size: var(--text-xl);
+  /* A long German word is broken rather than run off a phone. */
   overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 18;
+}
+@media screen {
+  /* In the top bar already, and whole there (js/lib/crumbs.ts): kept for screen readers and the focus. */
+  body:not(.name-on-page) .page-head > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body:not(.name-on-page) .page-head:has(> h1:only-child) {
+    margin: 0;
+  }
+}
+.head-kind {
+  color: var(--ink);
+  font-weight: 600;
+}
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.head-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--soft);
+  font-size: var(--text-sm);
+}
+.page-head > .head-note {
+  display: contents;
+}
+.head-note > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+:is(.head-about, .head-more) > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  list-style: none;
+}
+:is(.head-about, .head-more) > summary::-webkit-details-marker {
+  display: none;
+}
+:is(.head-about, .head-more) > summary:hover {
+  color: var(--ink);
+}
+.head-about[open] > summary {
+  color: var(--ink);
+}
+.head-more .icon {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.head-more[open] .icon {
+  transform: rotate(180deg);
+}
+/* What they open takes the whole width, under the line. */
+.head-lead,
+.head-text {
+  order: 1;
+  flex-basis: 100%;
+  max-width: 90ch;
+  overflow-wrap: anywhere;
+}
+/* On paper there is nothing to press: all of it is there. */
+@media screen {
+  .head-about:not([open]) + .head-lead,
+  .head-more:not([open]) ~ .head-text {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  :is(.head-about, .head-more) > summary,
+  .head-note > a {
+    min-height: 38px;
+  }
+}
+@media (max-width: 640px) {
+  .page-head {
+    column-gap: var(--space-3);
+  }
+  /* Its words are in what the badge opens. */
+  .head-short {
+    display: none;
+  }
+  .head-actions {
+    margin-left: 0;
+  }
 }
 .eyebrow {
   font-size: var(--text-2xs);
@@ -2218,63 +2310,6 @@ th:has(> .sr-only) {
 }
 
 /* ---- home ---- */
-.hero {
-  background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 100%);
-  color: var(--hero-ink);
-  border-radius: var(--radius-xl);
-  padding: var(--space-7);
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: var(--space-6);
-  margin-bottom: var(--space-5);
-}
-.hero h1 {
-  font-size: var(--text-3xl);
-}
-.hero .eyebrow {
-  color: var(--hero-soft);
-}
-.hero .btn {
-  background: transparent;
-  color: var(--hero-ink);
-  border-color: var(--hero-line);
-}
-.hero .btn.primary {
-  background: var(--hero-ink);
-  color: var(--hero-to);
-  border-color: var(--hero-ink);
-}
-.hero p {
-  opacity: 0.85;
-  margin-top: var(--space-2);
-  max-width: 56ch;
-}
-.engine {
-  display: grid;
-  gap: var(--space-1_5);
-  align-content: center;
-  justify-items: center;
-  text-align: center;
-  background: var(--hero-surface);
-  border: 1px solid var(--hero-surface-line);
-  border-radius: var(--radius-xl);
-  padding: var(--space-4);
-}
-.engine .k {
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  opacity: 0.75;
-}
-.engine .pill {
-  background: var(--hero-pill);
-  border-radius: var(--radius-md);
-  padding: var(--space-1) var(--space-3);
-  font-weight: 600;
-}
-.engine .op {
-  opacity: 0.7;
-}
 .product {
   display: flex;
   flex-direction: column;
@@ -3781,18 +3816,6 @@ th .col-resize:focus-visible {
 
 /* Home by role (U5.01): cards that each answer "what needs me now?", side by side as space allows
    (filling an ultrawide screen), with their figure and a short list. */
-/* Home's lead: the lines the site's name and your cards take, kept while they load (U2.04). */
-.home-lead {
-  display: block;
-  min-height: 2lh;
-  text-wrap: balance; /* no last word alone on a line */
-}
-@media (max-width: 639px) {
-  /* Customise under the lead from the start, however short the lead is while it loads. */
-  .page-head > :first-child:has(.home-lead) {
-    flex-basis: 100%;
-  }
-}
 .home-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -4536,10 +4559,11 @@ th .col-resize:focus-visible {
   gap: var(--space-1_5);
   font-size: var(--text-xl);
 }
-/* The sample note's link is a control of the line's too. */
-.floor [data-sample] a {
-  display: inline-flex;
-  align-items: center;
+/* The sample note's controls are the line's too; their height is the space around the note. */
+.floor .head-note {
+  margin-block: calc(-1 * var(--space-5)) 0;
+}
+.floor .head-note :is(a, summary) {
   min-height: 64px;
 }
 /* The machines nothing watches, folded under the others. */
@@ -4622,10 +4646,8 @@ body.floor-full .topbar {
 }
 
 /* ---- plant navigator (T5.17) ---- */
-.row:has(> .plant-search) {
-  gap: var(--space-2);
-}
 .plant-search input {
+  width: 100%;
   min-width: min(280px, 60vw);
   border: 1px solid var(--line-strong);
   background: var(--panel);
@@ -4693,38 +4715,6 @@ body.floor-full .topbar {
 [data-warnings] .skeleton-item {
   min-height: 3.25rem;
 }
-/* A name of one long word breaks, rather than pushing what is beside it off the screen. */
-.page-head:has(.plant-search) > :first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-@media (min-width: 1280px) {
-  /* Always beside the name, which comes with the plant: under it once that is long, they would move the whole page.
-     The search gives way first, then the name takes a second line. */
-  .page-head:has(.plant-search) {
-    display: grid;
-    grid-template-columns: auto minmax(min-content, 1fr);
-  }
-  .page-head > .row:has(> .plant-search) {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-columns: minmax(8rem, 280px);
-    align-self: start; /* by the name's first line, where a second one doesn't move it */
-    justify-self: end;
-    margin-top: var(--space-2_5);
-  }
-  .page-head .plant-search input {
-    width: 100%;
-    min-width: 0;
-    text-overflow: ellipsis;
-  }
-}
-@media (max-width: 1279px) {
-  /* The search and the buttons under the title, however long a place's name turns out. */
-  .page-head:has(.plant-search) > :first-child {
-    flex-basis: 100%;
-  }
-}
 @media (max-width: 959px) {
   .plant-none,
   [data-warnings] .plant-warning,
@@ -4733,19 +4723,13 @@ body.floor-full .topbar {
   }
 }
 @media (max-width: 639px) {
-  /* A place's name, on its way, mostly takes two lines. */
-  .page-head:has(~ [data-place-coming]) .page-title {
-    min-height: 2lh;
-  }
-  /* And the buttons under the search: a machine's second one needs no row of its own. */
-  .page-head:has(.plant-search) > :last-child {
+  /* The search over its buttons: a machine's second one needs no row of its own. */
+  .head-actions:has(> .plant-search),
+  .head-actions > .plant-search {
     flex-basis: 100%;
   }
-  .page-head .row:has(> .plant-search) {
+  .head-actions:has(> .plant-search) {
     column-gap: var(--space-1);
-  }
-  .page-head .plant-search {
-    flex-basis: 100%;
   }
   .plant-none,
   [data-warnings] .plant-warning,
@@ -4951,7 +4935,7 @@ body.floor-full .topbar {
     display: inline-grid;
   }
   main {
-    padding: var(--space-4);
+    padding: var(--space-3) var(--space-4) var(--space-4);
   }
   .topbar {
     gap: var(--space-2);
@@ -4961,10 +4945,6 @@ body.floor-full .topbar {
   .g3 {
     grid-template-columns: 1fr;
   }
-  .hero {
-    grid-template-columns: 1fr;
-    padding: var(--space-5);
-  }
 }
 /* The narrowest phones (review H-21): a little less room around the top bar's controls, so the
    page's name fits its two lines whatever the font. */
@@ -4972,9 +4952,6 @@ body.floor-full .topbar {
   .topbar {
     gap: var(--space-1_5);
     padding: 0 var(--space-3);
-  }
-  .crumbs li:last-child {
-    padding-inline: 0;
   }
 }
 @media (max-width: 480px) {
@@ -5425,6 +5402,9 @@ td.sg-scheme {
   .select-col,
   .menu-wrap,
   .no-print,
+  .head-about,
+  .head-short,
+  .head-more .icon,
   .help-toc,
   th:has(> .sr-only),
   #view .btn,

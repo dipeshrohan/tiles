@@ -122,7 +122,7 @@ import { breadcrumbs, button, clockTime, loadingState, resetIds } from './lib/ui
 import { createToaster } from './lib/toaster.ts';
 import { installTooltips } from './lib/tooltip.ts';
 import { fitDrawn, installCharts } from './lib/charts.ts';
-import { foldCrumbs } from './lib/crumbs.ts';
+import { foldCrumbs, nameInBar } from './lib/crumbs.ts';
 import { installPrint } from './lib/print.ts';
 import { forgetSample, sampleContext, sampled } from './lib/sample.ts';
 import { forgetViews, openView, viewsFor, viewsWaiting } from './lib/filter-bar.ts';
@@ -197,14 +197,13 @@ const VIEWS: View[] = [
 ];
 
 // A group's id keeps each person's folded groups; its name is shown (`app.nav.<id>`).
-const NAV: { group?: 'operations' | 'data' | 'design' | ''; items: View[] }[] = [
+const NAV: { group?: 'operations' | 'data' | ''; items: View[] }[] = [
   { items: [home, chat] },
   {
     group: 'operations',
     items: [shopfloor, plant, ontology, reviews, warnings, performance, workOrders, maintenance, quality, physics],
   },
-  { group: 'data', items: [signals, explorer, correlate, insights, apps, documents, imports] },
-  { group: 'design', items: [design] },
+  { group: 'data', items: [signals, explorer, correlate, insights, apps, documents, imports, design] },
   { group: '', items: [onboarding, settings, preferencesView, help] },
 ];
 const groupName = (group: string | undefined): string => (group ? t(`app.nav.${group}` as MessageKey) : '');
@@ -973,10 +972,14 @@ function renderNav(active: View): void {
 let navDrawn = '';
 let userDrawn = '';
 let shownCrumbs = '';
-new ResizeObserver(() => foldCrumbs(need(document, '#crumbs'))).observe(need(document, '#crumbs'));
+new ResizeObserver(() => {
+  foldCrumbs(need(document, '#crumbs'));
+  nameInBar();
+}).observe(need(document, '#crumbs'));
 
 let addressed = ''; // the address the page last wrote itself (its query is the page's own)
 let shownView: string | null = null; // the page last shown: drawn again, it is patched in place
+let termsSeen = false; // the page shown has had terms since it was opened
 let trackedView = ''; // the page last recorded as viewed (U1.09)
 
 // Draws the current page. A new page replaces what was there; the same page drawn again is patched
@@ -1023,7 +1026,13 @@ function render(): void {
   fitDrawn(root);
   rebind();
   view.bind?.(root, its);
-  if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
+  if (!again) termsSeen = false;
+  if (root.querySelector('.term')) {
+    // Its definitions, before a term is Tabbed to: asked for as its terms first come, which may be after
+    // the page itself (a page with a file of its own).
+    preloadGlossary(!termsSeen);
+    termsSeen = true;
+  }
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
   if (held) keepFocus(held.matches('.error-summary'));
@@ -1041,6 +1050,7 @@ function render(): void {
     nav.innerHTML = shownCrumbs = crumbs;
     foldCrumbs(nav);
   }
+  nameInBar();
   shownView = view.id;
   // The address says what the page shows, with no history entry of its own.
   ctx.address();

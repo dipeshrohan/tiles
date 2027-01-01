@@ -15,7 +15,8 @@ const view: View = {
   render(ctx) {
     const site = ctx.ontology.site;
     const head = pageHead({
-      title: site ? t('onboarding.headTitle', { site: site.name }) : t('onboarding.title'),
+      title: t('onboarding.title'),
+      kind: site?.name,
       lead: t('onboarding.lead'),
       actionsHtml: ctx.api ? button(t('onboarding.refresh'), { attrs: { 'data-onboarding-refresh': true } }) : '',
     });

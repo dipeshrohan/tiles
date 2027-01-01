@@ -190,7 +190,7 @@ test('German pages say their statistical terms in German', async (t) => {
   ]) {
     const { page } = await open(t, hash, { url, lang: 'de' });
     await page.waitForSelector(ready);
-    await page.waitForSelector('#view .term');
+    await page.waitForSelector('#view .term', { state: 'attached' }); // some behind About this page
     shown.push(...(await terms(page)));
   }
   const english =
@@ -209,6 +209,7 @@ test('Home names whose cards they are in German, by the role', async (t) => {
   t.after(() => own.close());
   const { page } = await open(t, '', { url, lang: 'de' });
   await page.waitForSelector('#view [data-card]');
+  await page.click('.head-about summary');
   assert.match(await page.locator('#view').innerText(), /Karten für die Rolle Engineer; „Anpassen“ ändert sie\./);
 });
 
@@ -887,7 +888,7 @@ test('the types of places are named in the page’s language on Plant', async (t
   assert.match(await page.locator('#view').innerText(), /Maschine\b/);
   await page.evaluate(() => (location.hash = '#/plant/line-hpdc'));
   await page.waitForSelector('[data-coverage]');
-  assert.match(await page.locator('.page-head .eyebrow').innerText(), /Linie$/i); // the page's own head
+  assert.match(await page.locator('.page-head .head-kind').innerText(), /^Linie$/); // the page's own head
   assert.doesNotMatch(
     await page
       .locator('#view .small.soft')
@@ -965,7 +966,7 @@ test('Home on a phone: the menu’s icon is level with its neighbours, no gap ab
   const [menu, help] = [await box(page, '#menu svg'), await box(page, '#help-open svg')];
   assert.ok(Math.abs(menu.middle - help.middle) <= 0.5, `menu ${menu.middle}, help ${help.middle}`);
   const gap = await page.evaluate(() => {
-    const lead = document.querySelector('.home-lead');
+    const lead = document.querySelector('.head-about summary');
     const r = document.createRange();
     r.selectNodeContents(lead);
     return document.querySelector('[data-home-edit]').getBoundingClientRect().top - r.getBoundingClientRect().bottom;

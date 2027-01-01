@@ -45,7 +45,7 @@ export const WORK_ROLES: readonly RoleSetup[] = [
     start: 'warnings',
     localStart: 'physics',
     pins: ['warnings', 'plant', 'documents'],
-    fold: ['design'],
+    fold: [],
   },
   {
     id: 'shift-lead',
@@ -57,7 +57,7 @@ export const WORK_ROLES: readonly RoleSetup[] = [
     },
     start: 'shopfloor',
     pins: ['shopfloor', 'warnings', 'plant'],
-    fold: ['data', 'design'],
+    fold: ['data'],
   },
   {
     id: 'admin',
@@ -69,7 +69,7 @@ export const WORK_ROLES: readonly RoleSetup[] = [
     },
     start: 'settings',
     pins: ['settings', 'onboarding', 'reviews'],
-    fold: ['design'],
+    fold: [],
   },
 ];
 

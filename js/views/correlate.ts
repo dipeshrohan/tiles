@@ -481,7 +481,7 @@ const view: View = {
   render(ctx) {
     if (closeOpen) select(ctx, null);
     closeOpen = false;
-    const head = `${pageHead({
+    const head = pageHead({
       title: t('correlate.title'),
       leadHtml: tHtml('correlate.lead', {
         batchTable: term('batch-table', t('correlate.term.batchTable')),
@@ -490,7 +490,8 @@ const view: View = {
         interval: term('confidence-interval', t('correlate.term.confidenceInterval')),
         segment: term('segment', t('correlate.term.segment')),
       }),
-    })}${sampleNote(ctx, t('sample.tables'))}`;
+      noteHtml: sampleNote(ctx, t('sample.tables')),
+    });
     if (!ctx.api)
       return `${head}<div class="card">${needsApi(tHtml('correlate.needsApi', { link: `<a href="#/quality">${esc(t('correlate.qualityLink'))}</a>` }))}</div>`;
     const o = ctx.ontology;

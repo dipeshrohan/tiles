@@ -3,7 +3,7 @@
 // a page is opened, never with the API). The page gets it through its context, as it gets a site.
 import type { Context, OntologyContext } from '../views/types.ts';
 import { ApiError, createApiClient, type ApiClient } from './api.ts';
-import { esc, retryFailed, routeOf } from './dom.ts';
+import { retryFailed, routeOf } from './dom.ts';
 import { showApiErrors } from './forms.ts';
 import { t } from './i18n.ts';
 import type { PAGE_BUILDS } from './page-builds.ts';
@@ -12,7 +12,7 @@ import type { Parts, SampleSite } from './sample-site.ts';
 import { local } from './store.ts';
 import { takeSaved } from './undo.ts';
 import { showsOwn } from './which-plant.ts';
-import { badge, button, card, errorState, linkButton } from './ui.ts';
+import { button, card, errorState, headNote, linkButton } from './ui.ts';
 
 // The pages on the sample site so far: the others say they need the API, or show the demo plant.
 const SAMPLED: readonly string[] = [
@@ -199,7 +199,14 @@ export function needsServer(ctx: Context): Record<string, string> {
 // `also`: what else its reader must know of this page.
 export const sampleNote = (ctx: Context, also = ''): string =>
   isSample(ctx)
-    ? `<p class="row gap-2 wrap small soft mb-4" data-sample>${badge(t('sample.badge'))}<span>${esc(t('sample.note', { clock: ctx.preferences.current.timeZone }))}${also && ` ${esc(also)}`}</span><a class="no-print" href="#/settings">${esc(t('sample.connect'))}</a></p>`
+    ? headNote({
+        badge: t('sample.badge'),
+        short: t('sample.short'),
+        text: `${t('sample.note', { clock: ctx.preferences.current.timeZone })}${also && ` ${also}`}`,
+        link: t('sample.connect'),
+        href: '#/settings',
+        attrs: { 'data-sample': true },
+      })
     : '';
 
 // Why a part of the sample's page is missing: a file of its own wasn't loaded, never an API or its settings.

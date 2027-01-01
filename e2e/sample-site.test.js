@@ -67,6 +67,7 @@ for (const [from, base] of [
     // Marked once as sample data, with the way to a real site.
     assert.equal(await page.locator('[data-sample]').count(), 1);
     assert.match(await page.locator('[data-sample]').innerText(), /Sample data.*made-up/s);
+    assert.equal(await page.locator('[data-sample] .head-text').isVisible(), false);
     assert.equal(await page.locator('[data-sample] a').getAttribute('href'), '#/settings');
 
     // A filter with nothing in it yet, then a warning open: its chart, and the warnings like it.
@@ -633,6 +634,7 @@ for (const width of [390, 1024])
 test('the sample is on its plant’s clock, whatever this browser’s, and its CSV says it is sample data', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings`, { timezoneId: 'America/New_York' });
   await page.waitForSelector(ROWS);
+  await page.click('[data-sample] summary'); // the rest is behind its badge
   assert.match(await page.locator('[data-sample]').innerText(), /Times are the plant’s \(Kesselbach, Germany\)\. What/);
   const download = page.waitForEvent('download');
   await page.click('[data-table-csv]');
@@ -654,6 +656,8 @@ test('the sample is on its plant’s clock, whatever this browser’s, and its C
   await page.selectOption('#view select:has(option[value=device])', 'device');
   await page.evaluate(() => (location.hash = '#/warnings'));
   await page.waitForSelector('[data-sample]');
+  if (!(await page.locator('[data-sample] .head-text').isVisible())) await page.click('[data-sample] summary');
+  assert.match(await page.locator('[data-sample]').innerText(), /What you change stays/);
   assert.doesNotMatch(await page.locator('[data-sample]').innerText(), /Times are/);
   assert.deepEqual(errors, []);
 });
@@ -1363,10 +1367,12 @@ for (const [from, base] of [
     const { page, errors, files } = await open(t, `${base()}#/insights`);
     // Nothing is there until someone saves it, and the page says who can accept one.
     await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+    await page.click('[data-sample] summary'); // the rest is behind its badge
     assert.match(await page.locator('[data-sample]').innerText(), /Accepting an insight takes another engineer/);
     await page.click('[data-insight-list] a[href="#/correlate"]');
     await page.waitForSelector('[data-dataset]');
     assert.equal(await page.locator('[data-dataset]').count(), 4);
+    if (!(await page.locator('[data-sample] .head-text').isVisible())) await page.click('[data-sample] summary');
     assert.match(await page.locator('[data-sample]').innerText(), /Four of the plant’s twelve batch tables/);
     const tables = () => files.filter((url) => url.includes('sample-table'));
     assert.equal(tables().length, 0); // the list needs no rows
