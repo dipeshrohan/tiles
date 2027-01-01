@@ -584,7 +584,10 @@ test('Warning performance: between a phone and a desktop every figure is in view
               const [field, button] = [...f.children].map((x) => x.getBoundingClientRect());
               const level = Math.abs(field.top + field.bottom - button.top - button.bottom) <= 2;
               return (
-                level && button.left > field.right && button.right <= f.parentElement.getBoundingClientRect().right
+                level &&
+                button.height < 32 &&
+                button.left > field.right &&
+                button.right <= f.parentElement.getBoundingClientRect().right
               );
             }),
           };
