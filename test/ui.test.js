@@ -446,5 +446,20 @@ test('a table drawn as blocks marks its cells, row headers too, and leaves the o
   assert.match(html, /<th scope="row" data-label="Name" data-name>A<\/th>/);
   assert.match(html, /<td class="num" data-label="Value" data-none>–<\/td>/);
   assert.match(html, /<td data-long><button>/);
+  // Where a dash is an answer it stays; an empty cell never does.
+  const said = table({
+    headers: ['Name', 'Before', 'After', 'Change'],
+    rowsHtml: '<tr><th scope="row">A</th><td>–</td><td>3</td><td></td></tr>',
+    stacks: { dashes: true },
+  });
+  assert.match(said, /<td data-label="Before">–<\/td><td data-label="After">3<\/td>/);
+  assert.match(said, /<td data-label="Change" data-none><\/td>/);
   assert.doesNotMatch(table({ headers: ['A'], rowsHtml: '<tr><td>1</td></tr>' }), /data-label|stacks/);
+  // After a cell across columns, each other still has its own column's name; that one has none.
+  const across = table({
+    headers: ['Name', 'Warnings', 'Events', 'Time', 'Outcome'],
+    rowsHtml: '<tr><td>A</td><td>1</td><td colspan="2">Set its asset</td><td>0 true</td></tr>',
+    stacks: true,
+  });
+  assert.match(across, /<td colspan="2" data-long>.*<td data-label="Outcome"[^>]*>0 true</);
 });

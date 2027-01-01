@@ -25,6 +25,7 @@ const SAMPLED: readonly string[] = [
   'work-orders',
   'correlate',
   'insights',
+  'performance',
 ];
 const URL = 'sample:';
 const OUTSIDE = 'sample_range';

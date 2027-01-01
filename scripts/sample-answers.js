@@ -1,6 +1,6 @@
 // What the sample site works out for the Plant page (js/lib/sample-floor.ts) against the API's own answers:
 // every place's coverage and remaining life, the timelines of the machines with readings and of one
-// without, the correlation finder over each batch table, and the past maintenance jobs, searched and narrowed. Part of `node scripts/sample-site.js --check`, on the site the parts were recorded from.
+// without, the correlation finder over each batch table, how its warnings did, and the past maintenance jobs, searched and narrowed. Part of `node scripts/sample-site.js --check`, on the site the parts were recorded from.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HIERARCHY } from '../js/lib/ontology.ts';
@@ -118,5 +118,32 @@ export async function wrong(ask, { ms, names }, end, parts) {
       if (differs) found.push(`${d.name} ${body ?? ''}${differs}`);
     }
   }
+  // How its warnings did: the API counts back from now, so it is asked for the plant's last days and as many
+  // as have gone by since, and the sample from where the API began. The first two are what the page opens with.
+  const WATCHED = ['DT-HYD', 'DT-FUR', 'DT-DIE'];
+  for (const [days, hours, codes, caught] of [
+    [30, 336, WATCHED, [4, 4]],
+    [90, 336, WATCHED, [7, 11]],
+    [30, 8, []],
+  ]) {
+    const path = (n) =>
+      `performance?${new URLSearchParams([['days', n], ['horizon_hours', hours], ...codes.map((c) => ['codes', c])])}`;
+    const theirs = own(await ask(path((Date.now() - ms - end) / DAY + days)));
+    const ours = await post(path((end - Date.parse(theirs.start)) / DAY));
+    asks.push(path(days));
+    // To now there, to the last reading here: and so the false warnings a day.
+    const shown = (r) => ({ ...r, end: 0, totals: { ...r.totals, false_per_day: 0 } });
+    const differs = difference(shown(theirs), shown(ours));
+    if (differs) found.push(`${path(days)}${differs}`);
+    const { totals } = theirs;
+    if (caught && difference([totals.caught, totals.events], caught))
+      found.push(`${path(days)}: ${totals.caught} of ${totals.events} events warned of, not ${caught.join(' of ')}`);
+  }
+  // Two that start together come in either order from the API.
+  const first = (a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at) || (a.id < b.id ? -1 : 1);
+  const stops = (r) => ({ ...r, stops: r.stops.map((s) => ({ ...s, created_at: 0 })).sort(first) });
+  asks.push('planned-stops');
+  const differs = difference(stops(own(await ask('planned-stops'))), stops(await post('planned-stops')));
+  if (differs) found.push(`planned-stops${differs}`);
   return { asked: asks.length, found };
 }
