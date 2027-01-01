@@ -26,22 +26,20 @@ function whole(el: HTMLElement): boolean {
 
 // The page's name is the last of the trail, large (css). One with no room for that (on a phone, one that
 // takes more than a line) is drawn smaller, on two lines; one that still isn't there whole is shown on the page
-// as well, as is a heading the trail doesn't have (body.name-on-page). On a phone a place's or a machine's is
-// always on the page (pageHead's `named`): it comes late, and would push the page down where it has no room.
+// as well, as is a heading the trail doesn't have (body.name-on-page). On a phone a record's or a place's is
+// on the page alone (a View's `back`): the bar has the page's own title.
 // Measured once for a name and its heading, not as often as the page is drawn (it lays the page out).
-let measured: { name: HTMLElement; heading: string | undefined; named: boolean } | null = null;
+let measured: { name: HTMLElement; heading: string | undefined } | null = null;
 export function nameInBar(): void {
   const name = document.querySelector<HTMLElement>('#crumbs li:last-child b');
-  const h1 = document.querySelector<HTMLElement>('#view .page-head > h1');
-  const heading = h1?.textContent;
-  const named = Boolean(h1?.parentElement?.matches('.named'));
+  const heading = document.querySelector('#view .page-head > h1')?.textContent;
   const list = document.body.classList;
   if (!name) return list.remove('name-on-page');
-  if (measured?.name === name && measured.heading === heading && measured.named === named) return;
+  if (measured?.name === name && measured.heading === heading) return;
+  const wide = matchMedia(WIDE).matches;
   name.className = '';
   // The places above give way before the name gets smaller.
   const nav = name.closest<HTMLElement>('#crumbs');
-  const wide = matchMedia(WIDE).matches;
   if (nav && wide && !whole(name)) foldCrumbs(nav, true);
   const oneLine = name.clientHeight < 1.5 * parseFloat(getComputedStyle(name).lineHeight);
   if (!whole(name) || !oneLine) name.className = 'small';
@@ -49,13 +47,17 @@ export function nameInBar(): void {
   // Letters so large that two lines are cut by the bar: one line, ended in "…".
   if (!fits && name.offsetHeight > (name.closest<HTMLElement>('.topbar')?.clientHeight ?? Infinity))
     name.className = 'small line';
+  const coming = document.querySelector('#view .page-head.coming'); // a record's name: its line is held
   const there =
-    name.textContent === heading
+    !coming &&
+    (name.textContent === heading
       ? fits
-      : [...document.querySelectorAll('#crumbs li > a')].some((a) => a.textContent === heading);
-  list.toggle('name-on-page', Boolean(heading) && (!there || (named && !wide)));
-  measured = { name, heading, named };
+      : [...document.querySelectorAll('#crumbs li > a')].some((a) => a.textContent === heading));
+  list.toggle('name-on-page', Boolean(heading) && !there);
+  measured = { name, heading };
 }
+
+export const isPhone = (): boolean => !matchMedia(WIDE).matches;
 
 // `all`: every place between the first two and the page, for a name that has no room beside one.
 export function foldCrumbs(nav: HTMLElement, all = false): void {

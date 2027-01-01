@@ -1096,23 +1096,8 @@ main {
     margin: 0;
   }
 }
-/* On a phone a place's name is on its page too: room for two lines before it comes. */
-@media screen and (max-width: 640px) {
-  body .page-head.named.named > h1 {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-    display: grid;
-    align-items: end;
-    min-height: 2lh;
-    margin-bottom: var(--space-1);
-  }
-  .page-head.coming > h1 {
-    opacity: 0;
-  }
+.page-head.coming > h1 {
+  opacity: 0;
 }
 /* As tall with a button as without: every page starts at one height. */
 @media (min-width: 641px) {
@@ -1209,6 +1194,9 @@ main {
 @media (max-width: 640px) {
   .page-head {
     gap: 0 var(--space-3);
+  }
+  .page-head > .page-title {
+    margin-bottom: var(--space-1);
   }
   :is(.head-about, .head-more) > summary,
   .head-note > a {

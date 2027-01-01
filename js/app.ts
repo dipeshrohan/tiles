@@ -122,7 +122,7 @@ import { breadcrumbs, button, clockTime, loadingState, resetIds } from './lib/ui
 import { createToaster } from './lib/toaster.ts';
 import { installTooltips } from './lib/tooltip.ts';
 import { fitDrawn, installCharts } from './lib/charts.ts';
-import { foldCrumbs, nameInBar } from './lib/crumbs.ts';
+import { foldCrumbs, isPhone, nameInBar } from './lib/crumbs.ts';
 import { installPrint } from './lib/print.ts';
 import { forgetSample, sampleContext, sampled } from './lib/sample.ts';
 import { forgetViews, openView, viewsFor, viewsWaiting } from './lib/filter-bar.ts';
@@ -986,6 +986,16 @@ function showHere(): void {
 const FADE = 12; // above the foot's line, the rows fade (px)
 let userDrawn = '';
 let shownCrumbs = '';
+// On a phone with a record open, the page's own title after an arrow back; else the whole trail.
+let wideTrail = '';
+let phoneTrail = '';
+function drawCrumbs(): void {
+  const crumbs = isPhone() ? phoneTrail : wideTrail;
+  if (crumbs === shownCrumbs) return;
+  const nav = need(document, '#crumbs');
+  nav.innerHTML = shownCrumbs = crumbs;
+  foldCrumbs(nav);
+}
 // In the next frame: what it changes changes the trail's height, which this would be told of at once.
 let crumbsWide = 0;
 new ResizeObserver(([entry]) => {
@@ -993,6 +1003,7 @@ new ResizeObserver(([entry]) => {
   if (wide === crumbsWide) return;
   crumbsWide = wide;
   requestAnimationFrame(() => {
+    drawCrumbs();
     foldCrumbs(need(document, '#crumbs'));
     nameInBar();
   });
@@ -1017,7 +1028,6 @@ function render(): void {
     }
   }
   renderNav(view);
-  document.title = view === home ? 'Tiles' : `${view.title} · Tiles`;
   const root = need(document, '#view');
   // A query that came from outside (a link, a reload, back or forward) sets what the page shows; an
   // address without one keeps what this tab showed last (U3.05).
@@ -1042,6 +1052,8 @@ function render(): void {
   // the focus from one (a page that loads may have another heading than when it has).
   const held =
     again && document.activeElement?.closest('#view :is([role="alert"], .error-summary, [data-reconnect], h1)');
+  const back = view.back?.(its) ?? null;
+  if (back && isPhone()) document.body.classList.add('name-on-page'); // as it is drawn: nothing moves after
   root.dataset.view = view.id; // for the stylesheet: a :has() there is checked at every change of the page
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
@@ -1060,18 +1072,19 @@ function render(): void {
   if (held) keepFocus(held.matches('.error-summary'));
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
-  const crumbs = breadcrumbs([
+  const record = view.crumbs?.(its) ?? [];
+  const last = back && record.at(-1)?.label;
+  document.title = view === home ? 'Tiles' : `${last ? `${last} · ` : ''}${view.title} · Tiles`;
+  const trail = [
     { label: t('home.title'), href: '#/' },
     ...VIEWS.filter((v) => v.id === view.under).map((v) => ({ label: v.title, href: `#/${v.id}` })),
     ...(view === home ? [] : [{ label: view.title, href: `#/${view.id}` }]),
-    ...(view.crumbs?.(its) ?? []),
-  ]);
+    ...record,
+  ];
+  wideTrail = breadcrumbs(trail);
+  phoneTrail = back ? breadcrumbs([back, { label: view.title }]) : wideTrail;
   // The same links stay when the page is drawn again: one may have the focus.
-  if (crumbs !== shownCrumbs) {
-    const nav = need(document, '#crumbs');
-    nav.innerHTML = shownCrumbs = crumbs;
-    foldCrumbs(nav);
-  }
+  drawCrumbs();
   // Measured in the frame that paints it, after the page's own sizes are set there (the Ontology's map):
   // here it would lay the page out twice, and count as a shift.
   requestAnimationFrame(nameInBar);

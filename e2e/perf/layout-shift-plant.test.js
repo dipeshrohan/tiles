@@ -108,8 +108,13 @@ test('a long name is whole in the top bar, on a phone too, and never pushes the 
           inBar: box.top >= bar.top && box.bottom <= bar.bottom,
         };
       });
-      const phone = width <= 640; // at 16 px it has no room there: its heading shows it
-      assert.deepEqual(name, { says: 'Cold-chamber die-casting machine DC-01', whole: !phone, inBar: true }, at);
+      const phone = width <= 640; // the bar has the page's title, its heading the name
+      const bar = lang === 'de' ? 'Werk' : 'Plant';
+      assert.deepEqual(
+        name,
+        { says: phone ? bar : 'Cold-chamber die-casting machine DC-01', whole: true, inBar: true },
+        at,
+      );
       // Its heading is there to read and to focus, and takes no room beside one in the bar; the search keeps its width.
       const heading = await page.locator('#view h1').boundingBox();
       assert.ok(phone ? heading.height > 20 && heading.width > 200 : heading.height <= 1, at);

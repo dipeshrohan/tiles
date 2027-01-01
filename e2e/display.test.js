@@ -1098,7 +1098,8 @@ test('on a phone the way back is an arrow however long its name, and this page h
   const url = await own.listen();
   for (const width of [390, 320]) {
     const { page } = await open(t, 'plant/machine', { url, viewport: { width, height: 800 } });
-    await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+    await page.waitForSelector('#view h1:has-text("Cold-chamber")');
+    assert.equal(await page.locator('#crumbs li:nth-last-child(2)').innerText(), 'Die-casting cell DC-01 in hall 3');
     assert.equal(await page.locator('.crumb-more').count(), 0); // the way back is there
     const back = await box(page, '#crumbs li:nth-last-child(2)');
     const here = await box(page, '#crumbs li:last-child');
@@ -1932,12 +1933,13 @@ test('on a phone a long name takes at most three lines of the top bar, within it
     'Add DC-07',
   );
   for (const width of [320, 390])
-    for (const [hash, name, heading] of [
+    for (const [hash, name, heading, inBar] of [
       [`warnings?warning=${id}`, 'dc01-plunger-friction.friction_force_n', '.split-record'],
-      ['plant/dc7', machine, '#view h1'],
+      ['plant/dc7', machine, '#view h1', 'Plant'], // its heading has the name (#687)
     ]) {
       const { page } = await open(t, hash, { url, viewport: { width, height: 800 } });
-      await page.waitForSelector(`#crumbs b:has-text("${name}")`);
+      await page.waitForSelector(`#crumbs b:has-text("${inBar ?? name}")`);
+      await page.waitForSelector(`${heading}:has-text("${name}")`);
       const onPage = await page.locator(heading).evaluate((el) => {
         const { width, height } = el.getBoundingClientRect();
         const cut = getComputedStyle(el).clipPath !== 'none' || el.scrollWidth > el.clientWidth;
@@ -2175,6 +2177,93 @@ test('the whole map in sight, nothing lies over its nodes; zoomed in, the minima
   }
 });
 
+test('on a phone a place’s name is there once: the page’s heading, whole, under the bar’s “Plant” (#687)', async (t) => {
+  const own = createFakeApi();
+  t.after(() => own.close());
+  const long = 'Cold-chamber die-casting machine DC-07 with its furnace, spray robot and press';
+  own.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'hall', type: 'Line', label: 'Hall 2', props: {} } },
+      { kind: 'addNode', node: { id: 'inside', type: 'Machine', label: long, props: {} } },
+      { kind: 'addEdge', edge: { from: 'hall', to: 'inside', rel: 'contains' } },
+      { kind: 'addNode', node: { id: 'loose', type: 'Machine', label: 'DC-09', props: {} } },
+    ],
+    'A line and two machines',
+  );
+  const url = await own.listen();
+  for (const [lang, bar] of [
+    ['en', 'Plant'],
+    ['de', 'Werk'],
+  ])
+    for (const width of [390, 320])
+      for (const [id, name, back] of [
+        ['inside', long, '#/plant/hall'],
+        ['loose', 'DC-09', '#/plant'],
+      ]) {
+        const { page } = await open(t, `plant/${id}`, { url, lang, viewport: { width, height: 800 } });
+        await page.waitForSelector(`#view h1:text-is("${name}")`);
+        await settled(page);
+        const at = `${id}, ${width} px, ${lang}`;
+        assert.equal((await page.locator('.topbar').innerText()).includes(name), false, at);
+        assert.equal(await page.locator('#crumbs b').innerText(), bar, at);
+        assert.equal(await page.locator('#crumbs a:visible').getAttribute('href'), back, at);
+        const heading = page.locator('#view h1');
+        assert.ok(
+          await heading.evaluate((h) => h.offsetWidth > 50 && h.scrollWidth <= h.clientWidth && h.offsetHeight > 20),
+          at,
+        );
+        // No hole above it, nor under a short one.
+        const { top, bottom } = await box(page, '#view h1');
+        assert.ok(top - (await box(page, '.topbar')).bottom < 20, at);
+        assert.ok((await box(page, '#view .head-kind')).top - bottom < 12, at);
+        assert.equal(await page.title(), `${name} · ${bar} · Tiles`);
+        // Turned to a wide window, the bar has the trail and the name again.
+        if (id === 'loose' && width === 390) {
+          await page.setViewportSize({ width: 1280, height: 800 });
+          await page.waitForFunction(() => !document.body.classList.contains('name-on-page'));
+          assert.equal(await page.locator('#crumbs b').innerText(), name);
+        }
+        await page.context().close();
+      }
+});
+
+test('the words of the line under the top bar stand on one baseline (#687)', async (t) => {
+  for (const hash of ['warnings', 'home', 'plant/dc-03'])
+    for (const lang of ['en', 'de'])
+      for (const width of [1280, 1024, 390, 320]) {
+        const { page } = await open(t, hash, { url: null, lang, viewport: { width, height: 800 } });
+        await page.waitForSelector('.head-note');
+        await settled(page);
+        const lines = await page.evaluate(() => {
+          const head = document.querySelector('.page-head');
+          const words = document.createTreeWalker(head, NodeFilter.SHOW_TEXT);
+          const pen = document.createElement('canvas').getContext('2d');
+          const at = [];
+          while (words.nextNode()) {
+            const el = words.currentNode.parentElement;
+            const text = document.createRange();
+            text.selectNodeContents(words.currentNode);
+            const { bottom, width } = text.getBoundingClientRect();
+            if (!width || el.closest('h1, .head-lead, .head-text, .head-actions')) continue;
+            const { fontWeight, fontSize, fontFamily } = getComputedStyle(el);
+            pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+            at.push([words.currentNode.data.trim(), bottom - pen.measureText('x').fontBoundingBoxDescent]);
+          }
+          return at;
+        });
+        assert.ok(lines.length >= 3, `${hash}: ${lines.length} words`);
+        // Words 20 px lower are in a row of their own.
+        for (const [word, y] of lines)
+          for (const [other, z] of lines)
+            assert.ok(
+              Math.abs(y - z) < 1 || Math.abs(y - z) > 20,
+              `${hash}, ${width} px, ${lang}: ${word} ${y}, ${other} ${z}`,
+            );
+        await page.context().close();
+      }
+});
+
 test('letters enlarged past the top bar: a page’s name is whole on the page, never cut in two (#687)', async (t) => {
   for (const [hash, url, width, px] of [
     ['quality', null, 390, 32],
@@ -2194,7 +2283,7 @@ test('letters enlarged past the top bar: a page’s name is whole on the page, n
       })`,
     });
     await page.waitForSelector('#crumbs b');
-    if (url) await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+    if (url) await page.waitForSelector('#view h1:has-text("Cold-chamber")', { state: 'attached' });
     await settled(page);
     const at = `${hash} at ${width} px, letters of ${px} px`;
     const { bar, name, head } = await page.evaluate(() => {

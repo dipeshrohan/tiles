@@ -89,6 +89,8 @@ let typing: ReturnType<typeof setTimeout> | undefined;
 
 // The trail to the place the page last showed, for the breadcrumbs (worked out once, in render).
 let shownTrail: Crumb[] = [];
+// On a phone, where the arrow beside "Plant" leads: the place above, the plant's own page, or Home.
+let shownBack: { label: string; href: string } | null = null;
 
 // The coverage of the place shown (T7.01): asked once per place, again on Refresh. null: loading.
 let coverage: { key: string; data: Coverage | null | 'failed' } | null = null;
@@ -599,6 +601,7 @@ const view: View = {
   leaveSite: () => closeRecord('plant'),
   query: { read: () => undefined, write: plantQuery },
   crumbs: () => shownTrail,
+  back: () => shownBack,
   render(ctx) {
     own = !ctx.api;
     const ui = uiState(ctx);
@@ -610,6 +613,16 @@ const view: View = {
     const id = missing ? null : (asked ?? start.id);
     const node = id ? graph.nodes[id] : undefined;
     shownTrail = node ? trail(graph, node.id).map((n) => ({ label: n.label, href: placeLink(n.id) })) : [];
+    const above = node && parentPlace(graph, node.id);
+    const up = above ? graph.nodes[above] : undefined;
+    shownBack =
+      missing || (!node && ctx.ontology.status !== 'loading')
+        ? null
+        : up
+          ? { label: up.label, href: placeLink(up.id) }
+          : asked && asked !== start.id
+            ? { label: t('plant.title'), href: withQuery('#/plant', own ? { plant: 'own' } : {}) }
+            : { label: t('home.title'), href: '#/' };
     const title = node?.label ?? t('plant.title');
     const kind = node ? typeName(node.type) : t('plant.hierarchy');
     const search = missing
@@ -626,7 +639,7 @@ const view: View = {
     const head = `${pageHead({
       title,
       kind,
-      named: !missing && (ctx.ontology.status === 'loading' ? 'coming' : true),
+      coming: shownBack !== null && !node,
       noteHtml: missing || ctx.ontology.status === 'loading' ? '' : sampleNote(ctx),
       actionsHtml: `${search}${ctx.api && !missing ? iconButton('refresh-cw', t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}${jobs}`,
     })}${plantSwitch(ctx, 'plant')}`;
