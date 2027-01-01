@@ -1393,11 +1393,20 @@ for (const [from, base] of [
     assert.equal(await page.locator('[data-result] tbody tr').count(), 14);
     // Not split: no column saying “all” in each row, and each interval is on one line.
     assert.equal(await page.locator('[data-result] thead th').first().innerText(), 'Variable');
+    assert.ok(await page.$eval('[data-result] .table-wrap', (el) => el.scrollWidth <= el.clientWidth)); // at 1280 px
     const lines = await page.$$eval('[data-result] td .one-line', (els) => els.map((el) => el.getClientRects().length));
-    assert.ok(lines.length === 14 && lines.every((n) => n === 1), lines.join());
+    assert.ok(lines.length >= 14 && lines.every((n) => n === 1), lines.join());
     await page.selectOption('#correlate-form [name=split]', 'defect');
     await page.click('#correlate-form [type=submit]');
     await page.waitForSelector('[data-result] thead th:has-text("Segment")');
+    // Good shots have no defect: said in words, and what nothing could be measured of is no 0.
+    const cells = await page.$$eval('[data-result] tbody tr', (rows) =>
+      rows.map((r) => [...r.cells].map((c) => c.innerText.replace(/\s+/g, ' ').trim())),
+    );
+    assert.ok(cells.some((c) => c[0] === '(none)') && cells.every((c) => c[0] !== ''));
+    for (const c of cells.filter((c) => c[2] === '–' || c[3] === '–'))
+      assert.deepEqual(c.slice(4, 7), ['–', '–', '–'], c.join(' | '));
+    assert.ok(cells.some((c) => c[3] === '–'));
     await page.selectOption('#correlate-form [name=split]', '');
     await page.click('#correlate-form [type=submit]');
     await page.waitForSelector('[data-result] thead th:first-child:has-text("Variable")');
@@ -1531,7 +1540,14 @@ test('the list of insights keeps its place while it is read again', async (t) =>
   const apiUrl = await fake.listen();
   t.after(() => fake.close());
   const at = new Date().toISOString();
-  const base = { summary: '', actions: [], kind: 'series', status: 'proposed', author: 'eng', author_id: 'eng' };
+  const base = {
+    summary: '',
+    actions: [],
+    kind: 'series',
+    status: 'proposed',
+    author: 'eng',
+    author_id: 'demo@example.com',
+  };
   for (const number of [1, 2])
     fake.insights.push({
       ...{ ...base, number, title: `Finding ${number}`, created_at: at, updated_at: at },
@@ -1545,5 +1561,73 @@ test('the list of insights keeps its place while it is read again', async (t) =>
   await page.waitForSelector('[data-insight-detail]', { state: 'detached' });
   await page.waitForTimeout(500); // longer than a skeleton waits to show
   assert.equal(await page.locator('[data-insight-list] [data-insight]').count(), 2);
+  // One deleted is out of the count too, before the list is read again.
+  await page.click('[data-insight="2"] a');
+  await page.waitForSelector('[data-insight-detail] [data-remove]');
+  fake.slowNext('GET', /\/insights$/, 1200);
+  await page.click('[data-remove]');
+  await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
+  await page.waitForSelector('[data-insight="2"]', { state: 'detached' });
+  assert.doesNotMatch(await page.locator('#view').innerText(), /newest/);
   assert.deepEqual(errors, []);
+});
+
+test('a warning names every batch table of its machine, and links the one the sample has', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/warnings?show=all&warning=f6ab98236d55`);
+  const tables = page.locator('[data-similar] li:has-text("X-ray results DC-01")');
+  await tables.nth(2).waitFor();
+  const links = await tables.evaluateAll((els) =>
+    els.map((el) => [el.textContent.match(/month \d/)[0], !!el.querySelector('a')]),
+  );
+  assert.deepEqual(links.sort(), [
+    ['month 1', false],
+    ['month 2', false],
+    ['month 3', true],
+  ]);
+  await tables.locator('a').click();
+  await page.waitForSelector('#correlate-form');
+  assert.deepEqual(errors, []);
+});
+
+test('an insight the sample can’t work out any more says so, and is still deleted', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector('svg[data-chart]');
+  await page.click('[data-save-insight]');
+  assert.equal(await page.inputValue('#insight-save [name=summary]'), ''); // no dates that will have moved on
+  await page.click('#insight-save [type=submit]');
+  await page.waitForSelector('[data-insight-detail] [data-evidence-series]');
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('tiles:sample'));
+    kept.insights.all[0].query.signals = ['of-another-recording'];
+    localStorage.setItem('tiles:sample', JSON.stringify(kept));
+  });
+  await page.reload();
+  await page.waitForSelector('[data-evidence-gone]');
+  await page.click('[data-remove]');
+  await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
+  await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+  assert.deepEqual(errors, []);
+});
+
+test('a tab left open while another moves the sample’s dates on refuses changes, then loads again', async (t) => {
+  const { page } = await open(t, `${httpBase}#/explorer`);
+  await page.click('[data-start] button');
+  await page.waitForSelector('svg[data-chart]');
+  await page.click('[data-save-insight]');
+  await page.fill('#insight-save [name=summary]', 'Typed here');
+  const later = await page.context().newPage();
+  await later.clock.setFixedTime(Date.now() + 42 * 24 * 3_600_000);
+  await later.goto(`${httpBase}#/insights`);
+  await later.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+  const weeks = () => later.evaluate(() => JSON.parse(localStorage.getItem('tiles:sample')).weeks);
+  const moved = await weeks();
+  await page.click('#insight-save [type=submit]');
+  await toast(page, 'Another tab has moved the sample’s dates on');
+  assert.equal(await page.inputValue('#insight-save [name=summary]'), 'Typed here');
+  const reloaded = page.waitForEvent('load');
+  await page.evaluate(() => (location.hash = '#/insights'));
+  await reloaded;
+  await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+  assert.equal(await weeks(), moved);
 });

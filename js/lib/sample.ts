@@ -120,6 +120,23 @@ async function open(ctx: Context): Promise<void> {
 const openers = new Set<(ctx: Context) => unknown>();
 export const onSampleOpen = (ask: (ctx: Context) => unknown): void => void openers.add(ask);
 
+// Another tab, opened weeks later, has moved the plant's dates on: what this one shows is of before. Its
+// changes, which name the old dates, are refused with why, and it loads again once another page or record
+// is opened, not under what is being typed.
+let readOn = ''; // the page or record shown when the dates were last this tab's
+function ask(...[input, init]: Parameters<typeof fetch>): Promise<Response> {
+  if (!site) return Promise.reject(new Error());
+  const here = location.hash.split('?')[0] ?? '';
+  if (site.current()) readOn = here;
+  else if ((init?.method ?? 'GET') !== 'GET')
+    return Promise.resolve(Response.json({ detail: t('sample.movedOn') }, { status: 501 }));
+  else if (here !== readOn) {
+    location.reload();
+    return new Promise(() => undefined);
+  }
+  return site.fetch(input, init);
+}
+
 // The app's context as the page `id` gets it: on the sample site when there is no API and it has it.
 let its: Context | null = null;
 export function sampleContext(ctx: Context, id: string): Context {
@@ -127,7 +144,7 @@ export function sampleContext(ctx: Context, id: string): Context {
   if (!site && !error) void open(ctx);
   api ??= createApiClient({
     baseUrl: URL,
-    fetch: (...args) => (site ? site.fetch(...args) : Promise.reject(new Error())),
+    fetch: ask,
     onError: (e) => {
       if (e.code === OUTSIDE) return; // said where the answer would be
       if (!showApiErrors(e.fields)) ctx.toast(e.message, { type: 'error' });

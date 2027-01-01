@@ -1,5 +1,5 @@
 import { onRetry, esc, fmt, onAll, onSubmit, onNavigate, routeOf, bound } from '../lib/dom.ts';
-import { forestPlot } from '../lib/datasets.ts';
+import { forestPlot, saidOf } from '../lib/datasets.ts';
 import { isGone, type Insight, type InsightStatus, type InsightSummary } from '../lib/api.ts';
 import {
   bindDraft,
@@ -186,13 +186,14 @@ function listCard(ctx: Context, ui: Ui): string {
   return `<div class="card"><div class="tabs" role="tablist">${tabs}</div><div data-insight-list>${rows}</div>${more}</div>`;
 }
 
-function evidence(i: Insight): string {
+function evidence(ctx: Context, i: Insight): string {
   const e = i.evidence;
+  if (isSample(ctx) && !e.result && !e.series) return `<p data-evidence-gone>${esc(t('sample.evidenceGone'))}</p>`;
   if (i.query.kind === 'correlation' && e.result) {
     const r = e.result;
     const split = Boolean(i.query.split);
     const said = r.explanations.length
-      ? `<ul class="stack gap-1">${r.explanations.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>`
+      ? `<ul class="stack gap-1">${r.explanations.map((x) => `<li>${esc(saidOf(x))}</li>`).join('')}</ul>`
       : `<p class="small soft">${esc(t('insights.noEffect'))}</p>`;
     const shown =
       e.findings_total !== undefined && e.findings_total > r.findings.length
@@ -273,7 +274,7 @@ function detailCard(ctx: Context): string {
       ${body}
       <div class="stack gap-1_5"><h3>${esc(t('insights.evidence'))}</h3>
         <p class="small soft" data-source>${tHtml('insights.source', { source: esc(sourceText(i)), when: esc(when(i.created_at)), link: `<a href="${esc(link.href)}">${esc(link.text)}</a>` })}</p>
-        ${evidence(i)}
+        ${evidence(ctx, i)}
       </div>
       ${reviewed}
       ${review}
@@ -307,7 +308,8 @@ async function act(
     detail = got ? { key: detailKey(ctx), insight: got } : null;
     editing = null;
     again = true;
-    if (!got && listing?.items) listing.items = listing.items.filter((i) => i.number !== n);
+    if (!got && listing?.items)
+      Object.assign(listing, { items: listing.items.filter((i) => i.number !== n), total: listing.total - 1 });
     if (!got) location.hash = '#/insights';
   } catch {
     // the client showed why

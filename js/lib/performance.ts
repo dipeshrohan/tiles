@@ -3,7 +3,7 @@
 
 import type { Distribution, Scores } from './api.ts';
 import { t } from './i18n.ts';
-import { duration as lengthOfTime, percent as percentOf } from './format.ts';
+import { duration as lengthOfTime, number, percent as percentOf } from './format.ts';
 
 export const PERIODS = [1, 7, 30, 90] as const; // days
 export const HORIZONS = [1, 2, 4, 8, 24, 168, 336] as const; // hours; a slow fault shows days ahead
@@ -48,7 +48,7 @@ export function kpis(s: Scores): Kpi[] {
     {
       label: t('performance.kpi.recall'),
       value: share(s.recall),
-      note: t('performance.kpi.recallNote', { caught: s.caught, events: s.events }),
+      note: t('performance.kpi.recallNote', { caught: number(s.caught), events: s.events }),
       term: 'recall',
       tone: s.recall === null ? '' : s.recall >= 0.5 ? 'good' : 'bad',
     },
@@ -56,9 +56,9 @@ export function kpis(s: Scores): Kpi[] {
       label: t('performance.kpi.precision'),
       value: share(s.precision),
       note: t(s.pending_warnings ? 'performance.kpi.precisionPending' : 'performance.kpi.precisionNote', {
-        n: s.true_warnings,
-        total: s.true_warnings + s.false_warnings,
-        pending: s.pending_warnings,
+        n: number(s.true_warnings),
+        total: number(s.true_warnings + s.false_warnings),
+        pending: number(s.pending_warnings),
       }),
       term: 'precision',
       tone: '',
@@ -69,8 +69,8 @@ export function kpis(s: Scores): Kpi[] {
       note: t('performance.kpi.confirmedNote', {
         yes: s.confirmed.true_alarm,
         no: s.confirmed.false_alarm,
-        unknown: s.confirmed.unknown,
-        open: s.confirmed.unresolved,
+        unknown: number(s.confirmed.unknown),
+        open: number(s.confirmed.unresolved),
       }),
       tone: '',
     },

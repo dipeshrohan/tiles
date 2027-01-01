@@ -154,7 +154,7 @@ function controls(shown: Ui): string {
       <span class="row gap-3 wrap items-end">
         <label class="row gap-1_5">${esc(t('performance.form.last'))} <select name="days">${PERIODS.map((d) => option(d, esc(t('performance.form.days', { count: d })), u.days)).join('')}</select></label>
         <label class="row gap-1_5" title="${esc(t('performance.form.horizonHint'))}">${esc(t('performance.form.horizon'))} <select name="horizon">${HORIZONS.map((h) => option(h, esc(duration(h * 3600)), u.horizonHours)).join('')}</select></label>
-        <label class="row gap-1_5 grow min-w-field">${esc(t('performance.form.codes'))} <input type="text" name="codes" value="${esc(u.codes)}" placeholder="${esc(t('performance.form.codesPlaceholder'))}" class="grow"></label>
+        <label class="row gap-1_5 grow wrap min-w-field">${esc(t('performance.form.codes'))} <input type="text" name="codes" value="${esc(u.codes)}" placeholder="${esc(t('performance.form.codesPlaceholder'))}" class="grow min-w-field"></label>
         <button class="btn sm primary" type="submit">${esc(t('performance.form.show'))}</button>
       </span>
     </form>`;
@@ -169,9 +169,9 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
         : esc(d.asset ?? '–');
       const c = d.confirmed;
       const scored = d.matched
-        ? `<td>${d.caught} / ${d.events} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
+        ? `<td>${esc(number(d.caught))} / ${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
         : `<td colspan="4" class="small soft">${esc(t('performance.noAsset'))}</td>`;
-      return `<tr data-detector-row="${esc(d.id)}"><td><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td>${asset}</td><td>${d.warnings}</td>${scored}<td class="small">${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
+      return `<tr data-detector-row="${esc(d.id)}"><td><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small">${esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved }))}</td></tr>`;
     })
     .join('');
   const unwatched = r.unwatched.length
@@ -181,7 +181,7 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
       <h2>${esc(t('performance.byDetector'))}</h2>
       ${
         r.detectors.length
-          ? `<div class="table-wrap"><table class="first-stays"><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: bracketed(term('recall', t('term.recall'))) })}</th><th>${tHtml('performance.head.precision', { term: bracketed(term('precision', t('term.precision'))) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' })) })}</th><th>${tHtml('performance.head.outcome', { term: bracketed(term('outcome', t('term.outcome'))) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? `<div class="table-wrap"><table class="first-stays tight"><thead><tr><th>${term('detector', t('warnings.col.detector'))}</th><th>${term('asset', t('performance.head.asset'))}</th><th>${esc(t('performance.head.warnings'))}</th><th>${tHtml('performance.head.recall', { term: bracketed(term('recall', t('term.recall'))) })}</th><th>${tHtml('performance.head.precision', { term: bracketed(term('precision', t('term.precision'))) })}</th><th>${term('false-per-day', t('performance.head.falsePerDay'))}</th><th>${tHtml('performance.head.warningTime', { term: term('warning-time', t('performance.head.warningTimeTerm')), spread: term('percentile', t('svg.span', { lo: 'p10', hi: 'p90' })) })}</th><th>${tHtml('performance.head.outcome', { term: bracketed(term('outcome', t('term.outcome'))) })}</th></tr></thead><tbody>${rows}</tbody></table></div>`
           : emptyState({
               illustration: 'chart',
               compact: true,
@@ -206,7 +206,10 @@ function eventsCard(r: PerformanceReport): string {
     )
     .join('');
   const { events } = r.totals;
-  const latest = events > r.events.length ? t('performance.latestEvents', { shown: number(r.events.length), events: number(events) }) : '';
+  const latest =
+    events > r.events.length
+      ? t('performance.latestEvents', { shown: number(r.events.length), events: number(events) })
+      : '';
   return `<div class="card stack gap-2_5" data-events>
       <h2>${esc(t('performance.events'))}</h2>
       ${latest && `<p class="small soft">${esc(latest)}</p>`}

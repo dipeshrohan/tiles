@@ -12,7 +12,7 @@ import {
   scrollBehavior,
 } from '../lib/dom.ts';
 import { detectDelimiter, parseCsv } from '../lib/csv.ts';
-import { forestPlot, freeName, inferColumns, parseNgValues, typedRows } from '../lib/datasets.ts';
+import { forestPlot, freeName, inferColumns, parseNgValues, saidOf, segmentName, typedRows } from '../lib/datasets.ts';
 import { toFit } from '../lib/svg.ts';
 import {
   ApiError,
@@ -266,7 +266,7 @@ function hintsBlock(r: CorrelationResult): string {
     .map(
       (h) => `<div class="stack gap-1" data-key="hint-${esc(h.split)}">
         <p>${esc(t('correlate.hint.lead', { column: h.split }))}</p>
-        <ul class="stack gap-1">${h.explanations.map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul>
+        <ul class="stack gap-1">${h.explanations.map((e) => `<li>${esc(saidOf(e))}</li>`).join('')}</ul>
         <div><button class="btn sm" type="button" data-split-by="${esc(h.split)}" ${busy ? 'disabled' : ''}>${esc(t('correlate.hint.button', { column: h.split }))}</button></div>
       </div>`,
     )
@@ -275,21 +275,26 @@ function hintsBlock(r: CorrelationResult): string {
 
 function resultBlock(r: CorrelationResult, split: boolean): string {
   const said = r.explanations.length
-    ? `<ul class="stack gap-1" data-explanations>${r.explanations.map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul>`
+    ? `<ul class="stack gap-1" data-explanations>${r.explanations.map((e) => `<li>${esc(saidOf(e))}</li>`).join('')}</ul>`
     : `<p class="small soft" data-explanations>${tHtml('correlate.noEffect', { d: term('cohens-d', 'd'), interval: term('confidence-interval', t('correlate.term.interval')) })}</p>${hintsBlock(r)}`;
   const rows = r.findings
     .slice(0, 50)
-    .map(
-      (f) =>
-        `<tr>${split ? `<td>${esc(f.segment)}</td>` : ''}<td>${esc(f.variable)}</td><td>${f.ng_mean === null ? '–' : signedNumber(f.ng_mean, 2)}</td><td>${f.ok_mean === null ? '–' : signedNumber(f.ok_mean, 2)}</td><td><b>${signedNumber(f.effect, 2)}</b></td><td>${f.ci_low === null || f.ci_high === null ? '–' : `<span class="one-line">${esc(t('correlate.range', { low: signedNumber(f.ci_low, 2), high: signedNumber(f.ci_high, 2) }))}</span>`}${f.clear ? '' : ` <span class="small soft">${esc(t('correlate.couldBeZero'))}</span>`}</td><td>${signedNumber(f.r, 2)}</td><td>${f.ng_count} / ${f.ok_count}</td></tr>`,
-    )
+    .map((f) => {
+      const mean = (v: number | null): string => (v === null ? '–' : signedNumber(v, 2));
+      const told = f.ci_low !== null && f.ci_high !== null; // else fewer than two failed or good: the API's 0 is no effect
+      const interval = told
+        ? `<span class="one-line">${esc(t('correlate.range', { low: signedNumber(f.ci_low!, 2), high: signedNumber(f.ci_high!, 2) }))}</span>${f.clear ? '' : `<br><span class="small soft one-line">${esc(t('correlate.couldBeZero'))}</span>`}`
+        : '–';
+      const r = f.ng_mean === null || f.ok_mean === null ? '–' : signedNumber(f.r, 2);
+      return `<tr>${split ? `<td>${esc(segmentName(f.segment))}</td>` : ''}<td>${esc(f.variable)}</td><td>${mean(f.ng_mean)}</td><td>${mean(f.ok_mean)}</td><td><b>${told ? signedNumber(f.effect, 2) : '–'}</b></td><td>${interval}</td><td>${r}</td><td><span class="one-line">${fmt(f.ng_count, 0)} /</span> <span class="one-line">${fmt(f.ok_count, 0)}</span></td></tr>`;
+    })
     .join('');
   return `<div class="stack gap-2_5" data-result>
       <p class="small soft">${esc(t('correlate.counts', { count: r.rows, rows: fmt(r.rows, 0), ng: fmt(r.ng, 0), ok: fmt(r.ok, 0) }))}</p>
       ${said}
       <p class="small soft">${tHtml('correlate.forest', { term: term('forest-plot', t('correlate.term.forestPlot')) })}</p>
       ${toFit('correlate', 760, (width) => forestPlot(r.findings, split, width))}
-      <div class="table-wrap"><table class="first-stays"><thead><tr>${split ? `<th>${term('segment', t('correlate.head.segment'))}</th>` : ''}<th>${esc(t('correlate.head.variable'))}</th><th>${esc(t('correlate.head.failedMean'))}</th><th>${esc(t('correlate.head.goodMean'))}</th><th>${term('cohens-d', 'd')}</th><th>${tHtml('correlate.head.ci', { term: term('confidence-interval', t('correlate.term.ci')) })}</th><th>${term('point-biserial-r', 'r')}</th><th>${esc(t('correlate.head.failedGood'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-wrap"><table class="first-stays tight"><thead><tr>${split ? `<th>${term('segment', t('correlate.head.segment'))}</th>` : ''}<th>${esc(t('correlate.head.variable'))}</th><th>${esc(t('correlate.head.failedMean'))}</th><th>${esc(t('correlate.head.goodMean'))}</th><th>${term('cohens-d', 'd')}</th><th>${tHtml('correlate.head.ci', { term: term('confidence-interval', t('correlate.term.ci')) })}</th><th>${term('point-biserial-r', 'r')}</th><th>${esc(t('correlate.head.failedGood'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
     </div>`;
 }
 

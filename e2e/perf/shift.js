@@ -67,6 +67,43 @@ function wideFont(font) {
   });
 }
 
+// Waits until `page` has loaded, every request of it is answered and none was asked for in half a second;
+// made before the page is gone to. Not Playwright's 'networkidle', which can wait for ever on a slow machine
+// (#685): called idle in a pause before the page's own files are asked for, it is taken back at the `load`
+// event, and its timer isn't started again. What it waited for is in the message, with `where`.
+const QUIET_MS = 500;
+export function quietOf(page, where, most = 30_000) {
+  const began = Date.now();
+  const asked = new Map(); // each request, and how it went
+  const open = new Set();
+  let last = began;
+  const note = (how) => (q) => {
+    last = Date.now();
+    asked.set(q, `${asked.get(q) ?? ''} ${how} ${last - began} ms`);
+    if (how === 'asked') open.add(q);
+    else open.delete(q);
+  };
+  page.on('request', note('asked'));
+  page.on('requestfinished', note('answered'));
+  page.on('requestfailed', note('failed'));
+  return async () => {
+    const until = Date.now() + most;
+    // A page at work may be about to ask for more: it answers once it is free.
+    const loaded = () => page.evaluate(() => document.readyState === 'complete').catch(() => false);
+    const still = () => !open.size && Date.now() - last >= QUIET_MS;
+    while (!still() || !(await loaded()) || !still()) {
+      if (Date.now() > until)
+        throw new Error(
+          `${where}: not quiet in ${most} ms, ${open.size} requests without an answer. The last:\n${[...asked]
+            .slice(-12)
+            .map(([q, how]) => `${q.method()} ${q.url()}${how}`)
+            .join('\n')}`,
+        );
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  };
+}
+
 // The page's layout shift as it loads: opened in a fresh tab, read once everything has arrived (in
 // `context`, a browser that has been here before; in `lang`, the browser's own language otherwise).
 // Without an `apiUrl`, the sample site (#654), its files as late as answers.
@@ -83,6 +120,8 @@ export async function shiftOnLoad(
   // The font goes in as an inline style, which the app's Content-Security-Policy refuses (as it
   // should): these tabs bypass the policy, for the test's style only.
   const page = await (context ? context.newPage() : browser.newPage({ viewport: size, bypassCSP: true }));
+  const where = `${route || 'home'} at ${size.width}×${size.height}${lang && ` in ${lang}`}`;
+  const quiet = quietOf(page, where);
   try {
     await useFont(page);
     await page.addInitScript(observeShifts);
@@ -112,9 +151,9 @@ export async function shiftOnLoad(
     await page.waitForSelector('#view h1');
     if (from) {
       const idle = async () => {
-        await page.waitForLoadState('networkidle');
+        await quiet();
         await page.waitForFunction(() => !document.querySelector('#view [aria-busy="true"]'));
-        await page.waitForLoadState('networkidle');
+        await quiet();
       };
       // Until the other page is drawn: on a slow machine this one would still be there, and measured or gone
       // back to as it was.
@@ -138,7 +177,7 @@ export async function shiftOnLoad(
       await drawn(was);
     }
     await page.waitForSelector('#view:not(:has([data-page-loading]))');
-    await page.waitForLoadState('networkidle');
+    await quiet();
     // The style guide shows skeletons as examples: they never finish.
     if (route !== 'styleguide')
       await page
@@ -147,10 +186,10 @@ export async function shiftOnLoad(
           const busy = await page.evaluate(() =>
             document.querySelector('#view [aria-busy="true"]')?.outerHTML.slice(0, 200),
           );
-          throw new Error(`${route || 'home'} at ${size.width}×${size.height} still loading: ${busy}`);
+          throw new Error(`${where} still loading: ${busy}`);
         });
     // Answers that start other requests (a page's second step), and the frames that draw them.
-    await page.waitForLoadState('networkidle');
+    await quiet();
     await page.waitForTimeout(SLOW_GET_MS + 400);
     const shifts = await page.evaluate(() => window.layoutShifts);
     return { cls: shifts.reduce((sum, s) => sum + s.value, 0), shifts };

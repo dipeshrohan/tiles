@@ -1,7 +1,7 @@
 // The correlation finder page's logic (T3.11), apart from the page: a CSV read into a typed batch
 // table, the failed values typed in, and the forest plot of the effects.
 
-import type { CorrelationFinding, DatasetColumn, DatasetValue } from './api.ts';
+import type { CorrelationFinding, CorrelationResult, DatasetColumn, DatasetValue } from './api.ts';
 import { esc } from './dom.ts';
 import { signedNumber } from './format.ts';
 import { parseNumber } from './importer.ts';
@@ -76,11 +76,17 @@ export function parseNgValues(text: string, kind: DatasetColumn['kind']): Datase
   return parts;
 }
 
+// A split's segment in words: rows with nothing in that column have an empty one.
+export const segmentName = (segment: string): string => segment.trim() || t('correlate.noSegment');
+// What the API says of an effect, which starts with its segment's name.
+export const saidOf = ({ segment, text }: CorrelationResult['explanations'][number]): string =>
+  segment.trim() ? text : text.replace(/^\s*:/, `${segmentName(segment)}:`);
+
 // Each effect with its 95% interval on one scale, 0 marked: those whose interval misses 0 stand out.
 export function forestPlot(findings: CorrelationFinding[], split: boolean, width = 760): string {
   const shown = findings.filter((f) => f.ci_low !== null && f.ci_high !== null).slice(0, 24);
   if (!shown.length) return `<p class="small soft">${esc(t('datasets.noEffect'))}</p>`;
-  const title = (f: CorrelationFinding) => (split ? `${f.segment} · ${f.variable}` : f.variable);
+  const title = (f: CorrelationFinding) => (split ? `${segmentName(f.segment)} · ${f.variable}` : f.variable);
   // Column names come from a file: room for the longest, at most half the plot, then more lines (#607).
   // On a narrow chart they stand above their effects, which keep its whole width (#653).
   const narrow = width < NARROW;

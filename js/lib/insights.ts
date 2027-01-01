@@ -6,6 +6,7 @@ import type { CorrelationResult, Insight, InsightDraft, InsightStatus, InsightSu
 import { esc, bound } from './dom.ts';
 import { t, type MessageKey } from './i18n.ts';
 import { dateTime } from './format.ts';
+import { saidOf, segmentName } from './datasets.ts';
 
 export const MAX_ACTIONS = 20;
 
@@ -61,20 +62,20 @@ export function correlationDraft(dataset: string, r: CorrelationResult): DraftTe
   const title = top
     ? t(top.segment === 'all' ? 'insights.draft.title' : 'insights.draft.titleSegment', {
         variable: top.variable,
-        segment: top.segment,
+        segment: segmentName(top.segment).replace(/^\((.*)\)$/, '$1'), // the title brackets it itself
       })
     : t('insights.draft.noEffect', { dataset });
   const summary = [
     t('insights.draft.summary', { dataset, rows: r.rows, ng: r.ng }),
-    ...r.explanations.map((e) => e.text),
+    ...r.explanations.map(saidOf),
   ].join('\n');
   return { title: title.slice(0, 200), summary, actions: '' };
 }
 
-export function seriesDraft(tags: string[], from: string, to: string): DraftText {
+export function seriesDraft(tags: string[], range: { from: string; to: string } | null): DraftText {
   return {
     title: `${tags.join(', ')}`.slice(0, 200),
-    summary: t('insights.draft.range', { from: when(from), to: when(to) }),
+    summary: range ? t('insights.draft.range', { from: when(range.from), to: when(range.to) }) : '',
     actions: '',
   };
 }

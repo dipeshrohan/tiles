@@ -281,3 +281,41 @@ test('a saved insight shows the same readings once the sample’s times have mov
   await later.api.insights.remove(later.id, 2);
   assert.equal((await later.api.insights.create(later.id, draft, q)).number, 3);
 });
+
+test('an insight whose question can’t be answered any more is still read, edited and deleted', async () => {
+  const { api, id } = await open(END + DAY);
+  const draft = { title: 'Look', summary: 'Here', actions: ['Do it'] };
+  const table = (await api.datasets.list(id))[0].id;
+  await api.insights.create(id, draft, {
+    kind: 'correlation',
+    dataset_id: table,
+    outcome: 'result',
+    ng_values: ['NG'],
+  });
+  const kept = () => JSON.parse(store.get(`tiles:${KEY}`));
+  const [at, { query }] = [new Date(END).toISOString(), kept().insights.all[0]];
+  for (const now of [
+    { ...query, dataset_id: 'of-another-recording' },
+    { ...query, outcome: 'gone' },
+    { ...query, variables: ['gone'] },
+    { kind: 'series', signals: ['gone'], start: at, end: new Date(END + DAY).toISOString(), points: 600 },
+  ]) {
+    const all = kept();
+    all.insights.all[0] = { ...all.insights.all[0], query: now, kind: now.kind, title: 'Look' };
+    store.set(`tiles:${KEY}`, JSON.stringify(all));
+    const got = await api.insights.get(id, 1);
+    assert.deepEqual([got.title, got.evidence], ['Look', {}]);
+    const edited = await api.insights.edit(id, 1, { ...draft, title: 'Looked' });
+    assert.deepEqual([edited.title, edited.evidence], ['Looked', {}]);
+    await assert.rejects(api.insights.create(id, draft, now)); // and never saved so
+  }
+  await api.insights.remove(id, 1);
+  assert.equal((await api.insights.list(id, {})).total, 0);
+});
+
+test('an open tab knows when another has moved the dates on', async () => {
+  const old = await open(END + DAY);
+  assert.ok(old.site.current());
+  const later = await open(END + 8 * 7 * DAY);
+  assert.deepEqual([old.site.current(), later.site.current()], [false, true]);
+});

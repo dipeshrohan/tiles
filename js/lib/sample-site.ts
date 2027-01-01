@@ -237,6 +237,7 @@ export function redated(
 export interface SampleSite {
   end: number; // the readings' end, as shown
   weeks: number; // by how many the plant's times are moved on
+  current: () => boolean; // false once another tab has moved them on again
   // Moves a time shown when they were moved on by `weeks` to where it is shown now.
   since: (weeks: number) => (t: number) => number;
   site: Site;
@@ -268,14 +269,15 @@ export async function sampleSite(o: {
     };
   };
   const keep = (change: Partial<Kept>): void => {
-    const next = { ...kept(), ...change };
+    const next = { ...kept(), weeks, ...change };
     save(KEY, next);
     memory = load(KEY, null) ? null : next;
   };
+  let weeks = -1;
   const was = kept().weeks;
   const clock = clockOf(plant.site.timezone ?? 'UTC');
   const end = Date.parse(plant.end);
-  const weeks = weeksFor(end + clock(end), now() + clock(now()), was < 0 ? null : was);
+  weeks = weeksFor(end + clock(end), now() + clock(now()), was < 0 ? null : was);
   const on = mover(clock, weeks);
   if (was >= 0 && weeks !== was)
     keep({ weeks, ...redated(kept(), mover(clock, was)(end), on(end), now(), mover(clock, weeks - was)) });
@@ -620,7 +622,12 @@ export async function sampleSite(o: {
   async function insights(method: string, path: string[], q: URLSearchParams, body: unknown): Promise<unknown> {
     const [what, action] = path;
     const at = new Date(now()).toISOString();
-    const whole = async (i: KeptInsight) => ({ ...i, evidence: await evidenceOf(i.query) });
+    // One whose table, column or signal a later recording no longer has can still be read, edited and deleted.
+    const gone = (e: unknown): object => {
+      if (e instanceof Refused) return {};
+      throw e;
+    };
+    const whole = async (i: KeptInsight) => ({ ...i, evidence: await evidenceOf(i.query).catch(gone) });
     if (what === undefined) {
       if (method === 'GET') return listInsights(kept().insights, q);
       const draft = body as InsightDraft & { source: InsightSource };
@@ -683,6 +690,7 @@ export async function sampleSite(o: {
   return {
     end: last,
     weeks,
+    current: () => [-1, weeks].includes(kept().weeks),
     since: (then) => mover(clock, weeks - then),
     site: plant.site,
     me: me(),
