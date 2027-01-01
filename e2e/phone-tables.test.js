@@ -519,20 +519,28 @@ test('Warning performance: three planned stops on a phone, ten on a wider screen
   await page.click('[data-whole=planned]');
   await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);
   assert.equal(await rows.count(), 483);
-  // By keyboard the focus stays on the button, as it opens the list and as it closes it.
-  const all = '[data-whole=planned]';
-  await page.click(all);
-  for (const width of [390, 1280]) {
+});
+
+test('Warning performance: a list opened or closed by keyboard keeps the focus on its button', async (t) => {
+  const page = await open(t, 'performance', { url: null });
+  const keeps = async (width, lists) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.focus(all);
-    for (const [key, open] of [
-      ['Enter', 'true'],
-      ['Space', 'false'],
-    ]) {
-      await page.keyboard.press(key);
-      await page.waitForSelector(`${all}[aria-expanded=${open}]:focus`);
-    }
-  }
+    for (const list of lists)
+      for (const key of ['Enter', 'Space'])
+        for (const open of ['true', 'false']) {
+          const button = `[data-whole=${list}]`;
+          await page.focus(button);
+          await page.keyboard.press(key);
+          await page.waitForSelector(`${button}[aria-expanded=${open}]:focus`);
+        }
+  };
+  await page.waitForSelector('[data-whole=planned]');
+  for (const width of [390, 1024, 1280]) await keeps(width, ['quiet', 'planned']);
+  // Every event: more than a phone shows at first.
+  await page.fill('#performance-form [name=codes]', '');
+  await page.click('#performance-form [type=submit]');
+  await page.waitForSelector('[data-whole=events]', { state: 'attached' });
+  await keeps(390, ['events', 'planned']);
 });
 
 test('Warning performance: ten events on a phone until all are asked for, so the planned stops are near', async (t) => {
