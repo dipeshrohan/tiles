@@ -65,6 +65,7 @@ let plannedSeq = 0; // only the latest request's answer is shown
 let plannedDraft: Record<'asset' | 'from' | 'to' | 'reason', string> | null = null;
 let everyStop = false; // every planned stop listed, not only the nearest
 const FIRST = 10;
+const CODES_LIKE = 'PM, CHANGEOVER'; // i18n-ok: codes
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
 const keyFor = (ctx: Context): string => {
@@ -365,7 +366,7 @@ function plannedCard(ctx: Context): string {
   const codes = planned.codes.join(', ');
   const codesPart = canEdit
     ? `<form id="planned-codes" class="row gap-2 wrap items-end no-print">
-        ${field(t('performance.planned.codes'), input({ name: 'codes', value: codes, placeholder: 'PM, CHANGEOVER', class: 'grow' }), { class: 'grow', hint: t('performance.planned.codesHint') })}
+        ${field(t('performance.planned.codes'), `<textarea name="codes" rows="1" placeholder="${CODES_LIKE}" class="grow one-row">${esc(codes)}</textarea>`, { class: 'label-beside', hint: t('performance.planned.codesHint') })}
         ${button(t('performance.planned.saveCodes'), { type: 'submit', size: 'sm' })}
       </form>`
     : `<p class="small">${esc(t('performance.planned.codesAre', { codes: codes || t('performance.planned.none') }))}</p>`;
@@ -523,16 +524,12 @@ const view: View = {
       },
       { signal: bound() },
     );
-    // Its codes wrap on a phone, in a field whose Enter shows the report as a line's does.
-    form?.querySelector('textarea')?.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.key !== 'Enter' || e.isComposing) return;
-        e.preventDefault();
-        form.requestSubmit();
-      },
-      { signal: bound() },
-    );
+    // Codes wrap on a phone, in a field whose Enter sends the form as a line's does.
+    onAll(root, '.one-row', 'keydown', (field, e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      field.closest('form')?.requestSubmit();
+    });
     onSubmit(root, '#roi-form', (form) => {
       const site = siteId(ctx);
       const api = ctx.api;

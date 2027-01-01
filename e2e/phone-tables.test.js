@@ -487,6 +487,15 @@ test('Warning performance: every code chosen can be read on a phone, and Enter s
   await codes.press('Enter');
   await page.waitForSelector('[data-kpis]:not(:has-text("4 of 4"))');
   assert.equal(await codes.inputValue(), 'DT-HYD');
+  // The planned stops' too, on a site whose codes can be set.
+  const site = await open(t, 'performance');
+  const planned = site.locator('#planned-codes [name=codes]');
+  await planned.fill('PL-DIE, PL-PM, PL-SHD, PL-TIP, PL-TRL, CHANGEOVER');
+  assert.ok((await planned.boundingBox()).height > 40);
+  assert.ok(await planned.evaluate((c) => c.scrollWidth <= c.clientWidth && c.scrollHeight <= c.clientHeight));
+  const sent = site.waitForRequest((r) => r.method() === 'PUT' && r.url().endsWith('/planned-codes'));
+  await planned.press('Enter');
+  assert.equal((await sent).postDataJSON().codes.length, 6);
 });
 
 test('Warning performance: its detectors fit at 1280 px, and Show is level with the codes', async (t) => {
