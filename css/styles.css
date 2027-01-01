@@ -577,7 +577,7 @@ button.nav-group .icon {
     min-height: 26px;
   }
 }
-/* Settings and Help stay at its foot, above who is signed in, where the pages above them scroll. */
+/* Settings and Help stay at its foot. */
 @media (min-height: 600px) {
   .nav-section.apart {
     position: sticky;
@@ -809,7 +809,7 @@ button.nav-group .icon {
   display: flex;
   align-items: center;
   gap: var(--space-2_5);
-  /* At the menu's foot, over its padding, also when the pages scroll. */
+  /* At the menu's foot, over its padding. */
   position: sticky;
   bottom: calc(-1 * var(--space-2_5));
   margin-bottom: calc(-1 * var(--space-2_5));
@@ -894,8 +894,7 @@ button.nav-group .icon {
   text-overflow: ellipsis;
 }
 /* On a phone (review H-21): this place in full, after an arrow back to the place above (its name
-   kept for screen readers); a name of more than a line is smaller, and one longer than two lines hold
-   ends in "…" (js/lib/crumbs.ts makes it smaller first, and the page then shows it whole). */
+   kept for screen readers); one longer than two lines hold ends in "…" (the page shows it whole). */
 @media (max-width: 640px) {
   .crumbs li:not(:last-child):not(:nth-last-child(2)) {
     display: none;
@@ -1013,7 +1012,7 @@ button.nav-group .icon {
   line-height: var(--leading);
   transition-property: none; /* measured as soon as its size is set, also with less motion */
 }
-/* One with no room at that size (js/lib/crumbs.ts): smaller, on two lines; letters enlarged past that, on one. */
+/* With no room (js/lib/crumbs.ts): smaller, on two lines; enlarged letters, on one. */
 .crumbs li > b.small {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1062,8 +1061,7 @@ main {
 }
 
 /* ---- building blocks ---- */
-/* One quiet line under the top bar, which has the page's name: what the page is for and what its data is,
-   each one press away, and its actions at the end (js/lib/ui.ts, pageHead). */
+/* One line under the top bar (js/lib/ui.ts, pageHead). */
 .page-head {
   min-height: 1px; /* one with its name alone keeps a box, which a page change moves between */
   position: relative;
@@ -1085,7 +1083,7 @@ main {
   hyphenate-limit-chars: 18;
 }
 @media screen {
-  /* In the top bar already, and whole there (js/lib/crumbs.ts): kept for screen readers and the focus. */
+  /* Whole in the top bar: here for screen readers and the focus. */
   body:not(.name-on-page) .page-head > h1 {
     position: absolute;
     width: 1px;
@@ -1098,8 +1096,7 @@ main {
     margin: 0;
   }
 }
-/* On a phone a place's name is on its page too. It comes late and mostly takes two lines: room for them from
-   the start, a short name at their foot, by what it is. */
+/* On a phone a place's name is on its page too: room for two lines before it comes. */
 @media screen and (max-width: 640px) {
   body .page-head.named.named > h1 {
     position: static;
@@ -1117,7 +1114,7 @@ main {
     opacity: 0;
   }
 }
-/* As tall with a button as without, so that every page starts at one height. */
+/* As tall with a button as without: every page starts at one height. */
 @media (min-width: 641px) {
   .page-head:not(.bare)::before {
     content: '';
@@ -1125,13 +1122,13 @@ main {
     margin-right: calc(-1 * var(--space-4));
   }
   .page-head > .page-title {
-    order: -1; /* above its line, where it is shown */
+    order: -1;
   }
 }
 .page-head + .split {
   margin-top: 0;
 }
-/* Before the actions: they stand at the right beside the line, and at the left in a row of their own. */
+/* The actions: at the right beside the line, at the left in a row of their own. */
 .head-gap {
   flex: 1 1 0;
   margin-left: calc(-1 * var(--space-4));
@@ -1162,7 +1159,7 @@ main {
 }
 :is(.head-about, .head-more) > summary {
   display: inline-flex;
-  vertical-align: top; /* no room under it for a g's tail: both stand on one line */
+  vertical-align: top;
   align-items: center;
   gap: var(--space-1);
   min-height: var(--target-min);
@@ -1173,9 +1170,7 @@ main {
 :is(.head-about, .head-more) > summary::-webkit-details-marker {
   display: none;
 }
-:is(.head-about, .head-more) > summary:hover {
-  color: var(--ink);
-}
+:is(.head-about, .head-more) > summary:hover,
 .head-about[open] > summary {
   color: var(--ink);
 }
@@ -1193,7 +1188,7 @@ main {
   padding-right: calc(100% - 90ch); /* the row whole, its words no wider than they read well */
   overflow-wrap: anywhere;
 }
-/* On paper there is nothing to press: all of it is there. */
+/* On paper all of it is there. */
 @media screen {
   .head-about:not([open]) + .head-lead,
   .head-more:not([open]) ~ .head-text {
@@ -1206,7 +1201,6 @@ main {
     min-height: 38px;
   }
 }
-/* Its words are in what the badge opens. */
 @media (max-width: 1023px) {
   .head-short {
     display: none;
@@ -2399,8 +2393,7 @@ th:has(> .sr-only) {
     height: 12.5rem; /* two narrow cards to a row: the last two's notes take more lines */
   }
 }
-/* With the API, where it says your preferences are kept: a row of its own where the longer words would
-   take one, and two lines on a phone while it asks (U2.04). */
+/* With the API, where it says your preferences are kept: a row of its own, two lines on a phone while it asks (U2.04). */
 @media (max-width: 1279px) {
   .kept-api {
     flex-basis: 100%;
@@ -2488,8 +2481,7 @@ th:has(> .sr-only) {
   height: calc(100dvh - 130px);
   min-height: 420px;
 }
-/* Down to the foot of the screen, whatever stands above it; under the conversations, where there is no
-   room beside them, the height above. */
+/* Down to the foot of the screen, whatever stands above it. */
 @media screen {
   main[data-view='chat'] {
     display: flex;
@@ -2497,7 +2489,7 @@ th:has(> .sr-only) {
     min-height: calc(100dvh - 52px);
   }
   main[data-view='chat'] > * {
-    flex: none; /* a note isn't squeezed: its button would be under the questions */
+    flex: none; /* a note isn't squeezed */
   }
   main > .chat {
     flex: 1 0 auto;
@@ -2637,8 +2629,7 @@ th:has(> .sr-only) {
   background-size: 18px 18px;
 }
 .canvas-wrap {
-  /* As tall as the drawing fitted to the width (at most 1.5 times its size: js/lib/canvas.ts MAX_FIT_SCALE),
-     from the first frame on; zoom and pan do the rest. */
+  /* As tall as the drawing fitted to the width: 1.5 is js/lib/canvas.ts's MAX_FIT_SCALE. */
   width: 100%;
   aspect-ratio: var(--w) / var(--h);
   min-height: min(280px, 75vh);
@@ -3147,8 +3138,7 @@ textarea[aria-invalid='true']:focus {
     border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
-/* Between a phone and a wide window, its room goes to the breadcrumbs: a long record's name keeps some 160 px. */
-/* Below this the breadcrumbs, with the page's name in them, need the room. */
+/* Its room goes to the breadcrumbs, with the page's name in them. */
 @media (max-width: 1439px) {
   .search-btn {
     min-width: 160px;
@@ -4814,8 +4804,7 @@ body.floor-full .topbar {
     text-overflow: ellipsis;
   }
 }
-/* Where the note or a machine's past jobs, which come late, would push them there: a row of their own from
-   the start. Beside the note, the search keeps its width, so that neither moves it. */
+/* Where what comes late would push them there: a row of their own from the start. */
 @media (max-width: 719px), (min-width: 821px) and (max-width: 1023px) {
   [data-view='plant'] .head-actions {
     flex-basis: 100%;
@@ -5052,7 +5041,7 @@ body.floor-full .topbar {
   min-width: 0;
 }
 @media (max-width: 1023px) {
-  /* The search button shrinks to its icon, its room the page's name's; its own name stays for screen readers. */
+  /* The search button shrinks to its icon; its name stays for screen readers. */
   .search-btn {
     min-width: 0;
     padding: 0 var(--space-2);
