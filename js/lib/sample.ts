@@ -139,7 +139,11 @@ function leftBehind(): boolean {
 }
 // A link may open a record that asks for nothing, such as a work order's draft.
 let connected = false; // to a server: the sample is no longer shown
-onNavigate((hash) => !connected && site && sampled(routeOf(hash)) && !site.current() && leftBehind());
+onNavigate((hash) => {
+  if (connected || !site || !sampled(routeOf(hash))) return;
+  if (site.current()) readOn = shownHere();
+  else leftBehind();
+});
 async function ask(...[input, init]: Parameters<typeof fetch>): Promise<Response> {
   if (!site) throw new Error();
   const current = site.current();

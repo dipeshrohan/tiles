@@ -1417,11 +1417,17 @@ for (const [from, base] of [
             means: rows.every((r) => r.cells[good].getBoundingClientRect().right <= edge),
             tallest: Math.max(...heights),
             lowest: Math.min(...heights),
+            tall: rows.flatMap((r) => {
+              const words = document.createRange(); // its name, in the column before the means
+              words.selectNodeContents(r.cells[good - 2]);
+              return r.offsetHeight > words.getBoundingClientRect().height + 24 ? r.innerText : [];
+            }),
             joined: rows.map((r) => r.innerText).filter((text) => /\d\(/.test(text)),
           };
         },
         good,
       );
+      assert.deepEqual(seen.tall, [], 'no row taller than its name');
       assert.deepEqual(seen.joined, [], 'a space between the interval and “(could be 0)”');
       assert.ok(seen.means && seen.tallest < 60 && seen.lowest < 40, `${what}: ${JSON.stringify(seen)}`);
       await page.setViewportSize({ width: 1280, height: 800 });
@@ -1609,6 +1615,10 @@ test('a tab left behind loads again once another record is opened, not as a filt
   await page.waitForURL(/show=all/);
   await warning.same();
   assert.equal(await page.inputValue('#warning-form textarea'), 'Typed here');
+  // Closed by its page's own link, nothing is opened: only another one loads it again.
+  await page.evaluate(() => (location.hash = '#/warnings'));
+  await page.waitForSelector('[data-warning-detail]', { state: 'detached' });
+  await warning.same();
   await warning.again(() => page.locator(`${ROWS} .row-open`).nth(1).click());
   await page.waitForSelector('#warning-form textarea');
   await page.click('[data-warning-detail] [data-act=acknowledge]');
@@ -1629,6 +1639,17 @@ test('a tab left behind loads again once another record is opened, not as a filt
     await (await staysOrLoads(page)).again(next);
     await page.waitForSelector(shown);
   }
+
+  // A second draft by link, while the dates were still this tab's, is the one being typed.
+  for (const id of [ids[1], ids[2]]) await page.evaluate((to) => (location.hash = to), draft(id));
+  await page.waitForURL(new RegExp(`id=${ids[2]}`));
+  await page.fill('#work-order-form [name=title]', 'Typed here');
+  await movedOn(page, 'warnings', (days += 42));
+  const second = await staysOrLoads(page);
+  await page.click('[data-work-orders-show=all]');
+  await second.same();
+  assert.equal(await page.inputValue('#work-order-form [name=title]'), 'Typed here');
+  await page.reload();
 
   // A search, which is in the address too.
   await page.evaluate(() => (location.hash = '#/signals'));
