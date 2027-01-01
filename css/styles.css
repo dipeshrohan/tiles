@@ -3070,7 +3070,8 @@ textarea[aria-invalid='true']:focus {
     color var(--dur-fast) var(--ease-out);
 }
 /* Between a phone and a wide window, its room goes to the breadcrumbs: a long record's name keeps some 160 px. */
-@media (max-width: 1100px) {
+/* Below this the breadcrumbs, with the page's name in them, need the room. */
+@media (max-width: 1439px) {
   .search-btn {
     min-width: 160px;
   }
