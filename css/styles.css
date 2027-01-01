@@ -1,7 +1,6 @@
 :root {
-  /* Colours (U1.02): each is light-dark(light, dark), picked by color-scheme: the system's
-     preference, or the theme the user chose (data-theme). Browsers without light-dark() (before
-     2024) get the light palette from the fallback below. */
+  /* Colours (U1.02): light-dark(light, dark), by color-scheme: the system's, or the theme chosen (data-
+     theme). */
   color-scheme: light dark;
   --bg: light-dark(#f2f1ec, #111716);
   --panel: light-dark(#ffffff, #18201f);
@@ -75,7 +74,6 @@
   --radius-full: 999px;
   --radius: var(--radius-lg);
 
-  /* Shadows: resting cards, raised menus and toasts, dialogs. */
   --shadow-1:
     0 1px 2px light-dark(rgba(20, 30, 28, 0.06), rgba(0, 0, 0, 0.3)),
     0 4px 16px light-dark(rgba(20, 30, 28, 0.05), transparent);
@@ -88,8 +86,8 @@
   --shadow: var(--shadow-1);
 
   /* Layers, lowest first. */
-  --z-under: -1; /* behind its element's words, in front of its background (a moving highlight) */
-  --z-sticky: 1; /* a table's first column, stuck as the rest scrolls sideways (U5.02) */
+  --z-under: -1; /* behind its element's words, in front of its background */
+  --z-sticky: 1; /* a table's first column, stuck (U5.02) */
   --z-sticky-head: 2; /* its header row, over the rows */
   --z-sticky-corner: 3; /* where the two meet */
   --z-raised: 5;
@@ -97,13 +95,13 @@
   --z-dialog: 40;
   --z-toast: 50;
   --z-tooltip: 60;
-  --z-top: 100; /* the skip link, above everything */
+  --z-top: 100;
 
   /* Motion (docs/ui/motion.md, U3.01): durations and easing; reduced motion turns them off below. */
   --dur-fast: 120ms;
   --dur: 200ms;
   --dur-slow: 320ms;
-  /* Progress only (docs/ui/motion.md): a spinner's turn, a skeleton's shimmer. */
+  /* Progress only. */
   --dur-spin: 900ms;
   --dur-shimmer: 1400ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
@@ -119,8 +117,8 @@
   color-scheme: dark;
 }
 @supports not (color: light-dark(#000, #fff)) {
-  /* Browsers before light-dark() (2024): the same palettes, written out; the dark one on screen
-     only, as paper is light (U6.05). */
+  /* Browsers before light-dark() (2024): the same palettes; the dark one on screen only (paper is light,
+     U6.05). */
   :root {
     --bg: #f2f1ec;
     --panel: #ffffff;
@@ -228,7 +226,7 @@
 
 /* ---- end of tokens: rules below use them (test/css-tokens.test.js) ---- */
 
-/* `hidden` hides, whatever display a class gives the element (a .card is flex). */
+/* `hidden` hides, whatever display a class gives. */
 [hidden] {
   display: none !important;
 }
@@ -253,7 +251,7 @@ a {
 a:hover {
   text-decoration: underline;
 }
-/* A link inside running text is underlined, so it doesn't rest on colour alone (WCAG 1.4.1). */
+/* Underlined in running text: not by colour alone (WCAG 1.4.1). */
 :where(p, li, dd, td, .small) > a:not(.btn) {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -268,7 +266,7 @@ summary:focus-visible {
 #view h1:focus-visible,
 .dialog-head h2:focus-visible,
 .help-article :is(h2, h3):focus-visible {
-  outline: none; /* focus lands here on navigation, for screen readers: it isn't a control */
+  outline: none; /* focused on navigation, for screen readers: not a control */
 }
 .skip-link {
   position: absolute;
@@ -284,7 +282,6 @@ summary:focus-visible {
 .skip-link:focus {
   top: 8px;
 }
-/* Read by screen readers, not shown. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -307,9 +304,8 @@ summary:focus-visible {
     transform: rotate(360deg);
   }
 }
-/* Page transitions (U3.02), where the browser has view transitions and less motion isn't asked for
-   (js/app.ts starts them; without them nothing moves). The page cross-fades as one; its head is kept
-   in place, the menu and top bar stay still, and a record opened from a list grows from its row. */
+/* Page transitions (U3.02, started by js/app.ts): the page cross-fades; its head, the menu and the top bar
+   stay; a record opened from a list grows from its row. */
 #view > .page-head {
   view-transition-name: page-head;
 }
@@ -514,7 +510,7 @@ button.nav-group .icon {
   flex: 1;
   min-width: 0;
 }
-/* The name gives way, never the icon before it nor the count or plug after it. */
+/* The name gives way, never what is beside it. */
 .nav-link > :is(.ico, .badge, .nav-hint) {
   flex: none;
 }
@@ -652,7 +648,7 @@ button.nav-group .icon {
     padding-inline: 0;
   }
 }
-/* The phone menu's scrim: the page behind it, dimmed; a click on it closes the menu. */
+/* The phone menu's scrim; a click on it closes the menu. */
 .scrim {
   position: fixed;
   inset: 0;
@@ -735,8 +731,7 @@ button.nav-group .icon {
   margin-left: auto;
   color: var(--soft);
 }
-/* Room for the pin only where it always shows (a pinned page); otherwise the name has the row and
-   the pin, shown on pointing or focus, covers the count (review H-20). */
+/* Room for the pin only where it always shows; else it covers the count when pointed at (review H-20). */
 .nav-row:has(.nav-pin[aria-pressed='true']) .nav-link :is(.badge, .nav-hint) {
   margin-right: var(--space-6);
 }
@@ -1247,11 +1242,10 @@ main {
 .g3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-/* As many columns as fit, each with room for a chart at its size (MIN_CHART in svg.ts, #653). */
+/* Each with room for a chart at its size (MIN_CHART in svg.ts, #653). */
 .g-fit {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
 }
-/* Your preferences (U6.06): as many columns as fit. */
 .prefs-grid {
   display: grid;
   gap: var(--space-4);
@@ -1261,18 +1255,16 @@ main {
 .g4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-/* The Data explorer's range written out (review H-18): only while both ends are set. */
+/* The Data explorer's range written out (review H-18): only with both ends set. */
 [data-range-reads-as]:has(.reads-as:empty) {
   display: none;
 }
-/* The ROI report's form (T6.01): as many fields to a row as fit. */
 .roi-form {
   display: grid;
   gap: var(--space-3);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   align-items: start;
 }
-/* A long "Clear all" goes below its neighbour rather than out of the card. */
 #maintenance-filters > .row {
   flex-wrap: wrap !important;
 }
@@ -1311,7 +1303,7 @@ main {
   align-items: center;
   flex-wrap: wrap;
 }
-/* A box to tick stays beside its words, however many lines they take. */
+/* A box stays beside its words, however many lines. */
 label.row:has(> input[type='checkbox']) {
   flex-wrap: nowrap;
 }
@@ -1454,7 +1446,7 @@ label.row > input[type='checkbox'] {
   gap: var(--space-1_5);
   font-size: var(--text-xs);
 }
-/* The shopfloor tablet: a failure's buttons are as big as the rest, for gloves. */
+/* The shopfloor's: as big as the rest, for gloves. */
 .floor .empty-action .btn {
   min-height: 64px;
   padding-inline: var(--space-5);
@@ -1472,7 +1464,6 @@ label.row > input[type='checkbox'] {
   width: 30px;
 }
 
-/* Badges: small rounded labels; .accent, .bad, .good and .warn tones. */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -1490,11 +1481,6 @@ label.row > input[type='checkbox'] {
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
-.badge .icon {
-  width: 12px;
-  height: 12px;
-}
-
 .badge.accent {
   background: var(--accent);
   color: var(--accent-ink);
@@ -1549,7 +1535,7 @@ label.row > input[type='checkbox'] {
   flex: none;
 }
 
-/* Tabs (shadcn/ui's): a tinted track; the chosen tab is a raised panel. */
+/* Tabs (shadcn/ui's). */
 .tabs {
   display: flex;
   width: fit-content;
@@ -1586,8 +1572,8 @@ label.row > input[type='checkbox'] {
 .tab.active {
   color: var(--ink);
 }
-/* The highlight of a selected tab, row or segment is its ::before, so it can move from the one
-   selected before (U3.04, js/lib/micro.ts) without moving the words. */
+/* What is selected is marked by its ::before, which glides (U3.04, js/lib/micro.ts) without moving the
+   words. */
 .tab,
 .seg button,
 .review-row {
@@ -1651,7 +1637,7 @@ label.field {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* A label with a code word in it is a sentence, not a row for each piece. */
+/* A label with a code word in it is a sentence. */
 label.field:has(> code) {
   display: block;
 }
@@ -1660,7 +1646,7 @@ label.field:has(> code) > :is(input, textarea) {
   width: 100%;
   margin-top: var(--space-1);
 }
-/* Fields (shadcn/ui's Input): 36 px tall, a soft shadow, a ring when focused. */
+/* Fields (shadcn/ui's Input). */
 input[type='text'],
 input[type='number'],
 input[type='search'],
@@ -1754,14 +1740,10 @@ tr.clickable:hover td {
   background: var(--hover);
 }
 
-tr.selected td {
-  background: var(--accent-soft);
-}
 .table-wrap {
   overflow-x: auto;
 }
-/* A table too wide for blocks: a shadow at the edge says there is more, and on a phone its first column
-   stays as the rest scrolls sideways. */
+/* A table too wide for blocks: a shadow says there is more; on a phone its first column stays. */
 @media screen {
   .table-wrap:has(> .first-stays) {
     background:
@@ -1783,7 +1765,7 @@ tr.selected td {
     overflow-wrap: anywhere;
   }
 }
-/* Many columns of short numbers: closer together, their headings on two lines. */
+/* Many columns of short numbers. */
 .tight :is(th, td) {
   padding-inline: var(--space-1_5);
 }
@@ -1791,8 +1773,7 @@ tr.selected td {
   white-space: normal;
   vertical-align: bottom;
 }
-/* Too narrow for them all: what scrolls out of sight stays on one line, or its second would make each row
-   look half empty. */
+/* Too narrow for them all: what is out of sight stays on one line, or each row would look half empty. */
 .table-wrap:has(> .tight) {
   container-type: inline-size;
 }
@@ -1807,7 +1788,7 @@ tr.selected td {
     display: inline; /* a name breaks at an underscore, leaving the numbers room */
   }
 }
-/* A first column of short names, such as a split's groups, leaves a phone room for numbers. */
+/* Short names in the first column leave a phone room for numbers. */
 @media screen and (max-width: 639px) {
   .first-stays.short-first :is(th, td):first-child {
     min-width: 0;
@@ -1815,7 +1796,7 @@ tr.selected td {
     overflow-wrap: break-word;
   }
 }
-/* Names and values: a long file name breaks rather than run out of its card. */
+/* A long file name breaks rather than run out of its card. */
 .facts td {
   overflow-wrap: anywhere;
 }
@@ -1830,8 +1811,8 @@ tr.selected td {
 [data-analysis] {
   scroll-margin-block: calc(52px + var(--space-4)); /* under the top bar */
 }
-/* On a phone, a block per row, headed by the record's name, each other value under its column's name:
-   short ones two to a line, one alone beside its column's name. */
+/* On a phone, a block per row, headed by the record's name; short values two to a line under their columns'
+   names. */
 @media (max-width: 639px) {
   .stacks,
   .stacks tbody {
@@ -1984,8 +1965,7 @@ tr.selected td {
     column-gap: var(--space-2);
   }
 }
-/* Between a phone and a wide window a card's table gives way within its card: its heads, badges, tags
-   and buttons take a second line, and a date where cards stand two to a line. */
+/* Between a phone and a wide window a card's heads, tags and buttons take a second line. */
 @media screen and (min-width: 640px) and (max-width: 1365px) {
   .stacks:not(.table-frame > *) :is(th, td .btn, .badge) {
     height: auto;
@@ -2014,7 +1994,6 @@ tr.selected td {
     white-space: normal;
   }
 }
-/* And with the menu beside it, or just past a phone, closer still. */
 @media screen and (min-width: 640px) and (max-width: 959px) {
   .stacks:not(.table-frame > *) :is(th, td) {
     padding-inline: var(--space-1);
@@ -2372,8 +2351,7 @@ th:has(> .sr-only) {
   height: var(--h, 240px);
   border-radius: var(--radius-md);
 }
-/* The Design studio's projects, narrower: the project on a line of its own, so a long name arriving
-   doesn't push the new-project form down (U2.04). */
+/* Narrower: the project on its own line, so a long name arriving pushes nothing down (U2.04). */
 @media (max-width: 959px) {
   [data-projects] > .row:first-child {
     flex-basis: 100%;
@@ -2987,7 +2965,7 @@ th:has(> .sr-only) {
   inset: -1px; /* over the row's own border */
   border: 1px solid var(--accent);
 }
-/* App Studio (T6.10): a template to start from, and a template's settings. */
+/* App Studio (T6.10). */
 .app-template {
   display: flex;
   flex-direction: column;
@@ -3002,7 +2980,7 @@ th:has(> .sr-only) {
 .app-template:focus-visible {
   border-color: var(--accent);
 }
-/* Documents (T4.08): a search match, its words marked. */
+/* Documents (T4.08): a search match. */
 .doc-matches {
   list-style: none;
   padding: 0;
@@ -3424,7 +3402,7 @@ kbd {
   border-radius: var(--radius-full);
   background: var(--accent);
 }
-/* The notification centre (U5.07): the bell's count, and the inbox in its sheet. */
+/* The notification centre (U5.07). */
 #inbox-open {
   position: relative;
 }
@@ -3739,8 +3717,7 @@ svg[data-chart]:focus-visible {
 .views-list a[aria-current='true'] {
   font-weight: 650;
 }
-/* Back or forward putting the page and its lists where they were (U3.05, js/lib/url-state.ts): the
-   browser doesn't move them to keep what is above in view as late content arrives. */
+/* While the app puts the scroll back (U3.05, js/lib/url-state.ts), the browser leaves it alone. */
 html[data-restoring],
 html[data-restoring] .table-frame {
   overflow-anchor: none;
@@ -3793,7 +3770,7 @@ html[data-restoring] .table-frame {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
 }
-/* Once someone sets a column's width, the widths are what they set (narrower than the content too). */
+/* Widths someone set are kept, narrower than the content too. */
 .table-frame table.sized {
   table-layout: fixed;
 }
@@ -3830,7 +3807,7 @@ html[data-restoring] .table-frame {
 .table-frame .select-col {
   width: 40px;
 }
-/* What a row opens (its cell spans the table) stays in view, as wide as is seen, however far the columns scroll. */
+/* What a row opens stays in view, as wide as is seen, however far the columns scroll. */
 .table-frame {
   container-type: inline-size;
 }
@@ -3868,8 +3845,7 @@ th[aria-sort='ascending'] .th-sort svg,
 th[aria-sort='descending'] .th-sort svg {
   opacity: 1;
 }
-/* The handle to drag a column wider: 24 px to aim at (WCAG 2.2 target size, U6.04), its line drawn
-   at the column's edge. */
+/* The handle to drag a column wider: 24 px to aim at (U6.04), its line at the column's edge. */
 th .col-resize {
   position: absolute;
   top: 0;
@@ -3908,8 +3884,7 @@ th .col-resize:focus-visible {
   display: inline-block;
   line-height: var(--target-min);
 }
-/* A list of records as a table (U5.02): the first cell's button opens the record beside it; the
-   open one's row is marked. */
+/* A list of records as a table (U5.02): the open one's row is marked. */
 .row-open {
   min-height: var(--target-min); /* WCAG 2.2 target size (U6.04) */
   padding: 0;
@@ -4009,8 +3984,7 @@ th .col-resize:focus-visible {
   margin-bottom: var(--space-4);
 }
 
-/* In-app feedback (U4.09): the moods as large choices, the screenshot shown before it is sent, and
-   the list admins read in Settings. */
+/* In-app feedback (U4.09). */
 .moods {
   border: 0;
   margin: 0;
@@ -4111,7 +4085,7 @@ th .col-resize:focus-visible {
   }
 }
 
-/* The first-run welcome's roles (U4.06). */
+/* The welcome's roles (U4.06). */
 .welcome-roles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -4173,7 +4147,6 @@ th .col-resize:focus-visible {
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
-/* The Glossary page: each group's terms with their definitions. */
 .glossary dl {
   display: grid;
   grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
@@ -4259,7 +4232,7 @@ th .col-resize:focus-visible {
   padding: var(--space-3) var(--space-6);
   border-top: 1px solid var(--line);
 }
-/* Text from the user guide (U4.04): paragraphs, lists and tables at reading width. */
+/* Text from the user guide (U4.04), at reading width. */
 .prose {
   max-width: 72ch;
 }
@@ -4364,7 +4337,7 @@ th .col-resize:focus-visible {
   }
 }
 
-/* The keyboard shortcuts (U4.03): their tables side by side where there is room. */
+/* The keyboard shortcuts (U4.03). */
 .shortcut-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
@@ -4453,7 +4426,7 @@ th .col-resize:focus-visible {
 .toast-item button {
   pointer-events: auto;
 }
-/* An error's request ID, to quote to support: selectable in one click, and a copy button. */
+/* An error's request ID: selected in one click. */
 .toast-meta {
   display: flex;
   align-items: center;
@@ -4467,8 +4440,7 @@ th .col-resize:focus-visible {
   user-select: all;
   overflow-wrap: anywhere;
 }
-/* A button at work (U2.04): a spinner over its label, which stays (transparent) to keep its width
-   and its name. */
+/* A button at work (U2.04): a spinner over its label, which stays, transparent, for its width and name. */
 .btn.busy {
   position: relative;
   cursor: progress;
@@ -4490,7 +4462,7 @@ th .col-resize:focus-visible {
   width: 1.1em;
   height: 1.1em;
   background: currentColor;
-  /* Lucide's loader-circle, drawn here so a button can be made busy without the icon module */
+  /* Lucide's loader-circle, without the icon module */
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E")
     center / contain no-repeat;
   animation: spin var(--dur-spin) linear infinite;
@@ -4545,7 +4517,6 @@ th .col-resize:focus-visible {
   pointer-events: none;
   animation: overlay-in var(--dur) var(--ease-out);
 }
-/* A shortcut's key (U4.03), on the tooltip's dark ground. */
 .tooltip kbd {
   margin-left: var(--space-1);
   min-height: 16px;
@@ -4705,7 +4676,6 @@ th .col-resize:focus-visible {
 .floor .head-text {
   margin-bottom: var(--space-4);
 }
-/* The machines nothing watches, folded under the others. */
 .floor-quiet {
   margin-top: var(--space-4);
 }
@@ -4738,7 +4708,7 @@ body.floor-contrast .btn.floor-btn {
   color: var(--warn-ink);
   font-weight: 650;
 }
-/* Full view: the page alone, for a tablet mounted on the line. */
+/* Full view, for a tablet mounted on the line. */
 body.floor-full .shell {
   grid-template-columns: 1fr;
 }
@@ -4746,13 +4716,12 @@ body.floor-full .sidebar,
 body.floor-full .topbar {
   display: none;
 }
-/* Words longer than a small phone's card take a second line. */
 [data-work-orders] .card-head .btn {
   height: auto;
   min-height: 30px;
   white-space: normal;
 }
-/* When it is due, on one line where that leaves room for what to do with it. */
+/* On one line where that leaves room for what to do with it. */
 @media (min-width: 1100px) {
   .order-due {
     white-space: nowrap;
@@ -4778,7 +4747,7 @@ body.floor-full .topbar {
 }
 
 /* ---- work orders (T9.02) ---- */
-/* What one is about: each link tall enough to hit beside the other, where the line wraps too. */
+/* Each link tall enough to hit, where the line wraps too. */
 .order-source a {
   display: inline-block;
   line-height: var(--target-min);
@@ -4926,12 +4895,10 @@ body.floor-full .topbar {
 [data-warnings] .loading-shapes {
   gap: 0;
 }
-/* What couldn't be read, in the card of open warnings. */
 .plant-note {
   margin-top: var(--space-2);
   min-height: 3.25rem;
 }
-/* The room of the button that shows them all. */
 .warnings-more {
   height: 30px;
 }
@@ -5072,7 +5039,6 @@ body.floor-full .topbar {
   }
 }
 
-/* A card's state (after the cards' own borders). */
 :is(.floor-card, .floor-tile, .place-card):is(.s-out, .s-new) {
   border-left-color: var(--bad);
 }
@@ -5119,8 +5085,7 @@ body.floor-full .topbar {
     grid-template-columns: 1fr;
   }
 }
-/* The narrowest phones (review H-21): a little less room around the top bar's controls, so the
-   page's name fits its two lines whatever the font. */
+/* The narrowest phones (review H-21): less room around the controls, so the page's name fits two lines. */
 @media (max-width: 360px) {
   .topbar {
     gap: var(--space-1);
@@ -5161,7 +5126,7 @@ body.floor-full .topbar {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
   gap: var(--space-3);
 }
-/* A theme shown whatever the page's: the colour tokens follow color-scheme. */
+/* A theme shown whatever the page's. */
 .sg-scheme.light {
   color-scheme: light;
 }
@@ -5199,12 +5164,11 @@ td.sg-scheme {
 .sg-tokens th {
   vertical-align: middle;
 }
-/* Long names and values wrap rather than make the table scroll (whatever the fonts' widths). */
+/* Long names and values wrap rather than make the table scroll. */
 .sg-tokens code,
 .sg-tokens [data-sg-value] {
   overflow-wrap: anywhere;
 }
-/* On a phone the value has a line of its own, under its token and samples. */
 @media (max-width: 640px) {
   .sg-tokens thead th:last-child {
     display: none;
