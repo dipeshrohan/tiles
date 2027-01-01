@@ -184,12 +184,12 @@ function listCard(ctx: Context, ui: Ui): string {
   // The form comes below the list once the list is known (U2.04).
   const form =
     canEdit && items && isSample(ctx)
-      ? `<div class="stack gap-2 mt-3"><h2>${esc(t('correlate.upload.title'))}</h2>
+      ? `<div class="stack gap-2 mt-3"><h2 class="like-h3">${esc(t('correlate.upload.title'))}</h2>
         <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
         <div>${button(t('correlate.upload.submit'), { variant: 'primary', attrs: needsServer(ctx) })}</div></div>`
       : canEdit && items
         ? `<form class="stack gap-2 mt-3" id="dataset-form">
-        <h2>${esc(t('correlate.upload.title'))}</h2>
+        <h2 class="like-h3">${esc(t('correlate.upload.title'))}</h2>
         <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
         <label class="field">${esc(t('correlate.upload.file'))}<input type="file" name="file" accept=".csv,text/csv,text/plain"></label>
         ${chosen.file ? `<p class="small" data-chosen-file>${esc(t('correlate.upload.chosen', { name: chosen.file.name }))}</p>` : ''}
