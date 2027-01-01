@@ -145,7 +145,6 @@ async function ask(...[input, init]: Parameters<typeof fetch>): Promise<Response
   const current = site.current();
   if (!current && (init?.method ?? 'GET') !== 'GET')
     return Response.json({ detail: t('sample.movedOn') }, { status: 501 });
-  await null; // a page may ask as it is drawn, before its address is written
   if (current) readOn = shownHere();
   else if (leftBehind()) return new Promise(() => undefined);
   return site.fetch(input, init);
