@@ -923,6 +923,19 @@ for (const [from, base] of [
     assert.deepEqual(errors, []);
   });
 
+test('past jobs are offered on a machine alone, not on a place, its equipment or a PLC', async (t) => {
+  const { page } = await open(t, `${httpBase}#/plant/dc-03`);
+  const jobs = page.locator('#view a[href^="#/maintenance"]');
+  await jobs.waitFor();
+  for (const id of ['kesselbach', 'die-casting', 'line-2', 'cell-dc03', 'plc-dc03', 'sig-dc01-biscuit-length']) {
+    const was = await page.innerText('#view h1');
+    await page.evaluate((to) => (location.hash = `#/plant/${to}`), id);
+    await page.waitForFunction((h) => document.querySelector('#view h1')?.innerText !== h, was);
+    await page.waitForSelector('#view [aria-busy="true"]', { state: 'detached' });
+    assert.equal(await jobs.count(), 0, id);
+  }
+});
+
 test('a link to the sample’s past jobs between two days shows the same ones weeks later', async (t) => {
   const { page } = await open(t, 'about:blank');
   await page.clock.setFixedTime('2026-12-25T12:00:00Z');

@@ -61,6 +61,26 @@ test(
   },
 );
 
+test('beside a long name the search is narrower before the name takes a second line (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  seedPlant(fake);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, bypassCSP: true });
+  await useFont(page);
+  await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/plant/cell-dc01`);
+  await page.waitForSelector('.plant-sheet');
+  const width = async () => (await page.locator('.plant-search').boundingBox()).width;
+  const [line, name] = await page
+    .locator('#view h1')
+    .evaluate((h) => [parseFloat(getComputedStyle(h).lineHeight), h.offsetHeight]);
+  assert.ok(name < line * 1.5, `${name} px high`);
+  assert.ok((await width()) < 280);
+  await page.setViewportSize({ width: 1600, height: 720 });
+  assert.equal(await width(), 280);
+  await page.close();
+});
+
 // The head's search and buttons stay beside the name, or move the page as it arrives: one that only just fits, one
 // of two lines, a German word that can't break, at the widths around the one where they go under it.
 test(
@@ -80,7 +100,7 @@ test(
         const apiUrl = await fake.listen();
         t.after(() => fake.close());
         seedPlant(fake, { name });
-        for (const width of [1279, 1280, 1281, 1366])
+        for (const width of [1279, 1280, 1281, 1366, 1920])
           for (const lang of ['en', 'de'])
             measured(
               over,

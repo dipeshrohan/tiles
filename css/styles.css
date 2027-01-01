@@ -4595,22 +4595,16 @@ body.floor-full .topbar {
   /* Always beside the name, which comes with the plant: under it once that is long, they would move the whole page.
      The search gives way first, then the name takes a second line. */
   .page-head:has(.plant-search) {
-    flex-wrap: nowrap;
-  }
-  .page-head:has(.plant-search) > :first-child {
-    min-width: 0;
+    display: grid;
+    grid-template-columns: auto minmax(min-content, 1fr);
   }
   .page-head > .row:has(> .plant-search) {
-    flex: 1 0 20rem;
-    align-self: flex-start; /* by the name's first line, where a second one doesn't move it */
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: minmax(8rem, 280px);
+    align-self: start; /* by the name's first line, where a second one doesn't move it */
+    justify-self: end;
     margin-top: var(--space-2_5);
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-    min-width: min-content;
-  }
-  .page-head .plant-search {
-    flex: 0 1 280px;
-    min-width: 8rem;
   }
   .page-head .plant-search input {
     width: 100%;
