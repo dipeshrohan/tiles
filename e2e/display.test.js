@@ -4,6 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readdirSync, readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
@@ -2516,6 +2517,29 @@ test('what “About this page” opens stands under the line, which stays as it 
       await page.context().close();
     }
   }
+});
+
+test('on a phone the line stays where it is as its words open, on every page (#687)', async (t) => {
+  const pages = readdirSync(new URL('../js/views/', import.meta.url))
+    .filter((f) => /export default/.test(readFileSync(new URL(`../js/views/${f}`, import.meta.url), 'utf8')))
+    .map((f) => f.replace('.ts', ''));
+  assert.ok(pages.length > 20, pages.join());
+  const moved = [];
+  for (const url of [null, api])
+    for (const hash of pages) {
+      const { page } = await open(t, hash, { url, viewport: { width: 390, height: 800 } });
+      await page.waitForSelector('#view h1');
+      await settled(page);
+      const line = page.locator('.page-head:has(> h1) .head-about > summary');
+      if (await line.count()) {
+        const top = async () => Math.round((await line.boundingBox()).y);
+        const before = await top();
+        await line.click();
+        if ((await top()) !== before) moved.push(`${hash}${url ? ' with the API' : ''}: ${before} to ${await top()}`);
+      }
+      await page.context().close();
+    }
+  assert.deepEqual(moved, []);
 });
 
 test('every page starts at one height under the top bar, with a button or without (#687)', async (t) => {

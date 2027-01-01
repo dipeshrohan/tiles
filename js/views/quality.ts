@@ -29,6 +29,7 @@ const view: View = {
       ${pageHead({
         title: t('quality.title'),
         lead: t('quality.lead', { ng, total: rows.length }),
+        actionBeside: true,
         actionsHtml: `<div class="seg" role="group" aria-label="${esc(t('quality.segmentation'))}">
           <button data-split="0" class="${ui.split ? '' : 'active'}">${esc(t('quality.pooled'))}</button>
           <button data-split="1" class="${ui.split ? 'active' : ''}">${esc(t('quality.split'))}</button>

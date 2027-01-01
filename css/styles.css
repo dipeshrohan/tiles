@@ -1235,6 +1235,12 @@ main {
     order: 1;
     padding-block: var(--space-1);
   }
+  /* As high as the short action beside it, also once that has gone below the words. */
+  .page-head.action-beside::before {
+    content: '';
+    height: 44px;
+    margin-right: calc(-1 * var(--space-4));
+  }
 }
 .eyebrow {
   font-size: var(--text-2xs);

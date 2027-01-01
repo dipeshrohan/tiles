@@ -238,6 +238,7 @@ export function pageHead(o: {
   leadHtml?: string; // a lead with built markup: glossary terms (term())
   noteHtml?: string; // what its data is (headNote())
   actionsHtml?: string;
+  actionBeside?: boolean; // a short action, beside the line on a phone too until its words are opened
   coming?: boolean; // a record's name is on its way: its line is held where the page shows it
   level?: 1 | 4; // 1 on a page; 4 for an example inside one
 }): string {
@@ -251,7 +252,7 @@ export function pageHead(o: {
       ? `<details class="head-about"><summary>${icon('info', { size: 16 })}${esc(t('ui.aboutPage'))}</summary></details><p class="head-lead">${lead}</p>`
       : ''
   }${o.noteHtml ?? ''}`;
-  return `<div class="page-head${bare ? ' bare' : ''}${o.coming ? ' coming' : ''}"><${h} class="page-title"${focusable}>${esc(o.title)}</${h}>${bare ? '' : `<div class="head-line">${line}</div>`}${o.actionsHtml ? `<div class="head-actions">${o.actionsHtml}</div>` : ''}</div>`;
+  return `<div class="page-head${bare ? ' bare' : ''}${o.coming ? ' coming' : ''}${o.actionBeside ? ' action-beside' : ''}"><${h} class="page-title"${focusable}>${esc(o.title)}</${h}>${bare ? '' : `<div class="head-line">${line}</div>`}${o.actionsHtml ? `<div class="head-actions">${o.actionsHtml}</div>` : ''}</div>`;
 }
 
 export interface InputOptions {
