@@ -13,6 +13,7 @@ request of someone's that takes long must hold up neither their others nor their
 What is decided here comes from the rows as they are now, never from one remembered.
 """
 
+import contextlib
 import uuid
 from dataclasses import dataclass
 
@@ -21,7 +22,7 @@ import psycopg
 from tiles_api import audit
 from tiles_api.auth import INVALID_TOKEN, Principal
 from tiles_api.errors import Problem
-from tiles_api.store import Conn, one
+from tiles_api.store import Conn, at_end, one
 
 
 @dataclass(frozen=True)
@@ -134,20 +135,37 @@ def _refresh(conn: Conn, row: dict[str, object], name: str, email: str) -> dict[
     """The user's row with this name and email, written only if they are new or the user was last
     seen long ago. Never waits: while another transaction is writing the row, this one leaves it, and
     the user's next request finds the same to write. Someone who may not sign in is left as they are."""
-    renamed, moved = name != row["name"], email != row["email"]
-    if row["active"] and row["deleted_at"] is None and (renamed or moved or row["seen_long_ago"]):
-        # The email is in a key that other tables could refer to, so a new one needs the stronger lock;
-        # without it, rows that refer to the user (an audit entry) can still be added meanwhile.
-        lock = "UPDATE" if moved else "NO KEY UPDATE"
+    if not row["active"] or row["deleted_at"] is not None:
+        return row
+    renamed = name != row["name"]
+    if renamed or row["seen_long_ago"]:
+        # This lock lets rows that refer to the user (a view they save) still be added meanwhile.
         written = conn.execute(
-            "UPDATE users SET name = coalesce(%s, name), email = coalesce(%s, email), last_seen_at = now()"  # noqa: S608
-            f" WHERE id = (SELECT id FROM users WHERE id = %s FOR {lock} SKIP LOCKED)"
+            "UPDATE users SET name = coalesce(%s, name), last_seen_at = now()"
+            " WHERE id = (SELECT id FROM users WHERE id = %s FOR NO KEY UPDATE SKIP LOCKED)"
             " RETURNING id, name, email, org_admin, org_id, active, deleted_at",
-            [name if renamed else None, email if moved else None, row["id"]],
+            [name if renamed else None, row["id"]],
         ).fetchone()
-        if written:
-            return written
+        if written:  # as it is now: they may have been deactivated since it was read
+            row = written
+    if email != row["email"]:
+        at_end(conn, lambda: _move(conn, row, email))
     return {**row, "name": name, "email": email}
+
+
+def _move(conn: Conn, row: dict[str, object], email: str) -> None:
+    """Gives a user their token's new email. An email is part of a key, so writing it locks out every
+    row that refers to the user: done last in the request (`at_end`), when it waits for nothing that
+    another of their requests may hold while adding such a row. Left for their next request while
+    another transaction uses the row; not done if SCIM has changed their email, or given this one to
+    someone else, since the row was read."""
+    with contextlib.suppress(psycopg.errors.UniqueViolation), conn.transaction():
+        conn.execute(
+            "UPDATE users SET email = %s WHERE id ="
+            " (SELECT id FROM users WHERE id = %s AND email = %s AND active AND deleted_at IS NULL"
+            " FOR UPDATE SKIP LOCKED)",
+            [email, row["id"], row["email"]],
+        )
 
 
 def _known(conn: Conn, p: Principal, org_id: uuid.UUID) -> dict[str, object] | None:
@@ -220,24 +238,26 @@ def resolve_user(conn: Conn, p: Principal, site_id: uuid.UUID, org_id: uuid.UUID
     user = ensure_user(conn, p, org_id)
     member = conn.execute(
         "SELECT role FROM site_members WHERE site_id = %s AND user_id = %s", [site_id, user["id"]]
-    ).fetchone() or _join(conn, p, site_id, user["id"])
-    role = "admin" if user["org_admin"] else str(member["role"])
+    ).fetchone()
+    joined = str(member["role"]) if member else join(conn, site_id, user["id"], p.role)
+    role = "admin" if user["org_admin"] else joined
     return User(id=user["id"], name=str(user["name"]), email=str(user["email"]), role=role)  # type: ignore[arg-type]
 
 
-def _join(conn: Conn, p: Principal, site_id: uuid.UUID, user_id: object) -> dict[str, object]:
-    """The membership a user's first visit to a site makes."""
-    member = one(
-        conn.execute(
-            """
-            INSERT INTO site_members (site_id, user_id, role) VALUES (%s, %s, %s)
-            ON CONFLICT (site_id, user_id) DO UPDATE SET role = site_members.role
-            RETURNING role
-            """,
-            [site_id, user_id, p.role],
-        ).fetchone()
-    )
-    # Deleted since their row was read: SCIM has ended their memberships, and this would be a new one.
-    if not conn.execute("SELECT 1 FROM users WHERE id = %s AND deleted_at IS NULL", [user_id]).fetchone():
+def join(conn: Conn, site_id: uuid.UUID, user_id: object, role: str) -> str:
+    """Makes a user a member of a site (the transaction is scoped to it) and returns their role there:
+    the one they have, if another request made them a member a moment ago. The only place that adds a
+    membership: SCIM ends a deleted person's, and no request may give them a new one, which would count
+    again if they were provisioned anew."""
+    # Their row first, kept until the request ends: a deletion under way is waited for, and one that
+    # comes later waits, then ends this membership too (`scim.delete_user` takes the same row first).
+    if not conn.execute("SELECT 1 FROM users WHERE id = %s AND deleted_at IS NULL FOR KEY SHARE", [user_id]).fetchone():
         raise _deactivated()
-    return member
+    conn.execute(
+        "INSERT INTO site_members (site_id, user_id, role) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
+        [site_id, user_id, role],
+    )
+    member = conn.execute(
+        "SELECT role FROM site_members WHERE site_id = %s AND user_id = %s", [site_id, user_id]
+    ).fetchone()
+    return str(one(member)["role"])

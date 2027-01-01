@@ -159,7 +159,9 @@ def _filename(name: str) -> str:
     return name or "document"
 
 
-def _document(ctx: SiteContext, number: int) -> dict[str, Any]:
+def _document(ctx: SiteContext, number: int, *, lock: bool = False) -> dict[str, Any]:
+    if lock:
+        ctx.conn.execute("SELECT 1 FROM documents WHERE site_id = %s AND number = %s FOR UPDATE", [ctx.site_id, number])
     row: dict[str, Any] | None = ctx.conn.execute(f"{DOC_SQL} AND number = %s", [ctx.site_id, number]).fetchone()
     if row is None:
         raise Problem(status.HTTP_404_NOT_FOUND, "document.not_found", "No such document on this site")
@@ -317,7 +319,7 @@ def document_file(ctx: Ctx, number: int) -> Response:
 @router.delete("/sites/{site_id}/documents/{number}", status_code=status.HTTP_204_NO_CONTENT)
 def archive_document(ctx: Editor, number: int) -> Response:
     """Archives a document: it leaves the list and search; its number isn't reused."""
-    doc = _document(ctx, number)
+    doc = _document(ctx, number, lock=True)
     ctx.conn.execute(
         "UPDATE documents SET archived_at = now() WHERE site_id = %s AND number = %s", [ctx.site_id, number]
     )

@@ -81,7 +81,11 @@ WHERE d.site_id = %s
 """  # noqa: S608 - a constant
 
 
-def _get(ctx: SiteContext, detector_id: uuid.UUID) -> dict[str, Any]:
+def _get(ctx: SiteContext, detector_id: uuid.UUID, *, lock: bool = False) -> dict[str, Any]:
+    if lock:  # before it is read, so that `before` (for the audit log) is what this change replaces
+        ctx.conn.execute(
+            "SELECT 1 FROM detectors WHERE id = %s AND site_id = %s FOR UPDATE", [detector_id, ctx.site_id]
+        )
     row = ctx.conn.execute(DETECTORS + " AND d.id = %s", [ctx.site_id, detector_id]).fetchone()
     if row is None:
         raise Problem(status.HTTP_404_NOT_FOUND, "detector.not_found", "No such detector")
@@ -149,9 +153,7 @@ def insert(
 def update_detector(ctx: Editor, detector_id: uuid.UUID, body: DetectorPatch) -> dict[str, Any]:
     """Set (or clear, with null) the asset the detector watches, to match its warnings to that
     asset's events (T3.10)."""
-    # Lock the row first, so that `before` (for the audit log) is what this change replaces.
-    ctx.conn.execute("SELECT 1 FROM detectors WHERE id = %s AND site_id = %s FOR UPDATE", [detector_id, ctx.site_id])
-    before = _get(ctx, detector_id)
+    before = _get(ctx, detector_id, lock=True)
     if body.asset != before["asset"]:
         ctx.conn.execute("UPDATE detectors SET asset = %s WHERE id = %s", [body.asset, detector_id])
         ctx.audit(
@@ -167,7 +169,7 @@ def update_detector(ctx: Editor, detector_id: uuid.UUID, body: DetectorPatch) ->
 @router.post("/sites/{site_id}/detectors/{detector_id}/run", response_model=RunOut)
 def run_now(ctx: Editor, detector_id: uuid.UUID) -> dict[str, Any]:
     """Run the detector on one batch of its new readings now (`caught_up`: nothing more waiting)."""
-    detector = _get(ctx, detector_id)
+    detector = _get(ctx, detector_id, lock=True)
     if not detector["enabled"]:
         raise Problem(status.HTTP_409_CONFLICT, "detector.stopped", "This detector is stopped")
     r = detector_job.run(ctx.conn, detector_id, batches=1)
@@ -187,7 +189,7 @@ def run_now(ctx: Editor, detector_id: uuid.UUID) -> dict[str, Any]:
 @router.delete("/sites/{site_id}/detectors/{detector_id}", status_code=status.HTTP_204_NO_CONTENT)
 def stop(ctx: Editor, detector_id: uuid.UUID) -> None:
     """Stop the detector. Its warnings stay; one still open ends now, since nothing will update it."""
-    detector = _get(ctx, detector_id)
+    detector = _get(ctx, detector_id, lock=True)
     if detector["enabled"]:
         ctx.conn.execute("UPDATE detectors SET enabled = false WHERE id = %s", [detector_id])
         ctx.conn.execute(

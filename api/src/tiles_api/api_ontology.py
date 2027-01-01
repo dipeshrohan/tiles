@@ -132,6 +132,13 @@ class SiteContext:
         self.user = user
         scope_to_site(conn, site_id)
 
+    def one_at_a_time(self, what: str) -> None:
+        """Until this request ends, the same person's other changes to `what` (their own: views, home,
+        preferences) wait here. For an endpoint that reads such rows and then writes them, before it
+        reads: nothing else keeps a person's requests in order (#691). Rows that are the site's are
+        locked themselves (`FOR UPDATE`) instead."""
+        self.conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"{what}:{self.user.id}"])
+
     def audit(self, action: str, entity_type: str, entity_id: str, before: Any = None, after: Any = None) -> None:
         audit.record(
             self.conn,

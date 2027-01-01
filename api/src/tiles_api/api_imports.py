@@ -106,6 +106,8 @@ def start_import(ctx: Editor, body: ImportIn) -> Import:
 def import_samples(ctx: Editor, import_id: uuid.UUID, body: SamplesIn) -> SamplesOut:
     """One batch of an import's readings (at most 10,000). All or nothing: one invalid reading
     and the batch is refused (422), naming it."""
+    # Two imports at once (two tabs) would otherwise lock the same readings in different orders.
+    ctx.one_at_a_time("imports")
     lock_open(ctx, import_id, "readings")
     imp = get_import(ctx, import_id)
     stored = store_samples(ctx.conn, ctx.site_id, f"import:{imp.name}", body.samples)

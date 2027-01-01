@@ -458,7 +458,7 @@ def ask(ctx: Ctx, request: Request, conversation_id: uuid.UUID, body: AskIn) -> 
 
 def _answer(ctx: SiteContext, conversation_id: uuid.UUID, seq: int) -> None:
     """Your own conversation's answer (an assistant message with text) at `seq`, or 404."""
-    _own(ctx, conversation_id)
+    _own(ctx, conversation_id, lock=True)  # so it isn't deleted while it is rated
     row = ctx.conn.execute(
         "SELECT role, content FROM conversation_messages WHERE conversation_id = %s AND seq = %s",
         [conversation_id, seq],

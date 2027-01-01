@@ -3,7 +3,7 @@
 import asyncio
 import threading
 import uuid
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import contextmanager
 from typing import Annotated, Any
 
@@ -135,7 +135,23 @@ def get_conn(request: Request, _slot: Annotated[None, Depends(db_slot, scope="fu
                 state.pool = open_pool(state.settings)
     pool: ConnectionPool[Conn] = state.pool
     with pool.connection() as conn:
-        yield conn
+        writes = _at_end[id(conn)] = []
+        try:
+            yield conn
+            for write in writes:
+                write()
+        finally:
+            del _at_end[id(conn)]
+
+
+_at_end: dict[int, list[Callable[[], None]]] = {}  # by the connection each running request holds
+
+
+def at_end(conn: Conn, write: Callable[[], None]) -> None:
+    """Runs `write` as the last thing in the request's transaction, just before it commits (not if the
+    request fails): for a write whose lock others wait for, so that nothing is waited for while holding
+    it."""
+    _at_end[id(conn)].append(write)
 
 
 def side_pool(state: Any) -> ConnectionPool[Conn]:

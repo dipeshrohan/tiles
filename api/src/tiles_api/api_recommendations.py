@@ -213,6 +213,7 @@ def set_limit(ctx: Editor, model: str, param: str, body: LimitIn, request: Reque
             low="none" if found.min is None else found.min,
             high="none" if found.max is None else found.max,
         )
+    ctx.one_at_a_time("recommendation limits")  # a first limit has no row to lock
     before = ctx.conn.execute(
         "SELECT min, max FROM recommendation_limits WHERE site_id = %s AND model = %s AND param = %s FOR UPDATE",
         [ctx.site_id, model, param],

@@ -459,7 +459,7 @@ def delete_user(user_id: str, client: Client) -> Response:
     them. What they did stays in the history, under their name."""
     user = _load(client, user_id)
     conn = client.conn
-    # Waits for a first visit to a site that is making them a member (`identity._join`), so that
+    # Waits for a first visit to a site that is making them a member (`identity.join`), so that
     # membership ends too; one that comes after finds them deleted.
     conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", [user["id"]])
     # The external ID goes too: the provider may give it to someone provisioned later.

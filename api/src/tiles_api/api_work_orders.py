@@ -195,6 +195,7 @@ def get_policy(ctx: Ctx) -> dict[str, Any]:
 def set_policy(ctx: Admin, body: WorkOrderPolicy) -> dict[str, Any]:
     """Sets how many days before a component's predicted wear limit Tiles drafts a work order for it,
     or turns that off (admins). Audited."""
+    ctx.conn.execute("SELECT 1 FROM sites WHERE id = %s FOR NO KEY UPDATE", [ctx.site_id])
     before = get_policy(ctx)
     ctx.conn.execute("UPDATE sites SET work_order_lead_days = %s WHERE id = %s", [body.lead_days, ctx.site_id])
     ctx.audit("work_order.policy", "site", str(ctx.site_id), before=before, after=body.model_dump())

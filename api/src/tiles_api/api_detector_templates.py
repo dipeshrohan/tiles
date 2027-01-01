@@ -186,6 +186,9 @@ def create_template(ctx: Editor, body: TemplateIn) -> dict[str, Any]:
 @router.delete("/sites/{site_id}/detector-templates/{template_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_template(ctx: Editor, template_id: uuid.UUID) -> Response:
     """Removes a template; the detectors made from it stay. Engineers and admins; audited."""
+    ctx.conn.execute(
+        "SELECT 1 FROM detector_templates WHERE site_id = %s AND id = %s FOR UPDATE", [ctx.site_id, template_id]
+    )
     before = _template(ctx, template_id)
     ctx.conn.execute("DELETE FROM detector_templates WHERE site_id = %s AND id = %s", [ctx.site_id, template_id])
     ctx.audit("detector_template.delete", "detector_template", str(template_id), before={"name": before["name"]})

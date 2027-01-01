@@ -58,6 +58,7 @@ def get_home(ctx: Ctx) -> dict[str, Any]:
 @router.put("/sites/{site_id}/me/home", response_model=Layout)
 def set_home(ctx: Ctx, body: LayoutIn) -> dict[str, Any]:
     """Keep your home's cards on this site, in order (any member: it is yours alone)."""
+    ctx.one_at_a_time("home")
     before = _layout(ctx)["cards"]
     row = ctx.conn.execute(
         """

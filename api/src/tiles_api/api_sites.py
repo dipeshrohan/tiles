@@ -20,7 +20,7 @@ from tiles_api.api_agents import AGENT_SQL, agent_view, db_now
 from tiles_api.api_ontology import Auth, Ctx, Site
 from tiles_api.auth import Principal
 from tiles_api.errors import Problem
-from tiles_api.identity import ensure_org, ensure_user, lock_org
+from tiles_api.identity import ensure_org, ensure_user, join, lock_org
 from tiles_api.store import Conn, DbConn, one, scope_to_site
 from tiles_api.suggest import Suggester, reads_as_event, to_map
 
@@ -122,9 +122,7 @@ def create_site(body: NewSite, caller: OrgAdmin) -> dict[str, Any]:
         ) from e
     site_id: uuid.UUID = row["id"]
     scope_to_site(conn, site_id)  # its rows: the membership and the audit entry (T5.04)
-    conn.execute(
-        "INSERT INTO site_members (site_id, user_id, role) VALUES (%s, %s, 'admin')", [site_id, caller.user_id]
-    )
+    join(conn, site_id, caller.user_id, "admin")
     audit.record(
         conn,
         org_id=caller.org_id,
