@@ -1269,8 +1269,8 @@ test('a long trail leaves out the places between, behind a button that lists the
   await page.setViewportSize({ width: 822, height: 800 });
   await page.evaluate(() => (location.hash = '#/plant/m-9'));
   await page.waitForSelector('#crumbs b:has-text("DC-09")');
+  await page.getByRole('button', { name: '1 Ort dazwischen anzeigen' }).waitFor(); // in the frame after
   assert.deepEqual(await shown(), ['Start', 'Werk', '…', 'Cold-chamber machine DC-09']);
-  await page.getByRole('button', { name: '1 Ort dazwischen anzeigen' }).waitFor();
   await page.goBack();
   await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
 

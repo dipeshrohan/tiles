@@ -47,7 +47,7 @@ export function nameInBar(): void {
   // Letters so large that two lines are cut by the bar: one line, ended in "…".
   if (!fits && name.offsetHeight > (name.closest<HTMLElement>('.topbar')?.clientHeight ?? Infinity))
     name.className = 'small line';
-  const coming = document.querySelector('#view .page-head.coming'); // a record's name: its line is held
+  const coming = !wide && document.querySelector('#view .page-head.coming'); // a record's name: its line is held
   const there =
     !coming &&
     (name.textContent === heading
