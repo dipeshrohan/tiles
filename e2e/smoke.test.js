@@ -9633,8 +9633,25 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   await a.page.waitForFunction(() => document.querySelector('#planned-codes [name=codes]')?.value === 'PM, changeover');
   assert.deepEqual(fake.planned().codes, ['PM', 'changeover']);
 
-  await a.page.click('[data-planned-remove]');
-  await a.page.waitForSelector('[data-planned-remove]', { state: 'detached' });
+  // One entered while a report is being made: the page is drawn meanwhile and the form keeps what was sent,
+  // and the report, which didn't count that stop, isn't shown.
+  await a.page.fill('#roi-form [name=hoursSource]', 'Shift log');
+  fake.slowNext('POST', /\/roi$/, 2000);
+  const answered = a.page.waitForResponse(/\/roi$/);
+  await a.page.click('#roi-form button[type=submit]');
+  await a.page.fill('#planned-form [name=from]', '2026-06-03T08:00');
+  await a.page.fill('#planned-form [name=to]', '2026-06-03T10:00');
+  await a.page.click('#planned-form button[type=submit]');
+  await a.page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 2);
+  assert.equal(await a.page.inputValue('#roi-form [name=hoursSource]'), 'Shift log');
+  await answered;
+  await a.page.waitForSelector('#roi-form button[type=submit]:not([aria-busy])');
+  assert.equal(await a.page.locator('[data-roi-result]').count(), 0);
+
+  for (const left of [1, 0]) {
+    await a.page.locator('[data-planned-remove]').first().click();
+    await a.page.waitForFunction((n) => document.querySelectorAll('[data-planned-remove]').length === n, left);
+  }
   assert.equal(fake.planned().stops.length, 0);
   assert.deepEqual(a.errors, []);
 
@@ -10314,8 +10331,23 @@ test('the Plant page’s cards from a file of their own hold their shape while i
     // So do the others that it draws: a machine's timeline, a place's coverage.
     const other = card === '[data-recs]' ? '[data-timeline]' : '[data-coverage]';
     await page.waitForSelector(`${other} [role=alert] [data-cards-retry]`);
-    answer = 'continue';
-    await page.click(`${card} [role=alert] button`);
+    if (other === '[data-coverage]') {
+      // Left and come back to, the card isn't held at the height of what it said instead of its table.
+      await page.evaluate(() => (location.hash = '#/signals'));
+      await page.waitForSelector(other, { state: 'detached' });
+      fake.slowNext('GET', /\/coverage/, 1500);
+      await page.evaluate((h) => (location.hash = h), hash);
+      await page.waitForSelector(other);
+      assert.equal(await page.locator(other).getAttribute('style'), null);
+      await page.waitForSelector(`${other} [role=alert] [data-cards-retry]`);
+      // The network gone and back: the file is asked for again with the rest.
+      answer = 'continue';
+      await page.context().setOffline(true);
+      await page.context().setOffline(false);
+    } else {
+      answer = 'continue';
+      await page.click(`${card} [role=alert] button`);
+    }
     await page.waitForSelector(card === '[data-recs]' ? '[data-rec-limits]' : '[data-template-new]');
     await page.waitForSelector(`${other}:not(:has([role=alert], [aria-busy=true]))`);
     // A file of another build (Tiles updated meanwhile) is never run: reloading is what helps.

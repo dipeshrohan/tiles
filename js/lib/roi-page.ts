@@ -129,9 +129,10 @@ export function bind(root: HTMLElement, ctx: Context, counted: () => { horizonHo
     const { horizonHours, codes } = counted();
     const body = roiRequest(values, horizonHours, codes);
     if (Array.isArray(body)) return showErrors(form, body);
-    roi = { form: values, report: null }; // the last report was made from other values
+    const asked = (roi = { form: values, report: null }); // the last report was made from other values
     return api.roi(site, body).then(
       (report) => {
+        if (roi !== asked) return; // what it counted has changed since, or the page was left
         roi = { form: values, report };
         ctx.rerender();
       },
