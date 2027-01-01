@@ -3,7 +3,7 @@
 // a page is opened, never with the API). The page gets it through its context, as it gets a site.
 import type { Context, OntologyContext } from '../views/types.ts';
 import { ApiError, createApiClient, type ApiClient } from './api.ts';
-import { esc, retryFailed, routeOf } from './dom.ts';
+import { esc, onNavigate, retryFailed, routeOf } from './dom.ts';
 import { showApiErrors } from './forms.ts';
 import { t } from './i18n.ts';
 import type { PAGE_BUILDS } from './page-builds.ts';
@@ -122,17 +122,31 @@ export const onSampleOpen = (ask: (ctx: Context) => unknown): void => void opene
 // Another tab, opened weeks later, has moved the plant's dates on: what this one shows is of before. Its
 // changes, which name the old dates, are refused with why, and it loads again once another page or record
 // is opened, not under what is being typed.
-let readOn = ''; // the page or record shown when the dates were last this tab's
-function ask(...[input, init]: Parameters<typeof fetch>): Promise<Response> {
-  if (!site) return Promise.reject(new Error());
-  const here = location.hash.split('?')[0] ?? '';
-  if (site.current()) readOn = here;
-  else if ((init?.method ?? 'GET') !== 'GET')
-    return Promise.resolve(Response.json({ detail: t('sample.movedOn') }, { status: 501 }));
-  else if (here !== readOn) {
-    location.reload();
-    return new Promise(() => undefined);
-  }
+let readOn = ['', '']; // the page and the record shown when the dates were last this tab's
+// The address's page, and the record its query names (a warning, a batch table, what a work order is drafted
+// from): the rest of the query is filters, written as they are typed.
+const RECORDS = ['warning', 'dataset', 'id'];
+function shownHere(): [page: string, record: string] {
+  const [page = '', query] = location.hash.split('?');
+  const params = new URLSearchParams(query);
+  return [page, RECORDS.flatMap((k) => params.get(k) ?? []).join()];
+}
+function leftBehind(): boolean {
+  const [page, record] = shownHere();
+  if (page === readOn[0] && (!record || record === readOn[1])) return false;
+  location.reload();
+  return true;
+}
+// A link may open a record that asks for nothing, such as a work order's draft.
+onNavigate((hash) => site && sampled(routeOf(hash)) && !site.current() && leftBehind());
+async function ask(...[input, init]: Parameters<typeof fetch>): Promise<Response> {
+  if (!site) throw new Error();
+  const current = site.current();
+  if (!current && (init?.method ?? 'GET') !== 'GET')
+    return Response.json({ detail: t('sample.movedOn') }, { status: 501 });
+  await null; // a page may ask as it is drawn, before its address is written
+  if (current) readOn = shownHere();
+  else if (leftBehind()) return new Promise(() => undefined);
   return site.fetch(input, init);
 }
 

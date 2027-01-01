@@ -109,5 +109,9 @@ test('a split’s empty segment is said in words, in the draft too', () => {
   const none = said('', ': failed batches ran speed higher');
   assert.equal(none.title, 'speed separates failed batches (none)');
   assert.match(none.summary, /\n\(none\): failed batches ran speed higher$/);
+  // Only spaces, too: a file's cell that looks empty.
+  const blank = said('   ', '   : failed batches ran speed higher');
+  assert.equal(blank.title, 'speed separates failed batches (none)');
+  assert.match(blank.summary, /\n\(none\): failed batches ran speed higher$/);
   assert.match(said('A', 'A: failed batches ran speed higher').summary, /\nA: failed/);
 });
