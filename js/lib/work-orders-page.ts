@@ -279,7 +279,7 @@ function listCard(ctx: Context): string {
           : '';
       return `<tr data-key="${o.number}">
         <td class="mono">${o.number}</td>
-        <td><b>${esc(o.title)}</b><div class="small soft">${sourceHtml(o, ctx.graph)}</div>${o.description ? `<div class="small">${esc(o.description)}</div>` : ''}</td>
+        <td><b>${esc(o.title)}</b><div class="small soft order-source">${sourceHtml(o, ctx.graph)}</div>${o.description ? `<div class="small">${esc(o.description)}</div>` : ''}</td>
         <td>${esc(priorityLabel(o.priority))}</td>
         <td class="one-line">${o.due_at ? esc(dateTime(o.due_at)) : '–'}</td>
         <td>${statusCell(o, canEdit(ctx))}</td>

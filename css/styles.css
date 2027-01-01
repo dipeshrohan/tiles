@@ -4519,6 +4519,13 @@ body.floor-full .topbar {
   display: none;
 }
 
+/* ---- work orders (T9.02) ---- */
+/* What one is about: each link tall enough to hit beside the other, where the line wraps too. */
+.order-source a {
+  display: inline-block;
+  line-height: var(--target-min);
+}
+
 /* ---- plant navigator (T5.17) ---- */
 .row:has(> .plant-search) {
   gap: var(--space-2);
