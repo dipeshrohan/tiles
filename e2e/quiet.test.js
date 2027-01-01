@@ -78,15 +78,28 @@ test('half a second passes from the call, also on a page that has long been quie
   await new Promise((resolve) => setTimeout(resolve, 700));
   // Something the test did not see coming, 300 ms after it asks for quiet.
   await page.evaluate(() => void setTimeout(() => void fetch('/late'), 300));
-  let late = false;
-  page.on('requestfinished', (q) => (late ||= q.url().endsWith('/late')));
+  let late;
+  page.on('requestfinished', (q) => {
+    if (q.url().endsWith('/late')) late = performance.now();
+  });
   const began = performance.now();
   await quiet(page);
   assert.ok(late, 'the late request was waited for');
+  // Less a little for the timers: half a second from the call alone would leave about 200 ms here.
+  assert.ok(performance.now() - late >= 450, 'half a second passes after the late request too');
   assert.ok(performance.now() - began >= 500);
   const again = performance.now();
   await quiet(page);
   assert.ok(performance.now() - again >= 500, 'asked a second time, it waits again');
+  await page.close();
+});
+
+test('the time limit counts from the call, not from when the page was made', async () => {
+  const page = await open();
+  track(page, 1500);
+  await page.goto(SITE);
+  await new Promise((resolve) => setTimeout(resolve, 1600));
+  await quiet(page);
   await page.close();
 });
 
