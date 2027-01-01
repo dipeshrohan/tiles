@@ -120,7 +120,7 @@ import { keepWaiting, saveWaiting, takeSaved } from './lib/undo.ts';
 import { createTracker, keepLeft, newSession, takeLeft, ux, type UxEvent } from './lib/analytics.ts';
 import { breadcrumbs, button, clockTime, loadingState, resetIds } from './lib/ui.ts';
 import { createToaster } from './lib/toaster.ts';
-import { installTooltips } from './lib/tooltip.ts';
+import { hide as hideTooltip, installTooltips } from './lib/tooltip.ts';
 import { fitDrawn, installCharts } from './lib/charts.ts';
 import { foldCrumbs, isPhone, nameInBar } from './lib/crumbs.ts';
 import { installPrint } from './lib/print.ts';
@@ -1143,10 +1143,12 @@ function renderSoon(): void {
 need(document, '#view').addEventListener(
   'click',
   (e) => {
-    if (!(e.target instanceof Element) || !e.target.closest('[data-needs-server]')) return;
+    const button = e.target instanceof Element ? e.target.closest('[data-needs-server]') : null;
+    if (!button) return;
     e.stopImmediatePropagation();
     e.preventDefault(); // nor sends its form
-    toast(t('sample.needsServer'));
+    hideTooltip(); // the message says the same
+    if (button.hasAttribute('data-tooltip')) toast(t('sample.needsServer')); // else it stands beside the button
   },
   true,
 );

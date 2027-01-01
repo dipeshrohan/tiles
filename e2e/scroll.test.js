@@ -1,5 +1,5 @@
 // Putting the scroll back while the site is awaited (#626, js/lib/url-state.ts), in a real browser:
-// url-state.ts is loaded on its own (with store.ts, which it uses), with a clock the test moves. The app itself is in smoke.test.js.
+// url-state.ts is loaded on its own (with store.ts, which it uses), with a clock the test moves. The app itself is in scroll-back.test.js.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

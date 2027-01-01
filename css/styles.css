@@ -567,14 +567,14 @@ button.nav-group .icon {
   color: var(--ink);
 }
 /* The whole menu on a laptop's screen: its rows a little closer on a short one. */
-@media (min-width: 821px) and (max-height: 799px) {
+@media (min-width: 821px) and (max-height: 819px) {
   nav,
   .nav-list,
   .nav-section {
     gap: 0;
   }
   .nav-row > .nav-link {
-    min-height: 26px;
+    min-height: 25px;
   }
 }
 /* Settings and Help stay at its foot. */
@@ -1284,6 +1284,10 @@ main {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   align-items: start;
 }
+/* The planned stop's button below its fields: beside them a longer language's ran out of the page. */
+#planned-form > :last-child {
+  grid-column: 1 / -1;
+}
 /* A long "Clear all" goes below its neighbour rather than out of the card. */
 #maintenance-filters > .row {
   flex-wrap: wrap !important;
@@ -1785,7 +1789,7 @@ tr.selected td {
   .first-rows tr:nth-child(n + 11) {
     display: none;
   }
-  .first-stays :is(th, td):first-child {
+  .first-stays:not(.stacks) :is(th, td):first-child {
     position: sticky;
     left: 0;
     z-index: var(--z-sticky);
@@ -1802,6 +1806,91 @@ tr.selected td {
 .tight th {
   white-space: normal;
   vertical-align: bottom;
+}
+/* A signal's long name breaks at a dot or an underscore before its table is too wide. */
+.flat-heads wbr {
+  display: inline;
+}
+/* Two terms on lines below each other in one heading are far enough apart to point at. */
+.flat-heads th {
+  line-height: var(--target-min);
+}
+@media screen and (min-width: 1280px) {
+  .flat-heads td:first-child {
+    min-width: 180px; /* but not into many lines while other columns have room */
+  }
+  .flat-heads td.roomy {
+    min-width: min(276px, 25cqi); /* no asset's field beside it */
+  }
+}
+/* Narrower, eight columns would be cut or a word wide: a row's name stands over its asset, beside its six figures,
+   each under its column's name, in three columns on two lines. */
+@media screen and (min-width: 640px) and (max-width: 1279px) {
+  .flat-heads,
+  .flat-heads tbody {
+    display: block;
+  }
+  .flat-heads thead {
+    display: none;
+  }
+  .flat-heads [data-detector-row] {
+    display: grid;
+    grid-template-columns: minmax(200px, 4fr) minmax(0, 2.2fr) minmax(0, 3.3fr) minmax(0, 3.3fr); /* the first an asset's field and button */
+    gap: var(--space-1_5) var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .stacks.flat-heads.tight td {
+    padding: 0;
+  }
+  .stacks.flat-heads.tight [data-key='quiet'] td {
+    padding-top: var(--space-3);
+  }
+  .flat-heads td {
+    border: 0;
+    white-space: normal;
+  }
+  .flat-heads [data-name] {
+    grid-area: 1 / 1;
+    overflow-wrap: anywhere;
+  }
+  .flat-heads [data-name] + td {
+    grid-area: 2 / 1;
+  }
+  .flat-heads [colspan] {
+    grid-column: span 2;
+  }
+  .flat-heads td:not([data-name], [data-labelled])::before {
+    content: attr(data-label);
+  }
+  .flat-heads td:not([data-name])::before,
+  .flat-heads .block-label {
+    display: block;
+    color: var(--soft);
+    font-size: var(--text-xs);
+  }
+  .flat-heads form input {
+    flex: 0 1 10em;
+    min-width: 0;
+  }
+  .flat-heads form .btn {
+    flex: none; /* its word whole */
+  }
+}
+/* A field of one line, and as many more as what is in it needs. */
+.one-row {
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+/* A form's last field with its button: on the next line together before the field is too short to read, and
+   on a phone the button below. */
+.field-and-button {
+  flex: 1 1 380px;
+  max-width: 560px;
+}
+.label-beside {
+  flex: 1 1 280px;
 }
 /* Too narrow for them all: what scrolls out of sight stays on one line, or its second would make each row
    look half empty. */
@@ -1832,6 +1921,17 @@ tr.selected td {
   overflow-wrap: anywhere;
 }
 /* The headers sort, but a phone's blocks have none. */
+@media screen and (max-width: 639px) {
+  .wide-only {
+    display: none !important; /* a row of blocks too */
+  }
+}
+/* Folded under a line that opens it, but whole on paper. */
+@media screen {
+  .folded-row {
+    display: none !important; /* a row of blocks too */
+  }
+}
 @media (min-width: 640px) {
   .phone-only,
   .stacks-sort {
@@ -1872,6 +1972,14 @@ tr.selected td {
     content: attr(data-label);
     display: block;
     font-family: var(--font); /* not a code's */
+    color: var(--soft);
+    font-size: var(--text-xs);
+  }
+  .stacks [data-labelled]::before {
+    content: none;
+  }
+  .block-label {
+    display: block;
     color: var(--soft);
     font-size: var(--text-xs);
   }

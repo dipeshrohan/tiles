@@ -24,13 +24,24 @@ export function quietOf(page, where = '', most = 30_000) {
   page.on('requestfinished', note('answered'));
   page.on('requestfailed', note('failed'));
   // A page left for another document (a reload, a new address) may never say how its requests went: once
-  // the new one is answered, they are no longer waited for. An answer that leaves the page where it is (no
-  // content, a download said to be one) drops none; a download the browser only guesses by its type does.
+  // the new one is answered, they are no longer waited for, nor those it asked for after that, until the
+  // new one took its place. An answer that leaves the page where it is (no content, a download said to be
+  // one) drops none; a download the browser only guesses by its type does.
+  let next = null; // the new document's request, answered but not shown yet
+  const drop = (q) => {
+    for (const other of open) if (other !== q) open.delete(other);
+  };
   page.on('response', (r) => {
     const q = r.request();
     const stays = [204, 205].includes(r.status()) || /^attachment/i.test(r.headers()['content-disposition'] ?? '');
-    if (!stays && q.isNavigationRequest() && q.frame() === page.mainFrame())
-      for (const other of open) if (other !== q) open.delete(other);
+    if (!stays && q.isNavigationRequest() && q.frame() === page.mainFrame()) drop((next = q));
+  });
+  page.on('framenavigated', (frame) => {
+    if (next && frame === page.mainFrame()) drop(next);
+    if (frame === page.mainFrame()) next = null;
+  });
+  page.on('requestfailed', (q) => {
+    if (q === next) next = null; // a download after all: the page stays
   });
   return async () => {
     const called = performance.now();

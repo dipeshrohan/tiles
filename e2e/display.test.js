@@ -907,8 +907,9 @@ test('Warning performance on a German phone: brackets keep their word, words sta
     for (const kpi of document.querySelectorAll('.kpi')) {
       if (kpi.scrollWidth > kpi.clientWidth) out.push(`too wide: ${kpi.innerText}`);
     }
-    const terms = [...document.querySelectorAll('.kpi .term, th .term')].filter((el) =>
-      el.previousSibling?.textContent.endsWith('('),
+    // The headings aren't shown on a phone: each block says its columns' names.
+    const terms = [...document.querySelectorAll('.kpi .term, th .term')].filter(
+      (el) => el.checkVisibility() && el.previousSibling?.textContent.endsWith('('),
     );
     for (const el of terms) {
       const r = document.createRange();
@@ -929,7 +930,7 @@ test('Warning performance on a German phone: brackets keep their word, words sta
       return open.map((el) => getComputedStyle(el.parentElement).whiteSpace);
     }),
   );
-  assert.deepEqual(heads, ['nowrap', 'nowrap', 'nowrap']); // recall, precision, outcome
+  assert.deepEqual(heads, ['nowrap', 'nowrap', 'nowrap', 'nowrap']); // recall, precision, p10 to p90, outcome
   await page.emulateMedia({ media: 'screen' });
   const cells = await page.locator('#view table').first().locator('td').allInnerTexts();
   assert.ok(cells.includes('0,00') || cells.some((c) => /^\d+,\d\d$/.test(c)), cells.join('|'));

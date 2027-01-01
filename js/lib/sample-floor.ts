@@ -17,6 +17,7 @@ import type {
 } from './api.ts';
 import { machinesUnder } from './plant.ts';
 import { machineSignals } from './machine-signals.ts';
+import type { Judged } from './sample-performance.ts';
 import type { Reading } from './sample-series.ts';
 import type { Graph } from './types.ts';
 
@@ -27,6 +28,7 @@ export interface FloorData {
   stops: Stop[]; // the planned stops, oldest first
   codes: string[]; // the MES's codes for planned downtime
   detectors: DetectorInfo[];
+  judged: Judged[]; // the detectors, with what each has judged
   models: ModelInfo[]; // the design models, for setpoint recommendations
 }
 
