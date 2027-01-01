@@ -284,7 +284,7 @@ function resultBlock(r: CorrelationResult, split: boolean): string {
       const mean = (v: number | null): string => (v === null ? '–' : signedNumber(v, 2));
       const told = f.ci_low !== null && f.ci_high !== null; // else fewer than two failed or good: the API's 0 is no effect
       const interval = told
-        ? `<span class="one-line">${esc(t('correlate.range', { low: signedNumber(f.ci_low!, 2), high: signedNumber(f.ci_high!, 2) }))}</span>${f.clear ? '' : `<br><span class="small soft one-line">${esc(t('correlate.couldBeZero'))}</span>`}`
+        ? `<span class="one-line">${esc(t('correlate.range', { low: signedNumber(f.ci_low!, 2), high: signedNumber(f.ci_high!, 2) }))}</span>${f.clear ? '' : ` <br><span class="small soft one-line">${esc(t('correlate.couldBeZero'))}</span>`}`
         : '–';
       const r = f.ng_mean === null || f.ok_mean === null ? '–' : signedNumber(f.r, 2);
       return `<tr>${split ? `<td>${esc(segmentName(f.segment))}</td>` : ''}<td>${escTag(f.variable)}</td><td>${mean(f.ng_mean)}</td><td>${mean(f.ok_mean)}</td><td><b>${told ? signedNumber(f.effect, 2) : '–'}</b></td><td>${interval}</td><td>${r}</td><td><span class="one-line">${fmt(f.ng_count, 0)} /</span> <span class="one-line">${fmt(f.ok_count, 0)}</span></td></tr>`;

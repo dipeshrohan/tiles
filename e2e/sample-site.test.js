@@ -1411,10 +1411,12 @@ for (const [from, base] of [
             means: rows.every((r) => r.cells[good].getBoundingClientRect().right <= edge),
             tallest: Math.max(...heights),
             lowest: Math.min(...heights),
+            joined: rows.map((r) => r.innerText).filter((text) => /\d\(/.test(text)),
           };
         },
         good,
       );
+      assert.deepEqual(seen.joined, [], 'a space between the interval and “(could be 0)”');
       assert.ok(seen.means && seen.tallest < 60 && seen.lowest < 40, `${what}: ${JSON.stringify(seen)}`);
       await page.setViewportSize({ width: 1280, height: 800 });
     };
