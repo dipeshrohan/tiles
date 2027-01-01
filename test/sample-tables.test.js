@@ -16,7 +16,7 @@ import {
   savedInsight,
 } from '../js/lib/sample-insights.ts';
 import { KEY, sampleSite } from '../js/lib/sample-site.ts';
-import { columnOf, correlate, packTable } from '../js/lib/sample-tables.ts';
+import { columnOf, correlate, MAX_WORK, packTable } from '../js/lib/sample-tables.ts';
 import { Refused } from '../js/lib/sample-warnings.ts';
 import { END, fileOf } from '../scripts/sample-site.js';
 
@@ -56,6 +56,7 @@ const QUESTIONS = [
   { outcome: 'ng', ng_values: [false], split: 'line', variables: ['temp'] },
   { outcome: 'ng', split: 'grade', variables: ['temp'] },
   { outcome: 'ng', split: 'id' }, // refused, as all below
+  { outcome: 'ng', split: 'ng' },
   { outcome: 'nope' },
   { outcome: 'ng', split: 'nope' },
   { outcome: 'ok' },
@@ -146,6 +147,22 @@ test('too many batches and variables at once are refused, with fewer named', asy
     correlate(big, () => [], { outcome: 'ng' }),
     (e) => e.code === 'dataset.too_much_work' && e.params.rows === 1_000_000 && e.params.variables === 4,
   );
+});
+
+test('an effect of just the least asked for counts, and a large table tries fewer splits', async () => {
+  const column = (name) => ROWS.map((r) => r[name]);
+  const q = { outcome: 'ng', split: 'line' };
+  const { findings } = await correlate(INFO, column, q);
+  const least = Math.abs(findings.find((f) => f.clear).effect);
+  assert.equal((await correlate(INFO, column, { ...q, min_effect: least })).explanations.length, 1);
+  assert.equal((await correlate(INFO, column, { ...q, min_effect: least + 1e-9 })).explanations.length, 0);
+  // “line”, the fourth split, shows one: tried while four more runs fit, not when three do.
+  const hints = async (runs) => {
+    const info = { ...INFO, row_count: MAX_WORK / (runs * 4) };
+    return (await correlate(info, column, { outcome: 'ng' })).hints.map((h) => h.split);
+  };
+  assert.deepEqual(await hints(5), ['shift', 'line']);
+  assert.deepEqual(await hints(4), ['shift']);
 });
 
 test('a table is packed whole, or not at all', () => {

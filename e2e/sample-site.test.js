@@ -1442,6 +1442,7 @@ test('the sample’s charts are saved as an insight, whose link shows the same r
   await toast(page, 'Insight saved');
   const shown = await page.locator('[data-evidence-series] svg[data-chart]').getAttribute('aria-label');
   assert.ok(shown);
+  assert.match(await page.getAttribute('[data-source] a', 'href'), /&sample=\d+$/); // shown weeks later too
   await page.click('[data-source] a');
   await page.waitForSelector('[data-plot] svg[data-chart]');
   assert.match(page.url(), /#\/explorer\?.*sample=\d+/);
@@ -1489,11 +1490,12 @@ test('the list of insights keeps its place while it is read again', async (t) =>
   // One deleted is out of the count too, before the list is read again.
   await page.click('[data-insight="2"] a');
   await page.waitForSelector('[data-insight-detail] [data-remove]');
-  fake.slowNext('GET', /\/insights$/, 1200);
+  const held = fake.holdNext('GET', /\/insights$/);
   await page.click('[data-remove]');
   await page.click('dialog[open] .btn.destructive, [role=alertdialog] .btn.destructive');
   await page.waitForSelector('[data-insight="2"]', { state: 'detached' });
   assert.doesNotMatch(await page.locator('#view').innerText(), /newest/);
+  held.release();
   assert.deepEqual(errors, []);
 });
 
