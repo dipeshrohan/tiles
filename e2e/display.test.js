@@ -2047,6 +2047,21 @@ test('the Copilot’s question box stands at the foot of the screen, with and wi
       await page.waitForFunction((n) => document.querySelectorAll('.msg.bot').length === n, n);
     }
     await check('three answers');
+
+    // A tall note above, the API out of reach: whole, its button not under the questions.
+    const { page: down } = await open(t, 'chat', { url: 'http://127.0.0.1:9', viewport: size });
+    await down.waitForSelector('.chat-note [data-reconnect]');
+    const { inner, chat, box, end } = await down.evaluate(() => {
+      const note = document.querySelector('.chat-note');
+      return {
+        inner: note.lastElementChild.getBoundingClientRect().bottom,
+        chat: document.querySelector('.chat').getBoundingClientRect().top,
+        box: document.querySelector('#composer').getBoundingClientRect().bottom + scrollY,
+        end: document.documentElement.scrollHeight,
+      };
+    });
+    assert.ok(inner <= chat + 1, `${size.width}: the note ends at ${inner}, the questions start at ${chat}`);
+    assert.ok(end - box >= 8, `${size.width}: ${end - box} px under the box`);
   }
 });
 

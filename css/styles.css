@@ -2427,11 +2427,14 @@ th:has(> .sr-only) {
   main:has(> .chat) {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 52px);
-    min-height: 540px;
+    min-height: calc(100dvh - 52px);
+  }
+  main:has(> .chat) > * {
+    flex: none; /* a note isn't squeezed: its button would be under the questions */
   }
   main > .chat {
-    flex: 1;
+    flex: 1 0 auto;
+    height: 0;
   }
 }
 .chat-log {
