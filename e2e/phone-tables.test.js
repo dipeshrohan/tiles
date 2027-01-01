@@ -472,6 +472,30 @@ test('Warning performance: its detectors fit at 1280 px, no gap above them on a 
   }
 });
 
+test('a long file name chosen to upload breaks within its card (390 px and 1280 px)', async (t) => {
+  const file = {
+    name: `${'Xray_results_of_every_casting_machine_'.repeat(5)}.csv`,
+    mimeType: 'text/csv',
+    buffer: Buffer.from('time,a\n2026-01-01T00:00:00Z,1\n'),
+  };
+  for (const [route, input, said] of [
+    ['correlate', '[name=file]', '[data-chosen-file]'],
+    ['import', '[data-import-file]', 'p:has-text("Xray_results")'],
+  ]) {
+    const page = await open(t, route);
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.setInputFiles(input, file);
+      const over = await page
+        .locator(said)
+        .first()
+        .evaluate((p) => p.scrollWidth - p.clientWidth);
+      assert.equal(over, 0, `${route} ${width} px`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} ${width} px`);
+    }
+  }
+});
+
 test('a box to tick stays beside its words, however long (320 px, German)', async (t) => {
   const beside = (label) =>
     label.evaluate((el) => {

@@ -193,7 +193,7 @@ function listCard(ctx: Context, ui: Ui): string {
         <h2 class="like-h3">${esc(t('correlate.upload.title'))}</h2>
         <p class="small soft">${esc(t('correlate.upload.hint'))}</p>
         <label class="field">${esc(t('correlate.upload.file'))}<input type="file" name="file" accept=".csv,text/csv,text/plain"></label>
-        ${chosen.file ? `<p class="small" data-chosen-file>${esc(t('correlate.upload.chosen', { name: chosen.file.name }))}</p>` : ''}
+        ${chosen.file ? `<p class="small break-anywhere" data-chosen-file>${esc(t('correlate.upload.chosen', { name: chosen.file.name }))}</p>` : ''}
         <label class="field">${esc(t('correlate.upload.name'))}<input type="text" name="name" maxlength="200" value="${esc(chosen.name)}" placeholder="${esc(t('correlate.upload.namePlaceholder'))}"></label>
         <div><button class="btn primary" type="submit" ${busy ? 'disabled' : ''}>${esc(upload ? t('correlate.upload.progress', { done: fmt(upload.done, 0), total: fmt(upload.total, 0) }) : t('correlate.upload.submit'))}</button></div>
       </form>`
