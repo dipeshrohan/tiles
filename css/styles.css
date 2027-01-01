@@ -1152,6 +1152,25 @@ main {
   cursor: pointer;
   list-style: none;
 }
+/* Lines of whole pixels: halves are rounded up for one word and down for the next. */
+:is(.head-about, .head-more) > summary,
+.head-note > a,
+.head-kind,
+.head-short {
+  line-height: var(--target-min);
+}
+/* The badge's smaller words stand on the line's own baseline, a hidden letter's. */
+.head-more > summary {
+  flex-wrap: wrap;
+  place-content: center start;
+  align-items: baseline;
+}
+.head-more > summary::before {
+  content: 'x';
+  width: 0;
+  margin-right: calc(-1 * var(--space-1));
+  visibility: hidden;
+}
 :is(.head-about, .head-more) > summary::-webkit-details-marker {
   display: none;
 }
@@ -1160,6 +1179,7 @@ main {
   color: var(--ink);
 }
 .head-more .icon {
+  align-self: center;
   transition: transform var(--dur-fast) var(--ease-out);
 }
 .head-more[open] .icon {

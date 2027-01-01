@@ -2231,24 +2231,41 @@ test('on a phone a place’s name is there once: the page’s heading, whole, un
 test('the words of the line under the top bar stand on one baseline (#687)', async (t) => {
   for (const hash of ['warnings', 'home', 'plant/dc-03'])
     for (const lang of ['en', 'de'])
-      for (const width of [1280, 1024, 390, 320]) {
-        const { page } = await open(t, hash, { url: null, lang, viewport: { width, height: 800 } });
+      for (const [width, sharp] of [
+        [1280, 1],
+        [1280, 2], // a sharp screen's letters are measured by halves of a pixel
+        [1024, 1],
+        [390, 2],
+        [320, 2],
+      ]) {
+        const { page } = await open(t, hash, {
+          url: null,
+          lang,
+          viewport: { width, height: 800 },
+          deviceScaleFactor: sharp,
+        });
         await page.waitForSelector('.head-note');
         await settled(page);
         const lines = await page.evaluate(() => {
           const head = document.querySelector('.page-head');
           const words = document.createTreeWalker(head, NodeFilter.SHOW_TEXT);
-          const pen = document.createElement('canvas').getContext('2d');
           const at = [];
           while (words.nextNode()) {
             const el = words.currentNode.parentElement;
             const text = document.createRange();
             text.selectNodeContents(words.currentNode);
-            const { bottom, width } = text.getBoundingClientRect();
+            const { width } = text.getBoundingClientRect();
             if (!width || el.closest('h1, .head-lead, .head-text, .head-actions')) continue;
-            const { fontWeight, fontSize, fontFamily } = getComputedStyle(el);
-            pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
-            at.push([words.currentNode.data.trim(), bottom - pen.measureText('x').fontBoundingBoxDescent]);
+            at.push([words.currentNode.data.trim(), text]);
+          }
+          // An empty box in a line of text stands on its baseline.
+          for (const item of at) {
+            const foot = document.createElement('i');
+            foot.style.display = 'inline-block';
+            const line = document.createElement('span');
+            item[1].surroundContents(line);
+            line.append(foot);
+            item[1] = foot.getBoundingClientRect().bottom;
           }
           return at;
         });
@@ -2257,8 +2274,8 @@ test('the words of the line under the top bar stand on one baseline (#687)', asy
         for (const [word, y] of lines)
           for (const [other, z] of lines)
             assert.ok(
-              Math.abs(y - z) < 1 || Math.abs(y - z) > 20,
-              `${hash}, ${width} px, ${lang}: ${word} ${y}, ${other} ${z}`,
+              Math.abs(y - z) < 0.5 || Math.abs(y - z) > 20,
+              `${hash}, ${width} px at ${sharp}x, ${lang}: ${word} ${y}, ${other} ${z}`,
             );
         await page.context().close();
       }
