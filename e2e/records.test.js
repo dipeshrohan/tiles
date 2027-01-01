@@ -359,7 +359,7 @@ test('a warning’s link that is no id is let go, as one that is gone; one not r
   // Raised since the list was read: it is asked for itself, so it opens.
   const later = warned(api, 'press.speed');
   await go(`#/warnings?warning=${later}`);
-  await crumb(page, 'press.speed');
+  await crumb(page, 'Press speed detector: higher than usual'); // no machine: what is wrong
   api.fake.failNext('GET', new RegExp(`/warnings/${id}$`), 500, 'It broke');
   await go(`#/warnings?warning=${id}`);
   await shows(page, 'This warning could not be loaded');

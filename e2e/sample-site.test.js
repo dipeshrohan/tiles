@@ -276,18 +276,15 @@ test('the sample’s signals that cannot be loaded say so in the sample’s word
 test('the Shopfloor names no plant while there is none to name', async (t) => {
   const { page } = await open(t, 'about:blank');
   await page.route(/page-sample-plant/, (r) => r.abort());
-  const eyebrow = page.locator('.floor-head .eyebrow');
-  for (const [lang, alone, named] of [
-    ['en', 'Operations', /^Operations · \S/],
-    ['de', 'Betrieb', /^Betrieb · \S/],
-  ]) {
+  const plant = page.locator('.floor-line > :first-child');
+  for (const lang of ['en', 'de']) {
     await page.goto(`${httpBase}?lang=${lang}#/shopfloor`);
     await page.waitForSelector('#view [role=alert]');
-    assert.equal(await eyebrow.textContent(), alone);
+    assert.equal(await plant.textContent(), '');
     await page.unroute(/page-sample-plant/);
     await page.click('[data-reconnect]');
     await page.waitForSelector('.floor-tile');
-    assert.match(await eyebrow.textContent(), named);
+    assert.equal(await plant.textContent(), 'Aldermoor Castings, Kesselbach');
     await page.route(/page-sample-plant/, (r) => r.abort());
   }
 });
@@ -642,7 +639,7 @@ test('the sample is on its plant’s clock, whatever this browser’s, and its C
   await page.click(`${ROWS} .row-open`);
   await page.waitForSelector('[data-warning-detail] svg[data-chart]');
   // The latest warning: raised at 10:59 in Kesselbach, before dawn in New York, in any week.
-  assert.match(await page.locator('[data-warning-detail]').innerText(), /dc01-accumulator-charge · started .*, 10:59/);
+  assert.match(await page.locator('[data-warning-detail]').innerText(), /Cell DC-01 · Started .*, 10:59 ·/);
   for (const kind of ['csv', 'png']) {
     const chart = page.waitForEvent('download');
     await page.click(`[data-warning-detail] [data-chart-${kind}]`);

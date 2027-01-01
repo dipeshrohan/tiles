@@ -1940,7 +1940,7 @@ test('on a phone a long name takes at most three lines of the top bar, within it
   );
   for (const width of [320, 390])
     for (const [hash, name, heading] of [
-      [`warnings?warning=${id}`, 'dc01-plunger-friction.friction_force_n', '.split-record'],
+      [`warnings?warning=${id}`, 'Cold-chamber die-casting machine DC-01', '.split-record'],
       ['plant/dc7', machine, '#view h1'],
     ]) {
       const { page } = await open(t, hash, { url, viewport: { width, height: 800 } });

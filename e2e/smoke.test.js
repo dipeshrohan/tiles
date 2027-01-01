@@ -8168,7 +8168,7 @@ test("the shopfloor of one's own plant shows the demo detector's warnings, read-
   t.after(() => page.close());
   await ownPlant(page);
   await page.goto(`${httpBase}#/shopfloor?plant=own`);
-  await page.waitForSelector('.floor-headline:has-text("open warning")');
+  await page.waitForSelector('.floor-headline:has-text("3 warnings, none taken yet")');
   await page.waitForSelector('.floor-card:has-text("Die-caster DC-02")');
   await page.waitForSelector('.floor-card:has-text("Connect to the Tiles API in Settings")');
   await page.waitForSelector('.floor-tile.s-new:has-text("Die-caster DC-02")');
@@ -9080,7 +9080,7 @@ test('the inbox pages through older warnings, and a warning that fails to load s
   assert.equal(await a.page.locator(`[data-warning="${ids[0]}"].sel`).count(), 1); // still selected
   await a.page.click('[data-refresh-warnings]');
   await a.page.waitForSelector('[data-warning-detail]:has-text("line000.friction")');
-  await a.page.waitForSelector('#crumbs [aria-current=page]:has-text("line000.friction")');
+  await a.page.waitForSelector('#crumbs [aria-current=page]:has-text("Line000 friction detector: higher than usual")');
   // The failed read showed a toast; nothing else went wrong.
   assert.deepEqual(
     a.errors.filter((e) => !/503/.test(e)),

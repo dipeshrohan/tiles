@@ -307,7 +307,8 @@ const view: View = {
   query: { read: () => undefined, write: plantQuery },
   render(ctx) {
     const ui = uiState(ctx);
-    const site = ctx.ontology.site?.name ?? (ctx.api ? '' : t('shopfloor.demoPlant'));
+    // A link's plant that isn't in this browser is nobody's here: the sample's name doesn't stand for it.
+    const site = ownMissing(ctx) ? '' : (ctx.ontology.site?.name ?? (ctx.api ? '' : t('shopfloor.demoPlant')));
     const fullLabel = t(ui.full ? 'shopfloor.showNav' : 'shopfloor.fullView');
     // The icon over a short name: the headline needs the room.
     const tool = (name: IconName, label: string, attr: string, short = label) =>
