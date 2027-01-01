@@ -4592,17 +4592,25 @@ body.floor-full .topbar {
   min-height: 3.25rem;
 }
 @media (min-width: 1280px) {
-  /* Beside a long name the search is narrower, or a machine's second button would push them all under it. */
+  /* Always beside the name, which comes with the plant: under it once that is long, they would move the whole page.
+     The search gives way first, then the name takes a second line. */
+  .page-head:has(.plant-search) {
+    flex-wrap: nowrap;
+  }
+  .page-head:has(.plant-search) > :first-child {
+    min-width: 0;
+  }
   .page-head > .row:has(> .plant-search) {
-    /* Well under what it takes up: a name just short of wrapping it would do so in a slightly wider font. */
-    flex: 1 1 20rem;
+    flex: 1 0 20rem;
+    align-self: flex-start; /* by the name's first line, where a second one doesn't move it */
+    margin-top: var(--space-2_5);
     flex-wrap: nowrap;
     justify-content: flex-end;
-    min-width: 0;
+    min-width: min-content;
   }
   .page-head .plant-search {
     flex: 0 1 280px;
-    min-width: 0;
+    min-width: 8rem;
   }
   .page-head .plant-search input {
     width: 100%;

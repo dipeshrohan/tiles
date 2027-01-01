@@ -61,6 +61,38 @@ test(
   },
 );
 
+// The head's search and buttons stay beside the name, or move the page as it arrives: one that only just fits, one
+// of two lines, a German word that can't break, at the widths around the one where they go under it.
+test(
+  `a machine’s page shifts at most ${MAX_CLS} whatever its name and the width, in English and German (#654)`,
+  { timeout: 8 * 60_000 },
+  async (t) => {
+    const over = [];
+    const names = [
+      'Cold-chamber die-casting machine DC-01',
+      'Cold-chamber die-casting machine DC-01 with vacuum',
+      'Cold-chamber die-casting machine DC-01 with vacuum and trim press, hall 2 north',
+      'Warmkammerdruckgussmaschinenschließeinheit DC-01',
+    ];
+    await Promise.all(
+      names.map(async (name) => {
+        const fake = createFakeApi();
+        const apiUrl = await fake.listen();
+        t.after(() => fake.close());
+        seedPlant(fake, { name });
+        for (const width of [1279, 1280, 1281, 1366])
+          for (const lang of ['en', 'de'])
+            measured(
+              over,
+              `“${name}” in ${lang} at ${width}`,
+              await shiftOnLoad(apiUrl, 'plant/cell-dc01', { width, height: 720 }, { lang }),
+            );
+      }),
+    );
+    assert.deepEqual(over.sort(), []);
+  },
+);
+
 test(
   `the sample’s Plant, Shopfloor and Maintenance history shift at most ${MAX_CLS}, in English and German (#654)`,
   { timeout: 8 * 60_000 },
