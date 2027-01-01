@@ -6,7 +6,7 @@ import { t } from './i18n.ts';
 import { duration as lengthOfTime, percent as percentOf } from './format.ts';
 
 export const PERIODS = [1, 7, 30, 90] as const; // days
-export const HORIZONS = [1, 2, 4, 8, 24] as const; // hours
+export const HORIZONS = [1, 2, 4, 8, 24, 168, 336] as const; // hours; a slow fault shows days ahead
 
 // A share, rounded down to a tenth of a percent, so one just short of all never reads as 100%.
 export function share(x: number | null): string {

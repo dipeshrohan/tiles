@@ -1423,6 +1423,81 @@ for (const [from, base] of [
     assert.deepEqual(errors, []);
   });
 
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`how the sample’s warnings did: the failures its detectors watch first, then anything (from ${from})`, async (t) => {
+    const { page, errors } = await open(t, `${base()}#/performance`);
+    const kpis = () => page.locator('[data-kpis]').innerText();
+    await page.waitForSelector('[data-kpis]:has-text("4 of 4")');
+    // What is counted, and why, is said on the page and set in its form.
+    assert.match(
+      await page.locator('[data-sample]').innerText(),
+      /three failures its detectors watch.*DT-HYD.*left out/s,
+    );
+    assert.equal(await page.inputValue('#performance-form [name=codes]'), 'DT-HYD, DT-FUR, DT-DIE');
+    assert.equal(await page.locator('#performance-form [name=horizon] option:checked').innerText(), '14 days');
+    assert.match(await page.locator('[data-sample-ends]').innerText(), /readings end on/);
+
+    await page.selectOption('#performance-form [name=days]', '90');
+    await page.click('#performance-form [type=submit]');
+    await page.waitForSelector('[data-kpis]:has-text("7 of 11")');
+    await page.selectOption('#performance-form [name=days]', '30');
+    await page.selectOption('#performance-form [name=horizon]', '8');
+    await page.fill('#performance-form [name=codes]', '');
+    await page.click('#performance-form [type=submit]');
+    await page.waitForSelector('[data-kpis]:has-text("2,580")');
+    assert.match(await kpis(), /31 of 2,580/);
+    assert.match(await page.locator('[data-events]').innerText(), /The latest 200 of 2,580\./);
+
+    // The planned stops left out, the latest ten until someone asks for all 483.
+    assert.equal(await page.locator('[data-planned] tbody tr').count(), 10);
+    await page.click('[data-planned-all]');
+    await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);
+    await page.click('[data-planned-all]');
+    await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 10);
+    // Nothing would keep a change, nor make the report yet: no field to fill in for nothing.
+    assert.equal(await page.locator('#planned-form, #planned-codes, [data-detector-asset], #roi-form').count(), 0);
+    for (const button of ['[data-planned] [data-needs-server]', '#roi [data-needs-server]'])
+      assert.equal(await page.locator(button).count(), 1);
+    await page.click('#roi [data-needs-server]', { force: true });
+    await toast(page, 'This needs a Tiles server');
+    assert.deepEqual(errors, []);
+  });
+
+test('a cause recorded on Warnings is counted on Warning performance; a file that can’t be loaded is asked for again', async (t) => {
+  const { page } = await open(t, `${httpBase}#/performance`);
+  await page.waitForSelector('[data-cause]:has-text("No causes recorded")');
+  const named = await page.locator('[data-events] tbody tr:has-text("warned")').first().innerText();
+  const detector = /by (\S+)/.exec(named)[1];
+  await page.evaluate(() => (location.hash = '#/warnings?show=all'));
+  await page.waitForSelector('tr[data-warning]');
+  // Each warning of that detector, so the one that warned of the stop too.
+  const ids = await page.$$eval(
+    'tr[data-warning]',
+    (rows, d) => rows.filter((r) => r.textContent.includes(d)).map((r) => r.dataset.warning),
+    detector,
+  );
+  for (const id of ids) {
+    await page.evaluate((id) => (location.hash = `#/warnings?show=all&warning=${id}`), id);
+    await page.waitForSelector(`#warning-form [name=outcome]`);
+    await page.selectOption('#warning-form [name=outcome]', 'true_alarm');
+    await page.click('[data-act=resolve]');
+    await page.waitForSelector('#warning-form [name=outcome]', { state: 'detached' });
+  }
+  await page.evaluate(() => (location.hash = '#/performance'));
+  await page.waitForSelector('[data-cause] tbody tr');
+
+  const other = await open(t, 'about:blank');
+  await other.page.route(/page-sample-events/, (r) => r.abort());
+  await other.page.goto(`${httpBase}#/performance`);
+  await other.page.waitForSelector('#view [data-reconnect]');
+  await other.page.unroute(/page-sample-events/);
+  await other.page.click('#view [data-reconnect]');
+  await other.page.waitForSelector('[data-kpis]:has-text("4 of 4")');
+});
+
 test('the sample’s charts are saved as an insight, whose link shows the same readings', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/explorer`);
   await page.click('[data-start] button');

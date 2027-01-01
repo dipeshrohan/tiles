@@ -4,7 +4,8 @@ sample-series.ts and sample-signals.ts give (test/sample-site.test.js makes them
 So must it the charts drawn from averages by the hour and the wear checks (sample-wear.ts) in
 sample-readings.json (test/sample-readings.test.js), and work orders, Tiles' own drafts too, those in
 sample-orders.json (test/sample-orders.test.js); and the correlation finder's answers and the steps on
-insights in sample-tables.json (test/sample-tables.test.js)."""
+insights in sample-tables.json (test/sample-tables.test.js); and how its warnings did, those in
+sample-performance.json (test/sample-performance.test.js)."""
 
 import json
 import uuid
@@ -15,6 +16,7 @@ from typing import Any
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from psycopg.rows import dict_row
 from test_agents import ADMIN, ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
 from test_performance import plant as warned_plant
 from test_performance import signal_id
@@ -22,9 +24,9 @@ from test_remaining_life import plant as worn_plant
 from test_signals import commit_nodes
 from test_warnings import ENG2, raise_warnings, steps, user_id
 
-from tiles_api import api_remaining_life, work_order_job
+from tiles_api import api_remaining_life, performance, work_order_job
 from tiles_api.settings import Settings
-from tiles_api.store import connect_job
+from tiles_api.store import connect_job, scope_to_site
 
 FIXTURES = Path(__file__).parents[2] / "test/fixtures"
 FIXTURE = json.loads((FIXTURES / "sample-warnings.json").read_text())
@@ -329,3 +331,68 @@ def test_the_sample_sites_tables_and_insights_are_as_here(api: TestClient, site:
     for status, numbers in fixture["lists"]:
         listed = api.get(path, params={"status": status} if status else {}, headers=VIEWER).json()
         assert [i["number"] for i in listed["insights"]] == numbers, status
+
+
+def test_the_sample_sites_warning_performance_is_as_here(api: TestClient, site: str, database_url: str) -> None:  # noqa: F811
+    fixture = json.loads((FIXTURES / "sample-performance.json").read_text())
+    plant = fixture["site"]
+    with psycopg.connect(database_url, row_factory=dict_row) as conn:
+        scope_to_site(conn, uuid.UUID(site))
+        conn.execute("UPDATE sites SET timezone = 'Europe/Berlin' WHERE id = %s", [site])
+        streams = {(e["signal_tag"], e["kind"], e["asset"]) for e in plant["events"]}
+        signals = {}
+        for tag, kind, asset in [*streams, *((d["signal_tag"], None, None) for d in plant["detectors"])]:
+            row = conn.execute(
+                "INSERT INTO signals (site_id, tag, event_kind, asset) VALUES (%s, %s, %s, %s) RETURNING id",
+                [site, tag, kind, asset],
+            ).fetchone()
+            assert row
+            signals[tag] = row["id"]
+        for e in plant["events"]:
+            conn.execute(
+                "INSERT INTO samples (signal_id, at, value_text) VALUES (%s, %s, %s)",
+                [signals[e["signal_tag"]], e["at"], e["code"]],
+            )
+        detectors = {}
+        for d in plant["detectors"]:
+            signal = signals[d["signal_tag"]]
+            conn.execute("INSERT INTO samples (signal_id, at, value) VALUES (%s, %s, 1)", [signal, d["from"]])
+            row = conn.execute(
+                "INSERT INTO detectors (site_id, signal_id, name, asset, config, done_until)"
+                " VALUES (%s, %s, %s, %s, '{}', %s) RETURNING id",
+                [site, signal, d["name"], d["asset"], d["until"]],
+            ).fetchone()
+            assert row
+            detectors[d["name"]] = (row["id"], signal)
+        for w in plant["warnings"]:
+            conn.execute(
+                "INSERT INTO warnings (site_id, detector_id, signal_id, started_at, last_at, side, peak, baseline,"
+                " threshold, readings, outcome, resolved_at, acknowledged_at)"
+                " VALUES (%s, %s, %s, %s, %s, 'above', 3, 1, 2, 5, %s, %s, %s)",
+                [
+                    *(site, *detectors[w["detector"]], w["started_at"], w["started_at"]),
+                    *(w["outcome"], w["resolved_at"], w["resolved_at"]),
+                ],
+            )
+        for s in plant["stops"]:
+            conn.execute(
+                "INSERT INTO planned_stops (site_id, asset, starts_at, ends_at) VALUES (%s, %s, %s, %s)",
+                [site, s["asset"], s["starts_at"], s["ends_at"]],
+            )
+        for code in plant["planned"]:
+            conn.execute("INSERT INTO planned_codes (site_id, code) VALUES (%s, %s)", [site, code])
+        for q in fixture["answers"]:
+            start, end = (datetime.fromisoformat(q[k]) for k in ("start", "end"))
+            got = performance.report(conn, uuid.UUID(site), start, end, timedelta(hours=q["horizon"]), q["codes"])
+            for d in got["detectors"]:
+                d["id"] = d["name"]
+            assert near(plain(got), q["gives"]), q["start"]
+
+
+def plain(x: Any) -> Any:
+    """As the browser writes it: its times to the millisecond, in UTC."""
+    if isinstance(x, datetime):
+        return x.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    if isinstance(x, dict):
+        return {k: plain(v) for k, v in x.items()}
+    return [plain(v) for v in x] if isinstance(x, list) else x

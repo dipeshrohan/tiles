@@ -135,14 +135,14 @@ test(
 );
 
 test(
-  `the sample’s Plant, Shopfloor, jobs, work orders, batch tables and Insights shift at most ${MAX_CLS}, in English and German (#654)`,
+  `the sample’s Plant, Shopfloor, jobs, work orders, batch tables, Insights and Warning performance shift at most ${MAX_CLS}, in English and German (#654)`,
   { timeout: 8 * 60_000 },
   async () => {
     const over = [];
     await Promise.all(
       [
         ...['plant', 'plant/line-2', 'plant/dc-03', 'plant/tp-01', 'shopfloor', 'maintenance', 'work-orders'],
-        ...['correlate', 'correlate?dataset=cedf9f5436c0', 'insights'], // DC-01's shots
+        ...['correlate', 'correlate?dataset=cedf9f5436c0', 'insights', 'performance'], // DC-01's shots
       ].map(async (route) => {
         for (const size of SIZES)
           for (const lang of ['en', 'de'])

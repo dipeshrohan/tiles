@@ -32,6 +32,7 @@ import {
   type RoiReport,
 } from '../lib/roi.ts';
 import { t, tHtml } from '../lib/i18n.ts';
+import { isSample, latestOf, needsServer, partFailed, sampleFailed, sampleNote } from '../lib/sample.ts';
 
 // Warning performance (T3.10): how the real warnings did against the downtime and scrap the MES
 // reported, live: per detector and in total, with what people resolved them as. Events are
@@ -43,7 +44,12 @@ interface Ui {
   codes: string; // as typed
 }
 
-const uiState = (ctx: Context) => ctx.ui<Ui>('performance', { days: 30, horizonHours: 8, codes: '' });
+// The sample opens with what its detectors watch, up to as long ahead as those faults show: among every stop and
+// scrapped part, most of which nothing could have warned of, a reader would take them for failing.
+const uiState = (ctx: Context) =>
+  isSample(ctx)
+    ? ctx.ui<Ui>('performance-sample', { days: 30, horizonHours: 336, codes: 'DT-HYD, DT-FUR, DT-DIE' })
+    : ctx.ui<Ui>('performance', { days: 30, horizonHours: 8, codes: '' });
 
 let fetched: { key: string; report: PerformanceReport | null } | null = null; // null report: loading
 let seq = 0;
@@ -57,6 +63,8 @@ let planned: PlannedStops | null | 'failed' = null;
 let plannedSeq = 0; // only the latest request's answer is shown
 // What the add form held when sent, drawn again until the stop is added (a check that fails keeps it).
 let plannedDraft: Record<'asset' | 'from' | 'to' | 'reason', string> | null = null;
+let everyStop = false; // every planned stop listed, not only the first
+const FIRST = 10;
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
 const keyFor = (ctx: Context): string => {
@@ -74,6 +82,7 @@ onNavigate((hash) => {
     planned = null;
     plannedSeq++;
     plannedDraft = null;
+    everyStop = false;
   }
 });
 
@@ -133,6 +142,10 @@ function kpiLabel(k: Kpi): string {
   return `${esc(k.label)} ${bracketed(term(k.term, name))}`;
 }
 
+// Who may set a detector's asset and the planned stops: on the sample nobody, as nothing would keep it.
+const changes = (ctx: Context): boolean =>
+  !isSample(ctx) && (ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin');
+
 function controls(shown: Ui): string {
   const u = pending ?? shown;
   const option = (v: number, label: string, current: number) =>
@@ -140,7 +153,7 @@ function controls(shown: Ui): string {
   return `<form class="card source-bar small" id="performance-form">
       <span class="row gap-3 wrap items-end">
         <label class="row gap-1_5">${esc(t('performance.form.last'))} <select name="days">${PERIODS.map((d) => option(d, esc(t('performance.form.days', { count: d })), u.days)).join('')}</select></label>
-        <label class="row gap-1_5" title="${esc(t('performance.form.horizonHint'))}">${esc(t('performance.form.horizon'))} <select name="horizon">${HORIZONS.map((h) => option(h, `${h} h`, u.horizonHours)).join('')}</select></label>
+        <label class="row gap-1_5" title="${esc(t('performance.form.horizonHint'))}">${esc(t('performance.form.horizon'))} <select name="horizon">${HORIZONS.map((h) => option(h, esc(duration(h * 3600)), u.horizonHours)).join('')}</select></label>
         <label class="row gap-1_5 grow min-w-field">${esc(t('performance.form.codes'))} <input type="text" name="codes" value="${esc(u.codes)}" placeholder="${esc(t('performance.form.codesPlaceholder'))}" class="grow"></label>
         <button class="btn sm primary" type="submit">${esc(t('performance.form.show'))}</button>
       </span>
@@ -148,7 +161,7 @@ function controls(shown: Ui): string {
 }
 
 function detectorsCard(ctx: Context, r: PerformanceReport): string {
-  const canEdit = ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
+  const canEdit = changes(ctx);
   const rows = r.detectors
     .map((d) => {
       const asset = canEdit
@@ -192,8 +205,11 @@ function eventsCard(r: PerformanceReport): string {
         }</td></tr>`,
     )
     .join('');
-  return `<div class="card stack gap-2_5">
+  const { events } = r.totals;
+  const latest = events > r.events.length ? t('performance.latestEvents', { shown: number(r.events.length), events: number(events) }) : '';
+  return `<div class="card stack gap-2_5" data-events>
       <h2>${esc(t('performance.events'))}</h2>
+      ${latest && `<p class="small soft">${esc(latest)}</p>`}
       ${
         r.events.length
           ? table({
@@ -304,11 +320,11 @@ function roiResult(r: RoiReport): string {
 }
 
 function plannedCard(ctx: Context): string {
-  const canEdit = ctx.ontology.role === 'engineer' || ctx.ontology.role === 'admin';
+  const canEdit = changes(ctx);
   const head = `<h2>${esc(t('performance.planned.title'))}</h2>
       <p class="small soft">${esc(t('performance.planned.lead'))}</p>`;
   if (planned === 'failed')
-    return `<div class="card stack gap-3" data-planned>${head}${loadFailed(t('performance.planned.title'), 3)}</div>`;
+    return `<div class="card stack gap-3" data-planned>${head}${loadFailed(t('performance.planned.title'), 3, false, partFailed(ctx))}</div>`;
   if (!planned)
     return `<div class="card stack gap-3" data-planned>${head}${skeleton.table(3, 4, t('performance.planned.loading'))}</div>`;
   const codes = planned.codes.join(', ');
@@ -318,7 +334,8 @@ function plannedCard(ctx: Context): string {
         ${button(t('performance.planned.saveCodes'), { type: 'submit', size: 'sm' })}
       </form>`
     : `<p class="small">${esc(t('performance.planned.codesAre', { codes: codes || t('performance.planned.none') }))}</p>`;
-  const rows = planned.stops
+  const shown = everyStop ? planned.stops : planned.stops.slice(0, FIRST);
+  const rows = shown
     .map(
       (s) => `<tr data-key="${esc(s.id)}">
           <td>${esc(s.asset ?? t('performance.planned.wholeSite'))}</td>
@@ -336,7 +353,12 @@ function plannedCard(ctx: Context): string {
     t('performance.planned.reason'),
     ...(canEdit ? [{ label: t('performance.planned.actions'), srOnly: true }] : []),
   ];
-  const more = planned.more ? `<p class="small soft">${esc(t('performance.planned.more'))}</p>` : '';
+  const count = planned.stops.length;
+  const fold =
+    count > FIRST
+      ? `<div class="no-print">${button(everyStop ? t('performance.planned.showFirst', { count: FIRST }) : t('performance.planned.showAll', { count }), { size: 'sm', attrs: { 'data-planned-all': '', 'aria-expanded': String(everyStop) } })}</div>`
+      : '';
+  const more = fold + (planned.more ? `<p class="small soft">${esc(t('performance.planned.more'))}</p>` : '');
   const list = planned.stops.length
     ? table({ headers, rowsHtml: rows, stacks: true }) + more
     : `<p class="small soft">${esc(t('performance.planned.noStops'))}</p>`;
@@ -349,19 +371,24 @@ function plannedCard(ctx: Context): string {
         ${field(t('performance.planned.reason'), input({ name: 'reason', value: d?.reason ?? '', attrs: { maxlength: '200' } }))}
         <div>${button(t('performance.planned.add'), { type: 'submit', variant: 'primary' })}</div>
       </form>`
-    : '';
+    : isSample(ctx)
+      ? `<div>${button(t('performance.planned.add'), { attrs: needsServer(ctx) })}</div>`
+      : '';
   return `<div class="card stack gap-3" data-planned>${head}${codesPart}${list}${addForm}</div>`;
 }
 
-function roiCard(): string {
+function roiCard(ctx: Context): string {
+  const head = `<h2>${esc(t('performance.roi.title'))}</h2>
+      <p class="small soft">${esc(t('performance.roi.lead'))}</p>`;
+  if (isSample(ctx))
+    return `<div class="card stack gap-3" id="roi">${head}<div>${button(t('performance.roi.make'), { variant: 'primary', attrs: needsServer(ctx) })}</div></div>`;
   const f: RoiForm = roi?.form ?? defaultPeriods(Date.now());
   const date = (name: string, api: string, label: string) =>
     datedField(label, { name, kind: 'date', value: f[name] ?? '', required: true, api });
   const amount = (name: string, label: string, hint?: string) =>
     field(label, input({ name, type: 'number', value: f[name] ?? '', attrs: { min: '0', step: 'any' } }), { hint });
   return `<div class="card stack gap-3" id="roi">
-      <h2>${esc(t('performance.roi.title'))}</h2>
-      <p class="small soft">${esc(t('performance.roi.lead'))}</p>
+      ${head}
       <form id="roi-form" class="stack gap-3 no-print">
         <div class="roi-form">
           ${date('baselineFrom', 'baseline_start', t('performance.roi.baselineFrom'))}
@@ -390,29 +417,32 @@ const view: View = {
   },
   icon: 'target',
   render(ctx) {
-    const head = pageHead({
+    const head = `${pageHead({
       eyebrow: t('performance.eyebrow'),
       title: t('performance.title'),
       leadHtml: tHtml('performance.lead', {
         warnings: term('warning', t('term.warnings')),
         events: term('event', t('term.events')),
       }),
-    });
+    })}${sampleNote(ctx, t('sample.performance'))}`;
     if (!ctx.api) return `${head}<div class="card">${needsApi(t('performance.needsApi'))}</div>`;
     const o = ctx.ontology;
     const u = uiState(ctx);
+    const ends = isSample(ctx)
+      ? `<p class="small soft" data-sample-ends>${esc(t('sample.endsAt', { end: o.status === 'ready' ? dateTime(latestOf(ctx)) : '…' }))}</p>`
+      : '';
     // While the site or the report loads: the form, the figures and the detectors' table in the
     // places they will take (U2.04).
     const waiting = (label: string): string =>
       `${skeleton.cards(4, 'grid g4', 'card kpi', label)}<div class="card stack gap-2_5"><h2>${esc(t('performance.byDetector'))}</h2>${skeleton.table(6, 7, label)}</div>`;
     if (o.status === 'loading')
-      return `${head}${controls(u)}<div class="stack gap-4 mt-4">${waiting(t('performance.loading'))}</div>`;
+      return `${head}${controls(u)}<div class="stack gap-4 mt-4">${ends}${waiting(t(isSample(ctx) ? 'sample.loading' : 'performance.loading'))}</div>`;
     if (o.status !== 'ready')
-      return `${head}${apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
+      return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const key = keyFor(ctx);
     let body: string;
     if (fetched?.key === `${key}|failed`)
-      body = `<section class="card">${loadFailed(t('performance.report'), 2, true)}</section>`; // a new card, not the table's moved up (#645)
+      body = `<section class="card">${loadFailed(t('performance.report'), 2, true, partFailed(ctx))}</section>`; // a new card, not the table's moved up (#645)
     else if (fetched?.key !== key || !fetched.report) body = waiting(t('performance.loadingReport'));
     else {
       const r = fetched.report;
@@ -422,9 +452,9 @@ const view: View = {
             `<div class="card kpi ${k.tone}"><div class="label">${kpiLabel(k)}</div><div class="value">${esc(k.value)}</div><div class="note">${esc(k.note)}</div></div>`,
         )
         .join('');
-      body = `<div class="grid g4" data-kpis>${tiles}</div>${detectorsCard(ctx, r)}${eventsCard(r)}${causeCard(r)}${plannedCard(ctx)}${roiCard()}`;
+      body = `<div class="grid g4" data-kpis>${tiles}</div>${detectorsCard(ctx, r)}${eventsCard(r)}${causeCard(r)}${plannedCard(ctx)}${roiCard(ctx)}`;
     }
-    return `${head}${controls(u)}<div class="stack gap-4 mt-4">${body}</div>`;
+    return `${head}${controls(u)}<div class="stack gap-4 mt-4">${ends}${body}</div>`;
   },
   bind(root, ctx) {
     bindReadsAs(root);
@@ -478,6 +508,10 @@ const view: View = {
       if (roi) roi = { ...roi, report: null }; // made with the planned stops as they were
       ctx.rerender();
     };
+    onAll(root, '[data-planned-all]', 'click', () => {
+      everyStop = !everyStop;
+      ctx.rerender();
+    });
     onSubmit(root, '#planned-codes', (form) => {
       const site = siteId(ctx);
       if (!site || !ctx.api) return;
