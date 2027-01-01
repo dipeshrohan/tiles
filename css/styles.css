@@ -566,6 +566,38 @@ button.nav-group .icon {
   background: var(--hover);
   color: var(--ink);
 }
+/* The whole menu on a laptop's screen: its rows a little closer on a short one. */
+@media (min-width: 821px) and (max-height: 799px) {
+  nav,
+  .nav-list,
+  .nav-section {
+    gap: 0;
+  }
+  .nav-row > .nav-link {
+    min-height: 26px;
+  }
+}
+/* Settings and Help stay at its foot, above who is signed in, where the pages above them scroll. */
+@media (min-height: 600px) {
+  .nav-section.apart {
+    position: sticky;
+    bottom: 48px;
+    z-index: 1;
+    padding-bottom: var(--space-1);
+    background: var(--panel);
+  }
+  .nav-section.apart::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 calc(100% + 1px); /* above its line */
+    height: 20px;
+    background: linear-gradient(transparent, var(--panel));
+    pointer-events: none;
+  }
+  .sidebar {
+    scroll-padding-bottom: 200px;
+  }
+}
 /* The icon rail, on wide screens. */
 @media (min-width: 821px) {
   /* Beside the brand, in no row of its own; on the rail, under it. */
@@ -779,6 +811,7 @@ button.nav-group .icon {
   gap: var(--space-2_5);
   /* At the menu's foot, over its padding, also when the pages scroll. */
   position: sticky;
+  z-index: 2;
   bottom: calc(-1 * var(--space-2_5));
   margin-bottom: calc(-1 * var(--space-2_5));
   padding: var(--space-2_5);
@@ -981,23 +1014,18 @@ button.nav-group .icon {
   line-height: var(--leading);
   transition-property: none; /* measured as soon as its size is set, also with less motion */
 }
-/* One with no room at that size (js/lib/crumbs.ts): smaller, then on two lines, at the least on three. */
-.crumbs b.small {
-  font-size: var(--text-base);
-}
-.crumbs b:is(.smaller, .least) {
+/* One with no room at that size (js/lib/crumbs.ts): smaller, on two lines; letters enlarged past that, on one. */
+.crumbs li > b.small {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   line-height: var(--leading-tight);
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.crumbs li > b.least {
-  -webkit-line-clamp: 3;
-  font-size: var(--text-xs);
-  line-height: var(--leading-snug);
+.crumbs li > b.line {
+  -webkit-line-clamp: 1;
 }
 .icon-btn {
   border: 1px solid transparent;
@@ -1069,6 +1097,22 @@ main {
   }
   body:not(.name-on-page) .page-head.bare {
     margin: 0;
+  }
+}
+/* On a phone a place's name is on its page too; on its way, it mostly takes two lines. */
+@media screen and (max-width: 640px) {
+  body .page-head.named.named > h1 {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    margin-bottom: var(--space-1);
+  }
+  .page-head.coming > h1 {
+    min-height: 2lh;
+    opacity: 0;
   }
 }
 /* As tall with a button as without, so that every page starts at one height. */

@@ -238,6 +238,7 @@ export function pageHead(o: {
   leadHtml?: string; // a lead with built markup: glossary terms (term())
   noteHtml?: string; // what its data is (headNote())
   actionsHtml?: string;
+  named?: boolean | 'coming'; // a place's or a machine's own page: its name on it on a phone too; or on its way
   level?: 1 | 4; // 1 on a page; 4 for an example inside one
 }): string {
   const h = `h${o.level ?? 1}`;
@@ -245,7 +246,7 @@ export function pageHead(o: {
   const focusable = h === 'h1' ? ' tabindex="-1"' : '';
   const lead = o.leadHtml ?? esc(o.lead ?? '');
   const bare = !(o.kind || lead || o.noteHtml || o.actionsHtml); // its name alone: no line under the top bar
-  return `<div class="page-head${bare ? ' bare' : ''}"><${h} class="page-title"${focusable}>${esc(o.title)}</${h}>${o.kind ? `<span class="head-kind">${esc(o.kind)}</span>` : ''}${
+  return `<div class="page-head${bare ? ' bare' : ''}${o.named ? ' named' : ''}${o.named === 'coming' ? ' coming' : ''}"><${h} class="page-title"${focusable}>${esc(o.title)}</${h}>${o.kind ? `<span class="head-kind">${esc(o.kind)}</span>` : ''}${
     lead
       ? `<details class="head-about"><summary>${icon('info', { size: 16 })}${esc(t('ui.aboutPage'))}</summary></details><p class="head-lead">${lead}</p>`
       : ''

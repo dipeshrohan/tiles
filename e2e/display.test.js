@@ -2070,6 +2070,135 @@ test('the Copilot’s question box stands at the foot of the screen, with and wi
   }
 });
 
+test('on a short screen the Copilot’s head and notice keep their room, whatever the notice, after a question too (#687)', async (t) => {
+  const locked = createFakeApi({ oidc: true, requireSignIn: true });
+  const lockedUrl = await locked.listen();
+  t.after(() => locked.close());
+  for (const [what, url] of [
+    ['not set up', api],
+    ['signed out', lockedUrl],
+    ['out of reach', 'http://127.0.0.1:9'],
+  ])
+    for (const viewport of [
+      { width: 390, height: 600 },
+      { width: 844, height: 390 },
+    ]) {
+      const { page } = await open(t, 'chat', { url, viewport });
+      await page.waitForSelector('.chat-note > *');
+      await settled(page);
+      const inOrder = async (when) => {
+        const over = await page.evaluate(() => {
+          const parts = ['.page-head', '.chat-note', '.chat'].map((s) => document.querySelector(s));
+          const at = parts.map((el) => el.getBoundingClientRect());
+          return [
+            ...parts.slice(0, 2).filter((el) => el.scrollHeight > el.clientHeight + 1),
+            ...parts.slice(0, 2).filter((el, i) => at[i].bottom > at[i + 1].top + 0.5),
+          ].map((el) => el.className);
+        });
+        assert.deepEqual(over, [], `${what}, ${viewport.width} × ${viewport.height}, ${when}`);
+      };
+      await inOrder('opened');
+      const ask = page.locator('[data-q]').first();
+      if (await ask.count()) {
+        await ask.click();
+        await page.waitForSelector('.msg.bot');
+        await settled(page);
+        await inOrder('a question asked');
+      }
+      await page.context().close();
+    }
+});
+
+test('the whole menu fits a laptop’s screen; with a server’s pages too, Settings and Help stay in sight (#687)', async (t) => {
+  for (const lang of ['en', 'de'])
+    for (const [url, height] of [
+      [null, 720],
+      [null, 800],
+      [api, 720],
+      [api, 800],
+    ]) {
+      const { page } = await open(t, 'signals', { url, lang, viewport: { width: 1280, height } });
+      await page.waitForSelector('#nav a[href="#/help"]');
+      await settled(page);
+      const at = `${lang}, ${url ? 'with' : 'without'} a server, ${height} px high`;
+      const menu = page.locator('#sidebar');
+      if (!url) assert.equal(await menu.evaluate((m) => m.scrollHeight <= m.clientHeight), true, at);
+      for (const scrolled of [0, 1000]) {
+        await menu.evaluate((m, y) => (m.scrollTop = y), scrolled);
+        const user = await box(page, '#user');
+        for (const id of ['settings', 'help']) {
+          const link = page.locator(`#nav .apart a[href="#/${id}"]`);
+          const { top, bottom, height: tall } = await box(page, `#nav .apart a[href="#/${id}"]`);
+          assert.ok(top > 0 && bottom <= user.top && tall >= 24, `${id}: ${at}`);
+          await link.click({ trial: true }); // nothing over it
+        }
+      }
+      // A page's link reached by Tab isn't behind them.
+      await menu.evaluate((m) => (m.scrollTop = 0));
+      const last = page.locator('#nav .nav-section:not(.apart) a.nav-link:visible').last();
+      await last.focus();
+      assert.ok((await last.boundingBox()).y < (await box(page, '#nav .apart')).top - 20, `the last page: ${at}`);
+      await page.context().close();
+    }
+});
+
+test('letters enlarged past the top bar: a page’s name is whole on the page, never cut in two (#687)', async (t) => {
+  for (const [hash, url, width, px] of [
+    ['quality', null, 390, 32],
+    ['maintenance', null, 390, 32],
+    ['plant/cell-dc01', api, 390, 32],
+    ['quality', null, 390, 26],
+    ['plant/cell-dc01', api, 900, 40],
+  ]) {
+    const { page } = await open(t, hash, {
+      url,
+      viewport: { width, height: 800 },
+      bypassCSP: true,
+      init: `addEventListener('DOMContentLoaded', () => {
+        const css = document.createElement('style');
+        css.textContent = '#crumbs li > b, #crumbs li > b.small { font-size: ${px}px }'; // as a least size in Settings
+        document.head.append(css);
+      })`,
+    });
+    await page.waitForSelector('#crumbs b');
+    if (url) await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+    await settled(page);
+    const at = `${hash} at ${width} px, letters of ${px} px`;
+    const { bar, name, head } = await page.evaluate(() => {
+      const rect = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
+      return { bar: rect('.topbar'), name: rect('#crumbs b'), head: rect('#view h1') };
+    });
+    assert.ok(name.top >= bar.top && name.bottom <= bar.bottom, `${at}: cut by the bar`);
+    assert.ok(head.height > 15 && head.width > 50, `${at}: not on the page`);
+  }
+});
+
+test('a name longer than the one before is measured as it comes, in the same page (#687)', async (t) => {
+  const own = createFakeApi();
+  t.after(() => own.close());
+  const long = 'Cold-chamber die-casting machine DC-07 with its furnace, spray robot, trimming press and conveyor';
+  own.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'short', type: 'Machine', label: 'DC-09', props: {} } },
+      { kind: 'addNode', node: { id: 'long', type: 'Machine', label: long, props: {} } },
+    ],
+    'Two machines',
+  );
+  const { page } = await open(t, 'plant/short', { url: await own.listen(), viewport: { width: 830, height: 800 } });
+  const onPage = () => page.locator('#view h1').evaluate((h) => h.getBoundingClientRect().height > 15);
+  for (const [id, name, shown] of [
+    ['short', 'DC-09', false],
+    ['long', long, true],
+    ['short', 'DC-09', false],
+  ]) {
+    await page.evaluate((id) => (location.hash = `#/plant/${id}`), id);
+    await page.waitForSelector(`#crumbs b:text-is("${name}")`);
+    await settled(page);
+    assert.equal(await onPage(), shown, name);
+  }
+});
+
 test('who is signed in stays at the menu’s foot, as far from its edge as from the line above (#687)', async (t) => {
   for (const height of [900, 800, 640]) {
     const { page } = await open(t, 'preferences', { url: null, viewport: { width: 1280, height } });
@@ -2274,6 +2403,7 @@ test('the places above give way before the page’s name gets smaller, and it is
   await page.evaluate(() => addEventListener('error', (e) => window.sayError(e.message)));
   await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
   const size = () => page.locator('#crumbs b').evaluate((b) => parseFloat(getComputedStyle(b).fontSize));
+  const least = () => size().then((px) => assert.ok(px >= 15, `${px} px`));
   await settled(page);
   const large = await size();
   let smaller = 0;
@@ -2281,6 +2411,7 @@ test('the places above give way before the page’s name gets smaller, and it is
     await page.setViewportSize({ width, height: 800 });
     await settled(page);
     const places = await page.locator('#crumbs > ol > li').count();
+    await least();
     if ((await size()) < large) {
       smaller += 1;
       assert.ok(places <= 4, `${width} px: smaller beside ${places - 1} places`);
@@ -2289,6 +2420,7 @@ test('the places above give way before the page’s name gets smaller, and it is
   for (const width of [320, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     await settled(page);
+    await least();
     if (width === 320) smaller += (await size()) < large ? 1 : 0;
   }
   assert.ok(smaller > 0, 'never smaller: this tries nothing');
