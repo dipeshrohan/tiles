@@ -193,6 +193,16 @@ test('a warning says in words whether its signal is still out or back, in the li
     const row = (tag) => page.locator('[data-warning]', { hasText: tag });
     assert.match((await row('press.still').innerText()).replace(/\s+/g, ' '), still);
     assert.match((await row('press.back').innerText()).replace(/\s+/g, ' '), back);
+    // On paper (A4 between its margins) a length of time keeps its unit beside it.
+    await page.emulateMedia({ media: 'print' });
+    await page.setViewportSize({ width: 680, height: 960 });
+    const split = await page
+      .locator('[data-warning] .one-line')
+      .evaluateAll((els) => els.filter((e) => e.getClientRects().length > 1).map((e) => e.innerText));
+    assert.deepEqual(split, [], lang);
+    assert.ok((await sideways(page)) <= 0, `${lang}: wider than the paper`);
+    await page.emulateMedia({ media: null });
+    await page.setViewportSize({ width: 1280, height: 844 });
     await row('press.still').locator('.row-open').click();
     await page.waitForSelector('.has-record [data-warning-detail] h2');
     const beside = (await page.locator('[data-warning-list]').innerText()).replace(/\s+/g, ' ');

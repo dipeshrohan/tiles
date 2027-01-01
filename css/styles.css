@@ -5784,6 +5784,10 @@ td.sg-scheme {
     white-space: normal;
     overflow-wrap: break-word;
   }
+  /* A number stays with its unit: "2 h". */
+  #view [data-warning] .one-line {
+    white-space: nowrap;
+  }
   #view pre,
   pre code {
     white-space: pre-wrap !important;
