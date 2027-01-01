@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import psycopg
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import BaseModel, Field, field_validator
 
 from tiles_api import audit
@@ -20,7 +20,7 @@ from tiles_api.api_agents import AGENT_SQL, agent_view, db_now
 from tiles_api.api_ontology import Auth, Ctx, Site
 from tiles_api.auth import Principal
 from tiles_api.errors import Problem
-from tiles_api.identity import ensure_org, ensure_user
+from tiles_api.identity import ensure_org, ensure_user, join, lock_org
 from tiles_api.store import Conn, DbConn, one, scope_to_site
 from tiles_api.suggest import Suggester, reads_as_event, to_map
 
@@ -53,15 +53,17 @@ def org_slug(principal: Principal, conn: Conn, org: str | None) -> str | None:
     return principal.org
 
 
-def org_admin(principal: Auth, conn: DbConn, org: Annotated[str | None, Query()] = None) -> OrgCaller:
+def org_admin(request: Request, principal: Auth, conn: DbConn, org: Annotated[str | None, Query()] = None) -> OrgCaller:
     """Dependency: the caller, if they may create sites in their organisation: an organisation
     admin, or someone whose sign-in grants admin (tiles-admin), who would be admin of any site they
     open. The development identity, which has no organisation of its own, names one with `?org=`,
-    or gets the only one there is."""
+    or gets the only one there is. Changes to one organisation are made one at a time."""
     slug = org_slug(principal, conn, org)
     if slug is None:
         raise Problem(status.HTTP_400_BAD_REQUEST, "org.not_named", "Name the organisation with ?org=<slug>")
     org_id = ensure_org(conn, slug)
+    if request.method != "GET":
+        lock_org(conn, org_id)
     user = ensure_user(conn, principal, org_id)
     if not user["org_admin"] and principal.role != "admin":
         raise Problem(
@@ -120,9 +122,7 @@ def create_site(body: NewSite, caller: OrgAdmin) -> dict[str, Any]:
         ) from e
     site_id: uuid.UUID = row["id"]
     scope_to_site(conn, site_id)  # its rows: the membership and the audit entry (T5.04)
-    conn.execute(
-        "INSERT INTO site_members (site_id, user_id, role) VALUES (%s, %s, 'admin')", [site_id, caller.user_id]
-    )
+    join(conn, site_id, caller.user_id, "admin")
     audit.record(
         conn,
         org_id=caller.org_id,
