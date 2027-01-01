@@ -7501,21 +7501,30 @@ test('filter bar and saved views: chips, add filter, clear, save and share a vie
   const { page, errors } = await openAs(t, apiUrl, null, 'warnings');
   const bar = page.locator('[data-filter-bar="warnings"]');
   await bar.locator('[data-filter-count]:has-text("3 warnings")').waitFor();
-  assert.equal(await bar.locator('.filter-chips').innerText(), 'No filters');
-
-  // A filter set shows as a chip; its × takes it off.
+  // One quiet line (#687): no chips, nor a word about them, until a filter is set.
+  assert.equal(await bar.locator('.filter-chips').count(), 0);
+  // The status is beside the bar, always in sight: it needs no chip.
   await page.click('[data-show="raised"]');
-  await bar.locator('.filter-chip:has-text("Status: New")').waitFor();
-  await bar.locator('[data-filter-remove="show"]').click();
-  await bar.locator('.filter-chips:has-text("No filters")').waitFor();
-  assert.equal(await page.getAttribute('[data-show="unresolved"]', 'aria-pressed'), 'true');
+  await page.waitForURL(/show=raised/);
+  assert.equal(await bar.locator('.filter-chips').count(), 0);
+  await page.click('[data-show="unresolved"]');
 
-  // Add filter goes to that filter's control.
-  await bar.locator('[data-add-filter] summary').click();
-  await bar.locator('[data-filter-add="who"]').click();
-  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-filter')), 'who');
+  // The others are behind Filters; one set is counted on it and shows as a chip, whose × takes it off.
+  assert.equal(await page.locator('[data-filter="who"]').isVisible(), false);
+  await bar.locator('[data-filters-menu] summary').click();
+  await page.selectOption('[data-filter="signal"]', 'open');
+  await bar.locator('.filter-chip:has-text("still out")').waitFor();
+  assert.equal(await bar.locator('[data-filters-menu] .badge').innerText(), '1');
+  assert.equal(await page.locator('[data-filter="who"]').isVisible(), true); // the menu stays open
+  await bar.locator('[data-filter-remove="signal"]').click();
+  await bar.locator('.filter-chips').waitFor({ state: 'detached' });
+  assert.equal(await page.inputValue('[data-filter="signal"]'), 'all');
+  // A press elsewhere, as on the chip, closes the menu.
+  assert.equal(await page.locator('[data-filter="who"]').isVisible(), false);
+  await bar.locator('[data-filters-menu] summary').click();
   await page.selectOption('[data-filter="who"]', 'me');
   await bar.locator('.filter-chip:has-text("Assigned to: me")').waitFor();
+  await page.keyboard.press('Escape');
 
   // Saved with a name and shared; the bar then names it.
   await bar.locator('[data-views-menu] summary').click();
@@ -7542,7 +7551,7 @@ test('filter bar and saved views: chips, add filter, clear, save and share a vie
 
   // Clear all, then the menu's saved view puts its filters back.
   await bar.locator('[data-filter-clear]').click();
-  await bar.locator('.filter-chips:has-text("No filters")').waitFor();
+  await bar.locator('.filter-chips').waitFor({ state: 'detached' });
   await page.click('#nav [data-nav-view]:has-text("Assigned to me")');
   await bar.locator('.filter-chip:has-text("Assigned to: me")').waitFor();
   assert.match(page.url(), /who=me/);
@@ -7568,7 +7577,8 @@ test('filter bar and saved views: chips, add filter, clear, save and share a vie
   await sbar.locator('[data-view-delete]').click();
   await page.waitForSelector('#toast:has-text("Presses deleted")');
   assert.equal(await sbar.locator('[data-view-open]').count(), 0);
-  await page.click('#toast button:has-text("Undo")');
+  await page.click('#toast button:has-text("Undo")'); // a press outside the menu: it closes
+  await sbar.locator('[data-views-menu] summary').click();
   await sbar.locator('[data-view-open]:has-text("Presses")').waitFor();
 
   // On Documents, the search is a filter too, and in the address.
@@ -7690,7 +7700,9 @@ test('the warnings inbox: see a warning on its signal, acknowledge, assign, reso
   await a.page.click('[data-act=assign]');
   await a.page.waitForSelector('#toast:has-text("Assigned to eng2")');
   await a.page.waitForSelector('[data-warning-detail] .thread:has-text("demo assigned it to eng2")');
+  await b.page.click('[data-filters-menu] summary');
   await b.page.selectOption('[data-filter=who]', 'me');
+  await b.page.keyboard.press('Escape'); // the menu lies over the rows
   await b.page.waitForSelector(`[data-warning-list] [data-warning="${out}"]`);
   assert.equal(await b.page.locator('[data-warning-list] [data-warning]').count(), 1);
 
@@ -7704,7 +7716,7 @@ test('the warnings inbox: see a warning on its signal, acknowledge, assign, reso
   await b.page.waitForSelector('[data-warning-detail]:has-text("True alarm, resolved by eng2")');
   await b.page.waitForSelector('[data-warning-list] .empty:has-text("No warnings match these filters")');
   assert.equal(await b.page.locator('[data-warning-list] [data-clear-filters]').count(), 1);
-  await b.page.click('[data-show=resolved]');
+  await b.page.selectOption('[data-filter=show]', 'resolved'); // beside a record, a list to choose from
   await b.page.waitForSelector(`[data-warning-list] [data-warning="${out}"]:has-text("True alarm")`);
   // Resolved: no primary button in its form (review H-19).
   const primaries = () => b.page.locator('#warning-form .btn.primary').evaluateAll((p) => p.map((e) => e.dataset.act));
@@ -7715,7 +7727,7 @@ test('the warnings inbox: see a warning on its signal, acknowledge, assign, reso
   await b.page.waitForSelector('#toast:has-text("Reopened")');
   await b.page.waitForSelector('#warning-form [data-act=resolve]');
   assert.deepEqual(await primaries(), ['resolve']);
-  await b.page.click('[data-show=unresolved]');
+  await b.page.selectOption('[data-filter=show]', 'unresolved');
   await b.page.waitForSelector(`[data-warning-list] [data-warning="${out}"]:has-text("eng2")`);
   assert.deepEqual([...a.errors, ...b.errors], []);
 });
@@ -7731,6 +7743,7 @@ test('viewers read warnings but cannot act on them', async (t) => {
   assert.equal(await v.page.locator('#warning-form').count(), 0);
   // The signal came back: no "still out" badge, and the filter for signals still out leaves it out.
   assert.doesNotMatch(await v.page.locator('[data-warning-detail]').innerText(), /Signal still out/);
+  await v.page.click('[data-filters-menu] summary');
   await v.page.selectOption('[data-filter=signal]', 'open');
   await v.page.waitForSelector(`[data-warning-list] [data-warning]:not([data-warning="${over}"])`);
   assert.equal(await v.page.locator(`[data-warning-list] [data-warning="${over}"]`).count(), 0);
@@ -7834,16 +7847,19 @@ test('the shopfloor view: warnings first on their machines, taken and resolved w
   const { page, errors } = await openAs(t, apiUrl, null, 'shopfloor');
   await page.setViewportSize({ width: 768, height: 1024 }); // a tablet, upright
   const headline = page.locator('.floor-headline');
-  await page.waitForSelector('.floor-headline:has-text("2 open warnings: 1 signal still out, 2 nobody has taken")');
+  await page.waitForSelector('.floor-headline:has-text("2 warnings, 1 still out, none taken yet")');
   // Still out first, on its machine; the other is named by its tag, which the ontology doesn't place.
   const cards = page.locator('.floor-card');
   await page.waitForSelector('.floor-card:first-child:has-text("Casting › DC line 1")');
-  assert.match(await cards.nth(0).innerText(), /Die-caster DC-01[\s\S]*dc1\.friction[\s\S]*Signal still out/);
-  assert.match(await cards.nth(1).innerText(), /dc2\.friction[\s\S]*Nobody has it/);
-  // Nothing places it: it says so, and its tag (the title) isn't repeated under it (review H-04).
+  assert.match(await cards.nth(0).innerText(), /^Signal still out[\s\S]*Die-caster DC-01[\s\S]*dc1\.friction/);
+  assert.match(await cards.nth(1).innerText(), /^Nobody has it[\s\S]*dc2\.friction/);
+  // Nothing places it: it says so, what is wrong is its title, and its tag is there once (review H-04).
   assert.equal(await cards.nth(1).locator('.floor-where').innerText(), 'Not on a machine');
-  assert.equal(await cards.nth(1).locator('.floor-tag').count(), 0);
-  assert.equal(await cards.nth(0).locator('.floor-tag').innerText(), 'dc1.friction');
+  assert.match(await cards.nth(1).locator('h2').innerText(), /: higher than usual$/);
+  assert.equal((await cards.nth(1).innerText()).split('dc2.friction').length, 2);
+  assert.equal(await cards.nth(0).locator('.floor-tag .mono').innerText(), 'dc1.friction');
+  // What is wrong in words, on a line of its own under the machine (#687).
+  assert.match(await cards.nth(0).locator('.floor-what').innerText(), /: higher than usual$/);
   await page.waitForSelector('[data-floor-unplaced].s-new:has-text("Not on a machine"):has-text("1 warning")');
   // Gloves: every button is at least 64 px each way (measured once the page has settled).
   // (Progress that loops, a spinner or a shimmer, never settles: only what ends is waited for.)
@@ -7863,14 +7879,14 @@ test('the shopfloor view: warnings first on their machines, taken and resolved w
   await page.waitForSelector('#toast:has-text("It\'s yours: dc1.friction")');
   await page.waitForSelector('.floor-card:first-child:has-text("demo has it")');
   assert.equal(await page.locator(`[data-take="${out}"]`).count(), 0);
-  await page.waitForSelector('.floor-headline:has-text("2 open warnings: 1 signal still out, 1 nobody has taken")');
+  await page.waitForSelector('.floor-headline:has-text("2 warnings, 1 still out, 1 not taken yet")');
 
   // Resolved with what it was: it leaves the floor.
   await page.click(`[data-resolve="${over}"]`);
   await page.waitForSelector('.floor-ask:has-text("What was it?")');
   await page.click(`[data-outcome=false_alarm][data-id="${over}"]`);
   await page.waitForSelector('#toast:has-text("Resolved as false alarm")');
-  await page.waitForSelector('.floor-headline:has-text("1 open warning: 1 signal still out")');
+  await page.waitForSelector('.floor-headline:has-text("1 warning, 1 still out, taken")');
   assert.equal(await cards.count(), 1);
   assert.match(await headline.getAttribute('class'), /bad/);
 
@@ -7906,7 +7922,7 @@ test('the shopfloor view: warnings first on their machines, taken and resolved w
   await b.page.click('[data-act=resolve]');
   await b.page.waitForSelector('#toast:has-text("Resolved as unknown")');
   await page.click('[data-floor-refresh]');
-  await page.waitForSelector('.floor-headline:has-text("1 open warning: 1 signal still out")');
+  await page.waitForSelector('.floor-headline:has-text("1 warning, 1 still out, taken")');
   assert.equal(await page.locator('.floor-ask').count(), 0);
   assert.deepEqual(b.errors, []);
 
@@ -7973,19 +7989,19 @@ test("warnings whose signal has no node are placed by their detector's asset, el
   raise('x9.pressure', null, 10); // nothing places it
 
   const { page, errors } = await openAs(t, apiUrl, null, 'shopfloor');
-  await page.waitForSelector('.floor-headline:has-text("4 open warnings: 4 nobody has taken")');
+  await page.waitForSelector('.floor-headline:has-text("4 warnings, none taken yet")');
   // The board: DC-01 has its two, DC-02 its one, and the fourth is not on a machine, not left out.
   await page.waitForSelector('.floor-tile.s-new:has-text("DC-01 die-casting cell"):has-text("2 warnings")');
   await page.waitForSelector('.floor-tile.s-new:has-text("DC-02"):has-text("1 warning")');
   await page.waitForSelector('[data-floor-unplaced]:has-text("Not on a machine"):has-text("1 warning")');
   assert.equal(await page.locator('.floor-tile.s-ok').count(), 0);
-  // Each card: the machine, then its tag; the unplaced one its tag once.
+  // Each card: the machine, then its tag; the unplaced one what is wrong.
   const cards = page.locator('.floor-card');
   const texts = await cards.evaluateAll((els) =>
-    els.map((e) => [e.querySelector('h2').textContent, e.querySelector('.floor-tag')?.textContent ?? null]),
+    els.map((e) => [e.querySelector('h2').textContent, e.querySelector('.floor-tag .mono').textContent]),
   );
   assert.deepEqual(texts, [
-    ['x9.pressure', null],
+    ['X9 pressure detector: higher than usual', 'x9.pressure'],
     ['DC-02', 'dc02.shot_speed'],
     ['DC-01 die-casting cell', 'dc01.plunger_friction'],
     ['DC-01 die-casting cell', 'dc01.plunger_friction'],
@@ -8044,16 +8060,16 @@ test('beside an open warning the list is compact; the record names its machine; 
 
   await page.click(`[data-warning="${first}"] .row-open`);
   await page.waitForSelector('[data-warning-detail] .chart .span');
-  // Beside it, one column: signal and status, then machine and when it started; no two rows alike (H-05).
+  // Beside it, one column: machine, what is wrong, status and when it started; no two rows alike (H-05).
   const list = page.locator('[data-warning-list]');
   assert.equal(await list.locator('thead th:not(.select-col)').count(), 1);
   const rows = await list
     .locator('[data-warning]')
-    .evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ')));
+    .evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
   assert.equal(rows.length, 3);
   assert.equal(new Set(rows).size, 3, rows.join(' | '));
-  assert.match(rows.find((r) => r.includes('x9.pressure')) ?? '', /New.*DC-09 · started/);
-  assert.ok(rows.filter((r) => /dc01\.plunger_friction.*DC-01 die-casting cell · started/.test(r)).length === 2);
+  assert.match(rows.find((r) => r.startsWith('DC-09')) ?? rows.join(' | '), /^DC-09 .*: higher than usual New/);
+  assert.equal(rows.filter((r) => /^DC-01 die-casting cell .*: higher than usual New/.test(r)).length, 2);
   const sideways = await list.evaluate((el) => el.scrollWidth - el.clientWidth);
   assert.ok(sideways <= 0, `the list scrolls sideways by ${sideways}px`);
   // The row opened is marked as the current one.
@@ -8061,7 +8077,8 @@ test('beside an open warning the list is compact; the record names its machine; 
 
   // The record's head names the machine and where it is, linked to the Plant page (H-06).
   const where = page.locator('[data-warning-machine]');
-  assert.match(await where.innerText(), /On DC-01 die-casting cell · DC line 1/);
+  assert.equal(await where.innerText(), 'DC-01 die-casting cell');
+  assert.match(await page.locator('.record-head').innerText(), /DC line 1 · Started/);
   assert.equal(await where.locator('a').getAttribute('href'), '#/plant/m-dc1');
 
   // The chart is drawn at the width it is shown, so its 11 px labels stay 11 px (H-07)...
@@ -8107,8 +8124,9 @@ test('warnings sorted by machine are sorted again when the catalogue places them
     ],
     'two presses',
   );
-  fake.addSignal('a.force', { node_id: 's-a' });
-  fake.addSignal('z.force', { node_id: 's-z' });
+  // By what is wrong a.force comes first; by machine, which is first in the sort, z.force does.
+  fake.addSignal('a.force', { node_id: 's-z' });
+  fake.addSignal('z.force', { node_id: 's-a' });
   const at = (m) => new Date(Date.now() - m * 60_000).toISOString();
   const raise = (tag, m) =>
     fake.raiseWarning(tag, [], {
@@ -8119,18 +8137,18 @@ test('warnings sorted by machine are sorted again when the catalogue places them
       threshold: 2,
       readings: 4,
     });
-  raise('a.force', 30); // older: listed second
-  raise('z.force', 10);
+  raise('a.force', 30);
+  raise('z.force', 10); // newer: listed first
 
   // The catalogue answers late: the list is sorted by machine before the machines are known.
   fake.slowNext('GET', /\/signals/, 1500);
   const { page, errors } = await openAs(t, apiUrl, null, 'warnings');
   await page.waitForSelector('[data-warning-list] [data-warning]');
-  await page.click('[data-warning-list] [data-sort="machine"]');
-  const firstTag = () => page.locator('[data-warning-list] tbody tr .row-open').first().innerText();
-  assert.equal(await firstTag(), 'z.force'); // no machines yet: the list's order
+  await page.click('[data-warning-list] [data-sort="warning"]'); // its machine first (#687)
+  const firstTag = () => page.locator('[data-warning-list] tbody tr .mono').first().innerText();
+  assert.equal(await firstTag(), 'a.force'); // no machines yet: by what is wrong
   await page.waitForSelector('[data-warning-list] [data-warning]:has-text("Alpha press")');
-  assert.equal(await firstTag(), 'a.force'); // Alpha before Zulu
+  assert.equal(await firstTag(), 'z.force'); // Alpha before Zulu
 
   // A failed read of the catalogue, in the background, says nothing: warnings are placed without it.
   fake.failNext('GET', /\/signals/, 500, 'The catalogue is down');

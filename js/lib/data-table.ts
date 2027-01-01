@@ -10,8 +10,8 @@
 // table's own state (sort, columns, scrolling) redraw only the table, through the morph, so a form
 // in a row keeps what is typed.
 import { esc, bound, download, setBusy } from './dom.ts';
-import { attrs, button, field as labelled, blockCells, select, skeleton, type Attrs } from './ui.ts';
-import { icon } from './icons.ts';
+import { attrs, button, field as labelled, blockCells, iconButton, select, skeleton, type Attrs } from './ui.ts';
+import { icon, type IconName } from './icons.ts';
 import { load, save, storedKeys } from './store.ts';
 import { morph } from './morph.ts';
 import { csvField } from './csv.ts';
@@ -36,6 +36,7 @@ export interface Column<T> {
   numeric?: boolean; // right-aligned
   heading?: boolean; // names the record: on a phone it heads the row's block (else the first column)
   csvOnly?: boolean; // in the CSV, never on the page (what a row opens to show)
+  extra?: boolean; // off until someone chooses it under Columns (another says it, or few have it); always in the CSV
   width?: number; // px, before someone sets their own
 }
 
@@ -46,6 +47,7 @@ export interface TablePrefs {
   hidden: string[];
   widths: Record<string, number>;
   density: Density;
+  chosen?: true; // kept since the extra columns are off at first: `hidden` says whether they are
 }
 
 export const DEFAULT_PREFS: TablePrefs = { sort: null, hidden: [], widths: {}, density: 'comfortable' };
@@ -67,6 +69,7 @@ export interface TableOptions<T> {
   rowAttrs?(row: T): Attrs; // on its <tr> (data-key is set already)
   after?(row: T): string; // whole rows of built markup after it: a detail, a form
   select?: { actions: readonly BulkAction[]; run(action: string, keys: string[]): unknown };
+  quiet?: boolean; // its tools are icons, named in tooltips: they share a line with what `status` holds (#687)
   wide?: boolean; // its columns' words don't fit side by side on paper, whatever the font: printed as blocks
   sideways?: boolean; // on a phone too: its rows aren't drawn as blocks (#653)
   pageSize?: number; // pages of this many; otherwise every row, virtual past VIRTUAL_AFTER
@@ -95,7 +98,7 @@ export function setTableDensity(density: Density, all = false): void {
 }
 
 // Preferences as kept (an older app's, or edited): only known columns and sane values.
-export function cleanPrefs(value: unknown, keys: readonly string[]): TablePrefs {
+export function cleanPrefs(value: unknown, keys: readonly string[], extra: readonly string[] = []): TablePrefs {
   const v = (typeof value === 'object' && value !== null ? value : {}) as Partial<Record<keyof TablePrefs, unknown>>;
   const known = new Set(keys);
   const sort = v.sort as TablePrefs['sort'] | undefined;
@@ -105,7 +108,13 @@ export function cleanPrefs(value: unknown, keys: readonly string[]): TablePrefs 
       sort && typeof sort === 'object' && known.has(sort.key) && (sort.dir === 'asc' || sort.dir === 'desc')
         ? { key: sort.key, dir: sort.dir }
         : null,
-    hidden: Array.isArray(v.hidden) ? v.hidden.filter((k): k is string => typeof k === 'string' && known.has(k)) : [],
+    hidden: [
+      ...new Set([
+        ...(Array.isArray(v.hidden) ? v.hidden.filter((k): k is string => typeof k === 'string' && known.has(k)) : []),
+        ...(v.chosen === true ? [] : extra),
+      ]),
+    ],
+    ...(extra.length ? { chosen: true as const } : {}),
     widths: Object.fromEntries(
       Object.entries(widths)
         .filter(([k, w]) => known.has(k) && typeof w === 'number' && Number.isFinite(w))
@@ -134,6 +143,7 @@ function stateOf<T>(o: TableOptions<T>): Live {
       prefs: cleanPrefs(
         load<unknown>(`table:${o.id}`, null),
         o.columns.map((c) => c.key),
+        o.columns.filter((c) => c.extra).map((c) => c.key),
       ),
       page: 0,
       selected: new Set(),
@@ -207,6 +217,7 @@ export function setTablePrefs(id: string, t: Pick<TablePrefs, 'sort' | 'hidden' 
     sort: t.sort,
     hidden: [...t.hidden],
     density: t.density,
+    chosen: true,
   };
   if (s) {
     s.prefs = next;
@@ -361,11 +372,17 @@ function inner<T>(o: TableOptions<T>): string {
   const s = stateOf(o);
   const cols = visibleColumns(o.columns, s.prefs);
   const choosable = o.columns.filter((c, i) => i > 0 && !c.fixed && !c.srOnly && !c.csvOnly);
+  // A tool: an icon with its name, or the icon alone with its name in a tooltip.
+  const tool = (name: IconName, label: string, more: Attrs, plainIcon?: IconName) =>
+    o.quiet
+      ? iconButton(name, label, { size: 'sm', variant: 'ghost', attrs: more })
+      : button(label, { size: 'sm', variant: 'ghost', icon: plainIcon, attrs: more });
+  const columns = esc(t('dataTable.columns'));
   const tools = `<div class="table-tools">
       <div class="table-status">${o.status ?? ''}</div>
       ${
         choosable.length
-          ? `<details class="table-columns no-print"><summary class="btn sm ghost">${icon('columns-3', { size: 14 })}${esc(t('dataTable.columns'))}</summary>
+          ? `<details class="table-columns no-print"><summary class="btn sm ghost${o.quiet ? ` icon" aria-label="${columns}" data-tooltip="${columns}` : ''}">${icon('columns-3', o.quiet ? {} : { size: 14 })}${o.quiet ? '' : columns}</summary>
         <fieldset class="menu-panel"><legend class="sr-only">${esc(t('dataTable.columnsShown'))}</legend>${choosable
           .map(
             (c) =>
@@ -374,8 +391,8 @@ function inner<T>(o: TableOptions<T>): string {
           .join('')}</fieldset></details>`
           : ''
       }
-      ${button(t('dataTable.compact'), { size: 'sm', variant: 'ghost', attrs: { 'data-table-density': true, 'aria-pressed': s.prefs.density === 'compact' } })}
-      ${o.csv && o.rows?.length ? button(t('dataTable.exportCsv'), { size: 'sm', variant: 'ghost', icon: 'download', attrs: { 'data-table-csv': true } }) : ''}
+      ${tool('rows-3', t('dataTable.compact'), { 'data-table-density': true, 'aria-pressed': s.prefs.density === 'compact' })}
+      ${o.csv && o.rows?.length ? tool('download', t('dataTable.exportCsv'), { 'data-table-csv': true }, 'download') : ''}
     </div>`;
   if (o.rows === null)
     return `${tools}${skeleton.table(6, Math.min(cols.length, 6), t('dataTable.loading', { what: o.label }))}`;
@@ -408,28 +425,30 @@ function inner<T>(o: TableOptions<T>): string {
   const sorts = stacks ? o.columns.filter((c) => c.value && (cols.includes(c) || c.key === s.prefs.sort?.key)) : [];
   const every =
     stacks && o.select
-      ? `<label class="row gap-2"><input type="checkbox" data-table-every${rows.every((r) => s.selected.has(o.key(r))) ? ' checked' : ''}> ${esc(t('dataTable.selectAll'))}</label>`
+      ? `<label class="row gap-2"><input type="checkbox" data-table-every${rows.every((r) => s.selected.has(o.key(r))) ? ' checked' : ''}> ${esc(t(o.quiet ? 'dataTable.selectAllShort' : 'dataTable.selectAll'))}</label>`
       : '';
+  // Named over it, or by its first choice where it shares a line.
+  const sortList = (none: 'dataTable.sortBy' | 'dataTable.unsorted', more: Attrs = {}) =>
+    select(
+      null,
+      [
+        ['', t(none)],
+        ...sorts.flatMap((c) =>
+          (['asc', 'desc'] as const).map(
+            (dir) => [`${dir} ${c.key}`, t('dataTable.sorted', { column: c.label, dir })] as const,
+          ),
+        ),
+      ],
+      s.prefs.sort ? `${s.prefs.sort.dir} ${s.prefs.sort.key}` : '',
+      { attrs: { 'data-table-sort': true, ...more } },
+    );
   const sortBy =
     sorts.length || every
       ? `<div class="stacks-sort no-print">${every}${
           sorts.length
-            ? labelled(
-                t('dataTable.sortBy'),
-                select(
-                  null,
-                  [
-                    ['', t('dataTable.unsorted')],
-                    ...sorts.flatMap((c) =>
-                      (['asc', 'desc'] as const).map(
-                        (dir) => [`${dir} ${c.key}`, t('dataTable.sorted', { column: c.label, dir })] as const,
-                      ),
-                    ),
-                  ],
-                  s.prefs.sort ? `${s.prefs.sort.dir} ${s.prefs.sort.key}` : '',
-                  { attrs: { 'data-table-sort': true } },
-                ),
-              )
+            ? o.quiet
+              ? sortList('dataTable.sortBy', { 'aria-label': t('dataTable.sortBy') })
+              : labelled(t('dataTable.sortBy'), sortList('dataTable.unsorted'))
             : ''
         }</div>`
       : '';
@@ -443,7 +462,7 @@ function inner<T>(o: TableOptions<T>): string {
 
 export function dataTable<T>(o: TableOptions<T>): string {
   const s = stateOf(o);
-  return `<div class="data-table density-${s.prefs.density}" data-table="${esc(o.id)}">${inner(o)}</div>`;
+  return `<div class="data-table density-${s.prefs.density}${o.quiet ? ' quiet' : ''}" data-table="${esc(o.id)}">${inner(o)}</div>`;
 }
 
 // ---- behaviour ----
@@ -469,7 +488,7 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   const s = stateOf(o);
   const signal = bound();
   const redraw = (): void => {
-    el.className = `data-table density-${s.prefs.density}`;
+    el.className = `data-table density-${s.prefs.density}${o.quiet ? ' quiet' : ''}`;
     morph(el, inner(o));
     mixed();
     o.drawn?.(el);
@@ -511,7 +530,7 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
       }
       if (t?.closest('[data-table-csv]')) {
         const shown = visibleColumns(o.columns, s.prefs);
-        const cols = o.columns.filter((c) => c.csvOnly || shown.includes(c));
+        const cols = o.columns.filter((c) => c.csvOnly || c.extra || shown.includes(c));
         const csv = toCsv(sorted(), cols, textOf);
         download(o.csv ?? `${o.id}.csv`, csv, 'text/csv;charset=utf-8');
         return;

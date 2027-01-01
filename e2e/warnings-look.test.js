@@ -1,0 +1,149 @@
+// How Warnings and Shopfloor are laid out (#687): what is wrong first and in words, one quiet row of
+// controls, and on a phone the first warning on the first screen. On the sample plant, English and German.
+// Run with `npm run test:e2e`.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { createTilesServer } from '../server.js';
+
+let browser;
+let server;
+let base;
+
+before(async () => {
+  browser = await chromium.launch();
+  server = createTilesServer({});
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${server.address().port}/`;
+});
+
+after(async () => {
+  await browser?.close();
+  await new Promise((resolve) => server?.close(resolve));
+});
+
+async function open(t, hash, { lang = 'en', width = 1280, height = 844 } = {}) {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width, height } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.goto(`${base}?lang=${lang}#/${hash}`);
+  await page.waitForSelector(hash.startsWith('shopfloor') ? '.floor-card' : '[data-warning]');
+  return page;
+}
+const LANGS = ['en', 'de'];
+const WIDTHS = [1280, 1024, 820, 390, 320];
+const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+// How many rows boxes stand in: each starts below the middle of the one before.
+const lines = (locator) =>
+  locator.evaluateAll((els) => {
+    const middles = els
+      .filter((e) => e.checkVisibility())
+      .map((e) => e.getBoundingClientRect())
+      .map((r) => (r.top + r.bottom) / 2)
+      .sort((a, b) => a - b);
+    return middles.filter((m, i) => i === 0 || m - middles[i - 1] > 12).length;
+  });
+
+test('a warning’s row leads with its machine and what is wrong; the tag is second, the rest under Columns', async (t) => {
+  for (const [lang, what] of [
+    ['en', 'DC-01 die-casting machine Shot accumulator: pressure builds up too slowly'],
+    ['de', 'DC-01 die-casting machine Druckspeicher: Druck baut sich zu langsam auf'],
+  ]) {
+    const page = await open(t, 'warnings', { lang });
+    const row = page.locator('[data-warning]').first();
+    assert.equal((await row.locator('.row-open').innerText()).replace(/\s+/g, ' '), what);
+    const weight = (selector) => row.locator(selector).evaluate((e) => Number(getComputedStyle(e).fontWeight));
+    assert.ok((await weight('.row-open b')) > (await weight('.mono')));
+    const shown = () =>
+      page.locator('[data-warning-list] [data-sort]').evaluateAll((els) => els.map((e) => e.dataset.sort));
+    assert.deepEqual(await shown(), ['warning', 'status', 'started', 'out', 'signal']);
+    // A column off at first can be chosen, and stays chosen.
+    await page.click('.table-columns summary');
+    await page.locator('.table-columns input').nth(5).check();
+    await page.reload();
+    await page.waitForSelector('[data-warning]');
+    assert.ok((await shown()).includes('detector'), (await shown()).join());
+  }
+});
+
+test('a date, and how long it was out, stay on one line at every width', async (t) => {
+  for (const lang of LANGS)
+    for (const width of WIDTHS) {
+      const page = await open(t, 'warnings', { lang, width });
+      const broken = await page
+        .locator('[data-warning] .one-line')
+        .evaluateAll((els) => els.filter((e) => e.offsetHeight > 30).map((e) => e.textContent));
+      assert.deepEqual(broken, [], `${lang}, ${width} px`);
+      assert.ok((await sideways(page)) <= 0, `${lang}, ${width} px: sideways`);
+      await page.context().close();
+    }
+});
+
+test('the list’s controls are one row from a tablet up; on a phone two, and the first warning is on the first screen', async (t) => {
+  for (const lang of LANGS)
+    for (const width of WIDTHS) {
+      const page = await open(t, 'warnings', { lang, width });
+      const controls = page.locator('.quiet .table-tools :is(.btn, select, .tabs)');
+      assert.equal(await lines(controls), width < 640 ? 2 : 1, `${lang}, ${width} px`);
+      const row = await page.locator('[data-warning]').first().boundingBox();
+      assert.ok(row.y + row.height <= 500, `${lang}, ${width} px: the first warning ends at ${row.y + row.height}`);
+      await page.context().close();
+    }
+});
+
+test('the list’s menus open within the screen; a filter set is counted on Filters', async (t) => {
+  for (const width of [1280, 820, 320]) {
+    const page = await open(t, 'warnings', { lang: 'de', width });
+    for (const menu of ['[data-filters-menu]', '[data-views-menu]', '.table-columns']) {
+      await page.click(`${menu} > summary`);
+      const box = await page.locator(`${menu} .menu-panel`).boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= width, `${menu} at ${width} px: ${box.x} to ${box.x + box.width}`);
+      // It lies over the rows: Escape closes it, the focus back on its button, and so does a press elsewhere.
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator(`${menu}[open]`).count(), 0, `${menu} after Escape`);
+      assert.ok(await page.locator(`${menu} > summary`).evaluate((e) => e === document.activeElement));
+      await page.click(`${menu} > summary`);
+      await page.click('.topbar h1, .topbar', { position: { x: 2, y: 2 } });
+      assert.equal(await page.locator(`${menu}[open]`).count(), 0, `${menu} after a press elsewhere`);
+    }
+    await page.click('[data-filters-menu] > summary');
+    await page.selectOption('[data-filter=signal]', { index: 1 });
+    await page.waitForSelector('.filter-chip');
+    assert.equal(await page.locator('[data-filters-menu] .badge').innerText(), '1');
+    await page.context().close();
+  }
+});
+
+test('Shopfloor: a warning’s buttons, and the page’s own, are in one row, 64 px or more, their words inside', async (t) => {
+  for (const lang of LANGS)
+    for (const width of WIDTHS) {
+      const page = await open(t, 'shopfloor', { lang, width });
+      const what = `${lang}, ${width} px`;
+      assert.equal(await lines(page.locator('.floor-tools > .btn')), 1, `the page’s own: ${what}`);
+      assert.equal(await lines(page.locator('.floor-card').first().locator('.btn')), 1, `a warning’s: ${what}`);
+      for (const [words, w, h, out] of await page
+        .locator('.floor .btn')
+        .evaluateAll((els) =>
+          els.map((e) => [e.textContent.trim(), e.offsetWidth, e.offsetHeight, e.scrollWidth - e.clientWidth]),
+        ))
+        assert.ok(w >= 64 && h >= 64 && out <= 0, `${words}: ${w}×${h}, ${out} px out (${what})`);
+      assert.ok((await sideways(page)) <= 0, `${what}: sideways`);
+      await page.context().close();
+    }
+});
+
+test('Shopfloor: the headline is a sentence, before the buttons, that follows what people do', async (t) => {
+  for (const [lang, none, one, take] of [
+    ['en', '8 warnings, none taken yet', '8 warnings, 7 not taken yet', "I'm on it"],
+    ['de', '8 Warnungen, noch keine übernommen', '8 Warnungen, 7 noch nicht übernommen', 'Übernehmen'],
+  ]) {
+    const page = await open(t, 'shopfloor', { lang, width: 390 });
+    const headline = page.locator('.floor-headline');
+    assert.equal(await headline.innerText(), none);
+    const [head, tools] = [await headline.boundingBox(), await page.locator('.floor-tools').boundingBox()];
+    assert.ok(head.y + head.height <= tools.y);
+    await page.locator('.floor-card .btn', { hasText: take }).first().click();
+    await page.waitForSelector(`.floor-headline:text-is("${one}")`);
+  }
+});

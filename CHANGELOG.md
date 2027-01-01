@@ -36,6 +36,9 @@ What comes after 1.0.0.
 
 ### Changed
 
+- **Warnings say what is wrong** (#687): each row leads with the machine and the problem in plain words ("Shot accumulator: pressure builds up too slowly"), from the model's, the signal's or the detector's own name; the tag comes last. How long a signal was out has a column of its own, and dates stay on one line. **Machine**, **Detector**, **Assigned to** and **Outcome** are under **Columns**
+- **One line of controls on Warnings** (#687): the tabs, **Filters**, saved views and the table's tools share a line, so on a phone the first warnings are on the first screen. An open warning has its steps above its chart
+- **The Shopfloor's headline is a sentence** (#687): "8 warnings, none taken yet". On a phone it comes before the page's buttons, and a warning's buttons share one row. In German, **Ich kümmere mich** is now **Übernehmen**
 - **More room for your data on every page** (#687): a page's name is in the bar at the top, once, and what was above the first card (a small heading, the name again, a paragraph, a note) is one line. **About this page** says what the page is for, **Sample data** what the sample is, and **Connect your site** is beside it. A long machine name is smaller there, on up to three lines, so that it is whole on a phone too
 - **Open warnings on a phone take less room on Plant** (#687): **Details** is beside each warning, not under it
 - **A shorter menu** (#687): its rows are closer together with a mouse (as tall as before for a finger), **Recent** is at the bottom, and the **Design studio** is under **Data**. Opened without a server, the pages that need one are together under **Needs your server**, folded until you open it

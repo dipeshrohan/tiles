@@ -13,7 +13,17 @@ import { badge, button, iconButton } from './ui.ts';
 import { removeLater, isRemoving } from './undo.ts';
 import { setTablePrefs, tablePrefs } from './data-table.ts';
 import { ux } from './analytics.ts';
-import { chips, currentView, filtersOf, unset, viewHref, viewQuery, viewTable, type Filters } from './saved-views.ts';
+import {
+  chips,
+  currentView,
+  filtersOf,
+  unset,
+  viewHref,
+  viewQuery,
+  viewTable,
+  type Chip,
+  type Filters,
+} from './saved-views.ts';
 import type { SavedView, ViewPage } from './api.ts';
 import type { Context } from '../views/types.ts';
 import { t } from './i18n.ts';
@@ -78,6 +88,9 @@ export interface BarOptions {
   filters(): Filters; // the page's filters now
   count(): string; // "12 warnings"; '' while loading
   apply(filters: Filters): void; // set the page's filters (and draw it again)
+  // One quiet line (#687): the filters' own controls behind a Filters button, a chip only for those set;
+  // `beside` is a filter the page shows beside the bar, which needs no chip.
+  panel?: { html(): string; beside: string };
 }
 
 // The sample site (#654) has nobody to share with.
@@ -110,24 +123,35 @@ function viewsMenu(ctx: Context, o: BarOptions): string {
             .join('')}</ul>`
         : `<p class="small soft">${esc(t('filterBar.none'))}</p>`;
   return `<details class="menu-wrap views-menu" data-views-menu>
-      <summary class="btn sm"${now ? ` data-tooltip="${esc(now.name)}"` : ''}>${icon('bookmark', { size: 14 })}<span>${esc(now ? now.name : t('filterBar.savedViews'))}</span></summary>
+      <summary class="btn sm"${now || o.panel ? ` data-tooltip="${esc(now ? now.name : t('filterBar.savedViews'))}"` : ''}>${icon('bookmark', { size: 14 })}<span>${esc(now ? now.name : t('filterBar.savedViews'))}</span></summary>
       <div class="menu-panel views-panel">${list}
         ${button(t('filterBar.saveThis'), { size: 'sm', variant: 'primary', icon: 'plus', attrs: { 'data-view-save': true } })}
       </div>
     </details>`;
 }
 
+const chipHtml = (c: Chip): string =>
+  `<span class="chip filter-chip" data-key="chip-${esc(c.param)}">${esc(c.text)}<button type="button" class="chip-x" data-filter-remove="${esc(c.param)}" aria-label="${esc(t('filterBar.removeFilter', { filter: c.text }))}">${icon('x', { size: 12 })}</button></span>`;
+const clearAll = (): string =>
+  button(t('filterBar.clearAll'), { size: 'sm', variant: 'ghost', attrs: { 'data-filter-clear': true } });
+const countHtml = (o: BarOptions): string =>
+  `<span class="small soft filter-count" aria-live="polite" data-filter-count>${esc(o.count())}</span>`;
+
+function quietInner(ctx: Context, o: BarOptions, panel: NonNullable<BarOptions['panel']>, all: Chip[]): string {
+  const set = all.filter((c) => c.param !== panel.beside);
+  return `<details class="menu-wrap" data-filters-menu><summary class="btn sm">${icon('sliders-horizontal', { size: 14 })}<span>${esc(t('filterBar.filters'))}</span>${set.length ? `<span class="badge accent">${set.length}</span>` : ''}</summary><div class="menu-panel" role="group" aria-label="${esc(t('filterBar.filters'))}">${panel.html()}</div></details>
+    ${countHtml(o)}
+    ${set.length ? `<div class="filter-chips" role="group" aria-label="${esc(t('filterBar.filters'))}">${set.map(chipHtml).join('')}${clearAll()}</div>` : ''}
+    ${ctx.api ? viewsMenu(ctx, o) : ''}`;
+}
+
 function barInner(ctx: Context, o: BarOptions): string {
   const f = o.filters();
   const set = chips(o.page, f);
+  if (o.panel) return quietInner(ctx, o, o.panel, set);
   const add = unset(o.page, f);
   return `<div class="filter-chips" role="group" aria-label="${esc(t('filterBar.filters'))}">${
-    set
-      .map(
-        (c) =>
-          `<span class="chip filter-chip" data-key="chip-${esc(c.param)}">${esc(c.text)}<button type="button" class="chip-x" data-filter-remove="${esc(c.param)}" aria-label="${esc(t('filterBar.removeFilter', { filter: c.text }))}">${icon('x', { size: 12 })}</button></span>`,
-      )
-      .join('') || `<span class="small soft">${esc(t('filterBar.noFilters'))}</span>`
+    set.map(chipHtml).join('') || `<span class="small soft">${esc(t('filterBar.noFilters'))}</span>`
   }</div>
     ${
       add.length
@@ -139,13 +163,13 @@ function barInner(ctx: Context, o: BarOptions): string {
             .join('')}</div></details>`
         : ''
     }
-    ${set.length ? button(t('filterBar.clearAll'), { size: 'sm', variant: 'ghost', attrs: { 'data-filter-clear': true } }) : ''}
-    <span class="small soft filter-count" aria-live="polite" data-filter-count>${esc(o.count())}</span>
+    ${set.length ? clearAll() : ''}
+    ${countHtml(o)}
     ${ctx.api ? viewsMenu(ctx, o) : ''}`;
 }
 
 export function filterBar(ctx: Context, o: BarOptions): string {
-  return `<div class="filter-bar" data-filter-bar="${esc(o.page)}">${barInner(ctx, o)}</div>`;
+  return `<div class="filter-bar${o.panel ? ' quiet' : ''}" data-filter-bar="${esc(o.page)}">${barInner(ctx, o)}</div>`;
 }
 
 // Wires the bar drawn by `filterBar`; `redraw` draws it again in place (after the page's filters

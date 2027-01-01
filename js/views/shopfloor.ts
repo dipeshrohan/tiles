@@ -1,4 +1,4 @@
-import { announce, bound, esc, onAll, onNavigate, onShown, routeOf } from '../lib/dom.ts';
+import { announce, bound, esc, escTag, onAll, onNavigate, onShown, routeOf } from '../lib/dom.ts';
 import type { WarningOutcome } from '../lib/api.ts';
 import { OUTCOMES, when } from '../lib/warnings.ts';
 import {
@@ -12,6 +12,8 @@ import {
   type FloorItem,
 } from '../lib/shopfloor.ts';
 import { load, save } from '../lib/store.ts';
+import { duration } from '../lib/format.ts';
+import { icon, type IconName } from '../lib/icons.ts';
 import type { Graph } from '../lib/types.ts';
 import {
   ensureFloor,
@@ -120,9 +122,9 @@ function since(item: FloorItem, now: number): string {
   return item.out
     ? esc(outSince(item.startedAt, now))
     : esc(
-        t('shopfloor.startedBack', {
+        t('shopfloor.outForFrom', {
+          time: duration(Math.max(0, Date.parse(item.endedAt ?? item.startedAt) - Date.parse(item.startedAt))),
           started: when(item.startedAt, now),
-          back: when(item.endedAt ?? item.startedAt, now),
         }),
       );
 }
@@ -171,13 +173,16 @@ function actions(ctx: Context, item: FloorItem, ui: Ui): string {
 
 function card(ctx: Context, item: FloorItem, ui: Ui, now: number, unread: boolean): string {
   const [cls, label] = STATE_LABEL[item.state];
-  // Where it is; a warning no machine is found for says so, under its tag as the title.
+  // Where it is; a warning no machine is found for says so.
   const where = item.path.length
-    ? `<div class="floor-where">${esc(item.path.join(' › '))}</div>`
+    ? esc(item.path.slice(-2).join(' › '))
     : item.machineId === null && !item.id.startsWith('demo-')
-      ? `<div class="floor-where">${esc(t(unread ? 'floor.notPlaced' : 'shopfloor.unplaced'))}</div>`
+      ? esc(t(unread ? 'floor.notPlaced' : 'shopfloor.unplaced'))
       : '';
-  const sub = subtitleOf(item);
+  // Its machine, then what is wrong; without a machine, what is wrong alone.
+  const placed = item.machineId !== null || item.problem === null;
+  const title = placed ? item.machine : item.problem;
+  const sub = placed && item.problem === null ? subtitleOf(item) : item.tag;
   // Who has it, unless the badge already says nobody does.
   const who = item.assignee
     ? `<p>${tHtml('shopfloor.hasIt', { name: `<b>${esc(item.assignee)}</b>` })}</p>`
@@ -187,12 +192,12 @@ function card(ctx: Context, item: FloorItem, ui: Ui, now: number, unread: boolea
         ? `<p>${esc(t('shopfloor.nobody'))}</p>`
         : '';
   return `<article class="floor-card s-${item.state}" aria-label="${esc(`${item.machine}: ${label}`)}">
-      ${where}
-      <h2>${esc(item.machine)}</h2>
-      ${sub ? `<div class="mono floor-tag">${esc(sub)}</div>` : ''}
-      <p class="floor-state"><span class="badge ${cls}">${label}</span> ${since(item, now)}</p>
-      <p class="small">${esc(item.detail)}</p>
+      <p class="floor-state"><span class="badge ${cls}">${label}</span> <span class="floor-where">${where}</span></p>
+      <h2>${esc(title)}</h2>
+      ${placed && item.problem ? `<p class="floor-what">${esc(item.problem)}</p>` : ''}
+      <p>${since(item, now)}</p>
       ${who}
+      <p class="floor-tag">${sub ? `<span class="mono">${escTag(sub)}</span> · ` : ''}${esc(item.detail)}</p>
       ${busy === item.id ? `<p class="small soft" role="status">${esc(t('shopfloor.sending'))}</p>` : ''}
       ${actions(ctx, item, ui)}
     </article>`;
@@ -304,15 +309,19 @@ const view: View = {
     const ui = uiState(ctx);
     const site = ctx.ontology.site?.name ?? (ctx.api ? '' : t('shopfloor.demoPlant'));
     const fullLabel = t(ui.full ? 'shopfloor.showNav' : 'shopfloor.fullView');
-    // The note comes with the headline, which would push it down.
-    const head = (status: string, note = true) => `<div class="floor-head">
-        <div class="floor-status"><div class="eyebrow">${esc(site ? t('shopfloor.eyebrow', { site }) : t('app.nav.operations'))}</div>${status}</div>
+    // The icon over a short name: the headline needs the room.
+    const tool = (name: IconName, label: string, attr: string, short = label) =>
+      `<button class="btn floor-btn floor-tool" ${attr}${short === label ? '' : ` aria-label="${esc(label)}"`}>${icon(name, { size: 24 })}${esc(short)}</button>`;
+    // What needs someone first; then whose floor it is and how fresh, with the sample's note; then the page's
+    // own buttons, beside them where there is room. The note comes with the headline, which would push it down.
+    const head = (status: string, note = true, line = '') => `<div class="floor-head">
+        ${status}<div class="floor-line"><span class="soft">${esc(site)}</span>${line}${ownMissing(ctx) || !note ? '' : sampleNote(ctx)}</div>
         <div class="floor-tools">
-          ${ctx.api ? `<button class="btn floor-btn" data-floor-refresh>${esc(t('shopfloor.refresh'))}</button>` : ''}
-          ${systemContrast() ? '' : `<button class="btn floor-btn" data-floor-contrast aria-pressed="${contrast()}">${esc(t('shopfloor.contrast'))}</button>`}
-          <button class="btn floor-btn" data-floor-full aria-pressed="${ui.full}">${esc(fullLabel)}</button>
+          ${ctx.api ? tool('refresh-cw', t('shopfloor.refresh'), 'data-floor-refresh') : ''}
+          ${systemContrast() ? '' : tool('contrast', t('shopfloor.contrast'), `data-floor-contrast aria-pressed="${contrast()}"`, t('shopfloor.contrastShort'))}
+          ${tool(ui.full ? 'minimize' : 'maximize', fullLabel, `data-floor-full aria-pressed="${ui.full}"`, t(ui.full ? 'shopfloor.showNavShort' : 'shopfloor.fullView'))}
         </div>
-      </div>${plantSwitch(ctx, 'shopfloor')}${ownMissing(ctx) || !note ? '' : sampleNote(ctx)}`;
+      </div>${plantSwitch(ctx, 'shopfloor')}`;
     if (ctx.api && ctx.ontology.status === 'loading')
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.loadingPage'))}</h1>`, false)}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
@@ -349,7 +358,7 @@ const view: View = {
     const headlineHtml = room
       ? `<span>${esc(text)}</span><span class="floor-room" aria-hidden="true">${esc(t('shopfloor.headline.clear'))}</span>`
       : esc(text);
-    const status = `<h1 class="floor-headline ${tone}" tabindex="-1">${headlineHtml}</h1>${updated}`;
+    const status = `<h1 class="floor-headline ${tone}" tabindex="-1">${headlineHtml}</h1>`;
     const open = list.filter((i) => i.state !== 'ok');
     // A question about a warning that has left the floor (someone else resolved it) is dropped.
     if (ui.resolving && !open.some((i) => i.id === ui.resolving)) ui.resolving = null;
@@ -366,7 +375,7 @@ const view: View = {
     const cards = open.length
       ? `<div class="floor-cards">${open.map((i) => card(ctx, i, ui, now, unread)).join('')}</div>${more}`
       : '';
-    return `<div class="floor">${head(status)}${cards}
+    return `<div class="floor">${head(status, true, updated)}${cards}
         <h2 class="floor-section">${esc(t('shopfloor.machines'))}</h2>${failed}${board(ctx, graph, list)}</div>`;
   },
   bind(root, ctx) {

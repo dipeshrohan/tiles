@@ -8,6 +8,7 @@ import { ownerOf, watchedBy } from './machine-signals.ts';
 import type { Graph, OntologyNode } from './types.ts';
 import { t } from './i18n.ts';
 import { dateTime, duration, textOrder } from './format.ts';
+import { problemOf } from './warning-words.ts';
 
 // How a warning stands on the floor, worst first.
 export type FloorState = 'out' | 'new' | 'taken' | 'ok';
@@ -15,6 +16,7 @@ export type FloorState = 'out' | 'new' | 'taken' | 'ok';
 export interface FloorItem {
   id: string;
   tag: string; // the signal, or what the local demo detector watches
+  problem: string | null; // what is wrong, in plain words; the local demo's tag says it
   machineId: string | null; // the Machine node, when the ontology places it
   machine: string; // its label, or the tag when nothing places it (then `machineId` is null)
   path: string[]; // the hierarchy above the machine, top first, without the site: e.g. Workcenter, Line
@@ -138,9 +140,11 @@ export function placeWarning(
 ): FloorItem {
   const machineId = machineOfWarning(graph, w, links);
   const machine = machineId ? graph.nodes[machineId] : undefined;
+  const signal = nodeForTag(graph, w.signal_tag, links);
   return {
     id: w.id,
     tag: w.signal_tag,
+    problem: problemOf(w, signal && graph.nodes[signal]?.label),
     machineId,
     machine: machine?.label ?? w.signal_tag,
     path: machineId ? pathOf(graph, machineId) : [],
@@ -237,15 +241,12 @@ export function headline(
   if (!open.length && watched === 'failed') return { tone: 'warn', text: t('shopfloor.headline.unread') };
   if (!open.length && watched === null) return { tone: '', text: t('shopfloor.headline.none') };
   if (!open.length) return { tone: 'good', text: t('shopfloor.headline.clear') };
-  const parts = [
-    out ? t('shopfloor.headline.out', { count: out }) : '',
-    untaken ? t('shopfloor.headline.untaken', { count: untaken }) : '',
-  ].filter(Boolean);
+  // Of one: taken or not; of more: none, some or all of them.
+  const left =
+    open.length === 1 ? (untaken ? 'lone' : 'mine') : !untaken ? 'none' : untaken < open.length ? 'some' : 'all';
   return {
     tone: out || untaken ? 'bad' : 'warn',
-    text: parts.length
-      ? t('shopfloor.headline.openWith', { count: open.length, parts: parts.join(', ') })
-      : t('shopfloor.headline.open', { count: open.length }),
+    text: t('shopfloor.headline.open', { count: open.length, out, untaken, left }),
   };
 }
 

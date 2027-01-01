@@ -2288,6 +2288,22 @@ need(document, '#nav').addEventListener('click', (e) => {
   } else return closeMenu();
   renderNav(currentView());
 });
+// A list's menu (filters, saved views, columns) lies over its rows: a press or the focus elsewhere closes
+// it, and so does Escape, which gives the focus back to its button.
+const listMenus = (): NodeListOf<HTMLDetailsElement> =>
+  document.querySelectorAll<HTMLDetailsElement>(':is(.menu-wrap, .table-columns)[open]');
+for (const type of ['pointerdown', 'focusin'])
+  document.addEventListener(type, (e) => {
+    for (const menu of listMenus()) if (!menu.contains(e.target as Node)) menu.open = false;
+  });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  for (const menu of listMenus()) {
+    if (menu.contains(document.activeElement)) menu.querySelector('summary')?.focus();
+    menu.open = false;
+  }
+});
+
 // Escape closes the phone menu, and gives the focus back to its button.
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !need(document, '#sidebar').classList.contains('open')) return;

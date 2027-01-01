@@ -1692,7 +1692,8 @@ tr.selected td {
 /* A table too wide for blocks: a shadow at the edge says there is more, and on a phone its first column
    stays as the rest scrolls sideways. */
 @media screen {
-  .table-wrap:has(> .first-stays) {
+  .table-wrap:has(> .first-stays),
+  .quiet .table-frame {
     background:
       linear-gradient(to left, var(--panel) 50%, transparent) right / var(--space-8) 100% no-repeat local,
       linear-gradient(to left, var(--line-strong), transparent) right / var(--space-4) 100% no-repeat;
@@ -3502,36 +3503,7 @@ svg[data-chart]:focus-visible {
   flex: 1 1 auto;
   min-width: 0;
 }
-.table-columns {
-  position: relative;
-}
-.table-columns > summary {
-  list-style: none;
-}
-.table-columns > summary::-webkit-details-marker {
-  display: none;
-}
-.table-columns .menu-panel {
-  position: absolute;
-  right: 0;
-  z-index: var(--z-raised);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1_5);
-  min-width: 200px;
-  margin: var(--space-1) 0 0;
-  padding: var(--space-3);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-2);
-}
 /* The filter bar and saved views (U5.06). */
-/* Always a row of its own under a page's filters (U2.04). */
-.source-bar > .filter-bar {
-  flex-basis: 100%;
-  min-width: 0;
-}
 /* Its place kept (U2.04). */
 .filter-count {
   min-width: 7em;
@@ -3574,16 +3546,16 @@ svg[data-chart]:focus-visible {
   background: var(--panel-2);
   color: var(--ink);
 }
-.menu-wrap {
+:is(.menu-wrap, .table-columns) {
   position: relative;
 }
-.menu-wrap > summary {
+:is(.menu-wrap, .table-columns) > summary {
   list-style: none;
 }
-.menu-wrap > summary::-webkit-details-marker {
+:is(.menu-wrap, .table-columns) > summary::-webkit-details-marker {
   display: none;
 }
-.menu-wrap .menu-panel {
+:is(.menu-wrap, .table-columns) .menu-panel {
   position: absolute;
   left: 0;
   z-index: var(--z-raised);
@@ -3597,6 +3569,12 @@ svg[data-chart]:focus-visible {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-2);
+}
+.table-columns .menu-panel {
+  left: auto;
+  right: 0;
+  gap: var(--space-1_5);
+  padding: var(--space-3);
 }
 /* A name never moves it (#647). */
 .views-menu {
@@ -3665,37 +3643,6 @@ html[data-restoring] .table-frame {
 }
 .table-frame table {
   table-layout: auto;
-}
-/* The warnings (#653): their tags break at a dot or an underscore and, from 1280 px, their column names
-   between words, so that all columns fit; below, a shadow at the edge says there is more. */
-.table-frame:has([data-warning]) wbr {
-  display: inline;
-}
-/* A word itself breaks only where the list is to fit: from 1280 px, and beside a record. */
-.has-record .table-frame:has([data-warning]) td {
-  overflow-wrap: anywhere;
-}
-@media (min-width: 1280px) {
-  .table-frame:has([data-warning]) td {
-    overflow-wrap: anywhere;
-  }
-  .table-frame:has([data-warning]) .row-open {
-    overflow-wrap: break-word; /* a tag's own pieces keep their width */
-  }
-  .table-frame:has([data-warning]) .th-sort {
-    white-space: normal;
-    text-align: left;
-  }
-}
-@media screen and (min-width: 640px) and (max-width: 1365px) {
-  .table-frame:has([data-warning]) :is(th, td) {
-    padding-inline: var(--space-1_5);
-  }
-  .table-frame:has([data-warning]) {
-    background:
-      linear-gradient(to left, var(--panel) 50%, transparent) right / var(--space-8) 100% no-repeat local,
-      linear-gradient(to left, var(--line-strong), transparent) right / var(--space-4) 100% no-repeat;
-  }
 }
 /* The signal catalogue loading: as tall as when last shown, else a full table (#618). */
 [data-signal-results] .loading-table {
@@ -3797,6 +3744,168 @@ th .col-resize:focus-visible {
 }
 .table-frame th {
   position: sticky; /* the resize handle's box, and stuck to the top */
+}
+/* One quiet line over a list (#687): which records (toggles where there is room, else a list), the other
+   filters behind a button, the count, the saved views and the icons. Where it takes two lines, what a
+   button opens hangs from the row's edge, so it stays on the page. */
+.data-table.quiet :is(.table-status, .list-tools, .filter-bar) {
+  display: contents;
+}
+.quiet .table-tools {
+  position: relative;
+  gap: var(--space-2) clamp(var(--space-1), 0.6vw, var(--space-2));
+}
+.list-which {
+  flex: 1 1 60%;
+  min-width: 0;
+  max-width: 16rem;
+}
+.list-which > select {
+  width: 100%;
+}
+.list-which > .tabs {
+  display: none;
+  margin: 0;
+}
+.quiet .table-tools select,
+.quiet .stacks-sort select {
+  height: 32px; /* the buttons' beside it */
+  padding-block: 0;
+  font-size: var(--text-sm);
+}
+.quiet .filter-count {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.quiet .filter-chips {
+  order: 1;
+  flex-basis: 100%;
+}
+.quiet :is(.menu-wrap, .table-columns) {
+  position: static;
+}
+.quiet .table-tools .menu-panel {
+  inset: 100% auto auto 0;
+  max-width: 100%;
+}
+.menu-panel .field {
+  margin: 0;
+}
+/* The saved views as an icon, its name in a tooltip, but where there is room for it. */
+.quiet .views-menu > .btn {
+  width: 30px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.quiet .views-menu > .btn span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+@media (min-width: 1200px) {
+  .split:not(.has-record) .list-which {
+    flex: none;
+    max-width: none;
+    > .tabs {
+      display: flex;
+    }
+    > select {
+      display: none;
+    }
+  }
+  .split:not(.has-record) .quiet :is(.menu-wrap, .table-columns) {
+    position: relative;
+  }
+  .split:not(.has-record) .quiet :is(.views-menu, .table-columns) .menu-panel {
+    inset: 100% 0 auto auto;
+    max-width: none;
+  }
+  .split:not(.has-record) .quiet .views-menu > .btn {
+    width: auto;
+    padding: 0 var(--space-2_5);
+    span {
+      position: static;
+      clip-path: none;
+    }
+  }
+}
+/* A tag breaks at a dot or an underscore rather than widen the list; where its columns still don't
+   fit, a shadow at the edge says there is more (#653). */
+.quiet wbr {
+  display: inline;
+}
+/* Beside a record there is room for a few words: any breaks. */
+.has-record .quiet td {
+  overflow-wrap: anywhere;
+}
+@media screen and (min-width: 640px) and (max-width: 1279px) {
+  .quiet .table-frame :is(th, td) {
+    padding-inline: var(--space-1_5);
+  }
+}
+/* A phone's rows: what a value says needs no name over it, but for screen readers. */
+@media (max-width: 639px) {
+  .card:has(.data-table.quiet) {
+    padding: var(--space-3);
+  }
+  .quiet .stacks tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-3);
+  }
+  .quiet .stacks :is([data-name], [colspan]) {
+    flex-basis: 100%;
+    padding-bottom: 0;
+  }
+  .quiet .table-frame .stacks .select-col {
+    top: var(--space-3);
+  }
+  .quiet .stacks td:not(.select-col)::before {
+    display: inline;
+    margin-right: var(--space-1);
+    font-size: inherit;
+  }
+  .quiet .stacks td:has(> .says-it)::before {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .quiet .stacks-sort {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+}
+/* A record by what it is about, then what of it: the name in ink, underlined when pointed at. */
+.row-open.lead {
+  color: inherit;
+  font-weight: 400;
+  text-decoration: none;
+}
+.row-open.lead > :first-child {
+  display: block;
+  font-weight: 600;
+}
+tr:hover .row-open.lead > :first-child {
+  text-decoration: underline;
+}
+.record-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.record-head > :is(h2, p) {
+  margin: 0;
+}
+.record-head > p {
+  flex-basis: 100%;
+}
+.record-what {
+  font-size: var(--text-md);
 }
 /* The columns to show, each a label to tick (WCAG 2.2 target size, U6.04). */
 /* On a phone, within the tools' width: its button may be at the left (#653). */
@@ -4470,30 +4579,34 @@ th .col-resize:focus-visible {
 .floor {
   font-size: var(--text-lg);
 }
-/* Too narrow for both on one line (a phone), the tools go above the headline, not under it: however
-   many lines the headline wraps to, in whatever font, it never pushes them (U2.04). With the lines
-   reversed, flex-end is their top. */
+/* What needs someone first, the page's own buttons beside it, and under both whose floor it is, how
+   fresh, and the sample's note, whose controls are the line's too. On a phone the buttons come last. */
 .floor-head {
-  display: flex;
-  flex-wrap: wrap-reverse;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-4);
 }
-/* The headline wraps in its own column: however long it is, the tools stay where they were drawn
-   while the page loaded (U2.04). */
-.floor-status {
-  flex: 1 1 20rem;
-  min-width: 0;
-}
-.floor-tools {
-  flex: 0 1 auto;
+.floor-head > .floor-line {
+  order: 1;
+  grid-column: 1 / -1;
+  min-height: 64px;
 }
 .floor-headline {
-  font-size: clamp(var(--text-2xl), 3.2vw, var(--text-5xl));
+  font-size: clamp(var(--text-2xl), 2.4vw, var(--text-4xl));
+  text-wrap: balance;
   line-height: var(--leading-snug);
-  margin: var(--space-1) 0;
+  margin: 0;
+}
+.floor-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  font-size: var(--text-md);
+}
+.floor-line > p {
+  margin: 0;
 }
 .floor-headline:has(> .floor-room) {
   display: grid;
@@ -4517,7 +4630,7 @@ th .col-resize:focus-visible {
 .floor-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3_5);
+  gap: var(--space-3);
 }
 /* Touch targets of at least 64 px with room between them: a gloved finger hits the right one. */
 [data-plant-switch] .tabs {
@@ -4528,12 +4641,63 @@ th .col-resize:focus-visible {
 }
 .btn.floor-btn {
   min-height: 64px;
-  min-width: 120px;
-  padding: var(--space-3) var(--space-6);
+  min-width: 96px;
+  padding: var(--space-3) var(--space-4);
   font-size: var(--text-xl);
   border-radius: var(--radius-xl);
   border-width: 2px;
   justify-content: center;
+}
+/* A warning's fill their row. */
+.floor-actions > .btn.floor-btn {
+  flex: 1 1 auto;
+  max-width: 14rem;
+  padding-inline: var(--space-2);
+}
+/* The page's own: quieter than a warning's, the icon over a short name; on a phone three to a line. */
+.btn.floor-tool {
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1_5) var(--space-3);
+  font-size: var(--text-md);
+}
+@media (max-width: 639px) {
+  .floor-head {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: var(--space-4);
+  }
+  .floor-head > .floor-line {
+    order: 0;
+  }
+  .floor-tools,
+  .floor-actions {
+    gap: var(--space-2);
+  }
+  .btn.floor-btn {
+    flex: 1 1 auto; /* a second line only where longer words, or larger type, need it */
+    min-width: 64px;
+    padding-inline: var(--space-1);
+    font-size: var(--text-md);
+  }
+  .btn.floor-tool {
+    flex-basis: 0;
+  }
+  @media (max-width: 359px) {
+    .floor-card .floor-actions {
+      gap: var(--space-1);
+    }
+    .floor-actions > .btn.floor-btn {
+      padding-inline: 0;
+      font-size: var(--text-sm);
+    }
+  }
+  /* Its question's answers, two to a line. */
+  .floor-ask + .floor-actions > .floor-btn {
+    flex-basis: 40%;
+  }
+  .floor-cards > .floor-card {
+    padding-inline: var(--space-3);
+  }
 }
 .btn.floor-btn.danger {
   border-color: var(--bad);
@@ -4575,6 +4739,12 @@ th .col-resize:focus-visible {
   font-size: var(--text-md);
   padding: var(--space-1) var(--space-2_5);
 }
+.floor-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
 .floor-where {
   color: var(--soft);
   font-size: var(--text-md);
@@ -4582,6 +4752,9 @@ th .col-resize:focus-visible {
 .floor-tag {
   font-size: var(--text-md);
   color: var(--soft);
+}
+.floor-what {
+  font-size: var(--text-xl);
 }
 .floor-ask {
   font-weight: 700;
@@ -4607,9 +4780,11 @@ th .col-resize:focus-visible {
   gap: var(--space-1_5);
   font-size: var(--text-xl);
 }
-/* The sample note's controls are the line's too; their height is the space around the note. */
 .floor .head-note {
-  margin-block: calc(-1 * var(--space-5)) 0;
+  margin: 0;
+}
+.floor .head-short {
+  display: none; /* the line names the plant */
 }
 .floor .head-note :is(a, summary) {
   min-height: 64px;
@@ -5527,7 +5702,7 @@ td.sg-scheme {
   .chart-box,
   [data-evidence-series],
   .place-card,
-  .floor-tile,
+  :is(.floor-head, .floor-tile),
   .card:is(:has(> .table-wrap tbody > tr:only-child), [data-life]:has(tbody > tr:only-child)):not(
       :has(.chart-box, svg.chart, tbody > tr + tr),
       .split-record *,

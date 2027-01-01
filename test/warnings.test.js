@@ -175,7 +175,7 @@ test('labels of reference levels close together are kept apart', () => {
 test("a warning names its machine as the Shopfloor places it, else its detector's asset (H-06)", () => {
   const graph = structuredClone(workingGraph(seedOntology()));
   graph.nodes['m-dc02'].props.asset = 'DC-02';
-  const w = (over) => ({ signal_tag: 'x.y', asset: null, ...over });
+  const w = (over) => ({ signal_tag: 'x.y', detector: 'watch', side: 'above', asset: null, ...over });
   // Its signal's node, through the catalogue's link.
   assert.deepEqual(machineFor(graph, w({ signal_tag: 'dc02.velocity' }), new Map([['dc02.velocity', 'sig-vel']])), {
     id: 'm-dc02',

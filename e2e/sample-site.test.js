@@ -128,7 +128,7 @@ for (const [from, base] of [
     assert.equal(await page.locator('.thread .comment').count(), 1);
     assert.match(await page.locator('.thread').innerText(), /Raised by the detector/);
     assert.deepEqual(new Set(await page.locator(`${ROWS} .badge`).allInnerTexts()), new Set(['New']));
-    await page.click('[data-show=acknowledged]');
+    await page.selectOption('[data-filter=show]', 'acknowledged');
     await page.waitForSelector('[data-warning-list]:has-text("No warnings match")');
     await page.click('[data-views-menu] summary');
     await page.waitForSelector('[data-views-menu] :text("No saved views")');
@@ -1059,15 +1059,15 @@ test('the sample’s work orders that can’t be loaded say so, and Try again lo
 
 test('the sample’s warnings are taken on the Shopfloor, and stay so on Warnings', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/shopfloor`);
-  await page.waitForSelector('.floor-headline:has-text("8 open warnings: 8 nobody has taken")');
+  await page.waitForSelector('.floor-headline:has-text("8 warnings, none taken yet")');
   assert.equal(await page.locator('.floor-card').count(), 8);
   await page.locator('.floor-card button:has-text("I\'m on it")').first().click();
-  await page.waitForSelector('.floor-headline:has-text("7 nobody has taken")');
+  await page.waitForSelector('.floor-headline:has-text("8 warnings, 7 not taken yet")');
   // It is here, whatever the network does.
   await page.context().setOffline(true);
   await page.click('[data-floor-refresh]');
   await page.locator('.floor-card button:has-text("I\'m on it")').first().click();
-  await page.waitForSelector('.floor-headline:has-text("6 nobody has taken")');
+  await page.waitForSelector('.floor-headline:has-text("8 warnings, 6 not taken yet")');
   await page.context().setOffline(false);
   await page.evaluate(() => (location.hash = '#/warnings'));
   await page.waitForFunction(
@@ -1609,9 +1609,10 @@ test('a tab left behind loads again once another record is opened, not as a filt
   await page.fill('#warning-form textarea', 'Typed here');
   await movedOn(page, 'warnings');
   const warning = await staysOrLoads(page);
-  await page.click('[data-show=raised]');
+  // Beside a record the status is a list to choose from.
+  await page.selectOption('[data-filter=show]', 'raised');
   await page.waitForURL(/show=raised|#\/warnings\?warning=/);
-  await page.click('[data-show=all]');
+  await page.selectOption('[data-filter=show]', 'all');
   await page.waitForURL(/show=all/);
   await warning.same();
   assert.equal(await page.inputValue('#warning-form textarea'), 'Typed here');

@@ -65,6 +65,10 @@ test('preferences as kept: only known columns and sane values', () => {
     ),
     { sort: { key: 'n', dir: 'desc' }, hidden: ['note'], widths: { tag: 800, n: 64 }, density: 'compact' },
   );
+  // A column that is off at first (#687) is hidden until someone has chosen, whatever was kept before it.
+  assert.deepEqual(cleanPrefs(null, keys, ['n']).hidden, ['n']);
+  assert.deepEqual(cleanPrefs({ hidden: ['tag'] }, keys, ['n']).hidden, ['tag', 'n']);
+  assert.deepEqual(cleanPrefs({ hidden: ['tag'], chosen: true }, keys, ['n']).hidden, ['tag']);
   assert.equal(cleanPrefs({ sort: { key: 'gone', dir: 'asc' } }, keys).sort, null);
   assert.equal(cleanPrefs({ sort: { key: 'n', dir: 'up' } }, keys).sort, null);
   assert.equal(clampWidth(100.4), 100);

@@ -652,6 +652,8 @@ export interface WarningInfo {
   detector: string;
   signal_id: string;
   signal_tag: string;
+  signal_source?: string; // as the catalogue has them (#687; an older API gives neither)
+  signal_description?: string;
   asset: string | null; // the machine it is on, as the MES names it: its detector's asset, else its signal's
   started_at: string;
   last_at: string;

@@ -2810,6 +2810,9 @@ export function createFakeApi({
       const name = (who) => (who ? who.split('@')[0] : null);
       const shown = (w) => ({
         ...Object.fromEntries(Object.entries(w).filter(([k]) => k !== 'activity' && k !== 'detector_asset')),
+        ...(({ source = '', description = '' } = {}) => ({ signal_source: source, signal_description: description }))(
+          signals.find((x) => x.id === w.signal_id),
+        ),
         asset: w.detector_asset ?? signals.find((x) => x.id === w.signal_id)?.asset ?? null,
         status: w.resolved_at ? 'resolved' : w.acknowledged_at ? 'acknowledged' : 'raised',
         acknowledged_by: name(w.acknowledged_by),

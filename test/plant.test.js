@@ -174,6 +174,8 @@ test('finding a place: every word, names that start with it first, with the plac
 test('warnings roll up to every place above their machine', () => {
   const w = (id, tag, ended) => ({
     id,
+    detector: 'watch',
+    side: 'above',
     signal_tag: tag,
     started_at: '2026-10-09T10:00:00Z',
     ended_at: ended,

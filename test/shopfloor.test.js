@@ -290,11 +290,19 @@ test('the headline says what needs someone', () => {
   assert.equal(headline([place({})], '14:02').tone, 'bad');
   assert.deepEqual(headline([place({ status: 'acknowledged', ended_at: '2026-10-09T10:10:00Z' })]), {
     tone: 'warn',
-    text: '1 open warning',
+    text: '1 warning, taken',
   });
+  const back = { ended_at: '2026-10-09T10:10:00Z' };
+  const taken = { status: 'acknowledged', ...back };
+  const said = (...of) => headline(of.map((over, i) => place({ id: `w${i}`, ...over }))).text;
+  assert.equal(said(back), '1 warning, not taken yet');
+  assert.equal(said(back, back), '2 warnings, none taken yet');
+  assert.equal(said(back, back, taken), '3 warnings, 2 not taken yet');
+  assert.equal(said(taken, taken), '2 warnings, all taken');
+  assert.equal(said({ status: 'acknowledged' }), '1 warning, 1 still out, taken');
   assert.deepEqual(headline([place({}), place({ id: 'w2', ended_at: '2026-10-09T10:10:00Z' })]), {
     tone: 'bad',
-    text: '2 open warnings: 1 signal still out, 2 nobody has taken',
+    text: '2 warnings, 1 still out, none taken yet',
   });
 });
 

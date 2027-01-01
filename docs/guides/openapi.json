@@ -12368,9 +12368,17 @@
             "title": "Side",
             "type": "string"
           },
+          "signal_description": {
+            "title": "Signal Description",
+            "type": "string"
+          },
           "signal_id": {
             "format": "uuid",
             "title": "Signal Id",
+            "type": "string"
+          },
+          "signal_source": {
+            "title": "Signal Source",
             "type": "string"
           },
           "signal_tag": {
@@ -12402,6 +12410,8 @@
           "detector",
           "signal_id",
           "signal_tag",
+          "signal_source",
+          "signal_description",
           "asset",
           "started_at",
           "last_at",
@@ -12579,9 +12589,17 @@
             "title": "Side",
             "type": "string"
           },
+          "signal_description": {
+            "title": "Signal Description",
+            "type": "string"
+          },
           "signal_id": {
             "format": "uuid",
             "title": "Signal Id",
+            "type": "string"
+          },
+          "signal_source": {
+            "title": "Signal Source",
             "type": "string"
           },
           "signal_tag": {
@@ -12613,6 +12631,8 @@
           "detector",
           "signal_id",
           "signal_tag",
+          "signal_source",
+          "signal_description",
           "asset",
           "started_at",
           "last_at",

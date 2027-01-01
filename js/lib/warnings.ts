@@ -6,7 +6,8 @@ import { oneOf } from './url-state.ts';
 import type { WarningActivity, WarningDetail, WarningInfo, WarningOutcome, WarningQuery } from './api.ts';
 import { t } from './i18n.ts';
 import { dateTime, upTo } from './format.ts';
-import { placeWarning } from './shopfloor.ts';
+import { nodeForTag, placeWarning } from './shopfloor.ts';
+import { problemOf } from './warning-words.ts';
 import type { Graph } from './types.ts';
 
 export type Show = 'unresolved' | 'raised' | 'acknowledged' | 'resolved' | 'all';
@@ -196,6 +197,11 @@ export interface WarningMachine {
   id: string | null; // the Machine node, when the ontology has it
   label: string;
   path: string[]; // the places above it, top first (the site left out)
+}
+// What is wrong, in plain words (js/lib/warning-words.ts), by its signal's name in the plant model.
+export function problemFor(graph: Graph, w: WarningInfo, links: ReadonlyMap<string, string>): string {
+  const node = nodeForTag(graph, w.signal_tag, links);
+  return problemOf(w, node && graph.nodes[node]?.label);
 }
 export function machineFor(graph: Graph, w: WarningInfo, links: ReadonlyMap<string, string>): WarningMachine | null {
   const placed = placeWarning(graph, w, links, '');

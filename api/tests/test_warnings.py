@@ -132,6 +132,11 @@ def test_a_warning_is_acknowledged_assigned_resolved_and_reopened(
 
     detail = api.get(f"{path}/{third}", headers=VIEWER).json()
     assert detail["detector_config"]["window"] == 200 and detail["signal_tag"] == "dc1.friction"
+    # What a warning is about, as the catalogue has it (#687): on the list and on the warning.
+    with psycopg.connect(database_url) as conn:
+        conn.execute("UPDATE signals SET description = 'Plunger friction' WHERE id = %s", [detail["signal_id"]])
+    about = [*listed(api, site), api.get(f"{path}/{third}", headers=VIEWER).json()]
+    assert {(w["signal_source"], w["signal_description"]) for w in about} == {("import:friction.csv", "Plunger friction")}
     assert api.get(f"{path}/00000000-0000-0000-0000-000000000000", headers=VIEWER).status_code == 404
     with psycopg.connect(database_url, row_factory=dict_row) as conn:
         entries = conn.execute(

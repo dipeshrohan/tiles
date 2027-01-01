@@ -30,6 +30,7 @@ import {
   filtersQuery,
   howFar,
   machineFor,
+  problemFor,
   OUTCOMES,
   payload,
   queryFor,
@@ -55,6 +56,7 @@ import {
   emptyState,
   errorState,
   field,
+  iconButton,
   kv,
   pageHead,
   select,
@@ -76,6 +78,7 @@ import {
   type TableOptions,
 } from '../lib/data-table.ts';
 import { t, tHtml } from '../lib/i18n.ts';
+import { duration } from '../lib/format.ts';
 
 // The warnings inbox (T3.08): the warnings detectors raised on the site, filtered by where they
 // are in their workflow and who has them; each with a chart of its signal around it, its payload
@@ -165,53 +168,41 @@ function statusBadge(w: Pick<WarningInfo, 'status'>): string {
   return badge(label, cls);
 }
 
-// The machine a warning is on (H-06), placed as the Shopfloor places it.
-function machineOf(ctx: Context, w: WarningInfo): WarningMachine | null {
-  const links = linked?.site === siteId(ctx) ? linked.links : null;
-  return machineFor(ctx.graph, w, links ?? new Map());
+const linksOf = (ctx: Context): Map<string, string> =>
+  (linked?.site === siteId(ctx) && linked.links) || new Map<string, string>();
+// The machine a warning is on (H-06), placed as the Shopfloor places it, and what is wrong with it.
+const machineOf = (ctx: Context, w: WarningInfo): WarningMachine | null => machineFor(ctx.graph, w, linksOf(ctx));
+const problem = (ctx: Context, w: WarningInfo): string => problemFor(ctx.graph, w, linksOf(ctx));
+
+// How long its signal was out, or has been.
+const outFor = (w: WarningInfo): string =>
+  duration(Math.max(0, Date.parse(w.ended_at ?? new Date().toISOString()) - Date.parse(w.started_at)));
+
+// One quiet line over the list (#687): which warnings, as toggles where there is room and as a list
+// where there isn't; the other filters behind a button; the saved views, and Refresh.
+function toolbar(ctx: Context, f: Filters): string {
+  const shows = (Object.keys(SHOW_LABELS) as Show[]).map((s) => [s, SHOW_LABELS[s]] as const);
+  const label = t('warnings.filter.status');
+  return `<div class="list-tools"><div class="list-which" data-tour="warning-filters">${tabs({ label, items: shows, current: f.show, data: 'show' })}${select(
+    null,
+    shows,
+    f.show,
+    { attrs: { 'data-filter': 'show', 'aria-label': label } },
+  )}</div>${filterBar(ctx, barOptions(ctx))}${iconButton('refresh-cw', t('warnings.refresh'), { size: 'sm', variant: 'ghost', attrs: { 'data-refresh-warnings': true } })}</div>`;
 }
 
-const signalState = (w: WarningInfo): string =>
-  w.ended_at ? esc(t('warnings.back', { when: ago(w.ended_at) })) : `<b>${esc(t('warnings.stillOut'))}</b>`;
-
-function filterControls(ctx: Context, f: Filters): string {
-  const shows = (Object.keys(SHOW_LABELS) as Show[]).map((s) => [s, SHOW_LABELS[s]] as const);
-  return card(
-    `${tabs({ label: t('warnings.filter.status'), items: shows, current: f.show, data: 'show' })}
-      <span class="row gap-3 wrap">
-        ${field(
-          t('warnings.filter.assignedTo'),
-          select(
-            null,
-            [
-              ['anyone', t('warnings.filter.anyone')],
-              ['me', t('warnings.filter.me')],
-              ['none', t('warnings.filter.nobody')],
-            ],
-            f.who,
-            { attrs: { 'data-filter': 'who' } },
-          ),
-          { inline: true },
-        )}
-        ${field(
-          t('warnings.filter.signal'),
-          select(
-            null,
-            [
-              ['all', t('warnings.filter.outOrBack')],
-              ['open', t('warnings.stillOut')],
-              ['ended', t('warnings.filter.backIn')],
-            ],
-            f.signal,
-            { attrs: { 'data-filter': 'signal' } },
-          ),
-          { inline: true },
-        )}
-        ${button(t('warnings.refresh'), { size: 'sm', attrs: { 'data-refresh-warnings': true } })}
-      </span>
-      ${filterBar(ctx, barOptions(ctx))}`,
-    { class: 'source-bar small', attrs: { 'data-tour': 'warning-filters' } },
-  );
+function filterPanel(f: Filters): string {
+  const choice = (name: 'who' | 'signal', label: string, items: [string, string][]) =>
+    field(label, select(null, items, f[name], { attrs: { 'data-filter': name } }));
+  return `${choice('who', t('warnings.filter.assignedTo'), [
+    ['anyone', t('warnings.filter.anyone')],
+    ['me', t('warnings.filter.me')],
+    ['none', t('warnings.filter.nobody')],
+  ])}${choice('signal', t('warnings.filter.signal'), [
+    ['all', t('warnings.filter.outOrBack')],
+    ['open', t('warnings.stillOut')],
+    ['ended', t('warnings.filter.backIn')],
+  ])}`;
 }
 
 // The filter bar and saved views (U5.06): the same filters as chips, with the count listed.
@@ -219,6 +210,7 @@ function barOptions(ctx: Context): BarOptions {
   const ui = uiState(ctx);
   return {
     page: 'warnings',
+    panel: { html: () => filterPanel(ui.filters), beside: 'show' },
     filters: () => ({ ...ui.filters }),
     count: () => {
       const items = listing?.key === listKey(ctx) ? listing.items : null;
@@ -246,80 +238,104 @@ function bulkActions(ctx: Context): { id: string; label: string; variant?: 'prim
   ];
 }
 
-const openButton = (ui: Ui, w: WarningInfo): string =>
-  `<button class="row-open mono" type="button"${ui.selected === w.id ? ' aria-current="true"' : ''}>${escTag(w.signal_tag)}</button>`;
+// What opens a warning: its machine, then what is wrong; what is wrong alone when no machine is known.
+function openButton(ctx: Context, ui: Ui, w: WarningInfo): string {
+  const machine = machineOf(ctx, w)?.label;
+  const what = esc(problem(ctx, w));
+  return `<button class="row-open lead" type="button"${ui.selected === w.id ? ' aria-current="true"' : ''}>${
+    machine ? `<b>${esc(machine)}</b> <span>${what}</span>` : `<b>${what}</b>`
+  }</button>`;
+}
+
+// Where it stands: with who has it, or what it turned out to be.
+const standing = (w: WarningInfo): string => {
+  const more = w.outcome ? OUTCOMES[w.outcome] : w.assignee;
+  return `<span class="says-it">${statusBadge(w)}</span>${more ? ` <span class="small soft">${escTag(more)}</span>` : ''}`;
+};
 
 // The warnings as the page lists them: the table, or the compact list beside an open record.
-function listTable(ctx: Context, ui: Ui, items: WarningInfo[], empty: string): TableOptions<WarningInfo> {
+function listTable(ctx: Context, ui: Ui, items: WarningInfo[] | null, empty: string): TableOptions<WarningInfo> {
   const full = fullTable(ctx, ui, items, empty);
-  if (ui.selected === null) return full;
+  if (ui.selected === null || !items?.length) return full;
   return besideRecord(
     full,
     t('warnings.col.warning'),
-    (w) =>
-      `${openButton(ui, w)}${statusBadge(w)}${w.outcome ? `<span class="small">${esc(OUTCOMES[w.outcome])}</span>` : ''}`,
-    (w) => {
-      const machine = machineOf(ctx, w)?.label;
-      const started = machine
-        ? t('warnings.machineStarted', { machine, when: ago(w.started_at) })
-        : t('warnings.startedAgo', { when: ago(w.started_at) });
-      return w.assignee ? `${started} · ${t('warnings.detail.for', { name: w.assignee })}` : started;
-    },
+    (w) => `${openButton(ctx, ui, w)}${standing(w)}`,
+    (w) => ago(w.started_at),
   );
 }
 
-// The warnings as a table (U5.02): each signal's button opens it beside the list; sorted, its
-// columns chosen, exported; engineers acknowledge the ones selected at once.
-function fullTable(ctx: Context, ui: Ui, items: WarningInfo[], empty: string): TableOptions<WarningInfo> {
+// The warnings as a table (U5.02): each one's button opens it beside the list; sorted, its columns
+// chosen, exported; engineers acknowledge the ones selected at once.
+function fullTable(ctx: Context, ui: Ui, items: WarningInfo[] | null, empty: string): TableOptions<WarningInfo> {
   const bulk = bulkActions(ctx);
   return {
     id: 'warnings',
     label: t('warnings.title'),
+    quiet: true,
+    status: toolbar(ctx, ui.filters),
     columns: [
       {
-        key: 'signal',
-        label: t('warnings.col.signal'),
-        value: (w) => w.signal_tag,
-        csv: (w) => w.signal_tag,
-        cell: (w) => openButton(ui, w),
-      },
-      {
-        key: 'machine',
-        label: t('warnings.col.machine'),
-        value: (w) => machineOf(ctx, w)?.label ?? null,
-        cell: (w) => esc(machineOf(ctx, w)?.label ?? '—'),
+        key: 'warning',
+        label: t('warnings.col.warning'),
+        value: (w) => `${machineOf(ctx, w)?.label ?? ''} ${problem(ctx, w)}`.trim(),
+        csv: (w) => problem(ctx, w),
+        cell: (w) => openButton(ctx, ui, w),
       },
       {
         key: 'status',
         label: t('warnings.col.status'),
         value: (w) => STATUS_RANK[w.status],
         csv: (w) => w.status,
-        cell: (w) => statusBadge(w),
+        cell: standing,
       },
       {
         key: 'started',
         label: t('warnings.col.started'),
         value: (w) => w.started_at,
         csv: (w) => w.started_at,
-        cell: (w) => esc(ago(w.started_at)),
+        cell: (w) => `<span class="one-line says-it">${esc(ago(w.started_at))}</span>`,
       },
       {
         key: 'out',
-        label: t('warnings.col.out'),
-        value: (w) => (w.ended_at ? 1 : 0),
+        label: t('warnings.col.outFor'),
+        value: (w) => Date.parse(w.ended_at ?? new Date().toISOString()) - Date.parse(w.started_at),
         csv: (w) => (w.ended_at ? t('warnings.csvBack') : t('warnings.stillOut')),
-        cell: (w) => signalState(w),
+        cell: (w) =>
+          `<span class="one-line">${esc(outFor(w))}</span>${w.ended_at ? '' : ` <b class="text-bad one-line">${esc(t('warnings.stillOut'))}</b>`}`,
       },
-      { key: 'detector', label: t('warnings.col.detector'), value: (w) => w.detector, cell: (w) => escTag(w.detector) },
+      {
+        key: 'signal',
+        label: t('warnings.col.signal'),
+        value: (w) => w.signal_tag,
+        csv: (w) => w.signal_tag,
+        cell: (w) => `<span class="mono small soft says-it">${escTag(w.signal_tag)}</span>`,
+      },
+      {
+        key: 'machine',
+        label: t('warnings.col.machine'),
+        extra: true,
+        value: (w) => machineOf(ctx, w)?.label ?? null,
+        cell: (w) => esc(machineOf(ctx, w)?.label ?? '—'),
+      },
+      {
+        key: 'detector',
+        label: t('warnings.col.detector'),
+        extra: true,
+        value: (w) => w.detector,
+        cell: (w) => escTag(w.detector),
+      },
       {
         key: 'assignee',
         label: t('warnings.col.assignee'),
+        extra: true,
         value: (w) => w.assignee,
         cell: (w) => escTag(w.assignee ?? t('warnings.unassigned')),
       },
       {
         key: 'outcome',
         label: t('warnings.col.outcome'),
+        extra: true,
         value: (w) => (w.outcome ? OUTCOMES[w.outcome] : null),
         cell: (w) => (w.outcome ? esc(OUTCOMES[w.outcome]) : '—'),
       },
@@ -414,13 +430,13 @@ function listCard(ctx: Context, ui: Ui): string {
             body: t('warnings.empty.filteredBody'),
             action: button(t('warnings.empty.clear'), { size: 'sm', attrs: { 'data-clear-filters': true } }),
           });
-  const rows = items === null ? skeleton.list() : items.length ? dataTable(listTable(ctx, ui, items, empty)) : empty;
+  const rows = dataTable(listTable(ctx, ui, items, empty));
   const more =
     items && listing?.more
       ? button(t('warnings.showOlder'), { size: 'sm', attrs: { 'data-more-warnings': true } })
       : '';
   // A tour's "Pick a warning" (U4.07) lights the list only when there is one to pick.
-  const tour = rows === empty ? '' : ' data-tour="warning-list"';
+  const tour = items && !items.length ? '' : ' data-tour="warning-list"';
   const loading = items === null ? ' data-page-loading' : ''; // the tests wait for it to go
   return card(`<div data-warning-list${tour}${loading}>${rows}</div>${more}`);
 }
@@ -498,7 +514,7 @@ function actionsForm(ctx: Context, w: WarningDetail): string {
   const resolve = has('resolve')
     ? `<span class="row gap-1_5">${field(t('warnings.outcome'), select('outcome', outcomes, '', { attrs: keyAttrs('r') }), { inline: true })}${actButton(t('warnings.resolve'), 'resolve')}</span>`
     : '';
-  return `<form class="stack gap-2 mt-2_5 no-print" id="warning-form" data-tour="warning-actions">
+  return `<form class="stack gap-2 mt-2_5 mb-3 no-print" id="warning-form" data-tour="warning-actions">
       <textarea name="note" rows="2" maxlength="2000" placeholder="${esc(t('warnings.notePlaceholder'))}" aria-label="${esc(t('warnings.note'))}">${draft.key === detailKey(ctx) ? esc(draft.text) : ''}</textarea>
       <fieldset class="row gap-y-2 gap-x-4 border-0 p-0 m-0 wrap" ${busy ? 'disabled' : ''}>
         ${has('acknowledge') ? actButton(t('warnings.acknowledge'), 'acknowledge') : ''}
@@ -555,13 +571,27 @@ function similarCard(ctx: Context, w: WarningDetail): string {
 }
 
 // Where the warning is (H-06): its machine, linked to its sheet on the Plant page when the ontology
-// has it, and the places above it.
-function machineLine(ctx: Context, m: WarningMachine | null): string {
-  if (!m) return '';
+// has it; what is wrong; then the places above it, and its signal and detector by name.
+function detailHead(ctx: Context, w: WarningDetail): string {
+  const m = machineOf(ctx, w);
+  const what = esc(problem(ctx, w));
   const name =
-    m.id && reaches(ctx, 'plant') ? `<a href="#/plant/${encodeURIComponent(m.id)}">${esc(m.label)}</a>` : esc(m.label);
-  const path = m.path.length ? ` <span class="soft">· ${esc(m.path.join(' › '))}</span>` : '';
-  return `<p class="m-0 mt-1" data-warning-machine>${tHtml('warnings.detail.on', { machine: name })}${path}</p>`;
+    m?.id && reaches(ctx, 'plant')
+      ? `<a href="#/plant/${encodeURIComponent(m.id)}">${esc(m.label)}</a>`
+      : esc(m?.label ?? '');
+  const line = [
+    t('warnings.detail.startedAt', { when: ago(w.started_at) }),
+    t(w.ended_at ? 'warnings.detail.outFor' : 'warnings.detail.stillOutFor', { time: outFor(w) }),
+    t('warnings.detail.readingsOut', { count: w.readings }),
+    w.assignee ? t('warnings.detail.for', { name: w.assignee }) : t('warnings.detail.unassigned'),
+  ];
+  return `<div class="record-head">
+      <h2${m ? ' data-warning-machine' : ''}>${m ? name : what}</h2>
+      <span class="row gap-2">${statusBadge(w)}${w.ended_at ? '' : badge(t('warnings.detail.signalStillOut'), 'bad')}</span>
+      ${m ? `<p class="record-what">${what}</p>` : ''}
+      <p class="small soft">${m?.path.length ? `${esc(m.path.join(' › '))} · ` : ''}${esc(line.join(' · '))}</p>
+      <p class="small soft"><span class="mono">${escTag(w.signal_tag)}</span> · ${esc(t('warnings.col.detector'))} ${escTag(w.detector)}</p>
+    </div>`;
 }
 
 function detailCard(ctx: Context, ui: Ui): string {
@@ -589,14 +619,12 @@ function detailCard(ctx: Context, ui: Ui): string {
     ctx.ontology.role === 'viewer' ? `<p class="small soft">${esc(t('warnings.detail.readOnly'))}</p>` : '';
   return card(
     `
-      <div class="card-head"><div>
-        ${statusBadge(w)} ${w.ended_at ? '' : badge(t('warnings.detail.signalStillOut'), 'bad')}
-        <h2 class="mono mt-1_5">${esc(w.signal_tag)}</h2>
-        ${machineLine(ctx, machineOf(ctx, w))}
-        <div class="small muted">${esc(w.detector)} · ${esc(t('warnings.detail.started', { when: ago(w.started_at) }))} · ${esc(t('warnings.detail.readingsOut', { count: w.readings }))} · ${esc(w.assignee ? t('warnings.detail.for', { name: w.assignee }) : t('warnings.detail.unassigned'))}</div>
-      </div></div>
+      ${detailHead(ctx, w)}
       <p class="small" data-how-far>${esc(howFar(w))}</p>
       ${resolved}
+      ${readOnly}
+      ${actionsForm(ctx, w)}
+      ${acted?.id === w.id ? `<p class="row gap-2 mt-2_5">${button(t('warnings.detail.next'), { variant: 'primary', icon: 'arrow-right', attrs: { 'data-next-warning': true, ...keyAttrs('n') } })}</p>` : ''}
       ${chartCard(w)}
       ${similarCard(ctx, w)}
       ${
@@ -606,9 +634,6 @@ function detailCard(ctx: Context, ui: Ui): string {
       }
       <h3 class="mt-4 mb-1_5 m-0">${esc(t('warnings.detail.activity'))}</h3>
       <div class="thread">${activity}</div>
-      ${readOnly}
-      ${actionsForm(ctx, w)}
-      ${acted?.id === w.id ? `<p class="row gap-2 mt-2_5">${button(t('warnings.detail.next'), { variant: 'primary', icon: 'arrow-right', attrs: { 'data-next-warning': true, ...keyAttrs('n') } })}</p>` : ''}
       <details class="mt-3_5"><summary class="small">${esc(t('warnings.detail.payload'))}</summary>
         ${kv(payload(w), { valueClass: 'mono' })}
       </details>`,
@@ -901,7 +926,7 @@ const view: View = {
   // The warning open beside the list (kept in the page's state, so a reload shows it again).
   crumbs(ctx) {
     const w = uiState(ctx).selected !== null && detail?.key === detailKey(ctx) ? detail.warning : null;
-    return ctx.api && w ? [{ label: w.signal_tag }] : [];
+    return ctx.api && w ? [{ label: machineOf(ctx, w)?.label ?? problem(ctx, w) }] : [];
   },
   render(ctx) {
     if (closeOpen) closeWarning(ctx);
@@ -918,7 +943,7 @@ const view: View = {
     if (o.status !== 'ready')
       return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(o.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const ui = uiState(ctx);
-    return `${head}${filterControls(ctx, ui.filters)}${split(listCard(ctx, ui), detailCard(ctx, ui), {
+    return `${head}${split(listCard(ctx, ui), detailCard(ctx, ui), {
       open: ui.selected !== null,
       back: withQuery('#/warnings', filtersQuery(ui.filters)),
       label: t('warnings.splitLabel'),

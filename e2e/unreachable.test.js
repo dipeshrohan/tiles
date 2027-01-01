@@ -621,7 +621,7 @@ test('the newest read stands, whatever becomes of an older one: late, answered o
   const warned = {
     '#/shopfloor': [
       '[data-floor-refresh]',
-      '.floor-headline:text("1 open")',
+      '.floor-headline:text("1 warning")',
       `${ALERT}, #view :text("last refresh failed")`,
     ],
     '#/plant/l1': ['[data-plant-refresh]', '.plant-warning:has-text("plc7.db4")', ALERT],
