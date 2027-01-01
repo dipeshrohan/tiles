@@ -106,7 +106,7 @@ async function loadList(ctx: Context): Promise<void> {
   if (!ctx.api || !site) return;
   // Only the latest reading counts: one from before an upload lacks its table. What is there stays until
   // it answers, so the page keeps its height and the reader their place (#653).
-  const mine: Listing = (listing = listing?.site === site ? { ...listing } : { site, items: null });
+  const mine: Listing = (listing = { items: null, ...listing, site });
   try {
     const items = await ctx.api.datasets.list(site);
     if (listing === mine) listing = { site, items };
@@ -447,7 +447,10 @@ const view: View = {
       return { dataset: ctx.api ? uiState(ctx).selected : null };
     },
   },
-  leaveSite: (ctx) => select(ctx, null),
+  leaveSite(ctx) {
+    select(ctx, null);
+    listing = null; // another plant's tables
+  },
   crumbs(ctx) {
     const { selected } = uiState(ctx);
     if (!selected || !ctx.api) return [];

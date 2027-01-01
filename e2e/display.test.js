@@ -1856,6 +1856,64 @@ test('the correlation finder keeps the reader’s place while its list is read a
       }
 });
 
+test('the correlation finder’s list: a table deleted stays away, a refused upload keeps the list and says so at the form (#653)', async (t) => {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+  const url = await own.listen();
+  t.after(() => own.close());
+  const ids = batchTables(own, 24);
+  const { page } = await open(t, `correlate?dataset=${ids[1]}`, { url, viewport: { width: 390, height: 700 } });
+  await page.waitForSelector('[data-analysis]');
+  await page.waitForSelector(`[data-dataset="${ids[1]}"]`);
+  // The fewest and the most rows drawn from here on, and whether `id`'s was among them.
+  const watch = (id) =>
+    page.evaluate((id) => {
+      const list = () => document.querySelectorAll('[data-dataset]');
+      const seen = (window.seen = { least: list().length, most: list().length, back: false });
+      window.watching?.disconnect();
+      window.watching = new MutationObserver(() => {
+        seen.least = Math.min(seen.least, list().length);
+        seen.most = Math.max(seen.most, list().length);
+        seen.back ||= [...list()].some((el) => el.dataset.dataset === id);
+      });
+      window.watching.observe(document.querySelector('#view'), { childList: true, subtree: true, attributes: true });
+    }, id);
+
+  // Deleted and sent, the list read again slowly, and the page drawn meanwhile.
+  await page.click('[data-delete-dataset]');
+  await page.waitForSelector(`[data-dataset="${ids[1]}"]`, { state: 'detached' });
+  await watch(ids[1]);
+  const read = own.holdNext('GET', /\/datasets$/);
+  await page.click('.toast-item:has-text("deleted") .toast-close');
+  await read.arrived;
+  await page.click(`[data-dataset="${ids[2]}"]`);
+  await page.waitForSelector('[data-analysis] h2:text-is("Batches 12")');
+  assert.deepEqual(await page.evaluate(() => window.seen), { least: 23, most: 23, back: false });
+  read.release();
+
+  // An upload refused for its name, the list read again slowly.
+  await page.setInputFiles('#dataset-form [name=file]', {
+    name: 'new.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('speed,ng\n1,true\n2,false'),
+  });
+  await page.fill('#dataset-form [name=name]', 'Batches 15');
+  await watch('');
+  const again = own.holdNext('GET', /\/datasets$/);
+  const focused = () => page.evaluate(() => document.activeElement.className);
+  await page.click('#dataset-form button[type=submit]');
+  await again.arrived;
+  await page.waitForSelector('#dataset-form [name=name][aria-invalid=true]');
+  assert.equal(await focused(), 'error-summary');
+  again.release();
+  await page.waitForTimeout(300); // drawn again with the answer
+  assert.deepEqual(await page.evaluate(() => window.seen), { least: 23, most: 23, back: false });
+  assert.equal(await focused(), 'error-summary');
+  // Its link leads to the name.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.name), 'name');
+});
+
 test('on a phone a long name takes at most two lines of the top bar; the page has it whole (#653)', async (t) => {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const url = await own.listen();
