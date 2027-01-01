@@ -1,6 +1,6 @@
 import { announce, bound, esc, escTag, onAll, onNavigate, onShown, routeOf } from '../lib/dom.ts';
 import type { WarningOutcome } from '../lib/api.ts';
-import { OUTCOMES, when } from '../lib/warnings.ts';
+import { OUTCOMES } from '../lib/warnings.ts';
 import {
   CONTRAST_KEY,
   freshness,
@@ -12,7 +12,7 @@ import {
   type FloorItem,
 } from '../lib/shopfloor.ts';
 import { load, save } from '../lib/store.ts';
-import { duration } from '../lib/format.ts';
+import { roughly, shortWhen } from '../lib/format.ts';
 import { icon, type IconName } from '../lib/icons.ts';
 import type { Graph } from '../lib/types.ts';
 import {
@@ -122,9 +122,9 @@ function since(item: FloorItem, now: number): string {
   return item.out
     ? esc(outSince(item.startedAt, now))
     : esc(
-        t('shopfloor.outForFrom', {
-          time: duration(Math.max(0, Date.parse(item.endedAt ?? item.startedAt) - Date.parse(item.startedAt))),
-          started: when(item.startedAt, now),
+        t('shopfloor.backSince', {
+          when: shortWhen(item.endedAt ?? item.startedAt, now),
+          time: roughly(Math.max(0, Date.parse(item.endedAt ?? item.startedAt) - Date.parse(item.startedAt))),
         }),
       );
 }

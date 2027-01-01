@@ -2289,12 +2289,15 @@ need(document, '#nav').addEventListener('click', (e) => {
   renderNav(currentView());
 });
 // A list's menu (filters, saved views, columns) lies over its rows: a press or the focus elsewhere closes
-// it, and so does Escape, which gives the focus back to its button.
+// it, and so does Escape, which gives the focus back to its button. (A press on a label in it puts the focus
+// on what it all stands in, before the label's box.)
 const listMenus = (): NodeListOf<HTMLDetailsElement> =>
   document.querySelectorAll<HTMLDetailsElement>(':is(.menu-wrap, .table-columns)[open]');
 for (const type of ['pointerdown', 'focusin'])
   document.addEventListener(type, (e) => {
-    for (const menu of listMenus()) if (!menu.contains(e.target as Node)) menu.open = false;
+    const at = e.target as Node;
+    for (const menu of listMenus())
+      if (!menu.contains(at) && !(type === 'focusin' && at.contains(menu))) menu.open = false;
   });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.defaultPrevented) return;

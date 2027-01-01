@@ -3767,9 +3767,8 @@ th .col-resize:focus-visible {
 .table-frame th {
   position: sticky; /* the resize handle's box, and stuck to the top */
 }
-/* One quiet line over a list (#687): which records (toggles where there is room, else a list), the other
-   filters behind a button, the count, the saved views and the icons. Where it takes two lines, what a
-   button opens hangs from the row's edge, so it stays on the page. */
+/* One quiet line over a list (#687). Where it takes two, a menu hangs from the row's edge, so it stays
+   on the page. */
 .data-table.quiet :is(.table-status, .list-tools, .filter-bar) {
   display: contents;
 }
@@ -3798,6 +3797,11 @@ th .col-resize:focus-visible {
 .quiet .filter-count {
   flex: 1 1 auto;
   min-width: 5rem;
+}
+@media (min-width: 640px) {
+  .table-more {
+    display: none;
+  }
 }
 .quiet .filter-chips {
   order: 1;
@@ -3872,6 +3876,21 @@ th .col-resize:focus-visible {
   .card:has(.data-table.quiet) {
     padding: var(--space-3);
   }
+  .list-which {
+    flex-basis: 0;
+  }
+  .quiet .table-more .menu-panel {
+    left: auto;
+    right: 0;
+  }
+  .table-more .menu-panel > .btn {
+    justify-content: start;
+  }
+  .quiet .table-tools > :is(.btn, .table-columns),
+  .list-tools > .btn,
+  .quiet:has([data-table-every]) .filter-count {
+    display: none;
+  }
   .quiet .stacks tr {
     display: flex;
     flex-wrap: wrap;
@@ -3913,7 +3932,9 @@ th .col-resize:focus-visible {
   display: block;
   font-weight: 600;
 }
-tr:hover .row-open.lead > :first-child {
+tr:hover .row-open.lead > :first-child,
+.row-open.lead:focus-visible > :first-child {
+  color: var(--accent);
   text-decoration: underline;
 }
 .record-head {
@@ -3932,6 +3953,23 @@ tr:hover .row-open.lead > :first-child {
 }
 .record-what {
   font-size: var(--text-md);
+}
+/* On a phone each step has its line, or two before its list is cut. */
+#warning-form textarea {
+  flex: 1 1 11rem;
+}
+@media (max-width: 639px) {
+  .acts > .row {
+    flex: 1 1 100%;
+  }
+  .acts label {
+    flex: 1 1 11rem;
+    flex-wrap: nowrap;
+  }
+  .acts select {
+    flex: 1;
+    min-width: 0;
+  }
 }
 /* On a phone, within the tools' width: its button may be at the left (#653). */
 @media (max-width: 639px) {
@@ -5379,11 +5417,9 @@ td.sg-scheme {
   flex-direction: column;
 }
 
-/* ---- Utilities (U1.03): layout and spacing for one-off needs in the views, instead of inline
-   styles (`scripts/check-inline-styles.js` keeps those out). They stand where an inline style did,
-   so they win over component rules (!important; a media query can't change them, so a layout that
-   changes with the screen gets a component class instead); the margin reset comes before the sides
-   it leaves, and `hidden` still hides `.contents`. */
+/* ---- Utilities (U1.03) in place of inline styles. They win over component rules (!important), media
+   queries too: a layout that changes with the screen gets a class. The margin reset comes before the
+   sides it leaves; `hidden` still hides `.contents`. */
 .m-0 {
   margin: 0 !important;
 }

@@ -16,7 +16,7 @@ import { load, save, storedKeys } from './store.ts';
 import { morph } from './morph.ts';
 import { csvField } from './csv.ts';
 import { t, tHtml } from './i18n.ts';
-import { textOrder } from './format.ts';
+import { number, textOrder } from './format.ts';
 
 export const VIRTUAL_AFTER = 200; // rows: beyond, only those in view are drawn (500 drawn at once take over 50 ms)
 const OVERSCAN = 12; // rows drawn above and below the view
@@ -70,6 +70,7 @@ export interface TableOptions<T> {
   after?(row: T): string; // whole rows of built markup after it: a detail, a form
   select?: { actions: readonly BulkAction[]; run(action: string, keys: string[]): unknown };
   quiet?: boolean; // its tools are icons, named in tooltips: they share a line with what `status` holds (#687)
+  more?: string; // on a phone, a quiet table's tools are in a More menu: the page's own, as markup
   wide?: boolean; // its columns' words don't fit side by side on paper, whatever the font: printed as blocks
   sideways?: boolean; // on a phone too: its rows aren't drawn as blocks (#653)
   pageSize?: number; // pages of this many; otherwise every row, virtual past VIRTUAL_AFTER
@@ -378,21 +379,30 @@ function inner<T>(o: TableOptions<T>): string {
       ? iconButton(name, label, { size: 'sm', variant: 'ghost', attrs: more })
       : button(label, { size: 'sm', variant: 'ghost', icon: plainIcon, attrs: more });
   const columns = esc(t('dataTable.columns'));
+  const boxes = choosable
+    .map(
+      (c) =>
+        `<label class="row gap-2"><input type="checkbox" data-table-col="${esc(c.key)}"${s.prefs.hidden.includes(c.key) ? '' : ' checked'}> ${esc(c.label)}</label>`,
+    )
+    .join('');
+  const density = { 'data-table-density': true, 'aria-pressed': s.prefs.density === 'compact' };
+  const csv = o.csv && (o.rows?.length || (o.quiet && !o.rows)) ? { 'data-table-csv': true, disabled: !o.rows } : null;
+  const named = (name: IconName, label: string, more: Attrs) =>
+    button(label, { size: 'sm', variant: 'ghost', icon: name, attrs: more });
+  // On a phone, one menu with the tools by name in place of their icons.
+  const menu = o.quiet
+    ? `<details class="menu-wrap table-more no-print"><summary class="btn sm ghost icon" aria-label="${esc(t('dataTable.more'))}" data-tooltip="${esc(t('dataTable.more'))}">${icon('ellipsis')}</summary><div class="menu-panel">${o.more ?? ''}${named('rows-3', t('dataTable.compact'), density)}${csv ? named('download', t('dataTable.exportCsv'), csv) : ''}${boxes ? `<fieldset class="stack gap-1_5 border-0 p-0 m-0"><legend class="small soft">${columns}</legend>${boxes}</fieldset>` : ''}</div></details>`
+    : '';
   const tools = `<div class="table-tools">
       <div class="table-status">${o.status ?? ''}</div>
       ${
-        choosable.length
+        boxes
           ? `<details class="table-columns no-print"><summary class="btn sm ghost${o.quiet ? ` icon" aria-label="${columns}" data-tooltip="${columns}` : ''}">${icon('columns-3', o.quiet ? {} : { size: 14 })}${o.quiet ? '' : columns}</summary>
-        <fieldset class="menu-panel"><legend class="sr-only">${esc(t('dataTable.columnsShown'))}</legend>${choosable
-          .map(
-            (c) =>
-              `<label class="row gap-2"><input type="checkbox" data-table-col="${esc(c.key)}"${s.prefs.hidden.includes(c.key) ? '' : ' checked'}> ${esc(c.label)}</label>`,
-          )
-          .join('')}</fieldset></details>`
+        <fieldset class="menu-panel"><legend class="sr-only">${esc(t('dataTable.columnsShown'))}</legend>${boxes}</fieldset></details>`
           : ''
       }
-      ${tool('rows-3', t('dataTable.compact'), { 'data-table-density': true, 'aria-pressed': s.prefs.density === 'compact' })}
-      ${o.csv && (o.rows?.length || (o.quiet && !o.rows)) ? tool('download', t('dataTable.exportCsv'), { 'data-table-csv': true, disabled: !o.rows }, 'download') : ''}
+      ${tool('rows-3', t('dataTable.compact'), density)}
+      ${csv ? tool('download', t('dataTable.exportCsv'), csv, 'download') : ''}${menu}
     </div>`;
   if (o.rows === null)
     return `${tools}${skeleton.table(6, Math.min(cols.length, 6), t('dataTable.loading', { what: o.label }))}`;
@@ -425,7 +435,7 @@ function inner<T>(o: TableOptions<T>): string {
   const sorts = stacks ? o.columns.filter((c) => c.value && (cols.includes(c) || c.key === s.prefs.sort?.key)) : [];
   const every =
     stacks && o.select
-      ? `<label class="row gap-2"><input type="checkbox" data-table-every${rows.every((r) => s.selected.has(o.key(r))) ? ' checked' : ''}> ${esc(t(o.quiet ? 'dataTable.selectAllShort' : 'dataTable.selectAll'))}</label>`
+      ? `<label class="row gap-2"><input type="checkbox" data-table-every${rows.every((r) => s.selected.has(o.key(r))) ? ' checked' : ''}> ${esc(o.quiet ? t('dataTable.selectAllShort', { count: number(rows.length) }) : t('dataTable.selectAll'))}</label>`
       : '';
   // Named over it, or by its first choice where it shares a line.
   const sortList = (none: 'dataTable.sortShort' | 'dataTable.unsorted', more: Attrs = {}) =>
@@ -501,7 +511,10 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
   mixed();
   // The box that selects every row: the header's, or a phone's above the blocks.
   const ALL = '[data-table-all], [data-table-every]';
-  const focusAll = (): void => [...el.querySelectorAll<HTMLElement>(ALL)].find((box) => box.offsetWidth)?.focus();
+  // The one in view of those there are for a phone and for a wider screen.
+  const shownOf = (selector: string): HTMLElement | undefined =>
+    [...el.querySelectorAll<HTMLElement>(selector)].find((x) => x.offsetWidth);
+  const focusAll = (): void => shownOf(ALL)?.focus();
   const sorted = (): T[] => ordered(o, s);
   rowOrder.set(el, () => sorted().map((r) => `row-${o.key(r)}`));
 
@@ -525,7 +538,7 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
         s.rowHeight = null;
         keep(o.id, s);
         redraw();
-        el.querySelector<HTMLElement>('[data-table-density]')?.focus();
+        shownOf('[data-table-density]')?.focus();
         return;
       }
       if (t?.closest('[data-table-csv]')) {
@@ -589,7 +602,7 @@ export function bindTable<T>(root: ParentNode, o: TableOptions<T>): void {
         s.prefs.hidden = t.checked ? s.prefs.hidden.filter((h) => h !== k) : [...s.prefs.hidden, k];
         keep(o.id, s);
         redraw();
-        el.querySelector<HTMLElement>(`[data-table-col="${CSS.escape(k)}"]`)?.focus();
+        shownOf(`[data-table-col="${CSS.escape(k)}"]`)?.focus();
       } else if (t.dataset.tableRow !== undefined) {
         if (t.checked) s.selected.add(t.dataset.tableRow);
         else s.selected.delete(t.dataset.tableRow);

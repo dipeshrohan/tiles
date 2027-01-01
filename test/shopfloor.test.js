@@ -332,8 +332,8 @@ test('the line reads how fresh the floor is: offline, after a failed refresh, or
 test('how long a signal has been out reads as a length of time, or since when', async () => {
   const now = Date.parse('2026-10-09T12:00:00Z');
   const ago = (ms) => outSince(new Date(now - ms).toISOString(), now);
-  assert.equal(ago(90_000), 'Out for 1 min');
-  assert.equal(ago(2 * 3_600_000 + 10 * 60_000), 'Out for 2 h 10 min');
-  assert.match(ago(30 * 3_600_000), /^Out since 8 Oct 2026/);
+  assert.equal(ago(90_000), 'Still out for 1 min');
+  assert.equal(ago(2 * 3_600_000 + 10 * 60_000), 'Still out for 2 h 10 min');
+  assert.match(ago(30 * 3_600_000), /^Still out since 8 Oct 2026/);
   assert.match(ago(-60_000), /^Out since 9 Oct 2026/); // the other clock is ahead
 });

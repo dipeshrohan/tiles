@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
+import { createFakeApi } from './fake-api.js';
 
 let browser;
 let server;
@@ -24,11 +25,11 @@ after(async () => {
   await new Promise((resolve) => server?.close(resolve));
 });
 
-async function open(t, hash, { lang = 'en', width = 1280, height = 844 } = {}) {
+async function open(t, hash, { lang = 'en', width = 1280, height = 844, api = '' } = {}) {
   const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width, height } });
   t.after(() => context.close());
   const page = await context.newPage();
-  await page.goto(`${base}?lang=${lang}#/${hash}`);
+  await page.goto(`${base}?lang=${lang}${api && `&api=${encodeURIComponent(api)}`}#/${hash}`);
   await page.waitForSelector(hash.startsWith('shopfloor') ? '.floor-card' : '[data-warning]');
   return page;
 }
@@ -66,7 +67,11 @@ test('a warning’s row leads with its machine and what is wrong; the tag is sec
       assert.ok(header.includes(name), `${name} in ${header}`);
     // A column off at first can be chosen, and stays chosen.
     await page.click('.table-columns summary');
-    await page.locator('.table-columns input').nth(5).check();
+    await page
+      .locator('.table-columns label')
+      .nth(5)
+      .click({ position: { x: 60, y: 10 } }); // its words
+    assert.equal(await page.locator('.table-columns[open]').count(), 1);
     await page.reload();
     await page.waitForSelector('[data-warning]');
     assert.ok((await shown()).includes('detector'), (await shown()).join());
@@ -86,12 +91,12 @@ test('a date, and how long it was out, stay on one line at every width', async (
     }
 });
 
-test('the list’s controls are one row from a tablet up; on a phone two, and the first warning is on the first screen', async (t) => {
+test('the list’s controls are one row, on a phone with a row to select and sort; the first warning is on the first screen', async (t) => {
   for (const lang of LANGS)
     for (const width of WIDTHS) {
       const page = await open(t, 'warnings', { lang, width });
       const controls = page.locator('.quiet .table-tools :is(.btn, select, .tabs)');
-      assert.equal(await lines(controls), width < 640 ? 2 : 1, `${lang}, ${width} px`);
+      assert.equal(await lines(controls), 1, `${lang}, ${width} px`);
       const row = await page.locator('[data-warning]').first().boundingBox();
       assert.ok(row.y + row.height <= 500, `${lang}, ${width} px: the first warning ends at ${row.y + row.height}`);
       await page.context().close();
@@ -101,7 +106,7 @@ test('the list’s controls are one row from a tablet up; on a phone two, and th
 test('the list’s menus open within the screen; a filter set is counted on Filters', async (t) => {
   for (const width of [1280, 820, 320]) {
     const page = await open(t, 'warnings', { lang: 'de', width });
-    for (const menu of ['[data-filters-menu]', '[data-views-menu]', '.table-columns']) {
+    for (const menu of ['[data-filters-menu]', '[data-views-menu]', width < 640 ? '.table-more' : '.table-columns']) {
       await page.click(`${menu} > summary`);
       const box = await page.locator(`${menu} .menu-panel`).boundingBox();
       assert.ok(box.x >= 0 && box.x + box.width <= width, `${menu} at ${width} px: ${box.x} to ${box.x + box.width}`);
@@ -152,4 +157,99 @@ test('Shopfloor: the headline is a sentence, before the buttons, that follows wh
     await page.locator('.floor-card .btn', { hasText: take }).first().click();
     await page.waitForSelector(`.floor-headline:text-is("${one}")`);
   }
+});
+
+// A plant of the fake API with a signal still out and one back.
+async function outAndBack(t) {
+  const fake = createFakeApi({ timezone: 'Europe/Berlin' });
+  const api = await fake.listen();
+  t.after(() => fake.close());
+  const at = (hours) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const common = { peak: 3000, baseline: 1800, threshold: 2200, readings: 9 };
+  fake.raiseWarning('press.still', [], { ...common, started_at: at(1.9), last_at: at(0), ended_at: null });
+  fake.raiseWarning('press.back', [], { ...common, started_at: at(340), last_at: at(300), ended_at: at(300) });
+  return api;
+}
+
+test('a warning says in words whether its signal is still out or back, in the list, beside a record and on the Shopfloor', async (t) => {
+  const api = await outAndBack(t);
+  for (const [lang, still, back, floorStill, floorBack] of [
+    [
+      'en',
+      /Still out, 2 h/,
+      /Back since \d+ \w+, was out 2 days/,
+      /Still out for 1 h 5\d min/,
+      /Back since .*, was out 2 days/,
+    ],
+    [
+      'de',
+      /Noch außerhalb, 2 h/,
+      /Zurück seit \d+\. \S+, war 2 Tage außerhalb/,
+      /Noch außerhalb, seit 1 h 5\d min/,
+      /Zurück seit .*, war 2 Tage außerhalb/,
+    ],
+  ]) {
+    const page = await open(t, 'warnings', { lang, api });
+    const row = (tag) => page.locator('[data-warning]', { hasText: tag });
+    assert.match((await row('press.still').innerText()).replace(/\s+/g, ' '), still);
+    assert.match((await row('press.back').innerText()).replace(/\s+/g, ' '), back);
+    await row('press.still').locator('.row-open').click();
+    await page.waitForSelector('.has-record [data-warning-detail] h2');
+    const beside = (await page.locator('[data-warning-list]').innerText()).replace(/\s+/g, ' ');
+    assert.match(beside, still);
+    assert.match(beside, lang === 'en' ? /Back since \d/ : /Zurück seit \d/);
+    const floor = await open(t, 'shopfloor', { lang, api });
+    const words = await floor.locator('.floor-cards').innerText();
+    assert.match(words, floorStill);
+    assert.match(words, floorBack);
+  }
+});
+
+test('on a phone the list’s tools are named in one menu, and work from it', async (t) => {
+  const page = await open(t, 'warnings', { width: 390 });
+  await page.click('.table-more > summary');
+  const menu = page.locator('.table-more .menu-panel');
+  for (const name of ['Refresh', 'Compact', 'Export CSV', 'Columns', 'Detector'])
+    assert.ok(await menu.getByText(name, { exact: true }).isVisible(), name);
+  await menu.locator('[data-table-density]').click();
+  await page.waitForSelector('.density-compact');
+  await menu.getByText('Detector', { exact: true }).click();
+  await page.waitForSelector('[data-warning] :text-is("dc01-accumulator-charge")');
+  assert.equal(await menu.locator('[data-table-col=detector]').evaluate((e) => e === document.activeElement), true);
+  const [file] = await Promise.all([page.waitForEvent('download'), menu.locator('[data-table-csv]').click()]);
+  assert.equal(file.suggestedFilename(), 'sample-warnings.csv');
+  assert.equal(await page.locator('.stacks-sort label').innerText(), 'Select all 8');
+});
+
+test('the machine’s name shows it opens the warning, under the pointer and with the focus; the row opens it too', async (t) => {
+  const page = await open(t, 'warnings');
+  const second = page.locator('[data-warning]').nth(1);
+  const line = () => second.locator('.row-open b').evaluate((e) => getComputedStyle(e).textDecorationLine);
+  assert.equal(await line(), 'none');
+  await second.locator('.mono').hover();
+  assert.equal(await line(), 'underline');
+  await page.mouse.move(0, 0);
+  await page.locator('[data-warning]').first().locator('.row-open').focus();
+  for (let i = 0; i < 2; i++) await page.keyboard.press('Tab'); // the next row's box, then its name
+  assert.equal(await line(), 'underline');
+  await second.locator('.mono').click();
+  await page.waitForSelector('.has-record [data-warning-detail]');
+});
+
+test('on a phone a record’s chart begins on the first screen, its actions above it within the card', async (t) => {
+  for (const lang of LANGS)
+    for (const width of [390, 320]) {
+      const page = await open(t, 'warnings', { lang, width });
+      await page.locator('[data-warning] .row-open').first().click();
+      await page.waitForSelector('[data-warning-detail] svg[data-chart]');
+      const card = await page.locator('[data-warning-detail]').boundingBox();
+      for (const control of await page.locator('#warning-form :is(textarea, select, .btn)').all()) {
+        const box = await control.boundingBox();
+        assert.ok(box.x + box.width <= card.x + card.width, `${await control.innerText()} at ${width} px, ${lang}`);
+        assert.ok(box.width >= 60, `${await control.innerText()} is cut at ${width} px, ${lang}`);
+      }
+      const chart = await page.locator('[data-warning-detail] svg[data-chart]').boundingBox();
+      if (width === 390) assert.ok(chart.y < 744, `${lang}: the chart begins at ${chart.y}`);
+      await page.context().close();
+    }
 });

@@ -78,7 +78,7 @@ import {
   type TableOptions,
 } from '../lib/data-table.ts';
 import { t, tHtml } from '../lib/i18n.ts';
-import { duration } from '../lib/format.ts';
+import { dateTime, duration, roughly, shortWhen } from '../lib/format.ts';
 
 // The warnings inbox (T3.08): the warnings detectors raised on the site, filtered by where they
 // are in their workflow and who has them; each with a chart of its signal around it, its payload
@@ -175,8 +175,16 @@ const machineOf = (ctx: Context, w: WarningInfo): WarningMachine | null => machi
 const problem = (ctx: Context, w: WarningInfo): string => problemFor(ctx.graph, w, linksOf(ctx));
 
 // How long its signal was out, or has been.
-const outFor = (w: WarningInfo): string =>
-  duration(Math.max(0, Date.parse(w.ended_at ?? new Date().toISOString()) - Date.parse(w.started_at)));
+const outMs = (w: WarningInfo): number =>
+  Math.max(0, (w.ended_at ? Date.parse(w.ended_at) : Date.now()) - Date.parse(w.started_at));
+// Whether it is still out, or since when it is back: said in words, not by colour alone.
+const outOrBack = (w: WarningInfo, brief = false): string => {
+  const time = roughly(outMs(w));
+  if (!w.ended_at) return `<b class="text-bad one-line says-it">${esc(t('warnings.stillOutFor', { time }))}</b>`;
+  const back = t('warnings.backSince', { when: shortWhen(w.ended_at, Date.now()) });
+  const was = brief ? '' : ` <span class="one-line soft">${esc(t('warnings.wasOut', { time }))}</span>`;
+  return `<span class="one-line says-it">${esc(back)}${brief ? '' : ','}</span>${was}`;
+};
 
 // One quiet line over the list (#687): which warnings, as toggles where there is room and as a list
 // where there isn't; the other filters behind a button; the saved views, and Refresh.
@@ -260,7 +268,7 @@ function listTable(ctx: Context, ui: Ui, items: WarningInfo[] | null, empty: str
   return besideRecord(
     full,
     t('warnings.col.warning'),
-    (w) => `${openButton(ctx, ui, w)}${standing(w)}`,
+    (w) => `${openButton(ctx, ui, w)}${standing(w)} <span class="small">${outOrBack(w, true)}</span>`,
     (w) => ago(w.started_at),
   );
 }
@@ -274,6 +282,12 @@ function fullTable(ctx: Context, ui: Ui, items: WarningInfo[] | null, empty: str
     label: t('warnings.title'),
     quiet: true,
     status: toolbar(ctx, ui.filters),
+    more: button(t('warnings.refresh'), {
+      size: 'sm',
+      variant: 'ghost',
+      icon: 'refresh-cw',
+      attrs: { 'data-refresh-warnings': true },
+    }),
     columns: [
       {
         key: 'warning',
@@ -298,11 +312,10 @@ function fullTable(ctx: Context, ui: Ui, items: WarningInfo[] | null, empty: str
       },
       {
         key: 'out',
-        label: t('warnings.col.outFor'),
-        value: (w) => Date.parse(w.ended_at ?? new Date().toISOString()) - Date.parse(w.started_at),
+        label: t('warnings.col.outOrBack'),
+        value: outMs,
         csv: (w) => (w.ended_at ? t('warnings.csvBack') : t('warnings.stillOut')),
-        cell: (w) =>
-          `<span class="one-line">${esc(outFor(w))}</span>${w.ended_at ? '' : ` <b class="text-bad one-line">${esc(t('warnings.stillOut'))}</b>`}`,
+        cell: (w) => outOrBack(w),
       },
       {
         key: 'signal',
@@ -493,7 +506,7 @@ function actionsForm(ctx: Context, w: WarningDetail): string {
       },
     });
   const assign = has('assign')
-    ? `<span class="row gap-1_5">${field(
+    ? `<span class="row gap-2">${field(
         t('warnings.assignTo'),
         select(
           'assignee',
@@ -508,20 +521,24 @@ function actionsForm(ctx: Context, w: WarningDetail): string {
           w.assignee_id ?? '',
         ),
         { inline: true },
-      )}${actButton(t('warnings.assign'), 'assign')}${w.assignee_id !== ctx.ontology.userId && ctx.ontology.userId ? actButton(t('warnings.assignToMe'), 'assign-me') : ''}</span>`
+      )}${actButton(t('warnings.assign'), 'assign')}</span>`
     : '';
   const outcomes = (Object.keys(OUTCOMES) as WarningOutcome[]).map((o) => [o, OUTCOMES[o]] as const);
   const resolve = has('resolve')
-    ? `<span class="row gap-1_5">${field(t('warnings.outcome'), select('outcome', outcomes, '', { attrs: keyAttrs('r') }), { inline: true })}${actButton(t('warnings.resolve'), 'resolve')}</span>`
+    ? `<span class="row gap-2">${field(t('warnings.outcome'), select('outcome', outcomes, '', { attrs: keyAttrs('r') }), { inline: true })}${actButton(t('warnings.resolve'), 'resolve')}</span>`
     : '';
-  return `<form class="stack gap-2 mt-2_5 mb-3 no-print" id="warning-form" data-tour="warning-actions">
-      <textarea name="note" rows="2" maxlength="2000" placeholder="${esc(t('warnings.notePlaceholder'))}" aria-label="${esc(t('warnings.note'))}">${draft.key === detailKey(ctx) ? esc(draft.text) : ''}</textarea>
-      <fieldset class="row gap-y-2 gap-x-4 border-0 p-0 m-0 wrap" ${busy ? 'disabled' : ''}>
-        ${has('acknowledge') ? actButton(t('warnings.acknowledge'), 'acknowledge') : ''}
+  // One press each, side by side.
+  const quick = `${has('acknowledge') ? actButton(t('warnings.acknowledge'), 'acknowledge') : ''}${
+    has('assign') && ctx.ontology.userId && w.assignee_id !== ctx.ontology.userId
+      ? actButton(t('warnings.assignToMe'), 'assign-me')
+      : ''
+  }${has('reopen') ? actButton(t('warnings.reopen'), 'reopen') : ''}`;
+  return `<form class="mt-2 mb-3 no-print" id="warning-form" data-tour="warning-actions">
+      <fieldset class="stack gap-2 border-0 p-0 m-0 min-w-0" ${busy ? 'disabled' : ''}>
+        <span class="row gap-2"><textarea name="note" rows="1" maxlength="2000" placeholder="${esc(t('warnings.notePlaceholder'))}" aria-label="${esc(t('warnings.note'))}">${draft.key === detailKey(ctx) ? esc(draft.text) : ''}</textarea>${actButton(t('warnings.comment'), 'comment')}</span>
+        <div class="row gap-y-2 gap-x-4 wrap acts">${quick ? `<span class="row gap-2">${quick}</span>` : ''}
         ${assign}
-        ${resolve}
-        ${has('reopen') ? actButton(t('warnings.reopen'), 'reopen') : ''}
-        ${actButton(t('warnings.comment'), 'comment')}
+        ${resolve}</div>
       </fieldset>
     </form>`;
 }
@@ -581,7 +598,9 @@ function detailHead(ctx: Context, w: WarningDetail): string {
       : esc(m?.label ?? '');
   const line = [
     t('warnings.detail.startedAt', { when: ago(w.started_at) }),
-    t(w.ended_at ? 'warnings.detail.outFor' : 'warnings.detail.stillOutFor', { time: outFor(w) }),
+    w.ended_at
+      ? t('warnings.detail.backSince', { when: dateTime(w.ended_at, { zone: false }), time: duration(outMs(w)) })
+      : t('warnings.detail.stillOutFor', { time: duration(outMs(w)) }),
     t('warnings.detail.readingsOut', { count: w.readings }),
     w.assignee ? t('warnings.detail.for', { name: w.assignee }) : t('warnings.detail.unassigned'),
   ];

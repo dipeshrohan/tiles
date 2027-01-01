@@ -513,13 +513,13 @@ Everything is on one line above the list:
 
 - Which warnings: **To do** (not resolved), **New**, **Acknowledged**, **Resolved** or **All**. Where there is no room for the tabs, they are a list to choose from.
 - **Filters**: **Assigned to** (**anyone**, **me** or **nobody**) and **Signal** (**out or back**, **still out** or **back in**). Those you set show under the line, each with a cross to take it off.
-- How many warnings are listed, your saved views (see [Finding your way](#finding-your-way)), and, as icons, **Refresh**, **Columns**, **Compact** and **Export CSV**. Point at an icon for its name.
+- How many warnings are listed, your saved views (see [Finding your way](#finding-your-way)), and, as icons, **Refresh**, **Columns**, **Compact** and **Export CSV**. Point at an icon for its name. On a phone they are in the **More** menu (three dots), and **Select all** says how many warnings are listed.
 
 **Show older warnings** loads more.
 
 ### Reading the list
 
-Each row says the machine, as the **Shopfloor** places it, then what is wrong, its status with who has it or what it turned out to be, when it started, how long the signal was out, and the signal's tag. Under **Columns** you can also show **Machine**, **Detector**, **Assigned to** and **Outcome** on their own.
+Each row says the machine, as the **Shopfloor** places it, then what is wrong, its status with who has it or what it turned out to be, when it started, whether the signal is **Still out** or **Back since** when, with how long it was out, and the signal's tag. Lengths of time are rounded in the list ("2 days"); the warning itself says them exactly. Under **Columns** you can also show **Machine**, **Detector**, **Assigned to** and **Outcome** on their own.
 
 What is wrong comes from your own data, never from a guess. For a signal worked out by one of Tiles' failure models, it is what the model watches ("Shot accumulator: pressure builds up too slowly"). For any other, it is the signal's name in the plant model, else its description on the **Signals** page, else its detector's name, with **higher than usual** or **lower than usual**. So a clear name or description there makes a clear warning here.
 
@@ -567,7 +567,7 @@ Admins can also post every new warning to a Microsoft Teams channel.
 The Shopfloor page is the warnings page for a tablet on the line: large type, read at arm's length, with buttons big enough to press with gloves on. It is the first page under **Operations**.
 
 - **The headline** says what needs someone in one sentence: how many warnings are open, how many of them are still out, and how many nobody has taken ("8 warnings, 2 still out, 3 not taken yet"). Green means all clear. When the last refresh failed, or had no answer after 12 seconds, it says what was last known and when instead, and machines without a warning show **Not known**.
-- **The warnings come first, worst first:** signals still out, then warnings nobody has taken, then the rest; newest first within each. Each card names the machine, with its line above it, then what is wrong, in the words the [Warnings](#reading-the-list) page uses, how long the signal was out and since when, and the signal's tag.
+- **The warnings come first, worst first:** signals still out, then warnings nobody has taken, then the rest; newest first within each. Each card names the machine, with its line above it, then what is wrong, in the words the [Warnings](#reading-the-list) page uses, whether the signal is **Still out**, and for how long, or **Back since** when and how long it was out, and the signal's tag.
   - Tiles finds the machine from the ontology: the signal's `Signal` node (linked on the Signals page, or carrying the tag in its `tag` property), the PLC that emits it, and the machine that PLC controls. When the signal has no `Signal` node, the machine is the one its detector watches: the detector's asset (else the signal's) matched to a `Machine` node's `asset` property, else to its name, exactly as written.
   - A warning Tiles still can't place is titled by what is wrong and marked **Not on a machine**.
 - **Engineers and admins** act on a warning with the buttons on its card:
