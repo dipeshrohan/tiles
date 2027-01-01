@@ -1398,6 +1398,27 @@ for (const [from, base] of [
     assert.ok(lines.length >= 14 && lines.every((n) => n === 1), lines.join());
     // Its headings wrap, or the longest language's would not fit.
     assert.equal(await page.$eval('[data-result] th', (el) => getComputedStyle(el).whiteSpace), 'normal');
+    // On a phone both means show at once, and a row is as tall as what is seen of it: its name's lines.
+    const onPhone = async (what, good) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const seen = await page.$eval(
+        '[data-result] .table-wrap',
+        (wrap, good) => {
+          const edge = wrap.getBoundingClientRect().right;
+          const rows = [...wrap.querySelectorAll('tbody tr')];
+          const heights = rows.map((r) => r.offsetHeight);
+          return {
+            means: rows.every((r) => r.cells[good].getBoundingClientRect().right <= edge),
+            tallest: Math.max(...heights),
+            lowest: Math.min(...heights),
+          };
+        },
+        good,
+      );
+      assert.ok(seen.means && seen.tallest < 60 && seen.lowest < 40, `${what}: ${JSON.stringify(seen)}`);
+      await page.setViewportSize({ width: 1280, height: 800 });
+    };
+    await onPhone('not split', 2);
     await page.selectOption('#correlate-form [name=split]', 'defect');
     await page.click('#correlate-form [type=submit]');
     await page.waitForSelector('[data-result] thead th:has-text("Segment")');
@@ -1409,19 +1430,7 @@ for (const [from, base] of [
     for (const c of cells.filter((c) => c[2] === '–' || c[3] === '–'))
       assert.deepEqual(c.slice(4, 7), ['–', '–', '–'], c.join(' | '));
     assert.ok(cells.some((c) => c[3] === '–'));
-    // On a phone a number shows at once, and a row is as tall as what is seen of it: two lines at most.
-    await page.setViewportSize({ width: 390, height: 844 });
-    const seen = await page.$eval('[data-result] .table-wrap', (wrap) => {
-      const edge = wrap.getBoundingClientRect().right;
-      const rows = [...wrap.querySelectorAll('tbody tr')];
-      return {
-        number: rows[0].cells[2].getBoundingClientRect().right <= edge,
-        tallest: Math.max(...rows.map((r) => r.offsetHeight)),
-        lowest: Math.min(...rows.map((r) => r.offsetHeight)),
-      };
-    });
-    assert.ok(seen.number && seen.tallest < 60 && seen.lowest < 40, JSON.stringify(seen));
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await onPhone('split', 3);
     await page.selectOption('#correlate-form [name=split]', '');
     await page.click('#correlate-form [type=submit]');
     await page.waitForSelector('[data-result] thead th:first-child:has-text("Variable")');
