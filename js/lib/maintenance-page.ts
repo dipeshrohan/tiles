@@ -28,8 +28,18 @@ let listing: Listing | null = null;
 let choices: { site: string; of: MaintenanceChoices } | null = null;
 let failed: string | null = null; // the key whose load failed
 let loading: string | null = null;
-let whole = false; // on a phone, every job of a page: kept from page to page, until another page of Tiles
 let asked = 0; // only the latest request's answer is shown
+
+// On a phone, every job of a page: noted on the history entry, so Back and a reload show them again and a
+// new visit starts with the first ones.
+const whole = (): boolean => (history.state as { allJobs?: boolean } | null)?.allJobs === true;
+function showWhole(allJobs: boolean): void {
+  try {
+    history.replaceState({ ...(history.state as object | null), allJobs }, '');
+  } catch {
+    // too many changes too fast: as it was
+  }
+}
 
 const uiState = (ctx: Context): HistoryUi => ctx.ui<HistoryUi>('maintenance', { page: 1 });
 const siteId = (ctx: Context): string => ctx.ontology.site?.id ?? '';
@@ -96,7 +106,6 @@ async function load(ctx: Context, key: string): Promise<void> {
 // Others import meanwhile: each visit asks afresh.
 const forget = (): void => {
   asked++;
-  whole = false;
   listing = choices = failed = loading = null;
 };
 
@@ -222,9 +231,9 @@ const more = (ctx: Context): number => {
 function fold(ctx: Context): string {
   const count = more(ctx);
   if (!count) return '';
-  const label = whole ? t('maintenance.showFirst', { count: FIRST }) : t('maintenance.showAll', { count });
-  return `<div class="phone-only no-print mt-2">${whole ? '' : `<p class="small mb-2" data-first-jobs>${esc(t('maintenance.firstShown', { first: FIRST, count }))}</p>`}
-    ${button(label, { size: 'sm', class: 'mb-2', attrs: { 'data-maintenance-all': true, 'aria-expanded': String(whole) } })}</div>`;
+  const label = whole() ? t('maintenance.showFirst', { count: FIRST }) : t('maintenance.showAll', { count });
+  return `<div class="phone-only no-print mt-2">${whole() ? '' : `<p class="small mb-2" data-first-jobs>${esc(t('maintenance.firstShown', { first: FIRST, count }))}</p>`}
+    ${button(label, { size: 'sm', class: 'mb-2', attrs: { 'data-maintenance-all': true, 'aria-expanded': String(whole()) } })}</div>`;
 }
 
 function pager(ctx: Context): string {
@@ -244,8 +253,10 @@ function pager(ctx: Context): string {
 
 // Another page, or other filters: a step Back returns from.
 function show(ctx: Context, change: Partial<HistoryUi>): void {
+  const all = whole();
   Object.assign(uiState(ctx), { page: 1 }, change);
   ctx.address({ entry: true });
+  if (all) showWhole(true); // kept from page to page
   ctx.rerender();
 }
 
@@ -257,7 +268,7 @@ const page: PageFile = {
     const lost = failed === keyOf(ctx);
     const heading = `<h2 tabindex="-1" data-maintenance-list>${esc(t('maintenance.jobs'))}</h2>`;
     return `<div class="stack gap-4">${card(filtersForm(uiState(ctx), choices?.site === siteId(ctx) ? choices.of : null), { class: 'no-print' })}
-      ${card(`${heading}${lost ? loadFailed(t('maintenance.jobs'), 3, false, partFailed(ctx)) : `<div${isWaiting(ctx) ? ' aria-busy="true"' : ''} class="jobs${more(ctx) && !whole ? ' first-rows' : ''}">${dataTable(tableOf(ctx))}${fold(ctx)}${pager(ctx)}</div>`}`)}</div>`;
+      ${card(`${heading}${lost ? loadFailed(t('maintenance.jobs'), 3, false, partFailed(ctx)) : `<div${isWaiting(ctx) ? ' aria-busy="true"' : ''} class="jobs${more(ctx) && !whole() ? ' first-rows' : ''}">${dataTable(tableOf(ctx))}${fold(ctx)}${pager(ctx)}</div>`}`)}</div>`;
   },
   bind(root, ctx) {
     if (ctx.ontology.status !== 'ready') return;
@@ -273,9 +284,13 @@ const page: PageFile = {
       show(ctx, Object.fromEntries(HISTORY_FILTERS.map((f) => [f, '']))),
     );
     onAll(root, '[data-maintenance-all]', 'click', () => {
-      whole = !whole;
+      showWhole(!whole());
       ctx.rerender();
-      root.querySelector('[data-maintenance-all]')?.scrollIntoView({ block: 'nearest' });
+      if (!whole()) return root.querySelector('[data-maintenance-all]')?.scrollIntoView({ block: 'nearest' });
+      // The page stays where it is, and the focus goes on from the first job shown now: the button is far below.
+      const next = root.querySelector<HTMLElement>(`.jobs tbody tr:nth-child(${FIRST + 1})`);
+      if (next) next.tabIndex = -1;
+      next?.focus({ preventScroll: true });
     });
     onAll(root, '[data-maintenance-page]', 'click', (el) => {
       show(ctx, { page: Number(el.dataset.maintenancePage) });

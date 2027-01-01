@@ -4594,7 +4594,8 @@ body.floor-full .topbar {
 @media (min-width: 1280px) {
   /* Beside a long name the search is narrower, or a machine's second button would push them all under it. */
   .page-head > .row:has(> .plant-search) {
-    flex: 1 1 27rem;
+    /* Well under what it takes up: a name just short of wrapping it would do so in a slightly wider font. */
+    flex: 1 1 20rem;
     flex-wrap: nowrap;
     justify-content: flex-end;
     min-width: 0;
