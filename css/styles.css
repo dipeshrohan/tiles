@@ -1627,7 +1627,7 @@ tr.selected td {
   }
   .flat-heads [data-detector-row] {
     display: grid;
-    grid-template-columns: minmax(188px, 4fr) minmax(0, 2fr) minmax(0, 3.3fr) minmax(0, 3.3fr); /* the first an asset's field and button */
+    grid-template-columns: minmax(188px, 4fr) minmax(0, 2.2fr) minmax(0, 3.3fr) minmax(0, 3.3fr); /* the first an asset's field and button */
     gap: var(--space-1_5) var(--space-3);
     padding-block: var(--space-3);
     border-bottom: 1px solid var(--line);
@@ -1664,6 +1664,9 @@ tr.selected td {
   .flat-heads form input {
     flex: 0 1 10em;
     min-width: 0;
+  }
+  .flat-heads form .btn {
+    flex: none; /* its word whole */
   }
 }
 /* A field of one line, and as many more as what is in it needs. */
