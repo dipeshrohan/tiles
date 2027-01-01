@@ -1,7 +1,9 @@
 """How the warnings did (T3.10): real warnings scored against the MES's events, as the browser does."""
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from uuid import UUID
 
 import psycopg
 import pytest
@@ -9,6 +11,7 @@ from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from test_agents import ADMIN, ENG, VIEWER, api, site  # noqa: F401 - api and site are fixtures
 from test_detectors import FIXTURE, create
+from test_onboarding import scans_of_readings
 
 from tiles_api import performance
 
@@ -60,6 +63,21 @@ def plant(api: TestClient, site: str) -> dict[str, Any]:  # noqa: F811
     assert detector["asset"] == "DC-01"
     assert api.post(f"/sites/{site}/detectors/{detector['id']}/run", headers=ENG).json()["opened"] == 3
     return {"at": at, "detector": detector}
+
+
+def event_signal(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    tag: str,
+    readings: list[tuple[datetime, Any]],
+    kind: str = "downtime",
+    asset: str | None = "DC-01",
+) -> None:
+    """An event signal with these readings."""
+    send(api, site, [{"signal": tag, "at": at.isoformat(), "value": v} for at, v in readings])
+    body = {"event_kind": kind} | ({"asset": asset} if asset else {})
+    res = api.patch(f"/sites/{site}/signals/{signal_id(api, site, tag)}", json=body, headers=ENG)
+    assert (res.status_code, res.json()["asset"]) == (200, asset)
 
 
 def report(api: TestClient, site: str, **query: Any) -> Any:  # noqa: F811
@@ -158,6 +176,12 @@ def test_too_many_events_ask_for_a_shorter_period(
         422,
         "More than 3 events in this period: choose a shorter one, or some codes",
     )
+    # The limit itself is accepted: the plant has five events.
+    monkeypatch.setattr(performance, "MAX_EVENTS", 4)
+    assert api.get(f"/sites/{site}/performance", headers=VIEWER).status_code == 422
+    monkeypatch.setattr(performance, "MAX_EVENTS", 5)
+    assert sum(u["events"] for u in report(api, site)["unwatched"]) + report(api, site)["totals"]["events"] == 5
+    monkeypatch.setattr(performance, "MAX_EVENTS", 3)
     assert api.get(f"/sites/{site}/performance", params={"days": 0}, headers=VIEWER).status_code == 422
     assert api.get(f"/sites/{site}/performance", headers=ADMIN).status_code == 422  # still too many
 
@@ -243,3 +267,142 @@ def test_time_to_cause_is_per_month_on_the_sites_clock() -> None:
     assert performance.time_to_cause(events, "UTC")[0] == {"month": "2027-05", "stops": 2, "median_seconds": 3900}
     resolved = datetime(2027, 6, 1, tzinfo=UTC)
     assert performance._cause(resolved, resolved - timedelta(hours=1)) == 0  # known before the stop
+
+
+STREAMS = 12  # machines, each with a downtime stream
+
+
+def many_streams(api: TestClient, site: str) -> datetime:  # noqa: F811
+    """A downtime stream for each of `STREAMS` machines and a sensor, a reading a day for six days: the
+    streams' code is DT-HYD on the first two days, DT-ROB after. The time of the first readings."""
+    first = datetime.now(UTC).replace(microsecond=0) - timedelta(days=6)
+    days = [(first + timedelta(days=d)).isoformat() for d in range(6)]
+    streams = {f"mes.m{i:02d}.downtime": f"M-{i:02d}" for i in range(STREAMS)}
+    send(
+        api,
+        site,
+        [
+            {"signal": tag, "at": at, "value": "DT-HYD" if d < 2 else "DT-ROB"}
+            for tag in streams
+            for d, at in enumerate(days)
+        ]
+        + [{"signal": "m00.temp", "at": at, "value": 20.0} for at in days],
+    )
+    for tag, asset in streams.items():
+        body = {"event_kind": "downtime", "asset": asset}
+        assert api.patch(f"/sites/{site}/signals/{signal_id(api, site, tag)}", json=body, headers=ENG).is_success
+    return first
+
+
+def most_scans(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    ask: Callable[[], Any],
+) -> tuple[Any, int, int]:
+    """What `ask` gave, how often its statements read the readings under the planner's worst choice (every
+    join a nested loop that keeps nothing), and how often one pass over the site's readings does. The worst
+    is asked for, as what the planner expects, and so picks, turns on the plant's size and statistics."""
+    seen: list[tuple[str, Any]] = []
+    execute = psycopg.Connection.execute
+
+    def spy(self: psycopg.Connection[Any], query: Any, params: Any = None, **kw: Any) -> Any:
+        if isinstance(query, str) and "site_samples" in query:
+            seen.append((query, params))
+        return execute(self, query, params, **kw)
+
+    with monkeypatch.context() as m:
+        m.setattr(psycopg.Connection, "execute", spy)
+        out = ask()
+    assert seen, "the events are read through site_samples"
+    scans = []
+    with psycopg.connect(database_url) as conn, conn.transaction():
+        conn.execute("SET LOCAL ROLE tiles_app")
+        conn.execute("SELECT set_config('tiles.site_id', %s, true)", [site])
+        for off in ("hashjoin", "mergejoin", "material", "memoize"):
+            conn.execute(f"SET LOCAL enable_{off} = off")
+        for query, params in [*seen, ("SELECT count(*) FROM site_samples", None)]:
+            row = conn.execute("EXPLAIN (ANALYZE, FORMAT JSON) " + query, params).fetchone()
+            assert row
+            scans.append(scans_of_readings(row[0]))
+    return out, max(scans[:-1]), scans[-1]
+
+
+def test_the_readings_are_read_once_not_once_per_event_stream(
+    api: TestClient,  # noqa: F811
+    site: str,  # noqa: F811
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#683: with a code chosen the planner expected one event stream and read all the site's readings again
+    for each: 56 s on the die-casting sample plant's year, where it has 22 (0.3 s read once). Counted from the
+    plans, so the machine's speed doesn't matter."""
+    many_streams(api, site)
+    for codes, each in (([], 6), (["DT-HYD"], 2), (["DT-HYD", "DT-ROB"], 6), (["DT-NONE"], 0)):
+        out, scans, once = most_scans(api, site, database_url, monkeypatch, lambda c=codes: report(api, site, codes=c))  # type: ignore[misc]
+        assert sum(u["events"] for u in out["unwatched"]) == STREAMS * each
+        assert 0 < scans <= 2 * once, f"{scans} reads of the readings' chunks for {codes}; one pass is {once}"
+
+
+def test_an_event_signal_without_an_asset_has_no_events(api: TestClient, site: str) -> None:  # noqa: F811
+    at = plant(api, site)["at"]
+    before = report(api, site)
+    event_signal(api, site, "mes.line.downtime", [(at[1200], "DT-HYD")], asset=None)
+    after = report(api, site)
+    assert [after[k] for k in ("totals", "unwatched", "events")] == [
+        before[k] for k in ("totals", "unwatched", "events")
+    ]
+
+
+def test_an_event_at_either_end_of_the_period_counts(api: TestClient, site: str, database_url: str) -> None:  # noqa: F811
+    """Both ends are in the period; the ROI report, whose periods may touch, asks for a microsecond less."""
+    start = datetime.now(UTC).replace(microsecond=0) - timedelta(days=3)
+    end, tick = start + timedelta(days=1), timedelta(microseconds=1)
+    event_signal(api, site, "mes.dc9.downtime", [(at, "DT-HYD") for at in (start - tick, start, end, end + tick)])
+    with psycopg.connect(database_url, row_factory=dict_row) as conn:
+        conn.execute("SELECT set_config('tiles.site_id', %s, true)", [site])
+
+        def events(start: datetime, end: datetime) -> Any:
+            return performance.report(conn, UUID(site), start, end, timedelta(hours=8), [])["unwatched"]
+
+        assert events(start, end) == [{"asset": "DC-01", "events": 2}]
+        assert events(start + tick, end) == events(start, end - tick) == [{"asset": "DC-01", "events": 1}]
+        assert events(start + tick, end - tick) == []
+
+
+def test_planned_work_leaves_scrap_in(api: TestClient, site: str) -> None:  # noqa: F811
+    """A planned stop, and a planned code, leave out downtime only."""
+    at = plant(api, site)["at"]
+    event_signal(api, site, "mes.dc1.rejects", [(at[1360], "PM")], kind="scrap")
+    event_signal(api, site, "mes.dc1.stops", [(at[1360], "PM"), (at[1361], "DT-HYD")])
+
+    def listed() -> list[tuple[str, str]]:
+        mine = ("mes.dc1.scrap", "mes.dc1.rejects", "mes.dc1.stops")
+        return sorted((e["kind"], e["code"]) for e in report(api, site)["events"] if e["signal_tag"] in mine)
+
+    assert listed() == [("downtime", "DT-HYD"), ("downtime", "PM"), ("scrap", "3"), ("scrap", "PM")]
+    assert api.put(f"/sites/{site}/planned-codes", json={"codes": ["PM"]}, headers=ENG).is_success
+    assert listed() == [("downtime", "DT-HYD"), ("scrap", "3"), ("scrap", "PM")]
+    stop = {"asset": "DC-01", "starts_at": at[1360].isoformat(), "ends_at": at[1362].isoformat()}
+    assert api.post(f"/sites/{site}/planned-stops", json=stop, headers=ENG).status_code == 201
+    assert listed() == [("scrap", "3"), ("scrap", "PM")]
+
+
+def test_a_yes_or_no_reading_is_an_event_when_it_is_yes(api: TestClient, site: str) -> None:  # noqa: F811
+    at = plant(api, site)["at"]
+    event_signal(api, site, "mes.dc1.stopped", [(at[1300], True), (at[1301], False)])
+    event_signal(api, site, "mes.dc2.stopped", [(at[1300], True), (at[1301], False)], asset="DC-02")
+    out = report(api, site, codes=["true"])
+    assert [(e["signal_tag"], e["code"]) for e in out["events"]] == [("mes.dc1.stopped", "true")]
+    assert out["unwatched"] == [{"asset": "DC-02", "events": 1}]
+    assert report(api, site, codes=["false"])["events"] == []
+
+
+def test_events_at_the_same_moment_are_listed_in_one_order(api: TestClient, site: str) -> None:  # noqa: F811
+    """However the database reads them: the list stops at 200, so its order decides what is in it."""
+    at = plant(api, site)["at"]
+    tags = [f"mes.dc1.s{i}" for i in range(9)]
+    for tag in reversed(tags):
+        event_signal(api, site, tag, [(at[1300], "DT-HYD")])
+    assert [e["signal_tag"] for e in report(api, site)["events"] if e["signal_tag"] in tags] == tags
