@@ -392,7 +392,7 @@ function inner<T>(o: TableOptions<T>): string {
           : ''
       }
       ${tool('rows-3', t('dataTable.compact'), { 'data-table-density': true, 'aria-pressed': s.prefs.density === 'compact' })}
-      ${o.csv && o.rows?.length ? tool('download', t('dataTable.exportCsv'), { 'data-table-csv': true }, 'download') : ''}
+      ${o.csv && (o.rows?.length || (o.quiet && !o.rows)) ? tool('download', t('dataTable.exportCsv'), { 'data-table-csv': true, disabled: !o.rows }, 'download') : ''}
     </div>`;
   if (o.rows === null)
     return `${tools}${skeleton.table(6, Math.min(cols.length, 6), t('dataTable.loading', { what: o.label }))}`;
@@ -428,7 +428,7 @@ function inner<T>(o: TableOptions<T>): string {
       ? `<label class="row gap-2"><input type="checkbox" data-table-every${rows.every((r) => s.selected.has(o.key(r))) ? ' checked' : ''}> ${esc(t(o.quiet ? 'dataTable.selectAllShort' : 'dataTable.selectAll'))}</label>`
       : '';
   // Named over it, or by its first choice where it shares a line.
-  const sortList = (none: 'dataTable.sortBy' | 'dataTable.unsorted', more: Attrs = {}) =>
+  const sortList = (none: 'dataTable.sortShort' | 'dataTable.unsorted', more: Attrs = {}) =>
     select(
       null,
       [
@@ -447,7 +447,7 @@ function inner<T>(o: TableOptions<T>): string {
       ? `<div class="stacks-sort no-print">${every}${
           sorts.length
             ? o.quiet
-              ? sortList('dataTable.sortBy', { 'aria-label': t('dataTable.sortBy') })
+              ? sortList('dataTable.sortShort', { 'aria-label': t('dataTable.sortBy') })
               : labelled(t('dataTable.sortBy'), sortList('dataTable.unsorted'))
             : ''
         }</div>`

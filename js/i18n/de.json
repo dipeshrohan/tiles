@@ -563,6 +563,7 @@
   "dataTable.unsorted": "Wie aufgelistet",
   "dataTable.widthOf": "Breite von {column}",
   "dataTable.selectAllShort": "Alle auswählen",
+  "dataTable.sortShort": "Sortieren",
   "datasets.clearEffect": "{name} d = {d} ({low} bis {high})",
   "datasets.clearEffects": "Eindeutige Effekte: {list}",
   "datasets.ngBools": "Die Fehlerwerte einer Wahr/Falsch-Spalte sind true oder false",

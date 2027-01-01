@@ -4,6 +4,7 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 
@@ -58,6 +59,11 @@ test('a warning’s row leads with its machine and what is wrong; the tag is sec
     const shown = () =>
       page.locator('[data-warning-list] [data-sort]').evaluateAll((els) => els.map((e) => e.dataset.sort));
     assert.deepEqual(await shown(), ['warning', 'status', 'started', 'out', 'signal']);
+    // The CSV has every column, those off too.
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-table-csv]')]);
+    const header = readFileSync(await file.path(), 'utf8').split('\n')[0];
+    for (const name of lang === 'en' ? ['Machine', 'Detector', 'Outcome'] : ['Maschine', 'Detektor', 'Ergebnis'])
+      assert.ok(header.includes(name), `${name} in ${header}`);
     // A column off at first can be chosen, and stays chosen.
     await page.click('.table-columns summary');
     await page.locator('.table-columns input').nth(5).check();

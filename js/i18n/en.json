@@ -563,6 +563,7 @@
   "dataTable.unsorted": "As listed",
   "dataTable.widthOf": "Width of {column}",
   "dataTable.selectAllShort": "Select all",
+  "dataTable.sortShort": "Sort by",
   "datasets.clearEffect": "{name} d = {d} ({low} to {high})",
   "datasets.clearEffects": "Clear effects: {list}",
   "datasets.ngBools": "The failed values of a true/false column are true or false",

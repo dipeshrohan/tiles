@@ -3797,7 +3797,7 @@ th .col-resize:focus-visible {
 }
 .quiet .filter-count {
   flex: 1 1 auto;
-  min-width: 0;
+  min-width: 5rem;
 }
 .quiet .filter-chips {
   order: 1;
@@ -3813,7 +3813,10 @@ th .col-resize:focus-visible {
 .menu-panel .field {
   margin: 0;
 }
-/* The saved views as an icon, its name in a tooltip, but where there is room for it. */
+/* The saved views: an icon, named where there is room. */
+.quiet .views-menu {
+  flex: none;
+}
 .quiet .views-menu > .btn {
   width: 30px;
   padding: 0;
@@ -3873,8 +3876,11 @@ th .col-resize:focus-visible {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1) var(--space-3);
+    gap: var(--space-1) var(--space-2_5);
     padding-block: var(--space-3);
+  }
+  .quiet .stacks td {
+    column-gap: 0;
   }
   .quiet .stacks :is([data-name], [colspan]) {
     flex-basis: 100%;
@@ -3927,7 +3933,6 @@ tr:hover .row-open.lead > :first-child {
 .record-what {
   font-size: var(--text-md);
 }
-/* The columns to show, each a label to tick (WCAG 2.2 target size, U6.04). */
 /* On a phone, within the tools' width: its button may be at the left (#653). */
 @media (max-width: 639px) {
   .table-tools {
@@ -4740,6 +4745,7 @@ tr:hover .row-open.lead > :first-child {
 }
 .floor-card h2 {
   hyphens: auto;
+  hyphenate-limit-chars: 13;
   font-size: var(--text-3xl);
   margin: 0;
 }
@@ -4792,7 +4798,7 @@ tr:hover .row-open.lead > :first-child {
   margin: 0;
 }
 .floor .head-short {
-  display: none; /* the line names the plant */
+  display: none;
 }
 .floor .head-note :is(a, summary) {
   min-height: 64px;
