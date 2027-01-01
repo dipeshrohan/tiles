@@ -11572,6 +11572,7 @@ test('the menu: groups fold, pages pin, recent pages, counts and an icon rail, a
   await page.keyboard.press('Enter');
   assert.equal(await page.getAttribute('[data-nav-fold="design"]', 'aria-expanded'), 'false');
   assert.equal(await page.locator('#nav-list-design').isHidden(), true);
+  assert.equal(await page.locator('[data-nav-fold="design"]').isVisible(), true); // its name stays, to open it
   // A page pinned from the keyboard (its pin is reached with Tab after its link).
   await page.focus('#nav [data-key="nav-menu-explorer"] a');
   await page.keyboard.press('Tab');
