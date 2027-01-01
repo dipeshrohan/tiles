@@ -426,6 +426,12 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
     await page.click('[data-table="signals"] .table-columns summary');
     await check('signals, a row selected');
     await page.click('[data-table="signals"] [data-table-clear]');
+    // Warnings' red words on a ticked row's tint.
+    await page.evaluate(() => (location.hash = '#/warnings?show=all'));
+    await page.locator('[data-warning] [data-table-row]').first().check();
+    await page.waitForSelector('[data-warning][aria-selected="true"]');
+    await check('warnings, a row selected');
+    await page.evaluate(() => (location.hash = '#/signals'));
     await page.click('a[href^="#/explorer?signal="]');
     await page.waitForSelector('.explorer-chart svg.chart');
     await check('explorer');

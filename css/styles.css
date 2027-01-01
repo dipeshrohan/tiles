@@ -3692,8 +3692,10 @@ html[data-restoring] .table-frame {
   padding: 0;
   border: 0;
 }
+/* A row ticked, paler than the one open (.sel, below). */
+.table-frame tr[aria-selected='true'],
 .table-frame tr[aria-selected='true'] td {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent-soft) 40%, var(--panel));
 }
 .density-compact .table-frame :is(th, td) {
   padding: var(--space-1) var(--space-2);
@@ -5593,7 +5595,7 @@ td.sg-scheme {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
-  :is(tr.sel, tr[aria-selected='true']) > td {
+  tr.sel > td {
     border-block: 2px solid Highlight;
   }
   .nav-link.active::before,
@@ -5610,6 +5612,20 @@ td.sg-scheme {
   .help-article :is(h2, h3):focus-visible,
   .tour-pop h2:focus-visible {
     outline: none;
+  }
+}
+
+/* A row ticked: dashed lines over its cells, so that nothing moves. */
+@media (forced-colors: active) and (min-width: 640px) {
+  :where(tr[aria-selected='true'] > td) {
+    position: relative;
+  }
+  tr[aria-selected='true'] > td::after {
+    content: '';
+    position: absolute;
+    inset: 1px 0;
+    border-block: 1px dashed Highlight;
+    pointer-events: none;
   }
 }
 

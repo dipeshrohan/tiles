@@ -338,7 +338,7 @@ function rowHtml<T>(o: TableOptions<T>, s: Live, cols: Column<T>[], row: T, inde
   const block = blockCells(
     cells.map((html, i) => ({ label: cols[i]?.srOnly ? undefined : cols[i]?.label, html, name: i === name })),
   );
-  return `<tr${attrs({ ...extra, 'data-key': `row-${key}`, 'aria-rowindex': index + 2, 'aria-selected': o.select ? picked : undefined })}>${check}${cols
+  return `<tr${attrs({ ...extra, 'data-key': `row-${key}`, 'aria-rowindex': index + 2, 'aria-selected': o.select ? String(picked) : undefined })}>${check}${cols
     .map(
       (c, i) =>
         `<td${attrs({ class: c.numeric ? 'num' : c.srOnly ? 'no-print' : undefined, ...block[i] })}>${many ? `<b class="on-paper">${esc(c.label)}</b>` : ''}${cells[i]}</td>`,

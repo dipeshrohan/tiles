@@ -270,3 +270,37 @@ test('on a phone a record’s chart begins on the first screen, its actions abov
       await page.context().close();
     }
 });
+
+test('a ticked row is said to be selected and tinted, paler than the open one; forced colours draw it', async (t) => {
+  const api = await outAndBack(t);
+  for (const width of [1280, 390])
+    for (const colorScheme of ['light', 'dark']) {
+      const page = await open(t, 'warnings', { api, width });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      const row = (n) => page.locator('[data-warning]').nth(n);
+      // The colour behind a row's words: its cells', or on a phone the block's.
+      const behind = (n) =>
+        row(n).evaluate((e) => {
+          const cell = getComputedStyle(e.querySelector('td:not(.select-col)')).backgroundColor;
+          return cell === 'rgba(0, 0, 0, 0)' ? getComputedStyle(e).backgroundColor : cell;
+        });
+      const plain = await behind(1);
+      const top = (await row(1).boundingBox()).height;
+      assert.equal(await row(1).getAttribute('aria-selected'), 'false');
+      if (width === 1280) await row(0).locator('.row-open').click();
+      await row(1).locator('[data-table-row]').check();
+      await page.waitForSelector('[data-warning][aria-selected="true"]');
+      const ticked = await behind(1);
+      const where = `${width} px, ${colorScheme}`;
+      assert.notEqual(ticked, plain, where);
+      if (width === 1280) assert.notEqual(ticked, await behind(0), `${where}: as the open row`);
+      else {
+        assert.equal((await row(1).boundingBox()).height, top, where);
+        continue;
+      }
+      await page.emulateMedia({ forcedColors: 'active' });
+      const line = await row(1).evaluate((e) => [...e.cells].map((c) => getComputedStyle(c, '::after').borderTopStyle));
+      assert.deepEqual([...new Set(line)], ['dashed'], where);
+      await page.context().close();
+    }
+});

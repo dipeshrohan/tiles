@@ -49,6 +49,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
+- **Ticked rows show** (#687): a row you tick in Warnings or Signals is tinted, and a screen reader says it is selected; in high-contrast colours it has dashed lines. Before, only its box changed.
 - **Warning performance and the ROI report are quick with failure codes chosen** (#683): on a year of a plant's readings a code made the report take most of a minute; it now takes under a second, with the same answers
 - **A machine nothing watches is no longer called OK** (#654): on **Shopfloor** and **Plant** it says **Not watched**, a line or cell says how many of its machines are not, and the Shopfloor doesn't say all clear when no machine is
 - **The Shopfloor puts the machines something watches first** (#654): those no detector watches are folded under them, with how many they are. It notices a detector that was stopped while the page is open, places warnings without waiting for the detectors, and says when it can't read them instead of **All clear**
