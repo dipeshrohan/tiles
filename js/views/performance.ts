@@ -42,7 +42,7 @@ const uiState = (ctx: Context) =>
     ? ctx.ui<Ui>('performance-sample', { days: 30, horizonHours: 336, codes: 'DT-HYD, DT-FUR, DT-DIE' })
     : ctx.ui<Ui>('performance', { days: 30, horizonHours: 8, codes: '' });
 
-let fetched: { key: string; report: PerformanceReport | null } | null = null; // null report: loading
+let fetched: { key: string; report: PerformanceReport | null; busy?: boolean } | null = null; // null report: loading
 let seq = 0;
 // The form as being changed, not yet shown: kept when an answer re-renders the page meanwhile.
 let pending: { days: number; horizonHours: number; codes: string } | null = null;
@@ -97,12 +97,14 @@ async function loadPlanned(ctx: Context): Promise<void> {
   ctx.rerender();
 }
 
-async function load(ctx: Context): Promise<void> {
+// `again`: read again after a change made on the page, which stays as it is, marked busy, until the answer.
+async function load(ctx: Context, again = false): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
   const key = keyFor(ctx);
   const mine = ++seq;
-  fetched = { key, report: null };
+  const shown = again && fetched?.key === key ? fetched.report : null;
+  fetched = { key, report: shown, busy: shown !== null };
   void loadPlanned(ctx); // what the report left out, asked with it
   const u = uiState(ctx);
   try {
@@ -385,7 +387,8 @@ function plannedCard(ctx: Context): string {
     : isSample(ctx)
       ? withReason(ctx, t('performance.planned.add'))
       : '';
-  return `<div class="card stack gap-3" data-planned>${head}${codesPart}${list}${addForm}</div>`;
+  // The list in a box that stays, so that the form under it isn't moved (and its focus kept) when the last stop goes.
+  return `<div class="card stack gap-3" data-planned>${head}${codesPart}<div class="stack gap-3" data-key="planned-list">${list}</div>${addForm}</div>`;
 }
 
 // The report's form and the report it made, from a file of their own (js/lib/roi-page.ts) asked for as the
@@ -447,7 +450,7 @@ const view: View = {
         .join('');
       body = `<div class="grid g4" data-kpis>${tiles}</div>${detectorsCard(ctx, r)}${eventsCard(ctx, r)}${causeCard(r)}${plannedCard(ctx)}${roiCard(ctx)}`;
     }
-    return `${head}${controls(u)}<div class="stack gap-4 mt-4">${ends}${body}</div>`;
+    return `${head}${controls(u)}<div class="stack gap-4 mt-4"${fetched?.busy ? ' aria-busy="true"' : ''}>${ends}${body}</div>`;
   },
   bind(root, ctx) {
     bindReadsAs(root);
@@ -490,7 +493,7 @@ const view: View = {
     });
     // Planned stops (T7.03): a change shows in the report at once.
     const changed = (): void => {
-      fetched = null;
+      void load(ctx, true);
       roi.made?.outOfDate(); // made with the planned stops as they were
       ctx.rerender();
     };
@@ -546,6 +549,12 @@ const view: View = {
       return ctx.api.removePlannedStop(site, id).then(
         () => {
           ctx.toast(t('performance.planned.removed'));
+          // The focus goes on to the next stop's button, else the one before, else the form under the list.
+          if (document.activeElement === document.body || document.activeElement === el) {
+            const all = [...root.querySelectorAll<HTMLElement>('[data-planned-remove]')].filter((b) => b.offsetParent);
+            const at = all.indexOf(el);
+            (all[at + 1] ?? all[at - 1] ?? root.querySelector<HTMLElement>('#planned-form input'))?.focus();
+          }
           changed();
         },
         () => undefined, // the client showed why
@@ -567,7 +576,7 @@ const view: View = {
         () => {
           assetDrafts.delete(id);
           ctx.toast(asset ? t('performance.matched', { asset }) : t('performance.cleared'));
-          fetched = null;
+          void load(ctx, true);
           ctx.rerender();
         },
         () => undefined, // the client showed why

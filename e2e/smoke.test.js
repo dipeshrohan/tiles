@@ -9520,6 +9520,52 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   assert.deepEqual(a.errors, []);
 });
 
+test('a change made on Warning performance keeps the page in place while it is read again, and the focus (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.setPerformance(performanceReport());
+  const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
+  const stop = (n) => ({ id: `p${n}`, asset: `DC-0${n}`, reason: '', starts_at: day(n), ends_at: day(n + 0.1) });
+  fake.setPlannedStops([stop(3), stop(2), stop(1)]);
+  const { page, errors } = await openAs(t, apiUrl, null, 'performance');
+  const removes = page.locator('[data-planned-remove]:visible');
+  await removes.first().waitFor();
+  const top = () => page.evaluate(() => Math.round(scrollY));
+  const focused = () =>
+    page.evaluate(() => document.activeElement.dataset.plannedRemove ?? document.activeElement.name);
+  // Sent by key; the report is answered late, so that the page is looked at while it is read again.
+  const change = async (el) => {
+    fake.slowNext('GET', /\/performance$/, 700);
+    await el.focus();
+    const at = await top();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#view [aria-busy=true] [data-kpis]'); // still there, said to be at work
+    assert.ok(await page.locator('#planned-codes').isVisible());
+    return at;
+  };
+  const done = () => page.waitForSelector('#view [aria-busy=true]', { state: 'detached' });
+
+  for (const sel of ['#planned-codes button', '[data-asset-form] button']) {
+    const el = page.locator(sel).first();
+    const at = await change(el);
+    await done();
+    assert.ok(await el.evaluate((b) => b === document.activeElement), sel);
+    assert.equal(await top(), at, sel);
+  }
+  // A removed stop's button goes: the next one has the focus, then the one before, then the form below.
+  for (const [n, next] of [
+    [1, 'p1'],
+    [1, 'p3'],
+    [0, 'asset'],
+  ]) {
+    await change(removes.nth(n));
+    await done();
+    assert.equal(await focused(), next);
+  }
+  assert.deepEqual(errors, []);
+});
+
 test('planned stops: engineers enter them and the MES codes, viewers only read them (T7.03)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
