@@ -101,6 +101,12 @@ The merge flow for a child's PR:
    For a change people can see, each of the three takes and looks at its own before and after
    screenshots (the user, 2026-12-24); without them no check of the UI is complete, and the lead
    shows the user the pictures when it merges.
+   Every code review includes a GUI review (the user, 2027-01-01), whoever does it, the review agent
+   too: open each page the change touches or feeds, with data, on desktop and phone, light and dark,
+   English and German, motion on and off, before and after, and judge how it looks: nothing cut off,
+   overlapping, crooked, cramped, jumping or hard to read, and what matters first. Not breaking isn't
+   enough. The report has a "GUI review" heading: what was looked at, what was found. A change
+   without a page of its own (API, tests) is checked on the pages it feeds.
 8. No push without the full local suite green on that exact head (the user, 2026-11-25: "Why are
    ci runs failing are not doing quality check through a child session"): lint, typecheck, unit,
    the whole e2e suite (smoke unfiltered, a11y, print, morph), perf, visual (or a diff against CI's

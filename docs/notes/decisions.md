@@ -6,6 +6,19 @@ wrong entry the same day and say so.
 
 ## 2027-01-01
 
+- **The top of every page and the menu** (#687, step 1; three built drafts shown as pictures). Chosen:
+  _draft B_: the page's name once, in the top bar; one thin line below with "About this page", "Sample data"
+  and "Connect your site"; the whole menu on a laptop's screen, the pages that need a server in one folded
+  group (the lead's recommendation). Turned down: A, the name smaller on the page and only the current menu
+  group open; C, a large name with its description always shown, the menu's plug symbols kept; none of them.
+- **"All code review must include gui review"** (the user's words, after 11:20 CET): every code review, by
+  the child, the quality session and the lead or its review agent, also opens the pages the change touches
+  or feeds and judges how they look, and reports it under "GUI review".
+- **The look of the pages** (the user's words): "the ui looks like shit and you are taking shortcuts to not
+  spend time on working on it"; "I said to not destroy the layout and did not say to not touch the layout".
+  The layout may be changed and improved; it must not break. #687 (the redesign) started; the user asked to
+  see its drafts.
+- **"Continue with all tasks"** (the user's words): the lead started #683 and #686 too.
 - **What Warning performance counts when it opens on the sample factory** (#654; with the page's defaults,
   8 hours ahead and every code, it says 31 of 2,580 events caught, as each scrapped shot counts). Chosen:
   _only watched failures_: the three failures the detectors watch, up to 14 days ahead (4 of 4 caught in 30

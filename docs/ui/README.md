@@ -151,4 +151,5 @@ Before asking for a review of a page:
 - [ ] 320 px wide and an ultrawide screen: nothing scrolls sideways, no empty space.
 - [ ] Light, dark, forced colours, reduced motion and the pseudo-locale.
 - [ ] It prints sensibly (a record without its actions).
+- [ ] GUI review, part of every code review: looked at before and after with data, on desktop and phone, light and dark, English and German, motion on and off. Nothing cut off, overlapping, crooked, cramped or hard to read; what matters comes first. The PR says what was looked at and found.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run test:visual` and `npm run test:perf` pass.
