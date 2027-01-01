@@ -6,6 +6,11 @@ wrong entry the same day and say so.
 
 ## 2027-01-01
 
+- **The top of every page and the menu** (#687, step 1; three built drafts shown as pictures). Chosen:
+  _draft B_: the page's name once, in the top bar; one thin line below with "About this page", "Sample data"
+  and "Connect your site"; the whole menu on a laptop's screen, the pages that need a server in one folded
+  group (the lead's recommendation). Turned down: A, the name smaller on the page and only the current menu
+  group open; C, a large name with its description always shown, the menu's plug symbols kept; none of them.
 - **"All code review must include gui review"** (the user's words, after 11:20 CET): every code review, by
   the child, the quality session and the lead or its review agent, also opens the pages the change touches
   or feeds and judges how they look, and reports it under "GUI review".
