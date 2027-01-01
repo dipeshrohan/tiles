@@ -556,15 +556,38 @@ test('Warning performance: between a phone and a desktop every figure is in view
             inside: cells.every((c) => c.getBoundingClientRect().right <= edge + 0.5 && c.scrollWidth <= c.clientWidth),
             field: [...row.querySelectorAll('input')].every((x) => x.clientWidth >= 70), // room for DC-01
             named: cells.slice(1).every((c) => c.dataset.label || c.colSpan > 1),
-            lines: new Set(cells.slice(1).map((c) => Math.round(c.getBoundingClientRect().top))).size,
+            // One grid: the asset under the name, and the second line's figures under the first's.
+            grid: cells.map((c) => {
+              const box = c.getBoundingClientRect();
+              return [Math.round(box.left), Math.round(box.top)];
+            }),
+            // The button beside its field, level with it, inside its column.
+            beside: [...row.querySelectorAll('form')].every((f) => {
+              const [field, button] = [...f.children].map((x) => x.getBoundingClientRect());
+              const level = Math.abs(field.top + field.bottom - button.top - button.bottom) <= 2;
+              return (
+                level && button.left > field.right && button.right <= f.parentElement.getBoundingClientRect().right
+              );
+            }),
           };
         }),
       );
       assert.ok(rows.length >= 4);
       assert.ok(
-        rows.every((x) => x.shown && x.inside && x.field && x.named && x.lines === 2),
+        rows.every((x) => x.shown && x.inside && x.field && x.named && x.beside),
         `${lang} ${width}: ${JSON.stringify(rows)}`,
       );
+      for (const { grid } of rows.filter((x) => x.grid.length === 8)) {
+        const [name, asset, ...figures] = grid;
+        const [above, below] = [figures.slice(0, 3), figures.slice(3)];
+        const lefts = (cells) => cells.map(([left]) => left);
+        assert.deepEqual(lefts(above), lefts(below), `${lang} ${width}`);
+        assert.equal(name[0], asset[0], `${lang} ${width}`);
+        assert.ok(
+          above.every(([, top]) => top === name[1]) && below.every(([, top]) => top === asset[1]),
+          `${lang} ${width}`,
+        );
+      }
       assert.equal(await page.locator('.flat-heads').evaluate((x) => x.scrollWidth - x.parentElement.clientWidth), 0);
       await page.close();
     }
