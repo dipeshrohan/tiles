@@ -2025,3 +2025,70 @@ test('on a phone no letter of a name in the top bar is cut, nor a piece of a fur
       await page.context().close();
     }
 });
+
+test('the Copilot’s question box stands at the foot of the screen, with and without a conversation (#687)', async (t) => {
+  for (const size of [{ width: 1280, height: 800 }, { width: 768, height: 1024 }, PHONE.viewport]) {
+    const { page } = await open(t, 'chat', { url: null, viewport: size });
+    await page.waitForSelector('#composer');
+    await settled(page);
+    const foot = () =>
+      page.evaluate(() => {
+        const under = innerHeight - document.querySelector('#composer').getBoundingClientRect().bottom;
+        return { under, more: document.documentElement.scrollHeight - innerHeight };
+      });
+    const check = async (when) => {
+      const { under, more } = await foot();
+      assert.ok(under >= 8 && under <= 24, `${size.width}, ${when}: ${under} px under the box`);
+      assert.ok(more <= 0, `${size.width}, ${when}: the page scrolls by ${more} px`);
+    };
+    await check('no question yet');
+    for (const n of [1, 2, 3]) {
+      await page.locator('[data-q]').first().click();
+      await page.waitForFunction((n) => document.querySelectorAll('.msg.bot').length === n, n);
+    }
+    await check('three answers');
+  }
+});
+
+test('who is signed in stays at the menu’s foot, as far from its edge as from the line above (#687)', async (t) => {
+  for (const height of [900, 800, 640]) {
+    const { page } = await open(t, 'preferences', { url: null, viewport: { width: 1280, height } });
+    await page.waitForSelector('#user .avatar');
+    await settled(page);
+    const { above, below } = await page.evaluate(() => {
+      const box = document.querySelector('#user').getBoundingClientRect();
+      const words = document.createRange();
+      words.selectNodeContents(document.querySelector('#user'));
+      const { top, bottom } = words.getBoundingClientRect();
+      return { above: top - box.top, below: innerHeight - bottom };
+    });
+    assert.ok(Math.abs(above - below) <= 2, `${height} px high: ${above} px above, ${below} px below`);
+    // A page's link isn't left behind it when the keyboard reaches it.
+    const last = page.locator('#nav a').last();
+    await page.locator('#nav a').first().focus();
+    await last.focus();
+    const [link, user] = [await last.boundingBox(), await page.locator('#user').boundingBox()];
+    assert.ok(link.y + link.height <= user.y, `${height} px high: the last page's link is behind it`);
+  }
+});
+
+test('what a page is stands as quiet as its neighbours, and Your preferences has one line above its cards (#687)', async (t) => {
+  const { page } = await open(t, 'plant', { lang: 'de' });
+  await page.waitForSelector('.head-kind');
+  const [kind, head] = await page.evaluate(() =>
+    ['.head-kind', '.page-head'].map((s) => {
+      const { color, fontWeight } = getComputedStyle(document.querySelector(s));
+      return { color, fontWeight };
+    }),
+  );
+  assert.deepEqual(kind, head);
+  for (const viewport of [{ width: 1280, height: 800 }, PHONE.viewport]) {
+    const { page: prefs } = await open(t, 'preferences', { url: null, viewport });
+    await prefs.waitForSelector('[data-kept]');
+    const [about, kept] = [
+      await prefs.locator('.head-about').boundingBox(),
+      await prefs.locator('[data-kept]').boundingBox(),
+    ];
+    assert.ok(Math.abs(about.y + about.height / 2 - kept.y - kept.height / 2) <= 3, `${viewport.width}: two lines`);
+  }
+});

@@ -430,12 +430,13 @@ textarea {
   border-right: 1px solid var(--line);
   padding: var(--space-2_5) var(--space-2);
   overflow-y: auto;
+  scroll-padding-bottom: 64px; /* who is signed in stays at the foot */
 }
 .brand {
   display: flex;
   align-items: center;
   gap: var(--space-2_5);
-  padding: var(--space-1) var(--space-2_5) var(--space-2_5);
+  padding: var(--space-1) var(--space-2_5) var(--space-1_5);
   font-weight: 700;
   font-size: var(--text-base);
   color: var(--ink);
@@ -465,7 +466,7 @@ nav {
   flex: 1;
 }
 .nav-group {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1_5);
   padding: 0 var(--space-2_5);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -500,8 +501,8 @@ button.nav-group .icon {
   gap: var(--space-0_5);
 }
 .nav-section.apart {
-  margin-top: var(--space-3);
-  padding-top: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-1_5);
   border-top: 1px solid var(--line);
 }
 .nav-row {
@@ -776,9 +777,13 @@ button.nav-group .icon {
   display: flex;
   align-items: center;
   gap: var(--space-2_5);
+  /* At the menu's foot, over its padding, also when the pages scroll. */
+  position: sticky;
+  bottom: calc(-1 * var(--space-2_5));
+  margin-bottom: calc(-1 * var(--space-2_5));
   padding: var(--space-2_5);
   border-top: 1px solid var(--line);
-  margin-top: var(--space-2_5);
+  background: var(--panel);
   font-size: var(--text-sm);
 }
 .avatar {
@@ -1064,10 +1069,6 @@ main {
   body:not(.name-on-page) .page-head:has(> h1:only-child) {
     margin: 0;
   }
-}
-.head-kind {
-  color: var(--ink);
-  font-weight: 600;
 }
 .head-actions {
   display: flex;
@@ -2330,7 +2331,13 @@ th:has(> .sr-only) {
     height: 12.5rem; /* two narrow cards to a row: the last two's notes take more lines */
   }
 }
-/* With the API, where it says your preferences are kept: two lines on a phone while it asks (U2.04). */
+/* With the API, where it says your preferences are kept: a row of its own where the longer words would
+   take one, and two lines on a phone while it asks (U2.04). */
+@media (max-width: 1279px) {
+  .kept-api {
+    flex-basis: 100%;
+  }
+}
 @media (max-width: 639px) {
   .kept-api {
     min-height: 2lh;
@@ -2410,8 +2417,21 @@ th:has(> .sr-only) {
   display: grid;
   grid-template-rows: 1fr auto;
   grid-template-columns: minmax(0, 1fr); /* its contents never push it wider: 320 px reflow (U6.04) */
-  height: calc(100vh - 52px - 48px - 70px);
+  height: calc(100dvh - 130px);
   min-height: 420px;
+}
+/* Down to the foot of the screen, whatever stands above it; under the conversations, where there is no
+   room beside them, the height above. */
+@media screen {
+  main:has(> .chat) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 52px);
+    min-height: 540px;
+  }
+  main > .chat {
+    flex: 1;
+  }
 }
 .chat-log {
   overflow-y: auto;
