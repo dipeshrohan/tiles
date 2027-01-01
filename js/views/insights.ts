@@ -333,7 +333,6 @@ const view: View = {
   },
   render(ctx) {
     const head = `${pageHead({
-      eyebrow: t('insights.eyebrow'),
       title: t('insights.title'),
       lead: t('insights.lead'),
     })}${sampleNote(ctx, t('sample.insights'))}`;

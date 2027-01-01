@@ -482,7 +482,6 @@ const view: View = {
     if (closeOpen) select(ctx, null);
     closeOpen = false;
     const head = `${pageHead({
-      eyebrow: t('correlate.eyebrow'),
       title: t('correlate.title'),
       leadHtml: tHtml('correlate.lead', {
         batchTable: term('batch-table', t('correlate.term.batchTable')),

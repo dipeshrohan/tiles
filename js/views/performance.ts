@@ -391,7 +391,6 @@ const view: View = {
   icon: 'target',
   render(ctx) {
     const head = pageHead({
-      eyebrow: t('performance.eyebrow'),
       title: t('performance.title'),
       leadHtml: tHtml('performance.lead', {
         warnings: term('warning', t('term.warnings')),
