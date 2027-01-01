@@ -1745,7 +1745,7 @@
   "performance.head.code": "Code",
   "performance.head.falsePerDay": "Fehl\u00adalarme pro Tag",
   "performance.head.kind": "Art",
-  "performance.head.outcome": "Abge\u00adschlossen als {term}",
+  "performance.head.outcome": "Abgeschlossen als {term}",
   "performance.head.precision": "Mit folgendem Ereignis {term}",
   "performance.head.recall": "Gewarnte Ereignisse {term}",
   "performance.head.warning": "Warnung",

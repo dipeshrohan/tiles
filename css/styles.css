@@ -1603,6 +1603,10 @@ tr.selected td {
 .flat-heads wbr {
   display: inline;
 }
+/* Two terms on lines below each other in one heading are far enough apart to point at. */
+.flat-heads th {
+  line-height: var(--target-min);
+}
 @media screen and (min-width: 640px) {
   .flat-heads td:first-child {
     min-width: 180px; /* but not into many lines while other columns have room */
