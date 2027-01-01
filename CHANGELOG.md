@@ -44,7 +44,7 @@ What comes after 1.0.0.
 
 ### Fixed
 
-- **The ROI report's file says what you entered** (#654): a cost of 18.5 EUR read “18 EUR each” beside totals made with 18.5, and one of 0.40 read “0 EUR”. Costs and the stop length are now written as you entered them, so the sums can be made again; what rounds to zero has no minus sign.
+- **The ROI report's file says what you entered** (#654): a cost of 18.5 EUR read “18 EUR each” beside totals made with 18.5, and one of 0.40 read “0 EUR”. Costs and the stop length are now written as you entered them, so the sums can be made again; what rounds to zero has no sign, on the page too.
 - **Warning performance stays in place after a change** (#654): saving planned-downtime codes, adding or removing a planned stop or setting a detector's asset emptied the page for a moment and could leave you at its top. It now stays as it is until the new figures are there. In every form, the keyboard's focus is back on the button once its request is answered.
 - **Warning performance fits its page** (#654): in German, **Geplanten Stillstand hinzufügen** ran out of a 1440 px window; on a phone, the ROI report left out every “–”, so that a measure seemed to have only one of its two figures. On a phone each detector is now a block with its figures, which had been out of sight to the right, and every code chosen can be read; on every screen, detectors with warnings come first, and those with nothing to count, neither a warning nor an event, open with one button. On a phone, a few events and planned stops show until you ask for all
 - **A long file name stays within its card** (#654) on the **Correlation finder** and **Import data**

@@ -50,7 +50,7 @@ export function markdown(r: Omit<RoiReport, 'markdown'>): string {
   const change = (before: number | null, after: number | null): string => {
     if (!before || after === null) return NONE;
     const by = fixed(((after - before) / before) * 100, 0, false);
-    return `${by.startsWith('-') ? '' : '+'}${by}%`;
+    return `${by === '0' || by.startsWith('-') ? '' : '+'}${by}%`;
   };
   const counts = (x: RoiPeriod, asset: string): string => {
     const of = x.by_asset.find((y) => y.asset === asset);

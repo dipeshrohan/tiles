@@ -1,7 +1,7 @@
 // The ROI report (T6.01): the pilot period against the baseline, made by the API (`POST
 // /sites/{id}/roi`, roi.py). This is the browser's side: the form's values as the request, and the
 // report's numbers as rows to show.
-import { fromInput, inputValue } from './format.ts';
+import { fromInput, inputValue, percent } from './format.ts';
 import type { FieldError } from './forms.ts';
 import { t } from './i18n.ts';
 
@@ -159,6 +159,13 @@ export function roiRequest(f: RoiForm, horizonHours: number, codes: string[]): R
 // A rate's change from the baseline, as a share (−0.4: 40% fewer), or null when there is none to compare.
 export function change(before: number | null, after: number | null): number | null {
   return before === null || after === null || before === 0 ? null : (after - before) / before;
+}
+
+// A change as the page says it: with its sign (+69%, −75%), and none when it rounds to zero.
+export function changeText(c: number | null): string {
+  if (c === null) return '–';
+  const size = percent(Math.abs(c));
+  return `${size === percent(0) ? '' : c > 0 ? '+' : '−'}${size}`;
 }
 
 // The file the report downloads as: roi-<pilot's first day>-<last day>.md.

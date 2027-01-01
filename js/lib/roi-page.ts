@@ -6,7 +6,16 @@ import { duration, number, percent, signedNumber } from './format.ts';
 import { showErrors } from './forms.ts';
 import { t } from './i18n.ts';
 import { share } from './performance.ts';
-import { change, defaultPeriods, fileName, roiRequest, type RoiForm, type RoiPeriod, type RoiReport } from './roi.ts';
+import {
+  change,
+  changeText,
+  defaultPeriods,
+  fileName,
+  roiRequest,
+  type RoiForm,
+  type RoiPeriod,
+  type RoiReport,
+} from './roi.ts';
 import { button, field, input, kv, table } from './ui.ts';
 import type { Context } from '../views/types.ts';
 
@@ -28,7 +37,7 @@ function roiResult(r: RoiReport): string {
   const unit = t(perParts ? 'performance.roi.perParts' : 'performance.roi.perDay');
   const rateRow = (label: string, k: 'downtime' | 'scrap') => {
     const c = change(b.rates[k], p.rates[k]);
-    return `<tr><th scope="row">${esc(label)}</th><td>${esc(num(b.rates[k], 2))}</td><td>${esc(num(p.rates[k], 2))}</td><td>${esc(c === null ? '–' : `${c > 0 ? '+' : ''}${percent(c).replace('-', '−')}`)}</td></tr>`;
+    return `<tr><th scope="row">${esc(label)}</th><td>${esc(num(b.rates[k], 2))}</td><td>${esc(num(p.rates[k], 2))}</td><td>${esc(c === null ? '–' : changeText(c))}</td></tr>`;
   };
   const warnRow = (label: string, f: (w: RoiPeriod['warnings']) => string) =>
     `<tr><th scope="row">${esc(label)}</th><td>${esc(f(b.warnings))}</td><td>${esc(f(p.warnings))}</td><td></td></tr>`;

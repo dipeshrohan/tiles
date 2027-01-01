@@ -273,6 +273,11 @@ def _entered(v: float) -> str:
     return f"{v:,}".removesuffix(".0")
 
 
+def _change(v: float) -> str:
+    """A change in percent with its sign, and none when it rounds to zero."""
+    return "0%" if abs(v) * 100 <= 0.5 else f"{v * 100:+.0f}%"
+
+
 def _pct(v: float | None) -> str:
     return "not measured" if v is None else f"{v * 100:.0f}%"
 
@@ -330,7 +335,7 @@ def markdown(r: dict[str, Any]) -> str:
     ]
     for k, label in (("downtime", "Unplanned stops"), ("scrap", "Scrap events")):
         before, after = b["rates"][k], p["rates"][k]
-        change = "not measured" if before in (None, 0) or after is None else f"{(after - before) / before * 100:+z.0f}%"
+        change = "not measured" if before in (None, 0) or after is None else _change((after - before) / before)
         lines.append(f"| {label} {unit} | {_n(before, 2)} | {_n(after, 2)} | {change} |")
     for k, label, f in (
         ("recall", "Stops warned of", _pct),

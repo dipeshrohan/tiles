@@ -28,23 +28,6 @@ const stop = site.events.find(
   (e) => e.kind === 'downtime' && Date.parse(e.at) > START + 500 * 3_600_000 && e.code === 'E1',
 );
 const boundary = (Date.parse(stop.at) - START) / 3_600_000;
-const QUESTIONS = [
-  ask([0, 480, 480, 960]),
-  ask([0, 480, 500, 960], {
-    ...{ horizon_hours: 336, codes: ['E1', 'Ü 3'], hours_per_stop: 0.75, hours_source: 'MES  export\t| März' },
-    ...{ cost_per_hour: 3100, cost_per_scrap: 48.5, currency: 'EUR' },
-  }),
-  ask([0, 480, 480, 960], { baseline_parts: 40_000, pilot_parts: 41_500.5, cost_per_scrap: 0.00005 }),
-  ask([0, 480, 480, 960], { baseline_parts: 40_000, hours_per_stop: 720, cost_per_hour: 1e16 }), // one volume: a day
-  ask([0, boundary, boundary, 960], { horizon_hours: 1, hours_per_stop: 2, cost_per_hour: 0 }),
-  ask([0, 480, 964, 965], { codes: ['none'], cost_per_hour: 5 }), // nothing in either
-  ask([0, 480, 480, 960], { hours_per_stop: 0.125, cost_per_hour: 1250, cost_per_scrap: 0.4, currency: 'EUR' }),
-  ask([-400, -200, -100, 0]),
-  ask([0, 480, 400, 960]),
-  ask([480, 480, 480, 960]),
-  ask([0, 480, 960, 480]),
-  ask([0, 480, 480, 960], { hours_per_stop: 721 }),
-];
 const given = (q) => {
   const events = site.events.map((e) => ({ ...e, at: Date.parse(e.at) }));
   const warnings = [...site.warnings]
@@ -57,6 +40,29 @@ const given = (q) => {
     return { refused: { code: e.code, field: e.params.field } };
   }
 };
+// As many parts in the pilot as keep its rate of stops at the baseline's, of 40,000 parts.
+const { baseline, pilot } = given(ask([0, 480, 480, 960])).gives.periods;
+const stops = (period) => period.by_asset.reduce((sum, a) => sum + a.downtime, 0);
+const sameRate = (40_000 * stops(pilot)) / stops(baseline);
+const QUESTIONS = [
+  ask([0, 480, 480, 960]),
+  ask([0, 480, 500, 960], {
+    ...{ horizon_hours: 336, codes: ['E1', 'Ü 3'], hours_per_stop: 0.75, hours_source: 'MES  export\t| März' },
+    ...{ cost_per_hour: 3100, cost_per_scrap: 48.5, currency: 'EUR' },
+  }),
+  ask([0, 480, 480, 960], { baseline_parts: 40_000, pilot_parts: 41_500.5, cost_per_scrap: 0.00005 }),
+  ask([0, 480, 480, 960], { baseline_parts: 40_000, hours_per_stop: 720, cost_per_hour: 1e16 }), // one volume: a day
+  ask([0, boundary, boundary, 960], { horizon_hours: 1, hours_per_stop: 2, cost_per_hour: 0 }),
+  ask([0, 480, 964, 965], { codes: ['none'], cost_per_hour: 5 }), // nothing in either
+  ask([0, 480, 480, 960], { hours_per_stop: 0.125, cost_per_hour: 1250, cost_per_scrap: 0.4, currency: 'EUR' }),
+  // A change that rounds to zero, from below and from above: no sign.
+  ...[1.002, 0.998].map((by) => ask([0, 480, 480, 960], { baseline_parts: 40_000, pilot_parts: sameRate * by })),
+  ask([-400, -200, -100, 0]),
+  ask([0, 480, 400, 960]),
+  ask([480, 480, 480, 960]),
+  ask([0, 480, 960, 480]),
+  ask([0, 480, 480, 960], { hours_per_stop: 721 }),
+];
 
 test('the sample’s ROI report is the API’s, its document and digest to the letter', () => {
   const answers = QUESTIONS.map((q) => ({ asks: q, ...given(q) }));
@@ -73,6 +79,7 @@ test('the sample’s ROI report is the API’s, its document and digest to the l
   );
   assert.match(full.markdown, /scrap events x 48\.5 EUR each/);
   assert.ok(answers.every((a) => !/-0(\.0+)?(?![\d.])/.test(a.gives?.markdown.replace(/\d{4}-\d\d-\d\d/g, '') ?? '')));
+  assert.equal(answers.filter((a) => / \| 0% \|/.test(a.gives?.markdown ?? '')).length, 2);
   assert.equal(answers.filter((a) => a.refused).length, 4);
 });
 
