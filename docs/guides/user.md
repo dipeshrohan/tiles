@@ -493,7 +493,7 @@ If the range is too short, Tiles asks you to zoom out; if it is longer than 120 
 
 ## Warnings
 
-**What it's for:** the inbox of warnings that detectors raised on your site. You see the signal around each warning and work it through: acknowledge, assign, resolve with what it turned out to be. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s warnings: the links to its machine, a work order and the correlation finder come with your own site, and so does sharing a saved view.
+**What it's for:** the inbox of warnings that detectors raised on your site. You see the signal around each warning and work it through: acknowledge, assign, resolve with what it turned out to be. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s warnings, with the way to their machine and to a work order: the link to the correlation finder comes with your own site, and so does sharing a saved view.
 
 Detectors watch signals and raise a warning when a reading moves too far from its normal level for long enough. Engineers and admins set detectors up through the Tiles API (`POST /sites/{site_id}/detectors`; there is no page for it yet); the [model-author guide](model-author.md) explains their settings.
 
@@ -579,7 +579,7 @@ Viewers see the same page without the buttons. In local mode, the page shows the
 
 ## Plant
 
-The Plant page walks the site the way it is laid out: site, workcenters, lines and cells, machines. It is built from the ontology's hierarchy (the `contains` relationships between them), so it changes when the ontology does. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s plant, with the coverage, remaining life and timelines a Tiles server worked out for it. Setting limits, asking for recommendations, detector templates and work orders need a Tiles server, as their buttons say. On a plant of your own in this browser, a place shows its machines and a machine its properties and signals.
+The Plant page walks the site the way it is laid out: site, workcenters, lines and cells, machines. It is built from the ontology's hierarchy (the `contains` relationships between them), so it changes when the ontology does. In local mode it shows the [sample site](#the-two-ways-tiles-runs)'s plant, with the coverage, remaining life and timelines a Tiles server worked out for it. You can draft a work order for a component there. Setting limits, asking for recommendations and detector templates need a Tiles server, as their buttons say. On a plant of your own in this browser, a place shows its machines and a machine its properties and signals.
 
 - **Places.** Each place shows the places in it as cards, with how many machines they hold and their open warnings: red when a signal is out or nobody has taken a warning, amber while someone handles it, green when there are none. A machine no detector watches says **Not watched** rather than OK, and a place says how many of its machines are not. A place without machines says **No machines**. Its open warnings are listed below the cards, the three most urgent first; **Show all** lists the rest. Warnings are placed on machines as on the Shopfloor; those Tiles can't place are listed at the top of the plant, under **Open warnings not on a machine**.
 - **The trail** under the title shows where you are; each step is a link back up. With one site, the page opens on it; with several, on their cards. Machines that are in no place are listed there on a card of their own, **Not in a place of the plant**.
@@ -727,7 +727,7 @@ Below that, the avoided cost is broken down:
 
 Engineers and admins draft, approve, export and close work orders; everyone sees them. Each step is in the audit log.
 
-In local mode the page shows the sample site's. Tiles has drafted one there, for a plunger on DC-03, 60 days before its predicted wear limit: approve it, export it and close it, or draft your own from a warning, a component's remaining life or by hand. As on your own site, you can't approve what you drafted. How early Tiles drafts them is fixed there; changing it needs a Tiles server.
+In local mode the page shows the sample site's. Tiles has drafted one there, for a plunger on DC-03, 60 days before its predicted wear limit: approve it, export it and close it, or draft your own from a warning, a component's remaining life or by hand. As on your own site, you can't approve what you drafted. If you cancel or close Tiles' draft, it drafts another within 15 minutes, as on your own site, because the readings still say so. How early Tiles drafts them is fixed there; changing it needs a Tiles server.
 
 ---
 

@@ -4518,6 +4518,33 @@ body.floor-full .sidebar,
 body.floor-full .topbar {
   display: none;
 }
+/* When it is due, on one line where that leaves room for what to do with it. */
+@media (min-width: 1100px) {
+  .order-due {
+    white-space: nowrap;
+  }
+}
+/* How early Tiles drafts them: Save beside its field, whatever is said under that. */
+.auto-drafts {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) auto;
+  justify-content: start;
+  gap: var(--space-1) var(--space-3);
+}
+.auto-drafts > label.field {
+  display: contents;
+}
+.auto-drafts > .btn {
+  align-self: center;
+  grid-area: 2 / 2;
+}
+.auto-drafts input {
+  grid-area: 2 / 1;
+  width: 100%;
+}
+.auto-drafts span {
+  grid-column: 1 / -1;
+}
 
 /* ---- work orders (T9.02) ---- */
 /* What one is about: each link tall enough to hit beside the other, where the line wraps too. */

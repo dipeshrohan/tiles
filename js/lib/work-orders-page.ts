@@ -88,6 +88,11 @@ const uiState = (ctx: Context) => ctx.ui<Ui>('work-orders', { show: 'open' });
 let listing: { key: string; items: WorkOrder[] | null | 'failed' } | null = null;
 let listed = false; // a list has been shown on this visit: what is below it waits, so as not to be moved by it
 let asked = 0; // only the latest request's answer is shown
+// The work order just acted on, and where it was in the list and on the screen: once the list is drawn again the
+// focus goes to it, still there. `y` is null for one just drafted, which comes into view instead.
+let acted: { number: number; at: number; y: number | null } | null = null;
+const rowOf = (root: ParentNode, number: number): HTMLElement | null =>
+  root.querySelector<HTMLElement>(`[data-work-orders] tr[data-key="${number}"]`);
 // Whether Tiles drafts work orders for components nearing their wear limit (per site).
 let policy: { site: string; leadDays: number | null | undefined } | null = null;
 
@@ -98,9 +103,11 @@ const canEdit = (ctx: Context): boolean => ctx.ontology.role === 'engineer' || c
 // Others approve and close them meanwhile: each visit asks afresh.
 onNavigate((hash) => {
   if (routeOf(hash) !== 'work-orders') {
+    asked++; // an answer still on its way is for a page that has gone
     listing = null;
     listed = false;
     policy = null;
+    acted = null;
   }
 });
 
@@ -113,7 +120,8 @@ async function load(ctx: Context): Promise<void> {
   if (!ctx.api || !site) return;
   const key = listKey(ctx);
   const mine = ++asked;
-  listing = { key, items: null };
+  // Read again, what is there stays until the answer, so the page keeps its height and the reader their place.
+  if (listing?.key !== key) listing = { key, items: null };
   let items: WorkOrder[] | 'failed';
   try {
     items = await ctx.api.workOrders.list(site, uiState(ctx).show);
@@ -126,9 +134,43 @@ async function load(ctx: Context): Promise<void> {
   ctx.rerender();
 }
 
-function reload(ctx: Context): void {
-  listing = null;
+// Something changed on the list: shown at once, then read again, if this page is still open (else its next
+// visit reads it).
+function readAgain(ctx: Context): void {
+  if (!listing) return;
+  if (listing.key === listKey(ctx)) void load(ctx);
   ctx.rerender();
+}
+
+const OPEN: readonly WorkOrderStatus[] = ['draft', 'approved', 'exported'];
+// A work order as it is now, in the list where it belongs there, and the focus on it, or on the next one when
+// it has left.
+function put(ctx: Context, o: WorkOrder): void {
+  const items = listing?.key === listKey(ctx) ? listing.items : null;
+  if (!listing || !Array.isArray(items)) return;
+  const at = items.findIndex((x) => x.number === o.number);
+  const { show } = uiState(ctx);
+  const stays = show === 'all' || o.status === show || (show === 'open' && OPEN.includes(o.status));
+  const now = stays ? [o] : [];
+  listing = { ...listing, items: at < 0 ? [...now, ...items] : items.flatMap((x, i) => (i === at ? now : [x])) };
+}
+
+function focusActed(root: ParentNode, ctx: Context): void {
+  if (!acted || listing?.key !== listKey(ctx) || !Array.isArray(listing.items)) return;
+  const { number, at, y } = acted;
+  acted = null;
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-work-orders] tbody tr')];
+  const to =
+    rowOf(root, number) ??
+    rows[Math.min(at, rows.length - 1)] ??
+    root.querySelector<HTMLElement>('[data-work-orders] h2');
+  // Someone who has gone on elsewhere meanwhile stays there.
+  const on = document.activeElement;
+  if (y !== null && on && on !== document.body && !on.closest('[data-work-orders] tbody')) return;
+  to?.focus({ preventScroll: true });
+  if (y === null) to?.scrollIntoView({ block: 'nearest' });
+  // Its new words can make the columns narrower, and every row above it taller.
+  else if (to) scrollBy({ top: to.getBoundingClientRect().top - y, behavior: 'instant' });
 }
 
 const PRIORITIES = (): [WorkOrder['priority'], string][] =>
@@ -154,7 +196,7 @@ function draftCard(ctx: Context): string {
       ${d.from === 'manual' ? field(t('workOrders.field.asset'), input({ name: 'asset', value: d.asset, attrs: { maxlength: '100' } }), { hint: t('workOrders.field.assetHint') }) : ''}
       <div class="row gap-3 wrap">
         ${field(t('workOrders.field.priority'), select('priority', PRIORITIES(), d.priority))}
-        ${field(t('workOrders.field.due'), input({ name: 'due', type: 'datetime-local', value: d.due, attrs: { 'data-api': 'due_at' } }))}
+        ${field(t('workOrders.field.due'), input({ name: 'due', type: 'datetime-local', value: d.due, attrs: { max: '9999-12-31T23:59', 'data-api': 'due_at' } }))}
       </div>
       <div class="row gap-2">
         ${button(t('workOrders.draft.submit'), { type: 'submit', variant: 'primary' })}
@@ -215,10 +257,12 @@ function policyCard(ctx: Context): string {
   if (ctx.ontology.role !== 'admin')
     return card(`<p class="small soft m-0">${esc(now)}</p>`, { attrs: { 'data-auto-drafts': '' } });
   return card(
-    `<form id="auto-drafts" class="row gap-3 wrap items-end">
+    `<form id="auto-drafts" class="stack gap-1">
+      <div class="auto-drafts">
       ${field(t('workOrders.auto.label'), input({ name: 'leadDays', type: 'number', value: shown === null ? '' : String(shown), attrs: { min: '1', max: '365', step: '1' } }), { hint: t('workOrders.auto.hint') })}
-      ${button(t('workOrders.auto.save'), { type: 'submit', size: 'sm', attrs: needsServer(ctx) })}
-      <p class="small soft m-0 grow">${esc(now)}</p>
+      ${button(t('workOrders.auto.save'), { type: 'submit', attrs: needsServer(ctx) })}
+      </div>
+      <p class="small soft m-0">${esc(now)}</p>
     </form>`,
     { attrs: { 'data-auto-drafts': '' } },
   );
@@ -244,7 +288,7 @@ function listCard(ctx: Context): string {
         ${button(t('workOrders.export'), { size: 'sm', variant: 'primary', icon: 'download', attrs: { 'data-work-orders-export': '' } })}
       </div>`
     : '';
-  const head = `<div class="card-head wrap gap-2"><h2>${esc(t('workOrders.list'))}</h2>${tools}</div>${filter}`;
+  const head = `<div class="card-head wrap gap-2"><h2 tabindex="-1">${esc(t('workOrders.list'))}</h2>${tools}</div>${filter}`;
   const shown = listing?.key === listKey(ctx) ? listing.items : null;
   if (shown === 'failed')
     return card(`${head}${loadFailed(t('workOrders.list'), 3, false, partFailed(ctx))}`, {
@@ -277,11 +321,11 @@ function listCard(ctx: Context): string {
         o.status === 'draft' && o.mine && canEdit(ctx)
           ? `<div class="small soft">${esc(t('workOrders.ownDraft'))}</div>`
           : '';
-      return `<tr data-key="${o.number}">
+      return `<tr data-key="${o.number}" tabindex="-1">
         <td class="mono">${o.number}</td>
         <td><b>${esc(o.title)}</b><div class="small soft order-source">${sourceHtml(o, ctx.graph)}</div>${o.description ? `<div class="small">${esc(o.description)}</div>` : ''}</td>
         <td>${esc(priorityLabel(o.priority))}</td>
-        <td class="one-line">${o.due_at ? esc(dateTime(o.due_at)) : '–'}</td>
+        <td class="order-due">${o.due_at ? esc(dateTime(o.due_at)) : '–'}</td>
         <td>${statusCell(o, canEdit(ctx))}</td>
         <td class="no-print"><div class="row gap-1 wrap">${actions}</div>${own}</td>
       </tr>`;
@@ -328,6 +372,7 @@ export function render(ctx: Context): string {
 export function bind(root: ParentNode, ctx: Context): void {
   if (!ctx.api || ctx.ontology.status !== 'ready') return;
   if (listing?.key !== listKey(ctx)) void load(ctx);
+  focusActed(root, ctx);
   if (policy?.site !== siteId(ctx)) void loadPolicy(ctx);
   onSubmit(root, '#auto-drafts', (form) => {
     const site = siteId(ctx);
@@ -336,7 +381,7 @@ export function bind(root: ParentNode, ctx: Context): void {
     const leadDays = raw === '' ? null : Number(raw);
     return ctx.api.workOrders.setPolicy(site, leadDays).then(
       (saved) => {
-        policy = { site, leadDays: saved.lead_days };
+        if (policy?.site === site) policy = { site, leadDays: saved.lead_days };
         ctx.toast(t('workOrders.auto.saved'));
         ctx.rerender();
       },
@@ -374,8 +419,11 @@ export function bind(root: ParentNode, ctx: Context): void {
       (made) => {
         drafting.now = null;
         ctx.toast(t('workOrders.drafted', { number: made.number }));
+        if (!listing) return; // the page has been left
         uiState(ctx).show = 'open';
-        reload(ctx);
+        put(ctx, made);
+        acted = { number: made.number, at: 0, y: null };
+        readAgain(ctx);
       },
       () => undefined, // the client showed why
     );
@@ -405,7 +453,14 @@ export function bind(root: ParentNode, ctx: Context): void {
     return done.then(
       (o) => {
         ctx.toast(t('workOrders.changed', { number: o.number, status: statusLabel(o.status) }));
-        reload(ctx);
+        const items = listing?.items;
+        acted = {
+          number: n,
+          at: Array.isArray(items) ? items.findIndex((x) => x.number === n) : 0,
+          y: rowOf(document, n)?.getBoundingClientRect().top ?? null,
+        };
+        put(ctx, o);
+        readAgain(ctx);
       },
       () => undefined, // the client showed why
     );
@@ -426,7 +481,7 @@ export function bind(root: ParentNode, ctx: Context): void {
       (out) => {
         download(out.name, out.csv, 'text/csv');
         ctx.toast(t('workOrders.exported', { count: out.numbers.length, file: out.name }));
-        reload(ctx);
+        readAgain(ctx);
       },
       () => undefined, // the client showed why
     );

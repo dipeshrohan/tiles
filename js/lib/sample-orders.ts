@@ -24,6 +24,11 @@ export interface OrdersOf {
 export const LEAD_DAYS = 60;
 const DRAFTER = 'Tiles';
 const HOUR = 3_600_000;
+// tiles-draft-work-orders runs every quarter of an hour (deploy/helm/tiles/values.yaml): its latest run by `now`.
+const RUN = HOUR / 4;
+export const lastRun = (now: number): number => Math.floor(now / RUN) * RUN;
+// None is ever removed, but a broken one is dropped: a number is never given twice.
+const nextNumber = (orders: readonly Order[]): number => Math.max(0, ...orders.map((o) => o.number)) + 1;
 const OPEN: readonly string[] = ['draft', 'approved', 'exported'];
 const MAX_LIST = 500;
 const isOpen = (o: Order): boolean => OPEN.includes(o.status);
@@ -49,9 +54,10 @@ function described(c: ComponentLife): string {
 }
 const stamp = (at: number): string => `${new Date(at).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 // The planned stop named in Tiles' own words, moved with the plant's times.
-export const restamped = (text: string, on: (t: number) => number): string =>
-  text.replace(/(\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC/, (_, day: string, time: string) =>
-    stamp(on(Date.parse(`${day}T${time}Z`))),
+export const restamped = (text: string, on: (at: string) => string): string =>
+  text.replace(
+    /(\d{4}-\d\d-\d\d) (\d\d:\d\d) UTC/,
+    (_, day: string, time: string) => `${on(`${day}T${time}Z`).slice(0, 16).replace('T', ' ')} UTC`,
   );
 
 const blank = {
@@ -59,7 +65,7 @@ const blank = {
   ...{ outcome: null, outcome_note: '', closed_at: null },
 };
 
-// What Tiles drafts at `now`: one for each component due within `days` that has no open one.
+// What Tiles has drafted by its run at `now`: one for each component due within `days` that had no open one then.
 export function draftsOf(
   orders: readonly Order[],
   components: readonly ComponentLife[],
@@ -72,9 +78,15 @@ export function draftsOf(
     if (limit - now > days * 24 * HOUR) continue;
     const its = (o: Order): boolean => o.source === 'remaining_life' && o.signal_id === c.signal_id && isOpen(o);
     if ([...orders, ...made].some(its)) continue;
+    // One closed since that run was open then: the next run drafts another.
+    const closed = Math.max(
+      0,
+      ...orders.filter((o) => o.signal_id === c.signal_id && o.closed_at).map((o) => Date.parse(o.closed_at ?? '')),
+    );
+    if (closed >= now) continue;
     made.push({
       ...blank,
-      number: orders.length + made.length + 1,
+      number: nextNumber(orders) + made.length,
       source: 'remaining_life',
       warning_id: null,
       signal_id: c.signal_id,
@@ -86,7 +98,7 @@ export function draftsOf(
       status: 'draft',
       drafted_by_id: null,
       drafted_by: DRAFTER,
-      drafted_at: new Date(now).toISOString(),
+      drafted_at: new Date(closed ? Math.min(now, lastRun(closed) + RUN) : now).toISOString(),
     });
   }
   return made;
@@ -103,6 +115,30 @@ export function shownOrder(o: Order, site: OrdersOf, me: string): WorkOrder {
     warning_started_at: warning?.started_at ?? null,
     mine: drafted_by_id === me,
   };
+}
+
+// What this browser kept of them that can be read: an order damaged there is left out, rather than stopping
+// every page of the sample.
+const isTime = (v: unknown): boolean => typeof v === 'string' && Number.isFinite(Date.parse(v));
+const orNull = (v: unknown, ok: (v: unknown) => boolean): boolean => v === null || ok(v);
+const isText = (v: unknown): boolean => typeof v === 'string';
+export function readable(kept: unknown): Order[] | null {
+  if (!Array.isArray(kept)) return null;
+  return (kept as unknown[]).filter((v): v is Order => {
+    const o = (v ?? {}) as Record<keyof Order, unknown>;
+    return (
+      Number.isSafeInteger(o.number) &&
+      ['warning', 'remaining_life', 'manual'].includes(o.source as string) &&
+      [...OPEN, 'done', 'cancelled'].includes(o.status as string) &&
+      ['low', 'medium', 'high'].includes(o.priority as string) &&
+      [o.title, o.description, o.drafted_by, o.outcome_note].every(isText) &&
+      [o.warning_id, o.signal_id, o.asset, o.drafted_by_id, o.approved_by, o.export_ref, o.outcome].every((x) =>
+        orNull(x, isText),
+      ) &&
+      isTime(o.drafted_at) &&
+      [o.due_at, o.approved_at, o.exported_at, o.closed_at].every((x) => orNull(x, isTime))
+    );
+  });
 }
 
 // GET …/work-orders: the newest first.
@@ -135,7 +171,7 @@ export function drafted(orders: readonly Order[], b: WorkOrderIn, site: OrdersOf
   }
   const made: Order = {
     ...blank,
-    ...{ number: orders.length + 1, source: b.source, warning_id, signal_id, asset, title: b.title },
+    ...{ number: nextNumber(orders), source: b.source, warning_id, signal_id, asset, title: b.title },
     ...{ description: b.description ?? '', priority: b.priority ?? 'medium', due_at: b.due_at ?? null },
     ...{ status: 'draft', drafted_by_id: me.user_id, drafted_by: me.name, drafted_at: at },
   };

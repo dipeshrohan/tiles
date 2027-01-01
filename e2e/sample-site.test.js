@@ -1022,6 +1022,27 @@ for (const [from, base] of [
     assert.deepEqual(errors, []);
   });
 
+test('the sample’s work order by Tiles, cancelled, is drafted again at its job’s next run', async (t) => {
+  const { page, errors } = await open(t, `${httpBase}#/help`);
+  await page.clock.install({ time: Date.parse('2026-12-29T09:05:00Z') });
+  await page.goto('about:blank');
+  await page.goto(`${httpBase}#/work-orders`);
+  await page.click('[data-work-order-act=cancel]');
+  await page.click('dialog button:has-text("Cancel work order")');
+  await page.waitForSelector('[data-work-orders]:has-text("No work orders here")');
+  const visit = async () => {
+    await page.click('#nav a[href="#/signals"]');
+    await page.waitForSelector('#view h1:has-text("Signals")');
+    await page.click('#nav a[href="#/work-orders"]');
+  };
+  await visit();
+  await page.waitForSelector('[data-work-orders]:has-text("No work orders here")');
+  await page.clock.fastForward('10:00');
+  await visit();
+  await page.waitForSelector('[data-work-orders] tr[data-key="2"]:has-text("Drafted by Tiles")');
+  assert.deepEqual(errors, []);
+});
+
 test('the sample’s work orders that can’t be loaded say so, and Try again loads them', async (t) => {
   const { page } = await open(t, `${httpBase}#/help`);
   const broken = (r) => r.abort();

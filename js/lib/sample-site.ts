@@ -36,13 +36,15 @@ import { coverageOf, lifeOf, timelineOf, type FloorData } from './sample-floor.t
 import { cut, readHours, readSeries, shownAt, wholeHours, type Reading, type Stretch } from './sample-series.ts';
 import { canList, listSignals } from './sample-signals.ts';
 import { listJobs, unpackJobs, type JobsData } from './sample-maintenance.ts';
-import { listWarnings, Refused, similarNow, step, worked, type Worked } from './sample-warnings.ts';
+import { listWarnings, readableSteps, Refused, similarNow, step, worked, type Worked } from './sample-warnings.ts';
 import {
   drafted,
   draftsOf,
   exported,
+  lastRun,
   LEAD_DAYS,
   listOrders,
+  readable,
   restamped,
   shownOrder,
   stepped,
@@ -92,8 +94,18 @@ interface Kept {
   weeks: number;
   warnings: Record<string, Worked>;
   views: SavedView[];
-  orders: Order[] | null; // null: nobody has changed one, so Tiles' own draft is as it would be made now
+  orders: Order[] | null; // null: nobody has changed one
 }
+
+// Of the saved views kept here, those that can be read.
+const isObject = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v);
+const readableViews = (kept: unknown): SavedView[] =>
+  (Array.isArray(kept) ? (kept as (Partial<SavedView> | null)[]) : []).filter(
+    (v): v is SavedView =>
+      [v?.id, v?.name, v?.page].every((x) => typeof x === 'string') &&
+      isObject(v?.query) &&
+      (!v?.table || isObject(v.table)),
+  );
 
 // A clock's distance from UTC at `t` (the plant's, whatever clock the page shows). It changes on the hour.
 const PARSED = 'sv-SE'; // 2026-03-10 06:35:00
@@ -155,6 +167,13 @@ export function redated(
   ].flatMap((at) => (at === null ? [] : [Date.parse(at) - from]));
   const pace = Math.min(1, Math.max(0, now - to) / Math.max(1, ...all));
   const on = (at: string): string => new Date(to + Math.max(0, Date.parse(at) - from) * pace).toISOString();
+  const withPlant = (at: string): string => {
+    try {
+      return new Date(plant(Date.parse(at))).toISOString();
+    } catch {
+      return at; // a day no clock reaches (the year 0202, half typed): it stays as it is
+    }
+  };
   return {
     warnings: Object.fromEntries(
       Object.entries(warnings).map(([id, w]) => [
@@ -175,8 +194,8 @@ export function redated(
         approved_at: o.approved_at && on(o.approved_at),
         exported_at: o.exported_at && on(o.exported_at),
         closed_at: o.closed_at && on(o.closed_at),
-        due_at: o.due_at && new Date(plant(Date.parse(o.due_at))).toISOString(),
-        description: o.drafted_by_id === null ? restamped(o.description, plant) : o.description,
+        due_at: o.due_at && withPlant(o.due_at),
+        description: o.drafted_by_id === null ? restamped(o.description, withPlant) : o.description,
       })),
   };
 }
@@ -203,7 +222,15 @@ export async function sampleSite(o: {
   const none: Kept = { weeks: -1, warnings: {}, views: [], orders: null };
   let memory: Kept | null = null; // when storage is blocked
   // Read at each request: another tab may have changed it.
-  const kept = (): Kept => ({ ...none, ...load<Partial<Kept>>(KEY, memory ?? {}) });
+  const kept = (): Kept => {
+    const k = { ...none, ...load<Partial<Record<keyof Kept, unknown>> | null>(KEY, memory ?? {}) };
+    return {
+      weeks: Number.isSafeInteger(k.weeks) ? (k.weeks as number) : -1,
+      warnings: readableSteps(k.warnings),
+      views: readableViews(k.views),
+      orders: readable(k.orders),
+    };
+  };
   const keep = (change: Partial<Kept>): void => {
     const next = { ...kept(), ...change };
     save(KEY, next);
@@ -433,7 +460,9 @@ export async function sampleSite(o: {
       },
     };
     const components = lifeOf(await floor(), plant.graph, null, now()).components;
-    const all = kept().orders ?? draftsOf([], components, { now: Math.floor(now() / HOUR) * HOUR, asset });
+    // Tiles' own are worked out at each request, as its job's latest run left them, and kept once someone changes one.
+    const were = kept().orders ?? [];
+    const all = [...were, ...draftsOf(were, components, { now: lastRun(now()), asset })];
     const mine = me();
     const given = (order: Order | undefined) => order && shownOrder(order, of, mine.user_id);
     const number = Number(what);

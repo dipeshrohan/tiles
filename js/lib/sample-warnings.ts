@@ -37,6 +37,18 @@ export class Refused extends Error {
   }
 }
 
+// What this browser kept of them that can be read: a warning's steps damaged there are left out, rather than
+// stopping every page of the sample.
+export function readableSteps(kept: unknown): Record<string, Worked> {
+  const isTime = (v: unknown): boolean => typeof v === 'string' && Number.isFinite(Date.parse(v));
+  const steps = Object.entries((kept ?? {}) as Record<string, Partial<Worked> | null>).filter(([, w]) => {
+    const status = ['raised', 'acknowledged', 'resolved'].includes(w?.status ?? '');
+    const times = [w?.acknowledged_at, w?.resolved_at].every((at) => at === null || isTime(at));
+    return status && times && Array.isArray(w?.steps) && w.steps.every((s: WarningActivity | null) => isTime(s?.at));
+  });
+  return Object.fromEntries(steps) as Record<string, Worked>;
+}
+
 // A recorded warning with what was done to it here.
 export function worked(w: WarningDetail, done: Worked | undefined): WarningDetail {
   if (!done) return w;

@@ -6,12 +6,13 @@ import { beforeEach, describe, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createApiClient } from '../js/lib/api.ts';
-import { drafted, draftsOf, exported, listOrders, shownOrder, stepped } from '../js/lib/sample-orders.ts';
+import { drafted, draftsOf, exported, lastRun, listOrders, shownOrder, stepped } from '../js/lib/sample-orders.ts';
 import { clockOf, KEY, mover, sampleSite } from '../js/lib/sample-site.ts';
 import { Refused } from '../js/lib/sample-warnings.ts';
 import { END, fileOf } from '../scripts/sample-site.js';
 
 const HOUR = 3_600_000;
+const KEPT = `tiles:${KEY}`; // as js/lib/store.ts keeps it
 const NOW = Date.parse('2026-03-10T06:00:00Z');
 const iso = (hours) => new Date(NOW + hours * HOUR).toISOString();
 
@@ -133,6 +134,15 @@ test('Tiles drafts no second one while a component’s is open', () => {
   assert.deepEqual(next({ ...first, status: 'exported' }), []);
   assert.deepEqual(next({ ...first, status: 'done' }), [2]);
   assert.deepEqual(next({ ...first, source: 'manual' }), [2]);
+  // Closed since its job's latest run: the next one drafts another, at that time.
+  const ran = (o, now) =>
+    draftsOf([{ ...first, ...o }], COMPONENTS.slice(0, 1), { now: lastRun(now), asset: () => null }).map(
+      (x) => x.drafted_at,
+    );
+  const closed = { status: 'cancelled', closed_at: iso(0.1) };
+  assert.deepEqual(ran(closed, NOW + 0.2 * HOUR), []);
+  assert.deepEqual(ran(closed, NOW + 0.26 * HOUR), [iso(0.25)]);
+  assert.deepEqual(ran(closed, NOW + 30 * HOUR), [iso(0.25)]);
 });
 
 describe('on the recorded plant', () => {
@@ -159,7 +169,7 @@ describe('on the recorded plant', () => {
   test('Tiles has drafted one, for DC-03’s plunger, due at the planned stop its machine’s page names', async () => {
     // Whenever it is opened in the weeks the readings stay where they are.
     for (const days of [0.1, 3, 6.5, 13, 27]) {
-      localStorage.setItem(KEY, JSON.stringify({ weeks: 0 }));
+      localStorage.setItem(KEPT, JSON.stringify({ weeks: 0 }));
       const now = END + days * DAY;
       const { id, api, orders } = await open(now);
       const [o, ...others] = await orders.list(id, 'all');
@@ -189,15 +199,72 @@ describe('on the recorded plant', () => {
     await assert.rejects(orders.approve(id, 2), { status: 403, code: 'work_order.own_draft' });
     await orders.outcome(id, 1, 'done');
     await orders.cancel(id, 2);
-    assert.deepEqual(await orders.list(id), []); // nor another by Tiles: its job ran before the visit
+    assert.deepEqual(await orders.list(id), []); // nor another by Tiles yet: its job's next run drafts it
     // Kept for the next visit.
     const again = await open(END + 2 * DAY);
     assert.deepEqual(
-      (await again.orders.list(id, 'all')).map((o) => o.status),
-      ['cancelled', 'done'],
+      (await again.orders.list(id, 'all')).map((o) => [o.number, o.status, o.drafted_by]),
+      [
+        [3, 'draft', 'Tiles'],
+        [2, 'cancelled', 'Ana'],
+        [1, 'done', 'Tiles'],
+      ],
     );
     await assert.rejects(again.orders.setPolicy(id, 30), { status: 501 });
     await assert.rejects(again.orders.draft(id, { source: 'manual', title: '' }), (e) => e.fields[0].name === 'title');
+  });
+
+  test('a day no clock reaches stays as it was typed, and stops no page as the readings move on', async () => {
+    const due = ['0202-06-03T06:00:00.000Z', '0999-01-01T00:00:00.000Z', '9999-12-31T22:59:00.000Z'];
+    const before = await open(END + DAY);
+    for (const due_at of due) await before.orders.draft(before.id, { source: 'manual', title: 'Look', due_at });
+    for (const weeks of [7, 60]) {
+      const after = await open(END + weeks * 7 * DAY + DAY / 4);
+      assert.equal(after.site.weeks, weeks);
+      const kept = (await after.orders.list(after.id)).filter((o) => o.source === 'manual');
+      assert.equal(kept.length, 3);
+      assert.ok(kept.every((o) => Number.isFinite(Date.parse(o.due_at))));
+      assert.equal(kept[2].due_at.slice(0, 4), '0202');
+      assert.ok((await after.api.warnings.list(after.id, {})).length);
+    }
+  });
+
+  test('what was kept and can’t be read is left out; the rest stays, and every page opens', async () => {
+    const good = await open(END + DAY);
+    await good.orders.approve(good.id, 1);
+    const [w] = await good.api.warnings.list(good.id, {});
+    await good.api.warnings.acknowledge(good.id, w.id);
+    await good.api.views.create(good.id, { page: 'warnings', name: 'Mine', query: {}, table: null, shared: false });
+    const kept = JSON.parse(localStorage.getItem(KEPT));
+    const [order] = kept.orders;
+    const broken = ['x', 5, null, true, { a: 1 }, [null], [{}], [[]], ['x']];
+    const reads = async (o) => {
+      localStorage.setItem(KEPT, typeof o === 'string' ? o : JSON.stringify(o));
+      const site = await open(END + 7 * 7 * DAY + DAY / 4); // moved on: every time kept is read
+      return {
+        orders: (await site.orders.list(site.id, 'all')).map((x) => `${x.number} ${x.status}`),
+        taken: (await site.api.warnings.list(site.id, {})).filter((x) => x.status !== 'raised').length,
+        views: (await site.api.views.list(site.id)).length,
+      };
+    };
+    const none = { orders: ['1 draft'], taken: 0, views: 0 };
+    for (const b of broken) {
+      assert.deepEqual(await reads({ ...kept, orders: b }), { orders: ['1 draft'], taken: 1, views: 1 });
+      assert.deepEqual(await reads({ ...kept, warnings: b }), { orders: ['1 approved'], taken: 0, views: 1 });
+      assert.deepEqual(await reads({ ...kept, views: b }), { orders: ['1 approved'], taken: 1, views: 0 });
+      assert.deepEqual(await reads({ ...kept, weeks: b }), { orders: ['1 approved'], taken: 1, views: 1 });
+      assert.deepEqual(await reads(b), none);
+    }
+    // One broken field is enough, and only that order goes; its number isn't given again below another's.
+    for (const field of Object.keys(order)) {
+      const b = { ...order, number: 2, [field]: field === 'outcome_note' ? null : { a: 1 } };
+      assert.deepEqual((await reads({ ...kept, orders: [order, b] })).orders, ['1 approved'], field);
+    }
+    for (const field of ['drafted_at', 'due_at', 'approved_at', 'exported_at', 'closed_at'])
+      assert.deepEqual((await reads({ ...kept, orders: [{ ...order, [field]: 'soon' }] })).orders, ['1 draft'], field);
+    await reads({ ...kept, orders: [{ ...order, number: 7 }] });
+    const next = await open(END + 7 * 7 * DAY + DAY / 4);
+    assert.equal((await next.orders.draft(next.id, { source: 'manual', title: 'Next' })).number, 8);
   });
 
   test('one from a warning or a component is for its machine', async () => {
