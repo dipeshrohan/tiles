@@ -6,8 +6,9 @@
 
 const QUIET_MS = 500;
 
-// A wait until `page` has loaded, every request of it is answered and none was asked for in half a second;
-// made before the page is gone to. What it waited for is in the message, with `where` (else its address).
+// A wait until `page` has loaded, every request of it is answered and half a second has passed since the
+// wait began and since any request was asked for or answered (so that a check that something did not
+// happen gives it the time to); made before the page is gone to. What it waited for is in the message, with `where` (else its address).
 export function quietOf(page, where = '', most = 30_000) {
   const began = performance.now();
   const asked = new Map(); // each request, and how it went
@@ -23,17 +24,20 @@ export function quietOf(page, where = '', most = 30_000) {
   page.on('requestfinished', note('answered'));
   page.on('requestfailed', note('failed'));
   // A page left for another document (a reload, a new address) may never say how its requests went: once
-  // the new one is answered, they are no longer waited for.
+  // the new one is answered, they are no longer waited for. An answer that leaves the page where it is (no
+  // content, a download said to be one) drops none; a download the browser only guesses by its type does.
   page.on('response', (r) => {
     const q = r.request();
-    if (q.isNavigationRequest() && q.frame() === page.mainFrame())
+    const stays = [204, 205].includes(r.status()) || /^attachment/i.test(r.headers()['content-disposition'] ?? '');
+    if (!stays && q.isNavigationRequest() && q.frame() === page.mainFrame())
       for (const other of open) if (other !== q) open.delete(other);
   });
   return async () => {
-    const until = performance.now() + most;
+    const called = performance.now();
+    const until = called + most;
     // A page at work may be about to ask for more: it answers once it is free.
     const loaded = () => page.evaluate(() => document.readyState === 'complete').catch(() => false);
-    const still = () => !open.size && performance.now() - last >= QUIET_MS;
+    const still = () => !open.size && performance.now() - Math.max(last, called) >= QUIET_MS;
     while (!still() || !(await loaded()) || !still()) {
       if (performance.now() > until)
         throw new Error(
