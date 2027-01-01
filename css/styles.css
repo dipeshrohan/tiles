@@ -599,7 +599,7 @@ button.nav-group .icon {
     border-top: 1px solid var(--line);
   }
   body.nav-rail .nav-list[hidden] {
-    display: flex; /* a folded group shows its icons on the rail */
+    display: flex !important; /* a folded group shows its icons on the rail, over [hidden]'s own */
   }
   body.nav-rail .nav-link .badge,
   body.nav-rail .nav-row:has(.nav-pin) .nav-link .badge {
@@ -4565,6 +4565,9 @@ th .col-resize:focus-visible {
 }
 .floor .head-note :is(a, summary) {
   min-height: 64px;
+}
+.floor .head-text {
+  margin-bottom: var(--space-4);
 }
 /* The machines nothing watches, folded under the others. */
 .floor-quiet {
