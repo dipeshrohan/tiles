@@ -582,7 +582,6 @@ button.nav-group .icon {
   .nav-section.apart {
     position: sticky;
     bottom: 48px;
-    z-index: 1;
     padding-bottom: var(--space-1);
     background: var(--panel);
   }
@@ -811,7 +810,6 @@ button.nav-group .icon {
   gap: var(--space-2_5);
   /* At the menu's foot, over its padding, also when the pages scroll. */
   position: sticky;
-  z-index: 2;
   bottom: calc(-1 * var(--space-2_5));
   margin-bottom: calc(-1 * var(--space-2_5));
   padding: var(--space-2_5);
@@ -1099,7 +1097,8 @@ main {
     margin: 0;
   }
 }
-/* On a phone a place's name is on its page too; on its way, it mostly takes two lines. */
+/* On a phone a place's name is on its page too. It comes late and mostly takes two lines: room for them from
+   the start, a short name at their foot, by what it is. */
 @media screen and (max-width: 640px) {
   body .page-head.named.named > h1 {
     position: static;
@@ -1108,10 +1107,12 @@ main {
     overflow: visible;
     clip-path: none;
     white-space: normal;
+    display: grid;
+    align-items: end;
+    min-height: 2lh;
     margin-bottom: var(--space-1);
   }
   .page-head.coming > h1 {
-    min-height: 2lh;
     opacity: 0;
   }
 }
@@ -3149,15 +3150,6 @@ textarea[aria-invalid='true']:focus {
     min-width: 160px;
   }
 }
-@media (max-width: 900px) {
-  .search-btn {
-    min-width: 0;
-    padding-inline-end: var(--space-3);
-  }
-  .search-btn kbd {
-    display: none;
-  }
-}
 .search-btn:hover {
   border-color: var(--line-strong);
   color: var(--ink);
@@ -5055,8 +5047,8 @@ body.floor-full .topbar {
   margin: 0;
   min-width: 0;
 }
-@media (max-width: 820px) {
-  /* The search button shrinks to its icon; its name stays for screen readers. */
+@media (max-width: 1023px) {
+  /* The search button shrinks to its icon, its room the page's name's; its own name stays for screen readers. */
   .search-btn {
     min-width: 0;
     padding: 0 var(--space-2);
