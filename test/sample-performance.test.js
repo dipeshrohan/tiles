@@ -45,6 +45,17 @@ function made() {
   const stops = some(24, (_x, i) => ({ asset: pick(['M-1', 'M-2', 'M-3', null]), at: i * 40 + random() * 9 })).map(
     ({ asset, at }) => ({ asset, starts_at: iso(at), ends_at: iso(at + 4) }),
   );
+  // At the limits, on a machine of its own, where no stop above is: an event one horizon (8 h) after a warning,
+  // one as its warning starts, one in the next month by the site's clock alone, a stop planned for the whole
+  // site, and a warning one horizon before the end.
+  detectors.push({ id: 'e-edges', name: 'e-edges', signal_tag: 'm5.x', asset: 'M-5', from: iso(0), until: iso(965) });
+  for (const at of [108, 140, 742.5, 862])
+    events.push({ at: iso(at), asset: 'M-5', kind: 'downtime', code: 'E1', signal_tag: 'M-5.downtime' });
+  for (const at of [100, 140, 740, 861, 957]) {
+    const outcome = at === 740 ? 'true_alarm' : null;
+    warnings.push({ detector: 'e-edges', started_at: iso(at), outcome, resolved_at: outcome && iso(745) });
+  }
+  stops.push({ asset: null, starts_at: iso(860), ends_at: iso(864) });
   return { detectors, events, warnings, stops, planned: ['PM'] };
 }
 const QUESTIONS = [
@@ -78,6 +89,24 @@ test('the sample’s warnings are scored as the API scores them', () => {
   assert.ok(whole.gives.totals.caught > 5 && whole.gives.totals.false_warnings > 3);
   assert.equal(answers[1].gives.time_to_cause.length, 2);
   assert.ok(answers.some((a) => a.gives.events.some((e) => e.cause_seconds === 0)));
+});
+
+test('an event or a warning at a limit counts as the API counts it', () => {
+  const r = asked(made(), QUESTIONS[0]);
+  const edges = r.detectors.find((d) => d.name === 'e-edges');
+  const { events, caught, warnings, true_warnings, false_warnings, pending_warnings } = edges;
+  // The stop planned for the whole site takes an event and a warning with it.
+  assert.deepEqual([events, caught], [3, 2]);
+  // Exactly one horizon later is too late; one horizon before the end, nothing came: false, not still to tell.
+  assert.deepEqual([warnings, true_warnings, false_warnings, pending_warnings], [4, 2, 2, 0]);
+  const on = Object.fromEntries(r.events.filter((e) => e.asset === 'M-5').map((e) => [e.at, e.warning_seconds]));
+  assert.deepEqual(on, { [iso(108)]: null, [iso(140)]: 0, [iso(742.5)]: 2.5 * 3600 });
+  // 22:30 on 31 March in UTC is 1 April on the site's clock.
+  const [april] = asked(
+    { ...made(), events: made().events.filter((e) => e.at === iso(742.5)) },
+    QUESTIONS[0],
+  ).time_to_cause;
+  assert.deepEqual([april.month, april.stops], ['2026-04', 1]);
 });
 
 test('more events than the API scores at once are refused in its words', () => {

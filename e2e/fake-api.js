@@ -3280,6 +3280,7 @@ export function createFakeApi({
     recommendationLimits: () => [...recLimits],
     templateApplies: () => [...templateApplies],
     // The planned stops and codes the page left (T7.03).
+    setPlannedStops: (stops) => void plannedStops.splice(0, plannedStops.length, ...stops),
     planned: () => ({ stops: [...plannedStops], codes: [...plannedCodes] }),
     // Lets a test add a message to the site's outbox listing, as tiles-notify would leave it.
     addDelivery(d) {

@@ -9480,6 +9480,26 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   assert.equal(fake.planned().stops.length, 0);
   assert.deepEqual(a.errors, []);
 
+  // One far from now is shown in a long list too: the list opens.
+  const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
+  fake.setPlannedStops(
+    Array.from({ length: 12 }, (_, n) => ({
+      ...{ id: `p${n}`, asset: 'DC-02', reason: '' },
+      ...{ starts_at: day(n + 1), ends_at: day(n + 1.1) },
+    })),
+  );
+  await a.page.reload();
+  const rows = a.page.locator('[data-planned] tbody tr');
+  await rows.first().waitFor();
+  assert.equal(await rows.count(), 10);
+  await a.page.fill('#planned-form [name=from]', '2020-06-02T08:00');
+  await a.page.fill('#planned-form [name=to]', '2020-06-02T10:00');
+  await a.page.fill('#planned-form [name=reason]', 'Long ago');
+  await a.page.click('#planned-form button[type=submit]');
+  await a.page.waitForSelector('[data-planned] tbody tr:has-text("Long ago")');
+  assert.equal(await rows.count(), 13);
+  fake.setPlannedStops([]);
+
   // A viewer sees the codes, not the forms.
   fake.setRole('demo@example.com', 'viewer');
   const v = await openAs(t, apiUrl, null, 'performance');
@@ -10785,15 +10805,14 @@ test('a background refresh keeps typing, focus, a scrolled table and an open tra
   );
 
   // A table scrolled sideways in a narrow window stays where it was.
-  fake.setPerformance(performanceReport());
+  for (let i = 0; i < 3; i++) fake.addSignal(`press${i}.a_long_name_of_a_temperature`, { unit: '°C' });
   await a.page.setViewportSize({ width: 660, height: 844 });
-  await a.page.evaluate(() => (location.hash = '#/performance'));
-  const wrap = a.page.locator('.table-wrap', { hasText: 'False per day' });
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  const wrap = a.page.locator('[data-signal-results] .table-frame');
   await wrap.waitFor();
   assert.ok(await wrap.evaluate((w) => w.scrollWidth > w.clientWidth), 'the table is wider than its card');
   await wrap.evaluate((w) => (w.scrollLeft = 60));
   await refresh(a.page);
-  await a.page.waitForSelector('[data-kpis]'); // drawn again with its data
   assert.equal(await wrap.evaluate((w) => w.scrollLeft), 60);
   assert.deepEqual(a.errors, []);
 });

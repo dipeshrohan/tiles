@@ -337,10 +337,11 @@ export function blockCells(
   return out;
 }
 
-type Head = { label: string; html?: string; srOnly?: boolean; numeric?: boolean };
+type Head = { label: string; html?: string; first?: boolean; srOnly?: boolean; numeric?: boolean };
 
 // A table in a scrolling frame, its headers named for screen readers (an empty one is `sr-only`).
-// A heading's `html` (built markup, such as a term) stands for its label in the head.
+// A heading's `html` (built markup, such as a term) stands for its label in the head; with `first`, also over
+// its value in a phone's first block, as the head isn't shown there.
 // `stacks`: on a phone, a block per row, headed by its first cell, or the one at `name`, without the cells
 // that hold only a dash, unless `dashes`; `even` as in blockCells.
 export function table(o: {
@@ -351,15 +352,18 @@ export function table(o: {
 }): string {
   const heads: Head[] = o.headers.map((h) => (typeof h === 'string' ? { label: h } : h));
   const stacks = typeof o.stacks === 'object' ? o.stacks : {};
+  let first = true; // the first block, whose labels have their terms
   const rows = o.stacks
     ? o.rowsHtml.replace(/<tr\b[^]*?<\/tr>/g, (row) => {
         const cells = [...row.matchAll(/<(t[dh])\b([^>]*)>([^]*?)<\/\1>/g)];
+        const labels: string[] = [];
         let column = 0;
         const block = blockCells(
           cells.map(([, , own = '', html = ''], i) => {
             const head = heads[column];
             const across = Number(/colspan="(\d+)"/.exec(own)?.[1] ?? 1);
             column += across;
+            labels.push(first && head?.first ? `<span class="phone-only block-label">${head.html ?? ''}</span>` : '');
             return {
               label: head?.srOnly || across > 1 ? undefined : head?.label,
               html,
@@ -370,8 +374,12 @@ export function table(o: {
           stacks.dashes,
           stacks.even,
         );
+        first = false;
         let at = 0;
-        return row.replace(/<t[dh]\b[^>]*/g, (tag) => tag + attrs(block[at++] ?? {}));
+        return row.replace(/(<t[dh]\b[^>]*)>/g, (_tag, start: string) => {
+          const label = labels[at] ?? '';
+          return `${start}${attrs({ ...block[at++], 'data-labelled': Boolean(label) })}>${label}`;
+        });
       })
     : o.rowsHtml;
   const th = heads

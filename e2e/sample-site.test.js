@@ -247,6 +247,7 @@ test('a button of the sample that needs a server says so, pointed at, focused or
     await it.focus();
     await page.waitForSelector('#tooltip:visible:has-text("This needs a Tiles server")');
     await page.keyboard.press('Enter');
+    await page.waitForSelector('#tooltip', { state: 'hidden' }); // the message says the same
     const said = page.locator('#toast .toast-item:has-text("This needs a Tiles server")');
     await said.waitFor();
     await said.locator('.toast-close').press('Enter'); // by key, so that the next focus shows
@@ -1494,16 +1495,32 @@ for (const [from, base] of [
 
     // The planned stops left out, the ten nearest to now until someone asks for all 483.
     assert.equal(await page.locator('[data-planned] tbody tr').count(), 10);
-    await page.click('[data-planned-all]');
+    await page.click('[data-whole=planned]');
     await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);
-    await page.click('[data-planned-all]');
+    await page.click('[data-whole=planned]');
     await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 10);
     // Nothing would keep a change, nor make the report yet: no field to fill in for nothing.
     assert.equal(await page.locator('#planned-form, #planned-codes, [data-detector-asset], #roi-form').count(), 0);
     for (const button of ['[data-planned] [data-needs-server]', '#roi [data-needs-server]'])
       assert.equal(await page.locator(button).count(), 1);
-    await page.click('#roi [data-needs-server]', { force: true });
-    await toast(page, 'This needs a Tiles server');
+    // Why stands beside each, once: no tooltip and no message that repeat it.
+    for (const part of ['[data-planned]', '#roi']) {
+      const button = page.locator(`${part} [data-needs-server]`);
+      const why = page.locator(`#${await button.getAttribute('aria-describedby')}`);
+      assert.match(await why.innerText(), /^This needs a Tiles server/);
+      await button.hover({ force: true });
+      await button.click({ force: true });
+      await page.waitForTimeout(600); // longer than a tooltip waits
+      assert.equal(await page.getByText('This needs a Tiles server').filter({ visible: true }).count(), 2);
+    }
+    // No hint that leads nowhere here: nobody sets an asset or marks a signal on the sample.
+    assert.match(await page.locator('[data-unwatched]').innerText(), /so they aren’t counted/);
+    await page.fill('#performance-form [name=codes]', '</textarea><b id="typed">X</b>');
+    await page.click('#performance-form [type=submit]');
+    await page.waitForSelector('[data-events]:has-text("has these codes")');
+    assert.equal(await page.locator('#typed').count(), 0);
+    assert.equal(await page.inputValue('#performance-form [name=codes]'), '</textarea><b id="typed">X</b>');
+    assert.equal(await page.locator('[data-events] a').count(), 0);
     assert.deepEqual(errors, []);
   });
 

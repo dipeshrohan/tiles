@@ -63,10 +63,10 @@ let planned: PlannedStops | null | 'failed' = null;
 let plannedSeq = 0; // only the latest request's answer is shown
 // What the add form held when sent, drawn again until the stop is added (a check that fails keeps it).
 let plannedDraft: Record<'asset' | 'from' | 'to' | 'reason', string> | null = null;
-let everyStop = false; // every planned stop listed, not only the nearest
 const FIRST = 10;
 const FIRST_ON_PHONE = 3;
-let quietOpen = false; // on a phone, the detectors that gave no warning
+// What is listed whole: the detectors without a warning and every event (folded on a phone), every planned stop.
+let whole = { quiet: false, events: false, planned: false };
 const CODES_LIKE = 'PM, CHANGEOVER'; // i18n-ok: codes
 
 const siteId = (ctx: Context): string | null => ctx.ontology.site?.id ?? null;
@@ -85,8 +85,7 @@ onNavigate((hash) => {
     planned = null;
     plannedSeq++;
     plannedDraft = null;
-    everyStop = false;
-    quietOpen = false;
+    whole = { quiet: false, events: false, planned: false };
   }
 });
 
@@ -166,6 +165,10 @@ function controls(shown: Ui): string {
     </form>`;
 }
 
+// Shows all of a list, or its first few again; on a phone alone when a wider screen has them all.
+const folds = (list: keyof typeof whole, all: string, wide = false): string =>
+  `<div class="no-print${wide ? '' : ' phone-only'}">${button(whole[list] ? t('performance.planned.showFewer') : all, { size: 'sm', attrs: { 'data-whole': list, 'aria-expanded': String(whole[list]) } })}</div>`;
+
 function detectorsCard(ctx: Context, r: PerformanceReport): string {
   const canEdit = changes(ctx);
   // Those with something to show first, each part by name as the API has them.
@@ -181,12 +184,13 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
     const scored = d.matched
       ? `<td${no(d.events)}>${esc(number(d.caught))}&nbsp;/&nbsp;${esc(number(d.events))} · ${share(d.recall)}</td><td>${share(d.precision)}${d.pending_warnings ? ` <span class="small soft">${esc(t('performance.pending', { count: d.pending_warnings }))}</span>` : ''}</td><td${no(d.warnings)}>${d.false_per_day === null ? '–' : esc(number(d.false_per_day, 2))}</td><td>${spread(d.warning_seconds)}</td>`
       : `<td colspan="4" class="small soft">${esc(t('performance.noAsset'))}</td>`;
-    return `<tr data-detector-row="${esc(d.id)}"${active(d) || quietOpen ? '' : ' class="wide-only"'}><td${canEdit ? '' : ' class="roomy"'}><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small">${d.warnings ? esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved })) : '–'}</td></tr>`;
+    return `<tr data-detector-row="${esc(d.id)}"${active(d) || whole.quiet ? '' : ' class="wide-only"'}><td${canEdit ? '' : ' class="roomy"'}><b>${escTag(d.name)}</b><div class="small soft mono">${escTag(d.signal_tag)}</div></td><td class="one-line">${asset}</td><td>${esc(number(d.warnings))}</td>${scored}<td class="small">${d.warnings ? esc(t('performance.outcomes', { trueAlarm: c.true_alarm, falseAlarm: c.false_alarm, unknown: c.unknown, open: c.unresolved })) : '–'}</td></tr>`;
   };
   // On a phone those without a warning are folded under one line; a table on a wider screen has them all.
-  const fold = `<tr class="phone-only no-print" data-key="quiet"><td colspan="8">${button(t('performance.quiet', { count: quiet.length }), { size: 'sm', variant: 'ghost', icon: quietOpen ? 'chevron-down' : 'chevron-right', attrs: { 'data-quiet': '', 'aria-expanded': String(quietOpen) } })}</td></tr>`;
+  const fold = `<tr class="phone-only no-print" data-key="quiet"><td colspan="8">${folds('quiet', t('performance.quiet', { count: quiet.length }))}</td></tr>`;
   const rows = [...r.detectors.filter(active).map(row), ...(quiet.length ? [fold, ...quiet.map(row)] : [])].join('');
-  // A heading with its term; under a phone's name, its words alone, as the figures above explain them.
+  // A heading with its term. On a phone the first block's labels have theirs too (`first`), but for recall and
+  // precision, which the figures above explain.
   type Word = 'recall' | 'precision' | 'outcome';
   const head = (key: Word): { label: string; html: string } => {
     const words = `performance.head.${key}` as const;
@@ -198,22 +202,27 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
   const [time, span] = [t('performance.head.warningTimeTerm'), t('svg.span', { lo: 'p10', hi: 'p90' })];
   const heads = [
     { label: t('warnings.col.detector'), html: term('detector', t('warnings.col.detector')) },
-    { label: t('performance.head.asset'), html: term('asset', t('performance.head.asset')) },
+    { first: true, label: t('performance.head.asset'), html: term('asset', t('performance.head.asset')) },
     t('performance.head.warnings'),
     head('recall'),
     head('precision'),
-    { label: t('performance.head.falsePerDay'), html: term('false-per-day', t('performance.head.falsePerDay')) },
     {
+      first: true,
+      label: t('performance.head.falsePerDay'),
+      html: term('false-per-day', t('performance.head.falsePerDay')),
+    },
+    {
+      first: true,
       label: t('performance.head.warningTime', { term: time, spread: `(${span})` }),
       html: tHtml('performance.head.warningTime', {
         term: term('warning-time', time),
         spread: bracketed(term('percentile', span)),
       }),
     },
-    head('outcome'),
+    { first: true, ...head('outcome') },
   ];
   const unwatched = r.unwatched.length
-    ? `<p class="small soft" data-unwatched>${tHtml('performance.unwatched', { assets: r.unwatched.map((u) => esc(t('performance.unwatchedAsset', { asset: u.asset, count: u.events }))).join(', ') })}</p>`
+    ? `<p class="small soft" data-unwatched>${tHtml(canEdit ? 'performance.unwatched' : 'performance.unwatchedOnly', { assets: r.unwatched.map((u) => esc(t('performance.unwatchedAsset', { asset: u.asset, count: u.events }))).join(', ') })}</p>`
     : '';
   return `<div class="card stack gap-2_5">
       <h2>${esc(t('performance.byDetector'))}</h2>
@@ -233,12 +242,23 @@ function detectorsCard(ctx: Context, r: PerformanceReport): string {
               body: t('performance.noDetectorsBody'),
             })
       }
-      ${r.detectors.length ? `<p class="small soft">${esc(t('performance.byAsset'))}</p>` : ''}
+      ${r.detectors.length ? `<p class="small soft">${tHtml('performance.byAsset', { detector: term('detector', t('term.detector')) })}</p>` : ''}
       ${unwatched}
     </div>`;
 }
 
-function eventsCard(r: PerformanceReport): string {
+// Why no event is listed, and what the reader can do about it.
+function noEvents(ctx: Context): string {
+  const body = parseCodes(uiState(ctx).codes).length
+    ? 'performance.noCodesBody'
+    : changes(ctx)
+      ? 'performance.noEventsBody'
+      : 'performance.noEventsLonger';
+  const link = `<a href="#/signals">${esc(t('performance.signalsLink'))}</a>`;
+  return emptyState({ compact: true, level: 3, title: t('performance.noEvents'), bodyHtml: tHtml(body, { link }) });
+}
+
+function eventsCard(ctx: Context, r: PerformanceReport): string {
   const rows = r.events
     .map(
       (e) =>
@@ -254,7 +274,7 @@ function eventsCard(r: PerformanceReport): string {
     events > r.events.length
       ? t('performance.latestEvents', { shown: number(r.events.length), events: number(events) })
       : '';
-  return `<div class="card stack gap-2_5" data-events>
+  return `<div class="card stack gap-2_5${whole.events ? '' : ' first-rows'}" data-events>
       <h2>${esc(t('performance.events'))}</h2>
       ${latest && `<p class="small soft">${esc(latest)}</p>`}
       ${
@@ -270,15 +290,9 @@ function eventsCard(r: PerformanceReport): string {
               rowsHtml: rows,
               stacks: { even: true },
             })
-          : emptyState({
-              compact: true,
-              level: 3,
-              title: t('performance.noEvents'),
-              bodyHtml: tHtml('performance.noEventsBody', {
-                link: `<a href="#/signals">${esc(t('performance.signalsLink'))}</a>`,
-              }),
-            })
+          : noEvents(ctx)
       }
+      ${r.events.length > FIRST ? folds('events', t('performance.showEvents', { count: r.events.length })) : ''}
     </div>`;
 }
 
@@ -366,6 +380,13 @@ function roiResult(r: RoiReport): string {
     </div>`;
 }
 
+// On the sample, a button that needs a server with the reason beside it, where a finger finds it too.
+function withReason(ctx: Context, label: string, variant?: 'primary'): string {
+  const id = `needs-${variant ?? 'server'}`;
+  const own = { ...needsServer(ctx), 'data-tooltip': undefined, 'aria-describedby': id };
+  return `<div class="row gap-2 wrap items-center no-print">${button(label, { variant, attrs: own })}<span class="small soft" id="${id}">${esc(t('sample.needsServer'))}</span></div>`;
+}
+
 function plannedCard(ctx: Context): string {
   const canEdit = changes(ctx);
   const head = `<h2>${esc(t('performance.planned.title'))}</h2>
@@ -381,12 +402,12 @@ function plannedCard(ctx: Context): string {
         ${button(t('performance.planned.saveCodes'), { type: 'submit', size: 'sm' })}
       </form>`
     : `<p class="small">${esc(t('performance.planned.codesAre', { codes: codes || t('performance.planned.none') }))}</p>`;
-  const shown = everyStop ? planned.stops : nearest(planned.stops, Date.now(), FIRST);
+  const shown = whole.planned ? planned.stops : nearest(planned.stops, Date.now(), FIRST);
   const at = (iso: string): string => dateTime(iso).replace(/ (?=\S+$)/, '\u00a0'); // the clock with its zone
   const near = new Set(nearest(shown, Date.now(), FIRST_ON_PHONE));
   const rows = shown
     .map(
-      (s) => `<tr data-key="${esc(s.id)}"${everyStop || near.has(s) ? '' : ' class="wide-only"'}>
+      (s) => `<tr data-key="${esc(s.id)}"${whole.planned || near.has(s) ? '' : ' class="wide-only"'}>
           <td>${esc(s.asset ?? t('performance.planned.wholeSite'))}</td>
           <td>${esc(at(s.starts_at))}</td>
           <td>${esc(at(s.ends_at))}</td>
@@ -404,16 +425,14 @@ function plannedCard(ctx: Context): string {
   ];
   const count = planned.stops.length;
   const fold =
-    count > FIRST_ON_PHONE
-      ? `<div class="no-print${count > FIRST ? '' : ' phone-only'}">${button(everyStop ? t('performance.planned.showFewer') : t('performance.planned.showAll', { count }), { size: 'sm', attrs: { 'data-planned-all': '', 'aria-expanded': String(everyStop) } })}</div>`
-      : '';
+    count > FIRST_ON_PHONE ? folds('planned', t('performance.planned.showAll', { count }), count > FIRST) : '';
   const more = fold + (planned.more ? `<p class="small soft">${esc(t('performance.planned.more'))}</p>` : '');
   const said = (first: number, where: string): string =>
     first < count
       ? `<p class="small soft ${where}">${esc(t('performance.planned.nearest', { count: first, total: number(count) }))}</p>`
       : '';
   const list = planned.stops.length
-    ? (everyStop ? '' : said(shown.length, 'wide-only') + said(near.size, 'phone-only')) +
+    ? (whole.planned ? '' : said(shown.length, 'wide-only') + said(near.size, 'phone-only')) +
       table({ headers, rowsHtml: rows, stacks: { even: true } }) +
       more
     : `<p class="small soft">${esc(t('performance.planned.noStops'))}</p>`;
@@ -427,7 +446,7 @@ function plannedCard(ctx: Context): string {
         <div>${button(t('performance.planned.add'), { type: 'submit', variant: 'primary' })}</div>
       </form>`
     : isSample(ctx)
-      ? `<div class="row gap-2 wrap items-center no-print">${button(t('performance.planned.add'), { attrs: needsServer(ctx) })}<span class="small soft">${esc(t('sample.needsServer'))}</span></div>`
+      ? withReason(ctx, t('performance.planned.add'))
       : '';
   return `<div class="card stack gap-3" data-planned>${head}${codesPart}${list}${addForm}</div>`;
 }
@@ -436,7 +455,7 @@ function roiCard(ctx: Context): string {
   const head = `<h2>${esc(t('performance.roi.title'))}</h2>
       <p class="small soft">${esc(t('performance.roi.lead'))}</p>`;
   if (isSample(ctx))
-    return `<div class="card stack gap-3" id="roi">${head}<div class="row gap-2 wrap items-center no-print">${button(t('performance.roi.make'), { variant: 'primary', attrs: needsServer(ctx) })}<span class="small soft">${esc(t('sample.needsServer'))}</span></div></div>`;
+    return `<div class="card stack gap-3" id="roi">${head}${withReason(ctx, t('performance.roi.make'), 'primary')}</div>`;
   const f: RoiForm = roi?.form ?? defaultPeriods(Date.now());
   const date = (name: string, api: string, label: string) =>
     datedField(label, { name, kind: 'date', value: f[name] ?? '', required: true, api });
@@ -507,7 +526,7 @@ const view: View = {
             `<div class="card kpi ${k.tone}"><div class="label">${kpiLabel(k)}</div><div class="value">${esc(k.value)}</div><div class="note">${esc(k.note)}</div></div>`,
         )
         .join('');
-      body = `<div class="grid g4" data-kpis>${tiles}</div>${detectorsCard(ctx, r)}${eventsCard(r)}${causeCard(r)}${plannedCard(ctx)}${roiCard(ctx)}`;
+      body = `<div class="grid g4" data-kpis>${tiles}</div>${detectorsCard(ctx, r)}${eventsCard(ctx, r)}${causeCard(r)}${plannedCard(ctx)}${roiCard(ctx)}`;
     }
     return `${head}${controls(u)}<div class="stack gap-4 mt-4">${ends}${body}</div>`;
   },
@@ -569,12 +588,9 @@ const view: View = {
       if (roi) roi = { ...roi, report: null }; // made with the planned stops as they were
       ctx.rerender();
     };
-    onAll(root, '[data-quiet]', 'click', () => {
-      quietOpen = !quietOpen;
-      ctx.rerender();
-    });
-    onAll(root, '[data-planned-all]', 'click', () => {
-      everyStop = !everyStop;
+    onAll(root, '[data-whole]', 'click', (el) => {
+      const list = el.dataset.whole as keyof typeof whole;
+      whole[list] = !whole[list];
       ctx.rerender();
     });
     onSubmit(root, '#planned-codes', (form) => {
@@ -609,7 +625,7 @@ const view: View = {
         .then(
           () => {
             plannedDraft = null;
-            everyStop = true; // the new one may be far from now
+            whole.planned = true; // the new one may be far from now
             form.reset();
             ctx.toast(t('performance.planned.added'));
             changed();
