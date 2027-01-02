@@ -1,0 +1,48 @@
+@CSP | Coating suspension tank | 14 Film coating
+weight | contents (load cells) | kg | 0..180 | ..200 | 60 | AAA | C102,G77 |
+temp | suspension temperature | degC | 18..25 | ..25 | 60 | ASA | C106 | while the polymer hydrates
+speed | stirrer speed | rpm | 20..60 | ..350 | 60 | DDA | G82,G76 | small-tank figures
+current | stirrer motor current | A | 1..2.5 | ..3.5 | 60 | AAA | |
+solids | solids content, each batch of suspension | % w/w | 15..20 | 14..21 | e:batch | DAA | C107,C108 |
+viscosity | viscosity, each batch of suspension | mPa s | 150..350 | 100..450 | e:batch | AAA | |
+@COA | Perforated-pan film coater, 350 kg | 14 Film coating
+inlet_temp | inlet air temperature | degC | 52..65 | 40..72 | 10 | DAD | C73,C72,C81 | 10 s is a bed logger's rate
+exhaust_temp | exhaust air temperature | degC | 42..50 | 38..55 | 10 | DAD | C76,C77,C81 |
+bed_temp | tablet bed temperature (infrared) | degC | 42..45 | 38..50 | 10 | SAD | C78,C81 |
+inlet_flow | inlet airflow | m3/h | 5000..6500 | 4500..7500 | 10 | DAA | C82 | 2,300 to 3,060 for 120 to 160 kg, scaled by load
+exhaust_flow | exhaust airflow | m3/h | 5200..6800 | 4700..7800 | 10 | AAA | |
+inlet_hum | inlet air moisture | g/kg | 6..9 | ..11 | 10 | DAA | C84 |
+exhaust_rh | exhaust air relative humidity | %RH | 14..30 | ..30 | 10 | SSA | C98,C143 |
+pan_speed | pan speed | rpm | 5..8 | 2..12 | 10 | SAA | C87 |
+pan_current | pan motor current | A | 6..11 | ..15 | 10 | AAA | |
+pan_dp | pan pressure against the room | Pa | -125..-25 | -249..0 | 10 | DDA | C96,C97 | from inches of water
+spray_rate | spray rate, all guns | g/min | 600..900 | 400..1100 | 10 | DAA | C89,C91 | scaled by load from 120 to 160 kg
+spray_total | suspension sprayed in the batch | kg | 0..75 | ..85 | 10 | AAA | C102,C113 |
+gun_1 | flow, gun pair 1 | g/min | 200..300 | 130..370 | 10 | DAA | C91,C114 |
+gun_2 | flow, gun pair 2 | g/min | 200..300 | 130..370 | 10 | DAA | C91,C114 |
+gun_3 | flow, gun pair 3 | g/min | 200..300 | 130..370 | 10 | DAA | C91,C114 |
+line_pressure | spray line pressure | bar | 0.4..1.2 | ..2.5 | 10 | AAA | | rises as a nozzle clogs
+atom_air | atomising air pressure | bar | 1.5..2.5 | 1.2..3.5 | 10 | DAA | C92,C93 |
+pattern_air | pattern air pressure | bar | 1.5..2.5 | 1.2..3.5 | 10 | DAA | C95 |
+pump_speed | spray pump speed | rpm | 30..90 | ..120 | 10 | AAA | C111 |
+inlet_filter | inlet HEPA filter pressure drop | Pa | 130..260 | ..390 | 60 | SSA | H22 |
+exhaust_filter | exhaust dust filter pressure drop | Pa | 400..1000 | ..1500 | 10 | AAA | C66,H83 |
+steam_valve | inlet heater steam valve | % | 20..70 | ..95 | 10 | AAA | |
+fan_vibration | exhaust fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U127,U128 |
+fan_current | exhaust fan current | A | 24..34 | ..42 | 60 | AAA | |
+gear_temp | pan gearbox oil temperature | degC | 35..65 | ..80 | 60 | ADA | P140 |
+@TBH | Tablet bin lift and charging hopper | 13 Tablet handling
+load | load lifted | kg | 0..550 | ..1600 | 60 | ASA | G37 |
+height | lift height | m | 0..4.5 | ..5 | 60 | AAA | G43 |
+current | hoist motor current | A | 0..12 | ..16 | 60 | AAA | |
+@VIS | Tablet inspection and sorting machine | 15 Inspection
+rate | tablets inspected an hour | tablets/h | 300000..700000 | ..830000 | 10 | ADA | V94 |
+rejects | tablets rejected | tablets/min | 5..120 | ..400 | 10 | AAA | |
+rej_shape | rejected for chips and breaks | tablets/min | 2..50 | ..200 | 10 | AAA | C119 |
+rej_colour | rejected for colour and coating | tablets/min | 1..40 | ..150 | 10 | AAA | C119 |
+rej_size | rejected for size (doubles included) | tablets/min | 0..15 | ..60 | 10 | AAA | C119 |
+light | lamp intensity of full | % | 85..100 | 75.. | 60 | AAA | |
+cam_temp | camera cabinet temperature | degC | 22..38 | ..50 | 60 | AAA | |
+drum_vacuum | vacuum on the carrier drum | mbar | 150..250 | 110.. | 10 | AAA | |
+feeder | vibrating feeder amplitude | % | 35..65 | ..85 | 10 | AAA | |
+air | ejection air pressure | bar | 5.5..6.5 | 5.. | 60 | AAA | |

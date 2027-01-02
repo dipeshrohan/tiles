@@ -1,0 +1,174 @@
+@TRF | Oil-filled transformer, 20/0.4 kV, 2.5 MVA | 50 Power
+load | load | kVA | 500..1700 | ..2500 | 60 | AAA | |
+oil_temp | top oil temperature | degC | 35..65 | ..80 | 60 | ASA | U1,U2 |
+winding_temp | winding temperature | degC | 42..75 | ..85 | 60 | ASA | U3,U4 |
+fan | cooling fan on | 0/1 | 0..1 | .. | 60 | A-A | U5 |
+tap | tap changer position | step | 7..11 | 1..17 | 60 | AAA | |
+hydrogen | hydrogen dissolved in the oil | ppm | 5..60 | ..100 | 3600 | AAA | U12 |
+moisture | water dissolved in the oil | ppm | 4..15 | ..25 | 3600 | AAA | U12 |
+oil_level | oil level | % | 45..65 | 30..85 | 300 | AAA | U13 |
+@SWG | Low-voltage main switchboard | 50 Power
+v_l1 | voltage, phase 1 | V | 226..236 | 207..253 | 60 | AAA | |
+v_l2 | voltage, phase 2 | V | 226..236 | 207..253 | 60 | AAA | |
+v_l3 | voltage, phase 3 | V | 226..236 | 207..253 | 60 | AAA | |
+i_l1 | current, phase 1 | A | 700..2400 | ..3600 | 60 | AAA | |
+i_l2 | current, phase 2 | A | 700..2400 | ..3600 | 60 | AAA | |
+i_l3 | current, phase 3 | A | 700..2400 | ..3600 | 60 | AAA | |
+imbalance | current difference between phases | % | 0.5..3 | ..5 | 60 | ASA | U16 |
+power | active power | kW | 450..1600 | ..2300 | 60 | AAA | |
+pf | power factor | - | 0.94..0.99 | 0.9..1 | 60 | DAA | U31 |
+thd_v | voltage harmonics | % | 1.5..4 | ..7 | 60 | ASA | U24 |
+freq | frequency | Hz | 49.95..50.05 | 49.8..50.2 | 60 | AAA | |
+joint_rise | hottest busbar joint above the room | K | 5..20 | ..40 | 60 | ASA | U14 |
+@EMT | Electricity sub-meter | 50 Power
+power | power drawn | kW | 5..450 | .. | 900 | A-S | U21 | each meter has its own feeder and range
+energy | energy counter | kWh | 0..4000000 | .. | 3600 | A-S | U20 |
+@CAP | Power-factor capacitor bank | 50 Power
+stages | stages switched in | count | 2..9 | ..12 | 60 | AAA | U32 |
+kvar | reactive power supplied | kvar | 80..420 | ..600 | 60 | AAA | |
+temp | cabinet temperature | degC | 25..42 | ..55 | 60 | ASA | U27,U26 |
+thd_i | current harmonics | % | 8..25 | ..50 | 60 | ASA | U25 |
+weakest | weakest stage's capacity of new | % | 82..100 | 75.. | 86400 | ASA | U30 |
+@UPS | Uninterruptible supply | 50 Power
+load | load | % | 30..55 | ..80 | 60 | AAA | |
+float_v | battery float voltage | V | 540..548 | 520..560 | 60 | AAA | U38 |
+ripple | charger ripple current | A | 1..4 | ..8 | 60 | AAA | U38 |
+batt_temp | battery temperature | degC | 20..25 | 15..32 | 60 | SSA | U33 |
+resistance | rise of the worst block's resistance | % | 0..15 | ..20 | 86400 | ASA | U36 |
+autonomy | time the battery would last | min | 18..30 | 12.. | 3600 | AAA | |
+@GEN | Standby diesel generator | 50 Power
+running | running | 0/1 | 0..1 | .. | 60 | A-A | | monthly test and mains failures
+oil_p | oil pressure | bar | 0..4.1 | 0..5 | 60 | DAA | U40 |
+coolant | coolant temperature | degC | 35..90 | ..100 | 60 | AAA | U52 | kept warm by a heater
+speed | speed | rpm | 0..1500 | ..1650 | 60 | DAA | U42 |
+voltage | output voltage | V | 0..410 | ..460 | 60 | ADA | U43 |
+load | load | % | 0..75 | ..100 | 60 | AAA | U45 |
+exhaust | exhaust temperature | degC | 15..550 | ..600 | 60 | DAA | U44 |
+fuel | fuel level | % | 60..98 | 20.. | 300 | ADA | U49 |
+battery | starting battery voltage | V | 26.5..27.6 | 24..29 | 60 | AAA | U51 |
+@BLR | Gas-fired steam boiler, 5 t/h | 51 Steam
+steam_p | steam pressure | bar | 7.2..8.2 | 6.5..9.5 | 60 | AAS | U64,U63 |
+steam_flow | steam flow | t/h | 0.5..4.2 | ..5 | 60 | AAS | U62,U64 |
+level | drum water level | % | 45..55 | 30..75 | 60 | AAS | U61,U64 |
+feed_flow | feedwater flow | t/h | 0.5..4.5 | ..5.5 | 60 | AAS | U62,U64 |
+feed_temp | feedwater temperature after the economiser | degC | 120..140 | 102.. | 60 | AAS | U72,U64 |
+tds | boiler water conductivity | uS/cm | 2500..4200 | ..5000 | 60 | AAS | U59,U64 |
+flue_temp | flue gas temperature before the economiser | degC | 226..254 | ..285 | 60 | DAS | U57,U64 | steam at 7.7 bar is about 173 degC, plus 100 to 150 degF
+stack_temp | flue gas temperature after the economiser | degC | 115..140 | ..165 | 60 | AAS | U70,U64 |
+o2 | flue gas oxygen | % | 2..3 | 1.2..5 | 60 | SAS | U56,U64 |
+co | flue gas carbon monoxide | ppm | 5..40 | ..150 | 60 | AAS | U64 |
+gas_flow | gas flow | m3/h | 40..330 | ..400 | 60 | AAS | U64 |
+gas_p | gas pressure at the burner | mbar | 80..140 | 50..180 | 60 | AAS | U68,U64 |
+flame | flame signal | uA | 4..9 | 2.. | 60 | AAS | U66,U64 |
+fan_current | combustion fan current | A | 8..19 | ..24 | 60 | AAS | U64 |
+blowdown | blowdown valve | % | 2..12 | ..40 | 60 | AAS | U60,U64 |
+@DEA | Deaerator and feed tank | 51 Steam
+temp | temperature | degC | 102..106 | 100..112 | 60 | DAS | U75,U64 |
+level | level | % | 55..80 | 35..92 | 60 | AAS | U64 |
+oxygen | dissolved oxygen | ppb | 7..30 | ..43 | 300 | DSA | U73,U74 |
+pump_p | feed pump pressure | bar | 11..14 | 10.. | 60 | AAS | U64 |
+pump_current | feed pump current | A | 11..16 | ..20 | 60 | AAS | U64 |
+pump_vibration | feed pump vibration | mm/s | 0.8..2 | ..4.5 | 60 | ASA | U139 |
+@CND | Condensate return station | 51 Steam
+temp | condensate temperature | degC | 70..98 | 54.. | 60 | DDS | U76,U64 |
+flow | condensate returned | t/h | 0.3..3.2 | .. | 60 | A-S | U64 |
+cond | condensate conductivity | uS/cm | 3..20 | ..60 | 60 | AAA | |
+level | receiver level | % | 25..75 | ..92 | 60 | AAA | |
+@STT | Steam trap monitor group | 51 Steam
+open_share | traps leaking, of the group | % | 0..5 | ..10 | 3600 | DAA | U78,U79 |
+temp | mean temperature after the traps | degC | 75..105 | ..130 | 3600 | AAA | |
+@HWS | Hot water set (heat exchanger and pump) | 51 Steam
+supply_temp | supply temperature | degC | 58..72 | ..85 | 60 | AAA | |
+return_temp | return temperature | degC | 42..58 | .. | 60 | A-A | |
+flow | flow | m3/h | 20..90 | ..120 | 60 | AAA | |
+dp | pressure across the system | bar | 1.1..1.7 | 0.8..2.2 | 60 | AAA | |
+steam_valve | steam valve | % | 5..75 | ..97 | 60 | AAA | |
+pump_current | pump current | A | 9..14 | ..18 | 60 | AAA | |
+pump_vibration | pump vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | SSA | U124,U125 |
+@CHL | Water-cooled chiller, 1.2 MW | 52 Cooling
+chw_supply | chilled water leaving temperature | degC | 5.6..7.2 | 3.3..10 | 60 | DDS | U90,U91,U104 |
+chw_return | chilled water return temperature | degC | 9..13 | ..17 | 60 | DAS | U93,U104 |
+chw_flow | chilled water flow | m3/h | 110..190 | 90.. | 60 | AAS | U104 |
+evap_p | evaporator pressure | kPa | 335..370 | 300.. | 60 | DAS | U94,U104 |
+evap_approach | evaporator approach | K | 0.8..2 | ..3.5 | 60 | AAS | U100,U104 |
+cw_in | condenser water entering temperature | degC | 18..29 | ..33 | 60 | DAS | U99,U104 |
+cw_out | condenser water leaving temperature | degC | 22..35 | 19..50 | 60 | ASS | U92,U104 |
+cond_p | condenser pressure | kPa | 700..950 | ..1100 | 60 | DAS | U96,U104 |
+cond_approach | condenser approach | K | 1..2.5 | ..4.5 | 60 | AAS | U100,U104 |
+discharge | compressor discharge temperature | degC | 38..50 | ..70 | 60 | DAS | U97,U104 |
+oil_p | oil pressure difference | kPa | 150..220 | 110.. | 60 | AAS | U102,U104 |
+oil_temp | oil temperature | degC | 42..56 | ..68 | 60 | AAS | U102,U104 |
+current | compressor current | A | 120..330 | ..390 | 60 | AAS | U101,U104 |
+vane | guide vane opening | % | 25..100 | .. | 60 | A-S | U104 |
+vibration | compressor vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | SSA | U130,U131 |
+@CTW | Cooling tower | 52 Cooling
+basin | basin temperature | degC | 17..28 | 5..32 | 60 | AAA | U110,U107 |
+return | return water temperature | degC | 21..34 | ..40 | 60 | AAA | U110 |
+level | basin level | % | 60..85 | 40..95 | 60 | AAA | |
+cond | water conductivity | uS/cm | 1200..2100 | ..2500 | 60 | DAA | U105,U106 | raw water concentrated 2 to 4 times
+ph | water pH | pH | 7.8..8.8 | 7..9.2 | 60 | AAA | |
+makeup | make-up water flow | m3/h | 0..5 | ..8 | 60 | AAA | U111 |
+fan_speed | fan speed | % | 20..95 | ..100 | 60 | AAA | |
+fan_current | fan current | A | 6..21 | ..27 | 60 | AAA | |
+fan_vibration | fan vibration | mm/s | 1..3.5 | ..7.1 | 60 | DSA | U133,U134,U109 |
+fan_gear | fan gearbox oil temperature | degC | 30..65 | ..80 | 60 | ADA | P140 |
+@PMP | Cooling system pump | 52 Cooling
+flow | flow | m3/h | 110..240 | 90.. | 60 | AAA | U113 |
+suction | suction pressure | bar | 1.2..2 | 0.8.. | 60 | AAA | U114 |
+discharge | discharge pressure | bar | 3.2..4.4 | 2.8..5 | 60 | AAA | U114 |
+current | motor current | A | 38..62 | ..75 | 60 | AAA | U113 |
+bearing | bearing temperature | degC | 40..70 | ..82 | 60 | ADA | U115 |
+vibration | vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U112 |
+@ACP | Oil-free screw compressor, 200 kW | 53 Compressed air
+pressure | discharge pressure | bar | 7..8 | 6.8..8.6 | 10 | AAD | U182,U158 |
+stage1_temp | first-stage outlet temperature | degC | 150..190 | ..200 | 10 | ASD | U160,U158 |
+stage2_temp | second-stage outlet temperature | degC | 150..200 | ..240 | 10 | ASD | U161,U158 |
+inter_p | intercooler pressure | bar | 2..2.5 | 1.7..2.9 | 10 | AAD | U158 |
+after_temp | temperature after the aftercooler | degC | 22..38 | ..48 | 10 | AAD | U166,U158 |
+oil_temp | bearing oil temperature | degC | 48..65 | ..76 | 10 | ASD | U162,U158 |
+oil_p | bearing oil pressure | bar | 2.5..3.2 | 2.2.. | 10 | ASD | U163,U158 |
+inlet_dp | inlet filter pressure drop | bar | 0.02..0.045 | ..0.065 | 10 | ADD | U164,U158 | the 0.65 bar of the source reads as a slip for 0.065
+load | load | % | 0..100 | .. | 10 | A-D | U158 |
+current | motor current | A | 120..345 | ..380 | 10 | AAD | U156,U158 |
+vibration | airend vibration | mm/s | 1..3.5 | ..7.1 | 60 | DSA | U130,U132 |
+flow | air delivered | m3/min | 0..34 | .. | 10 | A-D | U158 |
+@ADR | Compressed air dryer | 53 Compressed air
+dew | pressure dew point | degC | -55..-42 | ..-40 | 60 | DSA | U177,U178 |
+inlet_temp | inlet temperature | degC | 24..38 | ..49 | 60 | DDA | U171 |
+dp | pressure drop | bar | 0.2..0.35 | ..0.55 | 60 | DAA | U175 |
+tower_a | tower A pressure | bar | 0..8 | ..8.6 | 60 | AAA | U181 |
+tower_b | tower B pressure | bar | 0..8 | ..8.6 | 60 | AAA | U181 |
+purge | purge air of the rated flow | % | 10..18 | ..22 | 60 | SAA | U179 |
+@ARC | Air receiver and main | 53 Compressed air
+pressure | receiver pressure | bar | 7.1..7.8 | 7..8.5 | 10 | ASD | U182,U158 |
+far_p | pressure at the farthest point | bar | 6.9..7.6 | 6.6.. | 60 | DAA | U186 |
+flow | flow to the plant | m3/min | 12..55 | ..68 | 10 | AAD | U158 |
+oil | oil vapour | mg/m3 | 0.001..0.006 | ..0.01 | 300 | AAA | |
+@VPU | Central vacuum pump | 54 Vacuum
+inlet | inlet pressure | mbar(a) | 100..400 | ..500 | 60 | SAA | U187 |
+back | exhaust back pressure | bar | 0.02..0.1 | ..0.15 | 60 | ADA | U188 |
+exhaust | exhaust gas temperature | degC | 70..100 | ..116 | 60 | ADA | U190 |
+oil_temp | oil sump temperature | degC | 65..90 | ..100 | 60 | ASA | U191 |
+current | motor current | A | 18..27 | ..34 | 60 | AAA | |
+vibration | vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | SSA | U124,U125,U193 |
+@GAS | Gas pressure station | 55 Gas and fire
+inlet | inlet pressure | bar | 3.2..4 | 2.5..5 | 60 | AAA | U231 |
+outlet | outlet pressure | mbar | 280..320 | 240..360 | 60 | AAA | U232 |
+temp | gas temperature | degC | 2..25 | -5..35 | 60 | AAA | U233 |
+flow | gas flow | m3/h | 40..650 | ..800 | 60 | AAA | U233 |
+filter_dp | filter pressure drop | mbar | 5..40 | ..100 | 60 | AAA | |
+slam_shut | slam-shut valve open | 0/1 | 1..1 | .. | 60 | A-A | U234 |
+@FPM | Fire pump and tank | 55 Gas and fire
+tank | tank level | % | 96..100 | 92.. | 300 | AAA | |
+main_p | main pressure | bar | 7.5..9 | 6.5.. | 60 | AAA | U230 |
+running | running | 0/1 | 0..1 | .. | 60 | A-A | U229 |
+current | motor current | A | 0..125 | ..150 | 60 | AAA | |
+room | pump room temperature | degC | 8..28 | 4.4.. | 300 | ADA | U226 |
+@WTH | Weather station | 56 Weather
+temp | outdoor temperature | degC | -5..33 | -80..60 | 60 | ASS | U238,U243 | the limits are the sensor's range
+rh | outdoor relative humidity | %RH | 30..100 | 0..100 | 60 | ASS | U239,U243 |
+pressure | air pressure | hPa | 975..1035 | 50..1100 | 60 | ASS | U240,U243 |
+wind | wind speed | m/s | 0..18 | 0..75 | 60 | ASS | U241,U243 |
+direction | wind direction | deg | 0..360 | 0..360 | 60 | SSS | U242,U243 |
+rain | rain rate | mm/h | 0..12 | .. | 60 | A-S | U244,U243 |
+sun | solar radiation | W/m2 | 0..900 | ..1300 | 60 | AAS | U243 |

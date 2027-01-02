@@ -1,0 +1,55 @@
+@SMP | Sampling booth | 04 Sampling
+velocity | downflow air velocity | m/s | 0.3..0.6 | 0.25..0.65 | 60 | SAA | G23 |
+hepa_dp | HEPA filter pressure drop | Pa | 78..147 | ..157 | 60 | DDA | G16,G17 | from mm of water
+mid_dp | intermediate filter pressure drop | Pa | 29..50 | ..59 | 60 | ADA | G18 |
+pre_dp | pre-filter pressure drop | Pa | 10..50 | ..59 | 60 | ADA | G19 |
+temp | booth temperature | degC | 20..25 | ..25 | 60 | ASA | G20 |
+rh | booth relative humidity | %RH | 35..55 | ..65 | 60 | ASA | G21,G22 |
+fan_current | fan current | A | 3.5..5 | ..6.5 | 60 | AAA | |
+fan_speed | fan speed | rpm | 1300..1450 | ..1500 | 60 | AAA | |
+@DSP | Dispensing booth | 05 Dispensing
+velocity | downflow air velocity | m/s | 0.38..0.5 | 0.36..0.54 | 60 | ASA | G26 |
+pre_dp | pre-filter pressure drop | Pa | 10..50 | ..59 | 60 | ADA | G19,G32 |
+mid_dp | fine filter pressure drop | Pa | 29..50 | ..59 | 60 | ADA | G18,G32 |
+hepa_dp | HEPA filter pressure drop | Pa | 120..350 | ..500 | 60 | ASA | G31 |
+room_dp | pressure against the corridor | Pa | -20..-5 | -25..-5 | 60 | DAA | G34 | dusty room kept below the corridor
+temp | booth temperature | degC | 20..25 | ..25 | 60 | ASA | G24 |
+rh | booth relative humidity | %RH | 35..55 | ..60 | 60 | ADA | G25 |
+fan_current | fan current | A | 5..7 | ..9 | 60 | AAA | |
+fan_speed | fan speed | rpm | 1300..1450 | ..1500 | 60 | AAA | |
+fan_vibration | fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U127,U128 |
+noise | noise level | dB | 62..70 | ..75 | 60 | ASA | G35 |
+light | light at the work surface | lx | 520..750 | 500.. | 300 | ASA | G36 |
+@BLF | Dispensary floor balance (to 600 kg) | 05 Dispensing
+net | net weight of the component | kg | 10..500 | 5..600 | e:weighing | AAA | G10 |
+dev | deviation from the target weight | % | -0.3..0.3 | -0.5..0.5 | e:weighing | AAA | |
+daily_dev | daily check-weight deviation | % | -0.1..0.1 | -0.2..0.2 | e:day | ASS | G14 |
+repeat | repeatability | % | 0.01..0.06 | ..0.10 | e:week | ASA | G15 |
+@BLB | Dispensary bench balance (to 32 kg) | 05 Dispensing
+net | net weight of the component | kg | 0.1..30 | 0.05..32 | e:weighing | AAA | G10 |
+dev | deviation from the target weight | % | -0.3..0.3 | -0.5..0.5 | e:weighing | AAA | |
+daily_dev | daily check-weight deviation | % | -0.1..0.1 | -0.2..0.2 | e:day | ASS | G14 |
+repeat | repeatability | % | 0.01..0.06 | ..0.10 | e:week | ASA | G15 |
+@TIP | Drum tipper | 05 Dispensing
+load | lifted load | kg | 0..250 | ..350 | 60 | ASA | G44 |
+angle | tilt angle | deg | 0..150 | 0..180 | 60 | ADA | G46 |
+lift_speed | lift speed | cm/s | 0..18 | ..18 | 60 | DSA | G45 |
+torque | tilt torque | Nm | 0..350 | ..500 | 60 | ASA | G48 |
+@SFT | Vibratory sifter | 06 Sifting
+speed | motor speed | rpm | 1200..1500 | ..1550 | 60 | SAA | G69 |
+amplitude | screen vibration amplitude | mm | 2..4 | 1.5..5 | 60 | AAA | |
+current | motor current | A | 1.8..2.6 | ..3.4 | 60 | AAA | |
+level | powder level on the screen | % | 10..60 | ..85 | 60 | AAA | G66 |
+fines_rate | powder passing the screen | kg/h | 250..600 | ..800 | 60 | AAA | G67,G68 | a high rate is the sign of a broken sieve
+oversize | oversize collected per batch | kg | 0..1.5 | ..3 | e:batch | AAA | |
+bearing_temp | motor bearing temperature | degC | 30..65 | ..90 | 60 | ASA | U119 |
+@LFT | IBC post hoist | 07 IBC handling
+load | load lifted | kg | 0..1100 | ..1600 | 60 | ASA | G37 |
+height | lift height | m | 0..4.5 | ..5 | 60 | AAA | G43 |
+speed | lift speed | m/min | 0..4 | ..5 | 60 | DAA | G38 |
+slew | slew position | deg | 0..270 | 0..300 | 60 | ADA | G40 |
+current | hoist motor current | A | 0..12 | ..16 | 60 | AAA | |
+brake_temp | brake temperature | degC | 20..70 | ..110 | 60 | AAA | |
+air_supply | compressed air at the docking clamp | bar | 5.8..6.3 | 5.. | 60 | DAA | G41 |
+@IBC | Bulk container, 1,200 L stainless | 07 IBC handling
+weight | gross weight at each scan | kg | 180..1000 | ..1300 | e:move | AAA | G42 |
