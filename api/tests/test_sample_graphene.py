@@ -91,6 +91,11 @@ def test_every_value_of_the_new_register_says_what_it_rests_on() -> None:
             assert s["range_basis"], s["tag"]
         if any(s[name] for name in ("alarm_low", "warning_low", "warning_high", "alarm_high")):
             assert s["limits_basis"], s["tag"]
+        elif s["kind"] in ("measured", "calculated"):
+            assert s["why_no_limits"], s["tag"]
+        if s["kind"] == "measured":
+            assert s["normal_low"] != s["warning_low"] or not s["warning_low"], s["tag"]
+            assert s["normal_high"] != s["warning_high"] or not s["warning_high"], s["tag"]
     rows = [
         (s["tag"], s[f"{what}_basis"], s[f"{what}_reference"])
         for s in _register("sensors.csv")
@@ -103,6 +108,69 @@ def test_every_value_of_the_new_register_says_what_it_rests_on() -> None:
             assert reference and set(reference.split(";")) <= known[basis], name
         else:
             assert reference == "", name
+
+
+def test_no_two_machines_of_the_new_register_are_copies() -> None:
+    """Twins share the recipe and most limits, but each measures in a range of its own."""
+    kinds: dict[str, list[str]] = {}
+    for m in _register("equipment.csv"):
+        assert m["condition_on_1_october"], m["asset"]
+        if m["sort"] in ("production machine", "supporting machine"):
+            kinds.setdefault(m["kind"], []).append(m["asset"])
+    ranges: dict[str, dict[str, tuple[str, str]]] = {}
+    for s in _register("sensors.csv"):
+        sensor = s["tag"].split(".", 1)[1]
+        if s["kind"] in ("measured", "calculated") and sensor != "alarms":  # a tally, not a reading
+            ranges.setdefault(s["asset"], {})[sensor] = (s["normal_low"], s["normal_high"])
+    pairs = 0
+    for twins in kinds.values():
+        for one, other in itertools.combinations(twins, 2):
+            shared = ranges[one].keys() & ranges[other].keys()
+            same = {sensor for sensor in shared if ranges[one][sensor] == ranges[other][sensor]}
+            assert len(same) <= 0.15 * len(shared), (one, other, sorted(same))
+            pairs += 1
+    assert pairs > 15
+    changed: dict[tuple[str, str], tuple[str, str]] = {}
+    for c in _register("twins.csv"):
+        assert c["why"], c
+        changed[c["asset"], c["sensor"]] = (c["its_low"], c["its_high"])
+    for s in _register("sensors.csv"):
+        key = (s["asset"], s["tag"].split(".", 1)[1])
+        assert changed.pop(key, (s["normal_low"], s["normal_high"])) == (s["normal_low"], s["normal_high"]), key
+    assert not changed, "every change names a sensor"
+
+
+def test_the_new_registers_readings_go_on_from_phase_to_phase() -> None:
+    """What the present plant gets wrong: no heat-up, pump-down or bath change to see (#702)."""
+    tags = {s["tag"] for s in _register("sensors.csv")}
+    last: dict[tuple[str, str, str], float] = {}
+    for p in _register("phases.csv"):
+        assert f"{p['asset'].lower().replace('-', '')}.{p['sensor']}" in tags, p
+        assert float(p["minutes"]) > 0 and p["how_it_moves"], p
+        key = (p["asset"], p["cycle"], p["sensor"])
+        assert last.get(key, float(p["from"])) == float(p["from"]), p
+        last[key] = float(p["to"])
+    cycles = {(asset, cycle) for asset, cycle, _ in last}
+    assert {("CVD-02", "a run"), ("TL-02", "a bath change"), ("VP-02", "a run")} <= cycles
+
+
+def test_the_new_registers_meters_add_up_to_the_bills() -> None:
+    tags = {s["tag"] for s in _register("sensors.csv")}
+    sums: dict[str, float] = {}
+    bills: dict[str, float] = {}
+    for b in _register("balances.csv"):
+        amount = float(b["amount"].replace(",", ""))
+        if b["where"].startswith("billing meter "):
+            assert b["where"].removeprefix("billing meter ") in tags
+            bills[b["what"]] = amount
+        else:
+            sums[b["what"]] = sums.get(b["what"], 0) + amount
+    assert set(bills) == {"electricity", "town water", "natural gas"}
+    for what, amount in bills.items():
+        assert abs(sums[what] - amount) <= 10, what
+    for m in _register("equipment.csv"):
+        own = {f"{m['asset'].lower().replace('-', '')}.energy", f"lv01.feeder.{m['electricity_from']}.energy"}
+        assert own & tags or m["electricity_from"] in ("intake", "feeds essential", "battery"), m["asset"]
 
 
 def test_the_new_registers_readme_gives_the_totals_of_its_files() -> None:

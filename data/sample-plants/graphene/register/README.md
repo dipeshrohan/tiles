@@ -6,8 +6,11 @@ made up, as are all makers and machine models in it. No reading exists yet: ever
 plan. The present plant in [the folder above](../README.md) stays as it is until the new one passes
 its checks.
 
-**68 machines of 46 kinds, 1,609 sensors, 27 steps** (13 from goods
-in to dispatch, the rest supporting systems). The present plant has 17 machines and 86 measurement tags.
+**70 machines of 46 kinds, 1,729 sensors, 27 steps** (13 from goods
+in to dispatch, the rest supporting systems). The present plant has 17 machines and 86 measurement tags on 13 of them.
+
+Not everything in the list is a machine: 12 production machines, 36 supporting machines, 9 test instruments, 4 measuring stations, 2 transport machines, 3 stores, 2 cleanrooms, 1 set of cabinets, 1 building system. Pipes, tanks and sampling points that belong to
+a machine aren't counted; [equipment.csv](equipment.csv) says what each is (`sort`).
 
 ## The files
 
@@ -16,8 +19,11 @@ in to dispatch, the rest supporting systems). The present plant has 17 machines 
 | [steps.csv](steps.csv) | Each step from goods in to dispatch, and each supporting system, with its machines |
 | [equipment.csv](equipment.csv) | Each machine: made-up maker, rating, hours in use, controller, planned maintenance, faults and the signs they give or don't |
 | [sensors.csv](sensors.csv) | Each sensor: unit, normal range, value at rest, warning and alarm limits, read rate, how it is stored, and the basis of range and limits |
+| [twins.csv](twins.csv) | 831 ranges that differ between machines or places of one kind, each with the reason: age, wear, place, design |
+| [phases.csv](phases.csv) | How 239 readings move from phase to phase of a run, a bath change, a start: from, to, how long, how |
+| [balances.csv](balances.csv) | The year's electricity, water, gas, nitrogen and copper, use by use, against the billing meters |
 | [sources.csv](sources.csv) | The 80 documents opened, with their addresses and what each gives |
-| [derivations.csv](derivations.csv) | The 32 calculations, with their numbers and what they rest on |
+| [derivations.csv](derivations.csv) | The 40 calculations, with their numbers and what they rest on |
 | [storage.csv](storage.csv) | When a reading is stored, by class |
 | [left-out.csv](left-out.csv) | What is proposed to stay out, why, and what it would add |
 
@@ -29,9 +35,9 @@ in to dispatch, the rest supporting systems). The present plant has 17 machines 
 | 2 incoming-inspection | main | 1 | 12 |
 | 3 polish | main | 1 | 51 |
 | 4 foil-hold | main | 1 | 18 |
-| 5 growth | main | 8 | 568 |
+| 5 growth | main | 8 | 584 |
 | 6 check-on-copper | main | 1 | 7 |
-| 7 transfer | main | 2 | 148 |
+| 7 transfer | main | 2 | 160 |
 | 8 inspection | main | 1 | 30 |
 | 9 slitting | main | 1 | 21 |
 | 10 release | main | 5 | 36 |
@@ -39,22 +45,22 @@ in to dispatch, the rest supporting systems). The present plant has 17 machines 
 | 12 finished-store | main | 1 | 9 |
 | 13 dispatch | main | 1 | 7 |
 | 14 liner-wash | support | 1 | 11 |
-| 15 power | support | 5 | 83 |
+| 15 power | support | 5 | 105 |
 | 16 compressed-air | support | 3 | 46 |
 | 17 gases | support | 6 | 92 |
-| 18 exhaust | support | 5 | 85 |
-| 19 cooling | support | 4 | 78 |
-| 20 air-handling | support | 4 | 92 |
-| 21 water | support | 1 | 35 |
-| 22 effluent | support | 2 | 48 |
-| 23 heating | support | 1 | 17 |
+| 18 exhaust | support | 5 | 90 |
+| 19 cooling | support | 5 | 101 |
+| 20 air-handling | support | 4 | 110 |
+| 21 water | support | 1 | 36 |
+| 22 effluent | support | 2 | 50 |
+| 23 heating | support | 2 | 34 |
 | 24 cleaning | support | 1 | 9 |
 | 25 transport | support | 3 | 24 |
 | 26 lab | support | 2 | 22 |
-| 27 site | support | 2 | 18 |
+| 27 site | support | 2 | 22 |
 
-Of the 1,609 sensors 1,217 measure something, 104 count, 134 are states, 61 are set
-points and 93 are worked out by a controller.
+Of the 1,729 sensors 1,282 measure something, 131 count, 152 are states, 61 are set
+points and 103 are worked out by a controller.
 
 ## Where the values come from
 
@@ -65,23 +71,48 @@ points and 93 are worked out by a controller.
 
 A sensor's limits count as sourced when the source gives at least one of its warning and alarm
 values, and a range when it lies inside the source's band: the exact figures within are then the
-builder's. Machines of one kind share their ranges here. In the year each has its own age, offsets,
-wear and repairs, so no two give the same readings.
+builder's. A scale's capacity, an instrument's span or a maker's adjusting range
+isn't taken for a limit or a normal range; such values are marked assumed.
+
+A normal range is for the machine at work on its product; `at_rest` and [phases.csv](phases.csv)
+give the rest. Sensors without limits say why (`why_no_limits`).
 
 | | Sourced | Derived | Assumed | Values |
 | --- | --- | --- | --- | --- |
-| Normal ranges | 96 (7%) | 282 (21%) | 993 (72%) | 1,371 |
-| Warning and alarm limits | 102 (8%) | 21 (2%) | 1,192 (91%) | 1,315 |
-| Machine ratings | 25 (37%) | 16 (24%) | 27 (40%) | 68 |
+| Normal ranges | 90 (6%) | 316 (22%) | 1,040 (72%) | 1,446 |
+| Warning and alarm limits | 103 (7%) | 22 (2%) | 1,264 (91%) | 1,389 |
+| Machine ratings | 27 (39%) | 17 (24%) | 26 (37%) | 70 |
 
 States and counters have no normal range and aren't counted. **Most values are assumed.** Makers
 of roll-to-roll graphene reactors, transfer lines and inspection lines don't publish their
 sensors' ranges; what could be sourced is pumps, gases, utilities, water, limits by law or
 standard, and the growth recipe. All read rates are assumed.
 
-63 of the 68 machines have a source for their type. These have none: ST-01, ST-02, LW-01, FG-01, BM-01.
+65 of the 70 machines have a source for their type. These have none: ST-01, ST-02, LW-01, FG-01, BM-01.
 
 Documents that were found but refused to open aren't used and aren't listed.
+
+## No two machines alike
+
+Machines of one kind make the same product by the same recipe, so their set points and most limits
+are the same. Their normal ranges aren't: each has a year of build, a condition on 1 October 2025
+(`condition_on_1_october`) and, sensor by sensor, what that does to its range (`twins.csv`). CVD-01's
+settled lining costs it about 6 % more power than planned, CVD-04's thicker one saves about 8 %;
+VP-01 has run 12,400 hours since its exchange and shakes more than VP-02. What stays equal is given by the product or the
+weather: coil diameters, purge gases that are set by hand, outdoor air.
+
+## Readings don't jump
+
+`phases.csv` is the plan for what the simulator must show, each phase starting where the last one
+ended (a test checks it). Three cases the present plant gets wrong:
+
+- **Heating isn't holding.** Heating draws 30 to 52 kW, growing 30 to 42 kW (D37); power, each
+  zone's output and the ramp rate show it.
+- **A bath is drained before it is new.** Drain and fill valves, both flows, level, heater and
+  temperature show the change; copper stays where it is until the tank is empty, and its gauge
+  reads "no flow" meanwhile (D39).
+- **Pump-down and gas ramps are there.** Soft, main and vent valves, the wide gauge from 1,013 mbar
+  down, the throttle, and controllers that ramp in 1 to 3 minutes (D38, D41).
 
 ## What changed against the present plant
 
@@ -93,6 +124,24 @@ Documents that were found but refused to open aren't used and aren't listed.
 - Product, site, run length, speeds, shifts, shutdowns, number of reactors and lines, and the
   grades stay the same.
 
+## Supporting machines sized from what they carry
+
+| Machine | Must carry | Can carry | Worked out in |
+| --- | --- | --- | --- |
+| Transformer HV-01 | 680 kW at 0.97: 701 kVA | 1,000 kVA | D14 |
+| Boilers BL-01, BL-02 | 225 kW at −5 °C | 2 × 200 kW | D35 |
+| Chillers CH-01 to CH-03 | 443 kW on a hot day | 3 × 149 kW = 447 kW | D36 |
+| Cooling circuit CW-01 | 190 kW, 26 m³/h | 300 kW, 30 m³/h | D10 |
+| Outdoor air AH-01, AH-02 | 26,500 m³/h | 12,000 + 14,500 m³/h | D20 |
+| Pure water DI-01 | 2.1 m³/h at once, 7,036 m³ a year | 2 m³/h and the tank; 17,500 m³ a year | D11 |
+| Effluent WT-01 | 1.3 m³/h on average, 3.3 at once | 3 m³/h and the equalising tank | D11 |
+| Compressed air CA-01, CA-02 | 156 m³/h on average | 2 × 416 m³/h | D13 |
+| Nitrogen GS-04 | 16 m³/h, a delivery every three weeks | 10,810 L of liquid | D08 |
+
+Working this out changed the plan: one boiler and two chillers weren't enough, so BL-02 and CH-03
+were added; the steam humidifiers' power and water, the etch baths' water and the boilers' second
+meter were missing.
+
 ## What must agree at the end of the year
 
 Checked on the finished data, by file against file:
@@ -101,11 +150,11 @@ Checked on the finished data, by file against file:
 | --- | --- | --- |
 | Copper | foil bought | etchant (3.4 g/L a run), polishing bath and its cathodes, liners, trim and scrapped runs, sludge, 3 mg/L at most to the sewer |
 | Film | PET bought | rolls sold, rejected rolls, trim, samples, threading waste |
-| Electricity | billing meter | the 18 feeders, transformer losses |
-| Natural gas | billing meter | boiler, two burners |
+| Electricity | billing meter | the 18 feeders (each with its energy meter or its one machine's), transformer losses |
+| Natural gas | billing meter | two boilers, two burners, each with its meter |
 | Hydrogen, methane, argon, oxygen | packs and cylinders used | the reactors' flow controllers, purges, laboratory |
 | Nitrogen | tank deliveries and level | pumps, cabinets, abatement, purges, packing, boil-off |
-| Water | town meter | pure water, reject, effluent, scrubbers, building |
+| Water | billing meter | pure water, reject, abatement, scrubber, cooling circuit, building, each with its meter |
 | Persulfate | sacks bought | copper dissolved (3.59 g/g), what is left in spent etchant |
 | Heat | electricity and gas used | cooling water, chillers, exhaust air |
 | Rolls | runs × 6 | graded A, B, rejected; store; dispatched |
@@ -121,16 +170,16 @@ By [storage.csv](storage.csv), with the hours in use of [equipment.csv](equipmen
 
 | Class | Rule | Sensors | Readings a year |
 | --- | --- | --- | --- |
-| P | on change: process values of a machine that runs: stored when they move by the deadband, at least every 10 min | 609 | 131.5 million |
-| E | on change: electrical values read each second: load steps, at least every 15 min | 89 | 42.3 million |
+| P | on change: process values of a machine that runs: stored when they move by the deadband, at least every 10 min | 638 | 129.3 million |
+| E | on change: electrical values read each second: load steps, at least every 15 min | 104 | 48.8 million |
 | I | every 5 s while the web moves: inline inspection: one value for each 0.25 m of film | 17 | 28.2 million |
-| U | on change: supporting systems that always run | 267 | 26.1 million |
-| R | on change: slow values: rooms, stores, tanks, levels | 126 | 6.3 million |
+| U | on change: supporting systems that always run | 294 | 28.4 million |
+| R | on change: slow values: rooms, stores, tanks, levels | 127 | 6.3 million |
 | C | every minute: particle counts, one sample a minute | 12 | 6.3 million |
 | G | on change: gas detectors: zero most of the time | 20 | 0.5 million |
-| V | every 10 min: vibration velocity from the analyser | 22 | 1.2 million |
-| K | every 15 min: counters | 105 | 2.7 million |
-| S | on change: states, steps, set points, doors, and an hourly sign of life | 267 | 5.5 million |
+| V | every 10 min: vibration velocity from the analyser | 23 | 1.2 million |
+| K | every 15 min: counters | 132 | 3.4 million |
+| S | on change: states, steps, set points, doors, and an hourly sign of life | 287 | 5.7 million |
 | X | one for each event: a test, a weighing, a cycle, a daily check | 75 | 0.1 million |
 
 These are estimates of a plan. They rest on figures measured on 2 January 2027:
@@ -143,11 +192,11 @@ These are estimates of a plan. They rest on figures measured on 2 January 2027:
 
 | Choice | Readings a year | Files | Database, compressed | Loading the year |
 | --- | --- | --- | --- | --- |
-| Every sensor each minute | 846 million | 3.3 GB | 13 GB | 8 hours |
-| On change, as above (proposed) | 251 million | 1.0 GB | 3.8 GB | 2.3 hours |
-| On change, with a third of the readings | 84 million | 0.3 GB | 1.3 GB | 46 minutes |
+| Every sensor each minute | 909 million | 3.6 GB | 14 GB | 8 hours |
+| On change, as above (proposed) | 258 million | 1.0 GB | 3.9 GB | 2.4 hours |
+| On change, with a third of the readings | 86 million | 0.3 GB | 1.3 GB | 48 minutes |
 
-Loaded in one go without compressing on the way, the proposed year would need about 39 GB of
+Loaded in one go without compressing on the way, the proposed year would need about 40 GB of
 disk. It is loaded month by month, each month compressed before the next. The other three plants
 have 9 to 16 million readings a year.
 
@@ -162,10 +211,10 @@ is divided:
 2. **On every pull request that touches the plant, twelve jobs side by side:** one month of
    readings each, every sensor, compared with the manifest's SHA-256. Each month starts from the
    state the event simulation saved for it and has random numbers of its own. At the present
-   generator's speed the year is 38 minutes on one core, so about 3 minutes a month.
+   generator's speed the year is 39 minutes on one core, so about 3 minutes a month.
 3. **On every pull request that touches the plant:** one week with every sensor loaded through the
-   API, about 4.8 million readings in 3 minutes; balances, questions and pages are checked on it.
-4. **By hand and once a week:** the whole year loaded, about 2.3 hours, like the present
+   API, about 5.0 million readings in 3 minutes; balances, questions and pages are checked on it.
+4. **By hand and once a week:** the whole year loaded, about 2.4 hours, like the present
    `restore-drill-year.yml`.
 
 Steps 2 to 4 need the shared CI files and `load.py` (a month at a time, compressing), which aren't

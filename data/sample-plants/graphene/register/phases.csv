@@ -1,0 +1,240 @@
+asset,cycle,phase,minutes,sensor,from,to,how_it_moves
+CVD-02,a run,load,25,furnace.power,2,2,holds the tube warm
+CVD-02,a run,load,25,z4.temp,450,445,falls slowly
+CVD-02,a run,load,25,chamber.pressure_wide,1013,1013,open to the hall
+CVD-02,a run,load,25,mfc.h2.flow,0,0,shut
+CVD-02,a run,load,25,mfc.ch4.flow,0,0,shut
+CVD-02,a run,load,25,mfc.n2.flow,0,0,shut
+CVD-02,a run,load,25,rga.h2o,0.0005,0.0005,"analyser isolated, its own background"
+CVD-02,a run,load,25,throttle.position,0,0,shut
+CVD-02,a run,load,25,foil.speed,0,0,still
+CVD-02,a run,load,25,hot.tension,0.8,0.8,holding
+CVD-02,a run,load,25,water.return_temp,22,21.5,falls
+CVD-02,a run,load,25,exit.foil_temp,25,25,no foil in view
+CVD-02,a run,pump down,30,furnace.power,2,2,holds
+CVD-02,a run,pump down,30,z4.temp,445,438,falls slowly
+CVD-02,a run,pump down,30,chamber.pressure_wide,1013,0.003,"soft valve for 10 min to 100 mbar, then the main valve: exponential, slower below 0.1 mbar as water leaves the walls"
+CVD-02,a run,pump down,30,throttle.position,0,100,opens in steps over 12 min
+CVD-02,a run,pump down,30,rga.h2o,0.0005,0.0009,"peaks at 0.004 as the walls dry, then falls"
+CVD-02,a run,pump down,30,mfc.n2.flow,0,0,shut
+CVD-02,a run,pump down,30,mfc.h2.flow,0,0,shut
+CVD-02,a run,pump down,30,mfc.ch4.flow,0,0,shut
+CVD-02,a run,pump down,30,foil.speed,0,0,still
+CVD-02,a run,pump down,30,hot.tension,0.8,0.8,holding
+CVD-02,a run,pump down,30,water.return_temp,21.5,21.5,steady
+CVD-02,a run,pump down,30,exit.foil_temp,25,40,rises
+CVD-02,a run,leak test,10,furnace.power,2,2,holds
+CVD-02,a run,leak test,10,z4.temp,438,436,falls slowly
+CVD-02,a run,leak test,10,chamber.pressure_wide,0.003,0.0035,valve shut for 5 min: a straight rise; its slope is the leak rate
+CVD-02,a run,leak test,10,throttle.position,100,100,"shut for 5 min, then open again"
+CVD-02,a run,leak test,10,rga.h2o,0.0009,0.0007,falls
+CVD-02,a run,leak test,10,mfc.h2.flow,0,0,shut
+CVD-02,a run,leak test,10,mfc.ch4.flow,0,0,shut
+CVD-02,a run,leak test,10,foil.speed,0,0,still
+CVD-02,a run,leak test,10,hot.tension,0.8,0.8,holding
+CVD-02,a run,leak test,10,water.return_temp,21.5,21.5,steady
+CVD-02,a run,leak test,10,exit.foil_temp,40,45,rises
+CVD-02,a run,heat in hydrogen,60,furnace.power,2,34,"steps to 30 in 2 min, climbs to 52 as losses grow, falls back to 36 when the set point is reached"
+CVD-02,a run,heat in hydrogen,60,z4.temp,436,1035,"set point rises 10 K/min; the zone lags by 4 to 8 K, overshoots by 2 K"
+CVD-02,a run,heat in hydrogen,60,chamber.pressure_wide,0.0035,0.5,follows the gas in 3 min
+CVD-02,a run,heat in hydrogen,60,throttle.position,100,39,closes to hold the pressure
+CVD-02,a run,heat in hydrogen,60,mfc.h2.flow,0,600,ramps in 3 min
+CVD-02,a run,heat in hydrogen,60,mfc.ch4.flow,0,0,shut
+CVD-02,a run,heat in hydrogen,60,rga.h2o,0.0007,0.0002,"a second peak near 600 °C, then falls"
+CVD-02,a run,heat in hydrogen,60,foil.speed,0,0,still
+CVD-02,a run,heat in hydrogen,60,hot.tension,0.8,2.1,rises as the foil expands and is taken up
+CVD-02,a run,heat in hydrogen,60,water.return_temp,21.5,27,lags the power by 6 min
+CVD-02,a run,heat in hydrogen,60,exit.foil_temp,45,900,rises
+CVD-02,a run,anneal and lead-in,25,furnace.power,34,36,rises as cold foil enters
+CVD-02,a run,anneal and lead-in,25,z4.temp,1035,1035,"dips 3 K as the foil starts, back in 4 min"
+CVD-02,a run,anneal and lead-in,25,chamber.pressure_wide,0.5,0.5,held; 4 % bump as methane comes in
+CVD-02,a run,anneal and lead-in,25,throttle.position,39,40,trims
+CVD-02,a run,anneal and lead-in,25,mfc.h2.flow,600,600,held
+CVD-02,a run,anneal and lead-in,25,mfc.ch4.flow,0,30,ramps in 1 min
+CVD-02,a run,anneal and lead-in,25,rga.h2o,0.0002,0.0001,falls
+CVD-02,a run,anneal and lead-in,25,foil.speed,0,0.5,ramps in 40 s
+CVD-02,a run,anneal and lead-in,25,hot.tension,2.1,2.1,held
+CVD-02,a run,anneal and lead-in,25,water.return_temp,27,28,rises
+CVD-02,a run,anneal and lead-in,25,exit.foil_temp,900,958,settles
+CVD-02,a run,grow,600,furnace.power,36,35,falls a little as the lining soaks; moves with the coil's position and the supply voltage
+CVD-02,a run,grow,600,z4.temp,1035,1035,"held within 4 K, each zone by its own controller"
+CVD-02,a run,grow,600,chamber.pressure_wide,0.5,0.5,held
+CVD-02,a run,grow,600,throttle.position,40,42,drifts as the line silts
+CVD-02,a run,grow,600,mfc.h2.flow,600,600,held within 1 %
+CVD-02,a run,grow,600,mfc.ch4.flow,30,30,held within 1 %
+CVD-02,a run,grow,600,rga.h2o,0.0001,0.00003,falls all through the run
+CVD-02,a run,grow,600,foil.speed,0.5,0.5,held within 1 %
+CVD-02,a run,grow,600,hot.tension,2.1,2.2,ripples with each coil turn
+CVD-02,a run,grow,600,water.return_temp,28,28.5,follows the chilled water
+CVD-02,a run,grow,600,exit.foil_temp,958,955,follows zone 5
+CVD-02,a run,cool,75,furnace.power,35,2,"off at once, 2 kW from 460 °C on"
+CVD-02,a run,cool,75,z4.temp,1035,452,"exponential, 14 K/min at first, 4 at the end"
+CVD-02,a run,cool,75,chamber.pressure_wide,0.5,1.1,"hydrogen off after 40 min, nitrogen on"
+CVD-02,a run,cool,75,throttle.position,42,42,"held, then trims"
+CVD-02,a run,cool,75,mfc.h2.flow,600,0,ramps down below 700 °C
+CVD-02,a run,cool,75,mfc.ch4.flow,30,0,off at once
+CVD-02,a run,cool,75,mfc.n2.flow,0,2000,ramps in 2 min
+CVD-02,a run,cool,75,rga.h2o,0.00003,0.0005,"analyser isolated, its own background"
+CVD-02,a run,cool,75,foil.speed,0.5,0,ramps down in 40 s
+CVD-02,a run,cool,75,hot.tension,2.2,0.8,falls to holding
+CVD-02,a run,cool,75,water.return_temp,28.5,22.5,falls over 40 min
+CVD-02,a run,cool,75,exit.foil_temp,955,30,falls
+CVD-02,a run,vent and unload,15,furnace.power,2,2,holds
+CVD-02,a run,vent and unload,15,z4.temp,452,450,falls slowly
+CVD-02,a run,vent and unload,15,chamber.pressure_wide,1.1,1013,"nitrogen in, 10 min, then the door"
+CVD-02,a run,vent and unload,15,throttle.position,42,0,shut
+CVD-02,a run,vent and unload,15,mfc.h2.flow,0,0,shut
+CVD-02,a run,vent and unload,15,mfc.ch4.flow,0,0,shut
+CVD-02,a run,vent and unload,15,mfc.n2.flow,2000,0,"5,000 while venting, then off"
+CVD-02,a run,vent and unload,15,foil.speed,0,0,still
+CVD-02,a run,vent and unload,15,hot.tension,0.8,0.8,holding
+CVD-02,a run,vent and unload,15,water.return_temp,22.5,22,falls
+CVD-02,a run,vent and unload,15,exit.foil_temp,30,25,falls
+CVD-02,a cold start on Monday,heat in hydrogen,120,furnace.power,0,34,"as above, from 30 to 48"
+CVD-02,a cold start on Monday,heat in hydrogen,120,z4.temp,25,1035,set point rises 8.4 K/min
+CVD-02,the weekly bake-out,bake in oxygen,150,z4.temp,450,1000,"rises in 55 min, held, falls in the cool phase"
+CVD-02,the weekly bake-out,bake in oxygen,150,mfc.o2.flow,0,300,ramps in 1 min
+CVD-02,the weekly bake-out,bake in oxygen,150,mfc.ar.flow,0,1500,ramps in 1 min
+CVD-02,the weekly bake-out,bake in oxygen,150,rga.co2,0.00005,0.00004,peaks at 0.002 while the soot burns off
+VP-02,a run,pump down,30,pump.current,7.2,7.6,"peaks at 12 above 200 mbar, falls with the pressure"
+VP-02,a run,pump down,30,booster.current,1.9,2.1,peaks at 6 when the booster comes in at 30 mbar
+VP-02,a run,pump down,30,pump.temp,82,92,lags by 20 min
+VP-02,a run,pump down,30,pump.exhaust_pressure,0.02,0.02,peaks at 0.25 while the air leaves
+VP-02,a run,pump down,30,power,2.2,2.7,follows the currents
+VP-02,a run,grow,600,pump.current,7.6,8.9,higher with the gas load; creeps with exhaust deposits
+VP-02,a run,grow,600,booster.current,2.1,3.4,with the gas load
+VP-02,a run,grow,600,pump.temp,92,104,settles in 90 min
+VP-02,a run,grow,600,pump.exhaust_pressure,0.02,0.05,with gas and purge
+VP-02,a run,grow,600,power,2.7,4.2,follows the currents
+VP-02,a run,idle between runs,40,pump.current,8.9,7.2,falls in 5 min
+VP-02,a run,idle between runs,40,booster.current,3.4,1.9,falls in 5 min
+VP-02,a run,idle between runs,40,pump.temp,104,82,cools over 2 hours
+VP-02,a run,idle between runs,40,pump.exhaust_pressure,0.05,0.02,falls
+VP-02,a run,idle between runs,40,power,4.2,2.2,idle speed: never the running value
+EP-01,a coil,thread and ramp up,20,cell.current,0,864,ramps in 30 s after the foil moves
+EP-01,a coil,thread and ramp up,20,cell.voltage,0,7.6,with the current
+EP-01,a coil,thread and ramp up,20,bath.temp,30,34.5,the current heats the bath; the cooler comes in
+EP-01,a coil,thread and ramp up,20,line.speed,0,3,ramps in 20 s
+EP-01,a coil,thread and ramp up,20,acid_rinse.conductivity,2,20,rises with the drag-out in 8 min
+EP-01,a coil,thread and ramp up,20,foil.gloss,0,480,first metres are dull
+EP-01,a coil,polish 300 m,100,cell.current,864,864,held
+EP-01,a coil,polish 300 m,100,cell.voltage,7.6,7.9,rises as copper builds up
+EP-01,a coil,polish 300 m,100,bath.temp,34.5,35.2,held by the cooler
+EP-01,a coil,polish 300 m,100,line.speed,3,3,held
+EP-01,a coil,polish 300 m,100,acid_rinse.conductivity,20,26,creeps
+EP-01,a coil,polish 300 m,100,foil.gloss,480,470,creeps
+EP-01,a coil,stop and change coil,25,cell.current,864,0,off as the foil stops
+EP-01,a coil,stop and change coil,25,cell.voltage,7.9,0,off
+EP-01,a coil,stop and change coil,25,bath.temp,35.2,34,cools 3 K an hour
+EP-01,a coil,stop and change coil,25,line.speed,3,0,ramps down
+EP-01,a coil,stop and change coil,25,acid_rinse.conductivity,26,2,rinses clean
+EP-01,a coil,stop and change coil,25,foil.gloss,470,0,no foil
+TL-02,a run,lead in,25,etch.copper,12.0,12.1,rises with the copper dissolved
+TL-02,a run,lead in,25,etch.temp_bath,40.0,39.6,dips as cold foil and spray start
+TL-02,a run,lead in,25,etch.flow,30,180,pump to speed in 30 s
+TL-02,a run,lead in,25,etch.m1.temp,30,40.5,warms in 6 min
+TL-02,a run,lead in,25,rinse.s1.conductivity,50,260,rises as etchant is carried over
+TL-02,a run,lead in,25,lam.temp_centre,118,120,preheated before
+TL-02,a run,lead in,25,line.speed,0,1,ramps in 1 min
+TL-02,a run,lead in,25,etch.level,90,89,spray lines fill
+TL-02,a run,transfer 300 m,300,etch.copper,12.1,15.5,"3.4 g/L a run, 0.011 g/L each minute, no jump"
+TL-02,a run,transfer 300 m,300,etch.temp_bath,39.6,40.4,the reaction heats it: cooler valve opens
+TL-02,a run,transfer 300 m,300,etch.flow,180,179,steady
+TL-02,a run,transfer 300 m,300,etch.m1.temp,40.5,41,rises a little
+TL-02,a run,transfer 300 m,300,rinse.s1.conductivity,260,420,rises with the copper
+TL-02,a run,transfer 300 m,300,lam.temp_centre,120,120,held
+TL-02,a run,transfer 300 m,300,line.speed,1,1,held
+TL-02,a run,transfer 300 m,300,etch.level,89,87,evaporation and drag-out
+TL-02,a run,run out and change rolls,30,etch.copper,15.5,15.5,stays: copper leaves only with the bath
+TL-02,a run,run out and change rolls,30,etch.temp_bath,40.4,40.0,back to the set point
+TL-02,a run,run out and change rolls,30,etch.flow,179,30,slow circulation
+TL-02,a run,run out and change rolls,30,etch.m1.temp,41,30,cools in 20 min
+TL-02,a run,run out and change rolls,30,rinse.s1.conductivity,420,50,rinses clean
+TL-02,a run,run out and change rolls,30,lam.temp_centre,120,118,waits warm
+TL-02,a run,run out and change rolls,30,line.speed,1,0,ramps down
+TL-02,a run,run out and change rolls,30,etch.level,87,90,topped up with pure water
+TL-02,a bath change,drain,40,etch.level,90,2,falls 2.2 % a minute to the spent tank
+TL-02,a bath change,drain,40,etch.drain_flow,0,0,115 L/min while draining
+TL-02,a bath change,drain,40,etch.copper,45,45,"the last sample, then ""no flow"": marked as bad quality until the tank is full"
+TL-02,a bath change,drain,40,etch.temp_bath,40,31,the probe falls dry and cools
+TL-02,a bath change,drain,40,etch.heater_output,12,0,locked out below 40 %
+TL-02,a bath change,rinse the tank,25,etch.level,2,2,"fills to 15 % with pure water and drains, twice"
+TL-02,a bath change,rinse the tank,25,etch.drain_flow,0,0,twice 100 L/min
+TL-02,a bath change,rinse the tank,25,etch.copper,45,1.5,no flow: bad quality
+TL-02,a bath change,rinse the tank,25,etch.temp_bath,31,20,cold water
+TL-02,a bath change,rinse the tank,25,etch.heater_output,0,0,locked out
+TL-02,a bath change,fill,42,etch.level,2,90,rises 2.1 % a minute from the mixing tank
+TL-02,a bath change,fill,42,etch.fill_flow,0,0,105 L/min while filling
+TL-02,a bath change,fill,42,etch.copper,1.5,1.8,good again once the pump runs: what the walls and pipes left
+TL-02,a bath change,fill,42,etch.temp_bath,20,33,"the new bath comes warm, and cools on the cold tank"
+TL-02,a bath change,fill,42,etch.heater_output,0,97,on above 40 %
+TL-02,a bath change,heat and release,150,etch.level,90,90,steady
+TL-02,a bath change,heat and release,150,etch.copper,1.8,2.0,titration in the laboratory releases the bath
+TL-02,a bath change,heat and release,150,etch.temp_bath,33,40,"3 K an hour, a cold bath at first"
+TL-02,a bath change,heat and release,150,etch.heater_output,97,12,"full power, then holds"
+IN-01,a roll,inspect 300 m,100,line.speed,0,0,3 m/min after a ramp of 20 s
+IN-01,a roll,inspect 300 m,100,rs.ch3,0,0,one value each 5 s while the web moves: follows that run's growth zones and methane
+IN-01,a roll,inspect 300 m,100,camera.temp,24,33,warms in 40 min
+IN-01,a roll,change rolls,15,line.speed,0,0,still
+IN-01,a roll,change rolls,15,rs.ch3,0,0,none stored while still
+IN-01,a roll,change rolls,15,camera.temp,33,30,cools
+SP-01,a run,slit three lengths,45,line.speed,0,0,"20 m/min, three ramps"
+SP-01,a run,slit three lengths,45,rewind.diameter_a,90,90,"grows to 159 mm, starts again with each core"
+SP-01,a run,slit three lengths,45,knife.motor_current,0,0,"0.9 to 1.3 A while cutting, higher as the knives blunt"
+PK-01,a bag,"evacuate, flush, seal",0.5,seal.temp,168,168,"dips 6 K at each seal, back in 12 s"
+PK-01,a bag,"evacuate, flush, seal",0.5,power,0.9,0.9,2.6 kW in the pump-down
+AB-01,a reactor's run,burn process gas,600,chamber.temp,745,800,rises when hydrogen arrives
+AB-01,a reactor's run,burn process gas,600,fuel.flow,17,15,the burner is turned down as hydrogen burns
+AB-01,a reactor's run,burn process gas,600,outlet.hydrogen,0,15,only while gas comes
+AB-01,a reactor's run,pilot,240,chamber.temp,800,745,falls in 15 min
+AB-01,a reactor's run,pilot,240,fuel.flow,15,17,back
+AB-01,a reactor's run,pilot,240,outlet.hydrogen,15,0,falls
+CA-01,load and unload at the weekend,loaded,1.4,discharge.pressure,7.1,7.6,rises
+CA-01,load and unload at the weekend,loaded,1.4,motor.current,24,44,in 3 s
+CA-01,load and unload at the weekend,loaded,1.4,discharge.temp,84,87,lags by 1 min
+CA-01,load and unload at the weekend,unloaded,2.5,discharge.pressure,7.6,7.1,the network draws it down
+CA-01,load and unload at the weekend,unloaded,2.5,motor.current,44,24,in 3 s
+CA-01,load and unload at the weekend,unloaded,2.5,discharge.temp,87,84,falls
+CH-01,a start,start and settle,15,c1.current,0,44,inrush too short for the meter
+CH-01,a start,start and settle,15,c1.suction,11,8.8,falls
+CH-01,a start,start and settle,15,c1.discharge,11,23,rises with the outdoor temperature
+CH-01,a start,start and settle,15,supply.temp,14,7.2,falls 0.6 K a minute
+CH-01,a start,start and settle,15,c1.superheat,0,7,"overshoots to 14, settles in 8 min"
+CH-01,a start,stop,30,c1.current,44,0,off at once
+CH-01,a start,stop,30,c1.suction,8.8,11,pressures even out in 10 min
+CH-01,a start,stop,30,c1.discharge,23,11,evens out
+CH-01,a start,stop,30,supply.temp,7.2,14,rises slowly
+CH-01,a start,stop,30,c1.superheat,7,0,not worked out at rest
+BL-01,a burner cycle,burn,25,flow.temp,62,74,rises
+BL-01,a burner cycle,burn,25,gas.flow,0,11,"purge 30 s, pilot rate, then by demand"
+BL-01,a burner cycle,burn,25,flue.temp,30,60,in 4 min
+BL-01,a burner cycle,burn,25,flue.oxygen,20.9,4.6,in 1 min
+BL-01,a burner cycle,pause,20,flow.temp,74,62,falls
+BL-01,a burner cycle,pause,20,gas.flow,11,0,off at once
+BL-01,a burner cycle,pause,20,flue.temp,60,30,falls
+BL-01,a burner cycle,pause,20,flue.oxygen,4.6,20.9,purge air
+DI-01,tank filling,make water,90,tank.level,60,92,rises while the lines draw less than is made
+DI-01,tank filling,make water,90,ro.feed_pressure,0,10,pump ramps in 20 s
+DI-01,tank filling,make water,90,ro.permeate_conductivity,30,9,the first minutes are poor and run to drain
+DI-01,tank filling,make water,90,edi.resistivity,12,17.2,recovers in 5 min
+DI-01,tank filling,stand-by,120,tank.level,92,60,falls as lines draw
+DI-01,tank filling,stand-by,120,ro.feed_pressure,10,0,off
+DI-01,tank filling,stand-by,120,ro.permeate_conductivity,9,30,ions creep through the still membrane
+DI-01,tank filling,stand-by,120,edi.resistivity,17.2,12,falls while still
+WT-01,a press load,fill and press,200,press.pressure,0,6.9,"slow at first, then along a square root"
+WT-01,a press load,fill and press,200,clarifier.sludge_level,55,22,falls as sludge is drawn
+WT-01,a press load,open and clean,60,press.pressure,6.9,0,released
+WT-01,a press load,open and clean,60,clarifier.sludge_level,22,23,starts to build again
+CD-01,an etchant mix,"fill, dissolve, warm",480,mix.level,0,92,4 m³ of pure water in 40 min
+CD-01,an etchant mix,"fill, dissolve, warm",480,mix.temp,16,38,"drops 4 K as the persulfate dissolves, then 15 kW heat it 3 K an hour"
+CD-01,an etchant mix,"fill, dissolve, warm",480,mix.heater_output,0,0,100 % while it heats
+CD-01,an etchant mix,pump to a line,42,mix.level,92,0,falls
+CD-01,an etchant mix,pump to a line,42,mix.temp,38,16,the empty tank cools
+GN-01,the monthly test,run on load,45,engine.speed,0,1500,in 8 s
+GN-01,the monthly test,run on load,45,coolant.temp,42,84,in 15 min
+GN-01,the monthly test,run on load,45,oil.pressure,0,4.2,"5 when cold, then falls"
+GN-01,the monthly test,run on load,45,battery.voltage,27.2,27.6,dips to 21 for the second it cranks
+DH-01,a 240 h test,heat and soak,240,temp,25,85,"1 K a minute, temperature before humidity"
+DH-01,a 240 h test,heat and soak,240,humidity,40,85,"after the temperature, so that no dew forms"
+CV-01,a cleaning round,run,40,suction,0,165,"in 5 s, moves with the number of open points"
+CV-01,a cleaning round,run,40,motor.temp,22,66,in 30 min

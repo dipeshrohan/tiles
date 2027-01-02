@@ -1,0 +1,832 @@
+asset,sensor,kind_low,kind_high,its_low,its_high,why
+CVD-01,furnace.power,30,42,31.8,44.1,settled lining loses 6 % more heat
+CVD-01,z1.output,61,84,64.7,88.2,settled lining loses 6 % more heat
+CVD-01,z1.current,58,80,61.5,84,settled lining loses 6 % more heat
+CVD-01,z2.output,51,75,54.1,78.8,settled lining loses 6 % more heat
+CVD-01,z2.current,32,45,33.9,47.2,settled lining loses 6 % more heat
+CVD-01,z3.output,41,66,43.5,69.3,settled lining loses 6 % more heat
+CVD-01,z3.current,26,40,27.6,42,settled lining loses 6 % more heat
+CVD-01,z4.output,32,61,33.9,64,settled lining loses 6 % more heat
+CVD-01,z4.current,21,37,22.3,38.9,settled lining loses 6 % more heat
+CVD-01,z5.output,32,61,33.9,64,settled lining loses 6 % more heat
+CVD-01,z5.current,21,37,22.3,38.9,settled lining loses 6 % more heat
+CVD-01,power,34,50,36,52.5,settled lining loses 6 % more heat
+CVD-02,furnace.power,30,42,30.6,42.4,"lining of 2021, elements of 2024"
+CVD-02,z1.output,61,84,62.2,84.8,"lining of 2021, elements of 2024"
+CVD-02,z1.current,58,80,59.2,80.8,"lining of 2021, elements of 2024"
+CVD-02,z2.output,51,75,52,75.8,"lining of 2021, elements of 2024"
+CVD-02,z2.current,32,45,32.6,45.5,"lining of 2021, elements of 2024"
+CVD-02,z3.output,41,66,41.8,66.7,"lining of 2021, elements of 2024"
+CVD-02,z3.current,26,40,26.5,40.4,"lining of 2021, elements of 2024"
+CVD-02,z4.output,32,61,32.6,61.6,"lining of 2021, elements of 2024"
+CVD-02,z4.current,21,37,21.4,37.4,"lining of 2021, elements of 2024"
+CVD-02,z5.output,32,61,32.6,61.6,"lining of 2021, elements of 2024"
+CVD-02,z5.current,21,37,21.4,37.4,"lining of 2021, elements of 2024"
+CVD-02,power,34,50,34.7,50.5,"lining of 2021, elements of 2024"
+CVD-03,furnace.power,30,42,28.2,39.9,model B's thicker lining
+CVD-03,z1.output,61,84,57.3,79.8,model B's thicker lining
+CVD-03,z1.current,58,80,54.5,76,model B's thicker lining
+CVD-03,z2.output,51,75,47.9,71.2,model B's thicker lining
+CVD-03,z2.current,32,45,30.1,42.8,model B's thicker lining
+CVD-03,z3.output,41,66,38.5,62.7,model B's thicker lining
+CVD-03,z3.current,26,40,24.4,38,model B's thicker lining
+CVD-03,z4.output,32,61,30.1,57.9,model B's thicker lining
+CVD-03,z4.current,21,37,19.7,35.1,model B's thicker lining
+CVD-03,z5.output,32,61,30.1,57.9,model B's thicker lining
+CVD-03,z5.current,21,37,19.7,35.1,model B's thicker lining
+CVD-03,power,34,50,32,47.5,model B's thicker lining
+CVD-04,furnace.power,30,42,27.3,39.1,"model B, newest lining"
+CVD-04,z1.output,61,84,55.5,78.1,"model B, newest lining"
+CVD-04,z1.current,58,80,52.8,74.4,"model B, newest lining"
+CVD-04,z2.output,51,75,46.4,69.8,"model B, newest lining"
+CVD-04,z2.current,32,45,29.1,41.9,"model B, newest lining"
+CVD-04,z3.output,41,66,37.3,61.4,"model B, newest lining"
+CVD-04,z3.current,26,40,23.7,37.2,"model B, newest lining"
+CVD-04,z4.output,32,61,29.1,56.7,"model B, newest lining"
+CVD-04,z4.current,21,37,19.1,34.4,"model B, newest lining"
+CVD-04,z5.output,32,61,29.1,56.7,"model B, newest lining"
+CVD-04,z5.current,21,37,19.1,34.4,"model B, newest lining"
+CVD-04,power,34,50,30.9,46.5,"model B, newest lining"
+CVD-01,z2.output,54.1,78.8,56.26,82.74,element of zone 2 aged most
+CVD-01,z2.current,33.9,47.2,35.26,49.56,element of zone 2 aged most
+CVD-02,z5.output,32.6,61.6,31.62,59.75,exit flange insulated in 2024
+CVD-02,z5.current,21.4,37.4,20.76,36.28,exit flange insulated in 2024
+CVD-03,z1.output,57.3,79.8,60.16,82.99,"entry purge set higher, more cold gas"
+CVD-03,z1.current,54.5,76,57.23,79.04,"entry purge set higher, more cold gas"
+CVD-04,z4.output,29.1,56.7,28.23,55.57,elements matched at the maker's
+CVD-04,z4.current,19.1,34.4,18.53,33.71,elements matched at the maker's
+CVD-01,furnace.supply_voltage,392,412,392,414,nearest to the switchboard
+CVD-01,z1.voltage,150,205,150,207,nearest to the switchboard
+CVD-01,z2.voltage,150,205,150,207,nearest to the switchboard
+CVD-01,z3.voltage,150,205,150,207,nearest to the switchboard
+CVD-01,z4.voltage,150,205,150,207,nearest to the switchboard
+CVD-01,z5.voltage,150,205,150,207,nearest to the switchboard
+CVD-02,furnace.supply_voltage,392,412,391,413,second on the busbar
+CVD-02,z1.voltage,150,205,149,206,second on the busbar
+CVD-02,z2.voltage,150,205,149,206,second on the busbar
+CVD-02,z3.voltage,150,205,149,206,second on the busbar
+CVD-02,z4.voltage,150,205,149,206,second on the busbar
+CVD-02,z5.voltage,150,205,149,206,second on the busbar
+CVD-03,furnace.supply_voltage,392,412,390,412,longer cable
+CVD-03,z1.voltage,150,205,148,205,longer cable
+CVD-03,z2.voltage,150,205,148,205,longer cable
+CVD-03,z3.voltage,150,205,148,205,longer cable
+CVD-03,z4.voltage,150,205,148,205,longer cable
+CVD-03,z5.voltage,150,205,148,205,longer cable
+CVD-04,furnace.supply_voltage,392,412,389,411,longest cable
+CVD-04,z1.voltage,150,205,147,204,longest cable
+CVD-04,z2.voltage,150,205,147,204,longest cable
+CVD-04,z3.voltage,150,205,147,204,longest cable
+CVD-04,z4.voltage,150,205,147,204,longest cable
+CVD-04,z5.voltage,150,205,147,204,longest cable
+CVD-01,z1.temp,945,955,944.2,955.9,older controllers hold less tightly
+CVD-01,z2.temp,996,1004,995.2,1004.9,older controllers hold less tightly
+CVD-01,z3.temp,1031,1039,1030.2,1039.9,older controllers hold less tightly
+CVD-01,z4.temp,1031,1039,1030.2,1039.9,older controllers hold less tightly
+CVD-01,z5.temp,1006,1014,1005.2,1014.9,older controllers hold less tightly
+CVD-02,z1.temp,945,955,944.8,955.3,"controllers of 2021, tuned with the new elements"
+CVD-02,z2.temp,996,1004,995.8,1004.3,"controllers of 2021, tuned with the new elements"
+CVD-02,z3.temp,1031,1039,1030.8,1039.3,"controllers of 2021, tuned with the new elements"
+CVD-02,z4.temp,1031,1039,1030.8,1039.3,"controllers of 2021, tuned with the new elements"
+CVD-02,z5.temp,1006,1014,1005.8,1014.3,"controllers of 2021, tuned with the new elements"
+CVD-03,z1.temp,945,955,945.6,954.5,model B's controllers hold tighter
+CVD-03,z2.temp,996,1004,996.6,1003.5,model B's controllers hold tighter
+CVD-03,z3.temp,1031,1039,1031.6,1038.5,model B's controllers hold tighter
+CVD-03,z4.temp,1031,1039,1031.6,1038.5,model B's controllers hold tighter
+CVD-03,z5.temp,1006,1014,1006.6,1013.5,model B's controllers hold tighter
+CVD-04,z1.temp,945,955,946.1,953.8,"model B, tuned in September"
+CVD-04,z2.temp,996,1004,997.1,1002.8,"model B, tuned in September"
+CVD-04,z3.temp,1031,1039,1032.1,1037.8,"model B, tuned in September"
+CVD-04,z4.temp,1031,1039,1032.1,1037.8,"model B, tuned in September"
+CVD-04,z5.temp,1006,1014,1007.1,1012.8,"model B, tuned in September"
+CVD-01,z1.over_temp,935,967,939,972,couple nearer the element
+CVD-01,z2.over_temp,986,1016,990,1021,couple nearer the element
+CVD-01,z3.over_temp,1021,1051,1025,1056,couple nearer the element
+CVD-01,z4.over_temp,1021,1051,1025,1056,couple nearer the element
+CVD-01,z5.over_temp,996,1026,1000,1031,couple nearer the element
+CVD-02,z1.over_temp,935,967,936,968,couples of 2024
+CVD-02,z2.over_temp,986,1016,987,1017,couples of 2024
+CVD-02,z3.over_temp,1021,1051,1022,1052,couples of 2024
+CVD-02,z4.over_temp,1021,1051,1022,1052,couples of 2024
+CVD-02,z5.over_temp,996,1026,997,1027,couples of 2024
+CVD-03,z1.over_temp,935,967,932,965,couple in model B's outer wall
+CVD-03,z2.over_temp,986,1016,983,1014,couple in model B's outer wall
+CVD-03,z3.over_temp,1021,1051,1018,1049,couple in model B's outer wall
+CVD-03,z4.over_temp,1021,1051,1018,1049,couple in model B's outer wall
+CVD-03,z5.over_temp,996,1026,993,1024,couple in model B's outer wall
+CVD-04,z1.over_temp,935,967,931,963,couple in model B's outer wall
+CVD-04,z2.over_temp,986,1016,982,1012,couple in model B's outer wall
+CVD-04,z3.over_temp,1021,1051,1017,1047,couple in model B's outer wall
+CVD-04,z4.over_temp,1021,1051,1017,1047,couple in model B's outer wall
+CVD-04,z5.over_temp,996,1026,992,1022,couple in model B's outer wall
+CVD-01,wind.chamber_temp,24,38,26,41,more heat through the lining
+CVD-01,shaft.seal_temp,24,36,26,39,more heat through the lining
+CVD-01,furnace.casing_temp,36,52,38,55,more heat through the lining
+CVD-01,cooldrum.temp,22,34,24,37,more heat through the lining
+CVD-01,foil.rewind_temp,26,45,28,48,more heat through the lining
+CVD-01,flange.entry_temp,30,48,32,51,more heat through the lining
+CVD-01,flange.exit_temp,34,54,36,57,more heat through the lining
+CVD-01,cabinet.temp,26,36,28,39,more heat through the lining
+CVD-02,wind.chamber_temp,24,38,25,39,lining of 2021
+CVD-02,shaft.seal_temp,24,36,25,37,lining of 2021
+CVD-02,furnace.casing_temp,36,52,37,53,lining of 2021
+CVD-02,cooldrum.temp,22,34,23,35,lining of 2021
+CVD-02,foil.rewind_temp,26,45,27,46,lining of 2021
+CVD-02,flange.entry_temp,30,48,31,49,lining of 2021
+CVD-02,flange.exit_temp,34,54,35,55,lining of 2021
+CVD-02,cabinet.temp,26,36,27,37,lining of 2021
+CVD-03,wind.chamber_temp,24,38,22,35,model B's lining
+CVD-03,shaft.seal_temp,24,36,22,33,model B's lining
+CVD-03,furnace.casing_temp,36,52,34,49,model B's lining
+CVD-03,cooldrum.temp,22,34,20,31,model B's lining
+CVD-03,foil.rewind_temp,26,45,24,42,model B's lining
+CVD-03,flange.entry_temp,30,48,28,45,model B's lining
+CVD-03,flange.exit_temp,34,54,32,51,model B's lining
+CVD-03,cabinet.temp,26,36,24,33,model B's lining
+CVD-04,wind.chamber_temp,24,38,21,34,"model B's lining, by the hall's air inlet"
+CVD-04,shaft.seal_temp,24,36,21,32,"model B's lining, by the hall's air inlet"
+CVD-04,furnace.casing_temp,36,52,33,48,"model B's lining, by the hall's air inlet"
+CVD-04,cooldrum.temp,22,34,19,30,"model B's lining, by the hall's air inlet"
+CVD-04,foil.rewind_temp,26,45,23,41,"model B's lining, by the hall's air inlet"
+CVD-04,flange.entry_temp,30,48,27,44,"model B's lining, by the hall's air inlet"
+CVD-04,flange.exit_temp,34,54,31,50,"model B's lining, by the hall's air inlet"
+CVD-04,cabinet.temp,26,36,23,32,"model B's lining, by the hall's air inlet"
+CVD-01,exit.foil_temp,930,985,934,991,shorter cooled length than model B
+CVD-02,exit.foil_temp,930,985,931,987,"as CVD-01, pyrometer recalibrated"
+CVD-03,exit.foil_temp,930,985,923,979,model B's longer exit
+CVD-04,exit.foil_temp,930,985,921,977,model B's longer exit
+CVD-01,furnace.leakage,3,15,5.4,24,oldest insulators
+CVD-02,furnace.leakage,3,15,3.3,15,elements of 2024
+CVD-03,furnace.leakage,3,15,2.4,10.5,installed in 2023
+CVD-04,furnace.leakage,3,15,1.8,7.5,"installed in 2023, driest"
+CVD-01,chamber.base,0.001,0.004,0.0016,0.0052,entry seal near the end of its life
+CVD-01,chamber.leak_rate,0.0002,0.002,0.00032,0.0026,entry seal near the end of its life
+CVD-01,rga.h2o,0.00001,0.0002,0.000016,0.00026,entry seal near the end of its life
+CVD-01,rga.n2_co,0.00001,0.0002,0.000016,0.00026,entry seal near the end of its life
+CVD-01,rga.o2,0.0000001,0.000001,0.00000016,0.0000013,entry seal near the end of its life
+CVD-01,rga.ar,0.00001,0.0006,0.000016,0.00078,entry seal near the end of its life
+CVD-01,rga.co2,0.000001,0.00002,0.0000016,0.000026,entry seal near the end of its life
+CVD-01,exhaust.oxygen,0.2,1.0,0.32,1.3,entry seal near the end of its life
+CVD-02,chamber.base,0.001,0.004,0.0011,0.0038,seals of 2024
+CVD-02,chamber.leak_rate,0.0002,0.002,0.00022,0.0019,seals of 2024
+CVD-02,rga.h2o,0.00001,0.0002,0.000011,0.00019,seals of 2024
+CVD-02,rga.n2_co,0.00001,0.0002,0.000011,0.00019,seals of 2024
+CVD-02,rga.o2,0.0000001,0.000001,0.00000011,0.00000095,seals of 2024
+CVD-02,rga.ar,0.00001,0.0006,0.000011,0.00057,seals of 2024
+CVD-02,rga.co2,0.000001,0.00002,0.0000011,0.000019,seals of 2024
+CVD-02,exhaust.oxygen,0.2,1.0,0.22,0.95,seals of 2024
+CVD-03,chamber.base,0.001,0.004,0.0009,0.0032,metal seals of model B
+CVD-03,chamber.leak_rate,0.0002,0.002,0.00018,0.0016,metal seals of model B
+CVD-03,rga.h2o,0.00001,0.0002,0.000009,0.00016,metal seals of model B
+CVD-03,rga.n2_co,0.00001,0.0002,0.000009,0.00016,metal seals of model B
+CVD-03,rga.o2,0.0000001,0.000001,0.00000009,0.0000008,metal seals of model B
+CVD-03,rga.ar,0.00001,0.0006,0.000009,0.00048,metal seals of model B
+CVD-03,rga.co2,0.000001,0.00002,0.0000009,0.000016,metal seals of model B
+CVD-03,exhaust.oxygen,0.2,1.0,0.18,0.8,metal seals of model B
+CVD-04,chamber.base,0.001,0.004,0.0007,0.0024,"metal seals of model B, new liner"
+CVD-04,chamber.leak_rate,0.0002,0.002,0.00014,0.0012,"metal seals of model B, new liner"
+CVD-04,rga.h2o,0.00001,0.0002,0.000007,0.00012,"metal seals of model B, new liner"
+CVD-04,rga.n2_co,0.00001,0.0002,0.000007,0.00012,"metal seals of model B, new liner"
+CVD-04,rga.o2,0.0000001,0.000001,0.00000007,0.0000006,"metal seals of model B, new liner"
+CVD-04,rga.ar,0.00001,0.0006,0.000007,0.00036,"metal seals of model B, new liner"
+CVD-04,rga.co2,0.000001,0.00002,0.0000007,0.000012,"metal seals of model B, new liner"
+CVD-04,exhaust.oxygen,0.2,1.0,0.14,0.6,"metal seals of model B, new liner"
+CVD-01,rga.h2,0.47,0.49,0.465,0.495,wider pressure swing
+CVD-01,rga.ch4,0.016,0.020,0.0158,0.0202,wider pressure swing
+CVD-02,rga.h2,0.47,0.49,0.47,0.492,analyser calibrated in July
+CVD-02,rga.ch4,0.016,0.020,0.016,0.0201,analyser calibrated in July
+CVD-03,rga.h2,0.47,0.49,0.475,0.505,methane controller drifting up
+CVD-03,rga.ch4,0.016,0.020,0.0162,0.0206,methane controller drifting up
+CVD-04,rga.h2,0.47,0.49,0.472,0.488,steadiest pressure
+CVD-04,rga.ch4,0.016,0.020,0.0161,0.0199,steadiest pressure
+CVD-01,rga.emission,0.98,1.02,0.97,1.03,"filament at 3,900 h"
+CVD-02,rga.emission,0.98,1.02,0.99,1.02,filament at 400 h
+CVD-03,rga.emission,0.98,1.02,0.98,1.03,"filament at 2,100 h"
+CVD-04,rga.emission,0.98,1.02,0.98,1.01,"filament at 1,200 h"
+CVD-01,exhaust.dewpoint,-85,-72,-82,-70,inlet filter of 2023
+CVD-02,exhaust.dewpoint,-85,-72,-84,-71,inlet filter of 2024
+CVD-03,exhaust.dewpoint,-85,-72,-86,-74,inlet filter of 2025
+CVD-04,exhaust.dewpoint,-85,-72,-87,-75,"inlet filter of 2025, shortest line"
+CVD-01,foil.speed,0.495,0.505,0.4935,0.5065,older loop
+CVD-01,chamber.pressure,0.49,0.51,0.489,0.512,older loop
+CVD-02,foil.speed,0.495,0.505,0.4945,0.506,encoder wheel slightly small
+CVD-02,chamber.pressure,0.49,0.51,0.49,0.511,encoder wheel slightly small
+CVD-03,foil.speed,0.495,0.505,0.496,0.504,finer valve and encoder
+CVD-03,chamber.pressure,0.49,0.51,0.491,0.509,finer valve and encoder
+CVD-04,foil.speed,0.495,0.505,0.497,0.503,finest loop
+CVD-04,chamber.pressure,0.49,0.51,0.492,0.508,finest loop
+CVD-01,chamber.exit_pressure,0.36,0.42,0.378,0.445,VP-01's line is silted
+CVD-01,foreline.pressure,0.10,0.20,0.105,0.212,VP-01's line is silted
+CVD-02,chamber.exit_pressure,0.36,0.42,0.349,0.403,VP-02 exchanged in spring
+CVD-02,foreline.pressure,0.10,0.20,0.097,0.192,VP-02 exchanged in spring
+CVD-03,chamber.exit_pressure,0.36,0.42,0.367,0.424,longest pumping line
+CVD-03,foreline.pressure,0.10,0.20,0.102,0.202,longest pumping line
+CVD-04,chamber.exit_pressure,0.36,0.42,0.356,0.412,shortest pumping line
+CVD-04,foreline.pressure,0.10,0.20,0.099,0.196,shortest pumping line
+CVD-01,throttle.position,32,48,36,54,"weaker pump, valve opens wider"
+CVD-02,throttle.position,32,48,31,46,strongest pump
+CVD-03,throttle.position,32,48,23,37,larger valve of model B
+CVD-04,throttle.position,32,48,21,35,"larger valve of model B, shortest line"
+CVD-01,unwind.chamber_pressure,0.52,0.60,0.53,0.62,more purge to hold off the worn seal
+CVD-01,rewind.chamber_pressure,0.50,0.58,0.51,0.6,more purge to hold off the worn seal
+CVD-02,unwind.chamber_pressure,0.52,0.60,0.52,0.61,purge as delivered
+CVD-02,rewind.chamber_pressure,0.50,0.58,0.5,0.59,purge as delivered
+CVD-03,unwind.chamber_pressure,0.52,0.60,0.51,0.59,narrower gap to the tube
+CVD-03,rewind.chamber_pressure,0.50,0.58,0.49,0.57,narrower gap to the tube
+CVD-04,unwind.chamber_pressure,0.52,0.60,0.51,0.58,narrower gap to the tube
+CVD-04,rewind.chamber_pressure,0.50,0.58,0.49,0.56,narrower gap to the tube
+CVD-01,chamber.pressure_wide,0.3,1030,0.3,1032,gauge zero drifted
+CVD-02,chamber.pressure_wide,0.3,1030,0.3,1031,gauge of 2021
+CVD-03,chamber.pressure_wide,0.3,1030,0.3,1029,gauge of 2023
+CVD-04,chamber.pressure_wide,0.3,1030,0.3,1028,gauge of 2023
+CVD-01,unwind.tension,4,7,3.8,7.4,brake worn
+CVD-01,hot.tension,1.6,2.6,1.52,2.73,brake worn
+CVD-01,rewind.tension,5,9,4.8,9.5,brake worn
+CVD-01,unwind.torque,0.2,0.5,0.19,0.53,brake worn
+CVD-01,rewind.torque,0.25,0.6,0.237,0.63,brake worn
+CVD-02,unwind.tension,4,7,4.1,7.4,tension set higher for the worn guide
+CVD-02,hot.tension,1.6,2.6,1.65,2.76,tension set higher for the worn guide
+CVD-02,rewind.tension,5,9,5.2,9.5,tension set higher for the worn guide
+CVD-02,unwind.torque,0.2,0.5,0.21,0.53,tension set higher for the worn guide
+CVD-02,rewind.torque,0.25,0.6,0.258,0.636,tension set higher for the worn guide
+CVD-03,unwind.tension,4,7,4.1,6.8,new load cells
+CVD-03,hot.tension,1.6,2.6,1.63,2.52,new load cells
+CVD-03,rewind.tension,5,9,5.1,8.7,new load cells
+CVD-03,unwind.torque,0.2,0.5,0.2,0.48,new load cells
+CVD-03,rewind.torque,0.25,0.6,0.255,0.582,new load cells
+CVD-04,unwind.tension,4,7,4.2,7.1,stiff rewind bearing
+CVD-04,hot.tension,1.6,2.6,1.68,2.65,stiff rewind bearing
+CVD-04,rewind.tension,5,9,5.2,9.2,stiff rewind bearing
+CVD-04,unwind.torque,0.2,0.5,0.21,0.51,stiff rewind bearing
+CVD-04,rewind.torque,0.25,0.6,0.263,0.612,stiff rewind bearing
+CVD-01,pullroll.current,0.5,0.9,0.53,0.95,gearbox of 2021
+CVD-02,pullroll.current,0.5,0.9,0.51,0.97,guide corrects more
+CVD-03,pullroll.current,0.5,0.9,0.47,0.84,direct drive of model B
+CVD-04,pullroll.current,0.5,0.9,0.5,0.94,stiff rewind bearing
+CVD-01,edge.entry,-0.6,0.6,-0.66,0.66,rollers of 2021
+CVD-01,edge.exit,-0.9,0.9,-0.99,0.99,rollers of 2021
+CVD-01,guide.position,-4,4,-4.4,4.4,rollers of 2021
+CVD-02,edge.entry,-0.6,0.6,-0.81,0.81,web guide worn
+CVD-02,edge.exit,-0.9,0.9,-1.22,1.22,web guide worn
+CVD-02,guide.position,-4,4,-5.4,5.4,web guide worn
+CVD-03,edge.entry,-0.6,0.6,-0.51,0.51,model B's guide
+CVD-03,edge.exit,-0.9,0.9,-0.77,0.77,model B's guide
+CVD-03,guide.position,-4,4,-3.4,3.4,model B's guide
+CVD-04,edge.entry,-0.6,0.6,-0.48,0.48,"model B's guide, aligned in September"
+CVD-04,edge.exit,-0.9,0.9,-0.72,0.72,"model B's guide, aligned in September"
+CVD-04,guide.position,-4,4,-3.2,3.2,"model B's guide, aligned in September"
+CVD-01,furnace.ramp_rate,-0.3,0.3,-0.39,0.39,older controllers
+CVD-03,furnace.ramp_rate,-0.3,0.3,-0.24,0.24,model B's controllers
+CVD-04,furnace.ramp_rate,-0.3,0.3,-0.21,0.21,model B's controllers
+CVD-01,mfc.h2.flow,594,606,593.7,606.3,controllers of 2021
+CVD-01,mfc.h2_anneal.flow,198,202,197.9,202.1,controllers of 2021
+CVD-01,mfc.ch4.flow,29.7,30.3,29.69,30.32,controllers of 2021
+CVD-02,mfc.h2.flow,594,606,594.3,606,exchanged in 2024
+CVD-02,mfc.h2_anneal.flow,198,202,198.1,202,exchanged in 2024
+CVD-02,mfc.ch4.flow,29.7,30.3,29.71,30.3,exchanged in 2024
+CVD-03,mfc.h2.flow,594,606,594.6,605.4,controllers of 2023
+CVD-03,mfc.h2_anneal.flow,198,202,198.2,201.8,controllers of 2023
+CVD-04,mfc.h2.flow,594,606,594.9,605.1,"controllers of 2023, calibrated in September"
+CVD-04,mfc.h2_anneal.flow,198,202,198.3,201.7,"controllers of 2023, calibrated in September"
+CVD-04,mfc.ch4.flow,29.7,30.3,29.74,30.25,"controllers of 2023, calibrated in September"
+CVD-01,mfc.h2.valve,28,58,30,62,valve seats worn
+CVD-01,mfc.h2_anneal.valve,28,58,30,62,valve seats worn
+CVD-01,mfc.ch4.valve,28,58,30,62,valve seats worn
+CVD-01,mfc.ar.valve,0,62,2,66,valve seats worn
+CVD-01,mfc.n2.valve,0,62,2,66,valve seats worn
+CVD-01,mfc.o2.valve,0,62,2,66,valve seats worn
+CVD-02,mfc.h2.valve,28,58,28,59,exchanged in 2024
+CVD-02,mfc.h2_anneal.valve,28,58,28,59,exchanged in 2024
+CVD-02,mfc.ch4.valve,28,58,28,59,exchanged in 2024
+CVD-02,mfc.ar.valve,0,62,0,63,exchanged in 2024
+CVD-02,mfc.n2.valve,0,62,0,63,exchanged in 2024
+CVD-02,mfc.o2.valve,0,62,0,63,exchanged in 2024
+CVD-03,mfc.h2.valve,28,58,29,55,larger valves of model B
+CVD-03,mfc.h2_anneal.valve,28,58,29,55,larger valves of model B
+CVD-03,mfc.ch4.valve,28,58,29,55,larger valves of model B
+CVD-03,mfc.ar.valve,0,62,1,59,larger valves of model B
+CVD-03,mfc.n2.valve,0,62,1,59,larger valves of model B
+CVD-03,mfc.o2.valve,0,62,1,59,larger valves of model B
+CVD-04,mfc.h2.valve,28,58,28,53,larger valves of model B
+CVD-04,mfc.h2_anneal.valve,28,58,28,53,larger valves of model B
+CVD-04,mfc.ch4.valve,28,58,28,53,larger valves of model B
+CVD-04,mfc.ar.valve,0,62,0,57,larger valves of model B
+CVD-04,mfc.n2.valve,0,62,0,57,larger valves of model B
+CVD-04,mfc.o2.valve,0,62,0,57,larger valves of model B
+CVD-01,mfc.h2.inlet,1.9,2.1,1.91,2.12,first outlet of the valve box
+CVD-01,mfc.h2_anneal.inlet,1.9,2.1,1.91,2.12,first outlet of the valve box
+CVD-01,mfc.ch4.inlet,1.9,2.1,1.91,2.12,first outlet of the valve box
+CVD-01,mfc.ar.inlet,1.9,2.1,1.91,2.12,first outlet of the valve box
+CVD-01,mfc.n2.inlet,1.9,2.1,1.91,2.12,first outlet of the valve box
+CVD-01,mfc.o2.inlet,1.9,2.1,1.91,2.12,first outlet of the valve box
+CVD-02,mfc.h2.inlet,1.9,2.1,1.9,2.11,second outlet
+CVD-02,mfc.h2_anneal.inlet,1.9,2.1,1.9,2.11,second outlet
+CVD-02,mfc.ch4.inlet,1.9,2.1,1.9,2.11,second outlet
+CVD-02,mfc.ar.inlet,1.9,2.1,1.9,2.11,second outlet
+CVD-02,mfc.n2.inlet,1.9,2.1,1.9,2.11,second outlet
+CVD-02,mfc.o2.inlet,1.9,2.1,1.9,2.11,second outlet
+CVD-03,mfc.h2.inlet,1.9,2.1,1.89,2.09,third outlet
+CVD-03,mfc.h2_anneal.inlet,1.9,2.1,1.89,2.09,third outlet
+CVD-03,mfc.ch4.inlet,1.9,2.1,1.89,2.09,third outlet
+CVD-03,mfc.ar.inlet,1.9,2.1,1.89,2.09,third outlet
+CVD-03,mfc.n2.inlet,1.9,2.1,1.89,2.09,third outlet
+CVD-03,mfc.o2.inlet,1.9,2.1,1.89,2.09,third outlet
+CVD-04,mfc.h2.inlet,1.9,2.1,1.88,2.08,last outlet
+CVD-04,mfc.h2_anneal.inlet,1.9,2.1,1.88,2.08,last outlet
+CVD-04,mfc.ch4.inlet,1.9,2.1,1.88,2.08,last outlet
+CVD-04,mfc.ar.inlet,1.9,2.1,1.88,2.08,last outlet
+CVD-04,mfc.n2.inlet,1.9,2.1,1.88,2.08,last outlet
+CVD-04,mfc.o2.inlet,1.9,2.1,1.88,2.08,last outlet
+CVD-01,water.flange_entry,9,11,8.5,10.6,scale in the channels
+CVD-01,water.flange_exit,9,11,8.5,10.6,scale in the channels
+CVD-01,water.casing,22,27,20.9,25.9,scale in the channels
+CVD-01,water.drum,7,9,6.6,8.6,scale in the channels
+CVD-02,water.flange_entry,9,11,8.8,10.8,flushed in August
+CVD-02,water.flange_exit,9,11,8.8,10.8,flushed in August
+CVD-02,water.casing,22,27,21.6,26.5,flushed in August
+CVD-02,water.drum,7,9,6.9,8.8,flushed in August
+CVD-03,water.flange_entry,9,11,9.3,11.3,wider channels
+CVD-03,water.flange_exit,9,11,9.3,11.3,wider channels
+CVD-03,water.casing,22,27,22.7,27.8,wider channels
+CVD-03,water.drum,7,9,7.2,9.3,wider channels
+CVD-04,water.flange_entry,9,11,9.5,11.4,"wider channels, clean"
+CVD-04,water.flange_exit,9,11,9.5,11.4,"wider channels, clean"
+CVD-04,water.casing,22,27,23.1,28.1,"wider channels, clean"
+CVD-04,water.drum,7,9,7.4,9.4,"wider channels, clean"
+CVD-01,water.supply_temp,19,21,19.3,22.2,more heat into less water
+CVD-01,water.return_temp,24,30,24.3,31.2,more heat into less water
+CVD-02,water.supply_temp,19,21,19.2,21.5,middle of the main
+CVD-02,water.return_temp,24,30,24.2,30.5,middle of the main
+CVD-03,water.supply_temp,19,21,19.1,20.4,less heat
+CVD-03,water.return_temp,24,30,24.1,29.4,less heat
+CVD-04,water.supply_temp,19,21,19,20,"first on the main, least heat"
+CVD-04,water.return_temp,24,30,24,29,"first on the main, least heat"
+CVD-01,water.pressure,3.2,3.8,3.05,3.7,last on the main
+CVD-02,water.pressure,3.2,3.8,3.1,3.75,third on the main
+CVD-03,water.pressure,3.2,3.8,3.15,3.8,second on the main
+CVD-04,water.pressure,3.2,3.8,3.2,3.85,first on the main
+VP-01,pump.current,8.2,10.2,8.69,10.61,worn bearings
+VP-01,power,3.0,5.4,3.18,5.62,worn bearings
+VP-02,pump.current,8.2,10.2,7.95,9.69,exchanged in spring
+VP-02,power,3.0,5.4,2.91,5.13,exchanged in spring
+VP-03,pump.current,8.2,10.2,8.36,10.2,"9,800 h"
+VP-03,power,3.0,5.4,3.06,5.4,"9,800 h"
+VP-04,pump.current,8.2,10.2,8.2,10,"6,500 h"
+VP-04,power,3.0,5.4,3,5.29,"6,500 h"
+VP-01,booster.current,2.6,4.2,2.6,4.24,"12,400 h"
+VP-01,booster.speed,98,101,98,100,"12,400 h"
+VP-02,booster.current,2.6,4.2,2.57,4.16,exchanged in spring
+VP-02,booster.speed,98,101,97,100,exchanged in spring
+VP-03,booster.current,2.6,4.2,2.61,4.18,"9,800 h"
+VP-03,booster.speed,98,101,98.3,100,"9,800 h"
+VP-04,booster.current,2.6,4.2,2.62,4.22,booster of another batch
+VP-04,booster.speed,98,101,98.8,100,booster of another batch
+VP-01,pump.speed,99,101,98.6,101,slips more
+VP-02,pump.speed,99,101,99.2,101,new belt-free drive
+VP-03,pump.speed,99,101,98.9,100.8,"9,800 h"
+VP-04,pump.speed,99,101,99.1,100.9,"6,500 h"
+VP-01,pump.temp,95,118,99,123,silted exhaust
+VP-01,pump.exhaust_temp,75,100,79,105,silted exhaust
+VP-02,pump.temp,95,118,92,114,clean
+VP-02,pump.exhaust_temp,75,100,72,96,clean
+VP-03,pump.temp,95,118,97,122,scaled cooling channels
+VP-03,pump.exhaust_temp,75,100,77,104,scaled cooling channels
+VP-04,pump.temp,95,118,95,117,mid-life
+VP-04,pump.exhaust_temp,75,100,75,99,mid-life
+VP-01,booster.temp,62,88,64,90,"12,400 h"
+VP-02,booster.temp,62,88,59,85,exchanged in spring
+VP-03,booster.temp,62,88,63,90,scaled cooling channels
+VP-04,booster.temp,62,88,67,95,warmer batch
+VP-01,pump.exhaust_pressure,0.02,0.10,0.05,0.19,silted exhaust line
+VP-02,pump.exhaust_pressure,0.02,0.10,0.02,0.06,exhaust line cleaned at the exchange
+VP-03,pump.exhaust_pressure,0.02,0.10,0.03,0.12,"9,800 h"
+VP-04,pump.exhaust_pressure,0.02,0.10,0.02,0.09,"6,500 h"
+VP-01,pump.purge_flow,24,32,26,35,purge raised against deposits
+VP-02,pump.purge_flow,24,32,24,30,standard purge
+VP-03,pump.purge_flow,24,32,25,33,purge raised once
+VP-04,pump.purge_flow,24,32,23,31,regulator set low
+VP-01,pump.purge_pressure,4.2,5.2,4.1,5.1,end of the nitrogen line
+VP-02,pump.purge_pressure,4.2,5.2,4.15,5.15,third on the line
+VP-03,pump.purge_pressure,4.2,5.2,4.25,5.25,second on the line
+VP-04,pump.purge_pressure,4.2,5.2,4.3,5.3,first on the line
+VP-01,pump.water_flow,2.0,3.2,1.94,3.26,"12,400 h"
+VP-01,pump.water_temp,24,32,23.3,32.6,"12,400 h"
+VP-02,pump.water_flow,2.0,3.2,2.08,3.3,clean channels
+VP-02,pump.water_temp,24,32,25,33,clean channels
+VP-03,pump.water_flow,2.0,3.2,1.8,3.04,scaled channels: less water
+VP-03,pump.water_temp,24,32,21.6,30.4,scaled channels: less water
+VP-04,pump.water_flow,2.0,3.2,2,3.17,mid-life
+VP-04,pump.water_temp,24,32,24,31.7,mid-life
+VP-01,pump.inlet_pressure,0.08,0.18,0.085,0.193,weaker pump
+VP-02,pump.inlet_pressure,0.08,0.18,0.076,0.169,strongest pump
+VP-03,pump.inlet_pressure,0.08,0.18,0.082,0.182,"9,800 h"
+VP-04,pump.inlet_pressure,0.08,0.18,0.079,0.176,"6,500 h"
+VP-01,pump.vibration,0.8,1.8,1.12,2.34,worn bearings
+VP-01,booster.vibration,0.7,1.7,0.98,2.21,worn bearings
+VP-02,pump.vibration,0.8,1.8,0.64,1.35,new bearings
+VP-02,booster.vibration,0.7,1.7,0.56,1.27,new bearings
+VP-03,pump.vibration,0.8,1.8,0.92,1.98,"9,800 h"
+VP-03,booster.vibration,0.7,1.7,0.8,1.87,"9,800 h"
+VP-04,pump.vibration,0.8,1.8,0.8,1.71,"6,500 h"
+VP-04,booster.vibration,0.7,1.7,0.7,1.61,"6,500 h"
+VP-01,pump.oil_level,60,90,52,84,gear seal weeps
+VP-02,pump.oil_level,60,90,70,94,filled at the exchange
+VP-03,pump.oil_level,60,90,57,88,"9,800 h"
+VP-04,pump.oil_level,60,90,62,90,"6,500 h"
+TL-01,line.speed,0.98,1.02,0.978,1.022,older loops
+TL-01,lam.temp_left,118.5,121.5,118.26,121.74,older loops
+TL-01,lam.temp_centre,118.5,121.5,118.26,121.74,older loops
+TL-02,line.speed,0.98,1.02,0.984,1.016,finer loops
+TL-02,lam.temp_left,118.5,121.5,118.97,121.01,finer loops
+TL-02,lam.temp_centre,118.5,121.5,118.97,121.01,finer loops
+TL-02,lam.temp_right,118.5,121.5,118.97,121.01,finer loops
+TL-01,lam.temp_right,118.5,121.5,117.6,121.6,roll worn at its right end
+TL-01,foil.tension,20,35,19.2,36.4,brakes of 2021
+TL-01,pet.tension,140,200,134.4,208,brakes of 2021
+TL-01,wet.tension,60,100,57.6,104,brakes of 2021
+TL-01,rewind.tension,100,160,96,166.4,brakes of 2021
+TL-01,liner.tension,12,24,11.5,25,brakes of 2021
+TL-01,protect.tension,15,28,14.4,29.1,brakes of 2021
+TL-02,foil.tension,20,35,20.8,34.3,brakes of 2023
+TL-02,pet.tension,140,200,145.6,196,brakes of 2023
+TL-02,wet.tension,60,100,62.4,98,brakes of 2023
+TL-02,rewind.tension,100,160,104,156.8,brakes of 2023
+TL-02,liner.tension,12,24,12.5,23.5,brakes of 2023
+TL-02,protect.tension,15,28,15.6,27.4,brakes of 2023
+TL-01,edge.laminator,-0.4,0.4,-0.48,0.48,rollers of 2021
+TL-01,edge.rewind,-0.5,0.5,-0.6,0.6,rollers of 2021
+TL-02,edge.laminator,-0.4,0.4,-0.34,0.34,rollers of 2023
+TL-02,edge.rewind,-0.5,0.5,-0.42,0.42,rollers of 2023
+TL-01,drive.current,1.8,3.0,1.87,3.09,gearboxes of 2021
+TL-01,lam.roll_current,0.9,1.5,0.94,1.54,gearboxes of 2021
+TL-01,power,26,42,27,43.3,gearboxes of 2021
+TL-02,drive.current,1.8,3.0,1.73,2.85,gearboxes of 2023
+TL-02,lam.roll_current,0.9,1.5,0.86,1.42,gearboxes of 2023
+TL-02,power,26,42,26.5,41.6,"longer dryer, better motors"
+TL-01,corona.power,3.4,4.8,3.5,4.94,electrode worn
+TL-01,corona.ozone,0.01,0.05,0.01,0.052,electrode worn
+TL-02,corona.power,3.4,4.8,3.3,4.51,electrode of 2025
+TL-02,corona.ozone,0.01,0.05,0.0097,0.047,electrode of 2025
+TL-01,lam.heater_output,28,48,29.4,49.9,rubber hardened
+TL-01,lam.nip_force,2.0,2.6,2.1,2.7,rubber hardened
+TL-02,lam.heater_output,28,48,26.9,45.6,new rubber
+TL-02,lam.nip_force,2.0,2.6,1.92,2.47,new rubber
+TL-01,lam.pressure_left,3.9,4.1,3.88,4.13,cylinder seal of 2021
+TL-01,lam.pressure_right,3.9,4.1,3.85,4.11,right cylinder sticks a little
+TL-02,lam.pressure_left,3.9,4.1,3.93,4.07,cylinders of 2023
+TL-02,lam.pressure_right,3.9,4.1,3.93,4.07,cylinders of 2023
+TL-01,lam.chill_temp,20,25,20.8,26,scale in the roll
+TL-02,lam.chill_temp,20,25,19.7,24.5,clean roll
+TL-01,plasma.power,580,620,574.2,626.2,electrodes of 2023
+TL-01,plasma.gas_flow,38,42,37.6,42.4,electrodes of 2023
+TL-01,plasma.reflected,2,15,2,15.2,electrodes of 2023
+TL-02,plasma.power,580,620,582.9,613.8,electrodes of 2025
+TL-02,plasma.gas_flow,38,42,38.2,41.6,electrodes of 2025
+TL-02,plasma.reflected,2,15,2,14.8,electrodes of 2025
+TL-01,etch.flow,172,186,166.8,182.3,impeller of 2023
+TL-01,etch.pump_current,5.6,6.6,5.43,6.47,impeller of 2023
+TL-02,etch.flow,172,186,175.4,187.9,impeller of 2025
+TL-02,etch.pump_current,5.6,6.6,5.71,6.67,impeller of 2025
+TL-01,etch.pump_vibration,0.8,1.8,1.04,2.07,pump of 2021
+TL-01,etch.filter_dp,0.2,0.8,0.26,0.92,pump of 2021
+TL-02,etch.pump_vibration,0.8,1.8,0.72,1.53,pump of 2023
+TL-02,etch.filter_dp,0.2,0.8,0.18,0.68,pump of 2023
+TL-01,etch.temp_bath,39,41,38.8,41.3,older heater control
+TL-02,etch.temp_bath,39,41,39.2,40.8,newer heater control
+TL-01,etch.copper,2,45,2,45.9,"baths run to the limit, older gauges"
+TL-01,etch.orp,620,780,620,795.6,"baths run to the limit, older gauges"
+TL-01,etch.ph,1.6,3.0,1.6,3.06,"baths run to the limit, older gauges"
+TL-01,etch.density,1.12,1.24,1.12,1.265,"baths run to the limit, older gauges"
+TL-01,etch.level,75,95,75,96.9,"baths run to the limit, older gauges"
+TL-01,etch.cooler_valve,10,55,10,56.1,"baths run to the limit, older gauges"
+TL-01,etch.residue,0,8,0,8.2,"baths run to the limit, older gauges"
+TL-01,etch.breakthrough,3.0,4.0,3,4.08,"baths run to the limit, older gauges"
+TL-01,etch.fume,0,3,0,3.1,"baths run to the limit, older gauges"
+TL-02,etch.copper,2,45,2,44.1,baths changed a little earlier
+TL-02,etch.orp,620,780,626.2,764.4,baths changed a little earlier
+TL-02,etch.ph,1.6,3.0,1.62,2.94,baths changed a little earlier
+TL-02,etch.density,1.12,1.24,1.131,1.215,baths changed a little earlier
+TL-02,etch.level,75,95,75.8,93.1,baths changed a little earlier
+TL-02,etch.cooler_valve,10,55,10.1,53.9,baths changed a little earlier
+TL-02,etch.residue,0,8,0,7.8,baths changed a little earlier
+TL-02,etch.breakthrough,3.0,4.0,3.03,3.92,baths changed a little earlier
+TL-02,etch.fume,0,3,0,2.9,baths changed a little earlier
+TL-01,etch.fill_flow,0,110,0,105.6,narrower pipe
+TL-01,etch.drain_flow,0,115,0,110.4,narrower pipe
+TL-01,etch.heater_output,0,35,0,33.6,narrower pipe
+TL-02,etch.fill_flow,0,110,0,112.2,wider pipe
+TL-02,etch.drain_flow,0,115,0,117.3,wider pipe
+TL-02,etch.heater_output,0,35,0,35.7,wider pipe
+TL-01,etch.m1.spray_top,1.1,1.5,1.12,1.53,nozzles of spring
+TL-01,etch.m1.spray_bottom,0.9,1.3,0.92,1.33,nozzles of spring
+TL-01,etch.m2.spray_top,1.1,1.5,1.14,1.56,nozzles half through their life
+TL-01,etch.m2.spray_bottom,0.9,1.3,0.94,1.36,nozzles half through their life
+TL-01,etch.m3.spray_top,1.1,1.5,1.08,1.48,end of the manifold
+TL-01,etch.m3.spray_bottom,0.9,1.3,0.88,1.28,end of the manifold
+TL-02,etch.m1.spray_top,1.1,1.5,1.1,1.48,nozzles of summer
+TL-02,etch.m1.spray_bottom,0.9,1.3,0.9,1.28,nozzles of summer
+TL-02,etch.m2.spray_top,1.1,1.5,1.17,1.6,nozzles due
+TL-02,etch.m2.spray_bottom,0.9,1.3,0.97,1.4,nozzles due
+TL-02,etch.m3.spray_top,1.1,1.5,1.07,1.46,end of the manifold
+TL-02,etch.m3.spray_bottom,0.9,1.3,0.87,1.26,end of the manifold
+TL-01,etch.m1.temp,39,42,39.4,42.5,most copper dissolves here
+TL-01,etch.m2.temp,39,42,39.1,42.2,less copper
+TL-01,etch.m3.temp,39,42,38.6,41.4,"little copper, cooler"
+TL-02,etch.m1.temp,39,42,39.6,42.3,most copper dissolves here
+TL-02,etch.m2.temp,39,42,39.2,42.1,less copper
+TL-02,etch.m3.temp,39,42,38.8,41.3,"little copper, cooler"
+TL-01,rinse.s1.conductivity,150,700,158,721,stained tanks carry more over
+TL-01,rinse.s1.level,78,94,81.9,96.8,stained tanks carry more over
+TL-01,rinse.s2.conductivity,5,40,5.2,41.2,stained tanks carry more over
+TL-01,rinse.s2.level,78,94,81.9,96.8,stained tanks carry more over
+TL-01,rinse.s3.conductivity,0.3,3,0.32,3.09,stained tanks carry more over
+TL-01,rinse.s3.level,78,94,81.9,96.8,stained tanks carry more over
+TL-01,rinse.flow,6.5,8.5,6.83,8.76,stained tanks carry more over
+TL-01,rinse.resistivity,15,18,15.8,18.5,stained tanks carry more over
+TL-02,rinse.s1.conductivity,150,700,146,686,newer squeeze rolls
+TL-02,rinse.s1.level,78,94,75.7,92.1,newer squeeze rolls
+TL-02,rinse.s2.conductivity,5,40,4.8,39.2,newer squeeze rolls
+TL-02,rinse.s2.level,78,94,75.7,92.1,newer squeeze rolls
+TL-02,rinse.s3.conductivity,0.3,3,0.29,2.94,newer squeeze rolls
+TL-02,rinse.s3.level,78,94,75.7,92.1,newer squeeze rolls
+TL-02,rinse.flow,6.5,8.5,6.3,8.33,newer squeeze rolls
+TL-02,rinse.resistivity,15,18,14.5,17.6,newer squeeze rolls
+TL-01,airknife.pressure,90,140,94.5,148.4,leaks
+TL-01,compressed_air.flow,14,26,14.7,27.6,leaks
+TL-02,airknife.pressure,90,140,87.3,134.4,tight
+TL-02,compressed_air.flow,14,26,13.6,25,tight
+TL-01,dryer1.temp,58,62,58.5,63,"shorter dryer, set harder"
+TL-01,dryer2.temp,68,72,68.5,73,"shorter dryer, set harder"
+TL-01,film.temp,22,28,22.5,29,"shorter dryer, set harder"
+TL-02,dryer1.temp,58,62,57.2,61.1,longer dryer
+TL-02,dryer2.temp,68,72,67.2,71.1,longer dryer
+TL-02,film.temp,22,28,21.2,27.1,longer dryer
+TL-01,dryer.exhaust_humidity,12,30,14,33,shorter dryer
+TL-02,dryer.exhaust_humidity,12,30,11,27,longer dryer
+TL-01,film.static,-1.5,1.5,-1.72,1.72,ionising bars of 2021
+TL-02,film.static,-1.5,1.5,-1.27,1.27,ionising bars of 2023
+TL-01,foil.diameter,90,130,90,131,sonic gauge reads high
+TL-01,pet.diameter,100,400,100,401,sonic gauge reads high
+TL-01,rewind.diameter,90,290,90,291,sonic gauge reads high
+CA-01,discharge.pressure,7.1,7.6,7.1,7.75,fouled cooler
+CA-01,discharge.temp,78,96,78,97.9,fouled cooler
+CA-02,discharge.pressure,7.1,7.6,7.03,7.45,"clean cooler, element of 2025"
+CA-02,discharge.temp,78,96,77.2,94.1,"clean cooler, element of 2025"
+CA-01,outlet.temp,22,40,25,44,fouled cooler
+CA-02,outlet.temp,22,40,21,37,clean cooler
+CA-01,motor.current,42,70,43.3,70,"19,800 h"
+CA-01,motor.speed,45,100,46.4,100,"19,800 h"
+CA-01,power,18,38,18.5,38,"19,800 h"
+CA-02,motor.current,42,70,41.2,67.9,element of 2025
+CA-02,motor.speed,45,100,44.1,97,element of 2025
+CA-02,power,18,38,17.6,36.9,element of 2025
+CA-01,oil.pressure,3.5,5.2,3.57,5.98,"separator at 3,100 h"
+CA-01,separator.dp,0.2,0.6,0.2,0.69,"separator at 3,100 h"
+CA-01,filter.dp,8,30,8.2,34.5,"separator at 3,100 h"
+CA-02,oil.pressure,3.5,5.2,3.32,4.68,separator at 900 h
+CA-02,separator.dp,0.2,0.6,0.19,0.54,separator at 900 h
+CA-02,filter.dp,8,30,7.6,27,separator at 900 h
+CA-01,flow,170,410,167,398,worn element
+CA-02,flow,170,410,172,410,element of 2025
+CA-01,vibration,1.5,2.6,1.8,3.25,"19,800 h"
+CA-02,vibration,1.5,2.6,1.27,2.08,element of 2025
+AB-01,chamber.temp,760,860,750,845,nozzles of 2023
+AB-02,chamber.temp,760,860,775,870,newer burner
+AB-01,inlet_cvd01.pressure,-3,4,-2.5,6,silt at the inlets
+AB-01,inlet_cvd02.pressure,-3,4,-2.5,6,silt at the inlets
+AB-02,inlet_cvd03.pressure,-3,4,-3.5,3,cleaned in September
+AB-02,inlet_cvd04.pressure,-3,4,-3.5,3,cleaned in September
+AB-01,fuel.flow,14,20,14.7,21.2,older burner
+AB-01,air.flow,190,250,199.5,265,older burner
+AB-01,oxygen.flow,4,12,4.2,12.7,older burner
+AB-02,fuel.flow,14,20,13.3,18.6,newer burner
+AB-02,air.flow,190,250,180.5,232.5,newer burner
+AB-02,oxygen.flow,4,12,3.8,11.2,newer burner
+AB-01,water.flow,22,28,21.6,28.8,older pump
+AB-01,water.temp,26,42,25.5,43.3,older pump
+AB-01,water.ph,6.2,7.8,6.08,8.03,older pump
+AB-01,water.level,60,85,58.8,87.5,older pump
+AB-01,water.makeup,1.5,3,1.47,3.09,older pump
+AB-02,water.flow,22,28,22.4,27.2,newer pump
+AB-02,water.temp,26,42,26.5,40.7,newer pump
+AB-02,water.ph,6.2,7.8,6.32,7.57,newer pump
+AB-02,water.level,60,85,61.2,82.5,newer pump
+AB-02,water.makeup,1.5,3,1.53,2.91,newer pump
+AB-01,filter.dp,0.1,0.5,0.11,0.54,older unit
+AB-01,outlet.temp,28,45,29.4,48.6,older unit
+AB-01,outlet.hydrogen,2,40,2.1,43.2,older unit
+AB-01,pump.current,1.8,2.4,1.89,2.59,older unit
+AB-01,power,1.4,2.4,1.47,2.59,older unit
+AB-02,filter.dp,0.1,0.5,0.1,0.46,newer unit
+AB-02,outlet.temp,28,45,27.2,41.4,newer unit
+AB-02,outlet.hydrogen,2,40,1.9,36.8,newer unit
+AB-02,pump.current,1.8,2.4,1.75,2.21,newer unit
+AB-02,power,1.4,2.4,1.36,2.21,newer unit
+AB-01,outlet.pressure,-450,-300,-465,-310,nearer the fan
+AB-02,outlet.pressure,-450,-300,-430,-285,farther from the fan
+CH-01,supply.temp,6.5,8,6.4,8.2,carries the base load
+CH-01,return.temp,9,13.5,8.9,13.7,carries the base load
+CH-02,supply.temp,6.5,8,6.6,8.4,second in the sequence
+CH-02,return.temp,9,13.5,9.1,13.9,second in the sequence
+CH-03,supply.temp,6.5,8,6.8,8.8,short runs
+CH-03,return.temp,9,13.5,9.3,14.3,short runs
+CH-01,water.flow,5.5,6.2,5.45,6.32,strainer half loaded
+CH-01,evaporator.dp,22,30,21.8,30.6,strainer half loaded
+CH-02,water.flow,5.5,6.2,5.5,6.2,as selected
+CH-02,evaporator.dp,22,30,22,30,as selected
+CH-03,water.flow,5.5,6.2,5.61,6.26,farthest valve open wider
+CH-03,evaporator.dp,22,30,22.4,30.3,farthest valve open wider
+CH-01,cooling.power,40,140,60,140,base load
+CH-02,cooling.power,40,140,40,137.2,follows the load
+CH-03,cooling.power,40,140,68,142.8,only started for high load
+CH-01,c1.suction,8,9.6,8,9.79,"21,000 h"
+CH-01,c1.discharge,18,31,18,31.6,"21,000 h"
+CH-01,c1.oil_pressure,9,12,9,12.2,"21,000 h"
+CH-01,c1.current,28,52,28,53,"21,000 h"
+CH-01,c2.suction,8,9.6,8,9.79,"21,000 h"
+CH-01,c2.discharge,18,31,18,31.6,"21,000 h"
+CH-01,c2.oil_pressure,9,12,9,12.2,"21,000 h"
+CH-01,c2.current,28,52,28,53,"21,000 h"
+CH-02,c1.suction,8,9.6,8.16,9.31,compressor of 2025
+CH-02,c1.discharge,18,31,18.4,30.1,compressor of 2025
+CH-02,c1.oil_pressure,9,12,9.2,11.6,compressor of 2025
+CH-02,c1.current,28,52,28.6,50.4,compressor of 2025
+CH-02,c2.suction,8,9.6,8.08,9.89,compressor of 2023
+CH-02,c2.discharge,18,31,18.2,31.9,compressor of 2023
+CH-02,c2.oil_pressure,9,12,9.1,12.4,compressor of 2023
+CH-02,c2.current,28,52,28.3,53.6,compressor of 2023
+CH-03,c1.suction,8,9.6,8.48,9.5,runs on hot days only
+CH-03,c1.discharge,18,31,19.1,30.7,runs on hot days only
+CH-03,c1.oil_pressure,9,12,9.5,11.9,runs on hot days only
+CH-03,c1.current,28,52,29.7,51.5,runs on hot days only
+CH-03,c2.suction,8,9.6,8.48,9.5,runs on hot days only
+CH-03,c2.discharge,18,31,19.1,30.7,runs on hot days only
+CH-03,c2.oil_pressure,9,12,9.5,11.9,runs on hot days only
+CH-03,c2.current,28,52,29.7,51.5,runs on hot days only
+CH-01,c1.superheat,5.5,8.5,5.7,9,expansion valves of 2021
+CH-01,c2.superheat,5.5,8.5,5.7,9,expansion valves of 2021
+CH-02,c1.superheat,5.5,8.5,5.6,8.2,valves of 2023
+CH-02,c2.superheat,5.5,8.5,5.6,8.2,valves of 2023
+CH-03,c1.superheat,5.5,8.5,5.9,9.5,"short runs, valve still settling"
+CH-03,c2.superheat,5.5,8.5,5.9,9.5,"short runs, valve still settling"
+CH-01,ambient.temp,1.7,21.5,2.2,21.5,"beside the wall, draws warm air"
+CH-01,condenser.fan,20,100,20.5,100,"beside the wall, draws warm air"
+CH-02,ambient.temp,1.7,21.5,1.9,20.5,open side
+CH-02,condenser.fan,20,100,20.2,99,open side
+CH-03,ambient.temp,1.7,21.5,11.7,29.5,runs on warm days
+CH-03,condenser.fan,20,100,50,100,runs on warm days
+CH-01,vibration,1.2,2.4,1.32,2.45,"21,000 h"
+CH-01,power,14,58,15.4,59.2,"21,000 h"
+CH-02,vibration,1.2,2.4,1.2,2.35,one compressor of 2025
+CH-02,power,14,58,14,56.8,one compressor of 2025
+CH-03,vibration,1.2,2.4,1.22,2.4,few hours
+CH-03,power,14,58,14.3,58,few hours
+BL-01,flow.temp,65,82,65,83,first boiler
+BL-01,return.temp,48,62,48,63,first boiler
+BL-02,flow.temp,65,82,67,81,only on cold days
+BL-02,return.temp,48,62,50,61,only on cold days
+BL-01,flue.temp,48,70,49.9,73.5,burner due for service
+BL-01,flue.oxygen,4,5.5,4.16,5.78,burner due for service
+BL-02,flue.temp,48,70,47,67.9,burner nearly new
+BL-02,flue.oxygen,4,5.5,3.92,5.33,burner nearly new
+BL-01,water.pressure,1.5,2.4,1.46,2.35,"9,600 h"
+BL-01,water.flow,5,8.6,4.85,8.43,"9,600 h"
+BL-01,pump.current,1.1,1.8,1.07,1.76,"9,600 h"
+BL-01,flame,8,20,7.8,19.6,"9,600 h"
+BL-01,power,0.3,0.9,0.29,0.88,"9,600 h"
+BL-02,water.pressure,1.5,2.4,1.53,2.47,"1,900 h"
+BL-02,water.flow,5,8.6,5.1,8.86,"1,900 h"
+BL-02,pump.current,1.1,1.8,1.12,1.85,"1,900 h"
+BL-02,flame,8,20,8.2,20.6,"1,900 h"
+BL-02,power,0.3,0.9,0.31,0.93,"1,900 h"
+BL-02,gas.flow,4,21.7,5.6,21.7,starts only when the first is near its full output
+BL-02,burner.output,20,100,28,100,starts only when the first is near its full output
+BL-02,heat,39,200,54.6,200,starts only when the first is near its full output
+BL-02,gas.pressure,18,23,18.3,23.2,nearer the meter
+NS-01,cab1.oxygen,0.3,1.0,0.39,1.08,"seals of 2021, opened most"
+NS-01,cab1.humidity,1,5,1.3,5.4,"seals of 2021, opened most"
+NS-01,cab1.flow,8,12,10.4,13,"seals of 2021, opened most"
+NS-01,cab2.oxygen,0.3,1.0,0.34,1.04,seals of 2021
+NS-01,cab2.humidity,1,5,1.1,5.2,seals of 2021
+NS-01,cab2.flow,8,12,9.2,12.5,seals of 2021
+NS-01,cab3.oxygen,0.3,1.0,0.28,0.92,seals of 2024
+NS-01,cab3.humidity,1,5,0.9,4.6,seals of 2024
+NS-01,cab3.flow,8,12,7.6,11,seals of 2024
+NS-01,cab4.oxygen,0.3,1.0,0.27,0.85,"seals of 2024, opened least"
+NS-01,cab4.humidity,1,5,0.9,4.2,"seals of 2024, opened least"
+NS-01,cab4.flow,8,12,7.2,10.2,"seals of 2024, opened least"
+IN-01,rs.ch1,270,345,276,354,edge of the web: thinner gas there
+IN-01,rs.ch2,270,345,271,347,next to the edge
+IN-01,rs.ch3,270,345,266,340,middle
+IN-01,rs.ch4,270,345,265,341,middle
+IN-01,rs.ch5,270,345,272,346,next to the edge
+IN-01,rs.ch6,270,345,278,357,edge on the exit guide's side
+IN-01,t550.ch1,97.0,97.7,96.95,97.75,edge
+IN-01,t550.ch2,97.0,97.7,96.98,97.72,next to the edge
+IN-01,t550.ch3,97.0,97.7,97.05,97.7,middle
+IN-01,t550.ch4,97.0,97.7,97.06,97.68,middle
+IN-01,t550.ch5,97.0,97.7,97.01,97.71,next to the edge
+IN-01,t550.ch6,97.0,97.7,96.93,97.74,edge on the exit guide's side
+SP-01,rewind.tension_b,48,74,49,76,lane B's clutch is newer
+SP-01,lane.width_b,149.7,150.3,149.73,150.32,second knife pair
+SP-01,rewind.diameter_b,90,185,90,184,gauge offset
+CR-01,z1.temp,20.5,22,20.4,22,lamination
+CR-01,z1.humidity,42,50,41.8,50,lamination
+CR-01,z2.temp,20.5,22,20.7,22.3,warm etch tanks
+CR-01,z2.humidity,42,50,44,52,open rinse tanks
+CR-01,z3.temp,20.5,22,20.9,22.6,dryers
+CR-01,z3.humidity,42,50,41,49,dryers
+CR-01,z4.temp,20.5,22,20.4,21.8,no heat source
+CR-01,z4.humidity,42,50,42,49,driest corner
+CR-01,z1.particles_05,880,8800,1056,11000,unwinding sheds particles
+CR-01,z1.particles_5,0,58,0,72.5,unwinding sheds particles
+CR-01,z2.particles_05,880,8800,792,7920,"wet process, few people"
+CR-01,z2.particles_5,0,58,0,52.2,"wet process, few people"
+CR-01,z3.particles_05,880,8800,704,7040,enclosed dryers
+CR-01,z3.particles_5,0,58,0,46.4,enclosed dryers
+CR-01,z4.particles_05,880,8800,968,10120,people load rolls
+CR-01,z4.particles_5,0,58,0,66.7,people load rolls
+CR-01,z1.air_velocity,0.32,0.42,0.32,0.42,as balanced
+CR-01,z1.filter_dp,100,180,100,180,as balanced
+CR-01,z2.air_velocity,0.32,0.42,0.31,0.445,filters of 2023
+CR-01,z2.filter_dp,100,180,97,190.8,filters of 2023
+CR-01,z3.air_velocity,0.32,0.42,0.314,0.433,filters of 2024
+CR-01,z3.filter_dp,100,180,98,185.4,filters of 2024
+CR-01,z4.air_velocity,0.32,0.42,0.326,0.399,filters of 2025
+CR-01,z4.filter_dp,100,180,102,171,filters of 2025
+CR-01,z2.coil_valve,15,70,21,78,warm etch tanks
+CR-01,z3.coil_valve,15,70,25,82,dryers
+CR-01,z4.coil_valve,15,70,10,58,no heat source
+CR-01,z2.coil_temp,15,19,14.6,18.5,more cooling
+CR-01,z3.coil_temp,15,19,14.3,18.1,most cooling
+CR-01,z4.coil_temp,15,19,15.5,19.4,least cooling
+CR-02,z1.particles_05,8800,88000,7040,70400,enclosed inspection
+CR-02,z1.particles_5,0,586,0,469,enclosed inspection
+CR-02,z2.particles_05,8800,88000,11440,114400,cartons and slitting
+CR-02,z2.particles_5,0,586,0,762,cartons and slitting
+CR-02,z2.temp,20.5,22,20.7,22.3,sealing bars
+CR-02,z2.coil_temp,15,19,15.2,19.3,sealing bars
+CR-02,z1.temp,20.5,22,20.4,21.9,camera lights are shut off from the room
+CR-02,z2.humidity,42,50,41,51,door to the store
+CR-02,z2.coil_valve,15,70,18,75,sealing bars
+CR-02,z1.air_velocity,0.32,0.42,0.323,0.407,filters of 2025
+CR-02,z1.filter_dp,100,180,101,174.6,filters of 2025
+CR-02,z2.air_velocity,0.32,0.42,0.314,0.437,filters of 2023
+CR-02,z2.filter_dp,100,180,98,187.2,filters of 2023
+CR-02,return.temp,20.5,23,20.7,23.4,sealing bars
+HV-01,hv.voltage_l12,10.8,11.3,10.8,11.3,reference phase
+HV-01,hv.current_l1,16,37,16,37,reference phase
+HV-01,hv.voltage_l23,10.8,11.3,10.82,11.33,offices hang on this phase
+HV-01,hv.current_l2,16,37,16,37.1,offices hang on this phase
+HV-01,hv.voltage_l31,10.8,11.3,10.78,11.19,least loaded phase
+HV-01,hv.current_l3,16,37,16,36.6,least loaded phase
+LV-01,voltage_l1,228,240,228,244.8,uneven single-phase loads
+LV-01,current_l2,440,1035,440,1056,uneven single-phase loads
+LV-01,voltage_l2,228,240,227.1,238.8,uneven single-phase loads
+LV-01,current_l1,440,1035,438,1030,uneven single-phase loads
+LV-01,voltage_l3,228,240,228.7,234,uneven single-phase loads
+LV-01,current_l3,440,1035,441,1009,uneven single-phase loads
+LV-01,feeder.cvd01.current,51.7,76,54.8,79.8,as the machine's own meter
+LV-01,feeder.cvd02.current,51.7,76,52.73,76.76,as the machine's own meter
+LV-01,feeder.cvd03.current,51.7,76,48.6,72.2,as the machine's own meter
+LV-01,feeder.cvd04.current,51.7,76,47.05,70.68,as the machine's own meter
+LV-01,feeder.tl01.current,39.5,64,41.08,65.92,as the machine's own meter
+LV-01,feeder.tl02.current,39.5,64,40.29,63.36,as the machine's own meter
+CD-01,spent2.level,5,85,5,81.6,"second tank, filled after the first"
+CD-01,spent2.temp,8,32,8,30.7,"second tank, filled after the first"
+GS-01,pack_b.pressure,25,300,25,294,shaded side
+GS-01,pack_b.temp,-3,30,-3,29.4,shaded side
+CW-01,pump_a.current,10.5,13,10.81,13.65,older bearings
+CW-01,pump_a.vibration,0.8,1.9,0.82,1.99,older bearings
+CW-01,pump_b.current,10.5,13,10.39,12.35,seal and bearings of 2025
+CW-01,pump_b.vibration,0.8,1.9,0.79,1.8,seal and bearings of 2025
+VB-01,cvd01.h2_pressure,1.9,2.1,1.91,2.12,first outlet
+VB-01,cvd01.ch4_pressure,1.9,2.1,1.91,2.12,first outlet
+VB-01,cvd02.h2_pressure,1.9,2.1,1.9,2.11,second outlet
+VB-01,cvd02.ch4_pressure,1.9,2.1,1.9,2.11,second outlet
+VB-01,cvd03.h2_pressure,1.9,2.1,1.89,2.09,third outlet
+VB-01,cvd03.ch4_pressure,1.9,2.1,1.89,2.09,third outlet
+VB-01,cvd04.h2_pressure,1.9,2.1,1.88,2.08,last outlet
+VB-01,cvd04.ch4_pressure,1.9,2.1,1.88,2.08,last outlet
+EF-02,fan.vibration,0.9,2.0,1.03,2.2,bearings of 2021; higher suction for the cabinets
+EF-02,fan.bearing_temp,28,52,32.2,57.2,bearings of 2021; higher suction for the cabinets
+EF-02,duct.pressure,-650,-480,-747.5,-528,bearings of 2021; higher suction for the cabinets
+EF-01,fan.vibration,0.9,2.0,0.85,1.86,new belts
+EF-01,fan.bearing_temp,28,52,26.6,48.4,new belts
+EF-01,duct.pressure,-650,-480,-617.5,-446.4,new belts
+SC-01,fan.vibration,0.9,2.0,0.95,2.04,wet fan
+SC-01,fan.bearing_temp,28,52,29.4,53,wet fan
+SC-01,duct.pressure,-650,-480,-682.5,-489.6,wet fan
+AH-02,cooler.temp,8,14,8.4,14.6,larger fan; part recirculated air is warmer
+AH-02,fan.vibration,0.9,2.0,0.95,2.08,larger fan; part recirculated air is warmer
+AH-02,frost.temp,8,22,8.4,22.9,larger fan; part recirculated air is warmer
+AH-02,prefilter.dp,45,90,49.5,90,filters two months old
+AH-02,finefilter.dp,80,170,88,170,filters two months old
+AH-02,fan.speed,62,88,68,92,fan chosen closer to its duty
+AH-02,supply.humidity,42,58,39.5,55.1,hall allows drier air
+AH-02,supply.pressure,420,520,394.8,494,hall allows drier air
+AH-02,heater.valve,0,80,0,72,recirculation evens the load
+AH-02,cooler.valve,0,80,0,72,recirculation evens the load
+FG-01,air.humidity,35,50,36.1,48.5,opened less often
+FG-01,air.dewpoint,2,11,2.1,10.7,opened less often
+CR-02,people,0,8,0,6,smaller crew

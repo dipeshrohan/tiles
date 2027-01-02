@@ -17,11 +17,11 @@ step,id,main_or_support,what_happens,goes_in,comes_out,machines
 16,compressed-air,support,"Two compressors, dryer, filters, receiver","air, electricity",dry air at 7 bar,"CA-01, CA-02, AD-01"
 17,gases,support,"Hydrogen packs, methane, argon and oxygen cabinets, liquid nitrogen, valve boxes, gas detection","gas packs, liquid nitrogen",process gas,"GS-01, GS-02, GS-03, GS-04, VB-01, GD-01"
 18,exhaust,support,Process gas is burnt and washed; acid fumes are washed; heat and cabinet air are drawn off,exhaust,clean air to the stack,"AB-01, AB-02, SC-01, EF-01, EF-02"
-19,cooling,support,"Chilled water, the closed cooling-water circuit, free cooling in winter",heat,cold water,"CH-01, CH-02, CW-01, DC-01"
+19,cooling,support,"Chilled water, the closed cooling-water circuit, free cooling in winter",heat,cold water,"CH-01, CH-02, CH-03, CW-01, DC-01"
 20,air-handling,support,"Filtered, conditioned air; room pressures; particle counts",outdoor air,ISO 6 and ISO 7 rooms,"AH-01, AH-02, CR-01, CR-02"
 21,water,support,"Softening, reverse osmosis, electrodeionisation, ultraviolet, polishing loop",town water,pure water,DI-01
 22,effluent,support,"Chemicals dosed and mixed, spent etchant kept for the tanker, rinse water freed of copper, sludge pressed","rinse water, chemicals","effluent to the sewer, sludge, spent etchant","WT-01, CD-01"
-23,heating,support,"Hot water for rooms, air heating and tanks",natural gas,hot water,BL-01
+23,heating,support,"Hot water for rooms, air heating and tanks",natural gas,hot water,"BL-01, BL-02"
 24,cleaning,support,Central vacuum for rooms and machines,electricity,clean rooms,CV-01
 25,transport,support,Coils and film rolls lifted and moved; pallets moved; batteries charged,electricity,moved goods,"RL-01, FT-01, BC-01"
 26,lab,support,Foil roughness and bath chemistry for the process (the release tests are step 10),samples,results,"AF-01, CL-01"

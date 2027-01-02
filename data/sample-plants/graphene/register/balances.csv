@@ -1,0 +1,34 @@
+what,where,amount,unit,from
+electricity,feeder building,179,MWh a year,"power x hours; offices 30 kW for 2,900 h, 8 kW else"
+electricity,feeder EP-01,75,MWh a year,power x hours in use and at rest
+electricity,feeder CVD-01,224,MWh a year,power x hours in use and at rest
+electricity,feeder vacuum,117,MWh a year,power x hours in use and at rest
+electricity,feeder CVD-02,216,MWh a year,power x hours in use and at rest
+electricity,feeder CVD-03,202,MWh a year,power x hours in use and at rest
+electricity,feeder CVD-04,197,MWh a year,power x hours in use and at rest
+electricity,feeder water,112,MWh a year,power x hours; mixing by D39
+electricity,feeder TL-01,148,MWh a year,power x hours in use and at rest
+electricity,feeder TL-02,144,MWh a year,power x hours in use and at rest
+electricity,feeder finishing,28,MWh a year,power x hours in use and at rest
+electricity,feeder air,165,MWh a year,"D13 and dryer, vacuum"
+electricity,feeder abatement,33,MWh a year,power x hours in use and at rest
+electricity,feeder exhaust,164,MWh a year,power x hours in use and at rest
+electricity,feeder chillers,430,MWh a year,D36
+electricity,feeder cooling,79,MWh a year,power x hours in use and at rest
+electricity,feeder hvac,373,MWh a year,power x hours; steam by D40
+electricity,feeder essential,158,MWh a year,18 kW all year
+electricity,transformer and cable losses,55,MWh a year,"1.8 % of the feeders, assumed"
+electricity,billing meter hv01.import.energy,"3,097",MWh a year,feeders and losses
+town water,DI-01,"9,381",m³ a year,D11
+town water,AB-01 and AB-02,"2,365",m³ a year,D11
+town water,SC-01,"2,628",m³ a year,D11
+town water,offices,600,m³ a year,D11
+town water,CW-01,30,m³ a year,D11
+town water,billing meter bm01.site.water_volume,"15,004",m³ a year,the five above
+natural gas,BL-01 and BL-02,"67,000",m³ a year,"D15, D35"
+natural gas,AB-01 and AB-02,"17,900",m³ a year,D15
+natural gas,billing meter bm01.gas.volume,"84,900",m³ a year,the two above
+nitrogen,line meter gs04.line.volume,"118,000",m³ a year,"D08: 16 m³/h for 6,300 h, 7 m³/h for 2,460 h"
+copper,bought in foil of the runs,21.3,t a year,"1,376 runs x 15.5 kg (D01)"
+copper,into the polishing bath,2.3,t a year,"1,376 x 1.70 kg (D02)"
+copper,into the etchant,19.0,t a year,"1,376 x 13.8 kg (D03), less drag-out of 0.4 t to the effluent"
