@@ -3408,6 +3408,58 @@ test('with a slow API, buttons wait and nothing is sent twice; quick changes rol
   );
 });
 
+test('a button that waited for its request has the focus again, unless the person moved on (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.setPerformance(performanceReport());
+  fake.setRoi(roiReport());
+  const { page } = await openAs(t, apiUrl, null, 'performance');
+  const make = page.locator('#roi-form button[type=submit]');
+  await make.waitFor();
+  const roi = /\/roi$/;
+  // Sent by key, its button busy until the answer.
+  const send = async (key) => {
+    fake.slowNext('POST', roi, 500);
+    await make.focus();
+    await page.keyboard.press(key);
+    assert.equal(await make.getAttribute('aria-busy'), 'true');
+  };
+  const done = () => page.waitForSelector('#roi-form button[type=submit]:not([aria-busy])');
+  const focused = (el) => el.evaluate((b) => b === document.activeElement);
+
+  for (const key of ['Enter', 'Space']) {
+    await send(key);
+    await done();
+    await page.waitForSelector('[data-roi-result]');
+    assert.ok(await focused(make), key);
+  }
+  fake.failNext('POST', roi, 503, 'The API is restarting');
+  await send('Enter');
+  await done();
+  assert.ok(await focused(make), 'refused');
+
+  const currency = page.locator('#roi-form [name=currency]');
+  await send('Enter');
+  await currency.focus();
+  await done();
+  assert.ok(await focused(currency), 'moved on');
+
+  // Scrolled away meanwhile, the page stays where the person left it.
+  await send('Enter');
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await done();
+  assert.ok(await focused(make), 'scrolled');
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  // A button that never had the focus isn't given it.
+  await make.evaluate((b) => b.blur());
+  fake.slowNext('POST', roi, 500);
+  await page.locator('#roi-form').evaluate((f) => f.requestSubmit());
+  await page.waitForSelector('#roi-form button[aria-busy=true]');
+  await done();
+  assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
+});
+
 test('settings can switch to the Tiles API and test the connection', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();
@@ -9423,6 +9475,8 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   const pilotFrom = await a.page.inputValue('#roi-form [name=pilotFrom]');
   const baselineTo = await a.page.inputValue('#roi-form [name=baselineTo]');
   assert.equal(Date.parse(pilotFrom) - Date.parse(baselineTo), 86_400_000);
+  const pilotTo = await a.page.inputValue('#roi-form [name=pilotTo]');
+  assert.equal(pilotTo, await a.page.evaluate(() => new Date().toLocaleDateString('sv', { timeZone: 'UTC' })));
 
   // A baseline that ends before it starts is refused on the form.
   await a.page.fill('#roi-form [name=baselineFrom]', '2026-05-01');
@@ -9443,6 +9497,7 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   await a.page.fill('#roi-form [name=currency]', 'eur');
   await a.page.click('#roi-form button[type=submit]');
   await a.page.waitForSelector('[data-roi-result]');
+  assert.match(await a.page.locator('[data-roi-result]').innerText(), /Median warning time\s+–\s+1 h 49 min/);
   const sent = fake.roiRequests().at(-1);
   const day = 86_400_000;
   assert.equal(Date.parse(sent.baseline_end) - Date.parse(sent.baseline_start), 30 * day);
@@ -9457,18 +9512,18 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   const result = a.page.locator('[data-roi-result]');
   assert.match(
     await result.locator('tbody tr', { hasText: 'Unplanned stops per day' }).innerText(),
-    /0\.50\s+0\.13\s+-75%/,
+    /0\.50\s+0\.13\s+−75%/,
   );
   assert.match(await result.locator('tbody tr', { hasText: 'Stops warned of' }).innerText(), /–\s+75\.0%/);
   assert.match(await result.locator('tbody tr', { hasText: 'Downtime hours' }).innerText(), /28\.1/);
-  assert.match(await result.locator('tbody tr', { hasText: 'Cost' }).innerText(), /28,275 EUR/);
+  assert.match(await result.locator('tbody tr', { hasText: 'Cost' }).innerText(), /28,275\u00a0EUR/); // never broken
   assert.equal(await a.page.locator('[data-roi-digest]').innerText(), 'a'.repeat(64));
   // Per machine and per model (T12.01).
   const machines = await a.page.locator('[data-roi-machines] tbody tr').allInnerTexts();
-  assert.match(machines[0], /DC-01\s+12\.3\s+30\.6\s+3\.0\s+30,775 EUR/);
-  assert.match(machines[1], /DC-02\s+-1\.0\s+-2\.5\s+0\.0\s+-2,500 EUR/);
+  assert.match(machines[0], /DC-01\s+12\.3\s+30\.6\s+3\.0\s+30,775\sEUR/);
+  assert.match(machines[1], /DC-02\s+−1\.0\s+−2\.5\s+0\.0\s+−2,500\sEUR/);
   const models = await a.page.locator('[data-roi-models] tbody tr').allInnerTexts();
-  assert.match(models[0], /dc1-friction\s+2\s+67%\s+7\.5\s+18,750 EUR/);
+  assert.match(models[0], /dc1-friction\s+2\s+67%\s+7\.5\s+18,750\sEUR/);
   assert.match(models[1], /dc1-current\s+1\s+33%/);
   // On a phone too a dash is said: nobody could tell it from a figure left out.
   await a.page.setViewportSize({ width: 390, height: 844 });
@@ -9481,7 +9536,157 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   const [download] = await Promise.all([a.page.waitForEvent('download'), a.page.click('[data-roi-download]')]);
   assert.equal(download.suggestedFilename(), 'roi-2026-06-01-2026-06-30.md');
   assert.equal(readFileSync(await download.path(), 'utf8'), '# ROI report\n');
+
+  // Left and opened again, the page starts anew: no report, its first periods.
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  await a.page.waitForSelector('#roi-form', { state: 'detached' });
+  await a.page.evaluate(() => (location.hash = '#/performance'));
+  await a.page.waitForSelector('#roi-form');
+  assert.equal(await a.page.inputValue('#roi-form [name=hoursSource]'), '');
+  assert.equal(await a.page.inputValue('#roi-form [name=pilotTo]'), pilotTo);
+  assert.equal(await result.count(), 0);
+  // No machine had an event.
+  fake.setRoi({ ...roiReport(), by_machine: [], by_model: [] });
+  await a.page.click('#roi-form button[type=submit]');
+  await a.page.waitForSelector('[data-roi-result]:has-text("No unplanned stops or scrap in either period.")');
+
+  // Asked for, the page left, opened again and asked once more: the first answer, late, isn't taken for the second's.
+  const answerWith = async (held, letter) => {
+    fake.setRoi({ ...roiReport(), digest: letter.repeat(64) });
+    const answered = a.page.waitForResponse((r) => r.url().endsWith('/roi') && r.request().method() === 'POST');
+    held.release();
+    await (await answered).finished();
+  };
+  const first = fake.holdNext('POST', /\/roi$/);
+  await a.page.click('#roi-form button[type=submit]');
+  await first.arrived;
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  await a.page.waitForSelector('#roi-form', { state: 'detached' });
+  await a.page.evaluate(() => (location.hash = '#/performance'));
+  await a.page.waitForSelector('#roi-form');
+  const second = fake.holdNext('POST', /\/roi$/);
+  await a.page.click('#roi-form button[type=submit]');
+  await second.arrived;
+  await answerWith(first, 'b');
+  await a.page.waitForTimeout(300); // for it to be read, and dropped
+  assert.equal(await result.count(), 0);
+  await answerWith(second, 'c');
+  assert.equal(await a.page.locator('[data-roi-digest]').innerText(), 'c'.repeat(64));
   assert.deepEqual(a.errors, []);
+});
+
+test('a change made on Warning performance keeps the page in place while it is read again, and the focus (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.setPerformance(performanceReport());
+  const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
+  const stop = (n) => ({ id: `p${n}`, asset: `DC-0${n}`, reason: '', starts_at: day(n), ends_at: day(n + 0.1) });
+  fake.setPlannedStops([stop(3), stop(2), stop(1)]);
+  const { page, errors } = await openAs(t, apiUrl, null, 'performance');
+  const removes = page.locator('[data-planned-remove]:visible');
+  await removes.first().waitFor();
+  const top = () => page.evaluate(() => Math.round(scrollY));
+  const focused = () =>
+    page.evaluate(() => document.activeElement.dataset.plannedRemove ?? document.activeElement.name);
+  // Sent by key; the report is answered late, so that the page is looked at while it is read again.
+  const change = async (el) => {
+    fake.slowNext('GET', /\/performance$/, 700);
+    await el.focus();
+    const at = await top();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#view [aria-busy=true] [data-kpis]'); // still there, said to be at work
+    assert.ok(await page.locator('#planned-codes').isVisible());
+    return at;
+  };
+  const done = () => page.waitForSelector('#view [aria-busy=true]', { state: 'detached' });
+
+  for (const sel of ['#planned-codes button', '[data-asset-form] button']) {
+    const el = page.locator(sel).first();
+    const at = await change(el);
+    await done();
+    assert.ok(await el.evaluate((b) => b === document.activeElement), sel);
+    assert.equal(await top(), at, sel);
+  }
+  // A removed stop's button goes: the next one has the focus, then the one before, then the form below.
+  for (const [n, next] of [
+    [1, 'p1'],
+    [1, 'p3'],
+    [0, 'asset'],
+  ]) {
+    await change(removes.nth(n));
+    await done();
+    assert.equal(await focused(), next);
+  }
+
+  // The first stop added, the list comes in above its form: the button keeps the focus.
+  await page.fill('#planned-form [name=from]', '2026-06-02T08:00');
+  await page.fill('#planned-form [name=to]', '2026-06-02T10:00');
+  await change(page.locator('#planned-form button[type=submit]'));
+  await done();
+  await removes.first().waitFor();
+  assert.ok(await page.evaluate(() => document.activeElement.matches('#planned-form button[type=submit]')));
+
+  // A removal answered late finds the person elsewhere: on the page, scrolled away or in another field…
+  fake.setPlannedStops([stop(3), stop(2), stop(1)]);
+  await page.reload();
+  await removes.nth(2).waitFor();
+  const late = async (meanwhile) => {
+    const before = await removes.count();
+    fake.slowNext('DELETE', /planned-stops/, 800);
+    await removes.first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-planned-remove][aria-busy=true]');
+    await meanwhile();
+    await page.waitForFunction((n) => document.querySelectorAll('[data-planned-remove]').length === n, before - 1);
+    await done();
+  };
+  await late(() => page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })));
+  assert.equal(await top(), 0);
+  assert.match(await focused(), /^p/);
+  await late(() => page.focus('#planned-codes [name=codes]'));
+  assert.equal(await focused(), 'codes');
+  // …or on another page: nothing is read for a page that isn't open, and the next visit reads afresh.
+  let reads = 0;
+  page.on('request', (r) => (reads += /\/(performance|planned-stops)(\?|$)/.test(r.url()) && r.method() === 'GET'));
+  fake.slowNext('DELETE', /planned-stops/, 800);
+  const gone = page.waitForResponse((r) => r.request().method() === 'DELETE');
+  await removes.first().focus();
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => (location.hash = '#/signals'));
+  await page.waitForSelector('#planned-form', { state: 'detached' });
+  await gone;
+  await page.waitForSelector(':text-is("Planned stop removed") >> nth=-1');
+  assert.equal(reads, 0);
+  await page.evaluate(() => (location.hash = '#/performance'));
+  await page.waitForSelector('[data-kpis]');
+  await page.waitForSelector('#planned-form');
+  assert.equal(await removes.count(), 0);
+  assert.equal(reads, 2);
+  assert.deepEqual(errors, []);
+});
+
+// Left while its report was being read, the page kept that report once it came and read nothing again when it
+// was opened, so that the planned stops stayed a loading shape.
+test('Warning performance left before its report came is read afresh when it is opened again (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.setPerformance(performanceReport());
+  const { page, errors } = await openAs(t, apiUrl, null, 'signals');
+  await page.waitForSelector('#view h1');
+  fake.slowNext('GET', /\/performance$/, 800);
+  const late = page.waitForResponse(/\/performance(\?|$)/);
+  await page.evaluate(() => (location.hash = '#/performance'));
+  await page.waitForSelector('#performance-form');
+  await page.waitForTimeout(200); // asked for
+  await page.evaluate(() => (location.hash = '#/signals'));
+  await page.waitForSelector('#performance-form', { state: 'detached' });
+  await (await late).finished();
+  await page.waitForTimeout(100);
+  await page.evaluate(() => (location.hash = '#/performance'));
+  await page.waitForSelector('#planned-form', { timeout: 5000 });
+  assert.deepEqual(errors, []);
 });
 
 test('planned stops: engineers enter them and the MES codes, viewers only read them (T7.03)', async (t) => {
@@ -9503,6 +9708,7 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   assert.equal(fake.planned().stops.length, 0);
 
   // A report made before the stop is entered goes: it counted that stop.
+  await a.page.fill('#roi-form [name=hoursSource]', 'MES export');
   await a.page.click('#roi-form button[type=submit]');
   await a.page.waitForSelector('[data-roi-result]');
   await a.page.fill('#planned-form [name=to]', '2026-06-02T10:00');
@@ -9510,6 +9716,7 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   await a.page.click('#planned-form button[type=submit]');
   await a.page.waitForSelector('[data-planned-remove]');
   await a.page.waitForSelector('[data-roi-result]', { state: 'detached' });
+  assert.equal(await a.page.inputValue('#roi-form [name=hoursSource]'), 'MES export'); // the form stays
   const [stop] = fake.planned().stops;
   assert.deepEqual([stop.asset, stop.reason], ['DC-01', 'Die change']);
   assert.equal(Date.parse(stop.ends_at) - Date.parse(stop.starts_at), 2 * 3_600_000);
@@ -9520,8 +9727,49 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   await a.page.waitForFunction(() => document.querySelector('#planned-codes [name=codes]')?.value === 'PM, changeover');
   assert.deepEqual(fake.planned().codes, ['PM', 'changeover']);
 
-  await a.page.click('[data-planned-remove]');
-  await a.page.waitForSelector('[data-planned-remove]', { state: 'detached' });
+  // One entered while a report is being made: the page is drawn meanwhile and the form keeps what was sent,
+  // and the report, which didn't count that stop, isn't shown.
+  await a.page.fill('#roi-form [name=hoursSource]', 'Shift log');
+  fake.slowNext('POST', /\/roi$/, 2000);
+  const answered = a.page.waitForResponse(/\/roi$/);
+  await a.page.click('#roi-form button[type=submit]');
+  await a.page.fill('#planned-form [name=from]', '2026-06-03T08:00');
+  await a.page.fill('#planned-form [name=to]', '2026-06-03T10:00');
+  await a.page.click('#planned-form button[type=submit]');
+  await a.page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 2);
+  assert.equal(await a.page.inputValue('#roi-form [name=hoursSource]'), 'Shift log');
+  await answered;
+  await a.page.waitForSelector('#roi-form button[type=submit]:not([aria-busy])');
+  // Said where the report would be, until one is made.
+  const dropped = a.page.locator(
+    '#roi [role=status]:has-text("What the report counts changed while it was being made")',
+  );
+  await dropped.waitFor();
+  assert.equal(await a.page.locator('[data-roi-result]').count(), 0);
+  await a.page.click('#roi-form button[type=submit]');
+  await a.page.waitForSelector('[data-roi-result]');
+  assert.equal(await dropped.count(), 0);
+  // A detector's asset is counted too.
+  await a.page.click('[data-asset-form] button');
+  await a.page.waitForSelector('[data-roi-result]', { state: 'detached' });
+  assert.equal(await dropped.count(), 0); // nothing was being made
+  // Left while one was being made, the page says nothing of it.
+  fake.slowNext('POST', /\/roi$/, 800);
+  const late = a.page.waitForResponse(/\/roi$/);
+  await a.page.click('#roi-form button[type=submit]');
+  await a.page.click('[data-asset-form] button');
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  await a.page.waitForSelector('#roi-form', { state: 'detached' });
+  await late;
+  await a.page.evaluate(() => (location.hash = '#/performance'));
+  await a.page.waitForSelector('#roi-form');
+  assert.equal(await a.page.locator('#roi [role=status], [data-roi-result]').count(), 0);
+  await a.page.waitForSelector('[data-planned-remove]');
+
+  for (const left of [1, 0]) {
+    await a.page.locator('[data-planned-remove]').first().click();
+    await a.page.waitForFunction((n) => document.querySelectorAll('[data-planned-remove]').length === n, left);
+  }
   assert.equal(fake.planned().stops.length, 0);
   assert.deepEqual(a.errors, []);
 
@@ -10201,8 +10449,23 @@ test('the Plant page’s cards from a file of their own hold their shape while i
     // So do the others that it draws: a machine's timeline, a place's coverage.
     const other = card === '[data-recs]' ? '[data-timeline]' : '[data-coverage]';
     await page.waitForSelector(`${other} [role=alert] [data-cards-retry]`);
-    answer = 'continue';
-    await page.click(`${card} [role=alert] button`);
+    if (other === '[data-coverage]') {
+      // Left and come back to, the card isn't held at the height of what it said instead of its table.
+      await page.evaluate(() => (location.hash = '#/signals'));
+      await page.waitForSelector(other, { state: 'detached' });
+      fake.slowNext('GET', /\/coverage/, 1500);
+      await page.evaluate((h) => (location.hash = h), hash);
+      await page.waitForSelector(other);
+      assert.equal(await page.locator(other).getAttribute('style'), null);
+      await page.waitForSelector(`${other} [role=alert] [data-cards-retry]`);
+      // The network gone and back: the file is asked for again with the rest.
+      answer = 'continue';
+      await page.context().setOffline(true);
+      await page.context().setOffline(false);
+    } else {
+      answer = 'continue';
+      await page.click(`${card} [role=alert] button`);
+    }
     await page.waitForSelector(card === '[data-recs]' ? '[data-rec-limits]' : '[data-template-new]');
     await page.waitForSelector(`${other}:not(:has([role=alert], [aria-busy=true]))`);
     // A file of another build (Tiles updated meanwhile) is never run: reloading is what helps.
@@ -10865,8 +11128,16 @@ test('a background refresh keeps typing, focus, a scrolled table and an open tra
   await wrap.waitFor();
   assert.ok(await wrap.evaluate((w) => w.scrollWidth > w.clientWidth), 'the table is wider than its card');
   await wrap.evaluate((w) => (w.scrollLeft = 60));
+  // The list is drawn with the page and again once it is answered, each time in a frame of its own: read in
+  // one step from the page, as a frame taken before the second drawing reads 0 after it.
+  const listed = a.page.waitForResponse((r) => new URL(r.url()).pathname.endsWith('/signals'));
+  const scrolled = () =>
+    a.page.evaluate(() => document.querySelector('[data-signal-results] .table-frame')?.scrollLeft);
   await refresh(a.page);
-  assert.equal(await wrap.evaluate((w) => w.scrollLeft), 60);
+  assert.equal(await scrolled(), 60);
+  await (await listed).finished();
+  await a.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  assert.equal(await scrolled(), 60);
   assert.deepEqual(a.errors, []);
 });
 

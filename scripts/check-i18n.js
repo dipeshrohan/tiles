@@ -119,6 +119,7 @@ export const CONTENT = new Set([
   'js/lib/styleguide.ts',
   'js/lib/icon-data.ts',
   'js/lib/i18n.ts',
+  'js/lib/sample-roi-text.ts', // a document the API writes in English
 ]);
 
 export function findText(src) {

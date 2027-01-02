@@ -66,6 +66,9 @@ import {
   type KeptInsight,
 } from './sample-insights.ts';
 import { performanceOf, type SiteEvent } from './sample-performance.ts';
+import type { RoiRequest } from './roi.ts';
+import { roiOf, type RoiSite } from './sample-roi.ts';
+import { MADE_UP } from './sample-roi-text.ts';
 import { wearOf, wearSince } from './sample-wear.ts';
 import { dateTime } from './format.ts';
 import { assetOf } from './graph-index.ts';
@@ -469,8 +472,8 @@ export async function sampleSite(o: {
   }
   const AREAS = ['coverage', 'remaining-life', 'timeline', 'models', 'detectors', ...NONE];
 
-  // How its warnings did over the last `days` of its readings, and the planned stops that leaves out.
-  async function scored(q: URLSearchParams): Promise<unknown> {
+  // How its warnings did: what the report and the ROI report go by, and the planned stops both leave out.
+  async function history(): Promise<RoiSite> {
     const [data, { warnings }, streams] = await Promise.all([floor(), o.part('warnings'), o.part('events')]);
     const done = kept().warnings;
     const events = once('scored', () =>
@@ -486,18 +489,27 @@ export async function sampleSite(o: {
           : [],
       ),
     );
-    return performanceOf({
-      start: last - Number(q.get('days') ?? 30) * DAY,
-      end: last,
-      horizon: Number(q.get('horizon_hours') ?? 8) * HOUR,
-      codes: q.getAll('codes'),
+    return {
       detectors: data.judged,
       warnings: warnings.map((w) => worked(out(w), done[w.id])),
       events,
       stops: data.stops,
       planned: data.codes,
       clock,
+    };
+  }
+  // Over the last `days` of its readings.
+  const scored = async (q: URLSearchParams): Promise<unknown> =>
+    performanceOf({
+      ...(await history()),
+      start: last - Number(q.get('days') ?? 30) * DAY,
+      end: last,
+      horizon: Number(q.get('horizon_hours') ?? 8) * HOUR,
+      codes: q.getAll('codes'),
     });
+  async function roi(q: RoiRequest): Promise<unknown> {
+    const report = roiOf(await history(), q);
+    return { ...report, markdown: report.markdown.replace('\n\n', `\n\n${MADE_UP}\n\n`) };
   }
   async function plannedStops(): Promise<unknown> {
     const { stops, codes } = await floor();
@@ -672,6 +684,7 @@ export async function sampleSite(o: {
     if (area === 'work-orders') return orders(method, rest, url.searchParams, body);
     if (area === 'datasets') return tables(method, rest, body);
     if (area === 'insights') return insights(method, rest, url.searchParams, body);
+    if (area === 'roi' && method === 'POST') return roi(body as RoiRequest);
     if (method !== 'GET') return refuse();
     if (area === 'me' && !rest.length) return me();
     if (area === 'members') return members();

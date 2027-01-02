@@ -265,7 +265,17 @@ def digest(
 def _n(v: float | None, digits: int = 1) -> str:
     if v is None:
         return "not measured"
-    return f"{v:,.{digits}f}" if v != int(v) or digits == 0 else f"{int(v):,}"
+    return f"{v:z,.{digits}f}" if v != int(v) or digits == 0 else f"{int(v):,}"  # z: never "-0.0"
+
+
+def _entered(v: float) -> str:
+    """A number someone entered, whole: 18.5, 1,250, 0.004. What is made from it can be made again."""
+    return f"{v:,}".removesuffix(".0")
+
+
+def _change(v: float) -> str:
+    """A change in percent with its sign, and none when it rounds to zero."""
+    return "0%" if abs(v) * 100 <= 0.5 else f"{v * 100:+.0f}%"
 
 
 def _pct(v: float | None) -> str:
@@ -292,15 +302,18 @@ def markdown(r: dict[str, Any]) -> str:
         return f"{x['start']:%Y-%m-%d %H:%M} to {x['end']:%Y-%m-%d %H:%M} UTC ({x['days']:.1f} days{parts})"
 
     def money(v: float | None) -> str:
-        return "not measured" if v is None else f"{v:,.0f} {cur}".strip()
+        return "not measured" if v is None else f"{v:z,.0f} {cur}".strip()
+
+    def each(v: float) -> str:
+        return f"{_entered(v)} {cur}".strip()
 
     method = []
     if i.get("hours_per_stop") is not None:
         source = f" ({' '.join(str(i['hours_source']).split())})" if i.get("hours_source") else ""
-        method.append(f"- Downtime hours: avoided stops x {_n(i['hours_per_stop'], 2)} h per stop{source}.")
+        method.append(f"- Downtime hours: avoided stops x {_entered(i['hours_per_stop'])} h per stop{source}.")
     costs = [
-        f"downtime hours x {money(i['cost_per_hour'])} per hour" if i.get("cost_per_hour") is not None else "",
-        f"scrap events x {money(i['cost_per_scrap'])} each" if i.get("cost_per_scrap") is not None else "",
+        f"downtime hours x {each(i['cost_per_hour'])} per hour" if i.get("cost_per_hour") is not None else "",
+        f"scrap events x {each(i['cost_per_scrap'])} each" if i.get("cost_per_scrap") is not None else "",
     ]
     if any(costs):
         method.append(f"- Cost: {', plus '.join(c for c in costs if c)}.")
@@ -322,7 +335,7 @@ def markdown(r: dict[str, Any]) -> str:
     ]
     for k, label in (("downtime", "Unplanned stops"), ("scrap", "Scrap events")):
         before, after = b["rates"][k], p["rates"][k]
-        change = "not measured" if before in (None, 0) or after is None else f"{(after - before) / before * 100:+.0f}%"
+        change = "not measured" if before in (None, 0) or after is None else _change((after - before) / before)
         lines.append(f"| {label} {unit} | {_n(before, 2)} | {_n(after, 2)} | {change} |")
     for k, label, f in (
         ("recall", "Stops warned of", _pct),

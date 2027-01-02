@@ -35,7 +35,7 @@ export interface Scored {
 }
 
 const DAY = 24 * 3_600_000;
-const MAX_EVENTS = 20_000;
+export const MAX_EVENTS = 20_000; // in a period, as the API reads at once
 const SHOWN = 200;
 const iso = (t: number): string => new Date(t).toISOString();
 
@@ -100,18 +100,24 @@ function scores(all: readonly ReturnType<typeof score>[], days: number, period: 
   };
 }
 
+// Whether an event, or a warning on an asset, is planned work: never counted.
+type Stops = Scored['stops'];
+function planning(stops: Stops): (at: number, asset: string) => boolean {
+  const all = stops.map((s) => ({ asset: s.asset, from: Date.parse(s.starts_at), to: Date.parse(s.ends_at) }));
+  return (at, asset) => all.some((s) => at >= s.from && at < s.to && (s.asset === null || s.asset === asset));
+}
+export function leftOut(stops: Stops, planned: readonly string[]): (e: SiteEvent) => boolean {
+  const within = planning(stops);
+  return (e) => e.kind === 'downtime' && (planned.includes(e.code) || within(e.at, e.asset));
+}
+
 export function performanceOf(o: Scored): PerformanceReport & { caught_by: Record<string, number> } {
   const { start, end, horizon } = o;
-  const stops = o.stops.map((s) => ({ asset: s.asset, from: Date.parse(s.starts_at), to: Date.parse(s.ends_at) }));
-  const within = (at: number, asset: string): boolean =>
-    stops.some((s) => at >= s.from && at < s.to && (s.asset === null || s.asset === asset));
+  const within = planning(o.stops);
+  const planned = leftOut(o.stops, o.planned);
   const events = o.events.filter(
     (e) =>
-      e.at >= start &&
-      e.at <= end &&
-      e.code !== '' &&
-      (!o.codes.length || o.codes.includes(e.code)) &&
-      !(e.kind === 'downtime' && (o.planned.includes(e.code) || within(e.at, e.asset))),
+      e.at >= start && e.at <= end && e.code !== '' && (!o.codes.length || o.codes.includes(e.code)) && !planned(e),
   );
   // At the same moment in the API's order, or the latest listed would differ.
   const order = (x: string, y: string): number => (x < y ? -1 : x > y ? 1 : 0);
