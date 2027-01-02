@@ -9691,7 +9691,31 @@ test('planned stops: engineers enter them and the MES codes, viewers only read t
   assert.equal(await a.page.inputValue('#roi-form [name=hoursSource]'), 'Shift log');
   await answered;
   await a.page.waitForSelector('#roi-form button[type=submit]:not([aria-busy])');
+  // Said where the report would be, until one is made.
+  const dropped = a.page.locator(
+    '#roi [role=status]:has-text("What the report counts changed while it was being made")',
+  );
+  await dropped.waitFor();
   assert.equal(await a.page.locator('[data-roi-result]').count(), 0);
+  await a.page.click('#roi-form button[type=submit]');
+  await a.page.waitForSelector('[data-roi-result]');
+  assert.equal(await dropped.count(), 0);
+  // A detector's asset is counted too.
+  await a.page.click('[data-asset-form] button');
+  await a.page.waitForSelector('[data-roi-result]', { state: 'detached' });
+  assert.equal(await dropped.count(), 0); // nothing was being made
+  // Left while one was being made, the page says nothing of it.
+  fake.slowNext('POST', /\/roi$/, 800);
+  const late = a.page.waitForResponse(/\/roi$/);
+  await a.page.click('#roi-form button[type=submit]');
+  await a.page.click('[data-asset-form] button');
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  await a.page.waitForSelector('#roi-form', { state: 'detached' });
+  await late;
+  await a.page.evaluate(() => (location.hash = '#/performance'));
+  await a.page.waitForSelector('#roi-form');
+  assert.equal(await a.page.locator('#roi [role=status], [data-roi-result]').count(), 0);
+  await a.page.waitForSelector('[data-planned-remove]');
 
   for (const left of [1, 0]) {
     await a.page.locator('[data-planned-remove]').first().click();

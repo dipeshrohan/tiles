@@ -1788,6 +1788,7 @@
   "performance.warned": "gewarnt",
   "performance.roi.title": "ROI-Bericht",
   "performance.roi.loading": "ROI-Bericht wird geladen",
+  "performance.roi.dropped": "Was der Bericht zählt, hat sich geändert, während er erstellt wurde. Erstellen Sie ihn neu.",
   "performance.roi.lead": "Der Pilotzeitraum gegenüber dem Vergleichszeitraum: ungeplante Stillstände und Ausschuss, die Warnungen in beiden und was vermieden wurde. Jede Zahl wird aus den Ereignissen und Warnungen in Tiles neu berechnet; Stillstandscodes und Warnhorizont sind die oben gewählten.",
   "performance.roi.baselineFrom": "Vergleich ab",
   "performance.roi.baselineTo": "Vergleich bis",

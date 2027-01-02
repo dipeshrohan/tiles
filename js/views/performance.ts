@@ -495,7 +495,7 @@ const view: View = {
     // Planned stops (T7.03): a change shows in the report at once.
     const changed = (): void => {
       void load(ctx, true);
-      roi.made?.outOfDate(); // made with the planned stops as they were
+      roi.made?.outOfDate(); // made with the planned stops and assets as they were
       ctx.rerender();
     };
     onAll(root, '[data-whole]', 'click', (el) => {
@@ -579,8 +579,7 @@ const view: View = {
         () => {
           assetDrafts.delete(id);
           ctx.toast(asset ? t('performance.matched', { asset }) : t('performance.cleared'));
-          void load(ctx, true);
-          ctx.rerender();
+          changed();
         },
         () => undefined, // the client showed why
       );

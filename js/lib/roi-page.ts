@@ -20,11 +20,15 @@ import { button, field, input, kv, table } from './ui.ts';
 import type { Context } from '../views/types.ts';
 
 // The form as last sent (drawn again with it) and the report it made.
-let roi: { form: RoiForm; report: RoiReport | null } | null = null;
+// `asked` numbers the requests; `changed`: what the report counts has changed since it was asked for;
+// `dropped`: its answer came after that, so it isn't shown, and the page says why.
+type Made = { form: RoiForm; report: RoiReport | null; asked: number; changed?: boolean; dropped?: boolean };
+let roi: Made | null = null;
+let last = 0;
 export const forget = (): void => void (roi = null);
 // What the report counted has changed: the form stays.
 export const outOfDate = (): void => {
-  if (roi) roi = { ...roi, report: null };
+  if (roi) roi = { ...roi, report: null, changed: true };
 };
 
 // A number for the report: a dash when there is none.
@@ -115,7 +119,7 @@ export function render(lastDay: number): string {
         </div>
         <div>${button(t('performance.roi.make'), { variant: 'primary', type: 'submit' })}</div>
       </form>
-      ${roi?.report ? roiResult(roi.report) : ''}`;
+      ${roi?.dropped ? `<p class="small" role="status" data-roi-dropped>${esc(t('performance.roi.dropped'))}</p>` : ''}${roi?.report ? roiResult(roi.report) : ''}`;
 }
 
 // `counted` is what the page counts: how far ahead a warning may be, and of which codes.
@@ -129,11 +133,12 @@ export function bind(root: HTMLElement, ctx: Context, counted: () => { horizonHo
     const { horizonHours, codes } = counted();
     const body = roiRequest(values, horizonHours, codes);
     if (Array.isArray(body)) return showErrors(form, body);
-    const asked = (roi = { form: values, report: null }); // the last report was made from other values
+    const asked = ++last;
+    roi = { form: values, report: null, asked }; // the last report was made from other values
     return api.roi(site, body).then(
       (report) => {
-        if (roi !== asked) return; // what it counted has changed since, or the page was left
-        roi = { form: values, report };
+        if (roi?.asked !== asked) return; // the page was left
+        roi = roi.changed ? { ...roi, dropped: true } : { ...roi, report };
         ctx.rerender();
       },
       () => undefined, // the client showed why, on the form

@@ -1788,6 +1788,7 @@
   "performance.warned": "warned",
   "performance.roi.title": "ROI report",
   "performance.roi.loading": "Loading the ROI report",
+  "performance.roi.dropped": "What the report counts changed while it was being made. Make it again.",
   "performance.roi.lead": "The pilot period against the baseline: unplanned stops and scrap, the warnings in each, and what was avoided. Each number is recomputed from the events and warnings Tiles holds; the downtime codes and warning horizon are the ones chosen above.",
   "performance.roi.baselineFrom": "Baseline from",
   "performance.roi.baselineTo": "Baseline to",
