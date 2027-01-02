@@ -127,6 +127,11 @@ export interface View {
   // The record or place the page shows, after the page itself (U1.06): #12, or Line 2 › DC-01, each
   // with its link. Read after render and bind, from what they showed; shown in the top bar.
   crumbs?(ctx: Context): Crumb[];
+  // A record or a place with a page of its own (Plant's DC-03): on a phone its whole name is the page's
+  // heading, once, and the top bar has this page's title, known at once, with an arrow to what `back` gives
+  // (the place above, or the list). Read after render, before it is drawn; null when none is open. The
+  // browser's tab says the record's name first.
+  back?(ctx: Context): (Crumb & { href: string }) | null;
   // A page outside the menu that belongs to another (the style guide to Settings): that page is
   // marked in the menu and comes before it in the breadcrumbs.
   under?: string;

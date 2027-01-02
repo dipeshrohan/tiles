@@ -4,6 +4,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readdirSync, readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
@@ -190,7 +192,7 @@ test('German pages say their statistical terms in German', async (t) => {
   ]) {
     const { page } = await open(t, hash, { url, lang: 'de' });
     await page.waitForSelector(ready);
-    await page.waitForSelector('#view .term');
+    await page.waitForSelector('#view .term', { state: 'attached' }); // some behind About this page
     shown.push(...(await terms(page)));
   }
   const english =
@@ -209,6 +211,7 @@ test('Home names whose cards they are in German, by the role', async (t) => {
   t.after(() => own.close());
   const { page } = await open(t, '', { url, lang: 'de' });
   await page.waitForSelector('#view [data-card]');
+  await page.click('.head-about summary');
   assert.match(await page.locator('#view').innerText(), /Karten für die Rolle Engineer; „Anpassen“ ändert sie\./);
 });
 
@@ -887,7 +890,7 @@ test('the types of places are named in the page’s language on Plant', async (t
   assert.match(await page.locator('#view').innerText(), /Maschine\b/);
   await page.evaluate(() => (location.hash = '#/plant/line-hpdc'));
   await page.waitForSelector('[data-coverage]');
-  assert.match(await page.locator('.page-head .eyebrow').innerText(), /Linie$/i); // the page's own head
+  assert.match(await page.locator('.page-head .head-kind').innerText(), /^Linie$/); // the page's own head
   assert.doesNotMatch(
     await page
       .locator('#view .small.soft')
@@ -966,7 +969,7 @@ test('Home on a phone: the menu’s icon is level with its neighbours, no gap ab
   const [menu, help] = [await box(page, '#menu svg'), await box(page, '#help-open svg')];
   assert.ok(Math.abs(menu.middle - help.middle) <= 0.5, `menu ${menu.middle}, help ${help.middle}`);
   const gap = await page.evaluate(() => {
-    const lead = document.querySelector('.home-lead');
+    const lead = document.querySelector('.head-about summary');
     const r = document.createRange();
     r.selectNodeContents(lead);
     return document.querySelector('[data-home-edit]').getBoundingClientRect().top - r.getBoundingClientRect().bottom;
@@ -1072,6 +1075,86 @@ test('the menu in German: a long name breaks, the icons and counts stay in line'
   );
 });
 
+test('the menu in German: no row moves or grows as the counts arrive, pinned or not (#687)', async (t) => {
+  for (const height of [768, 900])
+    for (const pinned of [false, true])
+      for (const reviews of [3, 12]) {
+        const { page } = await open(t, 'help', { lang: 'de', url: null, viewport: { width: 1280, height } });
+        let give;
+        const held = new Promise((r) => (give = r));
+        await page.route('**/menu-counts', async (route) => {
+          await held;
+          await route.fulfill({
+            json: { open_warnings: 4, reviews_waiting: reviews },
+            headers: { 'access-control-allow-origin': '*' },
+          });
+        });
+        await page.goto(`${httpBase}?api=${encodeURIComponent(api)}&lang=de#/help`);
+        const name = page.locator('[data-key=nav-menu-reviews]');
+        await name.waitFor();
+        await settled(page);
+        // Pinned, they are measured in the click itself: what pinning changes is there at once.
+        const rows = (pin = false) =>
+          page.evaluate((pin) => {
+            if (pin) document.querySelector('[data-key=nav-menu-reviews] [data-nav-pin]').click();
+            return [...document.querySelectorAll('#nav .nav-row')].map((r) => {
+              const { top, height } = r.getBoundingClientRect();
+              return [r.dataset.key, top, height];
+            });
+          }, pin);
+        const before = await rows(pinned);
+        assert.equal(
+          before.some(([key]) => key === 'nav-pinned-reviews'),
+          pinned,
+        );
+        give();
+        await page.waitForSelector(`[data-key=nav-menu-reviews] .badge:text-is("${reviews}")`);
+        const says = `${height} px high, ${reviews} reviews${pinned ? ', pinned' : ''}`;
+        assert.deepEqual(await rows(), before, says);
+        // Not pinned, the name has one line beside its count.
+        const [review, warning] = ['reviews', 'warnings'].map(
+          (id) => before.find(([key]) => key === `nav-menu-${id}`)[2],
+        );
+        if (!pinned) assert.equal(review, warning, says);
+      }
+});
+
+test('on the icon rail every icon stands in one line, with counts and without (#687)', async (t) => {
+  for (const [warnings, reviews] of [
+    [0, 0],
+    [4, 120],
+  ]) {
+    const { page } = await open(t, 'help', { url: null, viewport: { width: 1280, height: 900 } });
+    await page.route('**/menu-counts', (route) =>
+      route.fulfill({
+        json: { open_warnings: warnings, reviews_waiting: reviews },
+        headers: { 'access-control-allow-origin': '*' },
+      }),
+    );
+    const counted = page.waitForResponse('**/menu-counts');
+    await page.goto(`${httpBase}?api=${encodeURIComponent(api)}#/help`);
+    await counted;
+    await page.click('[data-nav-rail]');
+    await page.waitForSelector('body.nav-rail');
+    await settled(page);
+    const middles = await page.evaluate(() =>
+      [...document.querySelectorAll('#nav .nav-link')]
+        .filter((l) => l.offsetParent)
+        .map((l) => {
+          const at = l.querySelector('.ico').getBoundingClientRect();
+          return [l.getAttribute('href'), Math.round((at.left + at.right) / 2)];
+        }),
+    );
+    assert.ok(middles.length > 15, String(middles.length));
+    const line = middles[0][1];
+    assert.deepEqual(
+      middles.filter(([, x]) => x !== line),
+      [],
+      `${warnings} warnings, ${reviews} reviews; the others at ${line}`,
+    );
+  }
+});
+
 test('the style guide on a phone: a token’s value has a line of its own', async (t) => {
   const { page } = await open(t, 'styleguide', PHONE);
   await page.waitForSelector('[data-sg-value]');
@@ -1098,7 +1181,8 @@ test('on a phone the way back is an arrow however long its name, and this page h
   const url = await own.listen();
   for (const width of [390, 320]) {
     const { page } = await open(t, 'plant/machine', { url, viewport: { width, height: 800 } });
-    await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+    await page.waitForSelector('#view h1:has-text("Cold-chamber")');
+    assert.equal(await page.locator('#crumbs li:nth-last-child(2)').innerText(), 'Die-casting cell DC-01 in hall 3');
     assert.equal(await page.locator('.crumb-more').count(), 0); // the way back is there
     const back = await box(page, '#crumbs li:nth-last-child(2)');
     const here = await box(page, '#crumbs li:last-child');
@@ -1112,7 +1196,7 @@ test('a long record’s name gives way in the breadcrumbs before the pages above
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   t.after(() => own.close());
   const url = await own.listen();
-  const title = 'SOP-DC-01: replacing the plunger tip and honing the shot sleeve '.repeat(2).trim();
+  const title = 'SOP-DC-01: replacing the plunger tip and honing the shot sleeve '.repeat(3).trim();
   const sent = await fetch(`${url}/sites/${SITE}/documents?${new URLSearchParams({ title, filename: 'sop.txt' })}`, {
     method: 'POST',
     headers: { 'content-type': 'text/plain', 'x-tiles-user': 'demo@example.com' },
@@ -1134,7 +1218,10 @@ test('a long record’s name gives way in the breadcrumbs before the pages above
         const room = el.getBoundingClientRect().width - parseFloat(paddingLeft) - parseFloat(paddingRight);
         return {
           // By a fraction of a pixel too: it ends in "…".
-          cut: words.getBoundingClientRect().width > room - 2 * parseFloat(borderLeftWidth) + 0.02,
+          // By a line, where it has more than one.
+          cut:
+            words.getBoundingClientRect().width > room - 2 * parseFloat(borderLeftWidth) + 0.02 ||
+            el.scrollHeight > el.clientHeight + 1,
           width: Math.round(el.getBoundingClientRect().width),
           spare: Math.round(li.getBoundingClientRect().right - el.getBoundingClientRect().right),
         };
@@ -1265,13 +1352,13 @@ test('a long trail leaves out the places between, behind a button that lists the
   await page.setViewportSize({ width: 822, height: 800 });
   await page.evaluate(() => (location.hash = '#/plant/m-9'));
   await page.waitForSelector('#crumbs b:has-text("DC-09")');
-  assert.deepEqual(await shown(), ['Start', 'Werk', '…', 'Cold-chamber machine DC-09 (cut)']);
-  await page.getByRole('button', { name: '1 Ort dazwischen anzeigen' }).waitFor();
+  await page.getByRole('button', { name: '1 Ort dazwischen anzeigen' }).waitFor(); // in the frame after
+  assert.deepEqual(await shown(), ['Start', 'Werk', '…', 'Cold-chamber machine DC-09']);
   await page.goBack();
   await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
 
   // Narrower, Home and the page stay whole; wider, all are there, and the focus stays in the trail.
-  assert.deepEqual(await shown(), [...folded.slice(0, 3), 'Cold-chamber machine DC-01 (cut)']);
+  assert.deepEqual(await shown(), [...folded.slice(0, 3), 'Cold-chamber machine DC-01']);
   const whole = await page.locator('#crumbs').evaluate((nav) => {
     const right = (el) => el.getBoundingClientRect().right;
     return right(nav.querySelector('b')) <= right(nav) + 0.5;
@@ -1488,6 +1575,8 @@ test('a machine’s way to its past jobs stands beside Refresh and gives its hea
     });
     const where = `${hash}, ${lang}, ${width} px`;
     assert.equal(link.top, refresh.top, where);
+    const search = await page.locator('.page-head .plant-search').boundingBox();
+    assert.ok(search.y < refresh.bottom && search.y + search.height > refresh.top, `the search’s row: ${where}`);
     assert.ok(link.left >= refresh.right && link.right <= width, where);
     assert.equal(wide, width, where);
     assert.equal(tall, without, where); // or what is under it would move once the place is known
@@ -1915,7 +2004,7 @@ test('the correlation finder’s list: a table deleted stays away, a refused upl
   assert.equal(await page.evaluate(() => document.activeElement.name), 'name');
 });
 
-test('on a phone a long name takes at most two lines of the top bar; the page has it whole (#653)', async (t) => {
+test('on a phone a long name takes at most three lines of the top bar, within it; the page has it whole (#653)', async (t) => {
   const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
   const url = await own.listen();
   t.after(() => own.close());
@@ -1927,13 +2016,19 @@ test('on a phone a long name takes at most two lines of the top bar; the page ha
     'Add DC-07',
   );
   for (const width of [320, 390])
-    for (const [hash, name, heading] of [
+    for (const [hash, name, heading, inBar] of [
       [`warnings?warning=${id}`, 'dc01-plunger-friction.friction_force_n', '.split-record'],
-      ['plant/dc7', machine, '#view h1'],
+      ['plant/dc7', machine, '#view h1', 'Plant'], // its heading has the name (#687)
     ]) {
       const { page } = await open(t, hash, { url, viewport: { width, height: 800 } });
-      await page.waitForSelector(`#crumbs b:has-text("${name}")`);
-      assert.ok((await page.locator(heading).innerText()).includes(name), `${name} isn’t whole on its page`);
+      await page.waitForSelector(`#crumbs b:has-text("${inBar ?? name}")`);
+      await page.waitForSelector(`${heading}:has-text("${name}")`);
+      const onPage = await page.locator(heading).evaluate((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        const cut = getComputedStyle(el).clipPath !== 'none' || el.scrollWidth > el.clientWidth;
+        return { text: el.innerText, seen: !cut && width > 50 && height > 15 }; // clipped words are text too
+      });
+      assert.ok(onPage.seen && onPage.text.includes(name), `${name} isn’t whole on its page at ${width} px`);
       const { lines, above, below } = await page.locator('#crumbs b').evaluate((b) => {
         const words = document.createRange();
         words.selectNodeContents(b);
@@ -1947,7 +2042,7 @@ test('on a phone a long name takes at most two lines of the top bar; the page ha
           below: bar.bottom - item.bottom,
         };
       });
-      assert.ok(lines <= 2, `${name}: ${lines} lines at ${width} px`);
+      assert.ok(lines <= 3, `${name}: ${lines} lines at ${width} px`);
       assert.ok(above >= 4 && below >= 4, `${above} px above, ${below} px below at ${width} px`);
       await page.context().close();
     }
@@ -2019,4 +2114,834 @@ test('on a phone no letter of a name in the top bar is cut, nor a piece of a fur
         }
       await page.context().close();
     }
+});
+
+test('the Copilot’s question box stands at the foot of the screen, with and without a conversation (#687)', async (t) => {
+  for (const size of [{ width: 1280, height: 800 }, { width: 768, height: 1024 }, PHONE.viewport]) {
+    const { page } = await open(t, 'chat', { url: null, viewport: size });
+    await page.waitForSelector('#composer');
+    await settled(page);
+    const foot = () =>
+      page.evaluate(() => {
+        const under = innerHeight - document.querySelector('#composer').getBoundingClientRect().bottom;
+        return { under, more: document.documentElement.scrollHeight - innerHeight };
+      });
+    const check = async (when) => {
+      const { under, more } = await foot();
+      assert.ok(under >= 8 && under <= 24, `${size.width}, ${when}: ${under} px under the box`);
+      assert.ok(more <= 0, `${size.width}, ${when}: the page scrolls by ${more} px`);
+    };
+    await check('no question yet');
+    for (const n of [1, 2, 3]) {
+      await page.locator('[data-q]').first().click();
+      await page.waitForFunction((n) => document.querySelectorAll('.msg.bot').length === n, n);
+    }
+    await check('three answers');
+
+    // A tall note above, the API out of reach: whole, its button not under the questions.
+    const { page: down } = await open(t, 'chat', { url: 'http://127.0.0.1:9', viewport: size });
+    await down.waitForSelector('.chat-note [data-reconnect]');
+    const { inner, chat, box, end } = await down.evaluate(() => {
+      const note = document.querySelector('.chat-note');
+      return {
+        inner: note.lastElementChild.getBoundingClientRect().bottom,
+        chat: document.querySelector('.chat').getBoundingClientRect().top,
+        box: document.querySelector('#composer').getBoundingClientRect().bottom + scrollY,
+        end: document.documentElement.scrollHeight,
+      };
+    });
+    assert.ok(inner <= chat + 1, `${size.width}: the note ends at ${inner}, the questions start at ${chat}`);
+    assert.ok(end - box >= 8, `${size.width}: ${end - box} px under the box`);
+  }
+});
+
+test('on a short screen the Copilot’s head and notice keep their room, whatever the notice, after a question too (#687)', async (t) => {
+  const locked = createFakeApi({ oidc: true, requireSignIn: true });
+  const lockedUrl = await locked.listen();
+  t.after(() => locked.close());
+  for (const [what, url] of [
+    ['not set up', api],
+    ['signed out', lockedUrl],
+    ['out of reach', 'http://127.0.0.1:9'],
+  ])
+    for (const viewport of [
+      { width: 390, height: 600 },
+      { width: 844, height: 390 },
+    ]) {
+      const { page } = await open(t, 'chat', { url, viewport });
+      await page.waitForSelector('.chat-note > *');
+      await settled(page);
+      const inOrder = async (when) => {
+        const over = await page.evaluate(() => {
+          const parts = ['.page-head', '.chat-note', '.chat'].map((s) => document.querySelector(s));
+          const at = parts.map((el) => el.getBoundingClientRect());
+          return [
+            ...parts.slice(0, 2).filter((el) => el.scrollHeight > el.clientHeight + 1),
+            ...parts.slice(0, 2).filter((el, i) => at[i].bottom > at[i + 1].top + 0.5),
+          ].map((el) => el.className);
+        });
+        assert.deepEqual(over, [], `${what}, ${viewport.width} × ${viewport.height}, ${when}`);
+      };
+      await inOrder('opened');
+      const ask = page.locator('[data-q]').first();
+      if (await ask.count()) {
+        await ask.click();
+        await page.waitForSelector('.msg.bot');
+        await settled(page);
+        await inOrder('a question asked');
+      }
+      await page.context().close();
+    }
+});
+
+test('the whole menu fits a laptop’s screen; with a server’s pages too, Settings and Help stay in sight (#687)', async (t) => {
+  for (const lang of ['en', 'de'])
+    for (const [url, height] of [
+      [null, 720],
+      [null, 800],
+      [api, 720],
+      [api, 800],
+    ]) {
+      const { page } = await open(t, 'signals', { url, lang, viewport: { width: 1280, height } });
+      await page.waitForSelector('#nav a[href="#/help"]');
+      await settled(page);
+      const at = `${lang}, ${url ? 'with' : 'without'} a server, ${height} px high`;
+      const menu = page.locator('#sidebar');
+      if (!url) assert.equal(await menu.evaluate((m) => m.scrollHeight <= m.clientHeight), true, at);
+      for (const scrolled of [0, 1000]) {
+        await menu.evaluate((m, y) => (m.scrollTop = y), scrolled);
+        const user = await box(page, '#user');
+        for (const id of ['settings', 'help']) {
+          const link = page.locator(`#nav .apart a[href="#/${id}"]`);
+          const { top, bottom, height: tall } = await box(page, `#nav .apart a[href="#/${id}"]`);
+          assert.ok(top > 0 && bottom <= user.top && tall >= 24, `${id}: ${at}`);
+          await link.click({ trial: true }); // nothing over it
+        }
+      }
+      // A page's link reached by Tab isn't behind them.
+      await menu.evaluate((m) => (m.scrollTop = 0));
+      const last = page.locator('#nav .nav-section:not(.apart) a.nav-link:visible').last();
+      await last.focus();
+      assert.ok((await last.boundingBox()).y < (await box(page, '#nav .apart')).top - 20, `the last page: ${at}`);
+      await page.context().close();
+    }
+});
+
+test('the menu opens at the page shown, clear of its foot; folded or scrolled since, it stays (#687)', async (t) => {
+  for (const url of [null, api])
+    for (const id of ['documents', 'import', 'home']) {
+      const { page } = await open(t, id, { url, viewport: { width: 1280, height: 620 } });
+      await page.waitForSelector('#nav [aria-current="page"]');
+      await settled(page);
+      const row = await box(page, '#nav [aria-current="page"]');
+      const foot = await box(page, '#nav .apart');
+      assert.ok(row.top >= 0 && row.bottom <= foot.top - 11, `${id}, ${url ? 'with' : 'without'} a server`);
+      // A count that comes late makes its row no taller, which would push the one shown under the foot.
+      const tall = await page
+        .locator('#nav .nav-section:not(.apart) .nav-link')
+        .evaluateAll((all) => [...new Set(all.map((a) => a.offsetHeight).filter(Boolean))]); // not the folded ones
+      assert.equal(tall.length, 1, `rows of ${tall.join(' and ')} px`);
+      // Drawn again on the same page, the menu is left where it was put.
+      await page.locator('#sidebar').evaluate((m) => (m.scrollTop = 7));
+      await page.evaluate(() => document.dispatchEvent(new Event('tiles:views')));
+      await settled(page);
+      assert.equal(await page.locator('#sidebar').evaluate((m) => m.scrollTop), 7, id);
+      await page.context().close();
+    }
+});
+
+test('the menu scrolled for a page low in it goes back up for one higher up, on a phone too (#687)', async (t) => {
+  for (const url of [null, api])
+    for (const [width, height] of [
+      [1280, 600],
+      [1280, 720],
+      [390, 664],
+    ]) {
+      const { page } = await open(t, 'documents', { url, viewport: { width, height } });
+      for (const id of ['documents', 'home', 'apps', 'chat', 'documents', 'plant', 'documents', 'shopfloor']) {
+        const at = `${id} at ${width}x${height}, ${url ? 'with' : 'without'} a server`;
+        await page.evaluate((to) => (location.hash = `#/${to}`), id);
+        await page.waitForSelector(`#nav [data-key="nav-menu-${id}"] [aria-current="page"]`, { state: 'attached' });
+        await settled(page);
+        if (width < 821) await page.click('#menu');
+        await settled(page);
+        const row = await box(page, '#nav .nav-section:not(.apart) [aria-current="page"]');
+        const foot = await box(page, '#nav .apart');
+        assert.ok(row.top >= 0 && row.bottom <= foot.top - 11, `${at}: ${row.top} to ${row.bottom}, foot ${foot.top}`);
+        if (width < 821) await page.keyboard.press('Escape');
+      }
+      await page.context().close();
+    }
+});
+
+test('each opening of the menu over the page shows the page’s own row, whole, as it takes the focus (#687)', async (t) => {
+  for (const url of [null, api])
+    for (const [width, height] of [
+      [390, 700],
+      [390, 500],
+      [844, 390], // a phone on its side: the whole menu beside the page
+      [820, 390], // the widest where it opens over the page
+      [820, 620],
+    ])
+      for (const id of ['home', 'plant', 'documents', 'settings', 'help']) {
+        const { page } = await open(t, id, { url, viewport: { width, height }, reducedMotion: 'no-preference' });
+        await page.waitForSelector(`#nav [data-key="nav-menu-${id}"] [aria-current="page"]`, { state: 'attached' });
+        await settled(page);
+        const phone = await page.locator('#menu').isVisible();
+        const inSight = async (when) => {
+          const seen = await page.evaluate(() => {
+            const row = document.querySelector('#nav [aria-current="page"]');
+            const foot = document.querySelector('#nav .apart');
+            const [at, apart] = [row.getBoundingClientRect(), foot.getBoundingClientRect()];
+            const user = document.querySelector('#user').getBoundingClientRect().top;
+            const stuck = !foot.contains(row) && getComputedStyle(foot).position === 'sticky';
+            return {
+              row: [at.top, at.bottom, stuck ? apart.top : user],
+              focused: row === document.activeElement,
+              scrolled: document.querySelector('#sidebar').scrollTop,
+              inFoot: foot.contains(row) && getComputedStyle(foot).position === 'sticky',
+            };
+          });
+          const [top, bottom, line] = seen.row;
+          const at = `${id} at ${width}x${height}, ${url ? 'with' : 'without'} a server, ${when}`;
+          // Its focus ring too.
+          assert.ok(top >= 0 && bottom <= line - 3, `${at}: ${top} to ${bottom}, the foot at ${line}`);
+          if (phone) assert.equal(seen.focused, true, at);
+          return seen;
+        };
+        if (!phone) await inSight('as the page opens');
+        else
+          for (const left of [null, 0, 9999]) {
+            if (left !== null) await page.locator('#sidebar').evaluate((m, to) => (m.scrollTop = to), left);
+            await page.keyboard.press('Escape');
+            // In the click itself, before a frame is drawn: it slides in as it stays.
+            await page.evaluate(() => document.querySelector('#menu').click());
+            const first = await inSight(`opened, left at ${left}`);
+            // A row of the foot that stays is in sight as it is: the rest isn't scrolled for it.
+            if (first.inFoot && !left)
+              assert.equal(first.scrolled, 0, `${id} at ${width}x${height}, left at ${left}: scrolled for nothing`);
+            await settled(page);
+            const later = await inSight('a moment later');
+            assert.equal(later.scrolled, first.scrolled, `${id}: nothing moves as it slides in`);
+          }
+        await page.context().close();
+      }
+});
+
+test('the theme switch in a phone’s menu is as tall as its words need, however low the window (#687)', async (t) => {
+  const heights = [];
+  for (const height of [1200, 700, 500, 320]) {
+    const { page } = await open(t, 'help', { url: null, viewport: { width: 390, height } });
+    await page.click('#menu');
+    heights.push((await page.locator('.nav-theme').boundingBox()).height);
+  }
+  assert.ok(heights[0] >= 30, String(heights)); // the words and the room around them
+  assert.deepEqual(heights, Array(4).fill(heights[0]));
+});
+
+// On its own, as the app draws both at once: the top bar's name can stay as the page's heading changes.
+test('whether the page shows its name is asked again once its heading is another (#687)', async (t) => {
+  const source = stripTypeScriptTypes(readFileSync(new URL('../js/lib/crumbs.ts', import.meta.url), 'utf8'));
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(
+    '<nav id="crumbs"><ol><li><a href="#/">Home</a></li><li><b>Plant</b></li></ol></nav><main id="view"><div class="page-head"><h1></h1></div></main>',
+  );
+  await page.addScriptTag({
+    content: `${source.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nwindow.nameInBar = nameInBar;`,
+  });
+  const shown = (heading) =>
+    page.evaluate((heading) => {
+      document.querySelector('h1').textContent = heading;
+      window.nameInBar();
+      return document.body.classList.contains('name-on-page');
+    }, heading);
+  assert.deepEqual([await shown('Plant'), await shown('Press 7'), await shown('Plant')], [false, true, false]);
+});
+
+test('the whole map in sight, nothing lies over its nodes; zoomed in, the minimap shows where (#687)', async (t) => {
+  for (const width of [1280, 820]) {
+    const { page } = await open(t, 'ontology', { viewport: { width, height: 800 } });
+    await page.waitForSelector('[data-canvas] [data-node]');
+    await settled(page);
+    const mini = page.locator('[data-minimap]');
+    assert.equal(await mini.isVisible(), false, `${width} px`);
+    await page.click('[data-zoom="in"]');
+    await mini.waitFor();
+    await page.click('[data-zoom="fit"]');
+    await mini.waitFor({ state: 'hidden' });
+    await page.context().close();
+  }
+});
+
+test('on a phone a place’s name is there once: the page’s heading, whole, under the bar’s “Plant” (#687)', async (t) => {
+  const own = createFakeApi();
+  t.after(() => own.close());
+  const long = 'Cold-chamber die-casting machine DC-07 with its furnace, spray robot and press';
+  own.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'hall', type: 'Line', label: 'Hall 2', props: {} } },
+      { kind: 'addNode', node: { id: 'inside', type: 'Machine', label: long, props: {} } },
+      { kind: 'addEdge', edge: { from: 'hall', to: 'inside', rel: 'contains' } },
+      { kind: 'addNode', node: { id: 'loose', type: 'Machine', label: 'DC-09', props: {} } },
+    ],
+    'A line and two machines',
+  );
+  const url = await own.listen();
+  for (const [lang, bar] of [
+    ['en', 'Plant'],
+    ['de', 'Werk'],
+  ])
+    for (const width of [390, 320])
+      for (const [id, name, back] of [
+        ['inside', long, '#/plant/hall'],
+        ['loose', 'DC-09', '#/plant'],
+      ]) {
+        const { page } = await open(t, `plant/${id}`, { url, lang, viewport: { width, height: 800 } });
+        await page.waitForSelector(`#view h1:text-is("${name}")`);
+        await settled(page);
+        const at = `${id}, ${width} px, ${lang}`;
+        assert.equal((await page.locator('.topbar').innerText()).includes(name), false, at);
+        assert.equal(await page.locator('#crumbs b').innerText(), bar, at);
+        assert.equal(await page.locator('#crumbs a:visible').getAttribute('href'), back, at);
+        const heading = page.locator('#view h1');
+        assert.ok(
+          await heading.evaluate((h) => h.offsetWidth > 50 && h.scrollWidth <= h.clientWidth && h.offsetHeight > 20),
+          at,
+        );
+        // No hole above it, nor under a short one.
+        const { top, bottom } = await box(page, '#view h1');
+        assert.ok(top - (await box(page, '.topbar')).bottom < 20, at);
+        assert.ok((await box(page, '#view .head-kind')).top - bottom < 12, at);
+        assert.equal(await page.title(), `${name} · ${bar} · Tiles`);
+        // Turned to a wide window, the bar has the trail and the name again.
+        if (id === 'loose' && width === 390) {
+          await page.setViewportSize({ width: 1280, height: 800 });
+          await page.waitForFunction(() => !document.body.classList.contains('name-on-page'));
+          assert.equal(await page.locator('#crumbs b').innerText(), name);
+        }
+        await page.context().close();
+      }
+});
+
+test('on a phone the arrow back leads from any machine to Home, no address twice (#687)', async (t) => {
+  const plant = async (...ops) => {
+    const own = createFakeApi();
+    t.after(() => own.close());
+    own.commitAs('maria', ops, 'A plant');
+    return own.listen();
+  };
+  const node = (id, type) => ({ kind: 'addNode', node: { id, type, label: `The ${id}`, props: {} } });
+  const holds = (from, to) => ({ kind: 'addEdge', edge: { id: `${from}-${to}`, from, to, rel: 'contains' } });
+  // Plant opens on the site, which has the enterprise above it.
+  const site = await plant(
+    node('firm', 'Enterprise'),
+    node('site', 'Site'),
+    node('line', 'Line'),
+    node('press', 'Machine'),
+    node('spare', 'Machine'),
+    holds('firm', 'site'),
+    holds('site', 'line'),
+    holds('line', 'press'),
+  );
+  // It opens on a line with nothing above, or on no place at all.
+  const line = await plant(node('line', 'Line'), node('press', 'Machine'), holds('line', 'press'));
+  const two = await plant(node('line', 'Line'), node('hall', 'Line'), node('press', 'Machine'), holds('line', 'press'));
+  for (const [url, hash, steps] of [
+    [null, 'plant/dc-03', 6],
+    [null, 'plant/cp-02', 3],
+    [null, 'ontology', 3],
+    [site, 'plant/press', 4],
+    [site, 'plant/spare', 3],
+    [line, 'plant/press', 2],
+    [two, 'plant/press', 2],
+  ]) {
+    const { page } = await open(t, hash, { url, viewport: { width: 390, height: 800 } });
+    if (hash === 'ontology') {
+      // This browser's own plant, once something in it is changed: from a machine deep in it.
+      await page.fill('#node-form [name=label]', 'Press P-77');
+      await page.selectOption('#node-form [name=type]', 'Machine');
+      await page.click('#node-form button[type=submit]');
+      await page.waitForSelector('#commit-form');
+      await page.evaluate(() => (location.hash = '#/plant/m-dc02?plant=own'));
+    }
+    await page.waitForSelector('#view .page-head:not(.coming) .plant-search');
+    const been = [];
+    for (let at = ''; at !== '#/' && been.length < 12;) {
+      const arrow = page.locator('#crumbs li:nth-last-child(2) a');
+      at = await arrow.getAttribute('href');
+      assert.ok(!been.includes(at), `${hash}: round again at ${[...been, at].join(' ')}`);
+      been.push(at);
+      await arrow.click();
+      await page.waitForFunction((to) => location.hash === to, at);
+      await settled(page);
+    }
+    assert.equal(been.at(-1), '#/', hash);
+    assert.ok(been.length >= steps, `${hash}: ${been.join(' ')}`);
+    await page.context().close();
+  }
+});
+
+test('what the line under the top bar opens stands right under it, before the buttons, as it is read (#687)', async (t) => {
+  for (const hash of ['home', 'plant/dc-03'])
+    for (const lang of ['en', 'de'])
+      for (const width of [320, 390, 641, 768, 900, 1024, 1280]) {
+        const { page } = await open(t, hash, { url: null, lang, viewport: { width, height: 800 } });
+        await page.waitForSelector('.head-note');
+        await settled(page);
+        for (const [press, words] of [
+          ['.head-about', '.head-lead'],
+          ['.head-more', '.head-text'],
+        ]) {
+          if (!(await page.locator(press).count())) continue;
+          const at = `${hash}, ${width} px, ${lang}: ${words}`;
+          const buttons = await box(page, '.head-actions');
+          await page.click(`${press} > summary`);
+          const [line, opened, after] = [
+            await box(page, '.head-note > a'),
+            await box(page, words),
+            await box(page, '.head-actions'),
+          ];
+          assert.ok(
+            opened.top >= line.bottom - 1 && opened.top - line.bottom < 16,
+            `${at} ${opened.top - line.bottom} px`,
+          );
+          // The buttons stay where they are beside the line, or come after the words.
+          assert.ok(after.top === buttons.top || after.top >= opened.bottom, at);
+          assert.ok(after.top >= opened.bottom || after.left >= opened.right, `${at} lie over each other`);
+          await page.click(`${press} > summary`);
+        }
+        await page.context().close();
+      }
+});
+
+test('the words of the line under the top bar stand on one baseline (#687)', async (t) => {
+  for (const hash of ['warnings', 'home', 'plant/dc-03'])
+    for (const lang of ['en', 'de'])
+      for (const [width, sharp] of [
+        [1280, 1],
+        [1280, 2], // a sharp screen's letters are measured by halves of a pixel
+        [1024, 1],
+        [390, 2],
+        [320, 2],
+      ]) {
+        const { page } = await open(t, hash, {
+          url: null,
+          lang,
+          viewport: { width, height: 800 },
+          deviceScaleFactor: sharp,
+        });
+        await page.waitForSelector('.head-note');
+        await settled(page);
+        const lines = await page.evaluate(() => {
+          const head = document.querySelector('.page-head');
+          const words = document.createTreeWalker(head, NodeFilter.SHOW_TEXT);
+          const at = [];
+          while (words.nextNode()) {
+            const el = words.currentNode.parentElement;
+            const text = document.createRange();
+            text.selectNodeContents(words.currentNode);
+            const { width } = text.getBoundingClientRect();
+            if (!width || el.closest('h1, .head-lead, .head-text, .head-actions')) continue;
+            at.push([words.currentNode.data.trim(), text]);
+          }
+          // An empty box in a line of text stands on its baseline.
+          for (const item of at) {
+            const foot = document.createElement('i');
+            foot.style.display = 'inline-block';
+            const line = document.createElement('span');
+            item[1].surroundContents(line);
+            line.append(foot);
+            item[1] = foot.getBoundingClientRect().bottom;
+          }
+          return at;
+        });
+        assert.ok(lines.length >= 3, `${hash}: ${lines.length} words`);
+        // Words 20 px lower are in a row of their own.
+        for (const [word, y] of lines)
+          for (const [other, z] of lines)
+            assert.ok(
+              Math.abs(y - z) < 0.5 || Math.abs(y - z) > 20,
+              `${hash}, ${width} px at ${sharp}x, ${lang}: ${word} ${y}, ${other} ${z}`,
+            );
+        await page.context().close();
+      }
+});
+
+test('letters enlarged past the top bar: a page’s name is whole on the page, never cut in two (#687)', async (t) => {
+  for (const [hash, url, width, px] of [
+    ['quality', null, 390, 32],
+    ['maintenance', null, 390, 32],
+    ['plant/cell-dc01', api, 390, 32],
+    ['quality', null, 390, 26],
+    ['plant/cell-dc01', api, 900, 40],
+  ]) {
+    const { page } = await open(t, hash, {
+      url,
+      viewport: { width, height: 800 },
+      bypassCSP: true,
+      init: `addEventListener('DOMContentLoaded', () => {
+        const css = document.createElement('style');
+        css.textContent = '#crumbs li > b, #crumbs li > b.small { font-size: ${px}px }'; // as a least size in Settings
+        document.head.append(css);
+      })`,
+    });
+    await page.waitForSelector('#crumbs b');
+    if (url) await page.waitForSelector('#view h1:has-text("Cold-chamber")', { state: 'attached' });
+    await settled(page);
+    const at = `${hash} at ${width} px, letters of ${px} px`;
+    const { bar, name, head } = await page.evaluate(() => {
+      const rect = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
+      return { bar: rect('.topbar'), name: rect('#crumbs b'), head: rect('#view h1') };
+    });
+    assert.ok(name.top >= bar.top && name.bottom <= bar.bottom, `${at}: cut by the bar`);
+    assert.ok(head.height > 15 && head.width > 50, `${at}: not on the page`);
+  }
+});
+
+test('a name longer than the one before is measured as it comes, in the same page (#687)', async (t) => {
+  const own = createFakeApi();
+  t.after(() => own.close());
+  const long = 'Cold-chamber die-casting machine DC-07 with its furnace, spray robot, trimming press and conveyor';
+  own.commitAs(
+    'maria',
+    [
+      { kind: 'addNode', node: { id: 'short', type: 'Machine', label: 'DC-09', props: {} } },
+      { kind: 'addNode', node: { id: 'long', type: 'Machine', label: long, props: {} } },
+    ],
+    'Two machines',
+  );
+  const { page } = await open(t, 'plant/short', { url: await own.listen(), viewport: { width: 830, height: 800 } });
+  const onPage = () => page.locator('#view h1').evaluate((h) => h.getBoundingClientRect().height > 15);
+  for (const [id, name, shown] of [
+    ['short', 'DC-09', false],
+    ['long', long, true],
+    ['short', 'DC-09', false],
+  ]) {
+    await page.evaluate((id) => (location.hash = `#/plant/${id}`), id);
+    await page.waitForSelector(`#crumbs b:text-is("${name}")`);
+    await settled(page);
+    assert.equal(await onPage(), shown, name);
+  }
+});
+
+test('who is signed in stays at the menu’s foot, as far from its edge as from the line above (#687)', async (t) => {
+  for (const height of [900, 800, 640]) {
+    const { page } = await open(t, 'preferences', { url: null, viewport: { width: 1280, height } });
+    await page.waitForSelector('#user .avatar');
+    await settled(page);
+    const { above, below } = await page.evaluate(() => {
+      const box = document.querySelector('#user').getBoundingClientRect();
+      const words = document.createRange();
+      words.selectNodeContents(document.querySelector('#user'));
+      const { top, bottom } = words.getBoundingClientRect();
+      return { above: top - box.top, below: innerHeight - bottom };
+    });
+    assert.ok(Math.abs(above - below) <= 2, `${height} px high: ${above} px above, ${below} px below`);
+    // A page's link isn't left behind it when the keyboard reaches it.
+    const last = page.locator('#nav a').last();
+    await page.locator('#nav a').first().focus();
+    await last.focus();
+    const [link, user] = [await last.boundingBox(), await page.locator('#user').boundingBox()];
+    assert.ok(link.y + link.height <= user.y, `${height} px high: the last page's link is behind it`);
+  }
+});
+
+test('what a page is stands as quiet as its neighbours, and Your preferences has one line above its cards (#687)', async (t) => {
+  const { page } = await open(t, 'plant', { lang: 'de' });
+  await page.waitForSelector('.head-kind');
+  const [kind, head] = await page.evaluate(() =>
+    ['.head-kind', '.page-head'].map((s) => {
+      const { color, fontWeight } = getComputedStyle(document.querySelector(s));
+      return { color, fontWeight };
+    }),
+  );
+  assert.deepEqual(kind, head);
+  for (const viewport of [{ width: 1280, height: 800 }, PHONE.viewport]) {
+    const { page: prefs } = await open(t, 'preferences', { url: null, viewport });
+    await prefs.waitForSelector('[data-kept]');
+    const [about, kept] = [
+      await prefs.locator('.head-about').boundingBox(),
+      await prefs.locator('[data-kept]').boundingBox(),
+    ];
+    assert.ok(Math.abs(about.y + about.height / 2 - kept.y - kept.height / 2) <= 3, `${viewport.width}: two lines`);
+  }
+});
+
+test('what “About this page” opens stands under the line, which stays as it was (#687)', async (t) => {
+  for (const width of [1280, 1920, 390]) {
+    // On a phone the buttons are on a line of their own, under what is opened (the test before this one).
+    const buttons = width > 640 ? ', .head-actions' : '';
+    for (const [hash, url] of [
+      ['', null],
+      ['ontology', null],
+      ['glossary', null],
+      ['quality', null],
+      ['maintenance', null],
+      ['', api],
+    ]) {
+      const { page } = await open(t, hash, { url, viewport: { width, height: 900 } });
+      await page.waitForSelector('.head-about');
+      await settled(page);
+      const line = () =>
+        page.evaluate(
+          (buttons) =>
+            [...document.querySelectorAll(`.head-about > summary, .head-more > summary, .head-note > a${buttons}`)].map(
+              (el) => Math.round(el.getBoundingClientRect().top),
+            ),
+          buttons,
+        );
+      const before = await line();
+      await page.click('.head-about > summary');
+      const at = `${hash || 'home'}${url ? ' with the API' : ''} at ${width} px`;
+      assert.deepEqual(await line(), before, at);
+      const [lead, left, foot] = await page.evaluate((buttons) => {
+        const lead = document.querySelector('.head-lead').getBoundingClientRect();
+        const shown = document.querySelectorAll(`.head-about > summary, .head-note > a${buttons}`);
+        return [
+          { left: lead.left, top: lead.top },
+          document.querySelector('.page-head').getBoundingClientRect().left,
+          Math.max(...[...shown].map((el) => el.getBoundingClientRect().bottom)),
+        ];
+      }, buttons);
+      assert.ok(
+        Math.abs(lead.left - left) < 1 && lead.top >= foot - 1,
+        `${at}: ${JSON.stringify({ lead, left, foot })}`,
+      );
+      await page.context().close();
+    }
+  }
+});
+
+test('on a phone the line starts where its page does and stays there as its words open, clear of them (#687)', async (t) => {
+  const pages = readdirSync(new URL('../js/views/', import.meta.url))
+    .filter((f) => /export default/.test(readFileSync(new URL(`../js/views/${f}`, import.meta.url), 'utf8')))
+    .map((f) => f.replace('.ts', ''));
+  assert.ok(pages.length > 20, pages.join());
+  const wrong = [];
+  for (const url of [null, api])
+    for (const hash of pages) {
+      const { page } = await open(t, hash, { url, viewport: { width: 390, height: 800 } });
+      await page.waitForSelector('#view h1');
+      await settled(page);
+      const line = page.locator('.page-head:has(> h1) .head-about > summary');
+      if (await line.count()) {
+        const top = async () => Math.round((await line.boundingBox()).y);
+        const before = await top();
+        await line.click();
+        const at = `${hash}${url ? ' with the API' : ''}`;
+        if ((await top()) !== before) wrong.push(`${at}: ${before} to ${await top()}`);
+        const {
+          first,
+          page: edge,
+          room,
+        } = await page.evaluate(() => {
+          const head = document.querySelector('.page-head:has(> h1)');
+          const first = head.querySelector('.head-kind') ?? head.querySelector('.head-about');
+          let next = head.nextElementSibling;
+          while (next && !next.offsetHeight) next = next.nextElementSibling;
+          // The line's last row: a wide font puts the way to one's own site on a second.
+          const line = Math.max(
+            ...[...head.querySelectorAll('summary, .head-note > a')].map((el) => el.getBoundingClientRect().bottom),
+          );
+          const words = document.createRange();
+          words.selectNodeContents(head.querySelector('.head-lead'));
+          return {
+            first: first.getBoundingClientRect().left,
+            page: next.getBoundingClientRect().left,
+            room: words.getBoundingClientRect().top - line,
+          };
+        });
+        if (Math.abs(first - edge) >= 1) wrong.push(`${at}: the line at ${first}, what is under it at ${edge}`);
+        if (room < 6 || room > 10) wrong.push(`${at}: ${room} px between the line and its words`);
+      }
+      await page.context().close();
+    }
+  assert.deepEqual(wrong, []);
+});
+
+test('every page starts at one height under the top bar, with a button or without (#687)', async (t) => {
+  for (const url of [null, api]) {
+    const tops = {};
+    for (const hash of [
+      '',
+      'chat',
+      'plant',
+      'ontology',
+      'quality',
+      'physics',
+      'signals',
+      'correlate',
+      'insights',
+      'help',
+    ]) {
+      const { page } = await open(t, hash, { url, viewport: { width: 1280, height: 800 } });
+      await page.waitForSelector('.page-head');
+      await settled(page);
+      tops[hash || 'home'] = await page.evaluate(() => {
+        let next = document.querySelector('.page-head').nextElementSibling;
+        while (next && !next.offsetHeight) next = next.nextElementSibling;
+        return Math.round(next.getBoundingClientRect().top);
+      });
+      await page.context().close();
+    }
+    assert.equal(new Set(Object.values(tops)).size, 1, JSON.stringify(tops));
+  }
+});
+
+test('a head’s buttons stand at the right beside its line, and at the left in a row of their own (#687)', async (t) => {
+  for (const [width, beside] of [
+    [1024, false],
+    [1440, true],
+  ]) {
+    const { page } = await open(t, '', { url: null, lang: 'de', viewport: { width, height: 800 } });
+    await page.waitForSelector('.head-actions');
+    await settled(page);
+    const [head, about, acts] = [
+      await box(page, '.page-head'),
+      await box(page, '.head-about'),
+      await box(page, '.head-actions'),
+    ];
+    assert.equal(acts.top < about.bottom, beside, `${width} px`);
+    assert.ok(Math.abs(beside ? acts.right - head.right : acts.left - head.left) < 1, `${width} px`);
+  }
+});
+
+test('Process & quality keeps the variable and the split chosen across a reload (#687)', async (t) => {
+  const { page } = await open(t, 'quality', { url: null });
+  await page.waitForSelector('#variable');
+  const [first, other] = await page
+    .locator('#variable')
+    .evaluate((s) => [s.value, s.options[s.options.length - 1].value]);
+  assert.notEqual(first, other);
+  await page.selectOption('#variable', other);
+  await page.click('[data-split="0"]');
+  await page.reload();
+  await page.waitForSelector('#variable');
+  assert.equal(await page.inputValue('#variable'), other);
+  assert.equal(await page.locator('[data-split="0"].active').count(), 1);
+});
+
+// A machine five places down, their names long enough to fold the trail.
+async function deepPlant(t) {
+  const own = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => own.close());
+  const places = [
+    ['enterprise', 'Enterprise', 'Aldermoor Castings'],
+    ['site', 'Site', 'Kesselbach'],
+    ['hall', 'Workcenter', 'Die casting, hall 3'],
+    ['line', 'Line', 'HPDC line'],
+    ['machine', 'Machine', 'Cold-chamber machine DC-01'],
+  ];
+  own.commitAs(
+    'maria',
+    [
+      ...places.map(([id, type, label]) => ({ kind: 'addNode', node: { id, type, label, props: {} } })),
+      ...places.slice(1).map(([to], i) => ({
+        kind: 'addEdge',
+        edge: { id: `e${i}`, from: places[i][0], rel: 'contains', to },
+      })),
+    ],
+    'The plant',
+  );
+  return { url: await own.listen() };
+}
+
+test('the list of places a trail leaves out stays open, and keeps the focus, while the page is drawn again (#687)', async (t) => {
+  const { url } = await deepPlant(t);
+  const { page } = await open(t, 'plant/machine', { url, viewport: { width: 900, height: 800 } });
+  await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+  await page.click('.crumb-more button');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  const held = () =>
+    page.evaluate(() => ({
+      open: document.querySelectorAll('#crumb-list:popover-open').length,
+      focus: document.activeElement.textContent,
+    }));
+  const was = await held();
+  assert.deepEqual(was, { open: 1, focus: 'Kesselbach' });
+  // Read again (Refresh, by script: a click elsewhere closes the list).
+  await page.evaluate(() => document.querySelector('[data-plant-refresh]').click());
+  await settled(page);
+  assert.deepEqual(await held(), was, 'after Refresh');
+  // Folded anew for another width.
+  await page.setViewportSize({ width: 940, height: 800 });
+  await settled(page);
+  assert.deepEqual(await held(), was, 'after a resize');
+  await page.keyboard.press('Escape');
+  assert.equal((await held()).open, 0);
+});
+
+test('the places above give way before the page’s name gets smaller, and it is large again with the room (#687)', async (t) => {
+  const { url } = await deepPlant(t);
+  const { page } = await open(t, 'plant/machine', { url, viewport: { width: 1920, height: 800 } });
+  const errors = [];
+  await page.exposeFunction('sayError', (m) => errors.push(m));
+  await page.evaluate(() => addEventListener('error', (e) => window.sayError(e.message)));
+  await page.waitForSelector('#crumbs b:has-text("Cold-chamber")');
+  const size = () => page.locator('#crumbs b').evaluate((b) => parseFloat(getComputedStyle(b).fontSize));
+  const least = () => size().then((px) => assert.ok(px >= 15, `${px} px`));
+  await settled(page);
+  const large = await size();
+  let smaller = 0;
+  for (const width of [1500, 1280, 1100, 1000, 900, 860, 830, 700, 660]) {
+    await page.setViewportSize({ width, height: 800 });
+    await settled(page);
+    const places = await page.locator('#crumbs > ol > li').count();
+    await least();
+    if ((await size()) < large) {
+      smaller += 1;
+      assert.ok(places <= 4, `${width} px: smaller beside ${places - 1} places`);
+    }
+  }
+  for (const width of [320, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await settled(page);
+    await least();
+    if (width === 320) smaller += (await size()) < large ? 1 : 0;
+  }
+  assert.ok(smaller > 0, 'never smaller: this tries nothing');
+  assert.equal(await size(), large, 'small still, with room');
+  assert.deepEqual(errors, []); // "ResizeObserver loop completed…": measuring it changed what is observed
+});
+
+test('the Ontology’s map is as tall as its drawing at the page’s width, within the window (#687)', async (t) => {
+  for (const viewport of [
+    { width: 1920, height: 1000 },
+    { width: 1280, height: 800 },
+    PHONE.viewport,
+    { width: 1280, height: 360 },
+  ]) {
+    const { page } = await open(t, 'ontology', { url: null, viewport });
+    await page.waitForSelector('[data-canvas]');
+    await settled(page);
+    const { tall, want } = await page.evaluate(() => {
+      const wrap = document.querySelector('.canvas-wrap');
+      const [, , w, h] = wrap.querySelector('[data-minimap]').getAttribute('viewBox').split(' ').map(Number);
+      const most = innerHeight * 0.75;
+      return { tall: wrap.offsetHeight, want: Math.min(most, Math.max(280, h * Math.min(1.5, wrap.offsetWidth / w))) };
+    });
+    assert.ok(Math.abs(tall - want) <= 1.5, `${viewport.width} × ${viewport.height}: ${tall} px, not ${want}`);
+  }
+});
+
+test('on a phone a warning’s signal is whole on a machine’s page, under its badge where it has no room beside it (#687)', async (t) => {
+  const { page } = await open(t, 'plant/cell-dc01', { lang: 'de', ...PHONE });
+  await page.waitForSelector('.plant-warning b');
+  const broken = await page.locator('.plant-warning b').evaluateAll((all) =>
+    all
+      .filter((b) => {
+        const text = document.createRange();
+        text.selectNodeContents(b);
+        const lines = new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size;
+        b.style.whiteSpace = 'nowrap';
+        const fits = b.scrollWidth <= b.parentElement.clientWidth;
+        b.style.whiteSpace = '';
+        return lines > 1 && fits;
+      })
+      .map((b) => b.textContent),
+  );
+  assert.deepEqual(broken, []);
 });

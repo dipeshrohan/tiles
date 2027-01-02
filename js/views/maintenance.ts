@@ -53,7 +53,11 @@ const view: View = {
     Object.assign(uiState(ctx), { asset: '', type: '', component: '', code: '', page: 1 });
   },
   render(ctx) {
-    const head = `${pageHead({ title: t('maintenance.title'), lead: t('maintenance.lead') })}${sampleNote(ctx, t('sample.orderNumbers'))}`;
+    const head = pageHead({
+      title: t('maintenance.title'),
+      lead: t('maintenance.lead'),
+      noteHtml: sampleNote(ctx, t('sample.orderNumbers')),
+    });
     if (!ctx.api) return `${head}${card(needsApi(esc(t('maintenance.needsApi'))))}`;
     if (isSample(ctx) && ctx.ontology.status === 'error') return `${head}${sampleFailed()}`;
     if (ctx.ontology.status === 'ready') settle(ctx);

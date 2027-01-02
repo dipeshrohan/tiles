@@ -718,7 +718,7 @@ const view: View = {
     // (an organisation admin, the site and your role on it) come last, so arriving they move nothing
     // above them (U2.04).
     return `
-      ${pageHead({ eyebrow: t('settings.eyebrow'), title: t('settings.title') })}
+      ${pageHead({ title: t('settings.title') })}
       <div class="grid g2">
         <form class="card stack gap-3" id="profile">
           <h2>${esc(t('settings.profile.title'))}</h2>

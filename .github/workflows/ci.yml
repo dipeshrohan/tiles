@@ -86,8 +86,35 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # Long tasks and Interaction to Next Paint on the heavy pages, Lighthouse on Home, the bundle's
-      # size (U3.07, e2e/perf/perf.test.js).
-      - run: npm run test:perf
+      # size (U3.07). Alone on its machine: anything beside it would be measured too.
+      - run: node --test --test-concurrency=1 --test-timeout=600000 e2e/perf/perf.test.js
+
+  layout-shift:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # As the browser tests: in one job with the budget, its 16 minutes became more than 20. Two files at a
+    # time (they mostly wait), each of 4 to 6 minutes. A new file runs in the last by itself.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Layout shift (every page)
+            files: e2e/perf/layout-shift-1.test.js e2e/perf/layout-shift-2.test.js
+          - name: Layout shift (Plant and Shopfloor)
+            files: $(ls e2e/perf/layout-shift-plant*.test.js)
+          - name: Layout shift (the rest)
+            files: $(ls e2e/perf/layout-shift-*.test.js | grep -vE '/layout-shift-([12]|plant.*)\.test\.js$')
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # As npm run test:perf, which runs all the parts and then the budget.
+      - run: node --test --test-concurrency=2 --test-timeout=600000 ${{ matrix.files }}
 
   visual:
     name: Visual regression

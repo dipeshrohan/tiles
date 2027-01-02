@@ -10,6 +10,8 @@ import {
   emptyState,
   errorState,
   field,
+  headNote,
+  linkButton,
   knownAt,
   couldNotLoad,
   loadFailed,
@@ -58,7 +60,7 @@ import { ux } from '../lib/analytics.ts';
 import { t, tHtml, type MessageKey } from '../lib/i18n.ts';
 import { duration, time } from '../lib/format.ts';
 
-// Home (U5.01): in local mode, the demo's hero and figures; with the Tiles API, cards set by your
+// Home (U5.01): in local mode, the demo's figures; with the Tiles API, cards set by your
 // role that each answer "what needs me now?", which you can add, remove and order (Customise).
 
 interface Ui {
@@ -308,9 +310,9 @@ function cardHtml(ctx: Context, id: CardId, at: number, count: number, editing: 
 
 function roleHome(ctx: Context): string {
   const site = ctx.ontology.site;
-  // The head as it will be, its lead's lines and Customise kept while the site loads (U2.04).
+  // The head as it will be, Customise kept while the site loads (U2.04).
   const headOf = (lead: string, actionsHtml = button(t('home.customise'), { disabled: true })): string =>
-    pageHead({ title: t('home.title'), leadHtml: `<span class="home-lead">${esc(lead)}</span>`, actionsHtml });
+    pageHead({ title: t('home.title'), kind: site?.name, lead, actionBeside: Boolean(actionsHtml), actionsHtml });
   const lead = t('home.leadShort');
   if (ctx.ontology.status === 'loading') return `${headOf(lead)}${skeleton.card(t('home.loadingApi'))}`;
   if (ctx.ontology.status !== 'ready' || !site)
@@ -401,34 +403,19 @@ function demoHome(ctx: Context): string {
     .slice(0, 6);
 
   return `
-      <section class="hero">
-        <div>
-          <div class="eyebrow">${esc(t('home.demo.eyebrow'))}</div>
-          <h1 tabindex="-1">${esc(t('home.demo.heroTitle'))}</h1>
-          <p>${esc(t('home.demo.heroBody'))}</p>
-          <div class="row mt-4">
-            <a class="btn primary" href="#/chat">${esc(t('home.demo.askCopilot'))}</a>
-            <a class="btn" href="#/physics">${esc(t('home.demo.seeWarnings'))}</a>
-          </div>
-        </div>
-        <div class="engine" aria-label="${esc(t('home.demo.howItWorks'))}">
-          <div class="k">${esc(t('home.demo.howItWorks'))}</div>
-          <div class="pill">${esc(t('home.demo.physicsModels'))}</div>
-          <div class="op">+</div>
-          <div class="pill">${esc(t('home.demo.liveData'))}</div>
-          <div class="op">↓</div>
-          <div class="pill">${esc(t('home.demo.answers'))}</div>
-        </div>
-      </section>
-
-      <div class="card row gap-3 wrap justify-between mb-4" data-home-connect>
-        <div class="grow">
-          <h2 class="m-0">${esc(t('home.demo.connectTitle'))}</h2>
-          <p class="small soft m-0 mt-1">${tHtml('home.demo.connectBody', { plug: icon('plug', { size: 14, label: t('home.demo.plugIcon') }) })}</p>
-        </div>
-        <a class="btn" href="#/settings">${icon('plug')} ${esc(t('ui.openSettings'))}</a>
-      </div>
-
+      ${pageHead({
+        title: t('home.title'),
+        lead: t('home.demo.heroBody'),
+        noteHtml: headNote({
+          badge: t('home.demo.badge'),
+          short: t('home.demo.short'),
+          text: t('home.demo.note'),
+          link: t('sample.connect'),
+          href: '#/settings',
+          attrs: { 'data-home-connect': true },
+        }),
+        actionsHtml: `${linkButton(t('home.demo.seeWarnings'), '#/physics')}${linkButton(t('home.demo.askCopilot'), '#/chat', { variant: 'primary' })}`,
+      })}
       <div class="grid g4 mb-4">
         <a class="card kpi bad text-inherit no-underline" href="#/physics"${friction ? '' : ' aria-busy="true"'}>
           <div class="label">${esc(t('home.demo.friction', { machine: DEMO_MACHINE }))}</div>

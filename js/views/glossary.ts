@@ -69,7 +69,7 @@ const view: View = {
     // A new visit asks again after a failure (not a redraw: the waiting page is marked).
     if (!wasShown && !document.querySelector('#view [data-glossary-wait]')) failed = false;
     if (!glossaryLoaded()) {
-      const head = pageHead({ eyebrow: t('common.help'), title: t('glossary.title'), lead: t('glossary.lead') });
+      const head = pageHead({ title: t('glossary.title'), lead: t('glossary.lead') });
       return `<div data-glossary-wait>${head}${
         failed
           ? errorState({ title: t('glossary.failed'), body: t('glossary.failedBody'), retry: 'glossary-retry' })
@@ -86,7 +86,6 @@ const view: View = {
     }
     const { q } = u;
     const head = pageHead({
-      eyebrow: t('common.help'),
       title: t('glossary.title'),
       lead: t('glossary.lead'),
     });

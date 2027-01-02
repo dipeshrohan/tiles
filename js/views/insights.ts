@@ -332,11 +332,11 @@ const view: View = {
     return ctx.api && ctx.ontology.status === 'ready' && n !== null ? [{ label: `#${n}`, href: insightLink(n) }] : [];
   },
   render(ctx) {
-    const head = `${pageHead({
-      eyebrow: t('insights.eyebrow'),
+    const head = pageHead({
       title: t('insights.title'),
       lead: t('insights.lead'),
-    })}${sampleNote(ctx, t('sample.insights'))}`;
+      noteHtml: sampleNote(ctx, t('sample.insights')),
+    });
     if (!ctx.api) return `${head}<div class="card">${needsApi(esc(t('insights.needsApi')))}</div>`;
     const o = ctx.ontology;
     if (o.status === 'loading') return `${head}<div class="card">${skeleton.card(t('insights.loading'))}</div>`;
