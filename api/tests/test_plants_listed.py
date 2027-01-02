@@ -56,3 +56,8 @@ def test_a_part_outside_the_parts_is_refused() -> None:
     with pytest.raises(ValueError, match="part 7 of 6"):
         sample_parts.part(7, 6)
     assert sample_parts.part(2, 3, ["a", "b", "c", "d", "e"]) == ["b", "e"]
+
+
+def test_a_part_without_a_file_is_refused() -> None:
+    with pytest.raises(ValueError, match="part 3 of 3 has no test files"):
+        sample_parts.part(3, 3, ["a", "b"])

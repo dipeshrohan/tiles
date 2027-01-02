@@ -20,7 +20,10 @@ def part(number: int, of: int, names: list[str] | None = None) -> list[str]:
     say, go to different parts."""
     if not 1 <= number <= of:
         raise ValueError(f"part {number} of {of}")
-    return (files() if names is None else names)[number - 1 :: of]
+    dealt = (files() if names is None else names)[number - 1 :: of]
+    if not dealt:  # pytest without a file would run the whole suite
+        raise ValueError(f"part {number} of {of} has no test files")
+    return dealt
 
 
 if __name__ == "__main__":
