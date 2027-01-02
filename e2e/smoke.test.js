@@ -1860,7 +1860,8 @@ test('the palette searches the whole site, keeps the records picked, and starts 
   ]) {
     await open(action);
     await palette.locator(`.palette-item:has-text("${action}")`).first().click();
-    await page.waitForFunction((t) => document.title.startsWith(t), title);
+    // The tab names the record first where one is still open: the warning opened above (#687).
+    await page.waitForFunction((t) => document.title.split(' · ').slice(0, 2).includes(t), title);
   }
   assert.deepEqual(a.errors, []);
 });
@@ -8160,8 +8161,9 @@ test('warnings sorted by machine are sorted again when the catalogue places them
   raise('a.force', 30);
   raise('z.force', 10); // newer: listed first
 
-  // The catalogue answers late: the list is sorted by machine before the machines are known.
-  fake.slowNext('GET', /\/signals/, 1500);
+  // The catalogue answers later than the list waits for it (two seconds): it is sorted by machine before the
+  // machines are known.
+  fake.slowNext('GET', /\/signals/, 4500);
   const { page, errors } = await openAs(t, apiUrl, null, 'warnings');
   await page.waitForSelector('[data-warning-list] [data-warning]');
   await page.click('[data-warning-list] [data-sort="warning"]'); // its machine first (#687)

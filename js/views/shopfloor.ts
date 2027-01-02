@@ -326,7 +326,7 @@ const view: View = {
     // The room of a headline of the usual length, so that the page doesn't move when it comes (#687).
     const roomy = (text: string) =>
       `<span>${esc(text)}</span><span class="floor-room" aria-hidden="true">${esc(t('shopfloor.headline.clear'))}</span>`;
-    const coming = (text: string) => head(`<h1 class="floor-headline" tabindex="-1">${roomy(text)}</h1>`, false);
+    const coming = (text: string) => head(`<h1 tabindex="-1">${roomy(text)}</h1>`, false);
     if (ctx.api && ctx.ontology.status === 'loading')
       return `<div class="floor">${coming(t('shopfloor.loadingPage'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
