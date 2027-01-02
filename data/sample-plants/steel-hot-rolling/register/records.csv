@@ -1,0 +1,12 @@
+table,row,columns,rows_a_year,basis
+Slab chemistry,slab (two slabs of a heat share one),"heat, grade, carbon, manganese, silicon, phosphorus, sulphur, aluminium, niobium, titanium, nitrogen",118000,The supplier's certificate
+Coil tracking,coil,"slab, heat, furnace, charging and discharge times, work rolls in each stand, coiler, order, target and measured sizes and temperatures, decision",118000,Each coil's way through the plant: the lot tracing
+Roll changes,roll put in or taken out,"stand, position, roll, time in, time out, tonnes, length, reason",23000,"820 changes of 14 finishing work rolls, in and out; roughing and backup rolls"
+Roll register and grinding,roll ground,"roll, grinder, diameter before and after, roughness, crown, cracks found",11920,The sum of the grinders' rolls in the register
+Mechanical tests,sample,"coil, position, yield strength, tensile strength, elongation, hardness, bend test, operator",24000,About one coil in five: an assumption
+Surface inspection decisions,coil with a defect noted,"coil, defect, side, position, length, severity, decision",30000,An assumption
+Slitting and cutting orders,coil worked,"coil, line, order, pieces, trim, scrap, start, end",20500,The two lines' coils in the register
+"Water, oil and emulsion analyses",sample,"place, quantity, value, limit, analyst",9000,An assumption
+Dispatch,load,"order, coils, weight, wagon or lorry, customer, time",60000,"An assumption: about two coils a lorry, more a wagon"
+Energy and materials,day,"gas, electricity, water, air, oxygen, rolling oil, rolls used, scale, crops, steam given away",365,
+"Stops, scrap, production, work orders, costs",as the other plants' files,as the other plants' files,,Counted when the year is simulated
