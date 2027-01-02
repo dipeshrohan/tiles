@@ -1,0 +1,348 @@
+# The register's source, part 1: receiving, melting, melt transport and the casting cells. Read by
+# api/src/tiles_api/sample_plant/die_casting/register.py, which writes equipment.csv and sensors.csv.
+# @ kind | name | process step
+# key | what it measures | unit | normal low..high | alarm low..high | rate | basis | sources
+# Basis: three letters for the normal range, the limits and the rate: S the opened source gives it,
+# D worked out from figures in a source or in the plant's own data, A assumed. "-" has none.
+# {i:n} repeats a sensor n times; "=" works a value out from the machine's own size; "*" is on the newer cells only.
+
+@ weighbridge | Weighbridge | 01 Receiving
+gross_weight | Lorry's weight in | t | 12..40 | ..40 | event | AAA |
+tare_weight | Lorry's weight out | t | 11..18 | ..40 | event | AAA |
+net_weight | Metal delivered, in less out | t | 1..26 | 0.5..27 | event | DAA |
+platform_zero | Zero of the empty platform | kg | -20..20 | -40..40 | day | AAA |
+
+@ ingot-store | Ingot and returns store | 01 Receiving
+stock_226 | Ingot of AlSi9Cu3(Fe) in the store | t | 60..320 | 40.. | shift | DAA |
+stock_mnmg | Ingot of AlSi10MnMg in the store | t | 20..120 | 12.. | shift | DAA |
+returns_226 | Returns of AlSi9Cu3(Fe) waiting: biscuits, runners, scrap | t | 2..40 | ..60 | shift | DAA |
+returns_mnmg | Returns of AlSi10MnMg waiting | t | 1..20 | ..30 | shift | DAA |
+air_temp | Air in the store | °C | 4..32 | 2..38 | 5m | AAA |
+air_humidity | Humidity in the store: wet ingot explodes in a melt | % | 30..75 | ..85 | 5m | AAA |
+
+@ charging-lift | Charging lift | 02 Melting
+charge_weight | Metal in the skip, per charge | kg | 250..600 | ..700 | batch | AAA |
+ingot_share | Share of ingot in the charge; the rest is returns | % | 35..75 | 20..90 | batch | DAA | bref05
+motor_current | Lift motor current while it moves | A | 0..22 | ..28 | 1m | AAA |
+position | Height of the skip | m | 0..6.5 | -0.1..6.7 | 1m | AAA |
+chain_load | Chain load while lifting | kN | 0..12 | ..14 | 1m | AAA |
+door_cycles | Shaft lid openings, counted | 1 | 0..2000000 | - | shift | D-A |
+state | Running, waiting, stopped or in fault | 1 | 0..4 | - | event | D-A |
+
+@ melting-furnace | Shaft melting furnace | 02 Melting
+melt_temp | Bath temperature in the holding part | °C | 720..765 | 700..790 | 1m | AAA |
+melt_temp_2 | Bath temperature at the tap hole, second thermocouple | °C | 715..760 | 695..785 | 1m | AAA |
+melt_setpoint | Bath temperature asked for | °C | 720..760 | - | event | A-A |
+roof_temp | Holding chamber roof | °C | 780..980 | ..1050 | 1m | AAA |
+melt_bridge_temp | Melting bridge below the shaft | °C | 650..1000 | ..1080 | 1m | AAA |
+shaft_temp_low | Gas in the lower shaft | °C | 350..850 | ..950 | 1m | AAA |
+shaft_temp_high | Gas at the top of the shaft | °C | 120..450 | ..600 | 1m | AAA |
+exhaust_temp | Exhaust gas in the stack | °C | 120..350 | ..450 | 1m | AAA |
+shaft_level | Height of the charge in the shaft, by laser | % | 30..100 | 15.. | 1m | AAA | striko_plus
+bath_level | Bath level | mm | 250..620 | 180..660 | 1m | AAA |
+melt_burner{i:2}_output | Melting burner {i}, output | % | 0..100 | - | 1m | D-A |
+hold_burner_output | Holding burner, output | % | 0..100 | - | 1m | D-A |
+melt_gas_flow | Gas to the melting burners | m3/h | 0..=rate*0.075 | ..=rate*0.09 | 1m | DAA | striko_plus
+hold_gas_flow | Gas to the holding burner | m3/h | 4..30 | ..40 | 1m | DAA | doe_energy
+gas_flow | Gas to the furnace, total | m3/h | 4..=rate*0.085 | ..=rate*0.1 | 1m | DAA | striko_plus
+air_flow | Combustion air, total | m3/h | 40..=rate*0.9 | ..=rate*1.05 | 1m | DAA | striko_plus
+gas_pressure | Gas pressure before the burners | mbar | 80..120 | 60..150 | 1m | AAA |
+air_pressure | Combustion air pressure | mbar | 30..70 | 20..85 | 1m | AAA |
+exhaust_o2 | Oxygen in the exhaust | % | 2..8 | 1..12 | 1m | AAA |
+exhaust_co | Carbon monoxide in the exhaust | mg/m3 | 5..70 | ..150 | 1m | SAA | bat24 bref05
+exhaust_nox | Nitrogen oxides in the exhaust | mg/m3 | 20..95 | ..100 | 1m | DSA | bat24 bref05
+chamber_pressure | Pressure in the chamber against the hall | Pa | -5..25 | -15..40 | 1m | AAA |
+door_open_time | Time the cleaning door stood open, per quarter hour | s | 0..240 | ..600 | 5m | AAA |
+tapped_weight | Melt tapped into a ladle | kg | 700..1000 | 500..1080 | batch | DAA |
+charged_weight | Metal charged, counted per shift | t | 0..=rate*0.008 | ..=rate*0.0088 | shift | DAA | striko_plus
+dross_removed | Dross raked off at a cleaning | kg | 20..220 | ..320 | batch | DAA | bref05
+lining_temp{i:3} | Steel shell at wall {i}: lining wear | °C | 40..85 | ..110 | 5m | AAA |
+blower_current | Combustion air blower, motor current | A | 8..26 | ..32 | 1m | AAA |
+power | Electric power of the furnace | kW | 3..22 | ..30 | 1m | AAA |
+state | Melting, holding, cleaning, stopped or in fault | 1 | 0..5 | - | event | D-A |
+
+@ dross-press | Dross press | 02 Melting
+dross_weight | Hot dross put in, per press | kg | 20..220 | ..320 | batch | DAA | bref05
+metal_recovered | Metal pressed out, per press | kg | 5..85 | 3.. | batch | DAA | bref05
+press_force | Press force | kN | 0..400 | ..450 | batch | AAA |
+head_temp | Press head | °C | 30..350 | ..450 | 1m | AAA |
+oil_temp | Hydraulic oil | °C | 18..55 | ..62 | 1m | AAA |
+power | Electric power | kW | 0..15 | ..20 | 1m | AAA |
+state | Pressing, waiting, stopped or in fault | 1 | 0..4 | - | event | D-A |
+
+@ furnace-filter | Furnace exhaust filter | 02 Melting
+inlet_temp | Exhaust gas before the filter, after dilution air | °C | 60..160 | 40..190 | 1m | AAA |
+pressure_drop | Pressure drop over the bags | Pa | 800..1700 | 400..2200 | 1m | AAA |
+air_flow | Exhaust air | m3/h | 9000..16000 | 7000..18000 | 1m | AAA |
+clean_dust | Dust after the filter | mg/m3 | 0.3..4 | ..5 | 1m | DSA | bat24
+fan_current | Fan motor current | A | 30..62 | ..75 | 1m | AAA |
+fan_vibration | Fan bearing vibration, RMS | mm/s | 0.8..3.5 | ..7.1 | 5m | AAA |
+pulse_pressure | Pulse air tank | bar | 3.5..5.5 | 3..6.5 | 5m | AAA |
+lime_dosed | Lime fed into the exhaust | kg/h | 1..8 | 0.5..10 | 5m | AAA |
+dust_collected | Dust taken out, per container | kg | 80..320 | ..400 | batch | AAA |
+power | Electric power | kW | 12..36 | ..45 | 1m | AAA |
+state | Running, stopped or in fault | 1 | 0..3 | - | event | D-A |
+
+@ degassing | Rotary degassing station | 03 Melt treatment
+rotor_speed | Rotor speed | 1/min | 200..500 | 150..600 | batch | SAA | degas3
+gas_flow | Nitrogen through the rotor | l/min | 10..20 | 6..28 | batch | SAA | degas3 degas1
+treatment_time | Treatment time, per ladle | min | 5..12 | 4..18 | batch | DAA | degas3 degas4
+rotor_torque | Rotor drive torque: a worn rotor turns easily | % | 25..70 | 15..85 | batch | AAA |
+temp_before | Melt before the treatment | °C | 725..760 | 710..785 | batch | AAA |
+temp_after | Melt after the treatment | °C | 705..745 | 690..770 | batch | AAA |
+gas_pressure | Nitrogen pressure at the rotor | bar | 0.8..3 | 0.5..4 | batch | AAA |
+flux_dosed | Flux added, per ladle | kg | 0.4..1.6 | 0.2..2.2 | batch | AAA |
+rotor_hours | Ladles treated since the last rotor | 1 | 0..260 | ..300 | batch | AAA |
+dross_skimmed | Dross skimmed off, per ladle | kg | 2..12 | ..18 | batch | AAA |
+cycle_time | Ladle in to ladle out | min | 9..20 | ..30 | batch | DAA |
+power | Electric power | kW | 0.2..5 | ..7 | 1m | AAA |
+state | Treating, waiting, stopped or in fault | 1 | 0..4 | - | event | D-A |
+
+@ ladle | Transport ladle | 04 Melt transport
+fill_temp | Melt as the ladle is filled | °C | 725..760 | 710..785 | batch | AAA |
+delivery_temp | Melt as it goes into a holding furnace | °C | 690..735 | 675..760 | batch | AAA |
+net_weight | Melt in the ladle | kg | 700..1000 | 500..1080 | batch | DAA |
+transport_time | Tapped to poured out | min | 14..45 | ..60 | batch | DAA |
+shell_temp | Ladle shell, by infrared at the preheater: lining wear | °C | 60..160 | ..210 | batch | AAA |
+fills_since_lining | Fills since the last lining | 1 | 0..3200 | ..3500 | batch | AAA |
+
+@ ladle-preheater | Ladle preheating station | 04 Melt transport
+lining_temp | Ladle lining under the burner | °C | 20..850 | ..950 | 1m | AAA |
+burner_output | Burner output | % | 0..100 | - | 1m | D-A |
+gas_flow | Gas to the burner | m3/h | 0..22 | ..28 | 1m | AAA |
+air_flow | Combustion air | m3/h | 0..240 | ..300 | 1m | DAA |
+flame_signal | Flame detector | uA | 0..40 | - | 1m | A-A |
+preheat_time | Heating time, per ladle | h | 1..14 | 0.5..24 | batch | AAA |
+state | Heating, holding, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ holding-furnace | Holding and dosing furnace | 05 Casting
+bath_temp | Melt in the furnace | °C | 670..715 | 655..735 | 1m | AAA |
+bath_temp_dosing | Melt at the riser tube | °C | 665..712 | 650..732 | 1m | AAA | blondheim
+bath_setpoint | Temperature asked for | °C | 670..710 | - | event | A-A | blondheim
+heater_power | Heating power | kW | 0..36 | ..40 | 1m | SAA | westomat_man
+element_temp{i:3} | Heating element {i} | °C | 750..1020 | ..1080 | 1m | AAA | blondheim
+element_current{i:3} | Current of heating element {i} | A | 0..26 | ..30 | 1m | DAA | westomat_man
+roof_temp | Under the roof | °C | 720..950 | ..1000 | 1m | AAA |
+bath_level | Melt in the furnace | kg | =hf*0.3..=hf | =hf*0.22..=hf*1.03 | 1m | DAA | westomat_cl
+dosing_pressure | Air pressure in the furnace while dosing, highest | mbar | 120..420 | 90..480 | shot | AAA |
+dosing_time | Time to dose | s | 3.5..14 | 3..18 | shot | AAA |
+dosed_weight | Melt dosed, by the furnace's own weighing | kg | =shot*0.96..=shot*1.04 | =shot*0.93..=shot*1.07 | shot | DDS | westomat_cl blondheim
+pressure_leak | Pressure lost in the tightness check | mbar/s | 0.1..1.2 | ..2.5 | shot | AAA |
+air_supply_pressure | Air to the dosing control | bar | 6..10 | 5.5..10.5 | 1m | SAA | westomat_man
+launder_temp | Pouring launder heater | °C | 350..700 | 300..780 | 1m | AAA |
+fill_funnel_weight | Melt filled in from a ladle | kg | 250..1000 | ..1080 | batch | DAA |
+shell_temp | Steel shell: lining wear | °C | 35..75 | ..95 | 5m | AAA |
+riser_tube_shots | Shots since the last riser tube | 1 | 0..60000 | ..70000 | shift | AAA |
+state | Dosing, holding, filling, cleaning or in fault | 1 | 0..5 | - | event | D-A |
+
+@ die-caster | Cold-chamber die-casting machine | 05 Casting
+cycle_time | Cycle time | s | 50..130 | 40..400 | shot | DAS | blondheim idra
+shot_speed_1st | First-phase (slow) plunger speed | m/s | 0.15..0.45 | 0.1..0.6 | shot | DAS | blondheim
+shot_speed_2nd | Second-phase (fast) plunger speed | m/s | 3..5.8 | 2.5..7 | shot | DAS | blondheim
+switchover_position | Plunger position at the change to the fast phase | mm | =stroke*0.55..=stroke*0.75 | =stroke*0.5..=stroke*0.8 | shot | DAS | blondheim springer14270
+fill_time | Cavity fill time | ms | 30..110 | 20..200 | shot | DAS | blondheim
+intensification_pressure | Metal pressure at intensification | bar | 600..950 | 500..1200 | shot | DAS | springer14270 blondheim
+pressure_buildup_time | Time to build up the intensification pressure | ms | 12..60 | 5..120 | shot | DAS | blondheim
+intensification_stroke | Plunger travel under intensification | mm | 3..16 | 1..22 | shot | AAS | springer01702 blondheim
+biscuit_length | Biscuit length | mm | 18..38 | 12..60 | shot | DAS | springer01702 blondheim
+plunger_pressure_1st | Shot cylinder pressure in the slow phase: rises with plunger friction | bar | 12..32 | 5..40 | shot | DAS | blondheim
+head_pressure_max | Shot cylinder, head side, highest | bar | 180..340 | ..380 | shot | AAS | blondheim
+rod_pressure_max | Shot cylinder, rod side, highest | bar | 40..160 | ..200 | shot | AAS | blondheim
+impact_pressure | Pressure peak as the cavity fills | bar | 250..700 | ..900 | shot | AAS | blondheim
+shot_force | Highest shot force | kN | =inj*0.55..=inj*0.9 | ..=inj | shot | DSS | idra blondheim
+vacuum_level | Cavity vacuum at the shot, absolute | mbar | 30..150 | 10..1013 | shot | DAS | blondheim springer01702
+*cavity_pressure{i:2} | Pressure at the die surface, sensor {i}, highest | bar | 300..750 | 200..950 | shot | DAS | springer14270 blondheim
+*squeeze_stroke{i:sq} | Squeeze pin {i}, travel | mm | 4..18 | 2..22 | shot | AAS | blondheim
+*squeeze_pressure{i:sq} | Squeeze pin {i}, hydraulic pressure | bar | 90..190 | 70..220 | shot | AAS | blondheim
+sleeve_temp_front | Shot sleeve, die side | °C | 160..300 | ..360 | shot | AAA |
+sleeve_temp_pour | Shot sleeve, below the pour hole | °C | 200..360 | ..430 | shot | AAA |
+plunger_water_flow | Cooling water through the plunger tip | l/min | 18..45 | 14..55 | shot | AAA |
+plunger_water_temp_out | Water back from the plunger tip | °C | 24..48 | ..60 | shot | AAA |
+plunger_lube_dose | Plunger lubricant, per shot | g | 1..6 | 0.5..8 | shot | AAA |
+tip_shots | Shots since the last plunger tip | 1 | 0..26000 | ..30000 | shot | DAD |
+tiebar_force{i:4} | Force in tie bar {i} at locking | kN | =lock/4*0.86..=lock/4*1.02 | =lock/4*0.8..=lock/4*1.08 | shot | DAS | blondheim idra
+lock_force | Locking force | kN | =lock*0.88..=lock*1.01 | =lock*0.83..=lock*1.05 | shot | DAS | idra blondheim
+platen_gap | Platen out of parallel, by laser | mm | 0.02..0.2 | ..0.35 | shot | AAA |
+die_height | Die height setting | mm | 600..1300 | - | event | A-A |
+close_time | Die closing time | s | 2.4..6 | ..9 | shot | AAS | blondheim
+open_time | Die opening time | s | 2..5.5 | ..8 | shot | AAS | blondheim
+solidification_time | Dwell: shot end to die opening | s | 9..32 | 6..45 | shot | DAS | blondheim
+spray_time | Spraying and blowing | s | 8..30 | 5..45 | shot | AAS | blondheim
+extract_time | Die open to casting out | s | 4..12 | ..18 | shot | AAS | blondheim
+pour_time | Dosing signal to plunger start | s | 4..15 | ..20 | shot | AAS | blondheim
+slide_pressure{i:slides} | Core slide {i}, highest pull pressure | bar | 60..170 | ..200 | shot | AAS | blondheim
+slide_time{i:slides} | Core slide {i}, in and out | s | 2..6 | ..9 | shot | AAS | blondheim
+ejection_pressure | Ejector, highest pressure: rises with soldering | bar | 40..130 | ..170 | shot | AAS | blondheim
+ejection_stroke | Ejector travel | mm | 70..220 | - | shot | A-A |
+die_temp_fixed | Fixed die half before spraying | °C | 180..270 | 140..320 | shot | AAS | therm_pat blondheim
+die_temp_moving | Moving die half before spraying | °C | 180..275 | 140..320 | shot | AAS | therm_pat blondheim
+*die_tc{i:tc} | Thermocouple {i} in the die | °C | 120..290 | 90..340 | shot | AAS | blondheim
+hydraulic_oil_temp | Hydraulic fluid in the tank | °C | 32..50 | 15..55 | 1m | DAA | chemtrend_hfc
+oil_level | Hydraulic fluid level | % | 70..95 | 62..98 | 1m | AAA |
+oil_flow_cooler | Fluid through the cooler | l/min | 120..300 | 90.. | 1m | AAA |
+oil_cleanliness_4 | Particles over 4 um, ISO 4406 code | 1 | 15..18 | ..19 | 5m | DDA | hydac_iso
+oil_cleanliness_6 | Particles over 6 um, ISO 4406 code | 1 | 13..16 | ..17 | 5m | DDA | hydac_iso
+oil_cleanliness_14 | Particles over 14 um, ISO 4406 code | 1 | 10..13 | ..14 | 5m | DDA | hydac_iso
+system_pressure | Hydraulic system pressure | bar | 140..210 | 120..225 | 1m | DAA | buhler
+pilot_pressure | Pilot pressure | bar | 80..120 | 65..140 | 1m | AAA |
+accumulator_pressure | Shot accumulator, recharged | bar | 130..165 | 115..180 | shot | DAS | blondheim
+accumulator_n2 | Nitrogen of the shot accumulator at rest | bar | 105..140 | 95..150 | shot | AAS | blondheim
+intensifier_pressure | Intensifier accumulator, recharged | bar | 130..165 | 115..180 | shot | AAS | blondheim
+intensifier_n2 | Nitrogen of the intensifier accumulator at rest | bar | 100..140 | 90..150 | shot | AAS | blondheim
+accumulator_charge_time | Time to recharge the accumulator | s | 6..20 | ..30 | shot | AAA |
+filter_dp_pressure | Pressure filter, pressure drop | bar | 0.6..4 | ..5 | 1m | AAA | blondheim
+filter_dp_return | Return filter, pressure drop | bar | 0.2..1.6 | ..2 | 1m | AAA | blondheim
+filter_dp_suction | Suction filter, pressure drop | bar | 0.02..0.2 | ..0.25 | 1m | ASA | danfoss_filter
+pump{i:pumps}_pressure | Pump {i}, outlet | bar | 20..210 | ..225 | 1m | DAA | buhler
+pump{i:pumps}_current | Motor of pump {i}, current | A | 25..110 | ..125 | 1m | DAA | idra blondheim
+pump{i:pumps}_motor_temp | Motor of pump {i}, winding | °C | 40..95 | ..120 | 1m | AAA | blondheim
+pump{i:pumps}_temp | Pump {i}, housing | °C | 32..62 | ..72 | 1m | AAA | blondheim
+pump{i:pumps}_vibration | Pump {i}, vibration, RMS | mm/s | 1..4 | ..7.1 | 1m | AAA | blondheim
+pump{i:pumps}_case_flow | Pump {i}, leakage flow: wear | l/min | 2..12 | ..20 | 5m | AAA |
+water_temp_in | Cooling water to the machine | °C | 18..28 | ..32 | 1m | AAA | blondheim
+water_temp_out | Cooling water back from the machine | °C | 22..38 | ..45 | 1m | AAA | blondheim
+water_pressure_in | Cooling water pressure | bar | 3.2..5 | 2.6..6 | 1m | AAA | blondheim
+air_pressure_in | Compressed air at the machine | bar | 5.8..7.2 | 5.4..8 | 1m | DAA | doe_energy blondheim
+cabinet_temp | Control cabinet | °C | 22..42 | ..50 | 5m | AAA |
+platen_grease | Central lubrication, pressure pulse | bar | 12..40 | 8..50 | shift | AAA |
+power | Electric power of the machine | kW | =pkw*0.15..=pkw*1.05 | ..=pkw*1.2 | 1m | DAA | idra doe_energy
+energy | Energy used | kWh | 0..9000000 | - | shift | D-A |
+shots | Shot counter | 1 | 0..9000000 | - | shift | D-A |
+state | Casting, warm-up, waiting, set-up, stopped or in fault | 1 | 0..6 | - | event | D-A |
+
+@ die-cooling | Die cooling manifold | 05 Casting
+zone{i:zones}_flow | Water through die zone {i} | l/min | 3..16 | 2..20 | shot | AAS | blondheim regloplas
+zone{i:zones}_temp_out | Water back from die zone {i} | °C | 26..62 | ..80 | shot | AAS | blondheim regloplas
+flow_fixed | Cooling water, fixed half, all zones | l/min | 20..70 | 12..80 | 1m | DAA | blondheim
+flow_moving | Cooling water, moving half, all zones | l/min | 20..70 | 12..80 | 1m | DAA | blondheim
+temp_in | Water to the die | °C | 18..30 | ..35 | 1m | AAA | blondheim
+pressure_in | Water pressure to the die | bar | 3..5 | 2.5..6 | 1m | AAA | blondheim
+
+@ jet-cooler | Jet cooling unit | 05 Casting
+pressure | Water pressure of the pulse | bar | 8..18 | 6..20 | shot | AAS | blondheim
+flow | Water, per shot | l | 2..14 | 1..18 | shot | DAS | regloplas blondheim
+temp_out | Water back from the cores | °C | 30..75 | ..90 | shot | AAS | blondheim
+blowout_pressure | Air to blow the cores dry | bar | 4.5..7 | 4..8 | shot | AAA |
+conductivity | Cooling water conductivity: scale blocks thin cores | uS/cm | 20..220 | ..350 | 5m | AAA |
+tank_level | Water tank | % | 45..95 | 30.. | 1m | AAA |
+pump_current | Pump motor current | A | 2..14 | ..17 | 1m | AAA |
+blocked_cores | Cores without flow | 1 | 0..1 | ..2 | shot | AAA |
+
+@ tcu-oil | Die temperature control unit, oil | 05 Casting
+oil_temp | Oil to the die | °C | 120..205 | ..300 | 1m | DSA | springer14270 regloplas
+oil_temp_return | Oil back from the die | °C | 115..210 | ..305 | 1m | DAA | regloplas
+setpoint | Oil temperature asked for | °C | 120..200 | - | event | S-A | springer14270
+flow | Oil flow | l/min | 40..90 | 30.. | 1m | DAA | regloplas
+pressure | Pump pressure | bar | 2.5..6.5 | 2..8 | 1m | AAA | regloplas
+heater_output | Heater output | % | 0..100 | - | 1m | D-A |
+cooling_output | Cooling valve | % | 0..100 | - | 1m | D-A |
+level | Oil level | % | 50..90 | 35.. | 5m | AAA |
+pump_current | Pump motor current | A | 3..9 | ..11 | 1m | AAA |
+power | Electric power | kW | 0..36 | ..42 | 1m | DAA | regloplas
+state | Heating, holding, cooling, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ tcu-water | Die temperature control unit, pressurised water | 05 Casting
+water_temp | Water to the die | °C | 90..150 | ..160 | 1m | DSA | regloplas
+water_temp_return | Water back from the die | °C | 88..158 | ..165 | 1m | DAA | regloplas
+setpoint | Water temperature asked for | °C | 90..150 | - | event | A-A | regloplas
+flow | Water flow | l/min | 40..80 | 30.. | 1m | DAA | regloplas
+pressure | System pressure | bar | 4..9 | 3..10 | 1m | DAA | regloplas
+heater_output | Heater output | % | 0..100 | - | 1m | D-A |
+cooling_output | Cooling valve | % | 0..100 | - | 1m | D-A |
+makeup | Water topped up: a leak | l | 0..6 | ..20 | shift | AAA |
+pump_current | Pump motor current | A | 3..10 | ..12 | 1m | AAA |
+power | Electric power | kW | 0..19 | ..24 | 1m | DAA | regloplas
+state | Heating, holding, cooling, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ spray-robot | Spray robot | 05 Casting
+spray_pressure | Spray manifold pressure | bar | 3.5..6 | 2.5..7.5 | shot | DAS | fluidcast blondheim
+lube_volume | Release agent mix sprayed, per shot | l | =shot*0.04..=shot*0.16 | =shot*0.03..=shot*0.2 | shot | DAS | bref05 blondheim
+lube_temp | Release agent at the spray head | °C | 16..30 | ..35 | shot | AAS | blondheim
+lube_ratio | Water to one part of release agent | 1 | 50..130 | 40..160 | shot | DAS | bref05 blondheim
+blow_air_pressure | Blow-off air | bar | 4.5..6.5 | 4..7.5 | shot | AAS | blondheim
+blow_air_volume | Blow-off air, per shot | m3 | 0.4..3 | ..4 | shot | AAA |
+circuit_flow{i:4} | Spray circuit {i}, mix per shot | l | =shot*0.01..=shot*0.045 | =shot*0.006.. | shot | DAS | buhler blondheim
+circuit_time{i:4} | Spray circuit {i}, time open | s | 1.5..9 | ..14 | shot | AAS | buhler blondheim
+robot_time | Robot in the die to robot out | s | 8..30 | ..45 | shot | AAS | blondheim
+axis_current{i:6} | Motor current of axis {i}, highest in the cycle | % | 15..75 | ..95 | shot | AAA |
+axis_temp{i:6} | Motor of axis {i}, temperature | °C | 28..70 | ..85 | 5m | AAA |
+head_shots | Shots since the spray head was cleaned | 1 | 0..3600 | ..5000 | shot | DAD |
+state | Spraying, waiting, stopped or in fault | 1 | 0..4 | - | event | D-A |
+
+@ extraction-robot | Extraction robot | 05 Casting
+grip_force | Gripper pressure | bar | 4.5..7 | 4..8 | shot | AAA |
+part_sensed | Share of the casting's sensors that see it: overflows left in the die | % | 100..100 | - | shot | D-S | blondheim
+robot_time | Die open to casting set down | s | 9..30 | ..45 | shot | AAS | blondheim
+casting_temp | Casting as it leaves the die | °C | 260..430 | ..480 | shot | AAS | blondheim
+axis_current{i:6} | Motor current of axis {i}, highest in the cycle | % | 15..80 | ..95 | shot | AAA |
+axis_temp{i:6} | Motor of axis {i}, temperature | °C | 28..72 | ..85 | 5m | AAA |
+controller_temp | Robot controller | °C | 24..45 | ..55 | 5m | AAA |
+robot_hours | Running hours since the last grease change | h | 0..11000 | ..11520 | shift | AAA |
+state | Moving, waiting, stopped or in fault | 1 | 0..4 | - | event | D-A |
+
+@ quench | Quench tank | 05 Casting
+water_temp | Quench water | °C | 25..55 | ..65 | 1m | AAA | blondheim
+water_level | Quench tank level | % | 70..95 | 55..98 | 1m | AAA | blondheim
+quench_time | Time under water | s | 3..12 | 2..20 | shot | AAA |
+part_temp_out | Casting after the quench | °C | 35..90 | ..120 | shot | AAS | blondheim
+cooling_flow | Water through the cooler | l/min | 20..90 | 12.. | 1m | AAA |
+ph | Quench water pH | 1 | 7.2..9 | 6.8..9.5 | week | AAA |
+makeup | Water topped up | l | 60..420 | ..700 | shift | AAA |
+
+@ part-marker | Part marker and code reader | 05 Casting
+mark_time | Marking time | s | 2.5..7 | ..10 | shot | AAA |
+laser_power | Laser output | % | 70..100 | 60.. | shot | AAA |
+code_grade | Data matrix grade, 4 best | 1 | 2.5..4 | 1.5.. | shot | AAS | blondheim
+code_contrast | Data matrix contrast | % | 45..90 | 35.. | shot | AAS | blondheim
+code_unused_correction | Error correction left unused | % | 60..100 | 40.. | shot | AAS | blondheim
+state | Marking, waiting, stopped or in fault | 1 | 0..4 | - | event | D-A |
+
+@ trim-press | Trim press | 05 Casting
+trim_force | Highest trimming force | kN | =trim*0.3..=trim*0.75 | ..=trim*0.9 | shot | AAS | blondheim
+trim_time | Trim cycle | s | 9..24 | ..35 | shot | AAS | blondheim
+stroke_end | Ram at the bottom | mm | -0.4..0.4 | -1..1 | shot | AAA |
+part_temp | Casting as it is trimmed | °C | 30..110 | ..150 | shot | AAS | blondheim
+oil_temp | Hydraulic oil | °C | 28..55 | ..62 | 1m | AAA | blondheim
+oil_pressure | Hydraulic pressure, highest in the cycle | bar | 90..210 | ..240 | shot | AAS | blondheim
+pump_vibration | Hydraulic pump vibration, RMS | mm/s | 0.8..3.8 | ..7.1 | 1m | AAA | blondheim
+pump_temp | Hydraulic pump | °C | 28..60 | ..70 | 1m | AAA | blondheim
+filter_dp | Oil filter, pressure drop | bar | 0.2..1.6 | ..2 | 5m | AAA |
+tool_strokes | Strokes since the trim tool was sharpened | 1 | 0..60000 | ..75000 | shot | DAD |
+power | Electric power | kW | 1..30 | ..38 | 1m | AAA |
+state | Trimming, waiting, stopped or in fault | 1 | 0..4 | - | event | D-A |
+
+@ vacuum-unit | Cell vacuum unit | 05 Casting
+tank_pressure | Vacuum tank before the shot, absolute | mbar | 12..60 | ..90 | shot | AAS | blondheim
+tank_recovery_time | Time to pump the tank down again | s | 12..45 | ..60 | shot | DAA | fondarex12
+channel{i:2}_pressure | Vacuum channel {i} at the shot, absolute | mbar | 25..140 | ..220 | shot | AAS | fondarex12 blondheim
+air_volume | Air drawn from the die, per shot | l | 20..130 | 12..170 | shot | AAA | fondarex12
+air_humidity | Humidity of the air drawn: water left in the die | % | 15..65 | ..80 | shot | AAA | fondarex12
+filter_dp | Filter, pressure drop | mbar | 3..45 | ..70 | shot | AAA | fondarex12
+valve_time | Vacuum valve closing time | ms | 8..40 | ..60 | shot | AAA |
+pump_current | Vacuum pump motor | A | 2..9 | ..11 | 1m | AAA |
+pump_oil_temp | Vacuum pump oil | °C | 55..88 | ..98 | 1m | AAA |
+pump_hours | Pump hours since the last oil change | h | 0..2000 | ..2200 | shift | AAA |
+state | Ready, pumping, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ thermography | Die thermal camera | 05 Casting
+fixed_max_before | Fixed half, hottest spot before spraying | °C | 220..360 | ..420 | shot | AAS | therm_pat blondheim
+fixed_mean_before | Fixed half, mean before spraying | °C | 180..270 | 140..320 | shot | AAS | therm_pat blondheim
+fixed_mean_after | Fixed half, mean after spraying | °C | 130..220 | 100..260 | shot | AAS | therm_pat blondheim
+moving_max_before | Moving half, hottest spot before spraying | °C | 220..370 | ..430 | shot | AAS | therm_pat blondheim
+moving_mean_before | Moving half, mean before spraying | °C | 180..275 | 140..320 | shot | AAS | therm_pat blondheim
+moving_mean_after | Moving half, mean after spraying | °C | 130..225 | 100..265 | shot | AAS | therm_pat blondheim
+zone{i:6}_before | Window {i} of the image, mean before spraying | °C | 150..330 | ..400 | shot | AAS | therm_pat blondheim
+housing_temp | Camera housing | °C | 20..42 | ..50 | 5m | AAA |
+window_dirt | Dirt on the camera window | % | 0..25 | ..40 | shift | AAA |
+
+@ cell-extraction | Hood and mist filter of a cell | 05 Casting
+air_flow | Air drawn from the hood | m3/h | =air*0.85..=air*1.05 | =air*0.75.. | 1m | AAA |
+stage1_kv | First electrostatic stage, voltage | kV | 10..13 | 8.5.. | 1m | AAA |
+stage1_ma | First electrostatic stage, current | mA | 4..18 | 2..22 | 1m | AAA |
+stage2_kv | Second electrostatic stage, voltage | kV | 10..13 | 8.5.. | 1m | AAA |
+pressure_drop | Pressure drop over the filter | Pa | 120..480 | ..650 | 1m | AAA |
+clean_dust | Dust and mist after the filter | mg/m3 | 0.2..3.5 | ..5 | 5m | AAA |
+fan_current | Fan motor current | A | 8..24 | ..29 | 1m | AAA |
+fan_vibration | Fan vibration, RMS | mm/s | 0.6..3.5 | ..7.1 | 5m | AAA |
+drain_volume | Oil and water drained | l | 5..60 | ..90 | shift | AAA |
+state | Running, washing, off or in fault | 1 | 0..4 | - | event | D-A |

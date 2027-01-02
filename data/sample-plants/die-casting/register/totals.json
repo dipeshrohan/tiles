@@ -1,0 +1,153 @@
+{
+  "machines": 249,
+  "kinds": 83,
+  "sensors": 3615,
+  "sensors_named_by_a_source": 1442,
+  "readings_a_year": 913781433,
+  "event_streams": 201,
+  "curves": 36,
+  "curve_readings_kept": 29685600,
+  "curve_readings_of_every_shot": 3621912000,
+  "by_rate": {
+    "1m": [
+      1145,
+      601812000
+    ],
+    "5m": [
+      479,
+      50352480
+    ],
+    "batch": [
+      99,
+      677033
+    ],
+    "day": [
+      47,
+      17155
+    ],
+    "event": [
+      316,
+      1384080
+    ],
+    "hour": [
+      23,
+      201480
+    ],
+    "month": [
+      36,
+      432
+    ],
+    "part": [
+      268,
+      33209864
+    ],
+    "sample": [
+      41,
+      203038
+    ],
+    "shift": [
+      210,
+      166530
+    ],
+    "shot": [
+      926,
+      225756041
+    ],
+    "week": [
+      25,
+      1300
+    ]
+  },
+  "basis": {
+    "normal range": {
+      "assumed": 2562,
+      "derived": 993,
+      "sourced": 60
+    },
+    "alarm limits": {
+      "assumed": 3120,
+      "derived": 25,
+      "none": 395,
+      "sourced": 75
+    },
+    "read rate": {
+      "assumed": 2895,
+      "derived": 18,
+      "sourced": 702
+    }
+  },
+  "by_step": {
+    "01 Receiving": [
+      2,
+      10
+    ],
+    "02 Melting": [
+      7,
+      109
+    ],
+    "03 Melt treatment": [
+      2,
+      26
+    ],
+    "04 Melt transport": [
+      6,
+      38
+    ],
+    "05 Casting": [
+      92,
+      1780
+    ],
+    "06 Die shop": [
+      30,
+      235
+    ],
+    "07 Heat treatment": [
+      1,
+      21
+    ],
+    "08 Finishing": [
+      7,
+      128
+    ],
+    "09 Machining": [
+      27,
+      615
+    ],
+    "10 Quality": [
+      10,
+      115
+    ],
+    "11 Packing and dispatch": [
+      5,
+      36
+    ],
+    "12 Transport": [
+      11,
+      90
+    ],
+    "13 Energy": [
+      17,
+      106
+    ],
+    "14 Compressed air": [
+      8,
+      82
+    ],
+    "15 Cooling water": [
+      6,
+      76
+    ],
+    "16 Process media": [
+      4,
+      35
+    ],
+    "17 Effluent and air": [
+      12,
+      98
+    ],
+    "18 Safety": [
+      2,
+      15
+    ]
+  }
+}

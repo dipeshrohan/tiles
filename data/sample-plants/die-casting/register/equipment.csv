@@ -1,0 +1,250 @@
+asset,label,kind,step,area,in_present_plant,sensors,events_a_year
+WB-01,Weighbridge WB-01,weighbridge,01 Receiving,Receiving,no,4,1500
+IS-01,Ingot and returns store IS-01,ingot-store,01 Receiving,Receiving,no,6,0
+CL-01,Charging lift CL-01,charging-lift,02 Melting,Melting,no,7,24800
+MF-01,Tower melting furnace MF-01,melting-furnace,02 Melting,Melting,yes,33,12400
+EF-01,Furnace exhaust filter EF-01,furnace-filter,02 Melting,Melting,no,11,180
+CL-02,Charging lift CL-02,charging-lift,02 Melting,Melting,no,7,8500
+MF-02,Tower melting furnace MF-02,melting-furnace,02 Melting,Melting,yes,33,4250
+EF-02,Furnace exhaust filter EF-02,furnace-filter,02 Melting,Melting,no,11,180
+DP-01,Dross press DP-01,dross-press,02 Melting,Melting,no,7,1900
+DG-01,Degassing station DG-01,degassing,03 Melt treatment,Melting,yes,13,12400
+DG-02,Degassing station DG-02,degassing,03 Melt treatment,Melting,no,13,4300
+TL-01,Transport ladle TL-01,ladle,04 Melt transport,Melting,no,6,4175
+TL-02,Transport ladle TL-02,ladle,04 Melt transport,Melting,no,6,4175
+TL-03,Transport ladle TL-03,ladle,04 Melt transport,Melting,no,6,4175
+TL-04,Transport ladle TL-04,ladle,04 Melt transport,Melting,no,6,4175
+LH-01,Ladle preheating station LH-01,ladle-preheater,04 Melt transport,Melting,no,7,620
+LH-02,Ladle preheating station LH-02,ladle-preheater,04 Melt transport,Melting,no,7,620
+DC-01,Die-casting machine DC-01,die-caster,05 Casting,Cell DC-01,yes,108,186802
+HF-01,Holding furnace HF-01,holding-furnace,05 Casting,Cell DC-01,yes,22,186802
+DK-01,Die cooling manifold DK-01,die-cooling,05 Casting,Cell DC-01,no,36,186802
+JC-01,Jet cooling unit JC-01,jet-cooler,05 Casting,Cell DC-01,no,8,186802
+TO-01A,Oil temperature unit TO-01A,tcu-oil,05 Casting,Cell DC-01,no,11,0
+TO-01B,Oil temperature unit TO-01B,tcu-oil,05 Casting,Cell DC-01,no,11,0
+TO-01C,Oil temperature unit TO-01C,tcu-oil,05 Casting,Cell DC-01,no,11,0
+TW-01A,Water temperature unit TW-01A,tcu-water,05 Casting,Cell DC-01,no,11,0
+TW-01B,Water temperature unit TW-01B,tcu-water,05 Casting,Cell DC-01,no,11,0
+SR-01,Spray robot SR-01,spray-robot,05 Casting,Cell DC-01,yes,29,186802
+ER-01,Extraction robot ER-01,extraction-robot,05 Casting,Cell DC-01,yes,19,186802
+QT-01,Quench tank QT-01,quench,05 Casting,Cell DC-01,no,7,186802
+PM-01,Part marker PM-01,part-marker,05 Casting,Cell DC-01,no,6,186802
+TP-01,Trim press TP-01,trim-press,05 Casting,Cell DC-01,yes,12,186802
+VU-01,Vacuum unit VU-01,vacuum-unit,05 Casting,Cell DC-01,yes,12,186802
+TG-01,Die thermal camera TG-01,thermography,05 Casting,Cell DC-01,no,14,186802
+HX-01,Hood and mist filter HX-01,cell-extraction,05 Casting,Cell DC-01,no,10,0
+DC-02,Die-casting machine DC-02,die-caster,05 Casting,Cell DC-02,yes,108,188461
+HF-02,Holding furnace HF-02,holding-furnace,05 Casting,Cell DC-02,yes,22,188461
+DK-02,Die cooling manifold DK-02,die-cooling,05 Casting,Cell DC-02,no,36,188461
+JC-02,Jet cooling unit JC-02,jet-cooler,05 Casting,Cell DC-02,no,8,188461
+TO-02A,Oil temperature unit TO-02A,tcu-oil,05 Casting,Cell DC-02,no,11,0
+TO-02B,Oil temperature unit TO-02B,tcu-oil,05 Casting,Cell DC-02,no,11,0
+TO-02C,Oil temperature unit TO-02C,tcu-oil,05 Casting,Cell DC-02,no,11,0
+TW-02A,Water temperature unit TW-02A,tcu-water,05 Casting,Cell DC-02,no,11,0
+TW-02B,Water temperature unit TW-02B,tcu-water,05 Casting,Cell DC-02,no,11,0
+SR-02,Spray robot SR-02,spray-robot,05 Casting,Cell DC-02,yes,29,188461
+ER-02,Extraction robot ER-02,extraction-robot,05 Casting,Cell DC-02,yes,19,188461
+QT-02,Quench tank QT-02,quench,05 Casting,Cell DC-02,no,7,188461
+PM-02,Part marker PM-02,part-marker,05 Casting,Cell DC-02,no,6,188461
+TP-02,Trim press TP-02,trim-press,05 Casting,Cell DC-02,yes,12,188461
+VU-02,Vacuum unit VU-02,vacuum-unit,05 Casting,Cell DC-02,yes,12,188461
+TG-02,Die thermal camera TG-02,thermography,05 Casting,Cell DC-02,no,14,188461
+HX-02,Hood and mist filter HX-02,cell-extraction,05 Casting,Cell DC-02,no,10,0
+DC-03,Die-casting machine DC-03,die-caster,05 Casting,Cell DC-03,yes,98,224405
+HF-03,Holding furnace HF-03,holding-furnace,05 Casting,Cell DC-03,yes,22,224405
+DK-03,Die cooling manifold DK-03,die-cooling,05 Casting,Cell DC-03,no,28,224405
+JC-03,Jet cooling unit JC-03,jet-cooler,05 Casting,Cell DC-03,no,8,224405
+TO-03A,Oil temperature unit TO-03A,tcu-oil,05 Casting,Cell DC-03,no,11,0
+TO-03B,Oil temperature unit TO-03B,tcu-oil,05 Casting,Cell DC-03,no,11,0
+TW-03A,Water temperature unit TW-03A,tcu-water,05 Casting,Cell DC-03,no,11,0
+TW-03B,Water temperature unit TW-03B,tcu-water,05 Casting,Cell DC-03,no,11,0
+SR-03,Spray robot SR-03,spray-robot,05 Casting,Cell DC-03,yes,29,224405
+ER-03,Extraction robot ER-03,extraction-robot,05 Casting,Cell DC-03,yes,19,224405
+QT-03,Quench tank QT-03,quench,05 Casting,Cell DC-03,no,7,224405
+PM-03,Part marker PM-03,part-marker,05 Casting,Cell DC-03,no,6,224405
+TP-03,Trim press TP-03,trim-press,05 Casting,Cell DC-03,yes,12,224405
+VU-03,Vacuum unit VU-03,vacuum-unit,05 Casting,Cell DC-03,yes,12,224405
+TG-03,Die thermal camera TG-03,thermography,05 Casting,Cell DC-03,no,14,224405
+HX-03,Hood and mist filter HX-03,cell-extraction,05 Casting,Cell DC-03,no,10,0
+DC-04,Die-casting machine DC-04,die-caster,05 Casting,Cell DC-04,yes,98,245857
+HF-04,Holding furnace HF-04,holding-furnace,05 Casting,Cell DC-04,yes,22,245857
+DK-04,Die cooling manifold DK-04,die-cooling,05 Casting,Cell DC-04,no,28,245857
+JC-04,Jet cooling unit JC-04,jet-cooler,05 Casting,Cell DC-04,no,8,245857
+TO-04A,Oil temperature unit TO-04A,tcu-oil,05 Casting,Cell DC-04,no,11,0
+TO-04B,Oil temperature unit TO-04B,tcu-oil,05 Casting,Cell DC-04,no,11,0
+TW-04A,Water temperature unit TW-04A,tcu-water,05 Casting,Cell DC-04,no,11,0
+TW-04B,Water temperature unit TW-04B,tcu-water,05 Casting,Cell DC-04,no,11,0
+SR-04,Spray robot SR-04,spray-robot,05 Casting,Cell DC-04,yes,29,245857
+ER-04,Extraction robot ER-04,extraction-robot,05 Casting,Cell DC-04,yes,19,245857
+QT-04,Quench tank QT-04,quench,05 Casting,Cell DC-04,no,7,245857
+PM-04,Part marker PM-04,part-marker,05 Casting,Cell DC-04,no,6,245857
+TP-04,Trim press TP-04,trim-press,05 Casting,Cell DC-04,yes,12,245857
+VU-04,Vacuum unit VU-04,vacuum-unit,05 Casting,Cell DC-04,yes,12,245857
+TG-04,Die thermal camera TG-04,thermography,05 Casting,Cell DC-04,no,14,245857
+HX-04,Hood and mist filter HX-04,cell-extraction,05 Casting,Cell DC-04,no,10,0
+DC-05,Die-casting machine DC-05,die-caster,05 Casting,Cell DC-05,yes,74,354327
+HF-05,Holding furnace HF-05,holding-furnace,05 Casting,Cell DC-05,yes,22,354327
+DK-05,Die cooling manifold DK-05,die-cooling,05 Casting,Cell DC-05,no,16,354327
+TO-05A,Oil temperature unit TO-05A,tcu-oil,05 Casting,Cell DC-05,no,11,0
+TO-05B,Oil temperature unit TO-05B,tcu-oil,05 Casting,Cell DC-05,no,11,0
+SR-05,Spray robot SR-05,spray-robot,05 Casting,Cell DC-05,yes,29,354327
+ER-05,Extraction robot ER-05,extraction-robot,05 Casting,Cell DC-05,yes,19,354327
+QT-05,Quench tank QT-05,quench,05 Casting,Cell DC-05,no,7,354327
+PM-05,Part marker PM-05,part-marker,05 Casting,Cell DC-05,no,6,354327
+TP-05,Trim press TP-05,trim-press,05 Casting,Cell DC-05,yes,12,354327
+VU-05,Vacuum unit VU-05,vacuum-unit,05 Casting,Cell DC-05,yes,12,354327
+TG-05,Die thermal camera TG-05,thermography,05 Casting,Cell DC-05,no,14,354327
+HX-05,Hood and mist filter HX-05,cell-extraction,05 Casting,Cell DC-05,no,10,0
+DC-06,Die-casting machine DC-06,die-caster,05 Casting,Cell DC-06,yes,74,309278
+HF-06,Holding furnace HF-06,holding-furnace,05 Casting,Cell DC-06,yes,22,309278
+DK-06,Die cooling manifold DK-06,die-cooling,05 Casting,Cell DC-06,no,16,309278
+TO-06A,Oil temperature unit TO-06A,tcu-oil,05 Casting,Cell DC-06,no,11,0
+TO-06B,Oil temperature unit TO-06B,tcu-oil,05 Casting,Cell DC-06,no,11,0
+SR-06,Spray robot SR-06,spray-robot,05 Casting,Cell DC-06,yes,29,309278
+ER-06,Extraction robot ER-06,extraction-robot,05 Casting,Cell DC-06,yes,19,309278
+QT-06,Quench tank QT-06,quench,05 Casting,Cell DC-06,no,7,309278
+PM-06,Part marker PM-06,part-marker,05 Casting,Cell DC-06,no,6,309278
+TP-06,Trim press TP-06,trim-press,05 Casting,Cell DC-06,yes,12,309278
+VU-06,Vacuum unit VU-06,vacuum-unit,05 Casting,Cell DC-06,yes,12,309278
+TG-06,Die thermal camera TG-06,thermography,05 Casting,Cell DC-06,no,14,309278
+HX-06,Hood and mist filter HX-06,cell-extraction,05 Casting,Cell DC-06,no,10,0
+D-TH-410-1,Casting die D-TH-410-1,die,06 Die shop,Die shop,no,8,0
+D-TH-410-2,Casting die D-TH-410-2,die,06 Die shop,Die shop,no,8,0
+D-TH-410-3,Casting die D-TH-410-3,die,06 Die shop,Die shop,no,8,0
+D-TH-410-4,Casting die D-TH-410-4,die,06 Die shop,Die shop,no,8,0
+D-TH-410-5,Casting die D-TH-410-5,die,06 Die shop,Die shop,no,8,0
+D-EM-220-1,Casting die D-EM-220-1,die,06 Die shop,Die shop,no,8,0
+D-EM-220-2,Casting die D-EM-220-2,die,06 Die shop,Die shop,no,8,0
+D-EM-220-3,Casting die D-EM-220-3,die,06 Die shop,Die shop,no,8,0
+D-EM-220-4,Casting die D-EM-220-4,die,06 Die shop,Die shop,no,8,0
+D-EM-220-5,Casting die D-EM-220-5,die,06 Die shop,Die shop,no,8,0
+D-CV-90-1,Casting die D-CV-90-1,die,06 Die shop,Die shop,no,8,0
+D-CV-90-2,Casting die D-CV-90-2,die,06 Die shop,Die shop,no,8,0
+D-CV-90-3,Casting die D-CV-90-3,die,06 Die shop,Die shop,no,8,0
+D-CV-90-4,Casting die D-CV-90-4,die,06 Die shop,Die shop,no,8,0
+D-BR-35-1,Casting die D-BR-35-1,die,06 Die shop,Die shop,no,8,0
+D-BR-35-2,Casting die D-BR-35-2,die,06 Die shop,Die shop,no,8,0
+D-BR-35-3,Casting die D-BR-35-3,die,06 Die shop,Die shop,no,8,0
+D-BR-35-4,Casting die D-BR-35-4,die,06 Die shop,Die shop,no,8,0
+D-BR-35-5,Casting die D-BR-35-5,die,06 Die shop,Die shop,no,8,0
+D-BR-35-6,Casting die D-BR-35-6,die,06 Die shop,Die shop,no,8,0
+D-BR-35-7,Casting die D-BR-35-7,die,06 Die shop,Die shop,no,8,0
+PH-01,Die preheating station PH-01,die-preheater,06 Die shop,Die shop,no,7,150
+PH-02,Die preheating station PH-02,die-preheater,06 Die shop,Die shop,no,7,150
+SP-01,Die spotting press SP-01,spotting-press,06 Die shop,Die shop,no,5,220
+ED-01,Spark erosion machine ED-01,edm,06 Die shop,Die shop,no,8,260
+UC-01,Ultrasonic die cleaner UC-01,ultrasonic-cleaner,06 Die shop,Die shop,no,8,420
+TF-01,Stress-relief and nitriding oven TF-01,tempering-oven,06 Die shop,Die shop,no,11,55
+KR-01,"Overhead crane, die casting KR-01",crane,06 Die shop,Die casting,no,7,0
+KR-02,"Overhead crane, die shop KR-02",crane,06 Die shop,Die shop,no,7,0
+KR-03,"Overhead crane, melting KR-03",crane,06 Die shop,Melting,no,7,0
+AO-01,Ageing oven AO-01,ageing-oven,07 Heat treatment,Finishing,no,21,5600
+SB-01,Shot blast SB-01,shot-blast,08 Finishing,Finishing,yes,33,29000
+SB-02,Shot blast for brackets SB-02,shot-blast,08 Finishing,Finishing,no,21,8400
+DE-01,Wet dust collector DE-01,dust-collector,08 Finishing,Finishing,no,8,0
+DE-02,Wet dust collector DE-02,dust-collector,08 Finishing,Finishing,no,8,0
+FT-01,Fettling cell FT-01,fettling,08 Finishing,Finishing,yes,21,340000
+FT-02,Fettling cell FT-02,fettling,08 Finishing,Finishing,no,21,340000
+IM-01,Impregnation plant IM-01,impregnation,08 Finishing,Finishing,yes,16,1900
+CNC-01,Machining centre CNC-01,machining-centre,09 Machining,Machining,yes,34,56666
+CNC-02,Machining centre CNC-02,machining-centre,09 Machining,Machining,yes,34,56666
+CNC-03,Machining centre CNC-03,machining-centre,09 Machining,Machining,yes,34,56666
+CNC-04,Machining centre CNC-04,machining-centre,09 Machining,Machining,yes,34,56666
+CNC-05,Machining centre CNC-05,machining-centre,09 Machining,Machining,no,34,56666
+CNC-06,Machining centre CNC-06,machining-centre,09 Machining,Machining,no,34,56666
+CNC-07,Machining centre CNC-07,machining-centre,09 Machining,Machining,no,34,56666
+CNC-08,Machining centre CNC-08,machining-centre,09 Machining,Machining,no,34,56666
+CNC-09,Machining centre CNC-09,machining-centre,09 Machining,Machining,no,34,56666
+CNC-10,Machining centre CNC-10,machining-centre,09 Machining,Machining,no,34,56666
+CNC-11,Machining centre CNC-11,machining-centre,09 Machining,Machining,no,34,56666
+CNC-12,Machining centre CNC-12,machining-centre,09 Machining,Machining,no,34,56666
+LR-01,Loading robot LR-01,loading-robot,09 Machining,Machining,no,15,113333
+LR-02,Loading robot LR-02,loading-robot,09 Machining,Machining,no,15,113333
+LR-03,Loading robot LR-03,loading-robot,09 Machining,Machining,no,15,113333
+LR-04,Loading robot LR-04,loading-robot,09 Machining,Machining,no,15,113333
+LR-05,Loading robot LR-05,loading-robot,09 Machining,Machining,no,15,113333
+LR-06,Loading robot LR-06,loading-robot,09 Machining,Machining,no,15,113333
+KF-01,Central coolant plant KF-01,coolant-plant,09 Machining,Machining,no,23,0
+SX-01,Chip centrifuge and briquetting press SX-01,chip-plant,09 Machining,Machining,no,13,0
+ME-01,Coolant mist extraction ME-01,mist-extraction,09 Machining,Machining,no,6,0
+WS-01,Washer WS-01,washer,09 Machining,Machining,yes,18,170000
+ME-02,Coolant mist extraction ME-02,mist-extraction,09 Machining,Machining,no,6,0
+WS-02,Washer WS-02,washer,09 Machining,Machining,no,18,170000
+LT-01,Leak tester LT-01,leak-tester,09 Machining,Machining,yes,11,226666
+LT-02,Leak tester LT-02,leak-tester,09 Machining,Machining,no,11,226666
+LT-03,Leak tester LT-03,leak-tester,09 Machining,Machining,no,11,226666
+XR-01,X-ray inspection XR-01,x-ray,10 Quality,Quality lab,yes,13,465000
+XR-02,X-ray inspection XR-02,x-ray,10 Quality,Quality lab,yes,13,465000
+CMM-01,Coordinate measuring machine CMM-01,cmm,10 Quality,Quality lab,yes,11,6300
+OES-01,Spark spectrometer OES-01,spectrometer,10 Quality,Quality lab,no,25,6300
+DI-01,Density tester DI-01,density-tester,10 Quality,Quality lab,no,6,6300
+HA-01,Hydrogen analyser HA-01,hydrogen-analyser,10 Quality,Quality lab,no,3,1586
+TT-01,Tensile testing machine TT-01,tensile-tester,10 Quality,Quality lab,no,4,1200
+HT-01,Hardness tester HT-01,hardness-tester,10 Quality,Quality lab,no,2,3200
+MB-01,Metallography bench MB-01,microscope,10 Quality,Quality lab,no,4,620
+FL-LAB,Oil and water laboratory FL-LAB,fluid-lab,10 Quality,Quality lab,no,34,0
+PK-01,Packing station PK-01,packing,11 Packing and dispatch,Dispatch,no,7,11500
+PK-02,Packing station PK-02,packing,11 Packing and dispatch,Dispatch,no,7,11500
+PK-03,Packing station PK-03,packing,11 Packing and dispatch,Dispatch,no,7,11500
+BW-01,Container washer BW-01,box-washer,11 Packing and dispatch,Dispatch,no,7,0
+FG-01,Finished goods store FG-01,dispatch-store,11 Packing and dispatch,Dispatch,no,8,0
+FL-01,Forklift FL-01,forklift,12 Transport,Transport,no,9,0
+FL-02,Forklift FL-02,forklift,12 Transport,Transport,no,9,0
+FL-03,Forklift FL-03,forklift,12 Transport,Transport,no,9,0
+FL-04,Forklift FL-04,forklift,12 Transport,Transport,no,9,0
+FL-05,Forklift FL-05,forklift,12 Transport,Transport,no,9,0
+FL-06,Forklift FL-06,forklift,12 Transport,Transport,no,9,0
+FL-07,Forklift FL-07,forklift,12 Transport,Transport,no,9,0
+FL-08,Forklift FL-08,forklift,12 Transport,Transport,no,9,0
+BC-01,Battery charging room BC-01,charging-room,12 Transport,Transport,no,8,0
+SC-01,Returns conveyor SC-01,scrap-conveyor,12 Transport,Transport,yes,5,0
+SC-02,Returns conveyor SC-02,scrap-conveyor,12 Transport,Transport,no,5,0
+MV-01,Medium-voltage supply MV-01,grid-supply,13 Energy,Utilities,no,13,0
+TR-01,Transformer TR-01,transformer,13 Energy,Utilities,no,11,0
+TR-02,Transformer TR-02,transformer,13 Energy,Utilities,no,11,0
+TR-03,Transformer TR-03,transformer,13 Energy,Utilities,no,11,0
+EM-MEL,Meters of melting EM-MEL,area-meter,13 Energy,Utilities,no,4,0
+EM-LN1,Meters of die casting Line 1 EM-LN1,area-meter,13 Energy,Utilities,no,4,0
+EM-LN2,Meters of die casting Line 2 EM-LN2,area-meter,13 Energy,Utilities,no,4,0
+EM-DSH,Meters of die shop EM-DSH,area-meter,13 Energy,Utilities,no,4,0
+EM-FIN,Meters of finishing EM-FIN,area-meter,13 Energy,Utilities,no,4,0
+EM-MAC,Meters of machining EM-MAC,area-meter,13 Energy,Utilities,no,4,0
+EM-QUA,Meters of quality lab EM-QUA,area-meter,13 Energy,Utilities,no,4,0
+EM-DIS,Meters of dispatch and transport EM-DIS,area-meter,13 Energy,Utilities,no,4,0
+EM-UTI,Meters of utilities EM-UTI,area-meter,13 Energy,Utilities,no,4,0
+EM-BLD,Meters of buildings EM-BLD,area-meter,13 Energy,Utilities,no,4,0
+GS-01,Natural gas station GS-01,gas-station,13 Energy,Utilities,no,8,0
+GE-01,Emergency generator GE-01,generator,13 Energy,Utilities,no,7,0
+UP-01,Battery supply UP-01,ups,13 Energy,Utilities,no,5,0
+CP-01,Air compressor CP-01,compressor,14 Compressed air,Utilities,yes,12,0
+CP-02,Air compressor CP-02,compressor,14 Compressed air,Utilities,yes,12,0
+CP-03,Air compressor CP-03,compressor,14 Compressed air,Utilities,no,12,0
+CP-04,Air compressor CP-04,compressor,14 Compressed air,Utilities,no,12,0
+CP-05,Air compressor CP-05,compressor,14 Compressed air,Utilities,no,12,0
+AD-01,Air dryer AD-01,air-dryer,14 Compressed air,Utilities,no,7,0
+AD-02,Air dryer AD-02,air-dryer,14 Compressed air,Utilities,no,7,0
+AN-01,Air receivers and network AN-01,air-network,14 Compressed air,Utilities,no,8,0
+CT-01,Cooling tower CT-01,cooling-tower,15 Cooling water,Utilities,yes,16,0
+CT-02,Cooling tower CT-02,cooling-tower,15 Cooling water,Utilities,no,16,0
+PS-01,Cooling water pump station PS-01,cooling-pumps,15 Cooling water,Utilities,no,18,0
+CH-01,Water chiller CH-01,chiller,15 Cooling water,Utilities,no,9,0
+CH-02,Water chiller CH-02,chiller,15 Cooling water,Utilities,no,9,0
+WT-01,Water softening and dosing WT-01,water-treatment,15 Cooling water,Utilities,no,8,0
+LM-01,Release agent mixing plant LM-01,lube-mixer,16 Process media,Utilities,no,11,0
+HY-01,Hydraulic fluid store HY-01,hydraulic-supply,16 Process media,Utilities,no,7,0
+VS-01,Central vacuum station VS-01,vacuum-station,16 Process media,Utilities,no,13,0
+NT-01,Liquid nitrogen tank NT-01,nitrogen-supply,16 Process media,Utilities,no,4,0
+EP-01,Effluent plant EP-01,effluent-plant,17 Effluent and air,Utilities,no,18,0
+SW-01,Sewer monitor SW-01,sewer-monitor,17 Effluent and air,Utilities,no,5,0
+AH-01,Supply air unit AH-01,hall-ventilation,17 Effluent and air,Utilities,no,9,0
+AH-02,Supply air unit AH-02,hall-ventilation,17 Effluent and air,Utilities,no,9,0
+AH-03,Supply air unit AH-03,hall-ventilation,17 Effluent and air,Utilities,no,9,0
+AH-04,Supply air unit AH-04,hall-ventilation,17 Effluent and air,Utilities,no,9,0
+AH-05,Supply air unit AH-05,hall-ventilation,17 Effluent and air,Utilities,no,9,0
+RX-01,Roof exhaust RX-01,roof-exhaust,17 Effluent and air,Utilities,no,7,0
+BO-01,Heating boiler BO-01,boiler,17 Effluent and air,Utilities,no,7,0
+BO-02,Heating boiler BO-02,boiler,17 Effluent and air,Utilities,no,7,0
+HR-01,Heat recovery HR-01,heat-recovery,17 Effluent and air,Utilities,no,4,0
+WX-01,Outside and hall climate WX-01,weather,17 Effluent and air,Utilities,no,5,0
+FW-01,Fire water and sprinklers FW-01,fire-water,18 Safety,Utilities,no,5,0
+GA-01,Gas and smoke detection GA-01,gas-alarm,18 Safety,Utilities,no,10,0
