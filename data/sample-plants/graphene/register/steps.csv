@@ -1,0 +1,28 @@
+step,id,main_or_support,what_happens,goes_in,comes_out,machines
+1,goods-in,main,"Goods in: copper foil coils, adhesive-coated PET film, protective film, chemicals and gas packs are received, weighed, booked and stored","copper foil 18 µm × 320 mm, PET 125 µm with 25 µm of adhesive, chemicals",booked lots,"RC-01, ST-01, ST-02"
+2,incoming-inspection,main,Incoming inspection of each foil coil and film lot; release or return,"foil coils, film lots",released lots,II-01
+3,polish,main,"Degrease, rinse, electropolish one side, rinse, passivate, rinse, dry, cut to 300 m and rewind",foil 18 µm,"foil 16 µm, 300 m coils",EP-01
+4,foil-hold,main,"Polished coils wait in dry nitrogen, at most 72 hours",300 m coils,300 m coils,NS-01
+5,growth,main,"Load, pump down, leak test, heat, anneal and grow graphene at 0.5 m/min, cool, vent, unload (14 h a run); weekly bake-out of the tube","300 m coils, hydrogen, methane","graphene on copper, 300 m","CVD-01, CVD-02, CVD-03, CVD-04, VP-01, VP-02, VP-03, VP-04"
+6,check-on-copper,main,"A strip of each run under the microscope: coverage, grain size, bilayers, stains",graphene on copper,released or scrapped run,MC-01
+7,transfer,main,"Corona-treat and laminate to PET, clean the back side by plasma, etch the copper away in three modules, rinse in three stages, dry, cover with protective film, rewind","graphene on copper, PET film, etchant, pure water","graphene film 300 m × 320 mm, spent etchant","TL-01, TL-02"
+8,inspection,main,"Inline sheet resistance, transmittance, haze and defects over the full length",graphene film,inspected film with a defect map,IN-01
+9,slitting,main,"Trim and slit into two 150 mm lanes, three 100 m rolls each",inspected film,"six rolls a run, edge trim",SP-01
+10,release,main,"Laboratory tests on each run's sample; grade A, B or reject for each roll","samples, inspection data",graded rolls,"RM-01, FP-01, SF-01, PT-01, DH-01"
+11,packing,main,"Bag in nitrogen, seal, label, verify, box in sixes",graded rolls,labelled cartons,"PK-01, LB-01"
+12,finished-store,main,Finished rolls wait at 20 °C,cartons,cartons,FG-01
+13,dispatch,main,"Pick, weigh, add a shock logger, load",cartons,shipments,DP-01
+14,liner-wash,support,Quartz liners are freed of condensed copper in acid and rinsed,used liners,clean liners,LW-01
+15,power,support,"Intake, transformer, switchboard with a meter on each feeder, power-factor correction, uninterruptible supply, standby generator","electricity, diesel",metered supply,"HV-01, LV-01, PF-01, UP-01, GN-01"
+16,compressed-air,support,"Two compressors, dryer, filters, receiver","air, electricity",dry air at 7 bar,"CA-01, CA-02, AD-01"
+17,gases,support,"Hydrogen packs, methane, argon and oxygen cabinets, liquid nitrogen, valve boxes, gas detection","gas packs, liquid nitrogen",process gas,"GS-01, GS-02, GS-03, GS-04, VB-01, GD-01"
+18,exhaust,support,Process gas is burnt and washed; acid fumes are washed; heat and cabinet air are drawn off,exhaust,clean air to the stack,"AB-01, AB-02, SC-01, EF-01, EF-02"
+19,cooling,support,"Chilled water, the closed cooling-water circuit, free cooling in winter",heat,cold water,"CH-01, CH-02, CW-01, DC-01"
+20,air-handling,support,"Filtered, conditioned air; room pressures; particle counts",outdoor air,ISO 6 and ISO 7 rooms,"AH-01, AH-02, CR-01, CR-02"
+21,water,support,"Softening, reverse osmosis, electrodeionisation, ultraviolet, polishing loop",town water,pure water,DI-01
+22,effluent,support,"Chemicals dosed and mixed, spent etchant kept for the tanker, rinse water freed of copper, sludge pressed","rinse water, chemicals","effluent to the sewer, sludge, spent etchant","WT-01, CD-01"
+23,heating,support,"Hot water for rooms, air heating and tanks",natural gas,hot water,BL-01
+24,cleaning,support,Central vacuum for rooms and machines,electricity,clean rooms,CV-01
+25,transport,support,Coils and film rolls lifted and moved; pallets moved; batteries charged,electricity,moved goods,"RL-01, FT-01, BC-01"
+26,lab,support,Foil roughness and bath chemistry for the process (the release tests are step 10),samples,results,"AF-01, CL-01"
+27,site,support,"Weather, offices, fire panel, billing meters",—,—,"WS-01, BM-01"

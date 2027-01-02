@@ -1,0 +1,33 @@
+id,working,rests_on
+D01,"Coil diameter = √(core² + 4/π × length × thickness). 300 m of 18 µm foil on a 92 mm core: 124 mm. A 3,300 m supply coil: 290 mm and 170 kg. A 300 m coil of 18 µm × 320 mm foil weighs 15.5 kg, polished to 16 µm 13.8 kg.","core diameter and lengths assumed; copper 8,960 kg/m³"
+D02,"18 A/dm² over a cell of 1.5 m × 0.32 m is 864 A. At 3 m/min the foil is 30 s in the cell: 540 C/dm², by Faraday's law 1.98 µm of copper, so 18 µm becomes 16.0 µm. 100 min a run: 1,440 Ah and 1.70 kg of copper.","current density and cell length assumed, inside S07's 10 to 70 A/dm²"
+D03,"16 µm × 0.32 m × 300 m × 8,960 kg/m³ = 13.8 kg of copper a run = 3.4 g/L in a bath of 4,000 L. A bath goes from 2 to 45 g/L in about 12 runs; 1,376 runs a year make about 110 bath changes and 440 m³ of spent etchant.",bath volume and run count from the present plant
+D04,"Cu + (NH₄)₂S₂O₈: 228.2 g of persulfate for 63.55 g of copper, 3.59 g/g. A new bath of 250 g/L (S08) in 4,000 L takes 1,000 kg; at 45 g/L of copper 88 g/L is left, at 55 g/L 52 g/L. About 110 t of persulfate a year.",S08 and D03
+D05,"Five heated zones of 0.6 m: 3.0 m. At 0.5 m/min the foil is 1.2 min in each, 3.6 min in the three growth zones. Polsen (S01) kept full coverage up to 0.25 m/min through a 0.3 m zone, 1.2 min.",zone length assumed
+D06,"2 N on 0.32 m × 16 µm is 0.4 MPa, kept low as copper near its melting point creeps. Torque = tension × coil radius (45 to 65 mm): 5.5 N gives 0.25 to 0.36 N·m.",allowed stress assumed
+D07,"TAPPI's 0.5 to 1.5 lb for each inch and mil (S62): PET of 125 µm × 320 mm 138 to 413 N; foil of 18 µm × 320 mm, by the value for aluminium, 20 to 60 N.",S62; the lower end is used
+D08,"Nitrogen: four pumps at 28 L/min, four cabinets at 10, two abatement units at 16, plus plasma, purging and packing: 12 to 20 m³/h running, 7 m³/h at the weekend. 10,810 L of liquid gives about 7,100 m³: a delivery every three weeks.",single uses assumed inside S09
+D09,"A reactor growing takes 600 + 200 sccm of hydrogen and 30 sccm of methane, 0.48 m³ and 0.018 m³ a run. Four reactors: 3.2 and 0.12 L/min. At 0.50 mbar hydrogen is 0.482 mbar and methane 0.018 mbar.",recipe assumed
+D10,"Heat = flow × 4.19 kJ/(kg·K) × temperature rise. 35 kW into 53 L/min raises the water 9.5 K. Four reactors take 12.7 m³/h; with pumps, polishing and transfer 20 to 26 m³/h; 190 kW at 24 m³/h is 6.8 K.",flows assumed
+D11,"Pure water: polishing 20 L/min for 2,300 h, two transfer lines 7.5 L/min for 3,440 h each, liner wash and laboratory: about 6,300 m³ a year, from 8,400 m³ of town water at 75 % recovery (S20). Drag-out of 0.02 L/m² a side carries about 60 mg/L of copper into the effluent.",rinse flows and drag-out assumed
+D12,"Copper's vapour pressure at 1,035 °C is 0.019 Pa (S61). In vacuum 0.76 kg a run could leave 1.15 m² of foil; in gas at 0.5 mbar most falls back: 1.5 % is taken, 11 g a run, about 1 kg on a liner in 1,000 h.",S61; the share that leaves the foil assumed
+D13,"Compressed air: transfer 2 × 20, reactors 4 × 6, polishing 12, finishing 20, water and effluent pumps 25, abatement and cabinets 20, leaks 15 m³/h: about 156 m³/h. One compressor carries it, the other starts at peaks and takes turns.",single uses assumed; S16
+D14,"Feeders added up: polishing 24, reactors 176, pumps 17, transfer 68, finishing 10, exhaust 23, chillers 60, cooling 7, air 28, rooms 35, water 10, essential 18, building 23 kW: about 500 kW, 27 A at 11 kV and 744 A at 400 V. 1,000 kVA allows 52.5 and 1,443 A.",D18
+D15,"Natural gas: the boiler up to 21.7 m³/h (S39) and two burners of 17 L/min, 2 m³/h.",S39; burner flow assumed
+D16,One layer lets 97.7 % through (S49); bilayer islands and residue take it to 97.0 %.,S49
+D17,"Roll of 15 m²: PET 125 µm, adhesive 25 µm, protective film 50 µm: 0.248 kg/m², 3.7 kg and 0.3 kg of core. 8,064 rolls a year, about 160 a week; a carton of six is 25 kg.",film build assumed
+D18,"Current = power / (√3 × 400 V × 0.95). Reactor: heaters 30 to 46 kW and 4 to 8 kW of drives, controls and gas analyser. Polishing: rectifier 864 A × 8 V / 0.87 = 7.9 kW, tanks, blower and dryer 10 to 22 kW. Transfer: dryers, laminator, pumps, blower, plasma 26 to 42 kW.",S27; loads assumed
+D20,"60 fan-filter units × 0.66 m² × 0.37 m/s = 52,700 m³/h, 88 room volumes an hour in 600 m³; at 11.3 W for each m³/min (S29) up to 9.9 kW. 16 units: 14,000 m³/h, 33 volumes, 2.6 kW. Make-up air replaces what the scrubber draws and what leaks out.",unit counts assumed; S29
+D21,"1.5 m of packing at 0.5 to 1.0 inch of water a foot (S22): 6.1 to 12.3 mbar. 2 L of liquor for each m³ of air at 8,000 m³/h: 16 m³/h.",packing height and liquor ratio assumed; S22
+D22,"Dew point by the Magnus formula: 18 °C and 35 % give 2 °C, 22 °C and 50 % give 11 °C.",physics
+D23,"The zones' powers add up to the furnace's: 11 to 15, 6 to 9, 5 to 8, 4.5 to 7 and 4 to 7 kW: 30 to 46 kW, nearly all of it heat lost through casing and flanges. Output = power / installed power (17 or 11 kW a zone); current = power / voltage.",zone powers assumed
+D24,Methane needs 9.5 volumes of air: 20 L/min needs 190 L/min.,stoichiometry
+D25,"6,300 m³ at 60 mg/L is 380 kg of copper a year; with hydroxide, flocculant and 68 % water about 5.5 t of cake, 33 presses of 170 kg.",D11; cake make-up assumed
+D26,"Set point of the recipe ± what the instrument and its loop allow: flow 1 % (S12: 0.5 % of reading and 0.1 % of full scale), pressure 2 %.","recipe assumed; S12, S13"
+D27,Two steps of 10 to 15 Pa (S30) from the corridor through the ISO 7 airlock.,S30
+D28,0.055 m³/Ah × 12 cells × 42 A (S40) = 28 m³/h at least; the fan gives six times that.,S40; charger current assumed
+D29,10 % over the dry pump's highest normal current and 50 % over the booster's (S48).,S48
+D31,60 to 280 kW lies between an eighth and two thirds of the sheet's load (S38): 25 to 95 L/h.,S38
+D32,"Polyester needs 0.9 to 1.5 W for each ft²/min (S81), 9.7 to 16.1 W for each m²/min. 0.32 m at 1 m/min is 0.32 m²/min: 3.1 to 5.2 W. S81 writes kW; that would make a 1.5 m line at 100 m/min need over 1.4 MW, so W is taken.",S81; the unit is the builder's reading
+D33,"200 kvar / (√3 × 400 V) = 289 A rated, 36 A a step of 25 kvar; six steps 217 A; 1.3 times the rated current (S83) is 375 A.",S83; bank size assumed
+D34,Clean fine filter 80 Pa: final at the smaller of 180 and 240 Pa; clean pre-filter 45 Pa: final at the smaller of 95 and 135 Pa (S82). They are changed at the warning.,S82; clean values assumed

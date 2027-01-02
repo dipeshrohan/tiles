@@ -1,0 +1,81 @@
+id,document,address,what_it_gives
+S01,"Polsen and others, High-speed roll-to-roll manufacturing of graphene using a concentric tube CVD reactor (2015)",https://pmc.ncbi.nlm.nih.gov/articles/PMC4440526/,"Growth on moving foil at 25 to 500 mm/min; better graphene at 1,045 °C than at 1,000 or 1,025 °C; separate anneal and growth zones"
+S02,Carbolite Gero tube furnace catalogue (three-zone models),https://phy.uniri.hr/wp-content/uploads/2025/03/Carbolite20catalog.11.pdf,"Three-zone 1,200 °C tube furnaces, each zone with its own control"
+S04,"Bae and others, 30-inch roll-based production of graphene films (2010)",https://arxiv.org/pdf/0912.5485,"Anneal in hydrogen, growth with methane near 1,000 °C at low pressure, lamination, copper etching, release at 90 to 120 °C; best single layers near 350 Ω/sq"
+S05,Electropolishing of copper foil for graphene growth (2021),https://pmc.ncbi.nlm.nih.gov/articles/PMC8143535,Foil roughness before and after polishing (about 250 to 120 nm)
+S06,"US patent 2,366,714, electropolishing of copper",https://patents.google.com/patent/US2366714A/en,"75 to 84 % phosphoric acid, 43 to 52 °C, 100 to 150 A/ft²"
+S07,"US patent 7,112,271, electropolishing of copper foil",https://patents.google.com/patent/US7112271B2/en,"20 to 90 °C and 10 to 70 A/dm², falling in stages"
+S08,MG Chemicals 410 ammonium persulfate data sheet,https://mgchemicals.com/downloads/tds/tds-410.pdf,Copper etchant of 250 g/L used at 40 °C
+S09,Edwards iGX dry pump data sheet,https://www.idealvac.com/files/brochures/Edwards-iGX-Drypumps-Datasheet.pdf,"100, 600 and 800 m³/h; ultimate pressure 0.0007 to 0.005 mbar; nitrogen 4 to 44 L/min"
+S10,Edwards iXH dry pump manual,https://www.idealvac.com/files/manuals/Edward_IXH_Manual-2.pdf,"Warning and alarm values for exhaust pressure, pump and booster temperature; cooling water 2 to 12 L/min"
+S11,Edwards iXL and iXH dry pump brochures,https://www.idealvac.com/files/manuals/Edwards-iXL120-Dry-Pumps-datasheet.pdf,Nitrogen supply 2.5 to 6.9 bar; 2.1 to 5.7 kW
+S12,Bronkhorst F-201CM mass flow controller data sheet,https://products.bronkhorst.com/media/iy3jkyuj/1153-f-201cm-en-datasheet.pdf,Accuracy 0.5 % of reading plus 0.1 % of full scale; settling in about a second
+S13,MKS Baratron AA01 data sheet,https://www.lesker.com/newweb/Gauges/pdf/MKS-a-Baratron-AA01-Datasheet.pdf,"Capacitance gauges from 1 to 1,000 Torr, 0.25 % of reading"
+S14,Stanford Research Systems residual gas analyser data sheet,https://www.npl.washington.edu/TRIMS/sites/sand.npl.washington.edu.TRIMS/files/manuals-documentation/SRS%20-%20RGA%20datasheet.pdf,"1 to 100, 200 or 300 mass units; detection near 10⁻¹⁴ Torr"
+S15,Air-cooled chiller selection sheet in a Camden planning file,https://camdocs.camden.gov.uk/CMWebDrawer/Record/9235514/file/document,"149 kW cooling, 60.7 kW input, 12/6 °C, 5.92 L/s, 25.6 kPa"
+S16,Atlas Copco GA screw compressor data,https://www.atlascopco.com/en-lv/compressors/products/air-compressor/rotary-screw-compressor/ga-screw-compressor,37 kW: 416 m³/h at 7.5 bar
+S17,Beko Drypoint RA refrigeration dryer manual,https://www.beko-technologies.com/fileadmin/beko-technologies.com/EN/manuals_en/drypoint_ra/dp-ra-1080-3000_r513a_iii_05-318_en_00_00.pdf,+3 °C pressure dew point; 35 °C inlet and 7 bar nominal
+S19,Veolia E-Cell MK-3 electrodeionisation data sheet,https://www.lenntech.com/Data-sheets/Veolia-E-Cell-EDI-MK-3-Stack-L.pdf,"1.6 to 4.5 m³/h, at least 16 MΩ·cm, up to 300 V and 5.2 A"
+S20,Ecosoft MO-2 reverse osmosis data,https://www.ecosoft.com/product-ecosoft/ecosoft-mo2,"2 m³/h, 75 % recovery, 8 to 12 bar, at most 14 bar"
+S21,"Wessex Water, indicative trade effluent limits",https://businessservices.wessexwater.co.uk/media/zqfht3xy/indicative-limits-list.pdf,"pH 6 to 10, 43.3 °C, copper 3 mg/L, sulfate 1,000 mg/L, ammoniacal nitrogen 30 mg/L"
+S22,"US EPA Air Pollution Control Cost Manual, wet scrubbers",https://www.epa.gov/sites/default/files/2021-05/documents/wet_and_dry_scrubbers_section_5_chapter_1_control_cost_manual_7th_edition.pdf,0.5 to 1.0 inch of water a foot of packing
+S23,"Lawrence Berkeley National Laboratory, gas safety rules",https://www2.lbl.gov/ehs/pub3000/CH13A.html,Flammable gas warning at 10 to 15 % and alarm at 20 % of the lower explosive limit
+S26,"Products Finishing, plating rectifiers",https://pfonline.com/articles/plating-rectifiers,Ripple of 5 % or less at rated load
+S27,Trystar SPEC30A rectifier specification,https://www.trystar.com/wp-content/uploads/SPEC30A.pdf,"85 to 90 % efficiency, power factor near 0.9"
+S28,"Connect 2 Cleanrooms, ISO 14644-1 class table",https://connect2cleanrooms.com/resources/knowledge-base/cleanroom-classifications/,"ISO 6: 35,200 particles/m³ of 0.5 µm; ISO 7: 352,000 and 2,930 of 5 µm"
+S29,"Lawrence Berkeley National Laboratory, fan-filter unit tests",https://escholarship.org/content/qt4nc1462c/qt4nc1462c.pdf,"0.3 to 0.45 m/s, 100 to 200 Pa, about 11 W for each m³/min"
+S30,"Lab Manager, cleanroom design fundamentals",https://www.labmanager.com/cleanroom-design-fundamentals-airflow-pressure-cascades-and-material-flow-36111,10 to 15 Pa between rooms of different class
+S31,"Vibromera, ISO 20816-3 zone limits",https://vibromera.eu/glossary/iso-20816-3,For machines above 15 kW: 4.5 and 7.1 mm/s on flexible supports
+S32,Neschen laminator catalogue,https://neschen.de/wp-content/uploads/2022/10/NC-EN-LAM-CATALOG-Laminators-and-Machines-2.pdf,"Hot roll laminators to 160 °C, 3.1 N/mm"
+S33,Spraying Systems WindJet air knife catalogue,https://www.Spray.com/-/media/dam/industrial/usa/sales-material/catalog/c20g_windjet_air_products.pdf,"Blower-fed air knives, blowers to 274 mbar"
+S34,Air Products hydrogen pack data sheet,https://airproducts.ie/-/media/files/en/250/250-23-05-en-hydrogen-for-power-data-sheet.pdf,"18 × 50 L at 300 bar, 224.23 m³, 19.1 kg"
+S35,Airgas guide to gas cabinets,https://research.columbia.edu/sites/default/files/content/EHS/Lab%20Safety/CompressedGas/AirgasGuidetoGasCabinetSafetyandCodeConformance.pdf,"Cabinet exhaust, automatic changeover, excess-flow shut-off"
+S36,Chart VT liquid gas tank data,https://files.chartindustries.com/VT_Series_IndividualDesign-Europe_web.pdf,"Vertical tanks of 10,810 L gross"
+S37,Schneider Easy UPS 3M 60 to 80 kVA specification,https://www.productinfo.schneider-electric.com/easyups3m/990-6204_master-easy-ups-3m-60-80-kva-with-internal-batteries-installation/English/990-6204%20Easy%20UPS%203M%20For%20Internal%20Batteries%2060-80%20kVA%20400%20V%20Installation_0000334805.xml/$/SpecificationsREF_0000000332,"Output ±1 %, batteries at 20 to 25 °C, over 92 % efficient"
+S38,Generac MD500 diesel generator sheet,https://generac.com/globalassets/products/business/stationary-generators/diesel-industrial-generators/spec-sheets/md500-500kw-diesel-generator-mps-specsheet.pdf,"42.3, 66.3, 91.4 and 121.1 L/h at a quarter to full load"
+S39,Remeha Gas 210 ACE boiler guide,https://www.specifiedby.com/baxi/remeha-gas-210-ace-floor-standing-boiler/remeha-210-ace-specification-guide_da82c9d3.pdf,"200 kW, 21.7 m³/h of gas, 17 to 25 mbar, 0.8 to 6 bar, to 90 °C"
+S40,"ZVEI leaflet 14e, battery charging rooms",https://www.zvei.org/fileadmin/user_upload/Verband/Fachverbaende/Batterien/Merkblaetter/Industriebatterien/14e-Leaflet-Ventilation_of_battery_charging_rooms_for_lead_traction_batteries_01.pdf,"Ventilation 0.055 m³ for each Ah, cell and gassing current"
+S41,"Met Office averages 1991 to 2020, Nottingham Watnall",https://www.metoffice.gov.uk/research/climate/maps-and-data/location-specific-long-term-averages/gcrjjzf7k,Monthly mean lows from 1.65 °C and highs to 21.49 °C
+S43,"National Grid Electricity Distribution, supply voltage",https://www.nationalgrid.co.uk/downloads-view-reciteme/2503,EN 50160 ±10 %; high voltage ±6 %
+S44,Kanthal thermocouple tables,https://www.classe.cornell.edu/~dms79/D-lineNotes/components/kanthal-thermocouples.pdf,Tolerances by class
+S46,"LYHS Metal, rolled annealed copper foil",https://www.lyhsmetal.com/copper/copper-foil/rolled-annealed-copper-foil.html,"18 µm foil of at least 295 MPa and 99.9 % copper, 10 to 600 mm wide"
+S47,"US UFC 3-280-03, filter presses",https://www.wbdg.org/FFC/DOD/UFC/INACTIVE/ufc_3_280_03_2003.pdf,"690 kPa feed pressure, 240-minute cycle"
+S48,"US patent 8,721,295, vacuum pump monitoring",https://patents.google.com/patent/US8721295B2/en,"Alarm at 10 % over a main pump's first current, 50 % over a booster's"
+S49,"Nair and others, Fine structure constant defines visual transparency of graphene (2008)",https://arxiv.org/pdf/0803.3718,One layer absorbs 2.3 % of light
+S51,"University of Illinois, Jandel four-point probe",https://mrl.illinois.edu/facilities/equipment/jandel-4-point-probe-sheet-resistance-measurement,Within 1 % over the whole range
+S53,Atlas slitter-rewinder brochure,https://forum.flexography.org/wp-content/uploads/2024/02/Atlas-Converting-North-America-Inc-download.pdf,"450 to 550 m/min, 610 mm rewind"
+S54,"US National Institutes of Health, closed water circuits",https://orf.od.nih.gov/TechnicalResources/Documents/Technical%20Bulletins/25TB/Corrosion%20in%20Closed%20Loop%20Water%20Systems%20Part%202%20-%20Evaluation%20and%20Prevention%20-%20June%202025%20TB_508.pdf,pH 9.0 to 10.5 in carbon steel circuits
+S56,"Li and others, Large-area synthesis of graphene on copper foils (2009)",https://arxiv.org/pdf/0905.1712,2D peak about 33 cm⁻¹ wide; over 95 % single layer
+S57,Siemens Energy Geafol cast-resin transformer data,https://assets.siemens-energy.com/dam/21d60220-d7c1-473c-8eef-b3db0095a922/GEAFOL-Distribution-Transformer-Information-acc--to-EU-Regulation-548-2014-pdf_Original%20file.pdf,Losses and impedance; 40 °C ambient
+S58,Kelvion dry cooler data sheet,https://www.resale.de/images/161618957_g_rueckkuehler-lf-pd203t4h-080y06d_2023-04-dn100.pdf,"516 kW, 55 to 42 °C, six fans"
+S59,Henkelman Polar vacuum packing data,https://s3.amazonaws.com/zcom-media/sites/a0i0L00000VH4TSQA1/media/mediamanager/POLAR110.pdf,"4 kW, 15 to 40 s a cycle"
+S60,Air Liquide UPAS wet abatement brochure,https://engineering-technologies.airliquide.com/sites/engineering/files/2026-07/upas-wet-brochure.pdf,"Water 4 to 6 bar, nitrogen and air use, 40 to 120 L/min inlet"
+S61,"Caltech, vapour pressure of the metals",https://mmrc.caltech.edu/PVD/manuals/Metals%20Vapor%20pressure.pdf,Copper's vapour pressure equation
+S62,"TAPPI, web tension guidelines",https://www.tappi.org/content/events/10EXTRU/papers/2.4b.pdf,Polyester film and aluminium foil 0.5 to 1.5 lb for each inch and mil
+S63,"AVEVA, exception and compression in the PI system",https://cdn.osisoft.com/osi/presentations/2023-AVEVA-San-Francisco/UC23NA-3PGK04-AVEVA_Bregenzer_Brent-Exception-Compression-and-their-Impacts-On-PI-System-Performance.pdf,A reading is stored when it leaves a deadband or a longest interval has passed
+S64,"Department for Energy Security and Net Zero, Quarterly Energy Prices, December 2026",https://assets.publishing.service.gov.uk/media/6b2299f2151adcdc01d0c938/Quarterly_Energy_Prices_December_2026.pdf,"Manufacturing: 18.5 p/kWh electricity, about 4.1 p/kWh gas"
+S65,"Graphene Square patent US 8,916,057",https://patents.google.com/patent/US8916057B2/en,Roll transfer at about 0.2 MPa; 510 Ω/sq
+S66,"EH40/2005 Workplace exposure limits, HSE, copy kept by Bangor University (an older edition)",https://www.bangor.ac.uk/hss/inflink/documents/eh40.pdf,"8-hour limits: ammonia 25 ppm, orthophosphoric acid 1 mg/m³; 15-minute limit: ozone 0.2 ppm"
+S67,"Nitrogen dry cabinets, product page",https://smtdryboxes.com/nitrogen-dry-cabinets/,Usually 1 to 5 % relative humidity; adjustable from 1 to 50 %
+S68,"Nitrogen controller for dry cabinets, product page",https://smtdryboxes.com/nc-5r-nitrogen-controller/,Flow meter of 1 to 25 L/min; humidity 0.1 to 80 %; oxygen 0 to 25 %
+S69,Siemens cast-resin transformer operating manual,https://assets.new.siemens.com/siemens/assets/api/uuid:61c1d84e-b996-4001-88ac-fac4c711b592/version:1571804877/siemens-cast-resin-distribution-transformer-operating-manual-201.pdf,"Winding sensors: alarm at 130 °C, trip at 150 °C"
+S70,Kaishan KRSP screw compressor manual,https://www.compressorworld.com/assets/Kaishan_KRSP_V_Instruction_Manual.pdf,"Discharge temperature: alarm at 105 °C, trip at 110 °C"
+S71,DC20D MK2 generator controller manual,https://gepecave.com/wp-content/uploads/2021/07/DC20DM1.pdf,"Factory settings: low oil pressure 1.0 bar, high coolant temperature 95 °C"
+S72,Danfoss SH scroll compressor guidelines,https://assets.danfoss.com/documents/latest/90219/AB243586442172en-US1301.pdf,Superheat not below 9 °F (5 K) nor above 54 °F (30 K)
+S73,"BCGA code of practice 36, cryogenic liquid storage; Swansea University's rules for cryogenic liquids give the second step",https://bcga.co.uk/wp-content/uploads/2021/09/CP36.pdf,Oxygen not below 19.5 % nor above 23.5 %; 18 % as the emergency step (Swansea)
+S74,GS1 UK bar code validation and verification guide,https://scansys.co.uk/wp-content/uploads/gs1_Barcode_validation_and_verification_guide.pdf,Grade 1.5 (C) or better
+S75,Suragus EddyCus TF inline data sheet,https://sheet-resistance-measurement.com/media/filer_public/01/1f/011fdde8-06a5-4089-a77e-814e5af7d011/data_sheet_suragus_tf_inline.pdf,"Eddy-current sheet resistance of moving film, graphene named; 0.01 to 1,000 Ω/sq at 2 to 7 %; 1 to 1,000 readings a second"
+S76,"Kern industrial scales, product list",https://www.kern-sohn.com/shop/en/products/industrial-scales/,Floor scales of 600 kg
+S77,"A-PET film data sheet, INP",https://inp.se/wp-content/uploads/2023/01/R-PET-100-Tech-Data-Sheet-DoC-22-01.pdf,"Stored at no more than 30 °C and 50 % humidity (A-PET sheet, not the coated film bought here)"
+S78,"Ammonium persulfate safety data sheet, Labbox",https://labbox.es/wp-content/uploads/FDS/SDS_EN_10076.pdf,"Stored at 5 to 30 °C, ventilated, at most 6 months"
+S79,"Packline reel lifter, product page",https://www.packline.co.uk/products/roll-lifter-powered-ejection/,"Lifts 200 kg, two 24 V batteries"
+S80,"Seko side-channel blowers, product page",https://www.seko.com/us/product/view/side-channel-blowers-single-impeller,"Suction of 60 to 340 mbar, 40 to 1,370 m³/h"
+S81,"Accu Dyne Test, corona treater output and dyne level",http://blog.accudynetest.com/corona-treater-output-vs-increase-in-dyne-level/,"Polyester 0.9 to 1.5 for each ft²/min; the page writes kW, which is read here as W (see D32)"
+S82,"Ferhat Gürer on EN 13053, final pressure drop of filters",https://ferhatgurer.com/2024/02/13/filters-in-air-handling-units-recommended-final-pressure-drop-acc-to-en-13053/,"ePM filters: clean value + 100 Pa or three times it, the smaller; coarse: + 50 Pa or three times"
+S83,LIFASA capacitor bank manual,https://lifasa.com/pdf/Manual_batteries_filters.pdf,Current never above 1.3 times the rated
+S84,Air Liquide vFlow valve manifold box data sheet,https://aes.airliquide.com/sites/aes/files/2023-07/vflow_vmb_datasheet2017-rev1.pptx.pdf,"4, 6 or 8 sticks, 0 to 20 L/min, pressure transducers, exhaust 50 to 80 m³/h"
+S85,Aerauliqa QPRB industrial centrifugal fans,https://www.aerauliqa.com/pdf/datasheet/QPRB.pdf,"Fans of 800 to 50,000 m³/h, motors of 5.5 kW and more"
+S86,"Horiba, performances in ICP-OES",https://www.horiba.com/int/scientific/technologies/inductively-coupled-plasma-optical-emission-spectroscopy-icp-oes/performances-in-icp-oes/,Plasma gas 12 L/min for watery samples
+S87,"Peelingtest.com, ASTM D3330",https://www.peelingtest.com/standard/astm-d3330/,Peel of pressure-sensitive tape; force read to 0.5 % of full scale
+S88,"Chamber Data Hub, damp heat testing",https://chamberdatahub.com/resources/damp-heat-testing/,"85 °C and 85 % relative humidity, held for a long time"
+S89,"Kong and others, dark-field optical microscopy of graphene on copper",http://utw10193.utweb.utexas.edu/Archive/RuoffsPDFs/356.pdf,Coverage seen on the copper without transfer

@@ -1,0 +1,12 @@
+class,rule,deadband_percent_of_scale,longest_interval_s,rows_an_hour_running,rows_an_hour_at_rest,for
+P,on change,0.5,600,40,6,"process values of a machine that runs: stored when they move by the deadband, at least every 10 min"
+E,on change,1,900,60,20,"electrical values read each second: load steps, at least every 15 min"
+I,every 5 s while the web moves,0,5,720,0,inline inspection: one value for each 0.25 m of film
+U,on change,0.5,900,12,8,supporting systems that always run
+R,on change,0.5,1800,6,4,"slow values: rooms, stores, tanks, levels"
+C,every minute,0,60,60,60,"particle counts, one sample a minute"
+G,on change,1,1800,3,3,gas detectors: zero most of the time
+V,every 10 min,0,600,6,6,vibration velocity from the analyser
+K,every 15 min,0,900,4,1,counters
+S,on change,0,3600,3,1,"states, steps, set points, doors, and an hourly sign of life"
+X,one for each event,0,0,0.2,0,"a test, a weighing, a cycle, a daily check"
