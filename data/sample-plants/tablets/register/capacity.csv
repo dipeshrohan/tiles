@@ -1,19 +1,22 @@
 item,value,unit,basis,how
-Tablets a year,"3,000,000,000",tablets,chosen,"the user, 2027-01-02"
-One line's good tablets a year,"554,400,000",tablets,derived,"125,000/h (V21) x 8,064 h (assumed calendar) x 55% (V36)"
-"Lines needed, direct compression",1.8,lines,derived,"1,000,000,000 tablets / 554,400,000"
-"Lines proposed, direct compression",2,lines,proposed,rounded up; each route has its own lines
-"Lines needed, wet granulation",3.61,lines,derived,"2,000,000,000 tablets / 554,400,000"
-"Lines proposed, wet granulation",4,lines,proposed,rounded up; each route has its own lines
-Lines needed if one line could do either route,5.41,lines,derived,for comparison
-Lines at the best theoretical OEE,4.11,lines,derived,72.5% (V38)
-Coated tablets a year,904.6,t,derived,the three formulas
-Coating pans needed,2.22,pans,derived,"2,585 loads of 350 kg x 4.5 h / (8,064 h x 65%)"
+Packed tablets a year,"3,000,000,000",tablets,chosen,"the user, 2027-01-02"
+Pressed tablets a year,"3,061,224,489.8",tablets,derived,"2% lost in coating, inspection and packing (assumed)"
+"Pressed tablets a line a year, cholesterol 20 mg","504,000,000",tablets,derived,"125,000/h x 8,064 h (assumed calendar) x 50% (below V36's theoretical 55 %)"
+"Pressed tablets a line a year, diabetes 500 mg","362,880,000",tablets,derived,"100,000/h x 8,064 h (assumed calendar) x 45% (assumed; no source for wet lines)"
+"Pressed tablets a line a year, blood pressure 50 mg","453,600,000",tablets,derived,"125,000/h x 8,064 h (assumed calendar) x 45% (assumed; no source for wet lines)"
+"Lines needed, direct compression",2.02,lines,derived,
+"Lines proposed, direct compression",3,lines,proposed,two would be 101% full with no reserve; three are 67% full
+"Lines needed, wet granulation",4.95,lines,derived,the two granulated medicines together
+"Lines proposed, wet granulation",6,lines,proposed,"82% full (at most 85%, assumed); two for diabetes, three for blood pressure, one that changes over between them"
+Presses by the scale of a real plant,7.8,presses,derived,"13 for 5 billion units (V42, V47)"
+Coated tablets a year,923.06,t,derived,the three formulas
+Coating pans needed,2.4,pans,derived,"2,797 loads of 330 kg on average x 4.5 h / (8,064 h x 65%)"
 Coating pans by the scale of a real plant,4.8,pans,derived,"8 for 5 billion units (V42, V48)"
-Coating pans proposed,5,pans,proposed,3 are enough by the sum; 5 by the real plant's scale
-Inspection machines needed,1.6,machines,derived,"500,000/h, 65% (assumed)"
-Inspection machines proposed,2,machines,proposed,rounded up
-Blisters a year,"242,857,142.86",blisters,derived,10 or 14 tablets each (14: V106)
-Packing lines needed,5.86,lines,derived,"400 a minute (assumed) x 5,760 h (assumed) x 30% (V102)"
+Coating pans proposed,5,pans,proposed,"the real plant's scale; 48% full, so pans needn't change medicine often"
+Inspection machines needed,1.64,machines,derived,"500,000/h, 65 % (assumed)"
+Inspection machines proposed,2,machines,proposed,82% full
+"Packing lines needed, cholesterol 20 mg",2.41,lines,derived,"100,000,000 blisters of 10; 400 a minute (assumed) x 5,760 h (assumed) x 30% (V102); 4 proposed, 60% full"
+"Packing lines needed, diabetes 500 mg",1.38,lines,derived,"57,142,857 blisters of 14; 400 a minute (assumed) x 5,760 h (assumed) x 30% (V102); 2 proposed, 69% full"
+"Packing lines needed, blood pressure 50 mg",2.07,lines,derived,"85,714,286 blisters of 14; 400 a minute (assumed) x 5,760 h (assumed) x 30% (V102); 3 proposed, 69% full"
 Packing lines by the scale of a real plant,8.4,lines,derived,"14 for 5 billion units (V42, V49)"
-Packing lines proposed,6,lines,proposed,rounded up
+Packing lines proposed,9,lines,proposed,"the real plant's scale, rounded up; 65% full"

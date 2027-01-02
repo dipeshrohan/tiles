@@ -1,12 +1,15 @@
 """Builds the tablet factory's equipment and sensor register: `python3 build.py [--check]`.
 
-Reads `types/*.txt` (each machine type and its sensors), `machines.txt` (the machines of each type) and
-`sources/*.csv` (what was read, where), refuses a claim its sources don't bear, and writes `equipment.csv`,
-`sensors.csv` and `totals.json`. Nothing here simulates anything. Standard library only."""
+Reads `types/*.txt` (each machine type and its sensors), `machines.txt` (the machines of each type), `traits.txt`
+(what makes a machine differ from its twins) and `sources/*.csv` (what was read, where). Refuses a claim its sources
+don't bear, a sensor without an alarm limit or the reason for none, a normal range that touches its limit, and a number
+of machines that isn't the one its balance proposes. Each machine's own range comes from `duty.py` (product, room, load)
+or `fleet.py` (age and condition). Nothing here simulates anything. Standard library only."""
 
 import csv
 import io
 import json
+import math
 import re
 import sys
 from collections import Counter
@@ -14,6 +17,9 @@ from pathlib import Path
 
 import balances
 import design
+import duty
+import fleet
+import rooms
 
 ROOT = Path(__file__).resolve().parent
 PREFIX = {
@@ -21,7 +27,13 @@ PREFIX = {
     "tab-compression": "C", "tab-capacity": "V", "tab-continuous": "K", "tab-extra": "E",
 }  # fmt: skip
 BASIS = {"S": "stated", "D": "derived", "A": "assumed", "-": ""}
+KINDS = ("equipment", "vehicle", "container", "room", "sampling point", "meter")
+RULES = ("design", "wear", "wear-", "load", "filter", "held", "range", "place", "same")
+WHOLE = ("count", "number", "state", "0/1")
 YEAR_S = 365 * 86400  # October 2025 to September 2026
+
+
+EQUAL = re.compile("a miss stops the machine|one leaker fails the sample")
 
 
 def sources() -> dict[str, dict[str, str]]:
@@ -56,22 +68,27 @@ def types() -> dict[str, dict]:
             if not line.strip() or line.startswith("#"):
                 continue
             if line.startswith("@"):
-                code, name, step = (x.strip() for x in line[1:].split("|"))
+                code, name, step, kind, life, overhaul = (x.strip() for x in line[1:].split("|"))
                 if code in out:
                     raise SystemExit(f"{where}: {code} twice")
-                current = out[code] = {"name": name, "step": step, "sensors": []}
+                if kind not in KINDS:
+                    raise SystemExit(f"{where}: {kind}")
+                current = out[code] = {"name": name, "step": step, "kind": kind, "life": float(life),
+                                       "overhaul": float(overhaul), "sensors": []}  # fmt: skip
                 continue
             parts = [x.strip() for x in line.split("|")]
-            if len(parts) != 9:
-                raise SystemExit(f"{where}: {len(parts)} fields, not 9")
-            key, what, unit, normal, limits, rate, basis, src, note = parts
+            if len(parts) != 10:
+                raise SystemExit(f"{where}: {len(parts)} fields, not 10")
+            key, what, unit, normal, limits, rate, basis, rule, src, note = parts
             if len(basis) != 3 or set(basis) - set(BASIS):
                 raise SystemExit(f"{where}: basis {basis}")
+            if rule not in RULES:
+                raise SystemExit(f"{where}: rule {rule}")
             if any(s["key"] == key for s in current["sensors"]):
                 raise SystemExit(f"{where}: {key} twice")
             current["sensors"].append(
                 {"where": where, "key": key, "what": what, "unit": unit, "normal": pair(normal), "limits": pair(limits),
-                 "rate": rate, "basis": basis, "sources": [s for s in src.split(",") if s], "note": note}
+                 "rate": rate, "basis": basis, "rule": rule, "sources": [s for s in src.split(",") if s], "note": note}
             )  # fmt: skip
     return out
 
@@ -107,6 +124,10 @@ def problems(kinds: dict[str, dict], src: dict[str, dict[str, str]]) -> list[str
             for v, lim, sign in ((low, s["limits"][0], 1), (high, s["limits"][1], -1)):
                 if v and lim and sign * (float(v) - float(lim)) < 0:
                     out.append(f"{s['where']}: normal {v} is past the limit {lim}")
+                if v and lim and float(v) == float(lim) and not EQUAL.search(s["note"]):
+                    out.append(f"{s['where']}: normal {v} is the limit itself, so noise would alarm")
+            if s["limits"] == ("", "") and "no limit: " not in s["note"]:
+                out.append(f"{s['where']}: no alarm limit and no reason for none")
     return out
 
 
@@ -123,15 +144,56 @@ def expand(pattern: str) -> list[str]:
     ]
 
 
-def own_range(machine: str, key: str) -> tuple[str, str] | None:
-    """A feeder's own flow, from the medicines' formulas (`design.py`)."""
-    found = re.fullmatch(r"L(\d)-FD(\d)", machine)
-    if not found or key not in ("flow", "setpoint"):
-        return None
-    line, n = int(found[1]), int(found[2]) - 1
-    route, feeders = ("direct", design.DIRECT) if line <= 2 else ("wet", design.WET)
-    kg = design.flows(route, feeders[n])
-    return f"{min(kg) * 0.97:.4g}", f"{max(kg) * 1.03:.4g}"
+def shown(v: float | None, width: float, unit: str) -> str:
+    """A number with as many decimals as its range needs."""
+    if v is None:
+        return ""
+    if unit in WHOLE:
+        return str(math.ceil(v - 1e-9))
+    places = min(5, max(0, 2 - math.floor(math.log10(width)))) if width > 0 else 3
+    return f"{v:.{places}f}".rstrip("0").rstrip(".") if places else f"{v:.0f}"
+
+
+def own(machine: str, code: str, s: dict, h: fleet.History) -> tuple[list[duty.Duty], bool]:
+    """A machine's own range: one for each medicine when it follows the product."""
+    low, high = (float(x) for x in s["normal"])
+    limits = [float(x) if x else None for x in s["limits"]]
+    out = list(duty.duties(machine, code, s["key"])) if s["rule"] == "design" else [
+        duty.Duty(*fleet.own_range(s["rule"], machine, s["key"], h, low, high), *limits, "")
+    ]  # fmt: skip
+    moved = []
+    for d in out:
+        a, b = fleet.moved(h, s["key"], d.low, d.high)
+        if s["rule"] != "same" and s["unit"] not in WHOLE:  # a gap to the limit, so that noise doesn't alarm
+            gap = 0.05 * max(b - a, 0.02 * abs(b))
+            if d.limit_high is not None and b > d.limit_high - gap:
+                a, b = min(a, d.limit_high - gap - 0.5 * (b - a)), d.limit_high - gap
+            if d.limit_low is not None and a < d.limit_low + gap:
+                a, b = d.limit_low + gap, max(b, d.limit_low + gap + 0.5 * (b - a))
+        if s["unit"].startswith("%") and low >= 0:
+            b = min(b, 100.0)
+        if low >= 0:
+            a = max(a, 0.0)
+        moved.append(duty.Duty(a, b, d.limit_low, d.limit_high, d.how, d.medicine))
+    return moved, bool(moved)
+
+
+def label(machine: str, code: str, name: str) -> str:
+    """What a room, a unit of air or a meter is for, where the type's name doesn't say."""
+    n = int(machine.split("-")[-1]) if machine.split("-")[-1].isdigit() else 0
+    if code in ("ROM", "PRM"):
+        r = duty.room_list()[machine]
+        return f"{r.name} (grade {r.grade}; air goes {r.flow})"
+    if code in ("PCT", "MBP"):
+        return f"{name.split(' of a room')[0]}, {duty.clean_rooms()[n - 1].name}"
+    if code == "AHU":
+        serves, flow, _ = duty.air_units()[machine]
+        return f"Air handling unit, {flow:,.0f} m3/h: {serves}"
+    if code == "EMT":
+        return duty.loads()[0][n - 1].name.replace("Meter", "Electricity meter")
+    if code == "WMT":
+        return duty.loads()[1][n - 1][0].replace("Meter", "Water meter")
+    return name
 
 
 def machines(kinds: dict[str, dict]) -> tuple[list[dict[str, str]], dict[str, float]]:
@@ -142,15 +204,16 @@ def machines(kinds: dict[str, dict]) -> tuple[list[dict[str, str]], dict[str, fl
             continue
         parts = [x.strip() for x in line.split("|")]
         if parts[0] == "event":  # event | TYPE | what | times a year per machine | why
-            events[f"{parts[1]}:{parts[2]}"] = float(parts[3])
+            events[f"{parts[1]}:{parts[2]}"] = math.nan if parts[3] == "line" else float(parts[3])
             continue
         code, names, place, why = parts
         if code not in kinds:
             raise SystemExit(f"machines.txt:{n}: no type {code}")
         for entry in names.split(";"):
-            pattern, _, label = entry.strip().partition("=")
+            pattern, _, words = entry.strip().partition("=")
             for tag in expand(pattern):
-                out.append({"machine": tag, "type": code, "what": label.strip() or kinds[code]["name"],
+                out.append({"machine": tag, "type": code, "kind": kinds[code]["kind"],
+                            "what": words.strip() or label(tag, code, kinds[code]["name"]),
                             "step": kinds[code]["step"], "place": place, "why_this_many": why})  # fmt: skip
     return out, events
 
@@ -163,6 +226,16 @@ def csv_text(rows: list[dict]) -> str:
     return buffer.getvalue()
 
 
+def counts(plant: list[dict[str, str]]) -> list[str]:
+    """Machines proposed by a balance and not in machines.txt, or the other way round."""
+    have = Counter(m["type"] for m in plant)
+    want = {r["type"]: int(r["value"]) for r in balances.balances() if r["type"]}
+    want |= {"COA": len(design.PANS), "VIS": 2, "BLI": len(design.PACKING), "TPR": len(design.LINES),
+             "MBP": len(duty.clean_rooms()), "PCT": len(duty.clean_rooms()),
+             "ROM": sum(r.kind == "ROM" for r in rooms.rooms()), "PRM": sum(r.kind == "PRM" for r in rooms.rooms())}  # fmt: skip
+    return [f"machines.txt: {have[c]} of {c}, and its balance says {n}" for c, n in want.items() if have[c] != n]
+
+
 def build() -> dict[str, str]:
     src, kinds = sources(), types()
     found = problems(kinds, src)
@@ -170,18 +243,73 @@ def build() -> dict[str, str]:
     tags = Counter(m["machine"] for m in plant)
     found += [f"machines.txt: {t} twice" for t, c in tags.items() if c > 1]
     found += [f"types: {code} has no machine" for code in kinds if code not in {m["type"] for m in plant}]
-    sensors, basis, rows, by_rate = [], Counter(), Counter(), Counter()
+    found += counts(plant)
+    for code, k in kinds.items():
+        if code not in fleet.traits() and k["kind"] not in ("room", "sampling point", "meter"):
+            found.append(f"traits.txt: nothing says what makes a {code} differ")
+    for code, known in fleet.traits().items():
+        keys = {s["key"] for s in kinds[code]["sensors"]} if code in kinds else set()
+        found += [f"traits.txt: {code} has no {key}" for _, moves in known for key, _, _ in moves if key not in keys]
+    sensors, setpoints, basis, rows, by_rate, rules = [], [], Counter(), Counter(), Counter(), Counter()
+    many, seen = Counter(m["type"] for m in plant), Counter()
+    ranges: dict[tuple[str, str], list[tuple[str, str]]] = {}
+    whole: dict[str, list[tuple]] = {}
+    fleet_rows = []
     for m in plant:
-        for s in kinds[m["type"]]["sensors"]:
-            own = own_range(m["machine"], s["key"])
-            normal, basis3 = (own, "D" + s["basis"][1:]) if own else (s["normal"], s["basis"])
+        code, kind = m["type"], kinds[m["type"]]
+        h = fleet.history(m["machine"], code, seen[code], many[code], kind["life"], kind["overhaul"])
+        seen[code] += 1
+        fleet_rows.append(m | {"on_site_since": h.site_since, "built": h.built, "last_overhaul": h.overhauled,
+                               "wear": h.wear, "condition": h.condition,
+                               "what_makes_it_differ": h.differs or m["what"]})  # fmt: skip
+        mine = []
+        for s in kind["sensors"]:
+            duties, ok = own(m["machine"], code, s, h)
+            if not ok:
+                found.append(f"{s['where']}: duty.py has nothing for {m['machine']}")
+                continue
+            width = min(d.high - d.low for d in duties)
+            low, high = min(d.low for d in duties), max(d.high for d in duties)
+            lows, highs = [d.limit_low for d in duties], [d.limit_high for d in duties]
+            limit_low = None if None in lows else min(lows)
+            limit_high = None if None in highs else max(highs)
+            text = [shown(v, width, s["unit"]) for v in (low, high, limit_low, limit_high)]
+            for v, lim, sign in ((text[0], text[2], 1), (text[1], text[3], -1)):
+                if v and lim and sign * (float(v) - float(lim)) <= 0 and not EQUAL.search(s["note"]):
+                    found.append(f"{s['where']}: {m['machine']} normal {v} is at or past its limit {lim}")
+            outer = [float(x) if x else None for x in (*s["normal"], *s["limits"])]
+            if s["rule"] == "design":
+                slack = 0.02 * (outer[1] - outer[0])
+                if low < outer[0] - slack or high > outer[1] + slack:
+                    found.append(f"{s['where']}: {m['machine']} {text[0]} to {text[1]} is outside the type's {s['normal']}")
+                wide = 0.02 * (outer[1] - outer[0])
+                if (outer[2] is not None and (limit_low is None or limit_low < outer[2] - wide)) or (
+                    outer[3] is not None and (limit_high is None or limit_high > outer[3] + wide)
+                ):
+                    found.append(f"{s['where']}: {m['machine']} limits {text[2:]} are outside the type's {s['limits']}")
+            if len(duties) > 1:
+                setpoints += [
+                    {"machine": m["machine"], "sensor": s["key"], "what": s["what"], "unit": s["unit"], "medicine": d.medicine,
+                     **dict(zip(("normal_low", "normal_high", "limit_low", "limit_high"),
+                                (shown(v, width, s["unit"]) for v in (d.low, d.high, d.limit_low, d.limit_high)), strict=True)),
+                     "how": d.how}
+                    for d in duties
+                ]  # fmt: skip
+            ranges.setdefault((code, s["key"]), []).append((text[0], text[1]))
+            mine.append((text[0], text[1]))
+            rules[s["rule"]] += 1
+            # A range worked out for one machine is no longer the one a source states for the type.
+            basis3 = s["basis"].replace("S", "D", 1) if s["rule"] == "design" and s["basis"][0] == "S" else s["basis"]
+            if s["rule"] == "design" and basis3[1] in "S-" and {*text[2:]} - {"", *s["limits"]}:
+                basis3 = f"{basis3[0]}{'D' if s['sources'] else 'A'}{basis3[2]}"
             if s["rate"].startswith("e:"):
-                key = f"{m['type']}:{s['rate'][2:]}"
+                what = s["rate"][2:]
+                key = f"{code}:{what}"
                 if key not in events:
                     found.append(f"{s['where']}: how often {key} happens isn't given")
-                n = round(events.get(key, 0))
-                minute = n
-                every = f"each {s['rate'][2:]}"
+                times = events.get(key, 0)
+                n = minute = round(duty.events(m["machine"], what) if math.isnan(times) else times)
+                every = f"each {what}"
             else:
                 n, minute, every = YEAR_S // int(s["rate"]), YEAR_S // max(60, int(s["rate"])), s["rate"]
             rows["own_rate"] += n
@@ -191,15 +319,18 @@ def build() -> dict[str, str]:
             for part, b in zip(("normal", "limits", "rate"), basis3, strict=True):
                 if b != "-":
                     basis[part, BASIS[b]] += 1
+            if limit_low is None and limit_high is None:
+                rows["no_limit"] += 1
             sensors.append(
                 {"tag": f"{m['machine'].lower().replace('-', '')}.{s['key']}", "machine": m["machine"],
                  "step": m["step"], "what": s["what"], "unit": s["unit"],
-                 "normal_low": normal[0], "normal_high": normal[1],
-                 "limit_low": s["limits"][0], "limit_high": s["limits"][1], "read_every_s": every,
-                 "normal_basis": BASIS[basis3[0]], "limits_basis": BASIS[basis3[1]],
-                 "rate_basis": BASIS[basis3[2]], "sources": " ".join(s["sources"]),
+                 "normal_low": text[0], "normal_high": text[1], "limit_low": text[2], "limit_high": text[3],
+                 "read_every_s": every, "normal_basis": BASIS[basis3[0]], "limits_basis": BASIS[basis3[1]],
+                 "rate_basis": BASIS[basis3[2]], "own_range_by": s["rule"],
+                 "how": " / ".join(dict.fromkeys(d.how for d in duties if d.how)), "sources": " ".join(s["sources"]),
                  "readings_a_year": n, "note": s["note"]}
             )  # fmt: skip
+        whole.setdefault(code, []).append(tuple(mine))
     if found:
         raise SystemExit("\n".join(found))
     kinds_basis: Counter = Counter()
@@ -212,11 +343,30 @@ def build() -> dict[str, str]:
         b: round(c[part, b] / (sum(v for (p, _), v in c.items() if p == part) or 1), 3)
         for b in ("stated", "derived", "assumed")
     }
+    rule_of = {(c, s["key"]): s["rule"] for c, k in kinds.items() for s in k["sensors"]}
+    unit_of = {(c, s["key"]): s["unit"] for c, k in kinds.items() for s in k["sensors"]}
+    twins = {q: v for q, v in ranges.items() if len(v) > 1}
+    alike = [q for q, v in twins.items() if len(set(v)) == 1]
+    kind_of = Counter(m["kind"] for m in plant)
+    sensor_kind = Counter(kinds[m["type"]]["kind"] for m in plant for _ in kinds[m["type"]]["sensors"])
     totals = {
-        "machines": len(plant), "machine_types": len(kinds), "sensors": len(sensors),
+        "in_all": len(plant), "by_kind": dict(kind_of.most_common()),
+        "machine_types": len(kinds), "sensors": len(sensors), "sensors_by_kind": dict(sensor_kind.most_common()),
         "sensor_definitions": sum(len(k["sensors"]) for k in kinds.values()),
         "sensors_with_a_source": sum(bool(s["sources"]) for s in sensors),
+        "sensors_without_an_alarm_limit": rows["no_limit"],
+        "definitions_without_an_alarm_limit": sum(s["limits"] == ("", "") for k in kinds.values() for s in k["sensors"]),
         "sources": len(src), "source_pages": len({r["url"] for r in src.values()}),
+        "own_range_by": dict(rules.most_common()),
+        "twins": {
+            "types_with_several_machines": sum(n > 1 for n in many.values()),
+            "machines_with_the_same_ranges_as_a_twin": sum(n for v in whole.values() for n in Counter(v).values() if n > 1),
+            "sensor_definitions_on_several_machines": len(twins),
+            "the_same_range_on_every_twin": len(alike),
+            "of_those_on_purpose_states_and_counts": sum(rule_of[q] == "same" or unit_of[q] in WHOLE for q in alike),
+            "others": [".".join(q) for q in alike if rule_of[q] != "same" and unit_of[q] not in WHOLE],
+        },
+        "condition": dict(Counter(r["condition"] for r in fleet_rows).most_common()),
         "readings_a_year_at_own_rate": rows["own_rate"],
         "readings_a_year_by_read_rate_s": dict(by_rate.most_common()),
         "readings_a_year_at_most_one_a_minute": rows["a_minute_at_most"],
@@ -226,11 +376,23 @@ def build() -> dict[str, str]:
         "machines_by_step": dict(sorted(Counter(m["step"] for m in plant).items())),
         "sensors_by_step": dict(sorted(Counter(s["step"] for s in sensors).items())),
     }  # fmt: skip
+    room_rows = [
+        {"room": r.tag, "name": r.name, "grade": r.grade, "area_m2": r.area, "height_m": r.height, "air_changes_an_hour": r.changes,
+         "supply_air_m3_h": round(r.supply), "air_unit": r.ahu, "pressure_against": r.against, "air_goes": r.flow,
+         "pressure_low_pa": r.pa[0], "pressure_high_pa": r.pa[1], "pressure_limit_low_pa": rooms.limits_pa(r)[0],
+         "pressure_limit_high_pa": rooms.limits_pa(r)[1], "temperature_low": r.temp[0], "temperature_high": r.temp[1],
+         "humidity_low": r.rh[0], "humidity_high": r.rh[1], "open_product": "yes" if r.open_product else "no",
+         "taken_out_by_machines_m3_h": round(r.extract)}
+        for r in rooms.rooms()
+    ]  # fmt: skip
     return {
         "balances.csv": csv_text(balances.balances()),
         "capacity.csv": csv_text(design.capacity()),
-        "equipment.csv": csv_text(plant),
+        "line-design.csv": csv_text(design.line_design()),
+        "rooms.csv": csv_text(room_rows),
+        "equipment.csv": csv_text(fleet_rows),
         "sensors.csv": csv_text(sensors),
+        "setpoints.csv": csv_text(setpoints),
         "totals.json": json.dumps(totals, indent=2) + "\n",
     }
 

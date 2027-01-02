@@ -1,54 +1,59 @@
-@AHU | Air handling unit | 30 Air handling
-outside_damper | outside air damper position | % | 10..30 | .. | 60 | D-D | H29,H9,H16 | 10 to 20 % fresh air, more where extraction is strong
-return_damper | return air damper position | % | 70..90 | .. | 60 | A-D | H10,H16 |
-mixed_temp | mixed air temperature | degC | 15..24 | 5..30 | 60 | AAD | H2,H16 |
-g4_dp | G4 filter pressure drop | Pa | 50..180 | ..250 | 60 | ASA | H24,H20 |
-f9_dp | F9 filter pressure drop | Pa | 90..320 | ..450 | 60 | ASA | H23,H21 |
-cool_valve | chilled water valve | % | 0..90 | ..98 | 60 | AAD | H8,H16 |
-cool_temp | temperature after the cooling coil | degC | 10..14 | 8..18 | 60 | DAD | H14,H6,H16 |
-heat_valve | hot water valve | % | 0..70 | ..98 | 60 | AAD | H7,H16 |
-heat_temp | temperature after the heating coil | degC | 14..22 | ..32 | 60 | AAD | H5,H16 |
-fan_speed | supply fan speed | % | 60..90 | ..100 | 60 | AAA | H17,H18 |
-fan_current | supply fan current | A | 12..26 | ..34 | 60 | AAA | H19 |
-fan_vibration | supply fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | H32,U127,U128 |
-fan_bearing | supply fan bearing temperature | degC | 35..65 | ..90 | 60 | ASA | H33,U119 |
-supply_flow | supply airflow | m3/h | 3200..18000 | .. | 60 | A-A | H35 | its own design flow per unit
-duct_pressure | supply duct pressure | Pa | 230..270 | 150..400 | 60 | DAD | H15,H16 |
-hepa_dp | HEPA filter pressure drop | Pa | 130..260 | ..390 | 60 | SSA | H22 |
-supply_temp | supply air temperature | degC | 14..20 | 10..25 | 60 | AAD | H4,H16 |
-supply_rh | supply air relative humidity | %RH | 40..65 | ..80 | 60 | AAA | H78 |
-return_temp | return air temperature | degC | 20..25 | 18..27 | 60 | AAD | H1,H16 |
-return_rh | return air relative humidity | %RH | 38..55 | ..60 | 60 | AAA | H78 |
-return_fan | return fan current | A | 7..16 | ..22 | 60 | AAA | H13 |
-@DHU | Desiccant dehumidifier | 31 Dehumidifying
-react_temp | reactivation air temperature | degC | 105..125 | ..140 | 60 | DAA | H36,H39 | ambient plus 95 to 100 K
-wet_temp | wet air temperature leaving the rotor | degC | 45..60 | ..75 | 60 | AAA | H41 |
-rotor | rotor turning | turns/h | 9..11 | 7.. | 60 | AAA | H43 |
-process_flow | process airflow | m3/h | 10000..13000 | 9000.. | 60 | DAA | H46,H47 |
-react_flow | reactivation airflow | m3/h | 3200..4200 | 2800.. | 60 | AAA | |
-dry_rh | relative humidity after the rotor | %RH | 5..15 | ..22 | 60 | AAA | H49,H52 |
-dry_dew | dew point after the rotor | degC | -12..-4 | ..0 | 60 | AAA | H48 |
-filter_dp | inlet filter pressure drop | Pa | 50..180 | ..250 | 60 | ASA | H24 |
-steam_valve | reactivation heater valve | % | 30..80 | ..98 | 60 | AAA | |
-process_current | process fan current | A | 11..15 | ..19 | 60 | AAA | H44 |
-react_current | reactivation fan current | A | 4..6 | ..8 | 60 | AAA | H45 |
-@ROM | Production room | 32 Room monitoring
-temp | room temperature | degC | 21..25 | 18..27 | 60 | SAD | H61,H74 |
-rh | room relative humidity | %RH | 40..55 | ..60 | 60 | DSD | H62,H67,H74 | alert 60, action 70
-dp | pressure against the corridor | Pa | -20..-5 | -25..-5 | 60 | DDD | H53,H54,H74 | dusty rooms are kept below the corridor
-door | door open | 0/1 | 0..1 | .. | 60 | A-A | |
-@PCT | Airborne particle counter point | 32 Room monitoring
-p05 | particles of 0.5 um and over | 1/m3 | 20000..800000 | ..3520000 | e:weekly count | ASA | H70 | grade D limit, at rest
-p5 | particles of 5 um and over | 1/m3 | 100..9000 | ..29300 | e:weekly count | ASA | H71 | grade D limit, at rest
-@DCO | Central dust collector | 33 Dust extraction
-filter_dp | filter pressure drop | Pa | 400..1200 | ..1500 | 60 | DDA | C66,H83 |
-airflow | extraction airflow | m3/h | 7000..9000 | 6200.. | 60 | AAA | |
-duct_speed | air speed in the main duct | m/s | 20..23 | 18.. | 60 | DAA | H89 |
-pulse_pressure | pulse-jet air pressure | bar | 6.2..6.9 | 5..7.2 | 60 | DAA | H86 |
-pulse_count | pulses an hour | 1/h | 20..120 | ..300 | 60 | AAA | H95 | more as the filter loads
-hopper | dust hopper level | % | 5..70 | ..85 | 60 | AAA | C70 |
-outlet_dust | dust in the outlet air | mg/m3 | 0.05..0.3 | ..1 | 60 | AAA | H93 |
-duct_pressure | explosion detector pressure | mbar | -40..-20 | ..35 | 60 | AAA | H91 |
-fan_current | fan current | A | 38..52 | ..64 | 60 | AAA | H96 |
-fan_vibration | fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U127,U128,H199 |
-fan_bearing | fan bearing temperature | degC | 35..70 | ..90 | 60 | ASA | U119 |
+@AHU | Air handling unit | 30 Air handling | equipment | 22 | 4
+outside_damper | outside air damper position | % | 11..89 | .. | 60 | D-D | design | H29,H9,H16 | no limit: a control output; the temperature has the alarm; 10 to 20 % fresh air, more where extraction is strong
+return_damper | return air damper position | % | 11..89 | .. | 60 | A-D | design | H10,H16 | no limit: a control output; the temperature has the alarm
+mixed_temp | mixed air temperature | degC | 15..24 | 5..30 | 60 | AAD | held | H2,H16 |
+g4_dp | G4 filter pressure drop | Pa | 50..180 | ..250 | 60 | ASA | filter | H24,H20 |
+f9_dp | F9 filter pressure drop | Pa | 90..320 | ..450 | 60 | ASA | filter | H23,H21 |
+cool_valve | chilled water valve | % | 0..90 | ..98 | 60 | AAD | load | H8,H16 |
+cool_temp | temperature after the cooling coil | degC | 10..14 | 8..18 | 60 | DAD | held | H14,H6,H16 |
+heat_valve | hot water valve | % | 0..70 | ..98 | 60 | AAD | load | H7,H16 |
+heat_temp | temperature after the heating coil | degC | 14..22 | ..32 | 60 | AAD | held | H5,H16 |
+fan_speed | supply fan speed | % | 60..90 | ..100 | 60 | AAA | load | H17,H18 |
+fan_current | supply fan current | A | 3..20 | ..34 | 60 | AAA | design | H19 |
+fan_vibration | supply fan vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18,H32 |
+fan_bearing | supply fan bearing temperature | degC | 35..65 | ..90 | 60 | ASA | wear | H33,U119 |
+supply_flow | supply airflow | m3/h | 3200..18000 | 2700..20000 | 60 | AAA | design | H35 | its own design flow per unit
+duct_pressure | supply duct pressure | Pa | 230..270 | 150..400 | 60 | DAD | held | H15,H16 |
+hepa_dp | HEPA filter pressure drop | Pa | 130..260 | ..390 | 60 | SSA | filter | H22 |
+supply_temp | supply air temperature | degC | 14..20 | 10..25 | 60 | AAD | held | H4,H16 |
+supply_rh | supply air relative humidity | %RH | 40..65 | ..80 | 60 | AAA | held | H78 |
+return_temp | return air temperature | degC | 20..25 | 18..27 | 60 | AAD | held | H1,H16 |
+return_rh | return air relative humidity | %RH | 38..55 | ..60 | 60 | AAA | held | H78 |
+return_fan | return fan current | A | 1.6..11 | ..22 | 60 | AAA | design | H13 |
+@DHU | Desiccant dehumidifier | 31 Dehumidifying | equipment | 20 | 3
+react_temp | reactivation air temperature | degC | 105..125 | ..140 | 60 | DAA | held | H36,H39 | ambient plus 95 to 100 K
+wet_temp | wet air temperature leaving the rotor | degC | 45..60 | ..75 | 60 | AAA | held | H41 |
+rotor | rotor turning | turns/h | 9..11 | 7.. | 60 | AAA | held | H43 |
+process_flow | process airflow | m3/h | 10000..13000 | 9000.. | 60 | DAA | held | H46,H47 |
+react_flow | reactivation airflow | m3/h | 3200..4200 | 2800.. | 60 | AAA | held |  |
+dry_rh | relative humidity after the rotor | %RH | 5..15 | ..22 | 60 | AAA | held | H49,H52 |
+dry_dew | dew point after the rotor | degC | -12..-4 | ..0 | 60 | AAA | held | H48 |
+filter_dp | inlet filter pressure drop | Pa | 50..180 | ..250 | 60 | ASA | filter | H24 |
+steam_valve | reactivation heater valve | % | 30..80 | ..98 | 60 | AAA | load |  |
+process_current | process fan current | A | 11..15 | ..19 | 60 | AAA | load | H44 |
+react_current | reactivation fan current | A | 4..6 | ..8 | 60 | AAA | load | H45 |
+@ROM | Production room | 32 Room monitoring | room | 40 | 6
+temp | room temperature | degC | 19..26 | 17..28 | 60 | DAD | design | H61,H74 |
+rh | room relative humidity | %RH | 28..58 | ..64 | 60 | DDD | design | H62,H67,H74 | alert 60, action 70
+dp | pressure against its neighbour (rooms.csv) | Pa | -14..17 | -25..21 | 60 | DDD | design | H53,H54,H74 | powder rooms are kept below the corridor, clean stores and gowning rooms above it
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@PCT | Airborne particle counter point | 32 Room monitoring | sampling point | 40 | 2
+p05 | particles of 0.5 um and over | 1/m3 | 20000..800000 | ..3520000 | e:weekly count | ASA | design | H70 | grade D limit, at rest
+p5 | particles of 5 um and over | 1/m3 | 100..9000 | ..29300 | e:weekly count | ASA | design | H71 | grade D limit, at rest
+@DCO | Central dust collector | 33 Dust extraction | equipment | 20 | 3
+filter_dp | filter pressure drop | Pa | 400..1200 | ..1500 | 60 | DDA | filter | C66,H83 |
+airflow | extraction airflow | m3/h | 2070..4810 | 1900.. | 60 | AAA | design |  |
+duct_speed | air speed in the main duct | m/s | 20..23 | 18.. | 60 | DAA | held | H89 |
+pulse_pressure | pulse-jet air pressure | bar | 6.2..6.9 | 5..7.2 | 60 | DAA | held | H86 |
+pulse_count | pulses an hour | 1/h | 20..120 | ..300 | 60 | AAA | load | H95 | more as the filter loads
+hopper | dust hopper level | % | 5..70 | ..85 | 60 | AAA | range | C70 |
+outlet_dust | dust in the outlet air | mg/m3 | 0.05..0.3 | ..1 | 60 | AAA | wear | H93 |
+duct_pressure | explosion detector pressure | mbar | -40..-20 | ..35 | 60 | AAA | held | H91 |
+fan_current | fan current | A | 7..19 | ..25 | 60 | AAA | design | H96 |
+fan_vibration | fan vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18,H199 |
+fan_bearing | fan bearing temperature | degC | 35..70 | ..90 | 60 | ASA | wear | U119 |
+@MBP | Microbiological sampling point of a room | 32 Room monitoring | sampling point | 40 | 2
+air | count in the air, active sample | CFU/m3 | 1..92 | ..200 | e:monthly sample | ASA | design | E24,E27,E28 | grade D; the source suggests quarterly to yearly, monthly is assumed
+settle | count on a settle plate, 4 h | CFU/4 h | 0.39..33 | ..100 | e:monthly sample | ASA | design | E25 | grade D
+surface | count on a contact plate, 55 mm | CFU/plate | 0.18..19 | ..50 | e:monthly sample | ASA | design | E26 | grade D; floor and machine table, the higher
+moulds | moulds and yeasts in the air sample | CFU/m3 | 0..12 | ..25 | e:monthly sample | AAA | design |  |

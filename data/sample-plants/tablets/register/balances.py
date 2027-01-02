@@ -1,22 +1,50 @@
-"""How many supporting machines the plant needs, from air, heat, steam, compressed air, water and test hours.
+"""How many supporting machines the plant needs, from flows, heat, air, water, moves and test hours.
 
-`build.py` writes the rows to `balances.csv`. Each row says whether its value is an input from a source
-(E12 is the 12th row of `sources/tab-extra.csv`), an assumed input, derived from the rows above it, or the
-count proposed. Physical constants (air 1.2 kg/m3 and 1.006 kJ/kg K, water 2,501 kJ/kg to evaporate and
-4.19 kJ/kg K) carry no source."""
+`build.py` writes the rows to `balances.csv` and refuses to build when a count proposed here isn't the count in
+`machines.txt` (the column `type`). Each row says whether its value is an input from a source (E12 is the 12th row of
+`sources/tab-extra.csv`), an assumed input, derived from the rows above it, or the count proposed. Physical constants
+(air 1.2 kg/m3 and 1.006 kJ/kg K, water 2,501 kJ/kg to evaporate and 4.19 kJ/kg K) carry no source."""
 
 import math
+from dataclasses import dataclass
 
 import design
+import rooms
 
 ROWS: list[dict[str, str]] = []
-AIR, CP, LATENT, WATER = 1.2, 1.006, 2501, 4.19
+AIR, CP, LATENT, WATER = design.AIR, design.CP, design.LATENT, 4.19
+N_LINES, N_WET, N_PACK, N_PANS = len(design.LINES), len(design.wet_lines()), len(design.PACKING), len(design.PANS)
+DAYS = design.LINE_HOURS / 24
+POWDER = sum(m.pressed * m.weight for m in design.MEDICINES) / 1e9 * 1.03  # t a year, 3 % lost (assumed)
+# Containers washed a day: powder brought to the lines in 150 kg, and tablets moved twice in 350 kg (assumed).
+WASHES = round(POWDER / DAYS / 0.150 + 2 * POWDER / 1.03 / DAYS / 0.350)
+POINTS = N_WET + N_PANS + 3 + 2 + 2 + N_LINES + 1 + 3  # where purified water is drawn
 
 
-def put(part: str, item: str, value: float, unit: str, basis: str, how: str) -> float:
+@dataclass(frozen=True)
+class Meter:
+    """An electricity meter: what it feeds, and the power while that runs."""
+
+    name: str
+    low: float
+    high: float
+    year_mwh: float
+
+
+METERS: list[Meter] = []
+PEAK = [0.0]  # kW, when everything that runs together runs
+WATER_METERS: list[tuple[str, float, float]] = []  # name, m3/h at most, m3 a day
+
+
+def put(part: str, item: str, value: float, unit: str, basis: str, how: str, kind: str = "") -> float:
     text = f"{value:,.1f}".rstrip("0").rstrip(".") if abs(value) < 100 else f"{value:,.0f}"
-    ROWS.append({"part": part, "item": item, "value": text, "unit": unit, "basis": basis, "how": how})
+    ROWS.append({"part": part, "item": item, "value": text, "unit": unit, "basis": basis, "how": how, "type": kind})
     return value
+
+
+def need(part: str, item: str, busy: float, count: int, kind: str, how: str) -> None:
+    """A count proposed for a group that `busy` machines could just carry."""
+    put(part, item, count, "machines", "proposed", f"{busy:.2f} would carry it ({how}); {busy / count:.0%} used", kind)
 
 
 def sat(t: float) -> float:
@@ -30,250 +58,454 @@ def heat(t: float, w: float) -> float:
     return CP * t + w / 1000 * (LATENT + 1.86 * t)
 
 
-# The rooms: group, rooms, m2 each, height m, air changes an hour, m3/h of outdoor air a room beyond the share,
-# and whether each room group of the same number shares air (False: each line its own, so powders don't mix).
-# Areas, heights and the changes of the less strict rooms are assumed; 20 is the top of H59's 6 to 20.
-ROOMS = [
-    ("dispensary and sampling", 6, 35, 3, 20, 400, "shared"),
-    ("line suites", 6, 220, 3, 20, 1200, "own"),
-    ("coating", 5, 60, 3, 20, 500, "own"),
-    ("inspection and bulk tablets", 3, 120, 3, 15, 0, "shared"),
-    ("washing and tools", 6, 55, 3, 15, 800, "shared"),
-    ("air locks and gowning", 16, 18, 3, 20, 0, "shared"),
-    ("corridors", 4, 150, 3, 12, 0, "shared"),
-    ("packing", 6, 200, 3.5, 10, 0, "own"),
-    ("warehouse", 4, 2200, 9, 0.8, 0, "own"),
-    ("laboratory", 8, 75, 3, 8, 1500, "shared"),
-]
 AHU_MAX = 18_000  # m3/h, assumed: the largest unit in types/7-air.txt
 FRESH = 0.15  # H29: 10 to 20 %
 OUT_T, OUT_W = 30.6, 14.0  # E12: 87 degF, 98 gr/lb
 WIN_T = 3.9  # E13: 39 degF
-ROOM_T, ROOM_W = 23.0, 7.9  # 45 %RH at 23 degC, the middle of types/7-air.txt
+ROOM_T, ROOM_W = 23.0, 7.9  # 45 %RH at 23 degC
 COIL_T = 11.0  # assumed
 SUPPLY_T = 17.0  # assumed
 SFP = 3.5  # kW per m3/s, supply and return together, assumed (two filters and a HEPA)
 
 
+def ahus() -> dict[str, tuple[str, float, float]]:
+    """Each air handling unit: what it serves, its supply and its outdoor air, m3/h, from its rooms."""
+    out: dict[str, tuple[str, float, float]] = {}
+    groups: dict[str, list[rooms.Room]] = {}
+    for r in rooms.rooms():
+        groups.setdefault(r.ahu, []).append(r)
+    for tag in sorted(groups):
+        rs = groups[tag]
+        flow = sum(r.supply for r in rs)
+        out[tag] = (", ".join(r.name for r in rs), flow, max(flow * FRESH, sum(r.extract for r in rs)))
+    n = len(out)
+    for name, count, area, height, changes, extract in rooms.OTHER:
+        for i in range(count):
+            n += 1
+            flow = area * height * changes
+            out[f"AHU-{n:02}"] = (name + (f" bay {i + 1}" if count > 1 else ""), flow, max(flow * FRESH, extract))
+    return out
+
+
 def air() -> dict[str, float]:
-    units: dict[str, int] = {}
-    total = fresh_total = 0.0
-    for name, rooms, area, height, changes, extra, sharing in ROOMS:
-        each = area * height * changes
-        flow = rooms * each
-        n = rooms * math.ceil(each / AHU_MAX) if sharing == "own" else math.ceil(flow / AHU_MAX)
-        fresh = max(flow * FRESH, rooms * extra)
-        put("air", f"Supply air, {name}", flow, "m3/h", "derived",
-            f"{rooms} x {area} m2 x {height} m x {changes} changes/h (areas assumed; at most 20: H59)")  # fmt: skip
-        put("air", f"Air handling units, {name}", n, "units", "proposed",
-            f"at most {AHU_MAX:,} m3/h each, " + ("one a line, pan or hall, so their air isn't shared" if sharing == "own"
-            else "shared by the rooms"))  # fmt: skip
-        units[name] = n
-        total += flow
-        fresh_total += fresh
-    put("air", "Supply air, all", total, "m3/h", "derived", "the sum")
-    put("air", "Outdoor air, all", fresh_total, "m3/h", "derived",
-        "15 % (H29), or what is extracted from the rooms when that is more (assumed)")  # fmt: skip
-    put("air", "Air handling units, all", sum(units.values()), "units", "proposed", "the sum")
-    return {"total": total, "fresh": fresh_total, "fan": total / 3600 * SFP}
+    units = ahus()
+    total = sum(f for _, f, _ in units.values())
+    fresh = sum(f for _, _, f in units.values())
+    largest = max(f for _, f, _ in units.values())
+    put("air", "Supply air, all", total, "m3/h", "derived",
+        "each room's area x height x air changes (rooms.csv; areas assumed, 6 to 20 changes: H59)")  # fmt: skip
+    put("air", "Outdoor air, all", fresh, "m3/h", "derived",
+        "15 % (H29), or what the machines take out of the rooms when that is more (assumed)")  # fmt: skip
+    put("air", "Air handling units", len(units), "machines", "proposed",
+        f"one a line suite, pan, packing room and warehouse bay, so that powders and air aren't shared; the rest in "
+        f"groups of rooms; the largest gives {largest:,.0f} m3/h (at most {AHU_MAX:,}, assumed)", "AHU")  # fmt: skip
+    return {"total": total, "fresh": fresh}
 
 
 def process() -> dict[str, float]:
-    """Drying and coating air, and the heat they take."""
-    water = {}
-    for name, (_, route, _, _, core) in design.MEDICINES.items():
-        if route == "wet":
-            dry = sum(core.get(k, 0) for k in ("active", "cellulose", "lactose", "binder")) * design.LINE_RATE / 1e6
-            put("process", f"Dry granules an hour, {name}", dry, "kg/h", "derived", "the formula at the line's rate")
-            water[name] = (dry, dry * 0.23)
-    top = max(d for d, _ in water.values())
-    lines = {"diabetes 500 mg": 2, "blood pressure 50 mg": 2}
-    dry_air = sum(water[n][0] / 25 * 400 * k for n, k in lines.items())
-    put("process", "Dryer air, four wet lines", dry_air, "m3/h", "derived",
-        "400 m3/h for 25 kg/h (K112), scaled by the granules; two lines each medicine")  # fmt: skip
-    put("process", "Dryer air, largest line", top / 25 * 400, "m3/h", "derived", "the same, diabetes")
-    evap = sum(water[n][1] * k for n, k in lines.items())
-    put("process", "Granulation water evaporated", evap, "kg/h", "derived", "23 % of the dry powder (K100)")
-    coat_each = 2680 * design.COAT_KG / 140
-    coat = 4 * coat_each
+    """Drying and coating air, and the water they take off, every wet line at its largest product."""
+    dry = evap = 0.0
+    for n in design.wet_lines():
+        m = max(design.LINES[n], key=lambda x: x.dryer_air)
+        dry += m.dryer_air
+        evap += m.water
+        put("process", f"Dryer air, line {n}", m.dryer_air, "m3/h", "derived",
+            f"{m.name}: {m.water:.1f} kg/h of water evaporated by air from {m.dry_in:.0f} to {m.dry_out:.0f} degC, "
+            "15 % lost (line-design.csv)")  # fmt: skip
+    coat = max(sum(2680 * load / 140 for load, _ in design.PANS.values()) - 2680 * 350 / 140, 0)
     put("process", "Coating air, four pans at once", coat, "m3/h", "derived",
-        "2,300 to 3,060 m3/h for 120 to 160 kg (C82) scaled to 350 kg; four of five at once assumed")  # fmt: skip
-    return {"dry": dry_air, "coat": coat, "evap": evap}
+        "2,300 to 3,060 m3/h for 120 to 160 kg (C82) scaled by each pan's load; four of five at once assumed")  # fmt: skip
+    return {"dry": dry, "coat": coat, "evap": evap}
 
 
-def cooling(a: dict[str, float], p: dict[str, float]) -> float:
+def dehumidify(p: dict[str, float]) -> None:
+    busy = (p["dry"] + p["coat"]) / 11500
+    put("air", "Desiccant dehumidifiers", math.ceil(busy) + 1, "machines", "proposed",
+        f"11,500 m3/h each (H46, H47): {busy:.1f} dry the coating and dryer air below what chilled water reaches, and "
+        "one the diabetes line rooms' and bulk store's outdoor air", "DHU")  # fmt: skip
+
+
+def dust() -> None:
+    put("air", "Dust collectors", N_LINES + 2, "machines", "proposed",
+        "one a line, as the powders of two medicines must not meet, and one each for the dispensary and packing; 2,600, "
+        "2,400 and 4,500 m3/h (assumed)", "DCO")  # fmt: skip
+    extract = 8 * 1.6 * 0.5 * 0.5 * 3600 + 2800 + 2000  # hoods, washing, charging room
+    need("air", "Roof fans, laboratory, washing and charging room", extract / 6000, 7, "XFN",
+         "ten fume hoods' sashes at 0.5 m/s, eight open (assumed), 2,800 m3/h from washing, 2,000 from the charging room; "
+         "6,000 m3/h each; the charging room and each washing room on its own")  # fmt: skip
+
+
+def cooling(a: dict[str, float], p: dict[str, float]) -> tuple[float, float]:
     mixed = (a["fresh"] * heat(OUT_T, OUT_W) + (a["total"] - a["fresh"]) * heat(ROOM_T, ROOM_W)) / a["total"]
     off = heat(COIL_T, min(sat(COIL_T), OUT_W))
-    share = 0.85  # assumed: the warehouse, offices and corridors aren't all cooled to the coil's 11 degC at once
-    coils = put("cooling", "Air handling coils", a["total"] / 3600 * AIR * (mixed - off) * share, "kW", "derived",
-                "all supply air mixed with outdoor air at 87 degF and 98 gr/lb (E12), cooled to 11 degC; 85 % at once")  # fmt: skip
+    coils = put("cooling", "Air handling coils", a["total"] / 3600 * AIR * (mixed - off) * 0.85, "kW", "derived",
+                "all supply air mixed with outdoor air at 87 degF and 98 gr/lb (E12), cooled to 11 degC; 85 % at once "
+                "(assumed)")  # fmt: skip
     proc = (p["dry"] + p["coat"]) / 3600 * AIR * (heat(OUT_T, OUT_W) - heat(9, sat(9)))
     put("cooling", "Pre-cooling the drying and coating air", proc, "kW", "derived", "outdoor air cooled to 9 degC")
-    small = put("cooling", "Machines and purified water", 150, "kW", "assumed",
+    small = put("cooling", "Machines and purified water", 190, "kW", "assumed",
                 "blister machines, granulators, presses, water loops")  # fmt: skip
     load = put("cooling", "Chilled water load on a design day", coils + proc + small, "kW", "derived", "the sum")
-    need = math.ceil(load / 1200)
-    put("cooling", "Chillers", need + 1, "machines", "proposed",
-        f"1,200 kW each (types/9-energy.txt): {load / 1200:.1f} carry the load, and one stands by")  # fmt: skip
+    count = math.ceil(load / 1200) + 1
+    put("cooling", "Chillers", count, "machines", "proposed",
+        f"1,200 kW each (types/9-energy.txt): {load / 1200:.1f} carry the load, and one stands by", "CHL")  # fmt: skip
+    put("cooling", "Cooling towers", count, "machines", "proposed", "one a chiller", "CTW")
+    flow = load / (WATER * 5.5) * 3.6
+    put("cooling", "Chilled water flow on a design day", flow, "m3/h", "derived", "warmed by 5.5 K (assumed)")
+    put("cooling", "Pumps of the cooling system", count * 3, "machines", "proposed",
+        f"chilled, condenser and plant side: one each a chiller, {flow / (count - 1):.0f} m3/h each", "PMP")  # fmt: skip
     power = load / 3.517 * 0.6
     put("cooling", "Chillers' power on a design day", power, "kW", "derived",
         "0.6 kW a ton (assumed; makers claim 0.48 to 0.52 at best, E14)")  # fmt: skip
-    rejected = load + power
-    put("cooling", "Water evaporated by the towers, design day", rejected * 3.6 / 2430, "m3/h", "derived",
-        "the heat of the load and the chillers' power")  # fmt: skip
-    return power
+    tower = put("cooling", "Water the towers need, design day", (load + power) * 3.6 / 2430 * 1.5, "m3/h", "derived",
+                "the heat of the load and the chillers' power evaporated, and a third drained at 3 concentrations (U105)")  # fmt: skip
+    return power, tower
 
 
 def steam(a: dict[str, float], p: dict[str, float]) -> float:
     mixed_t = (a["fresh"] * WIN_T + (a["total"] - a["fresh"]) * ROOM_T) / a["total"]
-    winter = put("steam", "Heating the supply air, winter design", a["total"] / 3600 * AIR * CP
-                 * max(0.0, 20 - mixed_t), "kW", "derived", "outdoor air at 39 degF (E13), supplied at 20 degC")  # fmt: skip
-    reheat = put("steam", "Reheating after the coils, summer", a["total"] / 3600 * AIR * CP * (SUPPLY_T - COIL_T)
-                 * 0.5, "kW", "derived", "from 11 to 17 degC, half the air (assumed)")  # fmt: skip
-    dry = (p["dry"] * (80 - 9) + p["coat"] * (65 - 9)) / 3600 * AIR * CP
-    put("steam", "Heating the drying and coating air", dry, "kW", "derived", "from 9 to 80 degC (K108) and 65 degC")
-    desiccant = put("steam", "Reactivating the dehumidifiers", 3 * 3700 / 3600 * AIR * CP * 97, "kW", "derived",
-                    "three at once, 3,700 m3/h each (assumed) warmed by 95 to 100 K (H36)")  # fmt: skip
-    wash = put("steam", "Hot water for washing", 4000 / 3600 * WATER * 60, "kW", "derived",
-               "4 m3 an hour at once (assumed), from 15 to 75 degC")  # fmt: skip
-    load = max(winter, reheat) + dry + desiccant + wash
-    put(
-        "steam", "Steam load on a design day", load, "kW", "derived", "the larger of winter and reheating, and the rest"
-    )
-    flow = load * 3.6 / 2050 * 1.15
-    put("steam", "Steam at the boilers", flow, "t/h", "derived",
-        "2,050 kJ/kg at 7.7 bar, and 15 % for the deaerator and losses (assumed)")  # fmt: skip
+    winter = put("steam", "Heating the supply air, winter design",
+                 a["total"] / 3600 * AIR * CP * max(0.0, 20 - mixed_t), "kW", "derived",
+                 "outdoor air at 39 degF (E13), supplied at 20 degC")  # fmt: skip
+    reheat = put("steam", "Reheating after the coils, summer", a["total"] / 3600 * AIR * CP * (SUPPLY_T - COIL_T) * 0.5,
+                 "kW", "derived", "from 11 to 17 degC, half the air (assumed)")  # fmt: skip
+    dry = put("steam", "Heating the drying and coating air",
+              sum(m.dryer_air * (m.dry_in - 9) for m in (max(design.LINES[n], key=lambda x: x.dryer_air)
+                  for n in design.wet_lines())) / 3600 * AIR * CP + p["coat"] * (62 - 9) / 3600 * AIR * CP,
+              "kW", "derived", "from 9 degC to each line's own inlet temperature, and to 62 degC for coating")  # fmt: skip
+    desiccant = put("steam", "Reactivating the dehumidifiers", 4 * 3700 / 3600 * AIR * CP * 97, "kW", "derived",
+                    "four at once, 3,700 m3/h each (assumed) warmed by 95 to 100 K (H36)")  # fmt: skip
+    wash = put("steam", "Hot water for washing", 5000 / 3600 * WATER * 60, "kW", "derived",
+               "5 m3 an hour at once (assumed), from 15 to 75 degC")  # fmt: skip
+    load = put("steam", "Steam load on a design day", max(winter, reheat) + dry + desiccant + wash, "kW", "derived",
+               "the larger of winter and reheating, and the rest")  # fmt: skip
+    flow = put("steam", "Steam at the boilers", load * 3.6 / 2050 * 1.15, "t/h", "derived",
+               "2,050 kJ/kg at 7.7 bar, and 15 % for the deaerator and losses (assumed)")  # fmt: skip
     put("steam", "Boilers", math.ceil(flow / 5) + 1, "machines", "proposed",
-        f"5 t/h each (types/9-energy.txt): {flow / 5:.1f} carry the load, and one stands by")  # fmt: skip
+        f"5 t/h each (types/9-energy.txt): {flow / 5:.1f} carry the load, and one stands by", "BLR")  # fmt: skip
+    need("steam", "Condensate stations", flow * 0.7 / 1.7, 2, "CND",
+         "70 % comes back (assumed), 1.7 t/h each; plant rooms and washing are far apart")  # fmt: skip
+    put("steam", "Deaerator", 1, "machines", "proposed", f"{flow:.1f} t/h; its tank holds 30 min (assumed)", "DEA")
+    need("steam", "Hot water sets", (max(winter, reheat) + wash + 150) / 450, 3, "HWS",
+         "450 kW each: air handling, washing, and 150 kW (assumed) for the laboratory and offices, each on its own")  # fmt: skip
     return flow
-
-
-def dehumidify(p: dict[str, float]) -> None:
-    need = (p["dry"] + p["coat"]) / 11500
-    put("air", "Desiccant dehumidifiers", math.ceil(need) + 1, "machines", "proposed",
-        f"11,500 m3/h each (H46, H47): {need:.1f} dry the coating and dryer air below what chilled water reaches, "
-        "and one the bulk tablet stores; the rooms' 40 to 55 %RH needs none")  # fmt: skip
 
 
 def compressed() -> float:
     users = [
-        ("Presses", 6, 0.100, "derived", "100 l/min average each (C35)"),
-        ("Tablet dedusters", 6, 0.10, "assumed", "a small one takes 1 to 2 cfm (C55)"),
-        ("Blister machines", 6, 0.5, "assumed", "a small one needs 0.25 m3/min or more (P38, not found again)"),
-        ("Cartoners", 6, 0.06, "assumed", "a small one takes 2 m3/h (P78, not found again)"),
-        ("Weighers, serialisation, bundlers, case packers", 6, 0.45, "assumed", "for the four machines of a line"),
-        ("Coating guns, four pans at once", 4, 2.4, "assumed", "8 guns a pan at 0.3 m3/min for atomising and pattern"),
-        ("Powder conveying, six lines", 6, 0.8, "assumed", "valves, filters and refill hoppers"),
-        ("Granulator, dryer and mill valves", 4, 0.6, "assumed", "and the dryer filters' blow-back"),
-        ("Dust collectors' pulses", 9, 0.35, "assumed", ""),
+        ("Presses", N_LINES, 0.100, "derived", "100 l/min average each (C35)"),
+        ("Tablet dedusters", N_LINES, 0.10, "assumed", "a small one takes 1 to 2 cfm (C55)"),
+        ("Blister machines", N_PACK, 0.5, "assumed", "a small one needs 0.25 m3/min or more (P38, not found again)"),
+        ("Cartoners", N_PACK, 0.06, "assumed", "a small one takes 2 m3/h (P78, not found again)"),
+        ("Weighers, serialisation, bundlers, case packers", N_PACK, 0.45, "assumed", "for the four machines of a line"),
+        ("Coating guns, four pans at once", 4, 1.8, "assumed", "6 guns a pan at 0.3 m3/min for atomising and pattern"),
+        ("Powder conveying", N_LINES, 0.8, "assumed", "valves, filters and refill hoppers"),
+        ("Granulator, dryer and mill valves", N_WET, 0.6, "assumed", "and the dryer filters' blow-back"),
+        ("Dust collectors' pulses", N_LINES + 2, 0.35, "assumed", ""),
         ("Inspection machines' ejectors", 2, 1.0, "assumed", ""),
-        ("Washing, palletising, valves of the plant rooms", 1, 3.0, "assumed", ""),
+        ("Washing, palletising, valves of the plant rooms", 1, 3.5, "assumed", ""),
     ]
     total = sum(put("compressed air", name, n * each, "m3/min", basis, how or f"{n} x {each} m3/min")
                 for name, n, each, basis, how in users)  # fmt: skip
-    flow = total * 1.15 / 0.86
-    put("compressed air", "Air to be made", flow, "m3/min", "derived",
-        "15 % leaks (assumed) and 14 % of the dryers' rating to purge them (U179: 10 to 18)")  # fmt: skip
-    need = math.ceil(flow / 34)
-    put("compressed air", "Compressors", need + 1, "machines", "proposed",
-        f"34 m3/min each (types/9-energy.txt): {flow / 34:.1f} carry the load, and one stands by")  # fmt: skip
+    flow = put("compressed air", "Air to be made", total * 1.15 / 0.86, "m3/min", "derived",
+               "15 % leaks (assumed) and 14 % of the dryers' rating to purge them (U179: 10 to 18)")  # fmt: skip
+    count = math.ceil(flow / 34) + 1
+    put("compressed air", "Compressors", count, "machines", "proposed",
+        f"34 m3/min each (types/9-energy.txt): {flow / 34:.1f} carry the load, and one stands by", "ACP")  # fmt: skip
+    need("compressed air", "Dryers", flow / 68, 2, "ADR", "68 m3/min each (assumed); one stands by")
+    put("compressed air", "Filter sets after the dryers", 2, "machines", "proposed", "one a dryer", "CAF")
+    need("compressed air", "Receivers", flow * 0.1 / 5, 2, "ARC", "6 s of the flow (assumed) at 5 m3 each; production, packing")
+    put("compressed air", "Points where the air's particles and oil are checked", 4, "points", "proposed",
+        "after the filters, a line room, a coating room, packing (assumed)", "APC")  # fmt: skip
+    vac = N_PACK * 60 + 2 * 120 + 40
+    need("compressed air", "Central vacuum pumps", vac / 400, 3, "VPU",
+         f"{vac} m3/h: 60 a packing line, 120 an inspection machine, 40 the laboratory (assumed); 400 each; one stands by, "
+         "one for the laboratory")  # fmt: skip
     return flow
 
 
-def water(p: dict[str, float], steam_flow: float) -> None:
-    days = design.LINE_HOURS / 24
-    loads = sum(n * (sum(c.values()) + f) for n, _, _, f, c in design.MEDICINES.values()) / 1e9 * 1000 / design.COAT_KG
+def water(p: dict[str, float], steam_flow: float, tower: float) -> None:
+    loads = design.coat_loads()
+    granulation = sum(design.line_tablets(n)[m.name] / m.rate * m.granules * m.liquid
+                      for n in design.wet_lines() for m in design.LINES[n]) / 1000 / DAYS  # fmt: skip
+    washes = N_PANS * 1.3 / 7
     pw = [
-        ("Granulation", p["evap"] * 24 * design.LINE_OEE / 1000, "derived", "23 % of the powder, 55 % of the day"),
-        ("Coating suspension", loads / days * 42 / 1000, "derived", "42 kg a load: 3 % coat at 20 % solids (C108)"),
-        ("Washing the coating pans", 5 * 590 / 0.3 / 1000 / 7, "derived", "1,967 L a wash (E15), once a week each"),
-        ("Washing the lines", 6 * 3.0 / 7, "assumed", "3 m3 of purified water a line, once a week"),
-        ("Rinsing containers and parts", 30 * 40 * 5 / 1000, "derived", "30 a day (assumed), 5 min at 40 l/min (H175)"),
-        ("Laboratory", 2.0, "assumed", ""),
-    ]
-    day = sum(put("water", f"Purified water, {n}", v, "m3/day", b, h or "no source") for n, v, b, h in pw)
+        ("Granulation", granulation, "derived", "each wet line's own hours and water (line-design.csv)"),
+        ("Coating suspension", loads / DAYS * 40 / 1000, "derived", "40 kg of water a load: 3 % coat at 20 % solids (C108)"),
+        ("Washing the coating pans", washes * 0.263, "derived", "263 L of purified water a wash (E35), 1.3 a week a pan (assumed)"),
+        ("Washing the lines", N_LINES * 3.0 / 7, "assumed", "3 m3 of purified water a line, once a week"),
+        ("Rinsing containers and parts", WASHES * 40 * 5 / 1000, "derived", f"{WASHES} a day, 5 min at 40 l/min (H175)"),
+        ("Laboratory", 2.5, "assumed", "no source"),
+    ]  # fmt: skip
+    day = sum(put("water", f"Purified water, {n}", v, "m3/day", b, h) for n, v, b, h in pw)
     put("water", "Purified water a day", day, "m3/day", "derived", "the sum")
-    put("water", "Purified water generators", 2, "machines", "proposed",
-        f"3.8 m3/h each (types/8-water.txt) makes the day's water in {day / 3.8:.1f} h: one is enough, one stands by")  # fmt: skip
-    city = put("water", "Town water for washing", 30 * 100 * 8 / 1000 + 6 * 6 / 7, "m3/day", "derived",
-               "30 containers a day, 8 min at 100 l/min (H174); 6 m3 a line wash (assumed)")  # fmt: skip
-    reject = day * (1 / (0.72 * 0.82) - 1)
-    put("water", "Water the membranes reject", reject, "m3/day", "derived", "72 % and 82 % recovered (H120, H121)")
-    blow = steam_flow * 24 * 0.5 * 0.06 + 10
-    put("water", "Blowdown of boilers and towers", blow, "m3/day", "derived",
-        "6 % of the feedwater at half load (U60: 4 to 8), and 10 m3 from the towers (assumed)")  # fmt: skip
-    drain = day - p["evap"] * 24 * design.LINE_OEE / 1000 - loads / days * 42 / 1000 + city + reject + blow + 15
-    put(
-        "water",
-        "Effluent a day",
-        drain,
-        "m3/day",
-        "derived",
-        "all but what evaporates, and 15 m3 from people (assumed)",
-    )
-    put("water", "Effluent an hour, average", drain / 24, "m3/h", "derived", "one plant, as proposed")
+    need("water", "Purified water generators", day / (1.6 * 24), 2, "PWG",
+         f"1.6 m3/h each (types/8-water.txt), which makes a day's water in {day / 1.6:.0f} h; one stands by")
+    put("water", "Stores and loops", 2, "machines", "proposed", "production; laboratory and washing (assumed)", "PWL")
+    put("water", "Points of use", POINTS, "points", "proposed",
+        f"{N_WET} binder vessels, {N_PANS} suspension tanks, 3 container washers, 2 parts washers, 2 wash skids, {N_LINES} "
+        "lines, the pan wash skid, 3 in the laboratory", "PWU")  # fmt: skip
+    hot = 1.727 * washes  # E35: cold 950, hot 770, detergent 7 L
+    city = put("water", "Town water for washing", WASHES * 100 * 8 / 1000 + N_LINES * 6 / 7 + hot, "m3/day", "derived",
+               f"{WASHES} containers a day, 8 min at 100 l/min (H174); 6 m3 a line wash (assumed); 1.7 m3 a pan wash (E35)")  # fmt: skip
+    reject = put("water", "Water the membranes reject", day * (1 / (0.72 * 0.82) - 1), "m3/day", "derived",
+                 "72 % and 82 % recovered (H120, H121)")  # fmt: skip
+    boiler = put("water", "Boiler make-up", steam_flow * 24 * 0.5 * (0.3 + 0.06), "m3/day", "derived",
+                 "30 % of the steam not returned (assumed) and 6 % blown down (U60), at half load")  # fmt: skip
+    towers = put("water", "Cooling tower make-up, average", tower * 24 * 0.35, "m3/day", "derived",
+                 "35 % of the design day over the year (assumed)")  # fmt: skip
+    people = put("water", "People: toilets, kitchen, showers", 24, "m3/day", "assumed", "400 people at 60 L")
+    whole = put("water", "Town water a day, all", day + reject + city + boiler + towers + people, "m3/day", "derived",
+                "the sum; the main meter reads this and 2 % lost (assumed)")  # fmt: skip
+    drain = put("water", "Effluent a day", whole - p["evap"] * 24 * 0.35 / 1000 - loads / DAYS * 0.04
+                - towers * 2 / 3 - boiler * 0.24 / 0.36 * 0.3, "m3/day", "derived", "all but what evaporates")  # fmt: skip
+    put("water", "Effluent plants", 1, "machines", "proposed", f"{drain / 24:.1f} m3/h on average, 12 at most", "ETP")
+    need("water", "Softeners", (boiler / 24 + tower) / 7, 2, "SFN", "7 m3/h each; one for the boilers, one for the cooling towers")
+    per_hour = {"purified water": 3.0, "softeners": tower + steam_flow * 0.36, "washing": 12.0, "laboratory": 1.5,
+                "people": 5.0}  # fmt: skip
+    daily = {"purified water": day + reject, "softeners": boiler + towers, "washing": city, "laboratory": 3.0,
+             "people": people - 3.0}  # fmt: skip
+    WATER_METERS.append(("Water main", sum(per_hour.values()) * 0.8, whole * 1.02))
+    WATER_METERS.extend((f"Meter, {k}", per_hour[k], daily[k]) for k in per_hour)
+    put("water", "Water meters", len(WATER_METERS), "meters", "proposed",
+        "the main and one a large user; the users' sum is checked against the main", "WMT")  # fmt: skip
+
+
+def washing() -> None:
+    containers = [m.pressed * m.weight / 1e9 / DAYS * 1000 / 350 for m in design.MEDICINES]
+    full = put("moves", "Containers filled a day, each stage", sum(containers), "a day", "derived",
+               "powder pressed a day at 350 kg a container (assumed)")  # fmt: skip
+    feeding = sum(1 for n in design.LINES for f in design.feeders(n) if f in ("active", "cellulose", "lactose")) * 2
+    wait = full * (2 + 4.5 + 2)
+    total = put("moves", "Containers in use", feeding + wait, "containers", "derived",
+                f"{feeding} feeding (one in use and one waiting for each large powder), and {wait:.0f} of tablets: 2 days "
+                "before coating, 4.5 before packing (weekends), 2 dirty and clean (assumed)")  # fmt: skip
+    put("moves", "Containers", 160, "containers", "proposed", f"{160 / total - 1:.0%} more than are in use", "IBC")
+    need("washing", "Container washers", WASHES * 1.05 / 24 / 0.75, 3, "IBW", f"{WASHES} a day, 63 min each with drying, 75 % of the time")
+    need("washing", "Parts washers", (N_LINES * 8 / 7 + 6) * 1.5 / 24 / 0.7, 2, "PWM",
+         "eight loads a line a week and 6 a day, 1.5 h each (assumed)")  # fmt: skip
+    need("washing", "Wash-in-place skids", (N_LINES * 9 / 7 + N_WET * 0.8) / 24 / 0.7, 2, "WIP",
+         "9 h a line a week and 0.8 h a binder vessel a day (assumed); the third of the lines without granulation on "
+         "their own")  # fmt: skip
+    need("washing", "Coating pan wash skid", N_PANS * 1.3 * 2.6 / 168, 1, "PNW", "1.3 washes a pan a week, 2.6 h each (assumed)")
+    tools = sum(m.pressed for m in design.MEDICINES) / 1e8 + N_LINES * 12
+    need("washing", "Tool washer", tools * 8 / 5760, 1, "TLW",
+         f"{tools:.0f} sets a year (one each 100 million tablets: C133, and 12 cleanings a press), 8 h each (assumed)")  # fmt: skip
+    need("washing", "Tool cabinets", N_LINES * 2.5 / 8, 3, "TCB", "2.5 sets a press, 8 a cabinet (assumed)")
+
+
+def moves() -> None:
+    powder = POWDER
+    drums = put("moves", "Drums and bags of powder a year", powder * 1000 / 50, "a year", "derived", "50 kg each (assumed)")
+    cartons = {m.name: design.blisters(m) / m.carton for m in design.MEDICINES}
+    cases = sum(cartons[m.name] / m.case for m in design.MEDICINES)
+    put("moves", "Cartons a year", sum(cartons.values()), "a year", "derived", "three, four and two blisters a carton (assumed)")
+    put("moves", "Cases a year", cases, "a year", "derived", "60 or 100 cartons a case (assumed)")
+    pallets_out = put("moves", "Pallets out a year", cases / 72, "a year", "derived", "72 cases a pallet (assumed)")
+    packing = sum(design.blisters(m) * m.empty_blister + cartons[m.name] * m.carton_g for m in design.MEDICINES) / 1e6
+    pallets_in = put("moves", "Pallets in a year", powder / 0.5 + packing * 1.25 / 0.45, "a year", "derived",
+                     f"{powder:,.0f} t of powder at 0.5 t, {packing:,.0f} t of film, foil, cartons and leaflets and a "
+                     "quarter for cases and waste, at 0.45 t (assumed)")  # fmt: skip
+    visits = put("moves", "Lorries a year", pallets_out / 26 + pallets_in / 16 + 260, "a year", "derived",
+                 "26 pallets out, 16 in, and one of waste a working day (assumed)")  # fmt: skip
+    need("moves", "Weighbridge", visits * 2 * 3 / 60 / (250 * 11), 1, "WBR", "3 min each way, 11 h a working day")
+    need("moves", "Docks", visits * 1.3 / (250 * 11) * 2, 4, "DCK",
+         "1.3 h each, twice the average at peak (assumed); in and out kept apart, two each")  # fmt: skip
+    need("moves", "Floor scales", drums * 2.5 / 60 / (250 * 11), 2, "FSC", "2.5 min a drum; active ingredients on their own")
+    trips = (pallets_in * 3 + pallets_out * 3) / (250 * 16)
+    need("moves", "Reach trucks", trips * 2 / 12, 3, "RTK", "three moves a pallet, twice the average at peak, 12 an hour each")
+    by_agv = put("moves", "Moves by automated vehicles a year", WASHES * 336 * 6 + pallets_in + pallets_out, "a year", "derived",
+                 "six moves a container cycle, one a pallet (assumed)")  # fmt: skip
+    need("moves", "Automated vehicles", by_agv / design.LINE_HOURS * 1.8 * 13 / 60 * 1.3 / 0.75, 8, "AGV",
+         "1.8 times the average at peak, 13 min a round trip, 30 % empty runs, a quarter of the time charging (assumed)")  # fmt: skip
+    put("moves", "Battery chargers", 3 + 8, "machines", "proposed", "one a truck and vehicle", "CHG")
+    need("moves", "Goods lifts", by_agv * 0.35 / design.LINE_HOURS * 1.8 * 4 / 60, 2, "FLV",
+         "a third of the moves change floors, 4 min each; one stands by")  # fmt: skip
+    put("moves", "Pallet conveyor sections", 10, "machines", "proposed",
+        "three from each palletiser to the store, two to the docks, two for empty pallets (assumed)", "CNV")  # fmt: skip
+    put("moves", "Store zones", 24, "points", "proposed", "one point a rack block; not worked out, assumed", "STZ")
+    put("moves", "Cold room", 1, "rooms", "proposed", "reference standards and media; assumed", "CLD")
+    put("moves", "Charging room", 1, "rooms", "proposed", "", "CHR")
+    booth = drums / 2 * 4 / 60 + 9 * 250 * 0.6
+    need("dispensing", "Dispensing booths", booth / (336 * 24 * 0.6), 4, "DSP",
+         "4 min a pair of drums and 0.6 h for each line's small powders a day (assumed); each medicine's active ingredient "
+         "and the other powders on their own")  # fmt: skip
+    for code, name in (("BLF", "Floor balances"), ("BLB", "Bench balances"), ("TIP", "Drum tippers")):
+        put("dispensing", name, 4, "machines", "proposed", "one a booth", code)
+    need("dispensing", "Sampling booths", drums * 6 / 60 / 2 / (250 * 11), 2, "SMP",
+         "6 min a drum, half of them opened; active ingredients on their own")  # fmt: skip
+    need("dispensing", "Sifters", powder * 1000 * 0.3 / 400 / 5000, 2, "SFT",
+         "30 % of the powder is lumpy, 400 kg/h; active ingredients on their own")  # fmt: skip
+    need("packing", "Palletising robots", cases / (design.PACK_HOURS * 0.5) / 60 / 8, 2, "PAL",
+         "8 cases a minute each, half the hours; four and five packing lines each")  # fmt: skip
+    put("packing", "Stretch wrappers", 2, "machines", "proposed", "one a robot", "SWR")
+    put("packing", "Pallet labellers", 2, "machines", "proposed", "one a robot", "PLB")
+    need("packing", "Leak testers", N_PACK * 6 / 30, 3, "LKT", "6 min a test every half hour (P142), three lines each")
+    need("waste", "Balers and container scales", (packing * 0.06 / 0.45 + powder * 0.05 / 0.2) * 0.3 / (250 * 11), 2, "BAL",
+         "6 % of the packing material and 5 % of the powder (assumed); paper and foil, powder for burning")  # fmt: skip
 
 
 def laboratory() -> None:
     """Instruments: tests a year x hours each / the hours an instrument works."""
     hours = 300 * 16
     lots, powders, pulls = 1000, 250, 250
+    active = sum(m.pressed * m.core["active"] for m in design.MEDICINES) / 1e9 * 1.03 * 1000 / 50
     put("laboratory", "Lots a year", lots, "lots", "assumed", "about 3 million tablets each")
     put("laboratory", "Deliveries of powder tested", powders, "a year", "assumed", "")
-    put(
-        "laboratory",
-        "Stability samples drawn",
-        pulls,
-        "a year",
-        "assumed",
-        "three medicines, 9 lots, 3 climates, 3 times",
-    )
+    put("laboratory", "Stability samples drawn", pulls, "a year", "assumed", "three medicines, 9 lots, 3 climates, 3 times")
+    plates = (len([r for r in rooms.rooms() if r.grade == "D"]) * 5 + POINTS * 52 / 12 * 2 + 60 * 4) * 12 / 1000
+    weighings = (lots * 18 + powders * 12 + pulls * 10) * 2.5 / 60
     work = [
-        ("Liquid chromatographs", (lots + pulls) * 18.5 + powders * 8 + 400 * 3, 1, 7200 * 0.5,
+        ("HPL", "Liquid chromatographs", (lots + pulls) * 18.5 + powders * 8 + 400 * 3, 1, 7200 * 0.5,
          "18.5 h a lot (content, impurities, dissolution), 8 h a powder, 3 h a cleaning check; half of 7,200 h"),
-        ("Dissolution testers", lots * 3.5 + pulls * 3, 4, hours * 0.7, "3.5 tests a lot, 4 h each"),
-        ("Disintegration testers", lots * 2, 1, hours * 0.7, "2 a lot, 1 h each"),
-        ("Hardness testers", lots * 4, 0.5, hours * 0.7, "4 a lot, half an hour each"),
-        ("Friability testers", lots * 2, 0.5, hours * 0.7, "2 a lot, half an hour each"),
-        ("Water titrators", lots * 2 + powders * 2 + pulls, 0.5, hours * 0.7, "half an hour each"),
-        ("Ultraviolet spectrometers", 1000, 1, hours * 0.7, "1,000 tests, 1 h each"),
-        ("Infrared spectrometers", 5200, 0.25, hours * 0.7, "each container of active ingredient"),
-        ("Particle sizers", 1800, 1, hours * 0.7, "1 h each"),
-        ("Tapped density testers", 1800, 0.5, hours * 0.7, "half an hour each"),
+        ("DIS", "Dissolution testers", lots * 3.5 + pulls * 3, 4, hours * 0.7, "3.5 tests a lot, 4 h each"),
+        ("DTT", "Disintegration testers", lots * 2, 1, hours * 0.7, "2 a lot, 1 h each"),
+        ("HTW", "Hardness testers", lots * 4, 0.5, hours * 0.7, "4 a lot, half an hour each"),
+        ("FRI", "Friability testers", lots * 2, 0.5, hours * 0.7, "2 a lot, half an hour each"),
+        ("KFT", "Water titrators", lots * 2 + powders * 2 + pulls, 0.5, hours * 0.7, "half an hour each"),
+        ("UVS", "Ultraviolet spectrometers", 1000, 1, hours * 0.7, "1,000 tests, 1 h each"),
+        ("FIR", "Infrared spectrometers", active, 0.25, hours * 0.7, "each 50 kg drum of active ingredient"),
+        ("PSD", "Particle sizers", 1800, 1, hours * 0.7, "1 h each"),
+        ("TAP", "Tapped density testers", 1800, 0.5, hours * 0.7, "half an hour each"),
+        ("ABL", "Analytical balances", weighings, 1, hours * 0.15, "18 weighings a lot, 2.5 min each; 15 % of the time, as "
+         "each bench keeps one"),
+        ("TOC", "Organic carbon analyser", POINTS * 52 * 0.5, 0.35, hours * 0.7, "half of the weekly water samples"),
+        ("PHM", "pH and conductivity meters", lots * 1.5 + POINTS * 52, 0.25, hours * 0.7, "a quarter of an hour each"),
+        ("ACL", "Autoclaves", 750, 2.2, hours * 0.7, "media and waste, 2.2 h a cycle"),
+        ("BSC", "Safety cabinets", lots * 0.5 + POINTS * 52 + 900, 0.6, hours * 0.7, "counts of lots, water and rooms"),
+        ("DOV", "Drying ovens", 2400, 3, 7200 * 0.7, "glassware and losses on drying, 3 h a load"),
+        ("LWS", "Ultrapure water units", 300 * 90, 1 / 60, 300 * 16 / 8, "90 L a day at 1 L/min, in two hours of the day"),
     ]  # fmt: skip
-    for name, tests, each, available, how in work:
-        need = tests * each / available
-        put("laboratory", name, max(2, math.ceil(need * 1.2)), "instruments", "proposed",
-            f"{need:.1f} by hours ({how}; assumed, people's work is 0.5 to 3.8 h a test: E16), "
-            "a fifth more, and never fewer than two")  # fmt: skip
+    for code, name, tests, each, available, how in work:
+        busy = tests * each / available
+        count = 1 if code == "TOC" else max(2, math.ceil(busy * 1.2))
+        put("laboratory", name, count, "instruments", "proposed",
+            f"{busy:.1f} by hours ({how}; assumed, people's work is 0.5 to 3.8 h a test: E16), "
+            + ("the one is enough" if count == 1 else "a fifth more, and never fewer than two"), code)  # fmt: skip
+    shelf = (27 * 3 * 2.2, 27 * 1.5, 27 * 1)
+    for code, name, litres, count in (("STB", "Stability chambers, 25 degC", shelf[0] * 15, 3),
+                                      ("STC", "Stability chambers, 30 degC", shelf[1] * 15 + 400, 2),
+                                      ("STD", "Stability chambers, 40 degC", shelf[2] * 15 + 300, 2)):  # fmt: skip
+        put("laboratory", name, count, "chambers", "proposed",
+            f"{litres:,.0f} L of samples (15 L a lot and year, assumed), 1,300 L each, and one to move them to", code)  # fmt: skip
+    put("laboratory", "Plates incubated at once", plates * 1000 / 12 / 4 * 1.2, "plates", "derived",
+        "five a clean room a month, two a weekly water sample, media checks")  # fmt: skip
+    for code, name, count, how in (
+        ("INC", "Incubators for bacteria", 2, "400 plates each; one is enough, one stands by"),
+        ("INF", "Incubators for yeasts and moulds", 2, "the same, kept longer"),
+        ("LFR", "Refrigerators", 4, "standards, media, samples, quarantine (assumed)"),
+        ("LFZ", "Freezers", 2, "standards; one stands by (assumed)"),
+        ("FHD", "Fume hoods", 10, "two a room with solvents (assumed)"),
+        ("LRM", "Laboratory rooms", 8, "600 m2 (assumed)"),
+        ("MAS", "Air samplers", 2, "one in use, one being calibrated"),
+        ("LOD", "Moisture balances", N_WET + 4, "one a wet line, four in the laboratory (assumed)"),
+    ):
+        put("laboratory", name, count, "rooms" if code == "LRM" else "instruments", "proposed", how, code)
 
 
-def power(a: dict[str, float], chillers: float, air_flow: float) -> None:
-    parts = [
-        ("Fans of the air handling", a["fan"], f"{SFP} kW per m3/s (assumed)"),
-        ("Chillers", chillers, "above"),
-        ("Pumps and towers", chillers * 0.35, "35 % of the chillers' power (assumed)"),
-        ("Compressors", air_flow * 200 / 34, "200 kW for 34 m3/min (types/9-energy.txt)"),
-        ("Lines", 6 * 160, "160 kW each (assumed)"),
-        ("Coating", 5 * 60, "60 kW a pan (assumed)"),
-        ("Packing", 6 * 60, "60 kW a line (assumed)"),
-        ("Lights, warehouse, laboratory, offices, water, dust", 650, "assumed"),
-    ]
-    total = sum(put("power", n, v, "kW", "assumed" if "assumed" in h else "derived", h) for n, v, h in parts)
-    put("power", "Largest load", total * 0.8 / 0.95, "kVA", "derived", "80 % at once (assumed), power factor 0.95")
-    need = total * 0.8 / 0.95 / (2500 * 0.7)
-    put("power", "Transformers", math.ceil(need) + 1, "machines", "proposed",
-        f"2.5 MVA each, loaded to 70 % (assumed): {need:.1f} carry the load, and one stands by")  # fmt: skip
+def line_kw(n: int) -> tuple[float, float]:
+    """Power of a line while it makes its lightest and heaviest product, kW."""
+    made = design.LINES[n]
+    values = []
+    for m in made:
+        press = 4 + 0.42 * m.force
+        wet = m.sme * m.granules + 2 + m.dryer_air / 3600 * 9 / 0.5 + 1.5 + 3 if m.route == "wet" else 0
+        values.append(13 + 0.1 * m.total + press + wet)
+    return min(values) * 0.9, max(values) * 1.1
+
+
+def power(a: dict[str, float], chillers: float, made: float) -> None:
+    """Every electricity meter and what it feeds; their sum is what the site's own meter reads."""
+    METERS.clear()
+    fans = {k: f / 3600 * SFP for k, (_, f, _) in ahus().items()}
+
+    def meter(name: str, low: float, high: float, hours: float, how: str) -> float:
+        METERS.append(Meter(name, low, high, (low + high) / 2 * hours / 1000))
+        return put("power", name, high, "kW", "derived" if "derived" in how else "assumed", how)
+
+    peak = 0.0
+    for n in design.LINES:
+        low, high = line_kw(n)
+        peak += meter(f"Meter, line {n}", low, high, design.line_running_hours(n) * 1.15,
+                      "derived from its product: press by force, granulator, dryer fan, mill, conveying, controls")  # fmt: skip
+    for n, m in design.PACKING.items():
+        kw = 26 + 0.04 * (m.blister * m.weight / 10) ** 0.9 + (n * 3 % 5)
+        peak += meter(f"Meter, packing line {n}", kw * 0.85, kw * 1.1, design.PACK_HOURS * 0.5,
+                      "heaters, drives and servos of its machines; larger blisters take more")  # fmt: skip
+    for n, (load, _) in design.PANS.items():
+        kw = 2680 * load / 140 / 3600 * 9 + load * 0.016
+        peak += meter(f"Meter, coating pan {n}", kw * 0.8, kw * 1.1, design.LINE_HOURS * 0.45,
+                      "derived from its air (5 kPa in all) and the pan's load")  # fmt: skip
+    groups: dict[str, list[str]] = {
+        "lines 1 to 3": ["AHU-02", "AHU-03", "AHU-04"], "lines 4 to 6": ["AHU-05", "AHU-06", "AHU-07"],
+        "lines 7 to 9": ["AHU-08", "AHU-09", "AHU-10"], "coating and inspection": [f"AHU-{i}" for i in range(11, 16)] + ["AHU-17"],
+        "packing": [f"AHU-{i}" for i in range(21, 30)],
+    }  # fmt: skip
+    rest = [k for k in fans if not any(k in g for g in groups.values())]
+    for name, tags in {**groups, "dispensary, corridors, stores and laboratory": rest}.items():
+        kw = sum(fans[t] for t in tags)
+        peak += meter(f"Meter, air handling, {name}", kw * 0.8, kw * 1.03, 8760, f"derived: {len(tags)} units at {SFP} kW per m3/s")
+    count = next(int(r["value"]) for r in ROWS if r["type"] == "CHL")
+    for i in range(count):
+        each = chillers / (count - 1)
+        share = (0.62, 0.45, 0.28, 0.2)[i]
+        meter(f"Meter, chiller {i + 1}", each * 0.3, each * (1.0 - 0.02 * i), 8760 * share, "derived: the design day's power shared")
+    peak += chillers
+    count = next(int(r["value"]) for r in ROWS if r["type"] == "ACP")
+    for i in range(count):
+        meter(f"Meter, compressor {i + 1}", 62 - 3 * i, 206 - 5 * i, 8760 * (0.8, 0.55, 0.25)[i], "200 kW each")
+    peak += made / 34 * 200
+    for name, low, high, hours, how in (
+        ("Meter, cooling pumps and towers", chillers * 0.2, chillers * 0.35, 8760, "35 % of the chillers' power (assumed)"),
+        ("Meter, boiler house", 9, 31, 8760, "burner fans and feed pumps"),
+        ("Meter, purified and soft water", 8, 29, 8760, "high-pressure and loop pumps, ultraviolet lamps"),
+        ("Meter, effluent plant", 9, 20, 8760, "blowers and pumps"),
+        ("Meter, dust collectors", 41, 66, design.LINE_HOURS, "derived: 30,300 m3/h at 7.5 kW per m3/s, as their lines run"),
+        ("Meter, dehumidifiers", 24, 47, design.LINE_HOURS, "process and reactivation fans"),
+        ("Meter, washing", 3, 58, design.LINE_HOURS * 0.6, "wash pumps and drying fans"),
+        ("Meter, inspection and bulk tablets", 7, 15, design.PACK_HOURS, "two sorting machines"),
+        ("Meter, warehouse and charging", 22, 74, 8760, "lights, conveyors, chargers, cold room"),
+        ("Meter, laboratory", 38, 96, 8760, "instruments, hoods, chambers"),
+        ("Meter, production lights and sockets", 48, 92, 8760, ""),
+        ("Meter, offices, canteen and servers", 35, 118, 8760, ""),
+    ):
+        peak += meter(name, low, high, hours, how)
+    whole = put("power", "Electricity a year, all meters", sum(m.year_mwh for m in METERS), "MWh", "derived",
+                "each meter's mean power x its hours (assumed)")  # fmt: skip
+    put("power", "Electricity bought a year", whole * 1.014, "MWh", "derived", "1.4 % lost in the transformers (assumed)")
+    put("power", "Electricity meters", len(METERS), "meters", "proposed", "one a large user", "EMT")
+    put("power", "Incoming supply meter", 1, "meters", "proposed", "the supplier's own, which the bill is made from", "MVM")
+    PEAK[0] = peak
+    top = put("power", "Largest load", peak * 0.8 / 0.95, "kVA", "derived", "80 % at once (assumed), power factor 0.95")
+    count = math.ceil(top / (1600 * 0.75)) + 1
+    put("power", "Transformers", count, "machines", "proposed",
+        f"1.6 MVA each, loaded to 75 % (assumed): {top / 1200:.1f} carry the load, and one stands by", "TRF")  # fmt: skip
+    put("power", "Main switchboards", count, "machines", "proposed", "one a transformer", "SWG")
+    put("power", "Capacitor banks", count, "machines", "proposed", "one a switchboard", "CAP")
+    need("power", "Standby generators", (0.35 * peak + 90) / 0.95 / 1250, 2, "GEN",
+         "a third of the load must go on: dust and room fans at low speed, stores, servers, laboratory (assumed); 1,250 kVA")  # fmt: skip
+    need("power", "Uninterruptible supplies", (N_LINES * 9 + 60 + 35) / 160, 3, "UPS",
+         "9 kW a line, 60 kW of servers, 35 of laboratory; 160 kW each, each on its own")  # fmt: skip
+    put("power", "Gas station, fire pump, weather station", 1, "each", "proposed", "one a site", "GAS")
 
 
 def balances() -> list[dict[str, str]]:
     ROWS.clear()
+    WATER_METERS.clear()
     a, p = air(), process()
     dehumidify(p)
-    chillers = cooling(a, p)
+    dust()
+    chillers, tower = cooling(a, p)
     flow = steam(a, p)
     made = compressed()
-    water(p, flow)
+    water(p, flow, tower)
+    washing()
+    moves()
     laboratory()
     power(a, chillers, made)
     return ROWS
+
+
+if __name__ == "__main__":
+    for row in balances():
+        print(f"{row['type']:4}{row['item'][:52]:53}{row['value']:>12} {row['unit']:10} {row['how'][:130]}")

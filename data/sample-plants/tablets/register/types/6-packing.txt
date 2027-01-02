@@ -1,104 +1,113 @@
-@BLI | Blister machine (forming, feeding, sealing, punching) | 16 Blister packing
-speed | machine speed | strokes/min | 60..67 | ..150 | 10 | DSA | P16,P48 | 400 blisters a minute, 6 a stroke
-good | good blisters | count | 0..400 | .. | 60 | A-A | V95 | count a minute
-rejected | rejected blisters | count | 0..12 | ..40 | 60 | AAA | P41,P65 | count a minute
-form_1 | forming heater temperature, zone 1 | degC | 130..145 | 120..160 | 10 | DDA | P7,P8,P53 |
-form_2 | forming heater temperature, zone 2 | degC | 130..145 | 120..160 | 10 | DDA | P7,P8,P53 |
-form_3 | forming heater temperature, zone 3 | degC | 130..145 | 120..160 | 10 | DDA | P7,P8,P53 |
-form_4 | forming heater temperature, zone 4 | degC | 130..145 | 120..160 | 10 | DDA | P7,P8,P53 |
-form_air | forming air pressure | bar | 6..8 | 4..8.5 | 10 | SAA | P19,P20 |
-seal_1 | sealing plate temperature, left front | degC | 178..182 | 160..200 | 10 | DSA | P25,P24,P53 |
-seal_2 | sealing plate temperature, right front | degC | 178..182 | 160..200 | 10 | DSA | P25,P24,P53 |
-seal_3 | sealing plate temperature, left back | degC | 178..182 | 160..200 | 10 | DSA | P25,P24,P53 |
-seal_4 | sealing plate temperature, right back | degC | 178..182 | 160..200 | 10 | DSA | P25,P24,P53 |
-seal_current | sealing heater current | A | 24..30 | 20.. | 10 | AAA | P183 | falls first when a cartridge fails
-seal_pressure | sealing pressure | bar | 4..6 | 3.5..6.5 | 10 | SAA | P22 |
-cool_flow | cooling water flow | L/min | 1..1.7 | 0.8.. | 10 | DAA | P36,P55 |
-cool_temp | cooling water temperature | degC | 13..17 | ..20 | 10 | AAA | P4,P56 |
-film_tension | forming film tension | N | 60..110 | 40..140 | 10 | AAA | P52 |
-foil_tension | lidding foil tension | N | 40..80 | 25..110 | 10 | AAA | P52 |
-register | position of the foil print against the blister | mm | -0.3..0.3 | -0.5..0.5 | 10 | AAA | P186 |
-film_left | forming film left on the reel | m | 0..1200 | .. | 60 | A-A | P42 |
-foil_left | lidding foil left on the reel | m | 0..3000 | .. | 60 | A-A | P42 |
-feed_level | tablets in the feeder | % | 40..90 | 20.. | 10 | AAA | P46 |
-empty | empty pockets found by the camera | count | 0..6 | ..25 | 60 | AAA | P59,P61 | count a minute
-broken | broken or wrong tablets found by the camera | count | 0..4 | ..20 | 60 | AAA | P60,P189 | count a minute
-main_current | main drive current | A | 11..16 | ..20 | 10 | AAA | P39 |
-servo_index | film feed servo following error | mm | 0.02..0.12 | ..0.4 | 10 | AAA | P185,P186 |
-vibration | main drive bearing vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125 |
-air | compressed air supply | bar | 6..8 | 5.5.. | 60 | DAA | P18 |
-code_grade | grade of the printed lot code (4 is A, 0 is F) | grade | 3..4 | 1.5.. | e:roll | AAA | P107 |
-@CRT | Cartoner with leaflet folder | 17 Cartoning
-speed | cartons a minute | 1/min | 150..210 | ..300 | 10 | DDA | V97,V98 | 2 to 3 blisters a carton
-good | good cartons | count | 0..210 | .. | 60 | A-A | | count a minute
-rejected | rejected cartons | count | 0..5 | ..15 | 60 | AAA | P84 | count a minute
-main_current | main drive current | A | 7..10 | ..14 | 10 | AAA | P79 |
-torque | main drive torque of full | % | 35..60 | ..85 | 10 | AAA | P79 |
-vacuum | carton opening vacuum | mbar | 620..740 | 550.. | 10 | ASA | P124,P125 |
-evac_time | time to reach the vacuum | s | 0.15..0.5 | ..2 | 10 | ASA | P127,P197 | grows as suction cups wear
-glue_temp | hot-melt glue temperature | degC | 150..170 | 135..190 | 10 | DDA | P112,P113,P110,P111 | low limit 25 below a set point of 160
-leaflet_double | double leaflets found | count | 0..2 | ..8 | 60 | AAA | P86 | count a minute
-leaflet_missing | missing leaflets found | count | 0..2 | ..8 | 60 | AAA | P93 | count a minute
-magazine | cartons left in the magazine | % | 20..100 | 10.. | 60 | AAA | P84 |
-air | compressed air supply | bar | 5..7 | 4.8.. | 60 | DAA | P77 |
-vibration | main drive bearing vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125 |
-@CKW | Carton checkweigher | 18 Check weighing
-mean | mean carton weight in the minute | g | 15..75 | 10..3000 | 60 | ADA | P94 | depends on the pack
-sd | spread of carton weights in the minute | g | 0.1..0.3 | ..0.6 | 60 | AAA | P95 |
-rejected | rejected cartons | count | 0..3 | ..10 | 60 | AAA | P93 | count a minute
-zero | zero drift | g | -0.05..0.05 | -0.2..0.2 | 3600 | ASA | P91 |
-air | reject air pressure | bar | 5.5..6.9 | 5.. | 60 | DAA | P97 |
-@SER | Serialisation station (print, check, label seal) | 19 Serialisation
-speed | cartons a minute | 1/min | 150..210 | ..400 | 10 | ASA | P98 |
-grade | mean grade of the printed 2D code in the minute (4 is A) | grade | 3..4 | 1.5.. | 60 | AAA | P107 |
-unread | codes not read | count | 0..2 | ..8 | 60 | AAA | P194 | count a minute
-head_temp | print head temperature | degC | 35..45 | ..50 | 60 | DAA | P108 |
-ink | ink left | % | 10..100 | 8.. | 60 | AAA | |
-label_pos | seal label position error | mm | -1..1 | -2..2 | 60 | ASA | P102 |
-open_flap | open flaps found | count | 0..1 | ..5 | 60 | AAA | P101 | count a minute
-belt | belt speed | m/min | 40..60 | ..70 | 60 | ASA | P99 |
-air | compressed air supply | bar | 5.8..6.5 | 5.. | 60 | DAA | P100 |
-@BND | Stretch bundler | 20 Bundling and case packing
-speed | bundles a minute | 1/min | 15..21 | ..60 | 60 | ASA | P114 |
-seal_temp | sealing bar temperature | degC | 130..150 | 120..165 | 10 | AAA | P119 |
-film_left | film left on the reel | % | 5..100 | 3.. | 60 | AAA | P118 |
-film_tears | film tears | count | 0..1 | ..3 | 60 | AAA | P116 | count a minute
-current | main drive current | A | 3..5 | ..7 | 60 | AAA | |
-@CPK | Case packer with aggregation camera | 20 Bundling and case packing
-speed | cases a minute | 1/min | 1..3 | ..12 | 60 | ASA | P120 |
-vacuum | gripper vacuum | mbar | 600..740 | 550.. | 10 | ASA | P124,P125 |
-evac_time | time to reach the vacuum | s | 0.2..0.6 | ..2 | 10 | ASA | P127 |
-tape_left | case tape left | % | 5..100 | 3.. | 60 | AAA | |
-unread | codes missed by the aggregation camera | count | 0..1 | ..4 | 60 | AAA | P123 | count a minute
-current | main drive current | A | 4..6 | ..8 | 60 | AAA | P121 |
-air | compressed air supply | bar | 5.8..6.5 | 5.. | 60 | AAA | |
-case_weight | weight of each case | kg | 4..11 | 3.5..12 | e:case | AAA | |
-@PAL | Palletising robot | 21 Palletising
-picks | picks a minute | 1/min | 2..6 | ..13 | 60 | ASA | P130 |
-vacuum | gripper vacuum | mbar | 600..740 | 550.. | 10 | ASA | P124,P125 |
-leak | vacuum leak rate | mbar/s | 5..80 | ..250 | 10 | ASA | P126 |
-j1_torque | joint 1 torque of full | % | 10..55 | ..80 | 60 | AAA | |
-j2_torque | joint 2 torque of full | % | 15..60 | ..80 | 60 | AAA | |
-j3_torque | joint 3 torque of full | % | 10..50 | ..80 | 60 | AAA | |
-j4_torque | joint 4 torque of full | % | 5..40 | ..80 | 60 | AAA | |
-j2_temp | joint 2 motor temperature | degC | 30..60 | ..85 | 60 | AAA | |
-pallet_height | height of each finished pallet | mm | 1100..1700 | ..2200 | e:pallet | ASA | P131 |
-@SWR | Pallet stretch wrapper | 21 Palletising
-speed | turntable speed | rpm | 0..12 | ..14 | 60 | SSA | P132,P135 |
-prestretch | film pre-stretch | % | 190..210 | 170..230 | 60 | DAA | P133 |
-tension | film tension | N | 30..70 | 15..90 | 60 | AAA | P137 |
-film_left | film left on the reel | % | 5..100 | 3.. | 60 | AAA | |
-current | turntable motor current | A | 2..4 | ..6 | 60 | AAA | |
-@PCV | Packing line conveyor and accumulation table | 22 Line transport
-speed | belt speed | m/min | 15..30 | ..40 | 60 | AAA | |
-fill | accumulation table filled | % | 10..70 | ..95 | 10 | AAA | P75 |
-current | motor current | A | 1..2 | ..3 | 60 | AAA | |
-winding | motor winding temperature | degC | 30..80 | ..150 | 60 | ASA | P141 |
-@LKT | Blister leak tester | 23 Packing checks
-vacuum | test vacuum | mbar | 400..600 | 380.. | e:test | SAS | P147,P142 | 8 or 10 packs every half hour
-leakers | leaking blisters in the sample | count | 0..0 | ..0 | e:test | AAS | P142 |
-temp | instrument temperature | degC | 20..27 | ..35 | 300 | AAA | |
-@PRM | Packing room | 23 Packing checks
-temp | room temperature | degC | 22..25 | ..25 | 60 | SDD | P5,H74 |
-rh | room relative humidity | %RH | 35..50 | ..50 | 60 | ASD | P6,H74 |
-dp | pressure against the corridor | Pa | 5..15 | 5..20 | 60 | DDD | H53,H55,H74 |
+@BLI | Blister machine (forming, feeding, sealing, punching) | 16 Blister packing | equipment | 16 | 2
+speed | machine speed | strokes/min | 63..110 | ..150 | 10 | DSA | design | P16,P48 | 400 blisters a minute, 6 a stroke
+good | good blisters | count | 0..420 | .. | 60 | A-A | design | V95 | no limit: production, not a fault; count a minute
+rejected | rejected blisters | count | 0..12 | ..40 | 60 | AAA | wear | P41,P65 | count a minute
+form_1 | forming heater temperature, zone 1 | degC | 130..145 | 120..160 | 10 | DDA | design | P7,P8,P53 |
+form_2 | forming heater temperature, zone 2 | degC | 130..145 | 120..160 | 10 | DDA | design | P7,P8,P53 |
+form_3 | forming heater temperature, zone 3 | degC | 130..145 | 120..160 | 10 | DDA | design | P7,P8,P53 |
+form_4 | forming heater temperature, zone 4 | degC | 133..143 | 120..160 | 10 | DDA | design | P7,P8,P53 |
+form_air | forming air pressure | bar | 6..8 | 4..8.5 | 10 | SAA | held | P19,P20 |
+seal_1 | sealing plate temperature, left front | degC | 178..182 | 160..200 | 10 | DSA | design | P25,P24,P53 |
+seal_2 | sealing plate temperature, right front | degC | 178..182 | 160..200 | 10 | DSA | design | P25,P24,P53 |
+seal_3 | sealing plate temperature, left back | degC | 178..182 | 160..200 | 10 | DSA | design | P25,P24,P53 |
+seal_4 | sealing plate temperature, right back | degC | 177..182 | 160..200 | 10 | DSA | design | P25,P24,P53 |
+seal_current | sealing heater current | A | 24..30 | 20.. | 10 | AAA | load | P183 | falls first when a cartridge fails
+seal_pressure | sealing pressure | bar | 4..6 | 3.5..6.5 | 10 | SAA | held | P22 |
+cool_flow | cooling water flow | L/min | 1..1.7 | 0.8.. | 10 | DAA | held | P36,P55 |
+cool_temp | cooling water temperature | degC | 13..17 | ..20 | 10 | AAA | held | P4,P56 |
+film_tension | forming film tension | N | 60..110 | 40..140 | 10 | AAA | held | P52 |
+foil_tension | lidding foil tension | N | 40..80 | 25..110 | 10 | AAA | held | P52 |
+register | position of the foil print against the blister | mm | -0.3..0.3 | -0.5..0.5 | 10 | AAA | wear | P186 |
+film_left | forming film left on the reel | m | 30..1200 | 25.. | 60 | AAA | range | P42 |
+foil_left | lidding foil left on the reel | m | 80..3000 | 60.. | 60 | AAA | range | P42 |
+feed_level | tablets in the feeder | % | 40..90 | 20.. | 10 | AAA | range | P46 |
+empty | empty pockets found by the camera | count | 0..6 | ..25 | 60 | AAA | wear | P59,P61 | count a minute
+broken | broken or wrong tablets found by the camera | count | 0..4 | ..20 | 60 | AAA | wear | P60,P189 | count a minute
+main_current | main drive current | A | 11..16 | ..20 | 10 | AAA | load | P39 |
+servo_index | film feed servo following error | mm | 0.02..0.12 | ..0.4 | 10 | AAA | wear | P185,P186 |
+vibration | main drive bearing vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
+air | compressed air supply | bar | 6..8 | 5.5.. | 60 | DAA | held | P18 |
+code_grade | grade of the printed lot code (4 is A, 0 is F) | grade | 3..4 | 1.5.. | e:roll | AAA | same | P107 |
+@CRT | Cartoner with leaflet folder | 17 Cartoning | equipment | 16 | 2
+speed | cartons a minute | 1/min | 94..220 | ..300 | 10 | DDA | design | V97,V98 | 2 to 3 blisters a carton
+good | good cartons | count | 0..210 | .. | 60 | A-A | design |  | no limit: production, not a fault; count a minute
+rejected | rejected cartons | count | 0..5 | ..15 | 60 | AAA | wear | P84 | count a minute
+main_current | main drive current | A | 7..10 | ..14 | 10 | AAA | load | P79 |
+torque | main drive torque of full | % | 35..60 | ..85 | 10 | AAA | load | P79 |
+vacuum | carton opening vacuum | mbar | 620..740 | 550.. | 10 | ASA | held | P124,P125 |
+evac_time | time to reach the vacuum | s | 0.15..0.5 | ..2 | 10 | ASA | wear | P127,P197 | grows as suction cups wear
+glue_temp | hot-melt glue temperature | degC | 150..170 | 135..190 | 10 | DDA | held | P112,P113,P110,P111 | low limit 25 below a set point of 160
+leaflet_double | double leaflets found | count | 0..2 | ..8 | 60 | AAA | wear | P86 | count a minute
+leaflet_missing | missing leaflets found | count | 0..2 | ..8 | 60 | AAA | wear | P93 | count a minute
+magazine | cartons left in the magazine | % | 20..100 | 10.. | 60 | AAA | range | P84 |
+air | compressed air supply | bar | 5..7 | 4.8.. | 60 | DAA | held | P77 |
+vibration | main drive bearing vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
+@CKW | Carton checkweigher | 18 Check weighing | equipment | 16 | 2
+mean | mean carton weight in the minute | g | 15..75 | 10..3000 | 60 | ADA | design | P94 | depends on the pack
+sd | spread of carton weights in the minute | g | 0.074..0.37 | ..0.6 | 60 | AAA | design | P95 |
+rejected | rejected cartons | count | 0..3 | ..10 | 60 | AAA | wear | P93 | count a minute
+zero | zero drift | g | -0.05..0.05 | -0.2..0.2 | 3600 | ASA | wear | P91 |
+air | reject air pressure | bar | 5.5..6.9 | 5.. | 60 | DAA | held | P97 |
+@SER | Serialisation station (print, check, label seal) | 19 Serialisation | equipment | 16 | 2
+speed | cartons a minute | 1/min | 95..220 | ..400 | 10 | ASA | design | P98 |
+grade | mean grade of the printed 2D code in the minute (4 is A) | grade | 3..4 | 1.5.. | 60 | AAA | same | P107 |
+unread | codes not read | count | 0..2 | ..8 | 60 | AAA | wear | P194 | count a minute
+head_temp | print head temperature | degC | 35..45 | ..50 | 60 | DAA | held | P108 |
+ink | ink left | % | 10..100 | 8.. | 60 | AAA | range |  |
+label_pos | seal label position error | mm | -1..1 | -3..3 | 60 | AAA | wear |  |
+open_flap | open flaps found | count | 0..1 | ..5 | 60 | AAA | wear | P101 | count a minute
+belt | belt speed | m/min | 40..60 | ..70 | 60 | ASA | held | P99 |
+air | compressed air supply | bar | 5.8..6.5 | 5.. | 60 | DAA | held | P100 |
+@BND | Stretch bundler | 20 Bundling and case packing | equipment | 16 | 2
+speed | bundles a minute | 1/min | 9.2..22 | ..60 | 60 | ASA | design | P114 |
+seal_temp | sealing bar temperature | degC | 130..150 | 120..165 | 10 | AAA | held | P119 |
+film_left | film left on the reel | % | 5..100 | 3.. | 60 | AAA | range | P118 |
+film_tears | film tears | count | 0..1 | ..3 | 60 | AAA | wear | P116 | count a minute
+current | main drive current | A | 3..5 | ..7 | 60 | AAA | load |  |
+@CPK | Case packer with aggregation camera | 20 Bundling and case packing | equipment | 16 | 2
+speed | cases a minute | 1/min | 1.1..2.3 | ..12 | 60 | ASA | design | P120 |
+vacuum | gripper vacuum | mbar | 600..740 | 550.. | 10 | ASA | held | P124,P125 |
+evac_time | time to reach the vacuum | s | 0.2..0.6 | ..2 | 10 | ASA | wear | P127 |
+tape_left | case tape left | % | 5..100 | 3.. | 60 | AAA | range |  |
+unread | codes missed by the aggregation camera | count | 0..1 | ..4 | 60 | AAA | wear | P123 | count a minute
+current | main drive current | A | 4..6 | ..8 | 60 | AAA | load | P121 |
+air | compressed air supply | bar | 5.8..6.5 | 5.. | 60 | AAA | held |  |
+case_weight | weight of each case | kg | 2..4 | 1.9..4.2 | e:case | AAA | design |  |
+@PAL | Palletising robot | 21 Palletising | equipment | 16 | 2
+picks | picks a minute | 1/min | 1.6..9.4 | ..13 | 60 | ASA | design | P130 |
+vacuum | gripper vacuum | mbar | 600..740 | 550.. | 10 | ASA | held | P124,P125 |
+leak | vacuum leak rate | mbar/s | 5..80 | ..250 | 10 | ASA | wear | P126 |
+j1_torque | joint 1 torque of full | % | 10..55 | ..80 | 60 | AAA | load |  |
+j2_torque | joint 2 torque of full | % | 15..60 | ..80 | 60 | AAA | load |  |
+j3_torque | joint 3 torque of full | % | 10..50 | ..80 | 60 | AAA | load |  |
+j4_torque | joint 4 torque of full | % | 5..40 | ..80 | 60 | AAA | load |  |
+j2_temp | joint 2 motor temperature | degC | 30..60 | ..85 | 60 | AAA | wear |  |
+pallet_height | height of each finished pallet | mm | 1100..1700 | ..2200 | e:pallet | ASA | held | P131 |
+@SWR | Pallet stretch wrapper | 21 Palletising | equipment | 16 | 2
+speed | turntable speed | rpm | 0..12 | ..14 | 60 | SSA | held | P132,P135 |
+prestretch | film pre-stretch | % | 190..210 | 170..230 | 60 | DAA | held | P133 |
+tension | film tension | N | 30..70 | 15..90 | 60 | AAA | held | P137 |
+film_left | film left on the reel | % | 5..100 | 3.. | 60 | AAA | range |  |
+current | turntable motor current | A | 2..4 | ..6 | 60 | AAA | load |  |
+@PCV | Packing line conveyor and accumulation table | 22 Line transport | equipment | 16 | 2
+speed | belt speed | m/min | 15..30 | ..40 | 60 | AAA | held |  |
+fill | accumulation table filled | % | 10..70 | ..95 | 10 | AAA | range | P75 |
+current | motor current | A | 1..2 | ..3 | 60 | AAA | load |  |
+winding | motor winding temperature | degC | 30..80 | ..150 | 60 | ASA | wear | P141 |
+@LKT | Blister leak tester | 23 Packing checks | equipment | 16 | 2
+vacuum | test vacuum | mbar | 400..600 | 380.. | e:test | SAS | held | P147,P142 | 8 or 10 packs every half hour
+leakers | leaking blisters in the sample | count | 0..0 | ..0 | e:test | AAS | wear | P142 | one leaker fails the sample
+temp | instrument temperature | degC | 20..27 | ..35 | 300 | AAA | held |  |
+@PRM | Packing room | 23 Packing checks | room | 40 | 6
+temp | room temperature | degC | 20..25 | ..27 | 60 | DDD | design | P5,H74 |
+rh | room relative humidity | %RH | 32..51 | ..57 | 60 | ADD | design | P6,H74 |
+dp | pressure against its neighbour (rooms.csv) | Pa | 5.4..11 | 2.2..20 | 60 | DDD | design | H53,H55,H74 | powder rooms are kept below the corridor, clean stores and gowning rooms above it
+@PLB | Pallet label printer-applicator with aggregation scan | 21 Palletising | equipment | 14 | 2
+labels | pallets labelled in the hour | 1/h | 0..8 | .. | 3600 | A-A | design |  | no limit: production, not a fault
+grade | grade of each pallet's code (4 is A, 0 is F) | grade | 2.5..4 | 1.5.. | e:pallet | ASA | wear- | E29 |
+cases_read | cases read of those packed on the pallet | % | 99.5..100 | 99.. | e:pallet | AAA | same | E30 | every case number is tied to the pallet's
+unread | pallet codes not read back | count | 0..1 | ..3 | 3600 | AAA | wear | E30 | count an hour
+head_temp | print head temperature | degC | 32..46 | ..60 | 60 | AAA | held |  |
+ribbon | ribbon left | % | 5..100 | 3.. | 60 | AAA | range |  |
+apply_p | applicator air pressure | bar | 4.5..5.8 | 4.. | 60 | AAA | held |  |
+stroke_s | time for the applicator's stroke | s | 0.7..1.4 | ..2.2 | e:pallet | AAA | wear |  | slows as the cylinder's seals wear
