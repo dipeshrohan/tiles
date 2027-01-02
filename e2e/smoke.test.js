@@ -9546,6 +9546,29 @@ test('the ROI report: the periods and costs asked for, the numbers shown, the Ma
   fake.setRoi({ ...roiReport(), by_machine: [], by_model: [] });
   await a.page.click('#roi-form button[type=submit]');
   await a.page.waitForSelector('[data-roi-result]:has-text("No unplanned stops or scrap in either period.")');
+
+  // Asked for, the page left, opened again and asked once more: the first answer, late, isn't taken for the second's.
+  const answerWith = async (held, letter) => {
+    fake.setRoi({ ...roiReport(), digest: letter.repeat(64) });
+    const answered = a.page.waitForResponse((r) => r.url().endsWith('/roi') && r.request().method() === 'POST');
+    held.release();
+    await (await answered).finished();
+  };
+  const first = fake.holdNext('POST', /\/roi$/);
+  await a.page.click('#roi-form button[type=submit]');
+  await first.arrived;
+  await a.page.evaluate(() => (location.hash = '#/signals'));
+  await a.page.waitForSelector('#roi-form', { state: 'detached' });
+  await a.page.evaluate(() => (location.hash = '#/performance'));
+  await a.page.waitForSelector('#roi-form');
+  const second = fake.holdNext('POST', /\/roi$/);
+  await a.page.click('#roi-form button[type=submit]');
+  await second.arrived;
+  await answerWith(first, 'b');
+  await a.page.waitForTimeout(300); // for it to be read, and dropped
+  assert.equal(await result.count(), 0);
+  await answerWith(second, 'c');
+  assert.equal(await a.page.locator('[data-roi-digest]').innerText(), 'c'.repeat(64));
   assert.deepEqual(a.errors, []);
 });
 
