@@ -24,11 +24,36 @@ wrong entry the same day and say so.
   patched. No deadline is set for any factory.
 - **The four existing factories are checked by the same rule** and made again where they fail ("Yes do that",
   the user, to the lead's recommendation). Graphene first, then die casting, battery cells and biologics.
+- **How work is done** (the user's words): "You can do tasks only when you follow rules"; "Same rules apply for all
+  child sessions"; "Also I will not respond to text here, there is only one way to ask questions": the question
+  window, for every question.
+- **The silicon chip factory, where it ends.** Chosen: _finished chips_, from wafer to packed and tested chip (the
+  lead's recommendation). Turned down: cut chips without a case; wafers only.
+- **Which chips.** Chosen: _the newest_ (300 mm wafers; many values will be assumptions). Turned down: older chips in
+  a small plant (the lead's recommendation); older chips in a big plant. Its size isn't asked yet.
+- **The electric motor factory, what it makes.** Chosen: _both_, electric car motors (about 120,000 a year) and pump
+  and fan motors (about 100,000). Turned down: car motors only (the lead's recommendation); pump and fan motors only.
+- **The electric motor factory, where it starts and ends.** Chosen: _the complete drive unit_, with the housing cast
+  on site, the gearbox and the electronics; read by the lead as for the car motors, the others ending as packed motors.
+  Turned down: steel and copper to packed motor (the lead's recommendation); from bought parts.
+- **The medicine tablet factory, what it makes.** Chosen: _one continuous line_ from powder to tablet, then coating
+  and packing. Turned down: tablets mixed in batches from bought powders (the lead's recommendation); making the
+  medicine too.
+- **The medicine tablet factory's size.** Chosen: _large_, about 3 billion tablets a year. Turned down: medium, about
+  1 billion (the lead's recommendation); small, about 300 million.
+- **The four existing factories' check** (a result, not a choice): the quality session rejected all four. The lead
+  checked graphene, die casting and battery cells on their generated years: furnace zones, casting machines and
+  charging racks that are copies of each other, machines without a sensor, steps and support systems missing. They
+  are made again, each with its list of equipment and sensors first; the present ones stay until then.
 - **Not decided:** whether the redesign's later steps (#687) wait for the factories. The lead wrote that they do
   without asking, and took it back the same day.
 
 ## 2027-01-01
 
+- **A request that runs while its person is switched off** (#692). Chosen: _let it finish_, anything new refused at
+  once (the lead's recommendation). Turned down: wait for it, as before; stop it at once.
+- **The next work after #683.** Chosen: _fix the waiting_ (#691, the lead's recommendation). Turned down: #690, the
+  detector templates; both, one after the other; neither for now.
 - **The top of every page and the menu** (#687, step 1; three built drafts shown as pictures). Chosen:
   _draft B_: the page's name once, in the top bar; one thin line below with "About this page", "Sample data"
   and "Connect your site"; the whole menu on a laptop's screen, the pages that need a server in one folded

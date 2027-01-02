@@ -24,6 +24,9 @@ anything.
 | TILES · Plants 3 | `session_01AqW5DH9eD7NpDrBGs6s51K` | #702: steel, cement | a branch per factory | started 2027-01-02 |
 | TILES · Plants 4 | `session_01AqW5DEztK6FM2zpw3aNhsG` | #702: medicine tablets, textiles | a branch per factory | started 2027-01-02 |
 | TILES · Plants 5 | `session_01AqW5DEkWcjRvvYni83L9UY` | #702: dairy, chocolate | a branch per factory | started 2027-01-02 |
+| TILES · Plants 6 | `session_01AqW5DEprJgKaMmyvRJVDjU` | #702: graphene made again | `claude/702-graphene-again` | started 2027-01-02 |
+| TILES · Plants 7 | `session_01AqW5DEdL1kMMD1y4naM5CM` | #702: die casting made again, then battery cells | `claude/702-die-casting-again` | started 2027-01-02 |
+| TILES · QA 6 | `session_01AqW5DEBG7b6dfguiparaEj` | #702: the four existing factories checked, all rejected; compares the new ones | — | started 2027-01-02 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -210,7 +213,13 @@ of the plant's twelve X-ray tables (each casting machine's last month, loaded wh
 which start empty, never an invented one; (B) Warning performance, opening as decided (2027-01-01);
 (C) the ROI report, whose button says until then that it needs a server; then Home with the menu's
 counts, the bell and search; then the rest. Found on the way, not started: #681 (a linked batch table opens alone on a
-phone) and #683 (Warning performance takes 20 seconds with a failure code chosen).
+phone), #690 (detector templates read everything) and #693 (a machine's page jumps on a slow computer).
+Merged on 2027-01-01: #689 (#683), #685, #692 (#691), #694 (#686), #697 (Warning performance on the sample), #698,
+#699 and #700 (ws 8.23.4, the allow list empty). Since 2027-01-02: #702, fourteen sample factories. A factory goes
+register (every machine and sensor, with sources), comparison with the quality session's own list, the user's word on
+what is left out, then data, checks and pictures. QA 1 holds the lists for the ten new ones, QA 6 for the four old.
+How many of a factory's readings the app carries without a server is asked once the registers give the sensor
+counts (about 10 kB compressed a sensor for three months, measured on battery cells).
 Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
@@ -310,6 +319,12 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 
 ## Lessons
 
+- 2027-01-02: it happened twice: after the next compact the lead put four questions and started a session before
+  reading lead.md and decisions.md. The first call after a compact is reading the three files, whatever is waiting.
+- 2027-01-02: a minimum in a brief ("15 machines") invites thin data. Ask for the complete list, with what is left
+  out and what including it would cost; builders had also chosen scope themselves, which is the user's.
+- 2027-01-01: a reproduction counts only after its error is read: "3 of 3" was a browser that hadn't started.
+- 2027-01-01: a review agent emptied the lead's scratchpad; give each agent a folder of its own, named in its prompt.
 - 2027-01-02: after a compact the lead started five sessions before reading the three files, and the brief left
   out rules (motion on and off, before and after, the PR's subscription). Read first, then write the brief from
   the list under "How the lead runs children".
