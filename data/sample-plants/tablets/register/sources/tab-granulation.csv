@@ -1,0 +1,128 @@
+machine_type,sensor,unit,normal_low,normal_high,limit_low,limit_high,read_interval_s,what_source_says,url,confidence
+goods-in weighbridge,gross vehicle weight,kg,,,,60000,,12 m x 3.35 m 60 000 kg 2,https://www.averyweigh-tronix.com/en/wp-content/uploads/sites/11/2024/07/BridgeMont-BMS_UK-Spec_500291.pdf,stated
+goods-in weighbridge,gross vehicle weight,t,,,,60,,Load carrying capacity up to 60 t,https://www.pfreundt.de/fileadmin/images/produkte/Produktbl%C3%A4tter-PDF/PFREUNDT_Produktblatt_2022_04_FZW_EN.pdf,stated
+goods-in weighbridge,number plate camera,,,,,,,license plate recognition,https://www.pfreundt.de/fileadmin/images/produkte/Produktbl%C3%A4tter-PDF/PFREUNDT_Produktblatt_2022_04_FZW_EN.pdf,sensor-only
+goods-in weighbridge,ambient temperature (weighing instrument),°C,,,-10,40,,– 10 °C / + 40 °C,https://www.oiml.org/en/files/pdf_r/r076-1-e06.pdf,stated
+goods-in floor scale,"net weight, minimum",kg,,,10,,,Minimum weight [Min] (verifiable) 10 kg,https://kern-sohn.com/shop/en/products/industrial-scales/floor-scales/TBFN-1-5T-4SM-A,stated
+goods-in floor scale,"net weight, maximum",kg,,,,1500,,Weighing capacity [Max] 1500 kg,https://kern-sohn.com/shop/en/products/industrial-scales/floor-scales/TBFN-1-5T-4SM-A,stated
+goods-in floor scale,weight indication error (linearity),kg,,,-1.5,1.5,,"Linearity ± 1,5 kg",https://kern-sohn.com/shop/en/products/industrial-scales/floor-scales/TBFN-1-5T-4SM-A,stated
+goods-in floor scale,ambient temperature,°C,,,-10,40,,Ambient temperature -10 °C – 40 °C,https://kern-sohn.com/shop/en/products/industrial-scales/floor-scales/TBFN-1-5T-4SM-A,stated
+goods-in floor scale,weight (flat-bed scale range),kg,,,150,3000,,"Weighing ranges from 150 kg to 3,000 kg cover almost all requirements.",https://www.ricelake.com/media/ipifdjo0/sl_sartorius_if_series_flat-bed_scale.pdf,stated
+goods-in floor scale,"gross, tare and net weight per container",kg,,,,,,"gross weight, tare weight and net weight of each container",https://www.pharmaguideline.com/2010/03/sop-for-procedure-for-receipt-of-raw.html,sensor-only
+raw material store,temperature,°C,,25,,25,43200,RM Store: Temp. NMT 25°C & Humidity NMT 55 ±5%,https://www.pharmaguideline.com/2010/03/sop-for-procedure-for-recording-of_19.html,derived
+raw material store,relative humidity,%RH,,55,,60,43200,RM Store: Temp. NMT 25°C & Humidity NMT 55 ±5%,https://www.pharmaguideline.com/2010/03/sop-for-procedure-for-recording-of_19.html,derived
+raw material store,temperature and humidity log,,,,,,43200,"temperature & humidity twice in a day for Dispensing Room, Sampling Room & RM Store",https://www.pharmaguideline.com/2010/03/sop-for-procedure-for-recording-of_19.html,derived
+dispensing balance,daily check deviation,% of test weight,,,-0.2,0.2,86400,± 0.2% of the certified value of standard weight used,https://pharmaguddu.com/daily-verification-of-weighing-balance-sop/,derived
+dispensing balance,repeatability,%,,,,0.10,,does not exceed 0.10%,https://www.ricelake.com/media/ku4hnxwd/fly_us_essentialweights_uspmodifications.pdf,stated
+sampling booth,HEPA filter differential pressure,mmWC,7,15,,15,,The recommended manometer reading is between 7 to 15 mm of water.,https://www.pharmaguideline.com/2011/08/sop-for-operation-of-sampling-booth.html,stated
+sampling booth,final HEPA filter differential pressure,mmWC,,,8,16,,PRESSURE DROP ACROSS FINAL (HEPA) FILTER Limit: 8 mm – 16 mm,https://www.pharmaguideline.com/2010/03/sop-for-cleaning-and-operation-of-rlaf.html,stated
+sampling booth,intermediate filter differential pressure,mmWC,,,3,6,,PRESSURE DROP ACROSS INTERMEDIATE FILTER Limit: 3 mm – 6 mm,https://www.pharmaguideline.com/2010/03/sop-for-cleaning-and-operation-of-rlaf.html,stated
+sampling booth,pre-filter differential pressure,mmWC,,,1,6,,Limit: 1 mm – 6 mm,https://www.pharmaguideline.com/2010/03/sop-for-cleaning-and-operation-of-rlaf.html,stated
+sampling booth,temperature,°C,,25,,25,,Sampling Room: Temp. NMT 25°C & Humidity NMT 55 ±5%,https://www.pharmaguideline.com/2010/03/sop-for-procedure-for-recording-of_19.html,stated
+sampling booth,relative humidity,%RH,,55,,60,,Sampling Room: Temp. NMT 25°C & Humidity NMT 55 ±5%,https://www.pharmaguideline.com/2010/03/sop-for-procedure-for-recording-of_19.html,derived
+sampling booth,relative humidity,%RH,,,,65,,Relative Humidity: NMT 65%,https://docs.google.com/document/d/1Yu1QK2PC_Jhv54gYzr1gLVGY2BFD6QJG/export?format=pdf,stated
+sampling booth,down-flow air velocity,m/s,0.3,0.6,,,,Air Velocity 0.3–0.6 m/s (adjustable),https://conductscience.com/lab/dispensing-booth-sampling-booth,stated
+dispensing booth,temperature,°C,,25,,25,43200,Dispensing Room: Temp. NMT 25°C & Humidity NMT 55 ±5%,https://www.pharmaguideline.com/2010/03/sop-for-procedure-for-recording-of_19.html,derived
+dispensing booth,relative humidity,%RH,,55,,60,43200,Dispensing Room: Temp. NMT 25°C & Humidity NMT 55 ±5%,https://www.pharmaguideline.com/2010/03/sop-for-procedure-for-recording-of_19.html,derived
+dispensing booth,down-flow air velocity,m/s,,,0.36,0.54,,the air supply air velocity is 0.36-0.54 m/s,https://vietnamcleanroom.com/en/post/dispensing-booth-qualification-protocol-902.htm,stated
+dispensing booth,down-flow air velocity,m/s,,,0.36,0.54,,0.45m/s ± 20%,https://www.slideshare.net/slideshow/esco-pharmacon-downflow-booth-79718908/79718908,derived
+dispensing booth,down-flow air velocity,m/s,,,0.366,0.549,,90 FPM ±20%,https://www.slideshare.net/abdobadr2/84-performance-qualification-protocol-for-dispensing-booth-1pdf,derived
+dispensing booth,down-flow air velocity (optional sensor),m/s,,,,,,"Air velocity sensor, temperature and humidity sensor are optional",https://www.sctcleanroom.com/news/brief-introduction-to-negative-pressure-weighing-booth,sensor-only
+dispensing booth,down-flow air velocity,m/s,0.3,0.5,,,,0.3-0.5 m/s,https://youthfilter.com/news/the-complete-weighing-booth-selection-and-implementation-guide-for-pharmaceutical-manufacturing-2025-edition,stated
+dispensing booth,filter differential pressure,Pa,,,,500,,mandatory replacement occurs when pressure drop exceeds 500Pa regardless of elapsed time,https://youthfilter.com/news/the-complete-weighing-booth-selection-and-implementation-guide-for-pharmaceutical-manufacturing-2025-edition,stated
+dispensing booth,filter differential pressure (three gauges),Pa,,,,,,Three differential pressure gauges provide real-time filter condition monitoring,https://conductscience.com/lab/dispensing-booth-sampling-booth,sensor-only
+dispensing booth,filter differential pressure,,,,,,86400,Keep checking the differential pressure gauges daily,https://vietnamcleanroom.com/en/post/dispensing-booth--sop-for-operation-847.htm,derived
+dispensing booth,room differential pressure,Pa,5,20,,,,pressure differentials of between 5 Pa and 20 Pa be considered,https://gmp-compliance.org/files/guidemgr/who-good-manufacturing-practices-for-heating-ventilation-and-air-conditioning-systems-for-non-sterile-pharmaceutical-products-(part-2)-interpretation-of-guidelines.pdf,stated
+dispensing booth,noise level,dB,,,,75,,Noise: 75 dB,https://vietnamcleanroom.com/en/post/dispensing-booth-qualification-protocol-902.htm,stated
+dispensing booth,illumination,lx,,,500,,,Illumination: 500lx,https://vietnamcleanroom.com/en/post/dispensing-booth-qualification-protocol-902.htm,stated
+IBC lift (post hoist),lifted load,kg,,,,1600,,Safe Working Load 400 kg 900 kg 1600 kg,https://www.gea.com/en/products/powder-handling/loading-unloading-systems/ibc-post-hoist/,stated
+IBC lift (post hoist),lift speed,m/min,,4,,,,Lift Speed 4 m/min,https://www.gea.com/en/products/powder-handling/loading-unloading-systems/ibc-post-hoist/,stated
+IBC lift (post hoist),docking speed,m/min,,1,,,,1 m/min for controlled docking,https://www.gea.com/en/products/powder-handling/loading-unloading-systems/ibc-post-hoist/,stated
+IBC lift (post hoist),slew position,°,,,0,300,,300° slew angle with position sensors,https://www.gea.com/en/products/powder-handling/loading-unloading-systems/ibc-post-hoist/,derived
+IBC lift (post hoist),pneumatic supply pressure,bar(g),6,6,,,,6 Barg supply pressure,https://www.gea.com/en/products/powder-handling/loading-unloading-systems/ibc-post-hoist/,stated
+IBC lift (post hoist),IBC weight while filling,kg,,,,,,The IBC Weighing Carriage allows the weight of the IBC to be measured as it is filled.,https://www.gea.com/en/products/powder-handling/loading-unloading-systems/ibc-post-hoist/,sensor-only
+IBC lift (post hoist),"lift height (encoder, over-travel switches)",,,,,,,upper and lower over travel (positioning by encoder),https://www.gea.com/en/products/product-handling-systems/contained-materials-handling-systems/ibc-blenders/,sensor-only
+drum tipper,lifted load,kg,,,,350,,Load capacity 150 kg 250 kg 350 kg,https://www.servolift.de/fileadmin/user_upload/Downloads/EN/W_B105E_SL250_01.pdf,stated
+drum tipper,lift speed,cm/s,,18,,18,,"Adjustable speed, max 18 cm/s",https://www.servolift.de/fileadmin/user_upload/Downloads/EN/W_B105E_SL250_01.pdf,stated
+drum tipper,tilt angle,°,,,0,180,,"Forward / backward tilting 180° < 12s, torque 500Nm",https://www.servolift.de/fileadmin/user_upload/Downloads/EN/W_B105E_SL250_01.pdf,derived
+drum tipper,tilt time,s,,,,12,,"Forward / backward tilting 180° < 12s, torque 500Nm",https://www.servolift.de/fileadmin/user_upload/Downloads/EN/W_B105E_SL250_01.pdf,stated
+drum tipper,tilt torque,Nm,,,,500,,torque 500Nm (optional 1000Nm),https://www.servolift.de/fileadmin/user_upload/Downloads/EN/W_B105E_SL250_01.pdf,stated
+drum tipper,lifted load (slewable model),kg,,,,250,,Load capacity 150 kg 250 kg,https://www.servolift.de/fileadmin/user_upload/W_B104E_SLD250_01.pdf,stated
+drum tipper,lift speed (slewable model),cm/s,,15,,15,,"Adjustable speed, max 15 cm/s",https://www.servolift.de/fileadmin/user_upload/W_B104E_SLD250_01.pdf,stated
+drum tipper,lifted load (hand-tilted model),kg,,,,120,,Load-bearing capacity: up to 120 kg / 265 Lbs,https://www.pharmaceuticalonline.com/doc/schneider-fl-120-gbk-drum-lifter-0001,stated
+drum tipper,lifted load (lift and tilt system),kg,,,,800,,Maximum Load Capacity 150 kg 250 kg 500 kg 800 kg,https://www.servolift.de/fileadmin/user_upload/Downloads/EN/W_B103E_Mobile_Drum_Lift_Tilt_system.pdf,stated
+split butterfly valve,docking and disc position,,,,,,,All sensors are enclosed within the actuator ring,https://www.gea.com/en/products/powder-handling/containment-valves/buck-containment-valve,sensor-only
+split butterfly valve,pressure at the valve,bar,,,,6,,it can withstand pressures up to 6 bar,https://www.gea.com/en/products/powder-handling/containment-valves/buck-containment-valve,stated
+split butterfly valve,airborne dust concentration,µg/m3,,,,10,,Modular containment: with a 1–10 μg/m,https://www.gea.com/en/products/powder-handling/containment-valves/buck-containment-valve,stated
+vacuum powder transfer,conveying vacuum,mbar below ambient,,,,780,,620 - 750 - 780,https://www.delfinvacuums.com/system/files/documents/DELFIN_BROCHURE_PHARMA_TP_ENG_2026_compressed.pdf,stated
+vacuum powder transfer,conveying vacuum,mbar below ambient,,,,910,,negative pressures of up to 910 mbar are reached,https://prozesstechnik.industrie.de/chemie/vacuum-conveyors/,stated
+vacuum powder transfer,compressed air supply pressure,bar,5.5,5.5,,,,optimum working pressure of 5.5 bar,https://prozesstechnik.industrie.de/chemie/vacuum-conveyors/,stated
+vacuum powder transfer,compressed air supply pressure,bar,,,3,6,,Compressed air supply from 3 to 6 bar,https://www.delfinvacuums.com/system/files/documents/DELFIN_BROCHURE_PHARMA_TP_ENG_2026_compressed.pdf,stated
+vacuum powder transfer,conveying air velocity (plug flow),m/s,5,12,,,,air velocity reduced to 5 to 12 m/s,https://prozesstechnik.industrie.de/chemie/vacuum-conveyors/,stated
+vacuum powder transfer,conveying air velocity (dense phase),m/s,0.4,8.6,,,,a reduced gas velocity range of 0.4 to 8.6 m/sec,https://www.pharmtech.com/view/vacuum-conveying-pharmaceutical-industry,stated
+vacuum powder transfer,conveying air flow,m3/h,85,130,,,,85 - 110 - 130,https://www.delfinvacuums.com/system/files/documents/DELFIN_BROCHURE_PHARMA_TP_ENG_2026_compressed.pdf,stated
+vacuum powder transfer,receiver fill level,,,,,,,determined by level sensors,https://www.pharmtech.com/view/vacuum-conveying-pharmaceutical-industry,sensor-only
+vacuum powder transfer,powder fill level in the conveyor reservoir,,,,,,,a second fill level sensor for measuring the powder fill level in the conveyor reservoir,https://patents.google.com/patent/US12097678B2/en,sensor-only
+vacuum powder transfer,throughput,kg/h,,,,900,,throughputs up to 900 kgs/hr,https://www.pharmaceuticalonline.com/doc/vacuum-conveyor-for-pharmaceutical-powders-uni-vac-v-0001,stated
+vibratory sifter,material level on the screen,,,,,,,an audible alarm may be activated when a backup of material is detected by the level sensor 44,https://patents.google.com/patent/US8256309B2/en,sensor-only
+vibratory sifter,fines load (load cell),kg,,,,,,the fines load sensor 152 may be provided by a load cell,https://patents.google.com/patent/US12290840B2/en,sensor-only
+vibratory sifter,"fines rate, high set point (broken sieve)",kg/h,,,,,,the fines rate high set point being reached may be indicative of a broken or damaged or missing sieve,https://patents.google.com/patent/US12290840B2/en,sensor-only
+vibratory sifter,motor speed,rpm,1200,1500,,,,conventional round vibratory separators operate at a speed of about 1200-1500 RPM,https://patents.google.com/patent/US11167316B2/en,stated
+vibratory sifter,sieve integrity check,,,,,,,Check the sieve for its integrity before & after completion of operation,https://www.pharmaguideline.com/2011/04/sop-for-procedure-for-operation-of_15.html,sensor-only
+binder solution vessel,water temperature while adding HPMC,°C,75,85,,,,was warm up until 75-85,https://patents.google.com/patent/US11654150B2/en,stated
+binder solution vessel,solution temperature before use,°C,,30,,,,The solution was cooled and de-aerated until is clear and the temperature was = or <30,https://patents.google.com/patent/US11654150B2/en,stated
+binder solution vessel,water temperature for dispersing HPMC,°C,80,,,,,first dispersed in hot water (>80°C),https://pmc.ncbi.nlm.nih.gov/articles/PMC3513457/,stated
+binder solution vessel,"stirrer speed, adding powder (bench)",rpm,600,600,,,,"During the powder addition, the stirring rate was set to 600 rpm",https://pmc.ncbi.nlm.nih.gov/articles/PMC3513457/,stated
+binder solution vessel,"stirrer speed, after adding powder (bench)",rpm,400,400,,,,the rate was reduced to 400 rpm,https://pmc.ncbi.nlm.nih.gov/articles/PMC3513457/,stated
+binder solution vessel,stirrer speed,rpm,,,20,350,,speed variation from 20 to 350 RPM,https://www.pharmaceuticalonline.com/doc/blending-vessel-0001,stated
+binder solution vessel,vessel weight (load cells),kg,,,,,,Load Cells for weight mesurement,https://www.pharmaceuticalonline.com/doc/blending-vessel-0001,sensor-only
+binder solution vessel,solution temperature,°C,,,,,,Temperature sensing through sanitary knuckle port on vessel shell,https://www.pharmaceuticalonline.com/doc/blending-vessel-0001,sensor-only
+binder solution vessel,jacket temperature,°C,,,-5,90,,Temperature range -5°C–90°C,https://cdn.cytivalifesciences.com/api/public/content/Nz1ke5M6o02mjzPosdSUoA-pdf,stated
+binder solution vessel,jacket pressure,bar,,,,6.2,,Jacket pressure rating Max 6.2 bar,https://cdn.cytivalifesciences.com/api/public/content/Nz1ke5M6o02mjzPosdSUoA-pdf,stated
+binder solution vessel,weight error (load cells),% of nominal volume,,,,0.3,,Accuracy 0.3% of maximum nominal volume,https://cdn.cytivalifesciences.com/api/public/content/Nz1ke5M6o02mjzPosdSUoA-pdf,stated
+binder solution vessel,stirrer speed (mixing tank),rpm,,,20,60,,Electronic control speed for mixing agitator (20-60 rpm),https://armfield.co.uk/wp-content/uploads/2019/12/Armfield-FT140X-Datasheet_v2c-web.pdf,stated
+loss-on-drying balance,drying temperature,°C,,,40,230,,Temperature Range 40–230 °C,https://www.transcat.ca/media/pdf/Ohaus_MB120_Datasheet.pdf,stated
+loss-on-drying balance,drying temperature,°C,105,105,,,,operating at a constant temperature of 105°C,https://pmc.ncbi.nlm.nih.gov/articles/PMC7174278/,stated
+loss-on-drying balance,drying temperature,°C,110,110,,,,gentle drying mode at 110 °C,https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12196058/fullTextXML,stated
+loss-on-drying balance,drying temperature,°C,80,80,,,,dried at 80°C until the rate of change in moisture content was less than 0.1% LOD,https://pmc.ncbi.nlm.nih.gov/articles/PMC3225541/,stated
+loss-on-drying balance,granule moisture (end of drying),% LOD,,2.0,,,,"measured at 105 °C using a moisture analyzer, reached 2.0% or less",https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13305656/fullTextXML,stated
+loss-on-drying balance,moisture content,%,,,0.01,100,,Moisture Range 0.01% to 100%,https://www.transcat.ca/media/pdf/Ohaus_MB120_Datasheet.pdf,stated
+loss-on-drying balance,end-point drift,% per 50 s,,0.1,,,,heated at 105°C until the rate of weight loss dropped to 0.1% in 50 s,https://helda.helsinki.fi/server/api/core/bitstreams/71ae5754-b46b-4278-854c-b0c31341f10a/content,stated
+fluid bed dryer,inlet air temperature (control range),°C,75,85,,,,75-85°C,https://www.nihs.go.jp/drug/section3/QbD_P2_mock_SakuraBloomTab_E_Feb2015.pdf,stated
+fluid bed dryer,inlet air temperature (proven acceptable range),°C,,,70,90,,70-90°C,https://www.nihs.go.jp/drug/section3/QbD_P2_mock_SakuraBloomTab_E_Feb2015.pdf,stated
+fluid bed dryer,inlet air volume (control range),m3/min,40,45,,,,40-45 m3/min,https://www.nihs.go.jp/drug/section3/QbD_P2_mock_SakuraBloomTab_E_Feb2015.pdf,stated
+fluid bed dryer,inlet air volume (proven acceptable range),m3/min,,,35,50,,35-50,https://www.nihs.go.jp/drug/section3/QbD_P2_mock_SakuraBloomTab_E_Feb2015.pdf,stated
+fluid bed dryer,binder spray rate (control range),g/min,900,1100,,,,900-1100 g/min,https://www.nihs.go.jp/drug/section3/QbD_P2_mock_SakuraBloomTab_E_Feb2015.pdf,stated
+fluid bed dryer,binder spray rate (proven acceptable range),g/min,,,800,1200,,800 to 1200 g/min,https://www.nihs.go.jp/drug/section3/QbD_P2_mock_SakuraBloomTab_E_Feb2015.pdf,stated
+fluid bed dryer,inlet air temperature,°C,75,85,,,,followed by hot air (80 ± 5 °C),https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8660064/fullTextXML,derived
+fluid bed dryer,hot-air working temperature (design),°C,,,90,100,,Working temperature 95°C ± 5°C,https://pharmaguddu.com/design-qualification-of-fbd-in-pharmaceuticals/,derived
+fluid bed dryer,filter bag differential pressure,,,,,,,Differential Pressure Transmitter for Filter bag,https://pharmaguddu.com/design-qualification-of-fbd-in-pharmaceuticals/,sensor-only
+fluid bed dryer,inlet air temperature (spraying),°C,45,55,,,,Inlet air 60° C. (set) 45 <> 55° C. (set),https://patents.google.com/patent/US11654150B2/en,stated
+fluid bed dryer,outlet air temperature at end of drying,°C,37,37,,,,Drying of the granulate until an outlet-air temperature of 37° C. is reached,https://patents.google.com/patent/US11654150B2/en,stated
+fluid bed dryer,product temperature at end of drying,°C,36,36,,,,the drying phase was finished when T5 reached 36,https://helda.helsinki.fi/server/api/core/bitstreams/71ae5754-b46b-4278-854c-b0c31341f10a/content,stated
+fluid bed dryer,differential pressure over upper filters,kPa,,,,,,Pressure difference over upper filters dP1 kPa,https://helda.helsinki.fi/server/api/core/bitstreams/71ae5754-b46b-4278-854c-b0c31341f10a/content,sensor-only
+fluid bed dryer,differential pressure over granules,kPa,,,,,,Pressure difference over granules dP2 kPa,https://helda.helsinki.fi/server/api/core/bitstreams/71ae5754-b46b-4278-854c-b0c31341f10a/content,sensor-only
+fluid bed dryer,relative humidity of inlet air,%RH,,,,,,Relative humidity of inlet air U1 RH%,https://helda.helsinki.fi/server/api/core/bitstreams/71ae5754-b46b-4278-854c-b0c31341f10a/content,sensor-only
+fluid bed dryer,in-line particle size,µm,,,,,10,particle distribution data at 10 s intervals were saved,https://helda.helsinki.fi/server/api/core/bitstreams/71ae5754-b46b-4278-854c-b0c31341f10a/content,stated
+cone mill,impeller speed,rpm,,,300,2600,,"300-2,600",https://ima.it/pharma/machine/imill/,stated
+cone mill,"impeller speed (dry milling, 2 mm screen)",rpm,800,800,,,,fitted with a 2 mm mesh at 800 rpm,https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8660064/fullTextXML,stated
+cone mill,impeller speed,rpm,1000,2000,,,,"impeller speed (1,000–2,000 rpm)",https://pmc.ncbi.nlm.nih.gov/articles/PMC3666011/,stated
+cone mill,noise level,dB,,,,78,,<78dB,https://images.nuernbergmesse.de/files/ef5bc606-c5e0-cd17-cf8d-fa839724e72a.pdf,stated
+cone mill,product temperature (option),°C,,,,,,temperature monitoring,https://images.nuernbergmesse.de/files/ef5bc606-c5e0-cd17-cf8d-fa839724e72a.pdf,sensor-only
+high-shear granulator,impeller speed,rpm,,,20,345,,20-345,https://ima.it/pharma/machine/roto-mix/?lang=en,stated
+high-shear granulator,chopper speed,rpm,,,700,1500,,"700-1,500",https://ima.it/pharma/machine/roto-mix/?lang=en,stated
+high-shear granulator,chopper speed,rpm,1200,2000,,,,between 1200 and 2000,https://lfatabletpresses.com/articles/rapid-mix-granulator-operation-and-cleaning-guide,stated
+high-shear granulator,impeller torque,Nm,,,,,,we can additionally offer torque measurement,https://www.syntegon.com/products/pilotmix,sensor-only
+high-shear granulator,impeller torque,Nm,,,,,1,with 1 s interval,https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7032112/fullTextXML,stated
+high-shear granulator,impeller motor current,A,,,,,,Amperage reading should be increased as granulation time progresses.,https://de.slideshare.net/bharathpharmacist/rapid-mixer-graqnulator,sensor-only
+high-shear granulator,bowl product temperature,°C,,,,,,The granulator bowl was fitted with a thermocouple,https://pmc.ncbi.nlm.nih.gov/articles/PMC3225551/,sensor-only
+bin blender,blending speed,rpm,,,,6,,Rotates up to 6 rpm,https://www.news-medical.net/Blending-with-the-Container-Mixer,stated
+bin blender,blending speed,rpm,10,30,,,,blending speed of 10 to 30 rpm,https://www.nihs.go.jp/drug/section3/English%20Mock%20QOS%20P2%20R.pdf,stated
+bin blender,blending speed,rpm,20,20,,,,20 rpm,https://www.nihs.go.jp/drug/section3/QbD_P2_mock_SakuraBloomTab_E_Feb2015.pdf,stated
+bin blender,bin load,kg,,,,1200,,300 kg 700 kg 1200 kg,https://www.gea.com/en/products/product-handling-systems/contained-materials-handling-systems/ibc-blenders/,stated
+bin blender,bin clamped detection,,,,,,,Positive IBC detection prevents any un-clamped blender operation,https://www.gea.com/en/products/product-handling-systems/contained-materials-handling-systems/ibc-blenders/,sensor-only
+bin blender,safety light barrier,,,,,,,Safety light barrier or laser scanner available as an option,https://www.news-medical.net/Blending-with-the-Container-Mixer,sensor-only
+in-line NIR probe,wavelength range (blend uniformity),nm,,,950,1650,,in the 950-1650 nm region,https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7924328/fullTextXML,stated
+in-line NIR probe,spectrum per blender rotation,,,,,,,one spectrum was recorded at each full rotation,https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7924328/fullTextXML,sensor-only
+in-line NIR probe,granule moisture spectrum,,,,,,10,a single NIR spectrum every 10 s,https://pmc.ncbi.nlm.nih.gov/articles/PMC7174278/,stated
+in-line NIR probe,"wavelength range (moisture, fluid bed)",nm,,,1081,2122,,1081–2122 nm every few seconds,https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12196058/fullTextXML,stated

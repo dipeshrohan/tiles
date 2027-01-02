@@ -1,0 +1,131 @@
+@PWG | Purified water generator | 40 Purified water | equipment | 20 | 3
+raw_flow | raw water flow | m3/h | 0..3 | ..3.5 | 60 | AAA | load |  |
+raw_pressure | raw water pressure | bar | 2.1..5.5 | 1.8..6 | 60 | DAA | place | H110 |
+raw_temp | raw water temperature | degC | 10..22 | ..30 | 60 | DAA | place | H113 |
+raw_turbidity | raw water turbidity | NTU | 0.1..0.6 | ..1 | 60 | ASA | place | H112 |
+raw_cond | raw water conductivity | uS/cm | 380..620 | ..900 | 60 | AAA | place |  |
+raw_tank | raw water tank level | % | 50..95 | 20.. | 60 | AAA | range | H134 |
+mmf_dp | multimedia filter pressure drop | bar | 0.21..0.8 | ..0.9 | 60 | DDA | filter | H97,H98 | clean 3 to 7 psi, backwash 10 above clean
+soft_hardness | hardness after the softener | ppm | 0..2 | ..5 | 300 | ASA | held | H106 |
+brine_level | salt (brine) tank level | % | 25..95 | 15.. | 300 | AAA | range |  |
+ac_chlorine | free chlorine after the carbon filter | ppb | 5..30 | ..38 | 60 | DSA | held | H104,H103 |
+orp | oxidation-reduction potential before the membranes | mV | 150..260 | ..320 | 60 | AAA | held | H131 |
+cart_dp | cartridge filter pressure drop | bar | 0.1..0.6 | ..1 | 60 | AAA | filter | H128 |
+ro1_feed_p | first-pass feed pressure | bar | 10..14 | ..17.2 | 60 | DDA | held | H115,H114 |
+ro1_dp | first-pass vessel pressure drop | bar | 1..1.8 | ..3.5 | 60 | DSA | filter | H118,H117 |
+ro1_feed_f | first-pass feed flow | m3/h | 0..2.7 | ..3.1 | 60 | AAA | cycle | H123 |
+ro1_perm_f | first-pass permeate flow | m3/h | 0..1.9 | .. | 60 | A-A | cycle | H124 | no limit: follows demand; the recovery has the alarm
+ro1_perm_c | first-pass permeate conductivity | uS/cm | 5..18 | ..30 | 60 | DAA | held | H122,H127 | 95 to 99 % of the salt held back
+ro1_recovery | first-pass recovery | % | 70..75 | ..80 | 60 | SAA | held | H119 |
+ro2_feed_p | second-pass feed pressure | bar | 8..12 | ..17.2 | 60 | ADA | held | H114 |
+ro2_dp | second-pass vessel pressure drop | bar | 0.8..1.5 | ..3.5 | 60 | ASA | filter | H117 |
+ro2_perm_f | second-pass permeate flow | m3/h | 0..1.6 | .. | 60 | D-A | cycle | H120,H124 | no limit: follows demand
+ro2_perm_c | second-pass permeate conductivity | uS/cm | 1..4 | ..10 | 60 | AAA | held |  |
+ro_ph | feed pH | pH | 7.8..8.4 | 7..9 | 60 | AAA | held | H129 |
+edi_dp | electrodeionisation pressure drop | bar | 1.7..2.5 | ..3 | 60 | SAA | filter | H137 |
+edi_voltage | electrodeionisation voltage | V | 120..320 | ..600 | 60 | ASA | held | H139 |
+edi_current | electrodeionisation current | A | 2..5 | ..8 | 60 | AAA | load |  |
+edi_cond | conductivity after electrodeionisation | uS/cm | 0.06..0.2 | ..0.5 | 60 | ASA | held | H147 |
+edi_toc | organic carbon after electrodeionisation | ppb | 10..50 | ..200 | 60 | ASA | held | H148 |
+uv_dose | ultraviolet lamp intensity of new | % | 75..100 | 65.. | 60 | AAA | held | H141 |
+uv_hours | ultraviolet lamp hours | h | 0..8000 | ..10000 | 3600 | ASA | range | H142 |
+hp_current | high-pressure pump current | A | 0..3.1 | ..4 | 60 | AAA | work |  |
+hp_vibration | high-pressure pump vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
+total | purified water made since October | m3 | 0..2900 | .. | 3600 | A-A | design |  | no limit: a counter
+@PWL | Purified water store and loop | 40 Purified water | equipment | 20 | 3
+level | tank level | % | 40..90 | 20..95 | 60 | AAA | range | H160 |
+supply_temp | supply temperature | degC | 18..25 | ..30 | 60 | AAA | held | H159 | 70 and over during the weekly hot sanitising
+return_temp | return temperature | degC | 18..25 | ..30 | 60 | AAA | design | H150 |
+supply_flow | supply flow | m3/h | 7..12 | 5.5.. | 60 | AAA | held | H132 |
+return_speed | water speed in the return | m/s | 1.1..1.8 | 1.0.. | 60 | ASA | held | H151 |
+return_pressure | return pressure | bar | 1.5..2.5 | 1.. | 60 | ASA | held | H158 |
+supply_cond | supply conductivity | uS/cm | 0.07..0.4 | ..1.3 | 60 | ASA | held | H143 |
+return_cond | return conductivity | uS/cm | 0.08..0.5 | ..1.3 | 60 | ASA | held | H143 |
+toc | organic carbon in the return | ppb | 5..40 | ..500 | 60 | DSA | held | H146,H145 |
+ozone_tank | ozone in the tank | ppb | 50..100 | 30..150 | 60 | SAA | held | H153,H157 |
+ozone_after_uv | ozone after the ultraviolet lamp | ppb | 0..3 | ..10 | 60 | AAA | held | H157 |
+ozone_return | ozone in the return | ppb | 0..3 | ..10 | 60 | AAA | held | H157 | 20 and over during the night's sanitising
+uv_dose | ozone-breaking lamp intensity of new | % | 75..100 | 65.. | 60 | AAA | held | H141 |
+pump_current | loop pump current | A | 3.4..4.8 | ..6.3 | 60 | AAA | work |  |
+pump_vibration | loop pump vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
+vent_dp | tank vent filter pressure drop | mbar | 2..15 | ..40 | 60 | AAA | filter |  |
+@PWU | Purified water point of use | 40 Purified water | sampling point | 40 | 2
+flow | water drawn | L/min | 0..40 | ..60 | 60 | AAA | held |  |
+cond | sample conductivity | uS/cm | 0.1..0.6 | ..1.3 | e:weekly sample | ASA | held | H143 |
+micro | microbial count of the sample | CFU/mL | 0..20 | ..100 | e:weekly sample | AAA | held |  |
+@SFN | Water softener for boiler and cooling tower | 41 Soft water | equipment | 20 | 3
+flow | flow | m3/h | 0..7 | ..9 | 60 | AAA | held |  |
+hardness | outlet hardness | ppm | 0..2 | ..5 | 300 | ADA | held | H106,U200 |
+used | share of capacity used since regenerating | % | 0..90 | ..100 | 60 | AAA | range | U199 |
+brine | brine strength while regenerating | % NaCl | 0..12 | ..14 | 60 | DAA | cycle | U194 |
+salt | salt level | % | 25..95 | 15.. | 300 | AAA | range |  |
+@ETP | Effluent plant | 42 Effluent | equipment | 20 | 3
+inflow | flow in | m3/h | 1.5..12 | ..18 | 60 | AAA | held |  |
+eq_level | balancing tank level | % | 25..80 | ..92 | 60 | AAA | range |  |
+eq_ph | pH in | pH | 5..10 | 3..12 | 60 | AAA | held |  |
+eq_temp | temperature in | degC | 18..38 | ..45 | 60 | AAA | held |  |
+neut_ph | pH after neutralising | pH | 6.5..8 | 6..9 | 60 | DDA | held | U201,U202 |
+acid_flow | acid dosed | L/h | 0..12 | ..20 | 60 | AAA | held |  |
+caustic_flow | caustic dosed | L/h | 0..12 | ..20 | 60 | AAA | held |  |
+do | dissolved oxygen in the aeration tank | mg/L | 1..2 | 0.5..4 | 60 | SAA | held | U212 |
+mlss | suspended solids in the aeration tank | mg/L | 1500..3500 | 1200..4500 | 300 | SAA | held | U213 |
+blower_current | blower current | A | 10..13 | ..18 | 60 | AAA | work |  |
+blower_vibration | blower vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
+blower_temp | blower outlet temperature | degC | 55..85 | ..110 | 60 | AAA | held |  |
+blanket | sludge blanket of the clarifier depth | % | 10..25 | ..30 | 300 | SSA | held | U217,U218 |
+ras_flow | returned sludge flow | m3/h | 1.5..5 | ..8 | 60 | DAA | held | U219 |
+out_flow | flow out | m3/h | 1.5..11 | ..16 | 60 | AAA | held |  |
+out_ph | pH out | pH | 6.8..8.2 | 6.5..9 | 60 | ASA | held | U202 |
+out_cod | oxygen demand out | mg/L | 40..140 | ..200 | 900 | ASA | held | U205,U220 |
+out_toc | organic carbon out | mg/L | 12..45 | ..70 | 900 | AAA | held |  |
+out_turbidity | turbidity out | NTU | 2..15 | ..40 | 60 | AAA | held |  |
+sludge_pressure | sludge filter press feed pressure | bar | 0..7 | ..15.5 | 60 | ADA | held | U221 |
+total | treated water let out since October | m3 | 0..38000 | .. | 3600 | A-A | design |  | no limit: a counter
+@IBW | IBC washing cabin | 43 Washing | equipment | 20 | 3
+pump_pressure | wash pump pressure | bar | 0..8 | ..10 | 10 | DAA | setting | H173 | 6 bar and over while washing
+wash_flow | wash water flow | L/min | 0..100 | ..120 | 10 | DAA | setting | H174 |
+pw_flow | purified water rinse flow | L/min | 0..40 | ..50 | 10 | DAA | setting | H175 |
+wash_temp | wash water temperature | degC | 15..75 | ..85 | 10 | AAA | setting | H180 |
+detergent | detergent conductivity | mS/cm | 0..12 | ..16 | 10 | AAA | setting | H183 |
+rinse_cond | rinse water conductivity at the drain | uS/cm | 0.5..1000 | ..1500 | 10 | AAA | cycle | H181 | passes below 2
+dry_temp | drying air temperature | degC | 20..70 | ..80 | 10 | DAA | setting | H184 |
+dry_flow | drying airflow | m3/h | 0..700 | ..800 | 10 | DAA | setting | H185 |
+dry_filter | drying air filter pressure drop | Pa | 0..260 | ..390 | 60 | DDA | filter | H186,H22 |
+pump_current | wash pump current | A | 0..4.9 | ..6.4 | 10 | AAA | work |  |
+@PWM | Parts washer | 43 Washing | equipment | 20 | 3
+wash_temp | wash water temperature | degC | 15..80 | ..90 | 10 | AAA | setting |  |
+pressure | spray pressure | bar | 0..3.5 | ..5 | 10 | AAA | setting |  |
+detergent | detergent conductivity | mS/cm | 0..12 | ..16 | 10 | AAA | setting | H168 |
+rinse_cond | final rinse conductivity | uS/cm | 0.5..1000 | ..1500 | 10 | AAA | cycle | H172 |
+dry_temp | drying air temperature | degC | 20..105 | ..115 | 10 | AAA | setting |  |
+door | door closed | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@WIP | Wash-in-place skid | 43 Washing | equipment | 20 | 3
+supply_temp | supply temperature | degC | 15..80 | ..90 | 10 | DAA | setting | H161 |
+return_temp | return temperature | degC | 15..75 | ..85 | 10 | AAA | setting |  |
+flow | supply flow | m3/h | 0..12 | ..15 | 10 | AAA | setting | H169 |
+pressure | supply pressure | bar | 0..5 | ..7 | 10 | AAA | setting | H170 |
+return_cond | return conductivity | mS/cm | 0..45 | ..60 | 10 | AAA | setting | H168 |
+caustic_tank | caustic tank level | % | 20..95 | 10.. | 60 | AAA | range |  |
+caustic_strength | caustic strength | % | 1..2 | 0.8..2.5 | 300 | SAA | held | H162 |
+pump_current | supply pump current | A | 0..4.2 | ..5.5 | 10 | AAA | work |  |
+@TLW | Punch and die ultrasonic washer and inspection bench | 43 Washing | equipment | 20 | 3
+bath_temp | bath temperature | degC | 20..65 | ..75 | 60 | AAA | cycle |  |
+power | ultrasonic power | W | 0..1500 | ..1800 | 60 | AAA | load |  |
+punch_length | working length, worst punch of the set against new | um | -40..0 | -60..10 | e:tool set check | AAA | wear | C133 | inspected about every 100 million tablets
+tip_wear | punch tip wear, worst of the set | um | 0..30 | ..50 | e:tool set check | AAA | wear | C132 |
+@PNW | Coating pan washing skid | 43 Washing | equipment | 20 | 3
+pressure | wash water pressure | bar | 0..5.2 | ..6.5 | 10 | DAA | cycle | E31 | 5 bar while washing
+temp | wash water temperature | degC | 15..75 | ..85 | 10 | AAA | cycle |  |
+flow | wash water flow | L/min | 0..140 | ..170 | 10 | AAA | cycle |  |
+detergent | detergent strength | % | 0..1.2 | ..1.6 | 10 | AAA | cycle |  |
+rinse_cond | conductivity at the drain | uS/cm | 1.5..900 | ..1400 | 10 | AAA | cycle | E32 | the rinse ends below 4
+water | water used by each wash | L | 1850..2100 | ..2400 | e:wash | DAA | held | E35 |
+rinse_end | conductivity at the end of each rinse | uS/cm | 1.5..3.6 | ..4 | e:wash | ASA | held | E32 |
+pump_current | pump current | A | 0..5.1 | ..6.6 | 10 | AAA | work |  |
+tank | recipe tank level | % | 15..90 | 8.. | 60 | AAA | range |  |
+@WMT | Town water meter | 44 Water supply | meter | 15 | 5
+flow | flow | m3/h | 0..26 | ..38 | 60 | AAA | design |  | each meter has its own size
+total | counter | m3 | 0..55000 | .. | 3600 | A-A | design |  | no limit: a counter
+pressure | pressure at the meter | bar | 3.4..5.2 | 2.5..6.5 | 60 | AAA | held |  |
+temp | water temperature | degC | 11..21 | ..25 | 300 | AAA | place |  | warm water lets germs grow
+night | lowest flow of the night | m3/h | 0.005..3.2 | ..5.7 | 86400 | AAA | design |  | rises with a leak

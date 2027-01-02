@@ -1,0 +1,57 @@
+@SMP | Sampling booth | 04 Sampling | equipment | 15 | 3
+velocity | downflow air velocity | m/s | 0.3..0.6 | 0.25..0.65 | 60 | SAA | held | G23 |
+hepa_dp | HEPA filter pressure drop | Pa | 78..147 | ..157 | 60 | DDA | filter | G16,G17 | from mm of water
+mid_dp | intermediate filter pressure drop | Pa | 29..50 | ..59 | 60 | ADA | filter | G18 |
+pre_dp | pre-filter pressure drop | Pa | 10..50 | ..59 | 60 | ADA | filter | G19 |
+temp | booth temperature | degC | 19.5..23.5 | ..25 | 60 | ASA | held | G20 |
+rh | booth relative humidity | %RH | 35..55 | ..65 | 60 | ASA | held | G21,G22 |
+fan_current | fan current | A | 3.1..4.3 | ..6.5 | 60 | AAA | work |  |
+fan_speed | fan speed | rpm | 1300..1450 | ..1500 | 60 | AAA | load |  |
+@DSP | Dispensing booth | 05 Dispensing | equipment | 15 | 3
+velocity | downflow air velocity | m/s | 0.38..0.5 | 0.36..0.54 | 60 | ASA | held | G26 |
+pre_dp | pre-filter pressure drop | Pa | 10..50 | ..59 | 60 | ADA | filter | G19,G32 |
+mid_dp | fine filter pressure drop | Pa | 29..50 | ..59 | 60 | ADA | filter | G18,G32 |
+hepa_dp | HEPA filter pressure drop | Pa | 120..350 | ..500 | 60 | ASA | filter | G31 |
+room_dp | pressure against the corridor | Pa | -11.2..-5.4 | -16..-2.3 | 60 | DAA | design | G34 | dusty room kept below the corridor
+temp | booth temperature | degC | 19.5..23.5 | ..25 | 60 | ADA | held | G24 |
+rh | booth relative humidity | %RH | 35..55 | ..60 | 60 | ADA | held | G25 |
+fan_current | fan current | A | 4.4..6.3 | ..9 | 60 | AAA | work |  |
+fan_speed | fan speed | rpm | 1300..1450 | ..1500 | 60 | AAA | load |  |
+fan_vibration | fan vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
+noise | noise level | dB | 62..70 | ..75 | 60 | ASA | held | G35 |
+light | light at the work surface | lx | 520..750 | 500.. | 300 | ASA | held | G36 |
+@BLF | Dispensary floor balance (to 600 kg) | 05 Dispensing | equipment | 15 | 3
+net | net weight of the component | kg | 10..500 | 5..600 | e:weighing | AAA | held | G10 |
+dev | deviation from the target weight | % | -0.3..0.3 | -0.5..0.5 | e:weighing | AAA | wear |  |
+daily_dev | daily check-weight deviation | % | -0.1..0.1 | -0.2..0.2 | e:day | ADS | wear | G14 |
+repeat | repeatability | % | 0.01..0.06 | ..0.10 | e:week | ASA | wear | G15 |
+total | weighed out since October | kg | 0..420000 | .. | 3600 | A-A | design |  | no limit: a counter
+@BLB | Dispensary bench balance (to 32 kg) | 05 Dispensing | equipment | 15 | 3
+net | net weight of the component | kg | 0.1..30 | 0.05..32 | e:weighing | AAA | held | G10 |
+dev | deviation from the target weight | % | -0.3..0.3 | -0.5..0.5 | e:weighing | AAA | wear |  |
+daily_dev | daily check-weight deviation | % | -0.1..0.1 | -0.2..0.2 | e:day | ADS | wear | G14 |
+repeat | repeatability | % | 0.01..0.06 | ..0.10 | e:week | ASA | wear | G15 |
+total | weighed out since October | kg | 0..8800 | .. | 3600 | A-A | design |  | no limit: a counter
+@TIP | Drum tipper | 05 Dispensing | equipment | 20 | 3
+load | lifted load | kg | 0..250 | ..350 | 60 | ASA | range | G44 |
+angle | tilt angle | deg | 0..150 | ..180 | 60 | AAA | setting | G46 |
+lift_speed | lift speed | cm/s | 0..15.5 | ..18 | 60 | DSA | setting | G45 |
+torque | tilt torque | Nm | 0..350 | ..500 | 60 | ASA | load | G48 |
+@SFT | Vibratory sifter | 06 Sifting | equipment | 20 | 3
+speed | motor speed | rpm | 1200..1500 | ..1550 | 60 | SAA | held | G69 |
+amplitude | screen vibration amplitude | mm | 2..4 | 1.5..5 | 60 | AAA | held |  |
+current | motor current | A | 1.9..2.5 | ..3.4 | 60 | AAA | work |  |
+level | powder level on the screen | % | 10..60 | ..85 | 60 | AAA | range | G66 |
+fines_rate | powder passing the screen | kg/h | 250..600 | ..800 | 60 | AAA | held | G67,G68 | a high rate is the sign of a broken sieve
+oversize | oversize collected per batch | kg | 0..1.5 | ..3 | e:batch | AAA | wear |  |
+bearing_temp | motor bearing temperature | degC | 30..65 | ..90 | 60 | ASA | wear | U119 |
+@LFT | IBC post hoist | 07 IBC handling | equipment | 20 | 3
+load | load lifted | kg | 0..1100 | ..1600 | 60 | ASA | range | G37 |
+height | lift height | m | 0..4.5 | ..5 | 60 | AAA | range | G43 |
+speed | lift speed | m/min | 0..4 | ..5 | 60 | DAA | setting | G38 |
+slew | slew position | deg | 0..270 | ..300 | 60 | AAA | range | G40 |
+current | hoist motor current | A | 0..4.9 | ..6.4 | 60 | AAA | work |  |
+brake_temp | brake temperature | degC | 20..70 | ..110 | 60 | AAA | wear |  |
+air_supply | compressed air at the docking clamp | bar | 5.8..6.3 | 5.. | 60 | DAA | held | G41 |
+@IBC | Bulk container, 1,200 L stainless | 07 IBC handling | container | 18 | 3
+weight | gross weight at each scan | kg | 180..1000 | ..1300 | e:move | AAA | held | G42 |

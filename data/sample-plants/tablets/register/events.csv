@@ -1,0 +1,224 @@
+type,sensors_of_one,read_each_minute_or_slower,event,starts_when,seconds_recorded,sensors
+CUP,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+HMI,4,4,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PLC,8,8,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+EGW,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+WAP,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+ISW,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+ASW,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+FWL,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+NTP,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CSW,8,8,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+BKP,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+STG,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+HIS,14,14,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+VMS,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+VHO,10,10,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PDU,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CRU,12,12,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+SRV,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+MAS,3,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PHM,2,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+BSC,3,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+ACL,3,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+LRM,2,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+DOV,1,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+TOC,2,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+FHD,2,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+LWS,3,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+LFZ,2,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+LFR,2,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+STD,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+STC,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+STB,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+INF,3,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+INC,3,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+TAP,2,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PSD,3,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+ABL,3,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+FIR,2,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+UVS,2,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+LOD,2,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+KFT,2,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+FRI,2,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+HTW,4,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+DTT,3,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+DIS,4,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+HPL,7,4,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+WTH,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+FPM,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+GAS,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+VPU,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+APC,6,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+ARC,4,2,"a compressor changes over, at the receiver",an inlet valve of any compressor moves,60,pressure:10s flow:10s
+ARC,4,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,pressure:10s flow:10s
+CAF,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+ADR,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+ACP,13,2,a compressor loads or unloads,its inlet valve opens or closes,60,pressure:10s stage1_temp:10s stage2_temp:10s inter_p:10s after_temp:10s oil_temp:10s oil_p:10s inlet_dp:10s load:10s current:10s flow:10s
+ACP,13,2,a compressor starts or stops,its motor is switched on or off,600,pressure:10s stage1_temp:10s stage2_temp:10s inter_p:10s after_temp:10s oil_temp:10s oil_p:10s inlet_dp:10s load:10s current:10s flow:10s
+ACP,13,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,pressure:10s stage1_temp:10s stage2_temp:10s inter_p:10s after_temp:10s oil_temp:10s oil_p:10s inlet_dp:10s load:10s current:10s flow:10s
+PMP,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CTW,10,10,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CHL,16,16,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+HWS,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+STT,2,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CND,4,4,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+DEA,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+BLR,17,17,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+GEN,9,9,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+UPS,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+EMT,2,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CAP,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+SWG,12,12,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+TRF,8,8,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+MVM,8,8,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+ETP,21,21,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+WMT,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+SFN,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PWU,3,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PWL,16,16,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PWG,33,33,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+XFN,3,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+DCO,12,12,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+MBP,4,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PCT,2,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+ROM,4,4,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+DHU,11,11,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+AHU,21,21,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+TCB,2,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+TLW,4,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PNW,9,1,"a wash starts, or ends","the washer's recipe starts, or comes to its last rinse",300,pressure:10s temp:10s flow:10s detergent:10s rinse_cond:10s pump_current:10s
+PNW,9,1,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,pressure:10s temp:10s flow:10s detergent:10s rinse_cond:10s pump_current:10s
+WIP,8,2,"a wash starts, or ends","the washer's recipe starts, or comes to its last rinse",300,supply_temp:10s return_temp:10s flow:10s pressure:10s return_cond:10s pump_current:10s
+WIP,8,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,supply_temp:10s return_temp:10s flow:10s pressure:10s return_cond:10s pump_current:10s
+PWM,6,1,"a wash starts, or ends","the washer's recipe starts, or comes to its last rinse",300,wash_temp:10s pressure:10s detergent:10s rinse_cond:10s dry_temp:10s
+PWM,6,1,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,wash_temp:10s pressure:10s detergent:10s rinse_cond:10s dry_temp:10s
+IBW,10,1,"a wash starts, or ends","the washer's recipe starts, or comes to its last rinse",300,pump_pressure:10s wash_flow:10s pw_flow:10s wash_temp:10s detergent:10s rinse_cond:10s dry_temp:10s dry_flow:10s pump_current:10s
+IBW,10,1,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,pump_pressure:10s wash_flow:10s pw_flow:10s wash_temp:10s detergent:10s rinse_cond:10s dry_temp:10s dry_flow:10s pump_current:10s
+BAL,5,4,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PLB,9,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+SWR,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PAL,9,6,a pallet is built,the pallet is full,120,vacuum:10s leak:10s
+PAL,9,6,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,vacuum:10s leak:10s
+PRM,3,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+LKT,3,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+PCV,4,3,"a packing line stops, for minutes or for good",a machine of the packing line stops,90,fill:10s
+PCV,4,3,a packing line starts from standing,the blister machine's drive is switched on,600,fill:10s
+PCV,4,3,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,fill:10s
+CPK,9,6,"a packing line stops, for minutes or for good",a machine of the packing line stops,90,vacuum:10s evac_time:10s
+CPK,9,6,a packing line starts from standing,the blister machine's drive is switched on,600,vacuum:10s evac_time:10s
+CPK,9,6,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,vacuum:10s evac_time:10s
+BND,5,4,"a packing line stops, for minutes or for good",a machine of the packing line stops,90,seal_temp:10s
+BND,5,4,a packing line starts from standing,the blister machine's drive is switched on,600,seal_temp:10s
+BND,5,4,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,seal_temp:10s
+SER,9,8,"a packing line stops, for minutes or for good",a machine of the packing line stops,90,speed:10s
+SER,9,8,a packing line starts from standing,the blister machine's drive is switched on,600,speed:10s
+SER,9,8,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,speed:10s
+CKW,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CRT,14,8,"a packing line stops, for minutes or for good",a machine of the packing line stops,90,speed:10s main_current:10s torque:10s vacuum:10s evac_time:10s glue_temp:10s
+CRT,14,8,a packing line starts from standing,the blister machine's drive is switched on,600,speed:10s main_current:10s torque:10s vacuum:10s evac_time:10s glue_temp:10s
+CRT,14,8,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,speed:10s main_current:10s torque:10s vacuum:10s evac_time:10s glue_temp:10s
+BLI,31,10,"a packing line stops, for minutes or for good",a machine of the packing line stops,90,speed:10s form_1:10s form_2:10s form_3:10s form_4:10s form_air:10s seal_1:10s seal_2:10s seal_3:10s seal_4:10s seal_current:10s seal_pressure:10s cool_flow:10s cool_temp:10s film_tension:10s foil_tension:10s register:10s feed_level:10s main_current:10s servo_index:10s
+BLI,31,10,film or foil is changed,the splice sensor sees a new reel,300,speed:10s form_1:10s form_2:10s form_3:10s form_4:10s form_air:10s seal_1:10s seal_2:10s seal_3:10s seal_4:10s seal_current:10s seal_pressure:10s cool_flow:10s cool_temp:10s film_tension:10s foil_tension:10s register:10s feed_level:10s main_current:10s servo_index:10s
+BLI,31,10,a packing line starts from standing,the blister machine's drive is switched on,600,speed:10s form_1:10s form_2:10s form_3:10s form_4:10s form_air:10s seal_1:10s seal_2:10s seal_3:10s seal_4:10s seal_current:10s seal_pressure:10s cool_flow:10s cool_temp:10s film_tension:10s foil_tension:10s register:10s feed_level:10s main_current:10s servo_index:10s
+BLI,31,10,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,speed:10s form_1:10s form_2:10s form_3:10s form_4:10s form_air:10s seal_1:10s seal_2:10s seal_3:10s seal_4:10s seal_current:10s seal_pressure:10s cool_flow:10s cool_temp:10s film_tension:10s foil_tension:10s register:10s feed_level:10s main_current:10s servo_index:10s
+VIS,12,5,"an inspection machine stops, for minutes or for good",the sorter's feeder stops,90,rate:10s rejects:10s rej_shape:10s rej_colour:10s rej_size:10s drum_vacuum:10s feeder:10s
+VIS,12,5,an inspection machine starts from standing,the sorter's drive is switched on,600,rate:10s rejects:10s rej_shape:10s rej_colour:10s rej_size:10s drum_vacuum:10s feeder:10s
+VIS,12,5,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,rate:10s rejects:10s rej_shape:10s rej_colour:10s rej_size:10s drum_vacuum:10s feeder:10s
+COA,26,5,a coating load starts and ends,"the pan's recipe starts, or ends",900,inlet_temp:10s exhaust_temp:10s bed_temp:10s inlet_flow:10s exhaust_flow:10s inlet_hum:10s exhaust_rh:10s pan_speed:10s pan_current:10s pan_dp:10s spray_rate:10s spray_total:10s gun_1:10s gun_2:10s gun_3:10s line_pressure:10s atom_air:10s pattern_air:10s pump_speed:10s exhaust_filter:10s steam_valve:10s
+COA,26,5,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,inlet_temp:10s exhaust_temp:10s bed_temp:10s inlet_flow:10s exhaust_flow:10s inlet_hum:10s exhaust_rh:10s pan_speed:10s pan_current:10s pan_dp:10s spray_rate:10s spray_total:10s gun_1:10s gun_2:10s gun_3:10s line_pressure:10s atom_air:10s pattern_air:10s pump_speed:10s exhaust_filter:10s steam_valve:10s
+CSP,6,4,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+TBH,4,4,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+IPT,6,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+MDT,6,2,a line starts from standing,the line controller goes from stopped to start-up,1200,signal:1s
+MDT,6,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,signal:1s
+MDT,6,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,signal:1s
+DDS,4,2,a line starts from standing,the line controller goes from stopped to start-up,1200,amplitude:10s vacuum:10s
+DDS,4,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,amplitude:10s vacuum:10s
+DDS,4,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,amplitude:10s vacuum:10s
+TPR,31,10,the press's force leaves its limits,the force of a station passes its limit,60,main_force:1s pre_force:1s force_rsd:1s force_max:1s force_min:1s ejection:1s takeoff:1s speed:1s output:1s feeder_1:1s feeder_2:1s fill_depth:1s main_height:2s pre_height:2s tight_low:1s tight_up:1s cam_temp:2s powder_temp:2s powder_moist:2s main_current:1s dust_vacuum:10s
+TPR,31,10,a line starts from standing,the line controller goes from stopped to start-up,1200,main_force:1s pre_force:1s force_rsd:1s force_max:1s force_min:1s ejection:1s takeoff:1s speed:1s output:1s feeder_1:1s feeder_2:1s fill_depth:1s main_height:2s pre_height:2s tight_low:1s tight_up:1s cam_temp:2s powder_temp:2s powder_moist:2s main_current:1s dust_vacuum:10s
+TPR,31,10,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,main_force:1s pre_force:1s force_rsd:1s force_max:1s force_min:1s ejection:1s takeoff:1s speed:1s output:1s feeder_1:1s feeder_2:1s fill_depth:1s main_height:2s pre_height:2s tight_low:1s tight_up:1s cam_temp:2s powder_temp:2s powder_moist:2s main_current:1s dust_vacuum:10s
+TPR,31,10,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,main_force:1s pre_force:1s force_rsd:1s force_max:1s force_min:1s ejection:1s takeoff:1s speed:1s output:1s feeder_1:1s feeder_2:1s fill_depth:1s main_height:2s pre_height:2s tight_low:1s tight_up:1s cam_temp:2s powder_temp:2s powder_moist:2s main_current:1s dust_vacuum:10s
+SHP,2,0,a line starts from standing,the line controller goes from stopped to start-up,1200,level:1s weight:1s
+SHP,2,0,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,level:1s weight:1s
+SHP,2,0,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,level:1s weight:1s
+WPS,3,0,a line starts from standing,the line controller goes from stopped to start-up,1200,flow:10s temp:10s rinse_cond:10s
+WPS,3,0,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,flow:10s temp:10s rinse_cond:10s
+WPS,3,0,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,flow:10s temp:10s rinse_cond:10s
+EXD,3,2,a line starts from standing,the line controller goes from stopped to start-up,1200,duct_p:1s
+EXD,3,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,duct_p:1s
+EXD,3,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,duct_p:1s
+EXP,4,2,a key drops into the mill,the dryer's discharge valve opens,30,dryer_p:1s
+EXP,4,2,a line starts from standing,the line controller goes from stopped to start-up,1200,dryer_p:1s duct_p:1s
+EXP,4,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,dryer_p:1s duct_p:1s
+EXP,4,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,dryer_p:1s duct_p:1s
+LNC,4,1,a line starts from standing,the line controller goes from stopped to start-up,1200,predicted:1s throughput:1s state:1s
+LNC,4,1,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,predicted:1s throughput:1s state:1s
+LNC,4,1,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,predicted:1s throughput:1s state:1s
+DVT,4,3,a line starts from standing,the line controller goes from stopped to start-up,1200,position:1s
+DVT,4,3,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,position:1s
+DVT,4,3,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,position:1s
+NIM,3,1,a line starts from standing,the line controller goes from stopped to start-up,1200,moisture:10s signal:10s
+NIM,3,1,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,moisture:10s signal:10s
+NIM,3,1,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,moisture:10s signal:10s
+NIR,5,2,a line starts from standing,the line controller goes from stopped to start-up,1200,blend:10s t2:10s signal:10s
+NIR,5,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,blend:10s t2:10s signal:10s
+NIR,5,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,blend:10s t2:10s signal:10s
+DGM,6,2,a key drops into the mill,the dryer's discharge valve opens,30,speed:1s current:1s
+DGM,6,2,a line starts from standing,the line controller goes from stopped to start-up,1200,speed:1s current:1s temp:10s
+DGM,6,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,speed:1s current:1s temp:10s
+DGM,6,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,speed:1s current:1s temp:10s
+DAH,8,4,a line starts from standing,the line controller goes from stopped to start-up,1200,fan_speed:10s fan_current:10s steam_valve:10s exhaust_p:10s
+DAH,8,4,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,fan_speed:10s fan_current:10s steam_valve:10s exhaust_p:10s
+DAH,8,4,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,fan_speed:10s fan_current:10s steam_valve:10s exhaust_p:10s
+FBD,22,1,a dryer cell fills,the dryer turns to its next cell,30,inlet_flow:1s outlet_temp:1s cell:1s temp_1:1s temp_2:1s temp_3:1s temp_4:1s temp_5:1s temp_6:1s
+FBD,22,1,a line starts from standing,the line controller goes from stopped to start-up,1200,inlet_temp:1s inlet_flow:1s inlet_rh:10s outlet_temp:1s outlet_rh:10s cell:1s temp_1:1s temp_2:1s temp_3:1s temp_4:1s temp_5:1s temp_6:1s filter_1:10s filter_2:10s filter_3:10s filter_4:10s filter_5:10s filter_6:10s
+FBD,22,1,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,inlet_temp:1s inlet_flow:1s inlet_rh:10s outlet_temp:1s outlet_rh:10s cell:1s temp_1:1s temp_2:1s temp_3:1s temp_4:1s temp_5:1s temp_6:1s filter_1:10s filter_2:10s filter_3:10s filter_4:10s filter_5:10s filter_6:10s
+FBD,22,1,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,inlet_temp:1s inlet_flow:1s inlet_rh:10s outlet_temp:1s outlet_rh:10s cell:1s temp_1:1s temp_2:1s temp_3:1s temp_4:1s temp_5:1s temp_6:1s filter_1:10s filter_2:10s filter_3:10s filter_4:10s filter_5:10s filter_6:10s
+WGT,3,0,a line starts from standing,the line controller goes from stopped to start-up,1200,vacuum:1s liner_p:10s air_flow:10s
+WGT,3,0,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,vacuum:1s liner_p:10s air_flow:10s
+WGT,3,0,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,vacuum:1s liner_p:10s air_flow:10s
+TSG,13,3,a line starts from standing,the line controller goes from stopped to start-up,1200,feed:1s speed:1s torque:1s current:1s barrel_1:1s barrel_2:1s barrel_3:1s barrel_4:1s jacket_flow:10s size:10s
+TSG,13,3,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,feed:1s speed:1s torque:1s current:1s barrel_1:1s barrel_2:1s barrel_3:1s barrel_4:1s jacket_flow:10s size:10s
+TSG,13,3,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,feed:1s speed:1s torque:1s current:1s barrel_1:1s barrel_2:1s barrel_3:1s barrel_4:1s jacket_flow:10s size:10s
+LDS,8,1,a line starts from standing,the line controller goes from stopped to start-up,1200,flow:1s ratio:1s pump_a:1s pump_b:1s pulsation:10s pressure:1s density:10s
+LDS,8,1,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,flow:1s ratio:1s pump_a:1s pump_b:1s pulsation:10s pressure:1s density:10s
+LDS,8,1,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,flow:1s ratio:1s pump_a:1s pump_b:1s pulsation:10s pressure:1s density:10s
+BLC,6,2,a line starts from standing,the line controller goes from stopped to start-up,1200,speed:1s torque:1s current:1s holdup:1s
+BLC,6,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,speed:1s torque:1s current:1s holdup:1s
+BLC,6,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,speed:1s torque:1s current:1s holdup:1s
+VPL,4,2,a line starts from standing,the line controller goes from stopped to start-up,1200,vacuum:10s current:10s
+VPL,4,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,vacuum:10s current:10s
+VPL,4,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,vacuum:10s current:10s
+DLM,8,3,a line starts from standing,the line controller goes from stopped to start-up,1200,speed:1s current:1s chute:1s surge:10s temp:10s
+DLM,8,3,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,speed:1s current:1s chute:1s surge:10s temp:10s
+DLM,8,3,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,speed:1s current:1s chute:1s surge:10s temp:10s
+RFL,7,2,a receiver fills and empties,the receiver's discharge valve moves,60,vacuum:1s level:1s valve:1s
+RFL,7,2,a line starts from standing,the line controller goes from stopped to start-up,1200,vacuum:1s level:1s filter_dp:10s valve:1s
+RFL,7,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,vacuum:1s level:1s filter_dp:10s valve:1s
+RFL,7,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,vacuum:1s level:1s filter_dp:10s valve:1s
+LIW,13,2,a feeder is refilled,the feeder's refill valve opens,60,flow:1s dev:10s weight:1s level:1s speed:1s drive:1s factor:1s mode:1s
+LIW,13,2,a line starts from standing,the line controller goes from stopped to start-up,1200,flow:1s setpoint:1s dev:10s weight:1s level:1s speed:1s drive:1s factor:1s agitator:10s hopper_p:10s mode:1s
+LIW,13,2,"a line stops, for minutes or for good","any machine of the line stops, or the line controller leaves steady",300,flow:1s setpoint:1s dev:10s weight:1s level:1s speed:1s drive:1s factor:1s agitator:10s hopper_p:10s mode:1s
+LIW,13,2,an alarm limit is passed or a machine trips,"an alarm limit is passed, or a drive trips",2400,flow:1s setpoint:1s dev:10s weight:1s level:1s speed:1s drive:1s factor:1s agitator:10s hopper_p:10s mode:1s
+BSV,8,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+IBC,1,0,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+LFT,7,7,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+SFT,7,6,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+TIP,4,4,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+BLB,5,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+BLF,5,1,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+DSP,12,12,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+SMP,8,8,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+FLV,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CNV,5,5,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CHR,3,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CHG,3,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+AGV,9,8,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+RTK,8,8,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+CLD,9,9,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+STZ,2,2,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+FSC,5,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+DCK,4,4,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"
+WBR,4,3,"start, stop or fault",,,"nothing more is recorded: each sensor reads once a minute, slower, or once an event"

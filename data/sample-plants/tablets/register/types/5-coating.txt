@@ -1,0 +1,52 @@
+@CSP | Coating suspension tank | 14 Film coating | equipment | 20 | 3
+weight | contents (load cells) | kg | 0..86 | ..200 | 60 | AAA | design | C102,G77 |
+temp | suspension temperature | degC | 18..23.5 | ..25 | 60 | ASA | held | C106 | while the polymer hydrates
+speed | stirrer speed | rpm | 20..60 | ..350 | 60 | DDA | held | G82,G76 | small-tank figures
+current | stirrer motor current | A | 1.3..2.1 | ..2.7 | 60 | AAA | work |  |
+solids | solids content, each batch of suspension | % w/w | 15..20 | 14..21 | e:batch | DAA | design | C107,C108 |
+viscosity | viscosity, each batch of suspension | mPa s | 150..350 | 100..450 | e:batch | AAA | held |  |
+@COA | Perforated-pan film coater, 300 or 350 kg | 14 Film coating | equipment | 20 | 3
+inlet_temp | inlet air temperature | degC | 52..65 | 40..72 | 10 | DAD | design | C73,C72,C81 | 10 s is a bed logger's rate
+exhaust_temp | exhaust air temperature | degC | 42..50 | 38..55 | 10 | DAD | design | C76,C77,C81 |
+bed_temp | tablet bed temperature (infrared) | degC | 41..45.3 | 38..50 | 10 | DAD | design | C78,C81 |
+inlet_flow | inlet airflow | m3/h | 5300..7400 | 4500..7800 | 10 | DAA | design | C82 | 2,300 to 3,060 for 120 to 160 kg, scaled by load
+exhaust_flow | exhaust airflow | m3/h | 5400..7700 | 4700..8200 | 10 | AAA | design |  |
+inlet_hum | inlet air moisture | g/kg | 6..9 | ..11 | 10 | DAA | held | C84 |
+exhaust_rh | exhaust air relative humidity | %RH | 11..28 | ..30 | 10 | ASA | design | C98,C143 |
+pan_speed | pan speed | rpm | 5..8 | 2..12 | 10 | SAA | design | C87 |
+pan_current | pan motor current | A | 6.8..12 | ..15 | 10 | AAA | design |  |
+pan_dp | pan pressure against the room | Pa | -125..-25 | -249..0 | 10 | DDA | held | C96,C97 | from inches of water
+spray_rate | spray rate, all guns | g/min | 560..780 | 400..1100 | 10 | DAA | design | C89,C91 | scaled by load from 120 to 160 kg
+spray_total | suspension sprayed in the batch | kg | 0..75 | ..85 | 10 | AAA | design | C102,C113 |
+gun_1 | flow, gun pair 1 | g/min | 180..263 | 130..370 | 10 | DAA | design | C91,C114 |
+gun_2 | flow, gun pair 2 | g/min | 180..260 | 130..370 | 10 | DAA | design | C91,C114 |
+gun_3 | flow, gun pair 3 | g/min | 185..270 | 130..370 | 10 | DAA | design | C91,C114 |
+line_pressure | spray line pressure | bar | 0.4..1.2 | ..2.5 | 10 | AAA | held |  | rises as a nozzle clogs
+atom_air | atomising air pressure | bar | 1.5..2.5 | 1.2..3.5 | 10 | DAA | held | C92,C93 |
+pattern_air | pattern air pressure | bar | 1.5..2.5 | 1.2..3.5 | 10 | DAA | held | C95 |
+pump_speed | spray pump speed | rpm | 30..90 | ..120 | 10 | AAA | held | C111 |
+inlet_filter | inlet HEPA filter pressure drop | Pa | 130..260 | ..390 | 60 | SSA | filter | H22 |
+exhaust_filter | exhaust dust filter pressure drop | Pa | 400..1000 | ..1500 | 10 | AAA | filter | C66,H83 |
+steam_valve | inlet heater steam valve | % | 20..70 | ..95 | 10 | AAA | load |  |
+fan_vibration | exhaust fan vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
+fan_current | exhaust fan current | A | 15..24 | ..31 | 60 | AAA | design |  |
+gear_temp | pan gearbox oil temperature | degC | 35..65 | ..80 | 60 | ADA | wear | P140 |
+sprayed | suspension sprayed since October | kg | 0..42000 | .. | 3600 | A-A | design |  | no limit: a counter
+@TBH | Tablet bin lift and charging hopper | 14 Tablet handling | equipment | 20 | 3
+load | load lifted | kg | 0..550 | ..1600 | 60 | ASA | design | G37 |
+height | lift height | m | 0..4.5 | ..5 | 60 | AAA | range | G43 |
+current | hoist motor current | A | 0..6 | ..7.8 | 60 | AAA | work |  |
+total | tablets tipped into the pan since October | kg | 0..230000 | .. | 3600 | A-A | design |  | no limit: a counter
+@VIS | Tablet inspection and sorting machine | 15 Inspection | equipment | 20 | 3
+rate | tablets inspected an hour | tablets/h | 320000..550000 | ..830000 | 10 | ADA | design | V94 |
+rejects | tablets rejected | tablets/min | 20..125 | ..380 | 10 | AAA | design |  |
+rej_shape | rejected for chips and breaks | tablets/min | 11..58 | ..170 | 10 | AAA | design | C119 |
+rej_colour | rejected for colour and coating | tablets/min | 6..55 | ..150 | 10 | AAA | design | C119 |
+rej_size | rejected for size (doubles included) | tablets/min | 3.5..19 | ..56 | 10 | AAA | design | C119 |
+light | lamp intensity of full | % | 85..100 | 75.. | 60 | AAA | held |  |
+cam_temp | camera cabinet temperature | degC | 22..38 | ..50 | 60 | AAA | held |  |
+drum_vacuum | vacuum on the carrier drum | mbar | 150..250 | 110.. | 10 | AAA | held |  |
+feeder | vibrating feeder amplitude | % | 35..65 | ..85 | 10 | AAA | held |  |
+air | ejection air pressure | bar | 5.5..6.5 | 5.. | 60 | AAA | held |  |
+total | tablets inspected since October | tablets | 0..2300000000 | .. | 3600 | A-A | design |  | no limit: a counter
+rejected_total | tablets rejected since October | tablets | 0..21000000 | .. | 3600 | A-A | design |  | no limit: a counter

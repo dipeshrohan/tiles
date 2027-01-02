@@ -1,0 +1,116 @@
+@HPL | Liquid chromatograph | 60 Laboratory | equipment | 12 | 1
+pressure | pump pressure | bar | 41..240 | ..620 | 60 | ASA | held | L10,L13 | no published production range found
+column_temp | column oven temperature | degC | 25..40 | 15..50 | 60 | ADA | held | L8,L7 |
+flow | flow | mL/min | 0..1 | ..1.2 | 60 | DAA | cycle | L4 |
+lamp | detector lamp energy of new | % | 60..100 | 45.. | 3600 | AAA | held |  |
+tailing | tailing factor, each suitability run | - | 1..1.5 | ..2.0 | e:suitability run | ASA | held | L1 |
+plates | theoretical plates, each suitability run | plates | 3500..9000 | 1500.. | e:suitability run | ASA | held | L2 |
+rsd | spread of replicate injections | % | 0.1..0.8 | ..2.0 | e:suitability run | ASA | wear | L3 |
+@DIS | Dissolution tester, 8 vessels | 60 Laboratory | equipment | 12 | 1
+bath | vessel temperature | degC | 36.8..37.2 | 36.5..37.5 | 60 | ASA | held | L14 |
+speed | paddle speed | rpm | 0..76 | ..78 | 60 | DDA | cycle | L19,L15 |
+q30 | mean dissolved after 30 minutes | % | 82.5..102.7 | 80.. | e:test | SSA | held | L25,L21 |
+q_min | lowest vessel after 30 minutes | % | 88..100 | 85.. | e:test | ADA | held | L26,L24 |
+@DTT | Disintegration tester | 60 Laboratory | equipment | 12 | 1
+bath | bath temperature | degC | 36.5..37.5 | 35..39 | 60 | ASA | held | L27 |
+stroke | strokes a minute | 1/min | 0..31 | ..32 | 60 | ADA | cycle | L28 |
+time | time to disintegrate | min | 3..12 | ..30 | e:test | DSA | held | L32,L31 |
+@HTW | Tablet weight, thickness and hardness tester | 60 Laboratory | equipment | 12 | 1
+weight | mean weight | mg | 170..630 | 165..652 | e:sample | DDA | design | L35,V60 | depends on the product
+weight_rsd | spread of weight | % | 0.64..1.44 | ..2.5 | e:sample | DAA | wear | L41 |
+thickness | mean thickness | mm | 2.8..4.3 | 2.5..4.6 | e:sample | DAA | design | C52 |
+hardness | mean hardness | N | 59..155 | 44..185 | e:sample | DAA | design | L33,C51 |
+@FRI | Friability tester | 60 Laboratory | equipment | 12 | 1
+speed | drum speed | rpm | 0..25.2 | ..26 | 60 | DDA | cycle | L52 |
+loss | weight loss | % | 0.11..0.36 | ..1.0 | e:test | DSA | held | L54,L55,L51 |
+@KFT | Karl Fischer titrator | 60 Laboratory | equipment | 12 | 1
+drift | cell drift | ug/min | 5..20 | ..30 | 300 | AAA | wear |  |
+water | water content | % | 1..3.5 | ..5 | e:test | AAA | held | L58 |
+@LOD | Moisture balance | 60 Laboratory | equipment | 12 | 1
+moisture | loss on drying | % | 1.2..2.4 | ..3 | e:test | DAA | held | G87 |
+temp | drying temperature | degC | 104..106 | 102..108 | e:test | DAA | held | G84 |
+@UVS | UV-visible spectrometer | 60 Laboratory | equipment | 12 | 1
+lamp | lamp hours | h | 0..1500 | ..2000 | 3600 | AAA | range |  |
+check | wavelength check deviation | nm | -0.4..0.4 | -1..1 | e:day | ASA | wear | E4 |
+@FIR | Infrared spectrometer (identity of materials) | 60 Laboratory | equipment | 12 | 1
+match | match with the reference | % | 96..99.9 | 95.. | e:material test | AAA | held | L67 |
+humidity | humidity inside the instrument | %RH | 10..35 | ..60 | 300 | AAA | held |  |
+@ABL | Analytical balance | 60 Laboratory | equipment | 12 | 1
+dev | daily check deviation | % | -0.03..0.03 | -0.1..0.1 | e:day | ASS | wear | L71,L73 |
+repeat | repeatability | % | 0.01..0.06 | ..0.1 | e:week | ASA | wear | L72 |
+temp | temperature at the balance | degC | 20..24 | 18..27 | 300 | AAA | place |  |
+@PSD | Laser particle sizer | 60 Laboratory | equipment | 12 | 1
+d50 | median particle size | um | 120..320 | 80..420 | e:test | AAA | held | L76,L77 | granules; ingredients are finer
+d90 | 90 % size | um | 350..800 | 250..1000 | e:test | AAA | held | L78 |
+obscuration | obscuration | % | 2..6 | 1..10 | e:test | AAA | held |  |
+@TAP | Bulk and tapped density tester | 60 Laboratory | equipment | 12 | 1
+bulk | bulk density | g/mL | 0.3..0.6 | 0.25..0.75 | e:test | DAA | held | L86 |
+tapped | tapped density | g/mL | 0.4..0.75 | 0.3..0.9 | e:test | DAA | held | L85 |
+@INC | Incubator for bacteria | 60 Laboratory | equipment | 12 | 1
+temp_1 | temperature, top shelf | degC | 31..34 | 30..35 | 300 | ASA | held | L88 |
+temp_2 | temperature, bottom shelf | degC | 31..34 | 30..35 | 300 | ASA | held | L88 |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@INF | Incubator for yeasts and moulds | 60 Laboratory | equipment | 12 | 1
+temp_1 | temperature, top shelf | degC | 21..24 | 20..25 | 300 | ASA | held | L89 |
+temp_2 | temperature, bottom shelf | degC | 21..24 | 20..25 | 300 | ASA | held | L89 |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@STB | Stability chamber, 25 degC and 60 %RH | 60 Laboratory | equipment | 12 | 1
+temp_1 | temperature, top | degC | 24..26 | 23..27 | 300 | ASA | held | L93 |
+temp_2 | temperature, bottom | degC | 24..26 | 23..27 | 300 | ASA | held | L93 |
+rh_1 | relative humidity, top | %RH | 57..63 | 55..65 | 300 | ASA | held | L94 |
+rh_2 | relative humidity, bottom | %RH | 57..63 | 55..65 | 300 | ASA | held | L94 |
+water | humidifier tank level | % | 25..100 | 15.. | 300 | AAA | range |  |
+comp_current | compressor current | A | 0..5.8 | ..8 | 60 | AAA | work |  |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@STC | Stability chamber, 30 degC and 65 %RH | 60 Laboratory | equipment | 12 | 1
+temp_1 | temperature, top | degC | 29..31 | 28..32 | 300 | ASA | held | L95 |
+temp_2 | temperature, bottom | degC | 29..31 | 28..32 | 300 | ASA | held | L95 |
+rh_1 | relative humidity, top | %RH | 62..68 | 60..70 | 300 | ASA | held | L96 |
+rh_2 | relative humidity, bottom | %RH | 62..68 | 60..70 | 300 | ASA | held | L96 |
+water | humidifier tank level | % | 25..100 | 15.. | 300 | AAA | range |  |
+comp_current | compressor current | A | 0..6.1 | ..8 | 60 | AAA | work |  |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@STD | Stability chamber, 40 degC and 75 %RH | 60 Laboratory | equipment | 12 | 1
+temp_1 | temperature, top | degC | 39..41 | 38..42 | 300 | ASA | held | L97 |
+temp_2 | temperature, bottom | degC | 39..41 | 38..42 | 300 | ASA | held | L97 |
+rh_1 | relative humidity, top | %RH | 72..78 | 70..80 | 300 | ASA | held | L98 |
+rh_2 | relative humidity, bottom | %RH | 72..78 | 70..80 | 300 | ASA | held | L98 |
+water | humidifier tank level | % | 25..100 | 15.. | 300 | AAA | range |  |
+comp_current | compressor current | A | 0..7.1 | ..8 | 60 | AAA | work |  |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@LFR | Laboratory refrigerator | 60 Laboratory | equipment | 12 | 1
+temp | temperature | degC | 3..7 | 2..8 | 288 | ASS | held | L101,L103 |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@LFZ | Laboratory freezer | 60 Laboratory | equipment | 12 | 1
+temp | temperature | degC | -23..-17 | -25..-15 | 288 | ASD | held | L104,L103 |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@LWS | Ultrapure water unit | 60 Laboratory | equipment | 12 | 1
+resistivity | resistivity | MOhm cm | 18.1..18.2 | 18.. | 300 | ASA | held | L107 |
+toc | organic carbon | ppb | 1..5 | ..50 | 300 | SSA | held | L110,L109 |
+level | tank level | % | 25..100 | 15.. | 300 | AAA | range |  |
+@FHD | Fume hood | 60 Laboratory | equipment | 12 | 1
+velocity | face velocity | m/s | 0.45..0.58 | 0.41..0.61 | 60 | DDA | held | L117 |
+sash | sash height | % | 0..60 | ..80 | 60 | AAA | range |  |
+@TOC | Organic carbon analyser | 60 Laboratory | equipment | 12 | 1
+sample | sample result | mg C/L | 0.01..0.1 | ..0.5 | e:water sample | ASA | held | L113 |
+response | response efficiency | % | 92..108 | 85..115 | e:week | ASA | held | L114 |
+@DOV | Drying oven | 60 Laboratory | equipment | 12 | 1
+temp | temperature | degC | 20..107 | ..115 | 60 | AAA | cycle | E10 |
+@LRM | Laboratory room | 60 Laboratory | room | 40 | 6
+temp | temperature | degC | 20..25 | 18..27 | 300 | SAA | held | E5 |
+rh | relative humidity | %RH | 35..50 | ..60 | 300 | SAA | held | E6 |
+@ACL | Laboratory autoclave | 60 Laboratory | equipment | 12 | 1
+temp | chamber temperature | degC | 20..123 | ..126 | 60 | DAA | cycle | E7 | 121 during a cycle
+pressure | chamber pressure | bar(a) | 1..2.15 | 0.9..2.6 | 60 | AAA | cycle |  |
+f0 | lethality reached | min | 16..30 | 15.. | e:cycle | ASA | held | E8 |
+@BSC | Microbiological safety cabinet | 60 Laboratory | equipment | 12 | 1
+downflow | downflow speed | m/s | 0.3..0.4 | 0.25..0.5 | 60 | ASA | held | E1 |
+inflow | inflow speed | m/s | 0.42..0.55 | 0.4.. | 60 | AAA | held |  |
+filter | filter pressure drop | Pa | 110..260 | ..390 | 60 | AAA | filter |  |
+@PHM | pH and conductivity meter | 60 Laboratory | equipment | 12 | 1
+slope | electrode slope | % | 95..102 | 90..105 | e:day | ASA | held | E2 |
+offset | electrode offset | mV | -15..15 | -30..30 | e:day | ASA | wear | E3 |
+@MAS | Active air sampler | 60 Laboratory | equipment | 10 | 1
+volume | air drawn for each sample | L | 980..1020 | 950..1050 | e:sample | AAA | held |  |
+flow | suction flow | L/min | 97..103 | 90..110 | e:sample | AAA | held |  | checked each year against a standard
+battery | battery charge at the start | % | 45..100 | 20.. | e:sample | AAA | range |  |

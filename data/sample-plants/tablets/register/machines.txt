@@ -1,0 +1,199 @@
+# TYPE | machines ({01-12} counts up; "=" names one) | where | why this many
+WBR | WB-01 | gate | see balances.csv
+DCK | DK-{01-02}=Loading dock, in; DK-{03-04}=Loading dock, out | warehouse | see balances.csv
+FSC | FS-01=Floor scale, active ingredients; FS-02=Floor scale, other goods | goods in | see balances.csv
+STZ | STZ-{01-24} | warehouse | see balances.csv
+CLD | CR-01 | warehouse | see balances.csv
+RTK | RT-{01-03} | warehouse | see balances.csv
+AGV | AGV-{01-08} | whole plant | see balances.csv
+CHG | CHG-{01-11} | charging room | see balances.csv
+CHR | CHR-01 | charging room | see balances.csv
+CNV | CNV-{01-10} | warehouse | see balances.csv
+FLV | GL-{01-02} | whole plant | see balances.csv
+SMP | SB-01=Sampling booth, active ingredients; SB-02=Sampling booth, other powders | goods in | see balances.csv
+DSP | DB-{01-04} | dispensary | see balances.csv
+BLF | BF-{01-04} | dispensary | see balances.csv
+BLB | BB-{01-04} | dispensary | see balances.csv
+TIP | DT-{01-04} | dispensary | see balances.csv
+SFT | SF-01=Sifter, active ingredients; SF-02=Sifter, other powders | dispensary | see balances.csv
+LFT | PH-{01-09} | lines | one a line
+IBC | IBC-{001-160} | whole plant | see balances.csv
+BSV | L{4-9}-BSV | lines | one a wet line
+LIW | L{1-3}-FD1=Feeder, active ingredient; L{1-3}-FD2=Feeder, cellulose; L{1-3}-FD3=Feeder, lactose; L{1-3}-FD4=Feeder, disintegrant; L{1-3}-FD5=Feeder, glidant; L{1-3}-FD6=Feeder, lubricant; L{4-9}-FD1=Feeder, active ingredient; L{4-9}-FD2=Feeder, cellulose; L{6-9}-FD3=Feeder, lactose; L{4-9}-FD4=Feeder, dried granules; L{4-9}-FD5=Feeder, disintegrant; L{4-9}-FD6=Feeder, glidant; L{4-9}-FD7=Feeder, lubricant | lines | one a powder in the formula; the diabetes tablet has no lactose, so lines 4 and 5 have no feeder 3
+RFL | L{1-3}-RF{1-6}; L{4-5}-RF{1-2}; L{6-9}-RF{1-3}; L{4-9}-RF{4-7} | lines | one a feeder
+DLM | L{1-9}-DLM | lines | one a line
+VPL | L{1-9}-VP1=Vacuum pump, powders; L{4-9}-VP2=Vacuum pump, granules | lines | one for the powders; one for granules on the wet lines
+BLC | L{1-9}-BL1=First blender; L{1-9}-BL2=Lubricant blender | lines | two a line (K57, K204)
+LDS | L{4-9}-LD1 | lines | one a wet line
+TSG | L{4-9}-TSG | lines | one a wet line
+WGT | L{4-9}-WGT | lines | one a wet line
+FBD | L{4-9}-FBD | lines | one a wet line
+DAH | L{4-9}-DAH | lines | one a dryer
+DGM | L{4-9}-DGM | lines | one a wet line
+NIR | L{1-9}-NIR | lines | one a press
+NIM | L{4-9}-NIM | lines | one a dryer
+DVT | L{1-9}-DV1=Diverter before the press; L{1-9}-DV2=Diverter after the press | lines | two a line (K178)
+LNC | L{1-9}-LNC | lines | one a line
+EXP | L{4-9}-EXP | lines | one a wet line
+EXD | L{1-3}-EXP | lines | one a line; these have no dryer
+WPS | L{1-9}-WPS | lines | one a line
+SHP | L{1-9}-SHP | lines | one a press
+TPR | L{1-9}-TPR | lines | one a line; see capacity.csv
+DDS | L{1-9}-DDS | lines | one a press
+MDT | L{1-9}-MDT | lines | one a press
+IPT | L{1-9}-IPT | lines | one a press
+TBH | TH-{01-05} | coating | one a pan
+CSP | CS-{01-05} | coating | one a pan
+COA | CP-{01-05} | coating | see capacity.csv
+VIS | VI-{01-02} | inspection | see capacity.csv
+BLI | P{1-9}-BLI | packing | see capacity.csv
+CRT | P{1-9}-CRT | packing | one a line
+CKW | P{1-9}-CKW | packing | one a line
+SER | P{1-9}-SER | packing | one a line
+BND | P{1-9}-BND | packing | one a line
+CPK | P{1-9}-CPK | packing | one a line
+PCV | P{1-9}-CV1=Conveyor, blisters to the cartoner; P{1-9}-CV2=Accumulation table, cartons; P{1-9}-CV3=Conveyor, cases to the palletiser | packing | between the machines of a line (assumed)
+LKT | LK-{01-03} | packing | see balances.csv
+PRM | PR-{1-9} | packing | one room a line
+PAL | PL-{01-02} | goods out | see balances.csv
+SWR | SW-{01-02} | goods out | see balances.csv
+PLB | LB-{01-02} | goods out | see balances.csv
+BAL | BC-01=Baler, paper and foil; BC-02=Container scale, powder and tablets for burning | waste yard | see balances.csv
+IBW | CW-{01-03} | washing | see balances.csv
+PWM | PW-{01-02} | washing | see balances.csv
+WIP | WS-01=Wash-in-place skid, lines 1 to 3; WS-02=Wash-in-place skid, lines 4 to 9 | washing | see balances.csv
+PNW | PN-01 | washing | see balances.csv
+TLW | TW-01 | tool room | see balances.csv
+TCB | TC-{01-03} | tool room | see balances.csv
+AHU | AHU-{01-34} | plant room | see balances.csv
+DHU | DH-{01-03}=Dehumidifier, coating and dryer air; DH-04=Dehumidifier, diabetes rooms and bulk store | plant room | see balances.csv
+ROM | RM-{01-65} | production | every room with its own air; see rooms.csv
+PCT | PC-{01-43} | production | one a room of grade D
+MBP | MB-{01-43} | production | one a room of grade D
+DCO | DC-{01-09}=Dust collector, line; DC-10=Dust collector, dispensary; DC-11=Dust collector, packing | plant room | see balances.csv
+XFN | XF-{01-04}=Roof fan, laboratory; XF-{05-06}=Roof fan, washing; XF-07=Roof fan, charging room | roof | see balances.csv
+PWG | PG-{01-02} | water room | see balances.csv
+PWL | LO-01=Purified water store and loop, production; LO-02=Purified water store and loop, laboratory and washing | water room | see balances.csv
+PWU | PU-{01-31} | production | see balances.csv
+SFN | SN-01=Softener, boilers; SN-02=Softener, cooling towers | water room | see balances.csv
+WMT | WM-{01-06} | water room | see balances.csv
+ETP | ET-01 | waste yard | see balances.csv
+MVM | MV-01 | electrical room | see balances.csv
+TRF | TR-{01-03} | electrical room | see balances.csv
+SWG | MS-{01-03} | electrical room | see balances.csv
+CAP | CB-{01-03} | electrical room | see balances.csv
+EMT | EM-{01-48} | electrical room | see balances.csv
+UPS | UP-01=Uninterruptible supply, line controls; UP-02=Uninterruptible supply, servers; UP-03=Uninterruptible supply, laboratory | electrical room | see balances.csv
+GEN | GE-{01-02} | yard | see balances.csv
+BLR | BO-{01-02} | boiler house | see balances.csv
+DEA | DA-01 | boiler house | see balances.csv
+CND | CO-01=Condensate station, plant rooms; CO-02=Condensate station, washing | boiler house | see balances.csv
+STT | ST-01=Steam traps, air handling; ST-02=Steam traps, dryers; ST-03=Steam traps, coaters; ST-04=Steam traps, washing; ST-05=Steam traps, dehumidifiers; ST-06=Steam traps, boiler house | plant room | groups of traps, one a user (assumed)
+HWS | HW-01=Hot water set, air handling; HW-02=Hot water set, washing; HW-03=Hot water set, laboratory and offices | boiler house | see balances.csv
+CHL | CH-{01-03} | chiller house | see balances.csv
+CTW | CT-{01-03} | roof | see balances.csv
+PMP | CHP-{01-03}=Chilled water pump; CWP-{01-03}=Condenser water pump; SCP-{01-03}=Secondary chilled water pump | chiller house | see balances.csv
+ACP | AC-{01-03} | compressor house | see balances.csv
+ADR | AD-{01-02} | compressor house | see balances.csv
+CAF | CF-{01-02} | compressor house | see balances.csv
+ARC | AR-01=Air receiver, production; AR-02=Air receiver, packing | compressor house | see balances.csv
+APC | AP-01=Air quality point, after the filters; AP-02=Air quality point, line 5; AP-03=Air quality point, coating; AP-04=Air quality point, packing | whole plant | see balances.csv
+VPU | VU-01=Vacuum pump, packing; VU-02=Vacuum pump, packing, standing by; VU-03=Vacuum pump, laboratory | plant room | see balances.csv
+GAS | GS-01 | yard | see balances.csv
+FPM | FP-01 | yard | one a site
+WTH | WX-01 | roof | one a site
+HPL | HP-{01-09} | laboratory | see balances.csv
+DIS | DS-{01-07} | laboratory | see balances.csv
+DTT | DI-{01-02} | laboratory | see balances.csv
+HTW | HT-{01-02} | laboratory | see balances.csv
+FRI | FR-{01-02} | laboratory | see balances.csv
+KFT | KF-{01-02} | laboratory | see balances.csv
+LOD | LD-{04-09}=Moisture balance at a wet line; LD-{10-13}=Moisture balance, laboratory | lines and laboratory | see balances.csv
+UVS | UV-{01-02} | laboratory | see balances.csv
+FIR | IR-{01-02} | laboratory | see balances.csv
+ABL | BA-{01-02} | laboratory | see balances.csv
+PSD | PS-{01-02} | laboratory | see balances.csv
+TAP | TD-{01-02} | laboratory | see balances.csv
+INC | IN-{01-02} | laboratory | see balances.csv
+INF | IF-{01-02} | laboratory | see balances.csv
+STB | SC-{01-03} | laboratory | see balances.csv
+STC | SC-{04-05} | laboratory | see balances.csv
+STD | SC-{06-07} | laboratory | see balances.csv
+LFR | RF-01=Refrigerator, standards; RF-02=Refrigerator, culture media; RF-03=Refrigerator, samples; RF-04=Refrigerator, quarantine | laboratory | see balances.csv
+LFZ | FZ-{01-02} | laboratory | see balances.csv
+LWS | LW-{01-02} | laboratory | see balances.csv
+FHD | FH-{01-10} | laboratory | see balances.csv
+TOC | TO-01 | laboratory | see balances.csv
+DOV | OV-{01-02} | laboratory | see balances.csv
+LRM | LR-01=Laboratory room, chromatography 1; LR-02=Laboratory room, chromatography 2; LR-03=Laboratory room, dissolution; LR-04=Laboratory room, wet chemistry; LR-05=Laboratory room, physical tests; LR-06=Laboratory room, microbiology; LR-07=Laboratory room, balances; LR-08=Laboratory room, stability | laboratory | see balances.csv
+ACL | AU-01=Autoclave, media; AU-02=Autoclave, waste | laboratory | see balances.csv
+BSC | SCB-{01-02} | laboratory | see balances.csv
+PHM | PH7-{01-02} | laboratory | see balances.csv
+MAS | AS-{01-02} | laboratory | see balances.csv
+SRV | SR-{01-02} | server rooms | see controls.py
+CRU | CL-{01-04} | server rooms | see controls.py
+PDU | PD-{01-14} | server rooms | see controls.py
+VHO | VH-{01-10} | server rooms | see controls.py
+VMS | VS-{01-53} | server rooms | see controls.py
+HIS | HS-{01-02} | server rooms | see controls.py
+STG | SA-{01-02} | server rooms | see controls.py
+BKP | BK-{01-02} | server rooms | see controls.py
+CSW | NC-{01-02} | server rooms | see controls.py
+NTP | TS-{01-02} | server rooms | see controls.py
+FWL | FW-01=Firewall, plant and offices, first; FW-02=Firewall, plant and offices, second; FW-03=Firewall to the outside, first; FW-04=Firewall to the outside, second | server rooms | see controls.py
+ASW | NO-{01-09} | laboratory and offices | see controls.py
+ISW | NH-{01-42} | whole plant | see controls.py
+WAP | WP-{01-78} | whole plant | see controls.py
+EGW | GW-{01-11} | whole plant | see controls.py
+PLC | L{1-9}-PLC; L{4-9}-PLG; L{1-9}-PLT; P{1-9}-PLB; P{1-9}-PLK; P{1-9}-PLE; KC-{01-36} | whole plant | see controls.py
+HMI | L{1-9}-OP1; L{1-9}-OP2; L{4-9}-OP3; P{1-9}-OP1; P{1-9}-OP2; P{1-9}-OP3; OP-{01-28} | whole plant | see controls.py
+CUP | KB-{01-16} | plant rooms | see controls.py
+# event | TYPE | what | times a year a machine | how it was reckoned (derived numbers come from balances.py; the rest assumed)
+event | WBR | truck | 2260 | 1,130 lorries, weighed in and out
+event | FSC | container | 9200 | 18,456 drums and bags over 2 scales
+event | FSC | day | 250 | working days
+event | AGV | move | 11000 | 87,800 moves by 8
+event | BLF | weighing | 4600 | 18,456 drums by 4 booths
+event | BLF | day | 336 | running days
+event | BLF | week | 48 | running weeks
+event | BLB | weighing | 1900 | part drums and the small powders of nine lines
+event | BLB | day | 336 | running days
+event | BLB | week | 48 | running weeks
+event | SFT | batch | 350 | 277 t in batches of 400 kg, 2 sifters
+event | IBC | move | 100 | 7.6 filled a day in three stages, 336 days, two moves each: about 15,000
+event | BSV | batch | line | a vessel of 160 kg each
+event | RFL | refill | line | the feeder's flow over what a refill brings
+event | FBD | cell | line | a cell every 120 or 140 s (design.py)
+event | DGM | key | line | one a dryer cell
+event | MDT | check | line | every 30 minutes while running
+event | CSP | batch | 560 | 2,797 loads over 5 pans
+event | BLI | roll | line | a code grade each reel and each hour
+event | CPK | case | line | the line's cartons over the cartons in a case
+event | PAL | pallet | 6945 | 13,889 pallets by 2
+event | PLB | pallet | 6945 | 13,889 pallets by 2
+event | LKT | test | 10400 | every half hour (stated: P142) for 3 lines, half of 5,760 h, and a second test at each start
+event | PCT | weekly count | 52 | once a week
+event | MBP | monthly sample | 12 | once a month
+event | APC | monthly sample | 12 | once a month
+event | PWU | weekly sample | 52 | once a week
+event | TLW | tool set check | 139 | 3.06 billion tablets, a check every 100 million (stated: C133), and 12 a press
+event | PNW | wash | 338 | 1.3 a week a pan
+event | BAL | container | 400 | 6 % of the packing material, 5 % of the powder
+event | HPL | suitability run | 650 | about two a day on each
+event | DIS | test | 600 | 3.5 tests a lot and the stability samples, by 7
+event | DTT | test | 1000 | 2 a lot, by 2
+event | HTW | sample | 2000 | 4 a lot, by 2
+event | FRI | test | 1000 | 2 a lot, by 2
+event | KFT | test | 1375 | 2 a lot, 2 a powder and the stability samples, by 2
+event | LOD | test | 1300 | every dryer run and lot
+event | UVS | day | 250 | working days
+event | FIR | material test | 4950 | 9,900 drums of active ingredient, by 2
+event | ABL | day | 300 | laboratory days
+event | ABL | week | 48 | running weeks
+event | PSD | test | 900 | 1,800 by 2
+event | TAP | test | 900 | 1,800 by 2
+event | TOC | water sample | 806 | half of the 31 weekly samples
+event | TOC | week | 52 | once a week
+event | ACL | cycle | 375 | 750 by 2
+event | PHM | day | 250 | working days
+event | MAS | sample | 258 | 43 rooms a month, by 2

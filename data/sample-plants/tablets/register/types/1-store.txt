@@ -1,0 +1,63 @@
+# key | what it measures | unit | normal | limits | read s (or e:what) | basis: normal, limits, rate (S stated, D derived, A assumed, - none) | how each machine gets its own range (README) | sources | note
+@WBR | Goods-in weighbridge | 01 Receiving | equipment | 20 | 3
+gross | gross weight of the vehicle | t | 12..44 | ..60 | e:truck | ASA | held | G2 | arrivals, in and out
+zero | zero reading with an empty deck | kg | -20..20 | -40..40 | 3600 | AAA | wear | G1 | drifts with dirt and rain
+deck_temp | deck (load cell) temperature | degC | -2..35 | -10..40 | 600 | ASA | place | G4 |
+barrier | entry barrier open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@DCK | Loading dock door with leveller | 01 Receiving | equipment | 20 | 3
+door_open | door open | 0/1 | 0..1 | .. | 60 | A-A | same | P162 | no limit: on or off: a state, its effect has the alarm
+air_temp | air temperature at the door | degC | 15..25 | 8..30 | 300 | DAA | place | P149,P164 |
+open_min | minutes the door has been open | min | 0..15 | ..30 | 60 | AAA | held | P165 |
+leveller_pressure | leveller hydraulic pressure | bar | 0..140 | ..180 | 60 | AAA | held |  |
+@FSC | Goods-in floor scale | 01 Receiving | equipment | 15 | 3
+net | net weight of the pallet or drum | kg | 20..1000 | 10..1500 | e:container | ASA | held | G5,G6 |
+zero | zero reading with an empty platform | kg | -0.5..0.5 | -1..1 | 3600 | AAA | wear |  |
+daily_dev | daily check-weight deviation | % | -0.1..0.1 | -0.2..0.2 | e:day | ADS | wear | G14 |
+ambient | ambient temperature at the scale | degC | 15..25 | -10..40 | 600 | ASA | place | G8 |
+total | weighed in since October | kg | 0..510000 | .. | 3600 | A-A | design |  | no limit: a counter
+@STZ | Store zone (one calibrated temperature and humidity point a rack block) | 02 Warehouse | sampling point | 40 | 2
+temp | air temperature | degC | 17..24 | 15..25 | 900 | ASD | held | P149,P151 | warehouse logger every 1 to 15 min
+rh | relative humidity | %RH | 35..55 | ..60 | 900 | ADD | held | G12,P151 | limit is the 55 plus 5 of one procedure
+@CLD | Cold room | 02 Warehouse | room | 22 | 4
+air_1 | air temperature, front | degC | 3..7 | 2..8 | 300 | ASA | held | P150 |
+air_2 | air temperature, back | degC | 3..7 | 2..8 | 300 | ASA | held | P150 |
+air_3 | air temperature, by the evaporator | degC | 2.5..6.5 | 2..8 | 300 | ASA | held | P150 |
+door_open | door open | 0/1 | 0..1 | .. | 60 | A-A | same | P162 | no limit: on or off: a state, its effect has the alarm
+evap_temp | evaporator coil temperature | degC | -8..0 | -15.. | 60 | AAA | held |  |
+comp_current | compressor current | A | 4.2..5.3 | ..6.9 | 60 | AAA | work |  |
+suction | suction pressure | bar | 2..3.5 | 1.5..5 | 60 | AAA | held |  |
+head | discharge pressure | bar | 12..18 | ..24 | 60 | AAA | held |  |
+defrost | defrost on | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+@RTK | Reach truck | 03 Transport | vehicle | 9 | 2
+soc | battery state of charge | % | 30..100 | 20.. | 60 | DAA | range | P173 |
+pack_voltage | battery voltage | V | 47..54 | 44..57 | 60 | AAA | held | P171 |
+pack_current | battery current | A | -80..250 | ..400 | 60 | AAA | load | P172 |
+pack_temp | battery temperature | degC | 15..35 | ..45 | 60 | ADA | load | P170,P174 | limit from a storage limit of 113 degF
+lift_height | fork height | m | 0..9 | ..10 | 60 | AAA | range |  |
+load | load on the forks | kg | 0..900 | ..1600 | 60 | AAA | range |  |
+impact | shock | g | 0..1.5 | ..3 | 60 | AAA | range |  |
+hyd_temp | hydraulic oil temperature | degC | 20..60 | ..80 | 60 | AAA | wear |  |
+@AGV | Automated guided vehicle | 03 Transport | vehicle | 9 | 2
+soc | battery state of charge | % | 30..100 | 20.. | 60 | DAA | range | P173 |
+pack_voltage | battery voltage | V | 47..54 | 44..57 | 60 | AAA | held | P171 |
+pack_current | battery current | A | -80..60 | -100..100 | 60 | DAA | load | P178 | charges at up to 80 A
+pack_temp | battery temperature | degC | 15..35 | ..45 | 60 | ADA | load | P170,P174 |
+speed | travel speed | m/s | 0..1 | ..1.2 | 60 | AAA | setting | P175 |
+pos_error | docking position error | mm | -6..6 | -10..10 | e:move | ASA | wear | P180 |
+load | load carried | kg | 0..900 | ..1200 | 60 | AAA | range |  |
+blocked_s | seconds stopped by an obstacle | s | 0..60 | ..300 | 60 | AAA | range |  |
+motor_temp | drive motor temperature | degC | 25..70 | ..95 | 60 | AAA | wear |  |
+@CHG | Battery charger | 03 Transport | equipment | 9 | 2
+current | charge current | A | 0..80 | ..90 | 60 | DAA | load | P178 |
+voltage | charge voltage | V | 48..57 | ..58.5 | 60 | AAA | held |  |
+temp | charger heat-sink temperature | degC | 20..60 | ..80 | 60 | AAA | wear |  |
+@CHR | Battery charging room | 03 Transport | room | 40 | 6
+h2 | hydrogen in the air | % vol | 0..0.3 | ..1 | 60 | ASA | held | P167,P168 |
+temp | room temperature | degC | 15..30 | ..35 | 300 | AAA | place |  |
+vent_flow | extraction airflow | m3/h | 1800..2200 | 1500.. | 60 | AAA | held |  |
+@CNV | Pallet conveyor section | 03 Transport | equipment | 16 | 2
+current | motor current | A | 0..1.8 | ..2.3 | 60 | AAA | work |  |
+speed | belt speed | m/min | 0..12 | ..15 | 60 | AAA | setting |  |
+occupied | pallet present | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
+gear_temp | gear unit oil temperature | degC | 25..60 | ..80 | 60 | ADA | wear | P140 | switch presets 70, 80, 90 or 100
+winding | motor winding temperature | degC | 30..90 | ..150 | 60 | ASA | wear | P141 |

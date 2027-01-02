@@ -1,0 +1,75 @@
+room,name,grade,area_m2,height_m,air_changes_an_hour,supply_air_m3_h,air_unit,pressure_against,air_goes,pressure_low_pa,pressure_high_pa,pressure_limit_low_pa,pressure_limit_high_pa,temperature_low,temperature_high,humidity_low,humidity_high,open_product,taken_out_by_machines_m3_h
+RM-01,Dispensing room 1,D,34,3.0,20,2040,AHU-01,dispensary airlock,in from the dispensary airlock,-10.0,-7.0,-14,-3.8,20.6,22.3,39,48.5,yes,400
+RM-02,Dispensing room 2,D,34,3.0,20,2040,AHU-01,dispensary airlock,in from the dispensary airlock,-8.5,-5.5,-12.5,-2.3,20.9,22.6,40,49.0,yes,400
+RM-03,Dispensing room 3,D,38,3.0,20,2280,AHU-01,dispensary airlock,in from the dispensary airlock,-9.5,-6.5,-13.5,-3.3,20.4,22.1,41,49.5,yes,400
+RM-04,Dispensing room 4,D,42,3.0,20,2520,AHU-01,dispensary airlock,in from the dispensary airlock,-11.0,-8.0,-15,-4.8,21.1,22.8,42,50.0,yes,400
+RM-05,"Sampling room, active ingredients",D,28,3.0,20,1680,AHU-01,goods-in corridor,in from the goods-in corridor,-14,-10,-18,-6.8,20.6,22.4,38,48,yes,400
+RM-06,"Sampling room, other powders",D,24,3.0,20,1440,AHU-01,goods-in corridor,in from the goods-in corridor,-11,-7.5,-15,-4.3,20.9,22.9,40,51,yes,300
+RM-07,"Airlock, dispensary goods",CNC,22,3.0,20,1320,AHU-16,production corridor,in from the production corridor,-8.5,-5.5,-12.5,-2.3,20.5,23.5,38,52,no,0
+RM-08,"Airlock, dispensary people",CNC,12,3.0,20,720,AHU-16,production corridor,in from the production corridor,-8,-5.5,-12,-2.3,20.8,23.8,38,52,no,0
+RM-09,Line 1 feeding room,D,80,3.0,20,4800,AHU-02,line 1 airlock,in from the line 1 airlock,-9.0,-6.0,-13,-2.8,20.8,22.4,40.5,50.5,yes,500
+RM-10,Line 1 blending room,D,44,3.0,20,2640,AHU-02,line 1 airlock,in from the line 1 airlock,-11.5,-8.0,-15.5,-4.8,21.3,22.9,40.5,50.5,yes,200
+RM-11,Line 1 press room,D,48,3.0,20,2880,AHU-02,line 1 airlock,in from the line 1 airlock,-10.4,-7.4,-14.4,-4.2,21.8,23.6,41.5,51.0,yes,900
+RM-12,Line 1 airlock,CNC,16,3.0,20,960,AHU-16,production corridor,in from the production corridor,-7.1,-4.7,-11.1,-1.5,21.3,23.8,36,50,no,0
+RM-13,Line 2 feeding room,D,80,3.0,20,4800,AHU-03,line 2 airlock,in from the line 2 airlock,-9.9,-6.9,-13.9,-3.7,20.9,22.5,41.0,51.0,yes,500
+RM-14,Line 2 blending room,D,44,3.0,20,2640,AHU-03,line 2 airlock,in from the line 2 airlock,-11.5,-8.0,-15.5,-4.8,21.0,22.6,41.0,51.0,yes,200
+RM-15,Line 2 press room,D,48,3.0,20,2880,AHU-03,line 2 airlock,in from the line 2 airlock,-10.2,-7.2,-14.2,-4,21.5,23.3,42.0,51.5,yes,900
+RM-16,Line 2 airlock,CNC,16,3.0,20,960,AHU-16,production corridor,in from the production corridor,-8.1,-5.7,-12.1,-2.5,21.3,23.8,36,50,no,0
+RM-17,Line 3 feeding room,D,80,3.0,20,4800,AHU-04,line 3 airlock,in from the line 3 airlock,-10.2,-7.2,-14.2,-4,20.9,22.5,40.0,50.0,yes,500
+RM-18,Line 3 blending room,D,44,3.0,20,2640,AHU-04,line 3 airlock,in from the line 3 airlock,-11.2,-7.7,-15.2,-4.5,20.8,22.4,40.0,50.0,yes,200
+RM-19,Line 3 press room,D,48,3.0,20,2880,AHU-04,line 3 airlock,in from the line 3 airlock,-10.3,-7.3,-14.3,-4.1,21.4,23.2,41.0,50.5,yes,900
+RM-20,Line 3 airlock,CNC,16,3.0,20,960,AHU-16,production corridor,in from the production corridor,-8.7,-6.3,-12.7,-3.1,21.4,23.9,36,50,no,0
+RM-21,Line 4 feeding room,D,96,3.0,20,5760,AHU-05,line 4 airlock,in from the line 4 airlock,-9.4,-6.4,-13.4,-3.2,21.0,22.6,32.5,42.5,yes,500
+RM-22,Line 4 granulation and drying room,D,104,3.0,20,6240,AHU-05,line 4 airlock,in from the line 4 airlock,-11.3,-7.8,-15.3,-4.6,21.9,24.2,32.5,42.5,yes,752
+RM-23,Line 4 press room,D,48,3.0,20,2880,AHU-05,line 4 airlock,in from the line 4 airlock,-9.9,-6.9,-13.9,-3.7,21.6,23.4,33.5,43.0,yes,900
+RM-24,Line 4 airlock,CNC,16,3.0,20,960,AHU-16,production corridor,in from the production corridor,-8.4,-6.0,-12.4,-2.8,21.3,23.8,36,50,no,0
+RM-25,Line 5 feeding room,D,96,3.0,20,5760,AHU-06,line 5 airlock,in from the line 5 airlock,-9.1,-6.1,-13.1,-2.9,20.5,22.1,33.0,43.0,yes,500
+RM-26,Line 5 granulation and drying room,D,104,3.0,20,6240,AHU-06,line 5 airlock,in from the line 5 airlock,-11.1,-7.6,-15.1,-4.4,22.1,24.4,33.0,43.0,yes,752
+RM-27,Line 5 press room,D,48,3.0,20,2880,AHU-06,line 5 airlock,in from the line 5 airlock,-11.4,-8.4,-15.4,-5.2,21.7,23.5,34.0,43.5,yes,900
+RM-28,Line 5 airlock,CNC,16,3.0,20,960,AHU-16,production corridor,in from the production corridor,-7.7,-5.3,-11.7,-2.1,21.4,23.9,36,50,no,0
+RM-29,Line 6 feeding room,D,96,3.0,20,5760,AHU-07,line 6 airlock,in from the line 6 airlock,-9.6,-6.6,-13.6,-3.4,20.8,22.4,32.0,42.0,yes,500
+RM-30,Line 6 granulation and drying room,D,104,3.0,20,6240,AHU-07,line 6 airlock,in from the line 6 airlock,-12.2,-8.7,-16.2,-5.5,21.9,24.2,32.0,42.0,yes,752
+RM-31,Line 6 press room,D,48,3.0,20,2880,AHU-07,line 6 airlock,in from the line 6 airlock,-10.4,-7.4,-14.4,-4.2,21.6,23.4,33.0,42.5,yes,900
+RM-32,Line 6 airlock,CNC,16,3.0,20,960,AHU-16,production corridor,in from the production corridor,-8.3,-5.9,-12.3,-2.7,21.0,23.5,36,50,no,0
+RM-33,Line 7 feeding room,D,96,3.0,20,5760,AHU-08,line 7 airlock,in from the line 7 airlock,-10.4,-7.4,-14.4,-4.2,21.1,22.7,36.5,46.5,yes,500
+RM-34,Line 7 granulation and drying room,D,88,3.0,20,5280,AHU-08,line 7 airlock,in from the line 7 airlock,-11.2,-7.7,-15.2,-4.5,22.1,24.4,36.5,46.5,yes,425
+RM-35,Line 7 press room,D,48,3.0,20,2880,AHU-08,line 7 airlock,in from the line 7 airlock,-9.6,-6.6,-13.6,-3.4,21.3,23.1,37.5,47.0,yes,900
+RM-36,Line 7 airlock,CNC,16,3.0,20,960,AHU-16,production corridor,in from the production corridor,-7.6,-5.2,-11.6,-2,21.4,23.9,36,50,no,0
+RM-37,Line 8 feeding room,D,96,3.0,20,5760,AHU-09,line 8 airlock,in from the line 8 airlock,-8.8,-5.8,-12.8,-2.6,20.8,22.4,37.0,47.0,yes,500
+RM-38,Line 8 granulation and drying room,D,88,3.0,20,5280,AHU-09,line 8 airlock,in from the line 8 airlock,-12.9,-9.4,-16.9,-6.2,22.3,24.6,37.0,47.0,yes,425
+RM-39,Line 8 press room,D,48,3.0,20,2880,AHU-09,line 8 airlock,in from the line 8 airlock,-10.6,-7.6,-14.6,-4.4,21.8,23.6,38.0,47.5,yes,900
+RM-40,Line 8 airlock,CNC,16,3.0,20,960,AHU-16,production corridor,in from the production corridor,-7.1,-4.7,-11.1,-1.5,20.8,23.3,36,50,no,0
+RM-41,Line 9 feeding room,D,96,3.0,20,5760,AHU-10,line 9 airlock,in from the line 9 airlock,-9.3,-6.3,-13.3,-3.1,20.5,22.1,36.0,46.0,yes,500
+RM-42,Line 9 granulation and drying room,D,88,3.0,20,5280,AHU-10,line 9 airlock,in from the line 9 airlock,-11.4,-7.9,-15.4,-4.7,22.0,24.3,36.0,46.0,yes,425
+RM-43,Line 9 press room,D,48,3.0,20,2880,AHU-10,line 9 airlock,in from the line 9 airlock,-11.3,-8.3,-15.3,-5.1,21.7,23.5,37.0,46.5,yes,900
+RM-44,Line 9 airlock,CNC,16,3.0,20,960,AHU-16,production corridor,in from the production corridor,-8.0,-5.6,-12,-2.4,21.3,23.8,36,50,no,0
+RM-45,Coating room 1,D,56,3.0,20,3360,AHU-11,production corridor,in from the production corridor,-11.5,-8.0,-15.5,-4.8,22.4,24.7,37,48,yes,500
+RM-46,Coating room 2,D,56,3.0,20,3360,AHU-12,production corridor,in from the production corridor,-11.0,-7.5,-15,-4.3,22.5,24.8,37,48,yes,500
+RM-47,Coating room 3,D,64,3.0,20,3840,AHU-13,production corridor,in from the production corridor,-10.5,-7.0,-14.5,-3.8,22.6,24.9,33,44,yes,500
+RM-48,Coating room 4,D,64,3.0,20,3840,AHU-14,production corridor,in from the production corridor,-10.0,-6.5,-14,-3.3,22.7,25.0,33,44,yes,500
+RM-49,Coating room 5,D,64,3.0,20,3840,AHU-15,production corridor,in from the production corridor,-9.5,-6.0,-13.5,-2.8,22.8,25.1,33,44,yes,500
+RM-50,Inspection room,D,130,3.0,15,5850,AHU-17,production corridor,in from the production corridor,-9,-6,-13,-2.8,20.9,23.0,36,46,yes,0
+RM-51,"Bulk tablet store, diabetes",D,120,3.0,12,4320,AHU-17,production corridor,out to the production corridor,6,9,2.8,13,19.5,21.8,30,38,no,0
+RM-52,"Bulk tablet store, others",D,110,3.0,12,3960,AHU-17,production corridor,out to the production corridor,5.5,8.5,2.3,12.5,19.8,22.2,34,43,no,0
+RM-53,"Washing room, containers, dirty side",CNC,70,3.0,15,3150,AHU-18,production corridor,in from the production corridor,-13,-9,-17,-5.8,21.5,25.5,40,58,no,1200
+RM-54,"Washing room, containers, clean side",D,60,3.0,15,2700,AHU-18,production corridor,out to the production corridor,5.5,8.5,2.3,12.5,21.5,24.5,38,52,no,600
+RM-55,"Washing room, parts",CNC,48,3.0,15,2160,AHU-18,production corridor,in from the production corridor,-12,-8.5,-16,-5.3,21.2,25.0,40,57,no,1000
+RM-56,Clean equipment store,D,62,3.0,15,2790,AHU-18,production corridor,out to the production corridor,6.5,9.5,3.3,13.5,20.5,23.0,35,46,no,0
+RM-57,Tool room,CNC,36,3.0,12,1296,AHU-18,production corridor,out to the production corridor,5.5,8,2.3,12,20.5,22.5,28,38,no,0
+RM-58,"Gowning room, women",CNC,24,3.0,20,1440,AHU-16,production corridor and the entrance,out to the production corridor and the entrance,5.8,8.3,2.6,12.3,21.2,23.8,37,51,no,0
+RM-59,"Gowning room, men",CNC,24,3.0,20,1440,AHU-16,production corridor and the entrance,out to the production corridor and the entrance,6.4,8.9,3.2,12.9,21.4,24.0,38,52,no,0
+RM-60,"Gowning room, visitors",CNC,14,3.0,20,840,AHU-16,production corridor and the entrance,out to the production corridor and the entrance,5.2,7.7,2,11.7,21.6,24.2,39,53,no,0
+RM-61,"Gowning room, packing",CNC,14,3.0,20,840,AHU-16,packing corridor and the entrance,out to the packing corridor and the entrance,6.9,9.4,3.7,13.4,21.8,24.4,40,54,no,0
+RM-62,"Production corridor, ground floor",CNC,170,3.0,12,6120,AHU-19,warehouse,out to the warehouse,11,15,7.8,19,20.7,23.4,38.8,52.6,no,0
+RM-63,"Production corridor, upper floor",CNC,150,3.0,12,5400,AHU-19,technical area,out to the technical area,12.5,17,9.3,21,20.5,23.2,38.0,52.0,no,0
+RM-64,Packing corridor,CNC,150,3.0,12,5400,AHU-20,warehouse,out to the warehouse,7,10.5,3.8,14.5,20.5,23.2,38.0,52.0,no,0
+RM-65,Goods-in corridor,CNC,150,3.0,12,5400,AHU-20,warehouse,out to the warehouse,6,9,2.8,13,20.7,23.4,38.8,52.6,no,0
+PR-1,Packing room 1,CNC,210,3.5,10,7350,AHU-21,packing corridor,out to the packing corridor,5.4,8.7,2.2,12.7,20.9,23.5,40,50.5,yes,0
+PR-2,Packing room 2,CNC,210,3.5,10,7350,AHU-22,packing corridor,out to the packing corridor,5.6,8.9,2.4,12.9,21.2,23.8,40,51.0,yes,0
+PR-3,Packing room 3,CNC,210,3.5,10,7350,AHU-23,packing corridor,out to the packing corridor,5.8,9.2,2.6,13.2,21.5,24.1,40,50.0,yes,0
+PR-4,Packing room 4,CNC,210,3.5,10,7350,AHU-24,packing corridor,out to the packing corridor,6.0,9.4,2.8,13.4,20.6,23.2,40,50.5,yes,0
+PR-5,Packing room 5,CNC,190,3.5,10,6650,AHU-25,packing corridor,out to the packing corridor,6.2,9.7,3,13.7,20.9,23.5,32,43.0,yes,0
+PR-6,Packing room 6,CNC,190,3.5,10,6650,AHU-26,packing corridor,out to the packing corridor,6.4,9.9,3.2,13.9,21.2,23.8,32,42.0,yes,0
+PR-7,Packing room 7,CNC,190,3.5,10,6650,AHU-27,packing corridor,out to the packing corridor,6.6,10.2,3.4,14.2,21.5,24.1,36,46.5,yes,0
+PR-8,Packing room 8,CNC,190,3.5,10,6650,AHU-28,packing corridor,out to the packing corridor,6.8,10.4,3.6,14.4,20.6,23.2,36,47.0,yes,0
+PR-9,Packing room 9,CNC,190,3.5,10,6650,AHU-29,packing corridor,out to the packing corridor,7.0,10.7,3.8,14.7,20.9,23.5,36,46.0,yes,0
