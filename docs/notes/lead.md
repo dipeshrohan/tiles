@@ -20,10 +20,10 @@ anything.
 | TILES · UI 14 | `session_01AqW5DEiTLLM4Zxf54XcwBx` | #687 step 1, the top of every page and the menu (#696) | `claude/687-frame` | in review |
 | TILES · UI 15 | `session_01AqW5DGGJnTvRmyKetxxXyx` | #687 step 2, Warnings and Shopfloor | `claude/687-warnings` | waits for #696 |
 | TILES · Plants 1 | `session_01AqW5DHQiKyoPFMixLad5bt` | #702: silicon chips, circuit boards, and the shared groundwork | a branch per factory | started 2027-01-02 |
-| TILES · Plants 2 | `session_01AqW5DEJbtEGzG3gba2uw4y` | #702: car bodies, tyres | a branch per factory | started 2027-01-02 |
+| TILES · Plants 2 | `session_01AqW5DEJbtEGzG3gba2uw4y` | #702: electric motors, solar panels | a branch per factory | started 2027-01-02 |
 | TILES · Plants 3 | `session_01AqW5DH9eD7NpDrBGs6s51K` | #702: steel, cement | a branch per factory | started 2027-01-02 |
-| TILES · Plants 4 | `session_01AqW5DEztK6FM2zpw3aNhsG` | #702: paper, glass bottles | a branch per factory | started 2027-01-02 |
-| TILES · Plants 5 | `session_01AqW5DEkWcjRvvYni83L9UY` | #702: plastic parts, dairy | a branch per factory | started 2027-01-02 |
+| TILES · Plants 4 | `session_01AqW5DEztK6FM2zpw3aNhsG` | #702: medicine tablets, textiles | a branch per factory | started 2027-01-02 |
+| TILES · Plants 5 | `session_01AqW5DEkWcjRvvYni83L9UY` | #702: dairy, chocolate | a branch per factory | started 2027-01-02 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |

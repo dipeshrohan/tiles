@@ -8,9 +8,14 @@ wrong entry the same day and say so.
 
 - **"Make 10 more factories with extensive datasets"** (the user's words), after "Also I have repeated told you
   to have different factories with extensive data sets but you are lying": the request had not been recorded
-  here before. #702, with Plants 1 to 5. The user named no industries; the lead chose silicon chips, circuit
-  boards, car bodies, tyres, steel, cement, paper, glass bottles, plastic parts and dairy, and the user can
-  change any. The data is invented and every factory says so.
+  here before (#702). The lead first chose the industries without asking; the user: "you need to ask me me which
+  factories". Asked group by group, the user chose: _silicon chips, circuit boards, solar panels, electric
+  motors, steel, cement, dairy, chocolate, medicine tablets, textiles_. Turned down: displays; car bodies,
+  engines and gearboxes, tyres; aluminium, glass bottles; drinks bottling, bakery; paint, fertiliser, plastic
+  granules; plastic parts (the lead's recommendation), paper, metal 3D printing.
+- **How their data is made** (the user's words): "if you take any shortcuts to build factory data it is not
+  allowed. So the data must look real with all equipment all sensors. No shortcuts". The data is invented and
+  every factory says so.
 - **Not decided:** whether the redesign's later steps (#687) wait for the factories. The lead wrote that they do
   without asking, and took it back the same day.
 
