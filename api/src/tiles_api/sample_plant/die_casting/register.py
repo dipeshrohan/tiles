@@ -74,6 +74,7 @@ CELLS = (
     (5, 354_327, 8_000, 1, 2, 0, 0, 6, 4.2, 900, 700, 45, 2009),
     (6, 309_278, 8_000, 1, 2, 0, 0, 6, 6.2, 900, 700, 45, 2010),
 )
+RUNNING = 0.82  # the share of a manned shift a die-casting cell makes shots, worked out from cycle and shot counts
 HOUSINGS = 680_000  # transmission and motor housings a year: machined, washed and leak-tested
 COVERS = 500_000
 BRACKETS = 1_050_000
@@ -116,6 +117,7 @@ def machines() -> tuple[Machine, ...]:
     # 05: the six cells.
     for n, shots, lock, pumps, slides, pins, couples, zones, kg, furnace, inject, kw, year in CELLS:
         c, area, old = f"{n:02d}", f"Cell DC-{n:02d}", n > 4
+        cyc = round(SHIFTS * 8 * 3600 * RUNNING / shots)  # seconds a shot while it runs: each cell has its own pace
         add(
             f"DC-{c}",
             "Die-casting machine",
@@ -134,24 +136,36 @@ def machines() -> tuple[Machine, ...]:
             tc=couples,
             stroke=850 if n < 3 else 740 if n < 5 else 560,
             pkw=kw,
+            cyc=cyc,
         )
         fills = round(shots * kg / 850)
-        add(f"HF-{c}", "Holding furnace", "holding-furnace", area, shots, new=False, hf=furnace, shot=kg, fills=fills)
-        add(f"DK-{c}", "Die cooling manifold", "die-cooling", area, shots, zones=zones)
+        add(
+            f"HF-{c}",
+            "Holding furnace",
+            "holding-furnace",
+            area,
+            shots,
+            new=False,
+            hf=furnace,
+            shot=kg,
+            fills=fills,
+            cyc=cyc,
+        )
+        add(f"DK-{c}", "Die cooling manifold", "die-cooling", area, shots, zones=zones, cyc=cyc)
         if not old:
-            add(f"JC-{c}", "Jet cooling unit", "jet-cooler", area, shots)
+            add(f"JC-{c}", "Jet cooling unit", "jet-cooler", area, shots, cyc=cyc)
         for i in range(1, (3 if n < 3 else 2) + 1):
             add(f"TO-{c}{chr(64 + i)}", "Oil temperature unit", "tcu-oil", area)
         for i in range(1, 0 if old else 3):
             add(f"TW-{c}{chr(64 + i)}", "Water temperature unit", "tcu-water", area)
-        add(f"SR-{c}", "Spray robot", "spray-robot", area, shots, new=False, shot=kg)
-        add(f"ER-{c}", "Extraction robot", "extraction-robot", area, shots, new=False)
-        add(f"QT-{c}", "Quench tank", "quench", area, shots)
-        add(f"CC-{c}", "Cooling conveyor", "cell-conveyor", area, shots)
-        add(f"PM-{c}", "Part marker", "part-marker", area, shots)
-        add(f"TP-{c}", "Trim press", "trim-press", area, shots, new=False, trim=900 if n < 5 else 500)
-        add(f"VU-{c}", "Vacuum unit", "vacuum-unit", area, shots, new=False)
-        add(f"TG-{c}", "Die thermal camera", "thermography", area, shots)
+        add(f"SR-{c}", "Spray robot", "spray-robot", area, shots, new=False, shot=kg, cyc=cyc)
+        add(f"ER-{c}", "Extraction robot", "extraction-robot", area, shots, new=False, cyc=cyc)
+        add(f"QT-{c}", "Quench tank", "quench", area, shots, cyc=cyc)
+        add(f"CC-{c}", "Cooling conveyor", "cell-conveyor", area, shots, cyc=cyc)
+        add(f"PM-{c}", "Part marker", "part-marker", area, shots, cyc=cyc)
+        add(f"TP-{c}", "Trim press", "trim-press", area, shots, new=False, trim=900 if n < 5 else 500, cyc=cyc)
+        add(f"VU-{c}", "Vacuum unit", "vacuum-unit", area, shots, new=False, cyc=cyc)
+        add(f"TG-{c}", "Die thermal camera", "thermography", area, shots, cyc=cyc)
         add(
             f"HX-{c}", "Hood and mist filter", "cell-extraction", area, air=14000 if n < 3 else 11000 if n < 5 else 7500
         )

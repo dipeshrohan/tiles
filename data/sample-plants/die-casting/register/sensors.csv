@@ -182,7 +182,7 @@ LH-02,lh02.air_flow,Combustion air,m3/h,0,240,,300,1m,derived,assumed,assumed,,5
 LH-02,lh02.flame_signal,Flame detector,uA,0,40,,,1m,assumed,,assumed,,525600
 LH-02,lh02.preheat_time,"Heating time, per ladle",h,1,14,0.5,24,batch,assumed,assumed,assumed,,620
 LH-02,lh02.state,"Heating, holding, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-DC-01,dc01.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,186802
+DC-01,dc01.cycle_time,Cycle time,s,85,130,70,300,shot,derived,assumed,sourced,blondheim idra,186802
 DC-01,dc01.shot_speed_1st,First-phase (slow) plunger speed,m/s,0.15,0.45,0.1,0.6,shot,derived,assumed,sourced,blondheim,186802
 DC-01,dc01.shot_speed_2nd,Second-phase (fast) plunger speed,m/s,3,5.8,2.5,7,shot,derived,assumed,sourced,blondheim,186802
 DC-01,dc01.switchover_position,Plunger position at the change to the fast phase,mm,468,638,425,680,shot,derived,assumed,sourced,blondheim springer14270,186802
@@ -190,7 +190,7 @@ DC-01,dc01.fill_time,Cavity fill time,ms,30,110,20,200,shot,derived,assumed,sour
 DC-01,dc01.intensification_pressure,Metal pressure at intensification,bar,600,950,500,1200,shot,derived,assumed,sourced,springer14270 blondheim,186802
 DC-01,dc01.pressure_buildup_time,Time to build up the intensification pressure,ms,12,60,5,120,shot,derived,assumed,sourced,blondheim,186802
 DC-01,dc01.intensification_stroke,Plunger travel under intensification,mm,3,16,1,22,shot,assumed,assumed,sourced,springer01702 blondheim,186802
-DC-01,dc01.biscuit_length,Biscuit length,mm,18,38,12,60,shot,derived,assumed,sourced,springer01702 blondheim,186802
+DC-01,dc01.biscuit_length,Biscuit length,mm,18.7,38.2,12.8,59.5,shot,assumed,assumed,sourced,springer01702 blondheim,186802
 DC-01,dc01.plunger_pressure_1st,Shot cylinder pressure in the slow phase: rises with plunger friction,bar,12,32,5,40,shot,derived,assumed,sourced,blondheim,186802
 DC-01,dc01.head_pressure_max,"Shot cylinder, head side, highest",bar,180,340,,380,shot,assumed,assumed,sourced,blondheim,186802
 DC-01,dc01.rod_pressure_max,"Shot cylinder, rod side, highest",bar,40,160,,200,shot,assumed,assumed,sourced,blondheim,186802
@@ -207,9 +207,9 @@ DC-01,dc01.squeeze_pressure2,"Squeeze pin 2, hydraulic pressure",bar,90,190,70,2
 DC-01,dc01.squeeze_pressure3,"Squeeze pin 3, hydraulic pressure",bar,90,190,70,220,shot,assumed,assumed,sourced,blondheim,186802
 DC-01,dc01.sleeve_temp_front,"Shot sleeve, die side",°C,160,300,,360,shot,assumed,assumed,assumed,,186802
 DC-01,dc01.sleeve_temp_pour,"Shot sleeve, below the pour hole",°C,200,360,,430,shot,assumed,assumed,assumed,,186802
-DC-01,dc01.plunger_water_flow,Cooling water through the plunger tip,l/min,18,45,14,55,shot,assumed,assumed,assumed,,186802
+DC-01,dc01.plunger_water_flow,Cooling water through the plunger tip,l/min,18.7,45,14.5,55.2,shot,assumed,assumed,assumed,,186802
 DC-01,dc01.plunger_water_temp_out,Water back from the plunger tip,°C,24,48,,60,shot,assumed,assumed,assumed,,186802
-DC-01,dc01.plunger_lube_dose,"Plunger lubricant, per shot",g,1,6,0.5,8,shot,assumed,assumed,assumed,,186802
+DC-01,dc01.plunger_lube_dose,"Plunger lubricant, per shot",g,1.02,5.95,0.51,8.07,shot,assumed,assumed,assumed,,186802
 DC-01,dc01.tip_shots,Shots since the last plunger tip,1,0,26000,,30000,shot,derived,assumed,derived,,186802
 DC-01,dc01.tiebar_force1,Force in tie bar 1 at locking,kN,4730,5610,4400,5940,shot,derived,assumed,sourced,blondheim idra,186802
 DC-01,dc01.tiebar_force2,Force in tie bar 2 at locking,kN,4730,5610,4400,5940,shot,derived,assumed,sourced,blondheim idra,186802
@@ -217,23 +217,23 @@ DC-01,dc01.tiebar_force3,Force in tie bar 3 at locking,kN,4730,5610,4400,5940,sh
 DC-01,dc01.tiebar_force4,Force in tie bar 4 at locking,kN,4730,5610,4400,5940,shot,derived,assumed,sourced,blondheim idra,186802
 DC-01,dc01.lock_force,Locking force,kN,19400,22200,18300,23100,shot,derived,assumed,sourced,idra blondheim,186802
 DC-01,dc01.platen_gap,"Platen out of parallel, by laser",mm,0.02,0.2,,0.35,shot,assumed,assumed,assumed,,186802
-DC-01,dc01.die_height,Die height setting,mm,600,1300,,,event,assumed,,assumed,,4380
-DC-01,dc01.close_time,Die closing time,s,2.4,6,,9,shot,assumed,assumed,sourced,blondheim,186802
-DC-01,dc01.open_time,Die opening time,s,2,5.5,,8,shot,assumed,assumed,sourced,blondheim,186802
-DC-01,dc01.solidification_time,Dwell: shot end to die opening,s,9,32,6,45,shot,derived,assumed,sourced,blondheim,186802
-DC-01,dc01.spray_time,Spraying and blowing,s,8,30,5,45,shot,assumed,assumed,sourced,blondheim,186802
-DC-01,dc01.extract_time,Die open to casting out,s,4,12,,18,shot,assumed,assumed,sourced,blondheim,186802
-DC-01,dc01.pour_time,Dosing signal to plunger start,s,4,15,,20,shot,assumed,assumed,sourced,blondheim,186802
+DC-01,dc01.die_height,Die height setting,mm,638,1280,,,event,assumed,,assumed,,4380
+DC-01,dc01.close_time,Die closing time,s,2.4,5.5,,9,shot,assumed,assumed,sourced,blondheim,186802
+DC-01,dc01.open_time,Die opening time,s,2,5,,8,shot,assumed,assumed,sourced,blondheim,186802
+DC-01,dc01.solidification_time,Dwell: shot end to die opening,s,11,30,7,45,shot,derived,assumed,sourced,blondheim,186802
+DC-01,dc01.spray_time,Spraying and blowing,s,10,27,,45,shot,assumed,assumed,sourced,blondheim,186802
+DC-01,dc01.extract_time,Die open to casting out,s,4.5,11,,18,shot,assumed,assumed,sourced,blondheim,186802
+DC-01,dc01.pour_time,Dosing signal to plunger start,s,4.5,14,,20,shot,assumed,assumed,sourced,blondheim,186802
 DC-01,dc01.slide_pressure1,"Core slide 1, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,186802
 DC-01,dc01.slide_pressure2,"Core slide 2, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,186802
 DC-01,dc01.slide_pressure3,"Core slide 3, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,186802
 DC-01,dc01.slide_pressure4,"Core slide 4, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,186802
-DC-01,dc01.slide_time1,"Core slide 1, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,186802
-DC-01,dc01.slide_time2,"Core slide 2, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,186802
-DC-01,dc01.slide_time3,"Core slide 3, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,186802
-DC-01,dc01.slide_time4,"Core slide 4, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,186802
+DC-01,dc01.slide_time1,"Core slide 1, in and out",s,2,5.5,,9,shot,assumed,assumed,sourced,blondheim,186802
+DC-01,dc01.slide_time2,"Core slide 2, in and out",s,2,5.5,,9,shot,assumed,assumed,sourced,blondheim,186802
+DC-01,dc01.slide_time3,"Core slide 3, in and out",s,2,5.5,,9,shot,assumed,assumed,sourced,blondheim,186802
+DC-01,dc01.slide_time4,"Core slide 4, in and out",s,2,5.5,,9,shot,assumed,assumed,sourced,blondheim,186802
 DC-01,dc01.ejection_pressure,"Ejector, highest pressure: rises with soldering",bar,40,130,,170,shot,assumed,assumed,sourced,blondheim,186802
-DC-01,dc01.ejection_stroke,Ejector travel,mm,70,220,,,shot,assumed,,assumed,,186802
+DC-01,dc01.ejection_stroke,Ejector travel,mm,76.5,221,,,shot,assumed,,assumed,,186802
 DC-01,dc01.die_temp_fixed,Fixed die half before spraying,°C,180,270,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,186802
 DC-01,dc01.die_temp_moving,Moving die half before spraying,°C,180,275,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,186802
 DC-01,dc01.die_tc1,Thermocouple 1 in the die,°C,120,290,90,340,shot,assumed,assumed,sourced,blondheim,186802
@@ -248,7 +248,7 @@ DC-01,dc01.die_tc9,Thermocouple 9 in the die,°C,120,290,90,340,shot,assumed,ass
 DC-01,dc01.die_tc10,Thermocouple 10 in the die,°C,120,290,90,340,shot,assumed,assumed,sourced,blondheim,186802
 DC-01,dc01.hydraulic_oil_temp,Hydraulic fluid in the tank,°C,32,50,15,55,1m,derived,assumed,assumed,chemtrend_hfc,525600
 DC-01,dc01.oil_level,Hydraulic fluid level,%,70,95,62,98,1m,assumed,assumed,assumed,,525600
-DC-01,dc01.oil_flow_cooler,Fluid through the cooler,l/min,120,300,90,,1m,assumed,assumed,assumed,,525600
+DC-01,dc01.oil_flow_cooler,Fluid through the cooler,l/min,121,297,88,,1m,assumed,assumed,assumed,,525600
 DC-01,dc01.oil_cleanliness_4,"Particles over 4 um, ISO 4406 code",1,15,18,,19,5m,derived,derived,assumed,hydac_iso,105120
 DC-01,dc01.oil_cleanliness_6,"Particles over 6 um, ISO 4406 code",1,13,16,,17,5m,derived,derived,assumed,hydac_iso,105120
 DC-01,dc01.oil_cleanliness_14,"Particles over 14 um, ISO 4406 code",1,10,13,,14,5m,derived,derived,assumed,hydac_iso,105120
@@ -417,7 +417,7 @@ SR-01,sr01.lube_volume,"Release agent mix sprayed, per shot",l,0.64,2.56,0.48,3.
 SR-01,sr01.lube_temp,Release agent at the spray head,°C,16,30,,35,shot,assumed,assumed,sourced,blondheim,186802
 SR-01,sr01.lube_ratio,Water to one part of release agent,1,50,130,40,160,shot,derived,assumed,sourced,bref05 blondheim,186802
 SR-01,sr01.blow_air_pressure,Blow-off air,bar,4.5,6.5,4,7.5,shot,assumed,assumed,sourced,blondheim,186802
-SR-01,sr01.blow_air_volume,"Blow-off air, per shot",m3,0.4,3,,4,shot,assumed,assumed,assumed,,186802
+SR-01,sr01.blow_air_volume,"Blow-off air, per shot",m3,0.48,3.04,,4.16,shot,assumed,assumed,assumed,,186802
 SR-01,sr01.circuit_flow1,"Spray circuit 1, mix per shot",l,0.16,0.72,0.096,,shot,derived,assumed,sourced,buhler blondheim,186802
 SR-01,sr01.circuit_flow2,"Spray circuit 2, mix per shot",l,0.16,0.72,0.096,,shot,derived,assumed,sourced,buhler blondheim,186802
 SR-01,sr01.circuit_flow3,"Spray circuit 3, mix per shot",l,0.16,0.72,0.096,,shot,derived,assumed,sourced,buhler blondheim,186802
@@ -426,7 +426,7 @@ SR-01,sr01.circuit_time1,"Spray circuit 1, time open",s,1.5,9,,14,shot,assumed,a
 SR-01,sr01.circuit_time2,"Spray circuit 2, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,186802
 SR-01,sr01.circuit_time3,"Spray circuit 3, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,186802
 SR-01,sr01.circuit_time4,"Spray circuit 4, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,186802
-SR-01,sr01.robot_time,Robot in the die to robot out,s,8,30,,45,shot,assumed,assumed,sourced,blondheim,186802
+SR-01,sr01.robot_time,Robot in the die to robot out,s,10,28,,45,shot,assumed,assumed,sourced,blondheim,186802
 SR-01,sr01.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,186802
 SR-01,sr01.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,186802
 SR-01,sr01.axis_current3,"Motor current of axis 3, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,186802
@@ -443,7 +443,7 @@ SR-01,sr01.head_shots,Shots since the spray head was cleaned,1,0,3600,,5000,shot
 SR-01,sr01.state,"Spraying, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 ER-01,er01.grip_force,Gripper pressure,bar,4.5,7,4,8,shot,assumed,assumed,assumed,,186802
 ER-01,er01.part_sensed,Share of the casting's sensors that see it: overflows left in the die,%,100,100,,,shot,derived,,sourced,blondheim,186802
-ER-01,er01.robot_time,Die open to casting set down,s,9,30,,45,shot,assumed,assumed,sourced,blondheim,186802
+ER-01,er01.robot_time,Die open to casting set down,s,10,30,,45,shot,assumed,assumed,sourced,blondheim,186802
 ER-01,er01.casting_temp,Casting as it leaves the die,°C,260,430,,480,shot,assumed,assumed,sourced,blondheim,186802
 ER-01,er01.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,186802
 ER-01,er01.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,186802
@@ -462,7 +462,7 @@ ER-01,er01.robot_hours,Running hours since the last grease change,h,0,11000,,115
 ER-01,er01.state,"Moving, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 QT-01,qt01.water_temp,Quench water,°C,25,55,,65,1m,assumed,assumed,assumed,blondheim,525600
 QT-01,qt01.water_level,Quench tank level,%,70,95,55,98,1m,assumed,assumed,assumed,blondheim,525600
-QT-01,qt01.quench_time,Time under water,s,3,12,2,20,shot,assumed,assumed,assumed,,186802
+QT-01,qt01.quench_time,Time under water,s,3.5,12,2,20,shot,assumed,assumed,assumed,,186802
 QT-01,qt01.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,assumed,sourced,blondheim,186802
 QT-01,qt01.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-01,qt01.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
@@ -480,7 +480,7 @@ PM-01,pm01.code_contrast,Data matrix contrast,%,45,90,35,,shot,assumed,assumed,s
 PM-01,pm01.code_unused_correction,Error correction left unused,%,60,100,40,,shot,assumed,assumed,sourced,blondheim,186802
 PM-01,pm01.state,"Marking, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 TP-01,tp01.trim_force,Highest trimming force,kN,270,675,,810,shot,assumed,assumed,sourced,blondheim,186802
-TP-01,tp01.trim_time,Trim cycle,s,9,24,,35,shot,assumed,assumed,sourced,blondheim,186802
+TP-01,tp01.trim_time,Trim cycle,s,10,24,,36,shot,assumed,assumed,sourced,blondheim,186802
 TP-01,tp01.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,assumed,,186802
 TP-01,tp01.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,186802
 TP-01,tp01.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
@@ -492,7 +492,7 @@ TP-01,tp01.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,750
 TP-01,tp01.power,Electric power,kW,1,30,,38,1m,assumed,assumed,assumed,,525600
 TP-01,tp01.state,"Trimming, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 VU-01,vu01.tank_pressure,"Vacuum tank before the shot, absolute",mbar,12,60,,90,shot,assumed,assumed,sourced,blondheim,186802
-VU-01,vu01.tank_recovery_time,Time to pump the tank down again,s,12,45,,60,shot,derived,assumed,assumed,fondarex12,186802
+VU-01,vu01.tank_recovery_time,Time to pump the tank down again,s,14,45,,60,shot,derived,assumed,assumed,fondarex12,186802
 VU-01,vu01.channel1_pressure,"Vacuum channel 1 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,186802
 VU-01,vu01.channel2_pressure,"Vacuum channel 2 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,186802
 VU-01,vu01.air_volume,"Air drawn from the die, per shot",l,20,130,12,170,shot,assumed,assumed,assumed,fondarex12,186802
@@ -527,7 +527,7 @@ HX-01,hx01.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,
 HX-01,hx01.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-01,hx01.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-01,hx01.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-DC-02,dc02.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,188461
+DC-02,dc02.cycle_time,Cycle time,s,84.1,129,69.3,297,shot,derived,assumed,sourced,blondheim idra,188461
 DC-02,dc02.shot_speed_1st,First-phase (slow) plunger speed,m/s,0.15,0.45,0.1,0.6,shot,derived,assumed,sourced,blondheim,188461
 DC-02,dc02.shot_speed_2nd,Second-phase (fast) plunger speed,m/s,3,5.8,2.5,7,shot,derived,assumed,sourced,blondheim,188461
 DC-02,dc02.switchover_position,Plunger position at the change to the fast phase,mm,468,638,425,680,shot,derived,assumed,sourced,blondheim springer14270,188461
@@ -535,7 +535,7 @@ DC-02,dc02.fill_time,Cavity fill time,ms,30,110,20,200,shot,derived,assumed,sour
 DC-02,dc02.intensification_pressure,Metal pressure at intensification,bar,600,950,500,1200,shot,derived,assumed,sourced,springer14270 blondheim,188461
 DC-02,dc02.pressure_buildup_time,Time to build up the intensification pressure,ms,12,60,5,120,shot,derived,assumed,sourced,blondheim,188461
 DC-02,dc02.intensification_stroke,Plunger travel under intensification,mm,3,16,1,22,shot,assumed,assumed,sourced,springer01702 blondheim,188461
-DC-02,dc02.biscuit_length,Biscuit length,mm,18,38,12,60,shot,derived,assumed,sourced,springer01702 blondheim,188461
+DC-02,dc02.biscuit_length,Biscuit length,mm,18.7,38.2,12.8,59.5,shot,assumed,assumed,sourced,springer01702 blondheim,188461
 DC-02,dc02.plunger_pressure_1st,Shot cylinder pressure in the slow phase: rises with plunger friction,bar,12,32,5,40,shot,derived,assumed,sourced,blondheim,188461
 DC-02,dc02.head_pressure_max,"Shot cylinder, head side, highest",bar,180,340,,380,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.rod_pressure_max,"Shot cylinder, rod side, highest",bar,40,160,,200,shot,assumed,assumed,sourced,blondheim,188461
@@ -552,9 +552,9 @@ DC-02,dc02.squeeze_pressure2,"Squeeze pin 2, hydraulic pressure",bar,90,190,70,2
 DC-02,dc02.squeeze_pressure3,"Squeeze pin 3, hydraulic pressure",bar,90,190,70,220,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.sleeve_temp_front,"Shot sleeve, die side",°C,160,300,,360,shot,assumed,assumed,assumed,,188461
 DC-02,dc02.sleeve_temp_pour,"Shot sleeve, below the pour hole",°C,200,360,,430,shot,assumed,assumed,assumed,,188461
-DC-02,dc02.plunger_water_flow,Cooling water through the plunger tip,l/min,18,45,14,55,shot,assumed,assumed,assumed,,188461
+DC-02,dc02.plunger_water_flow,Cooling water through the plunger tip,l/min,18.7,45,14.5,55.2,shot,assumed,assumed,assumed,,188461
 DC-02,dc02.plunger_water_temp_out,Water back from the plunger tip,°C,24,48,,60,shot,assumed,assumed,assumed,,188461
-DC-02,dc02.plunger_lube_dose,"Plunger lubricant, per shot",g,1,6,0.5,8,shot,assumed,assumed,assumed,,188461
+DC-02,dc02.plunger_lube_dose,"Plunger lubricant, per shot",g,1.02,5.95,0.51,8.07,shot,assumed,assumed,assumed,,188461
 DC-02,dc02.tip_shots,Shots since the last plunger tip,1,0,26000,,30000,shot,derived,assumed,derived,,188461
 DC-02,dc02.tiebar_force1,Force in tie bar 1 at locking,kN,4730,5610,4400,5940,shot,derived,assumed,sourced,blondheim idra,188461
 DC-02,dc02.tiebar_force2,Force in tie bar 2 at locking,kN,4730,5610,4400,5940,shot,derived,assumed,sourced,blondheim idra,188461
@@ -562,23 +562,23 @@ DC-02,dc02.tiebar_force3,Force in tie bar 3 at locking,kN,4730,5610,4400,5940,sh
 DC-02,dc02.tiebar_force4,Force in tie bar 4 at locking,kN,4730,5610,4400,5940,shot,derived,assumed,sourced,blondheim idra,188461
 DC-02,dc02.lock_force,Locking force,kN,19400,22200,18300,23100,shot,derived,assumed,sourced,idra blondheim,188461
 DC-02,dc02.platen_gap,"Platen out of parallel, by laser",mm,0.02,0.2,,0.35,shot,assumed,assumed,assumed,,188461
-DC-02,dc02.die_height,Die height setting,mm,600,1300,,,event,assumed,,assumed,,4380
-DC-02,dc02.close_time,Die closing time,s,2.4,6,,9,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.open_time,Die opening time,s,2,5.5,,8,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.solidification_time,Dwell: shot end to die opening,s,9,32,6,45,shot,derived,assumed,sourced,blondheim,188461
-DC-02,dc02.spray_time,Spraying and blowing,s,8,30,5,45,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.extract_time,Die open to casting out,s,4,12,,18,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.pour_time,Dosing signal to plunger start,s,4,15,,20,shot,assumed,assumed,sourced,blondheim,188461
+DC-02,dc02.die_height,Die height setting,mm,638,1280,,,event,assumed,,assumed,,4380
+DC-02,dc02.close_time,Die closing time,s,2.38,5.45,,8.91,shot,assumed,assumed,sourced,blondheim,188461
+DC-02,dc02.open_time,Die opening time,s,1.98,4.95,,7.92,shot,assumed,assumed,sourced,blondheim,188461
+DC-02,dc02.solidification_time,Dwell: shot end to die opening,s,10.9,29.7,6.93,44.6,shot,derived,assumed,sourced,blondheim,188461
+DC-02,dc02.spray_time,Spraying and blowing,s,9.9,26.7,,44.6,shot,assumed,assumed,sourced,blondheim,188461
+DC-02,dc02.extract_time,Die open to casting out,s,4.46,10.9,,17.8,shot,assumed,assumed,sourced,blondheim,188461
+DC-02,dc02.pour_time,Dosing signal to plunger start,s,4.46,13.9,,19.8,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.slide_pressure1,"Core slide 1, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.slide_pressure2,"Core slide 2, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.slide_pressure3,"Core slide 3, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.slide_pressure4,"Core slide 4, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.slide_time1,"Core slide 1, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.slide_time2,"Core slide 2, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.slide_time3,"Core slide 3, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.slide_time4,"Core slide 4, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,188461
+DC-02,dc02.slide_time1,"Core slide 1, in and out",s,1.98,5.45,,8.91,shot,assumed,assumed,sourced,blondheim,188461
+DC-02,dc02.slide_time2,"Core slide 2, in and out",s,1.98,5.45,,8.91,shot,assumed,assumed,sourced,blondheim,188461
+DC-02,dc02.slide_time3,"Core slide 3, in and out",s,1.98,5.45,,8.91,shot,assumed,assumed,sourced,blondheim,188461
+DC-02,dc02.slide_time4,"Core slide 4, in and out",s,1.98,5.45,,8.91,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.ejection_pressure,"Ejector, highest pressure: rises with soldering",bar,40,130,,170,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.ejection_stroke,Ejector travel,mm,70,220,,,shot,assumed,,assumed,,188461
+DC-02,dc02.ejection_stroke,Ejector travel,mm,76.5,221,,,shot,assumed,,assumed,,188461
 DC-02,dc02.die_temp_fixed,Fixed die half before spraying,°C,180,270,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,188461
 DC-02,dc02.die_temp_moving,Moving die half before spraying,°C,180,275,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,188461
 DC-02,dc02.die_tc1,Thermocouple 1 in the die,°C,120,290,90,340,shot,assumed,assumed,sourced,blondheim,188461
@@ -593,7 +593,7 @@ DC-02,dc02.die_tc9,Thermocouple 9 in the die,°C,120,290,90,340,shot,assumed,ass
 DC-02,dc02.die_tc10,Thermocouple 10 in the die,°C,120,290,90,340,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.hydraulic_oil_temp,Hydraulic fluid in the tank,°C,32,50,15,55,1m,derived,assumed,assumed,chemtrend_hfc,525600
 DC-02,dc02.oil_level,Hydraulic fluid level,%,70,95,62,98,1m,assumed,assumed,assumed,,525600
-DC-02,dc02.oil_flow_cooler,Fluid through the cooler,l/min,120,300,90,,1m,assumed,assumed,assumed,,525600
+DC-02,dc02.oil_flow_cooler,Fluid through the cooler,l/min,121,297,88,,1m,assumed,assumed,assumed,,525600
 DC-02,dc02.oil_cleanliness_4,"Particles over 4 um, ISO 4406 code",1,15,18,,19,5m,derived,derived,assumed,hydac_iso,105120
 DC-02,dc02.oil_cleanliness_6,"Particles over 6 um, ISO 4406 code",1,13,16,,17,5m,derived,derived,assumed,hydac_iso,105120
 DC-02,dc02.oil_cleanliness_14,"Particles over 14 um, ISO 4406 code",1,10,13,,14,5m,derived,derived,assumed,hydac_iso,105120
@@ -603,7 +603,7 @@ DC-02,dc02.accumulator_pressure,"Shot accumulator, recharged",bar,130,165,115,18
 DC-02,dc02.accumulator_n2,Nitrogen of the shot accumulator at rest,bar,105,140,95,150,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.intensifier_pressure,"Intensifier accumulator, recharged",bar,130,165,115,180,shot,assumed,assumed,sourced,blondheim,188461
 DC-02,dc02.intensifier_n2,Nitrogen of the intensifier accumulator at rest,bar,100,140,90,150,shot,assumed,assumed,sourced,blondheim,188461
-DC-02,dc02.accumulator_charge_time,Time to recharge the accumulator,s,6,20,,30,shot,assumed,assumed,assumed,,188461
+DC-02,dc02.accumulator_charge_time,Time to recharge the accumulator,s,5.94,19.8,,29.7,shot,assumed,assumed,assumed,,188461
 DC-02,dc02.filter_dp_pressure,"Pressure filter, pressure drop",bar,0.6,4,,5,1m,assumed,assumed,assumed,blondheim,525600
 DC-02,dc02.filter_dp_return,"Return filter, pressure drop",bar,0.2,1.6,,2,1m,assumed,assumed,assumed,blondheim,525600
 DC-02,dc02.filter_dp_suction,"Suction filter, pressure drop",bar,0.02,0.2,,0.25,1m,assumed,sourced,assumed,danfoss_filter,525600
@@ -762,16 +762,16 @@ SR-02,sr02.lube_volume,"Release agent mix sprayed, per shot",l,0.64,2.56,0.48,3.
 SR-02,sr02.lube_temp,Release agent at the spray head,°C,16,30,,35,shot,assumed,assumed,sourced,blondheim,188461
 SR-02,sr02.lube_ratio,Water to one part of release agent,1,50,130,40,160,shot,derived,assumed,sourced,bref05 blondheim,188461
 SR-02,sr02.blow_air_pressure,Blow-off air,bar,4.5,6.5,4,7.5,shot,assumed,assumed,sourced,blondheim,188461
-SR-02,sr02.blow_air_volume,"Blow-off air, per shot",m3,0.4,3,,4,shot,assumed,assumed,assumed,,188461
+SR-02,sr02.blow_air_volume,"Blow-off air, per shot",m3,0.48,3.04,,4.16,shot,assumed,assumed,assumed,,188461
 SR-02,sr02.circuit_flow1,"Spray circuit 1, mix per shot",l,0.16,0.72,0.096,,shot,derived,assumed,sourced,buhler blondheim,188461
 SR-02,sr02.circuit_flow2,"Spray circuit 2, mix per shot",l,0.16,0.72,0.096,,shot,derived,assumed,sourced,buhler blondheim,188461
 SR-02,sr02.circuit_flow3,"Spray circuit 3, mix per shot",l,0.16,0.72,0.096,,shot,derived,assumed,sourced,buhler blondheim,188461
 SR-02,sr02.circuit_flow4,"Spray circuit 4, mix per shot",l,0.16,0.72,0.096,,shot,derived,assumed,sourced,buhler blondheim,188461
-SR-02,sr02.circuit_time1,"Spray circuit 1, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,188461
-SR-02,sr02.circuit_time2,"Spray circuit 2, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,188461
-SR-02,sr02.circuit_time3,"Spray circuit 3, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,188461
-SR-02,sr02.circuit_time4,"Spray circuit 4, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,188461
-SR-02,sr02.robot_time,Robot in the die to robot out,s,8,30,,45,shot,assumed,assumed,sourced,blondheim,188461
+SR-02,sr02.circuit_time1,"Spray circuit 1, time open",s,1.48,8.91,,13.9,shot,assumed,assumed,sourced,buhler blondheim,188461
+SR-02,sr02.circuit_time2,"Spray circuit 2, time open",s,1.48,8.91,,13.9,shot,assumed,assumed,sourced,buhler blondheim,188461
+SR-02,sr02.circuit_time3,"Spray circuit 3, time open",s,1.48,8.91,,13.9,shot,assumed,assumed,sourced,buhler blondheim,188461
+SR-02,sr02.circuit_time4,"Spray circuit 4, time open",s,1.48,8.91,,13.9,shot,assumed,assumed,sourced,buhler blondheim,188461
+SR-02,sr02.robot_time,Robot in the die to robot out,s,9.9,27.7,,44.6,shot,assumed,assumed,sourced,blondheim,188461
 SR-02,sr02.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,188461
 SR-02,sr02.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,188461
 SR-02,sr02.axis_current3,"Motor current of axis 3, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,188461
@@ -788,7 +788,7 @@ SR-02,sr02.head_shots,Shots since the spray head was cleaned,1,0,3600,,5000,shot
 SR-02,sr02.state,"Spraying, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 ER-02,er02.grip_force,Gripper pressure,bar,4.5,7,4,8,shot,assumed,assumed,assumed,,188461
 ER-02,er02.part_sensed,Share of the casting's sensors that see it: overflows left in the die,%,100,100,,,shot,derived,,sourced,blondheim,188461
-ER-02,er02.robot_time,Die open to casting set down,s,9,30,,45,shot,assumed,assumed,sourced,blondheim,188461
+ER-02,er02.robot_time,Die open to casting set down,s,9.9,29.7,,44.6,shot,assumed,assumed,sourced,blondheim,188461
 ER-02,er02.casting_temp,Casting as it leaves the die,°C,260,430,,480,shot,assumed,assumed,sourced,blondheim,188461
 ER-02,er02.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,188461
 ER-02,er02.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,188461
@@ -807,7 +807,7 @@ ER-02,er02.robot_hours,Running hours since the last grease change,h,0,11000,,115
 ER-02,er02.state,"Moving, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 QT-02,qt02.water_temp,Quench water,°C,25,55,,65,1m,assumed,assumed,assumed,blondheim,525600
 QT-02,qt02.water_level,Quench tank level,%,70,95,55,98,1m,assumed,assumed,assumed,blondheim,525600
-QT-02,qt02.quench_time,Time under water,s,3,12,2,20,shot,assumed,assumed,assumed,,188461
+QT-02,qt02.quench_time,Time under water,s,3.47,11.9,1.98,19.8,shot,assumed,assumed,assumed,,188461
 QT-02,qt02.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,assumed,sourced,blondheim,188461
 QT-02,qt02.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-02,qt02.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
@@ -825,7 +825,7 @@ PM-02,pm02.code_contrast,Data matrix contrast,%,45,90,35,,shot,assumed,assumed,s
 PM-02,pm02.code_unused_correction,Error correction left unused,%,60,100,40,,shot,assumed,assumed,sourced,blondheim,188461
 PM-02,pm02.state,"Marking, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 TP-02,tp02.trim_force,Highest trimming force,kN,270,675,,810,shot,assumed,assumed,sourced,blondheim,188461
-TP-02,tp02.trim_time,Trim cycle,s,9,24,,35,shot,assumed,assumed,sourced,blondheim,188461
+TP-02,tp02.trim_time,Trim cycle,s,9.9,23.8,,35.6,shot,assumed,assumed,sourced,blondheim,188461
 TP-02,tp02.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,assumed,,188461
 TP-02,tp02.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,188461
 TP-02,tp02.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
@@ -837,7 +837,7 @@ TP-02,tp02.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,750
 TP-02,tp02.power,Electric power,kW,1,30,,38,1m,assumed,assumed,assumed,,525600
 TP-02,tp02.state,"Trimming, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 VU-02,vu02.tank_pressure,"Vacuum tank before the shot, absolute",mbar,12,60,,90,shot,assumed,assumed,sourced,blondheim,188461
-VU-02,vu02.tank_recovery_time,Time to pump the tank down again,s,12,45,,60,shot,derived,assumed,assumed,fondarex12,188461
+VU-02,vu02.tank_recovery_time,Time to pump the tank down again,s,13.9,44.6,,59.4,shot,derived,assumed,assumed,fondarex12,188461
 VU-02,vu02.channel1_pressure,"Vacuum channel 1 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,188461
 VU-02,vu02.channel2_pressure,"Vacuum channel 2 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,188461
 VU-02,vu02.air_volume,"Air drawn from the die, per shot",l,20,130,12,170,shot,assumed,assumed,assumed,fondarex12,188461
@@ -872,7 +872,7 @@ HX-02,hx02.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,
 HX-02,hx02.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-02,hx02.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-02,hx02.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-DC-03,dc03.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,224405
+DC-03,dc03.cycle_time,Cycle time,s,70.5,108,58.1,249,shot,derived,assumed,sourced,blondheim idra,224405
 DC-03,dc03.shot_speed_1st,First-phase (slow) plunger speed,m/s,0.15,0.45,0.1,0.6,shot,derived,assumed,sourced,blondheim,224405
 DC-03,dc03.shot_speed_2nd,Second-phase (fast) plunger speed,m/s,3,5.8,2.5,7,shot,derived,assumed,sourced,blondheim,224405
 DC-03,dc03.switchover_position,Plunger position at the change to the fast phase,mm,407,555,370,592,shot,derived,assumed,sourced,blondheim springer14270,224405
@@ -880,7 +880,7 @@ DC-03,dc03.fill_time,Cavity fill time,ms,30,110,20,200,shot,derived,assumed,sour
 DC-03,dc03.intensification_pressure,Metal pressure at intensification,bar,600,950,500,1200,shot,derived,assumed,sourced,springer14270 blondheim,224405
 DC-03,dc03.pressure_buildup_time,Time to build up the intensification pressure,ms,12,60,5,120,shot,derived,assumed,sourced,blondheim,224405
 DC-03,dc03.intensification_stroke,Plunger travel under intensification,mm,3,16,1,22,shot,assumed,assumed,sourced,springer01702 blondheim,224405
-DC-03,dc03.biscuit_length,Biscuit length,mm,18,38,12,60,shot,derived,assumed,sourced,springer01702 blondheim,224405
+DC-03,dc03.biscuit_length,Biscuit length,mm,16.3,33.3,11.1,51.8,shot,assumed,assumed,sourced,springer01702 blondheim,224405
 DC-03,dc03.plunger_pressure_1st,Shot cylinder pressure in the slow phase: rises with plunger friction,bar,12,32,5,40,shot,derived,assumed,sourced,blondheim,224405
 DC-03,dc03.head_pressure_max,"Shot cylinder, head side, highest",bar,180,340,,380,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.rod_pressure_max,"Shot cylinder, rod side, highest",bar,40,160,,200,shot,assumed,assumed,sourced,blondheim,224405
@@ -895,9 +895,9 @@ DC-03,dc03.squeeze_pressure1,"Squeeze pin 1, hydraulic pressure",bar,90,190,70,2
 DC-03,dc03.squeeze_pressure2,"Squeeze pin 2, hydraulic pressure",bar,90,190,70,220,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.sleeve_temp_front,"Shot sleeve, die side",°C,160,300,,360,shot,assumed,assumed,assumed,,224405
 DC-03,dc03.sleeve_temp_pour,"Shot sleeve, below the pour hole",°C,200,360,,430,shot,assumed,assumed,assumed,,224405
-DC-03,dc03.plunger_water_flow,Cooling water through the plunger tip,l/min,18,45,14,55,shot,assumed,assumed,assumed,,224405
+DC-03,dc03.plunger_water_flow,Cooling water through the plunger tip,l/min,16.3,39.2,12.6,48.1,shot,assumed,assumed,assumed,,224405
 DC-03,dc03.plunger_water_temp_out,Water back from the plunger tip,°C,24,48,,60,shot,assumed,assumed,assumed,,224405
-DC-03,dc03.plunger_lube_dose,"Plunger lubricant, per shot",g,1,6,0.5,8,shot,assumed,assumed,assumed,,224405
+DC-03,dc03.plunger_lube_dose,"Plunger lubricant, per shot",g,0.888,5.18,0.444,7.03,shot,assumed,assumed,assumed,,224405
 DC-03,dc03.tip_shots,Shots since the last plunger tip,1,0,26000,,30000,shot,derived,assumed,derived,,224405
 DC-03,dc03.tiebar_force1,Force in tie bar 1 at locking,kN,3440,4080,3200,4320,shot,derived,assumed,sourced,blondheim idra,224405
 DC-03,dc03.tiebar_force2,Force in tie bar 2 at locking,kN,3440,4080,3200,4320,shot,derived,assumed,sourced,blondheim idra,224405
@@ -905,23 +905,23 @@ DC-03,dc03.tiebar_force3,Force in tie bar 3 at locking,kN,3440,4080,3200,4320,sh
 DC-03,dc03.tiebar_force4,Force in tie bar 4 at locking,kN,3440,4080,3200,4320,shot,derived,assumed,sourced,blondheim idra,224405
 DC-03,dc03.lock_force,Locking force,kN,14100,16200,13300,16800,shot,derived,assumed,sourced,idra blondheim,224405
 DC-03,dc03.platen_gap,"Platen out of parallel, by laser",mm,0.02,0.2,,0.35,shot,assumed,assumed,assumed,,224405
-DC-03,dc03.die_height,Die height setting,mm,600,1300,,,event,assumed,,assumed,,4380
-DC-03,dc03.close_time,Die closing time,s,2.4,6,,9,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.open_time,Die opening time,s,2,5.5,,8,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.solidification_time,Dwell: shot end to die opening,s,9,32,6,45,shot,derived,assumed,sourced,blondheim,224405
-DC-03,dc03.spray_time,Spraying and blowing,s,8,30,5,45,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.extract_time,Die open to casting out,s,4,12,,18,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.pour_time,Dosing signal to plunger start,s,4,15,,20,shot,assumed,assumed,sourced,blondheim,224405
+DC-03,dc03.die_height,Die height setting,mm,555,1110,,,event,assumed,,assumed,,4380
+DC-03,dc03.close_time,Die closing time,s,1.99,4.57,,7.47,shot,assumed,assumed,sourced,blondheim,224405
+DC-03,dc03.open_time,Die opening time,s,1.66,4.15,,6.64,shot,assumed,assumed,sourced,blondheim,224405
+DC-03,dc03.solidification_time,Dwell: shot end to die opening,s,9.13,24.9,5.81,37.4,shot,derived,assumed,sourced,blondheim,224405
+DC-03,dc03.spray_time,Spraying and blowing,s,8.3,22.4,,37.4,shot,assumed,assumed,sourced,blondheim,224405
+DC-03,dc03.extract_time,Die open to casting out,s,3.73,9.13,,14.9,shot,assumed,assumed,sourced,blondheim,224405
+DC-03,dc03.pour_time,Dosing signal to plunger start,s,3.73,11.6,,16.6,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.slide_pressure1,"Core slide 1, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.slide_pressure2,"Core slide 2, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.slide_pressure3,"Core slide 3, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.slide_pressure4,"Core slide 4, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.slide_time1,"Core slide 1, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.slide_time2,"Core slide 2, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.slide_time3,"Core slide 3, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.slide_time4,"Core slide 4, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,224405
+DC-03,dc03.slide_time1,"Core slide 1, in and out",s,1.66,4.57,,7.47,shot,assumed,assumed,sourced,blondheim,224405
+DC-03,dc03.slide_time2,"Core slide 2, in and out",s,1.66,4.57,,7.47,shot,assumed,assumed,sourced,blondheim,224405
+DC-03,dc03.slide_time3,"Core slide 3, in and out",s,1.66,4.57,,7.47,shot,assumed,assumed,sourced,blondheim,224405
+DC-03,dc03.slide_time4,"Core slide 4, in and out",s,1.66,4.57,,7.47,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.ejection_pressure,"Ejector, highest pressure: rises with soldering",bar,40,130,,170,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.ejection_stroke,Ejector travel,mm,70,220,,,shot,assumed,,assumed,,224405
+DC-03,dc03.ejection_stroke,Ejector travel,mm,66.6,192,,,shot,assumed,,assumed,,224405
 DC-03,dc03.die_temp_fixed,Fixed die half before spraying,°C,180,270,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,224405
 DC-03,dc03.die_temp_moving,Moving die half before spraying,°C,180,275,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,224405
 DC-03,dc03.die_tc1,Thermocouple 1 in the die,°C,120,290,90,340,shot,assumed,assumed,sourced,blondheim,224405
@@ -934,7 +934,7 @@ DC-03,dc03.die_tc7,Thermocouple 7 in the die,°C,120,290,90,340,shot,assumed,ass
 DC-03,dc03.die_tc8,Thermocouple 8 in the die,°C,120,290,90,340,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.hydraulic_oil_temp,Hydraulic fluid in the tank,°C,32,50,15,55,1m,derived,assumed,assumed,chemtrend_hfc,525600
 DC-03,dc03.oil_level,Hydraulic fluid level,%,70,95,62,98,1m,assumed,assumed,assumed,,525600
-DC-03,dc03.oil_flow_cooler,Fluid through the cooler,l/min,120,300,90,,1m,assumed,assumed,assumed,,525600
+DC-03,dc03.oil_flow_cooler,Fluid through the cooler,l/min,81.4,200,59.2,,1m,assumed,assumed,assumed,,525600
 DC-03,dc03.oil_cleanliness_4,"Particles over 4 um, ISO 4406 code",1,15,18,,19,5m,derived,derived,assumed,hydac_iso,105120
 DC-03,dc03.oil_cleanliness_6,"Particles over 6 um, ISO 4406 code",1,13,16,,17,5m,derived,derived,assumed,hydac_iso,105120
 DC-03,dc03.oil_cleanliness_14,"Particles over 14 um, ISO 4406 code",1,10,13,,14,5m,derived,derived,assumed,hydac_iso,105120
@@ -944,7 +944,7 @@ DC-03,dc03.accumulator_pressure,"Shot accumulator, recharged",bar,130,165,115,18
 DC-03,dc03.accumulator_n2,Nitrogen of the shot accumulator at rest,bar,105,140,95,150,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.intensifier_pressure,"Intensifier accumulator, recharged",bar,130,165,115,180,shot,assumed,assumed,sourced,blondheim,224405
 DC-03,dc03.intensifier_n2,Nitrogen of the intensifier accumulator at rest,bar,100,140,90,150,shot,assumed,assumed,sourced,blondheim,224405
-DC-03,dc03.accumulator_charge_time,Time to recharge the accumulator,s,6,20,,30,shot,assumed,assumed,assumed,,224405
+DC-03,dc03.accumulator_charge_time,Time to recharge the accumulator,s,4.98,16.6,,24.9,shot,assumed,assumed,assumed,,224405
 DC-03,dc03.filter_dp_pressure,"Pressure filter, pressure drop",bar,0.6,4,,5,1m,assumed,assumed,assumed,blondheim,525600
 DC-03,dc03.filter_dp_return,"Return filter, pressure drop",bar,0.2,1.6,,2,1m,assumed,assumed,assumed,blondheim,525600
 DC-03,dc03.filter_dp_suction,"Suction filter, pressure drop",bar,0.02,0.2,,0.25,1m,assumed,sourced,assumed,danfoss_filter,525600
@@ -1078,16 +1078,16 @@ SR-03,sr03.lube_volume,"Release agent mix sprayed, per shot",l,0.42,1.68,0.315,2
 SR-03,sr03.lube_temp,Release agent at the spray head,°C,16,30,,35,shot,assumed,assumed,sourced,blondheim,224405
 SR-03,sr03.lube_ratio,Water to one part of release agent,1,50,130,40,160,shot,derived,assumed,sourced,bref05 blondheim,224405
 SR-03,sr03.blow_air_pressure,Blow-off air,bar,4.5,6.5,4,7.5,shot,assumed,assumed,sourced,blondheim,224405
-SR-03,sr03.blow_air_volume,"Blow-off air, per shot",m3,0.4,3,,4,shot,assumed,assumed,assumed,,224405
+SR-03,sr03.blow_air_volume,"Blow-off air, per shot",m3,0.315,2,,2.73,shot,assumed,assumed,assumed,,224405
 SR-03,sr03.circuit_flow1,"Spray circuit 1, mix per shot",l,0.105,0.472,0.063,,shot,derived,assumed,sourced,buhler blondheim,224405
 SR-03,sr03.circuit_flow2,"Spray circuit 2, mix per shot",l,0.105,0.472,0.063,,shot,derived,assumed,sourced,buhler blondheim,224405
 SR-03,sr03.circuit_flow3,"Spray circuit 3, mix per shot",l,0.105,0.472,0.063,,shot,derived,assumed,sourced,buhler blondheim,224405
 SR-03,sr03.circuit_flow4,"Spray circuit 4, mix per shot",l,0.105,0.472,0.063,,shot,derived,assumed,sourced,buhler blondheim,224405
-SR-03,sr03.circuit_time1,"Spray circuit 1, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,224405
-SR-03,sr03.circuit_time2,"Spray circuit 2, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,224405
-SR-03,sr03.circuit_time3,"Spray circuit 3, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,224405
-SR-03,sr03.circuit_time4,"Spray circuit 4, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,224405
-SR-03,sr03.robot_time,Robot in the die to robot out,s,8,30,,45,shot,assumed,assumed,sourced,blondheim,224405
+SR-03,sr03.circuit_time1,"Spray circuit 1, time open",s,1.24,7.47,,11.6,shot,assumed,assumed,sourced,buhler blondheim,224405
+SR-03,sr03.circuit_time2,"Spray circuit 2, time open",s,1.24,7.47,,11.6,shot,assumed,assumed,sourced,buhler blondheim,224405
+SR-03,sr03.circuit_time3,"Spray circuit 3, time open",s,1.24,7.47,,11.6,shot,assumed,assumed,sourced,buhler blondheim,224405
+SR-03,sr03.circuit_time4,"Spray circuit 4, time open",s,1.24,7.47,,11.6,shot,assumed,assumed,sourced,buhler blondheim,224405
+SR-03,sr03.robot_time,Robot in the die to robot out,s,8.3,23.2,,37.4,shot,assumed,assumed,sourced,blondheim,224405
 SR-03,sr03.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,224405
 SR-03,sr03.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,224405
 SR-03,sr03.axis_current3,"Motor current of axis 3, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,224405
@@ -1104,7 +1104,7 @@ SR-03,sr03.head_shots,Shots since the spray head was cleaned,1,0,3600,,5000,shot
 SR-03,sr03.state,"Spraying, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 ER-03,er03.grip_force,Gripper pressure,bar,4.5,7,4,8,shot,assumed,assumed,assumed,,224405
 ER-03,er03.part_sensed,Share of the casting's sensors that see it: overflows left in the die,%,100,100,,,shot,derived,,sourced,blondheim,224405
-ER-03,er03.robot_time,Die open to casting set down,s,9,30,,45,shot,assumed,assumed,sourced,blondheim,224405
+ER-03,er03.robot_time,Die open to casting set down,s,8.3,24.9,,37.4,shot,assumed,assumed,sourced,blondheim,224405
 ER-03,er03.casting_temp,Casting as it leaves the die,°C,260,430,,480,shot,assumed,assumed,sourced,blondheim,224405
 ER-03,er03.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,224405
 ER-03,er03.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,224405
@@ -1123,7 +1123,7 @@ ER-03,er03.robot_hours,Running hours since the last grease change,h,0,11000,,115
 ER-03,er03.state,"Moving, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 QT-03,qt03.water_temp,Quench water,°C,25,55,,65,1m,assumed,assumed,assumed,blondheim,525600
 QT-03,qt03.water_level,Quench tank level,%,70,95,55,98,1m,assumed,assumed,assumed,blondheim,525600
-QT-03,qt03.quench_time,Time under water,s,3,12,2,20,shot,assumed,assumed,assumed,,224405
+QT-03,qt03.quench_time,Time under water,s,2.91,9.96,1.66,16.6,shot,assumed,assumed,assumed,,224405
 QT-03,qt03.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,assumed,sourced,blondheim,224405
 QT-03,qt03.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-03,qt03.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
@@ -1141,7 +1141,7 @@ PM-03,pm03.code_contrast,Data matrix contrast,%,45,90,35,,shot,assumed,assumed,s
 PM-03,pm03.code_unused_correction,Error correction left unused,%,60,100,40,,shot,assumed,assumed,sourced,blondheim,224405
 PM-03,pm03.state,"Marking, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 TP-03,tp03.trim_force,Highest trimming force,kN,270,675,,810,shot,assumed,assumed,sourced,blondheim,224405
-TP-03,tp03.trim_time,Trim cycle,s,9,24,,35,shot,assumed,assumed,sourced,blondheim,224405
+TP-03,tp03.trim_time,Trim cycle,s,8.3,19.9,,29.9,shot,assumed,assumed,sourced,blondheim,224405
 TP-03,tp03.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,assumed,,224405
 TP-03,tp03.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,224405
 TP-03,tp03.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
@@ -1153,7 +1153,7 @@ TP-03,tp03.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,750
 TP-03,tp03.power,Electric power,kW,1,30,,38,1m,assumed,assumed,assumed,,525600
 TP-03,tp03.state,"Trimming, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 VU-03,vu03.tank_pressure,"Vacuum tank before the shot, absolute",mbar,12,60,,90,shot,assumed,assumed,sourced,blondheim,224405
-VU-03,vu03.tank_recovery_time,Time to pump the tank down again,s,12,45,,60,shot,derived,assumed,assumed,fondarex12,224405
+VU-03,vu03.tank_recovery_time,Time to pump the tank down again,s,11.6,37.4,,49.8,shot,derived,assumed,assumed,fondarex12,224405
 VU-03,vu03.channel1_pressure,"Vacuum channel 1 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,224405
 VU-03,vu03.channel2_pressure,"Vacuum channel 2 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,224405
 VU-03,vu03.air_volume,"Air drawn from the die, per shot",l,20,130,12,170,shot,assumed,assumed,assumed,fondarex12,224405
@@ -1188,7 +1188,7 @@ HX-03,hx03.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,
 HX-03,hx03.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-03,hx03.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-03,hx03.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-DC-04,dc04.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,245857
+DC-04,dc04.cycle_time,Cycle time,s,64.6,98.8,53.2,228,shot,derived,assumed,sourced,blondheim idra,245857
 DC-04,dc04.shot_speed_1st,First-phase (slow) plunger speed,m/s,0.15,0.45,0.1,0.6,shot,derived,assumed,sourced,blondheim,245857
 DC-04,dc04.shot_speed_2nd,Second-phase (fast) plunger speed,m/s,3,5.8,2.5,7,shot,derived,assumed,sourced,blondheim,245857
 DC-04,dc04.switchover_position,Plunger position at the change to the fast phase,mm,407,555,370,592,shot,derived,assumed,sourced,blondheim springer14270,245857
@@ -1196,7 +1196,7 @@ DC-04,dc04.fill_time,Cavity fill time,ms,30,110,20,200,shot,derived,assumed,sour
 DC-04,dc04.intensification_pressure,Metal pressure at intensification,bar,600,950,500,1200,shot,derived,assumed,sourced,springer14270 blondheim,245857
 DC-04,dc04.pressure_buildup_time,Time to build up the intensification pressure,ms,12,60,5,120,shot,derived,assumed,sourced,blondheim,245857
 DC-04,dc04.intensification_stroke,Plunger travel under intensification,mm,3,16,1,22,shot,assumed,assumed,sourced,springer01702 blondheim,245857
-DC-04,dc04.biscuit_length,Biscuit length,mm,18,38,12,60,shot,derived,assumed,sourced,springer01702 blondheim,245857
+DC-04,dc04.biscuit_length,Biscuit length,mm,16.3,33.3,11.1,51.8,shot,assumed,assumed,sourced,springer01702 blondheim,245857
 DC-04,dc04.plunger_pressure_1st,Shot cylinder pressure in the slow phase: rises with plunger friction,bar,12,32,5,40,shot,derived,assumed,sourced,blondheim,245857
 DC-04,dc04.head_pressure_max,"Shot cylinder, head side, highest",bar,180,340,,380,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.rod_pressure_max,"Shot cylinder, rod side, highest",bar,40,160,,200,shot,assumed,assumed,sourced,blondheim,245857
@@ -1211,9 +1211,9 @@ DC-04,dc04.squeeze_pressure1,"Squeeze pin 1, hydraulic pressure",bar,90,190,70,2
 DC-04,dc04.squeeze_pressure2,"Squeeze pin 2, hydraulic pressure",bar,90,190,70,220,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.sleeve_temp_front,"Shot sleeve, die side",°C,160,300,,360,shot,assumed,assumed,assumed,,245857
 DC-04,dc04.sleeve_temp_pour,"Shot sleeve, below the pour hole",°C,200,360,,430,shot,assumed,assumed,assumed,,245857
-DC-04,dc04.plunger_water_flow,Cooling water through the plunger tip,l/min,18,45,14,55,shot,assumed,assumed,assumed,,245857
+DC-04,dc04.plunger_water_flow,Cooling water through the plunger tip,l/min,16.3,39.2,12.6,48.1,shot,assumed,assumed,assumed,,245857
 DC-04,dc04.plunger_water_temp_out,Water back from the plunger tip,°C,24,48,,60,shot,assumed,assumed,assumed,,245857
-DC-04,dc04.plunger_lube_dose,"Plunger lubricant, per shot",g,1,6,0.5,8,shot,assumed,assumed,assumed,,245857
+DC-04,dc04.plunger_lube_dose,"Plunger lubricant, per shot",g,0.888,5.18,0.444,7.03,shot,assumed,assumed,assumed,,245857
 DC-04,dc04.tip_shots,Shots since the last plunger tip,1,0,26000,,30000,shot,derived,assumed,derived,,245857
 DC-04,dc04.tiebar_force1,Force in tie bar 1 at locking,kN,3440,4080,3200,4320,shot,derived,assumed,sourced,blondheim idra,245857
 DC-04,dc04.tiebar_force2,Force in tie bar 2 at locking,kN,3440,4080,3200,4320,shot,derived,assumed,sourced,blondheim idra,245857
@@ -1221,23 +1221,23 @@ DC-04,dc04.tiebar_force3,Force in tie bar 3 at locking,kN,3440,4080,3200,4320,sh
 DC-04,dc04.tiebar_force4,Force in tie bar 4 at locking,kN,3440,4080,3200,4320,shot,derived,assumed,sourced,blondheim idra,245857
 DC-04,dc04.lock_force,Locking force,kN,14100,16200,13300,16800,shot,derived,assumed,sourced,idra blondheim,245857
 DC-04,dc04.platen_gap,"Platen out of parallel, by laser",mm,0.02,0.2,,0.35,shot,assumed,assumed,assumed,,245857
-DC-04,dc04.die_height,Die height setting,mm,600,1300,,,event,assumed,,assumed,,4380
-DC-04,dc04.close_time,Die closing time,s,2.4,6,,9,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.open_time,Die opening time,s,2,5.5,,8,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.solidification_time,Dwell: shot end to die opening,s,9,32,6,45,shot,derived,assumed,sourced,blondheim,245857
-DC-04,dc04.spray_time,Spraying and blowing,s,8,30,5,45,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.extract_time,Die open to casting out,s,4,12,,18,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.pour_time,Dosing signal to plunger start,s,4,15,,20,shot,assumed,assumed,sourced,blondheim,245857
+DC-04,dc04.die_height,Die height setting,mm,555,1110,,,event,assumed,,assumed,,4380
+DC-04,dc04.close_time,Die closing time,s,1.82,4.18,,6.84,shot,assumed,assumed,sourced,blondheim,245857
+DC-04,dc04.open_time,Die opening time,s,1.52,3.8,,6.08,shot,assumed,assumed,sourced,blondheim,245857
+DC-04,dc04.solidification_time,Dwell: shot end to die opening,s,8.36,22.8,5.32,34.2,shot,derived,assumed,sourced,blondheim,245857
+DC-04,dc04.spray_time,Spraying and blowing,s,7.6,20.5,,34.2,shot,assumed,assumed,sourced,blondheim,245857
+DC-04,dc04.extract_time,Die open to casting out,s,3.42,8.36,,13.7,shot,assumed,assumed,sourced,blondheim,245857
+DC-04,dc04.pour_time,Dosing signal to plunger start,s,3.42,10.6,,15.2,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.slide_pressure1,"Core slide 1, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.slide_pressure2,"Core slide 2, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.slide_pressure3,"Core slide 3, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.slide_pressure4,"Core slide 4, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.slide_time1,"Core slide 1, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.slide_time2,"Core slide 2, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.slide_time3,"Core slide 3, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.slide_time4,"Core slide 4, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,245857
+DC-04,dc04.slide_time1,"Core slide 1, in and out",s,1.52,4.18,,6.84,shot,assumed,assumed,sourced,blondheim,245857
+DC-04,dc04.slide_time2,"Core slide 2, in and out",s,1.52,4.18,,6.84,shot,assumed,assumed,sourced,blondheim,245857
+DC-04,dc04.slide_time3,"Core slide 3, in and out",s,1.52,4.18,,6.84,shot,assumed,assumed,sourced,blondheim,245857
+DC-04,dc04.slide_time4,"Core slide 4, in and out",s,1.52,4.18,,6.84,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.ejection_pressure,"Ejector, highest pressure: rises with soldering",bar,40,130,,170,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.ejection_stroke,Ejector travel,mm,70,220,,,shot,assumed,,assumed,,245857
+DC-04,dc04.ejection_stroke,Ejector travel,mm,66.6,192,,,shot,assumed,,assumed,,245857
 DC-04,dc04.die_temp_fixed,Fixed die half before spraying,°C,180,270,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,245857
 DC-04,dc04.die_temp_moving,Moving die half before spraying,°C,180,275,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,245857
 DC-04,dc04.die_tc1,Thermocouple 1 in the die,°C,120,290,90,340,shot,assumed,assumed,sourced,blondheim,245857
@@ -1250,7 +1250,7 @@ DC-04,dc04.die_tc7,Thermocouple 7 in the die,°C,120,290,90,340,shot,assumed,ass
 DC-04,dc04.die_tc8,Thermocouple 8 in the die,°C,120,290,90,340,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.hydraulic_oil_temp,Hydraulic fluid in the tank,°C,32,50,15,55,1m,derived,assumed,assumed,chemtrend_hfc,525600
 DC-04,dc04.oil_level,Hydraulic fluid level,%,70,95,62,98,1m,assumed,assumed,assumed,,525600
-DC-04,dc04.oil_flow_cooler,Fluid through the cooler,l/min,120,300,90,,1m,assumed,assumed,assumed,,525600
+DC-04,dc04.oil_flow_cooler,Fluid through the cooler,l/min,81.4,200,59.2,,1m,assumed,assumed,assumed,,525600
 DC-04,dc04.oil_cleanliness_4,"Particles over 4 um, ISO 4406 code",1,15,18,,19,5m,derived,derived,assumed,hydac_iso,105120
 DC-04,dc04.oil_cleanliness_6,"Particles over 6 um, ISO 4406 code",1,13,16,,17,5m,derived,derived,assumed,hydac_iso,105120
 DC-04,dc04.oil_cleanliness_14,"Particles over 14 um, ISO 4406 code",1,10,13,,14,5m,derived,derived,assumed,hydac_iso,105120
@@ -1260,7 +1260,7 @@ DC-04,dc04.accumulator_pressure,"Shot accumulator, recharged",bar,130,165,115,18
 DC-04,dc04.accumulator_n2,Nitrogen of the shot accumulator at rest,bar,105,140,95,150,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.intensifier_pressure,"Intensifier accumulator, recharged",bar,130,165,115,180,shot,assumed,assumed,sourced,blondheim,245857
 DC-04,dc04.intensifier_n2,Nitrogen of the intensifier accumulator at rest,bar,100,140,90,150,shot,assumed,assumed,sourced,blondheim,245857
-DC-04,dc04.accumulator_charge_time,Time to recharge the accumulator,s,6,20,,30,shot,assumed,assumed,assumed,,245857
+DC-04,dc04.accumulator_charge_time,Time to recharge the accumulator,s,4.56,15.2,,22.8,shot,assumed,assumed,assumed,,245857
 DC-04,dc04.filter_dp_pressure,"Pressure filter, pressure drop",bar,0.6,4,,5,1m,assumed,assumed,assumed,blondheim,525600
 DC-04,dc04.filter_dp_return,"Return filter, pressure drop",bar,0.2,1.6,,2,1m,assumed,assumed,assumed,blondheim,525600
 DC-04,dc04.filter_dp_suction,"Suction filter, pressure drop",bar,0.02,0.2,,0.25,1m,assumed,sourced,assumed,danfoss_filter,525600
@@ -1394,16 +1394,16 @@ SR-04,sr04.lube_volume,"Release agent mix sprayed, per shot",l,0.392,1.57,0.294,
 SR-04,sr04.lube_temp,Release agent at the spray head,°C,16,30,,35,shot,assumed,assumed,sourced,blondheim,245857
 SR-04,sr04.lube_ratio,Water to one part of release agent,1,50,130,40,160,shot,derived,assumed,sourced,bref05 blondheim,245857
 SR-04,sr04.blow_air_pressure,Blow-off air,bar,4.5,6.5,4,7.5,shot,assumed,assumed,sourced,blondheim,245857
-SR-04,sr04.blow_air_volume,"Blow-off air, per shot",m3,0.4,3,,4,shot,assumed,assumed,assumed,,245857
+SR-04,sr04.blow_air_volume,"Blow-off air, per shot",m3,0.294,1.86,,2.55,shot,assumed,assumed,assumed,,245857
 SR-04,sr04.circuit_flow1,"Spray circuit 1, mix per shot",l,0.098,0.441,0.0588,,shot,derived,assumed,sourced,buhler blondheim,245857
 SR-04,sr04.circuit_flow2,"Spray circuit 2, mix per shot",l,0.098,0.441,0.0588,,shot,derived,assumed,sourced,buhler blondheim,245857
 SR-04,sr04.circuit_flow3,"Spray circuit 3, mix per shot",l,0.098,0.441,0.0588,,shot,derived,assumed,sourced,buhler blondheim,245857
 SR-04,sr04.circuit_flow4,"Spray circuit 4, mix per shot",l,0.098,0.441,0.0588,,shot,derived,assumed,sourced,buhler blondheim,245857
-SR-04,sr04.circuit_time1,"Spray circuit 1, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,245857
-SR-04,sr04.circuit_time2,"Spray circuit 2, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,245857
-SR-04,sr04.circuit_time3,"Spray circuit 3, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,245857
-SR-04,sr04.circuit_time4,"Spray circuit 4, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,245857
-SR-04,sr04.robot_time,Robot in the die to robot out,s,8,30,,45,shot,assumed,assumed,sourced,blondheim,245857
+SR-04,sr04.circuit_time1,"Spray circuit 1, time open",s,1.14,6.84,,10.6,shot,assumed,assumed,sourced,buhler blondheim,245857
+SR-04,sr04.circuit_time2,"Spray circuit 2, time open",s,1.14,6.84,,10.6,shot,assumed,assumed,sourced,buhler blondheim,245857
+SR-04,sr04.circuit_time3,"Spray circuit 3, time open",s,1.14,6.84,,10.6,shot,assumed,assumed,sourced,buhler blondheim,245857
+SR-04,sr04.circuit_time4,"Spray circuit 4, time open",s,1.14,6.84,,10.6,shot,assumed,assumed,sourced,buhler blondheim,245857
+SR-04,sr04.robot_time,Robot in the die to robot out,s,7.6,21.3,,34.2,shot,assumed,assumed,sourced,blondheim,245857
 SR-04,sr04.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,245857
 SR-04,sr04.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,245857
 SR-04,sr04.axis_current3,"Motor current of axis 3, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,245857
@@ -1420,7 +1420,7 @@ SR-04,sr04.head_shots,Shots since the spray head was cleaned,1,0,3600,,5000,shot
 SR-04,sr04.state,"Spraying, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 ER-04,er04.grip_force,Gripper pressure,bar,4.5,7,4,8,shot,assumed,assumed,assumed,,245857
 ER-04,er04.part_sensed,Share of the casting's sensors that see it: overflows left in the die,%,100,100,,,shot,derived,,sourced,blondheim,245857
-ER-04,er04.robot_time,Die open to casting set down,s,9,30,,45,shot,assumed,assumed,sourced,blondheim,245857
+ER-04,er04.robot_time,Die open to casting set down,s,7.6,22.8,,34.2,shot,assumed,assumed,sourced,blondheim,245857
 ER-04,er04.casting_temp,Casting as it leaves the die,°C,260,430,,480,shot,assumed,assumed,sourced,blondheim,245857
 ER-04,er04.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,245857
 ER-04,er04.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,245857
@@ -1439,7 +1439,7 @@ ER-04,er04.robot_hours,Running hours since the last grease change,h,0,11000,,115
 ER-04,er04.state,"Moving, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 QT-04,qt04.water_temp,Quench water,°C,25,55,,65,1m,assumed,assumed,assumed,blondheim,525600
 QT-04,qt04.water_level,Quench tank level,%,70,95,55,98,1m,assumed,assumed,assumed,blondheim,525600
-QT-04,qt04.quench_time,Time under water,s,3,12,2,20,shot,assumed,assumed,assumed,,245857
+QT-04,qt04.quench_time,Time under water,s,2.66,9.12,1.52,15.2,shot,assumed,assumed,assumed,,245857
 QT-04,qt04.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,assumed,sourced,blondheim,245857
 QT-04,qt04.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-04,qt04.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
@@ -1457,7 +1457,7 @@ PM-04,pm04.code_contrast,Data matrix contrast,%,45,90,35,,shot,assumed,assumed,s
 PM-04,pm04.code_unused_correction,Error correction left unused,%,60,100,40,,shot,assumed,assumed,sourced,blondheim,245857
 PM-04,pm04.state,"Marking, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 TP-04,tp04.trim_force,Highest trimming force,kN,270,675,,810,shot,assumed,assumed,sourced,blondheim,245857
-TP-04,tp04.trim_time,Trim cycle,s,9,24,,35,shot,assumed,assumed,sourced,blondheim,245857
+TP-04,tp04.trim_time,Trim cycle,s,7.6,18.2,,27.4,shot,assumed,assumed,sourced,blondheim,245857
 TP-04,tp04.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,assumed,,245857
 TP-04,tp04.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,245857
 TP-04,tp04.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
@@ -1469,7 +1469,7 @@ TP-04,tp04.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,750
 TP-04,tp04.power,Electric power,kW,1,30,,38,1m,assumed,assumed,assumed,,525600
 TP-04,tp04.state,"Trimming, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 VU-04,vu04.tank_pressure,"Vacuum tank before the shot, absolute",mbar,12,60,,90,shot,assumed,assumed,sourced,blondheim,245857
-VU-04,vu04.tank_recovery_time,Time to pump the tank down again,s,12,45,,60,shot,derived,assumed,assumed,fondarex12,245857
+VU-04,vu04.tank_recovery_time,Time to pump the tank down again,s,10.6,34.2,,45.6,shot,derived,assumed,assumed,fondarex12,245857
 VU-04,vu04.channel1_pressure,"Vacuum channel 1 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,245857
 VU-04,vu04.channel2_pressure,"Vacuum channel 2 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,245857
 VU-04,vu04.air_volume,"Air drawn from the die, per shot",l,20,130,12,170,shot,assumed,assumed,assumed,fondarex12,245857
@@ -1504,7 +1504,7 @@ HX-04,hx04.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,
 HX-04,hx04.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-04,hx04.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-04,hx04.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-DC-05,dc05.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,354327
+DC-05,dc05.cycle_time,Cycle time,s,45,68.9,37.1,159,shot,derived,assumed,sourced,blondheim idra,354327
 DC-05,dc05.shot_speed_1st,First-phase (slow) plunger speed,m/s,0.15,0.45,0.1,0.6,shot,derived,assumed,sourced,blondheim,354327
 DC-05,dc05.shot_speed_2nd,Second-phase (fast) plunger speed,m/s,3,5.8,2.5,7,shot,derived,assumed,sourced,blondheim,354327
 DC-05,dc05.switchover_position,Plunger position at the change to the fast phase,mm,308,420,280,448,shot,derived,assumed,sourced,blondheim springer14270,354327
@@ -1512,7 +1512,7 @@ DC-05,dc05.fill_time,Cavity fill time,ms,30,110,20,200,shot,derived,assumed,sour
 DC-05,dc05.intensification_pressure,Metal pressure at intensification,bar,600,950,500,1200,shot,derived,assumed,sourced,springer14270 blondheim,354327
 DC-05,dc05.pressure_buildup_time,Time to build up the intensification pressure,ms,12,60,5,120,shot,derived,assumed,sourced,blondheim,354327
 DC-05,dc05.intensification_stroke,Plunger travel under intensification,mm,3,16,1,22,shot,assumed,assumed,sourced,springer01702 blondheim,354327
-DC-05,dc05.biscuit_length,Biscuit length,mm,18,38,12,60,shot,derived,assumed,sourced,springer01702 blondheim,354327
+DC-05,dc05.biscuit_length,Biscuit length,mm,12.3,25.2,8.4,39.2,shot,assumed,assumed,sourced,springer01702 blondheim,354327
 DC-05,dc05.plunger_pressure_1st,Shot cylinder pressure in the slow phase: rises with plunger friction,bar,12,32,5,40,shot,derived,assumed,sourced,blondheim,354327
 DC-05,dc05.head_pressure_max,"Shot cylinder, head side, highest",bar,180,340,,380,shot,assumed,assumed,sourced,blondheim,354327
 DC-05,dc05.rod_pressure_max,"Shot cylinder, rod side, highest",bar,40,160,,200,shot,assumed,assumed,sourced,blondheim,354327
@@ -1521,9 +1521,9 @@ DC-05,dc05.shot_force,Highest shot force,kN,385,630,,700,shot,derived,sourced,so
 DC-05,dc05.vacuum_level,"Cavity vacuum at the shot, absolute",mbar,30,150,10,1013,shot,derived,assumed,sourced,blondheim springer01702,354327
 DC-05,dc05.sleeve_temp_front,"Shot sleeve, die side",°C,160,300,,360,shot,assumed,assumed,assumed,,354327
 DC-05,dc05.sleeve_temp_pour,"Shot sleeve, below the pour hole",°C,200,360,,430,shot,assumed,assumed,assumed,,354327
-DC-05,dc05.plunger_water_flow,Cooling water through the plunger tip,l/min,18,45,14,55,shot,assumed,assumed,assumed,,354327
+DC-05,dc05.plunger_water_flow,Cooling water through the plunger tip,l/min,12.3,29.7,9.52,36.4,shot,assumed,assumed,assumed,,354327
 DC-05,dc05.plunger_water_temp_out,Water back from the plunger tip,°C,24,48,,60,shot,assumed,assumed,assumed,,354327
-DC-05,dc05.plunger_lube_dose,"Plunger lubricant, per shot",g,1,6,0.5,8,shot,assumed,assumed,assumed,,354327
+DC-05,dc05.plunger_lube_dose,"Plunger lubricant, per shot",g,0.672,3.92,0.336,5.32,shot,assumed,assumed,assumed,,354327
 DC-05,dc05.tip_shots,Shots since the last plunger tip,1,0,26000,,30000,shot,derived,assumed,derived,,354327
 DC-05,dc05.tiebar_force1,Force in tie bar 1 at locking,kN,1720,2040,1600,2160,shot,derived,assumed,sourced,blondheim idra,354327
 DC-05,dc05.tiebar_force2,Force in tie bar 2 at locking,kN,1720,2040,1600,2160,shot,derived,assumed,sourced,blondheim idra,354327
@@ -1531,24 +1531,24 @@ DC-05,dc05.tiebar_force3,Force in tie bar 3 at locking,kN,1720,2040,1600,2160,sh
 DC-05,dc05.tiebar_force4,Force in tie bar 4 at locking,kN,1720,2040,1600,2160,shot,derived,assumed,sourced,blondheim idra,354327
 DC-05,dc05.lock_force,Locking force,kN,7040,8080,6640,8400,shot,derived,assumed,sourced,idra blondheim,354327
 DC-05,dc05.platen_gap,"Platen out of parallel, by laser",mm,0.02,0.2,,0.35,shot,assumed,assumed,assumed,,354327
-DC-05,dc05.die_height,Die height setting,mm,600,1300,,,event,assumed,,assumed,,4380
-DC-05,dc05.close_time,Die closing time,s,2.4,6,,9,shot,assumed,assumed,sourced,blondheim,354327
-DC-05,dc05.open_time,Die opening time,s,2,5.5,,8,shot,assumed,assumed,sourced,blondheim,354327
-DC-05,dc05.solidification_time,Dwell: shot end to die opening,s,9,32,6,45,shot,derived,assumed,sourced,blondheim,354327
-DC-05,dc05.spray_time,Spraying and blowing,s,8,30,5,45,shot,assumed,assumed,sourced,blondheim,354327
-DC-05,dc05.extract_time,Die open to casting out,s,4,12,,18,shot,assumed,assumed,sourced,blondheim,354327
-DC-05,dc05.pour_time,Dosing signal to plunger start,s,4,15,,20,shot,assumed,assumed,sourced,blondheim,354327
+DC-05,dc05.die_height,Die height setting,mm,420,840,,,event,assumed,,assumed,,4380
+DC-05,dc05.close_time,Die closing time,s,1.27,2.92,,4.77,shot,assumed,assumed,sourced,blondheim,354327
+DC-05,dc05.open_time,Die opening time,s,1.06,2.65,,4.24,shot,assumed,assumed,sourced,blondheim,354327
+DC-05,dc05.solidification_time,Dwell: shot end to die opening,s,5.83,15.9,3.71,23.9,shot,derived,assumed,sourced,blondheim,354327
+DC-05,dc05.spray_time,Spraying and blowing,s,5.3,14.3,,23.9,shot,assumed,assumed,sourced,blondheim,354327
+DC-05,dc05.extract_time,Die open to casting out,s,2.38,5.83,,9.54,shot,assumed,assumed,sourced,blondheim,354327
+DC-05,dc05.pour_time,Dosing signal to plunger start,s,2.38,7.42,,10.6,shot,assumed,assumed,sourced,blondheim,354327
 DC-05,dc05.slide_pressure1,"Core slide 1, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,354327
 DC-05,dc05.slide_pressure2,"Core slide 2, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,354327
-DC-05,dc05.slide_time1,"Core slide 1, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,354327
-DC-05,dc05.slide_time2,"Core slide 2, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,354327
+DC-05,dc05.slide_time1,"Core slide 1, in and out",s,1.06,2.92,,4.77,shot,assumed,assumed,sourced,blondheim,354327
+DC-05,dc05.slide_time2,"Core slide 2, in and out",s,1.06,2.92,,4.77,shot,assumed,assumed,sourced,blondheim,354327
 DC-05,dc05.ejection_pressure,"Ejector, highest pressure: rises with soldering",bar,40,130,,170,shot,assumed,assumed,sourced,blondheim,354327
-DC-05,dc05.ejection_stroke,Ejector travel,mm,70,220,,,shot,assumed,,assumed,,354327
+DC-05,dc05.ejection_stroke,Ejector travel,mm,50.4,146,,,shot,assumed,,assumed,,354327
 DC-05,dc05.die_temp_fixed,Fixed die half before spraying,°C,180,270,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,354327
 DC-05,dc05.die_temp_moving,Moving die half before spraying,°C,180,275,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,354327
 DC-05,dc05.hydraulic_oil_temp,Hydraulic fluid in the tank,°C,32,50,15,55,1m,derived,assumed,assumed,chemtrend_hfc,525600
 DC-05,dc05.oil_level,Hydraulic fluid level,%,70,95,62,98,1m,assumed,assumed,assumed,,525600
-DC-05,dc05.oil_flow_cooler,Fluid through the cooler,l/min,120,300,90,,1m,assumed,assumed,assumed,,525600
+DC-05,dc05.oil_flow_cooler,Fluid through the cooler,l/min,49.5,122,36,,1m,assumed,assumed,assumed,,525600
 DC-05,dc05.oil_cleanliness_4,"Particles over 4 um, ISO 4406 code",1,15,18,,19,5m,derived,derived,assumed,hydac_iso,105120
 DC-05,dc05.oil_cleanliness_6,"Particles over 6 um, ISO 4406 code",1,13,16,,17,5m,derived,derived,assumed,hydac_iso,105120
 DC-05,dc05.oil_cleanliness_14,"Particles over 14 um, ISO 4406 code",1,10,13,,14,5m,derived,derived,assumed,hydac_iso,105120
@@ -1558,7 +1558,7 @@ DC-05,dc05.accumulator_pressure,"Shot accumulator, recharged",bar,130,165,115,18
 DC-05,dc05.accumulator_n2,Nitrogen of the shot accumulator at rest,bar,105,140,95,150,shot,assumed,assumed,sourced,blondheim,354327
 DC-05,dc05.intensifier_pressure,"Intensifier accumulator, recharged",bar,130,165,115,180,shot,assumed,assumed,sourced,blondheim,354327
 DC-05,dc05.intensifier_n2,Nitrogen of the intensifier accumulator at rest,bar,100,140,90,150,shot,assumed,assumed,sourced,blondheim,354327
-DC-05,dc05.accumulator_charge_time,Time to recharge the accumulator,s,6,20,,30,shot,assumed,assumed,assumed,,354327
+DC-05,dc05.accumulator_charge_time,Time to recharge the accumulator,s,3.18,10.6,,15.9,shot,assumed,assumed,assumed,,354327
 DC-05,dc05.filter_dp_pressure,"Pressure filter, pressure drop",bar,0.6,4,,5,1m,assumed,assumed,assumed,blondheim,525600
 DC-05,dc05.filter_dp_return,"Return filter, pressure drop",bar,0.2,1.6,,2,1m,assumed,assumed,assumed,blondheim,525600
 DC-05,dc05.filter_dp_suction,"Suction filter, pressure drop",bar,0.02,0.2,,0.25,1m,assumed,sourced,assumed,danfoss_filter,525600
@@ -1644,16 +1644,16 @@ SR-05,sr05.lube_volume,"Release agent mix sprayed, per shot",l,0.168,0.672,0.126
 SR-05,sr05.lube_temp,Release agent at the spray head,°C,16,30,,35,shot,assumed,assumed,sourced,blondheim,354327
 SR-05,sr05.lube_ratio,Water to one part of release agent,1,50,130,40,160,shot,derived,assumed,sourced,bref05 blondheim,354327
 SR-05,sr05.blow_air_pressure,Blow-off air,bar,4.5,6.5,4,7.5,shot,assumed,assumed,sourced,blondheim,354327
-SR-05,sr05.blow_air_volume,"Blow-off air, per shot",m3,0.4,3,,4,shot,assumed,assumed,assumed,,354327
+SR-05,sr05.blow_air_volume,"Blow-off air, per shot",m3,0.126,0.798,,1.09,shot,assumed,assumed,assumed,,354327
 SR-05,sr05.circuit_flow1,"Spray circuit 1, mix per shot",l,0.042,0.189,0.0252,,shot,derived,assumed,sourced,buhler blondheim,354327
 SR-05,sr05.circuit_flow2,"Spray circuit 2, mix per shot",l,0.042,0.189,0.0252,,shot,derived,assumed,sourced,buhler blondheim,354327
 SR-05,sr05.circuit_flow3,"Spray circuit 3, mix per shot",l,0.042,0.189,0.0252,,shot,derived,assumed,sourced,buhler blondheim,354327
 SR-05,sr05.circuit_flow4,"Spray circuit 4, mix per shot",l,0.042,0.189,0.0252,,shot,derived,assumed,sourced,buhler blondheim,354327
-SR-05,sr05.circuit_time1,"Spray circuit 1, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,354327
-SR-05,sr05.circuit_time2,"Spray circuit 2, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,354327
-SR-05,sr05.circuit_time3,"Spray circuit 3, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,354327
-SR-05,sr05.circuit_time4,"Spray circuit 4, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,354327
-SR-05,sr05.robot_time,Robot in the die to robot out,s,8,30,,45,shot,assumed,assumed,sourced,blondheim,354327
+SR-05,sr05.circuit_time1,"Spray circuit 1, time open",s,0.795,4.77,,7.42,shot,assumed,assumed,sourced,buhler blondheim,354327
+SR-05,sr05.circuit_time2,"Spray circuit 2, time open",s,0.795,4.77,,7.42,shot,assumed,assumed,sourced,buhler blondheim,354327
+SR-05,sr05.circuit_time3,"Spray circuit 3, time open",s,0.795,4.77,,7.42,shot,assumed,assumed,sourced,buhler blondheim,354327
+SR-05,sr05.circuit_time4,"Spray circuit 4, time open",s,0.795,4.77,,7.42,shot,assumed,assumed,sourced,buhler blondheim,354327
+SR-05,sr05.robot_time,Robot in the die to robot out,s,5.3,14.8,,23.9,shot,assumed,assumed,sourced,blondheim,354327
 SR-05,sr05.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,354327
 SR-05,sr05.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,354327
 SR-05,sr05.axis_current3,"Motor current of axis 3, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,354327
@@ -1670,7 +1670,7 @@ SR-05,sr05.head_shots,Shots since the spray head was cleaned,1,0,3600,,5000,shot
 SR-05,sr05.state,"Spraying, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 ER-05,er05.grip_force,Gripper pressure,bar,4.5,7,4,8,shot,assumed,assumed,assumed,,354327
 ER-05,er05.part_sensed,Share of the casting's sensors that see it: overflows left in the die,%,100,100,,,shot,derived,,sourced,blondheim,354327
-ER-05,er05.robot_time,Die open to casting set down,s,9,30,,45,shot,assumed,assumed,sourced,blondheim,354327
+ER-05,er05.robot_time,Die open to casting set down,s,5.3,15.9,,23.9,shot,assumed,assumed,sourced,blondheim,354327
 ER-05,er05.casting_temp,Casting as it leaves the die,°C,260,430,,480,shot,assumed,assumed,sourced,blondheim,354327
 ER-05,er05.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,354327
 ER-05,er05.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,354327
@@ -1689,7 +1689,7 @@ ER-05,er05.robot_hours,Running hours since the last grease change,h,0,11000,,115
 ER-05,er05.state,"Moving, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 QT-05,qt05.water_temp,Quench water,°C,25,55,,65,1m,assumed,assumed,assumed,blondheim,525600
 QT-05,qt05.water_level,Quench tank level,%,70,95,55,98,1m,assumed,assumed,assumed,blondheim,525600
-QT-05,qt05.quench_time,Time under water,s,3,12,2,20,shot,assumed,assumed,assumed,,354327
+QT-05,qt05.quench_time,Time under water,s,1.86,6.36,1.06,10.6,shot,assumed,assumed,assumed,,354327
 QT-05,qt05.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,assumed,sourced,blondheim,354327
 QT-05,qt05.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-05,qt05.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
@@ -1707,7 +1707,7 @@ PM-05,pm05.code_contrast,Data matrix contrast,%,45,90,35,,shot,assumed,assumed,s
 PM-05,pm05.code_unused_correction,Error correction left unused,%,60,100,40,,shot,assumed,assumed,sourced,blondheim,354327
 PM-05,pm05.state,"Marking, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 TP-05,tp05.trim_force,Highest trimming force,kN,150,375,,450,shot,assumed,assumed,sourced,blondheim,354327
-TP-05,tp05.trim_time,Trim cycle,s,9,24,,35,shot,assumed,assumed,sourced,blondheim,354327
+TP-05,tp05.trim_time,Trim cycle,s,5.3,12.7,,19.1,shot,assumed,assumed,sourced,blondheim,354327
 TP-05,tp05.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,assumed,,354327
 TP-05,tp05.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,354327
 TP-05,tp05.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
@@ -1719,7 +1719,7 @@ TP-05,tp05.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,750
 TP-05,tp05.power,Electric power,kW,1,30,,38,1m,assumed,assumed,assumed,,525600
 TP-05,tp05.state,"Trimming, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 VU-05,vu05.tank_pressure,"Vacuum tank before the shot, absolute",mbar,12,60,,90,shot,assumed,assumed,sourced,blondheim,354327
-VU-05,vu05.tank_recovery_time,Time to pump the tank down again,s,12,45,,60,shot,derived,assumed,assumed,fondarex12,354327
+VU-05,vu05.tank_recovery_time,Time to pump the tank down again,s,7.42,23.9,,31.8,shot,derived,assumed,assumed,fondarex12,354327
 VU-05,vu05.channel1_pressure,"Vacuum channel 1 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,354327
 VU-05,vu05.channel2_pressure,"Vacuum channel 2 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,354327
 VU-05,vu05.air_volume,"Air drawn from the die, per shot",l,20,130,12,170,shot,assumed,assumed,assumed,fondarex12,354327
@@ -1754,7 +1754,7 @@ HX-05,hx05.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,
 HX-05,hx05.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-05,hx05.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-05,hx05.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-DC-06,dc06.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,309278
+DC-06,dc06.cycle_time,Cycle time,s,51.9,79.3,42.7,183,shot,derived,assumed,sourced,blondheim idra,309278
 DC-06,dc06.shot_speed_1st,First-phase (slow) plunger speed,m/s,0.15,0.45,0.1,0.6,shot,derived,assumed,sourced,blondheim,309278
 DC-06,dc06.shot_speed_2nd,Second-phase (fast) plunger speed,m/s,3,5.8,2.5,7,shot,derived,assumed,sourced,blondheim,309278
 DC-06,dc06.switchover_position,Plunger position at the change to the fast phase,mm,308,420,280,448,shot,derived,assumed,sourced,blondheim springer14270,309278
@@ -1762,7 +1762,7 @@ DC-06,dc06.fill_time,Cavity fill time,ms,30,110,20,200,shot,derived,assumed,sour
 DC-06,dc06.intensification_pressure,Metal pressure at intensification,bar,600,950,500,1200,shot,derived,assumed,sourced,springer14270 blondheim,309278
 DC-06,dc06.pressure_buildup_time,Time to build up the intensification pressure,ms,12,60,5,120,shot,derived,assumed,sourced,blondheim,309278
 DC-06,dc06.intensification_stroke,Plunger travel under intensification,mm,3,16,1,22,shot,assumed,assumed,sourced,springer01702 blondheim,309278
-DC-06,dc06.biscuit_length,Biscuit length,mm,18,38,12,60,shot,derived,assumed,sourced,springer01702 blondheim,309278
+DC-06,dc06.biscuit_length,Biscuit length,mm,12.3,25.2,8.4,39.2,shot,assumed,assumed,sourced,springer01702 blondheim,309278
 DC-06,dc06.plunger_pressure_1st,Shot cylinder pressure in the slow phase: rises with plunger friction,bar,12,32,5,40,shot,derived,assumed,sourced,blondheim,309278
 DC-06,dc06.head_pressure_max,"Shot cylinder, head side, highest",bar,180,340,,380,shot,assumed,assumed,sourced,blondheim,309278
 DC-06,dc06.rod_pressure_max,"Shot cylinder, rod side, highest",bar,40,160,,200,shot,assumed,assumed,sourced,blondheim,309278
@@ -1771,9 +1771,9 @@ DC-06,dc06.shot_force,Highest shot force,kN,385,630,,700,shot,derived,sourced,so
 DC-06,dc06.vacuum_level,"Cavity vacuum at the shot, absolute",mbar,30,150,10,1013,shot,derived,assumed,sourced,blondheim springer01702,309278
 DC-06,dc06.sleeve_temp_front,"Shot sleeve, die side",°C,160,300,,360,shot,assumed,assumed,assumed,,309278
 DC-06,dc06.sleeve_temp_pour,"Shot sleeve, below the pour hole",°C,200,360,,430,shot,assumed,assumed,assumed,,309278
-DC-06,dc06.plunger_water_flow,Cooling water through the plunger tip,l/min,18,45,14,55,shot,assumed,assumed,assumed,,309278
+DC-06,dc06.plunger_water_flow,Cooling water through the plunger tip,l/min,12.3,29.7,9.52,36.4,shot,assumed,assumed,assumed,,309278
 DC-06,dc06.plunger_water_temp_out,Water back from the plunger tip,°C,24,48,,60,shot,assumed,assumed,assumed,,309278
-DC-06,dc06.plunger_lube_dose,"Plunger lubricant, per shot",g,1,6,0.5,8,shot,assumed,assumed,assumed,,309278
+DC-06,dc06.plunger_lube_dose,"Plunger lubricant, per shot",g,0.672,3.92,0.336,5.32,shot,assumed,assumed,assumed,,309278
 DC-06,dc06.tip_shots,Shots since the last plunger tip,1,0,26000,,30000,shot,derived,assumed,derived,,309278
 DC-06,dc06.tiebar_force1,Force in tie bar 1 at locking,kN,1720,2040,1600,2160,shot,derived,assumed,sourced,blondheim idra,309278
 DC-06,dc06.tiebar_force2,Force in tie bar 2 at locking,kN,1720,2040,1600,2160,shot,derived,assumed,sourced,blondheim idra,309278
@@ -1781,24 +1781,24 @@ DC-06,dc06.tiebar_force3,Force in tie bar 3 at locking,kN,1720,2040,1600,2160,sh
 DC-06,dc06.tiebar_force4,Force in tie bar 4 at locking,kN,1720,2040,1600,2160,shot,derived,assumed,sourced,blondheim idra,309278
 DC-06,dc06.lock_force,Locking force,kN,7040,8080,6640,8400,shot,derived,assumed,sourced,idra blondheim,309278
 DC-06,dc06.platen_gap,"Platen out of parallel, by laser",mm,0.02,0.2,,0.35,shot,assumed,assumed,assumed,,309278
-DC-06,dc06.die_height,Die height setting,mm,600,1300,,,event,assumed,,assumed,,4380
-DC-06,dc06.close_time,Die closing time,s,2.4,6,,9,shot,assumed,assumed,sourced,blondheim,309278
-DC-06,dc06.open_time,Die opening time,s,2,5.5,,8,shot,assumed,assumed,sourced,blondheim,309278
-DC-06,dc06.solidification_time,Dwell: shot end to die opening,s,9,32,6,45,shot,derived,assumed,sourced,blondheim,309278
-DC-06,dc06.spray_time,Spraying and blowing,s,8,30,5,45,shot,assumed,assumed,sourced,blondheim,309278
-DC-06,dc06.extract_time,Die open to casting out,s,4,12,,18,shot,assumed,assumed,sourced,blondheim,309278
-DC-06,dc06.pour_time,Dosing signal to plunger start,s,4,15,,20,shot,assumed,assumed,sourced,blondheim,309278
+DC-06,dc06.die_height,Die height setting,mm,420,840,,,event,assumed,,assumed,,4380
+DC-06,dc06.close_time,Die closing time,s,1.46,3.35,,5.49,shot,assumed,assumed,sourced,blondheim,309278
+DC-06,dc06.open_time,Die opening time,s,1.22,3.05,,4.88,shot,assumed,assumed,sourced,blondheim,309278
+DC-06,dc06.solidification_time,Dwell: shot end to die opening,s,6.71,18.3,4.27,27.4,shot,derived,assumed,sourced,blondheim,309278
+DC-06,dc06.spray_time,Spraying and blowing,s,6.1,16.5,,27.4,shot,assumed,assumed,sourced,blondheim,309278
+DC-06,dc06.extract_time,Die open to casting out,s,2.75,6.71,,11,shot,assumed,assumed,sourced,blondheim,309278
+DC-06,dc06.pour_time,Dosing signal to plunger start,s,2.75,8.54,,12.2,shot,assumed,assumed,sourced,blondheim,309278
 DC-06,dc06.slide_pressure1,"Core slide 1, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,309278
 DC-06,dc06.slide_pressure2,"Core slide 2, highest pull pressure",bar,60,170,,200,shot,assumed,assumed,sourced,blondheim,309278
-DC-06,dc06.slide_time1,"Core slide 1, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,309278
-DC-06,dc06.slide_time2,"Core slide 2, in and out",s,2,6,,9,shot,assumed,assumed,sourced,blondheim,309278
+DC-06,dc06.slide_time1,"Core slide 1, in and out",s,1.22,3.35,,5.49,shot,assumed,assumed,sourced,blondheim,309278
+DC-06,dc06.slide_time2,"Core slide 2, in and out",s,1.22,3.35,,5.49,shot,assumed,assumed,sourced,blondheim,309278
 DC-06,dc06.ejection_pressure,"Ejector, highest pressure: rises with soldering",bar,40,130,,170,shot,assumed,assumed,sourced,blondheim,309278
-DC-06,dc06.ejection_stroke,Ejector travel,mm,70,220,,,shot,assumed,,assumed,,309278
+DC-06,dc06.ejection_stroke,Ejector travel,mm,50.4,146,,,shot,assumed,,assumed,,309278
 DC-06,dc06.die_temp_fixed,Fixed die half before spraying,°C,180,270,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,309278
 DC-06,dc06.die_temp_moving,Moving die half before spraying,°C,180,275,140,320,shot,assumed,assumed,sourced,therm_pat blondheim,309278
 DC-06,dc06.hydraulic_oil_temp,Hydraulic fluid in the tank,°C,32,50,15,55,1m,derived,assumed,assumed,chemtrend_hfc,525600
 DC-06,dc06.oil_level,Hydraulic fluid level,%,70,95,62,98,1m,assumed,assumed,assumed,,525600
-DC-06,dc06.oil_flow_cooler,Fluid through the cooler,l/min,120,300,90,,1m,assumed,assumed,assumed,,525600
+DC-06,dc06.oil_flow_cooler,Fluid through the cooler,l/min,49.5,122,36,,1m,assumed,assumed,assumed,,525600
 DC-06,dc06.oil_cleanliness_4,"Particles over 4 um, ISO 4406 code",1,15,18,,19,5m,derived,derived,assumed,hydac_iso,105120
 DC-06,dc06.oil_cleanliness_6,"Particles over 6 um, ISO 4406 code",1,13,16,,17,5m,derived,derived,assumed,hydac_iso,105120
 DC-06,dc06.oil_cleanliness_14,"Particles over 14 um, ISO 4406 code",1,10,13,,14,5m,derived,derived,assumed,hydac_iso,105120
@@ -1808,7 +1808,7 @@ DC-06,dc06.accumulator_pressure,"Shot accumulator, recharged",bar,130,165,115,18
 DC-06,dc06.accumulator_n2,Nitrogen of the shot accumulator at rest,bar,105,140,95,150,shot,assumed,assumed,sourced,blondheim,309278
 DC-06,dc06.intensifier_pressure,"Intensifier accumulator, recharged",bar,130,165,115,180,shot,assumed,assumed,sourced,blondheim,309278
 DC-06,dc06.intensifier_n2,Nitrogen of the intensifier accumulator at rest,bar,100,140,90,150,shot,assumed,assumed,sourced,blondheim,309278
-DC-06,dc06.accumulator_charge_time,Time to recharge the accumulator,s,6,20,,30,shot,assumed,assumed,assumed,,309278
+DC-06,dc06.accumulator_charge_time,Time to recharge the accumulator,s,3.66,12.2,,18.3,shot,assumed,assumed,assumed,,309278
 DC-06,dc06.filter_dp_pressure,"Pressure filter, pressure drop",bar,0.6,4,,5,1m,assumed,assumed,assumed,blondheim,525600
 DC-06,dc06.filter_dp_return,"Return filter, pressure drop",bar,0.2,1.6,,2,1m,assumed,assumed,assumed,blondheim,525600
 DC-06,dc06.filter_dp_suction,"Suction filter, pressure drop",bar,0.02,0.2,,0.25,1m,assumed,sourced,assumed,danfoss_filter,525600
@@ -1894,16 +1894,16 @@ SR-06,sr06.lube_volume,"Release agent mix sprayed, per shot",l,0.248,0.992,0.186
 SR-06,sr06.lube_temp,Release agent at the spray head,°C,16,30,,35,shot,assumed,assumed,sourced,blondheim,309278
 SR-06,sr06.lube_ratio,Water to one part of release agent,1,50,130,40,160,shot,derived,assumed,sourced,bref05 blondheim,309278
 SR-06,sr06.blow_air_pressure,Blow-off air,bar,4.5,6.5,4,7.5,shot,assumed,assumed,sourced,blondheim,309278
-SR-06,sr06.blow_air_volume,"Blow-off air, per shot",m3,0.4,3,,4,shot,assumed,assumed,assumed,,309278
+SR-06,sr06.blow_air_volume,"Blow-off air, per shot",m3,0.186,1.18,,1.61,shot,assumed,assumed,assumed,,309278
 SR-06,sr06.circuit_flow1,"Spray circuit 1, mix per shot",l,0.062,0.279,0.0372,,shot,derived,assumed,sourced,buhler blondheim,309278
 SR-06,sr06.circuit_flow2,"Spray circuit 2, mix per shot",l,0.062,0.279,0.0372,,shot,derived,assumed,sourced,buhler blondheim,309278
 SR-06,sr06.circuit_flow3,"Spray circuit 3, mix per shot",l,0.062,0.279,0.0372,,shot,derived,assumed,sourced,buhler blondheim,309278
 SR-06,sr06.circuit_flow4,"Spray circuit 4, mix per shot",l,0.062,0.279,0.0372,,shot,derived,assumed,sourced,buhler blondheim,309278
-SR-06,sr06.circuit_time1,"Spray circuit 1, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,309278
-SR-06,sr06.circuit_time2,"Spray circuit 2, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,309278
-SR-06,sr06.circuit_time3,"Spray circuit 3, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,309278
-SR-06,sr06.circuit_time4,"Spray circuit 4, time open",s,1.5,9,,14,shot,assumed,assumed,sourced,buhler blondheim,309278
-SR-06,sr06.robot_time,Robot in the die to robot out,s,8,30,,45,shot,assumed,assumed,sourced,blondheim,309278
+SR-06,sr06.circuit_time1,"Spray circuit 1, time open",s,0.915,5.49,,8.54,shot,assumed,assumed,sourced,buhler blondheim,309278
+SR-06,sr06.circuit_time2,"Spray circuit 2, time open",s,0.915,5.49,,8.54,shot,assumed,assumed,sourced,buhler blondheim,309278
+SR-06,sr06.circuit_time3,"Spray circuit 3, time open",s,0.915,5.49,,8.54,shot,assumed,assumed,sourced,buhler blondheim,309278
+SR-06,sr06.circuit_time4,"Spray circuit 4, time open",s,0.915,5.49,,8.54,shot,assumed,assumed,sourced,buhler blondheim,309278
+SR-06,sr06.robot_time,Robot in the die to robot out,s,6.1,17.1,,27.4,shot,assumed,assumed,sourced,blondheim,309278
 SR-06,sr06.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,309278
 SR-06,sr06.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,309278
 SR-06,sr06.axis_current3,"Motor current of axis 3, highest in the cycle",%,15,75,,95,shot,assumed,assumed,assumed,,309278
@@ -1920,7 +1920,7 @@ SR-06,sr06.head_shots,Shots since the spray head was cleaned,1,0,3600,,5000,shot
 SR-06,sr06.state,"Spraying, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 ER-06,er06.grip_force,Gripper pressure,bar,4.5,7,4,8,shot,assumed,assumed,assumed,,309278
 ER-06,er06.part_sensed,Share of the casting's sensors that see it: overflows left in the die,%,100,100,,,shot,derived,,sourced,blondheim,309278
-ER-06,er06.robot_time,Die open to casting set down,s,9,30,,45,shot,assumed,assumed,sourced,blondheim,309278
+ER-06,er06.robot_time,Die open to casting set down,s,6.1,18.3,,27.4,shot,assumed,assumed,sourced,blondheim,309278
 ER-06,er06.casting_temp,Casting as it leaves the die,°C,260,430,,480,shot,assumed,assumed,sourced,blondheim,309278
 ER-06,er06.axis_current1,"Motor current of axis 1, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,309278
 ER-06,er06.axis_current2,"Motor current of axis 2, highest in the cycle",%,15,80,,95,shot,assumed,assumed,assumed,,309278
@@ -1939,7 +1939,7 @@ ER-06,er06.robot_hours,Running hours since the last grease change,h,0,11000,,115
 ER-06,er06.state,"Moving, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 QT-06,qt06.water_temp,Quench water,°C,25,55,,65,1m,assumed,assumed,assumed,blondheim,525600
 QT-06,qt06.water_level,Quench tank level,%,70,95,55,98,1m,assumed,assumed,assumed,blondheim,525600
-QT-06,qt06.quench_time,Time under water,s,3,12,2,20,shot,assumed,assumed,assumed,,309278
+QT-06,qt06.quench_time,Time under water,s,2.14,7.32,1.22,12.2,shot,assumed,assumed,assumed,,309278
 QT-06,qt06.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,assumed,sourced,blondheim,309278
 QT-06,qt06.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-06,qt06.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
@@ -1957,7 +1957,7 @@ PM-06,pm06.code_contrast,Data matrix contrast,%,45,90,35,,shot,assumed,assumed,s
 PM-06,pm06.code_unused_correction,Error correction left unused,%,60,100,40,,shot,assumed,assumed,sourced,blondheim,309278
 PM-06,pm06.state,"Marking, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 TP-06,tp06.trim_force,Highest trimming force,kN,150,375,,450,shot,assumed,assumed,sourced,blondheim,309278
-TP-06,tp06.trim_time,Trim cycle,s,9,24,,35,shot,assumed,assumed,sourced,blondheim,309278
+TP-06,tp06.trim_time,Trim cycle,s,6.1,14.6,,22,shot,assumed,assumed,sourced,blondheim,309278
 TP-06,tp06.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,assumed,,309278
 TP-06,tp06.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,309278
 TP-06,tp06.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
@@ -1969,7 +1969,7 @@ TP-06,tp06.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,750
 TP-06,tp06.power,Electric power,kW,1,30,,38,1m,assumed,assumed,assumed,,525600
 TP-06,tp06.state,"Trimming, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 VU-06,vu06.tank_pressure,"Vacuum tank before the shot, absolute",mbar,12,60,,90,shot,assumed,assumed,sourced,blondheim,309278
-VU-06,vu06.tank_recovery_time,Time to pump the tank down again,s,12,45,,60,shot,derived,assumed,assumed,fondarex12,309278
+VU-06,vu06.tank_recovery_time,Time to pump the tank down again,s,8.54,27.4,,36.6,shot,derived,assumed,assumed,fondarex12,309278
 VU-06,vu06.channel1_pressure,"Vacuum channel 1 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,309278
 VU-06,vu06.channel2_pressure,"Vacuum channel 2 at the shot, absolute",mbar,25,140,,220,shot,assumed,assumed,sourced,fondarex12 blondheim,309278
 VU-06,vu06.air_volume,"Air drawn from the die, per shot",l,20,130,12,170,shot,assumed,assumed,assumed,fondarex12,309278

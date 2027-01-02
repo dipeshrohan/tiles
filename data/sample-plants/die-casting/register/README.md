@@ -52,7 +52,7 @@ that such a sensor or machine exists, not that the value is right.
 
 | Of 3,677 sensors | Sourced | Derived | Assumed | None needed |
 | --- | --- | --- | --- | --- |
-| Normal range | 64 (1.7%) | 1,076 (29.3%) | 2,537 (69.0%) | – |
+| Normal range | 64 (1.7%) | 1,070 (29.1%) | 2,543 (69.2%) | – |
 | Alarm limits | 149 (4.1%) | 28 (0.8%) | 3,091 (84.1%) | 409 (11.1%) |
 | How often it reads | 702 (19.1%) | 18 (0.5%) | 2,957 (80.4%) | – |
 
@@ -78,6 +78,8 @@ Worked out from the present year's counts; the shot weights are assumed.
   feeds a line. DC-04 casts both alloys, so its holding furnace is emptied at each changeover.
 - **Machining.** About 680,000 housings a year at about 295 s each can't be done on the present four centres. Twelve are
   needed, 75% busy.
+- **Pace.** Each cell has its own, from its shots and running time: about 100 s a shot on DC-01, 53 s on DC-05. Its closing,
+  pouring, cooling and spraying times follow it.
 - **Dies.** At 150,000 shots each, about ten wear out a year; the plant has 21.
 - **Electricity.** 5.4 to 11.4 GWh a year for the good castings, from the reference document's 652 to 1,380 kWh a tonne. The
   meters must add up to it.

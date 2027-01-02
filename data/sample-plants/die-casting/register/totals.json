@@ -60,8 +60,8 @@
   },
   "basis": {
     "normal range": {
-      "assumed": 2537,
-      "derived": 1076,
+      "assumed": 2543,
+      "derived": 1070,
       "sourced": 64
     },
     "alarm limits": {
