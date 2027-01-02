@@ -77,8 +77,13 @@ export function toggleFold(prefs: NavPrefs, group: string): NavPrefs {
 
 const href = (id: string) => `#/${id === 'home' ? '' : id}`;
 
-function badgeHtml(b: NavBadge | undefined): string {
-  if (!b || b.count <= 0) return '';
+// The pages whose counts the API gives, after the menu is drawn: their place is kept, so a long name
+// takes as many lines without one as with it (#687).
+const COUNTED = ['warnings', 'reviews'];
+const ROOM = '<span class="nav-room" aria-hidden="true"></span>';
+
+function badgeHtml(b: NavBadge | undefined, room: boolean): string {
+  if (!b || b.count <= 0) return room ? ROOM : '';
   const shown = b.count > 99 ? '99+' : String(b.count);
   return `<span class="badge${b.tone ? ` ${b.tone}` : ''}" aria-hidden="true">${shown}</span><span class="sr-only">, ${esc(b.says)}</span>`;
 }
@@ -108,7 +113,7 @@ function row(p: NavPage, o: NavDraw, where: 'menu' | 'pinned' | 'recent'): strin
     where === 'recent'
       ? ''
       : `<button class="nav-pin" type="button" data-nav-pin="${esc(p.id)}" aria-pressed="${pinned}" aria-label="${esc(t(pinned ? 'nav.unpin' : 'nav.pin', { page: p.title }))}">${icon(pinned ? 'pin-off' : 'pin', { size: 14 })}</button>`;
-  return `<div class="nav-row" data-key="nav-${where}-${esc(p.id)}"><a class="nav-link${marked ? ' active' : ''}" href="${href(p.id)}"${aria}${tip}><span class="ico">${icon(p.icon)}</span><span class="nav-label">${esc(p.title)}</span>${hint}${badgeHtml(o.badges[p.id])}</a>${pin}</div>`;
+  return `<div class="nav-row" data-key="nav-${where}-${esc(p.id)}"><a class="nav-link${marked ? ' active' : ''}" href="${href(p.id)}"${aria}${tip}><span class="ico">${icon(p.icon)}</span><span class="nav-label">${esc(p.title)}</span>${hint}${badgeHtml(o.badges[p.id], !o.local && COUNTED.includes(p.id))}</a>${pin}</div>`;
 }
 
 export interface NavDraw {

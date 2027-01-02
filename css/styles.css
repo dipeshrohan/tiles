@@ -511,7 +511,7 @@ button.nav-group .icon {
   min-width: 0;
 }
 /* The name gives way, never what is beside it. */
-.nav-link > :is(.ico, .badge, .nav-hint) {
+.nav-link > :is(.ico, .badge, .nav-room, .nav-hint) {
   flex: none;
 }
 .nav-link .nav-label {
@@ -619,7 +619,7 @@ button.nav-group .icon {
     justify-content: center;
     padding-inline: 0;
   }
-  body.nav-rail :is(.nav-pin, .nav-group .icon, .nav-hint) {
+  body.nav-rail :is(.nav-pin, .nav-group .icon, .nav-hint, .nav-room) {
     display: none;
   }
   body.nav-rail .nav-group {
@@ -635,6 +635,7 @@ button.nav-group .icon {
     position: absolute;
     top: 0;
     right: 0;
+    min-width: 0;
     margin: 0;
     padding: 0 var(--space-1);
     font-size: var(--text-2xs);
@@ -720,8 +721,15 @@ button.nav-group .icon {
   opacity: 0.9;
 }
 
-.nav-link .badge {
+/* A count, or its place until it is there: as wide with one digit as with two. */
+.nav-link :is(.badge, .nav-room) {
+  justify-content: center;
+  min-width: 26px;
   margin-left: auto;
+  padding-inline: var(--space-1);
+}
+.nav-link .nav-label:has(~ :is(.badge, .nav-room)) {
+  margin-right: calc(var(--space-1) - var(--space-2_5)); /* room for "Änderungsprüfungen" on one line */
 }
 /* A page that needs the Tiles API, without it (review H-15): a plug after its name. */
 .nav-link .nav-hint {
@@ -731,7 +739,7 @@ button.nav-group .icon {
   color: var(--soft);
 }
 /* Room for the pin only where it always shows; else it covers the count when pointed at (review H-20). */
-.nav-row:has(.nav-pin[aria-pressed='true']) .nav-link :is(.badge, .nav-hint) {
+.nav-row:has(.nav-pin[aria-pressed='true']) .nav-link :is(.badge, .nav-room, .nav-hint) {
   margin-right: var(--space-6);
 }
 /* The theme in the menu, on a phone only: a switch, on when dark. */
@@ -778,8 +786,7 @@ button.nav-group .icon {
   border-color: var(--accent);
   background: radial-gradient(circle at 70% 50%, var(--panel) 28%, transparent 32%) var(--accent);
 }
-/* Forced colours drop the knob (a gradient): off is an outlined track, its knob at the start, on a
-   filled one. */
+/* Forced colours drop the knob (a gradient). */
 @media (forced-colors: active) {
   .nav-theme::after {
     forced-color-adjust: none;
@@ -868,8 +875,7 @@ button.nav-group .icon {
   align-items: center;
   white-space: nowrap;
 }
-/* Short of room, a place above with a long name gives way first (to an ellipsis), then this one's, then
-   the others; on a phone only the place above and this one are shown. */
+/* Short of room, a long place above gives way first, then this one; on a phone only these two show. */
 .crumbs li {
   min-width: 0;
 }
@@ -887,8 +893,8 @@ button.nav-group .icon {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* On a phone (review H-21): this place in full, after an arrow back to the place above (its name
-   kept for screen readers); one longer than two lines hold ends in "…" (the page shows it whole). */
+/* On a phone (review H-21): this place after an arrow back to the one above (named for screen readers);
+   past two lines it ends in "…". */
 @media (max-width: 640px) {
   .crumbs li:not(:last-child):not(:nth-last-child(2)) {
     display: none;
@@ -922,8 +928,8 @@ button.nav-group .icon {
     min-width: 0;
     white-space: normal;
   }
-  /* What doesn't fit is cut at the last line's lower edge: lines this far apart leave a g's tail whole
-     above it and an umlaut's dots of the next line below; the sides' padding, a Y's arm. */
+  /* Cut at the last line's edge: this far apart, a g's tail stays whole and no umlaut's dots of the next
+   line show. */
   .crumbs li > b {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -1810,8 +1816,7 @@ tr.clickable:hover td {
     min-width: min(276px, 25cqi); /* no asset's field beside it */
   }
 }
-/* Narrower, eight columns would be cut or a word wide: a row's name stands over its asset, beside its six figures,
-   each under its column's name, in three columns on two lines. */
+/* Narrower, eight columns would be cut: a row's name over its asset, beside its six figures, each named. */
 @media screen and (min-width: 640px) and (max-width: 1279px) {
   .flat-heads,
   .flat-heads tbody {
@@ -1870,8 +1875,7 @@ tr.clickable:hover td {
   resize: none;
   overflow-wrap: anywhere;
 }
-/* A form's last field with its button: on the next line together before the field is too short to read, and
-   on a phone the button below. */
+/* A form's last field and its button go to the next line together; on a phone the button is below. */
 .field-and-button {
   flex: 1 1 380px;
   max-width: 560px;
@@ -3933,8 +3937,7 @@ th .col-resize:focus-visible {
 .table-frame th {
   position: sticky; /* the resize handle's box, and stuck to the top */
 }
-/* One quiet line over a list (#687). Where it takes two, a menu hangs from the row's edge, to stay on the
-   page. */
+/* One quiet line over a list (#687); where it takes two, its menus hang from the row's edge. */
 .data-table.quiet :is(.table-status, .list-tools, .filter-bar) {
   display: contents;
 }
@@ -4000,36 +4003,38 @@ th .col-resize:focus-visible {
   clip-path: inset(50%);
 }
 @media (min-width: 1200px) {
-  .split:not(.has-record) .list-which {
-    flex: none;
-    max-width: none;
-    > .tabs {
-      display: flex;
+  .split:not(.has-record) .quiet {
+    .list-which {
+      flex: none;
+      max-width: none;
+      > .tabs {
+        display: flex;
+      }
+      > select {
+        display: none;
+      }
     }
-    > select {
-      display: none;
+    :is(.menu-wrap, .table-columns) {
+      position: relative;
     }
-  }
-  .split:not(.has-record) .quiet :is(.menu-wrap, .table-columns) {
-    position: relative;
-  }
-  .split:not(.has-record) .quiet :is(.views-menu, .table-columns) .menu-panel {
-    inset: 100% 0 auto auto;
-    max-width: none;
-  }
-  .split:not(.has-record) .quiet .filter-count {
-    flex: none;
-  }
-  .split:not(.has-record) .quiet .views-menu {
-    flex: 1 1 7rem; /* its words end in "…" before the line takes two */
-  }
-  .split:not(.has-record) .quiet .views-menu > .btn {
-    width: auto;
-    padding: 0 var(--space-2_5);
-    span {
-      position: static;
+    :is(.views-menu, .table-columns) .menu-panel {
+      inset: 100% 0 auto auto;
+      max-width: none;
+    }
+    .filter-count {
+      flex: none;
+    }
+    .views-menu {
+      flex: 1 1 7rem; /* its words end in "…" before the line takes two */
+    }
+    .views-menu > .btn {
       width: auto;
-      clip-path: none;
+      padding: 0 var(--space-2_5);
+      span {
+        position: static;
+        width: auto;
+        clip-path: none;
+      }
     }
   }
 }
@@ -4065,31 +4070,33 @@ th .col-resize:focus-visible {
   .quiet:has([data-table-every]) .filter-count {
     display: none;
   }
-  .quiet .stacks tr {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2_5);
-    padding-block: var(--space-3);
-  }
-  .quiet .stacks td {
-    column-gap: 0;
-  }
-  .quiet .stacks :is([data-name], [colspan]) {
-    flex-basis: 100%;
-    padding-bottom: 0;
-  }
-  .quiet .table-frame .stacks .select-col {
-    top: var(--space-3);
-  }
-  .quiet .stacks td:not(.select-col)::before {
-    display: inline;
-    margin-right: var(--space-1);
-    font-size: inherit;
-  }
-  .quiet .stacks td:has(> .says-it)::before {
-    position: absolute;
-    clip-path: inset(50%);
+  .quiet .table-frame .stacks {
+    tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1) var(--space-2_5);
+      padding-block: var(--space-3);
+    }
+    td {
+      column-gap: 0;
+    }
+    :is([data-name], [colspan]) {
+      flex-basis: 100%;
+      padding-bottom: 0;
+    }
+    .select-col {
+      top: var(--space-3);
+    }
+    td:not(.select-col)::before {
+      display: inline;
+      margin-right: var(--space-1);
+      font-size: inherit;
+    }
+    td:has(> .says-it)::before {
+      position: absolute;
+      clip-path: inset(50%);
+    }
   }
   .quiet .stacks-sort {
     grid-template-columns: auto minmax(0, 1fr);
@@ -5831,7 +5838,6 @@ td.sg-scheme {
   }
 }
 
-/* A row ticked: dashed lines over its cells, so that nothing moves. */
 @media (forced-colors: active) and (min-width: 640px) {
   :where(tr[aria-selected='true'] > td) {
     position: relative;

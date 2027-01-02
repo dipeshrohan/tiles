@@ -19,9 +19,6 @@ test(
     const url = await fake.listen();
     t.after(() => fake.close());
     seedPlant(fake, { detectors: 6, events: 12 });
-    // No review waits for anyone: in German its count gives the menu's row a second line on a first visit, on every
-    // page; the menu has tests of its own (layout-shift-late.test.js).
-    fake.reviews.length = 0;
     const over = [];
     const jobs = [];
     const sizes = [...SIZES, { width: 1024, height: 768 }, { width: 820, height: 1180 }, { width: 320, height: 640 }];

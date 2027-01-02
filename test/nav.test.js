@@ -77,6 +77,14 @@ test('the menu marks the page shown once, folds groups, and says its counts', ()
   );
 });
 
+test('a count the API gives has its place kept until it is there, and without the API none (#687)', () => {
+  const draw = (more) => navHtml({ groups, active: 'home', prefs: DEFAULT_PREFS, badges: {}, ...more });
+  const rooms = (html) => html.match(/class="nav-room"/g)?.length ?? 0;
+  assert.equal(rooms(draw({})), 1); // Warnings; the other pages have no count from the API
+  assert.equal(rooms(draw({ badges: { warnings: { count: 3, tone: 'bad', says: '3 open warnings' } } })), 0);
+  assert.equal(rooms(draw({ local: true })), 0);
+});
+
 test('without the API, the pages that need it are in a group of their own, said in words and in a tooltip (H-15)', () => {
   const marked = groups.map((g) => ({
     ...g,
