@@ -531,6 +531,24 @@ test('Warning performance: three planned stops on a phone, ten on a wider screen
   assert.equal(await rows.count(), 483);
 });
 
+test('a long button in a phone’s list takes two lines at 320 px, and a short one’s word stays whole (#654)', async (t) => {
+  const page = await open(t, 'performance', { lang: 'de' });
+  const lines = (button) =>
+    button.evaluate((b) => {
+      const range = document.createRange();
+      range.selectNodeContents(b);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    });
+  const set = page.locator('[data-asset-form] button').first();
+  await set.waitFor();
+  assert.equal(await lines(set), 1);
+  const long = page.locator('.stacks td .btn').first();
+  await long.evaluate((b) => (b.textContent = 'Detektoren ohne Warnungen und ohne Ereignisse anzeigen'));
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert.ok((await lines(long)) > 1);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+});
+
 test('the focus around a planned stop’s Remove is drawn whole on a phone, nothing cutting it at its side', async (t) => {
   const at = (h) => new Date(Date.now() + h * 3_600_000).toISOString();
   fake.setPlannedStops([{ id: 'p1', asset: 'DC-01', reason: '', starts_at: at(24), ends_at: at(26) }]);

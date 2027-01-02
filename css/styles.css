@@ -2035,6 +2035,13 @@ tr.clickable:hover td {
   .table-wrap:not(.table-frame) > .stacks tr:last-child {
     padding-bottom: 0;
   }
+  /* A long button takes a second line rather than widen the page. */
+  .stacks:not(.table-frame > *) td .btn {
+    height: auto;
+    min-height: 30px;
+    white-space: normal;
+    overflow-wrap: break-word; /* its words stay whole */
+  }
   .table-wrap:has(> .stacks) + *,
   [data-planned] > .stack:has(> .table-wrap:last-child) + * {
     margin-top: var(--space-3); /* what follows isn't read as the last block's */

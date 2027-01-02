@@ -9666,6 +9666,29 @@ test('a change made on Warning performance keeps the page in place while it is r
   assert.deepEqual(errors, []);
 });
 
+// Left while its report was being read, the page kept that report once it came and read nothing again when it
+// was opened, so that the planned stops stayed a loading shape.
+test('Warning performance left before its report came is read afresh when it is opened again (#654)', async (t) => {
+  const fake = createFakeApi();
+  const apiUrl = await fake.listen();
+  t.after(() => fake.close());
+  fake.setPerformance(performanceReport());
+  const { page, errors } = await openAs(t, apiUrl, null, 'signals');
+  await page.waitForSelector('#view h1');
+  fake.slowNext('GET', /\/performance$/, 800);
+  const late = page.waitForResponse(/\/performance(\?|$)/);
+  await page.evaluate(() => (location.hash = '#/performance'));
+  await page.waitForSelector('#performance-form');
+  await page.waitForTimeout(200); // asked for
+  await page.evaluate(() => (location.hash = '#/signals'));
+  await page.waitForSelector('#performance-form', { state: 'detached' });
+  await (await late).finished();
+  await page.waitForTimeout(100);
+  await page.evaluate(() => (location.hash = '#/performance'));
+  await page.waitForSelector('#planned-form', { timeout: 5000 });
+  assert.deepEqual(errors, []);
+});
+
 test('planned stops: engineers enter them and the MES codes, viewers only read them (T7.03)', async (t) => {
   const fake = createFakeApi();
   const apiUrl = await fake.listen();

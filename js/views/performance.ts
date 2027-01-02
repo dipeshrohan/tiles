@@ -68,6 +68,7 @@ const keyFor = (ctx: Context): string => {
 onNavigate((hash) => {
   if (routeOf(hash) !== 'performance') {
     fetched = null;
+    seq++; // a report still on its way isn't this page's any more
     pending = null;
     assetDrafts.clear();
     roi.made?.forget();
