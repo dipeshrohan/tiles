@@ -2194,13 +2194,14 @@ test('the menu scrolled for a page low in it goes back up for one higher up, on 
     }
 });
 
-test('each opening of the phone’s menu shows the page’s own row, whole, as it takes the focus (#687)', async (t) => {
+test('each opening of the menu over the page shows the page’s own row, whole, as it takes the focus (#687)', async (t) => {
   for (const url of [null, api])
     for (const [width, height] of [
       [390, 700],
       [390, 500],
       [844, 390], // a phone on its side: the whole menu beside the page
-      [800, 390],
+      [820, 390], // the widest where it opens over the page
+      [820, 620],
     ])
       for (const id of ['home', 'plant', 'documents', 'settings', 'help']) {
         const { page } = await open(t, id, { url, viewport: { width, height }, reducedMotion: 'no-preference' });
