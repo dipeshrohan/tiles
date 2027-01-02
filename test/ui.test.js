@@ -22,6 +22,7 @@ import {
   loadFailed,
   loadingState,
   options,
+  headNote,
   pageHead,
   skeleton,
   select,
@@ -191,14 +192,28 @@ test('badges, chips and cards', () => {
   );
 });
 
-test('a page head has an eyebrow, a title, a lead and actions', () => {
+test('a page head has a title, what the page shows, what it is for one press away, its note and its actions', () => {
+  const html = pageHead({ title: EVIL, kind: EVIL, lead: EVIL, noteHtml: '<i>note</i>', actionsHtml: '<a>x</a>' });
   assert.equal(
-    pageHead({ eyebrow: 'Data', title: EVIL, lead: 'Why', actionsHtml: '<a>x</a>' }),
-    `<div class="page-head"><div><div class="eyebrow">Data</div><h1 class="page-title" tabindex="-1">${SAFE}</h1><p class="soft">Why</p></div><a>x</a></div>`,
+    html.replace(/<svg.*?<\/svg>/g, ''),
+    `<div class="page-head"><h1 class="page-title" tabindex="-1">${SAFE}</h1><div class="head-line"><span class="head-kind">${SAFE}</span><details class="head-about"><summary>About this page</summary></details><p class="head-lead">${SAFE}</p><i>note</i></div><div class="head-actions"><a>x</a></div></div>`,
+  );
+  // Nothing to say: its heading alone.
+  assert.equal(
+    pageHead({ title: 'Settings' }),
+    '<div class="page-head bare"><h1 class="page-title" tabindex="-1">Settings</h1></div>',
   );
   // Its heading takes the focus when the page opens (U3.02). An example of one inside a page isn't a
   // second title for it, nor focused.
   assert.match(pageHead({ title: 'Signals', level: 4 }), /<h4 class="page-title">Signals<\/h4>/);
+});
+
+test('a note of made-up data: a short line, the way to real data, and the rest behind its badge', () => {
+  const o = { badge: EVIL, short: EVIL, text: EVIL, link: EVIL, href: '#/settings', attrs: { 'data-sample': true } };
+  assert.equal(
+    headNote(o).replace(/<svg.*?<\/svg>/g, ''),
+    `<div class="head-note" data-sample><details class="head-more"><summary><span class="badge">${SAFE}</span></summary></details><span class="head-short">${SAFE}</span><a class="no-print" href="#/settings">${SAFE}</a><p class="head-text">${SAFE}</p></div>`,
+  );
 });
 
 test('fields: the label wraps the control, a hint is read with it', () => {

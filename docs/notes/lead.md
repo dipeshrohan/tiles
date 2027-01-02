@@ -16,6 +16,17 @@ anything.
 | TILES · QA 3 | `session_01AqW5DDaZJTzxV496vb4vvv` | as QA 1 | — | started 2026-12-21 |
 | TILES · QA 4 | `session_01AqW5DDywEZQMHmuYdo8Epv` | as QA 1 | — | started 2026-12-21 |
 | TILES · Sample 1 | `session_01AqW5DEZPdQ6MxT8XhSqnbd` | #654, a sample factory without a server, a PR per step | `claude/654-sample-site` | started 2026-12-24 |
+| TILES · QA 5 | `session_01AqW5DEvmkqXvJ1m62LXDTQ` | as QA 1 | — | started 2027-01-01 |
+| TILES · UI 14 | `session_01AqW5DEiTLLM4Zxf54XcwBx` | #687 step 1, the top of every page and the menu (#696) | `claude/687-frame` | in review |
+| TILES · UI 15 | `session_01AqW5DGGJnTvRmyKetxxXyx` | #687 step 2, Warnings and Shopfloor | `claude/687-warnings` | waits for #696 |
+| TILES · Plants 1 | `session_01AqW5DHQiKyoPFMixLad5bt` | #702: silicon chips, circuit boards, and the shared groundwork | a branch per factory | started 2027-01-02 |
+| TILES · Plants 2 | `session_01AqW5DEJbtEGzG3gba2uw4y` | #702: electric motors, solar panels | a branch per factory | started 2027-01-02 |
+| TILES · Plants 3 | `session_01AqW5DH9eD7NpDrBGs6s51K` | #702: steel, cement | a branch per factory | started 2027-01-02 |
+| TILES · Plants 4 | `session_01AqW5DEztK6FM2zpw3aNhsG` | #702: medicine tablets, textiles | a branch per factory | started 2027-01-02 |
+| TILES · Plants 5 | `session_01AqW5DEkWcjRvvYni83L9UY` | #702: dairy, chocolate | a branch per factory | started 2027-01-02 |
+| TILES · Plants 6 | `session_01AqW5DEprJgKaMmyvRJVDjU` | #702: graphene made again | `claude/702-graphene-again` | started 2027-01-02 |
+| TILES · Plants 7 | `session_01AqW5DEdL1kMMD1y4naM5CM` | #702: die casting made again, then battery cells | `claude/702-die-casting-again` | started 2027-01-02 |
+| TILES · QA 6 | `session_01AqW5DEBG7b6dfguiparaEj` | #702: the four existing factories checked, all rejected; compares the new ones | — | started 2027-01-02 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -202,7 +213,20 @@ of the plant's twelve X-ray tables (each casting machine's last month, loaded wh
 which start empty, never an invented one; (B) Warning performance, opening as decided (2027-01-01);
 (C) the ROI report, whose button says until then that it needs a server; then Home with the menu's
 counts, the bell and search; then the rest. Found on the way, not started: #681 (a linked batch table opens alone on a
-phone) and #683 (Warning performance takes 20 seconds with a failure code chosen).
+phone), #690 (detector templates read everything) and #693 (a machine's page jumps on a slow computer). Small ones: a pin, fold or rail chosen before the API says
+who is signed in is lost; on the icon-only menu a count of two or three figures covers its icon (#687, step 2).
+Merged on 2027-01-01: #689 (#683), #685, #692 (#691), #694 (#686), #697 (Warning performance on the sample), #698,
+#699 and #700 (ws 8.23.4, the allow list empty). Since 2027-01-02: #702, fourteen sample factories. A factory goes
+register (every machine and sensor, with sources), comparison with the quality session's own list, the user's word on
+what is left out, then data, checks and pictures. QA 1 holds the lists for the ten new ones, QA 6 for the four old.
+The first register, the medicine tablets' (#705), was rejected on 2027-01-02. What every register is checked for since:
+machines of a type that are copies of each other (ranges follow the product, the duty, the age and the condition);
+mass, heat and power balances, the supporting machines worked out from them; definitions that make sense where they
+are used; the site's incoming meters; sources used for what they say; limits for every measuring sensor, apart from
+the top of its normal range; no reading that jumps faster than mass and power allow; equipment counted apart from
+rooms, containers and sampling points.
+How many of a factory's readings the app carries without a server is asked once the registers give the sensor
+counts (about 10 kB compressed a sensor for three months, measured on battery cells).
 Still to do: tell the
 partner sessions that copilot/questions.csv is evaluation material, not plant data.
 
@@ -302,6 +326,19 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 
 ## Lessons
 
+- 2027-01-02: a third time after a compact: a merge and some fifteen messages before the two notes were read. "All
+  three files, before any other call" has no exception for work that is waiting.
+- 2027-01-02: a quality report said the biologics' temperatures were good; the lead's own picture showed a tank
+  cooling 85 degrees in five minutes. Look at the data itself, its "good" points too.
+- 2027-01-02: it happened twice: after the next compact the lead put four questions and started a session before
+  reading lead.md and decisions.md. The first call after a compact is reading the three files, whatever is waiting.
+- 2027-01-02: a minimum in a brief ("15 machines") invites thin data. Ask for the complete list, with what is left
+  out and what including it would cost; builders had also chosen scope themselves, which is the user's.
+- 2027-01-01: a reproduction counts only after its error is read: "3 of 3" was a browser that hadn't started.
+- 2027-01-01: a review agent emptied the lead's scratchpad; give each agent a folder of its own, named in its prompt.
+- 2027-01-02: after a compact the lead started five sessions before reading the three files, and the brief left
+  out rules (motion on and off, before and after, the PR's subscription). Read first, then write the brief from
+  the list under "How the lead runs children".
 - 2027-01-01: the lead's own look at Work orders ran with motion off and missed a fault QA 1 found with it
   on (the focus lost when a row fades out). Look with motion on, and also off.
 - 2027-01-01: CI's runner draws in DejaVu Sans with the system's hinting rules; measured without them, text

@@ -77,15 +77,41 @@ test('the menu marks the page shown once, folds groups, and says its counts', ()
   );
 });
 
-test('without the API, the pages that need it are marked: a plug, said in words and in a tooltip (H-15)', () => {
+test('a count the API gives has its place kept until it is there, and without the API none (#687)', () => {
+  const draw = (more) => navHtml({ groups, active: 'home', prefs: DEFAULT_PREFS, badges: {}, ...more });
+  const rooms = (html) => html.match(/class="nav-room"/g)?.length ?? 0;
+  assert.equal(rooms(draw({})), 1); // Warnings; the other pages have no count from the API
+  assert.equal(rooms(draw({ badges: { warnings: { count: 3, tone: 'bad', says: '3 open warnings' } } })), 0);
+  assert.equal(rooms(draw({ local: true })), 0);
+});
+
+test('without the API, the pages that need it are in a group of their own, said in words and in a tooltip (H-15)', () => {
   const marked = groups.map((g) => ({
     ...g,
     pages: g.pages.map((p) => ({ ...p, needsApi: p.id === 'signals' || p.id === 'warnings' })),
   }));
-  const local = navHtml({ groups: marked, active: 'home', prefs: DEFAULT_PREFS, badges: {}, local: true });
-  assert.match(local, /href="#\/signals" data-tooltip="Needs the Tiles API">.*?<span class="nav-hint"/);
-  assert.match(local, /<span class="sr-only">, needs the Tiles API<\/span>/);
-  assert.equal(local.match(/class="nav-hint"/g)?.length, 2);
+  const draw = (more) =>
+    navHtml({ groups: marked, active: 'home', prefs: DEFAULT_PREFS, badges: {}, local: true, ...more });
+  const local = draw();
+  const group =
+    local.match(/<div class="nav-section[^>]*data-key="nav-section-server">.*?<\/div><\/div><\/div>/)?.[0] ?? '';
+  assert.deepEqual(group.match(/href="[^"]+"/g), ['href="#/signals"', 'href="#/warnings"']);
+  assert.equal(local.match(/href="#\/(signals|warnings)"/g)?.length, 2, 'nowhere else');
+  assert.match(
+    group,
+    /href="#\/signals" data-tooltip="Needs the Tiles API">.*?<span class="sr-only">, needs the Tiles API</,
+  );
+  // Folded until it is opened, which is kept; open with the page shown in it, and then it doesn't fold.
+  assert.match(group, /data-nav-fold="server" aria-expanded="false"/);
+  assert.match(draw({ prefs: toggleFold(DEFAULT_PREFS, 'server') }), /data-nav-fold="server" aria-expanded="true"/);
+  const here = draw({ active: 'signals' });
+  assert.match(here, /id="nav-list-server">.*?aria-current="page"/);
+  assert.doesNotMatch(here, /data-nav-fold="server"/);
+  // Pinned, outside that group, one has a plug after its name.
+  assert.doesNotMatch(local, /nav-hint/);
+  const pinned = draw({ prefs: togglePin(DEFAULT_PREFS, 'signals') });
+  assert.equal(pinned.match(/class="nav-hint"/g)?.length, 1);
+  assert.match(pinned, /data-key="nav-pinned-signals">.*?class="nav-hint"/);
   assert.doesNotMatch(local, /href="#\/explorer" data-tooltip/); // a page that works is as before
   // On the rail, the tooltip names the page too.
   const rail = navHtml({
@@ -96,8 +122,11 @@ test('without the API, the pages that need it are marked: a plug, said in words 
     local: true,
   });
   assert.match(rail, /data-tooltip="Signals: needs the Tiles API"/);
-  // With the API, nothing is marked.
-  assert.doesNotMatch(navHtml({ groups: marked, active: 'home', prefs: DEFAULT_PREFS, badges: {} }), /nav-hint/);
+  // With the API, nothing is marked, and each page is in its own group.
+  assert.doesNotMatch(
+    navHtml({ groups: marked, active: 'home', prefs: DEFAULT_PREFS, badges: {} }),
+    /nav-hint|nav-section-server|needs the Tiles API/i,
+  );
 });
 
 test('rows on their way keep their places, as many as there were, saying nothing (#647)', () => {

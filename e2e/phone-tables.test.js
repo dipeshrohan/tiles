@@ -521,6 +521,26 @@ test('Warning performance: three planned stops on a phone, ten on a wider screen
   assert.equal(await rows.count(), 483);
 });
 
+test('the focus around a planned stop’s Remove is drawn whole on a phone, nothing cutting it at its side', async (t) => {
+  const at = (h) => new Date(Date.now() + h * 3_600_000).toISOString();
+  fake.setPlannedStops([{ id: 'p1', asset: 'DC-01', reason: '', starts_at: at(24), ends_at: at(26) }]);
+  t.after(() => fake.setPlannedStops([]));
+  const page = await open(t, 'performance');
+  const remove = page.locator('[data-planned-remove]:visible').first();
+  await remove.waitFor();
+  await remove.focus();
+  const cut = await remove.evaluate((el) => {
+    const { outlineWidth, outlineOffset } = getComputedStyle(el);
+    const edge = el.getBoundingClientRect().left - parseFloat(outlineWidth) - parseFloat(outlineOffset);
+    const by = [];
+    for (let box = el.parentElement; box !== document.body; box = box.parentElement)
+      if (getComputedStyle(box).overflowX !== 'visible' && box.getBoundingClientRect().left > edge)
+        by.push(box.className);
+    return edge < 0 ? [...by, 'the window'] : by;
+  });
+  assert.deepEqual(cut, []);
+});
+
 test('Warning performance: a list opened or closed by keyboard keeps the focus on its button', async (t) => {
   const page = await open(t, 'performance', { url: null });
   const keeps = async (width, lists) => {

@@ -1,5 +1,4 @@
-// Measuring layout shift on load, shared by layout-shift-1 and -2.test.js (every page of a full site, pages.js) and
-// layout-shift-sites.test.js (sites with little or nothing on them).
+// Measuring layout shift on load, shared by the layout-shift-*.test.js files.
 
 import { chromium } from 'playwright';
 import { createTilesServer } from '../../server.js';
@@ -163,3 +162,18 @@ export async function shiftOnLoad(
     await page.close();
   }
 }
+
+// Adds to `over` what shifted more than it may, with what moved.
+export const measured = (over, where, { cls, shifts }, limit = MAX_CLS) => {
+  if (process.env.TILES_CLS_REPORT) console.log(`${where}: ${cls.toFixed(3)}`);
+  if (cls > limit)
+    over.push(
+      `${where}: ${cls.toFixed(3)} (${shifts
+        .filter((s) => s.value >= 0.002)
+        .map((s) => `${s.value.toFixed(3)}: ${s.moved.join(', ')}`)
+        .join('; ')})`,
+    );
+};
+
+export const said = (where, { cls, shifts }) =>
+  `${where}: ${cls.toFixed(3)} (${shifts.map((s) => s.moved.join(', ')).join('; ')})`;

@@ -67,6 +67,7 @@ for (const [from, base] of [
     // Marked once as sample data, with the way to a real site.
     assert.equal(await page.locator('[data-sample]').count(), 1);
     assert.match(await page.locator('[data-sample]').innerText(), /Sample data.*made-up/s);
+    assert.equal(await page.locator('[data-sample] .head-text').isVisible(), false);
     assert.equal(await page.locator('[data-sample] a').getAttribute('href'), '#/settings');
 
     // A filter with nothing in it yet, then a warning open: its chart, and the warnings like it.
@@ -634,6 +635,7 @@ for (const width of [390, 1024])
 test('the sample is on its plant’s clock, whatever this browser’s, and its CSV says it is sample data', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings`, { timezoneId: 'America/New_York' });
   await page.waitForSelector(ROWS);
+  await page.click('[data-sample] summary'); // the rest is behind its badge
   assert.match(await page.locator('[data-sample]').innerText(), /Times are the plant’s \(Kesselbach, Germany\)\. What/);
   const download = page.waitForEvent('download');
   await page.click('[data-table-csv]');
@@ -655,6 +657,8 @@ test('the sample is on its plant’s clock, whatever this browser’s, and its C
   await page.selectOption('#view select:has(option[value=device])', 'device');
   await page.evaluate(() => (location.hash = '#/warnings'));
   await page.waitForSelector('[data-sample]');
+  if (!(await page.locator('[data-sample] .head-text').isVisible())) await page.click('[data-sample] summary');
+  assert.match(await page.locator('[data-sample]').innerText(), /What you change stays/);
   assert.doesNotMatch(await page.locator('[data-sample]').innerText(), /Times are/);
   assert.deepEqual(errors, []);
 });
@@ -1380,10 +1384,12 @@ for (const [from, base] of [
     const { page, errors, files } = await open(t, `${base()}#/insights`);
     // Nothing is there until someone saves it, and the page says who can accept one.
     await page.waitForSelector('[data-insight-list]:has-text("Nothing waits for review")');
+    await page.click('[data-sample] summary'); // the rest is behind its badge
     assert.match(await page.locator('[data-sample]').innerText(), /Accepting an insight takes another engineer/);
     await page.click('[data-insight-list] a[href="#/correlate"]');
     await page.waitForSelector('[data-dataset]');
     assert.equal(await page.locator('[data-dataset]').count(), 4);
+    if (!(await page.locator('[data-sample] .head-text').isVisible())) await page.click('[data-sample] summary');
     assert.match(await page.locator('[data-sample]').innerText(), /Four of the plant’s twelve batch tables/);
     const tables = () => files.filter((url) => url.includes('sample-table'));
     assert.equal(tables().length, 0); // the list needs no rows
@@ -1490,6 +1496,7 @@ for (const [from, base] of [
     const kpis = () => page.locator('[data-kpis]').innerText();
     await page.waitForSelector('[data-kpis]:has-text("4 of 4")');
     // What is counted, and why, is said on the page and set in its form.
+    await page.click('[data-sample] summary'); // the rest is behind its badge
     assert.match(
       await page.locator('[data-sample]').innerText(),
       /three failures its detectors watch.*DT-HYD.*left out/s,
@@ -1723,12 +1730,18 @@ test('an insight the sample can’t work out any more says so, and is still dele
   assert.deepEqual(errors, []);
 });
 
-// The sample opened `days` later in another tab, which moves its dates on.
+// The sample opened `days` later in another tab, which moves its dates on: closed once it has, not as soon as
+// any are kept, which this tab's are.
 async function movedOn(page, hash, days = 42) {
+  const weeks = () => JSON.parse(localStorage.getItem('tiles:sample') ?? '{}').weeks;
+  const before = await page.evaluate(weeks);
   const later = await page.context().newPage();
   await later.clock.setFixedTime(Date.now() + days * 24 * 3_600_000);
   await later.goto(`${httpBase}#/${hash}`);
-  await later.waitForFunction(() => JSON.parse(localStorage.getItem('tiles:sample') ?? '{}').weeks);
+  await later.waitForFunction((was) => {
+    const now = JSON.parse(localStorage.getItem('tiles:sample') ?? '{}').weeks;
+    return now && now !== was;
+  }, before);
   await later.close();
 }
 
@@ -1740,7 +1753,17 @@ const staysOrLoads = async (page) => {
       assert.equal(await page.evaluate(() => window.same), true);
     },
     again: async (act) => {
-      const loaded = page.waitForEvent('load', { timeout: 10_000 });
+      const now = () =>
+        page.evaluate(() => ({
+          at: location.hash,
+          same: window.same ?? 'gone: loaded already',
+          weeks: JSON.parse(localStorage.getItem('tiles:sample') ?? '{}').weeks,
+          page: document.querySelector('#view').innerText.slice(0, 300),
+        }));
+      const before = await now();
+      const loaded = page.waitForEvent('load', { timeout: 10_000 }).catch(async () => {
+        assert.fail(`not loaded again. Before: ${JSON.stringify(before)}. After: ${JSON.stringify(await now())}`);
+      });
       await act();
       await loaded;
       assert.equal(await page.evaluate(() => window.same), undefined);

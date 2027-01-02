@@ -30,6 +30,8 @@ export const PAGES = {
     'timeline.ts',
   ],
   roi: ['roi-page.ts', 'roi.ts'], // the ROI report's form and the report, on Warning performance, not a page
+  quality: ['quality-page.ts'],
+  physics: ['physics-page.ts'],
   onboarding: ['onboarding-page.ts', 'onboarding.ts'],
   sample: [
     'sample-site.ts',

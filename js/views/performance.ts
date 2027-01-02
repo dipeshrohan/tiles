@@ -414,14 +414,14 @@ const view: View = {
   },
   icon: 'target',
   render(ctx) {
-    const head = `${pageHead({
-      eyebrow: t('performance.eyebrow'),
+    const head = pageHead({
       title: t('performance.title'),
       leadHtml: tHtml('performance.lead', {
         warnings: term('warning', t('term.warnings')),
         events: term('event', t('term.events')),
       }),
-    })}${sampleNote(ctx, t('sample.performance'))}`;
+      noteHtml: sampleNote(ctx, t('sample.performance')),
+    });
     if (!ctx.api) return `${head}<div class="card">${needsApi(t('performance.needsApi'))}</div>`;
     const o = ctx.ontology;
     const u = uiState(ctx);

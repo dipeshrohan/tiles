@@ -628,10 +628,9 @@ test('pages change with a view transition: a new page cross-fades, a record grow
   await page.waitForSelector('#view h1:has-text("Signals")');
   assert.equal((await transitions()).length, count);
   assert.equal(await focused(), 'H1:Signals');
-  // Home's heading, drawn without pageHead, takes the focus too.
   await page.evaluate(() => (location.hash = '#/'));
-  await page.waitForSelector('#view h1:has-text("Physics and plant data")');
-  assert.match(await focused(), /^H1:Physics and plant data/);
+  await page.waitForSelector('#view h1:has-text("Home")');
+  assert.match(await focused(), /^H1:Home/);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -3953,7 +3952,9 @@ test("home by role: the role's cards answer what needs you now; customised, kept
   // An engineer by site role, with no role chosen: the engineers' cards.
   const { page, errors } = await openAs(t, apiUrl, null, '');
   await page.waitForSelector('#view h1:has-text("Home")');
-  await page.waitForSelector('#view .page-head p.soft:has-text("Cards for engineers. Customise to change them.")');
+  await page.waitForSelector('#view .page-head .head-lead:has-text("Cards for engineers. Customise to change them.")', {
+    state: 'attached',
+  });
   const ids = () => page.$$eval('#view [data-card]', (els) => els.map((e) => e.dataset.card));
   assert.deepEqual(await ids(), ['untaken', 'reviews', 'insights', 'freshness']);
   // The open warning nobody has taken comes first; the one assigned to me isn't in it.
@@ -3992,7 +3993,7 @@ test("home by role: the role's cards answer what needs you now; customised, kept
   await waitFor(() => fake.homeLayouts.get(me)?.cards.join() === 'untaken,reviews,insights,my-warnings,freshness');
   await page.click('[data-home-done]');
   await page.reload();
-  await page.waitForSelector('#view .page-head p.soft:has-text("Your cards")');
+  await page.waitForSelector('#view .page-head .head-lead:has-text("Your cards")', { state: 'attached' });
   await page.waitForFunction(() => document.querySelectorAll('#view [data-card]').length === 5);
   assert.deepEqual(await ids(), ['untaken', 'reviews', 'insights', 'my-warnings', 'freshness']);
   // Coming back, a change made before the API's answer about your cards arrives stands.
@@ -4008,11 +4009,13 @@ test("home by role: the role's cards answer what needs you now; customised, kept
   // Back to the role's.
   await page.click('[data-home-reset]');
   await waitFor(() => !fake.homeLayouts.has(me));
-  await page.waitForSelector('#view .page-head p.soft:has-text("Cards for engineers. Customise to change them.")');
+  await page.waitForSelector('#view .page-head .head-lead:has-text("Cards for engineers. Customise to change them.")', {
+    state: 'attached',
+  });
   // Someone who kept the engineers' cards from before keeps them: only the default changed.
   fake.homeLayouts.set(me, { cards: ['reviews', 'insights', 'freshness'], updated_at: new Date().toISOString() });
   await page.reload();
-  await page.waitForSelector('#view .page-head p.soft:has-text("Your cards")');
+  await page.waitForSelector('#view .page-head .head-lead:has-text("Your cards")', { state: 'attached' });
   await page.waitForFunction(() => document.querySelectorAll('#view [data-card]').length === 3);
   assert.deepEqual(await ids(), ['reviews', 'insights', 'freshness']);
   fake.homeLayouts.delete(me);
@@ -4023,7 +4026,7 @@ test("home by role: the role's cards answer what needs you now; customised, kept
     me,
   );
   await page.reload();
-  await page.waitForSelector('#view .page-head p.soft:has-text("Cards for maintenance")');
+  await page.waitForSelector('#view .page-head .head-lead:has-text("Cards for maintenance")', { state: 'attached' });
   assert.deepEqual(await ids(), ['my-warnings', 'machines-out']);
   await page.waitForSelector('[data-card="my-warnings"] .home-figure:has-text("1 warning assigned to you")');
   await page.waitForSelector('[data-card="machines-out"] a[href="#/plant/m-dc1"]:has-text("DC-01")');
@@ -11308,11 +11311,12 @@ test('the menu: groups fold, pages pin, recent pages, counts and an icon rail, a
   assert.match(await page.locator('#nav [data-key="nav-menu-reviews"] a').innerText(), /1/);
 
   // A group folds from the keyboard, and stays folded after a reload.
-  await page.focus('[data-nav-fold="design"]');
+  await page.focus('[data-nav-fold="data"]');
   await page.keyboard.press('Enter');
-  assert.equal(await page.getAttribute('[data-nav-fold="design"]', 'aria-expanded'), 'false');
-  assert.equal(await page.locator('#nav-list-design').isHidden(), true);
-  assert.equal(await page.locator('[data-nav-fold="design"]').isVisible(), true); // its name stays, to open it
+  assert.equal(await page.getAttribute('[data-nav-fold="data"]', 'aria-expanded'), 'false');
+  assert.equal(await page.locator('#nav-list-data').isHidden(), true);
+  assert.equal(await page.locator('[data-nav-fold="data"]').isVisible(), true); // its name stays, to open it
+  await page.keyboard.press('Enter');
   // A page pinned from the keyboard (its pin is reached with Tab after its link).
   await page.focus('#nav [data-key="nav-menu-explorer"] a');
   await page.keyboard.press('Tab');
@@ -11324,12 +11328,13 @@ test('the menu: groups fold, pages pin, recent pages, counts and an icon rail, a
     await page.evaluate((h) => (location.hash = h), `#/${p}`);
     await page.waitForSelector(`#nav a[aria-current="page"][href="#/${p}"]`);
   }
+  await page.click('[data-nav-fold="data"]');
   const recent = () =>
     page.locator('#nav-list-recent .nav-link').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   assert.deepEqual(await recent(), ['#/warnings', '#/signals', '#/plant']);
   await page.reload();
   await page.waitForSelector('#nav [data-key="nav-pinned-explorer"]');
-  assert.equal(await page.getAttribute('[data-nav-fold="design"]', 'aria-expanded'), 'false');
+  assert.equal(await page.getAttribute('[data-nav-fold="data"]', 'aria-expanded'), 'false');
   assert.deepEqual(await recent(), ['#/warnings', '#/signals', '#/plant']);
 
   // The icon rail: names in tooltips (and for screen readers), kept too.
@@ -11337,6 +11342,8 @@ test('the menu: groups fold, pages pin, recent pages, counts and an icon rail, a
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.body.classList.contains('nav-rail')), true);
   assert.equal(await page.getAttribute('#nav [data-key="nav-menu-signals"] a', 'data-tooltip'), 'Signals');
+  // A folded group's pages have their icons there: nothing on the rail opens it.
+  assert.equal(await page.locator('#nav-list-data').isVisible(), true);
   await page.waitForFunction(() => document.querySelector('#sidebar').getBoundingClientRect().width < 80);
   // Reloaded, before the API says who is signed in: laid out as before (the rail), without anyone's
   // pages (pins wait for the person to be known).
@@ -12398,21 +12405,29 @@ test('from 640 px the theme button stays in the top bar, and the menu has no swi
   assert.deepEqual(errors, []);
 });
 
-test('without the API, the menu marks the pages that need it and Home says what connecting adds (review H-15)', async (t) => {
+test('without the API, the pages that need it are in a folded group of the menu, and Home says what connecting adds (review H-15)', async (t) => {
   const { page, errors } = await openPage({ viewport: { width: 1440, height: 900 } });
   t.after(() => page.close());
   await page.goto(`${httpBase}#/`);
-  await page.waitForSelector('[data-home-connect]');
-  assert.match(await page.locator('[data-home-connect]').innerText(), /the pages marked with\s*in the menu work too/);
-  assert.equal(await page.locator('[data-home-connect] svg[role=img]').getAttribute('aria-label'), 'a plug');
+  const note = page.locator('[data-home-connect]');
+  await note.waitFor();
+  // What connecting adds is one press away, by keyboard too; the way to it is always there.
+  assert.equal(await note.locator('.head-text').isVisible(), false);
+  assert.equal(await note.locator('a').getAttribute('href'), '#/settings');
+  await note.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  assert.match(await note.locator('.head-text').innerText(), /change reviews, documents, imports and more work too/);
   const links = page.locator('#nav .nav-section:not(:has([data-nav-fold=pinned], [data-nav-fold=recent])) .nav-link');
   const menu = await links.evaluateAll((els) =>
-    els.map((a) => ({ route: a.getAttribute('href'), marked: Boolean(a.querySelector('.nav-hint')) })),
+    els.map((a) => ({ route: a.getAttribute('href'), marked: Boolean(a.closest('#nav-list-server')) })),
   );
   const marked = menu.filter((m) => m.marked).map((m) => m.route);
   assert.ok(marked.length > 0, 'no page is marked'); // which: each page's own needsApi, checked below
-  assert.match(await page.locator('#nav a[href="#/reviews"]').innerText(), /needs the Tiles API/);
-  assert.equal(await page.locator('#nav a[href="#/reviews"]').getAttribute('data-tooltip'), 'Needs the Tiles API');
+  const reviews = page.locator('#nav a[href="#/reviews"]');
+  assert.equal(await reviews.isVisible(), false);
+  await page.click('[data-nav-fold="server"]');
+  assert.match(await reviews.innerText(), /needs the Tiles API/);
+  assert.equal(await reviews.getAttribute('data-tooltip'), 'Needs the Tiles API');
   // Each page marked shows only that it needs the API; no page unmarked does.
   for (const { route, marked: needs } of menu) {
     await page.goto(`${httpBase}${route}`);
@@ -12432,7 +12447,8 @@ test('with the API, the menu marks nothing as needing it (review H-15)', async (
   t.after(() => fake.close());
   const { page, errors } = await openAs(t, apiUrl, null, 'warnings');
   await page.waitForSelector('[data-warning-list]');
-  assert.equal(await page.locator('#nav .nav-hint').count(), 0);
+  assert.equal(await page.locator('#nav :is(.nav-hint, #nav-list-server)').count(), 0);
+  assert.equal(await page.locator('#nav a[href="#/reviews"]').isVisible(), true);
   await page.goto(`${httpBase}?api=${encodeURIComponent(apiUrl)}#/`);
   await page.waitForSelector('#view h1');
   assert.equal(await page.locator('[data-home-connect]').count(), 0);

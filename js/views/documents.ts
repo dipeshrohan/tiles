@@ -378,7 +378,6 @@ const view: View = {
   },
   render(ctx) {
     const head = pageHead({
-      eyebrow: t('documents.eyebrow'),
       title: t('documents.title'),
       lead: t('documents.lead'),
     });

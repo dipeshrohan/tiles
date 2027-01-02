@@ -313,7 +313,6 @@ const view: View = {
 
     return `
       ${pageHead({
-        eyebrow: t('design.eyebrow'),
         title: t('design.title'),
         lead: t('design.lead'),
         actionsHtml: `<div class="seg" role="group" aria-label="${esc(t('design.model'))}">${Object.values(MODELS)

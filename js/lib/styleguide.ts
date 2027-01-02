@@ -68,22 +68,6 @@ export const TOKEN_GROUPS: TokenGroup[] = [
     ],
   },
   {
-    id: 'hero',
-    title: 'Hero',
-    kind: 'colour',
-    note: 'The Home hero is dark teal in both themes.',
-    tokens: [
-      '--hero-from',
-      '--hero-to',
-      '--hero-ink',
-      '--hero-soft',
-      '--hero-line',
-      '--hero-surface',
-      '--hero-surface-line',
-      '--hero-pill',
-    ],
-  },
-  {
     id: 'space',
     title: 'Spacing',
     kind: 'space',
@@ -287,10 +271,9 @@ kv([['Peak', '3,580 N'], ['Baseline', '1,800 N']], { valueClass: 'mono' })`,
   },
   {
     title: 'Page head',
-    code: `pageHead({ eyebrow: 'Data', title: 'Signals', lead: 'Every tag with readings…', actionsHtml })`,
+    code: `pageHead({ title: 'Signals', lead: 'Every tag with readings…', noteHtml, actionsHtml })`,
     html: () =>
       pageHead({
-        eyebrow: 'Data',
         title: 'Signals',
         lead: 'Every tag with readings on this site.',
         actionsHtml: button('Refresh'),

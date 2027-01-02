@@ -213,13 +213,6 @@ export interface View {
 
 export const MIN_VIEW_WIDTH = 240; // fully zoomed in: about two columns across
 
-// The canvas height for a drawing in a container `containerWidth` pixels wide: the drawing at
-// its fitted scale (at most MAX_FIT_SCALE), between `min` and `max` pixels.
-export function canvasHeight(width: number, height: number, containerWidth: number, min: number, max: number): number {
-  const scale = Math.min(MAX_FIT_SCALE, containerWidth / Math.max(1, width));
-  return Math.round(Math.min(max, Math.max(min, height * scale)));
-}
-
 export const MAX_FIT_SCALE = 1.5; // fitting never enlarges a small drawing more than this (like charts)
 
 // The whole drawing in a viewport of the given aspect (width / height), centred. `minWidth`
