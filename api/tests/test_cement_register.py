@@ -1,0 +1,280 @@
+"""The cement plant's equipment and sensor register (#702): complete, consistent and as its README says."""
+
+import csv
+import re
+from collections import Counter, defaultdict
+from itertools import combinations
+from pathlib import Path
+
+import pytest
+
+REGISTER = Path(__file__).resolve().parents[2] / "data" / "sample-plants" / "cement" / "register"
+
+
+def rows(name: str) -> list[dict[str, str]]:
+    with (REGISTER / f"{name}.csv").open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def number(text: str) -> float | None:
+    return float(text) if text else None
+
+
+def test_every_machine_has_sensors_and_every_sensor_a_machine() -> None:
+    assets = [e["asset"] for e in rows("equipment")]
+    tags = [s["tag"] for s in rows("sensors")]
+    assert len(set(assets)) == len(assets)
+    assert len(set(tags)) == len(tags)
+    assert {s["asset"] for s in rows("sensors")} == set(assets)
+
+
+def test_ranges_lie_within_their_alarm_limits() -> None:
+    for s in rows("sensors"):
+        low, high = float(s["normal_low"]), float(s["normal_high"])
+        alarm_low, alarm_high = number(s["alarm_low"]), number(s["alarm_high"])
+        assert low < high, s["tag"]
+        assert alarm_low is None or alarm_low <= low, s["tag"]
+        assert alarm_high is None or alarm_high >= high, s["tag"]
+
+
+def test_what_is_not_an_assumption_names_a_source_that_is_listed() -> None:
+    known = {s["id"] for s in rows("sources")}
+    used: set[str] = set()
+    for r in rows("equipment") + rows("sensors"):
+        named = {x for x in r["source"].split("; ") if x}
+        basis = r.get("range_basis") or r["basis"]
+        assert basis in ("source", "derived", "assumption"), r
+        assert named or basis == "assumption", r
+        used |= named
+        if (alarm := r.get("alarm_basis", "")).startswith("source: "):
+            used.add(alarm.removeprefix("source: "))
+    assert used == known
+
+
+def test_the_readme_gives_the_registers_totals() -> None:
+    sensors, readme = rows("sensors"), (REGISTER / "README.md").read_text(encoding="utf-8")
+    total = sum(int(s["rows_a_year"]) for s in sensors)
+    assert f"**{len(rows('equipment'))} entries, {len(sensors):,} sensors, {total:,} rows a year.**" in readme
+    step = {e["asset"]: e["step"] for e in rows("equipment")}
+    machines = Counter(step.values())
+    for name, count in machines.items():
+        mine = [s for s in sensors if step[s["asset"]] == name]
+        basis = Counter(s["range_basis"] for s in mine)
+        cells = [count, len(mine), basis["source"], basis["derived"], basis["assumption"]]
+        line = " | ".join([name, *map(str, cells), f"{sum(int(s['rows_a_year']) for s in mine):,}"])
+        assert f"| {line} |" in readme
+    limits = [s for s in sensors if s["alarm_low"] or s["alarm_high"]]
+    assumed = sum(s["alarm_basis"] == "assumption" for s in limits)
+    assert re.search(rf"{assumed:,} of the {len(limits):,} sensors with alarm limits have\s+assumed ones", readme)
+
+
+Pairs = list[tuple[dict[str, str], dict[str, str]]]
+
+
+def shared_and_close(sensors: list[dict[str, str]]) -> tuple[Pairs, Pairs]:
+    """Each reading two machines of a kind share, and those whose ranges are close: both ends within a tenth of the
+    range's width, or within 0.65% of the value where the range is narrow."""
+    kinds: dict[tuple[str, str], list[dict[str, str]]] = {}
+    for s in sensors:
+        if s["unit"] not in ("count", "step"):
+            kinds.setdefault((re.sub(r"\d+[AB]?\d*", "#", s["asset"]), s["measure"]), []).append(s)
+    shared = [pair for same in kinds.values() for pair in combinations(same, 2)]
+    close = []
+    for a, b in shared:
+        low, high, low_2, high_2 = (float(x[k]) for x in (a, b) for k in ("normal_low", "normal_high"))
+        most = max(0.1 * max(high - low, high_2 - low_2), 0.0065 * max(map(abs, (low, high, low_2, high_2))))
+        if abs(low - low_2) < most and abs(high - high_2) < most:
+            close.append((a, b))
+    return shared, close
+
+
+def copies(sensors: list[dict[str, str]]) -> set[tuple[str, str]]:
+    """Pairs of machines close in more than a third of the readings they share, and in two at least: one is chance."""
+    shared, close = (Counter((a["asset"], b["asset"]) for a, b in pairs) for pairs in shared_and_close(sensors))
+    return {pair for pair, n in close.items() if n > 1 and n * 3 > shared[pair]}
+
+
+def test_machines_of_one_kind_are_not_copies() -> None:
+    assert all(e["built"] and e["condition"] and e["sets_it_apart"] for e in rows("equipment"))
+    shared, close = shared_and_close(rows("sensors"))
+    assert len(shared) > 10_000
+    assert len(close) < 0.1 * len(shared)
+    assert copies(rows("sensors")) == set()
+    listed = {(t["tag_1"], t["tag_2"]) for t in rows("twins") if t["why"]}
+    assert {(a["tag"], b["tag"]) for a, b in close} == listed
+
+
+@pytest.mark.parametrize(
+    "original, twin", [("CM2", "CM3"), ("K1-KLN", "K2-KLN"), ("RM1", "RM2"), ("PK1", "PK2"), ("BC-204", "BC-206")]
+)
+def test_a_machine_copied_with_small_changes_is_noticed(original: str, twin: str) -> None:
+    sensors = rows("sensors")
+    ranges = {
+        s["measure"]: (float(s["normal_low"]), float(s["normal_high"])) for s in sensors if s["asset"] == original
+    }
+    for n, s in enumerate(s for s in sensors if s["asset"] == twin and s["measure"] in ranges):
+        low, high = ranges[s["measure"]]
+        nudge = 1 + (0.001 + 0.001 * (n % 6)) * (-1) ** n
+        s["normal_low"], s["normal_high"] = str(low * nudge), str(high * nudge)
+    assert (original, twin) in copies(sensors)
+
+
+def parallel(measure: str) -> str:
+    """The measure without what tells one end, side, phase or number of a machine from another."""
+    place = r"(?<![a-z])(in|out|top|bottom|left|right|upper|lower|drive|free|head|boot|[uvwxy])(?![a-z])|\d+"
+    return re.sub(r"(_#)+$", "", re.sub(place, "#", measure))
+
+
+def test_two_ends_of_one_machine_are_not_copies() -> None:
+    same: dict[tuple[str, str, str], list[dict[str, str]]] = {}
+    for s in rows("sensors"):
+        if s["unit"] not in ("count", "step"):
+            same.setdefault((s["asset"], s["unit"], parallel(s["measure"])), []).append(s)
+    pairs = [pair for group in same.values() for pair in combinations(group, 2)]
+    equal = [
+        (a["tag"], b["tag"])
+        for a, b in pairs
+        if (a["normal_low"], a["normal_high"]) == (b["normal_low"], b["normal_high"])
+    ]
+    assert len(pairs) > 3000
+    assert len(equal) <= 5, equal  # rounding can make two alike
+
+
+def test_electricity_follows_from_each_users_own_work() -> None:
+    sensors = {s["tag"]: s for s in rows("sensors")}
+    assets = {e["asset"] for e in rows("equipment")}
+    per_switchgear: defaultdict[str, float] = defaultdict(float)
+    for c in rows("consumers"):
+        mean, hours, year = float(c["mean_shaft_kw"]), float(c["hours_a_year"]), float(c["mwh_a_year"])
+        assert c["asset"] in assets, c
+        assert mean <= float(c["rated_kw"]) and hours <= 8_760, c
+        assert abs(mean / float(c["efficiency"]) * hours / 1000 - year) <= 0.06 + 0.005 * year, c
+        per_switchgear[c["switchgear"]] += year
+    for name, year in per_switchgear.items():
+        power = sensors[f"{name.lower().replace('-', '')}.power"]
+        assert float(power["normal_low"]) < year / 8.76 / 1000 < float(power["normal_high"]), name
+        supplied = next(s for s in rows("supplies") if s["flow"] == f"Switchgear {name}")
+        assert abs(float(supplied["amount"]) - year) < 1, name
+    assert len(per_switchgear) == 8
+
+
+def test_cement_mills_work_their_energy_a_tonne_times_their_tonnes() -> None:
+    """The README's rule, worked out again from each cement's fineness and slag as the sensors and scales give them."""
+    sensors = {s["tag"]: s for s in rows("sensors")}
+    work: defaultdict[str, float] = defaultdict(float)
+    for c in rows("consumers"):
+        if re.fullmatch(r"CM\d(-RP)?", c["asset"]) and re.fullmatch(r"motor|drive\d", c["motor"]):
+            work[c["asset"][:3]] += float(c["mean_shaft_kw"]) * float(c["hours_a_year"])
+    assert len(work) == 5
+    for mill, kwh in work.items():
+        flows = [f for f in rows("material") if f["boundary"] == f"5 Cement mill {mill[-1]}"]
+        cement = next(float(f["tonnes"]) for f in flows if f["flow"] == "Cement to the silos")
+        slag = sum(float(f["tonnes"]) * 0.91 for f in flows if f["flow"] == "Blast furnace slag") / cement
+        fineness = sensors[f"{mill.lower()}sa.blaine"]
+        middle = (float(fineness["normal_low"]) + float(fineness["normal_high"])) / 2
+        ball = (34.5 * (1 - slag) + 60 * slag) * (1 + 0.05 * (middle - 3500) / 100)
+        press = {"CM2": 9, "CM3": 10}.get(mill, 0)
+        # of a vertical mill's energy about 77% is its main drive's, the rest its fan's and separator's
+        expected = 0.725 * 0.77 * ball if mill in ("CM4", "CM5") else ball - 2.25 * press + press
+        assert abs(kwh / cement - expected) < 0.05 * expected, (mill, kwh / cement, expected)
+
+
+def unbalanced(flows: list[dict[str, str]], name: str, amount: str, most: float) -> list[str]:
+    came, went = defaultdict[str, float](float), defaultdict[str, float](float)
+    for f in flows:
+        (came if f["way"] == "in" else went)[f[name]] += float(f[amount])
+    assert set(came) == set(went)
+    return [b for b in came if abs(came[b] - went[b]) > most * came[b]]
+
+
+def test_what_comes_in_goes_out() -> None:
+    flows, sensors = rows("material"), {s["tag"]: s for s in rows("sensors")}
+    checked = 0
+    for f in flows:
+        assert abs(float(f["pieces_a_year"]) * float(f["mean_each"]) - float(f["tonnes"])) <= 0.1, f
+        if reading := number(f["reading_mean"]):
+            assert (
+                float(sensors[f["measured_by"]]["normal_low"])
+                < reading
+                < float(sensors[f["measured_by"]]["normal_high"])
+            ), f
+            checked += 1
+    assert checked >= 50
+    assert unbalanced(flows, "boundary", "tonnes", 0.004) == []
+    for planted in ("Clinker", "Raw meal to the silo", "Stone tipped into crusher 2"):
+        flows = rows("material")
+        wrong = next(f for f in flows if f["flow"] == planted)
+        wrong["tonnes"] = str(float(wrong["tonnes"]) * 0.985)
+        assert unbalanced(flows, "boundary", "tonnes", 0.004) == [wrong["boundary"]]
+
+
+def test_one_steps_product_is_the_next_steps_material() -> None:
+    flows = rows("material")
+
+    def total(step: str, flow: str) -> float:
+        return sum(float(f["tonnes"]) for f in flows if f["boundary"][0] == step and re.match(flow, f["flow"]))
+
+    for made, used in (
+        (total("2", "Raw meal to the silo"), total("3", "Raw meal$")),
+        (total("3", "Clinker$"), total("4", "Clinker of kiln")),
+        (total("4", "Clinker to cement mill"), total("5", "Clinker$")),
+        (total("5", "Cement to the silos"), total("6", "Cement of mill")),
+        (total("7", "Fine coal to kiln"), total("7", "Coal and petcoke by") - total("7", "Water dried off")),
+    ):
+        assert made > 0 and abs(made - used) < 0.004 * made, (made, used)
+
+
+def test_gas_water_steam_air_and_electricity_add_up_over_the_year() -> None:
+    flows, sensors = rows("supplies"), {s["tag"]: s for s in rows("sensors")}
+    for f in flows:
+        times = float(f["hours_a_year"])
+        assert abs(float(f["mean"]) * times - float(f["amount"])) <= 5 + 0.01 * float(f["amount"]), f
+        sensor = sensors.get(f["measured_by"])
+        if sensor and sensor["unit"] in (f["unit"], f["unit"].removesuffix("/h")):
+            assert float(sensor["normal_low"]) < float(f["mean"]) < float(sensor["normal_high"]), f
+    assert unbalanced(flows, "balance", "amount", 0.006) == []
+    meter = next(f for f in flows if f["measured_by"] == "mtg1.volume")
+    meter["amount"] = str(float(meter["amount"]) * 1.02)
+    assert unbalanced(flows, "balance", "amount", 0.006) == [meter["balance"]]
+
+
+def test_the_plants_computers_and_networks_are_in_the_list() -> None:
+    kinds = {e["kind"] for e in rows("equipment")}
+    assert {"controller", "historian", "process computer", "server", "edge gateway", "operator stations"} <= kinds
+    assert {"network switch", "firewall", "time server", "uninterruptible supply", "room cooler"} <= kinds
+
+
+def test_every_sensor_has_limits_with_a_margin_or_says_why_not() -> None:
+    for s in rows("sensors"):
+        low, high = float(s["normal_low"]), float(s["normal_high"])
+        alarm_low, alarm_high = number(s["alarm_low"]), number(s["alarm_high"])
+        assert (alarm_low is None and alarm_high is None) == bool(s["no_limit_because"]), s["tag"]
+        assert alarm_low is None or alarm_low < low, s["tag"]
+        assert alarm_high is None or alarm_high > high, s["tag"]
+
+
+def test_every_sensor_says_how_fast_it_can_change() -> None:
+    for s in rows("sensors"):
+        assert s["change_because"], s["tag"]
+        assert (rate := number(s["most_change_a_minute"])) is None or rate > 0, s["tag"]
+
+
+def test_support_machines_are_big_enough() -> None:
+    """Adds up again, from the sensors' normal tops and the plain numbers, both sides of each row of balances.csv."""
+    high = {s["tag"]: float(s["normal_high"]) for s in rows("sensors")}
+
+    def total(text: str) -> float:
+        out = 0.0
+        for part in text.split(" + "):
+            product = 1.0
+            for factor in part.split("*"):
+                product *= high[factor] if factor in high else float(factor)
+            out += product
+        return out
+
+    assert len(rows("balances")) >= 18
+    for b in rows("balances"):
+        has, needs = total(b["has_from"]), total(b["needs_from"])
+        assert abs(has - float(b["has"])) <= 0.01 * has, b["what"]
+        assert abs(needs - float(b["needs"])) <= 0.01 * needs, b["what"]
+        assert 0.99 <= has / needs <= 2.4, b["what"]

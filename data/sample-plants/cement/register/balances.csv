@@ -1,0 +1,20 @@
+what,has,needs,unit,ratio,has_from,needs_from
+Crushers against a year's stone,8832000,5243123,t,1.68,700*3900 + 1100*4200 + 380*3900,5243123
+Raw mill 1 against kiln 1's meal,2239358,2044631,t,1.1,319*7021,2044631
+Heat for drying in raw mill 1,20.9,17.9,MW,1.17,17.5 + 3.4,17.9
+Coal mill 1 against the fine coal of kiln 1,134900,80748,t,1.67,19*7100,80748
+Raw mill 2 against kiln 2's meal,3166533,2891182,t,1.1,445*7110,2891182
+Heat for drying in raw mill 2,30.7,25,MW,1.23,23.1 + 7.65,25
+Coal mill 2 against the fine coal of kiln 2,191700,92395,t,2.07,27*7100,92395
+Boilers against the turbine's steam at full load,65.6,64.7,t/h,1.02,65.6,64.7
+Cooling tower 4 against the condenser,41.3,41.3,MW,1.0,3944*0.010475,41.3
+Cooling tower 1 against its machines' heat,1.18,1.18,MW,1.0,145*0.008140,0.2285 + 0.72 + 0.12 + 0.11
+Cooling tower 2 against its machines' heat,1.02,1.02,MW,1.0,125*0.008140,0.3379 + 0.34 + 0.16 + 0.18
+Cooling tower 3 against its machines' heat,4.23,4.23,MW,1.0,520*0.008140,0.8048 + 3.22 + 0.21
+Wells against the year's most water,230,134,m³/h,1.72,85 + 85 + 60,1*mtw1.total
+Compressors against the two air meters' tops,14040,9893,m³/h,1.42,234*60,1*mta1.flow + 1*mta2.flow
+Main transformers against all switchgear at its top,93,63.9,MW,1.46,100*0.93,1*sw1.power + 1*sw2.power + 1*sw3.power + 1*sw4.power + 1*sw5.power + 1*sw6.power + 1*sw7.power + 1*sw8.power
+Packers against a year's bags,1620000,987330,t,1.64,270*6000,60*2783 + 90*3983 + 120*3849
+Loading lanes against the loose cement,3928320,2872386,t,1.37,1091.2*3600,2872386
+Cement mills against two kilns' clinker,3515443,3203200,t,1.1,85.56*7200 + 106.20*7200 + 116.10*7200 + 144.30*7200 + 36.10*7200,3203200
+Gas station against all hot gas generators and one kiln heating up,5200,3662,m³/h,1.42,5200,1*rm1hgg.gas_flow + 1*rm2hgg.gas_flow + 1*cm4hgg.gas_flow + 1*cm5hgg.gas_flow + 1800

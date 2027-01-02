@@ -1,0 +1,474 @@
+tag_1,tag_2,low_1,high_1,low_2,high_2,why
+cr1.motor1_bearing_temp,cr3.motor1_bearing_temp,5.59,59.7,6.68,57.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc208.motor_current,bc306.motor_current,33,45.9,32.7,45.5,The same duty; the machines' other readings tell them apart
+bc303.motor_current,bc305.motor_current,51.9,73.4,49.8,74.6,The same duty; the machines' other readings tell them apart
+bc101.belt_speed,bc203.belt_speed,1.54,1.59,1.5453,1.5818,The same speed by design; slip is their own
+bc101.belt_speed,bc209.belt_speed,1.54,1.59,1.5438,1.5895,The same speed by design; slip is their own
+bc102.belt_speed,bc204.belt_speed,1.8263,1.8827,1.83,1.89,The same speed by design; slip is their own
+bc102.belt_speed,bc207.belt_speed,1.8263,1.8827,1.8385,1.892,The same speed by design; slip is their own
+bc110.belt_speed,bc111.belt_speed,3.47,3.59,3.47,3.6,The same speed by design; slip is their own
+bc203.belt_speed,bc209.belt_speed,1.5453,1.5818,1.5438,1.5895,The same speed by design; slip is their own
+bc204.belt_speed,bc206.belt_speed,1.83,1.89,1.8417,1.8934,The same speed by design; slip is their own
+bc204.belt_speed,bc207.belt_speed,1.83,1.89,1.8385,1.892,The same speed by design; slip is their own
+bc205.belt_speed,bc208.belt_speed,1.44,1.49,1.44,1.49,The same speed by design; slip is their own
+bc205.belt_speed,bc304.belt_speed,1.44,1.49,1.449,1.4817,The same speed by design; slip is their own
+bc205.belt_speed,bc305.belt_speed,1.44,1.49,1.4413,1.4829,The same speed by design; slip is their own
+bc206.belt_speed,bc207.belt_speed,1.8417,1.8934,1.8385,1.892,The same speed by design; slip is their own
+bc208.belt_speed,bc304.belt_speed,1.44,1.49,1.449,1.4817,The same speed by design; slip is their own
+bc208.belt_speed,bc305.belt_speed,1.44,1.49,1.4413,1.4829,The same speed by design; slip is their own
+bc301.belt_speed,bc302.belt_speed,1.25,1.2883,1.2554,1.2852,The same speed by design; slip is their own
+bc304.belt_speed,bc305.belt_speed,1.449,1.4817,1.4413,1.4829,The same speed by design; slip is their own
+bc304.belt_speed,bc306.belt_speed,1.449,1.4817,1.4536,1.4894,The same speed by design; slip is their own
+bc102.misalignment,bc111.misalignment,22.7,61.9,19,60.1,The same duty; the machines' other readings tell them apart
+bc103.misalignment,bc204.misalignment,15.3,50.1,14.8,49.9,The same duty; the machines' other readings tell them apart
+bc201.misalignment,bc202.misalignment,13.7,54.3,10.8,58.7,The same duty; the machines' other readings tell them apart
+bc206.misalignment,bc209.misalignment,16,38.6,18,37.3,The same duty; the machines' other readings tell them apart
+bc301.misalignment,bc304.misalignment,9.51,42.1,7.87,42.2,The same duty; the machines' other readings tell them apart
+bc302.misalignment,bc304.misalignment,5.51,45.1,7.87,42.2,The same duty; the machines' other readings tell them apart
+bc102.gear_temp,bc206.gear_temp,34.5,61,33.5,60,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc102.gear_temp,bc208.gear_temp,34.5,61,32.4,61,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc111.gear_temp,bc306.gear_temp,28.4,57.5,26.6,58,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc201.gear_temp,bc303.gear_temp,35.4,65.2,36.5,64,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc202.gear_temp,bc305.gear_temp,38.5,57.5,37.4,56.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc203.gear_temp,bc401.gear_temp,31.5,68,30.6,66.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc204.gear_temp,bc208.gear_temp,29.5,61.6,32.4,61,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc206.gear_temp,bc208.gear_temp,33.5,60,32.4,61,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc207.gear_temp,bc401.gear_temp,27.4,65.7,30.6,66.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc209.gear_temp,bc304.gear_temp,39.6,63.7,41.4,63.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc110.drum_bearing_temp,bc202.drum_bearing_temp,26.6,54.5,28.5,52.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc110.drum_bearing_temp,bc206.drum_bearing_temp,26.6,54.5,24.7,55.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc110.drum_bearing_temp,bc303.drum_bearing_temp,26.6,54.5,25.9,54.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc111.drum_bearing_temp,bc209.drum_bearing_temp,21.2,52.6,24,49.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc202.drum_bearing_temp,bc303.drum_bearing_temp,28.5,52.5,25.9,54.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc202.drum_bearing_temp,bc401.drum_bearing_temp,28.5,52.5,27.5,51.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc203.drum_bearing_temp,bc306.drum_bearing_temp,30.1,55.5,31.3,55.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc206.drum_bearing_temp,bc303.drum_bearing_temp,24.7,55.2,25.9,54.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc206.drum_bearing_temp,bc305.drum_bearing_temp,24.7,55.2,22.1,56.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc207.drum_bearing_temp,bc304.drum_bearing_temp,32.1,52.3,32.8,52.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc208.drum_bearing_temp,bc209.drum_bearing_temp,23.1,49.2,24,49.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc110.motor_bearing_temp,bc201.motor_bearing_temp,4.84,46.1,7.56,42.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc202.motor_bearing_temp,bc203.motor_bearing_temp,12.1,58.8,16,56.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc202.motor_bearing_temp,bc204.motor_bearing_temp,12.1,58.8,13.3,54.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc203.motor_bearing_temp,bc204.motor_bearing_temp,16,56.2,13.3,54.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc203.motor_bearing_temp,bc303.motor_bearing_temp,16,56.2,12.2,52.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc203.motor_bearing_temp,bc304.motor_bearing_temp,16,56.2,19.3,56.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc204.motor_bearing_temp,bc209.motor_bearing_temp,13.3,54.3,9.96,50.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc204.motor_bearing_temp,bc303.motor_bearing_temp,13.3,54.3,12.2,52.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc209.motor_bearing_temp,bc303.motor_bearing_temp,9.96,50.6,12.2,52.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+bc202.motor_vibration,bc303.motor_vibration,0.398,1.24,0.425,1.33,Both well balanced; the rest of their readings differ
+bc303.motor_vibration,bc304.motor_vibration,0.425,1.33,0.389,1.39,Both well balanced; the rest of their readings differ
+df101.dp,df201.dp,6.08,13,5.93,12.4,The same duty by design; how fast they clog is their own but falls close here
+df101.dp,df303.dp,6.08,13,5.67,12.7,The same duty by design; how fast they clog is their own but falls close here
+df102.dp,df204.dp,7.7,11.7,7.5,11.7,The same duty by design; how fast they clog is their own but falls close here
+df103.dp,df304.dp,5.49,11.4,5.27,11.4,The same duty by design; how fast they clog is their own but falls close here
+df110.dp,df202.dp,6.51,11.2,6.33,11.5,The same duty by design; how fast they clog is their own but falls close here
+df201.dp,df303.dp,5.93,12.4,5.67,12.7,The same duty by design; how fast they clog is their own but falls close here
+df202.dp,df302.dp,6.33,11.5,6.73,12,The same duty by design; how fast they clog is their own but falls close here
+df202.fan_current,df303.fan_current,14.4,18.6,14.7,18.3,The same duty; the machines' other readings tell them apart
+df202.fan_current,df305.fan_current,14.4,18.6,14.7,18.5,The same duty; the machines' other readings tell them apart
+df202.fan_current,df306.fan_current,14.4,18.6,14.8,18.2,The same duty; the machines' other readings tell them apart
+df303.fan_current,df305.fan_current,14.7,18.3,14.7,18.5,The same duty; the machines' other readings tell them apart
+df303.fan_current,df306.fan_current,14.7,18.3,14.8,18.2,The same duty; the machines' other readings tell them apart
+df305.fan_current,df306.fan_current,14.7,18.5,14.8,18.2,The same duty; the machines' other readings tell them apart
+df101.dust_signal,df103.dust_signal,4.54,20,3.07,19.6,The same duty; the machines' other readings tell them apart
+df101.dust_signal,df301.dust_signal,4.54,20,4.99,18.6,The same duty; the machines' other readings tell them apart
+df103.dust_signal,df110.dust_signal,3.07,19.6,1.65,18.6,The same duty; the machines' other readings tell them apart
+df110.dust_signal,df201.dust_signal,1.65,18.6,2.6,17.6,The same duty; the machines' other readings tell them apart
+df205.dust_signal,df305.dust_signal,7.46,18,7.8,18.3,The same duty; the machines' other readings tell them apart
+df205.dust_signal,df306.dust_signal,7.46,18,6.33,18.2,The same duty; the machines' other readings tell them apart
+df301.dust_signal,df303.dust_signal,4.99,18.6,4.12,17.5,The same duty; the machines' other readings tell them apart
+df301.dust_signal,df306.dust_signal,4.99,18.6,6.33,18.2,The same duty; the machines' other readings tell them apart
+df302.dust_signal,df304.dust_signal,5.99,15.3,5.56,15.6,The same duty; the machines' other readings tell them apart
+df101.pulse_pressure,df204.pulse_pressure,3.82,5.11,3.94,5.22,The same duty by design; how fast they clog is their own but falls close here
+df101.pulse_pressure,df205.pulse_pressure,3.82,5.11,3.78,5.04,The same duty by design; how fast they clog is their own but falls close here
+df102.pulse_pressure,df202.pulse_pressure,4.02,4.94,3.99,4.89,The same duty by design; how fast they clog is their own but falls close here
+df102.pulse_pressure,df302.pulse_pressure,4.02,4.94,4.07,4.96,The same duty by design; how fast they clog is their own but falls close here
+df102.pulse_pressure,df305.pulse_pressure,4.02,4.94,4.04,5.01,The same duty by design; how fast they clog is their own but falls close here
+df103.pulse_pressure,df303.pulse_pressure,3.79,4.86,3.8,4.94,The same duty by design; how fast they clog is their own but falls close here
+df110.pulse_pressure,df202.pulse_pressure,3.9,4.82,3.99,4.89,The same duty by design; how fast they clog is their own but falls close here
+df201.pulse_pressure,df304.pulse_pressure,3.99,5.07,4.04,5.13,The same duty by design; how fast they clog is their own but falls close here
+df201.pulse_pressure,df305.pulse_pressure,3.99,5.07,4.04,5.01,The same duty by design; how fast they clog is their own but falls close here
+df202.pulse_pressure,df301.pulse_pressure,3.99,4.89,4.06,4.8,The same duty by design; how fast they clog is their own but falls close here
+df202.pulse_pressure,df302.pulse_pressure,3.99,4.89,4.07,4.96,The same duty by design; how fast they clog is their own but falls close here
+df203.pulse_pressure,df205.pulse_pressure,3.87,4.98,3.78,5.04,The same duty by design; how fast they clog is their own but falls close here
+df203.pulse_pressure,df303.pulse_pressure,3.87,4.98,3.8,4.94,The same duty by design; how fast they clog is their own but falls close here
+df204.pulse_pressure,df304.pulse_pressure,3.94,5.22,4.04,5.13,The same duty by design; how fast they clog is their own but falls close here
+df204.pulse_pressure,df306.pulse_pressure,3.94,5.22,3.98,5.21,The same duty by design; how fast they clog is their own but falls close here
+df205.pulse_pressure,df303.pulse_pressure,3.78,5.04,3.8,4.94,The same duty by design; how fast they clog is their own but falls close here
+df302.pulse_pressure,df305.pulse_pressure,4.07,4.96,4.04,5.01,The same duty by design; how fast they clog is their own but falls close here
+df304.pulse_pressure,df306.pulse_pressure,4.04,5.13,3.98,5.21,The same duty by design; how fast they clog is their own but falls close here
+df101.fan_bearing_vibration,df304.fan_bearing_vibration,1.15,2.2,1.04,2.26,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+df101.fan_bearing_vibration,df306.fan_bearing_vibration,1.15,2.2,1.24,2.15,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+df103.fan_bearing_vibration,df301.fan_bearing_vibration,0.897,2.44,0.78,2.56,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+df103.fan_bearing_vibration,df302.fan_bearing_vibration,0.897,2.44,0.833,2.41,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+df110.fan_bearing_vibration,df304.fan_bearing_vibration,0.965,2.19,1.04,2.26,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+df204.fan_bearing_vibration,df301.fan_bearing_vibration,0.632,2.47,0.78,2.56,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+df204.fan_bearing_vibration,df303.fan_bearing_vibration,0.632,2.47,0.569,2.41,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+df301.fan_bearing_vibration,df302.fan_bearing_vibration,0.78,2.56,0.833,2.41,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+df101.hopper_level,df110.hopper_level,0,8.51,0,8.24,Both start at zero; only the tops differ
+df101.hopper_level,df302.hopper_level,0,8.51,0,8.54,Both start at zero; only the tops differ
+df101.hopper_level,df306.hopper_level,0,8.51,0,8.74,Both start at zero; only the tops differ
+df102.hopper_level,df204.hopper_level,0,6.9,0,7.59,Both start at zero; only the tops differ
+df102.hopper_level,df303.hopper_level,0,6.9,0,7.19,Both start at zero; only the tops differ
+df102.hopper_level,df304.hopper_level,0,6.9,0,7.33,Both start at zero; only the tops differ
+df103.hopper_level,df301.hopper_level,0,10,0,10.3,Both start at zero; only the tops differ
+df103.hopper_level,df305.hopper_level,0,10,0,9.64,Both start at zero; only the tops differ
+df110.hopper_level,df204.hopper_level,0,8.24,0,7.59,Both start at zero; only the tops differ
+df110.hopper_level,df302.hopper_level,0,8.24,0,8.54,Both start at zero; only the tops differ
+df110.hopper_level,df306.hopper_level,0,8.24,0,8.74,Both start at zero; only the tops differ
+df204.hopper_level,df303.hopper_level,0,7.59,0,7.19,Both start at zero; only the tops differ
+df204.hopper_level,df304.hopper_level,0,7.59,0,7.33,Both start at zero; only the tops differ
+df301.hopper_level,df305.hopper_level,0,10.3,0,9.64,Both start at zero; only the tops differ
+df302.hopper_level,df306.hopper_level,0,8.54,0,8.74,Both start at zero; only the tops differ
+df303.hopper_level,df304.hopper_level,0,7.19,0,7.33,Both start at zero; only the tops differ
+df305.hopper_level,df306.hopper_level,0,9.64,0,8.74,Both start at zero; only the tops differ
+re1.chain_motor_current,re3.chain_motor_current,79,112,78.1,111,The same duty; the machines' other readings tell them apart
+re1.chain_motor_bearing_temp,re3.chain_motor_bearing_temp,7.03,44.5,9.34,46.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+rm1fan.motor_winding_u,rm2fan.motor_winding_u,30.9,97.2,25.1,91.8,The same duty; the machines' other readings tell them apart
+rm1cy3.cone_pressure,rm2cy1.cone_pressure,-104,-85,-106,-84.6,The same duty by design; how fast they clog is their own but falls close here
+si1be1.motor_current,si1be2.motor_current,96,148,97.6,147,The same duty; the machines' other readings tell them apart
+si1be1.motor_bearing_temp,si1be3.motor_bearing_temp,21,67.2,25.2,66.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+si1be2.motor_bearing_temp,si2be1.motor_bearing_temp,14.5,61.6,18.2,59.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+si1be2.motor_bearing_temp,si2be2.motor_bearing_temp,14.5,61.6,16.5,58,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+si2be1.motor_bearing_temp,si2be2.motor_bearing_temp,18.2,59.2,16.5,58,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+si1be3.motor_vibration,si2be3.motor_vibration,0.414,1.64,0.479,1.62,Both well balanced; the rest of their readings differ
+si1be1.speed,si1be2.speed,1.6632,1.6989,1.6596,1.6945,The same speed by design; slip is their own
+si1be1.speed,si1be3.speed,1.6632,1.6989,1.6557,1.6961,The same speed by design; slip is their own
+si1be1.speed,si2be1.speed,1.6632,1.6989,1.6597,1.7074,The same speed by design; slip is their own
+si1be1.speed,si2be3.speed,1.6632,1.6989,1.6678,1.7037,The same speed by design; slip is their own
+si1be2.speed,si1be3.speed,1.6596,1.6945,1.6557,1.6961,The same speed by design; slip is their own
+si1be2.speed,si2be3.speed,1.6596,1.6945,1.6678,1.7037,The same speed by design; slip is their own
+si2be1.speed,si2be2.speed,1.6597,1.7074,1.6645,1.7101,The same speed by design; slip is their own
+si2be1.speed,si2be3.speed,1.6597,1.7074,1.6678,1.7037,The same speed by design; slip is their own
+si2be2.speed,si2be3.speed,1.6645,1.7101,1.6678,1.7037,The same speed by design; slip is their own
+si2bl1.motor_current,si2bl2.motor_current,56.6,72,56.3,71.2,The same duty; the machines' other readings tell them apart
+k2ca11.wall_temp,k2ca4.wall_temp,92.3,142,95.1,140,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2ca12.wall_temp,k2ca3.wall_temp,69.6,136,72,133,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2ca2.wall_temp,k2ca5.wall_temp,75,147,78.4,154,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1gp2.outlet_pressure,k2gp2.outlet_pressure,34.6,38.6,34.3,38.2,The same duty by design; how fast they clog is their own but falls close here
+k1gp2.vibration,k2gp2.vibration,0.824,2.37,0.668,2.23,Both well balanced; the rest of their readings differ
+k1kln.axial_position,k2kln.axial_position,-11,11,-11,11,The same duty; the machines' other readings tell them apart
+k2sf4.motor_current,k2sf6.motor_current,21.3,28.4,21.4,28.4,The same duty; the machines' other readings tell them apart
+k1sf6.damper,k2sf2.damper,48.8,83.9,52,82.8,The same duty; the machines' other readings tell them apart
+k1aux.hours_since_test,k2aux.hours_since_test,0,14,0,14,The same duty; the machines' other readings tell them apart
+k1bur.tip_position,k2bur.tip_position,-15,35,-15,35,The same duty; the machines' other readings tell them apart
+k1cf2.flow,k2cf2.flow,30759,46346,29157,46737,The same duty; the machines' other readings tell them apart
+k1cf6.flow,k1cf7.flow,24512,30446,24716,30914,The same duty; the machines' other readings tell them apart
+k1cf3.motor_current,k2cf5.motor_current,90.7,139,88.7,142,The same duty; the machines' other readings tell them apart
+k1cf9.motor_current,k2cf11.motor_current,51.2,72.7,52.7,72.3,The same duty; the machines' other readings tell them apart
+k2cf4.motor_current,k2cf5.motor_current,93.8,147,88.7,142,The same duty; the machines' other readings tell them apart
+k1cf1.motor_bearing_temp,k1cf6.motor_bearing_temp,21.1,62.7,22,63.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf1.motor_bearing_temp,k2cf3.motor_bearing_temp,21.1,62.7,24.7,65,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf1.motor_bearing_temp,k2cf9.motor_bearing_temp,21.1,62.7,24,61.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf1.motor_bearing_temp,k2cf10.motor_bearing_temp,21.1,62.7,19.7,62.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf2.motor_bearing_temp,k1cf6.motor_bearing_temp,25.4,61.5,22,63.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf2.motor_bearing_temp,k2cf3.motor_bearing_temp,25.4,61.5,24.7,65,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf2.motor_bearing_temp,k2cf9.motor_bearing_temp,25.4,61.5,24,61.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf3.motor_bearing_temp,k1cf4.motor_bearing_temp,29.7,67.4,30.2,66.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf3.motor_bearing_temp,k1cf5.motor_bearing_temp,29.7,67.4,26.2,66.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf3.motor_bearing_temp,k1cf9.motor_bearing_temp,29.7,67.4,27.2,69.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf3.motor_bearing_temp,k2cf1.motor_bearing_temp,29.7,67.4,28.7,71.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf3.motor_bearing_temp,k2cf2.motor_bearing_temp,29.7,67.4,28.4,67.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf4.motor_bearing_temp,k1cf5.motor_bearing_temp,30.2,66.8,26.2,66.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf4.motor_bearing_temp,k1cf9.motor_bearing_temp,30.2,66.8,27.2,69.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf4.motor_bearing_temp,k2cf2.motor_bearing_temp,30.2,66.8,28.4,67.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf5.motor_bearing_temp,k1cf9.motor_bearing_temp,26.2,66.9,27.2,69.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf5.motor_bearing_temp,k2cf1.motor_bearing_temp,26.2,66.9,28.7,71.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf5.motor_bearing_temp,k2cf2.motor_bearing_temp,26.2,66.9,28.4,67.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf5.motor_bearing_temp,k2cf3.motor_bearing_temp,26.2,66.9,24.7,65,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf6.motor_bearing_temp,k2cf3.motor_bearing_temp,22,63.4,24.7,65,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf6.motor_bearing_temp,k2cf9.motor_bearing_temp,22,63.4,24,61.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf6.motor_bearing_temp,k2cf10.motor_bearing_temp,22,63.4,19.7,62.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf7.motor_bearing_temp,k1cf8.motor_bearing_temp,29.6,77.7,30.7,73.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf7.motor_bearing_temp,k2cf4.motor_bearing_temp,29.6,77.7,30.1,73,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf8.motor_bearing_temp,k2cf1.motor_bearing_temp,30.7,73.6,28.7,71.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf8.motor_bearing_temp,k2cf4.motor_bearing_temp,30.7,73.6,30.1,73,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf8.motor_bearing_temp,k2cf8.motor_bearing_temp,30.7,73.6,30.2,72.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf9.motor_bearing_temp,k2cf1.motor_bearing_temp,27.2,69.1,28.7,71.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf9.motor_bearing_temp,k2cf2.motor_bearing_temp,27.2,69.1,28.4,67.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf9.motor_bearing_temp,k2cf3.motor_bearing_temp,27.2,69.1,24.7,65,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf9.motor_bearing_temp,k2cf4.motor_bearing_temp,27.2,69.1,30.1,73,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf9.motor_bearing_temp,k2cf8.motor_bearing_temp,27.2,69.1,30.2,72.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf1.motor_bearing_temp,k2cf2.motor_bearing_temp,28.7,71.1,28.4,67.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf1.motor_bearing_temp,k2cf4.motor_bearing_temp,28.7,71.1,30.1,73,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf1.motor_bearing_temp,k2cf8.motor_bearing_temp,28.7,71.1,30.2,72.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf2.motor_bearing_temp,k2cf3.motor_bearing_temp,28.4,67.9,24.7,65,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf3.motor_bearing_temp,k2cf5.motor_bearing_temp,24.7,65,21.1,69.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf3.motor_bearing_temp,k2cf9.motor_bearing_temp,24.7,65,24,61.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf4.motor_bearing_temp,k2cf8.motor_bearing_temp,30.1,73,30.2,72.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf6.motor_bearing_temp,k2cf11.motor_bearing_temp,19.2,54.4,18.5,56.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf7.motor_bearing_temp,k2cf11.motor_bearing_temp,14.9,55.7,18.5,56.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf1.motor_vibration,k1cf6.motor_vibration,0.525,1.79,0.445,1.75,Both well balanced; the rest of their readings differ
+k1cf1.motor_vibration,k2cf4.motor_vibration,0.525,1.79,0.547,1.71,Both well balanced; the rest of their readings differ
+k1cf1.motor_vibration,k2cf5.motor_vibration,0.525,1.79,0.573,1.89,Both well balanced; the rest of their readings differ
+k1cf1.motor_vibration,k2cf6.motor_vibration,0.525,1.79,0.566,1.89,Both well balanced; the rest of their readings differ
+k1cf2.motor_vibration,k1cf7.motor_vibration,0.472,1.32,0.385,1.27,Both well balanced; the rest of their readings differ
+k1cf3.motor_vibration,k2cf3.motor_vibration,0.191,0.719,0.227,0.708,Both well balanced; the rest of their readings differ
+k1cf4.motor_vibration,k1cf8.motor_vibration,0.55,1.98,0.46,2.02,Both well balanced; the rest of their readings differ
+k1cf4.motor_vibration,k2cf5.motor_vibration,0.55,1.98,0.573,1.89,Both well balanced; the rest of their readings differ
+k1cf4.motor_vibration,k2cf6.motor_vibration,0.55,1.98,0.566,1.89,Both well balanced; the rest of their readings differ
+k1cf6.motor_vibration,k2cf4.motor_vibration,0.445,1.75,0.547,1.71,Both well balanced; the rest of their readings differ
+k1cf7.motor_vibration,k2cf9.motor_vibration,0.385,1.27,0.323,1.22,Both well balanced; the rest of their readings differ
+k1cf8.motor_vibration,k2cf5.motor_vibration,0.46,2.02,0.573,1.89,Both well balanced; the rest of their readings differ
+k1cf8.motor_vibration,k2cf6.motor_vibration,0.46,2.02,0.566,1.89,Both well balanced; the rest of their readings differ
+k1cf9.motor_vibration,k2cf8.motor_vibration,0.373,1.52,0.418,1.48,Both well balanced; the rest of their readings differ
+k2cf1.motor_vibration,k2cf9.motor_vibration,0.383,1.14,0.323,1.22,Both well balanced; the rest of their readings differ
+k2cf5.motor_vibration,k2cf6.motor_vibration,0.573,1.89,0.566,1.89,Both well balanced; the rest of their readings differ
+k1cf1.motor_drive_temp,k1cf2.motor_drive_temp,36.2,55.5,34.9,57.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf1.motor_drive_temp,k2cf5.motor_drive_temp,42.2,58.6,41.2,58.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf1.speed,k2cf7.speed,1073,1335,1049,1358,The same speed by design; slip is their own
+k1cf2.speed,k1cf4.speed,878,1371,867,1349,The same speed by design; slip is their own
+k1cf2.speed,k2cf1.speed,878,1371,910,1422,The same speed by design; slip is their own
+k1cf2.speed,k2cf6.speed,878,1371,923,1401,The same speed by design; slip is their own
+k1cf4.speed,k2cf4.speed,867,1349,889,1311,The same speed by design; slip is their own
+k1cf6.speed,k2cf7.speed,1020,1386,1049,1358,The same speed by design; slip is their own
+k1cf8.speed,k2cf2.speed,987,1258,966,1286,The same speed by design; slip is their own
+k1cf9.speed,k2cf5.speed,995,1462,974,1450,The same speed by design; slip is their own
+k2cf1.speed,k2cf3.speed,910,1422,900,1437,The same speed by design; slip is their own
+k2cf1.speed,k2cf6.speed,910,1422,923,1401,The same speed by design; slip is their own
+k2cf2.speed,k2cf11.speed,966,1286,955,1295,The same speed by design; slip is their own
+k2cf3.speed,k2cf6.speed,900,1437,923,1401,The same speed by design; slip is their own
+k2cf9.speed,k2cf10.speed,941,1246,933,1232,The same speed by design; slip is their own
+k1cf1.bearing_temp,k2cf2.bearing_temp,40.5,63.9,38.3,63.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf1.bearing_temp,k2cf5.bearing_temp,40.5,63.9,39.7,64.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf2.bearing_temp,k1cf3.bearing_temp,41.4,68.8,42.7,66.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf2.bearing_temp,k1cf5.bearing_temp,41.4,68.8,41.9,68.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf3.bearing_temp,k1cf5.bearing_temp,42.7,66.8,41.9,68.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf4.bearing_temp,k1cf6.bearing_temp,48.6,70.9,49.3,69.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf4.bearing_temp,k2cf8.bearing_temp,48.6,70.9,47.2,69.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf5.bearing_temp,k2cf9.bearing_temp,41.9,68.8,44.3,69.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf6.bearing_temp,k2cf8.bearing_temp,49.3,69.4,47.2,69.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf7.bearing_temp,k2cf1.bearing_temp,46.5,63.8,48,65.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf7.bearing_temp,k2cf7.bearing_temp,46.5,63.8,45.7,63.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf8.bearing_temp,k1cf9.bearing_temp,43.4,72.8,45.1,74.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf2.bearing_temp,k2cf5.bearing_temp,38.3,63.8,39.7,64.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf4.bearing_temp,k2cf6.bearing_temp,36,70.6,37.4,72,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf4.bearing_temp,k2cf10.bearing_temp,36,70.6,36.8,69.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf4.bearing_temp,k2cf11.bearing_temp,36,70.6,39,72.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf6.bearing_temp,k2cf10.bearing_temp,37.4,72,36.8,69.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k2cf6.bearing_temp,k2cf11.bearing_temp,37.4,72,39,72.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1cf1.vibration,k1cf3.vibration,1.15,2.51,1.24,2.42,Both well balanced; the rest of their readings differ
+k1cf1.vibration,k1cf9.vibration,1.15,2.51,1.28,2.59,Both well balanced; the rest of their readings differ
+k1cf2.vibration,k1cf4.vibration,1.11,2.32,1.07,2.25,Both well balanced; the rest of their readings differ
+k1cf2.vibration,k2cf8.vibration,1.11,2.32,1.04,2.24,Both well balanced; the rest of their readings differ
+k1cf4.vibration,k2cf8.vibration,1.07,2.25,1.04,2.24,Both well balanced; the rest of their readings differ
+k1cf5.vibration,k2cf5.vibration,0.608,2.37,0.717,2.33,Both well balanced; the rest of their readings differ
+k1cf5.vibration,k2cf6.vibration,0.608,2.37,0.759,2.26,Both well balanced; the rest of their readings differ
+k1cf5.vibration,k2cf10.vibration,0.608,2.37,0.564,2.28,Both well balanced; the rest of their readings differ
+k1cf6.vibration,k2cf1.vibration,0.879,2.18,0.989,2.07,Both well balanced; the rest of their readings differ
+k1cf6.vibration,k2cf6.vibration,0.879,2.18,0.759,2.26,Both well balanced; the rest of their readings differ
+k1cf6.vibration,k2cf7.vibration,0.879,2.18,0.92,2.32,Both well balanced; the rest of their readings differ
+k1cf6.vibration,k2cf9.vibration,0.879,2.18,0.797,2.2,Both well balanced; the rest of their readings differ
+k1cf7.vibration,k2cf2.vibration,0.647,2.03,0.678,1.95,Both well balanced; the rest of their readings differ
+k1cf8.vibration,k2cf11.vibration,0.837,2.63,0.958,2.5,Both well balanced; the rest of their readings differ
+k2cf5.vibration,k2cf6.vibration,0.717,2.33,0.759,2.26,Both well balanced; the rest of their readings differ
+k2cf5.vibration,k2cf9.vibration,0.717,2.33,0.797,2.2,Both well balanced; the rest of their readings differ
+k2cf5.vibration,k2cf10.vibration,0.717,2.33,0.564,2.28,Both well balanced; the rest of their readings differ
+k2cf6.vibration,k2cf9.vibration,0.759,2.26,0.797,2.2,Both well balanced; the rest of their readings differ
+k2cf7.vibration,k2cf8.vibration,0.92,2.32,1.04,2.24,Both well balanced; the rest of their readings differ
+k2cf7.vibration,k2cf9.vibration,0.92,2.32,0.797,2.2,Both well balanced; the rest of their readings differ
+k1cf2.vibration_2,k2cf4.vibration_2,0.57,2.29,0.655,2.22,Both well balanced; the rest of their readings differ
+k1mff.motor_winding_u,k2mff.motor_winding_u,13.3,97,20.2,94.5,The same duty; the machines' other readings tell them apart
+k1mff.motor_winding_v,k2mff.motor_winding_v,16.7,93.6,21.7,88.8,The same duty; the machines' other readings tell them apart
+k1byq.motor_bearing_temp,k2byq.motor_bearing_temp,10,57.7,9.35,53.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1df1.pulse_pressure,k2df1.pulse_pressure,3.86,5.09,3.98,5.05,The same duty by design; how fast they clog is their own but falls close here
+crw1.hoist_motor_bearing_temp,crw2.hoist_motor_bearing_temp,15.4,54.8,17,54.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+sd2.motor_bearing_temp,sd3.motor_bearing_temp,9.87,45.9,13.2,48.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+sd2.motor_bearing_temp_2,sd3.motor_bearing_temp_2,16.5,54.9,19.6,57.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+sd1.knife_hours,sd2.knife_hours,5,290,5,290,The same duty; the machines' other readings tell them apart
+wc1.belt_speed,wc2.belt_speed,1.06,1.09,1.0592,1.0878,The same speed by design; slip is their own
+wc1.belt_speed,wc3.belt_speed,1.06,1.09,1.0648,1.095,The same speed by design; slip is their own
+wc3.belt_speed,wc4.belt_speed,1.0648,1.095,1.06,1.1,The same speed by design; slip is their own
+cm3bgyp.vibrator_hours,cm5bgyp.vibrator_hours,0,1.33,0,1.36,The same duty; the machines' other readings tell them apart
+cm1fgyp.motor_current,cm4fgyp.motor_current,1.16,1.73,1.21,1.68,The same duty; the machines' other readings tell them apart
+cm2fgyp.motor_current,cm3fgyp.motor_current,1.08,1.62,1.04,1.58,The same duty; the machines' other readings tell them apart
+cm1.motor_bearing_temp,cm3.motor_bearing_temp,31.4,71,31.7,73.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm2.motor_bearing_temp_2,cm3.motor_bearing_temp_2,25,59.2,22.1,62.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm1.motor_winding_u,cm3.motor_winding_u,59.9,118,53.9,120,The same duty; the machines' other readings tell them apart
+cm3.motor_winding_v,cm4.motor_winding_v,55.5,115,50,112,The same duty; the machines' other readings tell them apart
+cm3.motor_winding_w,cm4.motor_winding_w,57.2,110,53.5,109,The same duty; the machines' other readings tell them apart
+cm1.gear_bearing_in,cm4.gear_bearing_in,43.9,69.5,42,69.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm2.gear_bearing_in,cm5.gear_bearing_in,52.2,71.4,52.3,71.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm1.gear_vibration_in,cm4.gear_vibration_in,0.693,4.15,0.682,3.92,Both well balanced; the rest of their readings differ
+cm2.gear_vibration_in,cm5.gear_vibration_in,1.89,3.52,1.79,3.47,Both well balanced; the rest of their readings differ
+cm2.gear_bearing_out,cm5.gear_bearing_out,42.6,74.3,44.9,72.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm2.gear_vibration_out,cm5.gear_vibration_out,0.84,3.6,0.717,3.5,Both well balanced; the rest of their readings differ
+cm2.gear_oil_pressure,cm4.gear_oil_pressure,1.48,2.55,1.57,2.61,The same duty by design; how fast they clog is their own but falls close here
+cm2.gear_oil_flow,cm4.gear_oil_flow,194,239,193,242,The same duty; the machines' other readings tell them apart
+cm1.gear_filter_dp,cm4.gear_filter_dp,0.229,1.12,0.251,1.14,The same duty by design; how fast they clog is their own but falls close here
+cm2sep.motor_current,cm3sep.motor_current,142,207,141,205,The same duty; the machines' other readings tell them apart
+cm3sf.pulse_pressure,cm4sf.pulse_pressure,3.68,4.72,3.78,4.82,The same duty by design; how fast they clog is their own but falls close here
+cm2sf.hopper_1_level,cm3sf.hopper_1_level,0,7.81,0,8.33,The same duty; the machines' other readings tell them apart
+cm3sf.hopper_2_level,cm4sf.hopper_2_level,0,8.86,0,9.17,The same duty; the machines' other readings tell them apart
+cm3sff.motor_bearing_temp_2,cm4sff.motor_bearing_temp_2,17.1,53.6,19.2,54.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm2be3.motor_current,cm3be1.motor_current,45,70.4,45.1,69.8,The same duty; the machines' other readings tell them apart
+cm1be1.speed,cm1be2.speed,1.6545,1.6941,1.6585,1.6939,The same speed by design; slip is their own
+cm1be1.speed,cm2be1.speed,1.6545,1.6941,1.6593,1.6966,The same speed by design; slip is their own
+cm1be2.speed,cm2be1.speed,1.6585,1.6939,1.6593,1.6966,The same speed by design; slip is their own
+cm1be2.speed,cm3be1.speed,1.6585,1.6939,1.6659,1.6987,The same speed by design; slip is their own
+cm1be2.speed,cm4be2.speed,1.6585,1.6939,1.6656,1.6959,The same speed by design; slip is their own
+cm2be1.speed,cm3be1.speed,1.6593,1.6966,1.6659,1.6987,The same speed by design; slip is their own
+cm2be1.speed,cm3be2.speed,1.6593,1.6966,1.6565,1.707,The same speed by design; slip is their own
+cm2be1.speed,cm4be2.speed,1.6593,1.6966,1.6656,1.6959,The same speed by design; slip is their own
+cm2be1.speed,cm5be2.speed,1.6593,1.6966,1.6691,1.7068,The same speed by design; slip is their own
+cm2be3.speed,cm3be3.speed,1.2667,1.3005,1.2682,1.3001,The same speed by design; slip is their own
+cm2be3.speed,cm4be1.speed,1.2667,1.3005,1.2714,1.3042,The same speed by design; slip is their own
+cm2be3.speed,cm5be1.speed,1.2667,1.3005,1.2749,1.3077,The same speed by design; slip is their own
+cm2be2.speed,cm3be1.speed,1.6626,1.7089,1.6659,1.6987,The same speed by design; slip is their own
+cm2be2.speed,cm3be2.speed,1.6626,1.7089,1.6565,1.707,The same speed by design; slip is their own
+cm2be2.speed,cm5be2.speed,1.6626,1.7089,1.6691,1.7068,The same speed by design; slip is their own
+cm3be1.speed,cm3be2.speed,1.6659,1.6987,1.6565,1.707,The same speed by design; slip is their own
+cm3be1.speed,cm4be2.speed,1.6659,1.6987,1.6656,1.6959,The same speed by design; slip is their own
+cm3be1.speed,cm5be2.speed,1.6659,1.6987,1.6691,1.7068,The same speed by design; slip is their own
+cm3be3.speed,cm4be1.speed,1.2682,1.3001,1.2714,1.3042,The same speed by design; slip is their own
+cm3be3.speed,cm5be1.speed,1.2682,1.3001,1.2749,1.3077,The same speed by design; slip is their own
+cm4be1.speed,cm5be1.speed,1.2714,1.3042,1.2749,1.3077,The same speed by design; slip is their own
+cm4be2.speed,cm5be2.speed,1.6656,1.6959,1.6691,1.7068,The same speed by design; slip is their own
+cm1be1.gear_temp,cm2be3.gear_temp,39.9,73,41,70.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm1be2.gear_temp,cm3be3.gear_temp,33.5,65.5,36.1,66.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm2be1.gear_temp,cm2be3.gear_temp,38.5,68.1,41,70.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm2be1.gear_temp,cm3be3.gear_temp,38.5,68.1,36.1,66.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm2be2.head_bearing_temp,cm5be1.head_bearing_temp,38.7,61.7,40.5,62.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm1be1.misalignment,cm3be1.misalignment,3.97,26.2,6.1,24.6,The same duty; the machines' other readings tell them apart
+cm2be1.misalignment,cm2be2.misalignment,8.02,23.4,8.73,22.7,The same duty; the machines' other readings tell them apart
+cm2be1.misalignment,cm4be1.misalignment,8.02,23.4,7.44,23.1,The same duty; the machines' other readings tell them apart
+cm2be3.misalignment,cm5be2.misalignment,6.82,20.7,5.37,20.2,The same duty; the machines' other readings tell them apart
+cm2be2.misalignment,cm4be1.misalignment,8.73,22.7,7.44,23.1,The same duty; the machines' other readings tell them apart
+cm3be1.misalignment,cm4be1.misalignment,6.1,24.6,7.44,23.1,The same duty; the machines' other readings tell them apart
+cm3be2.misalignment,cm5be2.misalignment,4.48,21.9,5.37,20.2,The same duty; the machines' other readings tell them apart
+cm1be1.stretch,cm3be3.stretch,32.1,183,26,170,The same duty; the machines' other readings tell them apart
+cm1be2.stretch,cm2be3.stretch,57.9,183,63.3,187,The same duty; the machines' other readings tell them apart
+cm1be2.stretch,cm5be2.stretch,57.9,183,47.3,179,The same duty; the machines' other readings tell them apart
+cm2be1.stretch,cm3be2.stretch,86.5,176,81.4,183,The same duty; the machines' other readings tell them apart
+cm2be2.stretch,cm4be2.stretch,75.7,158,70.4,155,The same duty; the machines' other readings tell them apart
+cm3be1.stretch,cm3be3.stretch,36.8,156,26,170,The same duty; the machines' other readings tell them apart
+cm3as1.air_pressure,cm4as1.air_pressure,41.4,54,42.3,55.3,The same duty by design; how fast they clog is their own but falls close here
+cm1df1.dp,cm3df1.dp,6.59,12.6,6.07,12.4,The same duty by design; how fast they clog is their own but falls close here
+cm1df1.dp,cm4df2.dp,6.59,12.6,7.11,12,The same duty by design; how fast they clog is their own but falls close here
+cm2df1.dp,cm2df2.dp,7.86,12.7,7.34,13,The same duty by design; how fast they clog is their own but falls close here
+cm1df2.dust_signal,cm2df1.dust_signal,8.37,18.9,7.68,17.9,The same duty; the machines' other readings tell them apart
+cm2df3.dust_signal,cm2df2.dust_signal,2.96,19.9,3.39,19.2,The same duty; the machines' other readings tell them apart
+cm3df3.dust_signal,cm4df1.dust_signal,1.61,16.5,2.28,16.5,The same duty; the machines' other readings tell them apart
+cm3df1.dust_signal,cm5df1.dust_signal,4.14,16.1,4.77,16.3,The same duty; the machines' other readings tell them apart
+cm1df2.pulse_pressure,cm2df2.pulse_pressure,3.73,4.91,3.78,4.8,The same duty by design; how fast they clog is their own but falls close here
+cm2df3.pulse_pressure,cm3df1.pulse_pressure,3.87,4.91,3.92,4.91,The same duty by design; how fast they clog is their own but falls close here
+cm2df1.pulse_pressure,cm3df2.pulse_pressure,4.01,5.04,3.96,5.07,The same duty by design; how fast they clog is their own but falls close here
+cm2df1.pulse_pressure,cm4df1.pulse_pressure,4.01,5.04,3.99,5.06,The same duty by design; how fast they clog is their own but falls close here
+cm3df3.pulse_pressure,cm4df2.pulse_pressure,4.07,4.86,4.02,4.82,The same duty by design; how fast they clog is their own but falls close here
+cm3df2.pulse_pressure,cm4df1.pulse_pressure,3.96,5.07,3.99,5.06,The same duty by design; how fast they clog is their own but falls close here
+cm1df1.hopper_level,cm2df3.hopper_level,0,10.5,0,9.75,Both start at zero; only the tops differ
+cm2df3.hopper_level,cm2df1.hopper_level,0,9.75,0,9.17,Both start at zero; only the tops differ
+cm3df3.hopper_level,cm3df1.hopper_level,0,7.98,0,8.21,Both start at zero; only the tops differ
+cm2rp.drive1_winding_v,cm3rp.drive1_winding_v,46.2,120,38.8,114,The same duty; the machines' other readings tell them apart
+cm2rp.drive2_winding_v,cm3rp.drive2_winding_v,45.9,106,44.2,103,The same duty; the machines' other readings tell them apart
+cm2rp.drive2_winding_w,cm3rp.drive2_winding_w,47.6,99.5,48.8,102,The same duty; the machines' other readings tell them apart
+cm3be3.motor_bearing_temp,cm4be2.motor_bearing_temp,17.6,57.8,21.3,57.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm2rpl.pump_current,cm3rpl.pump_current,7.29,8.67,7.3,8.79,The same duty; the machines' other readings tell them apart
+cm4sep.motor_winding_w,cm5sep.motor_winding_w,37.8,80.6,42,79.2,The same duty; the machines' other readings tell them apart
+cz1.draw_valve,cz8.draw_valve,0,61.6,0,62.9,The same duty; the machines' other readings tell them apart
+cz7.draw_valve,cz10.draw_valve,0,76.5,0,71.8,The same duty; the machines' other readings tell them apart
+cz8b.air_temp,cz9b.air_temp,73.7,114,71.7,115,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cz4f.dp,cz8f.dp,6.22,12.5,5.93,12.3,The same duty by design; how fast they clog is their own but falls close here
+cz1f.fan_current,cz2f.fan_current,7.2,9.52,7.2,9.76,The same duty; the machines' other readings tell them apart
+cz1f.fan_current,cz3f.fan_current,7.2,9.52,7.08,9.68,The same duty; the machines' other readings tell them apart
+cz2f.fan_current,cz3f.fan_current,7.2,9.76,7.08,9.68,The same duty; the machines' other readings tell them apart
+cz6f.fan_current,cz8f.fan_current,9.92,12.3,9.73,12.2,The same duty; the machines' other readings tell them apart
+cz3f.dust_signal,cz7f.dust_signal,2.49,19.3,1.74,19,The same duty; the machines' other readings tell them apart
+cz4f.dust_signal,cz10f.dust_signal,5.97,17,5.48,16.7,The same duty; the machines' other readings tell them apart
+cz2f.pulse_pressure,cz5f.pulse_pressure,4,4.76,4.01,4.84,The same duty by design; how fast they clog is their own but falls close here
+cz6f.pulse_pressure,cz7f.pulse_pressure,3.95,4.95,3.96,5.05,The same duty by design; how fast they clog is their own but falls close here
+cz8f.pulse_pressure,cz9f.pulse_pressure,4.03,5.2,3.93,5.18,The same duty by design; how fast they clog is their own but falls close here
+pk1.weight_mean,pk2.weight_mean,24.985,25.109,25.021,25.077,The same duty; the machines' other readings tell them apart
+pk1.weight_mean,pk3.weight_mean,24.985,25.109,25.015,25.08,The same duty; the machines' other readings tell them apart
+pk2.weight_mean,pk3.weight_mean,25.021,25.077,25.015,25.08,The same duty; the machines' other readings tell them apart
+ca1.motor_bearing_temp,ca2.motor_bearing_temp,31.2,59.9,30.8,59,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+ca1.motor_bearing_temp,ca4.motor_bearing_temp,31.2,59.9,28.7,59.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+ca1.motor_bearing_temp,ca8.motor_bearing_temp,31.2,59.9,33.5,57.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+ca2.motor_bearing_temp,ca4.motor_bearing_temp,30.8,59,28.7,59.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+ca2.motor_bearing_temp,ca8.motor_bearing_temp,30.8,59,33.5,57.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+ca3.motor_bearing_temp,ca4.motor_bearing_temp,25.6,60,28.7,59.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+ca6.motor_vibration,ca7.motor_vibration,0.584,1.48,0.478,1.57,Both well balanced; the rest of their readings differ
+ca1.outlet_pressure,ca4.outlet_pressure,6.42,6.74,6.46,6.74,The same duty by design; how fast they clog is their own but falls close here
+ca1.load_share,ca4.load_share,66.5,101,66,104,The same duty; the machines' other readings tell them apart
+ca2.load_share,ca6.load_share,67.8,92,69.6,91.3,The same duty; the machines' other readings tell them apart
+cw3p1.outlet_pressure,cw3p3.outlet_pressure,2.67,3,2.67,2.97,The same duty by design; how fast they clog is their own but falls close here
+cw1p1.bearing_temp,cw3p2.bearing_temp,30.6,49.4,28.8,49.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cw1p2.vibration,cw3p1.vibration,0.581,2.51,0.727,2.34,Both well balanced; the rest of their readings differ
+cw2p1.vibration,cw3p1.vibration,0.825,2.39,0.727,2.34,Both well balanced; the rest of their readings differ
+cw1p1.seal_leak,cw3p1.seal_leak,0,2.04,0,2.06,Both start at zero; only the tops differ
+cw1p1.seal_leak,cw4p1.seal_leak,0,2.04,0,2.09,Both start at zero; only the tops differ
+cw1p2.seal_leak,cw2p2.seal_leak,0,1.5,0,1.56,Both start at zero; only the tops differ
+cw1p2.seal_leak,cw3p2.seal_leak,0,1.5,0,1.35,Both start at zero; only the tops differ
+cw1p2.seal_leak,cw3p3.seal_leak,0,1.5,0,1.6,Both start at zero; only the tops differ
+cw1p2.seal_leak,cw4p3.seal_leak,0,1.5,0,1.39,Both start at zero; only the tops differ
+cw2p1.seal_leak,cw4p2.seal_leak,0,1.8,0,1.78,Both start at zero; only the tops differ
+cw2p2.seal_leak,cw3p3.seal_leak,0,1.56,0,1.6,Both start at zero; only the tops differ
+cw3p1.seal_leak,cw4p1.seal_leak,0,2.06,0,2.09,Both start at zero; only the tops differ
+cw3p2.seal_leak,cw4p3.seal_leak,0,1.35,0,1.39,Both start at zero; only the tops differ
+cw4p1.motor_bearing_temp,cw4p3.motor_bearing_temp,11.4,49.1,13.8,50.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cw4p2.motor_bearing_temp_2,cw4p3.motor_bearing_temp_2,15.1,50.9,11.9,48.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cw4p2.motor_winding_u,cw4p3.motor_winding_u,32.8,88.1,35.7,85.1,The same duty; the machines' other readings tell them apart
+cw4p2.motor_winding_v,cw4p3.motor_winding_v,37.5,82.9,39.9,84.1,The same duty; the machines' other readings tell them apart
+sw5.power,sw6.power,4.35,15.8,4.76,15.4,The same duty; the machines' other readings tell them apart
+sw3.voltage,sw4.voltage,10.038,10.274,10.017,10.253,The same grid
+sw3.voltage,sw6.voltage,10.038,10.274,10.057,10.264,The same grid
+sw4.voltage,sw6.voltage,10.017,10.253,10.057,10.264,The same grid
+sw5.voltage,sw8.voltage,9.99,10.4,10,10.4,The same grid
+td10.winding_temp,td13.winding_temp,45.4,82.6,43.6,84.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+td01.voltage,td07.voltage,400.58,407.84,399.57,405.8,The same grid
+td01.voltage,td09.voltage,400.58,407.84,398.62,406.66,The same grid
+td01.voltage,td10.voltage,400.58,407.84,400.03,408.26,The same grid
+td02.voltage,td04.voltage,396,408,397,410,The same grid
+td02.voltage,td09.voltage,396,408,398.62,406.66,The same grid
+td03.voltage,td07.voltage,398.31,404.09,399.57,405.8,The same grid
+td03.voltage,td08.voltage,398.31,404.09,396.09,402.67,The same grid
+td03.voltage,td09.voltage,398.31,404.09,398.62,406.66,The same grid
+td03.voltage,td14.voltage,398.31,404.09,396.95,403.25,The same grid
+td04.voltage,td15.voltage,397,410,396,411,The same grid
+td05.voltage,td15.voltage,397,413,396,411,The same grid
+td06.voltage,td12.voltage,392,407,394.22,404.9,The same grid
+td07.voltage,td09.voltage,399.57,405.8,398.62,406.66,The same grid
+td07.voltage,td10.voltage,399.57,405.8,400.03,408.26,The same grid
+td07.voltage,td14.voltage,399.57,405.8,396.95,403.25,The same grid
+td08.voltage,td12.voltage,396.09,402.67,394.22,404.9,The same grid
+td08.voltage,td14.voltage,396.09,402.67,396.95,403.25,The same grid
+td08.voltage,td16.voltage,396.09,402.67,395.52,404.51,The same grid
+td09.voltage,td10.voltage,398.62,406.66,400.03,408.26,The same grid
+td11.voltage,td12.voltage,393.23,402.6,394.22,404.9,The same grid
+td11.voltage,td16.voltage,393.23,402.6,395.52,404.51,The same grid
+td12.voltage,td16.voltage,394.22,404.9,395.52,404.51,The same grid
+td14.voltage,td16.voltage,396.95,403.25,395.52,404.51,The same grid
+plc03.cabinet_temp,plc20.cabinet_temp,20.6,35.1,21.2,36.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+plc01.supply_voltage,plc08.supply_voltage,23.532,23.983,23.618,23.929,The same grid
+plc02.supply_voltage,plc20.supply_voltage,23.884,24.385,23.95,24.421,The same grid
+plc03.supply_voltage,plc16.supply_voltage,23.626,24.144,23.748,24.197,The same grid
+plc03.supply_voltage,plc22.supply_voltage,23.626,24.144,23.721,24.275,The same grid
+plc04.supply_voltage,plc10.supply_voltage,24.24,24.476,24.244,24.536,The same grid
+plc04.supply_voltage,plc23.supply_voltage,24.24,24.476,24.143,24.543,The same grid
+plc05.supply_voltage,plc13.supply_voltage,23.493,23.763,23.478,23.771,The same grid
+plc05.supply_voltage,plc18.supply_voltage,23.493,23.763,23.367,23.876,The same grid
+plc06.supply_voltage,plc12.supply_voltage,23.791,24.068,23.868,24.075,The same grid
+plc06.supply_voltage,plc16.supply_voltage,23.791,24.068,23.748,24.197,The same grid
+plc06.supply_voltage,plc21.supply_voltage,23.791,24.068,23.925,24.024,The same grid
+plc07.supply_voltage,plc09.supply_voltage,24.031,24.169,24.073,24.309,The same grid
+plc07.supply_voltage,plc11.supply_voltage,24.031,24.169,24.076,24.211,The same grid
+plc07.supply_voltage,plc15.supply_voltage,24.031,24.169,24.039,24.118,The same grid
+plc07.supply_voltage,plc19.supply_voltage,24.031,24.169,24.185,24.296,The same grid
+plc07.supply_voltage,plc21.supply_voltage,24.031,24.169,23.925,24.024,The same grid
+plc09.supply_voltage,plc11.supply_voltage,24.073,24.309,24.076,24.211,The same grid
+plc09.supply_voltage,plc14.supply_voltage,24.073,24.309,24.061,24.354,The same grid
+plc09.supply_voltage,plc19.supply_voltage,24.073,24.309,24.185,24.296,The same grid
+plc09.supply_voltage,plc20.supply_voltage,24.073,24.309,23.95,24.421,The same grid
+plc10.supply_voltage,plc23.supply_voltage,24.244,24.536,24.143,24.543,The same grid
+plc11.supply_voltage,plc14.supply_voltage,24.076,24.211,24.061,24.354,The same grid
+plc11.supply_voltage,plc15.supply_voltage,24.076,24.211,24.039,24.118,The same grid
+plc11.supply_voltage,plc19.supply_voltage,24.076,24.211,24.185,24.296,The same grid
+plc12.supply_voltage,plc16.supply_voltage,23.868,24.075,23.748,24.197,The same grid
+plc12.supply_voltage,plc21.supply_voltage,23.868,24.075,23.925,24.024,The same grid
+plc13.supply_voltage,plc18.supply_voltage,23.478,23.771,23.367,23.876,The same grid
+plc14.supply_voltage,plc19.supply_voltage,24.061,24.354,24.185,24.296,The same grid
+plc14.supply_voltage,plc20.supply_voltage,24.061,24.354,23.95,24.421,The same grid
+plc15.supply_voltage,plc21.supply_voltage,24.039,24.118,23.925,24.024,The same grid
+plc16.supply_voltage,plc22.supply_voltage,23.748,24.197,23.721,24.275,The same grid
+plc20.supply_voltage,plc24.supply_voltage,23.95,24.421,24.05,24.572,The same grid
+plc23.supply_voltage,plc24.supply_voltage,24.143,24.543,24.05,24.572,The same grid

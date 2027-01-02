@@ -1,0 +1,11 @@
+what,why,effect,to_include
+Blasting and quarry trucks,"The user chose the plant from the crusher on; blasting, drills, loaders and trucks belong to the quarry","Stone's size and mix show at the crushers, the belt analyser and the truck counts only","About 24 vehicles and drills, 290 readings and 30 million rows: a guess"
+Each bag of the filters,A filter has thousands of bags; plants watch chambers,A torn bag shows in its chamber's pressure drop and the dust probe,"About 31,000 bags: no plant measures them"
+Each refractory brick and a thermocouple in it,Plants watch the shell with a scanner instead,Lining shows through the shell's temperature every 2 m and the thickness measured at stops,"About 300 thermocouples, 32 million rows: a guess"
+The kiln shell scanner's whole picture,"A picture of some 30,000 points each minute is not a reading Tiles stores",The hottest point around is kept for every 2 m,About 10 billion rows a year
+Vibration spectra,"Plants keep them in the vibration system, not in the historian","The overall vibration is there, not which bearing part is damaged","About 400 measuring points, files of their own"
+Each conveyor roller,"A kilometre of belt has about 2,500; nobody measures them one by one",A stuck roller shows in the belt's motor current,"About 9,000 rollers"
+"Fire alarms, doors, lighting, telephones, office computers",They don't run or record the plant; the firewall towards them is in,None,About 300 points: a guess
+"Forklifts, loaders, the yard shunter",They move between places and have no fixed sensors,Waiting for a vehicle shows only as a gap,"About 20 vehicles, 100 readings, 8 million rows: a guess"
+Readings faster than once a minute,A kiln and its mills change over minutes,Shocks and blocked chutes within seconds show as a peak only if the minute holds them,60 times the rows of each reading taken every second
+"Making bags, pallets, gypsum and ash",Bought,Their quality comes in with each load's papers,Other plants
