@@ -1,0 +1,251 @@
+kind,event,starts_when,ends_when,seconds_each,machines,least_a_year,most_a_year,rows_a_year
+crusher,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",240,5,12,608,6346080
+crusher,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",300,5,12,608,7932600
+crusher,Jam or boulder,Its current is over 120% of its own hour's mean for 2 s,Back under 110% for a minute,120,5,354,927,3815520
+crusher,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,5,21,63,2440800
+apron feeder,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,3,492,608,949950
+apron feeder,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,3,492,608,949950
+apron feeder,Load tipped,Its level or weight rises by more than a lorry's tenth in 10 s,The level has stopped rising,90,3,13685,35428,40929210
+apron feeder,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,15,21,332100
+belt conveyor,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,40,12,1328,11963790
+belt conveyor,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,40,12,1328,11963790
+belt conveyor,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,40,9,48,4336200
+dedusting filter,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,59,5,1328,11849760
+dedusting filter,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,59,5,1328,11849760
+dedusting filter,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,59,12,21,3318300
+metal detector,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,8,3,6,29700
+analyser,"Ring, build-up or coating falls","Draught, torque or the cooler's pressure moves by a fifth within 5 minutes",Back in its band for half an hour,2700,7,55,70,7452000
+analyser,Zero and span check,Its valves switch to test gas or to the check tablet,Back on the process for two minutes,600,7,365,365,9198000
+analyser,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,7,12,24,693900
+stacker,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,2,481,620,693630
+stacker,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,2,481,620,693630
+stacker,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,21,21,264600
+reclaimer,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,4,550,1269,3054600
+reclaimer,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,4,550,1269,3054600
+reclaimer,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,9,33,758700
+hopper,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,2,440,580,275400
+hopper,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,2,440,580,275400
+hopper,Load tipped,Its level or weight rises by more than a lorry's tenth in 10 s,The level has stopped rising,90,5,9000,9000,9720000
+hopper,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,5,6,9,81000
+bin,Filling or emptying begins or ends,The level turns or its gate moves,The level has moved one way for a minute,60,36,700,700,2478000
+bin,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,36,3,9,315900
+weigh feeder,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,32,12,394,2528460
+weigh feeder,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,32,12,394,2528460
+weigh feeder,New setpoint,Its setpoint moves by more than 5%,The rate has held within 2% for 30 s,60,32,1840,3864,19230120
+weigh feeder,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,32,9,12,853200
+rotary valve,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,11,12,365,192780
+rotary valve,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,11,12,365,192780
+rotary valve,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,11,6,6,118800
+vertical mill,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",900,4,291,368,60499800
+vertical mill,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",420,4,291,368,28233240
+vertical mill,Vibration over its warning,Vibration over its limit for 2 s,"Back under for five minutes, or the mill has stopped",420,4,107,117,9715860
+vertical mill,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,147,159,29235600
+separator,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",420,7,291,394,11879700
+separator,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",300,7,291,394,8485500
+separator,Change of cement,The recipe changes,The fineness by the laboratory is in its new band,2400,7,117,146,26409600
+separator,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,7,27,39,2567700
+lubrication,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,12,25,394,2910780
+lubrication,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,12,25,394,2910780
+lubrication,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,12,18,30,2376000
+hydraulics,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,15,12,394,1824120
+hydraulics,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,15,12,394,1824120
+hydraulics,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,15,15,21,1466100
+fan,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",180,59,12,1720,13888980
+fan,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",240,59,12,1720,18518640
+fan,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,59,12,51,17312400
+cyclone,"Ring, build-up or coating falls","Draught, torque or the cooler's pressure moves by a fifth within 5 minutes",Back in its band for half an hour,2700,24,55,70,17698500
+cyclone,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,24,6,15,1223100
+bucket elevator,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,23,12,1328,5533650
+bucket elevator,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,23,12,1328,5533650
+bucket elevator,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,23,18,30,3512700
+hot gas generator,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,15,21,334800
+air slide,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,25,5,1095,2808630
+air slide,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,25,5,1095,2808630
+air slide,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,25,9,12,702000
+silo,Filling or emptying begins or ends,The level turns or its gate moves,The level has moved one way for a minute,60,20,700,700,4998000
+silo,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,20,6,36,2043900
+blower,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",180,29,12,1150,12321360
+blower,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",240,29,12,1150,16428480
+blower,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,29,12,24,3099600
+loss-in-weight feeder,Refill,Its weight falls to the low mark and the valve over it opens,The valve has closed and the weight is still,45,9,41400,46368,45754200
+loss-in-weight feeder,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,9,3,9,175500
+analyser,Carbon monoxide trip,Carbon monoxide over its limit,Fuel back on and ten minutes in band,1500,5,14,14,609000
+calciner,"Ring, build-up or coating falls","Draught, torque or the cooler's pressure moves by a fifth within 5 minutes",Back in its band for half an hour,2700,2,55,70,2362500
+calciner,Carbon monoxide trip,Carbon monoxide over its limit,Fuel back on and ten minutes in band,1500,2,14,14,294000
+calciner,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,21,21,264600
+duct,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,6,15,156600
+air cannons,"Ring, build-up or coating falls","Draught, torque or the cooler's pressure moves by a fifth within 5 minutes",Back in its band for half an hour,2700,2,55,70,337500
+air cannons,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,3,3,5400
+conditioning tower,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,15,15,135000
+pump,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,31,2,146,853830
+pump,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,31,2,146,853830
+pump,Changed over,The other pump starts,Flow steady for a minute,120,31,12,12,253440
+pump,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,31,9,33,3029400
+kiln,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",2700,2,12,13,6858000
+kiln,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",1800,2,12,13,4572000
+kiln,"Ring, build-up or coating falls","Draught, torque or the cooler's pressure moves by a fifth within 5 minutes",Back in its band for half an hour,2700,2,55,70,34830000
+kiln,Carbon monoxide trip,Carbon monoxide over its limit,Fuel back on and ten minutes in band,1500,2,14,14,4284000
+kiln,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,276,336,56721600
+generator,Test run,The engine is started,It has stood for five minutes,1800,4,26,26,468000
+generator,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,5,3,39,548100
+burner,"Ring, build-up or coating falls","Draught, torque or the cooler's pressure moves by a fifth within 5 minutes",Back in its band for half an hour,2700,2,55,70,3037500
+burner,Carbon monoxide trip,Carbon monoxide over its limit,Fuel back on and ten minutes in band,1500,2,14,14,378000
+burner,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,27,27,437400
+cooler,"Ring, build-up or coating falls","Draught, torque or the cooler's pressure moves by a fifth within 5 minutes",Back in its band for half an hour,2700,2,55,70,8707500
+cooler,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,69,84,3545100
+process filter,Chamber shut off or torn bag,"A chamber's damper closes, or its pressure drop falls by a third in a minute",All chambers back for five minutes,900,17,26,26,4633200
+process filter,Carbon monoxide trip,Carbon monoxide over its limit,Fuel back on and ten minutes in band,1500,6,14,14,2079000
+process filter,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,17,9,87,8035200
+emissions,Carbon monoxide trip,Carbon monoxide over its limit,Fuel back on and ten minutes in band,1500,4,14,14,714000
+emissions,Zero and span check,Its valves switch to test gas or to the check tablet,Back on the process for two minutes,600,4,365,365,7446000
+emissions,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,9,42,1107000
+screw conveyor,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,13,12,1150,850500
+screw conveyor,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,13,12,1150,850500
+screw conveyor,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,13,9,9,315900
+bypass,"Ring, build-up or coating falls","Draught, torque or the cooler's pressure moves by a fifth within 5 minutes",Back in its band for half an hour,2700,2,55,70,1350000
+bypass,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,12,12,86400
+dosing,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,12,6,33,734400
+heat exchanger,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,5,6,15,224100
+tank,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,12,3,15,251100
+pan conveyor,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,3,20,193,289080
+pan conveyor,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,3,20,193,289080
+pan conveyor,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,21,24,477900
+store,Filling or emptying begins or ends,The level turns or its gate moves,The level has moved one way for a minute,60,18,700,700,4032000
+store,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,18,3,21,1371600
+coal mill,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",900,2,230,326,17427600
+coal mill,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",420,2,230,326,8132880
+coal mill,Vibration over its warning,Vibration over its limit for 2 s,"Back under for five minutes, or the mill has stopped",420,2,61,76,2007600
+coal mill,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,102,108,6620400
+loss-in-weight feeder,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,7,12,1150,733050
+loss-in-weight feeder,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,7,12,1150,733050
+nitrogen generator,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,9,9,24300
+crane,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,7,50,1800,1529100
+crane,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,7,50,1800,1529100
+crane,A lift,Hoist or bridge moves,All stand still for 10 s,90,7,1500,42000,30375000
+crane,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,7,9,15,256500
+shredder,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",240,3,500,940,7176000
+shredder,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",300,3,500,940,8970000
+shredder,Jam and reversal,The rotor turns backwards,Forward and at speed for a minute,90,3,2000,3760,10764000
+shredder,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,39,39,1368900
+sorter,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,3,1000,1000,1260000
+sorter,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,3,1000,1000,1260000
+sorter,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,9,21,199800
+screen,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,4,928,1328,907020
+screen,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,4,928,1328,907020
+screen,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,6,9,56700
+water treatment,Rain shower or regeneration,"Flow rises by half within ten minutes, or the valves switch",Flow back or valves back,3600,3,90,90,4212000
+water treatment,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,6,27,240300
+tyre feeder,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,1,355,355,63900
+tyre feeder,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,1,355,355,63900
+tyre feeder,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,6,15,78300
+scale,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,13,3,9,213300
+boiler,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",5400,2,25,25,3780000
+boiler,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",1800,2,25,25,1260000
+boiler,Load lost or steam dumped,Power falls by a fifth within a minute,Steady for ten minutes,1200,4,40,40,2688000
+boiler,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,42,42,2116800
+drag chain,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,2,25,25,13500
+drag chain,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,2,25,25,13500
+drag chain,Load lost or steam dumped,Power falls by a fifth within a minute,Steady for ten minutes,1200,2,40,40,288000
+drag chain,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,9,9,48600
+turbine,Load lost or steam dumped,Power falls by a fifth within a minute,Steady for ten minutes,1200,1,40,40,1152000
+turbine,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,72,72,1555200
+generator,Load lost or steam dumped,Power falls by a fifth within a minute,Steady for ten minutes,1200,1,40,40,624000
+condenser,Load lost or steam dumped,Power falls by a fifth within a minute,Steady for ten minutes,1200,1,40,40,288000
+condenser,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,18,18,97200
+vacuum,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,2,2,25,7290
+vacuum,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,2,2,25,7290
+vacuum,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,9,9,48600
+dosing,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,5,340,394,495180
+dosing,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,5,340,394,495180
+ball mill,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",900,3,350,394,26978400
+ball mill,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",420,3,350,394,12589920
+ball mill,Change of cement,The recipe changes,The fineness by the laboratory is in its new band,2400,3,117,140,25022400
+ball mill,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,78,84,5767200
+heat exchanger,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,3,350,394,506700
+heat exchanger,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,3,350,394,506700
+roller press,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",900,2,382,394,20264400
+roller press,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",420,2,382,394,9456720
+roller press,Change of cement,The recipe changes,The fineness by the laboratory is in its new band,2400,2,135,140,19152000
+roller press,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,84,90,4546800
+hot gas generator,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",900,2,340,368,3798000
+hot gas generator,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",600,2,340,368,2532000
+packer,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",120,6,928,1328,10054800
+packer,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",60,6,928,1328,5027400
+packer,"Burst bag, empty magazine or new brand",A spout stops or the brand changes,All spouts fill again,150,6,2505,3585,33930600
+packer,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,6,6,72,3769200
+palletiser,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",120,3,928,1328,1698720
+palletiser,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",60,3,928,1328,849360
+palletiser,Pallet pushed out or film changed,The pallet moves,The next one is in place,20,3,97962,270970,46338720
+palletiser,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,12,12,129600
+wrapper,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",120,3,928,1328,1274040
+wrapper,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",60,3,928,1328,637020
+wrapper,Pallet pushed out or film changed,The pallet moves,The next one is in place,20,3,97962,270970,34754040
+wrapper,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,9,9,72900
+big bag filler,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",120,1,867,867,312120
+big bag filler,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",60,1,867,867,156060
+big bag filler,"Burst bag, empty magazine or new brand",A spout stops or the brand changes,All spouts fill again,150,1,2340,2340,1053000
+big bag filler,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,9,9,24300
+loading,Tanker or wagon filled,The spout is lowered,The spout is up and the barrier opens,480,6,17731,17731,204261120
+loading,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,6,12,12,259200
+compressor,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,8,211,894,6192540
+compressor,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",60,8,211,894,4128360
+compressor,Goes on or off load,Its inlet valve moves,Pressure and current still for 20 s,30,8,3800,63000,79134000
+compressor,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,8,30,42,3218400
+dryer,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",900,4,922,922,9957600
+dryer,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",600,4,922,922,6638400
+dryer,Towers change over,The valves switch,The dew point is back,120,4,2100,2100,3024000
+dryer,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,9,9,97200
+cooling tower,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,4,117,129,700200
+cooling tower,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,4,117,129,700200
+cooling tower,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,30,78,3007800
+water treatment,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,1,127,127,102870
+water treatment,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,1,127,127,102870
+wastewater,Rain shower or regeneration,"Flow rises by half within ten minutes, or the valves switch",Flow back or valves back,3600,1,90,90,2268000
+wastewater,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,21,21,132300
+meter,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,10,3,18,162000
+transformer,Large motor started or tap moved,Its current rises by a tenth within 2 s,Steady for 20 s,40,18,500,2600,2112000
+transformer,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,18,9,12,756000
+switchgear,Voltage dip or switching,Voltage outside 90 to 110% for a hundredth of a second,Back for 30 s,60,8,75,75,144000
+switchgear,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,8,12,12,345600
+power quality,Voltage dip or switching,Voltage outside 90 to 110% for a hundredth of a second,Back for 30 s,60,4,75,75,72000
+power quality,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,12,12,172800
+store,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,6,29,29,62640
+store,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,6,29,29,62640
+laboratory,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,6,6,9,91800
+weather,"Gust, shower or dust peak",A value doubles within a minute,Back for ten minutes,900,1,120,120,540000
+weather,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,9,9,40500
+machine tool,Start,Its motor or its step's sequence is switched on,"Speed, current and flow have held for a minute",90,1,4200,4200,1134000
+machine tool,Stop,It is switched off or trips,"All of it stands, or has cooled to where it is left",90,1,4200,4200,1134000
+machine tool,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,9,9,24300
+controller,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,24,9,9,972000
+controller,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,24,15,15,1620000
+server,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,9,9,9,291600
+server,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,9,12,12,388800
+process computer,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,4,9,9,129600
+process computer,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,12,12,172800
+historian,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,2,9,9,89100
+historian,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,15,18,164700
+edge gateway,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,2,9,9,81000
+edge gateway,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,15,15,135000
+engineering station,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,1,9,9,32400
+engineering station,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,12,12,43200
+storage,Filling or emptying begins or ends,The level turns or its gate moves,The level has moved one way for a minute,60,1,700,700,84000
+storage,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,1,9,9,16200
+storage,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,6,6,10800
+time server,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,1,9,9,8100
+time server,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,3,3,2700
+network switch,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,4,9,9,97200
+network switch,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,9,9,97200
+firewall,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,2,9,9,32400
+firewall,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,6,6,21600
+wireless,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,1,9,9,16200
+wireless,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,6,6,10800
+operator stations,"Restart, lost link or overload","No answer for 5 s, or the processor over its limit",Ten minutes without either,900,3,9,9,48600
+operator stations,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,6,6,32400
+uninterruptible supply,Voltage dip or switching,Voltage outside 90 to 110% for a hundredth of a second,Back for 30 s,60,4,75,75,54000
+uninterruptible supply,Test on its battery,The supply is switched off,Charged for ten minutes,1800,4,4,4,86400
+uninterruptible supply,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,4,9,9,97200
+battery supply,Test on its battery,The supply is switched off,Charged for ten minutes,1800,3,4,4,108000
+battery supply,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,3,15,15,202500
+room,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,1,9,9,24300
+room cooler,Fault: a limit passed,A reading passes its alarm limit: the five minutes before are kept too,Ten minutes after,900,2,9,9,48600

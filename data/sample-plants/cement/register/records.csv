@@ -1,0 +1,11 @@
+table,what,rows_a_year
+Kiln log,"one row an hour and kiln: feed, fuels, temperatures, free lime",17520
+Hourly samples,"one row a sample: raw meal, kiln feed, clinker, cement, by X-ray",81060
+Cement lots,"one row a lot of a silo: grade, mill hours, tests after 2, 7 and 28 days",1460
+Deliveries,"one row a lorry, wagon or pallet lot: grade, silo, net weight, customer's number",153905
+Waste fuel loads,"one row a load: supplier's number, kind, weight, tests of each third load",14550
+Brick and lining,"one row a metre of kiln and stop: brick, age, thickness left",900
+Ball charges and wear parts,"one row a measuring or change: rollers, tables, hammers, plates, balls",900
+Emission day means,"one row a day, stack and substance",6570
+Stops,"one row a stop of a main machine, with its reason",5200
+Maintenance jobs,one row a job,9800

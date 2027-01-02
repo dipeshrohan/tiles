@@ -1,0 +1,61 @@
+balance,flow,way,mean,unit,hours_a_year,amount,amount_unit,measured_by,how
+Electricity,"Bought from the grid, main transformer 1",in,14.23,MW,8760,124654.8,MWh,,The grid meter's share of transformer 1
+Electricity,"Bought from the grid, main transformer 2",in,21.58,MW,8760,189040.8,MWh,,The grid meter's share of transformer 2
+Electricity,Made from waste heat,in,8.05,MW,7550,60777.5,MWh,tg3.power,The generator's meter
+Electricity,Switchgear SW-1,out,1.2681,MW,8760,11108.6,MWh,sw1.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-2,out,9.2888,MW,8760,81369.9,MWh,sw2.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-3,out,3.8128,MW,8760,33400.1,MWh,sw3.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-4,out,4.9754,MW,8760,43584.5,MWh,sw4.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-5,out,10.4527,MW,8760,91565.7,MWh,sw5.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-6,out,11.2689,MW,8760,98715.6,MWh,sw6.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-7,out,1.6521,MW,8760,14472.4,MWh,sw7.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-8,out,1.2167,MW,8760,10658.3,MWh,sw8.power,Adds up its users of consumers.csv
+Electricity,Lost in transformers and cables,out,0.355,MW,8760,3109.8,MWh,,About 0.9%: an assumption
+Natural gas,From the supplier,in,716,m³/h,8760,6272160,m³,mtg1.volume,The station's meter
+Natural gas,Hot gas for raw mill 1,out,245,m³/h,500,122500,m³,rm1hgg.gas_flow,Its own hours and mean; 10 kWh a m³
+Natural gas,Hot gas for raw mill 2,out,512,m³/h,1900,972800,m³,rm2hgg.gas_flow,Its own hours and mean; 10 kWh a m³
+Natural gas,Hot gas for cement mill 4,out,96,m³/h,2100,201600,m³,cm4hgg.gas_flow,Its own hours and mean; 10 kWh a m³
+Natural gas,Hot gas for cement mill 5,out,618,m³/h,6800,4202400,m³,cm5hgg.gas_flow,Its own hours and mean; 10 kWh a m³
+Natural gas,Heating kiln 1 after a stop,out,1450,m³/h,230,333500,m³,,Its own hours and mean; 10 kWh a m³
+Natural gas,Heating kiln 2 after a stop,out,1800,m³/h,208,374400,m³,,Its own hours and mean; 10 kWh a m³
+Natural gas,Pilot flames and laboratory,out,9,m³/h,8760,78840,m³,,Its own hours and mean; 10 kWh a m³
+Water of the wells,Pumped from the wells,in,91.4,m³/h,8760,800664.0,m³,mtw1.flow,The wells' meter; its mean is an assumption
+Water of the wells,Pond water used again,in,9.1,m³/h,8760,79716.0,m³,,Rain and bleed water from the clear pond
+Water of the wells,Cooling tower 1: evaporated and bled,out,2.1,m³/h,7700,16170.0,m³,cw1.makeup,"1.5 m³/h evaporate for its heat, bleed is 0.4 of that"
+Water of the wells,Cooling tower 2: evaporated and bled,out,1.82,m³/h,7750,14105.0,m³,cw2.makeup,"1.3 m³/h evaporate for its heat, bleed is 0.4 of that"
+Water of the wells,Cooling tower 3: evaporated and bled,out,7.42,m³/h,7000,51940.0,m³,cw3.makeup,"5.3 m³/h evaporate for its heat, bleed is 0.4 of that"
+Water of the wells,Cooling tower 4: evaporated and bled,out,73.08,m³/h,7550,551754.0,m³,cw4.makeup,"52.2 m³/h evaporate for its heat, bleed is 0.4 of that"
+Water of the wells,Gas conditioning tower 1,out,7.1,m³/h,1700,12070.0,m³,k1gct.water_flow,Its own hours and mean: an assumption
+Water of the wells,Gas conditioning tower 2,out,8.3,m³/h,1500,12450.0,m³,k2gct.water_flow,Its own hours and mean: an assumption
+Water of the wells,Raw mill 1's bed,out,2.9,m³/h,6411,18591.9,m³,rm1.water,Its own hours and mean: an assumption
+Water of the wells,Raw mill 2's bed,out,4.1,m³/h,6492,26617.2,m³,rm2.water,Its own hours and mean: an assumption
+Water of the wells,Cement mill 1's water,out,1.1,m³/h,5600,6160.0,m³,cm1wi.flow_out,Its own hours and mean: an assumption
+Water of the wells,Cement mill 2's water,out,1.5,m³/h,6500,9750.0,m³,cm2wi.flow_out,Its own hours and mean: an assumption
+Water of the wells,Cement mill 3's water,out,1.6,m³/h,6700,10720.0,m³,cm3wi.flow_out,Its own hours and mean: an assumption
+Water of the wells,Cement mill 4's bed,out,2.0,m³/h,7000,14000.0,m³,cm4.water,Its own hours and mean: an assumption
+Water of the wells,Cement mill 5's bed,out,1.5,m³/h,6800,10200.0,m³,cm5.water,Its own hours and mean: an assumption
+Water of the wells,Dust sprays on roads and quarry,out,9.5,m³/h,2400,22800.0,m³,,Its own hours and mean: an assumption
+Water of the wells,Washing and laboratory,out,2.2,m³/h,8760,19272.0,m³,,Its own hours and mean: an assumption
+Water of the wells,Boiler feed water made up and its brine,out,3.1,m³/h,7600,23560.0,m³,bw1.line_1_flow,Its own hours and mean: an assumption
+Water of the wells,Fire ring's leaks and tests,out,1.9,m³/h,8760,16644.0,m³,,Its own hours and mean: an assumption
+Compressed air,Compressor 1,in,2167.2,m³/h,7900,17120880.0,m³,,"42 m³/min, loaded 86% of its hours"
+Compressed air,Compressor 2,in,2116.8,m³/h,7400,15664320.0,m³,,"42 m³/min, loaded 84% of its hours"
+Compressed air,Compressor 3,in,1183.2,m³/h,8050,9524760.0,m³,,"34 m³/min, loaded 58% of its hours"
+Compressed air,Compressor 4,in,1440.0,m³/h,1900,2736000.0,m³,,"30 m³/min, loaded 80% of its hours"
+Compressed air,Compressor 5,in,1326.0,m³/h,6300,8353800.0,m³,,"26 m³/min, loaded 85% of its hours"
+Compressed air,Compressor 6,in,1263.6,m³/h,5200,6570720.0,m³,,"26 m³/min, loaded 81% of its hours"
+Compressed air,Compressor 7,in,889.2,m³/h,4300,3823560.0,m³,,"19 m³/min, loaded 78% of its hours"
+Compressed air,Compressor 8,in,747.0,m³/h,7000,5229000.0,m³,,"15 m³/min, loaded 83% of its hours"
+Compressed air,"Meter, kilns and raw mills",out,4870,m³/h,8760,42661200,m³,mta1.flow,The network's own meter
+Compressed air,"Meter, cement mills, silos and packing",out,2965,m³/h,8760,25973400,m³,mta2.flow,The network's own meter
+Steam,Boiler WH-S1,in,16.3,t/h,7550,123065.0,t,whs1.steam_flow,Its heat at 86% of both kilns' full load
+Steam,Boiler WH-S2,in,14.2,t/h,7550,107210.0,t,whs2.steam_flow,Its heat at 86% of both kilns' full load
+Steam,Boiler WH-A1,in,11.1,t/h,7550,83805.0,t,wha1.steam_flow,Its heat at 86% of both kilns' full load
+Steam,Boiler WH-A2,in,15.0,t/h,7550,113250.0,t,wha2.steam_flow,Its heat at 86% of both kilns' full load
+Steam,To the turbine,out,54.6,t/h,7550,412230.0,t,tg1.steam_flow,The turbine's own meter
+Steam,To the deaerator and blown down,out,1.75,t/h,7550,13212.5,t,,3% of the feed water: an assumption
+Electricity,Users above what comes in,left open,,,,-13511.8,MWh,,"What comes in less the users' sum, not explained. Likely: users run less, or at less load, than worked out from their drives; transformers' losses are a guess"
+Natural gas,Users above what comes in,left open,,,,-13880,m³,,"What comes in less the users' sum, not explained. Likely: burners' hours and means are round figures; the meter's own error"
+Water of the wells,Unaccounted for,left open,,,,43575.9,m³,,"What comes in less the users' sum, not explained. Likely: leaks in buried pipes, meters that read wrong, hoses and taps without a meter, tank overflow"
+Compressed air,Unaccounted for,left open,,,,388440.0,m³,,"What comes in less the users' sum, not explained. Likely: leaks beyond those named, meters that read wrong"
+Steam,Unaccounted for,left open,,,,1887.5,t,,"What comes in less the users' sum, not explained. Likely: steam traps and vents, meters that read wrong"

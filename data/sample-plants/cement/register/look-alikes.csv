@@ -1,0 +1,23 @@
+asset_1,asset_2,readings_shared,close,chance,why_listed
+BC-111,BC-203,5,2,0.081,Over a third
+BC-201,BC-207,5,2,0.081,Over a third
+BC-303,BC-306,5,3,0.0086,Over a third
+BC-102,BC-111,4,2,0.052,Over a third
+BC-102,BC-206,5,2,0.081,Over a third
+BC-102,BC-208,5,2,0.081,Over a third
+BC-111,BC-206,4,2,0.052,Over a third
+BC-111,BC-209,4,2,0.052,Over a third
+BC-201,BC-208,5,2,0.081,Over a third
+K2-CF1,K2-CF8,8,3,0.038,Over a third
+K2-CF5,K2-CF6,8,3,0.038,Over a third
+K2-CF5,K2-CF7,8,3,0.038,Over a third
+FP-1,FP-2,3,2,0.028,Over a third
+CM1-MD,CM4-MD,2,1,0.19,Over a third
+CM4-MD,CM5-MD,2,1,0.19,Over a third
+CM2-WI,CM3-WI,2,1,0.19,Over a third
+CM2-BE2,CM5-BE2,7,3,0.026,Over a third
+CZ-1B,CZ-7B,4,2,0.052,Over a third
+LD3,LD4,5,2,0.081,Over a third
+TD-01,TD-11,4,2,0.052,Over a third
+TD-04,TD-11,4,2,0.052,Over a third
+TD-11,TD-15,4,2,0.052,Over a third

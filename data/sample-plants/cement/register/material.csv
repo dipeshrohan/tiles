@@ -1,0 +1,99 @@
+boundary,flow,way,pieces_a_year,mean_each,each_unit,measured_by,reading_mean,tonnes,how
+1 Quarry to the stores,Stone tipped into crusher 1,in,19764,64.2,t,af1.tips,,1268848.8,"Trucks tipped, 64.2 t each on average: an assumption"
+1 Quarry to the stores,Stone tipped into crusher 2,in,35428,88.5,t,af2.tips,,3135378.0,"Trucks tipped, 88.5 t each on average: an assumption"
+1 Quarry to the stores,Stone tipped into crusher 3,in,13685,61.3,t,af3.tips,,838890.5,"Trucks tipped, 61.3 t each on average: an assumption"
+1 Quarry to the stores,Laid on blending bed 1,out,3101.7,689,t/h,,,2137071.3,Stacker 1's hours
+1 Quarry to the stores,Laid on blending bed 2,out,2404.2,1183,t/h,,,2844168.6,Stacker 2's hours
+1 Quarry to the stores,High-grade stone to the correctives hall for the cement mills,out,302,881.0,t/h,,,266062.0,The quarry belt's hours to the hall
+1 Quarry to the stores,"Water dried off on the way, dust",out,8760,1.15,t/h,,,10074.0,0.2%: an assumption
+2 Raw mill 1,Blended stone,in,6410.9,310.6,t/h,rm1flim.rate,310.6,1991225.5,Weigh feeder
+2 Raw mill 1,Sand,in,6410.9,8.015,t/h,rm1fsan.rate,8.015,51383.4,Weigh feeder
+2 Raw mill 1,Iron ore,in,6410.9,4.341,t/h,rm1firo.rate,4.341,27829.7,Weigh feeder
+2 Raw mill 1,High-grade limestone,in,6410.9,11.02,t/h,rm1fhgl.rate,11.02,70648.1,Weigh feeder
+2 Raw mill 1,Raw meal to the silo,out,7632,267.9,t/h,si1fm.rate,267.9,2044612.8,What the kiln's feed meter takes over the year; the silo ends as full as it began
+2 Raw mill 1,Water dried off,out,6410.9,15.1,t/h,,,96804.6,"4.5% of the wet stone, by test"
+2 Raw mill 2,Blended stone,in,6491.5,433.7,t/h,rm2flim.rate,433.7,2815363.5,Weigh feeder
+2 Raw mill 2,Sand,in,6491.5,11.19,t/h,rm2fsan.rate,11.19,72639.9,Weigh feeder
+2 Raw mill 2,Iron ore,in,6491.5,6.063,t/h,rm2firo.rate,6.063,39358.0,Weigh feeder
+2 Raw mill 2,High-grade limestone,in,6491.5,15.39,t/h,rm2fhgl.rate,15.39,99904.2,Weigh feeder
+2 Raw mill 2,Raw meal to the silo,out,7728,374.1,t/h,si2fm.rate,374.1,2891044.8,What the kiln's feed meter takes over the year; the silo ends as full as it began
+2 Raw mill 2,Water dried off,out,6491.5,21.0,t/h,,,136321.5,"4.5% of the wet stone, by test"
+3 Kiln 1,Raw meal,in,7632,267.9,t/h,si1fm.rate,267.9,2044612.8,Feed meter
+3 Kiln 1,Ash of the fuels,in,7632,4.79,t/h,,,36557.3,Each fuel's tonnes × its ash by test; part of the clinker
+3 Kiln 1,Clinker,out,7632,175.0,t/h,pc1.load,175.0,1335600.0,Belt scale under the clinker conveyor
+3 Kiln 1,Carbon dioxide and water driven out of the meal,out,7632,93.5,t/h,,,713592.0,"35.1% lost on ignition, by test"
+3 Kiln 1,Bypass dust,out,7632,1.84,t/h,,,14042.9,Lorries and screw weigher
+3 Kiln 1,Filter dust taken out of the circuit,out,7632,1.96,t/h,,,14958.7,Lorries and screw weigher
+3 Kiln 2,Raw meal,in,7728,374.1,t/h,si2fm.rate,374.1,2891044.8,Feed meter
+3 Kiln 2,Ash of the fuels,in,7728,3.91,t/h,,,30216.5,Each fuel's tonnes × its ash by test; part of the clinker
+3 Kiln 2,Clinker,out,7728,241.7,t/h,pc2.load,241.7,1867857.6,Belt scale under the clinker conveyor
+3 Kiln 2,Carbon dioxide and water driven out of the meal,out,7728,130.6,t/h,,,1009276.8,"35.1% lost on ignition, by test"
+3 Kiln 2,Bypass dust,out,7728,2.54,t/h,,,19629.1,Lorries and screw weigher
+3 Kiln 2,Filter dust taken out of the circuit,out,7728,2.71,t/h,,,20942.9,Lorries and screw weigher
+4 Clinker stores,Clinker of kiln 1,in,7632,175.0,t/h,pc1.load,175.0,1335600.0,Belt scale
+4 Clinker stores,Clinker of kiln 2,in,7728,241.7,t/h,pc2.load,241.7,1867857.6,Belt scale
+4 Clinker stores,Clinker to cement mill 1,out,5600,85.43,t/h,cm1fcli.rate,85.43,478408.0,Weigh feeder
+4 Clinker stores,Clinker to cement mill 2,out,6500,106.0,t/h,cm2fcli.rate,106.0,689000.0,Weigh feeder
+4 Clinker stores,Clinker to cement mill 3,out,6700,115.9,t/h,cm3fcli.rate,115.9,776530.0,Weigh feeder
+4 Clinker stores,Clinker to cement mill 4,out,7000,144.1,t/h,cm4fcli.rate,144.1,1008700.0,Weigh feeder
+4 Clinker stores,Clinker to cement mill 5,out,6800,36.04,t/h,cm5fcli.rate,36.04,245072.0,Weigh feeder
+4 Clinker stores,More in the stores at the end than at the start,out,1,2900,t,,,2900,Levels of the silos and the dome: an assumption
+5 Cement mill 1,Clinker,in,5600,85.43,t/h,cm1fcli.rate,85.43,478408.0,"Weigh feeder, as it comes"
+5 Cement mill 1,Gypsum,in,5600,4.784,t/h,cm1fgyp.rate,4.784,26790.4,"Weigh feeder, as it comes"
+5 Cement mill 1,Limestone,in,5600,1.894,t/h,cm1flim.rate,1.894,10606.4,"Weigh feeder, as it comes"
+5 Cement mill 1,Water dried off,out,5600,0.25,t/h,,,1400.0,Each material's water by test
+5 Cement mill 1,Cement to the silos,out,5600,92.0,t/h,cm1as1.flow,92.0,515200.0,Impact meter
+5 Cement mill 2,Clinker,in,6500,106.0,t/h,cm2fcli.rate,106.0,689000.0,"Weigh feeder, as it comes"
+5 Cement mill 2,Gypsum,in,6500,6.137,t/h,cm2fgyp.rate,6.137,39890.5,"Weigh feeder, as it comes"
+5 Cement mill 2,Limestone,in,6500,6.073,t/h,cm2flim.rate,6.073,39474.5,"Weigh feeder, as it comes"
+5 Cement mill 2,Water dried off,out,6500,0.43,t/h,,,2795.0,Each material's water by test
+5 Cement mill 2,Cement to the silos,out,6500,118.0,t/h,cm2as1.flow,118.0,767000.0,Impact meter
+5 Cement mill 3,Clinker,in,6700,115.9,t/h,cm3fcli.rate,115.9,776530.0,"Weigh feeder, as it comes"
+5 Cement mill 3,Gypsum,in,6700,7.021,t/h,cm3fgyp.rate,7.021,47040.7,"Weigh feeder, as it comes"
+5 Cement mill 3,Limestone,in,6700,6.948,t/h,cm3flim.rate,6.948,46551.6,"Weigh feeder, as it comes"
+5 Cement mill 3,Fly ash,in,6700,5.392,t/h,as4.rate,5.392,36126.4,"Weigh feeder, as it comes"
+5 Cement mill 3,Water dried off,out,6700,0.49,t/h,,,3283.0,Each material's water by test
+5 Cement mill 3,Cement to the silos,out,6700,135.0,t/h,cm3as1.flow,135.0,904500.0,Impact meter
+5 Cement mill 4,Clinker,in,7000,144.1,t/h,cm4fcli.rate,144.1,1008700.0,"Weigh feeder, as it comes"
+5 Cement mill 4,Gypsum,in,7000,8.659,t/h,cm4fgyp.rate,8.659,60613.0,"Weigh feeder, as it comes"
+5 Cement mill 4,Limestone,in,7000,22.85,t/h,cm4flim.rate,22.85,159950.0,"Weigh feeder, as it comes"
+5 Cement mill 4,Fly ash,in,7000,10.16,t/h,as5.rate,10.16,71120.0,"Weigh feeder, as it comes"
+5 Cement mill 4,Water dried off,out,7000,1.03,t/h,,,7210.0,Each material's water by test
+5 Cement mill 4,Cement to the silos,out,7000,185.0,t/h,cm4as1.flow,185.0,1295000.0,Impact meter
+5 Cement mill 5,Clinker,in,6800,36.04,t/h,cm5fcli.rate,36.04,245072.0,"Weigh feeder, as it comes"
+5 Cement mill 5,Gypsum,in,6800,5.325,t/h,cm5fgyp.rate,5.325,36210.0,"Weigh feeder, as it comes"
+5 Cement mill 5,Blast furnace slag,in,6800,93.82,t/h,cm5fsla.rate,93.82,637976.0,"Weigh feeder, as it comes"
+5 Cement mill 5,Limestone,in,6800,1.318,t/h,cm5flim.rate,1.318,8962.4,"Weigh feeder, as it comes"
+5 Cement mill 5,Water dried off,out,6800,8.7,t/h,,,59160.0,Each material's water by test
+5 Cement mill 5,Cement to the silos,out,6800,128.0,t/h,cm5as1.flow,128.0,870400.0,Impact meter
+6 Cement silos to the gate,Cement of mill 1,in,5600,92.0,t/h,cm1as1.flow,92.0,515200.0,Impact meter
+6 Cement silos to the gate,Cement of mill 2,in,6500,118.0,t/h,cm2as1.flow,118.0,767000.0,Impact meter
+6 Cement silos to the gate,Cement of mill 3,in,6700,135.0,t/h,cm3as1.flow,135.0,904500.0,Impact meter
+6 Cement silos to the gate,Cement of mill 4,in,7000,185.0,t/h,cm4as1.flow,185.0,1295000.0,Impact meter
+6 Cement silos to the gate,Cement of mill 5,in,6800,128.0,t/h,cm5as1.flow,128.0,870400.0,Impact meter
+6 Cement silos to the gate,Bags of packer 1,out,6679200,0.02506,t,,,167380.8,Bags counted × their mean weight
+6 Cement silos to the gate,Bags of packer 2,out,14338800,0.02506,t,,,359330.3,Bags counted × their mean weight
+6 Cement silos to the gate,Bags of packer 3,out,18475200,0.02506,t,,,462988.5,Bags counted × their mean weight
+6 Cement silos to the gate,Big bags,out,57200,1.0015,t,,,57285.8,Big bags counted × their mean weight
+6 Cement silos to the gate,"Loose cement, lane 1",out,21641,14.6,t,ld1wb.net,14.6,315958.6,Loads × their mean net weight
+6 Cement silos to the gate,"Loose cement, lane 2",out,22797,18.9,t,ld2wb.net,18.9,430863.3,Loads × their mean net weight
+6 Cement silos to the gate,"Loose cement, lane 3",out,27005,23.4,t,ld3wb.net,23.4,631917.0,Loads × their mean net weight
+6 Cement silos to the gate,"Loose cement, lane 4",out,26617,25.9,t,ld4wb.net,25.9,689380.3,Loads × their mean net weight
+6 Cement silos to the gate,"Loose cement, lane 5",out,27543,29.2,t,ld5wb.net,29.2,804255.6,Loads × their mean net weight
+6 Cement silos to the gate,"Loose cement, lane 6 (wagons)",out,7302,59.6,t,ld6wb.net,59.6,435199.2,Loads × their mean net weight
+6 Cement silos to the gate,Less in the silos at the end than at the start,in,1,1700,t,,,1700,Silo levels: an assumption
+7 Coal and petcoke,Coal and petcoke by lorry and train,in,5961,31.4,t,,,187175.4,Weighbridge; 31.4 t a lorry or its share of a wagon
+7 Coal and petcoke,Fine coal to kiln 1,out,7632,10.6,t/h,,,80899.2,Both dosing scales
+7 Coal and petcoke,Fine coal to kiln 2,out,7728,12.0,t/h,,,92736.0,Both dosing scales
+7 Coal and petcoke,Water dried off in the coal mills,out,8249,1.71,t/h,,,14105.8,"7.5% by test, 1% left in the fine coal counts as fuel"
+8 Waste fuels,Coarse RDF by lorry,in,8823,21.8,t,,,192341.4,Gate weighbridge: loads × their mean
+8 Waste fuels,Fine fluff by lorry,in,3443,19.4,t,,,66794.2,Gate weighbridge: loads × their mean
+8 Waste fuels,Whole tyres by lorry,in,885,23.1,t,,,20443.5,Gate weighbridge: loads × their mean
+8 Waste fuels,Dried sludge by lorry,in,1399,26.2,t,,,36653.8,Gate weighbridge: loads × their mean
+8 Waste fuels,Coarse fuel to calciner 1,out,7632,9.89,t/h,w1coad.rate,9.89,75480.5,Weigh feeder
+8 Waste fuels,Fluff to burner 1,out,7632,3.6,t/h,w1flud.rate,3.6,27475.2,Weigh feeder
+8 Waste fuels,Coarse fuel to calciner 2,out,7728,14.0,t/h,w2coad.rate,14.0,108192.0,Weigh feeder
+8 Waste fuels,Fluff to burner 2,out,7728,4.98,t/h,w2flud.rate,4.98,38485.4,Weigh feeder
+8 Waste fuels,Tyres to kiln 2,out,7728,2.64,t/h,ty2.rate,2.64,20401.9,Each tyre weighed
+8 Waste fuels,Dried sludge to calciner 1,out,7632,4.8,t/h,sl2.rate,4.8,36633.6,Dosing scale
+8 Waste fuels,"Metal, stones and oversize sorted out",out,5000,1.93,t/h,,,9650.0,Four sorters' rejects

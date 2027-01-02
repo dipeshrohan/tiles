@@ -1,0 +1,2139 @@
+asset,event,times_a_year,seconds_each,seconds_a_year,readings,why_so_many
+CR-1,Start,492,240,118080,21,"2951 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+CR-1,Stop,492,300,147600,21,"2951 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+CR-1,Jam or boulder,354,120,42480,21,Once in eight hours
+CR-1,Fault: a limit passed,63,900,56700,21,3 a year for each of its readings with a limit
+CR-2,Start,608,240,145920,14,"3646 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+CR-2,Stop,608,300,182400,14,"3646 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+CR-2,Jam or boulder,437,120,52440,14,Once in eight hours
+CR-2,Fault: a limit passed,42,900,37800,14,3 a year for each of its readings with a limit
+CR-3,Start,571,240,137040,13,"3424 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+CR-3,Stop,571,300,171300,13,"3424 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+CR-3,Jam or boulder,411,120,49320,13,Once in eight hours
+CR-3,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+AF-1,Start,492,90,44280,7,"2951 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+AF-1,Stop,492,90,44280,7,"2951 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+AF-1,Load tipped,19764,90,1778760,7,"The quarry's trucks as in material.csv; 9,000 lorries at each other hopper: assumed"
+AF-1,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+AF-2,Start,608,90,54720,7,"3646 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+AF-2,Stop,608,90,54720,7,"3646 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+AF-2,Load tipped,35428,90,3188520,7,"The quarry's trucks as in material.csv; 9,000 lorries at each other hopper: assumed"
+AF-2,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+AF-3,Start,571,90,51390,5,"3424 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+AF-3,Stop,571,90,51390,5,"3424 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+AF-3,Load tipped,13685,90,1231650,5,"The quarry's trucks as in material.csv; 9,000 lorries at each other hopper: assumed"
+AF-3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+BC-101,Start,492,90,44280,3,"2951 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-101,Stop,492,90,44280,3,"2951 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-101,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+BC-102,Start,608,90,54720,5,"3646 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-102,Stop,608,90,54720,5,"3646 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-102,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+BC-103,Start,571,90,51390,3,"3424 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-103,Stop,571,90,51390,3,"3424 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-103,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+BC-110,Start,780,90,70200,14,"4681 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-110,Stop,780,90,70200,14,"4681 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-110,Fault: a limit passed,42,900,37800,14,3 a year for each of its readings with a limit
+BC-111,Start,780,90,70200,16,"4681 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-111,Stop,780,90,70200,16,"4681 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+BC-111,Fault: a limit passed,48,900,43200,16,3 a year for each of its readings with a limit
+DF-101,Start,492,90,44280,5,"2951 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+DF-101,Stop,492,90,44280,5,"2951 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+DF-101,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-102,Start,608,90,54720,7,"3646 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+DF-102,Stop,608,90,54720,7,"3646 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+DF-102,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+DF-103,Start,571,90,51390,5,"3424 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+DF-103,Stop,571,90,51390,5,"3424 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+DF-103,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-110,Start,780,90,70200,5,"4681 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+DF-110,Stop,780,90,70200,5,"4681 hours at 6 hours a stretch. A shift's trucks, broken by blasting and breaks"
+DF-110,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+MD-110,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+XA-110,"Ring, build-up or coating falls",70,2700,189000,8,"About weekly, more on the kiln with more waste fuel"
+XA-110,Zero and span check,365,600,219000,8,Daily
+XA-110,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+SK-1,Start,620,90,55800,7,3102 hours at 5 hours a stretch. A pile or a boat of material at a time
+SK-1,Stop,620,90,55800,7,3102 hours at 5 hours a stretch. A pile or a boat of material at a time
+SK-1,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+RE-1,Start,1269,90,114210,11,6344 hours at 5 hours a stretch. A pile or a boat of material at a time
+RE-1,Stop,1269,90,114210,11,6344 hours at 5 hours a stretch. A pile or a boat of material at a time
+RE-1,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+SK-2,Start,481,90,43290,7,2404 hours at 5 hours a stretch. A pile or a boat of material at a time
+SK-2,Stop,481,90,43290,7,2404 hours at 5 hours a stretch. A pile or a boat of material at a time
+SK-2,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+RE-2,Start,1241,90,111690,11,6203 hours at 5 hours a stretch. A pile or a boat of material at a time
+RE-2,Stop,1241,90,111690,11,6203 hours at 5 hours a stretch. A pile or a boat of material at a time
+RE-2,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+RE-3,Start,780,90,70200,6,3900 hours at 5 hours a stretch. A pile or a boat of material at a time
+RE-3,Stop,780,90,70200,6,3900 hours at 5 hours a stretch. A pile or a boat of material at a time
+RE-3,Fault: a limit passed,15,900,13500,6,3 a year for each of its readings with a limit
+HO-1,Start,440,90,39600,3,2200 hours at 5 hours a stretch. A pile or a boat of material at a time
+HO-1,Stop,440,90,39600,3,2200 hours at 5 hours a stretch. A pile or a boat of material at a time
+HO-1,Load tipped,9000,90,810000,3,"The quarry's trucks as in material.csv; 9,000 lorries at each other hopper: assumed"
+HO-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+HO-2,Start,580,90,52200,3,2900 hours at 5 hours a stretch. A pile or a boat of material at a time
+HO-2,Stop,580,90,52200,3,2900 hours at 5 hours a stretch. A pile or a boat of material at a time
+HO-2,Load tipped,9000,90,810000,3,"The quarry's trucks as in material.csv; 9,000 lorries at each other hopper: assumed"
+HO-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+BC-201,Start,620,90,55800,9,3102 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-201,Stop,620,90,55800,9,3102 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-201,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+BC-202,Start,481,90,43290,9,2404 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-202,Stop,481,90,43290,9,2404 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-202,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+BC-203,Start,1269,90,114210,8,6344 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-203,Stop,1269,90,114210,8,6344 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-203,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+BC-204,Start,1241,90,111690,10,6203 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-204,Stop,1241,90,111690,10,6203 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-204,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+BC-205,Start,440,90,39600,3,2200 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-205,Stop,440,90,39600,3,2200 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-205,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+BC-206,Start,580,90,52200,5,2900 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-206,Stop,580,90,52200,5,2900 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-206,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+BC-207,Start,780,90,70200,5,3900 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-207,Stop,780,90,70200,5,3900 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-207,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+BC-208,Start,620,90,55800,5,3100 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-208,Stop,620,90,55800,5,3100 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-208,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+BC-209,Start,720,90,64800,7,3600 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-209,Stop,720,90,64800,7,3600 hours at 5 hours a stretch. A pile or a boat of material at a time
+BC-209,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+DF-201,Start,620,90,55800,4,3102 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-201,Stop,620,90,55800,4,3102 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-201,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+DF-202,Start,481,90,43290,5,2404 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-202,Stop,481,90,43290,5,2404 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-202,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-203,Start,440,90,39600,4,2200 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-203,Stop,440,90,39600,4,2200 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-203,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+DF-204,Start,580,90,52200,5,2900 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-204,Stop,580,90,52200,5,2900 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-204,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-205,Start,780,90,70200,4,3900 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-205,Stop,780,90,70200,4,3900 hours at 5 hours a stretch. A pile or a boat of material at a time
+DF-205,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+RM1-BLIM,Filling or emptying begins or ends,700,60,42000,1,About two a day
+RM1-BLIM,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM1-FLIM,Start,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FLIM,Stop,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FLIM,New setpoint,3205,60,192300,3,Once in two hours: the laboratory's corrections
+RM1-FLIM,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM1-BSAN,Filling or emptying begins or ends,700,60,42000,1,About two a day
+RM1-BSAN,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM1-FSAN,Start,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FSAN,Stop,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FSAN,New setpoint,3205,60,192300,3,Once in two hours: the laboratory's corrections
+RM1-FSAN,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM1-BIRO,Filling or emptying begins or ends,700,60,42000,1,About two a day
+RM1-BIRO,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM1-FIRO,Start,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FIRO,Stop,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FIRO,New setpoint,3205,60,192300,3,Once in two hours: the laboratory's corrections
+RM1-FIRO,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM1-BHGL,Filling or emptying begins or ends,700,60,42000,1,About two a day
+RM1-BHGL,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM1-FHGL,Start,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FHGL,Stop,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FHGL,New setpoint,3205,60,192300,3,Once in two hours: the laboratory's corrections
+RM1-FHGL,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM1-BC1,Start,291,90,26190,5,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-BC1,Stop,291,90,26190,5,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-BC1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+RM1-MD,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM1-RV,Start,291,90,26190,2,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-RV,Stop,291,90,26190,2,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-RV,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RM1,Start,291,900,261900,53,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1,Stop,291,420,122220,53,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1,Vibration over its warning,107,420,44940,53,Once in 60 hours
+RM1,Fault: a limit passed,159,900,143100,53,3 a year for each of its readings with a limit
+RM1-SEP,Start,291,420,122220,9,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-SEP,Stop,291,300,87300,9,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-SEP,Change of cement,134,2400,321600,9,Once in two days
+RM1-SEP,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+RM1-LUB,Start,291,90,26190,10,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-LUB,Stop,291,90,26190,10,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-LUB,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+RM1-HYD,Start,291,90,26190,7,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-HYD,Stop,291,90,26190,7,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-HYD,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+RM1-FAN,Start,291,180,52380,17,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FAN,Stop,291,240,69840,17,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-FAN,Fault: a limit passed,51,900,45900,17,3 a year for each of its readings with a limit
+RM1-SEAL,Start,291,180,52380,4,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-SEAL,Stop,291,240,69840,4,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-SEAL,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+RM1-CY1,"Ring, build-up or coating falls",70,2700,189000,2,"About weekly, more on the kiln with more waste fuel"
+RM1-CY1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RM1-CY2,"Ring, build-up or coating falls",70,2700,189000,2,"About weekly, more on the kiln with more waste fuel"
+RM1-CY2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RM1-CY3,"Ring, build-up or coating falls",70,2700,189000,2,"About weekly, more on the kiln with more waste fuel"
+RM1-CY3,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RM1-BE1,Start,291,90,26190,6,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-BE1,Stop,291,90,26190,6,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-BE1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+RM1-HGG,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+RM1-AS1,Start,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-AS1,Stop,291,90,26190,3,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-AS1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM1-DF1,Start,291,90,26190,5,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-DF1,Stop,291,90,26190,5,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+RM1-DF2,Start,291,90,26190,4,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-DF2,Stop,291,90,26190,4,6411 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM1-DF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+RM2-BLIM,Filling or emptying begins or ends,700,60,42000,1,About two a day
+RM2-BLIM,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM2-FLIM,Start,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FLIM,Stop,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FLIM,New setpoint,3246,60,194760,3,Once in two hours: the laboratory's corrections
+RM2-FLIM,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM2-BSAN,Filling or emptying begins or ends,700,60,42000,1,About two a day
+RM2-BSAN,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM2-FSAN,Start,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FSAN,Stop,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FSAN,New setpoint,3246,60,194760,3,Once in two hours: the laboratory's corrections
+RM2-FSAN,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM2-BIRO,Filling or emptying begins or ends,700,60,42000,1,About two a day
+RM2-BIRO,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM2-FIRO,Start,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FIRO,Stop,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FIRO,New setpoint,3246,60,194760,3,Once in two hours: the laboratory's corrections
+RM2-FIRO,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM2-BHGL,Filling or emptying begins or ends,700,60,42000,1,About two a day
+RM2-BHGL,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM2-FHGL,Start,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FHGL,Stop,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FHGL,New setpoint,3246,60,194760,3,Once in two hours: the laboratory's corrections
+RM2-FHGL,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM2-BC1,Start,295,90,26550,5,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-BC1,Stop,295,90,26550,5,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-BC1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+RM2-MD,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RM2-RV,Start,295,90,26550,2,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-RV,Stop,295,90,26550,2,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-RV,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RM2,Start,295,900,265500,53,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2,Stop,295,420,123900,53,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2,Vibration over its warning,108,420,45360,53,Once in 60 hours
+RM2,Fault: a limit passed,159,900,143100,53,3 a year for each of its readings with a limit
+RM2-SEP,Start,295,420,123900,10,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-SEP,Stop,295,300,88500,10,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-SEP,Change of cement,135,2400,324000,10,Once in two days
+RM2-SEP,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+RM2-LUB,Start,295,90,26550,10,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-LUB,Stop,295,90,26550,10,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-LUB,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+RM2-HYD,Start,295,90,26550,7,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-HYD,Stop,295,90,26550,7,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-HYD,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+RM2-FAN,Start,295,180,53100,17,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FAN,Stop,295,240,70800,17,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-FAN,Fault: a limit passed,51,900,45900,17,3 a year for each of its readings with a limit
+RM2-SEAL,Start,295,180,53100,4,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-SEAL,Stop,295,240,70800,4,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-SEAL,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+RM2-CY1,"Ring, build-up or coating falls",70,2700,189000,2,"About weekly, more on the kiln with more waste fuel"
+RM2-CY1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RM2-CY2,"Ring, build-up or coating falls",70,2700,189000,2,"About weekly, more on the kiln with more waste fuel"
+RM2-CY2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RM2-CY3,"Ring, build-up or coating falls",70,2700,189000,2,"About weekly, more on the kiln with more waste fuel"
+RM2-CY3,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RM2-CY4,"Ring, build-up or coating falls",70,2700,189000,2,"About weekly, more on the kiln with more waste fuel"
+RM2-CY4,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RM2-BE1,Start,295,90,26550,6,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-BE1,Stop,295,90,26550,6,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-BE1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+RM2-HGG,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+RM2-AS1,Start,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-AS1,Stop,295,90,26550,3,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-AS1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RM2-DF1,Start,295,90,26550,5,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-DF1,Stop,295,90,26550,5,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+RM2-DF2,Start,295,90,26550,4,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-DF2,Stop,295,90,26550,4,6492 hours at 22 hours a stretch. Off for two hours when power is dearest
+RM2-DF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SI1-BE1,Start,291,90,26190,9,6411 hours at 22 hours a stretch. With the raw mill
+SI1-BE1,Stop,291,90,26190,9,6411 hours at 22 hours a stretch. With the raw mill
+SI1-BE1,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+SI1-SIL,Filling or emptying begins or ends,700,60,42000,10,About two a day
+SI1-SIL,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+SI1-BL1,Start,347,180,62460,6,7632 hours at 22 hours a stretch. With the raw mill
+SI1-BL1,Stop,347,240,83280,6,7632 hours at 22 hours a stretch. With the raw mill
+SI1-BL1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+SI1-BL2,Start,347,180,62460,6,7632 hours at 22 hours a stretch. With the raw mill
+SI1-BL2,Stop,347,240,83280,6,7632 hours at 22 hours a stretch. With the raw mill
+SI1-BL2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+SI1-BL3,Start,24,180,4320,6,534 hours at 22 hours a stretch. With the raw mill
+SI1-BL3,Stop,24,240,5760,6,534 hours at 22 hours a stretch. With the raw mill
+SI1-BL3,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+SI1-DF1,Start,368,90,33120,5,8100 hours at 22 hours a stretch. With the raw mill
+SI1-DF1,Stop,368,90,33120,5,8100 hours at 22 hours a stretch. With the raw mill
+SI1-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+SI1-BIN,Filling or emptying begins or ends,700,60,42000,3,About two a day
+SI1-BIN,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SI1-FM,Refill,42000,45,1890000,1,Every ten minutes of its hours
+SI1-FM,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+SI1-AS1,Start,347,90,31230,3,7632 hours at 22 hours a stretch. With the raw mill
+SI1-AS1,Stop,347,90,31230,3,7632 hours at 22 hours a stretch. With the raw mill
+SI1-AS1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SI1-BE2,Start,13,90,1170,9,9 stops of the kiln and 4 of its own: assumed
+SI1-BE2,Stop,13,90,1170,9,9 stops of the kiln and 4 of its own: assumed
+SI1-BE2,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+SI1-BE3,Start,23,90,2070,9,9 stops of the kiln and 14 of its own: assumed
+SI1-BE3,Stop,23,90,2070,9,9 stops of the kiln and 14 of its own: assumed
+SI1-BE3,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+SI2-BE1,Start,295,90,26550,10,6492 hours at 22 hours a stretch. With the raw mill
+SI2-BE1,Stop,295,90,26550,10,6492 hours at 22 hours a stretch. With the raw mill
+SI2-BE1,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+SI2-SIL,Filling or emptying begins or ends,700,60,42000,12,About two a day
+SI2-SIL,Fault: a limit passed,36,900,32400,12,3 a year for each of its readings with a limit
+SI2-BL1,Start,351,180,63180,8,7728 hours at 22 hours a stretch. With the raw mill
+SI2-BL1,Stop,351,240,84240,8,7728 hours at 22 hours a stretch. With the raw mill
+SI2-BL1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+SI2-BL2,Start,351,180,63180,8,7728 hours at 22 hours a stretch. With the raw mill
+SI2-BL2,Stop,351,240,84240,8,7728 hours at 22 hours a stretch. With the raw mill
+SI2-BL2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+SI2-BL3,Start,25,180,4500,8,541 hours at 22 hours a stretch. With the raw mill
+SI2-BL3,Stop,25,240,6000,8,541 hours at 22 hours a stretch. With the raw mill
+SI2-BL3,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+SI2-BL4,Start,351,180,63180,8,7728 hours at 22 hours a stretch. With the raw mill
+SI2-BL4,Stop,351,240,84240,8,7728 hours at 22 hours a stretch. With the raw mill
+SI2-BL4,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+SI2-DF1,Start,368,90,33120,5,8100 hours at 22 hours a stretch. With the raw mill
+SI2-DF1,Stop,368,90,33120,5,8100 hours at 22 hours a stretch. With the raw mill
+SI2-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+SI2-BIN,Filling or emptying begins or ends,700,60,42000,3,About two a day
+SI2-BIN,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SI2-FM,Refill,42000,45,1890000,1,Every ten minutes of its hours
+SI2-FM,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+SI2-AS1,Start,351,90,31590,3,7728 hours at 22 hours a stretch. With the raw mill
+SI2-AS1,Stop,351,90,31590,3,7728 hours at 22 hours a stretch. With the raw mill
+SI2-AS1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SI2-BE2,Start,12,90,1080,10,8 stops of the kiln and 4 of its own: assumed
+SI2-BE2,Stop,12,90,1080,10,8 stops of the kiln and 4 of its own: assumed
+SI2-BE2,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+SI2-BE3,Start,22,90,1980,10,8 stops of the kiln and 14 of its own: assumed
+SI2-BE3,Stop,22,90,1980,10,8 stops of the kiln and 14 of its own: assumed
+SI2-BE3,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+K1-CA11,"Ring, build-up or coating falls",55,2700,148500,5,"About weekly, more on the kiln with more waste fuel"
+K1-CA11,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-CA12,"Ring, build-up or coating falls",55,2700,148500,5,"About weekly, more on the kiln with more waste fuel"
+K1-CA12,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-CA2,"Ring, build-up or coating falls",55,2700,148500,5,"About weekly, more on the kiln with more waste fuel"
+K1-CA2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-CA3,"Ring, build-up or coating falls",55,2700,148500,5,"About weekly, more on the kiln with more waste fuel"
+K1-CA3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-CA4,"Ring, build-up or coating falls",55,2700,148500,5,"About weekly, more on the kiln with more waste fuel"
+K1-CA4,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-GAA,"Ring, build-up or coating falls",55,2700,148500,5,"About weekly, more on the kiln with more waste fuel"
+K1-GAA,Carbon monoxide trip,14,1500,21000,5,About monthly
+K1-GAA,Zero and span check,365,600,219000,5,Daily
+K1-GAA,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-CAL,"Ring, build-up or coating falls",55,2700,148500,7,"About weekly, more on the kiln with more waste fuel"
+K1-CAL,Carbon monoxide trip,14,1500,21000,7,About monthly
+K1-CAL,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+K1-TAD,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-GI,"Ring, build-up or coating falls",55,2700,148500,7,"About weekly, more on the kiln with more waste fuel"
+K1-GI,Carbon monoxide trip,14,1500,21000,7,About monthly
+K1-GI,Zero and span check,365,600,219000,7,Daily
+K1-GI,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+K1-AB,"Ring, build-up or coating falls",55,2700,148500,1,"About weekly, more on the kiln with more waste fuel"
+K1-AB,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+K1-FV1,Start,13,90,1170,2,9 stops of the kiln and 4 of its own: assumed
+K1-FV1,Stop,13,90,1170,2,9 stops of the kiln and 4 of its own: assumed
+K1-FV1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K1-FV2,Start,23,90,2070,2,9 stops of the kiln and 14 of its own: assumed
+K1-FV2,Stop,23,90,2070,2,9 stops of the kiln and 14 of its own: assumed
+K1-FV2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K1-IDF,Start,13,180,2340,17,9 stops of the kiln and 4 of its own: assumed
+K1-IDF,Stop,13,240,3120,17,9 stops of the kiln and 4 of its own: assumed
+K1-IDF,Fault: a limit passed,51,900,45900,17,3 a year for each of its readings with a limit
+K1-GCT,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-GP1,Start,23,90,2070,5,9 stops of the kiln and 14 of its own: assumed
+K1-GP1,Stop,23,90,2070,5,9 stops of the kiln and 14 of its own: assumed
+K1-GP1,Changed over,12,120,1440,5,"Monthly, with its standby"
+K1-GP1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-GP2,Start,23,90,2070,5,9 stops of the kiln and 14 of its own: assumed
+K1-GP2,Stop,23,90,2070,5,9 stops of the kiln and 14 of its own: assumed
+K1-GP2,Changed over,12,120,1440,5,"Monthly, with its standby"
+K1-GP2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CA11,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CA11,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CA12,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CA12,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CA2,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CA2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CA3,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CA3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CA4,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CA4,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CA5,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CA5,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-GAA,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-GAA,Carbon monoxide trip,14,1500,21000,5,About monthly
+K2-GAA,Zero and span check,365,600,219000,5,Daily
+K2-GAA,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CB11,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CB11,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CB12,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CB12,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CB2,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CB2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CB3,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CB3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CB4,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CB4,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CB5,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-CB5,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-GAB,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+K2-GAB,Carbon monoxide trip,14,1500,21000,5,About monthly
+K2-GAB,Zero and span check,365,600,219000,5,Daily
+K2-GAB,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-CAL,"Ring, build-up or coating falls",70,2700,189000,7,"About weekly, more on the kiln with more waste fuel"
+K2-CAL,Carbon monoxide trip,14,1500,21000,7,About monthly
+K2-CAL,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+K2-TAD,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-GI,"Ring, build-up or coating falls",70,2700,189000,7,"About weekly, more on the kiln with more waste fuel"
+K2-GI,Carbon monoxide trip,14,1500,21000,7,About monthly
+K2-GI,Zero and span check,365,600,219000,7,Daily
+K2-GI,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+K2-AB,"Ring, build-up or coating falls",70,2700,189000,1,"About weekly, more on the kiln with more waste fuel"
+K2-AB,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+K2-FV1,Start,12,90,1080,2,8 stops of the kiln and 4 of its own: assumed
+K2-FV1,Stop,12,90,1080,2,8 stops of the kiln and 4 of its own: assumed
+K2-FV1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K2-FV2,Start,22,90,1980,2,8 stops of the kiln and 14 of its own: assumed
+K2-FV2,Stop,22,90,1980,2,8 stops of the kiln and 14 of its own: assumed
+K2-FV2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K2-IDF,Start,12,180,2160,17,8 stops of the kiln and 4 of its own: assumed
+K2-IDF,Stop,12,240,2880,17,8 stops of the kiln and 4 of its own: assumed
+K2-IDF,Fault: a limit passed,51,900,45900,17,3 a year for each of its readings with a limit
+K2-GCT,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-GP1,Start,22,90,1980,5,8 stops of the kiln and 14 of its own: assumed
+K2-GP1,Stop,22,90,1980,5,8 stops of the kiln and 14 of its own: assumed
+K2-GP1,Changed over,12,120,1440,5,"Monthly, with its standby"
+K2-GP1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-GP2,Start,22,90,1980,5,8 stops of the kiln and 14 of its own: assumed
+K2-GP2,Stop,22,90,1980,5,8 stops of the kiln and 14 of its own: assumed
+K2-GP2,Changed over,12,120,1440,5,"Monthly, with its standby"
+K2-GP2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-KLN,Start,13,2700,35100,92,9 stops of the kiln and 4 of its own: assumed
+K1-KLN,Stop,13,1800,23400,92,9 stops of the kiln and 4 of its own: assumed
+K1-KLN,"Ring, build-up or coating falls",55,2700,148500,92,"About weekly, more on the kiln with more waste fuel"
+K1-KLN,Carbon monoxide trip,14,1500,21000,92,About monthly
+K1-KLN,Fault: a limit passed,276,900,248400,92,3 a year for each of its readings with a limit
+K1-SF1,Start,13,180,2340,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF1,Stop,13,240,3120,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K1-SF2,Start,13,180,2340,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF2,Stop,13,240,3120,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K1-SF3,Start,13,180,2340,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF3,Stop,13,240,3120,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K1-SF4,Start,13,180,2340,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF4,Stop,13,240,3120,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF4,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K1-SF5,Start,13,180,2340,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF5,Stop,13,240,3120,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF5,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K1-SF6,Start,13,180,2340,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF6,Stop,13,240,3120,4,9 stops of the kiln and 4 of its own: assumed
+K1-SF6,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K1-HYT,Start,13,90,1170,5,9 stops of the kiln and 4 of its own: assumed
+K1-HYT,Stop,13,90,1170,5,9 stops of the kiln and 4 of its own: assumed
+K1-HYT,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-AUX,Test run,26,1800,46800,1,Every fortnight
+K1-AUX,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+K1-BUR,"Ring, build-up or coating falls",55,2700,148500,9,"About weekly, more on the kiln with more waste fuel"
+K1-BUR,Carbon monoxide trip,14,1500,21000,9,About monthly
+K1-BUR,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+K1-PA1,Start,13,180,2340,8,9 stops of the kiln and 4 of its own: assumed
+K1-PA1,Stop,13,240,3120,8,9 stops of the kiln and 4 of its own: assumed
+K1-PA1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K1-PA2,Start,23,180,4140,8,9 stops of the kiln and 14 of its own: assumed
+K1-PA2,Stop,23,240,5520,8,9 stops of the kiln and 14 of its own: assumed
+K1-PA2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K1-CLR,"Ring, build-up or coating falls",55,2700,148500,23,"About weekly, more on the kiln with more waste fuel"
+K1-CLR,Fault: a limit passed,69,900,62100,23,3 a year for each of its readings with a limit
+K1-CF1,Start,13,180,2340,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF1,Stop,13,240,3120,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF1,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K1-CF2,Start,13,180,2340,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF2,Stop,13,240,3120,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF2,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K1-CF3,Start,13,180,2340,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF3,Stop,13,240,3120,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF3,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K1-CF4,Start,13,180,2340,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF4,Stop,13,240,3120,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF4,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K1-CF5,Start,13,180,2340,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF5,Stop,13,240,3120,11,9 stops of the kiln and 4 of its own: assumed
+K1-CF5,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K1-CF6,Start,13,180,2340,8,9 stops of the kiln and 4 of its own: assumed
+K1-CF6,Stop,13,240,3120,8,9 stops of the kiln and 4 of its own: assumed
+K1-CF6,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K1-CF7,Start,13,180,2340,8,9 stops of the kiln and 4 of its own: assumed
+K1-CF7,Stop,13,240,3120,8,9 stops of the kiln and 4 of its own: assumed
+K1-CF7,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K1-CF8,Start,13,180,2340,8,9 stops of the kiln and 4 of its own: assumed
+K1-CF8,Stop,13,240,3120,8,9 stops of the kiln and 4 of its own: assumed
+K1-CF8,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K1-CF9,Start,13,180,2340,8,9 stops of the kiln and 4 of its own: assumed
+K1-CF9,Stop,13,240,3120,8,9 stops of the kiln and 4 of its own: assumed
+K1-CF9,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K1-CHY,Start,13,90,1170,7,9 stops of the kiln and 4 of its own: assumed
+K1-CHY,Stop,13,90,1170,7,9 stops of the kiln and 4 of its own: assumed
+K1-CHY,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+K1-CCR,Start,13,240,3120,7,9 stops of the kiln and 4 of its own: assumed
+K1-CCR,Stop,13,300,3900,7,9 stops of the kiln and 4 of its own: assumed
+K1-CCR,Jam or boulder,916,120,109920,7,Once in eight hours
+K1-CCR,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+K2-KLN,Start,12,2700,32400,112,8 stops of the kiln and 4 of its own: assumed
+K2-KLN,Stop,12,1800,21600,112,8 stops of the kiln and 4 of its own: assumed
+K2-KLN,"Ring, build-up or coating falls",70,2700,189000,112,"About weekly, more on the kiln with more waste fuel"
+K2-KLN,Carbon monoxide trip,14,1500,21000,112,About monthly
+K2-KLN,Fault: a limit passed,336,900,302400,112,3 a year for each of its readings with a limit
+K2-SF1,Start,12,180,2160,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF1,Stop,12,240,2880,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K2-SF2,Start,12,180,2160,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF2,Stop,12,240,2880,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K2-SF3,Start,12,180,2160,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF3,Stop,12,240,2880,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K2-SF4,Start,12,180,2160,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF4,Stop,12,240,2880,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF4,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K2-SF5,Start,12,180,2160,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF5,Stop,12,240,2880,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF5,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K2-SF6,Start,12,180,2160,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF6,Stop,12,240,2880,4,8 stops of the kiln and 4 of its own: assumed
+K2-SF6,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K2-HYT,Start,12,90,1080,5,8 stops of the kiln and 4 of its own: assumed
+K2-HYT,Stop,12,90,1080,5,8 stops of the kiln and 4 of its own: assumed
+K2-HYT,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-AUX,Test run,26,1800,46800,1,Every fortnight
+K2-AUX,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+K2-BUR,"Ring, build-up or coating falls",70,2700,189000,9,"About weekly, more on the kiln with more waste fuel"
+K2-BUR,Carbon monoxide trip,14,1500,21000,9,About monthly
+K2-BUR,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+K2-PA1,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+K2-PA1,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+K2-PA1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K2-PA2,Start,22,180,3960,8,8 stops of the kiln and 14 of its own: assumed
+K2-PA2,Stop,22,240,5280,8,8 stops of the kiln and 14 of its own: assumed
+K2-PA2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K2-CLR,"Ring, build-up or coating falls",70,2700,189000,28,"About weekly, more on the kiln with more waste fuel"
+K2-CLR,Fault: a limit passed,84,900,75600,28,3 a year for each of its readings with a limit
+K2-CF1,Start,12,180,2160,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF1,Stop,12,240,2880,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF1,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K2-CF2,Start,12,180,2160,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF2,Stop,12,240,2880,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF2,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K2-CF3,Start,12,180,2160,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF3,Stop,12,240,2880,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF3,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K2-CF4,Start,12,180,2160,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF4,Stop,12,240,2880,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF4,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K2-CF5,Start,12,180,2160,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF5,Stop,12,240,2880,11,8 stops of the kiln and 4 of its own: assumed
+K2-CF5,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K2-CF6,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF6,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF6,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K2-CF7,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF7,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF7,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K2-CF8,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF8,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF8,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K2-CF9,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF9,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF9,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K2-CF10,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF10,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF10,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K2-CF11,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF11,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+K2-CF11,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K2-CHY,Start,12,90,1080,7,8 stops of the kiln and 4 of its own: assumed
+K2-CHY,Stop,12,90,1080,7,8 stops of the kiln and 4 of its own: assumed
+K2-CHY,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+K2-CCR,Start,12,240,2880,7,8 stops of the kiln and 4 of its own: assumed
+K2-CCR,Stop,12,300,3600,7,8 stops of the kiln and 4 of its own: assumed
+K2-CCR,Jam or boulder,927,120,111240,7,Once in eight hours
+K2-CCR,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+K1-MF,Chamber shut off or torn bag,26,900,23400,21,Every fortnight
+K1-MF,Carbon monoxide trip,14,1500,21000,21,About monthly
+K1-MF,Fault: a limit passed,63,900,56700,21,3 a year for each of its readings with a limit
+K1-MFF,Start,13,180,2340,17,9 stops of the kiln and 4 of its own: assumed
+K1-MFF,Stop,13,240,3120,17,9 stops of the kiln and 4 of its own: assumed
+K1-MFF,Fault: a limit passed,51,900,45900,17,3 a year for each of its readings with a limit
+K1-STK,Carbon monoxide trip,14,1500,21000,14,About monthly
+K1-STK,Zero and span check,365,600,219000,14,Daily
+K1-STK,Fault: a limit passed,42,900,37800,14,3 a year for each of its readings with a limit
+K1-DS1,Start,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+K1-DS1,Stop,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+K1-DS1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K1-DS2,Start,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+K1-DS2,Stop,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+K1-DS2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K1-AS2,Start,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+K1-AS2,Stop,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+K1-AS2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K1-DB,Filling or emptying begins or ends,700,60,42000,2,About two a day
+K1-DB,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K1-BYC,"Ring, build-up or coating falls",55,2700,148500,4,"About weekly, more on the kiln with more waste fuel"
+K1-BYC,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K1-BYQ,Start,13,180,2340,8,9 stops of the kiln and 4 of its own: assumed
+K1-BYQ,Stop,13,240,3120,8,9 stops of the kiln and 4 of its own: assumed
+K1-BYQ,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K1-BYF,Chamber shut off or torn bag,26,900,23400,9,Every fortnight
+K1-BYF,Carbon monoxide trip,14,1500,21000,9,About monthly
+K1-BYF,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+K1-BYD,Start,13,180,2340,11,9 stops of the kiln and 4 of its own: assumed
+K1-BYD,Stop,13,240,3120,11,9 stops of the kiln and 4 of its own: assumed
+K1-BYD,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K1-BYS,Filling or emptying begins or ends,700,60,42000,2,About two a day
+K1-BYS,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K1-BYS1,Start,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+K1-BYS1,Stop,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+K1-BYS1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K1-SNC,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+K1-CEF,Chamber shut off or torn bag,26,900,23400,8,Every fortnight
+K1-CEF,Carbon monoxide trip,14,1500,21000,8,About monthly
+K1-CEF,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K1-CHX,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K1-CEX,Start,13,180,2340,15,9 stops of the kiln and 4 of its own: assumed
+K1-CEX,Stop,13,240,3120,15,9 stops of the kiln and 4 of its own: assumed
+K1-CEX,Fault: a limit passed,45,900,40500,15,3 a year for each of its readings with a limit
+K1-CST,Carbon monoxide trip,14,1500,21000,3,About monthly
+K1-CST,Zero and span check,365,600,219000,3,Daily
+K1-CST,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K1-DF1,Start,13,90,1170,5,9 stops of the kiln and 4 of its own: assumed
+K1-DF1,Stop,13,90,1170,5,9 stops of the kiln and 4 of its own: assumed
+K1-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K1-DF2,Start,13,90,1170,4,9 stops of the kiln and 4 of its own: assumed
+K1-DF2,Stop,13,90,1170,4,9 stops of the kiln and 4 of its own: assumed
+K1-DF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K2-MF,Chamber shut off or torn bag,26,900,23400,29,Every fortnight
+K2-MF,Carbon monoxide trip,14,1500,21000,29,About monthly
+K2-MF,Fault: a limit passed,87,900,78300,29,3 a year for each of its readings with a limit
+K2-MFF,Start,12,180,2160,17,8 stops of the kiln and 4 of its own: assumed
+K2-MFF,Stop,12,240,2880,17,8 stops of the kiln and 4 of its own: assumed
+K2-MFF,Fault: a limit passed,51,900,45900,17,3 a year for each of its readings with a limit
+K2-STK,Carbon monoxide trip,14,1500,21000,14,About monthly
+K2-STK,Zero and span check,365,600,219000,14,Daily
+K2-STK,Fault: a limit passed,42,900,37800,14,3 a year for each of its readings with a limit
+K2-DS1,Start,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+K2-DS1,Stop,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+K2-DS1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K2-DS2,Start,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+K2-DS2,Stop,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+K2-DS2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K2-AS2,Start,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+K2-AS2,Stop,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+K2-AS2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K2-DB,Filling or emptying begins or ends,700,60,42000,2,About two a day
+K2-DB,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K2-BYC,"Ring, build-up or coating falls",70,2700,189000,4,"About weekly, more on the kiln with more waste fuel"
+K2-BYC,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+K2-BYQ,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+K2-BYQ,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+K2-BYQ,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+K2-BYF,Chamber shut off or torn bag,26,900,23400,11,Every fortnight
+K2-BYF,Carbon monoxide trip,14,1500,21000,11,About monthly
+K2-BYF,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K2-BYD,Start,12,180,2160,11,8 stops of the kiln and 4 of its own: assumed
+K2-BYD,Stop,12,240,2880,11,8 stops of the kiln and 4 of its own: assumed
+K2-BYD,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K2-BYS,Filling or emptying begins or ends,700,60,42000,2,About two a day
+K2-BYS,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K2-BYS1,Start,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+K2-BYS1,Stop,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+K2-BYS1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K2-SNC,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+K2-CEF,Chamber shut off or torn bag,26,900,23400,21,Every fortnight
+K2-CEF,Carbon monoxide trip,14,1500,21000,21,About monthly
+K2-CEF,Fault: a limit passed,63,900,56700,21,3 a year for each of its readings with a limit
+K2-CHX,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+K2-CEX,Start,12,180,2160,15,8 stops of the kiln and 4 of its own: assumed
+K2-CEX,Stop,12,240,2880,15,8 stops of the kiln and 4 of its own: assumed
+K2-CEX,Fault: a limit passed,45,900,40500,15,3 a year for each of its readings with a limit
+K2-CST,Carbon monoxide trip,14,1500,21000,3,About monthly
+K2-CST,Zero and span check,365,600,219000,3,Daily
+K2-CST,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+K2-DF1,Start,12,90,1080,5,8 stops of the kiln and 4 of its own: assumed
+K2-DF1,Stop,12,90,1080,5,8 stops of the kiln and 4 of its own: assumed
+K2-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+K2-DF2,Start,12,90,1080,5,8 stops of the kiln and 4 of its own: assumed
+K2-DF2,Stop,12,90,1080,5,8 stops of the kiln and 4 of its own: assumed
+K2-DF2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+NH-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+NH-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+NP-1,Start,24,90,2160,3,7300 hours at 300 hours a stretch. Hardly ever
+NP-1,Stop,24,90,2160,3,7300 hours at 300 hours a stretch. Hardly ever
+NP-1,Changed over,12,120,1440,3,"Monthly, with its standby"
+NP-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+NP-2,Start,10,90,900,3,2900 hours at 300 hours a stretch. Hardly ever
+NP-2,Stop,10,90,900,3,2900 hours at 300 hours a stretch. Hardly ever
+NP-2,Changed over,12,120,1440,3,"Monthly, with its standby"
+NP-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PC-1,Start,191,90,17190,8,7632 hours at 40 hours a stretch. Silo changes
+PC-1,Stop,191,90,17190,8,7632 hours at 40 hours a stretch. Silo changes
+PC-1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+PC-2,Start,193,90,17370,8,7728 hours at 40 hours a stretch. Silo changes
+PC-2,Stop,193,90,17370,8,7728 hours at 40 hours a stretch. Silo changes
+PC-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+PC-3,Start,20,90,1800,7,800 hours at 40 hours a stretch. Silo changes
+PC-3,Stop,20,90,1800,7,800 hours at 40 hours a stretch. Silo changes
+PC-3,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CS-1,Filling or emptying begins or ends,700,60,42000,10,About two a day
+CS-1,Fault: a limit passed,18,900,16200,10,3 a year for each of its readings with a limit
+CS-2,Filling or emptying begins or ends,700,60,42000,10,About two a day
+CS-2,Fault: a limit passed,18,900,16200,10,3 a year for each of its readings with a limit
+CS-3,Filling or emptying begins or ends,700,60,42000,16,About two a day
+CS-3,Fault: a limit passed,21,900,18900,16,3 a year for each of its readings with a limit
+CS-4,Filling or emptying begins or ends,700,60,42000,2,About two a day
+CS-4,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+BC-301,Start,158,90,14220,4,6300 hours at 40 hours a stretch. Silo changes
+BC-301,Stop,158,90,14220,4,6300 hours at 40 hours a stretch. Silo changes
+BC-301,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+BC-302,Start,158,90,14220,4,6300 hours at 40 hours a stretch. Silo changes
+BC-302,Stop,158,90,14220,4,6300 hours at 40 hours a stretch. Silo changes
+BC-302,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+BC-303,Start,158,90,14220,8,6300 hours at 40 hours a stretch. Silo changes
+BC-303,Stop,158,90,14220,8,6300 hours at 40 hours a stretch. Silo changes
+BC-303,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+BC-304,Start,158,90,14220,8,6300 hours at 40 hours a stretch. Silo changes
+BC-304,Stop,158,90,14220,8,6300 hours at 40 hours a stretch. Silo changes
+BC-304,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+BC-305,Start,158,90,14220,8,6300 hours at 40 hours a stretch. Silo changes
+BC-305,Stop,158,90,14220,8,6300 hours at 40 hours a stretch. Silo changes
+BC-305,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+BC-306,Start,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+BC-306,Stop,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+BC-306,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-301,Start,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-301,Stop,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-301,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-302,Start,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-302,Stop,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-302,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-303,Start,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-303,Stop,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-303,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-304,Start,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-304,Stop,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-304,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-305,Start,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-305,Stop,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-305,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DF-306,Start,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-306,Stop,158,90,14220,5,6300 hours at 40 hours a stretch. Silo changes
+DF-306,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+FS-1,Filling or emptying begins or ends,700,60,42000,6,About two a day
+FS-1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+RE-4,Start,550,90,49500,3,3300 hours at 6 hours a stretch. Lorries by day
+RE-4,Stop,550,90,49500,3,3300 hours at 6 hours a stretch. Lorries by day
+RE-4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+BC-401,Start,550,90,49500,6,3300 hours at 6 hours a stretch. Lorries by day
+BC-401,Stop,550,90,49500,6,3300 hours at 6 hours a stretch. Lorries by day
+BC-401,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CO1-BPET,Filling or emptying begins or ends,700,60,42000,3,About two a day
+CO1-BPET,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO1-FPET,Start,326,90,29340,3,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-FPET,Stop,326,90,29340,3,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-FPET,New setpoint,2285,60,137100,3,Once in two hours: the laboratory's corrections
+CO1-FPET,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO1-BCOA,Filling or emptying begins or ends,700,60,42000,3,About two a day
+CO1-BCOA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO1-FCOA,Start,326,90,29340,3,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-FCOA,Stop,326,90,29340,3,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-FCOA,New setpoint,2285,60,137100,3,Once in two hours: the laboratory's corrections
+CO1-FCOA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO1,Start,326,900,293400,34,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1,Stop,326,420,136920,34,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1,Vibration over its warning,76,420,31920,34,Once in 60 hours
+CO1,Fault: a limit passed,102,900,91800,34,3 a year for each of its readings with a limit
+CO1-LUB,Start,326,90,29340,6,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-LUB,Stop,326,90,29340,6,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-LUB,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CO1-HYD,Start,326,90,29340,5,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-HYD,Stop,326,90,29340,5,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-HYD,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CO1-FAN,Start,326,180,58680,15,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-FAN,Stop,326,240,78240,15,4570 hours at 14 hours a stretch. Off when the fine coal bin is full
+CO1-FAN,Fault: a limit passed,45,900,40500,15,3 a year for each of its readings with a limit
+CO1-BF,Chamber shut off or torn bag,26,900,23400,10,Every fortnight
+CO1-BF,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+CO1-SW,Start,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+CO1-SW,Stop,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+CO1-SW,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO1-SM,Filling or emptying begins or ends,700,60,42000,7,About two a day
+CO1-SM,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CO1-SMD,Start,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+CO1-SMD,Stop,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+CO1-SMD,Refill,45792,45,2060640,3,Every ten minutes of its hours
+CO1-SMD,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO1-SMB,Start,13,180,2340,8,9 stops of the kiln and 4 of its own: assumed
+CO1-SMB,Stop,13,240,3120,8,9 stops of the kiln and 4 of its own: assumed
+CO1-SMB,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+CO1-SC,Filling or emptying begins or ends,700,60,42000,7,About two a day
+CO1-SC,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CO1-SCD,Start,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+CO1-SCD,Stop,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+CO1-SCD,Refill,45792,45,2060640,3,Every ten minutes of its hours
+CO1-SCD,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO1-SCB,Start,13,180,2340,4,9 stops of the kiln and 4 of its own: assumed
+CO1-SCB,Stop,13,240,3120,4,9 stops of the kiln and 4 of its own: assumed
+CO1-SCB,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CO2-BPET,Filling or emptying begins or ends,700,60,42000,3,About two a day
+CO2-BPET,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO2-FPET,Start,230,90,20700,3,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-FPET,Stop,230,90,20700,3,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-FPET,New setpoint,1840,60,110400,3,Once in two hours: the laboratory's corrections
+CO2-FPET,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO2-BCOA,Filling or emptying begins or ends,700,60,42000,3,About two a day
+CO2-BCOA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO2-FCOA,Start,230,90,20700,3,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-FCOA,Stop,230,90,20700,3,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-FCOA,New setpoint,1840,60,110400,3,Once in two hours: the laboratory's corrections
+CO2-FCOA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO2,Start,230,900,207000,36,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2,Stop,230,420,96600,36,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2,Vibration over its warning,61,420,25620,36,Once in 60 hours
+CO2,Fault: a limit passed,108,900,97200,36,3 a year for each of its readings with a limit
+CO2-LUB,Start,230,90,20700,6,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-LUB,Stop,230,90,20700,6,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-LUB,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CO2-HYD,Start,230,90,20700,5,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-HYD,Stop,230,90,20700,5,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-HYD,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CO2-FAN,Start,230,180,41400,15,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-FAN,Stop,230,240,55200,15,3680 hours at 16 hours a stretch. Off when the fine coal bin is full
+CO2-FAN,Fault: a limit passed,45,900,40500,15,3 a year for each of its readings with a limit
+CO2-BF,Chamber shut off or torn bag,26,900,23400,11,Every fortnight
+CO2-BF,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+CO2-SW,Start,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+CO2-SW,Stop,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+CO2-SW,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO2-SM,Filling or emptying begins or ends,700,60,42000,7,About two a day
+CO2-SM,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CO2-SMD,Start,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+CO2-SMD,Stop,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+CO2-SMD,Refill,46368,45,2086560,3,Every ten minutes of its hours
+CO2-SMD,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO2-SMB,Start,12,180,2160,4,8 stops of the kiln and 4 of its own: assumed
+CO2-SMB,Stop,12,240,2880,4,8 stops of the kiln and 4 of its own: assumed
+CO2-SMB,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CO2-SC,Filling or emptying begins or ends,700,60,42000,7,About two a day
+CO2-SC,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CO2-SCD,Start,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+CO2-SCD,Stop,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+CO2-SCD,Refill,46368,45,2086560,3,Every ten minutes of its hours
+CO2-SCD,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CO2-SCB,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+CO2-SCB,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+CO2-SCB,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+IN-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+IN-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WR-1,Load tipped,9000,90,810000,2,"The quarry's trucks as in material.csv; 9,000 lorries at each other hopper: assumed"
+WR-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+WR-2,Load tipped,9000,90,810000,2,"The quarry's trucks as in material.csv; 9,000 lorries at each other hopper: assumed"
+WR-2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+WR-3,Load tipped,9000,90,810000,2,"The quarry's trucks as in material.csv; 9,000 lorries at each other hopper: assumed"
+WR-3,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+WB-1,Filling or emptying begins or ends,700,60,42000,8,About two a day
+WB-1,Fault: a limit passed,21,900,18900,8,3 a year for each of its readings with a limit
+CR-W1,Start,940,90,84600,5,4700 hours at 5 hours a stretch. Blocked chutes and metal
+CR-W1,Stop,940,90,84600,5,4700 hours at 5 hours a stretch. Blocked chutes and metal
+CR-W1,A lift,42000,90,3780000,5,"The waste cranes' grabs; 1,500 lifts on each of the others: assumed"
+CR-W1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CR-W2,Start,580,90,52200,5,2900 hours at 5 hours a stretch. Blocked chutes and metal
+CR-W2,Stop,580,90,52200,5,2900 hours at 5 hours a stretch. Blocked chutes and metal
+CR-W2,A lift,21000,90,1890000,5,"The waste cranes' grabs; 1,500 lifts on each of the others: assumed"
+CR-W2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+SD-1,Start,940,240,225600,13,4700 hours at 5 hours a stretch. Blocked chutes and metal
+SD-1,Stop,940,300,282000,13,4700 hours at 5 hours a stretch. Blocked chutes and metal
+SD-1,Jam and reversal,3760,90,338400,13,"Nearly each hour: mattresses, cables"
+SD-1,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+SD-2,Start,860,240,206400,13,4300 hours at 5 hours a stretch. Blocked chutes and metal
+SD-2,Stop,860,300,258000,13,4300 hours at 5 hours a stretch. Blocked chutes and metal
+SD-2,Jam and reversal,3440,90,309600,13,"Nearly each hour: mattresses, cables"
+SD-2,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+SD-3,Start,500,240,120000,13,2500 hours at 5 hours a stretch. Blocked chutes and metal
+SD-3,Stop,500,300,150000,13,2500 hours at 5 hours a stretch. Blocked chutes and metal
+SD-3,Jam and reversal,2000,90,180000,13,"Nearly each hour: mattresses, cables"
+SD-3,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+WS-1,Start,1000,90,90000,3,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WS-1,Stop,1000,90,90000,3,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WS-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WS-2,Start,1000,90,90000,4,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WS-2,Stop,1000,90,90000,4,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WS-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+WS-3,Start,1000,90,90000,7,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WS-3,Stop,1000,90,90000,7,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WS-3,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+WS-4,Start,1000,90,90000,3,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WS-4,Stop,1000,90,90000,3,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WS-4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WC-1,Start,1000,90,90000,4,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WC-1,Stop,1000,90,90000,4,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WC-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+WC-2,Start,1000,90,90000,4,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WC-2,Stop,1000,90,90000,4,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WC-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+WC-3,Start,1000,90,90000,5,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WC-3,Stop,1000,90,90000,5,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WC-3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WC-4,Start,1000,90,90000,5,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WC-4,Stop,1000,90,90000,5,5000 hours at 5 hours a stretch. Blocked chutes and metal
+WC-4,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WA-1,"Ring, build-up or coating falls",70,2700,189000,5,"About weekly, more on the kiln with more waste fuel"
+WA-1,Zero and span check,365,600,219000,5,Daily
+WA-1,Fault: a limit passed,12,900,10800,5,3 a year for each of its readings with a limit
+WF-1,Chamber shut off or torn bag,26,900,23400,3,Every fortnight
+WF-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WF-2,Start,1720,180,309600,8,8600 hours at 5 hours a stretch. Blocked chutes and metal
+WF-2,Stop,1720,240,412800,8,8600 hours at 5 hours a stretch. Blocked chutes and metal
+WF-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+FP-1,Rain shower or regeneration,90,3600,324000,2,Rainy days; the softeners' cycles
+FP-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+FP-2,Rain shower or regeneration,90,3600,324000,2,Rainy days; the softeners' cycles
+FP-2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+WT-1,Filling or emptying begins or ends,700,60,42000,5,About two a day
+WT-1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WT-1H,Start,250,90,22500,5,7500 hours at 30 hours a stretch. Store changes
+WT-1H,Stop,250,90,22500,5,7500 hours at 30 hours a stretch. Store changes
+WT-1H,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WT-1S,Start,250,90,22500,3,7500 hours at 30 hours a stretch. Store changes
+WT-1S,Stop,250,90,22500,3,7500 hours at 30 hours a stretch. Store changes
+WT-1S,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WT-2,Filling or emptying begins or ends,700,60,42000,5,About two a day
+WT-2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WT-2H,Start,250,90,22500,5,7500 hours at 30 hours a stretch. Store changes
+WT-2H,Stop,250,90,22500,5,7500 hours at 30 hours a stretch. Store changes
+WT-2H,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WT-2S,Start,250,90,22500,3,7500 hours at 30 hours a stretch. Store changes
+WT-2S,Stop,250,90,22500,3,7500 hours at 30 hours a stretch. Store changes
+WT-2S,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WT-3,Filling or emptying begins or ends,700,60,42000,5,About two a day
+WT-3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WT-3H,Start,250,90,22500,7,7500 hours at 30 hours a stretch. Store changes
+WT-3H,Stop,250,90,22500,7,7500 hours at 30 hours a stretch. Store changes
+WT-3H,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+WT-3S,Start,250,90,22500,3,7500 hours at 30 hours a stretch. Store changes
+WT-3S,Stop,250,90,22500,3,7500 hours at 30 hours a stretch. Store changes
+WT-3S,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+W1COA-D,Start,13,90,1170,4,9 stops of the kiln and 4 of its own: assumed
+W1COA-D,Stop,13,90,1170,4,9 stops of the kiln and 4 of its own: assumed
+W1COA-D,New setpoint,3816,60,228960,4,Once in two hours: the laboratory's corrections
+W1COA-D,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+W1COA-T,Start,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+W1COA-T,Stop,13,90,1170,3,9 stops of the kiln and 4 of its own: assumed
+W1COA-T,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+W1COA-R,Start,13,90,1170,2,9 stops of the kiln and 4 of its own: assumed
+W1COA-R,Stop,13,90,1170,2,9 stops of the kiln and 4 of its own: assumed
+W1COA-R,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+W1COA-G,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+W1FLU-D,Start,13,90,1170,4,9 stops of the kiln and 4 of its own: assumed
+W1FLU-D,Stop,13,90,1170,4,9 stops of the kiln and 4 of its own: assumed
+W1FLU-D,New setpoint,3816,60,228960,4,Once in two hours: the laboratory's corrections
+W1FLU-D,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+W1FLU-B,Start,13,180,2340,8,9 stops of the kiln and 4 of its own: assumed
+W1FLU-B,Stop,13,240,3120,8,9 stops of the kiln and 4 of its own: assumed
+W1FLU-B,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+W1FLU-R,Start,13,90,1170,2,9 stops of the kiln and 4 of its own: assumed
+W1FLU-R,Stop,13,90,1170,2,9 stops of the kiln and 4 of its own: assumed
+W1FLU-R,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+W1FLU-P,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+W2COA-D,Start,12,90,1080,4,8 stops of the kiln and 4 of its own: assumed
+W2COA-D,Stop,12,90,1080,4,8 stops of the kiln and 4 of its own: assumed
+W2COA-D,New setpoint,3864,60,231840,4,Once in two hours: the laboratory's corrections
+W2COA-D,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+W2COA-T,Start,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+W2COA-T,Stop,12,90,1080,3,8 stops of the kiln and 4 of its own: assumed
+W2COA-T,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+W2COA-R,Start,12,90,1080,2,8 stops of the kiln and 4 of its own: assumed
+W2COA-R,Stop,12,90,1080,2,8 stops of the kiln and 4 of its own: assumed
+W2COA-R,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+W2COA-G,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+W2FLU-D,Start,12,90,1080,4,8 stops of the kiln and 4 of its own: assumed
+W2FLU-D,Stop,12,90,1080,4,8 stops of the kiln and 4 of its own: assumed
+W2FLU-D,New setpoint,3864,60,231840,4,Once in two hours: the laboratory's corrections
+W2FLU-D,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+W2FLU-B,Start,12,180,2160,8,8 stops of the kiln and 4 of its own: assumed
+W2FLU-B,Stop,12,240,2880,8,8 stops of the kiln and 4 of its own: assumed
+W2FLU-B,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+W2FLU-R,Start,12,90,1080,2,8 stops of the kiln and 4 of its own: assumed
+W2FLU-R,Stop,12,90,1080,2,8 stops of the kiln and 4 of its own: assumed
+W2FLU-R,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+W2FLU-P,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+TY-1,Start,355,90,31950,2,"7100 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+TY-1,Stop,355,90,31950,2,"7100 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+TY-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+TY-2,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+TY-3,Start,355,90,31950,3,"7100 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+TY-3,Stop,355,90,31950,3,"7100 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+TY-3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+TY-4,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+SL-1,Filling or emptying begins or ends,700,60,42000,4,About two a day
+SL-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SL-2,Start,365,90,32850,3,"7300 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+SL-2,Stop,365,90,32850,3,"7300 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+SL-2,Refill,43800,45,1971000,3,Every ten minutes of its hours
+SL-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SL-3,Start,365,180,65700,4,"7300 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+SL-3,Stop,365,240,87600,4,"7300 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+SL-3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SL-4,Start,365,90,32850,2,"7300 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+SL-4,Stop,365,90,32850,2,"7300 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+SL-4,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SL-5,Start,365,90,32850,4,"7300 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+SL-5,Stop,365,90,32850,4,"7300 hours at 20 hours a stretch. Tyres run out, sludge bridges"
+SL-5,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+WH-S1,Start,25,5400,135000,14,7550 hours at 300 hours a stretch. Hardly ever
+WH-S1,Stop,25,1800,45000,14,7550 hours at 300 hours a stretch. Hardly ever
+WH-S1,Load lost or steam dumped,40,1200,48000,14,With the kilns' trips and stops
+WH-S1,Fault: a limit passed,42,900,37800,14,3 a year for each of its readings with a limit
+WH-S2,Start,25,5400,135000,14,7550 hours at 300 hours a stretch. Hardly ever
+WH-S2,Stop,25,1800,45000,14,7550 hours at 300 hours a stretch. Hardly ever
+WH-S2,Load lost or steam dumped,40,1200,48000,14,With the kilns' trips and stops
+WH-S2,Fault: a limit passed,42,900,37800,14,3 a year for each of its readings with a limit
+WH-A1,Load lost or steam dumped,40,1200,48000,14,With the kilns' trips and stops
+WH-A1,Fault: a limit passed,42,900,37800,14,3 a year for each of its readings with a limit
+WH-A2,Load lost or steam dumped,40,1200,48000,14,With the kilns' trips and stops
+WH-A2,Fault: a limit passed,42,900,37800,14,3 a year for each of its readings with a limit
+WH-F11,Start,25,90,2250,5,7550 hours at 300 hours a stretch. Hardly ever
+WH-F11,Stop,25,90,2250,5,7550 hours at 300 hours a stretch. Hardly ever
+WH-F11,Changed over,12,120,1440,5,"Monthly, with its standby"
+WH-F11,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WH-F12,Start,2,90,180,5,528 hours at 300 hours a stretch. Hardly ever
+WH-F12,Stop,2,90,180,5,528 hours at 300 hours a stretch. Hardly ever
+WH-F12,Changed over,12,120,1440,5,"Monthly, with its standby"
+WH-F12,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WH-D1,Start,25,90,2250,3,7550 hours at 300 hours a stretch. Hardly ever
+WH-D1,Stop,25,90,2250,3,7550 hours at 300 hours a stretch. Hardly ever
+WH-D1,Load lost or steam dumped,40,1200,48000,3,With the kilns' trips and stops
+WH-D1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WH-F21,Start,25,90,2250,5,7550 hours at 300 hours a stretch. Hardly ever
+WH-F21,Stop,25,90,2250,5,7550 hours at 300 hours a stretch. Hardly ever
+WH-F21,Changed over,12,120,1440,5,"Monthly, with its standby"
+WH-F21,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WH-F22,Start,2,90,180,5,528 hours at 300 hours a stretch. Hardly ever
+WH-F22,Stop,2,90,180,5,528 hours at 300 hours a stretch. Hardly ever
+WH-F22,Changed over,12,120,1440,5,"Monthly, with its standby"
+WH-F22,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WH-D2,Start,25,90,2250,3,7550 hours at 300 hours a stretch. Hardly ever
+WH-D2,Stop,25,90,2250,3,7550 hours at 300 hours a stretch. Hardly ever
+WH-D2,Load lost or steam dumped,40,1200,48000,3,With the kilns' trips and stops
+WH-D2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+TG-1,Load lost or steam dumped,40,1200,48000,24,With the kilns' trips and stops
+TG-1,Fault: a limit passed,72,900,64800,24,3 a year for each of its readings with a limit
+TG-2,Start,25,90,2250,6,7550 hours at 300 hours a stretch. Hardly ever
+TG-2,Stop,25,90,2250,6,7550 hours at 300 hours a stretch. Hardly ever
+TG-2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+TG-3,Load lost or steam dumped,40,1200,48000,13,With the kilns' trips and stops
+TG-3,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+TG-4,Load lost or steam dumped,40,1200,48000,6,With the kilns' trips and stops
+TG-4,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+TG-51,Start,25,90,2250,5,7550 hours at 300 hours a stretch. Hardly ever
+TG-51,Stop,25,90,2250,5,7550 hours at 300 hours a stretch. Hardly ever
+TG-51,Changed over,12,120,1440,5,"Monthly, with its standby"
+TG-51,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+TG-61,Start,25,90,2250,3,7550 hours at 300 hours a stretch. Hardly ever
+TG-61,Stop,25,90,2250,3,7550 hours at 300 hours a stretch. Hardly ever
+TG-61,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+TG-52,Start,2,90,180,5,528 hours at 300 hours a stretch. Hardly ever
+TG-52,Stop,2,90,180,5,528 hours at 300 hours a stretch. Hardly ever
+TG-52,Changed over,12,120,1440,5,"Monthly, with its standby"
+TG-52,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+TG-62,Start,2,90,180,3,528 hours at 300 hours a stretch. Hardly ever
+TG-62,Stop,2,90,180,3,528 hours at 300 hours a stretch. Hardly ever
+TG-62,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+TG-7,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM1-BCLI,Filling or emptying begins or ends,700,60,42000,2,About two a day
+CM1-BCLI,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CM1-FCLI,Start,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-FCLI,Stop,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-FCLI,New setpoint,2800,60,168000,3,Once in two hours: the laboratory's corrections
+CM1-FCLI,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM1-BGYP,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM1-BGYP,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM1-FGYP,Start,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-FGYP,Stop,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-FGYP,New setpoint,2800,60,168000,3,Once in two hours: the laboratory's corrections
+CM1-FGYP,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM1-BLIM,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM1-BLIM,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM1-FLIM,Start,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-FLIM,Stop,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-FLIM,New setpoint,2800,60,168000,3,Once in two hours: the laboratory's corrections
+CM1-FLIM,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM1-BC1,Start,350,90,31500,5,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-BC1,Stop,350,90,31500,5,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-BC1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM1-MD,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM1-GA,Start,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-GA,Stop,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-GA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM1,Start,350,900,315000,28,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1,Stop,350,420,147000,28,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1,Change of cement,117,2400,280800,28,Once in two days
+CM1,Fault: a limit passed,84,900,75600,28,3 a year for each of its readings with a limit
+CM1-WI,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CM1-LUB,Start,350,90,31500,10,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-LUB,Stop,350,90,31500,10,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-LUB,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+CM1-SEP,Start,350,420,147000,12,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-SEP,Stop,350,300,105000,12,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-SEP,Change of cement,117,2400,280800,12,Once in two days
+CM1-SEP,Fault: a limit passed,36,900,32400,12,3 a year for each of its readings with a limit
+CM1-SF,Chamber shut off or torn bag,26,900,23400,8,Every fortnight
+CM1-SF,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+CM1-SFF,Start,350,180,63000,12,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-SFF,Stop,350,240,84000,12,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-SFF,Fault: a limit passed,36,900,32400,12,3 a year for each of its readings with a limit
+CM1-MF,Chamber shut off or torn bag,26,900,23400,7,Every fortnight
+CM1-MF,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CM1-MFF,Start,350,180,63000,10,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-MFF,Stop,350,240,84000,10,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-MFF,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+CM1-BE1,Start,350,90,31500,6,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-BE1,Stop,350,90,31500,6,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-BE1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM1-AS2,Start,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-AS2,Stop,350,90,31500,3,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-AS2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM1-CC,Start,350,90,31500,5,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-CC,Stop,350,90,31500,5,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-CC,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM1-BE2,Start,350,90,31500,6,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-BE2,Stop,350,90,31500,6,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-BE2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM1-AS1,Start,350,90,31500,4,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-AS1,Stop,350,90,31500,4,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-AS1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM1-DF1,Start,350,90,31500,5,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-DF1,Stop,350,90,31500,5,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM1-DF2,Start,350,90,31500,4,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-DF2,Stop,350,90,31500,4,"5600 hours at 16 hours a stretch. Off when power is dearest, and for a change of cement"
+CM1-DF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM2-BCLI,Filling or emptying begins or ends,700,60,42000,2,About two a day
+CM2-BCLI,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CM2-FCLI,Start,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-FCLI,Stop,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-FCLI,New setpoint,3250,60,195000,3,Once in two hours: the laboratory's corrections
+CM2-FCLI,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM2-BGYP,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM2-BGYP,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM2-FGYP,Start,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-FGYP,Stop,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-FGYP,New setpoint,3250,60,195000,3,Once in two hours: the laboratory's corrections
+CM2-FGYP,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM2-BLIM,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM2-BLIM,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM2-FLIM,Start,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-FLIM,Stop,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-FLIM,New setpoint,3250,60,195000,3,Once in two hours: the laboratory's corrections
+CM2-FLIM,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM2-BC1,Start,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-BC1,Stop,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-BC1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM2-MD,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM2-GA,Start,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-GA,Stop,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-GA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM2,Start,382,900,343800,26,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2,Stop,382,420,160440,26,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2,Change of cement,135,2400,324000,26,Once in two days
+CM2,Fault: a limit passed,78,900,70200,26,3 a year for each of its readings with a limit
+CM2-WI,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM2-LUB,Start,382,90,34380,10,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-LUB,Stop,382,90,34380,10,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-LUB,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+CM2-SEP,Start,382,420,160440,12,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-SEP,Stop,382,300,114600,12,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-SEP,Change of cement,135,2400,324000,12,Once in two days
+CM2-SEP,Fault: a limit passed,36,900,32400,12,3 a year for each of its readings with a limit
+CM2-SF,Chamber shut off or torn bag,26,900,23400,9,Every fortnight
+CM2-SF,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+CM2-SFF,Start,382,180,68760,12,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-SFF,Stop,382,240,91680,12,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-SFF,Fault: a limit passed,36,900,32400,12,3 a year for each of its readings with a limit
+CM2-MF,Chamber shut off or torn bag,26,900,23400,7,Every fortnight
+CM2-MF,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CM2-MFF,Start,382,180,68760,8,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-MFF,Stop,382,240,91680,8,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-MFF,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+CM2-BE1,Start,382,90,34380,6,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-BE1,Stop,382,90,34380,6,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-BE1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM2-AS2,Start,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-AS2,Stop,382,90,34380,3,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-AS2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM2-CC,Start,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-CC,Stop,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-CC,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM2-RP,Start,382,900,343800,28,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-RP,Stop,382,420,160440,28,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-RP,Change of cement,135,2400,324000,28,Once in two days
+CM2-RP,Fault: a limit passed,84,900,75600,28,3 a year for each of its readings with a limit
+CM2-RPH,Start,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-RPH,Stop,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-RPH,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM2-BE3,Start,382,90,34380,8,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-BE3,Stop,382,90,34380,8,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-BE3,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+CM2-RPL,Start,382,90,34380,6,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-RPL,Stop,382,90,34380,6,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-RPL,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM2-DF3,Start,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-DF3,Stop,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-DF3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM2-BE2,Start,382,90,34380,6,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-BE2,Stop,382,90,34380,6,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-BE2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM2-AS1,Start,382,90,34380,4,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-AS1,Stop,382,90,34380,4,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-AS1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM2-DF1,Start,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-DF1,Stop,382,90,34380,5,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM2-DF2,Start,382,90,34380,4,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-DF2,Stop,382,90,34380,4,"6500 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM2-DF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM3-BCLI,Filling or emptying begins or ends,700,60,42000,2,About two a day
+CM3-BCLI,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CM3-FCLI,Start,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-FCLI,Stop,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-FCLI,New setpoint,3350,60,201000,3,Once in two hours: the laboratory's corrections
+CM3-FCLI,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM3-BGYP,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM3-BGYP,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM3-FGYP,Start,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-FGYP,Stop,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-FGYP,New setpoint,3350,60,201000,3,Once in two hours: the laboratory's corrections
+CM3-FGYP,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM3-BLIM,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM3-BLIM,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM3-FLIM,Start,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-FLIM,Stop,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-FLIM,New setpoint,3350,60,201000,3,Once in two hours: the laboratory's corrections
+CM3-FLIM,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM3-BC1,Start,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-BC1,Stop,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-BC1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM3-MD,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM3-GA,Start,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-GA,Stop,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-GA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM3,Start,394,900,354600,26,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3,Stop,394,420,165480,26,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3,Change of cement,140,2400,336000,26,Once in two days
+CM3,Fault: a limit passed,78,900,70200,26,3 a year for each of its readings with a limit
+CM3-WI,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CM3-LUB,Start,394,90,35460,10,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-LUB,Stop,394,90,35460,10,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-LUB,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+CM3-SEP,Start,394,420,165480,12,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-SEP,Stop,394,300,118200,12,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-SEP,Change of cement,140,2400,336000,12,Once in two days
+CM3-SEP,Fault: a limit passed,36,900,32400,12,3 a year for each of its readings with a limit
+CM3-SF,Chamber shut off or torn bag,26,900,23400,10,Every fortnight
+CM3-SF,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+CM3-SFF,Start,394,180,70920,12,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-SFF,Stop,394,240,94560,12,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-SFF,Fault: a limit passed,36,900,32400,12,3 a year for each of its readings with a limit
+CM3-MF,Chamber shut off or torn bag,26,900,23400,7,Every fortnight
+CM3-MF,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CM3-MFF,Start,394,180,70920,8,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-MFF,Stop,394,240,94560,8,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-MFF,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+CM3-BE1,Start,394,90,35460,8,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-BE1,Stop,394,90,35460,8,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-BE1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+CM3-AS2,Start,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-AS2,Stop,394,90,35460,3,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-AS2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM3-CC,Start,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-CC,Stop,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-CC,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM3-RP,Start,394,900,354600,30,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-RP,Stop,394,420,165480,30,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-RP,Change of cement,140,2400,336000,30,Once in two days
+CM3-RP,Fault: a limit passed,90,900,81000,30,3 a year for each of its readings with a limit
+CM3-RPH,Start,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-RPH,Stop,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-RPH,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM3-BE3,Start,394,90,35460,9,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-BE3,Stop,394,90,35460,9,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-BE3,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+CM3-RPL,Start,394,90,35460,6,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-RPL,Stop,394,90,35460,6,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-RPL,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM3-DF3,Start,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-DF3,Stop,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-DF3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM3-BE2,Start,394,90,35460,6,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-BE2,Stop,394,90,35460,6,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-BE2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM3-AS1,Start,394,90,35460,4,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-AS1,Stop,394,90,35460,4,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-AS1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM3-DF1,Start,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-DF1,Stop,394,90,35460,5,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM3-DF2,Start,394,90,35460,4,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-DF2,Stop,394,90,35460,4,"6700 hours at 17 hours a stretch. Off when power is dearest, and for a change of cement"
+CM3-DF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM4-BCLI,Filling or emptying begins or ends,700,60,42000,2,About two a day
+CM4-BCLI,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CM4-FCLI,Start,368,90,33120,3,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-FCLI,Stop,368,90,33120,3,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-FCLI,New setpoint,3500,60,210000,3,Once in two hours: the laboratory's corrections
+CM4-FCLI,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM4-BGYP,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM4-BGYP,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM4-FGYP,Start,368,90,33120,3,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-FGYP,Stop,368,90,33120,3,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-FGYP,New setpoint,3500,60,210000,3,Once in two hours: the laboratory's corrections
+CM4-FGYP,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM4-BLIM,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM4-BLIM,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM4-FLIM,Start,368,90,33120,3,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-FLIM,Stop,368,90,33120,3,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-FLIM,New setpoint,3500,60,210000,3,Once in two hours: the laboratory's corrections
+CM4-FLIM,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM4-BC1,Start,368,90,33120,7,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-BC1,Stop,368,90,33120,7,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-BC1,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CM4-MD,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM4-GA,Start,368,90,33120,3,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-GA,Stop,368,90,33120,3,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-GA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM4,Start,368,900,331200,53,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4,Stop,368,420,154560,53,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4,Vibration over its warning,117,420,49140,53,Once in 60 hours
+CM4,Fault: a limit passed,159,900,143100,53,3 a year for each of its readings with a limit
+CM4-SEP,Start,368,420,154560,13,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-SEP,Stop,368,300,110400,13,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-SEP,Change of cement,146,2400,350400,13,Once in two days
+CM4-SEP,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+CM4-LUB,Start,368,90,33120,10,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-LUB,Stop,368,90,33120,10,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-LUB,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+CM4-HYD,Start,368,90,33120,7,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-HYD,Stop,368,90,33120,7,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-HYD,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CM4-SF,Chamber shut off or torn bag,26,900,23400,13,Every fortnight
+CM4-SF,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+CM4-SFF,Start,368,180,66240,17,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-SFF,Stop,368,240,88320,17,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-SFF,Fault: a limit passed,51,900,45900,17,3 a year for each of its readings with a limit
+CM4-SEAL,Start,368,180,66240,4,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-SEAL,Stop,368,240,88320,4,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-SEAL,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM4-BE1,Start,368,90,33120,6,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-BE1,Stop,368,90,33120,6,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-BE1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM4-BC2,Start,368,90,33120,4,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-BC2,Stop,368,90,33120,4,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-BC2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM4-HGG,Start,368,900,331200,5,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-HGG,Stop,368,600,220800,5,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-HGG,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM4-BE2,Start,368,90,33120,9,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-BE2,Stop,368,90,33120,9,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-BE2,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+CM4-AS1,Start,368,90,33120,4,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-AS1,Stop,368,90,33120,4,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-AS1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM4-DF1,Start,368,90,33120,5,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-DF1,Stop,368,90,33120,5,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM4-DF2,Start,368,90,33120,4,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-DF2,Stop,368,90,33120,4,"7000 hours at 19 hours a stretch. Off when power is dearest, and for a change of cement"
+CM4-DF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM5-BCLI,Filling or emptying begins or ends,700,60,42000,2,About two a day
+CM5-BCLI,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CM5-FCLI,Start,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-FCLI,Stop,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-FCLI,New setpoint,3400,60,204000,3,Once in two hours: the laboratory's corrections
+CM5-FCLI,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM5-BGYP,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM5-BGYP,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM5-FGYP,Start,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-FGYP,Stop,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-FGYP,New setpoint,3400,60,204000,3,Once in two hours: the laboratory's corrections
+CM5-FGYP,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM5-BSLA,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM5-BSLA,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM5-FSLA,Start,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-FSLA,Stop,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-FSLA,New setpoint,3400,60,204000,3,Once in two hours: the laboratory's corrections
+CM5-FSLA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM5-BLIM,Filling or emptying begins or ends,700,60,42000,1,About two a day
+CM5-BLIM,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM5-FLIM,Start,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-FLIM,Stop,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-FLIM,New setpoint,3400,60,204000,3,Once in two hours: the laboratory's corrections
+CM5-FLIM,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM5-BC1,Start,340,90,30600,5,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-BC1,Stop,340,90,30600,5,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-BC1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM5-MD,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CM5-GA,Start,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-GA,Stop,340,90,30600,3,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-GA,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CM5,Start,340,900,306000,49,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5,Stop,340,420,142800,49,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5,Vibration over its warning,113,420,47460,49,Once in 60 hours
+CM5,Fault: a limit passed,147,900,132300,49,3 a year for each of its readings with a limit
+CM5-SEP,Start,340,420,142800,13,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-SEP,Stop,340,300,102000,13,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-SEP,Change of cement,142,2400,340800,13,Once in two days
+CM5-SEP,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+CM5-LUB,Start,340,90,30600,10,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-LUB,Stop,340,90,30600,10,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-LUB,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+CM5-HYD,Start,340,90,30600,7,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-HYD,Stop,340,90,30600,7,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-HYD,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CM5-SF,Chamber shut off or torn bag,26,900,23400,14,Every fortnight
+CM5-SF,Fault: a limit passed,42,900,37800,14,3 a year for each of its readings with a limit
+CM5-SFF,Start,340,180,61200,17,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-SFF,Stop,340,240,81600,17,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-SFF,Fault: a limit passed,51,900,45900,17,3 a year for each of its readings with a limit
+CM5-SEAL,Start,340,180,61200,4,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-SEAL,Stop,340,240,81600,4,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-SEAL,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM5-BE1,Start,340,90,30600,6,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-BE1,Stop,340,90,30600,6,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-BE1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM5-BC2,Start,340,90,30600,4,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-BC2,Stop,340,90,30600,4,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-BC2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM5-HGG,Start,340,900,306000,7,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-HGG,Stop,340,600,204000,7,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-HGG,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CM5-BE2,Start,340,90,30600,6,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-BE2,Stop,340,90,30600,6,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-BE2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CM5-AS1,Start,340,90,30600,4,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-AS1,Stop,340,90,30600,4,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-AS1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CM5-DF1,Start,340,90,30600,5,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-DF1,Stop,340,90,30600,5,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-DF1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CM5-DF2,Start,340,90,30600,4,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-DF2,Stop,340,90,30600,4,"6800 hours at 20 hours a stretch. Off when power is dearest, and for a change of cement"
+CM5-DF2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+AS-1,Filling or emptying begins or ends,700,60,42000,3,About two a day
+AS-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AS-2,Start,1150,180,207000,8,6900 hours at 6 hours a stretch. Filled by lorry
+AS-2,Stop,1150,240,276000,8,6900 hours at 6 hours a stretch. Filled by lorry
+AS-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+AS-3,Start,1150,90,103500,4,6900 hours at 6 hours a stretch. Filled by lorry
+AS-3,Stop,1150,90,103500,4,6900 hours at 6 hours a stretch. Filled by lorry
+AS-3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+AS-4,Start,1150,90,103500,3,6900 hours at 6 hours a stretch. Filled by lorry
+AS-4,Stop,1150,90,103500,3,6900 hours at 6 hours a stretch. Filled by lorry
+AS-4,Refill,41400,45,1863000,3,Every ten minutes of its hours
+AS-4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AS-6,Start,1150,90,103500,3,6900 hours at 6 hours a stretch. Filled by lorry
+AS-6,Stop,1150,90,103500,3,6900 hours at 6 hours a stretch. Filled by lorry
+AS-6,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AS-5,Start,1150,90,103500,3,6900 hours at 6 hours a stretch. Filled by lorry
+AS-5,Stop,1150,90,103500,3,6900 hours at 6 hours a stretch. Filled by lorry
+AS-5,Refill,41400,45,1863000,3,Every ten minutes of its hours
+AS-5,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AS-7,Start,1150,90,103500,3,6900 hours at 6 hours a stretch. Filled by lorry
+AS-7,Stop,1150,90,103500,3,6900 hours at 6 hours a stretch. Filled by lorry
+AS-7,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CZ-1,Filling or emptying begins or ends,700,60,42000,5,About two a day
+CZ-1,Fault: a limit passed,12,900,10800,5,3 a year for each of its readings with a limit
+CZ-1B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-1B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-1B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-1F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-1F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-1F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-2,Filling or emptying begins or ends,700,60,42000,5,About two a day
+CZ-2,Fault: a limit passed,12,900,10800,5,3 a year for each of its readings with a limit
+CZ-2B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-2B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-2B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-2F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-2F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-2F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-3,Filling or emptying begins or ends,700,60,42000,5,About two a day
+CZ-3,Fault: a limit passed,12,900,10800,5,3 a year for each of its readings with a limit
+CZ-3B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-3B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-3B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-3F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-3F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-3F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-4,Filling or emptying begins or ends,700,60,42000,5,About two a day
+CZ-4,Fault: a limit passed,12,900,10800,5,3 a year for each of its readings with a limit
+CZ-4B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-4B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-4B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-4F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-4F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-4F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-5,Filling or emptying begins or ends,700,60,42000,6,About two a day
+CZ-5,Fault: a limit passed,15,900,13500,6,3 a year for each of its readings with a limit
+CZ-5B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-5B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-5B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-5F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-5F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-5F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-6,Filling or emptying begins or ends,700,60,42000,6,About two a day
+CZ-6,Fault: a limit passed,15,900,13500,6,3 a year for each of its readings with a limit
+CZ-6B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-6B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-6B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-6F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-6F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-6F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-7,Filling or emptying begins or ends,700,60,42000,6,About two a day
+CZ-7,Fault: a limit passed,15,900,13500,6,3 a year for each of its readings with a limit
+CZ-7B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-7B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-7B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-7F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-7F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-7F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-8,Filling or emptying begins or ends,700,60,42000,6,About two a day
+CZ-8,Fault: a limit passed,15,900,13500,6,3 a year for each of its readings with a limit
+CZ-8B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-8B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-8B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-8F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-8F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-8F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-9,Filling or emptying begins or ends,700,60,42000,7,About two a day
+CZ-9,Fault: a limit passed,18,900,16200,7,3 a year for each of its readings with a limit
+CZ-9B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-9B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-9B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-9F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-9F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-9F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-10,Filling or emptying begins or ends,700,60,42000,7,About two a day
+CZ-10,Fault: a limit passed,18,900,16200,7,3 a year for each of its readings with a limit
+CZ-10B,Start,1095,180,197100,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-10B,Stop,1095,240,262800,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-10B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CZ-10F,Start,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-10F,Stop,1095,90,98550,4,8760 hours at 8 hours a stretch. One filling or drawing off
+CZ-10F,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CV-1,Start,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-1,Stop,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CV-2,Start,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-2,Stop,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CV-3,Start,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-3,Stop,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CV-4,Start,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-4,Stop,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CV-5,Start,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-5,Stop,1095,90,98550,3,8760 hours at 8 hours a stretch. One filling or drawing off
+CV-5,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PK1-BE,Start,928,90,83520,6,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-BE,Stop,928,90,83520,6,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-BE,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+PK1-SC,Start,928,90,83520,2,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-SC,Stop,928,90,83520,2,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-SC,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK1-BN,Filling or emptying begins or ends,700,60,42000,2,About two a day
+PK1-BN,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK1,Start,928,120,111360,18,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1,Stop,928,60,55680,18,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1,"Burst bag, empty magazine or new brand",2505,150,375750,18,About once an hour
+PK1,Fault: a limit passed,54,900,48600,18,3 a year for each of its readings with a limit
+PK1-PL,Start,928,120,111360,2,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-PL,Stop,928,60,55680,2,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-PL,"Burst bag, empty magazine or new brand",2505,150,375750,2,About once an hour
+PK1-PL,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK1-BC,Start,928,90,83520,3,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-BC,Stop,928,90,83520,3,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-BC,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PK1-CW,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK1-PA,Start,928,120,111360,4,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-PA,Stop,928,60,55680,4,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-PA,Pallet pushed out or film changed,97962,20,1959240,4,"Its bags at 88% of its rate, 1.5 t on a pallet"
+PK1-PA,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PK1-WR,Start,928,120,111360,3,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-WR,Stop,928,60,55680,3,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-WR,Pallet pushed out or film changed,97962,20,1959240,3,"Its bags at 88% of its rate, 1.5 t on a pallet"
+PK1-WR,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PK1-DF,Start,928,90,83520,5,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-DF,Stop,928,90,83520,5,"2783 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK1-DF,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PK2-BE,Start,1328,90,119520,6,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-BE,Stop,1328,90,119520,6,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-BE,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+PK2-SC,Start,1328,90,119520,2,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-SC,Stop,1328,90,119520,2,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-SC,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK2-BN,Filling or emptying begins or ends,700,60,42000,2,About two a day
+PK2-BN,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK2,Start,1328,120,159360,22,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2,Stop,1328,60,79680,22,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2,"Burst bag, empty magazine or new brand",3585,150,537750,22,About once an hour
+PK2,Fault: a limit passed,66,900,59400,22,3 a year for each of its readings with a limit
+PK2-PL,Start,1328,120,159360,2,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-PL,Stop,1328,60,79680,2,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-PL,"Burst bag, empty magazine or new brand",3585,150,537750,2,About once an hour
+PK2-PL,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK2-BC,Start,1328,90,119520,3,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-BC,Stop,1328,90,119520,3,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-BC,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PK2-CW,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK2-PA,Start,1328,120,159360,4,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-PA,Stop,1328,60,79680,4,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-PA,Pallet pushed out or film changed,210302,20,4206040,4,"Its bags at 88% of its rate, 1.5 t on a pallet"
+PK2-PA,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PK2-WR,Start,1328,120,159360,3,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-WR,Stop,1328,60,79680,3,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-WR,Pallet pushed out or film changed,210302,20,4206040,3,"Its bags at 88% of its rate, 1.5 t on a pallet"
+PK2-WR,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PK2-DF,Start,1328,90,119520,5,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-DF,Stop,1328,90,119520,5,"3983 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK2-DF,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PK3-BE,Start,1283,90,115470,6,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-BE,Stop,1283,90,115470,6,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-BE,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+PK3-SC,Start,1283,90,115470,2,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-SC,Stop,1283,90,115470,2,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-SC,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK3-BN,Filling or emptying begins or ends,700,60,42000,2,About two a day
+PK3-BN,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK3,Start,1283,120,153960,24,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3,Stop,1283,60,76980,24,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3,"Burst bag, empty magazine or new brand",3464,150,519600,24,About once an hour
+PK3,Fault: a limit passed,72,900,64800,24,3 a year for each of its readings with a limit
+PK3-PL,Start,1283,120,153960,2,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-PL,Stop,1283,60,76980,2,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-PL,"Burst bag, empty magazine or new brand",3464,150,519600,2,About once an hour
+PK3-PL,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK3-BC,Start,1283,90,115470,3,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-BC,Stop,1283,90,115470,3,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-BC,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PK3-CW,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PK3-PA,Start,1283,120,153960,4,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-PA,Stop,1283,60,76980,4,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-PA,Pallet pushed out or film changed,270970,20,5419400,4,"Its bags at 88% of its rate, 1.5 t on a pallet"
+PK3-PA,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PK3-WR,Start,1283,120,153960,3,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-WR,Stop,1283,60,76980,3,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-WR,Pallet pushed out or film changed,270970,20,5419400,3,"Its bags at 88% of its rate, 1.5 t on a pallet"
+PK3-WR,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PK3-DF,Start,1283,90,115470,5,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-DF,Stop,1283,90,115470,5,"3849 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK3-DF,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PK4,Start,867,120,104040,3,"2600 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK4,Stop,867,60,52020,3,"2600 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK4,"Burst bag, empty magazine or new brand",2340,150,351000,3,About once an hour
+PK4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PK4-DF,Start,867,90,78030,4,"2600 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK4-DF,Stop,867,90,78030,4,"2600 hours at 3 hours a stretch. Brand, pallet or paper changes"
+PK4-DF,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD1-AS,Start,7,90,630,3,1995 hours at 300 hours a stretch. Hardly ever
+LD1-AS,Stop,7,90,630,3,1995 hours at 300 hours a stretch. Hardly ever
+LD1-AS,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD1,Tanker or wagon filled,17731,480,8510880,4,"The loose cement at 27 t a tanker, over six lanes"
+LD1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD1-DF,Start,7,90,630,4,1995 hours at 300 hours a stretch. Hardly ever
+LD1-DF,Stop,7,90,630,4,1995 hours at 300 hours a stretch. Hardly ever
+LD1-DF,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD1-WB,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD2-AS,Start,7,90,630,3,2226 hours at 300 hours a stretch. Hardly ever
+LD2-AS,Stop,7,90,630,3,2226 hours at 300 hours a stretch. Hardly ever
+LD2-AS,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD2,Tanker or wagon filled,17731,480,8510880,4,"The loose cement at 27 t a tanker, over six lanes"
+LD2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD2-DF,Start,7,90,630,4,2226 hours at 300 hours a stretch. Hardly ever
+LD2-DF,Stop,7,90,630,4,2226 hours at 300 hours a stretch. Hardly ever
+LD2-DF,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD2-WB,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD3-AS,Start,9,90,810,3,2762 hours at 300 hours a stretch. Hardly ever
+LD3-AS,Stop,9,90,810,3,2762 hours at 300 hours a stretch. Hardly ever
+LD3-AS,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD3,Tanker or wagon filled,17731,480,8510880,4,"The loose cement at 27 t a tanker, over six lanes"
+LD3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD3-DF,Start,9,90,810,4,2762 hours at 300 hours a stretch. Hardly ever
+LD3-DF,Stop,9,90,810,4,2762 hours at 300 hours a stretch. Hardly ever
+LD3-DF,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD3-WB,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD4-AS,Start,9,90,810,3,2798 hours at 300 hours a stretch. Hardly ever
+LD4-AS,Stop,9,90,810,3,2798 hours at 300 hours a stretch. Hardly ever
+LD4-AS,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD4,Tanker or wagon filled,17731,480,8510880,4,"The loose cement at 27 t a tanker, over six lanes"
+LD4,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD4-DF,Start,9,90,810,4,2798 hours at 300 hours a stretch. Hardly ever
+LD4-DF,Stop,9,90,810,4,2798 hours at 300 hours a stretch. Hardly ever
+LD4-DF,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD4-WB,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD5-AS,Start,10,90,900,3,3046 hours at 300 hours a stretch. Hardly ever
+LD5-AS,Stop,10,90,900,3,3046 hours at 300 hours a stretch. Hardly ever
+LD5-AS,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD5,Tanker or wagon filled,17731,480,8510880,4,"The loose cement at 27 t a tanker, over six lanes"
+LD5,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD5-DF,Start,10,90,900,4,3046 hours at 300 hours a stretch. Hardly ever
+LD5-DF,Stop,10,90,900,4,3046 hours at 300 hours a stretch. Hardly ever
+LD5-DF,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD5-WB,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD6-AS,Start,5,90,450,3,1545 hours at 300 hours a stretch. Hardly ever
+LD6-AS,Stop,5,90,450,3,1545 hours at 300 hours a stretch. Hardly ever
+LD6-AS,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LD6,Tanker or wagon filled,17731,480,8510880,4,"The loose cement at 27 t a tanker, over six lanes"
+LD6,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD6-DF,Start,5,90,450,4,1545 hours at 300 hours a stretch. Hardly ever
+LD6-DF,Stop,5,90,450,4,1545 hours at 300 hours a stretch. Hardly ever
+LD6-DF,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+LD6-WB,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+GW-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+GW-2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+GW-3,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+GS-1,Filling or emptying begins or ends,700,60,42000,2,About two a day
+GS-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+GS-2,Filling or emptying begins or ends,700,60,42000,2,About two a day
+GS-2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CA-1,Start,878,90,79020,15,7900 hours at 9 hours a stretch. Starts and stops with the demand
+CA-1,Stop,878,60,52680,15,7900 hours at 9 hours a stretch. Starts and stops with the demand
+CA-1,Goes on or off load,15800,30,474000,15,"Two an hour, nine on those that follow the demand"
+CA-1,Fault: a limit passed,42,900,37800,15,3 a year for each of its readings with a limit
+CA-2,Start,822,90,73980,15,7400 hours at 9 hours a stretch. Starts and stops with the demand
+CA-2,Stop,822,60,49320,15,7400 hours at 9 hours a stretch. Starts and stops with the demand
+CA-2,Goes on or off load,14800,30,444000,15,"Two an hour, nine on those that follow the demand"
+CA-2,Fault: a limit passed,42,900,37800,15,3 a year for each of its readings with a limit
+CA-3,Start,894,90,80460,13,8050 hours at 9 hours a stretch. Starts and stops with the demand
+CA-3,Stop,894,60,53640,13,8050 hours at 9 hours a stretch. Starts and stops with the demand
+CA-3,Goes on or off load,16100,30,483000,13,"Two an hour, nine on those that follow the demand"
+CA-3,Fault: a limit passed,36,900,32400,13,3 a year for each of its readings with a limit
+CA-4,Start,211,90,18990,12,1900 hours at 9 hours a stretch. Starts and stops with the demand
+CA-4,Stop,211,60,12660,12,1900 hours at 9 hours a stretch. Starts and stops with the demand
+CA-4,Goes on or off load,3800,30,114000,12,"Two an hour, nine on those that follow the demand"
+CA-4,Fault: a limit passed,33,900,29700,12,3 a year for each of its readings with a limit
+CA-5,Start,700,90,63000,12,6300 hours at 9 hours a stretch. Starts and stops with the demand
+CA-5,Stop,700,60,42000,12,6300 hours at 9 hours a stretch. Starts and stops with the demand
+CA-5,Goes on or off load,56700,30,1701000,12,"Two an hour, nine on those that follow the demand"
+CA-5,Fault: a limit passed,33,900,29700,12,3 a year for each of its readings with a limit
+CA-6,Start,578,90,52020,12,5200 hours at 9 hours a stretch. Starts and stops with the demand
+CA-6,Stop,578,60,34680,12,5200 hours at 9 hours a stretch. Starts and stops with the demand
+CA-6,Goes on or off load,10400,30,312000,12,"Two an hour, nine on those that follow the demand"
+CA-6,Fault: a limit passed,33,900,29700,12,3 a year for each of its readings with a limit
+CA-7,Start,478,90,43020,11,4300 hours at 9 hours a stretch. Starts and stops with the demand
+CA-7,Stop,478,60,28680,11,4300 hours at 9 hours a stretch. Starts and stops with the demand
+CA-7,Goes on or off load,38700,30,1161000,11,"Two an hour, nine on those that follow the demand"
+CA-7,Fault: a limit passed,30,900,27000,11,3 a year for each of its readings with a limit
+CA-8,Start,778,90,70020,11,7000 hours at 9 hours a stretch. Starts and stops with the demand
+CA-8,Stop,778,60,46680,11,7000 hours at 9 hours a stretch. Starts and stops with the demand
+CA-8,Goes on or off load,63000,30,1890000,11,"Two an hour, nine on those that follow the demand"
+CA-8,Fault: a limit passed,30,900,27000,11,3 a year for each of its readings with a limit
+AD-1,Start,922,900,829800,3,8300 hours at 9 hours a stretch. Starts and stops with the demand
+AD-1,Stop,922,600,553200,3,8300 hours at 9 hours a stretch. Starts and stops with the demand
+AD-1,Towers change over,2100,120,252000,3,Every four hours
+AD-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AD-2,Start,922,900,829800,3,8300 hours at 9 hours a stretch. Starts and stops with the demand
+AD-2,Stop,922,600,553200,3,8300 hours at 9 hours a stretch. Starts and stops with the demand
+AD-2,Towers change over,2100,120,252000,3,Every four hours
+AD-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AD-3,Start,922,900,829800,3,8300 hours at 9 hours a stretch. Starts and stops with the demand
+AD-3,Stop,922,600,553200,3,8300 hours at 9 hours a stretch. Starts and stops with the demand
+AD-3,Towers change over,2100,120,252000,3,Every four hours
+AD-3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AD-4,Start,922,900,829800,3,8300 hours at 9 hours a stretch. Starts and stops with the demand
+AD-4,Stop,922,600,553200,3,8300 hours at 9 hours a stretch. Starts and stops with the demand
+AD-4,Towers change over,2100,120,252000,3,Every four hours
+AD-4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AR-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+AR-2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+AR-3,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+AR-4,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+WW-1,Start,132,90,11880,6,7900 hours at 60 hours a stretch. Changed over by level and weekday
+WW-1,Stop,132,90,11880,6,7900 hours at 60 hours a stretch. Changed over by level and weekday
+WW-1,Changed over,12,120,1440,6,"Monthly, with its standby"
+WW-1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+WW-2,Start,115,90,10350,6,6900 hours at 60 hours a stretch. Changed over by level and weekday
+WW-2,Stop,115,90,10350,6,6900 hours at 60 hours a stretch. Changed over by level and weekday
+WW-2,Changed over,12,120,1440,6,"Monthly, with its standby"
+WW-2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+WW-3,Start,103,90,9270,6,6200 hours at 60 hours a stretch. Changed over by level and weekday
+WW-3,Stop,103,90,9270,6,6200 hours at 60 hours a stretch. Changed over by level and weekday
+WW-3,Changed over,12,120,1440,6,"Monthly, with its standby"
+WW-3,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+WW-4,Start,15,90,1350,6,900 hours at 60 hours a stretch. Changed over by level and weekday
+WW-4,Stop,15,90,1350,6,900 hours at 60 hours a stretch. Changed over by level and weekday
+WW-4,Changed over,12,120,1440,6,"Monthly, with its standby"
+WW-4,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+WT-10,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CW-1,Start,128,90,11520,10,7700 hours at 60 hours a stretch. Changed over by level and weekday
+CW-1,Stop,128,90,11520,10,7700 hours at 60 hours a stretch. Changed over by level and weekday
+CW-1,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+CW-1P1,Start,128,90,11520,5,7700 hours at 60 hours a stretch. Changed over by level and weekday
+CW-1P1,Stop,128,90,11520,5,7700 hours at 60 hours a stretch. Changed over by level and weekday
+CW-1P1,Changed over,12,120,1440,5,"Monthly, with its standby"
+CW-1P1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CW-1P2,Start,10,90,900,5,610 hours at 60 hours a stretch. Changed over by level and weekday
+CW-1P2,Stop,10,90,900,5,610 hours at 60 hours a stretch. Changed over by level and weekday
+CW-1P2,Changed over,12,120,1440,5,"Monthly, with its standby"
+CW-1P2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CW-2,Start,129,90,11610,13,7750 hours at 60 hours a stretch. Changed over by level and weekday
+CW-2,Stop,129,90,11610,13,7750 hours at 60 hours a stretch. Changed over by level and weekday
+CW-2,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+CW-2P1,Start,129,90,11610,5,7750 hours at 60 hours a stretch. Changed over by level and weekday
+CW-2P1,Stop,129,90,11610,5,7750 hours at 60 hours a stretch. Changed over by level and weekday
+CW-2P1,Changed over,12,120,1440,5,"Monthly, with its standby"
+CW-2P1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CW-2P2,Start,12,90,1080,5,740 hours at 60 hours a stretch. Changed over by level and weekday
+CW-2P2,Stop,12,90,1080,5,740 hours at 60 hours a stretch. Changed over by level and weekday
+CW-2P2,Changed over,12,120,1440,5,"Monthly, with its standby"
+CW-2P2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CW-3,Start,117,90,10530,13,7000 hours at 60 hours a stretch. Changed over by level and weekday
+CW-3,Stop,117,90,10530,13,7000 hours at 60 hours a stretch. Changed over by level and weekday
+CW-3,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+CW-3P1,Start,117,90,10530,5,7000 hours at 60 hours a stretch. Changed over by level and weekday
+CW-3P1,Stop,117,90,10530,5,7000 hours at 60 hours a stretch. Changed over by level and weekday
+CW-3P1,Changed over,12,120,1440,5,"Monthly, with its standby"
+CW-3P1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CW-3P2,Start,108,90,9720,5,6510 hours at 60 hours a stretch. Changed over by level and weekday
+CW-3P2,Stop,108,90,9720,5,6510 hours at 60 hours a stretch. Changed over by level and weekday
+CW-3P2,Changed over,12,120,1440,5,"Monthly, with its standby"
+CW-3P2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CW-3P3,Start,14,90,1260,5,870 hours at 60 hours a stretch. Changed over by level and weekday
+CW-3P3,Stop,14,90,1260,5,870 hours at 60 hours a stretch. Changed over by level and weekday
+CW-3P3,Changed over,12,120,1440,5,"Monthly, with its standby"
+CW-3P3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CW-4,Start,127,90,11430,26,7600 hours at 60 hours a stretch. Changed over by level and weekday
+CW-4,Stop,127,90,11430,26,7600 hours at 60 hours a stretch. Changed over by level and weekday
+CW-4,Fault: a limit passed,78,900,70200,26,3 a year for each of its readings with a limit
+CW-4P1,Start,127,90,11430,11,7600 hours at 60 hours a stretch. Changed over by level and weekday
+CW-4P1,Stop,127,90,11430,11,7600 hours at 60 hours a stretch. Changed over by level and weekday
+CW-4P1,Changed over,12,120,1440,11,"Monthly, with its standby"
+CW-4P1,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+CW-4P2,Start,118,90,10620,11,7068 hours at 60 hours a stretch. Changed over by level and weekday
+CW-4P2,Stop,118,90,10620,11,7068 hours at 60 hours a stretch. Changed over by level and weekday
+CW-4P2,Changed over,12,120,1440,11,"Monthly, with its standby"
+CW-4P2,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+CW-4P3,Start,17,90,1530,11,1000 hours at 60 hours a stretch. Changed over by level and weekday
+CW-4P3,Stop,17,90,1530,11,1000 hours at 60 hours a stretch. Changed over by level and weekday
+CW-4P3,Changed over,12,120,1440,11,"Monthly, with its standby"
+CW-4P3,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+BW-1,Start,127,90,11430,9,7600 hours at 60 hours a stretch. Changed over by level and weekday
+BW-1,Stop,127,90,11430,9,7600 hours at 60 hours a stretch. Changed over by level and weekday
+BW-1,Rain shower or regeneration,90,3600,324000,9,Rainy days; the softeners' cycles
+BW-1,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+WA-10,Rain shower or regeneration,90,3600,324000,7,Rainy days; the softeners' cycles
+WA-10,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+PD-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+PD-2,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+PP-1,Start,65,90,5850,5,3900 hours at 60 hours a stretch. Changed over by level and weekday
+PP-1,Stop,65,90,5850,5,3900 hours at 60 hours a stretch. Changed over by level and weekday
+PP-1,Changed over,12,120,1440,5,"Monthly, with its standby"
+PP-1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PP-2,Start,15,90,1350,5,900 hours at 60 hours a stretch. Changed over by level and weekday
+PP-2,Stop,15,90,1350,5,900 hours at 60 hours a stretch. Changed over by level and weekday
+PP-2,Changed over,12,120,1440,5,"Monthly, with its standby"
+PP-2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+FP-10,Start,2,90,180,7,30 hours at 60 hours a stretch. Changed over by level and weekday
+FP-10,Stop,2,90,180,7,30 hours at 60 hours a stretch. Changed over by level and weekday
+FP-10,Changed over,12,120,1440,7,"Monthly, with its standby"
+FP-10,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+FP-11,Start,2,90,180,8,18 hours at 60 hours a stretch. Changed over by level and weekday
+FP-11,Stop,2,90,180,8,18 hours at 60 hours a stretch. Changed over by level and weekday
+FP-11,Changed over,12,120,1440,8,"Monthly, with its standby"
+FP-11,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+FP-12,Start,146,90,13140,3,8760 hours at 60 hours a stretch. Changed over by level and weekday
+FP-12,Stop,146,90,13140,3,8760 hours at 60 hours a stretch. Changed over by level and weekday
+FP-12,Changed over,12,120,1440,3,"Monthly, with its standby"
+FP-12,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+MT-E1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TX-1,Large motor started or tap moved,2600,40,104000,4,The mills' starts and the tap changer's moves
+TX-1,Fault: a limit passed,9,900,8100,4,3 a year for each of its readings with a limit
+TX-2,Large motor started or tap moved,2600,40,104000,4,The mills' starts and the tap changer's moves
+TX-2,Fault: a limit passed,9,900,8100,4,3 a year for each of its readings with a limit
+SW-1,Voltage dip or switching,75,60,4500,4,More than one a week
+SW-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SW-2,Voltage dip or switching,75,60,4500,4,More than one a week
+SW-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SW-3,Voltage dip or switching,75,60,4500,4,More than one a week
+SW-3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SW-4,Voltage dip or switching,75,60,4500,4,More than one a week
+SW-4,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SW-5,Voltage dip or switching,75,60,4500,4,More than one a week
+SW-5,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SW-6,Voltage dip or switching,75,60,4500,4,More than one a week
+SW-6,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SW-7,Voltage dip or switching,75,60,4500,4,More than one a week
+SW-7,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SW-8,Voltage dip or switching,75,60,4500,4,More than one a week
+SW-8,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-01,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-01,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-02,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-02,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-03,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-03,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-04,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-04,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-05,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-05,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-06,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-06,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-07,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-07,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-08,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-08,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-09,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-09,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-10,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-10,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-11,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-11,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-12,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-12,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-13,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-13,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-14,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-14,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-15,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-15,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+TD-16,Large motor started or tap moved,500,40,20000,4,The mills' starts and the tap changer's moves
+TD-16,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PF-1,Voltage dip or switching,75,60,4500,4,More than one a week
+PF-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PF-2,Voltage dip or switching,75,60,4500,4,More than one a week
+PF-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PF-3,Voltage dip or switching,75,60,4500,4,More than one a week
+PF-3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PF-4,Voltage dip or switching,75,60,4500,4,More than one a week
+PF-4,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+DG-1,Test run,26,1800,46800,4,Every fortnight
+DG-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+DG-2,Test run,26,1800,46800,4,Every fortnight
+DG-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+ER-1,Start,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-1,Stop,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-1,Filling or emptying begins or ends,700,60,42000,4,About two a day
+ER-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+ER-2,Start,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-2,Stop,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-2,Filling or emptying begins or ends,700,60,42000,4,About two a day
+ER-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+ER-3,Start,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-3,Stop,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-3,Filling or emptying begins or ends,700,60,42000,4,About two a day
+ER-3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+ER-4,Start,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-4,Stop,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-4,Filling or emptying begins or ends,700,60,42000,4,About two a day
+ER-4,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+ER-5,Start,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-5,Stop,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-5,Filling or emptying begins or ends,700,60,42000,4,About two a day
+ER-5,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+ER-6,Start,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-6,Stop,29,90,2610,4,8760 hours at 300 hours a stretch. Hardly ever
+ER-6,Filling or emptying begins or ends,700,60,42000,4,About two a day
+ER-6,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+MT-G1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+DT-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+OS-1,Filling or emptying begins or ends,700,60,42000,1,About two a day
+OS-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+MT-W1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+MT-W2,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+MT-W3,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+MT-W4,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+MT-W5,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+MT-A1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+MT-A2,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+MT-H1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+LA-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+LA-2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+LA-3,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+LA-4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LA-5,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+LA-8,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+LA-9,Filling or emptying begins or ends,700,60,42000,2,About two a day
+LA-9,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+EN-4,"Gust, shower or dust peak",120,900,108000,5,Two or three a week
+EN-4,Fault: a limit passed,9,900,8100,5,3 a year for each of its readings with a limit
+HC-1,Start,180,90,16200,3,90 hours at 0.5 hours a stretch. One job at a time
+HC-1,Stop,180,90,16200,3,90 hours at 0.5 hours a stretch. One job at a time
+HC-1,A lift,1500,90,135000,3,"The waste cranes' grabs; 1,500 lifts on each of the others: assumed"
+HC-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+HC-2,Start,260,90,23400,3,130 hours at 0.5 hours a stretch. One job at a time
+HC-2,Stop,260,90,23400,3,130 hours at 0.5 hours a stretch. One job at a time
+HC-2,A lift,1500,90,135000,3,"The waste cranes' grabs; 1,500 lifts on each of the others: assumed"
+HC-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+HC-3,Start,1800,90,162000,3,900 hours at 0.5 hours a stretch. One job at a time
+HC-3,Stop,1800,90,162000,3,900 hours at 0.5 hours a stretch. One job at a time
+HC-3,A lift,1500,90,135000,3,"The waste cranes' grabs; 1,500 lifts on each of the others: assumed"
+HC-3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+HC-4,Start,840,90,75600,3,420 hours at 0.5 hours a stretch. One job at a time
+HC-4,Stop,840,90,75600,3,420 hours at 0.5 hours a stretch. One job at a time
+HC-4,A lift,1500,90,135000,3,"The waste cranes' grabs; 1,500 lifts on each of the others: assumed"
+HC-4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+HC-5,Start,50,90,4500,3,25 hours at 0.5 hours a stretch. One job at a time
+HC-5,Stop,50,90,4500,3,25 hours at 0.5 hours a stretch. One job at a time
+HC-5,A lift,1500,90,135000,3,"The waste cranes' grabs; 1,500 lifts on each of the others: assumed"
+HC-5,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WK-1,Start,4200,90,378000,3,2100 hours at 0.5 hours a stretch. One job at a time
+WK-1,Stop,4200,90,378000,3,2100 hours at 0.5 hours a stretch. One job at a time
+WK-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+PLC-01,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-01,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-02,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-02,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-03,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-03,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-04,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-04,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-05,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-05,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-06,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-06,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-07,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-07,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-08,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-08,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-09,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-09,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-10,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-10,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-11,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-11,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-12,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-12,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-13,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-13,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-14,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-14,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-15,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-15,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-16,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-16,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-17,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-17,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-18,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-18,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-19,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-19,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-20,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-20,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-21,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-21,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-22,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-22,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-23,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-23,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-24,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-24,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CS-1A,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+CS-1A,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CS-1B,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+CS-1B,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PC-1A,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+PC-1A,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PC-2A,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+PC-2A,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PC-3A,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+PC-3A,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PC-4A,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+PC-4A,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+HS-A,"Restart, lost link or overload",9,900,8100,6,Updates each quarter and some faults
+HS-A,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+HS-B,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+HS-B,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+LB-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+LB-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+MH-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+MH-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+MH-2,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+MH-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+BU-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+BU-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+DC-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+DC-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+DZ-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+DZ-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+EG-1,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+EG-1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+EG-2,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+EG-2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+ES-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+ES-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+VS-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+VS-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SA-1,Filling or emptying begins or ends,700,60,42000,2,About two a day
+SA-1,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+SA-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+TS-1,"Restart, lost link or overload",9,900,8100,1,Updates each quarter and some faults
+TS-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+NS-1,"Restart, lost link or overload",9,900,8100,3,Updates each quarter and some faults
+NS-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+NS-2,"Restart, lost link or overload",9,900,8100,3,Updates each quarter and some faults
+NS-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+NS-3,"Restart, lost link or overload",9,900,8100,3,Updates each quarter and some faults
+NS-3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+NS-4,"Restart, lost link or overload",9,900,8100,3,Updates each quarter and some faults
+NS-4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+FW-1,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+FW-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+FW-2,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+FW-2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+WN-1,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+WN-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+OS-10,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+OS-10,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+OS-11,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+OS-11,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+OS-12,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+OS-12,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+UP-1,Voltage dip or switching,75,60,4500,3,More than one a week
+UP-1,Test on its battery,4,1800,7200,3,Each quarter
+UP-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+UP-2,Voltage dip or switching,75,60,4500,3,More than one a week
+UP-2,Test on its battery,4,1800,7200,3,Each quarter
+UP-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+UP-3,Voltage dip or switching,75,60,4500,3,More than one a week
+UP-3,Test on its battery,4,1800,7200,3,Each quarter
+UP-3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+UP-4,Voltage dip or switching,75,60,4500,3,More than one a week
+UP-4,Test on its battery,4,1800,7200,3,Each quarter
+UP-4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+BT-1,Test on its battery,4,1800,7200,5,Each quarter
+BT-1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+BT-2,Test on its battery,4,1800,7200,5,Each quarter
+BT-2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+BT-3,Test on its battery,4,1800,7200,5,Each quarter
+BT-3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+SR-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RC-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+RC-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
