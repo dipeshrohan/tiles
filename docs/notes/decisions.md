@@ -22,6 +22,8 @@ wrong entry the same day and say so.
   session writes its own list of a factory's steps, machines and sensors from sources before it sees the
   builder's; a missing step, machine or sensor sends the factory back, and its data is generated anew, never
   patched. No deadline is set for any factory.
+- **The four existing factories are checked by the same rule** and made again where they fail ("Yes do that",
+  the user, to the lead's recommendation). Graphene first, then die casting, battery cells and biologics.
 - **Not decided:** whether the redesign's later steps (#687) wait for the factories. The lead wrote that they do
   without asking, and took it back the same day.
 
