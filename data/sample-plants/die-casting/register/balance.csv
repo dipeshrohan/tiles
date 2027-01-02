@@ -1,0 +1,12 @@
+what,unit,mean,peak,a_year,year_unit,supplied_by,capacity,worked_out_from
+Electricity,kW,1.48e+03,1955,12.93,GWh,"two of three transformers of 1,600 kVA",3040,"every machine, the compressors, buildings and transformer losses; one transformer can stand still"
+Natural gas,m3/h,139,424.5,1215,thousand m3,gas station,500,"melting at 620 kWh a tonne for 14,175 t, ladles, the ageing oven, heating"
+Compressed air,m3/min,20.3,32.41,10.69,million m3,three of four compressors,39.6,"blow-off air a shot, machining, drying, and 6 m3/min of leaks"
+"Cooling water, heat",kW,577,1102,5.054,GWh,two cooling towers of 650 kW,1300,"half the heat of each shot through the die, hydraulics, quenching, the chillers"
+"Cooling water, flow",m3/h,82.6,157.8,0.7237,million m3,three of four pumps of 56 m3/h,168,that heat at 6 K between out and back
+Town water,m3/h,2.4,7.677,21.02,thousand m3,intake of DN 50,15,"towers 9,546 m3, release agent, quenching, washing, people"
+Waste water,m3/h,0.643,1.2,5.63,thousand m3,"evaporator of 750 l/h, with its tank",0.75,"release agent run-off, washers, impregnation, coolant changes, floors"
+Nitrogen,m3/h,3.02,15,26.47,thousand m3,"tank of 3,000 l, 2,000 m3 of gas, filled every three to four weeks",24,"nitriding in 55 batches, degassing 16,700 ladles at 0.13 m3, accumulators"
+"Melt, AlSi9Cu3(Fe)",t/h,1.67,1.834,10.58,thousand t,MF-01,2,"shots by their weight, biscuit and runners included"
+"Melt, AlSi10MnMg",t/h,0.567,0.6233,3.595,thousand t,MF-02,1.5,the same for the motor housing
+Emergency power,kW,0,320,0.004,GWh,generator,400,"holding furnaces' control and dosing, pumps, light, computers: not casting"

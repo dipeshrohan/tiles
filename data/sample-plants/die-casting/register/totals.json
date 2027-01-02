@@ -1,45 +1,51 @@
 {
-  "machines": 259,
+  "machines": 258,
+  "by_what": {
+    "equipment": 214,
+    "store or place": 7,
+    "tool or container": 25,
+    "meter": 12
+  },
   "kinds": 85,
-  "sensors": 3677,
-  "sensors_named_by_a_source": 1580,
-  "readings_a_year": 928383517,
-  "event_streams": 211,
+  "sensors": 3672,
+  "sensors_named_by_a_source": 1572,
+  "readings_a_year": 923144814,
+  "event_streams": 209,
   "curves": 36,
   "curve_readings_kept": 29685600,
   "curve_readings_of_every_shot": 3621912000,
   "by_rate": {
     "1m": [
-      1169,
-      614426400
+      1158,
+      608644800
     ],
     "5m": [
-      483,
-      50772960
+      488,
+      51298560
     ],
     "batch": [
       99,
-      677033
+      677027
     ],
     "day": [
-      47,
-      17155
+      46,
+      16790
     ],
     "event": [
-      326,
-      1427880
+      324,
+      1419120
     ],
     "hour": [
-      23,
-      201480
+      26,
+      227760
     ],
     "month": [
-      36,
-      432
+      37,
+      444
     ],
     "part": [
       268,
-      33209864
+      33210000
     ],
     "sample": [
       41,
@@ -58,20 +64,21 @@
       1300
     ]
   },
+  "twins_mean_share_of_same_ranges": 0.206,
   "basis": {
     "normal range": {
-      "assumed": 2543,
-      "derived": 1070,
-      "sourced": 64
+      "assumed": 2624,
+      "derived": 1041,
+      "sourced": 7
     },
     "alarm limits": {
       "assumed": 3091,
-      "derived": 28,
-      "none": 409,
-      "sourced": 149
+      "derived": 56,
+      "none": 410,
+      "sourced": 115
     },
     "read rate": {
-      "assumed": 2957,
+      "assumed": 2952,
       "derived": 18,
       "sourced": 702
     }
@@ -127,19 +134,19 @@
     ],
     "13 Energy": [
       17,
-      106
+      120
     ],
     "14 Compressed air": [
-      8,
-      82
+      7,
+      70
     ],
     "15 Cooling water": [
-      6,
-      76
+      7,
+      82
     ],
     "16 Process media": [
-      4,
-      35
+      3,
+      22
     ],
     "17 Effluent and air": [
       12,

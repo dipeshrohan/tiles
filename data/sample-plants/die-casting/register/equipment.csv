@@ -1,260 +1,259 @@
-asset,label,kind,step,area,in_present_plant,sensors,events_a_year
-WB-01,Weighbridge WB-01,weighbridge,01 Receiving,Receiving,no,4,1500
-IS-01,Ingot and returns store IS-01,ingot-store,01 Receiving,Receiving,no,6,0
-CL-01,Charging lift CL-01,charging-lift,02 Melting,Melting,no,7,24800
-MF-01,Tower melting furnace MF-01,melting-furnace,02 Melting,Melting,yes,33,12400
-EF-01,Furnace exhaust filter EF-01,furnace-filter,02 Melting,Melting,no,11,180
-CL-02,Charging lift CL-02,charging-lift,02 Melting,Melting,no,7,8500
-MF-02,Tower melting furnace MF-02,melting-furnace,02 Melting,Melting,yes,33,4250
-EF-02,Furnace exhaust filter EF-02,furnace-filter,02 Melting,Melting,no,11,180
-DP-01,Dross press DP-01,dross-press,02 Melting,Melting,no,7,1900
-DG-01,Degassing station DG-01,degassing,03 Melt treatment,Melting,yes,13,12400
-DG-02,Degassing station DG-02,degassing,03 Melt treatment,Melting,no,13,4300
-TL-01,Transport ladle TL-01,ladle,04 Melt transport,Melting,no,6,4175
-TL-02,Transport ladle TL-02,ladle,04 Melt transport,Melting,no,6,4175
-TL-03,Transport ladle TL-03,ladle,04 Melt transport,Melting,no,6,4175
-TL-04,Transport ladle TL-04,ladle,04 Melt transport,Melting,no,6,4175
-LH-01,Ladle preheating station LH-01,ladle-preheater,04 Melt transport,Melting,no,7,620
-LH-02,Ladle preheating station LH-02,ladle-preheater,04 Melt transport,Melting,no,7,620
-DC-01,Die-casting machine DC-01,die-caster,05 Casting,Cell DC-01,yes,109,186802
-HF-01,Holding furnace HF-01,holding-furnace,05 Casting,Cell DC-01,yes,22,186802
-DK-01,Die cooling manifold DK-01,die-cooling,05 Casting,Cell DC-01,no,36,186802
-JC-01,Jet cooling unit JC-01,jet-cooler,05 Casting,Cell DC-01,no,8,186802
-TO-01A,Oil temperature unit TO-01A,tcu-oil,05 Casting,Cell DC-01,no,11,0
-TO-01B,Oil temperature unit TO-01B,tcu-oil,05 Casting,Cell DC-01,no,11,0
-TO-01C,Oil temperature unit TO-01C,tcu-oil,05 Casting,Cell DC-01,no,11,0
-TW-01A,Water temperature unit TW-01A,tcu-water,05 Casting,Cell DC-01,no,11,0
-TW-01B,Water temperature unit TW-01B,tcu-water,05 Casting,Cell DC-01,no,11,0
-SR-01,Spray robot SR-01,spray-robot,05 Casting,Cell DC-01,yes,29,186802
-ER-01,Extraction robot ER-01,extraction-robot,05 Casting,Cell DC-01,yes,19,186802
-QT-01,Quench tank QT-01,quench,05 Casting,Cell DC-01,no,7,186802
-CC-01,Cooling conveyor CC-01,cell-conveyor,05 Casting,Cell DC-01,no,6,186802
-PM-01,Part marker PM-01,part-marker,05 Casting,Cell DC-01,no,6,186802
-TP-01,Trim press TP-01,trim-press,05 Casting,Cell DC-01,yes,12,186802
-VU-01,Vacuum unit VU-01,vacuum-unit,05 Casting,Cell DC-01,yes,12,186802
-TG-01,Die thermal camera TG-01,thermography,05 Casting,Cell DC-01,no,14,186802
-HX-01,Hood and mist filter HX-01,cell-extraction,05 Casting,Cell DC-01,no,10,0
-DC-02,Die-casting machine DC-02,die-caster,05 Casting,Cell DC-02,yes,109,188461
-HF-02,Holding furnace HF-02,holding-furnace,05 Casting,Cell DC-02,yes,22,188461
-DK-02,Die cooling manifold DK-02,die-cooling,05 Casting,Cell DC-02,no,36,188461
-JC-02,Jet cooling unit JC-02,jet-cooler,05 Casting,Cell DC-02,no,8,188461
-TO-02A,Oil temperature unit TO-02A,tcu-oil,05 Casting,Cell DC-02,no,11,0
-TO-02B,Oil temperature unit TO-02B,tcu-oil,05 Casting,Cell DC-02,no,11,0
-TO-02C,Oil temperature unit TO-02C,tcu-oil,05 Casting,Cell DC-02,no,11,0
-TW-02A,Water temperature unit TW-02A,tcu-water,05 Casting,Cell DC-02,no,11,0
-TW-02B,Water temperature unit TW-02B,tcu-water,05 Casting,Cell DC-02,no,11,0
-SR-02,Spray robot SR-02,spray-robot,05 Casting,Cell DC-02,yes,29,188461
-ER-02,Extraction robot ER-02,extraction-robot,05 Casting,Cell DC-02,yes,19,188461
-QT-02,Quench tank QT-02,quench,05 Casting,Cell DC-02,no,7,188461
-CC-02,Cooling conveyor CC-02,cell-conveyor,05 Casting,Cell DC-02,no,6,188461
-PM-02,Part marker PM-02,part-marker,05 Casting,Cell DC-02,no,6,188461
-TP-02,Trim press TP-02,trim-press,05 Casting,Cell DC-02,yes,12,188461
-VU-02,Vacuum unit VU-02,vacuum-unit,05 Casting,Cell DC-02,yes,12,188461
-TG-02,Die thermal camera TG-02,thermography,05 Casting,Cell DC-02,no,14,188461
-HX-02,Hood and mist filter HX-02,cell-extraction,05 Casting,Cell DC-02,no,10,0
-DC-03,Die-casting machine DC-03,die-caster,05 Casting,Cell DC-03,yes,99,224405
-HF-03,Holding furnace HF-03,holding-furnace,05 Casting,Cell DC-03,yes,22,224405
-DK-03,Die cooling manifold DK-03,die-cooling,05 Casting,Cell DC-03,no,28,224405
-JC-03,Jet cooling unit JC-03,jet-cooler,05 Casting,Cell DC-03,no,8,224405
-TO-03A,Oil temperature unit TO-03A,tcu-oil,05 Casting,Cell DC-03,no,11,0
-TO-03B,Oil temperature unit TO-03B,tcu-oil,05 Casting,Cell DC-03,no,11,0
-TW-03A,Water temperature unit TW-03A,tcu-water,05 Casting,Cell DC-03,no,11,0
-TW-03B,Water temperature unit TW-03B,tcu-water,05 Casting,Cell DC-03,no,11,0
-SR-03,Spray robot SR-03,spray-robot,05 Casting,Cell DC-03,yes,29,224405
-ER-03,Extraction robot ER-03,extraction-robot,05 Casting,Cell DC-03,yes,19,224405
-QT-03,Quench tank QT-03,quench,05 Casting,Cell DC-03,no,7,224405
-CC-03,Cooling conveyor CC-03,cell-conveyor,05 Casting,Cell DC-03,no,6,224405
-PM-03,Part marker PM-03,part-marker,05 Casting,Cell DC-03,no,6,224405
-TP-03,Trim press TP-03,trim-press,05 Casting,Cell DC-03,yes,12,224405
-VU-03,Vacuum unit VU-03,vacuum-unit,05 Casting,Cell DC-03,yes,12,224405
-TG-03,Die thermal camera TG-03,thermography,05 Casting,Cell DC-03,no,14,224405
-HX-03,Hood and mist filter HX-03,cell-extraction,05 Casting,Cell DC-03,no,10,0
-DC-04,Die-casting machine DC-04,die-caster,05 Casting,Cell DC-04,yes,99,245857
-HF-04,Holding furnace HF-04,holding-furnace,05 Casting,Cell DC-04,yes,22,245857
-DK-04,Die cooling manifold DK-04,die-cooling,05 Casting,Cell DC-04,no,28,245857
-JC-04,Jet cooling unit JC-04,jet-cooler,05 Casting,Cell DC-04,no,8,245857
-TO-04A,Oil temperature unit TO-04A,tcu-oil,05 Casting,Cell DC-04,no,11,0
-TO-04B,Oil temperature unit TO-04B,tcu-oil,05 Casting,Cell DC-04,no,11,0
-TW-04A,Water temperature unit TW-04A,tcu-water,05 Casting,Cell DC-04,no,11,0
-TW-04B,Water temperature unit TW-04B,tcu-water,05 Casting,Cell DC-04,no,11,0
-SR-04,Spray robot SR-04,spray-robot,05 Casting,Cell DC-04,yes,29,245857
-ER-04,Extraction robot ER-04,extraction-robot,05 Casting,Cell DC-04,yes,19,245857
-QT-04,Quench tank QT-04,quench,05 Casting,Cell DC-04,no,7,245857
-CC-04,Cooling conveyor CC-04,cell-conveyor,05 Casting,Cell DC-04,no,6,245857
-PM-04,Part marker PM-04,part-marker,05 Casting,Cell DC-04,no,6,245857
-TP-04,Trim press TP-04,trim-press,05 Casting,Cell DC-04,yes,12,245857
-VU-04,Vacuum unit VU-04,vacuum-unit,05 Casting,Cell DC-04,yes,12,245857
-TG-04,Die thermal camera TG-04,thermography,05 Casting,Cell DC-04,no,14,245857
-HX-04,Hood and mist filter HX-04,cell-extraction,05 Casting,Cell DC-04,no,10,0
-DC-05,Die-casting machine DC-05,die-caster,05 Casting,Cell DC-05,yes,75,354327
-HF-05,Holding furnace HF-05,holding-furnace,05 Casting,Cell DC-05,yes,22,354327
-DK-05,Die cooling manifold DK-05,die-cooling,05 Casting,Cell DC-05,no,16,354327
-TO-05A,Oil temperature unit TO-05A,tcu-oil,05 Casting,Cell DC-05,no,11,0
-TO-05B,Oil temperature unit TO-05B,tcu-oil,05 Casting,Cell DC-05,no,11,0
-SR-05,Spray robot SR-05,spray-robot,05 Casting,Cell DC-05,yes,29,354327
-ER-05,Extraction robot ER-05,extraction-robot,05 Casting,Cell DC-05,yes,19,354327
-QT-05,Quench tank QT-05,quench,05 Casting,Cell DC-05,no,7,354327
-CC-05,Cooling conveyor CC-05,cell-conveyor,05 Casting,Cell DC-05,no,6,354327
-PM-05,Part marker PM-05,part-marker,05 Casting,Cell DC-05,no,6,354327
-TP-05,Trim press TP-05,trim-press,05 Casting,Cell DC-05,yes,12,354327
-VU-05,Vacuum unit VU-05,vacuum-unit,05 Casting,Cell DC-05,yes,12,354327
-TG-05,Die thermal camera TG-05,thermography,05 Casting,Cell DC-05,no,14,354327
-HX-05,Hood and mist filter HX-05,cell-extraction,05 Casting,Cell DC-05,no,10,0
-DC-06,Die-casting machine DC-06,die-caster,05 Casting,Cell DC-06,yes,75,309278
-HF-06,Holding furnace HF-06,holding-furnace,05 Casting,Cell DC-06,yes,22,309278
-DK-06,Die cooling manifold DK-06,die-cooling,05 Casting,Cell DC-06,no,16,309278
-TO-06A,Oil temperature unit TO-06A,tcu-oil,05 Casting,Cell DC-06,no,11,0
-TO-06B,Oil temperature unit TO-06B,tcu-oil,05 Casting,Cell DC-06,no,11,0
-SR-06,Spray robot SR-06,spray-robot,05 Casting,Cell DC-06,yes,29,309278
-ER-06,Extraction robot ER-06,extraction-robot,05 Casting,Cell DC-06,yes,19,309278
-QT-06,Quench tank QT-06,quench,05 Casting,Cell DC-06,no,7,309278
-CC-06,Cooling conveyor CC-06,cell-conveyor,05 Casting,Cell DC-06,no,6,309278
-PM-06,Part marker PM-06,part-marker,05 Casting,Cell DC-06,no,6,309278
-TP-06,Trim press TP-06,trim-press,05 Casting,Cell DC-06,yes,12,309278
-VU-06,Vacuum unit VU-06,vacuum-unit,05 Casting,Cell DC-06,yes,12,309278
-TG-06,Die thermal camera TG-06,thermography,05 Casting,Cell DC-06,no,14,309278
-HX-06,Hood and mist filter HX-06,cell-extraction,05 Casting,Cell DC-06,no,10,0
-D-TH-410-1,Casting die D-TH-410-1,die,06 Die shop,Die shop,no,8,0
-D-TH-410-2,Casting die D-TH-410-2,die,06 Die shop,Die shop,no,8,0
-D-TH-410-3,Casting die D-TH-410-3,die,06 Die shop,Die shop,no,8,0
-D-TH-410-4,Casting die D-TH-410-4,die,06 Die shop,Die shop,no,8,0
-D-TH-410-5,Casting die D-TH-410-5,die,06 Die shop,Die shop,no,8,0
-D-EM-220-1,Casting die D-EM-220-1,die,06 Die shop,Die shop,no,8,0
-D-EM-220-2,Casting die D-EM-220-2,die,06 Die shop,Die shop,no,8,0
-D-EM-220-3,Casting die D-EM-220-3,die,06 Die shop,Die shop,no,8,0
-D-EM-220-4,Casting die D-EM-220-4,die,06 Die shop,Die shop,no,8,0
-D-EM-220-5,Casting die D-EM-220-5,die,06 Die shop,Die shop,no,8,0
-D-CV-90-1,Casting die D-CV-90-1,die,06 Die shop,Die shop,no,8,0
-D-CV-90-2,Casting die D-CV-90-2,die,06 Die shop,Die shop,no,8,0
-D-CV-90-3,Casting die D-CV-90-3,die,06 Die shop,Die shop,no,8,0
-D-CV-90-4,Casting die D-CV-90-4,die,06 Die shop,Die shop,no,8,0
-D-BR-35-1,Casting die D-BR-35-1,die,06 Die shop,Die shop,no,8,0
-D-BR-35-2,Casting die D-BR-35-2,die,06 Die shop,Die shop,no,8,0
-D-BR-35-3,Casting die D-BR-35-3,die,06 Die shop,Die shop,no,8,0
-D-BR-35-4,Casting die D-BR-35-4,die,06 Die shop,Die shop,no,8,0
-D-BR-35-5,Casting die D-BR-35-5,die,06 Die shop,Die shop,no,8,0
-D-BR-35-6,Casting die D-BR-35-6,die,06 Die shop,Die shop,no,8,0
-D-BR-35-7,Casting die D-BR-35-7,die,06 Die shop,Die shop,no,8,0
-PH-01,Die preheating station PH-01,die-preheater,06 Die shop,Die shop,no,7,150
-PH-02,Die preheating station PH-02,die-preheater,06 Die shop,Die shop,no,7,150
-SP-01,Die spotting press SP-01,spotting-press,06 Die shop,Die shop,no,5,220
-ED-01,Spark erosion machine ED-01,edm,06 Die shop,Die shop,no,8,260
-UC-01,Ultrasonic die cleaner UC-01,ultrasonic-cleaner,06 Die shop,Die shop,no,8,420
-TF-01,Stress-relief and nitriding oven TF-01,tempering-oven,06 Die shop,Die shop,no,11,55
-KR-01,"Overhead crane, die casting KR-01",crane,06 Die shop,Die casting,no,7,0
-KR-02,"Overhead crane, die shop KR-02",crane,06 Die shop,Die shop,no,7,0
-KR-03,"Overhead crane, melting KR-03",crane,06 Die shop,Melting,no,7,0
-AO-01,Ageing oven AO-01,ageing-oven,07 Heat treatment,Finishing,no,21,5600
-SB-01,Shot blast SB-01,shot-blast,08 Finishing,Finishing,yes,33,29000
-SB-02,Shot blast for brackets SB-02,shot-blast,08 Finishing,Finishing,no,21,8400
-DE-01,Wet dust collector DE-01,dust-collector,08 Finishing,Finishing,no,8,0
-DE-02,Wet dust collector DE-02,dust-collector,08 Finishing,Finishing,no,8,0
-FT-01,Fettling cell FT-01,fettling,08 Finishing,Finishing,yes,21,340000
-FT-02,Fettling cell FT-02,fettling,08 Finishing,Finishing,no,21,340000
-IM-01,Impregnation plant IM-01,impregnation,08 Finishing,Finishing,yes,16,1900
-CNC-01,Machining centre CNC-01,machining-centre,09 Machining,Machining,yes,34,56666
-CNC-02,Machining centre CNC-02,machining-centre,09 Machining,Machining,yes,34,56666
-CNC-03,Machining centre CNC-03,machining-centre,09 Machining,Machining,yes,34,56666
-CNC-04,Machining centre CNC-04,machining-centre,09 Machining,Machining,yes,34,56666
-CNC-05,Machining centre CNC-05,machining-centre,09 Machining,Machining,no,34,56666
-CNC-06,Machining centre CNC-06,machining-centre,09 Machining,Machining,no,34,56666
-CNC-07,Machining centre CNC-07,machining-centre,09 Machining,Machining,no,34,56666
-CNC-08,Machining centre CNC-08,machining-centre,09 Machining,Machining,no,34,56666
-CNC-09,Machining centre CNC-09,machining-centre,09 Machining,Machining,no,34,56666
-CNC-10,Machining centre CNC-10,machining-centre,09 Machining,Machining,no,34,56666
-CNC-11,Machining centre CNC-11,machining-centre,09 Machining,Machining,no,34,56666
-CNC-12,Machining centre CNC-12,machining-centre,09 Machining,Machining,no,34,56666
-LR-01,Loading robot LR-01,loading-robot,09 Machining,Machining,no,15,113333
-LR-02,Loading robot LR-02,loading-robot,09 Machining,Machining,no,15,113333
-LR-03,Loading robot LR-03,loading-robot,09 Machining,Machining,no,15,113333
-LR-04,Loading robot LR-04,loading-robot,09 Machining,Machining,no,15,113333
-LR-05,Loading robot LR-05,loading-robot,09 Machining,Machining,no,15,113333
-LR-06,Loading robot LR-06,loading-robot,09 Machining,Machining,no,15,113333
-KF-01,Central coolant plant KF-01,coolant-plant,09 Machining,Machining,no,23,0
-SX-01,Chip centrifuge and briquetting press SX-01,chip-plant,09 Machining,Machining,no,13,0
-ME-01,Coolant mist extraction ME-01,mist-extraction,09 Machining,Machining,no,6,0
-WS-01,Washer WS-01,washer,09 Machining,Machining,yes,18,170000
-ME-02,Coolant mist extraction ME-02,mist-extraction,09 Machining,Machining,no,6,0
-WS-02,Washer WS-02,washer,09 Machining,Machining,no,18,170000
-LT-01,Leak tester LT-01,leak-tester,09 Machining,Machining,yes,11,226666
-LT-02,Leak tester LT-02,leak-tester,09 Machining,Machining,no,11,226666
-LT-03,Leak tester LT-03,leak-tester,09 Machining,Machining,no,11,226666
-XR-01,X-ray inspection XR-01,x-ray,10 Quality,Quality lab,yes,13,465000
-XR-02,X-ray inspection XR-02,x-ray,10 Quality,Quality lab,yes,13,465000
-IB-01,Visual inspection bench IB-01,inspection-bench,10 Quality,Quality lab,no,5,0
-IB-02,Visual inspection bench IB-02,inspection-bench,10 Quality,Quality lab,no,5,0
-IB-03,Visual inspection bench IB-03,inspection-bench,10 Quality,Quality lab,no,5,0
-IB-04,Visual inspection bench IB-04,inspection-bench,10 Quality,Quality lab,no,5,0
-CMM-01,Coordinate measuring machine CMM-01,cmm,10 Quality,Quality lab,yes,11,6300
-OES-01,Spark spectrometer OES-01,spectrometer,10 Quality,Quality lab,no,25,6300
-DI-01,Density tester DI-01,density-tester,10 Quality,Quality lab,no,6,6300
-HA-01,Hydrogen analyser HA-01,hydrogen-analyser,10 Quality,Quality lab,no,3,1586
-TT-01,Tensile testing machine TT-01,tensile-tester,10 Quality,Quality lab,no,4,1200
-HT-01,Hardness tester HT-01,hardness-tester,10 Quality,Quality lab,no,2,3200
-MB-01,Metallography bench MB-01,microscope,10 Quality,Quality lab,no,4,620
-FL-LAB,Oil and water laboratory FL-LAB,fluid-lab,10 Quality,Quality lab,no,34,0
-PK-01,Packing station PK-01,packing,11 Packing and dispatch,Dispatch,no,7,11500
-PK-02,Packing station PK-02,packing,11 Packing and dispatch,Dispatch,no,7,11500
-PK-03,Packing station PK-03,packing,11 Packing and dispatch,Dispatch,no,7,11500
-BW-01,Container washer BW-01,box-washer,11 Packing and dispatch,Dispatch,no,7,0
-FG-01,Finished goods store FG-01,dispatch-store,11 Packing and dispatch,Dispatch,no,8,0
-FL-01,Forklift FL-01,forklift,12 Transport,Transport,no,9,0
-FL-02,Forklift FL-02,forklift,12 Transport,Transport,no,9,0
-FL-03,Forklift FL-03,forklift,12 Transport,Transport,no,9,0
-FL-04,Forklift FL-04,forklift,12 Transport,Transport,no,9,0
-FL-05,Forklift FL-05,forklift,12 Transport,Transport,no,9,0
-FL-06,Forklift FL-06,forklift,12 Transport,Transport,no,9,0
-FL-07,Forklift FL-07,forklift,12 Transport,Transport,no,9,0
-FL-08,Forklift FL-08,forklift,12 Transport,Transport,no,9,0
-BC-01,Battery charging room BC-01,charging-room,12 Transport,Transport,no,8,0
-SC-01,Returns conveyor SC-01,scrap-conveyor,12 Transport,Transport,yes,5,0
-SC-02,Returns conveyor SC-02,scrap-conveyor,12 Transport,Transport,no,5,0
-MV-01,Medium-voltage supply MV-01,grid-supply,13 Energy,Utilities,no,13,0
-TR-01,Transformer TR-01,transformer,13 Energy,Utilities,no,11,0
-TR-02,Transformer TR-02,transformer,13 Energy,Utilities,no,11,0
-TR-03,Transformer TR-03,transformer,13 Energy,Utilities,no,11,0
-EM-MEL,Meters of melting EM-MEL,area-meter,13 Energy,Utilities,no,4,0
-EM-LN1,Meters of die casting Line 1 EM-LN1,area-meter,13 Energy,Utilities,no,4,0
-EM-LN2,Meters of die casting Line 2 EM-LN2,area-meter,13 Energy,Utilities,no,4,0
-EM-DSH,Meters of die shop EM-DSH,area-meter,13 Energy,Utilities,no,4,0
-EM-FIN,Meters of finishing EM-FIN,area-meter,13 Energy,Utilities,no,4,0
-EM-MAC,Meters of machining EM-MAC,area-meter,13 Energy,Utilities,no,4,0
-EM-QUA,Meters of quality lab EM-QUA,area-meter,13 Energy,Utilities,no,4,0
-EM-DIS,Meters of dispatch and transport EM-DIS,area-meter,13 Energy,Utilities,no,4,0
-EM-UTI,Meters of utilities EM-UTI,area-meter,13 Energy,Utilities,no,4,0
-EM-BLD,Meters of buildings EM-BLD,area-meter,13 Energy,Utilities,no,4,0
-GS-01,Natural gas station GS-01,gas-station,13 Energy,Utilities,no,8,0
-GE-01,Emergency generator GE-01,generator,13 Energy,Utilities,no,7,0
-UP-01,Battery supply UP-01,ups,13 Energy,Utilities,no,5,0
-CP-01,Air compressor CP-01,compressor,14 Compressed air,Utilities,yes,12,0
-CP-02,Air compressor CP-02,compressor,14 Compressed air,Utilities,yes,12,0
-CP-03,Air compressor CP-03,compressor,14 Compressed air,Utilities,no,12,0
-CP-04,Air compressor CP-04,compressor,14 Compressed air,Utilities,no,12,0
-CP-05,Air compressor CP-05,compressor,14 Compressed air,Utilities,no,12,0
-AD-01,Air dryer AD-01,air-dryer,14 Compressed air,Utilities,no,7,0
-AD-02,Air dryer AD-02,air-dryer,14 Compressed air,Utilities,no,7,0
-AN-01,Air receivers and network AN-01,air-network,14 Compressed air,Utilities,no,8,0
-CT-01,Cooling tower CT-01,cooling-tower,15 Cooling water,Utilities,yes,16,0
-CT-02,Cooling tower CT-02,cooling-tower,15 Cooling water,Utilities,no,16,0
-PS-01,Cooling water pump station PS-01,cooling-pumps,15 Cooling water,Utilities,no,18,0
-CH-01,Water chiller CH-01,chiller,15 Cooling water,Utilities,no,9,0
-CH-02,Water chiller CH-02,chiller,15 Cooling water,Utilities,no,9,0
-WT-01,Water softening and dosing WT-01,water-treatment,15 Cooling water,Utilities,no,8,0
-LM-01,Release agent mixing plant LM-01,lube-mixer,16 Process media,Utilities,no,11,0
-HY-01,Hydraulic fluid store HY-01,hydraulic-supply,16 Process media,Utilities,no,7,0
-VS-01,Central vacuum station VS-01,vacuum-station,16 Process media,Utilities,no,13,0
-NT-01,Liquid nitrogen tank NT-01,nitrogen-supply,16 Process media,Utilities,no,4,0
-EP-01,Effluent plant EP-01,effluent-plant,17 Effluent and air,Utilities,no,18,0
-SW-01,Sewer monitor SW-01,sewer-monitor,17 Effluent and air,Utilities,no,5,0
-AH-01,Supply air unit AH-01,hall-ventilation,17 Effluent and air,Utilities,no,9,0
-AH-02,Supply air unit AH-02,hall-ventilation,17 Effluent and air,Utilities,no,9,0
-AH-03,Supply air unit AH-03,hall-ventilation,17 Effluent and air,Utilities,no,9,0
-AH-04,Supply air unit AH-04,hall-ventilation,17 Effluent and air,Utilities,no,9,0
-AH-05,Supply air unit AH-05,hall-ventilation,17 Effluent and air,Utilities,no,9,0
-RX-01,Roof exhaust RX-01,roof-exhaust,17 Effluent and air,Utilities,no,7,0
-BO-01,Heating boiler BO-01,boiler,17 Effluent and air,Utilities,no,7,0
-BO-02,Heating boiler BO-02,boiler,17 Effluent and air,Utilities,no,7,0
-HR-01,Heat recovery HR-01,heat-recovery,17 Effluent and air,Utilities,no,4,0
-WX-01,Outside and hall climate WX-01,weather,17 Effluent and air,Utilities,no,5,0
-FW-01,Fire water and sprinklers FW-01,fire-water,18 Safety,Utilities,no,5,0
-GA-01,Gas and smoke detection GA-01,gas-alarm,18 Safety,Utilities,no,10,0
+asset,label,kind,step,area,in_present_plant,sensors,events_a_year,what,maker,built,wear,condition_and_what_sets_it_apart
+WB-01,Weighbridge WB-01,weighbridge,01 Receiving,Receiving,no,4,1500,equipment,Hollmark FW 60,2012,0.5,"fair: outdoors, its zero drifts when the pit holds water; recalibrated each May"
+IS-01,Ingot and returns store IS-01,ingot-store,01 Receiving,Receiving,no,6,0,store or place,own build,2009,0.5,"fair: unheated, two bays kept apart for the two alloys"
+CL-01,Charging lift CL-01,charging-lift,02 Melting,Melting,no,7,24800,equipment,Brunnwald HL 600,2015,0.7,"worn chain, replaced in the year; fills the large furnace 68 times a day"
+MF-01,Tower melting furnace MF-01,melting-furnace,02 Melting,Melting,yes,33,12400,equipment,Brunnwald ST 2000 and ST 1500,2015,0.65,"lining of 2022, due for renewal in the summer; AlSi9Cu3(Fe) at 83% of its rate"
+EF-01,Furnace exhaust filter EF-01,furnace-filter,02 Melting,Melting,no,11,180,equipment,Lindmoor BF 16 and BF 12,2015,0.6,bags of 2024; the older fan runs near its full current
+CL-02,Charging lift CL-02,charging-lift,02 Melting,Melting,no,7,8500,equipment,Brunnwald HL 600,2021,0.3,"good: smaller skip, a third of the trips"
+MF-02,Tower melting furnace MF-02,melting-furnace,02 Melting,Melting,yes,33,4250,equipment,Brunnwald ST 2000 and ST 1500,2021,0.25,"good: first lining; AlSi10MnMg at 38% of its rate, so it holds more than it melts; kept hotter and cleaner"
+EF-02,Furnace exhaust filter EF-02,furnace-filter,02 Melting,Melting,no,11,180,equipment,Lindmoor BF 16 and BF 12,2021,0.25,"good: first bags, smaller fan"
+DP-01,Dross press DP-01,dross-press,02 Melting,Melting,no,7,1900,equipment,Brunnwald KP 40,2018,0.45,fair: cooled pans shared by both furnaces
+DG-01,Degassing station DG-01,degassing,03 Melt treatment,Melting,yes,13,12400,equipment,Norvik RD 2,2016,0.6,"rotor shaft has play; AlSi9Cu3(Fe), a ladle every half hour"
+DG-02,Degassing station DG-02,degassing,03 Melt treatment,Melting,no,13,4300,equipment,Norvik RD 2,2021,0.25,"good: AlSi10MnMg, treated longer for a lower hydrogen content, strontium kept"
+TL-01,Transport ladle TL-01,ladle,04 Melt transport,Melting,no,6,4133,tool or container,Norvik TP 1000,2019,0.8,"lined in March 2024, the oldest lining: shell runs hot"
+TL-02,Transport ladle TL-02,ladle,04 Melt transport,Melting,no,6,4133,tool or container,Norvik TP 1000,2019,0.45,"lined in February 2025; mostly for DC-01 and DC-02, the longest way"
+TL-03,Transport ladle TL-03,ladle,04 Melt transport,Melting,no,6,4133,tool or container,Norvik TP 1000,2022,0.2,"lined in August 2025; cells of Line 1, near the furnace"
+TL-04,Transport ladle TL-04,ladle,04 Melt transport,Melting,no,6,4300,tool or container,Norvik TP 1000,2021,0.35,"the only one for AlSi10MnMg, never mixed; filled less full"
+LH-01,Ladle preheating station LH-01,ladle-preheater,04 Melt transport,Melting,no,7,620,equipment,Norvik LP,2015,0.6,fair: its burner lights late now and then
+LH-02,Ladle preheating station LH-02,ladle-preheater,04 Melt transport,Melting,no,7,620,equipment,Norvik LP,2022,0.2,"good: recuperative burner, less gas for the same heat"
+DC-01,Die-casting machine DC-01,die-caster,05 Casting,Cell DC-01,yes,109,186802,equipment,"Halvorn C 220, C 160, L 160 and L 80",2019,0.4,good: pump 2 rebuilt in June 2025; runs the transmission housing only
+HF-01,Holding furnace HF-01,holding-furnace,05 Casting,Cell DC-01,yes,22,186802,equipment,"Brunnwald D 1700, D 1300 and D 900",2019,0.45,lining of 2022; heater 2 replaced in 2024
+DK-01,Die cooling manifold DK-01,die-cooling,05 Casting,Cell DC-01,no,36,186802,equipment,Halvorn WM,2019,0.4,good: descaled in April 2025
+JC-01,Jet cooling unit JC-01,jet-cooler,05 Casting,Cell DC-01,no,8,186802,equipment,Lindmoor JC 20,2019,0.5,fair: pump seal renewed in 2024
+TO-01A,Oil temperature unit TO-01A,tcu-oil,05 Casting,Cell DC-01,no,11,0,equipment,Thermolind OT 36 and OT 24,2019,0.5,fixed half; oil of 2024
+TO-01B,Oil temperature unit TO-01B,tcu-oil,05 Casting,Cell DC-01,no,11,0,equipment,Thermolind OT 36 and OT 24,2019,0.53,moving half
+TO-01C,Oil temperature unit TO-01C,tcu-oil,05 Casting,Cell DC-01,no,11,0,equipment,Thermolind OT 36 and OT 24,2020,0.35,slides; small circuit
+TW-01A,Water temperature unit TW-01A,tcu-water,05 Casting,Cell DC-01,no,11,0,equipment,Thermolind WT 18,2019,0.45,sleeve and sprue
+TW-01B,Water temperature unit TW-01B,tcu-water,05 Casting,Cell DC-01,no,11,0,equipment,Thermolind WT 18,2019,0.5,cores; topped up weekly
+SR-01,Spray robot SR-01,spray-robot,05 Casting,Cell DC-01,yes,29,186802,equipment,Tessmark R 20,2019,0.4,good; gear of axis 2 replaced in 2024
+ER-01,Extraction robot ER-01,extraction-robot,05 Casting,Cell DC-01,yes,19,186802,equipment,Tessmark R 165,2019,0.45,good: 16 kg shots
+QT-01,Quench tank QT-01,quench,05 Casting,Cell DC-01,no,7,186802,equipment,own build and Lindmoor QT,2019,0.45,good
+CC-01,Cooling conveyor CC-01,cell-conveyor,05 Casting,Cell DC-01,no,6,186802,equipment,Ostrava-Pell KB,2019,0.45,"good: slow belt, large castings"
+PM-01,Part marker PM-01,part-marker,05 Casting,Cell DC-01,no,6,186802,equipment,Pellmark LM 30,2019,0.5,laser at half its life
+TP-01,Trim press TP-01,trim-press,05 Casting,Cell DC-01,yes,12,186802,equipment,Kelmstadt TP 90 and TP 50,2019,0.45,good
+VU-01,Vacuum unit VU-01,vacuum-unit,05 Casting,Cell DC-01,yes,12,186802,equipment,Orvanik VK 300 and VK 160,2019,0.5,good: pump overhauled in 2024
+TG-01,Die thermal camera TG-01,thermography,05 Casting,Cell DC-01,no,14,186802,equipment,Pellmark TC 640,2020,0.4,good
+HX-01,Hood and mist filter HX-01,cell-extraction,05 Casting,Cell DC-01,no,10,0,equipment,"Lindmoor EF 14, EF 11 and EF 8",2019,0.45,good
+DC-02,Die-casting machine DC-02,die-caster,05 Casting,Cell DC-02,yes,109,188461,equipment,"Halvorn C 220, C 160, L 160 and L 80",2019,0.6,"fair: twin of DC-01 with every pump still the first; the warm end of the hall, cooler partly scaled"
+HF-02,Holding furnace HF-02,holding-furnace,05 Casting,Cell DC-02,yes,22,188461,equipment,"Brunnwald D 1700, D 1300 and D 900",2019,0.6,"lining of 2019, the first: shell warm on the door side; seal leaks a little"
+DK-02,Die cooling manifold DK-02,die-cooling,05 Casting,Cell DC-02,no,36,188461,equipment,Halvorn WM,2019,0.6,"zones 5 and 11 partly scaled, lower flow and hotter return"
+JC-02,Jet cooling unit JC-02,jet-cooler,05 Casting,Cell DC-02,no,8,188461,equipment,Lindmoor JC 20,2019,0.55,"fair: cores of 2.5 mm, blocks most often"
+TO-02A,Oil temperature unit TO-02A,tcu-oil,05 Casting,Cell DC-02,no,11,0,equipment,Thermolind OT 36 and OT 24,2019,0.65,fixed half; heater stage 3 was dead from 2023 until August 2025
+TO-02B,Oil temperature unit TO-02B,tcu-oil,05 Casting,Cell DC-02,no,11,0,equipment,Thermolind OT 36 and OT 24,2022,0.25,moving half; replaced after a fire in its insulation
+TO-02C,Oil temperature unit TO-02C,tcu-oil,05 Casting,Cell DC-02,no,11,0,equipment,Thermolind OT 36 and OT 24,2019,0.6,"slides; oil dark, pump noisy"
+TW-02A,Water temperature unit TW-02A,tcu-water,05 Casting,Cell DC-02,no,11,0,equipment,Thermolind WT 18,2019,0.6,sleeve and sprue; weeping shaft seal
+TW-02B,Water temperature unit TW-02B,tcu-water,05 Casting,Cell DC-02,no,11,0,equipment,Thermolind WT 18,2023,0.15,cores; new
+SR-02,Spray robot SR-02,spray-robot,05 Casting,Cell DC-02,yes,29,188461,equipment,Tessmark R 20,2019,0.6,fair: circuit 3 wears nozzles fastest
+ER-02,Extraction robot ER-02,extraction-robot,05 Casting,Cell DC-02,yes,19,188461,equipment,Tessmark R 165,2019,0.6,"fair: backlash in axis 1, regreased early"
+QT-02,Quench tank QT-02,quench,05 Casting,Cell DC-02,no,7,188461,equipment,own build and Lindmoor QT,2019,0.55,"fair: cooler partly blocked, warmer water"
+CC-02,Cooling conveyor CC-02,cell-conveyor,05 Casting,Cell DC-02,no,6,188461,equipment,Ostrava-Pell KB,2019,0.6,fair: belt spliced twice
+PM-02,Part marker PM-02,part-marker,05 Casting,Cell DC-02,no,6,188461,equipment,Pellmark LM 30,2019,0.65,"laser weaker, marks longer"
+TP-02,Trim press TP-02,trim-press,05 Casting,Cell DC-02,yes,12,188461,equipment,Kelmstadt TP 90 and TP 50,2019,0.6,fair: oil runs warm
+VU-02,Vacuum unit VU-02,vacuum-unit,05 Casting,Cell DC-02,yes,12,188461,equipment,Orvanik VK 300 and VK 160,2019,0.65,fair: pump vanes of 2019
+TG-02,Die thermal camera TG-02,thermography,05 Casting,Cell DC-02,no,14,188461,equipment,Pellmark TC 640,2020,0.45,"fair: in the spray mist, its window soils fastest"
+HX-02,Hood and mist filter HX-02,cell-extraction,05 Casting,Cell DC-02,no,10,0,equipment,"Lindmoor EF 14, EF 11 and EF 8",2019,0.6,fair: stage 1 arcs when wet
+DC-03,Die-casting machine DC-03,die-caster,05 Casting,Cell DC-03,yes,99,224405,equipment,"Halvorn C 220, C 160, L 160 and L 80",2021,0.25,"good: the newest; motor housing only, highest pressure and vacuum"
+HF-03,Holding furnace HF-03,holding-furnace,05 Casting,Cell DC-03,yes,22,224405,equipment,"Brunnwald D 1700, D 1300 and D 900",2021,0.25,"good: AlSi10MnMg, kept hotter"
+DK-03,Die cooling manifold DK-03,die-cooling,05 Casting,Cell DC-03,no,28,224405,equipment,Halvorn WM,2021,0.25,good
+JC-03,Jet cooling unit JC-03,jet-cooler,05 Casting,Cell DC-03,no,8,224405,equipment,Lindmoor JC 20,2021,0.25,good: desalted water only
+TO-03A,Oil temperature unit TO-03A,tcu-oil,05 Casting,Cell DC-03,no,11,0,equipment,Thermolind OT 36 and OT 24,2021,0.3,fixed half; motor housing's thin ribs need a hot die
+TO-03B,Oil temperature unit TO-03B,tcu-oil,05 Casting,Cell DC-03,no,11,0,equipment,Thermolind OT 36 and OT 24,2021,0.33,moving half
+TW-03A,Water temperature unit TW-03A,tcu-water,05 Casting,Cell DC-03,no,11,0,equipment,Thermolind WT 18,2021,0.3,sleeve and sprue
+TW-03B,Water temperature unit TW-03B,tcu-water,05 Casting,Cell DC-03,no,11,0,equipment,Thermolind WT 18,2021,0.33,cores
+SR-03,Spray robot SR-03,spray-robot,05 Casting,Cell DC-03,yes,29,224405,equipment,Tessmark R 20,2021,0.25,"good: micro-spray head, little water"
+ER-03,Extraction robot ER-03,extraction-robot,05 Casting,Cell DC-03,yes,19,224405,equipment,Tessmark R 165,2021,0.25,good
+QT-03,Quench tank QT-03,quench,05 Casting,Cell DC-03,no,7,224405,equipment,own build and Lindmoor QT,2021,0.25,good: motor housing quenched fast for its strength
+CC-03,Cooling conveyor CC-03,cell-conveyor,05 Casting,Cell DC-03,no,6,224405,equipment,Ostrava-Pell KB,2021,0.25,good
+PM-03,Part marker PM-03,part-marker,05 Casting,Cell DC-03,no,6,224405,equipment,Pellmark LM 30,2021,0.3,good
+TP-03,Trim press TP-03,trim-press,05 Casting,Cell DC-03,yes,12,224405,equipment,Kelmstadt TP 90 and TP 50,2021,0.25,"good: softer alloy, lower force"
+VU-03,Vacuum unit VU-03,vacuum-unit,05 Casting,Cell DC-03,yes,12,224405,equipment,Orvanik VK 300 and VK 160,2021,0.25,"good: two valves, the best vacuum here"
+TG-03,Die thermal camera TG-03,thermography,05 Casting,Cell DC-03,no,14,224405,equipment,Pellmark TC 640,2021,0.3,good
+HX-03,Hood and mist filter HX-03,cell-extraction,05 Casting,Cell DC-03,no,10,0,equipment,"Lindmoor EF 14, EF 11 and EF 8",2021,0.25,"good: micro-spray, little mist"
+DC-04,Die-casting machine DC-04,die-caster,05 Casting,Cell DC-04,yes,99,245857,equipment,"Halvorn C 220, C 160, L 160 and L 80",2017,0.65,"fair: another series of machine; two alloys, so a changeover every few days; slower pressure build-up"
+HF-04,Holding furnace HF-04,holding-furnace,05 Casting,Cell DC-04,yes,22,245857,equipment,"Brunnwald D 1700, D 1300 and D 900",2017,0.55,"emptied at each alloy change, so its lining sees the most heat cycles"
+DK-04,Die cooling manifold DK-04,die-cooling,05 Casting,Cell DC-04,no,28,245857,equipment,Halvorn WM,2017,0.63,its hoses are changed with every die: small leaks
+JC-04,Jet cooling unit JC-04,jet-cooler,05 Casting,Cell DC-04,no,8,245857,equipment,Lindmoor JC 20,2017,0.6,"fair: two die families, two core sets"
+TO-04A,Oil temperature unit TO-04A,tcu-oil,05 Casting,Cell DC-04,no,11,0,equipment,Thermolind OT 36 and OT 24,2017,0.68,"fixed half; two dies, two settings"
+TO-04B,Oil temperature unit TO-04B,tcu-oil,05 Casting,Cell DC-04,no,11,0,equipment,Thermolind OT 36 and OT 24,2017,0.7,"moving half; return hose stiff, less flow"
+TW-04A,Water temperature unit TW-04A,tcu-water,05 Casting,Cell DC-04,no,11,0,equipment,Thermolind WT 18,2017,0.63,"sleeve; two alloys, two settings"
+TW-04B,Water temperature unit TW-04B,tcu-water,05 Casting,Cell DC-04,no,11,0,equipment,Thermolind WT 18,2017,0.75,cores; scaled exchanger cools slowly
+SR-04,Spray robot SR-04,spray-robot,05 Casting,Cell DC-04,yes,29,245857,equipment,Tessmark R 20,2017,0.65,fair: two spray programmes
+ER-04,Extraction robot ER-04,extraction-robot,05 Casting,Cell DC-04,yes,19,245857,equipment,Tessmark R 165,2017,0.65,fair: gripper changed with the product
+QT-04,Quench tank QT-04,quench,05 Casting,Cell DC-04,no,7,245857,equipment,own build and Lindmoor QT,2017,0.6,fair
+CC-04,Cooling conveyor CC-04,cell-conveyor,05 Casting,Cell DC-04,no,6,245857,equipment,Ostrava-Pell KB,2017,0.63,fair: speed changed with the product
+PM-04,Part marker PM-04,part-marker,05 Casting,Cell DC-04,no,6,245857,equipment,Pellmark LM 30,2022,0.25,good: retrofitted
+TP-04,Trim press TP-04,trim-press,05 Casting,Cell DC-04,yes,12,245857,equipment,Kelmstadt TP 90 and TP 50,2017,0.63,fair: trim tool changed with the die
+VU-04,Vacuum unit VU-04,vacuum-unit,05 Casting,Cell DC-04,yes,12,245857,equipment,Orvanik VK 300 and VK 160,2017,0.68,fair: channel 2 clogs with flash
+TG-04,Die thermal camera TG-04,thermography,05 Casting,Cell DC-04,no,14,245857,equipment,Pellmark TC 640,2020,0.48,"fair: two dies, two sets of windows"
+HX-04,Hood and mist filter HX-04,cell-extraction,05 Casting,Cell DC-04,no,10,0,equipment,"Lindmoor EF 14, EF 11 and EF 8",2017,0.63,fair
+DC-05,Die-casting machine DC-05,die-caster,05 Casting,Cell DC-05,yes,75,354327,equipment,"Halvorn C 220, C 160, L 160 and L 80",2009,0.85,worn: sleeve and guide shoes near their limit; brackets at the fastest pace of the plant
+HF-05,Holding furnace HF-05,holding-furnace,05 Casting,Cell DC-05,yes,22,354327,equipment,"Brunnwald D 1700, D 1300 and D 900",2014,0.7,relined in 2021; small doses at a fast pace wear the riser tube
+DK-05,Die cooling manifold DK-05,die-cooling,05 Casting,Cell DC-05,no,16,354327,equipment,Halvorn WM,2009,0.85,"hand valves, set at the die change"
+TO-05A,Oil temperature unit TO-05A,tcu-oil,05 Casting,Cell DC-05,no,11,0,equipment,Thermolind OT 36 and OT 24,2011,0.85,fixed half; worn pump
+TO-05B,Oil temperature unit TO-05B,tcu-oil,05 Casting,Cell DC-05,no,11,0,equipment,Thermolind OT 36 and OT 24,2018,0.56,moving half; bought used
+SR-05,Spray robot SR-05,spray-robot,05 Casting,Cell DC-05,yes,29,354327,equipment,Tessmark R 20,2014,0.8,"worn wrist; shortest stroke, least air"
+ER-05,Extraction robot ER-05,extraction-robot,05 Casting,Cell DC-05,yes,19,354327,equipment,Tessmark R 165,2014,0.8,worn: most moves of any robot here; light parts
+QT-05,Quench tank QT-05,quench,05 Casting,Cell DC-05,no,7,354327,equipment,own build and Lindmoor QT,2009,0.8,"worn: leaking seam, more water topped up"
+CC-05,Cooling conveyor CC-05,cell-conveyor,05 Casting,Cell DC-05,no,6,354327,equipment,Ostrava-Pell KB,2012,0.8,worn drive roller
+PM-05,Part marker PM-05,part-marker,05 Casting,Cell DC-05,no,6,354327,equipment,Pellmark LM 30,2023,0.2,"retrofitted; two codes a shot, oily surface"
+TP-05,Trim press TP-05,trim-press,05 Casting,Cell DC-05,yes,12,354327,equipment,Kelmstadt TP 90 and TP 50,2009,0.85,"worn guides, ram stops less exactly"
+VU-05,Vacuum unit VU-05,vacuum-unit,05 Casting,Cell DC-05,yes,12,354327,equipment,Orvanik VK 300 and VK 160,2013,0.8,"worn: one chill vent, no valve"
+TG-05,Die thermal camera TG-05,thermography,05 Casting,Cell DC-05,no,14,354327,equipment,Pellmark TC 640,2023,0.2,retrofitted for the repair of DC-05's spray
+HX-05,Hood and mist filter HX-05,cell-extraction,05 Casting,Cell DC-05,no,10,0,equipment,"Lindmoor EF 14, EF 11 and EF 8",2012,0.8,worn: insulators cracked and replaced in the year
+DC-06,Die-casting machine DC-06,die-caster,05 Casting,Cell DC-06,yes,75,309278,equipment,"Halvorn C 220, C 160, L 160 and L 80",2010,0.75,worn: new main pump in 2023; brackets and covers in turn
+HF-06,Holding furnace HF-06,holding-furnace,05 Casting,Cell DC-06,yes,22,309278,equipment,"Brunnwald D 1700, D 1300 and D 900",2014,0.65,relined in 2023
+DK-06,Die cooling manifold DK-06,die-cooling,05 Casting,Cell DC-06,no,16,309278,equipment,Halvorn WM,2010,0.75,hand valves; zone 4 throttled for the covers
+TO-06A,Oil temperature unit TO-06A,tcu-oil,05 Casting,Cell DC-06,no,11,0,equipment,Thermolind OT 36 and OT 24,2010,0.8,fixed half; control valve sticks
+TO-06B,Oil temperature unit TO-06B,tcu-oil,05 Casting,Cell DC-06,no,11,0,equipment,Thermolind OT 36 and OT 24,2016,0.55,moving half
+SR-06,Spray robot SR-06,spray-robot,05 Casting,Cell DC-06,yes,29,309278,equipment,Tessmark R 20,2014,0.7,worn: brackets and covers
+ER-06,Extraction robot ER-06,extraction-robot,05 Casting,Cell DC-06,yes,19,309278,equipment,Tessmark R 165,2014,0.7,worn: cable set renewed in 2024
+QT-06,Quench tank QT-06,quench,05 Casting,Cell DC-06,no,7,309278,equipment,own build and Lindmoor QT,2010,0.7,fair
+CC-06,Cooling conveyor CC-06,cell-conveyor,05 Casting,Cell DC-06,no,6,309278,equipment,Ostrava-Pell KB,2012,0.7,fair: one cooling fan of three off
+PM-06,Part marker PM-06,part-marker,05 Casting,Cell DC-06,no,6,309278,equipment,Pellmark LM 30,2023,0.23,retrofitted; two codes a shot
+TP-06,Trim press TP-06,trim-press,05 Casting,Cell DC-06,yes,12,309278,equipment,Kelmstadt TP 90 and TP 50,2010,0.75,worn
+VU-06,Vacuum unit VU-06,vacuum-unit,05 Casting,Cell DC-06,yes,12,309278,equipment,Orvanik VK 300 and VK 160,2013,0.75,worn
+TG-06,Die thermal camera TG-06,thermography,05 Casting,Cell DC-06,no,14,309278,equipment,Pellmark TC 640,2023,0.23,retrofitted
+HX-06,Hood and mist filter HX-06,cell-extraction,05 Casting,Cell DC-06,no,10,0,equipment,"Lindmoor EF 14, EF 11 and EF 8",2012,0.7,worn
+D-TH-410-1,Casting die D-TH-410-1,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2022,0.9,"128,000 shots by October 2025; heat cracks at the gate, scrapped in the year"
+D-TH-410-2,Casting die D-TH-410-2,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2023,0.65,"88,000 shots; insert renewed once"
+D-TH-410-3,Casting die D-TH-410-3,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2024,0.35,"41,000 shots"
+D-TH-410-4,Casting die D-TH-410-4,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2025,0.1,"6,000 shots; new, still being tuned"
+D-TH-410-5,Casting die D-TH-410-5,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2025,0.0,arrives in January 2026
+D-EM-220-1,Casting die D-EM-220-1,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2021,0.85,"104,000 shots; low-iron alloy solders, most weld repairs"
+D-EM-220-2,Casting die D-EM-220-2,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2022,0.7,"84,000 shots"
+D-EM-220-3,Casting die D-EM-220-3,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2023,0.45,"52,000 shots; coated inserts on trial"
+D-EM-220-4,Casting die D-EM-220-4,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2024,0.25,"27,000 shots"
+D-EM-220-5,Casting die D-EM-220-5,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2025,0.05,"3,000 shots"
+D-CV-90-1,Casting die D-CV-90-1,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2020,0.95,"149,000 shots; kept as the spare"
+D-CV-90-2,Casting die D-CV-90-2,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2021,0.73,"109,000 shots"
+D-CV-90-3,Casting die D-CV-90-3,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2023,0.4,"62,000 shots"
+D-CV-90-4,Casting die D-CV-90-4,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2025,0.13,"11,000 shots; conformal cooling"
+D-BR-35-1,Casting die D-BR-35-1,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2019,0.98,"172,000 shots; scrapped in the year"
+D-BR-35-2,Casting die D-BR-35-2,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2020,0.88,"151,000 shots"
+D-BR-35-3,Casting die D-BR-35-3,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2021,0.76,"126,000 shots"
+D-BR-35-4,Casting die D-BR-35-4,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2022,0.5,"93,000 shots; softer insert after a wrong temper"
+D-BR-35-5,Casting die D-BR-35-5,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2023,0.38,"61,000 shots"
+D-BR-35-6,Casting die D-BR-35-6,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2024,0.2,"34,000 shots"
+D-BR-35-7,Casting die D-BR-35-7,die,06 Die shop,Die shop,no,8,0,tool or container,"Gerlow Tool and Die, made to drawing",2025,0.08,"5,000 shots"
+PH-01,Die preheating station PH-01,die-preheater,06 Die shop,Die shop,no,7,150,equipment,Thermolind PH 48,2013,0.65,"fair: oil circuit, large dies"
+PH-02,Die preheating station PH-02,die-preheater,06 Die shop,Die shop,no,7,150,equipment,Thermolind PH 48,2021,0.25,"good: infrared panel, small dies"
+SP-01,Die spotting press SP-01,spotting-press,06 Die shop,Die shop,no,5,220,equipment,Kelmstadt SP 180,2011,0.5,fair: platens reground in 2022
+ED-01,Spark erosion machine ED-01,edm,06 Die shop,Die shop,no,8,260,equipment,Orvanik SE 60,2014,0.5,fair: one of its two filters by-passed
+UC-01,Ultrasonic die cleaner UC-01,ultrasonic-cleaner,06 Die shop,Die shop,no,8,420,equipment,Lindmoor UC 5,2018,0.4,good: two of 24 transducers dead
+TF-01,Stress-relief and nitriding oven TF-01,tempering-oven,06 Die shop,Die shop,no,11,55,equipment,Brunnwald TN 90,2016,0.5,fair: retort of 2023
+KR-01,"Overhead crane, die casting KR-01",crane,06 Die shop,Die casting,no,7,0,equipment,Dellgard EK,2009,0.7,"worn: 40 t over the cells, in heat and oil mist; changes every die"
+KR-02,"Overhead crane, die shop KR-02",crane,06 Die shop,Die shop,no,7,0,equipment,Dellgard EK,2011,0.5,"fair: 25 t, die shop"
+KR-03,"Overhead crane, melting KR-03",crane,06 Die shop,Melting,no,7,0,equipment,Dellgard EK,2015,0.4,"good: 10 t for liquid metal, two brakes, checked every month"
+AO-01,Ageing oven AO-01,ageing-oven,07 Heat treatment,Finishing,no,21,5600,equipment,Brunnwald AO 15,2018,0.45,fair: fan 2's bearing warm
+SB-01,Shot blast SB-01,shot-blast,08 Finishing,Finishing,yes,33,29000,equipment,Rostek H 8 and B 4,2014,0.65,fair: hanger machine for housings; wheel 5 throws off-centre
+SB-02,Shot blast for brackets SB-02,shot-blast,08 Finishing,Finishing,no,21,8400,equipment,Rostek H 8 and B 4,2020,0.35,"good: belt machine, brackets in bulk"
+DE-01,Wet dust collector DE-01,dust-collector,08 Finishing,Finishing,no,8,0,equipment,Lindmoor WD 8 and WD 6,2014,0.65,"fair: corroded sump, patched"
+DE-02,Wet dust collector DE-02,dust-collector,08 Finishing,Finishing,no,8,0,equipment,Lindmoor WD 8 and WD 6,2020,0.35,good
+FT-01,Fettling cell FT-01,fettling,08 Finishing,Finishing,yes,21,364000,equipment,Tessmark F 10,2018,0.6,fair: transmission housing; most flash at the slides
+FT-02,Fettling cell FT-02,fettling,08 Finishing,Finishing,no,21,316000,equipment,Tessmark F 10,2023,0.2,good: motor housing
+IM-01,Impregnation plant IM-01,impregnation,08 Finishing,Finishing,yes,16,1900,equipment,Orvanik IM 400,2015,0.55,fair: lid seal changed twice a year
+CNC-01,Machining centre CNC-01,machining-centre,09 Machining,Machining,yes,34,52000,equipment,Orvanik HX 500 and HX 400,2018,0.6,"transmission housing, first side; spindle with 21,000 hours"
+CNC-02,Machining centre CNC-02,machining-centre,09 Machining,Machining,yes,34,52000,equipment,Orvanik HX 500 and HX 400,2018,0.45,transmission housing; new spindle in May 2025
+CNC-03,Machining centre CNC-03,machining-centre,09 Machining,Machining,yes,34,52000,equipment,Orvanik HX 500 and HX 400,2018,0.65,transmission housing; worn ball screw in X
+CNC-04,Machining centre CNC-04,machining-centre,09 Machining,Machining,yes,34,52000,equipment,Orvanik HX 500 and HX 400,2018,0.63,transmission housing; drawbar springs weakening
+CNC-05,Machining centre CNC-05,machining-centre,09 Machining,Machining,no,34,52000,equipment,Orvanik HX 500 and HX 400,2021,0.35,transmission housing
+CNC-06,Machining centre CNC-06,machining-centre,09 Machining,Machining,no,34,52000,equipment,Orvanik HX 500 and HX 400,2021,0.38,transmission housing; coolant pump of the older series
+CNC-07,Machining centre CNC-07,machining-centre,09 Machining,Machining,no,34,52000,equipment,Orvanik HX 500 and HX 400,2021,0.4,transmission housing; takes the reworked parts too
+CNC-08,Machining centre CNC-08,machining-centre,09 Machining,Machining,no,34,63200,equipment,Orvanik HX 500 and HX 400,2021,0.41,"motor housing: large bore, fine boring tool"
+CNC-09,Machining centre CNC-09,machining-centre,09 Machining,Machining,no,34,63200,equipment,Orvanik HX 500 and HX 400,2021,0.43,"motor housing; stands at the gate, its frame follows the weather"
+CNC-10,Machining centre CNC-10,machining-centre,09 Machining,Machining,no,34,63200,equipment,Orvanik HX 500 and HX 400,2023,0.2,motor housing
+CNC-11,Machining centre CNC-11,machining-centre,09 Machining,Machining,no,34,63200,equipment,Orvanik HX 500 and HX 400,2023,0.23,motor housing; its chip conveyor jams on long chips
+CNC-12,Machining centre CNC-12,machining-centre,09 Machining,Machining,no,34,63200,equipment,Orvanik HX 500 and HX 400,2024,0.1,"motor housing; the newest, run in during 2025"
+LR-01,Loading robot LR-01,loading-robot,09 Machining,Machining,no,15,104000,equipment,Tessmark R 50,2018,0.6,CNC-01 and CNC-02
+LR-02,Loading robot LR-02,loading-robot,09 Machining,Machining,no,15,104000,equipment,Tessmark R 50,2018,0.65,CNC-03 and CNC-04; gripper jaws worn
+LR-03,Loading robot LR-03,loading-robot,09 Machining,Machining,no,15,104000,equipment,Tessmark R 50,2021,0.35,CNC-05 and CNC-06
+LR-04,Loading robot LR-04,loading-robot,09 Machining,Machining,no,15,115200,equipment,Tessmark R 50,2021,0.4,"CNC-07 and CNC-08: two products, two grippers, the longest moves"
+LR-05,Loading robot LR-05,loading-robot,09 Machining,Machining,no,15,126400,equipment,Tessmark R 50,2023,0.25,CNC-09 and CNC-10; lighter part
+LR-06,Loading robot LR-06,loading-robot,09 Machining,Machining,no,15,126400,equipment,Tessmark R 50,2023,0.2,CNC-11 and CNC-12; lighter part
+KF-01,Central coolant plant KF-01,coolant-plant,09 Machining,Machining,no,23,0,equipment,Lindmoor ZK 30,2018,0.5,"fair: extended for eight more machines in 2021, its clean tank is small for twelve"
+SX-01,Chip centrifuge and briquetting press SX-01,chip-plant,09 Machining,Machining,no,13,0,equipment,Rostek CB 5,2021,0.4,"good: one line for both alloys, emptied between them"
+ME-01,Coolant mist extraction ME-01,mist-extraction,09 Machining,Machining,no,6,0,equipment,Lindmoor EM 13 and EM 10,2018,0.6,fair: CNC-01 to CNC-07
+WS-01,Washer WS-01,washer,09 Machining,Machining,yes,18,182000,equipment,Lindmoor WM 2,2018,0.6,fair: transmission housing with deep oil bores; heater scaled
+ME-02,Coolant mist extraction ME-02,mist-extraction,09 Machining,Machining,no,6,0,equipment,Lindmoor EM 13 and EM 10,2021,0.3,good: CNC-08 to CNC-12
+WS-02,Washer WS-02,washer,09 Machining,Machining,no,18,158000,equipment,Lindmoor WM 2,2023,0.2,"good: motor housing, stricter dirt limit"
+LT-01,Leak tester LT-01,leak-tester,09 Machining,Machining,yes,11,182000,equipment,Pellmark DP 5,2018,0.6,"fair: transmission housing, large volume"
+LT-02,Leak tester LT-02,leak-tester,09 Machining,Machining,no,11,182000,equipment,Pellmark DP 5,2021,0.35,good: transmission housing
+LT-03,Leak tester LT-03,leak-tester,09 Machining,Machining,no,11,316000,equipment,Pellmark DP 5,2023,0.2,good: motor housing's water jacket
+XR-01,X-ray inspection XR-01,x-ray,10 Quality,Quality lab,yes,13,614000,equipment,Pellmark X 160,2017,0.6,"fair: third tube, detector of 2017 with dead lines; transmission housing and covers"
+XR-02,X-ray inspection XR-02,x-ray,10 Quality,Quality lab,yes,13,316000,equipment,Pellmark X 160,2022,0.25,good: motor housing
+IB-01,Visual inspection bench IB-01,inspection-bench,10 Quality,Quality lab,no,5,0,store or place,own build,2016,0.5,transmission housing; old tubes
+IB-02,Visual inspection bench IB-02,inspection-bench,10 Quality,Quality lab,no,5,0,store or place,own build,2021,0.3,motor housing
+IB-03,Visual inspection bench IB-03,inspection-bench,10 Quality,Quality lab,no,5,0,store or place,own build,2021,0.33,covers
+IB-04,Visual inspection bench IB-04,inspection-bench,10 Quality,Quality lab,no,5,0,store or place,own build,2023,0.1,"brackets, by sample"
+CMM-01,Coordinate measuring machine CMM-01,cmm,10 Quality,Quality lab,yes,11,6300,equipment,Pellmark CM 9,2017,0.4,good: recertified each March
+OES-01,Spark spectrometer OES-01,spectrometer,10 Quality,Quality lab,no,25,6300,equipment,Norvik OE 3,2018,0.45,fair: drifts on warm days
+DI-01,Density tester DI-01,density-tester,10 Quality,Quality lab,no,6,6300,equipment,Norvik VD 80,2017,0.5,fair
+HA-01,Hydrogen analyser HA-01,hydrogen-analyser,10 Quality,Quality lab,no,3,1586,equipment,Norvik HA,2019,0.4,good: probes used up fastest in AlSi10MnMg
+TT-01,Tensile testing machine TT-01,tensile-tester,10 Quality,Quality lab,no,4,1200,equipment,Kelmstadt UT 50,2010,0.5,good: old and calibrated
+HT-01,Hardness tester HT-01,hardness-tester,10 Quality,Quality lab,no,2,3200,equipment,Kelmstadt HB 3,2014,0.4,good
+MB-01,Metallography bench MB-01,microscope,10 Quality,Quality lab,no,4,620,equipment,Pellmark MI,2016,0.3,good
+FL-LAB,Oil and water laboratory FL-LAB,fluid-lab,10 Quality,Quality lab,no,34,0,equipment,bench of several makers,2016,0.3,good: monthly samples
+PK-01,Packing station PK-01,packing,11 Packing and dispatch,Dispatch,no,7,11500,equipment,Ostrava-Pell PS,2016,0.55,fair: housings in racks
+PK-02,Packing station PK-02,packing,11 Packing and dispatch,Dispatch,no,7,11500,equipment,Ostrava-Pell PS,2019,0.4,good: motor housings in trays with inlays
+PK-03,Packing station PK-03,packing,11 Packing and dispatch,Dispatch,no,7,11500,equipment,Ostrava-Pell PS,2022,0.25,"good: covers and brackets in boxes, counted by weight"
+BW-01,Container washer BW-01,box-washer,11 Packing and dispatch,Dispatch,no,7,0,equipment,Lindmoor KW,2019,0.45,fair
+FG-01,Finished goods store FG-01,dispatch-store,11 Packing and dispatch,Dispatch,no,8,0,store or place,own build,2009,0.5,fair: unheated dock
+FL-01,Forklift FL-01,forklift,12 Transport,Transport,no,9,0,equipment,Dellgard E 50 and E 25,2017,0.7,"5 t, liquid metal from the furnaces; battery of 2022 near its end"
+FL-02,Forklift FL-02,forklift,12 Transport,Transport,no,9,0,equipment,Dellgard E 50 and E 25,2021,0.35,"5 t, liquid metal and dies"
+FL-03,Forklift FL-03,forklift,12 Transport,Transport,no,9,0,equipment,Dellgard E 50 and E 25,2016,0.75,"2.5 t, castings; oldest, for a third shift only when needed"
+FL-04,Forklift FL-04,forklift,12 Transport,Transport,no,9,0,equipment,Dellgard E 50 and E 25,2018,0.55,"2.5 t, castings to finishing"
+FL-05,Forklift FL-05,forklift,12 Transport,Transport,no,9,0,equipment,Dellgard E 50 and E 25,2018,0.58,"2.5 t, machining"
+FL-06,Forklift FL-06,forklift,12 Transport,Transport,no,9,0,equipment,Dellgard E 50 and E 25,2020,0.4,"2.5 t, dispatch: in and out of the cold"
+FL-07,Forklift FL-07,forklift,12 Transport,Transport,no,9,0,equipment,Dellgard E 50 and E 25,2022,0.25,"2.5 t, dispatch; lithium battery, charged in breaks"
+FL-08,Forklift FL-08,forklift,12 Transport,Transport,no,9,0,equipment,Dellgard E 50 and E 25,2023,0.2,"2.5 t, returns and waste; tilts its load, most shocks"
+BC-01,Battery charging room BC-01,charging-room,12 Transport,Transport,no,8,0,equipment,Dellgard LR 4,2016,0.5,fair: charger 3 is for the lithium truck
+SC-01,Returns conveyor SC-01,scrap-conveyor,12 Transport,Transport,yes,5,0,equipment,Ostrava-Pell SF,2009,0.8,"worn: under the pit of Line 2, runners of 6 kg fall on it"
+SC-02,Returns conveyor SC-02,scrap-conveyor,12 Transport,Transport,no,5,0,equipment,Ostrava-Pell SF,2013,0.6,"fair: Line 1, light returns"
+MV-01,Medium-voltage supply MV-01,grid-supply,13 Energy,Utilities,no,13,0,equipment,"utility's switchgear, own meter",2009,0.4,good: relays tested in 2024
+TR-01,Transformer TR-01,transformer,13 Energy,Utilities,no,11,0,equipment,Voltgard GT 1600,2009,0.6,"fair: Line 2, the steadiest load"
+TR-02,Transformer TR-02,transformer,13 Energy,Utilities,no,11,0,equipment,Voltgard GT 1600,2009,0.55,"fair: melting, Line 1, die shop and finishing"
+TR-03,Transformer TR-03,transformer,13 Energy,Utilities,no,11,0,equipment,Voltgard GT 1600,2021,0.25,"good: added for the machining hall, the compressors and the rest"
+EM-MEL,Meters of melting EM-MEL,area-meter,13 Energy,Utilities,no,6,0,meter,Voltgard PM,2018,0.3,gas is its largest bill
+EM-LN1,Meters of die casting Line 1 EM-LN1,area-meter,13 Energy,Utilities,no,5,0,meter,Voltgard PM,2018,0.3,
+EM-LN2,Meters of die casting Line 2 EM-LN2,area-meter,13 Energy,Utilities,no,5,0,meter,Voltgard PM,2018,0.3,the largest user of power and air
+EM-DSH,Meters of die shop EM-DSH,area-meter,13 Energy,Utilities,no,5,0,meter,Voltgard PM,2018,0.3,in batches: nights can be zero
+EM-FIN,Meters of finishing EM-FIN,area-meter,13 Energy,Utilities,no,7,0,meter,Voltgard PM,2018,0.3,
+EM-MAC,Meters of machining EM-MAC,area-meter,13 Energy,Utilities,no,5,0,meter,Voltgard PM,2021,0.2,
+EM-QUA,Meters of quality lab EM-QUA,area-meter,13 Energy,Utilities,no,5,0,meter,Voltgard PM,2021,0.2,steady: the measuring room's climate
+EM-DIS,Meters of dispatch and transport EM-DIS,area-meter,13 Energy,Utilities,no,5,0,meter,Voltgard PM,2018,0.3,"highest at night, when the trucks charge"
+EM-UTI,Meters of utilities EM-UTI,area-meter,13 Energy,Utilities,no,5,0,meter,Voltgard PM,2018,0.3,follows all the others
+EM-BLD,Meters of buildings EM-BLD,area-meter,13 Energy,Utilities,no,6,0,meter,Voltgard PM,2018,0.3,"light, offices, canteen; gas in winter only"
+GS-01,Natural gas station GS-01,gas-station,13 Energy,Utilities,no,8,0,equipment,supplier's station,2015,0.4,good
+WM-01,Town water intake WM-01,water-intake,15 Cooling water,Utilities,no,6,0,meter,supplier's meter and filter,2009,0.5,fair: back-flow preventer of 2020
+GE-01,Emergency generator GE-01,generator,13 Energy,Utilities,no,7,0,equipment,Voltgard GE 400,2015,0.3,"good: tested monthly; carries furnace dosing, control and light, not casting"
+UP-01,Battery supply UP-01,ups,13 Energy,Utilities,no,5,0,equipment,Voltgard UB 30,2019,0.6,fair: batteries of 2019 due
+CP-01,Air compressor CP-01,compressor,14 Compressed air,Utilities,yes,12,0,equipment,Airholt S 75 and V 90,2012,0.8,"worn: base load until 2021, now third in turn; oil carry-over rising"
+CP-02,Air compressor CP-02,compressor,14 Compressed air,Utilities,yes,12,0,equipment,Airholt S 75 and V 90,2014,0.65,fair: element changed in 2023
+CP-03,Air compressor CP-03,compressor,14 Compressed air,Utilities,no,12,0,equipment,Airholt S 75 and V 90,2021,0.35,"good: speed controlled, follows the use all day"
+CP-04,Air compressor CP-04,compressor,14 Compressed air,Utilities,no,12,0,equipment,Airholt S 75 and V 90,2021,0.3,"good: base load, hardly ever idles"
+AD-01,Air dryer AD-01,air-dryer,14 Compressed air,Utilities,no,7,0,equipment,Airholt K 30,2012,0.7,fair: refrigerant topped up twice
+AD-02,Air dryer AD-02,air-dryer,14 Compressed air,Utilities,no,7,0,equipment,Airholt K 30,2021,0.3,good: takes the larger share
+AN-01,Air receivers and network AN-01,air-network,14 Compressed air,Utilities,no,8,0,equipment,own,2009,0.6,fair: a fifth of the air is lost in leaks
+CT-01,Cooling tower CT-01,cooling-tower,15 Cooling water,Utilities,yes,16,0,equipment,Frostane T 650,2010,0.7,"fair: fill partly clogged, warmer water"
+CT-02,Cooling tower CT-02,cooling-tower,15 Cooling water,Utilities,no,16,0,equipment,Frostane T 650,2020,0.3,good
+PS-01,Cooling water pump station PS-01,cooling-pumps,15 Cooling water,Utilities,no,18,0,equipment,Frostane P 56,2010,0.6,"fair: three of four run, in turn; pump 2's bearing loud"
+CH-01,Water chiller CH-01,chiller,15 Cooling water,Utilities,no,9,0,equipment,Frostane C 130,2018,0.5,"fair: machining coolant, all year"
+CH-02,Water chiller CH-02,chiller,15 Cooling water,Utilities,no,9,0,equipment,Frostane C 130,2021,0.25,"good: measuring room and offices, summer only"
+WT-01,Water softening and dosing WT-01,water-treatment,15 Cooling water,Utilities,no,8,0,equipment,Lindmoor EH,2018,0.45,fair
+LM-01,Release agent mixing plant LM-01,lube-mixer,16 Process media,Utilities,no,11,0,equipment,Norvik MX,2019,0.4,"good: one mix for five cells, a stronger one for DC-03"
+HY-01,Hydraulic fluid store HY-01,hydraulic-supply,16 Process media,Utilities,no,7,0,equipment,own build,2014,0.4,fair
+NT-01,Liquid nitrogen tank NT-01,nitrogen-supply,16 Process media,Utilities,no,4,0,equipment,"supplier's tank, 3,000 l",2017,0.3,"good: rented, filled by its supplier"
+EP-01,Effluent plant EP-01,effluent-plant,17 Effluent and air,Utilities,no,18,0,equipment,Lindmoor VA 750,2018,0.55,fair: exchanger washed with acid four times a year
+SW-01,Sewer monitor SW-01,sewer-monitor,17 Effluent and air,Utilities,no,5,0,meter,Pellmark WQ,2018,0.4,good
+AH-01,Supply air unit AH-01,hall-ventilation,17 Effluent and air,Utilities,no,9,0,equipment,Frostane AH,2009,0.7,"fair: casting hall, Line 2 side"
+AH-02,Supply air unit AH-02,hall-ventilation,17 Effluent and air,Utilities,no,9,0,equipment,Frostane AH,2009,0.73,"fair: casting hall, Line 1 side; heating valve passes a little"
+AH-03,Supply air unit AH-03,hall-ventilation,17 Effluent and air,Utilities,no,9,0,equipment,Frostane AH,2009,0.6,"fair: melting, no heating in summer or winter"
+AH-04,Supply air unit AH-04,hall-ventilation,17 Effluent and air,Utilities,no,9,0,equipment,Frostane AH,2018,0.4,"good: machining hall, tempered for the tolerances"
+AH-05,Supply air unit AH-05,hall-ventilation,17 Effluent and air,Utilities,no,9,0,equipment,Frostane AH,2018,0.43,good: finishing and dispatch
+RX-01,Roof exhaust RX-01,roof-exhaust,17 Effluent and air,Utilities,no,7,0,equipment,Frostane RX,2009,0.6,fair: fan 3 rattles in wind
+BO-01,Heating boiler BO-01,boiler,17 Effluent and air,Utilities,no,7,0,equipment,Frostane GB 340,2009,0.7,fair: leads in even weeks; not condensing
+BO-02,Heating boiler BO-02,boiler,17 Effluent and air,Utilities,no,7,0,equipment,Frostane GB 340,2019,0.3,good: condensing
+HR-01,Heat recovery HR-01,heat-recovery,17 Effluent and air,Utilities,no,4,0,equipment,Airholt WR,2021,0.3,good: from CP-03 and CP-04
+WX-01,Outside and hall climate WX-01,weather,17 Effluent and air,Utilities,no,5,0,store or place,Pellmark station,2018,0.3,good
+FW-01,Fire water and sprinklers FW-01,fire-water,18 Safety,Utilities,no,5,0,equipment,Lindmoor SP,2009,0.5,good: inspected each year
+GA-01,Gas and smoke detection GA-01,gas-alarm,18 Safety,Utilities,no,10,0,equipment,Pellmark GW,2018,0.4,good: sensors calibrated twice a year

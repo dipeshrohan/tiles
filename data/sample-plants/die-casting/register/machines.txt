@@ -1,0 +1,349 @@
+# The register's source, part 3: every machine of its own. Read by register.py.
+# @ kind | maker, model (made up)
+# asset | built | wear: 0 new, 1 worn out | its place, °C above the hall's mean | condition, and what sets it apart | its own ranges
+# An own range: key=low..high, key+n moves it, key*n scales it; # stands for any digit. Limits stay the
+# type's unless given after a slash.
+
+@ weighbridge | Hollmark FW 60
+WB-01 | 2012 | 0.5 | 0 | fair: outdoors, its zero drifts when the pit holds water; recalibrated each May |
+@ ingot-store | own build
+IS-01 | 2009 | 0.5 | 0 | fair: unheated, two bays kept apart for the two alloys |
+@ charging-lift | Brunnwald HL 600
+CL-01 | 2015 | 0.7 | 9 | worn chain, replaced in the year; fills the large furnace 68 times a day | charge_weight=330..600; motor_current=0..22
+CL-02 | 2021 | 0.3 | 7 | good: smaller skip, a third of the trips | charge_weight=250..480; motor_current=0..17; chain_load=0..9.5; position=0..5.4
+@ melting-furnace | Brunnwald ST 2000 and ST 1500
+MF-01 | 2015 | 0.65 | 9 | lining of 2022, due for renewal in the summer; AlSi9Cu3(Fe) at 83% of its rate | roof_temp=800..980; shaft_temp_high=120..380; lining_temp1+6; lining_temp3+11; dross_removed=60..220
+MF-02 | 2021 | 0.25 | 7 | good: first lining; AlSi10MnMg at 38% of its rate, so it holds more than it melts; kept hotter and cleaner | melt_temp=730..765; melt_setpoint=735..760; roof_temp=780..930; shaft_temp_high=140..450; exhaust_temp=120..290; dross_removed=20..95; hold_gas_flow=6..24; shaft_level=30..85
+@ furnace-filter | Lindmoor BF 16 and BF 12
+EF-01 | 2015 | 0.6 | 5 | bags of 2024; the older fan runs near its full current | pressure_drop=950..1700; fan_current=38..62; lime_dosed=2..8
+EF-02 | 2021 | 0.25 | 4 | good: first bags, smaller fan | pressure_drop=700..1350; fan_current=24..47; lime_dosed=1..4.5; dust_collected=80..210
+@ dross-press | Brunnwald KP 40
+DP-01 | 2018 | 0.45 | 9 | fair: cooled pans shared by both furnaces |
+@ degassing | Norvik RD 2
+DG-01 | 2016 | 0.6 | 6 | rotor shaft has play; AlSi9Cu3(Fe), a ladle every half hour | rotor_speed=350..500; treatment_time=5..9; rotor_torque=32..70; temp_before=725..758
+DG-02 | 2021 | 0.25 | 5 | good: AlSi10MnMg, treated longer for a lower hydrogen content, strontium kept | rotor_speed=300..420; treatment_time=8..12; gas_flow=13..20; flux_dosed=0.4..1; temp_before=732..760; cycle_time=12..20
+@ ladle | Norvik TP 1000
+TL-01 | 2019 | 0.8 | 0 | lined in March 2024, the oldest lining: shell runs hot | shell_temp=95..160; delivery_temp=690..728
+TL-02 | 2019 | 0.45 | 0 | lined in February 2025; mostly for DC-01 and DC-02, the longest way | shell_temp=75..130; transport_time=18..45; delivery_temp=690..730
+TL-03 | 2022 | 0.2 | 0 | lined in August 2025; cells of Line 1, near the furnace | shell_temp=60..108; transport_time=14..32; delivery_temp=698..735
+TL-04 | 2021 | 0.35 | 0 | the only one for AlSi10MnMg, never mixed; filled less full | shell_temp=68..122; net_weight=700..900; fill_temp=730..760; delivery_temp=700..735
+@ ladle-preheater | Norvik LP
+LH-01 | 2015 | 0.6 | 8 | fair: its burner lights late now and then | flame_signal=0..28; preheat_time=1.5..14
+LH-02 | 2022 | 0.2 | 7 | good: recuperative burner, less gas for the same heat | gas_flow=0..17; air_flow=0..185; preheat_time=1..11
+@ die-caster | Halvorn C 220, C 160, L 160 and L 80
+DC-01 | 2019 | 0.4 | 5 | good: pump 2 rebuilt in June 2025; runs the transmission housing only | pump2_case_flow=2..5; pump2_vibration=0.8..1.5; oil_cleanliness_6=13..15; shot_speed_1st=0.24..0.34
+DC-02 | 2019 | 0.6 | 7 | fair: twin of DC-01 with every pump still the first; the warm end of the hall, cooler partly scaled | hydraulic_oil_temp=36..50; oil_flow_cooler*0.88; pump3_case_flow=5..14; platen_gap=0.05..0.24; tiebar_force3*1.02; shot_speed_1st=0.24..0.35
+DC-03 | 2021 | 0.25 | 4 | good: the newest; motor housing only, highest pressure and vacuum | vacuum_level=30..85; hydraulic_oil_temp=32..46; filter_dp_return=0.2..1.2; shot_speed_1st=0.3..0.42
+DC-04 | 2017 | 0.65 | 3 | fair: another series of machine; two alloys, so a changeover every few days; slower pressure build-up | pressure_buildup_time=22..60; vacuum_level=45..150; pump1_vibration=1.3..2.9; shot_speed_1st=0.22..0.4
+DC-05 | 2009 | 0.85 | 2 | worn: sleeve and guide shoes near their limit; brackets at the fastest pace of the plant | close_time*1.08; platen_gap=0.09..0.28; oil_cleanliness_4=16..18; oil_cleanliness_6=14..16; filter_dp_pressure=1.1..4.4; shot_speed_1st=0.18..0.3
+DC-06 | 2010 | 0.75 | 2 | worn: new main pump in 2023; brackets and covers in turn | pump1_case_flow=2..8; pump1_vibration=0.9..2.1; platen_gap=0.07..0.25; shot_speed_1st=0.18..0.33
+@ holding-furnace | Brunnwald D 1700, D 1300 and D 900
+HF-01 | 2019 | 0.45 | 7 | lining of 2022; heater 2 replaced in 2024 | element_temp2=730..960
+HF-02 | 2019 | 0.6 | 8 | lining of 2019, the first: shell warm on the door side; seal leaks a little | shell_temp=48..82; pressure_leak=0.4..1.6
+HF-03 | 2021 | 0.25 | 5 | good: AlSi10MnMg, kept hotter | bath_temp=682..715; bath_temp_dosing=677..712; bath_setpoint=690..710; shell_temp=35..62
+HF-04 | 2017 | 0.55 | 5 | emptied at each alloy change, so its lining sees the most heat cycles | bath_level=300..1300; shell_temp=42..78; bath_temp=672..715
+HF-05 | 2014 | 0.7 | 4 | relined in 2021; small doses at a fast pace wear the riser tube | riser_tube_shots=0..48000; bath_temp=668..700; bath_setpoint=670..695
+HF-06 | 2014 | 0.65 | 4 | relined in 2023 | bath_temp=670..702; bath_setpoint=672..698; shell_temp=36..66
+@ die-cooling | Halvorn WM
+DK-01 | 2019 | 0.4 | 3 | good: descaled in April 2025 |
+DK-02 | 2019 | 0.6 | 4 | zones 5 and 11 partly scaled, lower flow and hotter return | zone5_flow*0.78; zone5_temp_out+6; zone11_flow*0.82; zone11_temp_out+5
+DK-03 | 2021 | 0.25 | 2 | good |
+DK-04 | 2017 | 0.63 | 2 | its hoses are changed with every die: small leaks | zone8_flow*0.85
+DK-05 | 2009 | 0.85 | 1 | hand valves, set at the die change | zone2_flow*0.8; zone2_temp_out+7
+DK-06 | 2010 | 0.75 | 1 | hand valves; zone 4 throttled for the covers | zone4_flow*0.75; zone4_temp_out+5
+@ jet-cooler | Lindmoor JC 20
+JC-01 | 2019 | 0.5 | 4 | fair: pump seal renewed in 2024 | pressure=10..18
+JC-02 | 2019 | 0.55 | 5 | fair: cores of 2.5 mm, blocks most often | pressure=11..18; conductivity=40..220
+JC-03 | 2021 | 0.25 | 3 | good: desalted water only | conductivity=20..90; pressure=10..16
+JC-04 | 2017 | 0.6 | 3 | fair: two die families, two core sets | pressure=8..15; flow*0.9
+@ tcu-oil | Thermolind OT 36 and OT 24
+TO-01A | 2019 | 0.5 | 5 | fixed half; oil of 2024 | oil_temp=170..205; setpoint=175..200
+TO-01B | 2019 | 0.53 | 5 | moving half | oil_temp=160..198; setpoint=165..195
+TO-01C | 2020 | 0.35 | 4 | slides; small circuit | oil_temp=140..180; setpoint=145..175; flow=40..62
+TO-02A | 2019 | 0.65 | 7 | fixed half; heater stage 3 was dead from 2023 until August 2025 | oil_temp=168..204; setpoint=175..200; pump_current=4..9
+TO-02B | 2022 | 0.25 | 6 | moving half; replaced after a fire in its insulation | oil_temp=162..198; setpoint=165..195; pump_current=3..7.5
+TO-02C | 2019 | 0.6 | 6 | slides; oil dark, pump noisy | oil_temp=138..180; setpoint=145..175; flow=40..58; pressure=2.6..4.4
+TO-03A | 2021 | 0.3 | 4 | fixed half; motor housing's thin ribs need a hot die | oil_temp=178..210; setpoint=185..205
+TO-03B | 2021 | 0.33 | 4 | moving half | oil_temp=172..206; setpoint=180..200
+TO-04A | 2017 | 0.68 | 3 | fixed half; two dies, two settings | oil_temp=150..205; setpoint=155..200
+TO-04B | 2017 | 0.7 | 3 | moving half; return hose stiff, less flow | oil_temp=145..202; setpoint=150..198; flow=42..70
+TO-05A | 2011 | 0.85 | 2 | fixed half; worn pump | oil_temp=130..168; setpoint=135..165; flow=38..60; pressure=2.4..4.6
+TO-05B | 2018 | 0.56 | 2 | moving half; bought used | oil_temp=125..165; setpoint=130..160
+TO-06A | 2010 | 0.8 | 2 | fixed half; control valve sticks | oil_temp=128..182; setpoint=135..175
+TO-06B | 2016 | 0.55 | 2 | moving half | oil_temp=126..176; setpoint=130..172
+@ tcu-water | Thermolind WT 18
+TW-01A | 2019 | 0.45 | 5 | sleeve and sprue | water_temp=115..150; setpoint=120..148
+TW-01B | 2019 | 0.5 | 5 | cores; topped up weekly | water_temp=95..130; setpoint=100..125
+TW-02A | 2019 | 0.6 | 7 | sleeve and sprue; weeping shaft seal | water_temp=112..150; setpoint=120..148; makeup=1..9
+TW-02B | 2023 | 0.15 | 6 | cores; new | water_temp=96..130; setpoint=100..125
+TW-03A | 2021 | 0.3 | 4 | sleeve and sprue | water_temp=122..154; setpoint=125..150
+TW-03B | 2021 | 0.33 | 4 | cores | water_temp=104..140; setpoint=108..135
+TW-04A | 2017 | 0.63 | 3 | sleeve; two alloys, two settings | water_temp=105..152; setpoint=110..148
+TW-04B | 2017 | 0.75 | 3 | cores; scaled exchanger cools slowly | water_temp=92..142; setpoint=95..132; flow=40..58
+@ spray-robot | Tessmark R 20
+SR-01 | 2019 | 0.4 | 6 | good; gear of axis 2 replaced in 2024 | axis_current2*0.85
+SR-02 | 2019 | 0.6 | 8 | fair: circuit 3 wears nozzles fastest | circuit_flow3*0.88; axis_current5*1.1
+SR-03 | 2021 | 0.25 | 5 | good: micro-spray head, little water | lube_volume=0.45..0.95; circuit_flow#*0.6; lube_ratio=50..85
+SR-04 | 2017 | 0.65 | 5 | fair: two spray programmes | axis_current3*1.12
+SR-05 | 2014 | 0.8 | 3 | worn wrist; shortest stroke, least air | axis_current6*1.15; axis_temp6+5
+SR-06 | 2014 | 0.7 | 3 | worn: brackets and covers | axis_current4*1.1; axis_temp4+4
+@ extraction-robot | Tessmark R 165
+ER-01 | 2019 | 0.45 | 5 | good: 16 kg shots | casting_temp=300..420
+ER-02 | 2019 | 0.6 | 7 | fair: backlash in axis 1, regreased early | casting_temp=300..425; axis_current1*1.14; axis_temp1+5
+ER-03 | 2021 | 0.25 | 4 | good | casting_temp=290..405
+ER-04 | 2017 | 0.65 | 4 | fair: gripper changed with the product | casting_temp=275..405; grip_force=4.5..6.6
+ER-05 | 2014 | 0.8 | 2 | worn: most moves of any robot here; light parts | casting_temp=260..355; axis_current#*0.82; robot_time*1.05
+ER-06 | 2014 | 0.7 | 2 | worn: cable set renewed in 2024 | casting_temp=262..372; axis_current#*0.87
+@ quench | own build and Lindmoor QT
+QT-01 | 2019 | 0.45 | 3 | good | makeup=190..420; water_temp=32..55; cooling_flow=48..90
+QT-02 | 2019 | 0.55 | 5 | fair: cooler partly blocked, warmer water | makeup=200..420; water_temp=36..59; cooling_flow=40..78
+QT-03 | 2021 | 0.25 | 2 | good: motor housing quenched fast for its strength | makeup=150..340; water_temp=25..46; part_temp_out=35..70; cooling_flow=42..80
+QT-04 | 2017 | 0.6 | 2 | fair | makeup=130..330; water_temp=27..52; cooling_flow=36..74
+QT-05 | 2009 | 0.8 | 1 | worn: leaking seam, more water topped up | makeup=130..300; water_temp=27..50; cooling_flow=22..48
+QT-06 | 2010 | 0.7 | 1 | fair | makeup=90..250; water_temp=26..50; cooling_flow=24..52
+@ cell-conveyor | Ostrava-Pell KB
+CC-01 | 2019 | 0.45 | 4 | good: slow belt, large castings | belt_speed=1..2.6; part_temp_end=28..55
+CC-02 | 2019 | 0.6 | 6 | fair: belt spliced twice | belt_speed=1..2.6; motor_current=0.9..2.6; part_temp_end=30..57
+CC-03 | 2021 | 0.25 | 3 | good | belt_speed=1.3..3; part_temp_end=24..46
+CC-04 | 2017 | 0.63 | 3 | fair: speed changed with the product | belt_speed=1.3..3.8; part_temp_end=25..50
+CC-05 | 2012 | 0.8 | 2 | worn drive roller | belt_speed=2.4..5; motor_current=0.9..2.7; part_temp_end=24..44
+CC-06 | 2012 | 0.7 | 2 | fair: one cooling fan of three off | belt_speed=2.2..4.8; fan_current=1.1..3; part_temp_end=26..50
+@ part-marker | Pellmark LM 30
+PM-01 | 2019 | 0.5 | 4 | laser at half its life | laser_power=78..96; mark_time=4..7
+PM-02 | 2019 | 0.65 | 5 | laser weaker, marks longer | laser_power=84..100; mark_time=4.4..7.4; code_contrast=45..80
+PM-03 | 2021 | 0.3 | 3 | good | laser_power=70..88; mark_time=3.6..6; code_grade=2.9..4
+PM-04 | 2022 | 0.25 | 3 | good: retrofitted | laser_power=70..86; mark_time=2.8..6
+PM-05 | 2023 | 0.2 | 2 | retrofitted; two codes a shot, oily surface | laser_power=72..90; mark_time=2.5..4; code_grade=2.5..3.7
+PM-06 | 2023 | 0.23 | 2 | retrofitted; two codes a shot | laser_power=71..88; mark_time=2.5..4.6
+@ trim-press | Kelmstadt TP 90 and TP 50
+TP-01 | 2019 | 0.45 | 4 | good | tool_strokes=0..45000
+TP-02 | 2019 | 0.6 | 6 | fair: oil runs warm | oil_temp=34..58; tool_strokes=0..45000
+TP-03 | 2021 | 0.25 | 3 | good: softer alloy, lower force | trim_force=240..570; tool_strokes=0..60000
+TP-04 | 2017 | 0.63 | 3 | fair: trim tool changed with the die | trim_force=230..650; stroke_end=-0.55..0.45
+TP-05 | 2009 | 0.85 | 1 | worn guides, ram stops less exactly | stroke_end=-0.7..0.6; filter_dp=0.5..1.7
+TP-06 | 2010 | 0.75 | 1 | worn | stroke_end=-0.6..0.5; oil_pressure=100..215
+@ vacuum-unit | Orvanik VK 300 and VK 160
+VU-01 | 2019 | 0.5 | 4 | good: pump overhauled in 2024 | air_volume=75..130; tank_pressure=14..48
+VU-02 | 2019 | 0.65 | 6 | fair: pump vanes of 2019 | air_volume=75..135; tank_pressure=20..64
+VU-03 | 2021 | 0.25 | 3 | good: two valves, the best vacuum here | air_volume=60..105; tank_pressure=12..36; channel#_pressure=25..75
+VU-04 | 2017 | 0.68 | 3 | fair: channel 2 clogs with flash | air_volume=45..100; tank_pressure=18..60; channel2_pressure=45..150
+VU-05 | 2013 | 0.8 | 1 | worn: one chill vent, no valve | air_volume=20..48; tank_pressure=26..68; channel#_pressure=60..155
+VU-06 | 2013 | 0.75 | 1 | worn | air_volume=20..75; tank_pressure=24..65; channel#_pressure=50..145
+@ thermography | Pellmark TC 640
+TG-01 | 2020 | 0.4 | 4 | good | zone1_before=210..330; zone2_before=195..310; zone5_before=150..255
+TG-02 | 2020 | 0.45 | 6 | fair: in the spray mist, its window soils fastest | window_dirt=4..32; zone1_before=215..338; zone5_before=150..260
+TG-03 | 2021 | 0.3 | 3 | good | zone2_before=205..325; zone4_before=185..300
+TG-04 | 2020 | 0.48 | 3 | fair: two dies, two sets of windows | zone3_before=155..320; zone6_before=150..290
+TG-05 | 2023 | 0.2 | 2 | retrofitted for the repair of DC-05's spray | zone1_before=185..290; zone3_before=170..275
+TG-06 | 2023 | 0.23 | 2 | retrofitted | zone1_before=180..300; zone4_before=165..285
+@ cell-extraction | Lindmoor EF 14, EF 11 and EF 8
+HX-01 | 2019 | 0.45 | 4 | good | fan_current=14..24; drain_volume=22..60; pressure_drop=170..430
+HX-02 | 2019 | 0.6 | 6 | fair: stage 1 arcs when wet | fan_current=14..25; drain_volume=24..66; stage1_kv=9.3..12.4; stage1_ma=6..19
+HX-03 | 2021 | 0.25 | 3 | good: micro-spray, little mist | fan_current=11..18; drain_volume=5..22; pressure_drop=120..320
+HX-04 | 2017 | 0.63 | 3 | fair | fan_current=11..19; drain_volume=14..46; pressure_drop=180..470
+HX-05 | 2012 | 0.8 | 2 | worn: insulators cracked and replaced in the year | fan_current=8..14; drain_volume=9..30; stage2_kv=9.4..12.5
+HX-06 | 2012 | 0.7 | 2 | worn | fan_current=8..14.5; drain_volume=9..34; pressure_drop=200..510
+@ die | Gerlow Tool and Die, made to drawing
+D-TH-410-1 | 2022 | 0.9 | 0 | 128,000 shots by October 2025; heat cracks at the gate, scrapped in the year | crack_length=3.5..11; hardness=42.5..45; weld_time=4..26
+D-TH-410-2 | 2023 | 0.65 | 0 | 88,000 shots; insert renewed once | crack_length=1.5..7; weld_time=2..16
+D-TH-410-3 | 2024 | 0.35 | 0 | 41,000 shots | crack_length=0.3..4; weld_time=0..8
+D-TH-410-4 | 2025 | 0.1 | 0 | 6,000 shots; new, still being tuned | crack_length=0..1.5; weld_time=0..4; circuit_flow=90..100
+D-TH-410-5 | 2025 | 0 | 0 | arrives in January 2026 | crack_length=0..1; weld_time=0..3; circuit_flow=93..100
+D-EM-220-1 | 2021 | 0.85 | 0 | 104,000 shots; low-iron alloy solders, most weld repairs | crack_length=2.5..8; weld_time=5..28; hardness=42.8..45.5
+D-EM-220-2 | 2022 | 0.7 | 0 | 84,000 shots | crack_length=1.8..7; weld_time=4..22
+D-EM-220-3 | 2023 | 0.45 | 0 | 52,000 shots; coated inserts on trial | crack_length=0.6..4; weld_time=1..9; hardness=45..48.5
+D-EM-220-4 | 2024 | 0.25 | 0 | 27,000 shots | crack_length=0.1..3; weld_time=1..10
+D-EM-220-5 | 2025 | 0.05 | 0 | 3,000 shots | crack_length=0..1.2; weld_time=0..5; circuit_flow=91..100
+D-CV-90-1 | 2020 | 0.95 | 0 | 149,000 shots; kept as the spare | crack_length=4..10.5; weld_time=3..18; circuit_flow=62..80
+D-CV-90-2 | 2021 | 0.73 | 0 | 109,000 shots | crack_length=1.6..6; weld_time=1..12
+D-CV-90-3 | 2023 | 0.4 | 0 | 62,000 shots | crack_length=0.4..4; weld_time=0..8
+D-CV-90-4 | 2025 | 0.13 | 0 | 11,000 shots; conformal cooling | crack_length=0..1.4; weld_time=0..4; circuit_flow=88..100; circuit_leak=0..0.04
+D-BR-35-1 | 2019 | 0.98 | 0 | 172,000 shots; scrapped in the year | crack_length=4..11.5; weld_time=3..20; circuit_flow=60..78
+D-BR-35-2 | 2020 | 0.88 | 0 | 151,000 shots | crack_length=3..9; weld_time=2..15
+D-BR-35-3 | 2021 | 0.76 | 0 | 126,000 shots | crack_length=2..7; weld_time=1..12
+D-BR-35-4 | 2022 | 0.5 | 0 | 93,000 shots; softer insert after a wrong temper | hardness=41.8..44; crack_length=1.5..6; weld_time=1..11
+D-BR-35-5 | 2023 | 0.38 | 0 | 61,000 shots | crack_length=0.5..4; weld_time=0..7
+D-BR-35-6 | 2024 | 0.2 | 0 | 34,000 shots | crack_length=0.1..2.6; weld_time=0..6
+D-BR-35-7 | 2025 | 0.08 | 0 | 5,000 shots | crack_length=0..1; weld_time=0..3; circuit_flow=92..100
+@ die-preheater | Thermolind PH 48
+PH-01 | 2013 | 0.65 | 2 | fair: oil circuit, large dies | preheat_time=3.5..7.5; die_temp#=20..232
+PH-02 | 2021 | 0.25 | 1 | good: infrared panel, small dies | preheat_time=2.5..4.8; power=0..38; oil_temp=20..225
+@ spotting-press | Kelmstadt SP 180
+SP-01 | 2011 | 0.5 | 0 | fair: platens reground in 2022 |
+@ edm | Orvanik SE 60
+ED-01 | 2014 | 0.5 | 0 | fair: one of its two filters by-passed |
+@ ultrasonic-cleaner | Lindmoor UC 5
+UC-01 | 2018 | 0.4 | 0 | good: two of 24 transducers dead |
+@ tempering-oven | Brunnwald TN 90
+TF-01 | 2016 | 0.5 | 3 | fair: retort of 2023 |
+@ crane | Dellgard EK
+KR-01 | 2009 | 0.7 | 11 | worn: 40 t over the cells, in heat and oil mist; changes every die | hoist_current=0..62; brake_wear=30..85; load_cycles=58..75; hoist_motor_temp=22..94
+KR-02 | 2011 | 0.5 | 2 | fair: 25 t, die shop | hoist_current=0..44; brake_wear=45..100; load_cycles=38..50
+KR-03 | 2015 | 0.4 | 9 | good: 10 t for liquid metal, two brakes, checked every month | hoist_current=0..27; brake_wear=62..100; load_cycles=24..34; hoist_motor_temp=20..82
+@ ageing-oven | Brunnwald AO 15
+AO-01 | 2018 | 0.45 | 4 | fair: fan 2's bearing warm | fan2_vibration=1.2..2.9
+@ shot-blast | Rostek H 8 and B 4
+SB-01 | 2014 | 0.65 | 3 | fair: hanger machine for housings; wheel 5 throws off-centre | wheel5_vibration=2.5..7; wheel#_current=12..21; load_weight=180..420; blast_time=110..260
+SB-02 | 2020 | 0.35 | 2 | good: belt machine, brackets in bulk | wheel#_current=8..15; load_weight=60..260; blast_time=180..270; separator_air=2400..3300; shot_added=0..28; surface_roughness=18..36
+@ dust-collector | Lindmoor WD 8 and WD 6
+DE-01 | 2014 | 0.65 | 2 | fair: corroded sump, patched | air_flow=6900..8500; sludge_removed=60..170; fan_current=24..34
+DE-02 | 2020 | 0.35 | 1 | good | air_flow=5500..6900; sludge_removed=20..85; fan_current=18..26; clean_dust=0.5..2.6
+@ fettling | Tessmark F 10
+FT-01 | 2018 | 0.6 | 1 | fair: transmission housing; most flash at the slides | cycle_time=38..55; spindle_current=3..14; contact_force=25..95; spindle_temp=24..60
+FT-02 | 2023 | 0.2 | 1 | good: motor housing | cycle_time=32..46; spindle_current=2..10; contact_force=15..70
+@ impregnation | Orvanik IM 400
+IM-01 | 2015 | 0.55 | 1 | fair: lid seal changed twice a year |
+@ machining-centre | Orvanik HX 500 and HX 400
+CNC-01 | 2018 | 0.6 | 1 | transmission housing, first side; spindle with 21,000 hours | spindle_vibration=0.8..2.3; spindle_temp=31..57; cycle_time=300..365
+CNC-02 | 2018 | 0.45 | 1 | transmission housing; new spindle in May 2025 | spindle_vibration=0.4..1.1; spindle_temp=28..46; cycle_time=300..360
+CNC-03 | 2018 | 0.65 | 2 | transmission housing; worn ball screw in X | ballscrew_x_temp=26..48; axis_x_load=28..80; probe_offset=-0.055..0.045; cycle_time=300..368
+CNC-04 | 2018 | 0.63 | 2 | transmission housing; drawbar springs weakening | clamp_force=16.5..21; cycle_time=300..364; spindle_load=32..78
+CNC-05 | 2021 | 0.35 | 0 | transmission housing | cycle_time=296..350; coolant_pressure=52..70
+CNC-06 | 2021 | 0.38 | 0 | transmission housing; coolant pump of the older series | cycle_time=296..350; coolant_pressure=45..62; coolant_flow=120..270
+CNC-07 | 2021 | 0.4 | 1 | transmission housing; takes the reworked parts too | cycle_time=296..370; tool_parts=0..5200; tool_wear_length=0..0.17
+CNC-08 | 2021 | 0.41 | 1 | motor housing: large bore, fine boring tool | cycle_time=246..300; spindle_speed=6000..10500; spindle_load=25..62; spindle_vibration=0.4..1.5
+CNC-09 | 2021 | 0.43 | 3 | motor housing; stands at the gate, its frame follows the weather | cycle_time=246..304; probe_offset=-0.05..0.055; ballscrew_y_temp=18..42; coolant_temp=17..25
+CNC-10 | 2023 | 0.2 | 0 | motor housing | cycle_time=244..292; spindle_vibration=0.4..1; spindle_load=25..58; spindle_temp=26..42
+CNC-11 | 2023 | 0.23 | 0 | motor housing; its chip conveyor jams on long chips | cycle_time=244..292; chip_conveyor_current=0.7..2.2; spindle_load=25..58
+CNC-12 | 2024 | 0.1 | 0 | motor housing; the newest, run in during 2025 | cycle_time=244..288; clamp_force=22..26; spindle_load=24..56; tool_change_time=2.6..3.3
+@ loading-robot | Tessmark R 50
+LR-01 | 2018 | 0.6 | 1 | CNC-01 and CNC-02 | axis_current2*1.12; move_time=19..33
+LR-02 | 2018 | 0.65 | 2 | CNC-03 and CNC-04; gripper jaws worn | grip_pressure=4.5..6.3; move_time=19..34; axis_temp3+5
+LR-03 | 2021 | 0.35 | 0 | CNC-05 and CNC-06 | move_time=18..29
+LR-04 | 2021 | 0.4 | 1 | CNC-07 and CNC-08: two products, two grippers, the longest moves | move_time=17..38; axis_current1*1.1
+LR-05 | 2023 | 0.25 | 2 | CNC-09 and CNC-10; lighter part | move_time=14..24; axis_current#*0.86
+LR-06 | 2023 | 0.2 | 0 | CNC-11 and CNC-12; lighter part | move_time=14..23; axis_current#*0.84
+@ coolant-plant | Lindmoor ZK 30
+KF-01 | 2018 | 0.5 | 1 | fair: extended for eight more machines in 2021, its clean tank is small for twelve |
+@ chip-plant | Rostek CB 5
+SX-01 | 2021 | 0.4 | 1 | good: one line for both alloys, emptied between them |
+@ mist-extraction | Lindmoor EM 13 and EM 10
+ME-01 | 2018 | 0.6 | 1 | fair: CNC-01 to CNC-07 | air_flow=11000..13200; fan_current=21..31; pressure_drop=520..1600
+ME-02 | 2021 | 0.3 | 1 | good: CNC-08 to CNC-12 | air_flow=8900..10400; fan_current=16..24; hall_mist=0.8..3.8
+@ washer | Lindmoor WM 2
+WS-01 | 2018 | 0.6 | 2 | fair: transmission housing with deep oil bores; heater scaled | wash_temp=54..68; cycle_time=72..94; oil_content=0.6..3.4; largest_particle=220..640; dryer_temp=85..113
+WS-02 | 2023 | 0.2 | 2 | good: motor housing, stricter dirt limit | wash_temp=52..62; cycle_time=62..80; oil_content=0.3..1.9; largest_particle=150..420; residual_dirt=0.5..2.4
+@ leak-tester | Pellmark DP 5
+LT-01 | 2018 | 0.6 | 1 | fair: transmission housing, large volume | fill_time=11..15; stabilise_time=18..26; cycle_time=50..65
+LT-02 | 2021 | 0.35 | 1 | good: transmission housing | fill_time=10.5..14; stabilise_time=17..24; cycle_time=48..61; leak_rate=0.05..0.82
+LT-03 | 2023 | 0.2 | 0 | good: motor housing's water jacket | fill_time=8..10.5; stabilise_time=14..19; cycle_time=42..52; leak_rate=0.05..0.6; clamp_force=14..19
+@ x-ray | Pellmark X 160
+XR-01 | 2017 | 0.6 | 1 | fair: third tube, detector of 2017 with dead lines; transmission housing and covers | detector_dead=180..560; image_contrast=8..12; tube_voltage=90..150; tube_hours=3800..9000; cycle_time=26..48
+XR-02 | 2022 | 0.25 | 1 | good: motor housing | detector_dead=20..130; image_contrast=11..15; tube_voltage=70..125; tube_hours=0..4600; cycle_time=22..38
+@ inspection-bench | own build
+IB-01 | 2016 | 0.5 | 1 | transmission housing; old tubes | light_level=900..1250; check_time=22..42; found_bad=0..16; parts_checked=0..430
+IB-02 | 2021 | 0.3 | 1 | motor housing | light_level=1150..1550; check_time=18..36; found_bad=0..14; parts_checked=0..470
+IB-03 | 2021 | 0.33 | 0 | covers | light_level=1100..1500; check_time=10..20; found_bad=0..20
+IB-04 | 2023 | 0.1 | 0 | brackets, by sample | light_level=1250..1620; check_time=9..15; found_bad=0..11
+@ cmm | Pellmark CM 9
+CMM-01 | 2017 | 0.4 | 0 | good: recertified each March |
+@ spectrometer | Norvik OE 3
+OES-01 | 2018 | 0.45 | 0 | fair: drifts on warm days |
+@ density-tester | Norvik VD 80
+DI-01 | 2017 | 0.5 | 0 | fair |
+@ hydrogen-analyser | Norvik HA
+HA-01 | 2019 | 0.4 | 0 | good: probes used up fastest in AlSi10MnMg |
+@ tensile-tester | Kelmstadt UT 50
+TT-01 | 2010 | 0.5 | 0 | good: old and calibrated |
+@ hardness-tester | Kelmstadt HB 3
+HT-01 | 2014 | 0.4 | 0 | good |
+@ microscope | Pellmark MI
+MB-01 | 2016 | 0.3 | 0 | good |
+@ fluid-lab | bench of several makers
+FL-LAB | 2016 | 0.3 | 0 | good: monthly samples |
+@ packing | Ostrava-Pell PS
+PK-01 | 2016 | 0.55 | 0 | fair: housings in racks | box_weight=280..620; parts_counted=24..48
+PK-02 | 2019 | 0.4 | 0 | good: motor housings in trays with inlays | box_weight=150..330; parts_counted=24..40; strap_tension=600..1100
+PK-03 | 2022 | 0.25 | 0 | good: covers and brackets in boxes, counted by weight | box_weight=90..410; parts_counted=96..240
+@ box-washer | Lindmoor KW
+BW-01 | 2019 | 0.45 | 1 | fair |
+@ dispatch-store | own build
+FG-01 | 2009 | 0.5 | 0 | fair: unheated dock |
+@ forklift | Dellgard E 50 and E 25
+FL-01 | 2017 | 0.7 | 4 | 5 t, liquid metal from the furnaces; battery of 2022 near its end | battery_voltage=73.5..89; battery_temp=12..42; shocks=0..3
+FL-02 | 2021 | 0.35 | 3 | 5 t, liquid metal and dies | battery_temp=10..40; lift_pressure=5..200
+FL-03 | 2016 | 0.75 | 1 | 2.5 t, castings; oldest, for a third shift only when needed | battery_voltage=74..90; battery_charge=22..100; hours=14500..16800
+FL-04 | 2018 | 0.55 | 1 | 2.5 t, castings to finishing | hours=9800..12600; lift_pressure=5..180
+FL-05 | 2018 | 0.58 | 0 | 2.5 t, machining | hours=9100..11700; battery_temp=9..36
+FL-06 | 2020 | 0.4 | -3 | 2.5 t, dispatch: in and out of the cold | battery_temp=6..31; hours=7200..9900; motor_temp=8..82
+FL-07 | 2022 | 0.25 | -3 | 2.5 t, dispatch; lithium battery, charged in breaks | battery_charge=35..100; battery_voltage=77..88; battery_temp=8..33; hours=4200..6800
+FL-08 | 2023 | 0.2 | 0 | 2.5 t, returns and waste; tilts its load, most shocks | shocks=0..4; hours=2100..4300; battery_charge=30..100
+@ charging-room | Dellgard LR 4
+BC-01 | 2016 | 0.5 | 0 | fair: charger 3 is for the lithium truck |
+@ scrap-conveyor | Ostrava-Pell SF
+SC-01 | 2009 | 0.8 | 5 | worn: under the pit of Line 2, runners of 6 kg fall on it | motor_current=3.2..8; motor_temp=32..82; returns_weight=0..1200; belt_speed=4..6.5
+SC-02 | 2013 | 0.6 | 3 | fair: Line 1, light returns | motor_current=2..5; motor_temp=26..66; returns_weight=0..380; belt_speed=5..8
+@ grid-supply | utility's switchgear, own meter
+MV-01 | 2009 | 0.4 | 0 | good: relays tested in 2024 |
+@ transformer | Voltgard GT 1600
+TR-01 | 2009 | 0.6 | 3 | fair: Line 2, the steadiest load | room_temp=18..40
+TR-02 | 2009 | 0.55 | 2 | fair: melting, Line 1, die shop and finishing | room_temp=16..37
+TR-03 | 2021 | 0.25 | 1 | good: added for the machining hall, the compressors and the rest | room_temp=14..33
+@ area-meter | Voltgard PM
+EM-MEL | 2018 | 0.3 | 0 | gas is its largest bill |
+EM-LN1 | 2018 | 0.3 | 0 | |
+EM-LN2 | 2018 | 0.3 | 0 | the largest user of power and air |
+EM-DSH | 2018 | 0.3 | 0 | in batches: nights can be zero |
+EM-FIN | 2018 | 0.3 | 0 | |
+EM-MAC | 2021 | 0.2 | 0 | |
+EM-QUA | 2021 | 0.2 | 0 | steady: the measuring room's climate |
+EM-DIS | 2018 | 0.3 | 0 | highest at night, when the trucks charge |
+EM-UTI | 2018 | 0.3 | 0 | follows all the others |
+EM-BLD | 2018 | 0.3 | 0 | light, offices, canteen; gas in winter only |
+@ gas-station | supplier's station
+GS-01 | 2015 | 0.4 | 0 | good |
+@ water-intake | supplier's meter and filter
+WM-01 | 2009 | 0.5 | 0 | fair: back-flow preventer of 2020 |
+@ generator | Voltgard GE 400
+GE-01 | 2015 | 0.3 | 0 | good: tested monthly; carries furnace dosing, control and light, not casting |
+@ ups | Voltgard UB 30
+UP-01 | 2019 | 0.6 | 0 | fair: batteries of 2019 due |
+@ compressor | Airholt S 75 and V 90
+CP-01 | 2012 | 0.8 | 4 | worn: base load until 2021, now third in turn; oil carry-over rising | oil_temp=76..99; separator_dp=0.3..0.85; vibration=3.5..8.5; flow*0.95
+CP-02 | 2014 | 0.65 | 4 | fair: element changed in 2023 | oil_temp=73..95; vibration=2.5..6; air_temp_out=25..50
+CP-03 | 2021 | 0.35 | 2 | good: speed controlled, follows the use all day | flow=3.5..15.8; header_pressure=6.7..7.2; motor_current=52..168; power=26..97
+CP-04 | 2021 | 0.3 | 2 | good: base load, hardly ever idles | power=22..82; oil_temp=70..90; intake_dp=12..44
+@ air-dryer | Airholt K 30
+AD-01 | 2012 | 0.7 | 4 | fair: refrigerant topped up twice | dew_point=3..6.2; refrigerant_pressure=2.5..4; temp_in=24..48
+AD-02 | 2021 | 0.3 | 2 | good: takes the larger share | dew_point=2..4.2; condensate=40..250; temp_in=20..43
+@ air-network | own
+AN-01 | 2009 | 0.6 | 3 | fair: a fifth of the air is lost in leaks |
+@ cooling-tower | Frostane T 650
+CT-01 | 2010 | 0.7 | 0 | fair: fill partly clogged, warmer water | supply_temp=19..29; fan1_vibration=2..6.5; conductivity=850..1950
+CT-02 | 2020 | 0.3 | 0 | good | supply_temp=18..27; fan#_vibration=1..3.8; conductivity=700..1700
+@ cooling-pumps | Frostane P 56
+PS-01 | 2010 | 0.6 | 1 | fair: three of four run, in turn; pump 2's bearing loud | pump2_vibration=1.4..3.1; pump2_bearing_temp=26..78; pump4_vibration=0.8..1.6
+@ chiller | Frostane C 130
+CH-01 | 2018 | 0.5 | 1 | fair: machining coolant, all year | pressure_high=12..22; temp_out=9..14
+CH-02 | 2021 | 0.25 | 0 | good: measuring room and offices, summer only | pressure_high=11..19; temp_out=8..12; flow=6..17; compressor_current=0..52; power=0..31
+@ water-treatment | Lindmoor EH
+WT-01 | 2018 | 0.45 | 0 | fair |
+@ lube-mixer | Norvik MX
+LM-01 | 2019 | 0.4 | 2 | good: one mix for five cells, a stronger one for DC-03 |
+@ hydraulic-supply | own build
+HY-01 | 2014 | 0.4 | 1 | fair |
+@ nitrogen-supply | supplier's tank, 3,000 l
+NT-01 | 2017 | 0.3 | 0 | good: rented, filled by its supplier |
+@ effluent-plant | Lindmoor VA 750
+EP-01 | 2018 | 0.55 | 1 | fair: exchanger washed with acid four times a year |
+@ sewer-monitor | Pellmark WQ
+SW-01 | 2018 | 0.4 | 0 | good |
+@ hall-ventilation | Frostane AH
+AH-01 | 2009 | 0.7 | 3 | fair: casting hall, Line 2 side | return_temp=21..40; filter_dp=90..310
+AH-02 | 2009 | 0.73 | 3 | fair: casting hall, Line 1 side; heating valve passes a little | return_temp=20..38; supply_temp=16..26
+AH-03 | 2009 | 0.6 | 4 | fair: melting, no heating in summer or winter | return_temp=22..41; supply_temp=12..25; filter_dp=100..325
+AH-04 | 2018 | 0.4 | 0 | good: machining hall, tempered for the tolerances | return_temp=18..27; supply_temp=16..22; filter_dp=60..230
+AH-05 | 2018 | 0.43 | 0 | good: finishing and dispatch | return_temp=17..30; filter_dp=70..270
+@ roof-exhaust | Frostane RX
+RX-01 | 2009 | 0.6 | 8 | fair: fan 3 rattles in wind |
+@ boiler | Frostane GB 340
+BO-01 | 2009 | 0.7 | 0 | fair: leads in even weeks; not condensing | exhaust_temp=20..135/..165; return_temp=35..60; gas_flow*1.06
+BO-02 | 2019 | 0.3 | 0 | good: condensing | exhaust_temp=20..68; return_temp=25..52
+@ heat-recovery | Airholt WR
+HR-01 | 2021 | 0.3 | 0 | good: from CP-03 and CP-04 |
+@ weather | Pellmark station
+WX-01 | 2018 | 0.3 | 0 | good |
+@ fire-water | Lindmoor SP
+FW-01 | 2009 | 0.5 | 0 | good: inspected each year |
+@ gas-alarm | Pellmark GW
+GA-01 | 2018 | 0.4 | 0 | good: sensors calibrated twice a year |
