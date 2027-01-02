@@ -18,70 +18,93 @@ plant's own records. The simulator will read these files. The data made from it 
 | [supplies.csv](supplies.csv) | A year's electricity, gas, water, compressed air and steam: what comes in and where it goes |
 | [balances.csv](balances.csv) | Whether the main and support machines are big enough |
 | [twins.csv](twins.csv) | Readings of two machines of a kind whose ranges are still close, and why |
+| [look-alikes.csv](look-alikes.csv) | Pairs of machines close in more than a third of their readings |
+| [events.csv](events.csv) | What counts as an event for each kind of machine: what starts it, what ends it, how long, how often |
+| [event-counts.csv](event-counts.csv) | The same for each machine, with why it has so many a year |
 | [condition.csv](condition.csv) | The condition drawn for each machine: friction, unbalance, load, clogging and so on |
 | [records.csv](records.csv) | The tables beside the sensors: lots, deliveries, kiln log and so on |
 | [left-out.csv](left-out.csv) | What is proposed to be left out, why, and what including it would cost |
 
 ## Totals
 
-**808 entries, 5,478 sensors, 824,315,270 rows a year.**
+**808 entries, 5,478 sensors, 3,937,900,897 rows a year.**
 
 Of the 808 entries 593 are machines, 63 are systems of several parts, 65 only measure or meter and 87 are stores,
 bins or rooms. `class` in equipment.csv says which.
 
 | Step | Entries | Sensors | Range from a source | Worked out from sources | Range assumed | Rows a year |
 | --- | --: | --: | --: | --: | --: | --: |
-| 1 Crushing limestone, marl and clay | 17 | 152 | 0 | 16 | 136 | 34,128,960 |
-| 2 Blending beds and raw material stores | 22 | 146 | 0 | 15 | 131 | 14,445,240 |
-| 3 Grinding and drying raw meal | 53 | 374 | 0 | 30 | 344 | 51,237,240 |
-| 4 Raw meal: blending silos and kiln feed | 25 | 175 | 0 | 14 | 161 | 18,220,800 |
-| 5 Kiln 1: heating and calcining the meal | 16 | 101 | 0 | 28 | 73 | 22,320,480 |
-| 6 Kiln 2: heating and calcining the meal | 24 | 148 | 0 | 51 | 97 | 37,282,560 |
-| 7 Kiln 1: burning and cooling clinker | 25 | 288 | 0 | 68 | 220 | 39,665,280 |
-| 8 Kiln 2: burning and cooling clinker | 27 | 330 | 0 | 76 | 254 | 48,188,760 |
-| 9 Kiln 1: cleaning the gas | 20 | 156 | 0 | 21 | 135 | 27,646,560 |
-| 10 Kiln 2: cleaning the gas | 20 | 177 | 0 | 23 | 154 | 27,059,640 |
-| 11 Kilns: shared systems | 4 | 16 | 0 | 0 | 16 | 2,190,000 |
-| 12 Clinker: conveying and storing | 19 | 140 | 0 | 12 | 128 | 14,839,440 |
-| 13 Coal and petcoke: storing, grinding, dosing | 3 | 20 | 0 | 0 | 20 | 2,601,720 |
-| 14 Coal mill 1 | 16 | 129 | 0 | 8 | 121 | 29,766,480 |
-| 15 Coal mill 2 | 16 | 132 | 0 | 9 | 123 | 30,502,320 |
-| 16 Coal: fire and explosion protection | 2 | 7 | 0 | 0 | 7 | 1,506,720 |
-| 17 Waste fuels: receiving, sorting, shredding | 23 | 152 | 0 | 12 | 140 | 33,077,030 |
-| 18 Waste fuels: storing, conveying, dosing | 25 | 110 | 0 | 5 | 105 | 17,756,520 |
-| 19 Waste fuels: tyres and dried sludge | 9 | 35 | 0 | 2 | 33 | 6,324,720 |
-| 20 Electricity from waste heat | 19 | 166 | 0 | 2 | 164 | 36,266,400 |
-| 21 Cement mill 1 | 25 | 169 | 0 | 8 | 161 | 26,069,760 |
-| 22 Cement mill 2 | 30 | 225 | 0 | 12 | 213 | 40,515,000 |
-| 23 Cement mill 3 | 30 | 230 | 0 | 13 | 217 | 41,461,080 |
-| 24 Cement mill 4 | 24 | 204 | 0 | 16 | 188 | 27,734,160 |
-| 25 Cement mill 5 | 26 | 203 | 0 | 16 | 187 | 27,602,760 |
-| 26 Fly ash: silo and dosing | 7 | 30 | 0 | 2 | 28 | 3,565,320 |
-| 27 Cement: silos and draw-off | 35 | 163 | 0 | 10 | 153 | 14,769,360 |
-| 28 Packing: bags and pallets | 32 | 219 | 0 | 7 | 212 | 22,136,520 |
-| 29 Loading: tank lorries, wagons and the gate | 29 | 100 | 0 | 6 | 94 | 17,432,400 |
-| 30 Compressed air | 16 | 121 | 0 | 8 | 113 | 18,886,560 |
-| 31 Water: cooling, treatment, waste water | 28 | 221 | 0 | 8 | 213 | 21,234,240 |
-| 32 Electricity: intake, transformers, switchgear | 39 | 178 | 0 | 0 | 178 | 25,474,080 |
-| 33 Natural gas, diesel and oil stores | 3 | 13 | 0 | 0 | 13 | 1,988,520 |
-| 34 Meters for water, air and heat | 8 | 16 | 0 | 0 | 16 | 3,854,400 |
-| 35 Laboratory: robot and physical tests | 12 | 33 | 0 | 0 | 33 | 1,935,960 |
-| 36 Surroundings: air, noise, weather, ground water | 9 | 26 | 0 | 0 | 26 | 1,681,920 |
-| 37 Workshop and cranes | 6 | 23 | 0 | 0 | 23 | 4,038,360 |
-| 38 Controllers, computers, networks and their power | 64 | 350 | 0 | 1 | 349 | 28,908,000 |
-| **All** | **808** | **5,478** | **0** | **499** | **4,979** | **824,315,270** |
+| 1 Crushing limestone, marl and clay | 17 | 152 | 0 | 16 | 136 | 147,215,701 |
+| 2 Blending beds and raw material stores | 22 | 146 | 0 | 15 | 131 | 94,813,716 |
+| 3 Grinding and drying raw meal | 53 | 374 | 0 | 30 | 344 | 255,104,860 |
+| 4 Raw meal: blending silos and kiln feed | 25 | 175 | 0 | 14 | 161 | 96,291,180 |
+| 5 Kiln 1: heating and calcining the meal | 16 | 101 | 0 | 28 | 73 | 57,359,132 |
+| 6 Kiln 2: heating and calcining the meal | 24 | 148 | 0 | 51 | 97 | 90,046,598 |
+| 7 Kiln 1: burning and cooling clinker | 25 | 288 | 0 | 68 | 220 | 197,062,767 |
+| 8 Kiln 2: burning and cooling clinker | 27 | 330 | 0 | 76 | 254 | 241,152,932 |
+| 9 Kiln 1: cleaning the gas | 20 | 156 | 0 | 21 | 135 | 88,455,500 |
+| 10 Kiln 2: cleaning the gas | 20 | 177 | 0 | 23 | 154 | 105,254,554 |
+| 11 Kilns: shared systems | 4 | 16 | 0 | 0 | 16 | 7,535,220 |
+| 12 Clinker: conveying and storing | 19 | 140 | 0 | 12 | 128 | 73,707,106 |
+| 13 Coal and petcoke: storing, grinding, dosing | 3 | 20 | 0 | 0 | 20 | 9,266,805 |
+| 14 Coal mill 1 | 16 | 129 | 0 | 8 | 121 | 99,439,936 |
+| 15 Coal mill 2 | 16 | 132 | 0 | 9 | 123 | 96,772,630 |
+| 16 Coal: fire and explosion protection | 2 | 7 | 0 | 0 | 7 | 3,745,575 |
+| 17 Waste fuels: receiving, sorting, shredding | 23 | 152 | 0 | 12 | 140 | 142,018,425 |
+| 18 Waste fuels: storing, conveying, dosing | 25 | 110 | 0 | 5 | 105 | 56,783,500 |
+| 19 Waste fuels: tyres and dried sludge | 9 | 35 | 0 | 2 | 33 | 22,618,230 |
+| 20 Electricity from waste heat | 19 | 166 | 0 | 2 | 164 | 94,970,862 |
+| 21 Cement mill 1 | 25 | 169 | 0 | 8 | 161 | 115,970,950 |
+| 22 Cement mill 2 | 30 | 225 | 0 | 12 | 213 | 170,994,822 |
+| 23 Cement mill 3 | 30 | 230 | 0 | 13 | 217 | 178,055,787 |
+| 24 Cement mill 4 | 24 | 204 | 0 | 16 | 188 | 152,666,719 |
+| 25 Cement mill 5 | 26 | 203 | 0 | 16 | 187 | 146,882,921 |
+| 26 Fly ash: silo and dosing | 7 | 30 | 0 | 2 | 28 | 32,721,355 |
+| 27 Cement: silos and draw-off | 35 | 163 | 0 | 10 | 153 | 113,372,120 |
+| 28 Packing: bags and pallets | 32 | 219 | 0 | 7 | 212 | 234,325,185 |
+| 29 Loading: tank lorries, wagons and the gate | 29 | 100 | 0 | 6 | 94 | 251,388,761 |
+| 30 Compressed air | 16 | 121 | 0 | 8 | 113 | 174,157,411 |
+| 31 Water: cooling, treatment, waste water | 28 | 221 | 0 | 8 | 213 | 119,755,656 |
+| 32 Electricity: intake, transformers, switchgear | 39 | 178 | 0 | 0 | 178 | 87,646,136 |
+| 33 Natural gas, diesel and oil stores | 3 | 13 | 0 | 0 | 13 | 4,443,350 |
+| 34 Meters for water, air and heat | 8 | 16 | 0 | 0 | 16 | 4,296,120 |
+| 35 Laboratory: robot and physical tests | 12 | 33 | 0 | 0 | 33 | 8,847,130 |
+| 36 Surroundings: air, noise, weather, ground water | 9 | 26 | 0 | 0 | 26 | 3,514,185 |
+| 37 Workshop and cranes | 6 | 23 | 0 | 0 | 23 | 15,531,450 |
+| 38 Controllers, computers, networks and their power | 64 | 350 | 0 | 1 | 349 | 143,715,610 |
+| **All** | **808** | **5,478** | **0** | **499** | **4,979** | **3,937,900,897** |
 
 | Stored | Sensors | Rows a year |
 | --- | --: | --: |
-| Every 5 minutes | 3,650 | 383,688,000 |
-| Every minute | 796 | 418,377,600 |
+| Every minute while quiet, every second in events | 4,756 | 3,922,308,827 |
 | Every hour | 521 | 4,563,960 |
-| Every 15 minutes | 504 | 17,660,160 |
+| Every 15 minutes | 152 | 5,326,080 |
+| Every 5 minutes | 39 | 4,099,680 |
 | Each waste fuel sample | 7 | 25,550 |
+| Every minute | 3 | 1,576,800 |
 
-How often a historian stores a value is an assumption. At the 24,292 rows a second measured for the steel
-plant's register on 4 cores, loading the year would take about 9.4 hours: an estimate, as nothing of this
-plant has been loaded.
+The user chose on 2027-01-02: one reading a minute while a machine is quiet, one a second while something
+happens. Turned down: one a minute only; on change only; every reading. What an instrument gives all the time
+is stored that way, 1,422,555,227 rows of it in events and 2,499,753,600 while quiet. Sums of an hour, counts, laboratory tests and what is
+measured at stops keep their own step: there is nothing to read in between.
+
+- An event is a start, a stop, a refill, a lorry tipped or filled, a change of product, or a fault
+  (events.csv: 250 rules for 90 kinds of machine). How often and how long are assumptions, from the register's hours and tonnes.
+- A limit passed keeps the five minutes before it and the ten after, 3 times a year for each reading with a limit.
+- A kiln heats up for 26 hours at a degree or so a minute. Its event is lighting, turning and feed on, 45 minutes, not the whole
+  heating; at one a second all through it, a start would have about 35 times the rows.
+
+| | The year, worked out |
+| --- | --: |
+| Rows | 3,937,900,897 |
+| Loading | about 45 hours |
+| Files, gzipped | about 26 GB |
+| In the database, before compression | about 371 GB |
+| In the database, compressed | about 36 GB |
+
+Worked out from what a week of the steel plant's first register measured: 24,292 rows a second on 4 cores, 6.55
+bytes a row in the files, 94.1 and 9.16 in the database. Nothing of this plant has been loaded, and values that change each second may
+compress differently.
 
 ## The process
 
@@ -94,18 +117,34 @@ are assumptions.
 ## Machines of one kind aren't copies
 
 Each entry has the year it was built, its condition and what sets it apart from its twins, all assumptions.
-A motor's current, warmth and vibration follow from its own load, friction, unbalance and the air where it
-stands. The other readings start from the range of their kind, and each machine's condition (condition.csv)
-says where in that range it runs.
+Its ranges follow from what it does:
 
-Two machines' ranges count as close when both ends lie within 10% of the range's width, or within 0.65% of the
-value where a range is narrow. 473 pairs of readings still are, of 11,918; twins.csv names each and gives a
-reason by the kind of reading. No two machines are close in more than a third of their readings; one close
-reading alone isn't counted, as that is chance.
+- A motor: its own load, friction, unbalance, windings' dust and the air where it stands.
+- A belt or elevator: its gear and drum, width, length or height, material's warmth, age, when it was last shortened.
+- A filter: air for each square metre of cloth, the dust it catches, the age of its bags, the pressure its valve is set to.
+- A fan, pump or blower: its flow, its pressure, the wheel it was bought with, its wear. A silo: its product and how it is used.
+- The other readings: a place of its own within what its kind shows. Nothing more is known about them.
 
-**That last result is by choice, not a finding.** Conditions are drawn at random. For the readings other than
-motors', the arrangement with the fewest close pairs of 150 was kept, and of nine seeds one of the two without a
-pair over a third. The other seven left one or two such pairs.
+Friction, tracking, clogging and the like are drawn once for each machine (condition.csv), spread evenly over the
+machines of a kind and given out at random. The seed is the plant's name and its year's first day; it was fixed before the result was seen. An earlier
+draft had kept the best of many draws. That hid how alike the machines were, and was undone.
+
+Two machines' ranges count as close when both ends lie within 10% of the range's width. 406 pairs of readings are, of
+11,918 (3.4%); twins.csv names each with a reason by the kind of reading. **8 of 2097 pairs of machines are close in more than
+a third of the readings they share** (look-alikes.csv), none in more than half. At the rate each reading is
+close, chance alone would give about 10. Most of them share five readings or fewer, and two are close.
+
+**Not blind:** after the first counts were seen (20 pairs with this seed), assumed spreads were widened, bearings' friction to
+0.35 to 2.1 times the usual and some levels and pressures; no source gives them. The seed was never changed. Other seeds, same rules:
+
+| Seed | Close readings | Machine pairs over a third | Over half, of 3 or more readings |
+| --- | --: | --: | --: |
+| cement/2025-10-01 | 406 | 8 | 0 |
+| alpha | 409 | 7 | 0 |
+| bravo | 445 | 16 | 1 |
+| charlie | 433 | 4 | 0 |
+| delta | 421 | 8 | 1 |
+| echo | 407 | 14 | 1 |
 
 ## The year's material, energy and water
 
@@ -113,7 +152,7 @@ pair over a third. The other seven left one or two such pairs.
 | --- | --: | --- |
 | Clinker | 3,203,458 t | |
 | Cement | 4,352,100 t | 73.6% of it clinker |
-| Electricity used | 385 GWh, **89 kWh a tonne of cement** | 90 to 150 (`CLM-2013`): just below the low end |
+| Electricity used | 385 GWh, **88 kWh a tonne of cement** | 90 to 150 (`CLM-2013`): just below the low end |
 | of it made from waste heat | 61 GWh, 19 kWh a tonne of clinker | 10 to 23 (`LBNL-CEMENT`) |
 | Natural gas | 6.3 million m³ | |
 | Well water | 0.78 million m³, 0.18 m³ a tonne of cement | |
@@ -128,11 +167,17 @@ How the electricity was worked out, as it was changed twice:
    Main drives work those kWh times their tonnes, fans the cube of their flow. This was fixed before the total
    was worked out, and the total was left as it came.
 
+The total stays just below the range of `CLM-2013`, and that is left open. Two things may explain part of it: only
+74% of the cement is clinker, and the raw mills and two cement mills are vertical. Motors running empty
+between jobs aren't counted, which would add to it.
+
 The rule of 5% is used further from 3,500 than the source may mean it, most of all for mills 1 and 5.
 
 Every flow of the material and supplies is worked out from its own hours and its own mean. The means that
-aren't from a source are assumptions **chosen to fit one another**, the grid, gas and well meters' too, so a
-closed balance shows that the register agrees with itself, not that a real plant has these figures.
+aren't from a source are assumptions **chosen to fit one another**, so a
+closed balance shows that the register agrees with itself, not that a real plant has these figures. The grid's, gas and well meters
+show what their users take. The water's first draft was 5% open; leaks of 3% in the pipes and the fire ring's were missing, and both
+are assumptions.
 
 ## How to read the sensors
 

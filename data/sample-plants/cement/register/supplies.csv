@@ -2,14 +2,14 @@ balance,flow,way,mean,unit,hours_a_year,amount,amount_unit,measured_by,how
 Electricity,"Bought from the grid, main transformer 1",in,12.6,MW,8760,110376.0,MWh,,The grid meter's share of transformer 1
 Electricity,"Bought from the grid, main transformer 2",in,24.8,MW,8760,217248.0,MWh,,The grid meter's share of transformer 2
 Electricity,Made from waste heat,in,8.05,MW,7550,60777.5,MWh,tg3.power,The generator's meter
-Electricity,Switchgear SW-1,out,1.2759,MW,8760,11176.9,MWh,sw1.power,Adds up its users of consumers.csv
-Electricity,Switchgear SW-2,out,9.3255,MW,8760,81691.4,MWh,sw2.power,Adds up its users of consumers.csv
-Electricity,Switchgear SW-3,out,3.8062,MW,8760,33342.3,MWh,sw3.power,Adds up its users of consumers.csv
-Electricity,Switchgear SW-4,out,4.9816,MW,8760,43638.8,MWh,sw4.power,Adds up its users of consumers.csv
-Electricity,Switchgear SW-5,out,10.4358,MW,8760,91417.6,MWh,sw5.power,Adds up its users of consumers.csv
-Electricity,Switchgear SW-6,out,11.2956,MW,8760,98949.5,MWh,sw6.power,Adds up its users of consumers.csv
-Electricity,Switchgear SW-7,out,1.662,MW,8760,14559.1,MWh,sw7.power,Adds up its users of consumers.csv
-Electricity,Switchgear SW-8,out,1.215,MW,8760,10643.4,MWh,sw8.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-1,out,1.2681,MW,8760,11108.6,MWh,sw1.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-2,out,9.2888,MW,8760,81369.9,MWh,sw2.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-3,out,3.8128,MW,8760,33400.1,MWh,sw3.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-4,out,4.9754,MW,8760,43584.5,MWh,sw4.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-5,out,10.4527,MW,8760,91565.7,MWh,sw5.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-6,out,11.2689,MW,8760,98715.6,MWh,sw6.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-7,out,1.6521,MW,8760,14472.4,MWh,sw7.power,Adds up its users of consumers.csv
+Electricity,Switchgear SW-8,out,1.2167,MW,8760,10658.3,MWh,sw8.power,Adds up its users of consumers.csv
 Electricity,Lost in transformers and cables,out,0.355,MW,8760,3109.8,MWh,,About 0.9%: an assumption
 Natural gas,From the supplier,in,716,m³/h,8760,6272160,m³,mtg1.volume,The station's meter
 Natural gas,Hot gas for raw mill 1,out,245,m³/h,500,122500,m³,rm1hgg.gas_flow,Its own hours and mean; 10 kWh a m³
@@ -19,7 +19,7 @@ Natural gas,Hot gas for cement mill 5,out,618,m³/h,6800,4202400,m³,cm5hgg.gas_
 Natural gas,Heating kiln 1 after a stop,out,1450,m³/h,230,333500,m³,,Its own hours and mean; 10 kWh a m³
 Natural gas,Heating kiln 2 after a stop,out,1800,m³/h,208,374400,m³,,Its own hours and mean; 10 kWh a m³
 Natural gas,Pilot flames and laboratory,out,9,m³/h,8760,78840,m³,,Its own hours and mean; 10 kWh a m³
-Water of the wells,Pumped from the wells,in,89.3,m³/h,8760,782268.0,m³,mtw1.flow,The wells' meter; its mean is chosen to fit the users and the leaks
+Water of the wells,Pumped from the wells,in,89.3,m³/h,8760,782268.0,m³,mtw1.flow,"The wells' meter; its mean is worked out from the users and the leaks, less the pond's water"
 Water of the wells,Pond water used again,in,9.1,m³/h,8760,79716.0,m³,,Rain and bleed water from the clear pond
 Water of the wells,Cooling tower 1: evaporated and bled,out,2.1,m³/h,7700,16170.0,m³,cw1.makeup,"1.5 m³/h evaporate for its heat, bleed is 0.4 of that"
 Water of the wells,Cooling tower 2: evaporated and bled,out,1.82,m³/h,7750,14105.0,m³,cw2.makeup,"1.3 m³/h evaporate for its heat, bleed is 0.4 of that"

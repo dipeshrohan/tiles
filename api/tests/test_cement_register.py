@@ -73,7 +73,7 @@ Pairs = list[tuple[dict[str, str], dict[str, str]]]
 
 def shared_and_close(sensors: list[dict[str, str]]) -> tuple[Pairs, Pairs]:
     """Each reading two machines of a kind share, and those whose ranges are close: both ends within a tenth of the
-    range's width, or within 0.65% of the value where the range is narrow."""
+    range's width."""
     kinds: dict[tuple[str, str], list[dict[str, str]]] = {}
     for s in sensors:
         if s["unit"] not in ("count", "step"):
@@ -82,16 +82,16 @@ def shared_and_close(sensors: list[dict[str, str]]) -> tuple[Pairs, Pairs]:
     close = []
     for a, b in shared:
         low, high, low_2, high_2 = (float(x[k]) for x in (a, b) for k in ("normal_low", "normal_high"))
-        most = max(0.1 * max(high - low, high_2 - low_2), 0.0065 * max(map(abs, (low, high, low_2, high_2))))
+        most = 0.1 * max(high - low, high_2 - low_2)
         if abs(low - low_2) < most and abs(high - high_2) < most:
             close.append((a, b))
     return shared, close
 
 
 def copies(sensors: list[dict[str, str]]) -> set[tuple[str, str]]:
-    """Pairs of machines close in more than a third of the readings they share, and in two at least: one is chance."""
+    """Pairs of machines close in more than a third of the readings they share."""
     shared, close = (Counter((a["asset"], b["asset"]) for a, b in pairs) for pairs in shared_and_close(sensors))
-    return {pair for pair, n in close.items() if n > 1 and n * 3 > shared[pair]}
+    return {pair for pair, n in close.items() if n * 3 > shared[pair]}
 
 
 def test_machines_of_one_kind_are_not_copies() -> None:
@@ -278,3 +278,37 @@ def test_support_machines_are_big_enough() -> None:
         assert abs(has - float(b["has"])) <= 0.01 * has, b["what"]
         assert abs(needs - float(b["needs"])) <= 0.01 * needs, b["what"]
         assert 0.99 <= has / needs <= 2.4, b["what"]
+
+
+def test_readings_are_kept_every_minute_and_every_second_in_events() -> None:
+    events: defaultdict[str, int] = defaultdict(int)
+    for e in rows("event-counts"):
+        assert int(e["seconds_a_year"]) == int(e["seconds_each"]) * int(e["times_a_year"]) > 0, e
+        events[e["asset"]] += int(e["seconds_a_year"])
+    mixed = [s for s in rows("sensors") if s["read"] == "1 min, 1 s in events"]
+    assert len(mixed) > 4_000
+    for s in mixed:
+        seconds = events[s["asset"]]
+        assert int(s["rows_a_year"]) == 365 * 24 * 60 + seconds - seconds // 60, s["tag"]
+    assert {e["asset"] for e in rows("event-counts")} <= {s["asset"] for s in mixed}
+
+
+def test_every_machine_with_a_motor_starts_and_stops() -> None:
+    kind = {e["asset"]: e["kind"] for e in rows("equipment")}
+    happens = {(e["asset"], e["event"]) for e in rows("event-counts")}
+    # lighting, heaters, computers and an electrostatic filter's high voltage use electricity without a motor
+    users = {c["asset"] for c in rows("consumers") if kind[c["asset"]] not in ("transformer", "room")} - {"K1-CEF"}
+    motors = users & {e["asset"] for e in rows("event-counts")}
+    assert len(motors) > 200
+    assert {a for a in motors if (a, "Start") not in happens or (a, "Stop") not in happens} == set()
+    rules = {(e["kind"], e["event"]) for e in rows("events") if e["starts_when"] and e["ends_when"]}
+    assert {(kind[a], event) for a, event in happens} == rules
+
+
+def test_a_flow_that_starts_at_zero_reaches_its_mean() -> None:
+    sensors = {s["tag"]: s for s in rows("sensors")}
+    measured = [f for f in rows("supplies") if f["measured_by"]]
+    assert len(measured) > 20
+    for f in measured:
+        s = sensors[f["measured_by"]]
+        assert float(s["normal_low"]) <= float(f["mean"]) <= float(s["normal_high"]), f
