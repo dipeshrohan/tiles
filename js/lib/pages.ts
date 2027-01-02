@@ -21,7 +21,14 @@ import {
   signed,
   download,
 } from './dom.ts';
-import { addScript } from './help.ts';
+import { createApiClient, isHttpUrl, isTilesHealth, normalizeBaseUrl } from './api.ts';
+import { auditDetail, auditText, describeAudit } from './audit.ts';
+import { feedbackListHtml } from './feedback.ts';
+import { addScript, helpHref } from './help.ts';
+import { when } from './insights.ts';
+import { morph } from './morph.ts';
+import { rowClicks } from './split.ts';
+import { isRemoving, removeLater } from './undo.ts';
 import { datedField } from './date-fields.ts';
 import { share } from './performance.ts';
 import { bindTable, dataTable } from './data-table.ts';
@@ -43,17 +50,17 @@ import { machineSignals, ownerOf } from './machine-signals.ts';
 import { HIERARCHY } from './ontology.ts';
 import { machinesUnder, placeLink } from './plant.ts';
 import { machineOf } from './shopfloor.ts';
-import { setFieldError, checkOnSubmit, showErrors } from './forms.ts';
+import { afterRender, setFieldError, checkOnSubmit, showErrors } from './forms.ts';
 import { load, save } from './store.ts';
 import { cohensD, mean, median, pearson } from './stats.ts';
 import { correlationFinder, explain, wearCheck, workingSlots } from './analysis.ts';
 import { dumbbell, gapFor, hbars, laneChart, lineChart, TIME_CHART, timeChart, toFit, toPoints } from './svg.ts';
-import { t, tHtml } from './i18n.ts';
+import { currentLocale, t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
 import { assetOf, machineByAsset, outgoing, signalByTag } from './graph-index.ts';
 import { icon } from './icons.ts';
 import { ILLUSTRATIONS, illustration } from './illustrations.ts';
-import { confirmDialog } from './overlay.ts';
+import { confirmDialog, infoDialog } from './overlay.ts';
 import { estimateFriction, PLUNGER, simulateShot } from './physics.ts';
 import { createRng } from './rng.ts';
 import { CUTTER_VARIABLES } from './data.ts';
@@ -87,6 +94,23 @@ import type { Context } from '../views/types.ts';
 
 // What the pages' files use of the bundle; the build fails when one uses a name that isn't here.
 const KIT = {
+  afterRender,
+  auditDetail,
+  auditText,
+  createApiClient,
+  currentLocale,
+  describeAudit,
+  feedbackListHtml,
+  helpHref,
+  infoDialog,
+  isHttpUrl,
+  isRemoving,
+  isTilesHealth,
+  morph,
+  normalizeBaseUrl,
+  removeLater,
+  rowClicks,
+  when,
   datedField,
   duration,
   inputValue,

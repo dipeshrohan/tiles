@@ -33,6 +33,14 @@ export const PAGES = {
   quality: ['quality-page.ts'],
   physics: ['physics-page.ts'],
   onboarding: ['onboarding-page.ts', 'onboarding.ts'],
+  settings: [
+    'settings-page.ts',
+    'settings-org.ts',
+    'settings-ux.ts',
+    'settings-feedback.ts',
+    'org-sign-in.ts',
+    'copilot-usage.ts',
+  ],
   sample: [
     'sample-site.ts',
     'sample-series.ts',

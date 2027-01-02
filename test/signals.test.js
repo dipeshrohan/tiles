@@ -12,7 +12,7 @@ import {
   tableOptions,
   untouched,
 } from '../js/views/signals.ts';
-import { deliveryState } from '../js/views/settings.ts';
+import { deliveryState } from '../js/lib/settings-page.ts';
 import { describeAudit } from '../js/lib/audit.ts';
 import { readFileSync } from 'node:fs';
 import { addCatalogue, setLocale } from '../js/lib/i18n.ts';

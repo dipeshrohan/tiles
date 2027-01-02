@@ -1,15 +1,15 @@
 // In-app feedback on the Settings page (U4.09): the site's admins read what people sent, newest
 // first, open a screenshot and delete one (Undo for 8 s, U2.03).
-import { bound, esc } from '../lib/dom.ts';
-import type { FeedbackRow } from '../lib/api.ts';
-import type { Context } from './types.ts';
-import { feedbackListHtml } from '../lib/feedback.ts';
-import { when } from '../lib/insights.ts';
-import { emptyState, loadFailed, skeleton } from '../lib/ui.ts';
-import { infoDialog } from '../lib/overlay.ts';
-import { isRemoving, removeLater } from '../lib/undo.ts';
-import { currentLocale, t } from '../lib/i18n.ts';
-import { morph } from '../lib/morph.ts';
+import { bound, esc } from './dom.ts';
+import type { FeedbackRow } from './api.ts';
+import type { Context } from '../views/types.ts';
+import { feedbackListHtml } from './feedback.ts';
+import { when } from './insights.ts';
+import { emptyState, loadFailed, skeleton } from './ui.ts';
+import { infoDialog } from './overlay.ts';
+import { isRemoving, removeLater } from './undo.ts';
+import { currentLocale, t } from './i18n.ts';
+import { morph } from './morph.ts';
 
 // The list is drawn empty and filled in bindFeedback: a skeleton in the page's HTML is never drawn the
 // same twice, so the list was emptied as the page was drawn again (#620).

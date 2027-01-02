@@ -37,7 +37,7 @@ test("the app's links into the help (helpHref with a written slug) land on a hea
   ].filter((f) => f.endsWith('.ts'));
   const used = files.flatMap((f) => [...read(`../js/${f}`).matchAll(/helpHref\('([^']+)'\)/g)].map((m) => [f, m[1]]));
   assert.ok(
-    used.some(([f, slug]) => f === 'views/settings.ts' && slug === 'edge-agents'),
+    used.some(([f, slug]) => f === 'lib/settings-page.ts' && slug === 'edge-agents'),
     'Settings links to Edge agents',
   );
   for (const [f, slug] of used) assert.ok(slugs.has(slug), `${f}: #/help/${slug} goes nowhere`);
