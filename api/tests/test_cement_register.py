@@ -245,25 +245,33 @@ def test_one_steps_product_is_the_next_steps_material() -> None:
         assert made > 0 and abs(made - used) < 0.004 * made, (made, used)
 
 
-def test_gas_water_steam_air_and_electricity_add_up_over_the_year() -> None:
-    flows, sensors = rows("supplies"), {s["tag"]: s for s in rows("sensors")}
+def wrongly_open(flows: list[dict[str, str]]) -> list[str]:
+    """Balances whose named difference isn't what comes in less the users' sum."""
+    gap: defaultdict[str, float] = defaultdict(float)
     for f in flows:
+        gap[f["balance"]] += float(f["amount"]) * (1 if f["way"] == "in" else -1)
+    return [balance for balance, left in gap.items() if abs(left) > 1]
+
+
+def test_what_the_meters_let_in_and_the_users_take_is_named_where_it_differs() -> None:
+    flows, sensors = rows("supplies"), {s["tag"]: s for s in rows("sensors")}
+    balances = ["Electricity", "Natural gas", "Water of the wells", "Compressed air", "Steam"]
+    left_open = [f for f in flows if f["way"] == "left open"]
+    assert [f["balance"] for f in left_open] == balances
+    assert all("Likely: " in f["how"] for f in left_open)
+    for f in flows:
+        if f["way"] == "left open":
+            continue
         times = float(f["hours_a_year"])
         assert abs(float(f["mean"]) * times - float(f["amount"])) <= 5 + 0.01 * float(f["amount"]), f
         sensor = sensors.get(f["measured_by"])
         if sensor and sensor["unit"] in (f["unit"], f["unit"].removesuffix("/h")):
             assert float(sensor["normal_low"]) < float(f["mean"]) < float(sensor["normal_high"]), f
-    left_open = [f for f in flows if f["way"] == "left open"]
-    flows = [f for f in flows if f["way"] != "left open"]
-    water = "Water of the wells"
-    assert [(f["balance"], f["flow"]) for f in left_open] == [(water, "Unaccounted for")]
-    gap = sum(float(f["amount"]) * (1 if f["way"] == "in" else -1) for f in flows if f["balance"] == water)
-    assert abs(float(left_open[0]["amount"]) - gap) < 1
-    assert unbalanced(flows, "balance", "amount", 0.006) == [water]
-    assert unbalanced(flows, "balance", "amount", 0.08) == []
+    assert unbalanced([f for f in flows if f["way"] != "left open"], "balance", "amount", 0.06) == []
+    assert wrongly_open(flows) == []
     meter = next(f for f in flows if f["measured_by"] == "mtg1.volume")
     meter["amount"] = str(float(meter["amount"]) * 1.02)
-    assert set(unbalanced(flows, "balance", "amount", 0.006)) == {meter["balance"], water}
+    assert wrongly_open(flows) == ["Natural gas"]
 
 
 def test_the_plants_computers_and_networks_are_in_the_list() -> None:
@@ -335,7 +343,7 @@ def test_every_machine_with_a_motor_starts_and_stops() -> None:
 
 def test_a_flow_that_starts_at_zero_reaches_its_mean() -> None:
     sensors = {s["tag"]: s for s in rows("sensors")}
-    measured = [f for f in rows("supplies") if f["measured_by"]]
+    measured = [f for f in rows("supplies") if f["measured_by"] and f["mean"]]
     assert len(measured) > 20
     for f in measured:
         s = sensors[f["measured_by"]]

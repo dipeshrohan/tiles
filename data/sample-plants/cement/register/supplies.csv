@@ -1,6 +1,6 @@
 balance,flow,way,mean,unit,hours_a_year,amount,amount_unit,measured_by,how
-Electricity,"Bought from the grid, main transformer 1",in,12.6,MW,8760,110376.0,MWh,,The grid meter's share of transformer 1
-Electricity,"Bought from the grid, main transformer 2",in,24.8,MW,8760,217248.0,MWh,,The grid meter's share of transformer 2
+Electricity,"Bought from the grid, main transformer 1",in,14.23,MW,8760,124654.8,MWh,,The grid meter's share of transformer 1
+Electricity,"Bought from the grid, main transformer 2",in,21.58,MW,8760,189040.8,MWh,,The grid meter's share of transformer 2
 Electricity,Made from waste heat,in,8.05,MW,7550,60777.5,MWh,tg3.power,The generator's meter
 Electricity,Switchgear SW-1,out,1.2681,MW,8760,11108.6,MWh,sw1.power,Adds up its users of consumers.csv
 Electricity,Switchgear SW-2,out,9.2888,MW,8760,81369.9,MWh,sw2.power,Adds up its users of consumers.csv
@@ -38,7 +38,6 @@ Water of the wells,Dust sprays on roads and quarry,out,9.5,m³/h,2400,22800.0,m�
 Water of the wells,Washing and laboratory,out,2.2,m³/h,8760,19272.0,m³,,Its own hours and mean: an assumption
 Water of the wells,Boiler feed water made up and its brine,out,3.1,m³/h,7600,23560.0,m³,bw1.line_1_flow,Its own hours and mean: an assumption
 Water of the wells,Fire ring's leaks and tests,out,1.9,m³/h,8760,16644.0,m³,,Its own hours and mean: an assumption
-Water of the wells,Unaccounted for,left open,4.97,m³/h,8760,43575.9,m³,,"What the meters let in less the users' sum: not explained. Likely: leaks in buried pipes, meters that read wrong, hoses and taps without a meter, tank overflow"
 Compressed air,Compressor 1,in,2167.2,m³/h,7900,17120880.0,m³,,"42 m³/min, loaded 86% of its hours"
 Compressed air,Compressor 2,in,2116.8,m³/h,7400,15664320.0,m³,,"42 m³/min, loaded 84% of its hours"
 Compressed air,Compressor 3,in,1183.2,m³/h,8050,9524760.0,m³,,"34 m³/min, loaded 58% of its hours"
@@ -55,3 +54,8 @@ Steam,Boiler WH-A1,in,11.1,t/h,7550,83805.0,t,wha1.steam_flow,Its heat at 86% of
 Steam,Boiler WH-A2,in,15.0,t/h,7550,113250.0,t,wha2.steam_flow,Its heat at 86% of both kilns' full load
 Steam,To the turbine,out,54.6,t/h,7550,412230.0,t,tg1.steam_flow,The turbine's own meter
 Steam,To the deaerator and blown down,out,1.75,t/h,7550,13212.5,t,,3% of the feed water: an assumption
+Electricity,Users above what comes in,left open,,,,-13511.8,MWh,,"What comes in less the users' sum, not explained. Likely: users run less, or at less load, than worked out from their drives; transformers' losses are a guess"
+Natural gas,Users above what comes in,left open,,,,-13880,m³,,"What comes in less the users' sum, not explained. Likely: burners' hours and means are round figures; the meter's own error"
+Water of the wells,Unaccounted for,left open,,,,43575.9,m³,,"What comes in less the users' sum, not explained. Likely: leaks in buried pipes, meters that read wrong, hoses and taps without a meter, tank overflow"
+Compressed air,Unaccounted for,left open,,,,388440.0,m³,,"What comes in less the users' sum, not explained. Likely: leaks beyond those named, meters that read wrong"
+Steam,Unaccounted for,left open,,,,1887.5,t,,"What comes in less the users' sum, not explained. Likely: steam traps and vents, meters that read wrong"

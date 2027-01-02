@@ -175,12 +175,21 @@ The rule of 5% is used further from 3,500 than the source may mean it, most of a
 
 Every flow of the material and supplies is worked out from its own hours and its own mean. The means that
 aren't from a source are assumptions **chosen to fit one another**, so a
-closed balance shows that the register agrees with itself, not that a real plant has these figures. The grid's and the
-gas meters' means were set to what their users take, so those two balances can't show a gap.
+closed balance shows that the register agrees with itself, not that a real plant has these figures.
 
-**The water doesn't add up: 43,576 m³ a year, 4.9% of what comes in, is unaccounted for.** It is left open in supplies.csv, as
-meters on a real site would. Likely causes, none of them shown: leaks in buried pipes, meters that read wrong, hoses and taps without
-a meter, a tank that overflows.
+**The supplies don't add up, and that is left open.** A meter's mean is one reading, the users' sum is another:
+
+| | Comes in | Users' sum | Left open | Likely, not shown |
+| --- | --: | --: | --: | --- |
+| Electricity | 374,473 MWh | 387,985 MWh | -13,512 MWh, -3.6% | users run less, or at less load, than worked out from their drives; transformers' losses are a guess |
+| Natural gas | 6,272,160 m³ | 6,286,040 m³ | -13,880 m³, -0.2% | burners' hours and means are round figures; the meter's own error |
+| Water of the wells | 880,380 m³ | 836,804 m³ | 43,576 m³, 4.9% | leaks in buried pipes, meters that read wrong, hoses and taps without a meter, tank overflow |
+| Compressed air | 69,023,040 m³ | 68,634,600 m³ | 388,440 m³, 0.6% | leaks beyond those named, meters that read wrong |
+| Steam | 427,330 t | 425,442 t | 1,888 t, 0.4% | steam traps and vents, meters that read wrong |
+
+The grid meter's mean of 35.81 MW was set before the present list of users. An earlier draft had moved it, and closed the water
+with a leak, so that they fit; both were undone. Gas, air and steam weren't moved then, but their means are assumptions
+made while looking at the same users, so their small gaps prove little.
 
 ## How to read the sensors
 
