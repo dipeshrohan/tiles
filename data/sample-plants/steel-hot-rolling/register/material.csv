@@ -31,3 +31,8 @@ boundary,flow,way,pieces_a_year,mean_each,each_unit,measured_by,reading_mean,ton
 5 Scale,Scraped out of the furnaces at shutdowns,out,26,78,t,lw01.gross_weight,,2028,"Lorry loads, 13 a furnace; 78 t stands for three lorries a day"
 5 Scale,"Lifted out of the pits, dry",out,30000,1.04195,t,crg1.hoist_load,4.395,31258.5,"4.395 t on the hook on average, less the grab's 3.25 t; 9% water"
 5 Scale,"Pressed from the filters' sludge, dry",out,1480,1.82525,t,fp01.cake_moisture,,2701.4,Presses of 2.45 t of cake with 25.5% water
+1 Slab yard,Unaccounted for,left open,,,,,,224.6,"+0.01% of what comes in, not explained. Likely: slabs' thickness differs from the order's"
+2 Slabs to coils,Unaccounted for,left open,,,,,,5969.4,"+0.24% of what comes in, not explained. Likely: scale formed while rolling is an estimate; the coil scale's and slab scale's own errors"
+3 Coil yard and finishing,Users above what comes in,left open,,,,,,-456.1,"-0.02% of what comes in, not explained. Likely: samples and trim are weighed only as scrap"
+4 Scrap bay,Unaccounted for,left open,,,,,,60.0,"+0.13% of what comes in, not explained. Likely: the crane scale's error"
+5 Scale,Unaccounted for,left open,,,,,,104.7,"+0.29% of what comes in, not explained. Likely: scale washed past the pits, and moisture misjudged"

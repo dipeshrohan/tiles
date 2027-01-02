@@ -1,0 +1,203 @@
+tag,instrument,interval_months,done_by,against,permissible_error,error_unit,last,error_found,error_left,result,next_interval_months,due,state,basis
+rw01.wagon_weight,Rail weighbridge,12,weights and measures office,weight wagons of 60 t,0.1,%,2025-07-27,-0.034,-0.034,passed,12,2026-07-27,in date,assumption
+lw01.gross_weight,Lorry weighbridge,12,weights and measures office,weights of 20 t,0.1,%,2025-04-19,-0.038,-0.038,passed,12,2026-04-19,in date,assumption
+wm01.coil_weight,Coil scale,12,weights and measures office,weights of 25 t,0.1,%,2025-04-16,0.058,0.058,passed,12,2026-04-16,in date,assumption
+slws.coil_weight,Finishing lines' scales,12,weights and measures office,weights of 5 t,0.1,%,2024-12-25,0.027,0.027,passed,12,2025-12-25,in date,assumption
+clwt.pack_weight,Finishing lines' scales,12,weights and measures office,weights of 5 t,0.1,%,2025-05-26,-0.013,-0.013,passed,12,2026-05-26,in date,assumption
+crs1.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2025-03-03,-0.19,-0.19,passed,12,2026-03-03,in date,assumption
+crs2.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2025-04-30,0.41,0.41,passed,12,2026-04-28,in date,assumption
+crm1.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2024-11-03,-0.16,-0.16,passed,12,2025-11-03,in date,assumption
+crm2.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2025-04-25,0.21,0.21,passed,12,2026-04-25,in date,assumption
+crc1.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2025-09-12,0.3,0.3,passed,12,2026-09-12,in date,assumption
+crc2.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2025-01-06,-0.21,-0.21,passed,12,2026-01-06,in date,assumption
+crc3.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2024-12-01,-0.17,-0.17,passed,12,2025-12-01,in date,assumption
+crx1.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2024-11-29,0.17,0.17,passed,12,2025-11-28,in date,assumption
+crr1.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2024-12-13,0.025,0.025,passed,12,2025-12-13,in date,assumption
+crg1.hoist_load,Crane scale,12,crane inspector,weighed slab or coil,1,%,2025-01-06,-0.093,-0.093,passed,12,2026-01-06,in date,assumption
+tt1.tensile,"Tensile tester, force",12,calibration laboratory,force cells at five points from 20 to 100% of its range,1,%,2025-03-09,0.13,0.13,passed,12,2026-03-09,in date,source: ZWICK-CAL
+tt1.elongation,"Tensile tester, extensometer",12,calibration laboratory,micrometer stand,1,%,2025-03-08,0.49,0.49,passed,12,2026-03-08,in date,assumption
+ht1.hardness,"Hardness tester, Vickers",12,calibration laboratory,reference blocks at three hardnesses,3,%,2025-07-22,0.0028,0.0028,passed,12,2026-07-22,in date,assumption
+hb1.hardness,"Hardness tester, Brinell",12,calibration laboratory,reference blocks at three hardnesses,3,%,2024-12-19,-2.1,-2.1,passed,12,2025-12-19,in date,assumption
+cht1.energy,Charpy pendulum,12,reference bars broken and sent in,three sets of reference bars,5,%,2024-12-27,-2.3,-2.3,passed,12,2025-12-27,in date,source: NIST-CHARPY
+cbt1.bath_temp,Cooling bath's thermometer,12,plant,reference thermometer,1,°C,2024-10-07,-0.092,-0.092,passed,12,2025-10-07,in date,assumption
+bt1.bend_angle,Bend tester,24,plant,angle blocks,1,°,2024-02-10,-0.29,-0.29,passed,24,2026-02-10,in date,assumption
+dw1.drop_height,Drop weight tester,24,calibration laboratory,steel tape and scale,1,%,2024-07-11,1.0,-0.13,"passed, adjusted",24,2026-07-11,in date,assumption
+ut1.echo_noise,Ultrasonic tester,12,calibration laboratory,check plate with flat holes,2,dB,2025-02-03,0.66,0.66,passed,12,2026-02-03,in date,assumption
+rtl1.roughness,Roughness and scale gauge,12,plant,check plates,6,%,2025-02-06,-3.3,-3.3,passed,12,2026-02-06,in date,assumption
+rtl1.scale_thickness,Roughness and scale gauge,12,plant,check plates,6,%,2025-09-07,-6.3,2.0,"failed: adjusted, pieces since the last one judged again",6,2026-03-07,in date,assumption
+ms1.grain_size,Microscope,24,calibration laboratory,stage micrometer,1,%,2024-07-02,0.17,0.17,passed,24,2026-07-02,in date,assumption
+spl1.carbon,Spark spectrometer,1,plant,"certified steel samples, six grades",2.5,%,2025-09-24,0.39,0.39,passed,1,2025-10-24,in date,assumption
+csn1.carbon,Combustion analyser,3,plant,certified steel samples,4,%,2025-08-21,0.5,0.5,passed,3,2025-11-21,in date,assumption
+csn1.nitrogen,Combustion analyser,3,plant,certified steel samples,4,%,2025-08-05,-0.99,-0.99,passed,3,2025-11-05,in date,assumption
+pho1.chloride,Photometer,6,plant,standard solutions,5,%,2025-05-10,-5.8,1.1,"failed: adjusted, pieces since the last one judged again",3,2025-08-10,due,assumption
+pho1.iron,Photometer,6,plant,standard solutions,5,%,2025-04-21,-0.94,-0.94,passed,6,2025-10-21,in date,assumption
+phm1.ph,pH and conductivity meter,1,plant,buffer solutions,2,%,2025-09-06,-0.22,-0.22,passed,1,2025-10-06,in date,assumption
+phm1.conductivity,pH and conductivity meter,1,plant,buffer solutions,2,%,2025-09-09,-1.1,-1.1,passed,1,2025-10-09,in date,assumption
+oiw1.oil,Oil in water analyser,6,plant,standard solutions,8,%,2025-07-16,-1.8,-1.8,passed,6,2026-01-16,in date,assumption
+ba1.solids,Balance,12,calibration laboratory,weights,0.5,mg,2025-06-22,-0.05,-0.05,passed,12,2026-06-22,in date,assumption
+vi1.viscosity,Viscometer,12,calibration laboratory,standard oils,1,%,2025-04-12,0.45,0.45,passed,12,2026-04-12,in date,assumption
+kf1.water,Water titrator,6,plant,water standard,5,%,2025-07-08,3.8,3.8,passed,6,2026-01-08,in date,assumption
+pac1.particles,Particle counter,12,maker,test dust in oil,0.5,code,2025-05-02,-0.0025,-0.0025,passed,12,2026-05-02,in date,assumption
+oe1.iron,Oil spectrometer,3,plant,standard oils,10,%,2025-08-02,-0.76,-0.76,passed,3,2025-11-02,in date,assumption
+rf1.concentration,Refractometer,6,plant,clean water and a made-up mix,0.1,%,2025-05-26,-0.023,-0.023,passed,6,2025-11-26,in date,assumption
+gc1.heating_value,Gas chromatograph,1,plant,test gas,0.3,%,2025-09-21,-0.13,-0.13,passed,1,2025-10-21,in date,assumption
+mte.import_1,Supply meter,60,supplier,reference meter,0.5,%,2022-11-10,-0.053,-0.053,passed,60,2027-11-10,in date,assumption
+mte.import_2,Supply meter,60,supplier,reference meter,0.5,%,2021-09-13,0.13,0.13,passed,60,2026-09-13,in date,assumption
+mtg.volume,Supply meter,60,supplier,reference meter,0.5,%,2023-07-04,0.36,0.36,passed,60,2028-07-04,in date,assumption
+mtw.canal,Supply meter,60,supplier,reference meter,0.5,%,2021-02-08,-0.17,-0.17,passed,60,2026-02-08,in date,assumption
+mtw.discharged,Supply meter,60,supplier,reference meter,0.5,%,2021-01-30,-0.36,-0.36,passed,60,2026-01-28,in date,assumption
+st1.nox,Stack analyser,12,accredited measuring body,parallel measurement in the stack,6,%,2025-07-03,5.2,-0.41,"passed, adjusted",12,2026-07-03,in date,assumption
+st1.co,Stack analyser,12,accredited measuring body,parallel measurement in the stack,6,%,2025-03-28,-3.5,-3.5,passed,12,2026-03-28,in date,assumption
+st1.o2,Stack analyser,12,accredited measuring body,parallel measurement in the stack,6,%,2025-06-06,-0.34,-0.34,passed,12,2026-06-06,in date,assumption
+st1.dust,Stack analyser,12,accredited measuring body,parallel measurement in the stack,6,%,2025-01-27,-1.5,-1.5,passed,12,2026-01-27,in date,assumption
+st2.nox,Stack analyser,12,accredited measuring body,parallel measurement in the stack,6,%,2025-09-18,0.45,0.45,passed,12,2026-09-18,in date,assumption
+st2.co,Stack analyser,12,accredited measuring body,parallel measurement in the stack,6,%,2025-06-23,0.64,0.64,passed,12,2026-06-23,in date,assumption
+st2.o2,Stack analyser,12,accredited measuring body,parallel measurement in the stack,6,%,2025-03-25,-1.5,-1.5,passed,12,2026-03-25,in date,assumption
+st2.dust,Stack analyser,12,accredited measuring body,parallel measurement in the stack,6,%,2025-03-19,1.9,1.9,passed,12,2026-03-19,in date,assumption
+ef01.flow,Outfall's instruments,12,accredited measuring body,parallel sample,5,%,2025-01-08,3.1,3.1,passed,12,2026-01-08,in date,assumption
+ef01.ph,Outfall's instruments,12,accredited measuring body,parallel sample,5,%,2025-07-18,2.0,2.0,passed,12,2026-07-18,in date,assumption
+ef01.oil,Outfall's instruments,12,accredited measuring body,parallel sample,5,%,2025-06-04,-1.3,-1.3,passed,12,2026-06-04,in date,assumption
+gd01.co_fce1,Gas detector,6,maker,test gas,10,%,2025-05-10,-13.0,-3.5,"failed: adjusted, pieces since the last one judged again",3,2025-08-10,due,assumption
+gd01.co_fce2,Gas detector,6,maker,test gas,10,%,2025-04-18,-1.2,-1.2,passed,6,2025-10-18,in date,assumption
+gd01.co_recuperators,Gas detector,6,maker,test gas,10,%,2025-05-04,0.033,0.033,passed,6,2025-11-04,in date,assumption
+gd01.gas_fce1,Gas detector,6,maker,test gas,10,%,2025-09-14,-1.2,-1.2,passed,6,2026-03-14,in date,assumption
+gd01.gas_fce2,Gas detector,6,maker,test gas,10,%,2025-05-09,-3.2,-3.2,passed,6,2025-11-09,in date,assumption
+gd01.gas_station,Gas detector,6,maker,test gas,10,%,2025-05-06,-0.83,-0.83,passed,6,2025-11-06,in date,assumption
+gd01.gas_scarfing,Gas detector,6,maker,test gas,10,%,2025-04-29,7.7,7.7,passed,6,2025-10-28,in date,assumption
+fce1.preheat_top_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-11-27,0.99,0.99,passed,12,2025-11-27,in date,assumption
+fce1.preheat_top_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-04-30,1.7,1.7,passed,12,2026-04-28,in date,assumption
+fce1.preheat_bottom_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-08-01,2.0,2.0,passed,12,2026-08-01,in date,assumption
+fce1.preheat_bottom_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-07-18,4.3,0.66,"passed, adjusted",12,2026-07-18,in date,assumption
+fce1.heat1_top_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-08-29,-1.4,-1.4,passed,12,2026-08-28,in date,assumption
+fce1.heat1_top_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-11-10,-3.9,-3.9,passed,12,2025-11-10,in date,assumption
+fce1.heat1_bottom_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-10-10,1.9,1.9,passed,12,2025-10-10,in date,assumption
+fce1.heat1_bottom_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-12-24,-1.0,-1.0,passed,12,2025-12-24,in date,assumption
+fce1.heat2_top_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-07-21,-3.0,-3.0,passed,12,2026-07-21,in date,assumption
+fce1.heat2_top_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-01-02,1.2,1.2,passed,12,2026-01-02,in date,assumption
+fce1.heat2_bottom_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-01-07,-0.37,-0.37,passed,12,2026-01-07,in date,assumption
+fce1.heat2_bottom_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-07-19,-0.84,-0.84,passed,12,2026-07-19,in date,assumption
+fce1.soak_top_os_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-02-14,0.29,0.29,passed,12,2026-02-14,in date,assumption
+fce1.soak_top_os_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-12-30,-2.7,-2.7,passed,12,2025-12-28,in date,assumption
+fce1.soak_top_ds_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-07-15,-3.3,-3.3,passed,12,2026-07-15,in date,assumption
+fce1.soak_top_ds_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-09-25,3.9,3.9,passed,12,2026-09-25,in date,assumption
+fce1.soak_bottom_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-10-04,2.0,2.0,passed,12,2025-10-04,in date,assumption
+fce1.soak_bottom_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-01-14,1.2,1.2,passed,12,2026-01-14,in date,assumption
+fce2.preheat_top_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-11-03,1.4,1.4,passed,12,2025-11-03,in date,assumption
+fce2.preheat_top_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-12-15,-3.1,-3.1,passed,12,2025-12-15,in date,assumption
+fce2.preheat_bottom_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-03-17,-1.9,-1.9,passed,12,2026-03-17,in date,assumption
+fce2.preheat_bottom_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-04-02,-2.0,-2.0,passed,12,2026-04-02,in date,assumption
+fce2.heat1_top_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-04-23,-2.8,-2.8,passed,12,2026-04-23,in date,assumption
+fce2.heat1_top_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-11-07,2.3,2.3,passed,12,2025-11-07,in date,assumption
+fce2.heat1_bottom_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-12-21,-0.76,-0.76,passed,12,2025-12-21,in date,assumption
+fce2.heat1_bottom_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2024-11-13,1.2,1.2,passed,12,2025-11-13,in date,assumption
+fce2.heat2_top_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-03-30,-2.3,-2.3,passed,12,2026-03-28,in date,assumption
+fce2.heat2_top_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-06-24,0.84,0.84,passed,12,2026-06-24,in date,assumption
+fce2.heat2_bottom_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-05-12,-1.2,-1.2,passed,12,2026-05-12,in date,assumption
+fce2.heat2_bottom_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-06-27,2.8,2.8,passed,12,2026-06-27,in date,assumption
+fce2.soak_top_os_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-08-02,-2.5,-2.5,passed,12,2026-08-02,in date,assumption
+fce2.soak_top_os_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-09-16,-0.27,-0.27,passed,12,2026-09-16,in date,assumption
+fce2.soak_top_ds_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-02-23,-0.47,-0.47,passed,12,2026-02-23,in date,assumption
+fce2.soak_top_ds_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-09-02,1.3,1.3,passed,12,2026-09-02,in date,assumption
+fce2.soak_bottom_temp,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-03-15,-0.48,-0.48,passed,12,2026-03-15,in date,assumption
+fce2.soak_bottom_temp_2,Zone thermocouple,12,plant,reference thermocouple beside it,5,°C,2025-05-09,2.9,2.9,passed,12,2026-05-09,in date,assumption
+fce1.preheat_top_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2025-09-10,0.77,0.77,passed,24,2027-09-10,in date,assumption
+fce1.preheat_top_air,Zone flow meter,24,plant,pressure calibrator,2,%,2024-03-13,-0.61,-0.61,passed,24,2026-03-13,in date,assumption
+fce1.preheat_bottom_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2023-10-24,-0.08,-0.08,passed,24,2025-10-24,in date,assumption
+fce1.preheat_bottom_air,Zone flow meter,24,plant,pressure calibrator,2,%,2024-06-30,-0.18,-0.18,passed,24,2026-06-28,in date,assumption
+fce1.heat1_top_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2023-12-26,-1.6,-1.6,passed,24,2025-12-26,in date,assumption
+fce1.heat1_top_air,Zone flow meter,24,plant,pressure calibrator,2,%,2025-05-06,-0.29,-0.29,passed,24,2027-05-06,in date,assumption
+fce1.heat1_bottom_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2023-10-23,-0.21,-0.21,passed,24,2025-10-23,in date,assumption
+fce1.heat1_bottom_air,Zone flow meter,24,plant,pressure calibrator,2,%,2024-01-15,-1.2,-1.2,passed,24,2026-01-15,in date,assumption
+fce1.heat2_top_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-11-01,-0.16,-0.16,passed,24,2026-11-01,in date,assumption
+fce1.heat2_top_air,Zone flow meter,24,plant,pressure calibrator,2,%,2025-03-14,-0.13,-0.13,passed,24,2027-03-14,in date,assumption
+fce1.heat2_bottom_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-11-04,0.16,0.16,passed,24,2026-11-04,in date,assumption
+fce1.heat2_bottom_air,Zone flow meter,24,plant,pressure calibrator,2,%,2023-11-13,0.93,0.93,passed,24,2025-11-13,in date,assumption
+fce1.soak_top_os_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-05-17,-1.1,-1.1,passed,24,2026-05-17,in date,assumption
+fce1.soak_top_os_air,Zone flow meter,24,plant,pressure calibrator,2,%,2024-09-07,0.04,0.04,passed,24,2026-09-07,in date,assumption
+fce1.soak_top_ds_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-05-16,-1.2,-1.2,passed,24,2026-05-16,in date,assumption
+fce1.soak_top_ds_air,Zone flow meter,24,plant,pressure calibrator,2,%,2025-04-02,0.22,0.22,passed,24,2027-04-02,in date,assumption
+fce1.soak_bottom_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-10-13,-0.3,-0.3,passed,24,2026-10-13,in date,assumption
+fce1.soak_bottom_air,Zone flow meter,24,plant,pressure calibrator,2,%,2025-08-27,0.72,0.72,passed,24,2027-08-27,in date,assumption
+fce2.preheat_top_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-08-13,1.6,1.6,passed,24,2026-08-13,in date,assumption
+fce2.preheat_top_air,Zone flow meter,24,plant,pressure calibrator,2,%,2024-08-17,0.96,0.96,passed,24,2026-08-17,in date,assumption
+fce2.preheat_bottom_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-07-30,0.45,0.45,passed,24,2026-07-28,in date,assumption
+fce2.preheat_bottom_air,Zone flow meter,24,plant,pressure calibrator,2,%,2025-01-03,-0.39,-0.39,passed,24,2027-01-03,in date,assumption
+fce2.heat1_top_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-12-15,-0.34,-0.34,passed,24,2026-12-15,in date,assumption
+fce2.heat1_top_air,Zone flow meter,24,plant,pressure calibrator,2,%,2023-10-22,-0.16,-0.16,passed,24,2025-10-22,in date,assumption
+fce2.heat1_bottom_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2025-05-19,0.06,0.06,passed,24,2027-05-19,in date,assumption
+fce2.heat1_bottom_air,Zone flow meter,24,plant,pressure calibrator,2,%,2024-09-28,0.36,0.36,passed,24,2026-09-28,in date,assumption
+fce2.heat2_top_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2025-09-06,0.91,0.91,passed,24,2027-09-06,in date,assumption
+fce2.heat2_top_air,Zone flow meter,24,plant,pressure calibrator,2,%,2024-10-24,-0.43,-0.43,passed,24,2026-10-24,in date,assumption
+fce2.heat2_bottom_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-11-04,1.3,1.3,passed,24,2026-11-04,in date,assumption
+fce2.heat2_bottom_air,Zone flow meter,24,plant,pressure calibrator,2,%,2024-05-12,0.46,0.46,passed,24,2026-05-12,in date,assumption
+fce2.soak_top_os_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2025-01-13,-0.71,-0.71,passed,24,2027-01-13,in date,assumption
+fce2.soak_top_os_air,Zone flow meter,24,plant,pressure calibrator,2,%,2025-09-25,0.81,0.81,passed,24,2027-09-25,in date,assumption
+fce2.soak_top_ds_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2024-09-12,1.3,1.3,passed,24,2026-09-12,in date,assumption
+fce2.soak_top_ds_air,Zone flow meter,24,plant,pressure calibrator,2,%,2024-06-02,0.13,0.13,passed,24,2026-06-02,in date,assumption
+fce2.soak_bottom_gas,Zone flow meter,24,plant,pressure calibrator,2,%,2025-04-10,0.88,0.88,passed,24,2027-04-10,in date,assumption
+fce2.soak_bottom_air,Zone flow meter,24,plant,pressure calibrator,2,%,2025-01-28,-0.51,-0.51,passed,24,2027-01-28,in date,assumption
+mgr.bar_temp,Mill pyrometer,3,plant,black body furnace,4,°C,2025-08-01,4.9,-0.34,"failed: adjusted, pieces since the last one judged again",1,2025-09-01,due,assumption
+mgf.exit_temp,Mill pyrometer,3,plant,black body furnace,4,°C,2025-08-16,0.18,0.18,passed,3,2025-11-16,in date,assumption
+mgf.exit_temp_1s,Mill pyrometer,3,plant,black body furnace,4,°C,2025-08-20,1.7,1.7,passed,3,2025-11-20,in date,assumption
+lc01.coiling_temp,Coiling pyrometer,3,plant,black body furnace,4,°C,2025-07-31,-1.2,-1.2,passed,3,2025-10-28,in date,assumption
+mgr.bar_width,Strip gauge,1,plant,check plates and strips,0.1,%,2025-09-06,0.025,0.025,passed,1,2025-10-06,in date,assumption
+mgr.bar_thickness,Strip gauge,1,plant,check plates and strips,0.1,%,2025-09-13,-0.038,-0.038,passed,1,2025-10-13,in date,assumption
+mgf.thickness_1s,Strip gauge,1,plant,check plates and strips,0.1,%,2025-09-09,0.019,0.019,passed,1,2025-10-09,in date,assumption
+mgf.crown_1s,Strip gauge,1,plant,check plates and strips,0.1,%,2025-09-14,-0.016,-0.016,passed,1,2025-10-14,in date,assumption
+mgf.flatness_1s,Strip gauge,1,plant,check plates and strips,0.1,%,2025-09-19,-0.0016,-0.0016,passed,1,2025-10-19,in date,assumption
+mgf.width_1s,Strip gauge,1,plant,check plates and strips,0.1,%,2025-09-17,-0.022,-0.022,passed,1,2025-10-17,in date,assumption
+r1.force_os,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-08-03,-0.15,-0.15,passed,12,2026-08-03,in date,assumption
+r1.force_ds,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-01-27,0.28,0.28,passed,12,2026-01-27,in date,assumption
+f1.force_os,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-02-13,-0.019,-0.019,passed,12,2026-02-13,in date,assumption
+f1.force_ds,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2024-12-29,-0.24,-0.24,passed,12,2025-12-28,in date,assumption
+f2.force_os,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-07-03,0.49,0.49,passed,12,2026-07-03,in date,assumption
+f2.force_ds,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-01-01,0.22,0.22,passed,12,2026-01-01,in date,assumption
+f3.force_os,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-03-24,0.32,0.32,passed,12,2026-03-24,in date,assumption
+f3.force_ds,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2024-11-21,-0.54,-0.54,passed,12,2025-11-21,in date,assumption
+f4.force_os,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-02-25,0.26,0.26,passed,12,2026-02-25,in date,assumption
+f4.force_ds,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-04-14,0.33,0.33,passed,12,2026-04-14,in date,assumption
+f5.force_os,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-01-11,-0.17,-0.17,passed,12,2026-01-11,in date,assumption
+f5.force_ds,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-02-20,0.22,0.22,passed,12,2026-02-20,in date,assumption
+f6.force_os,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-02-05,0.12,0.12,passed,12,2026-02-05,in date,assumption
+f6.force_ds,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2024-10-03,0.15,0.15,passed,12,2025-10-03,in date,assumption
+f7.force_os,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-09-27,-0.091,-0.091,passed,12,2026-09-27,in date,assumption
+f7.force_ds,Force transducer,12,plant,rolls pressed on each other against the cylinders' pressure,1,%,2025-08-07,-1.1,0.35,"failed: adjusted, pieces since the last one judged again",6,2026-02-07,in date,assumption
+r1.gap,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-04-08,-0.0099,-0.0099,passed,6,2025-10-08,in date,assumption
+f1.gap_os,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-06-19,-0.018,0.0059,"passed, adjusted",6,2025-12-19,in date,assumption
+f1.gap_ds,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-08-17,-0.012,-0.012,passed,6,2026-02-17,in date,assumption
+f2.gap_os,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-05-13,0.0021,0.0021,passed,6,2025-11-13,in date,assumption
+f2.gap_ds,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-05-05,-0.005,-0.005,passed,6,2025-11-05,in date,assumption
+f3.gap_os,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-07-31,-0.0013,-0.0013,passed,6,2026-01-28,in date,assumption
+f3.gap_ds,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-07-19,0.0098,0.0098,passed,6,2026-01-19,in date,assumption
+f4.gap_os,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-07-19,0.0039,0.0039,passed,6,2026-01-19,in date,assumption
+f4.gap_ds,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-08-02,-0.012,-0.012,passed,6,2026-02-02,in date,assumption
+f5.gap_os,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-06-15,0.0084,0.0084,passed,6,2025-12-15,in date,assumption
+f5.gap_ds,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-04-01,-0.0043,-0.0043,passed,6,2025-10-01,due,assumption
+f6.gap_os,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-04-11,0.0023,0.0023,passed,6,2025-10-11,in date,assumption
+f6.gap_ds,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-05-26,-0.016,-0.016,passed,6,2025-11-26,in date,assumption
+f7.gap_os,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-06-29,0.0075,0.0075,passed,6,2025-12-28,in date,assumption
+f7.gap_ds,Gap position sensor,6,plant,gauge blocks,0.02,mm,2025-05-30,0.011,0.011,passed,6,2025-11-28,in date,assumption
+lp1.tension,Looper force cell,12,plant,weights hung on its roll,2,%,2025-03-07,0.21,0.21,passed,12,2026-03-07,in date,assumption
+lp2.tension,Looper force cell,12,plant,weights hung on its roll,2,%,2025-09-06,-0.88,-0.88,passed,12,2026-09-06,in date,assumption
+lp3.tension,Looper force cell,12,plant,weights hung on its roll,2,%,2025-06-08,1.5,1.5,passed,12,2026-06-08,in date,assumption
+lp4.tension,Looper force cell,12,plant,weights hung on its roll,2,%,2025-02-15,0.67,0.67,passed,12,2026-02-15,in date,assumption
+lp5.tension,Looper force cell,12,plant,weights hung on its roll,2,%,2025-05-04,-0.67,-0.67,passed,12,2026-05-04,in date,assumption
+lp6.tension,Looper force cell,12,plant,weights hung on its roll,2,%,2024-11-14,0.029,0.029,passed,12,2025-11-14,in date,assumption
+dc1.pinch_force,Coiler force cell,12,plant,pressure calibrator,2,%,2025-05-28,0.65,0.65,passed,12,2026-05-28,in date,assumption
+dc2.pinch_force,Coiler force cell,12,plant,pressure calibrator,2,%,2025-07-30,0.9,0.9,passed,12,2026-07-28,in date,assumption
+dc3.pinch_force,Coiler force cell,12,plant,pressure calibrator,2,%,2025-04-03,-0.3,-0.3,passed,12,2026-04-03,in date,assumption
+hyg.pressure,Station pressure transmitter,24,plant,pressure calibrator,0.5,%,2024-09-04,0.031,0.031,passed,24,2026-09-04,in date,assumption
+hyr.pressure,Station pressure transmitter,24,plant,pressure calibrator,0.5,%,2024-12-21,-0.17,-0.17,passed,24,2026-12-21,in date,assumption
+hyf.pressure,Station pressure transmitter,24,plant,pressure calibrator,0.5,%,2024-02-11,-0.036,-0.036,passed,24,2026-02-11,in date,assumption
+hyc.pressure,Station pressure transmitter,24,plant,pressure calibrator,0.5,%,2024-01-28,0.0015,0.0015,passed,24,2026-01-28,in date,assumption
+lu1.supply_pressure,Station pressure transmitter,24,plant,pressure calibrator,0.5,%,2024-12-11,0.016,0.016,passed,24,2026-12-11,in date,assumption
+lu2.supply_pressure,Station pressure transmitter,24,plant,pressure calibrator,0.5,%,2024-07-02,-0.22,-0.22,passed,24,2026-07-02,in date,assumption
+lu3.supply_pressure,Station pressure transmitter,24,plant,pressure calibrator,0.5,%,2024-06-05,-0.016,-0.016,passed,24,2026-06-05,in date,assumption
+lu4.supply_pressure,Station pressure transmitter,24,plant,pressure calibrator,0.5,%,2024-12-17,-0.1,-0.1,passed,24,2026-12-17,in date,assumption
+rg1.stock_removed,Grinder's calliper,1,plant,test roll,5,%,2025-09-14,1.2,1.2,passed,1,2025-10-14,in date,assumption
+rg1.roughness,Grinder's calliper,1,plant,test roll,5,%,2025-09-04,0.22,0.22,passed,1,2025-10-04,in date,assumption
+rg2.stock_removed,Grinder's calliper,1,plant,test roll,5,%,2025-09-22,3.1,3.1,passed,1,2025-10-22,in date,assumption
+rg2.roughness,Grinder's calliper,1,plant,test roll,5,%,2025-09-18,0.88,0.88,passed,1,2025-10-18,in date,assumption
+rg3.stock_removed,Grinder's calliper,1,plant,test roll,5,%,2025-09-08,0.15,0.15,passed,1,2025-10-08,in date,assumption
+rg3.roughness,Grinder's calliper,1,plant,test roll,5,%,2025-09-29,-2.8,-2.8,passed,1,2025-10-28,in date,assumption
+clsh.length_dev,Length measuring wheel,3,plant,steel tape on a sheet,0.5,mm/m,2025-08-25,0.25,0.25,passed,3,2025-11-25,in date,assumption

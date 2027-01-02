@@ -1,0 +1,756 @@
+asset,event,times_a_year,seconds_each,seconds_a_year,readings,why_so_many
+CR-S1,A lift,142000,90,12780000,4,"Its lifts a year, as its weight readings"
+CR-S1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CR-S2,A lift,94000,90,8460000,4,"Its lifts a year, as its weight readings"
+CR-S2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+RT-01,Mill stops and starts again,900,180,162000,50,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+RT-01,Fault: a limit passed,150,900,135000,50,3 a year for each of its readings with a limit
+FCE-1,Throttled or raised again,1800,900,1620000,43,Each stop of the mill throttles it once and raises it once
+FCE-1,Burner or gas fault,40,900,36000,43,Less than one a week
+FCE-1,Fault: a limit passed,129,900,116100,43,3 a year for each of its readings with a limit
+EX-1,Jam or wrong place,60,240,14400,1,About one a week
+EX-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+WB-1,Pump changed over,26,120,3120,4,Every fortnight
+WB-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CF-1,Start,33,120,3960,8,"7,950 hours at 240 hours a stretch. With its furnace"
+CF-1,Stop,33,180,5940,8,"7,950 hours at 240 hours a stretch. With its furnace"
+CF-1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+RC-1,Burner or gas fault,40,900,36000,4,Less than one a week
+RC-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+EC-1,Start,35,1800,63000,9,"8,450 hours at 240 hours a stretch. With its furnace"
+EC-1,Stop,35,1200,42000,9,"8,450 hours at 240 hours a stretch. With its furnace"
+EC-1,Steam drawn or let off,900,420,378000,9,"With the mill's stops, as the furnaces are throttled"
+EC-1,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+WHB-1,Steam drawn or let off,900,420,378000,5,"With the mill's stops, as the furnaces are throttled"
+WHB-1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+ST-1,Burner or gas fault,40,900,36000,5,Less than one a week
+ST-1,Zero and span check,365,300,109500,5,Daily
+ST-1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+FCE-2,Throttled or raised again,1800,900,1620000,43,Each stop of the mill throttles it once and raises it once
+FCE-2,Burner or gas fault,40,900,36000,43,Less than one a week
+FCE-2,Fault: a limit passed,129,900,116100,43,3 a year for each of its readings with a limit
+EX-2,Jam or wrong place,60,240,14400,1,About one a week
+EX-2,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+WB-2,Pump changed over,26,120,3120,4,Every fortnight
+WB-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CF-2,Start,34,120,4080,8,"8,060 hours at 240 hours a stretch. With its furnace"
+CF-2,Stop,34,180,6120,8,"8,060 hours at 240 hours a stretch. With its furnace"
+CF-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+RC-2,Burner or gas fault,40,900,36000,4,Less than one a week
+RC-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+EC-2,Start,35,1800,63000,9,"8,450 hours at 240 hours a stretch. With its furnace"
+EC-2,Stop,35,1200,42000,9,"8,450 hours at 240 hours a stretch. With its furnace"
+EC-2,Steam drawn or let off,900,420,378000,9,"With the mill's stops, as the furnaces are throttled"
+EC-2,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+WHB-2,Steam drawn or let off,900,420,378000,5,"With the mill's stops, as the furnaces are throttled"
+WHB-2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+ST-2,Burner or gas fault,40,900,36000,5,Less than one a week
+ST-2,Zero and span check,365,300,109500,5,Daily
+ST-2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+WT-01,Resin washed or screen raked,260,2400,624000,2,Five a week
+WT-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+DA-01,Steam drawn or let off,900,420,378000,4,"With the mill's stops, as the furnaces are throttled"
+DA-01,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+FP-B1,Start,33,60,1980,7,"7,900 hours at 240 hours a stretch. With its furnace"
+FP-B1,Stop,33,60,1980,7,"7,900 hours at 240 hours a stretch. With its furnace"
+FP-B1,Changed over,52,120,6240,7,"Weekly, with its standby"
+FP-B1,Load taken or dropped,1800,25,45000,7,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+FP-B1,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+FP-B2,Start,2,60,120,7,560 hours at 240 hours a stretch. With its furnace
+FP-B2,Stop,2,60,120,7,560 hours at 240 hours a stretch. With its furnace
+FP-B2,Changed over,52,120,6240,7,"Weekly, with its standby"
+FP-B2,Load taken or dropped,1800,25,45000,7,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+FP-B2,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+RT-02,Mill stops and starts again,900,180,162000,63,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+RT-02,Fault: a limit passed,189,900,170100,63,3 a year for each of its readings with a limit
+VS-01,Mill stops and starts again,900,180,162000,6,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+VS-01,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+R1,Mill stops and starts again,900,180,162000,27,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+R1,Work rolls changed,40,480,19200,27,Roll changes as in records.csv
+R1,Fault: a limit passed,81,900,72900,27,3 a year for each of its readings with a limit
+RT-03,Mill stops and starts again,900,180,162000,113,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+RT-03,Fault: a limit passed,339,900,305100,113,3 a year for each of its readings with a limit
+FX-R,Bags shaken or damper moved,9000,30,270000,2,About one an hour of its work
+FX-R,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CB-01,Mill stops and starts again,900,180,162000,3,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+CB-01,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CS-01,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+F1,Mill stops and starts again,900,180,162000,29,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+F1,Work rolls changed,820,480,393600,29,Roll changes as in records.csv
+F1,Fault: a limit passed,87,900,78300,29,3 a year for each of its readings with a limit
+F2,Mill stops and starts again,900,180,162000,29,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+F2,Work rolls changed,820,480,393600,29,Roll changes as in records.csv
+F2,Fault: a limit passed,87,900,78300,29,3 a year for each of its readings with a limit
+F3,Mill stops and starts again,900,180,162000,29,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+F3,Work rolls changed,820,480,393600,29,Roll changes as in records.csv
+F3,Fault: a limit passed,87,900,78300,29,3 a year for each of its readings with a limit
+F4,Mill stops and starts again,900,180,162000,26,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+F4,Work rolls changed,820,480,393600,26,Roll changes as in records.csv
+F4,Fault: a limit passed,78,900,70200,26,3 a year for each of its readings with a limit
+F5,Mill stops and starts again,900,180,162000,26,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+F5,Work rolls changed,820,480,393600,26,Roll changes as in records.csv
+F5,Fault: a limit passed,78,900,70200,26,3 a year for each of its readings with a limit
+F6,Mill stops and starts again,900,180,162000,26,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+F6,Work rolls changed,820,480,393600,26,Roll changes as in records.csv
+F6,Fault: a limit passed,78,900,70200,26,3 a year for each of its readings with a limit
+F7,Mill stops and starts again,900,180,162000,26,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+F7,Work rolls changed,820,480,393600,26,Roll changes as in records.csv
+F7,Fault: a limit passed,78,900,70200,26,3 a year for each of its readings with a limit
+LU-R,Mill stops and starts again,900,180,162000,3,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+LU-R,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+FX-F,Bags shaken or damper moved,9000,30,270000,8,About one an hour of its work
+FX-F,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+CR-M1,A lift,15000,90,1350000,4,"Its lifts a year, as its weight readings"
+CR-M1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CR-M2,A lift,12000,90,1080000,4,"Its lifts a year, as its weight readings"
+CR-M2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+RO-1,Mill stops and starts again,900,180,162000,122,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+RO-1,Fault: a limit passed,366,900,329400,122,3 a year for each of its readings with a limit
+RO-2,Mill stops and starts again,900,180,162000,122,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+RO-2,Fault: a limit passed,366,900,329400,122,3 a year for each of its readings with a limit
+RO-3,Mill stops and starts again,900,180,162000,122,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+RO-3,Fault: a limit passed,366,900,329400,122,3 a year for each of its readings with a limit
+LC-01,Mill stops and starts again,900,180,162000,3,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+LC-01,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+DC-1,Mill stops and starts again,900,180,162000,9,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+DC-1,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+DC-2,Mill stops and starts again,900,180,162000,9,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+DC-2,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+DC-3,Mill stops and starts again,900,180,162000,9,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+DC-3,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+WM-01,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+KC-01,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CR-C1,A lift,128000,90,11520000,4,"Its lifts a year, as its weight readings"
+CR-C1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CR-C2,A lift,117000,90,10530000,4,"Its lifts a year, as its weight readings"
+CR-C2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CR-C3,A lift,109000,90,9810000,4,"Its lifts a year, as its weight readings"
+CR-C3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+YD-01,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+YD-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+IN-01,Coil threaded in or run out,22000,60,1320000,2,The head and the tail of each coil of its line
+IN-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CR-X1,A lift,24000,90,2160000,5,"Its lifts a year, as its weight readings"
+CR-X1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CH-X1,Start,725,60,43500,6,"2,900 hours at 4 hours a stretch. A few coils of one order"
+CH-X1,Stop,725,60,43500,6,"2,900 hours at 4 hours a stretch. A few coils of one order"
+CH-X1,Coil threaded in or run out,19000,60,1140000,6,The head and the tail of each coil of its line
+CH-X1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+PK-01,Coil threaded in or run out,22000,60,1320000,1,The head and the tail of each coil of its line
+PK-01,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+RG-1,"Cut, pass or turn begins",26400,30,792000,2,"Four to a slab or roll, ten to a backup roll, two to a slab turned"
+RG-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RG-2,"Cut, pass or turn begins",19600,30,588000,2,"Four to a slab or roll, ten to a backup roll, two to a slab turned"
+RG-2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RG-3,"Cut, pass or turn begins",4200,30,126000,2,"Four to a slab or roll, ten to a backup roll, two to a slab turned"
+RG-3,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+RL-01,"Cut, pass or turn begins",1800,30,54000,3,"Four to a slab or roll, ten to a backup roll, two to a slab turned"
+RL-01,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+EM-01,Backwash or cloth moved on,900,900,810000,3,More than one wash a day for each bed
+EM-01,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CR-R1,A lift,46000,90,4140000,4,"Its lifts a year, as its weight readings"
+CR-R1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+DP-1,Start,23,60,1380,11,"6,900 hours at 300 hours a stretch. With the mill's longer stops"
+DP-1,Stop,23,60,1380,11,"6,900 hours at 300 hours a stretch. With the mill's longer stops"
+DP-1,Changed over,52,120,6240,11,"Weekly, with its standby"
+DP-1,Load taken or dropped,60000,25,1500000,11,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+DP-1,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+DP-2,Start,21,60,1260,11,"6,300 hours at 300 hours a stretch. With the mill's longer stops"
+DP-2,Stop,21,60,1260,11,"6,300 hours at 300 hours a stretch. With the mill's longer stops"
+DP-2,Changed over,52,120,6240,11,"Weekly, with its standby"
+DP-2,Load taken or dropped,60000,25,1500000,11,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+DP-2,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+DP-3,Start,9,60,540,11,"2,700 hours at 300 hours a stretch. With the mill's longer stops"
+DP-3,Stop,9,60,540,11,"2,700 hours at 300 hours a stretch. With the mill's longer stops"
+DP-3,Changed over,52,120,6240,11,"Weekly, with its standby"
+DP-3,Load taken or dropped,60000,25,1500000,11,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+DP-3,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+DP-4,Start,2,60,120,11,210 hours at 300 hours a stretch. With the mill's longer stops
+DP-4,Stop,2,60,120,11,210 hours at 300 hours a stretch. With the mill's longer stops
+DP-4,Changed over,52,120,6240,11,"Weekly, with its standby"
+DP-4,Load taken or dropped,60000,25,1500000,11,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+DP-4,Fault: a limit passed,33,900,29700,11,3 a year for each of its readings with a limit
+AC-01,Descaling valve opens or shuts,236000,20,4720000,2,Twice a slab at the roughing and finishing descalers
+AC-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+HY-G,Start,25,300,7500,18,"7,500 hours at 300 hours a stretch. With the mill's longer stops"
+HY-G,Stop,25,120,3000,18,"7,500 hours at 300 hours a stretch. With the mill's longer stops"
+HY-G,Pump changed over,26,120,3120,18,Every fortnight
+HY-G,Fault: a limit passed,54,900,48600,18,3 a year for each of its readings with a limit
+HY-R,Start,25,300,7500,15,"7,400 hours at 300 hours a stretch. With the mill's longer stops"
+HY-R,Stop,25,120,3000,15,"7,400 hours at 300 hours a stretch. With the mill's longer stops"
+HY-R,Pump changed over,26,120,3120,15,Every fortnight
+HY-R,Fault: a limit passed,45,900,40500,15,3 a year for each of its readings with a limit
+HY-F,Start,20,300,6000,15,"6,100 hours at 300 hours a stretch. With the mill's longer stops"
+HY-F,Stop,20,120,2400,15,"6,100 hours at 300 hours a stretch. With the mill's longer stops"
+HY-F,Pump changed over,26,120,3120,15,Every fortnight
+HY-F,Fault: a limit passed,45,900,40500,15,3 a year for each of its readings with a limit
+HY-C,Start,25,300,7500,18,"7,400 hours at 300 hours a stretch. With the mill's longer stops"
+HY-C,Stop,25,120,3000,18,"7,400 hours at 300 hours a stretch. With the mill's longer stops"
+HY-C,Pump changed over,26,120,3120,18,Every fortnight
+HY-C,Fault: a limit passed,54,900,48600,18,3 a year for each of its readings with a limit
+LU-1,Start,26,300,7800,13,"7,700 hours at 300 hours a stretch. With the mill's longer stops"
+LU-1,Stop,26,120,3120,13,"7,700 hours at 300 hours a stretch. With the mill's longer stops"
+LU-1,Pump changed over,26,120,3120,13,Every fortnight
+LU-1,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+LU-2,Start,26,300,7800,13,"7,700 hours at 300 hours a stretch. With the mill's longer stops"
+LU-2,Stop,26,120,3120,13,"7,700 hours at 300 hours a stretch. With the mill's longer stops"
+LU-2,Pump changed over,26,120,3120,13,Every fortnight
+LU-2,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+LU-3,Start,26,300,7800,13,"7,700 hours at 300 hours a stretch. With the mill's longer stops"
+LU-3,Stop,26,120,3120,13,"7,700 hours at 300 hours a stretch. With the mill's longer stops"
+LU-3,Pump changed over,26,120,3120,13,Every fortnight
+LU-3,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+LU-4,Start,28,300,8400,13,"8,300 hours at 300 hours a stretch. With the mill's longer stops"
+LU-4,Stop,28,120,3360,13,"8,300 hours at 300 hours a stretch. With the mill's longer stops"
+LU-4,Pump changed over,26,120,3120,13,Every fortnight
+LU-4,Fault: a limit passed,39,900,35100,13,3 a year for each of its readings with a limit
+GR-01,Pump changed over,26,120,3120,1,Every fortnight
+GR-01,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+SP-1,"Grab, scraper or press works, or rain",2600,420,1092000,3,Seven a day: assumed
+SP-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SP-2,"Grab, scraper or press works, or rain",2600,420,1092000,3,Seven a day: assumed
+SP-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SP-3,"Grab, scraper or press works, or rain",2600,420,1092000,3,Seven a day: assumed
+SP-3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WP-1-1,Start,38,60,2280,8,"7,650 hours at 200 hours a stretch. Changed over with its standby"
+WP-1-1,Stop,38,60,2280,8,"7,650 hours at 200 hours a stretch. Changed over with its standby"
+WP-1-1,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-1-1,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-1-1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-1-2,Start,2,60,120,8,240 hours at 200 hours a stretch. Changed over with its standby
+WP-1-2,Stop,2,60,120,8,240 hours at 200 hours a stretch. Changed over with its standby
+WP-1-2,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-1-2,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-1-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-2-1,Start,38,60,2280,8,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+WP-2-1,Stop,38,60,2280,8,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+WP-2-1,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-2-1,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-2-1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-2-2,Start,35,60,2100,8,"7,000 hours at 200 hours a stretch. Changed over with its standby"
+WP-2-2,Stop,35,60,2100,8,"7,000 hours at 200 hours a stretch. Changed over with its standby"
+WP-2-2,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-2-2,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-2-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-2-3,Start,3,60,180,8,620 hours at 200 hours a stretch. Changed over with its standby
+WP-2-3,Stop,3,60,180,8,620 hours at 200 hours a stretch. Changed over with its standby
+WP-2-3,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-2-3,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-2-3,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-6-1,Start,38,60,2280,8,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+WP-6-1,Stop,38,60,2280,8,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+WP-6-1,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-6-1,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-6-1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-6-2,Start,34,60,2040,8,"6,700 hours at 200 hours a stretch. Changed over with its standby"
+WP-6-2,Stop,34,60,2040,8,"6,700 hours at 200 hours a stretch. Changed over with its standby"
+WP-6-2,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-6-2,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-6-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-6-3,Start,2,60,120,8,500 hours at 200 hours a stretch. Changed over with its standby
+WP-6-3,Stop,2,60,120,8,500 hours at 200 hours a stretch. Changed over with its standby
+WP-6-3,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-6-3,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-6-3,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+SF-L,Backwash or cloth moved on,1500,900,1350000,3,More than one wash a day for each bed
+SF-L,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SE-01,"Grab, scraper or press works, or rain",2600,420,1092000,1,Seven a day: assumed
+SE-01,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+SF-01,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-02,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-02,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-03,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-03,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-04,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-04,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-05,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-05,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-06,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-06,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-07,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-07,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-08,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-08,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-09,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-09,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-10,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-10,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-11,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-11,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-12,Backwash or cloth moved on,400,900,360000,2,More than one wash a day for each bed
+SF-12,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SF-W,Start,6,60,360,6,"1,250 hours at 200 hours a stretch. Changed over with its standby"
+SF-W,Stop,6,60,360,6,"1,250 hours at 200 hours a stretch. Changed over with its standby"
+SF-W,Backwash or cloth moved on,4700,900,4230000,6,More than one wash a day for each bed
+SF-W,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CT-1,"Fan stepped up or down, or water changed",700,600,420000,6,Twice a day
+CT-1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CT-1-F1,Start,38,120,4560,3,"7,700 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F1,Stop,38,180,6840,3,"7,700 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-1-F2,Start,32,120,3840,3,"6,300 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F2,Stop,32,180,5760,3,"6,300 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-1-F3,Start,24,120,2880,3,"4,900 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F3,Stop,24,180,4320,3,"4,900 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-1-F4,Start,20,120,2400,3,"4,100 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F4,Stop,20,180,3600,3,"4,100 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-1-F5,Start,10,120,1200,3,"1,900 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F5,Stop,10,180,1800,3,"1,900 hours at 200 hours a stretch. Changed over with its standby"
+CT-1-F5,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-2,"Fan stepped up or down, or water changed",700,600,420000,6,Twice a day
+CT-2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CT-2-F1,Start,38,120,4560,3,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+CT-2-F1,Stop,38,180,6840,3,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+CT-2-F1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-2-F2,Start,30,120,3600,3,"5,900 hours at 200 hours a stretch. Changed over with its standby"
+CT-2-F2,Stop,30,180,5400,3,"5,900 hours at 200 hours a stretch. Changed over with its standby"
+CT-2-F2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-2-F3,Start,21,120,2520,3,"4,200 hours at 200 hours a stretch. Changed over with its standby"
+CT-2-F3,Stop,21,180,3780,3,"4,200 hours at 200 hours a stretch. Changed over with its standby"
+CT-2-F3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-2-F4,Start,8,120,960,3,"1,700 hours at 200 hours a stretch. Changed over with its standby"
+CT-2-F4,Stop,8,180,1440,3,"1,700 hours at 200 hours a stretch. Changed over with its standby"
+CT-2-F4,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-3,"Fan stepped up or down, or water changed",700,600,420000,6,Twice a day
+CT-3,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CT-3-F1,Start,40,120,4800,3,"7,900 hours at 200 hours a stretch. Changed over with its standby"
+CT-3-F1,Stop,40,180,7200,3,"7,900 hours at 200 hours a stretch. Changed over with its standby"
+CT-3-F1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CT-3-F2,Start,13,120,1560,3,"2,600 hours at 200 hours a stretch. Changed over with its standby"
+CT-3-F2,Stop,13,180,2340,3,"2,600 hours at 200 hours a stretch. Changed over with its standby"
+CT-3-F2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WP-3-1,Start,38,60,2280,8,"7,600 hours at 200 hours a stretch. Changed over with its standby"
+WP-3-1,Stop,38,60,2280,8,"7,600 hours at 200 hours a stretch. Changed over with its standby"
+WP-3-1,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-3-1,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-3-1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-3-2,Start,36,60,2160,8,"7,200 hours at 200 hours a stretch. Changed over with its standby"
+WP-3-2,Stop,36,60,2160,8,"7,200 hours at 200 hours a stretch. Changed over with its standby"
+WP-3-2,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-3-2,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-3-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-3-3,Start,2,60,120,8,420 hours at 200 hours a stretch. Changed over with its standby
+WP-3-3,Stop,2,60,120,8,420 hours at 200 hours a stretch. Changed over with its standby
+WP-3-3,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-3-3,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-3-3,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-7-1,Start,38,60,2280,7,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+WP-7-1,Stop,38,60,2280,7,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+WP-7-1,Changed over,52,120,6240,7,"Weekly, with its standby"
+WP-7-1,Load taken or dropped,1800,25,45000,7,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-7-1,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+WP-7-2,Start,36,60,2160,7,"7,100 hours at 200 hours a stretch. Changed over with its standby"
+WP-7-2,Stop,36,60,2160,7,"7,100 hours at 200 hours a stretch. Changed over with its standby"
+WP-7-2,Changed over,52,120,6240,7,"Weekly, with its standby"
+WP-7-2,Load taken or dropped,1800,25,45000,7,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-7-2,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+WP-7-3,Start,2,60,120,7,480 hours at 200 hours a stretch. Changed over with its standby
+WP-7-3,Stop,2,60,120,7,480 hours at 200 hours a stretch. Changed over with its standby
+WP-7-3,Changed over,52,120,6240,7,"Weekly, with its standby"
+WP-7-3,Load taken or dropped,1800,25,45000,7,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-7-3,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+WP-4-1,Start,38,60,2280,8,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+WP-4-1,Stop,38,60,2280,8,"7,500 hours at 200 hours a stretch. Changed over with its standby"
+WP-4-1,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-4-1,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-4-1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-4-2,Start,35,60,2100,8,"7,000 hours at 200 hours a stretch. Changed over with its standby"
+WP-4-2,Stop,35,60,2100,8,"7,000 hours at 200 hours a stretch. Changed over with its standby"
+WP-4-2,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-4-2,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-4-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-4-3,Start,32,60,1920,8,"6,300 hours at 200 hours a stretch. Changed over with its standby"
+WP-4-3,Stop,32,60,1920,8,"6,300 hours at 200 hours a stretch. Changed over with its standby"
+WP-4-3,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-4-3,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-4-3,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-4-4,Start,2,60,120,8,400 hours at 200 hours a stretch. Changed over with its standby
+WP-4-4,Stop,2,60,120,8,400 hours at 200 hours a stretch. Changed over with its standby
+WP-4-4,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-4-4,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-4-4,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-L1,Start,37,60,2220,8,"7,400 hours at 200 hours a stretch. Changed over with its standby"
+WP-L1,Stop,37,60,2220,8,"7,400 hours at 200 hours a stretch. Changed over with its standby"
+WP-L1,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-L1,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-L1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-L2,Start,33,60,1980,8,"6,600 hours at 200 hours a stretch. Changed over with its standby"
+WP-L2,Stop,33,60,1980,8,"6,600 hours at 200 hours a stretch. Changed over with its standby"
+WP-L2,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-L2,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-L2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-L3,Start,3,60,180,8,560 hours at 200 hours a stretch. Changed over with its standby
+WP-L3,Stop,3,60,180,8,560 hours at 200 hours a stretch. Changed over with its standby
+WP-L3,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-L3,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-L3,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-5-1,Start,40,60,2400,8,"8,100 hours at 200 hours a stretch. Changed over with its standby"
+WP-5-1,Stop,40,60,2400,8,"8,100 hours at 200 hours a stretch. Changed over with its standby"
+WP-5-1,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-5-1,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-5-1,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-5-2,Start,39,60,2340,8,"7,800 hours at 200 hours a stretch. Changed over with its standby"
+WP-5-2,Stop,39,60,2340,8,"7,800 hours at 200 hours a stretch. Changed over with its standby"
+WP-5-2,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-5-2,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-5-2,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+WP-5-3,Start,4,60,240,8,700 hours at 200 hours a stretch. Changed over with its standby
+WP-5-3,Stop,4,60,240,8,700 hours at 200 hours a stretch. Changed over with its standby
+WP-5-3,Changed over,52,120,6240,8,"Weekly, with its standby"
+WP-5-3,Load taken or dropped,1800,25,45000,8,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-5-3,Fault: a limit passed,24,900,21600,8,3 a year for each of its readings with a limit
+CD-01,Mill stops and starts again,900,180,162000,3,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+CD-01,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+TH-01,"Grab, scraper or press works, or rain",2600,420,1092000,2,Seven a day: assumed
+TH-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+FP-01,"Grab, scraper or press works, or rain",2600,420,1092000,1,Seven a day: assumed
+FP-01,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+EF-01,"Grab, scraper or press works, or rain",2600,420,1092000,4,Seven a day: assumed
+EF-01,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CR-G1,A lift,30000,90,2700000,4,"Its lifts a year, as its weight readings"
+CR-G1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+WI-01,Resin washed or screen raked,260,2400,624000,4,Five a week
+WI-01,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+WP-I1,Start,36,60,2160,7,"7,300 hours at 200 hours a stretch. Changed over with its standby"
+WP-I1,Stop,36,60,2160,7,"7,300 hours at 200 hours a stretch. Changed over with its standby"
+WP-I1,Changed over,52,120,6240,7,"Weekly, with its standby"
+WP-I1,Load taken or dropped,1800,25,45000,7,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-I1,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+WP-I2,Start,28,60,1680,7,"5,600 hours at 200 hours a stretch. Changed over with its standby"
+WP-I2,Stop,28,60,1680,7,"5,600 hours at 200 hours a stretch. Changed over with its standby"
+WP-I2,Changed over,52,120,6240,7,"Weekly, with its standby"
+WP-I2,Load taken or dropped,1800,25,45000,7,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-I2,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+WP-I3,Start,2,60,120,7,330 hours at 200 hours a stretch. Changed over with its standby
+WP-I3,Stop,2,60,120,7,330 hours at 200 hours a stretch. Changed over with its standby
+WP-I3,Changed over,52,120,6240,7,"Weekly, with its standby"
+WP-I3,Load taken or dropped,1800,25,45000,7,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+WP-I3,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+TR-1,"Dip, switching or tap moved",1500,45,67500,3,Four a day: assumed. A bar's own load comes every few minutes and is normal
+TR-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+TR-2,"Dip, switching or tap moved",1500,45,67500,3,Four a day: assumed. A bar's own load comes every few minutes and is normal
+TR-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SVC-1,"Dip, switching or tap moved",1500,45,67500,4,Four a day: assumed. A bar's own load comes every few minutes and is normal
+SVC-1,Trip or reset,20,300,6000,4,Fewer than two a month
+SVC-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+FL-01,"Dip, switching or tap moved",1500,45,67500,3,Four a day: assumed. A bar's own load comes every few minutes and is normal
+FL-01,Trip or reset,20,300,6000,3,Fewer than two a month
+FL-01,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SW-R,"Dip, switching or tap moved",1500,45,67500,2,Four a day: assumed. A bar's own load comes every few minutes and is normal
+SW-R,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SW-F,"Dip, switching or tap moved",1500,45,67500,2,Four a day: assumed. A bar's own load comes every few minutes and is normal
+SW-F,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SW-C,"Dip, switching or tap moved",1500,45,67500,2,Four a day: assumed. A bar's own load comes every few minutes and is normal
+SW-C,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SW-W,"Dip, switching or tap moved",1500,45,67500,2,Four a day: assumed. A bar's own load comes every few minutes and is normal
+SW-W,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SW-U,"Dip, switching or tap moved",1500,45,67500,2,Four a day: assumed. A bar's own load comes every few minutes and is normal
+SW-U,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SW-A,"Dip, switching or tap moved",1500,45,67500,2,Four a day: assumed. A bar's own load comes every few minutes and is normal
+SW-A,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CV-R,Mill stops and starts again,900,180,162000,3,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+CV-R,Trip or reset,20,300,6000,3,Fewer than two a month
+CV-R,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CV-F,Mill stops and starts again,900,180,162000,3,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+CV-F,Trip or reset,20,300,6000,3,Fewer than two a month
+CV-F,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CV-C,Mill stops and starts again,900,180,162000,3,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+CV-C,Trip or reset,20,300,6000,3,Fewer than two a month
+CV-C,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AK-1,Start,27,90,2430,8,"8,100 hours at 300 hours a stretch. Hardly ever"
+AK-1,Stop,27,60,1620,8,"8,100 hours at 300 hours a stretch. Hardly ever"
+AK-1,Goes on or off load,8100,30,243000,8,By how much it follows the demand
+AK-1,Fault: a limit passed,21,900,18900,8,3 a year for each of its readings with a limit
+AK-2,Start,22,90,1980,8,"6,700 hours at 300 hours a stretch. Hardly ever"
+AK-2,Stop,22,60,1320,8,"6,700 hours at 300 hours a stretch. Hardly ever"
+AK-2,Goes on or off load,33500,30,1005000,8,By how much it follows the demand
+AK-2,Fault: a limit passed,21,900,18900,8,3 a year for each of its readings with a limit
+AK-3,Start,5,90,450,8,"1,450 hours at 300 hours a stretch. Hardly ever"
+AK-3,Stop,5,60,300,8,"1,450 hours at 300 hours a stretch. Hardly ever"
+AK-3,Goes on or off load,17400,30,522000,8,By how much it follows the demand
+AK-3,Fault: a limit passed,21,900,18900,8,3 a year for each of its readings with a limit
+AD-01,Towers change over,2100,120,252000,3,Every four hours
+AD-01,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+GS-01,Tanker unloads or a station changes over,110,2400,264000,2,About two a week
+GS-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+OX-01,Tanker unloads or a station changes over,110,2400,264000,1,About two a week
+OX-01,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+SN-01,Steam drawn or let off,900,420,378000,4,"With the mill's stops, as the furnaces are throttled"
+SN-01,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+AH-M,Start,28,120,3360,6,"8,500 hours at 300 hours a stretch. Hardly ever"
+AH-M,Stop,28,180,5040,6,"8,500 hours at 300 hours a stretch. Hardly ever"
+AH-M,Fan stepped or door left open,350,300,105000,6,About daily
+AH-M,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+AH-E,Start,29,120,3480,6,"8,700 hours at 300 hours a stretch. Hardly ever"
+AH-E,Stop,29,180,5220,6,"8,700 hours at 300 hours a stretch. Hardly ever"
+AH-E,Fan stepped or door left open,350,300,105000,6,About daily
+AH-E,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+EW-01,Changed over,52,120,6240,1,"Weekly, with its standby"
+EW-01,Load taken or dropped,1800,25,45000,1,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+EW-01,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+DG-01,Test,26,1800,46800,2,"Fortnightly for the engine, each quarter for batteries"
+DG-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+OC-1,Fan stepped or door left open,350,300,105000,3,About daily
+OC-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+OC-2,Fan stepped or door left open,350,300,105000,3,About daily
+OC-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+WS-01,Gust or shower,120,900,108000,3,Two or three a week
+MT-G,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+ID-01,Zero and span check,365,300,109500,1,Daily
+ID-01,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+LW-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+GD-01,Zero and span check,365,300,109500,7,Daily
+GD-01,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+IV-1,Mill stops and starts again,900,180,162000,2,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+IV-1,Trip or reset,20,300,6000,2,Fewer than two a month
+IV-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+AO-01,Pump changed over,26,120,3120,2,Every fortnight
+AO-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SC-C1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+IV-2,Mill stops and starts again,900,180,162000,2,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+IV-2,Trip or reset,20,300,6000,2,Fewer than two a month
+IV-2,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+FF-01,Changed over,52,120,6240,2,"Weekly, with its standby"
+FF-01,Load taken or dropped,1800,25,45000,2,"The descaling pumps with the jets of their share of the slabs, the others with the mill's stops"
+FF-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SL-00,Coil threaded in or run out,19000,60,1140000,1,The head and the tail of each coil of its line
+SL-00,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+SL-RA,Coil threaded in or run out,19000,60,1140000,1,The head and the tail of each coil of its line
+SL-RA,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+SL-DE,Coil threaded in or run out,19000,60,1140000,7,The head and the tail of each coil of its line
+SL-DE,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+SL-ST,Start,251,60,15060,6,"1,005 hours at 4 hours a stretch. A few coils of one order"
+SL-ST,Stop,251,60,15060,6,"1,005 hours at 4 hours a stretch. A few coils of one order"
+SL-ST,Coil threaded in or run out,19000,60,1140000,6,The head and the tail of each coil of its line
+SL-ST,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+SL-TH,Coil threaded in or run out,19000,60,1140000,2,The head and the tail of each coil of its line
+SL-TH,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SL-SH,Start,251,60,15060,6,"1,005 hours at 4 hours a stretch. A few coils of one order"
+SL-SH,Stop,251,60,15060,6,"1,005 hours at 4 hours a stretch. A few coils of one order"
+SL-SH,Coil threaded in or run out,19000,60,1140000,6,The head and the tail of each coil of its line
+SL-SH,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+SL-BP,Coil threaded in or run out,19000,60,1140000,2,The head and the tail of each coil of its line
+SL-BP,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SL-SA,Coil threaded in or run out,19000,60,1140000,2,The head and the tail of each coil of its line
+SL-SA,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SL-TU,Coil threaded in or run out,19000,60,1140000,3,The head and the tail of each coil of its line
+SL-TU,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+SL-RE,Start,251,60,15060,9,"1,005 hours at 4 hours a stretch. A few coils of one order"
+SL-RE,Stop,251,60,15060,9,"1,005 hours at 4 hours a stretch. A few coils of one order"
+SL-RE,Coil threaded in or run out,19000,60,1140000,9,The head and the tail of each coil of its line
+SL-RE,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+SL-TS,Coil threaded in or run out,19000,60,1140000,1,The head and the tail of each coil of its line
+SL-TS,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+SL-HY,Start,825,300,247500,9,"3,300 hours at 4 hours a stretch. A few coils of one order"
+SL-HY,Stop,825,120,99000,9,"3,300 hours at 4 hours a stretch. A few coils of one order"
+SL-HY,Pump changed over,26,120,3120,9,Every fortnight
+SL-HY,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+SL-PN,Coil threaded in or run out,19000,60,1140000,3,The head and the tail of each coil of its line
+SL-PN,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CR-SL,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CL-00,Coil threaded in or run out,22000,60,1320000,1,The head and the tail of each coil of its line
+CL-00,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CL-RA,Coil threaded in or run out,22000,60,1320000,1,The head and the tail of each coil of its line
+CL-RA,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CL-DE,Coil threaded in or run out,22000,60,1320000,7,The head and the tail of each coil of its line
+CL-DE,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CL-TH,Coil threaded in or run out,22000,60,1320000,2,The head and the tail of each coil of its line
+CL-TH,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CL-ST,Start,1115,60,66900,6,"4,460 hours at 4 hours a stretch. A few coils of one order"
+CL-ST,Stop,1115,60,66900,6,"4,460 hours at 4 hours a stretch. A few coils of one order"
+CL-ST,Coil threaded in or run out,22000,60,1320000,6,The head and the tail of each coil of its line
+CL-ST,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CL-BR,Coil threaded in or run out,22000,60,1320000,2,The head and the tail of each coil of its line
+CL-BR,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CL-DF,Start,1325,120,159000,7,"5,300 hours at 4 hours a stretch. A few coils of one order"
+CL-DF,Stop,1325,180,238500,7,"5,300 hours at 4 hours a stretch. A few coils of one order"
+CL-DF,Bags shaken or damper moved,9000,30,270000,7,About one an hour of its work
+CL-DF,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+CL-TC,Mill stops and starts again,900,180,162000,1,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+CL-TC,Coil threaded in or run out,22000,60,1320000,1,The head and the tail of each coil of its line
+CL-TC,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CL-L1,Start,312,60,18720,6,"1,249 hours at 4 hours a stretch. A few coils of one order"
+CL-L1,Stop,312,60,18720,6,"1,249 hours at 4 hours a stretch. A few coils of one order"
+CL-L1,Coil threaded in or run out,22000,60,1320000,6,The head and the tail of each coil of its line
+CL-L1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CL-L2,Start,803,60,48180,6,"3,211 hours at 4 hours a stretch. A few coils of one order"
+CL-L2,Stop,803,60,48180,6,"3,211 hours at 4 hours a stretch. A few coils of one order"
+CL-L2,Coil threaded in or run out,22000,60,1320000,6,The head and the tail of each coil of its line
+CL-L2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+CL-SH,Start,1115,60,66900,5,"4,460 hours at 4 hours a stretch. A few coils of one order"
+CL-SH,Stop,1115,60,66900,5,"4,460 hours at 4 hours a stretch. A few coils of one order"
+CL-SH,Coil threaded in or run out,22000,60,1320000,5,The head and the tail of each coil of its line
+CL-SH,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+CL-MW,Zero and span check,365,300,109500,2,Daily
+CL-MW,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CL-CV,Coil threaded in or run out,22000,60,1320000,4,The head and the tail of each coil of its line
+CL-CV,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CL-SK,Coil threaded in or run out,22000,60,1320000,2,The head and the tail of each coil of its line
+CL-SK,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+CL-WT,Coil threaded in or run out,22000,60,1320000,1,The head and the tail of each coil of its line
+CL-WT,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+CL-HY,Start,1325,300,397500,9,"5,300 hours at 4 hours a stretch. A few coils of one order"
+CL-HY,Stop,1325,120,159000,9,"5,300 hours at 4 hours a stretch. A few coils of one order"
+CL-HY,Pump changed over,26,120,3120,9,Every fortnight
+CL-HY,Fault: a limit passed,27,900,24300,9,3 a year for each of its readings with a limit
+CL-PN,Coil threaded in or run out,22000,60,1320000,3,The head and the tail of each coil of its line
+CL-PN,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CV-X,Mill stops and starts again,900,180,162000,4,"900 stops of ten minutes and more, about one in eight hours: assumed. The wait between two bars is the mill's normal work, not an event"
+CV-X,Trip or reset,20,300,6000,4,Fewer than two a month
+CV-X,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SC-01,"Cut, pass or turn begins",12200,30,366000,4,"Four to a slab or roll, ten to a backup roll, two to a slab turned"
+SC-01,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SC-T,"Cut, pass or turn begins",6100,30,183000,2,"Four to a slab or roll, ten to a backup roll, two to a slab turned"
+SC-T,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SC-G,Start,483,60,28980,5,"1,450 hours at 3 hours a stretch. A job at a time"
+SC-G,Stop,483,60,28980,5,"1,450 hours at 3 hours a stretch. A job at a time"
+SC-G,"Cut, pass or turn begins",12200,30,366000,5,"Four to a slab or roll, ten to a backup roll, two to a slab turned"
+SC-G,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+SC-F,Start,700,120,84000,7,"2,100 hours at 3 hours a stretch. A job at a time"
+SC-F,Stop,700,180,126000,7,"2,100 hours at 3 hours a stretch. A job at a time"
+SC-F,Bags shaken or damper moved,9000,30,270000,7,About one an hour of its work
+SC-F,Fault: a limit passed,21,900,18900,7,3 a year for each of its readings with a limit
+LAB-01,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+CB-T1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+SP-L1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+CSN-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+BA-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+VI-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+GC-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+LB-G,Tanker unloads or a station changes over,110,2400,264000,1,About two a week
+LB-G,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+AC-P1,Fan stepped or door left open,350,300,105000,6,About daily
+AC-P1,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+AC-P2,Fan stepped or door left open,350,300,105000,6,About daily
+AC-P2,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+AC-P3,Fan stepped or door left open,350,300,105000,6,About daily
+AC-P3,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+AC-P4,Fan stepped or door left open,350,300,105000,6,About daily
+AC-P4,Fault: a limit passed,18,900,16200,6,3 a year for each of its readings with a limit
+AC-CR,Fan stepped or door left open,350,300,105000,10,About daily
+AC-CR,Fault: a limit passed,30,900,27000,10,3 a year for each of its readings with a limit
+AC-L,Fan stepped or door left open,350,300,105000,4,About daily
+AC-L,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+VR-01,Fan stepped or door left open,350,300,105000,2,About daily
+VR-01,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+PLC-Y,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-Y,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-H1,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-H1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-H2,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-H2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-R,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-R,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-FM,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-FM,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-F1,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-F1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-F2,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-F2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-F3,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-F3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-F4,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-F4,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-F5,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-F5,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-F6,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-F6,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-F7,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-F7,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-L,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-L,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-C,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-C,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-K,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-K,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-D,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-D,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-W,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-W,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-B,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-B,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-E,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-E,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-P,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-P,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-G,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-G,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-X,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-X,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PLC-Z,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+PLC-Z,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+PC-F1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+PC-F1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PC-M1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+PC-M1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PC-M2,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+PC-M2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+PC-C1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+PC-C1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+HS-1,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+HS-1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+HS-2,"Restart, lost link or overload",9,900,8100,5,Updates each quarter and some faults
+HS-2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+MES-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+MES-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+MES-2,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+MES-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+MES-3,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+MES-3,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+BK-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+BK-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+DS-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+DS-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+DZ-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+DZ-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+EG-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+EG-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+EG-2,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+EG-2,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+FR-1,"Restart, lost link or overload",9,900,8100,4,Updates each quarter and some faults
+FR-1,Fault: a limit passed,12,900,10800,4,3 a year for each of its readings with a limit
+SA-1,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+SA-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+TS-1,"Restart, lost link or overload",9,900,8100,1,Updates each quarter and some faults
+TS-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+NS-C1,"Restart, lost link or overload",9,900,8100,3,Updates each quarter and some faults
+NS-C1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+NS-C2,"Restart, lost link or overload",9,900,8100,3,Updates each quarter and some faults
+NS-C2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+NS-R1,"Restart, lost link or overload",9,900,8100,3,Updates each quarter and some faults
+NS-R1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+NS-R2,"Restart, lost link or overload",9,900,8100,3,Updates each quarter and some faults
+NS-R2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+FW-1,"Restart, lost link or overload",9,900,8100,1,Updates each quarter and some faults
+FW-1,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+FW-2,"Restart, lost link or overload",9,900,8100,1,Updates each quarter and some faults
+FW-2,Fault: a limit passed,3,900,2700,1,3 a year for each of its readings with a limit
+WL-1,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+WL-1,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+HM-F,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+HM-F,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+HM-M,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+HM-M,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+HM-U,"Restart, lost link or overload",9,900,8100,2,Updates each quarter and some faults
+HM-U,Fault: a limit passed,6,900,5400,2,3 a year for each of its readings with a limit
+UPS-1,Test,4,1800,7200,3,"Fortnightly for the engine, each quarter for batteries"
+UPS-1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+UPS-2,Test,4,1800,7200,3,"Fortnightly for the engine, each quarter for batteries"
+UPS-2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+UPS-3,Test,4,1800,7200,3,"Fortnightly for the engine, each quarter for batteries"
+UPS-3,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+DC-B1,Test,4,1800,7200,5,"Fortnightly for the engine, each quarter for batteries"
+DC-B1,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DC-B2,Test,4,1800,7200,5,"Fortnightly for the engine, each quarter for batteries"
+DC-B2,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+DC-B3,Test,4,1800,7200,5,"Fortnightly for the engine, each quarter for batteries"
+DC-B3,Fault: a limit passed,15,900,13500,5,3 a year for each of its readings with a limit
+SR-01,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AC-S1,Fan stepped or door left open,350,300,105000,3,About daily
+AC-S1,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit
+AC-S2,Fan stepped or door left open,350,300,105000,3,About daily
+AC-S2,Fault: a limit passed,9,900,8100,3,3 a year for each of its readings with a limit

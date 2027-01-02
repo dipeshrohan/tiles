@@ -116,20 +116,26 @@ CS-01,main,1100,62,7400,0.965,475.4,SW-F,two cuts of 1.9 MJ a bar and its fricti
 CH-X1,main,90,38,2900,0.93,118.5,SW-A,edge trim chopped
 FX-F,main,400,262,7500,0.95,2068.4,SW-F,"220,000 m³/h × 3.3 kPa ÷ 0.78"
 SF-W,main,90,62,1250,0.93,83.3,SW-W,"2,100 m³/h of air × 0.6 bar, 13 washes a day"
-SL-01,main,450,168,3500,0.95,618.9,SW-A,"tension × section × speed of 9,500 coils"
-CL-01,main,400,176,4300,0.95,796.6,SW-A,"bending the sheets back and forth, 11,000 coils"
-SC-01,grinders and hood fan,90,44,2100,1,92.4,SW-A,one shift
+SL-ST,main,75,21,1005,0.93,22.7,SW-A,bending 3.5 mm strip five times at 92 m/min
+SL-SH,main,160,49,1005,0.95,51.8,SW-A,shearing 5.6 cuts a strip at 92 m/min
+SL-RE,main,315,84,1005,0.95,88.9,SW-A,"12 N/mm² × 4,375 mm² × 92 m/min"
+SL-HY,main,30,12,3300,0.93,42.6,SW-A,about 110 l/min at 110 bar in bursts
+CL-ST,main,55,9.5,4460,0.93,45.6,SW-A,bending 3.5 mm strip six times at 24 m/min
+CL-DF,main,45,31,5300,0.93,176.7,SW-A,"36,000 m³/h × 2.4 kPa ÷ 0.76"
+CL-L1,main,132,41,1249,0.95,53.9,SW-A,bending strip of 4 to 12 mm 11 times at 24 m/min
+CL-L2,main,90,27,3211,0.93,93.2,SW-A,bending strip of 1.5 to 4 mm 15 times at 24 m/min
+CL-SH,main,110,26,4460,0.95,122.1,SW-A,four cuts a minute and speeding up its crank for each
+CL-HY,main,37,17,5300,0.93,96.9,SW-A,"about 120 l/min at 120 bar, half of the time"
+SC-G,main,55,23,1450,0.93,35.9,SW-A,"grinding at 1.3 kN, one shift"
+SC-F,main,75,57,2100,0.93,128.7,SW-A,"48,000 m³/h × 3.1 kPa ÷ 0.74, one shift"
 RG-1,grinder,160,58,4950,1,287.1,SW-A,"6,600 rolls of 45 min"
 RG-2,grinder,132,47,4080,1,191.8,SW-A,"4,900 rolls of 50 min"
 RG-3,grinder,250,84,1890,1,158.8,SW-A,420 rolls of 4.5 h
 RL-01,lathe,90,31,900,1,27.9,SW-A,damaged rolls
 EM-01,pumps and separators,45,27,6200,1,167.4,SW-A,with the grinders
 CH-01,washing machine and presses,75,24,4600,1,110.4,SW-A,two shifts
-LAB-01,test machines and air conditioning,60,21,8760,1,184.0,SW-A,day and night
 KC-01,walking beams,250,96,7400,1,710.4,SW-C,2.4 Mt lifted step by step over 260 m
 BM-01,strapping,22,9,7400,1,66.6,SW-C,"118,000 coils"
-SL-01,"slitter, scrap winders, hydraulics",420,148,3500,1,518.0,SW-A,"9,500 coils"
-CL-01,"shear, stacker, filter",260,92,4300,1,395.6,SW-A,"11,000 coils"
 IN-01,uncoiler and shear,55,14,3900,1,54.6,SW-A,two shifts
 PK-01,wrapping and conveyors,37,12,5200,1,62.4,SW-A,two lanes
 WB-1,oil pumps,200,102,8450,1,861.9,SW-U,"20 t slabs lifted 200 mm a step, 30 in the furnace"
@@ -169,6 +175,52 @@ EW-01,heating,6,1,8760,1,8.8,SW-U,its own run time
 DG-01,coolant heater,6,3,8760,1,26.3,SW-U,its own run time
 YD-01,"lighting, yards and halls",620,410,6900,1,2829.0,SW-A,lamps of all halls
 SW-A,"offices, workshops and gates",400,165,8760,1,1445.4,SW-A,not listed one by one
+SC-T,oil pump,22,13,290,1,3.8,SW-A,"3,050 slabs turned twice"
+SL-CC,travel,5.5,2.4,190,1,0.5,SW-A,"9,500 coils"
+SL-BP,lower roll,30,9,1005,1,9.0,SW-A,pressing the burr flat
+SL-BS,strapping,4,1.6,1900,1,3.0,SW-A,"43,700 slit coils"
+SL-WS,scale,0.2,0.1,8760,1,0.9,SW-A,day and night
+SL-SA,sump pump,1.5,0.9,210,1,0.2,SW-A,ground water
+SL-PN,valves,0.2,0.1,8760,1,0.9,SW-A,day and night
+CR-SL,hoist and turntable,5.5,2.2,1600,1,3.5,SW-A,a change of heads a coil
+SL-00,desk and lamps,3,1.6,8760,1,14.0,SW-A,day and night
+CL-BR,two brushes,45,17,4460,1,75.8,SW-A,with the strip
+CL-CV,belts,18,7.4,4460,1,33.0,SW-A,with the strip
+CL-SK,joggers and tables,15,4.1,4460,1,18.3,SW-A,with the strip
+CL-WT,chains,11,4.3,1450,1,6.2,SW-A,"44,000 packs"
+CL-BS,strapping and rollers,7.5,2.8,2600,1,7.3,SW-A,"44,000 packs"
+CL-MW,camera and lasers,0.9,0.6,5300,1,3.2,SW-A,two shifts
+CL-DE,positioning,7.5,1.1,1300,1,1.4,SW-A,"11,000 coils"
+CL-PN,valves,0.2,0.1,8760,1,0.9,SW-A,day and night
+CL-00,desk and lamps,4,2.1,8760,1,18.4,SW-A,day and night
+LAB-01,"lamps, ovens and sockets",22,5.2,8760,1,45.6,SW-A,day and night
+TT-1,oil pump,11,4.1,3900,1,16.0,SW-A,"24,000 tests"
+HT-1,test head,0.4,0.2,3200,1,0.6,SW-A,"24,000 tests"
+HB-1,oil pump,1.1,0.5,620,1,0.3,SW-A,"3,100 tests"
+CH-T1,hoist,0.8,0.3,900,1,0.3,SW-A,"10,800 bars"
+CB-T1,refrigeration,1.5,0.8,8760,1,7.0,SW-A,kept cold
+BT-1,oil pump,4,1.7,1050,1,1.8,SW-A,"6,200 bends"
+DW-1,hoist,1.1,0.4,60,1,0.0,SW-A,160 tests
+RT-L1,charger,0.05,0.02,8760,1,0.2,SW-A,battery
+UT-1,charger,0.1,0.05,8760,1,0.4,SW-A,battery
+BS-1,saw and press,11,3.9,2400,1,9.4,SW-A,"24,000 blanks"
+SM-1,spindle,7.5,3.6,3800,1,13.7,SW-A,"24,000 test pieces"
+MP-1,press and discs,2.2,0.9,1300,1,1.2,SW-A,"2,600 sections"
+MS-1,lamp and computer,0.4,0.2,3000,1,0.6,SW-A,"2,600 sections"
+SP-L1,vacuum pump and source,2.5,1.1,8760,1,9.6,SW-A,day and night
+CSN-1,two furnaces,9,2.6,800,1,2.1,SW-A,"1,970 samples"
+PHO-1,lamp,0.2,0.1,2900,1,0.3,SW-A,15 samples a day
+PHM-1,meter,0.02,0.01,8760,1,0.1,SW-A,day and night
+OIW-1,lamp,0.15,0.08,1200,1,0.1,SW-A,5 samples a day
+BA-1,oven,1.8,0.6,8760,1,5.3,SW-A,kept at 105 °C
+VI-1,bath,1,0.25,8760,1,2.2,SW-A,kept at 40 °C
+KF-1,stirrer,0.05,0.03,1100,1,0.0,SW-A,"1,240 samples"
+PAC-1,laser and pump,0.1,0.06,900,1,0.1,SW-A,"1,240 samples"
+OE-1,spark source,2,0.7,500,1,0.3,SW-A,"1,240 samples"
+RF-1,lamp,0.01,0.005,1000,1,0.0,SW-A,"1,140 samples"
+GC-1,oven,1.2,0.5,8760,1,4.4,SW-A,kept warm
+LB-G,gas watch,0.05,0.03,8760,1,0.3,SW-A,day and night
+SC-P,pyrometer and scale,0.1,0.05,2100,1,0.1,SW-A,one shift
 PLC-Y,supply,0.67,0.42,8760,1,3.7,SW-A,"its own supply, day and night"
 PLC-H1,supply,1.25,0.78,8760,1,6.8,SW-U,"its own supply, day and night"
 PLC-H2,supply,1.38,0.86,8760,1,7.5,SW-U,"its own supply, day and night"
@@ -191,6 +243,7 @@ PLC-E,supply,0.54,0.34,8760,1,3.0,SW-A,"its own supply, day and night"
 PLC-P,supply,0.88,0.55,8760,1,4.8,SW-A,"its own supply, day and night"
 PLC-G,supply,0.42,0.26,8760,1,2.3,SW-A,"its own supply, day and night"
 PLC-X,supply,0.77,0.48,8760,1,4.2,SW-A,"its own supply, day and night"
+PLC-Z,supply,0.82,0.51,8760,1,4.5,SW-A,"its own supply, day and night"
 PC-F1,supply,0.66,0.41,8760,1,3.6,SW-A,"its own supply, day and night"
 PC-M1,supply,0.9,0.56,8760,1,4.9,SW-A,"its own supply, day and night"
 PC-M2,supply,0.7,0.44,8760,1,3.9,SW-A,"its own supply, day and night"
@@ -236,6 +289,14 @@ AO-01,supply,3.3,2.2,8760,1,19.3,SW-F,its two pumps and valves
 SC-C1,supply,22.5,15,8200,1,123.0,SW-F,"crops of 31,000 t a year over 60 m and its friction"
 IV-2,supply,18.0,12,8200,1,98.4,SW-C,2.5% of what the three tables take
 FF-01,supply,1.65,1.1,8760,1,9.6,SW-A,the small pump that holds the pressure
+CV-X,supply,11.25,7.5,8760,1,65.7,SW-A,3% of what both lines take
+AC-P1,supply,11.92,7.947500000000001,8760,1,69.6,SW-A,its compressor and fan
+AC-P2,supply,13.94,9.295,8760,1,81.4,SW-A,its compressor and fan
+AC-P3,supply,6.6,4.4,8760,1,38.5,SW-A,its compressor and fan
+AC-P4,supply,4.91,3.2725,8760,1,28.7,SW-A,its compressor and fan
+AC-CR,supply,16.5,11,8760,1,96.4,SW-A,ten units of 1.1 kW
+AC-L,supply,9.6,6.4,8760,1,56.1,SW-A,"its compressor, fan and humidifier"
+VR-01,supply,87.0,58,8760,1,508.1,SW-F,"fourteen fans of 11 kW, half of them running on average"
 CV-R,losses,480,94.62,7400,1,700.2,SW-R,"3.6% of what it feeds: R1, VS-01"
 CV-F,losses,1700,244.08,7400,1,1806.2,SW-F,"3.1% of what it feeds: F1, F2, F3, F4, F5, F6, F7"
 CV-C,losses,160,8.8,7300,1,64.3,SW-C,"5.2% of what it feeds: DC-1, DC-2, DC-3"

@@ -1,0 +1,32 @@
+balance,flow,way,pieces_or_hours,mean_each,amount,unit,kept_in,how
+Oils and greases,Rolling oil delivered,in,10,22.6,226.0,t,delivery notes,Road tankers
+Oils and greases,Hydraulic oil delivered,in,7,14.1,98.7,t,delivery notes,To replace leaks and changes
+Oils and greases,Bearing and gear oil delivered,in,9,15.3,137.7,t,delivery notes,The bearings' oil gets past their seals into the water
+Oils and greases,Grease delivered,in,117,0.9,105.3,t,delivery notes,"Containers; the grease stations' counters say 104 t, the rest goes in by hand"
+Oils and greases,Left the stock for more at the year's end,out,1,4.1,4.1,t,stock-taking,
+Oils and greases,In the skimmed oil,out,11,7.176,78.9,t,waste notes,Its oil share from the laboratory
+Oils and greases,In the filters' cake,out,1480,0.1176,174.0,t,waste notes,Its oil share from the laboratory
+Oils and greases,On the scale lifted from the pits,out,30000,0.0046945,140.8,t,laboratory,0.41% oil in the scale
+Oils and greases,Used oil given back,out,67,0.93,62.3,t,waste notes,
+Oils and greases,"In rags, filters and swarf",out,168,0.04588,7.7,t,waste notes,31% oil by weight
+Oils and greases,Left with the outfall's water,out,8760,3.992e-05,0.3,t,ef01.oil,0.8 mg/l on average in 49.9 m³/h
+Oils and greases,On the rolls and chocks washed in CH-01,out,16,1.265,20.2,t,waste notes,11% oil in the wash water
+Roll steel,New rolls delivered,in,59,9.52,561.7,t,roll register,"52 finishing work rolls, 7 heavier ones"
+Roll steel,Scrapped rolls,out,57,7.85,447.4,t,roll register,Each weighed
+Roll steel,Ground off by RG-1,out,6600,0.0075183,49.6,t,rg1.stock_removed,"6,600 work rolls of F1 to F4, 0.42 mm off a diameter of 0.74 m over 2 m at 7.7 t/m³"
+Roll steel,Ground off by RG-2,out,4900,0.0042309,20.7,t,rg2.stock_removed,"4,900 work rolls of F5 to F7, 0.27 mm off a diameter of 0.66 m over 2 m at 7.7 t/m³"
+Roll steel,Ground off by RG-3,out,420,0.026621,11.2,t,rg3.stock_removed,"420 backup and roughing rolls, 0.77 mm off a diameter of 1.42 m over 2 m at 7.7 t/m³"
+Roll steel,Worn off on the strip,out,11500,0.0021,24.1,t,roll register,About 0.11 mm a campaign on the diameter: goes off with the scale
+Roll steel,More in stock at the year's end,out,1,11.0,11,t,stock-taking,
+Oxygen,Delivered,in,24,11480.0,275520,m³,delivery notes,Tankers of 16.4 t
+Oxygen,Scarfing torches,out,1450,162.0,234900,m³,sc01.oxygen_flow,Burning hours and their mean
+Oxygen,"Cutting torches, cobbles and crops",out,410,74.0,30340,m³,,A cobble cut up in about an hour: assumed
+Oxygen,Boiled off in the tank,out,365,27.0,9855,m³,ox01.oxygen_level,"0.15% of 18,000 m³ a day: assumed"
+Nitrogen,Delivered,in,19,13050.0,247950,m³,delivery notes,Tankers of 16.3 t
+Nitrogen,Accumulators of the hydraulics and the descalers,out,8760,11.5,100740.0,m³,,Leaks through bladders and the free surface in AC-01: assumed
+Nitrogen,Purging of gas lines and gauges,out,8760,14.6,127896.0,m³,ox01.nitrogen_used,X-ray gauges' housings and the furnaces' gas lines at stops: assumed
+Nitrogen,Boiled off in the tank,out,365,31.0,11315,m³,,0.2% a day: assumed
+Oils and greases,Unaccounted for,left open,,,79.4,t,,"+13.99% of what comes in, not explained. Likely: burnt off on hot rolls and strip, and left on the coils, where BREF-2001 (figure A.3-3) puts 7% and 6% of a works' oils; nobody measures it"
+Roll steel,Users above what comes in,left open,,,-2.3,t,,"-0.41% of what comes in, not explained. Likely: weights of new and scrapped rolls are rounded, chips of spalled rolls"
+Oxygen,Unaccounted for,left open,,,425.0,m³,,"+0.15% of what comes in, not explained. Likely: leaks, torches left open"
+Nitrogen,Unaccounted for,left open,,,7999.0,m³,,"+3.23% of what comes in, not explained. Likely: leaks, valves left open"

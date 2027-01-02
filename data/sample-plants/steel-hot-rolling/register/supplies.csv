@@ -39,11 +39,21 @@ Compressed air,Dryer's own air,out,310,m³/h,8200,2542000,m³,,About 6% to dry i
 Gas,From the supplier,in,10378,m³/h,8760,90911280,m³,mtg.volume,Measured
 "Electricity, feeder 1",From the grid,in,2.671,MWh a quarter,8760,93592,MWh,mte.import_1,Its meter's mean
 "Electricity, feeder 1",Switchgear SW-R,out,2.896,MW,8760,25367,MWh,swr.power,The sum of its users in consumers.csv
-"Electricity, feeder 1",Switchgear SW-F,out,7.669,MW,8760,67180,MWh,swf.power,The sum of its users in consumers.csv
-"Electricity, feeder 1",Transformer TR-1,out,0.095,MW,8760,833,MWh,tr1.load,Iron and copper losses
+"Electricity, feeder 1",Switchgear SW-F,out,7.727,MW,8760,67688,MWh,swf.power,The sum of its users in consumers.csv
+"Electricity, feeder 1",Transformer TR-1,out,0.096,MW,8760,837,MWh,tr1.load,Iron and copper losses
 "Electricity, feeder 2",From the grid,in,3.139,MWh a quarter,8760,109991,MWh,mte.import_2,Its meter's mean
 "Electricity, feeder 2",Switchgear SW-C,out,0.738,MW,8760,6462,MWh,swc.power,The sum of its users in consumers.csv
 "Electricity, feeder 2",Switchgear SW-W,out,8.681,MW,8760,76042,MWh,sww.power,The sum of its users in consumers.csv
 "Electricity, feeder 2",Switchgear SW-U,out,1.997,MW,8760,17495,MWh,swu.power,The sum of its users in consumers.csv
-"Electricity, feeder 2",Switchgear SW-A,out,1.09,MW,8760,9547,MWh,swa.power,The sum of its users in consumers.csv
-"Electricity, feeder 2",Transformer TR-2,out,0.075,MW,8760,657,MWh,tr2.load,Iron and copper losses
+"Electricity, feeder 2",Switchgear SW-A,out,0.989,MW,8760,8664,MWh,swa.power,The sum of its users in consumers.csv
+"Electricity, feeder 2",Transformer TR-2,out,0.074,MW,8760,652,MWh,tr2.load,Iron and copper losses
+Gas,Unaccounted for,left open,,,,180963.0,m³,,"+0.20% of what comes in, not explained. Likely: the burners' mean flows are worked out from tonnes, and the meter's own error"
+"Water, tower CT-1",Unaccounted for,left open,,,,1482.0,m³,,"+0.43% of what comes in, not explained. Likely: evaporation is worked out from heat, leaks in buried pipes"
+"Water, tower CT-2",Users above what comes in,left open,,,,-502.0,m³,,"-0.17% of what comes in, not explained. Likely: evaporation is worked out from heat, leaks in buried pipes"
+"Water, tower CT-3",Unaccounted for,left open,,,,438.0,m³,,"+0.51% of what comes in, not explained. Likely: evaporation is worked out from heat, leaks in buried pipes"
+Steam,Unaccounted for,left open,,,,1200.0,t,,"+0.45% of what comes in, not explained. Likely: traps and vents"
+"Water, canal",Unaccounted for,left open,,,,4016.0,m³,,"+0.35% of what comes in, not explained. Likely: evaporation is worked out from heat, leaks in buried pipes"
+Compressed air,Users above what comes in,left open,,,,-41500.0,m³,,"-0.09% of what comes in, not explained. Likely: the compressors' own air is worked out from their power"
+"Water, discharged",Users above what comes in,left open,,,,-1110.0,m³,,"-0.25% of what comes in, not explained. Likely: evaporation is worked out from heat, leaks in buried pipes"
+"Electricity, feeder 1",Users above what comes in,left open,,,,-300.0,MWh,,"-0.32% of what comes in, not explained. Likely: users run more or less than worked out from their drives"
+"Electricity, feeder 2",Unaccounted for,left open,,,,676.0,MWh,,"+0.61% of what comes in, not explained. Likely: users run more or less than worked out from their drives"

@@ -1,0 +1,18 @@
+waste,comes_from,kind,loads_a_year,mean_load,unit,tonnes_a_year,goes_to,basis,source_or_file,how,booked_in
+"Mill scale, dry or damp","Furnaces LW-01's 26 loads and the pits CR-G1's 30,000 grabs",by-product,30026,1.108,t,33268.81,Sold to an ironworks' sinter plant,derived,material.csv,"As boundary 5 of material.csv: 26 × 78 t and 30,000 × 1.042 t, dry",records.csv: Waste notes
+Filter cake with scale and oil,Press FP-01,hazardous,1480,2.45,t,3626.0,Burnt in a cement kiln,derived,material.csv,"1,480 presses, 25.5% water, 4.8% oil",records.csv: Waste notes
+Refractory bricks and concrete,Furnaces' repairs,other,48,24.4,t,1171.2,"Half to landfill, the rest crushed for roads",derived,BREF-2001,"48 lorries weighed; the source's average of 0.5 kg a tonne (table A.3-6) would be 1,220 t",records.csv: Waste notes
+Dust of the mill stands' and lines' filters,"FX-R, FX-F, SC-F, CL-DF",other,531,1.05,t,557.55,"Sold with the scale, or to landfill when oily",derived,BREF-2001,"Big bags weighed; the source's average of 0.23 kg a tonne, dry (table A.3-6), would be 561 t",records.csv: Waste notes
+Grinding swarf with emulsion,Roll shop EM-01,hazardous,37,2.63,t,97.31,Burnt or washed for its metal by a contractor,assumption,,Steel ground off the rolls as in consumables.csv and 16% emulsion and wheel grit,records.csv: Waste notes
+Spent grinding emulsion,Roll shop EM-01,hazardous,21,11.5,t,241.5,Split by a contractor,assumption,,"Two tanks of 60 m³ changed twice a year, less what evaporates",records.csv: Waste notes
+Spent wash water of the roll chocks,CH-01,hazardous,16,11.5,t,184.0,Split by a contractor,assumption,,,records.csv: Waste notes
+Skimmed oil,Pits SP-1 to SP-3 and settling tank SE-01,hazardous,11,9.2,t,101.2,Burnt for its heat,assumption,,Tanker notes; 78% oil,records.csv: Waste notes
+"Used oil of gears, hydraulics and bearings","HY-, LU-, WB- stations",hazardous,67,0.93,t,62.31,Cleaned and used again by a refiner,assumption,,Tanks of a cubic metre,records.csv: Waste notes
+"Oily rags, filters and absorbents",All shops,hazardous,168,0.148,t,24.86,Burnt,assumption,,Closed bins,records.csv: Waste notes
+Used filter bags,The four bag filters,other,9,0.62,t,5.58,Landfill,assumption,,One chamber at a time,records.csv: Waste notes
+Scrapped rolls,Roll shop,scrap,57,7.85,t,447.45,Back to the roll foundry,assumption,,Worn to their smallest diameter or cracked,records.csv: Waste notes
+"Resin, sand and packing","WT-01, SF-01 to SF-12, towers",other,6,9.1,t,54.6,Landfill,assumption,,A filter's sand renewed each second year,records.csv: Waste notes
+"Wood, straps, film and paper","Packing lines, stores",other,212,0.71,t,150.52,Recycled,assumption,,Skips,records.csv: Waste notes
+General waste,"Offices, canteen, pulpits",other,156,1.15,t,179.4,Burnt by the town,assumption,,Three skips a week,records.csv: Waste notes
+"Batteries, lamps and electronics","UPS-, DC-B stations, halls",hazardous,14,0.46,t,6.44,Recycled,assumption,,One battery set in four years,records.csv: Waste notes
+Laboratory chemicals and solvents,LAB-01,hazardous,12,0.038,t,0.46,Burnt,assumption,,Monthly,records.csv: Waste notes
