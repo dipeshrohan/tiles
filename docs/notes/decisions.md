@@ -70,6 +70,20 @@ wrong entry the same day and say so.
   recommendation); grinding and packing only. Blasting and quarry trucks are left out unless the user wants them.
 - **The cement factory's size.** Chosen: _large_, two kilns and five cement mills, about 4.3 million tonnes a year.
   Turned down: medium, 2.1 million (the lead's recommendation); small, 1.3 million.
+- **What the circuit board factory makes.** Chosen: _both_, bare boards and fitting the parts on them (the lead's
+  recommendation). Turned down: bare boards only; fitting parts only. Which boards wasn't asked: the lead reads control
+  units for cars and industry, to be put to the user with what its list leaves out.
+- **The circuit board factory's size.** Chosen: _small_, 4,000 m² a month, three placing lines, about 1.5 million boards
+  a year (the lead's recommendation). Turned down: medium, 20,000 m²; large, 60,000 m².
+- **Where the chocolate factory starts.** Chosen: _from cocoa beans_ to bars and pralines (the lead's recommendation).
+  Turned down: bought cocoa mass; beans, plus biscuit bars and cocoa powder.
+- **The chocolate factory's size.** Chosen: _medium_, 20,000 tonnes a year (the lead's recommendation). Turned down:
+  small, 5,000; large, 60,000.
+- **Which readings every factory keeps.** Chosen: _mixed_: one a minute while all is quiet, every second while
+  something happens (a start, a stop, a refill, a fault); the chips' quiet readings every 15 minutes (the lead's
+  recommendation). Turned down: one a minute only; only when a value changes; every reading. Counted since, this gives
+  more data than the user was told (tablets 5.1 billion readings a year, not 4.4; motors 7.4 to 10.4 billion): whether
+  slow sensors also record every second is asked again.
 - **The four existing factories' check** (a result, not a choice): the quality session rejected all four. The lead
   checked all four on their generated years: a 2,000-litre tank cooling from 121 to 37 °C within one reading, furnace zones, casting machines and
   charging racks that are copies of each other, machines without a sensor, steps and support systems missing. They

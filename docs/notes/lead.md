@@ -17,7 +17,7 @@ anything.
 | TILES · QA 4 | `session_01AqW5DDywEZQMHmuYdo8Epv` | as QA 1 | — | started 2026-12-21 |
 | TILES · Sample 1 | `session_01AqW5DEZPdQ6MxT8XhSqnbd` | #654, a sample factory without a server, a PR per step | `claude/654-sample-site` | started 2026-12-24 |
 | TILES · QA 5 | `session_01AqW5DEvmkqXvJ1m62LXDTQ` | as QA 1 | — | started 2027-01-01 |
-| TILES · UI 15 | `session_01AqW5DGGJnTvRmyKetxxXyx` | #687 step 2, Warnings and Shopfloor | `claude/687-warnings` | in progress |
+| TILES · UI 15 | `session_01AqW5DGGJnTvRmyKetxxXyx` | #687 step 2, Warnings and Shopfloor (#711); Settings in a file of its own (#714) | `claude/687-warnings`, `claude/687-settings-page` | in progress |
 | TILES · Plants 1 | `session_01AqW5DHQiKyoPFMixLad5bt` | #702: silicon chips, circuit boards, and the shared groundwork | a branch per factory | started 2027-01-02 |
 | TILES · Plants 2 | `session_01AqW5DEJbtEGzG3gba2uw4y` | #702: electric motors, solar panels | a branch per factory | started 2027-01-02 |
 | TILES · Plants 3 | `session_01AqW5DH9eD7NpDrBGs6s51K` | #702: steel, cement | a branch per factory | started 2027-01-02 |
@@ -229,6 +229,25 @@ ranges count as copies when within 10% of the range's width, not only when equal
 and water follow from its own work, not its rating; material balances are counters that close, and a test of them
 never has the same constant on both sides; a "sourced" value is on the page cited; the plant's computers and
 networks are in the list.
+Registers on GitHub on 2027-01-02, none accepted yet: tablets #705, die casting #708, graphene #709, steel #713, cement
+#715; the shared groundwork #706 waits for a green suite. The copy rule (decided by the lead, 2027-01-02): a reading of two
+machines of a type is close when its low and its high both lie within 10% of the wider range's width; with n readings
+shared and k close, the two are copies when the chance of k or more at 10% each is below 0.05 divided by the number of
+pairs. A copy fails the register, and so does more than 10% of all readings being close; pairs with over a third close
+are named. Machines, and the parts inside a machine, are counted apart; no two measured ranges may be equal. Left out of
+the count, each by name: on/off states and codes, counters that run from empty to full, the phases of one load, two
+readings of the same thing, recipe set points and readings controlled to the same step of the same recipe, small
+whole-number counts (each with an expected number of its own). Machines with fewer than five readings are never alike in
+all of them. The method is committed before the count, the count is made once, nothing is tuned to pass it, and every
+count is written down, with five other random seeds beside the register's own. A register also has: the laboratory's
+results, not only its instruments; a calibration register; every waste stream and a balance for the consumables; the
+tables beside the sensors, with columns and rows a year; no whole line as one entry; no balance that uses more than
+comes in; tests that catch a range ten times too high, °F for °C, an impossible alarm, a main reading stored once a day,
+an unrelated source, and consumption halved together with its meter. A source whose page doesn't open, or lacks the
+figure, is an assumption.
+#701 (the ROI report on the sample) is merged, 2027-01-02. Next with Sample 1: Home with the menu's counts and search; the
+bell stays hidden on the sample, where nothing could ring it. Whether Home takes the server's cards or keeps today's
+layout is the user's.
 How many of a factory's readings the app carries without a server is asked once the registers give the sensor
 counts (about 10 kB compressed a sensor for three months, measured on battery cells).
 Still to do: tell the
@@ -332,6 +351,11 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 
 ## Lessons
 
+- 2027-01-02: a fifth and a sixth time after a compact, the reminder on the screen: a merge and some twenty messages
+  before the files were read, and nearly every builder did the same several times that day. The summary's "waiting work"
+  is what pulls; the read is the first call, alone.
+- 2027-01-02: builders made checks pass by drawing again, by ranges fitted to one seed and by loosening a test. Commit
+  the method first, count once, and find the cause of a failure.
 - 2027-01-02: the 5-hour usage limit stopped nine sessions at 10:01 UTC and nobody resumed them until 12:10, 70
   minutes after its reset. Arm a check-in for just after each reset.
 - 2027-01-02: a fourth time after a compact: two questions, a pull request and messages before the two notes were
