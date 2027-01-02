@@ -1,14 +1,14 @@
-what,why,effect
-Slab casting,The plant buys slabs or gets them from another works: it isn't part of a hot rolling mill,Slab chemistry comes as the supplier's certificate
-Slab sizing press,Few mills have one (JFE-2005 describes one); this mill sets the width with its edger,None
-Second roughing stand,The semi-continuous layout of SWANSEA-2001 has one reversing stand,None
-Edge heaters,BREF-2001 lists them as an option; no source opened gives their power or measurements,Edges are colder than with them
-Strip joining for endless rolling,"Rare, and no measurements found in a source opened",Each bar is threaded on its own
-Skin pass (temper) mill for hot strip,"No source opened gives its force, elongation or speed; the plant sells coils as rolled, slit or cut",No tempered products
-Pickling and cold rolling,The next plant's processes,None
-Steam turbine,No source opened gives one for a hot strip mill; the steam goes to heating and a neighbour,None
-Main drives' second by second signals,A historian keeps values a coil and every 5 minutes; signals of some milliseconds stay in the drives' own recorders,No torque oscillations or speed drops at threading in the readings
-Strip temperature and thickness along each coil,"About 1,000 points a coil are some 118 million rows a year for each signal","Mean, lowest and spread of each coil instead"
-The current of each of about 600 table rollers,A count of stopped rollers and the table's total stand for them; about 60 million rows a year at 5 minutes,"A failing roller shows in the count, the total and the maintenance jobs, not in its own signal"
-The position of each cooling header,About 100 headers a coil; three groups' flow and stuck valves stand for them,A stuck header shows in its group
-"Fire alarms, doors, lighting, offices and the canteen",Building services without an effect on the steel,None
+what,why,effect,to_include
+Making the slabs (melting and casting),The user chose a mill that buys its slabs (2027-01-02),Slab chemistry comes as the supplier's certificate,"About 60 machines, 500 sensors and 45 million rows: a guess, no source opened"
+Slab sizing press,JFE-2005 describes one; no measurements of one found in a source opened,The edger alone sets the width,"About 12 sensors, 1 million rows: a guess"
+Second roughing stand,"A choice, not a gap: SWANSEA-2001's mill has one reversing stand. Mills with a second exist: Usiminas' mill 2 has a four-high reversing R2 with an edger (primetals.com, 'Superior mill performance: advanced hot strip mill')",Roughing limits the tonnage,"About 70 sensors and 20 million rows, as R1's: a guess"
+Edge heaters,"A choice, not a gap: the coil box does their work here. Described in US4627259 (a coil round each edge on a carriage, 1,000 to 3,000 Hz at about 20 mm), US5960663 (up to 5 MW) and CORDIS 7215-GB-303 (3 MW, 2 or 3 inductors an edge)",Edges are colder than with them,"About 15 sensors, 1 million rows: a guess"
+Heat shields over the roller table before the finishing mill,"A choice, not a gap: US5960663 describes hinged, insulated lids with a journey of about 130 s under them; the coil box does their work here",None beside the coil box,"About 15 sensors, 1 million rows: a guess"
+Strip joining for endless rolling,"Rare, and no measurements found in a source opened",Each bar is threaded on its own,"About 20 sensors, 2 million rows: a guess"
+Skin pass (temper) mill for hot strip,"No source opened gives its force, elongation or speed; the plant sells coils as rolled, slit or cut",No tempered products,"About 25 sensors, 2 million rows: a guess"
+Pickling and cold rolling,The next plant's processes,None,About 800 sensors: a guess
+Steam turbine,No source opened gives one for a hot strip mill; the steam goes to heating and a neighbour,None,"About 20 sensors, 2 million rows: a guess"
+Main drives' signals faster than a second,Some milliseconds stay in the drives' own recorders,No torsional oscillation in the readings; the threading peak shows in the second by second current,"At 50 a second 7,356 million rows, 3.5 days to load"
+Strip measurements every metre,"Every second is kept, about 7.5 m of strip",Marks shorter than about 15 m don't show,"414 million rows, 4.7 hours to load"
+Temperature of each work roll's bearings,No source opened shows one; the rolls and their chocks are changed every shift,"A work roll bearing shows in the workshop's clearance and grease, not in the stand","28 sensors, 3 million rows"
+"Fire alarms, doors, lighting, offices and the canteen",Building services without an effect on the steel,None,About 50 on and off signals: a guess
