@@ -222,6 +222,11 @@ def test_two_parts_with_the_same_range_are_noticed() -> None:
     assert equal_parts(sensors) == [(first["tag"], second["tag"])]
 
 
+def test_counts_left_out_of_the_copy_rule_are_named() -> None:
+    counted = {s["tag"]: (s["normal_low"], s["normal_high"]) for s in rows("sensors") if s["unit"] in ("count", "step")}
+    assert {c["tag"]: (c["normal_low"], c["normal_high"]) for c in rows("counts")} == counted
+
+
 def test_electricity_follows_from_each_users_own_work() -> None:
     sensors = {s["tag"]: s for s in rows("sensors")}
     assets = {e["asset"] for e in rows("equipment")}
@@ -438,6 +443,8 @@ UNITS = {
     "dBm",
 }
 FAST = {"°C", "A", "mm/s", "m³/h", "kN", "MN", "Pa", "m/s", "kW", "l/min"}
+# limits set by a rating, a standard or a supply, far from a lightly loaded machine
+RATED = {"A", "mm/s", "%", "s", "V", "kV", "µs"}
 OFTEN = {"1 min, 1 s in events", "5 min"}
 SLOWER = {"15 min": 35_040, "1 h": 8_760}
 
@@ -464,6 +471,12 @@ def wrong(sensors: list[dict[str, str]]) -> set[str]:
             found.add(s["tag"])
         if (by_piece and int(s["rows_a_year"]) < 1) or s["read"].split()[-1] in ("d", "day", "week", "month"):
             found.add(s["tag"])
+        low, high = float(s["normal_low"]), float(s["normal_high"])
+        margin = max(float(s["alarm_high"] or high) - high, low - float(s["alarm_low"] or low))
+        if margin > (12 if s["unit"] in RATED else 5) * (high - low) and s["unit"] != "count":
+            found.add(s["tag"])
+        if re.fullmatch(r"fce\d\.(preheat|heat\d|soak)_\w*temp\w*", s["tag"]) and not 700 < low < high < 1_400:
+            found.add(s["tag"])  # slabs leave at 1,180 to 1,250 °C after three hours
         # a finishing stand is built for somewhat more than 3,000 t (SWANSEA-2001): about 15 MN on each side
         if re.fullmatch(r"f\d\.force_(os|ds)", s["tag"]) and float(s["normal_high"]) > 15:
             found.add(s["tag"])
@@ -488,6 +501,9 @@ def test_units_sizes_sources_and_storage_make_sense() -> None:
         ("fce1.heat1_top_temp", {"read": "1 d", "rows_a_year": "365"}),
         ("f4.motor_current", {"read": "1 h", "rows_a_year": "8760"}),
         ("fce2.pressure", {"unit": "mbar"}),
+        ("fce1.soak_top_os_temp", {"normal_low": "150", "normal_high": "250"}),
+        ("st1.nox", {"alarm_high": "5000"}),
+        ("f7.speed", {"read": "1 d", "rows_a_year": "365"}),
     ],
 )
 def test_a_wrong_unit_size_source_or_storage_is_noticed(tag: str, change: dict[str, str]) -> None:

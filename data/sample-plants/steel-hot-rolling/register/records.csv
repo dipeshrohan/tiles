@@ -7,7 +7,7 @@ Mechanical tests,sample,"coil, position, yield strength, tensile strength, elong
 Surface inspection decisions,coil with a defect noted,"coil, defect, side, position, length, severity, decision",30000,An assumption
 Slitting and cutting orders,coil worked,"coil, line, order, pieces, trim, scrap, start, end",20500,The two lines' coils in the register
 "Water, oil and emulsion analyses",sample,"place, quantity, value, limit, analyst",10145,"5,460 water, 1,820 oil in water, 1,240 oil, 1,140 emulsion and 485 scale and sludge samples: the instruments' own counts"
-Dispatch,load,"order, coils, weight, wagon or lorry, customer, time",60000,"An assumption: about two coils a lorry, more a wagon"
+Dispatch,load,"load, order, coils, slit coils or packs by number, weight, wagon or lorry, customer, time",60000,"An assumption: about two coils a lorry, more a wagon"
 Energy and materials,day,"gas, electricity, water, air, oxygen, rolling oil, rolls used, scale, crops, steam given away",365,
 Stops,stop,"stop_id, asset, start, end, code, planned, shift, crew, comment",2400,"900 stops of the mill of ten minutes and more as in events.csv, 500 short ones, 600 on the slitting and 400 on the cutting line: assumed; the year's run counts them"
 Reason codes,code,"code, description, category, kind, planned",74,"One for each way a machine fails, and for planned work: assumed"
@@ -17,6 +17,7 @@ Scrap and downgraded coils,piece,"time, coil, asset, code, tonnes, decision, whe
 Shift calendar,shift,"day, shift, crew, start, end",1095,"Three shifts, 365 days"
 Work orders,work order,"work_order, type, asset, component, code, reported, started, finished, labour_hours, technician, parts, parts_cost_eur, description",7200,About 20 a day for 342 entries: assumed
 Costs,item,"item, of, value, unit",48,"Energy, slabs, rolls, oils, labour, a lost hour, scrap by kind"
+Slit coils and packs,slit coil or pack of sheets,"piece, parent coil, place across or along it, order, width, length, sheets, weight, pack, load",87700,"43,700 slit strips and 44,000 packs, as their sensors count them: traces a piece back to its coil, slab and heat"
 Waste notes,load,"waste, from, kind, weight, carrier, goes to, note number, time",32871,"The sum of waste.csv's loads, the 30,026 of scale among them"
 Delivery notes,load,"what, supplier, weight or volume, batch, time",1900,"Oils, gases, rolls, chemicals and packing as in consumables.csv: assumed beyond those"
 Calibrations,calibration,"tag, done by, against, errors found at each point, error left, result, certificate, next due",413,calibration.csv's intervals

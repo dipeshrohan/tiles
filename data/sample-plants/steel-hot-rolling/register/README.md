@@ -24,6 +24,7 @@ from a real plant's own records. The data made from it is simulated, and says so
 | [twins.csv](twins.csv) | Readings of two machines of a kind whose ranges are still close, and why |
 | [look-alikes.csv](look-alikes.csv) | Pairs of machines close in more than a third of their readings: none now |
 | [look-alike-parts.csv](look-alike-parts.csv) | The same for parallel parts inside one machine |
+| [counts.csv](counts.csv) | The whole-number counts left out of the copy rule, by name |
 | [events.csv](events.csv) | What counts as an event for each kind of machine: what starts it, what ends it, how long, how often |
 | [event-counts.csv](event-counts.csv) | The same for each machine, with why it has so many a year |
 | [condition.csv](condition.csv) | The friction and unbalance drawn for each bearing |
@@ -118,8 +119,8 @@ Each entry has the year it was built, its condition and what sets it apart from 
 
 **The rule, the same for every factory.** A reading of two machines of a type is close when both ends lie within 10% of the wider
 range's width. Two machines are copies when so many of their shared readings are close that chance, at 10% each, would give it less
-often than 0.05 divided by the number of pairs. No copies are allowed, and no more than 10% of readings may be close. Counts are
-left out of the share: no two machines have the same count range above a fault or two.
+often than 0.05 divided by the number of pairs. No copies are allowed, and no more than 10% of readings may be close. Whole-number
+counts are left out of the share, named one by one in counts.csv: each has its own range, and no two machines have the same one above a fault or two.
 
 **Machines: no copies, no equal ranges.** 246 pairs share 2,764 readings. twins.csv names each close one. Seed `702/steel` is the
 register's, fixed before the result was seen; the others show what another draw would give.
@@ -168,13 +169,13 @@ were **chosen to fit one another**, so a small difference shows that the registe
 | 5 Scale | 36,093 t | 35,988 t | +105 t | +0.29% | scale washed past the pits, and moisture misjudged |
 | Gas | 90,911,280 m³ | 90,730,317 m³ | +180,963 m³ | +0.20% | the burners' mean flows are worked out from tonnes, and the meter's own error |
 | Water, tower CT-1 | 345,040 m³ | 343,558 m³ | +1,482 m³ | +0.43% | evaporation is worked out from heat, leaks in buried pipes |
-| Water, tower CT-2 | 294,750 m³ | 295,252 m³ | -502 m³ | -0.17% | evaporation is worked out from heat, leaks in buried pipes |
+| Water, tower CT-2 | 294,750 m³ | 295,252 m³ | -502 m³ | -0.17% | evaporation is worked out from heat, leaks in buried pipes; a real supply can't be less than its use, so an error of the estimates or the meter, whose own is 0.5% |
 | Water, tower CT-3 | 85,850 m³ | 85,412 m³ | +438 m³ | +0.51% | evaporation is worked out from heat, leaks in buried pipes |
 | Steam | 267,881 t | 266,681 t | +1,200 t | +0.45% | traps and vents |
 | Water, canal | 1,137,924 m³ | 1,133,908 m³ | +4,016 m³ | +0.35% | evaporation is worked out from heat, leaks in buried pipes |
-| Compressed air | 43,979,100 m³ | 44,020,600 m³ | -41,500 m³ | -0.09% | the compressors' own air is worked out from their power |
-| Water, discharged | 436,014 m³ | 437,124 m³ | -1,110 m³ | -0.25% | evaporation is worked out from heat, leaks in buried pipes |
-| Electricity, feeder 1 | 93,592 MWh | 93,892 MWh | -300 MWh | -0.32% | users run more or less than worked out from their drives |
+| Compressed air | 43,979,100 m³ | 44,020,600 m³ | -41,500 m³ | -0.09% | the compressors' own air is worked out from their power; a real supply can't be less than its use, so an error of the estimates or the meter, whose own is 0.5% |
+| Water, discharged | 436,014 m³ | 437,124 m³ | -1,110 m³ | -0.25% | evaporation is worked out from heat, leaks in buried pipes; a real supply can't be less than its use, so an error of the estimates or the meter, whose own is 0.5% |
+| Electricity, feeder 1 | 93,592 MWh | 93,892 MWh | -300 MWh | -0.32% | users run more or less than worked out from their drives; a real supply can't be less than its use, so an error of the estimates or the meter, whose own is 0.5% |
 | Electricity, feeder 2 | 109,991 MWh | 109,315 MWh | +676 MWh | +0.61% | users run more or less than worked out from their drives |
 | Oils and greases | 568 t | 488 t | +79 t | +13.99% | burnt off on hot rolls and strip, and left on the coils, where BREF-2001 (figure A.3-3) puts 7% and 6% of a works' oils; nobody measures it |
 | Roll steel | 562 t | 564 t | -2 t | -0.41% | weights of new and scrapped rolls are rounded, chips of spalled rolls |

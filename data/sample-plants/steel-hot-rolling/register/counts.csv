@@ -1,0 +1,99 @@
+tag,unit,normal_low,normal_high,description,note
+crs1.rope_cycles,count,0,48,"Slab crane CR-S1: lifts since the hoist rope was changed, in thousands",Rope's life by its loads and heat: Rope changed twice as often; unloading track
+crs2.rope_cycles,count,0,60,"Slab crane CR-S2: lifts since the hoist rope was changed, in thousands",Rope's life by its loads and heat: Short travels over the charging table
+rt01.rollers_stopped,count,0,1,Charging roller table RT-01: rollers whose drive reports a fault or no turning,Roller bearings fail by water getting past the seals and a stopped roller marks the steel (SKF-2017). Counts
+id01.misreads,count,0,3,"Slab number camera: numbers a person had to type, each hour",
+sc01.pilots_out,count,0,2,"Scarfing bay, torches: torches whose pilot went out, each hour",
+fce1.flame_faults,count,0,3,"Furnace 1: burners whose flame went out and were lit again, each hour",
+fce2.flame_faults,count,0,1,"Furnace 2: burners whose flame went out and were lit again, each hour",
+gd01.sensors_faulty,count,0,1,Gas warning: sensors that report a fault,
+rt02.rollers_stopped,count,0,1,Furnace discharge roller table RT-02: rollers whose drive reports a fault or no turning,Roller bearings fail by water getting past the seals and a stopped roller marks the steel (SKF-2017). Counts
+rt03.rollers_stopped,count,0,1,Roughing and delay roller table RT-03: rollers whose drive reports a fault or no turning,Roller bearings fail by water getting past the seals and a stopped roller marks the steel (SKF-2017). Counts
+hd01.missed,count,0,2,"Hot metal detectors: pieces one of them didn't see, each hour",
+iv1.trips,count,0,1,"Roller inverters IV-1: inverters that switched themselves off, each hour",
+cs01.blade_cuts,count,0,10800,Crop shear: cuts since the blades were changed,
+si01.defects_top,count,0,350,"Surface defects counted on the top side, each coil","Scale counts of 126 on top and 250 below on average, with a very long tail"
+si01.defects_bottom,count,0,350,"Surface defects counted on the bottom side, each coil","Scale counts of 126 on top and 250 below on average, with a very long tail"
+crm1.rope_cycles,count,0,9,"Mill bay crane CR-M1: lifts since the hoist rope was changed, in thousands","Rope's life by its loads and heat: Few, heavy lifts: backup rolls"
+crm2.rope_cycles,count,0,14,"Mill bay crane CR-M2: lifts since the hoist rope was changed, in thousands",Rope's life by its loads and heat: Work roll pairs and cobbles
+ao01.lines_blocked,count,0,1,Air and oil lubrication: lines without drops,
+ro1.rollers_stopped,count,0,1,"Run-out roller table, first part, RO-1: rollers whose drive reports a fault or no turning",Roller bearings fail by water getting past the seals and a stopped roller marks the steel (SKF-2017). Counts
+ro2.rollers_stopped,count,0,1,"Run-out roller table, second part, RO-2: rollers whose drive reports a fault or no turning",Roller bearings fail by water getting past the seals and a stopped roller marks the steel (SKF-2017). Counts
+ro3.rollers_stopped,count,0,1,"Run-out roller table, third part, RO-3: rollers whose drive reports a fault or no turning",Roller bearings fail by water getting past the seals and a stopped roller marks the steel (SKF-2017). Counts
+lc01.early_valves_stuck,count,0,1,Laminar cooling: headers of the early group that don't follow their command,
+lc01.middle_valves_stuck,count,0,1,Laminar cooling: headers of the middle group that don't follow their command,
+lc01.trim_valves_stuck,count,0,1,Laminar cooling: headers of the trimming group that don't follow their command,
+iv2.trips,count,0,2,"Roller inverters IV-2: inverters that switched themselves off, each hour",
+bm01.retries,count,0,1,"Strapping machine: straps put on again, each coil",
+crc1.rope_cycles,count,0,72,"Coil crane CR-C1: lifts since the hoist rope was changed, in thousands",Rope's life by its loads and heat: Hot coils from the conveyor
+crc2.rope_cycles,count,0,64,"Coil crane CR-C2: lifts since the hoist rope was changed, in thousands","Rope's life by its loads and heat: Middle bay, finishing lines"
+crc3.rope_cycles,count,0,55,"Coil crane CR-C3: lifts since the hoist rope was changed, in thousands",Rope's life by its loads and heat: Pairs of light coils on to wagons
+crx1.rope_cycles,count,0,20,"Scrap handling crane CR-X1: lifts since the hoist rope was changed, in thousands","Rope's life by its loads and heat: Magnet, loose crops"
+pk01.label_faults,count,0,2,"Dispatch station: labels read wrongly by the scanner, each hour",
+sl00.gates_open,count,0,1,"Slitting line, line control: guards and light curtains open or crossed",
+slra.coils_waiting,count,0,2,"Slitting line, coil ramp: coils on it",
+slcs.blade_cuts,count,0,9500,"Slitting line, crop shear: cuts since its blades were turned",
+slbs.retries,count,0,1,"Slitting line, strapping of slit coils: straps set again",
+cl00.sheets,count,0,310,"Cut-to-length line, line control: sheets cut, each hour",
+cl00.gates_open,count,0,2,"Cut-to-length line, line control: guards and light curtains open or crossed",
+clra.coils_waiting,count,0,1,"Cut-to-length line, coil ramp: coils on it",
+clcs.blade_cuts,count,0,71000,"Cut-to-length line, crop shear: cuts since its blades were turned",
+clsh.blade_cuts,count,0,152000,"Cut-to-length line, flying shear: cuts since its blades were changed",
+clcv.rejects,count,0,4,"Cut-to-length line, belts and reject chute: sheets sent down the chute, each hour",
+clsk.sheets_counted,count,9,58,"Cut-to-length line, stacker: sheets in a pack",24 on average: 5 t of 206 kg each
+clbs.retries,count,0,2,"Cut-to-length line, strapping of packs: straps set again",
+crr1.rope_cycles,count,0,31,"Roll shop crane CR-R1: lifts since the hoist rope was changed, in thousands",Rope's life by its loads and heat: Rolls of 12 to 30 t and chocks
+bt1.cracks,count,0,1,Bend tester BT-1: cracks longer than 2 mm outside the bend,
+bs1.blade_age,count,0,1900,Specimen saw and press BS-1: blanks since its tool was changed,
+gr01.line_faults,count,0,2,Central grease system: distributors that did not switch over,
+crg1.rope_cycles,count,0,25,"Scale grab crane CR-G1: lifts since the hoist rope was changed, in thousands",Rope's life by its loads and heat: Wet scale out of the pits
+ff01.starts,count,0,4,"Fire water: starts of the pressure holding pump, each hour",
+tr1.tap,step,4,15,Main transformer 1: tap changer position,"Feeds the two mills: swinging load, older oil"
+tr2.tap,step,7,12,Main transformer 2: tap changer position,"Feeds water, coilers, furnaces and buildings: steady load"
+accr.units_off,count,0,1,Coolers of the ten cranes' cabins: coolers that don't run,
+vr01.fans_off,count,0,2,Roof fans of the mill hall: fans that should run and don't,
+plcy.io_faults,count,0,1,Controller PLC-Y: input and output modules reporting a fault,
+plch1.io_faults,count,0,1,Controller PLC-H1: input and output modules reporting a fault,
+plch2.io_faults,count,0,1,Controller PLC-H2: input and output modules reporting a fault,
+plcr.io_faults,count,0,1,Controller PLC-R: input and output modules reporting a fault,
+plcfm.io_faults,count,0,1,Controller PLC-FM: input and output modules reporting a fault,
+plcf1.io_faults,count,0,1,Controller PLC-F1: input and output modules reporting a fault,
+plcf2.io_faults,count,0,1,Controller PLC-F2: input and output modules reporting a fault,
+plcf3.io_faults,count,0,1,Controller PLC-F3: input and output modules reporting a fault,
+plcf4.io_faults,count,0,1,Controller PLC-F4: input and output modules reporting a fault,
+plcf5.io_faults,count,0,1,Controller PLC-F5: input and output modules reporting a fault,
+plcf6.io_faults,count,0,1,Controller PLC-F6: input and output modules reporting a fault,
+plcf7.io_faults,count,0,1,Controller PLC-F7: input and output modules reporting a fault,
+plcl.io_faults,count,0,1,Controller PLC-L: input and output modules reporting a fault,
+plcc.io_faults,count,0,1,Controller PLC-C: input and output modules reporting a fault,
+plck.io_faults,count,0,1,Controller PLC-K: input and output modules reporting a fault,
+plcd.io_faults,count,0,1,Controller PLC-D: input and output modules reporting a fault,
+plcw.io_faults,count,0,1,Controller PLC-W: input and output modules reporting a fault,
+plcb.io_faults,count,0,1,Controller PLC-B: input and output modules reporting a fault,
+plce.io_faults,count,0,1,Controller PLC-E: input and output modules reporting a fault,
+plcp.io_faults,count,0,1,Controller PLC-P: input and output modules reporting a fault,
+plcg.io_faults,count,0,1,Controller PLC-G: input and output modules reporting a fault,
+plcx.io_faults,count,0,1,Controller PLC-X: input and output modules reporting a fault,
+plcz.io_faults,count,0,1,Controller PLC-Z: input and output modules reporting a fault,
+hs1.buffered,count,0,4000,Data historian HS-1: readings waiting to be written,
+eg1.buffer,count,0,9000,Edge gateway EG-1: readings waiting to be sent,
+eg2.buffer,count,0,2500,Edge gateway EG-2: readings waiting to be sent,
+sa1.disk_faults,count,0,1,Disk storage: disks failed,
+ts1.satellites,count,6,13,Time server: satellites received,
+nsc1.errors,count,0,2,"Core switch NS-C1: frames lost, each quarter of an hour",
+nsc1.ports_down,count,0,1,Core switch NS-C1: links that should be up and are not,
+nsc2.errors,count,0,2,"Core switch NS-C2: frames lost, each quarter of an hour",
+nsc2.ports_down,count,0,1,Core switch NS-C2: links that should be up and are not,
+nsr1.errors,count,0,6,"Ring of area switches, mill: frames lost, each quarter of an hour",
+nsr1.ports_down,count,0,1,"Ring of area switches, mill: links that should be up and are not",
+nsr2.errors,count,0,9,"Ring of area switches, utilities: frames lost, each quarter of an hour",
+nsr2.ports_down,count,0,1,"Ring of area switches, utilities: links that should be up and are not",
+fw1.sessions,count,900,4200,"Firewall FW-1, office side: connections open",
+fw1.refused,count,40,900,"Firewall FW-1, office side: connections refused, each hour",
+fw2.sessions,count,120,380,"Firewall FW-2, control side: connections open",
+fw2.refused,count,0,25,"Firewall FW-2, control side: connections refused, each hour",
+wl1.clients,count,14,39,Cranes' wireless: devices connected,
+hmf.stations_off,count,0,1,Furnace control room stations HM-F: stations not answering,
+hmm.stations_off,count,0,1,Mill pulpit stations HM-M: stations not answering,
+hmu.stations_off,count,0,1,Utilities control room stations HM-U: stations not answering,
+sr01.leak,count,0,1,Server room: water sensors under the floor that are wet,0 in all but the yearly test
