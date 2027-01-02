@@ -152,6 +152,10 @@ def own_range(rule: str, machine: str, key: str, h: History, low: float, high: f
             return 0.0, high * (0.75 + 0.25 * c)
         mid = low + w * (0.34 + 0.32 * c)
         return max(low, mid - 0.34 * w), min(high, mid + 0.34 * w)
+    if rule == "cycle":  # from rest, or from cold, to what the controller holds: the top is reached each time
+        if low > 0 and high > 50 * low:  # a rinse: from the dirty water down to the clean
+            return low * (1 + c), high * (0.9 + 0.1 * chance(machine, key, "top"))
+        return (0.0 if idle else low + 0.05 * w * c), high * (1 - 0.01 * chance(machine, key, "top"))
     if rule == "filter":
         return low + 0.35 * w * c, high - 0.25 * w * chance(machine, key, "change")
     if rule == "range":

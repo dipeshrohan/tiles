@@ -44,14 +44,15 @@ extraction, monitoring of germs and particles, washing, effluent, waste, transpo
 | --- | --- | --- |
 | design | 2,099 | The product, the room or the load: `duty.py` |
 | wear, wear- | 821 | The machine's age and last overhaul: `fleet.py` |
-| load, filter, range | 1,117 | How hard it works, when its filter was changed, where its levels switch |
-| held, place | 2,235 | A value a controller holds, or that the surroundings set: twins differ only by their instruments and traits |
+| load, filter, range | 1,113 | How hard it works, when its filter was changed, where its levels switch |
+| held, place | 2,049 | A value a controller holds, or that the surroundings set: twins differ only by their instruments and traits |
+| cycle | 190 | Goes from rest or cold to a set value and back (washers, ovens, a drum at 25 turns a minute): the set value is always reached |
 | same | 312 | On or off, and states: the same on purpose |
 
 Of 119 types with several machines, 4 machines (two containers, two water points) have exactly the ranges of a twin. Of
-780 kinds of sensor that several machines have, 35 read the same range on every one: 30 states and counts, and 5 more
-(one town water for both purified water units, both laboratory testers taking every medicine, and three that differ by
-less than the instrument shows).
+780 kinds of sensor that several machines have, 38 read the same range on every one: 30 states and counts, and 8 more
+(one town water for both purified water units, both laboratory testers taking every medicine, and six held to the same
+set value, where the twins differ by less than the range shows).
 
 ## Alarm limits
 

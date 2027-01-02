@@ -25,13 +25,14 @@
   "sources": 1595,
   "source_pages": 530,
   "own_range_by": {
-    "held": 2206,
     "design": 2099,
+    "held": 2020,
     "wear": 819,
     "load": 468,
-    "range": 399,
+    "range": 395,
     "same": 312,
     "filter": 250,
+    "cycle": 190,
     "place": 29,
     "wear-": 2
   },
@@ -39,12 +40,15 @@
     "types_with_several_machines": 119,
     "machines_with_the_same_ranges_as_a_twin": 4,
     "sensor_definitions_on_several_machines": 780,
-    "the_same_range_on_every_twin": 35,
+    "the_same_range_on_every_twin": 38,
     "of_those_on_purpose_states_and_counts": 30,
     "others": [
+      "TIP.angle",
       "WIP.pump_current",
       "PWG.raw_temp",
       "ADR.tower_b",
+      "DIS.speed",
+      "DTT.stroke",
       "HTW.weight",
       "FRI.speed"
     ]
@@ -86,8 +90,8 @@
   },
   "basis_of_each_sensor": {
     "normal": {
-      "stated": 0.029,
-      "derived": 0.211,
+      "stated": 0.026,
+      "derived": 0.214,
       "assumed": 0.76
     },
     "limits": {
@@ -103,8 +107,8 @@
   },
   "basis_of_each_sensor_definition": {
     "normal": {
-      "stated": 0.035,
-      "derived": 0.184,
+      "stated": 0.032,
+      "derived": 0.187,
       "assumed": 0.781
     },
     "limits": {

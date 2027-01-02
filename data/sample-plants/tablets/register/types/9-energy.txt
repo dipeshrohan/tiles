@@ -38,10 +38,10 @@ resistance | rise of the worst block's resistance | % | 0..15 | ..20 | 86400 | A
 autonomy | time the battery would last | min | 18..30 | 12.. | 3600 | AAA | held |  |
 @GEN | Standby diesel generator | 50 Power | equipment | 22 | 4
 running | running | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm; monthly test and mains failures
-oil_p | oil pressure | bar | 0..4.1 | ..5 | 60 | DAA | held | U40 |
-coolant | coolant temperature | degC | 35..90 | ..100 | 60 | AAA | held | U52 | kept warm by a heater
-speed | speed | rpm | 0..1500 | ..1650 | 60 | DAA | held | U42 |
-voltage | output voltage | V | 0..410 | ..460 | 60 | ADA | held | U43 |
+oil_p | oil pressure | bar | 0..4.1 | ..5 | 60 | DAA | cycle | U40 |
+coolant | coolant temperature | degC | 35..90 | ..100 | 60 | AAA | cycle | U52 | kept warm by a heater
+speed | speed | rpm | 0..1512 | ..1650 | 60 | DAA | cycle | U42 |
+voltage | output voltage | V | 0..410 | ..460 | 60 | ADA | cycle | U43 |
 load | load | % | 0..75 | ..100 | 60 | AAA | range | U45 |
 exhaust | exhaust temperature | degC | 15..550 | ..600 | 60 | DAA | load | U44 |
 fuel | fuel level | % | 60..98 | 20.. | 300 | ADA | range | U49 |
@@ -120,7 +120,7 @@ current | motor current | A | 38..62 | ..75 | 60 | AAA | load | U113 |
 bearing | bearing temperature | degC | 40..70 | ..82 | 60 | ADA | wear | U115 |
 vibration | vibration | mm/s | 0.6..2.2 | ..2.8 | 60 | ASA | wear | U124,U125 |
 @ACP | Oil-free screw compressor, 200 kW | 53 Compressed air | equipment | 22 | 4
-pressure | discharge pressure | bar | 7..8 | 6.8..8.6 | 10 | AAD | held | U182,U158 |
+pressure | discharge pressure | bar | 8.2..8.8 | 7.8..9.5 | 10 | AAD | held | U182,U158 |
 stage1_temp | first-stage outlet temperature | degC | 150..190 | ..200 | 10 | ASD | load | U160,U158 |
 stage2_temp | second-stage outlet temperature | degC | 150..200 | ..240 | 10 | ASD | load | U161,U158 |
 inter_p | intercooler pressure | bar | 2..2.5 | 1.7..2.9 | 10 | AAD | held | U158 |
@@ -136,12 +136,12 @@ flow | air delivered | m3/min | 0..34 | .. | 10 | A-D | held | U158 | no limit: 
 dew | pressure dew point | degC | -55..-42 | ..-40 | 60 | DSA | held | U177,U178 |
 inlet_temp | inlet temperature | degC | 24..38 | ..49 | 60 | DDA | held | U171 |
 dp | pressure drop | bar | 0.2..0.35 | ..0.55 | 60 | DAA | filter | U175 |
-tower_a | tower A pressure | bar | 0..8 | ..8.6 | 60 | AAA | held | U181 |
-tower_b | tower B pressure | bar | 0..8 | ..8.6 | 60 | AAA | held | U181 |
+tower_a | tower A pressure | bar | 0..8.5 | ..9.5 | 60 | AAA | cycle | U181 |
+tower_b | tower B pressure | bar | 0..8.5 | ..9.5 | 60 | AAA | cycle | U181 |
 purge | purge air of the rated flow | % | 10..18 | ..22 | 60 | SAA | held | U179 |
 @ARC | Air receiver and main | 53 Compressed air | equipment | 22 | 4
-pressure | receiver pressure | bar | 7.1..7.8 | 7..8.5 | 10 | AAD | held | U182,U158 |
-far_p | pressure at the farthest point | bar | 6.9..7.6 | 6.6.. | 60 | DAA | held | U186 |
+pressure | receiver pressure | bar | 7.5..8.2 | 7..9 | 10 | AAD | held | U182,U158 |
+far_p | pressure at the farthest point | bar | 7.4..8.1 | 7.. | 60 | DAA | held | U186 |
 flow | flow to the plant | m3/min | 12..55 | ..68 | 10 | AAD | held | U158 |
 oil | oil vapour | mg/m3 | 0.001..0.006 | ..0.01 | 300 | AAA | held |  |
 @VPU | Central vacuum pump | 54 Vacuum | equipment | 22 | 4
@@ -188,8 +188,8 @@ flow | airflow | m3/h | 2500..6000 | 2000.. | 60 | AAA | held |  |
 current | motor current | A | 3..9 | ..12 | 60 | AAA | load |  |
 vibration | vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
 @TCB | Tool drying and storage cabinet | 43 Washing | equipment | 22 | 4
-temp | temperature | degC | 22..60 | ..70 | 60 | AAA | held |  |
-rh | relative humidity | %RH | 5..35 | ..45 | 60 | AAA | held | E11 | punches rust above this
+temp | temperature | degC | 22..60 | ..70 | 60 | AAA | cycle |  |
+rh | relative humidity | %RH | 5..35 | ..45 | 60 | AAA | cycle | E11 | punches rust above this
 @MVM | Incoming supply, 20 kV switchgear and billing meter | 50 Power | meter | 30 | 6
 power | power drawn from the grid | kW | 875..2100 | ..2700 | 900 | AAS | design | U21 | the sum of the sub-meters and the transformers' losses
 energy | energy counter | kWh | 0..13600000 | .. | 3600 | A-S | design | U20 | no limit: a counter
@@ -205,7 +205,7 @@ dust_dp | pressure drop, dust stage | bar | 0.05..0.4 | ..0.69 | 60 | ADA | filt
 carbon_dp | pressure drop, carbon stage | bar | 0.03..0.12 | ..0.3 | 60 | AAA | filter |  |
 drain | drain opened in the hour | 1/h | 2..14 | ..30 | 3600 | AAA | load |  | none at all means it is blocked
 hours | hours since the elements were changed | h | 0..8300 | ..8760 | 3600 | ADA | range | E23 |
-outlet_p | pressure after the set | bar | 6.9..7.6 | 6.6.. | 60 | AAA | held |  |
+outlet_p | pressure after the set | bar | 7.6..8.3 | 7.2.. | 60 | AAA | held |  |
 @APC | Compressed air quality point | 53 Compressed air | sampling point | 15 | 1
 p01 | particles of 0.1 to 0.5 um | 1/m3 | 800..11000 | ..20000 | e:monthly sample | ASA | wear | E20 | class 1
 p05 | particles of 0.5 to 1 um | 1/m3 | 10..240 | ..400 | e:monthly sample | ASA | wear | E21 | class 1

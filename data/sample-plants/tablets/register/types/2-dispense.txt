@@ -32,8 +32,8 @@ daily_dev | daily check-weight deviation | % | -0.1..0.1 | -0.2..0.2 | e:day | A
 repeat | repeatability | % | 0.01..0.06 | ..0.10 | e:week | ASA | wear | G15 |
 @TIP | Drum tipper | 05 Dispensing | equipment | 20 | 3
 load | lifted load | kg | 0..250 | ..350 | 60 | ASA | range | G44 |
-angle | tilt angle | deg | 0..150 | ..180 | 60 | AAA | range | G46 |
-lift_speed | lift speed | cm/s | 0..15.5 | ..18 | 60 | DSA | held | G45 |
+angle | tilt angle | deg | 0..150 | ..180 | 60 | AAA | cycle | G46 |
+lift_speed | lift speed | cm/s | 0..15.5 | ..18 | 60 | DSA | cycle | G45 |
 torque | tilt torque | Nm | 0..350 | ..500 | 60 | ASA | load | G48 |
 @SFT | Vibratory sifter | 06 Sifting | equipment | 20 | 3
 speed | motor speed | rpm | 1200..1500 | ..1550 | 60 | SAA | held | G69 |
@@ -46,7 +46,7 @@ bearing_temp | motor bearing temperature | degC | 30..65 | ..90 | 60 | ASA | wea
 @LFT | IBC post hoist | 07 IBC handling | equipment | 20 | 3
 load | load lifted | kg | 0..1100 | ..1600 | 60 | ASA | range | G37 |
 height | lift height | m | 0..4.5 | ..5 | 60 | AAA | range | G43 |
-speed | lift speed | m/min | 0..4 | ..5 | 60 | DAA | held | G38 |
+speed | lift speed | m/min | 0..4 | ..5 | 60 | DAA | cycle | G38 |
 slew | slew position | deg | 0..270 | ..300 | 60 | AAA | range | G40 |
 current | hoist motor current | A | 0..12 | ..16 | 60 | AAA | load |  |
 brake_temp | brake temperature | degC | 20..70 | ..110 | 60 | AAA | wear |  |

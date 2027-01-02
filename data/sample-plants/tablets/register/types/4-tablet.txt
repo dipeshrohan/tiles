@@ -29,7 +29,7 @@ roller_main | main roller bearing temperature | degC | 30..60 | ..90 | 60 | ASA 
 roller_pre | pre-roller bearing temperature | degC | 28..55 | ..90 | 60 | ASA | wear | U119 |
 lube_flow | punch oil dosed | mL/h | 1.4..3.1 | 0.5..6 | 60 | AAA | design | C33 |
 dust_vacuum | dust extraction vacuum | mbar | 12..18 | 8.. | 10 | DAA | held | C34 |
-air | compressed air supply | bar | 7..8 | 6.. | 60 | SAA | held | C35 |
+air | compressed air supply | bar | 7..7.9 | 6.. | 60 | DAA | held | C35 | as far up as the main gives
 cabin_temp | cabin temperature | degC | 22..32 | ..40 | 60 | AAA | held |  |
 @DDS | Tablet deduster and lifter | 13 Tablet pressing | equipment | 20 | 3
 amplitude | vibration amplitude | mm | 0.6..1.2 | 0.4..1.6 | 10 | AAA | held | C54 |

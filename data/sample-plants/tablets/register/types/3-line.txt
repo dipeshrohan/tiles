@@ -1,9 +1,9 @@
 @BSV | Binder solution vessel, 200 L | 08 Binder solution | equipment | 20 | 3
 weight | contents (load cells) | kg | 0..190 | ..210 | 60 | AAA | range | G77 |
-temp | solution temperature | degC | 20..85 | 15..90 | 60 | DAA | held | G71,G72,G78 | 75 to 85 while the polymer is added, then cooled to 30 or less
-jacket_temp | jacket temperature | degC | 10..85 | ..90 | 60 | AAA | held | G79 |
-jacket_p | jacket pressure | bar | 1.5..3.5 | ..6.2 | 60 | ASA | held | G80 |
-speed | stirrer speed | rpm | 20..350 | ..380 | 60 | SAA | held | G76 |
+temp | solution temperature | degC | 20..85 | 15..90 | 60 | DAA | cycle | G71,G72,G78 | 75 to 85 while the polymer is added, then cooled to 30 or less
+jacket_temp | jacket temperature | degC | 10..85 | ..90 | 60 | AAA | cycle | G79 |
+jacket_p | jacket pressure | bar | 1.5..3.5 | ..6.2 | 60 | ASA | cycle | G80 |
+speed | stirrer speed | rpm | 20..350 | ..380 | 60 | SAA | cycle | G76 |
 current | stirrer motor current | A | 0.8..2.4 | ..3.2 | 60 | AAA | load |  |
 solids | binder solids, each batch | % | 13.2..14.1 | 12.5..15 | e:batch | DAA | design | K104 | enough for the binder each formula holds; the source used 4.3 %
 viscosity | viscosity, each batch | mPa s | 92..150 | 60..180 | e:batch | AAA | design |  |
@@ -134,9 +134,9 @@ duct_p | pressure in the press's extraction duct | mbar | -40..-18 | ..35 | 1 | 
 earthing | earth resistance | ohm | 0.5..5 | ..10 | 300 | AAA | wear |  |
 suppressor | suppressor bottle pressure | bar | 58..62 | 55.. | 300 | AAA | held |  |
 @WPS | Line washing skid connection | 12 In-line quality and control | equipment | 12 | 2
-flow | wash water flow | L/min | 0..60 | ..80 | 10 | AAA | held |  |
-temp | wash water temperature | degC | 15..80 | ..90 | 10 | DAA | held | H161 |
-rinse_cond | final rinse conductivity | uS/cm | 0.5..1000 | ..1500 | 10 | AAA | held | H172 |
+flow | wash water flow | L/min | 0..60 | ..80 | 10 | AAA | cycle |  |
+temp | wash water temperature | degC | 15..80 | ..90 | 10 | DAA | cycle | H161 |
+rinse_cond | final rinse conductivity | uS/cm | 0.5..1000 | ..1500 | 10 | AAA | cycle | H172 |
 @DLM | Delumping screen mill before the first blender | 09 Feeding | equipment | 20 | 2
 speed | impeller speed | rpm | 510..790 | 200..1400 | 1 | AAA | design | G107 | the source's 800 is for dry granules
 current | motor current | A | 0.9..2.6 | ..3.8 | 1 | AAA | design |  |

@@ -1,19 +1,19 @@
 @HPL | Liquid chromatograph | 60 Laboratory | equipment | 12 | 1
 pressure | pump pressure | bar | 41..240 | ..620 | 60 | ASA | held | L10,L13 | no published production range found
 column_temp | column oven temperature | degC | 25..40 | 15..50 | 60 | ADA | held | L8,L7 |
-flow | flow | mL/min | 0..1 | ..1.2 | 60 | DAA | held | L4 |
+flow | flow | mL/min | 0..1 | ..1.2 | 60 | DAA | cycle | L4 |
 lamp | detector lamp energy of new | % | 60..100 | 45.. | 3600 | AAA | held |  |
 tailing | tailing factor, each suitability run | - | 1..1.5 | ..2.0 | e:suitability run | ASA | held | L1 |
 plates | theoretical plates, each suitability run | plates | 3500..9000 | 1500.. | e:suitability run | ASA | held | L2 |
 rsd | spread of replicate injections | % | 0.1..0.8 | ..2.0 | e:suitability run | ASA | wear | L3 |
 @DIS | Dissolution tester, 8 vessels | 60 Laboratory | equipment | 12 | 1
 bath | vessel temperature | degC | 36.8..37.2 | 36.5..37.5 | 60 | ASA | held | L14 |
-speed | paddle speed | rpm | 0..75 | ..78 | 60 | DDA | held | L19,L15 |
+speed | paddle speed | rpm | 0..76 | ..78 | 60 | DDA | cycle | L19,L15 |
 q30 | mean dissolved after 30 minutes | % | 82.5..102.7 | 80.. | e:test | SSA | held | L25,L21 |
 q_min | lowest vessel after 30 minutes | % | 88..100 | 85.. | e:test | ADA | held | L26,L24 |
 @DTT | Disintegration tester | 60 Laboratory | equipment | 12 | 1
 bath | bath temperature | degC | 36.5..37.5 | 35..39 | 60 | ASA | held | L27 |
-stroke | strokes a minute | 1/min | 0..31 | ..32 | 60 | ADA | held | L28 |
+stroke | strokes a minute | 1/min | 0..31 | ..32 | 60 | ADA | cycle | L28 |
 time | time to disintegrate | min | 3..12 | ..30 | e:test | DSA | held | L32,L31 |
 @HTW | Tablet weight, thickness and hardness tester | 60 Laboratory | equipment | 12 | 1
 weight | mean weight | mg | 170..630 | 165..652 | e:sample | DDA | design | L35,V60 | depends on the product
@@ -21,7 +21,7 @@ weight_rsd | spread of weight | % | 0.64..1.44 | ..2.5 | e:sample | DAA | wear |
 thickness | mean thickness | mm | 2.8..4.3 | 2..20 | e:sample | ASA | design | C52 |
 hardness | mean hardness | N | 59..150 | 2..800 | e:sample | ASA | design | L33,C51 |
 @FRI | Friability tester | 60 Laboratory | equipment | 12 | 1
-speed | drum speed | rpm | 0..25 | ..26 | 60 | DDA | held | L52 |
+speed | drum speed | rpm | 0..25.2 | ..26 | 60 | DDA | cycle | L52 |
 loss | weight loss | % | 0.11..0.36 | ..1.0 | e:test | DSA | held | L54,L55,L51 |
 @KFT | Karl Fischer titrator | 60 Laboratory | equipment | 12 | 1
 drift | cell drift | ug/min | 5..20 | ..30 | 300 | AAA | wear |  |
@@ -95,13 +95,13 @@ sash | sash height | % | 0..60 | ..80 | 60 | AAA | range |  |
 sample | sample result | mg C/L | 0.01..0.1 | ..0.5 | e:water sample | ASA | held | L113 |
 response | response efficiency | % | 92..108 | 85..115 | e:week | ASA | held | L114 |
 @DOV | Drying oven | 60 Laboratory | equipment | 12 | 1
-temp | temperature | degC | 20..106 | ..115 | 60 | AAA | held | E10 |
+temp | temperature | degC | 20..107 | ..115 | 60 | AAA | cycle | E10 |
 @LRM | Laboratory room | 60 Laboratory | room | 40 | 6
 temp | temperature | degC | 20..25 | 18..27 | 300 | SAA | held | E5 |
 rh | relative humidity | %RH | 35..50 | ..60 | 300 | SAA | held | E6 |
 @ACL | Laboratory autoclave | 60 Laboratory | equipment | 12 | 1
-temp | chamber temperature | degC | 20..122 | ..126 | 60 | DAA | held | E7 | 121 during a cycle
-pressure | chamber pressure | bar(a) | 1..2.1 | 0.9..2.6 | 60 | AAA | held |  |
+temp | chamber temperature | degC | 20..123 | ..126 | 60 | DAA | cycle | E7 | 121 during a cycle
+pressure | chamber pressure | bar(a) | 1..2.15 | 0.9..2.6 | 60 | AAA | cycle |  |
 f0 | lethality reached | min | 16..30 | 15.. | e:cycle | ASA | held | E8 |
 @BSC | Microbiological safety cabinet | 60 Laboratory | equipment | 12 | 1
 downflow | downflow speed | m/s | 0.3..0.4 | 0.25..0.5 | 60 | ASA | held | E1 |

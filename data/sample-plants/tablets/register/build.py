@@ -8,6 +8,7 @@ or `fleet.py` (age and condition). Nothing here simulates anything. Standard lib
 
 import csv
 import io
+import itertools
 import json
 import math
 import re
@@ -35,7 +36,8 @@ PREFIX = {
 }
 BASIS = {"S": "stated", "D": "derived", "A": "assumed", "-": ""}
 KINDS = ("equipment", "vehicle", "container", "room", "sampling point", "meter")
-RULES = ("design", "wear", "wear-", "load", "filter", "held", "range", "place", "same")
+AIR = ("air", "line_air", "air_supply", "form_air", "pulse_pressure", "apply_p", "atom_air", "pattern_air")
+RULES = ("design", "wear", "wear-", "load", "filter", "held", "range", "place", "cycle", "same")
 WHOLE = ("count", "number", "state", "0/1")
 YEAR_S = 365 * 86400  # October 2025 to September 2026
 
@@ -206,7 +208,7 @@ def own(machine: str, code: str, s: dict, h: fleet.History) -> tuple[list[duty.D
                 a, b = min(a, d.limit_high - gap - 0.5 * (b - a)), d.limit_high - gap
             if d.limit_low is not None and a < d.limit_low + gap:
                 a, b = d.limit_low + gap, max(b, d.limit_low + gap + 0.5 * (b - a))
-        if s["unit"].startswith("%") and low >= 0:
+        if s["unit"].startswith("%") and low >= 0 and high <= 100:
             b = min(b, 100.0)
         if low >= 0:
             a = max(a, 0.0)
@@ -268,6 +270,22 @@ def csv_text(rows: list[dict]) -> str:
     writer.writeheader()
     writer.writerows(rows)
     return buffer.getvalue()
+
+
+def air_falls(sensors: list[dict]) -> list[str]:
+    """Compressed air only loses pressure on its way: no machine has more than the main that feeds it."""
+    top: dict[str, float] = {}
+    for s in sensors:
+        key = s["tag"].split(".")[1]
+        if s["unit"] == "bar":
+            name = f"{s['machine'].split('-')[0]}.{key}"
+            top[name] = min(top.get(name, 99.0), float(s["normal_high"]))
+    way = ["AC.pressure", "CF.outlet_p", "AR.pressure", "AR.far_p"]
+    out = [f"compressed air: {b} rises above {a}" for a, b in itertools.pairwise(way) if top[b] > top[a]]
+    for s in sensors:
+        if s["tag"].split(".")[1] in AIR and s["unit"] == "bar" and float(s["normal_high"]) > top["AR.far_p"]:
+            out.append(f"{s['tag']}: {s['normal_high']} bar is more than the main's {top['AR.far_p']}")
+    return out
 
 
 def counts(plant: list[dict[str, str]]) -> list[str]:
@@ -340,8 +358,12 @@ def build() -> dict[str, str]:
             lows, highs = [d.limit_low for d in duties], [d.limit_high for d in duties]
             limit_low = None if None in lows else min(lows)
             limit_high = None if None in highs else max(highs)
-            text = [shown(v, width, s["unit"]) for v in (low, high)]
+            # Twins held to one set value differ by their instrument alone.
+            fine = width / 10 if s["rule"] == "cycle" and high < 100 else width
+            text = [shown(v, fine, s["unit"]) for v in (low, high)]
             text += [limit(limit_low, width, s, 0), limit(limit_high, width, s, 1)]
+            if float(text[0]) > float(text[1]):
+                found.append(f"{s['where']}: {m['machine']} normal {text[0]} to {text[1]} is upside down")
             for v, lim, sign in ((text[0], text[2], 1), (text[1], text[3], -1)):
                 if v and lim and sign * (float(v) - float(lim)) <= 0 and not EQUAL.search(s["note"]):
                     found.append(f"{s['where']}: {m['machine']} normal {v} is at or past its limit {lim}")
@@ -430,6 +452,7 @@ def build() -> dict[str, str]:
                 }
             )
         whole.setdefault(code, []).append(tuple(mine))
+    found += air_falls(sensors)
     if found:
         raise SystemExit("\n".join(found))
     kinds_basis: Counter = Counter()

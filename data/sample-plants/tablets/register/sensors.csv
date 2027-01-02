@@ -112,7 +112,7 @@ agv01.soc,AGV-01,03 Transport,battery state of charge,%,30,95,20,,60,derived,ass
 agv01.pack_voltage,AGV-01,03 Transport,battery voltage,V,48.1,53.9,44,57,60,assumed,assumed,assumed,held,,P171,525600,
 agv01.pack_current,AGV-01,03 Transport,battery current,A,-75,56,-100,100,60,derived,assumed,assumed,load,,P178,525600,charges at up to 80 A
 agv01.pack_temp,AGV-01,03 Transport,battery temperature,degC,15.8,29.4,,45,60,assumed,derived,assumed,load,,P170 P174,525600,
-agv01.speed,AGV-01,03 Transport,travel speed,m/s,0,0.94,,1.2,60,assumed,assumed,assumed,held,,P175,525600,
+agv01.speed,AGV-01,03 Transport,travel speed,m/s,0,0.994,,1.2,60,assumed,assumed,assumed,cycle,,P175,525600,
 agv01.pos_error,AGV-01,03 Transport,docking position error,mm,-6.3,6.3,-10,10,each move,assumed,stated,assumed,wear,,P180,11000,
 agv01.load,AGV-01,03 Transport,load carried,kg,0,868,,1200,60,assumed,assumed,assumed,range,,,525600,
 agv01.blocked_s,AGV-01,03 Transport,seconds stopped by an obstacle,s,0,58,,300,60,assumed,assumed,assumed,range,,,525600,
@@ -121,7 +121,7 @@ agv02.soc,AGV-02,03 Transport,battery state of charge,%,33,97,20,,60,derived,ass
 agv02.pack_voltage,AGV-02,03 Transport,battery voltage,V,47.1,53,44,57,60,assumed,assumed,assumed,held,,P171,525600,
 agv02.pack_current,AGV-02,03 Transport,battery current,A,-71,53,-100,100,60,derived,assumed,assumed,load,,P178,525600,charges at up to 80 A
 agv02.pack_temp,AGV-02,03 Transport,battery temperature,degC,16.9,30.5,,45,60,assumed,derived,assumed,load,,P170 P174,525600,
-agv02.speed,AGV-02,03 Transport,travel speed,m/s,0,1,,1.2,60,assumed,assumed,assumed,held,,P175,525600,
+agv02.speed,AGV-02,03 Transport,travel speed,m/s,0,0.999,,1.2,60,assumed,assumed,assumed,cycle,,P175,525600,
 agv02.pos_error,AGV-02,03 Transport,docking position error,mm,-5.1,5.1,-10,10,each move,assumed,stated,assumed,wear,,P180,11000,
 agv02.load,AGV-02,03 Transport,load carried,kg,0,635,,1200,60,assumed,assumed,assumed,range,,,525600,
 agv02.blocked_s,AGV-02,03 Transport,seconds stopped by an obstacle,s,0,58,,300,60,assumed,assumed,assumed,range,,,525600,
@@ -130,7 +130,7 @@ agv03.soc,AGV-03,03 Transport,battery state of charge,%,26,88,20,,60,derived,ass
 agv03.pack_voltage,AGV-03,03 Transport,battery voltage,V,48,53.9,44,57,60,assumed,assumed,assumed,held,,P171,525600,
 agv03.pack_current,AGV-03,03 Transport,battery current,A,-77,57,-100,100,60,derived,assumed,assumed,load,,P178,525600,charges at up to 80 A
 agv03.pack_temp,AGV-03,03 Transport,battery temperature,degC,23.8,37.4,,45,60,assumed,derived,assumed,load,,P170 P174,525600,
-agv03.speed,AGV-03,03 Transport,travel speed,m/s,0,0.91,,1.2,60,assumed,assumed,assumed,held,,P175,525600,
+agv03.speed,AGV-03,03 Transport,travel speed,m/s,0,0.992,,1.2,60,assumed,assumed,assumed,cycle,,P175,525600,
 agv03.pos_error,AGV-03,03 Transport,docking position error,mm,-5.1,5.1,-10,10,each move,assumed,stated,assumed,wear,,P180,11000,
 agv03.load,AGV-03,03 Transport,load carried,kg,0,874,,1200,60,assumed,assumed,assumed,range,,,525600,
 agv03.blocked_s,AGV-03,03 Transport,seconds stopped by an obstacle,s,0,55,,300,60,assumed,assumed,assumed,range,,,525600,
@@ -139,7 +139,7 @@ agv04.soc,AGV-04,03 Transport,battery state of charge,%,34,99,20,,60,derived,ass
 agv04.pack_voltage,AGV-04,03 Transport,battery voltage,V,47,52.9,44,57,60,assumed,assumed,assumed,held,,P171,525600,
 agv04.pack_current,AGV-04,03 Transport,battery current,A,-79,59,-100,100,60,derived,assumed,assumed,load,,P178,525600,charges at up to 80 A
 agv04.pack_temp,AGV-04,03 Transport,battery temperature,degC,21.4,35,,45,60,assumed,derived,assumed,load,,P170 P174,525600,
-agv04.speed,AGV-04,03 Transport,travel speed,m/s,0,0.93,,1.2,60,assumed,assumed,assumed,held,,P175,525600,
+agv04.speed,AGV-04,03 Transport,travel speed,m/s,0,0.991,,1.2,60,assumed,assumed,assumed,cycle,,P175,525600,
 agv04.pos_error,AGV-04,03 Transport,docking position error,mm,-5.1,5.1,-10,10,each move,assumed,stated,assumed,wear,,P180,11000,
 agv04.load,AGV-04,03 Transport,load carried,kg,0,841,,1200,60,assumed,assumed,assumed,range,,,525600,
 agv04.blocked_s,AGV-04,03 Transport,seconds stopped by an obstacle,s,0,59,,300,60,assumed,assumed,assumed,range,,,525600,
@@ -148,7 +148,7 @@ agv05.soc,AGV-05,03 Transport,battery state of charge,%,35,97,20,,60,derived,ass
 agv05.pack_voltage,AGV-05,03 Transport,battery voltage,V,47.9,53.8,44,57,60,assumed,assumed,assumed,held,,P171,525600,
 agv05.pack_current,AGV-05,03 Transport,battery current,A,-70,53,-100,100,60,derived,assumed,assumed,load,,P178,525600,charges at up to 80 A
 agv05.pack_temp,AGV-05,03 Transport,battery temperature,degC,15.1,28.7,,45,60,assumed,derived,assumed,load,,P170 P174,525600,
-agv05.speed,AGV-05,03 Transport,travel speed,m/s,0,0.91,,1.2,60,assumed,assumed,assumed,held,,P175,525600,
+agv05.speed,AGV-05,03 Transport,travel speed,m/s,0,0.945,,1.2,60,assumed,assumed,assumed,cycle,,P175,525600,
 agv05.pos_error,AGV-05,03 Transport,docking position error,mm,-5.9,5.9,-10,10,each move,assumed,stated,assumed,wear,,P180,11000,
 agv05.load,AGV-05,03 Transport,load carried,kg,0,889,,1200,60,assumed,assumed,assumed,range,,,525600,
 agv05.blocked_s,AGV-05,03 Transport,seconds stopped by an obstacle,s,0,77,,300,60,assumed,assumed,assumed,range,,,525600,
@@ -157,7 +157,7 @@ agv06.soc,AGV-06,03 Transport,battery state of charge,%,31,98,20,,60,derived,ass
 agv06.pack_voltage,AGV-06,03 Transport,battery voltage,V,47.7,53.6,44,57,60,assumed,assumed,assumed,held,,P171,525600,
 agv06.pack_current,AGV-06,03 Transport,battery current,A,-58,43,-100,100,60,derived,assumed,assumed,load,,P178,525600,charges at up to 80 A
 agv06.pack_temp,AGV-06,03 Transport,battery temperature,degC,16.1,29.7,,45,60,assumed,derived,assumed,load,,P170 P174,525600,
-agv06.speed,AGV-06,03 Transport,travel speed,m/s,0,1,,1.2,60,assumed,assumed,assumed,held,,P175,525600,
+agv06.speed,AGV-06,03 Transport,travel speed,m/s,0,0.996,,1.2,60,assumed,assumed,assumed,cycle,,P175,525600,
 agv06.pos_error,AGV-06,03 Transport,docking position error,mm,-4.8,4.8,-10,10,each move,assumed,stated,assumed,wear,,P180,11000,
 agv06.load,AGV-06,03 Transport,load carried,kg,0,886,,1200,60,assumed,assumed,assumed,range,,,525600,
 agv06.blocked_s,AGV-06,03 Transport,seconds stopped by an obstacle,s,0,56,,300,60,assumed,assumed,assumed,range,,,525600,
@@ -166,7 +166,7 @@ agv07.soc,AGV-07,03 Transport,battery state of charge,%,26,96,20,,60,derived,ass
 agv07.pack_voltage,AGV-07,03 Transport,battery voltage,V,47.2,53,44,57,60,assumed,assumed,assumed,held,,P171,525600,
 agv07.pack_current,AGV-07,03 Transport,battery current,A,-74,55,-100,100,60,derived,assumed,assumed,load,,P178,525600,charges at up to 80 A
 agv07.pack_temp,AGV-07,03 Transport,battery temperature,degC,18.6,32.2,,45,60,assumed,derived,assumed,load,,P170 P174,525600,
-agv07.speed,AGV-07,03 Transport,travel speed,m/s,0,0.98,,1.2,60,assumed,assumed,assumed,held,,P175,525600,
+agv07.speed,AGV-07,03 Transport,travel speed,m/s,0,0.992,,1.2,60,assumed,assumed,assumed,cycle,,P175,525600,
 agv07.pos_error,AGV-07,03 Transport,docking position error,mm,-5.3,5.3,-10,10,each move,assumed,stated,assumed,wear,,P180,11000,
 agv07.load,AGV-07,03 Transport,load carried,kg,0,850,,1200,60,assumed,assumed,assumed,range,,,525600,
 agv07.blocked_s,AGV-07,03 Transport,seconds stopped by an obstacle,s,0,59,,300,60,assumed,assumed,assumed,range,,,525600,
@@ -175,7 +175,7 @@ agv08.soc,AGV-08,03 Transport,battery state of charge,%,39,100,20,,60,derived,as
 agv08.pack_voltage,AGV-08,03 Transport,battery voltage,V,47.6,53.5,44,57,60,assumed,assumed,assumed,held,,P171,525600,
 agv08.pack_current,AGV-08,03 Transport,battery current,A,-67,51,-100,100,60,derived,assumed,assumed,load,,P178,525600,charges at up to 80 A
 agv08.pack_temp,AGV-08,03 Transport,battery temperature,degC,21.4,35,,45,60,assumed,derived,assumed,load,,P170 P174,525600,
-agv08.speed,AGV-08,03 Transport,travel speed,m/s,0,0.97,,1.2,60,assumed,assumed,assumed,held,,P175,525600,
+agv08.speed,AGV-08,03 Transport,travel speed,m/s,0,0.993,,1.2,60,assumed,assumed,assumed,cycle,,P175,525600,
 agv08.pos_error,AGV-08,03 Transport,docking position error,mm,-5,5,-10,10,each move,assumed,stated,assumed,wear,,P180,11000,
 agv08.load,AGV-08,03 Transport,load carried,kg,0,843,,1200,60,assumed,assumed,assumed,range,,,525600,
 agv08.blocked_s,AGV-08,03 Transport,seconds stopped by an obstacle,s,0,57,,300,60,assumed,assumed,assumed,range,,,525600,
@@ -217,52 +217,52 @@ chr01.h2,CHR-01,03 Transport,hydrogen in the air,% vol,0,0.274,,1,60,assumed,sta
 chr01.temp,CHR-01,03 Transport,room temperature,degC,16.5,27.9,,35,300,assumed,assumed,assumed,place,,,105120,
 chr01.vent_flow,CHR-01,03 Transport,extraction airflow,m3/h,1696,2012,1500,,60,assumed,assumed,assumed,held,,,525600,
 cnv01.current,CNV-01,03 Transport,motor current,A,0,3.2,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv01.speed,CNV-01,03 Transport,belt speed,m/min,0,10.9,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv01.speed,CNV-01,03 Transport,belt speed,m/min,0,11.92,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv01.occupied,CNV-01,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv01.gear_temp,CNV-01,03 Transport,gear unit oil temperature,degC,42.6,52.4,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv01.winding,CNV-01,03 Transport,motor winding temperature,degC,72,88.8,,150,60,assumed,stated,assumed,wear,,P141,525600,
 cnv02.current,CNV-02,03 Transport,motor current,A,0,3,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv02.speed,CNV-02,03 Transport,belt speed,m/min,0,11.3,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv02.speed,CNV-02,03 Transport,belt speed,m/min,0,11.9,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv02.occupied,CNV-02,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv02.gear_temp,CNV-02,03 Transport,gear unit oil temperature,degC,48.2,58,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv02.winding,CNV-02,03 Transport,motor winding temperature,degC,62.9,79.7,,150,60,assumed,stated,assumed,wear,,P141,525600,
 cnv03.current,CNV-03,03 Transport,motor current,A,0,2.82,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv03.speed,CNV-03,03 Transport,belt speed,m/min,0,11.8,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv03.speed,CNV-03,03 Transport,belt speed,m/min,0,11.91,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv03.occupied,CNV-03,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv03.gear_temp,CNV-03,03 Transport,gear unit oil temperature,degC,39,48.8,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv03.winding,CNV-03,03 Transport,motor winding temperature,degC,65.4,82.2,,150,60,assumed,stated,assumed,wear,,P141,525600,
 cnv04.current,CNV-04,03 Transport,motor current,A,0,2.59,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv04.speed,CNV-04,03 Transport,belt speed,m/min,0,11.4,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv04.speed,CNV-04,03 Transport,belt speed,m/min,0,11.94,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv04.occupied,CNV-04,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv04.gear_temp,CNV-04,03 Transport,gear unit oil temperature,degC,38.4,48.2,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv04.winding,CNV-04,03 Transport,motor winding temperature,degC,58.9,75.7,,150,60,assumed,stated,assumed,wear,,P141,525600,
 cnv05.current,CNV-05,03 Transport,motor current,A,0,1.97,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv05.speed,CNV-05,03 Transport,belt speed,m/min,0,12,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv05.speed,CNV-05,03 Transport,belt speed,m/min,0,11.96,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv05.occupied,CNV-05,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv05.gear_temp,CNV-05,03 Transport,gear unit oil temperature,degC,36.2,46,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv05.winding,CNV-05,03 Transport,motor winding temperature,degC,39.4,56.2,,150,60,assumed,stated,assumed,wear,,P141,525600,
 cnv06.current,CNV-06,03 Transport,motor current,A,0,3.3,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv06.speed,CNV-06,03 Transport,belt speed,m/min,0,11.2,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv06.speed,CNV-06,03 Transport,belt speed,m/min,0,11.95,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv06.occupied,CNV-06,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv06.gear_temp,CNV-06,03 Transport,gear unit oil temperature,degC,34.4,44.2,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv06.winding,CNV-06,03 Transport,motor winding temperature,degC,52.6,69.4,,150,60,assumed,stated,assumed,wear,,P141,525600,
 cnv07.current,CNV-07,03 Transport,motor current,A,0,3.4,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv07.speed,CNV-07,03 Transport,belt speed,m/min,0,11.9,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv07.speed,CNV-07,03 Transport,belt speed,m/min,0,11.97,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv07.occupied,CNV-07,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv07.gear_temp,CNV-07,03 Transport,gear unit oil temperature,degC,46.3,56.1,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv07.winding,CNV-07,03 Transport,motor winding temperature,degC,56.1,72.9,,150,60,assumed,stated,assumed,wear,,P141,525600,
 cnv08.current,CNV-08,03 Transport,motor current,A,0,2.9,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv08.speed,CNV-08,03 Transport,belt speed,m/min,0,11,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv08.speed,CNV-08,03 Transport,belt speed,m/min,0,11.89,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv08.occupied,CNV-08,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv08.gear_temp,CNV-08,03 Transport,gear unit oil temperature,degC,42,51.8,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv08.winding,CNV-08,03 Transport,motor winding temperature,degC,69.3,86.1,,150,60,assumed,stated,assumed,wear,,P141,525600,
 cnv09.current,CNV-09,03 Transport,motor current,A,0,2.99,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv09.speed,CNV-09,03 Transport,belt speed,m/min,0,11.7,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv09.speed,CNV-09,03 Transport,belt speed,m/min,0,11.98,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv09.occupied,CNV-09,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv09.gear_temp,CNV-09,03 Transport,gear unit oil temperature,degC,29.5,39.3,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv09.winding,CNV-09,03 Transport,motor winding temperature,degC,50.6,67.4,,150,60,assumed,stated,assumed,wear,,P141,525600,
 cnv10.current,CNV-10,03 Transport,motor current,A,0,1.58,,4.5,60,assumed,assumed,assumed,load,,,525600,
-cnv10.speed,CNV-10,03 Transport,belt speed,m/min,0,11.2,,15,60,assumed,assumed,assumed,held,,,525600,
+cnv10.speed,CNV-10,03 Transport,belt speed,m/min,0,11.89,,15,60,assumed,assumed,assumed,cycle,,,525600,
 cnv10.occupied,CNV-10,03 Transport,pallet present,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 cnv10.gear_temp,CNV-10,03 Transport,gear unit oil temperature,degC,38.7,48.5,,80,60,assumed,derived,assumed,wear,,P140,525600,"switch presets 70, 80, 90 or 100"
 cnv10.winding,CNV-10,03 Transport,motor winding temperature,degC,41.9,58.7,,150,60,assumed,stated,assumed,wear,,P141,525600,
@@ -373,20 +373,20 @@ bb04.dev,BB-04,05 Dispensing,deviation from the target weight,%,-0.26,0.26,-0.5,
 bb04.daily_dev,BB-04,05 Dispensing,daily check-weight deviation,%,-0.074,0.074,-0.2,0.2,each day,assumed,derived,stated,wear,,G14,336,
 bb04.repeat,BB-04,05 Dispensing,repeatability,%,0.0352,0.0541,,0.10,each week,assumed,stated,assumed,wear,,G15,48,
 dt01.load,DT-01,05 Dispensing,lifted load,kg,0,235,,350,60,assumed,stated,assumed,range,,G44,525600,
-dt01.angle,DT-01,05 Dispensing,tilt angle,deg,0,146,,180,60,assumed,assumed,assumed,range,,G46,525600,
-dt01.lift_speed,DT-01,05 Dispensing,lift speed,cm/s,0,12.6,,18,60,derived,stated,assumed,held,,G45,525600,
+dt01.angle,DT-01,05 Dispensing,tilt angle,deg,0,149,,180,60,assumed,assumed,assumed,cycle,,G46,525600,
+dt01.lift_speed,DT-01,05 Dispensing,lift speed,cm/s,0,13.05,,18,60,derived,stated,assumed,cycle,,G45,525600,
 dt01.torque,DT-01,05 Dispensing,tilt torque,Nm,0,380,,500,60,assumed,stated,assumed,load,,G48,525600,
 dt02.load,DT-02,05 Dispensing,lifted load,kg,0,250,,350,60,assumed,stated,assumed,range,,G44,525600,
-dt02.angle,DT-02,05 Dispensing,tilt angle,deg,0,145,,180,60,assumed,assumed,assumed,range,,G46,525600,
-dt02.lift_speed,DT-02,05 Dispensing,lift speed,cm/s,0,14.3,,18,60,derived,stated,assumed,held,,G45,525600,
+dt02.angle,DT-02,05 Dispensing,tilt angle,deg,0,149,,180,60,assumed,assumed,assumed,cycle,,G46,525600,
+dt02.lift_speed,DT-02,05 Dispensing,lift speed,cm/s,0,15.42,,18,60,derived,stated,assumed,cycle,,G45,525600,
 dt02.torque,DT-02,05 Dispensing,tilt torque,Nm,0,395,,500,60,assumed,stated,assumed,load,,G48,525600,
 dt03.load,DT-03,05 Dispensing,lifted load,kg,0,249,,350,60,assumed,stated,assumed,range,,G44,525600,
-dt03.angle,DT-03,05 Dispensing,tilt angle,deg,0,146,,180,60,assumed,assumed,assumed,range,,G46,525600,
-dt03.lift_speed,DT-03,05 Dispensing,lift speed,cm/s,0,14.2,,18,60,derived,stated,assumed,held,,G45,525600,
+dt03.angle,DT-03,05 Dispensing,tilt angle,deg,0,149,,180,60,assumed,assumed,assumed,cycle,,G46,525600,
+dt03.lift_speed,DT-03,05 Dispensing,lift speed,cm/s,0,15.47,,18,60,derived,stated,assumed,cycle,,G45,525600,
 dt03.torque,DT-03,05 Dispensing,tilt torque,Nm,0,277,,500,60,assumed,stated,assumed,load,,G48,525600,
 dt04.load,DT-04,05 Dispensing,lifted load,kg,0,139,,350,60,assumed,stated,assumed,range,,G44,525600,
-dt04.angle,DT-04,05 Dispensing,tilt angle,deg,0,138,,180,60,assumed,assumed,assumed,range,,G46,525600,
-dt04.lift_speed,DT-04,05 Dispensing,lift speed,cm/s,0,14.9,,18,60,derived,stated,assumed,held,,G45,525600,
+dt04.angle,DT-04,05 Dispensing,tilt angle,deg,0,149,,180,60,assumed,assumed,assumed,cycle,,G46,525600,
+dt04.lift_speed,DT-04,05 Dispensing,lift speed,cm/s,0,15.4,,18,60,derived,stated,assumed,cycle,,G45,525600,
 dt04.torque,DT-04,05 Dispensing,tilt torque,Nm,0,196,,500,60,assumed,stated,assumed,load,,G48,525600,
 sf01.speed,SF-01,06 Sifting,motor speed,rpm,1213,1465,,1550,60,stated,assumed,assumed,held,,G69,525600,
 sf01.amplitude,SF-01,06 Sifting,screen vibration amplitude,mm,2.2,3.88,1.5,5,60,assumed,assumed,assumed,held,,,525600,
@@ -404,63 +404,63 @@ sf02.oversize,SF-02,06 Sifting,oversize collected per batch,kg,0,0.97,,3,each ba
 sf02.bearing_temp,SF-02,06 Sifting,motor bearing temperature,degC,43.3,53.1,,90,60,assumed,stated,assumed,wear,,U119,525600,
 ph01.load,PH-01,07 IBC handling,load lifted,kg,0,1059,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph01.height,PH-01,07 IBC handling,lift height,m,0,3.8,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph01.speed,PH-01,07 IBC handling,lift speed,m/min,0,3.9,,5,60,derived,assumed,assumed,held,,G38,525600,
+ph01.speed,PH-01,07 IBC handling,lift speed,m/min,0,3.98,,5,60,derived,assumed,assumed,cycle,,G38,525600,
 ph01.slew,PH-01,07 IBC handling,slew position,deg,0,252,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph01.current,PH-01,07 IBC handling,hoist motor current,A,0,9.8,,16,60,assumed,assumed,assumed,load,,,525600,
 ph01.brake_temp,PH-01,07 IBC handling,brake temperature,degC,41,55,,110,60,assumed,assumed,assumed,wear,,,525600,
 ph01.air_supply,PH-01,07 IBC handling,compressed air at the docking clamp,bar,5.85,6.27,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph02.load,PH-02,07 IBC handling,load lifted,kg,0,1058,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph02.height,PH-02,07 IBC handling,lift height,m,0,4.3,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph02.speed,PH-02,07 IBC handling,lift speed,m/min,0,3.6,,5,60,derived,assumed,assumed,held,,G38,525600,
+ph02.speed,PH-02,07 IBC handling,lift speed,m/min,0,3.99,,5,60,derived,assumed,assumed,cycle,,G38,525600,
 ph02.slew,PH-02,07 IBC handling,slew position,deg,0,263,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph02.current,PH-02,07 IBC handling,hoist motor current,A,0,11.6,,16,60,assumed,assumed,assumed,load,,,525600,
 ph02.brake_temp,PH-02,07 IBC handling,brake temperature,degC,27.9,41.9,,110,60,assumed,assumed,assumed,wear,,,525600,
 ph02.air_supply,PH-02,07 IBC handling,compressed air at the docking clamp,bar,5.81,6.23,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph03.load,PH-03,07 IBC handling,load lifted,kg,0,1019,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph03.height,PH-03,07 IBC handling,lift height,m,0,4.5,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph03.speed,PH-03,07 IBC handling,lift speed,m/min,0,3.9,,5,60,derived,assumed,assumed,held,,G38,525600,
+ph03.speed,PH-03,07 IBC handling,lift speed,m/min,0,3.99,,5,60,derived,assumed,assumed,cycle,,G38,525600,
 ph03.slew,PH-03,07 IBC handling,slew position,deg,0,258,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph03.current,PH-03,07 IBC handling,hoist motor current,A,0,12,,16,60,assumed,assumed,assumed,load,,,525600,
 ph03.brake_temp,PH-03,07 IBC handling,brake temperature,degC,36.1,50.1,,110,60,assumed,assumed,assumed,wear,,,525600,
 ph03.air_supply,PH-03,07 IBC handling,compressed air at the docking clamp,bar,5.8,6.22,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph04.load,PH-04,07 IBC handling,load lifted,kg,0,1104,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph04.height,PH-04,07 IBC handling,lift height,m,0,4.5,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph04.speed,PH-04,07 IBC handling,lift speed,m/min,0,3.6,,5,60,derived,assumed,assumed,held,,G38,525600,
+ph04.speed,PH-04,07 IBC handling,lift speed,m/min,0,4,,5,60,derived,assumed,assumed,cycle,,G38,525600,
 ph04.slew,PH-04,07 IBC handling,slew position,deg,0,258,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph04.current,PH-04,07 IBC handling,hoist motor current,A,0,12,,16,60,assumed,assumed,assumed,load,,,525600,
 ph04.brake_temp,PH-04,07 IBC handling,brake temperature,degC,41.1,55.1,,110,60,assumed,assumed,assumed,wear,,,525600,
 ph04.air_supply,PH-04,07 IBC handling,compressed air at the docking clamp,bar,5.82,6.24,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph05.load,PH-05,07 IBC handling,load lifted,kg,0,1096,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph05.height,PH-05,07 IBC handling,lift height,m,0,4.4,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph05.speed,PH-05,07 IBC handling,lift speed,m/min,0,3.6,,5,60,derived,assumed,assumed,held,,G38,525600,
+ph05.speed,PH-05,07 IBC handling,lift speed,m/min,0,3.98,,5,60,derived,assumed,assumed,cycle,,G38,525600,
 ph05.slew,PH-05,07 IBC handling,slew position,deg,0,259,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph05.current,PH-05,07 IBC handling,hoist motor current,A,0,9.5,,16,60,assumed,assumed,assumed,load,,,525600,
 ph05.brake_temp,PH-05,07 IBC handling,brake temperature,degC,43.3,57.3,,110,60,assumed,assumed,assumed,wear,,,525600,
 ph05.air_supply,PH-05,07 IBC handling,compressed air at the docking clamp,bar,5.71,6.13,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph06.load,PH-06,07 IBC handling,load lifted,kg,0,1034,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph06.height,PH-06,07 IBC handling,lift height,m,0,4.2,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph06.speed,PH-06,07 IBC handling,lift speed,m/min,0,3.7,,5,60,derived,assumed,assumed,held,,G38,525600,
+ph06.speed,PH-06,07 IBC handling,lift speed,m/min,0,3.98,,5,60,derived,assumed,assumed,cycle,,G38,525600,
 ph06.slew,PH-06,07 IBC handling,slew position,deg,0,268,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph06.current,PH-06,07 IBC handling,hoist motor current,A,0,8.9,,16,60,assumed,assumed,assumed,load,,,525600,
 ph06.brake_temp,PH-06,07 IBC handling,brake temperature,degC,40.9,54.9,,110,60,assumed,assumed,assumed,wear,,,525600,
 ph06.air_supply,PH-06,07 IBC handling,compressed air at the docking clamp,bar,5.87,6.29,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph07.load,PH-07,07 IBC handling,load lifted,kg,0,1078,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph07.height,PH-07,07 IBC handling,lift height,m,0,4.7,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph07.speed,PH-07,07 IBC handling,lift speed,m/min,0,3.7,,5,60,derived,assumed,assumed,held,,G38,525600,
+ph07.speed,PH-07,07 IBC handling,lift speed,m/min,0,3.79,,5,60,derived,assumed,assumed,cycle,,G38,525600,
 ph07.slew,PH-07,07 IBC handling,slew position,deg,0,257,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph07.current,PH-07,07 IBC handling,hoist motor current,A,0,10,,16,60,assumed,assumed,assumed,load,,,525600,
 ph07.brake_temp,PH-07,07 IBC handling,brake temperature,degC,29.6,43.6,,110,60,assumed,assumed,assumed,wear,,,525600,
 ph07.air_supply,PH-07,07 IBC handling,compressed air at the docking clamp,bar,5.85,6.27,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph08.load,PH-08,07 IBC handling,load lifted,kg,0,1091,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph08.height,PH-08,07 IBC handling,lift height,m,0,4.4,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph08.speed,PH-08,07 IBC handling,lift speed,m/min,0,3.8,,5,60,derived,assumed,assumed,held,,G38,525600,
+ph08.speed,PH-08,07 IBC handling,lift speed,m/min,0,3.99,,5,60,derived,assumed,assumed,cycle,,G38,525600,
 ph08.slew,PH-08,07 IBC handling,slew position,deg,0,252,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph08.current,PH-08,07 IBC handling,hoist motor current,A,0,10.1,,16,60,assumed,assumed,assumed,load,,,525600,
 ph08.brake_temp,PH-08,07 IBC handling,brake temperature,degC,30.8,44.8,,110,60,assumed,assumed,assumed,wear,,,525600,
 ph08.air_supply,PH-08,07 IBC handling,compressed air at the docking clamp,bar,5.83,6.25,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph09.load,PH-09,07 IBC handling,load lifted,kg,0,1072,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph09.height,PH-09,07 IBC handling,lift height,m,0,4.3,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph09.speed,PH-09,07 IBC handling,lift speed,m/min,0,3.9,,5,60,derived,assumed,assumed,held,,G38,525600,
+ph09.speed,PH-09,07 IBC handling,lift speed,m/min,0,3.99,,5,60,derived,assumed,assumed,cycle,,G38,525600,
 ph09.slew,PH-09,07 IBC handling,slew position,deg,0,268,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph09.current,PH-09,07 IBC handling,hoist motor current,A,0,10.3,,16,60,assumed,assumed,assumed,load,,,525600,
 ph09.brake_temp,PH-09,07 IBC handling,brake temperature,degC,29.4,43.4,,110,60,assumed,assumed,assumed,wear,,,525600,
@@ -626,50 +626,50 @@ ibc158.weight,IBC-158,07 IBC handling,gross weight at each scan,kg,294,983,,1300
 ibc159.weight,IBC-159,07 IBC handling,gross weight at each scan,kg,215,909,,1300,each move,assumed,assumed,assumed,held,,G42,100,
 ibc160.weight,IBC-160,07 IBC handling,gross weight at each scan,kg,273,914,,1300,each move,assumed,assumed,assumed,held,,G42,100,
 l4bsv.weight,L4-BSV,08 Binder solution,contents (load cells),kg,0,181,,210,60,assumed,assumed,assumed,range,,G77,525600,
-l4bsv.temp,L4-BSV,08 Binder solution,solution temperature,degC,27,82,15,90,60,derived,assumed,assumed,held,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
-l4bsv.jacket_temp,L4-BSV,08 Binder solution,jacket temperature,degC,20,83,,90,60,assumed,assumed,assumed,held,,G79,525600,
-l4bsv.jacket_p,L4-BSV,08 Binder solution,jacket pressure,bar,1.53,3.21,,6.2,60,assumed,stated,assumed,held,,G80,525600,
-l4bsv.speed,L4-BSV,08 Binder solution,stirrer speed,rpm,20,298,,380,60,stated,assumed,assumed,held,,G76,525600,
+l4bsv.temp,L4-BSV,08 Binder solution,solution temperature,degC,21.5,83.4,15,90,60,derived,assumed,assumed,cycle,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
+l4bsv.jacket_temp,L4-BSV,08 Binder solution,jacket temperature,degC,15.2,86.4,,90,60,assumed,assumed,assumed,cycle,,G79,525600,
+l4bsv.jacket_p,L4-BSV,08 Binder solution,jacket pressure,bar,1.51,3.467,,6.2,60,assumed,stated,assumed,cycle,,G80,525600,
+l4bsv.speed,L4-BSV,08 Binder solution,stirrer speed,rpm,20,348,,380,60,stated,assumed,assumed,cycle,,G76,525600,
 l4bsv.current,L4-BSV,08 Binder solution,stirrer motor current,A,1.1,2.19,,3.2,60,assumed,assumed,assumed,load,,,525600,
 l4bsv.solids,L4-BSV,08 Binder solution,"binder solids, each batch",%,13.42,14.02,12.9,14.55,each batch,derived,assumed,assumed,design,binder per kg of solution,K104,245,enough for the binder each formula holds; the source used 4.3 %
 l4bsv.viscosity,L4-BSV,08 Binder solution,"viscosity, each batch",mPa s,104,140,70,175,each batch,assumed,assumed,assumed,design,13.7 % of the lowest-viscosity hypromellose,,245,
 l5bsv.weight,L5-BSV,08 Binder solution,contents (load cells),kg,0,182,,210,60,assumed,assumed,assumed,range,,G77,525600,
-l5bsv.temp,L5-BSV,08 Binder solution,solution temperature,degC,25,80,15,90,60,derived,assumed,assumed,held,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
-l5bsv.jacket_temp,L5-BSV,08 Binder solution,jacket temperature,degC,16,79,,90,60,assumed,assumed,assumed,held,,G79,525600,
-l5bsv.jacket_p,L5-BSV,08 Binder solution,jacket pressure,bar,1.71,3.39,,6.2,60,assumed,stated,assumed,held,,G80,525600,
-l5bsv.speed,L5-BSV,08 Binder solution,stirrer speed,rpm,53,302,,380,60,stated,assumed,assumed,held,,G76,525600,
+l5bsv.temp,L5-BSV,08 Binder solution,solution temperature,degC,21.6,84.7,15,90,60,derived,assumed,assumed,cycle,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
+l5bsv.jacket_temp,L5-BSV,08 Binder solution,jacket temperature,degC,11.8,84.7,,90,60,assumed,assumed,assumed,cycle,,G79,525600,
+l5bsv.jacket_p,L5-BSV,08 Binder solution,jacket pressure,bar,1.567,3.467,,6.2,60,assumed,stated,assumed,cycle,,G80,525600,
+l5bsv.speed,L5-BSV,08 Binder solution,stirrer speed,rpm,29,312,,380,60,stated,assumed,assumed,cycle,,G76,525600,
 l5bsv.current,L5-BSV,08 Binder solution,stirrer motor current,A,1.39,2.64,,3.2,60,assumed,assumed,assumed,load,,,525600,
 l5bsv.solids,L5-BSV,08 Binder solution,"binder solids, each batch",%,13.42,14.02,12.9,14.55,each batch,derived,assumed,assumed,design,binder per kg of solution,K104,245,enough for the binder each formula holds; the source used 4.3 %
 l5bsv.viscosity,L5-BSV,08 Binder solution,"viscosity, each batch",mPa s,99,134,65,165,each batch,assumed,assumed,assumed,design,13.7 % of the lowest-viscosity hypromellose,,245,
 l6bsv.weight,L6-BSV,08 Binder solution,contents (load cells),kg,0,182,,210,60,assumed,assumed,assumed,range,,G77,525600,
-l6bsv.temp,L6-BSV,08 Binder solution,solution temperature,degC,22,77,15,90,60,derived,assumed,assumed,held,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
-l6bsv.jacket_temp,L6-BSV,08 Binder solution,jacket temperature,degC,16,79,,90,60,assumed,assumed,assumed,held,,G79,525600,
-l6bsv.jacket_p,L6-BSV,08 Binder solution,jacket pressure,bar,1.52,3.2,,6.2,60,assumed,stated,assumed,held,,G80,525600,
-l6bsv.speed,L6-BSV,08 Binder solution,stirrer speed,rpm,31,308,,380,60,stated,assumed,assumed,held,,G76,525600,
+l6bsv.temp,L6-BSV,08 Binder solution,solution temperature,degC,20.6,85,15,90,60,derived,assumed,assumed,cycle,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
+l6bsv.jacket_temp,L6-BSV,08 Binder solution,jacket temperature,degC,11.9,84.2,,90,60,assumed,assumed,assumed,cycle,,G79,525600,
+l6bsv.jacket_p,L6-BSV,08 Binder solution,jacket pressure,bar,1.505,3.477,,6.2,60,assumed,stated,assumed,cycle,,G80,525600,
+l6bsv.speed,L6-BSV,08 Binder solution,stirrer speed,rpm,23,349,,380,60,stated,assumed,assumed,cycle,,G76,525600,
 l6bsv.current,L6-BSV,08 Binder solution,stirrer motor current,A,1.21,2.3,,3.2,60,assumed,assumed,assumed,load,,,525600,
 l6bsv.solids,L6-BSV,08 Binder solution,"binder solids, each batch",%,13.26,14.02,12.75,14.55,each batch,derived,assumed,assumed,design,binder per kg of solution,K104,207,enough for the binder each formula holds; the source used 4.3 %
 l6bsv.viscosity,L6-BSV,08 Binder solution,"viscosity, each batch",mPa s,93,135,65,165,each batch,assumed,assumed,assumed,design,13.7 % of the lowest-viscosity hypromellose / 13.6 % of the lowest-viscosity hypromellose,,207,
 l7bsv.weight,L7-BSV,08 Binder solution,contents (load cells),kg,0,179,,210,60,assumed,assumed,assumed,range,,G77,525600,
-l7bsv.temp,L7-BSV,08 Binder solution,solution temperature,degC,23,77,15,90,60,derived,assumed,assumed,held,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
-l7bsv.jacket_temp,L7-BSV,08 Binder solution,jacket temperature,degC,12,75,,90,60,assumed,assumed,assumed,held,,G79,525600,
-l7bsv.jacket_p,L7-BSV,08 Binder solution,jacket pressure,bar,1.69,3.37,,6.2,60,assumed,stated,assumed,held,,G80,525600,
-l7bsv.speed,L7-BSV,08 Binder solution,stirrer speed,rpm,40,317,,380,60,stated,assumed,assumed,held,,G76,525600,
+l7bsv.temp,L7-BSV,08 Binder solution,solution temperature,degC,20.9,84.3,15,90,60,derived,assumed,assumed,cycle,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
+l7bsv.jacket_temp,L7-BSV,08 Binder solution,jacket temperature,degC,10.7,84.3,,90,60,assumed,assumed,assumed,cycle,,G79,525600,
+l7bsv.jacket_p,L7-BSV,08 Binder solution,jacket pressure,bar,1.559,3.467,,6.2,60,assumed,stated,assumed,cycle,,G80,525600,
+l7bsv.speed,L7-BSV,08 Binder solution,stirrer speed,rpm,26,350,,380,60,stated,assumed,assumed,cycle,,G76,525600,
 l7bsv.current,L7-BSV,08 Binder solution,stirrer motor current,A,1.39,2.58,,3.2,60,assumed,assumed,assumed,load,,,525600,
 l7bsv.solids,L7-BSV,08 Binder solution,"binder solids, each batch",%,13.26,13.86,12.75,14.4,each batch,derived,assumed,assumed,design,binder per kg of solution,K104,103,enough for the binder each formula holds; the source used 4.3 %
 l7bsv.viscosity,L7-BSV,08 Binder solution,"viscosity, each batch",mPa s,97,132,65,165,each batch,assumed,assumed,assumed,design,13.6 % of the lowest-viscosity hypromellose,,103,
 l8bsv.weight,L8-BSV,08 Binder solution,contents (load cells),kg,0,190,,210,60,assumed,assumed,assumed,range,,G77,525600,
-l8bsv.temp,L8-BSV,08 Binder solution,solution temperature,degC,28,82,15,90,60,derived,assumed,assumed,held,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
-l8bsv.jacket_temp,L8-BSV,08 Binder solution,jacket temperature,degC,16,79,,90,60,assumed,assumed,assumed,held,,G79,525600,
-l8bsv.jacket_p,L8-BSV,08 Binder solution,jacket pressure,bar,1.51,3.19,,6.2,60,assumed,stated,assumed,held,,G80,525600,
-l8bsv.speed,L8-BSV,08 Binder solution,stirrer speed,rpm,55,332,,380,60,stated,assumed,assumed,held,,G76,525600,
+l8bsv.temp,L8-BSV,08 Binder solution,solution temperature,degC,22.4,84.7,15,90,60,derived,assumed,assumed,cycle,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
+l8bsv.jacket_temp,L8-BSV,08 Binder solution,jacket temperature,degC,11.7,84.3,,90,60,assumed,assumed,assumed,cycle,,G79,525600,
+l8bsv.jacket_p,L8-BSV,08 Binder solution,jacket pressure,bar,1.503,3.479,,6.2,60,assumed,stated,assumed,cycle,,G80,525600,
+l8bsv.speed,L8-BSV,08 Binder solution,stirrer speed,rpm,31,347,,380,60,stated,assumed,assumed,cycle,,G76,525600,
 l8bsv.current,L8-BSV,08 Binder solution,stirrer motor current,A,0.98,1.9,,3.2,60,assumed,assumed,assumed,load,,,525600,
 l8bsv.solids,L8-BSV,08 Binder solution,"binder solids, each batch",%,13.26,13.86,12.75,14.4,each batch,derived,assumed,assumed,design,binder per kg of solution,K104,103,enough for the binder each formula holds; the source used 4.3 %
 l8bsv.viscosity,L8-BSV,08 Binder solution,"viscosity, each batch",mPa s,98,133,65,165,each batch,assumed,assumed,assumed,design,13.6 % of the lowest-viscosity hypromellose,,103,
 l9bsv.weight,L9-BSV,08 Binder solution,contents (load cells),kg,0,174,,210,60,assumed,assumed,assumed,range,,G77,525600,
-l9bsv.temp,L9-BSV,08 Binder solution,solution temperature,degC,30,85,15,90,60,derived,assumed,assumed,held,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
-l9bsv.jacket_temp,L9-BSV,08 Binder solution,jacket temperature,degC,14,77,,90,60,assumed,assumed,assumed,held,,G79,525600,
-l9bsv.jacket_p,L9-BSV,08 Binder solution,jacket pressure,bar,1.57,3.25,,6.2,60,assumed,stated,assumed,held,,G80,525600,
-l9bsv.speed,L9-BSV,08 Binder solution,stirrer speed,rpm,68,345,,380,60,stated,assumed,assumed,held,,G76,525600,
+l9bsv.temp,L9-BSV,08 Binder solution,solution temperature,degC,23.2,84.6,15,90,60,derived,assumed,assumed,cycle,,G71 G72 G78,525600,"75 to 85 while the polymer is added, then cooled to 30 or less"
+l9bsv.jacket_temp,L9-BSV,08 Binder solution,jacket temperature,degC,11.3,84.8,,90,60,assumed,assumed,assumed,cycle,,G79,525600,
+l9bsv.jacket_p,L9-BSV,08 Binder solution,jacket pressure,bar,1.523,3.498,,6.2,60,assumed,stated,assumed,cycle,,G80,525600,
+l9bsv.speed,L9-BSV,08 Binder solution,stirrer speed,rpm,35,349,,380,60,stated,assumed,assumed,cycle,,G76,525600,
 l9bsv.current,L9-BSV,08 Binder solution,stirrer motor current,A,0.82,1.91,,3.2,60,assumed,assumed,assumed,load,,,525600,
 l9bsv.solids,L9-BSV,08 Binder solution,"binder solids, each batch",%,13.26,13.86,12.75,14.4,each batch,derived,assumed,assumed,design,binder per kg of solution,K104,103,enough for the binder each formula holds; the source used 4.3 %
 l9bsv.viscosity,L9-BSV,08 Binder solution,"viscosity, each batch",mPa s,95,129,65,160,each batch,assumed,assumed,assumed,design,13.6 % of the lowest-viscosity hypromellose,,103,
@@ -2369,47 +2369,47 @@ l9dgm.key_mass,L9-DGM,12 Drying,granules in each key after the mill,g,785,868,70
 l9dgm.temp,L9-DGM,12 Drying,product temperature,degC,25.3,37.9,,50,10,assumed,assumed,assumed,held,,G110,3153600,
 l9dgm.bearing,L9-DGM,12 Drying,bearing temperature,degC,37.8,46.2,,80,60,assumed,assumed,assumed,wear,,,525600,
 l9dgm.vibration,L9-DGM,12 Drying,mill vibration,mm/s,0.56,0.84,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,a broken screen shows here first
-l1nir.blend,L1-NIR,12 In-line quality and control,"active ingredient, of target",%,97.7,100,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l1nir.blend,L1-NIR,12 In-line quality and control,"active ingredient, of target",%,97.7,102.7,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l1nir.t2,L1-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0,7.9,,12,10,assumed,assumed,assumed,held,,,3153600,
 l1nir.lamp,L1-NIR,12 In-line quality and control,lamp hours,h,0,5668,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l1nir.signal,L1-NIR,12 In-line quality and control,reflected light of a clean window,%,83,95.6,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
 l1nir.temp,L1-NIR,12 In-line quality and control,spectrometer temperature,degC,26.1,37,,45,60,assumed,assumed,assumed,held,,,525600,
-l2nir.blend,L2-NIR,12 In-line quality and control,"active ingredient, of target",%,97.95,100,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l2nir.blend,L2-NIR,12 In-line quality and control,"active ingredient, of target",%,97.9,103,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l2nir.t2,L2-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0.5,8.1,,12,10,assumed,assumed,assumed,held,,,3153600,
 l2nir.lamp,L2-NIR,12 In-line quality and control,lamp hours,h,0,5716,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l2nir.signal,L2-NIR,12 In-line quality and control,reflected light of a clean window,%,82.6,95.2,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
 l2nir.temp,L2-NIR,12 In-line quality and control,spectrometer temperature,degC,26.9,37.8,,45,60,assumed,assumed,assumed,held,,,525600,
-l3nir.blend,L3-NIR,12 In-line quality and control,"active ingredient, of target",%,97.01,100,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l3nir.blend,L3-NIR,12 In-line quality and control,"active ingredient, of target",%,97,102.1,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l3nir.t2,L3-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,1.2,9,,12,10,assumed,assumed,assumed,held,,,3153600,
 l3nir.lamp,L3-NIR,12 In-line quality and control,lamp hours,h,0,5871,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l3nir.signal,L3-NIR,12 In-line quality and control,reflected light of a clean window,%,86.8,99.4,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
 l3nir.temp,L3-NIR,12 In-line quality and control,spectrometer temperature,degC,25.5,36.5,,45,60,assumed,assumed,assumed,held,,,525600,
-l4nir.blend,L4-NIR,12 In-line quality and control,"active ingredient, of target",%,97.72,100,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l4nir.blend,L4-NIR,12 In-line quality and control,"active ingredient, of target",%,97.7,102.8,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l4nir.t2,L4-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0,7.9,,12,10,assumed,assumed,assumed,held,,,3153600,
 l4nir.lamp,L4-NIR,12 In-line quality and control,lamp hours,h,0,5915,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l4nir.signal,L4-NIR,12 In-line quality and control,reflected light of a clean window,%,85.4,98,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
 l4nir.temp,L4-NIR,12 In-line quality and control,spectrometer temperature,degC,29.5,40.4,,45,60,assumed,assumed,assumed,held,,,525600,
-l5nir.blend,L5-NIR,12 In-line quality and control,"active ingredient, of target",%,97.34,100,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l5nir.blend,L5-NIR,12 In-line quality and control,"active ingredient, of target",%,97.3,102.4,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l5nir.t2,L5-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0,7.2,,12,10,assumed,assumed,assumed,held,,,3153600,
 l5nir.lamp,L5-NIR,12 In-line quality and control,lamp hours,h,0,5675,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l5nir.signal,L5-NIR,12 In-line quality and control,reflected light of a clean window,%,86.6,99.2,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
 l5nir.temp,L5-NIR,12 In-line quality and control,spectrometer temperature,degC,26.5,37.5,,45,60,assumed,assumed,assumed,held,,,525600,
-l6nir.blend,L6-NIR,12 In-line quality and control,"active ingredient, of target",%,97.36,100,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l6nir.blend,L6-NIR,12 In-line quality and control,"active ingredient, of target",%,97.4,102.4,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l6nir.t2,L6-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0,7.7,,12,10,assumed,assumed,assumed,held,,,3153600,
 l6nir.lamp,L6-NIR,12 In-line quality and control,lamp hours,h,0,5575,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l6nir.signal,L6-NIR,12 In-line quality and control,reflected light of a clean window,%,83.3,95.9,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
 l6nir.temp,L6-NIR,12 In-line quality and control,spectrometer temperature,degC,26.8,37.7,,45,60,assumed,assumed,assumed,held,,,525600,
-l7nir.blend,L7-NIR,12 In-line quality and control,"active ingredient, of target",%,97.64,100,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l7nir.blend,L7-NIR,12 In-line quality and control,"active ingredient, of target",%,97.6,102.7,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l7nir.t2,L7-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0.3,7.9,,12,10,assumed,assumed,assumed,held,,,3153600,
 l7nir.lamp,L7-NIR,12 In-line quality and control,lamp hours,h,0,5600,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l7nir.signal,L7-NIR,12 In-line quality and control,reflected light of a clean window,%,84.8,97.4,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
 l7nir.temp,L7-NIR,12 In-line quality and control,spectrometer temperature,degC,26.9,37.8,,45,60,assumed,assumed,assumed,held,,,525600,
-l8nir.blend,L8-NIR,12 In-line quality and control,"active ingredient, of target",%,97.73,100,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l8nir.blend,L8-NIR,12 In-line quality and control,"active ingredient, of target",%,97.7,102.8,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l8nir.t2,L8-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0.9,8.5,,12,10,assumed,assumed,assumed,held,,,3153600,
 l8nir.lamp,L8-NIR,12 In-line quality and control,lamp hours,h,0,5985,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l8nir.signal,L8-NIR,12 In-line quality and control,reflected light of a clean window,%,85.2,97.8,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
 l8nir.temp,L8-NIR,12 In-line quality and control,spectrometer temperature,degC,27,37.9,,45,60,assumed,assumed,assumed,held,,,525600,
-l9nir.blend,L9-NIR,12 In-line quality and control,"active ingredient, of target",%,97.5,100,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l9nir.blend,L9-NIR,12 In-line quality and control,"active ingredient, of target",%,97.5,102.5,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l9nir.t2,L9-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0,7.7,,12,10,assumed,assumed,assumed,held,,,3153600,
 l9nir.lamp,L9-NIR,12 In-line quality and control,lamp hours,h,0,5928,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l9nir.signal,L9-NIR,12 In-line quality and control,reflected light of a clean window,%,85.9,98.5,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
@@ -2486,39 +2486,39 @@ l8dv2.air,L8-DV2,12 In-line quality and control,compressed air supply,bar,5.88,6
 l9dv2.position,L9-DV2,12 In-line quality and control,sending to waste,0/1,0,1,,,1,assumed,,assumed,same,,K177,31536000,"no limit: on or off: a state, its effect has the alarm"
 l9dv2.waste,L9-DV2,12 In-line quality and control,material diverted,kg,0,18.3,,,60,assumed,,assumed,held,,K178,525600,"no limit: a counter, set back each run"
 l9dv2.air,L9-DV2,12 In-line quality and control,compressed air supply,bar,5.68,6.27,5,,60,assumed,assumed,assumed,held,,,525600,
-l1lnc.predicted,L1-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.51,100,85,115,1,assumed,derived,derived,held,,K198,31536000,
+l1lnc.predicted,L1-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.5,102.6,85,115,1,assumed,derived,derived,held,,K198,31536000,
 l1lnc.throughput,L1-LNC,12 In-line quality and control,line throughput,kg/h,20.61,21.89,,,1,derived,,assumed,design,the formula at the press's rate,K264,31536000,no limit: follows the order; the deviation has the alarm
 l1lnc.residence,L1-LNC,12 In-line quality and control,mean residence time of the line,s,150.9,170.1,,,60,derived,,assumed,design,"blenders, feed frame",K203 K204 K205,525600,no limit: a calculated time; the sum of the three units
 l1lnc.state,L1-LNC,12 In-line quality and control,"state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning)",state,0,4,,,1,assumed,,assumed,same,,K260,31536000,no limit: a state
-l2lnc.predicted,L2-LNC,12 In-line quality and control,active ingredient predicted at the press,%,96.7,100,85,115,1,assumed,derived,derived,held,,K198,31536000,
+l2lnc.predicted,L2-LNC,12 In-line quality and control,active ingredient predicted at the press,%,96.7,101.7,85,115,1,assumed,derived,derived,held,,K198,31536000,
 l2lnc.throughput,L2-LNC,12 In-line quality and control,line throughput,kg/h,20.61,21.89,,,1,derived,,assumed,design,the formula at the press's rate,K264,31536000,no limit: follows the order; the deviation has the alarm
 l2lnc.residence,L2-LNC,12 In-line quality and control,mean residence time of the line,s,148.7,167.7,,,60,derived,,assumed,design,"blenders, feed frame",K203 K204 K205,525600,no limit: a calculated time; the sum of the three units
 l2lnc.state,L2-LNC,12 In-line quality and control,"state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning)",state,0,4,,,1,assumed,,assumed,same,,K260,31536000,no limit: a state
-l3lnc.predicted,L3-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.4,100,85,115,1,assumed,derived,derived,held,,K198,31536000,
+l3lnc.predicted,L3-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.4,102.4,85,115,1,assumed,derived,derived,held,,K198,31536000,
 l3lnc.throughput,L3-LNC,12 In-line quality and control,line throughput,kg/h,20.61,21.89,,,1,derived,,assumed,design,the formula at the press's rate,K264,31536000,no limit: follows the order; the deviation has the alarm
 l3lnc.residence,L3-LNC,12 In-line quality and control,mean residence time of the line,s,149.7,168.8,,,60,derived,,assumed,design,"blenders, feed frame",K203 K204 K205,525600,no limit: a calculated time; the sum of the three units
 l3lnc.state,L3-LNC,12 In-line quality and control,"state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning)",state,0,4,,,1,assumed,,assumed,same,,K260,31536000,no limit: a state
-l4lnc.predicted,L4-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.77,100,85,115,1,assumed,derived,derived,held,,K198,31536000,
+l4lnc.predicted,L4-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.8,102.8,85,115,1,assumed,derived,derived,held,,K198,31536000,
 l4lnc.throughput,L4-LNC,12 In-line quality and control,line throughput,kg/h,58.2,61.8,,,1,derived,,assumed,design,the formula at the press's rate,K264,31536000,no limit: follows the order; the deviation has the alarm
 l4lnc.residence,L4-LNC,12 In-line quality and control,mean residence time of the line,s,749,845,,,60,derived,,assumed,design,"blenders, feed frame, granulator, dryer and mill",K203 K204 K205,525600,no limit: a calculated time; the sum of the three units
 l4lnc.state,L4-LNC,12 In-line quality and control,"state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning)",state,0,4,,,1,assumed,,assumed,same,,K260,31536000,no limit: a state
-l5lnc.predicted,L5-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.11,100,85,115,1,assumed,derived,derived,held,,K198,31536000,
+l5lnc.predicted,L5-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.1,102.1,85,115,1,assumed,derived,derived,held,,K198,31536000,
 l5lnc.throughput,L5-LNC,12 In-line quality and control,line throughput,kg/h,58.2,61.8,,,1,derived,,assumed,design,the formula at the press's rate,K264,31536000,no limit: follows the order; the deviation has the alarm
 l5lnc.residence,L5-LNC,12 In-line quality and control,mean residence time of the line,s,739,833,,,60,derived,,assumed,design,"blenders, feed frame, granulator, dryer and mill",K203 K204 K205,525600,no limit: a calculated time; the sum of the three units
 l5lnc.state,L5-LNC,12 In-line quality and control,"state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning)",state,0,4,,,1,assumed,,assumed,same,,K260,31536000,no limit: a state
-l6lnc.predicted,L6-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.89,100,85,115,1,assumed,derived,derived,held,,K198,31536000,
+l6lnc.predicted,L6-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.9,102.9,85,115,1,assumed,derived,derived,held,,K198,31536000,
 l6lnc.throughput,L6-LNC,12 In-line quality and control,line throughput,kg/h,23.04,61.8,,,1,derived,,assumed,design,the formula at the press's rate,K264,31536000,no limit: follows the order; the deviation has the alarm
 l6lnc.residence,L6-LNC,12 In-line quality and control,mean residence time of the line,s,752,954,,,60,derived,,assumed,design,"blenders, feed frame, granulator, dryer and mill",K203 K204 K205,525600,no limit: a calculated time; the sum of the three units
 l6lnc.state,L6-LNC,12 In-line quality and control,"state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning)",state,0,4,,,1,assumed,,assumed,same,,K260,31536000,no limit: a state
-l7lnc.predicted,L7-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.03,100,85,115,1,assumed,derived,derived,held,,K198,31536000,
+l7lnc.predicted,L7-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97,102.1,85,115,1,assumed,derived,derived,held,,K198,31536000,
 l7lnc.throughput,L7-LNC,12 In-line quality and control,line throughput,kg/h,23.04,24.46,,,1,derived,,assumed,design,the formula at the press's rate,K264,31536000,no limit: follows the order; the deviation has the alarm
 l7lnc.residence,L7-LNC,12 In-line quality and control,mean residence time of the line,s,835,942,,,60,derived,,assumed,design,"blenders, feed frame, granulator, dryer and mill",K203 K204 K205,525600,no limit: a calculated time; the sum of the three units
 l7lnc.state,L7-LNC,12 In-line quality and control,"state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning)",state,0,4,,,1,assumed,,assumed,same,,K260,31536000,no limit: a state
-l8lnc.predicted,L8-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.35,100,85,115,1,assumed,derived,derived,held,,K198,31536000,
+l8lnc.predicted,L8-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.4,102.4,85,115,1,assumed,derived,derived,held,,K198,31536000,
 l8lnc.throughput,L8-LNC,12 In-line quality and control,line throughput,kg/h,23.04,24.46,,,1,derived,,assumed,design,the formula at the press's rate,K264,31536000,no limit: follows the order; the deviation has the alarm
 l8lnc.residence,L8-LNC,12 In-line quality and control,mean residence time of the line,s,841,948,,,60,derived,,assumed,design,"blenders, feed frame, granulator, dryer and mill",K203 K204 K205,525600,no limit: a calculated time; the sum of the three units
 l8lnc.state,L8-LNC,12 In-line quality and control,"state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning)",state,0,4,,,1,assumed,,assumed,same,,K260,31536000,no limit: a state
-l9lnc.predicted,L9-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.36,100,85,115,1,assumed,derived,derived,held,,K198,31536000,
+l9lnc.predicted,L9-LNC,12 In-line quality and control,active ingredient predicted at the press,%,97.4,102.4,85,115,1,assumed,derived,derived,held,,K198,31536000,
 l9lnc.throughput,L9-LNC,12 In-line quality and control,line throughput,kg/h,23.04,24.46,,,1,derived,,assumed,design,the formula at the press's rate,K264,31536000,no limit: follows the order; the deviation has the alarm
 l9lnc.residence,L9-LNC,12 In-line quality and control,mean residence time of the line,s,869,980,,,60,derived,,assumed,design,"blenders, feed frame, granulator, dryer and mill",K203 K204 K205,525600,no limit: a calculated time; the sum of the three units
 l9lnc.state,L9-LNC,12 In-line quality and control,"state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning)",state,0,4,,,1,assumed,,assumed,same,,K260,31536000,no limit: a state
@@ -2555,33 +2555,33 @@ l2exp.suppressor,L2-EXP,12 In-line quality and control,suppressor bottle pressur
 l3exp.duct_p,L3-EXP,12 In-line quality and control,pressure in the press's extraction duct,mbar,-35.4,-18.4,,35,1,assumed,assumed,assumed,held,,H91,31536000,kept by suction; a rise trips the suppressor
 l3exp.earthing,L3-EXP,12 In-line quality and control,earth resistance,ohm,2.08,3.34,,10,300,assumed,assumed,assumed,wear,,,105120,
 l3exp.suppressor,L3-EXP,12 In-line quality and control,suppressor bottle pressure,bar,58.4,61.7,55,,300,assumed,assumed,assumed,held,,,105120,
-l1wps.flow,L1-WPS,12 In-line quality and control,wash water flow,L/min,0,51,,80,10,assumed,assumed,assumed,held,,,3153600,
-l1wps.temp,L1-WPS,12 In-line quality and control,wash water temperature,degC,14,69,,90,10,derived,assumed,assumed,held,,H161,3153600,
-l1wps.rinse_cond,L1-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,137,977,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-l2wps.flow,L2-WPS,12 In-line quality and control,wash water flow,L/min,0,60,,80,10,assumed,assumed,assumed,held,,,3153600,
-l2wps.temp,L2-WPS,12 In-line quality and control,wash water temperature,degC,23,77,,90,10,derived,assumed,assumed,held,,H161,3153600,
-l2wps.rinse_cond,L2-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,24,864,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-l3wps.flow,L3-WPS,12 In-line quality and control,wash water flow,L/min,0,61,,80,10,assumed,assumed,assumed,held,,,3153600,
-l3wps.temp,L3-WPS,12 In-line quality and control,wash water temperature,degC,21,76,,90,10,derived,assumed,assumed,held,,H161,3153600,
-l3wps.rinse_cond,L3-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,48,888,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-l4wps.flow,L4-WPS,12 In-line quality and control,wash water flow,L/min,0,54,,80,10,assumed,assumed,assumed,held,,,3153600,
-l4wps.temp,L4-WPS,12 In-line quality and control,wash water temperature,degC,15,70,,90,10,derived,assumed,assumed,held,,H161,3153600,
-l4wps.rinse_cond,L4-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,113,953,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-l5wps.flow,L5-WPS,12 In-line quality and control,wash water flow,L/min,0,54,,80,10,assumed,assumed,assumed,held,,,3153600,
-l5wps.temp,L5-WPS,12 In-line quality and control,wash water temperature,degC,19,74,,90,10,derived,assumed,assumed,held,,H161,3153600,
-l5wps.rinse_cond,L5-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,126,966,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-l6wps.flow,L6-WPS,12 In-line quality and control,wash water flow,L/min,0,59,,80,10,assumed,assumed,assumed,held,,,3153600,
-l6wps.temp,L6-WPS,12 In-line quality and control,wash water temperature,degC,20,75,,90,10,derived,assumed,assumed,held,,H161,3153600,
-l6wps.rinse_cond,L6-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,9,849,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-l7wps.flow,L7-WPS,12 In-line quality and control,wash water flow,L/min,0,54,,80,10,assumed,assumed,assumed,held,,,3153600,
-l7wps.temp,L7-WPS,12 In-line quality and control,wash water temperature,degC,19,73,,90,10,derived,assumed,assumed,held,,H161,3153600,
-l7wps.rinse_cond,L7-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,4,843,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-l8wps.flow,L8-WPS,12 In-line quality and control,wash water flow,L/min,0,56,,80,10,assumed,assumed,assumed,held,,,3153600,
-l8wps.temp,L8-WPS,12 In-line quality and control,wash water temperature,degC,19,74,,90,10,derived,assumed,assumed,held,,H161,3153600,
-l8wps.rinse_cond,L8-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,42,881,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-l9wps.flow,L9-WPS,12 In-line quality and control,wash water flow,L/min,0,58,,80,10,assumed,assumed,assumed,held,,,3153600,
-l9wps.temp,L9-WPS,12 In-line quality and control,wash water temperature,degC,22,77,,90,10,derived,assumed,assumed,held,,H161,3153600,
-l9wps.rinse_cond,L9-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,9,848,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
+l1wps.flow,L1-WPS,12 In-line quality and control,wash water flow,L/min,0,55.4,,80,10,assumed,assumed,assumed,cycle,,,3153600,
+l1wps.temp,L1-WPS,12 In-line quality and control,wash water temperature,degC,12.7,76.8,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+l1wps.rinse_cond,L1-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,1,901,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+l2wps.flow,L2-WPS,12 In-line quality and control,wash water flow,L/min,0,59.8,,80,10,assumed,assumed,assumed,cycle,,,3153600,
+l2wps.temp,L2-WPS,12 In-line quality and control,wash water temperature,degC,16.1,77.5,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+l2wps.rinse_cond,L2-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,1,958,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+l3wps.flow,L3-WPS,12 In-line quality and control,wash water flow,L/min,0,62.5,,80,10,assumed,assumed,assumed,cycle,,,3153600,
+l3wps.temp,L3-WPS,12 In-line quality and control,wash water temperature,degC,16.9,79.8,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+l3wps.rinse_cond,L3-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,1,988,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+l4wps.flow,L4-WPS,12 In-line quality and control,wash water flow,L/min,0,54.6,,80,10,assumed,assumed,assumed,cycle,,,3153600,
+l4wps.temp,L4-WPS,12 In-line quality and control,wash water temperature,degC,12.6,76.2,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+l4wps.rinse_cond,L4-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,1,950,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+l5wps.flow,L5-WPS,12 In-line quality and control,wash water flow,L/min,0,59.4,,80,10,assumed,assumed,assumed,cycle,,,3153600,
+l5wps.temp,L5-WPS,12 In-line quality and control,wash water temperature,degC,15.4,78.4,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+l5wps.rinse_cond,L5-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,1,968,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+l6wps.flow,L6-WPS,12 In-line quality and control,wash water flow,L/min,0,61.3,,80,10,assumed,assumed,assumed,cycle,,,3153600,
+l6wps.temp,L6-WPS,12 In-line quality and control,wash water temperature,degC,16.6,80,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+l6wps.rinse_cond,L6-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,1,937,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+l7wps.flow,L7-WPS,12 In-line quality and control,wash water flow,L/min,0,57.8,,80,10,assumed,assumed,assumed,cycle,,,3153600,
+l7wps.temp,L7-WPS,12 In-line quality and control,wash water temperature,degC,15.1,78.4,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+l7wps.rinse_cond,L7-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,1,914,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+l8wps.flow,L8-WPS,12 In-line quality and control,wash water flow,L/min,0,59.8,,80,10,assumed,assumed,assumed,cycle,,,3153600,
+l8wps.temp,L8-WPS,12 In-line quality and control,wash water temperature,degC,14.6,77.2,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+l8wps.rinse_cond,L8-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,1,950,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+l9wps.flow,L9-WPS,12 In-line quality and control,wash water flow,L/min,0,63.2,,80,10,assumed,assumed,assumed,cycle,,,3153600,
+l9wps.temp,L9-WPS,12 In-line quality and control,wash water temperature,degC,17.2,79.7,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+l9wps.rinse_cond,L9-WPS,12 In-line quality and control,final rinse conductivity,uS/cm,1,967,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
 l1shp.level,L1-SHP,13 Tablet pressing,powder level,%,43.8,62.3,15,85,1,derived,assumed,assumed,range,,K152 C30,31536000,
 l1shp.weight,L1-SHP,13 Tablet pressing,powder weight,kg,2.3,3.46,0.5,5,1,assumed,assumed,assumed,design,12 L at 40 to 60 %,K156,31536000,
 l2shp.level,L2-SHP,13 Tablet pressing,powder level,%,41.4,59,15,85,1,derived,assumed,assumed,range,,K152 C30,31536000,
@@ -2627,7 +2627,7 @@ l1tpr.roller_main,L1-TPR,13 Tablet pressing,main roller bearing temperature,degC
 l1tpr.roller_pre,L1-TPR,13 Tablet pressing,pre-roller bearing temperature,degC,44.1,51.6,,90,60,assumed,stated,assumed,wear,,U119,525600,
 l1tpr.lube_flow,L1-TPR,13 Tablet pressing,punch oil dosed,mL/h,2.12,3.05,1.25,3.9,60,assumed,assumed,assumed,design,51 stations,C33,525600,
 l1tpr.dust_vacuum,L1-TPR,13 Tablet pressing,dust extraction vacuum,mbar,13,18,8,,10,derived,assumed,assumed,held,,C34,3153600,
-l1tpr.air,L1-TPR,13 Tablet pressing,compressed air supply,bar,7.1,7.94,6,,60,stated,assumed,assumed,held,,C35,525600,
+l1tpr.air,L1-TPR,13 Tablet pressing,compressed air supply,bar,7.09,7.85,6,,60,derived,assumed,assumed,held,,C35,525600,as far up as the main gives
 l1tpr.cabin_temp,L1-TPR,13 Tablet pressing,cabin temperature,degC,22.4,30.8,,40,60,assumed,assumed,assumed,held,,,525600,
 l2tpr.main_force,L2-TPR,13 Tablet pressing,mean main compression force,kN,7.56,8.52,6.4,9.65,1,derived,derived,stated,design,160 MPa on 50 mm2,C1 C3 C4,31536000,
 l2tpr.pre_force,L2-TPR,13 Tablet pressing,mean pre-compression force,kN,1.266,1.547,0.9,1.9,1,derived,derived,assumed,design,18 % of the main force,C7 C6,31536000,
@@ -2656,7 +2656,7 @@ l2tpr.roller_main,L2-TPR,13 Tablet pressing,main roller bearing temperature,degC
 l2tpr.roller_pre,L2-TPR,13 Tablet pressing,pre-roller bearing temperature,degC,36.2,43.7,,90,60,assumed,stated,assumed,wear,,U119,525600,
 l2tpr.lube_flow,L2-TPR,13 Tablet pressing,punch oil dosed,mL/h,2.14,3.07,1.3,3.95,60,assumed,assumed,assumed,design,51 stations,C33,525600,
 l2tpr.dust_vacuum,L2-TPR,13 Tablet pressing,dust extraction vacuum,mbar,12.2,17.3,8,,10,derived,assumed,assumed,held,,C34,3153600,
-l2tpr.air,L2-TPR,13 Tablet pressing,compressed air supply,bar,7.02,7.86,6,,60,stated,assumed,assumed,held,,C35,525600,
+l2tpr.air,L2-TPR,13 Tablet pressing,compressed air supply,bar,7.02,7.78,6,,60,derived,assumed,assumed,held,,C35,525600,as far up as the main gives
 l2tpr.cabin_temp,L2-TPR,13 Tablet pressing,cabin temperature,degC,23.5,31.9,,40,60,assumed,assumed,assumed,held,,,525600,
 l3tpr.main_force,L3-TPR,13 Tablet pressing,mean main compression force,kN,7.66,8.64,6.5,9.8,1,derived,derived,stated,design,160 MPa on 50 mm2,C1 C3 C4,31536000,
 l3tpr.pre_force,L3-TPR,13 Tablet pressing,mean pre-compression force,kN,1.327,1.622,0.95,2,1,derived,derived,assumed,design,18 % of the main force,C7 C6,31536000,
@@ -2685,7 +2685,7 @@ l3tpr.roller_main,L3-TPR,13 Tablet pressing,main roller bearing temperature,degC
 l3tpr.roller_pre,L3-TPR,13 Tablet pressing,pre-roller bearing temperature,degC,34.7,42.3,,90,60,assumed,stated,assumed,wear,,U119,525600,
 l3tpr.lube_flow,L3-TPR,13 Tablet pressing,punch oil dosed,mL/h,2.15,3.09,1.3,3.95,60,assumed,assumed,assumed,design,51 stations,C33,525600,
 l3tpr.dust_vacuum,L3-TPR,13 Tablet pressing,dust extraction vacuum,mbar,12.2,17.2,8,,10,derived,assumed,assumed,held,,C34,3153600,
-l3tpr.air,L3-TPR,13 Tablet pressing,compressed air supply,bar,7.03,7.87,6,,60,stated,assumed,assumed,held,,C35,525600,
+l3tpr.air,L3-TPR,13 Tablet pressing,compressed air supply,bar,7.03,7.78,6,,60,derived,assumed,assumed,held,,C35,525600,as far up as the main gives
 l3tpr.cabin_temp,L3-TPR,13 Tablet pressing,cabin temperature,degC,23.4,31.8,,40,60,assumed,assumed,assumed,held,,,525600,
 l4tpr.main_force,L4-TPR,13 Tablet pressing,mean main compression force,kN,17.59,19.84,14.5,22.5,1,derived,derived,stated,design,150 MPa on 122 mm2,C1 C3 C4,31536000,
 l4tpr.pre_force,L4-TPR,13 Tablet pressing,mean pre-compression force,kN,3.01,3.68,2.15,4.55,1,derived,derived,assumed,design,18 % of the main force,C7 C6,31536000,
@@ -2714,7 +2714,7 @@ l4tpr.roller_main,L4-TPR,13 Tablet pressing,main roller bearing temperature,degC
 l4tpr.roller_pre,L4-TPR,13 Tablet pressing,pre-roller bearing temperature,degC,40.8,48.4,,90,60,assumed,stated,assumed,wear,,U119,525600,
 l4tpr.lube_flow,L4-TPR,13 Tablet pressing,punch oil dosed,mL/h,1.49,2.14,0.9,2.75,60,assumed,assumed,assumed,design,36 stations,C33,525600,
 l4tpr.dust_vacuum,L4-TPR,13 Tablet pressing,dust extraction vacuum,mbar,12.8,17.8,8,,10,derived,assumed,assumed,held,,C34,3153600,
-l4tpr.air,L4-TPR,13 Tablet pressing,compressed air supply,bar,7.13,7.97,6,,60,stated,assumed,assumed,held,,C35,525600,
+l4tpr.air,L4-TPR,13 Tablet pressing,compressed air supply,bar,7.12,7.87,6,,60,derived,assumed,assumed,held,,C35,525600,as far up as the main gives
 l4tpr.cabin_temp,L4-TPR,13 Tablet pressing,cabin temperature,degC,22.1,30.5,,40,60,assumed,assumed,assumed,held,,,525600,
 l5tpr.main_force,L5-TPR,13 Tablet pressing,mean main compression force,kN,17.08,19.26,14.5,22,1,derived,derived,stated,design,150 MPa on 122 mm2,C1 C3 C4,31536000,
 l5tpr.pre_force,L5-TPR,13 Tablet pressing,mean pre-compression force,kN,2.95,3.61,2.1,4.45,1,derived,derived,assumed,design,18 % of the main force,C7 C6,31536000,
@@ -2743,7 +2743,7 @@ l5tpr.roller_main,L5-TPR,13 Tablet pressing,main roller bearing temperature,degC
 l5tpr.roller_pre,L5-TPR,13 Tablet pressing,pre-roller bearing temperature,degC,30.5,38.1,,90,60,assumed,stated,assumed,wear,,U119,525600,
 l5tpr.lube_flow,L5-TPR,13 Tablet pressing,punch oil dosed,mL/h,1.48,2.13,0.9,2.75,60,assumed,assumed,assumed,design,36 stations,C33,525600,
 l5tpr.dust_vacuum,L5-TPR,13 Tablet pressing,dust extraction vacuum,mbar,12.7,17.7,8,,10,derived,assumed,assumed,held,,C34,3153600,
-l5tpr.air,L5-TPR,13 Tablet pressing,compressed air supply,bar,7.02,7.86,6,,60,stated,assumed,assumed,held,,C35,525600,
+l5tpr.air,L5-TPR,13 Tablet pressing,compressed air supply,bar,7.02,7.77,6,,60,derived,assumed,assumed,held,,C35,525600,as far up as the main gives
 l5tpr.cabin_temp,L5-TPR,13 Tablet pressing,cabin temperature,degC,22.1,30.5,,40,60,assumed,assumed,assumed,held,,,525600,
 l6tpr.main_force,L6-TPR,13 Tablet pressing,mean main compression force,kN,8.45,19.87,7,22.5,1,derived,derived,stated,design,150 MPa on 122 mm2 / 175 MPa on 50 mm2,C1 C3 C4,31536000,
 l6tpr.pre_force,L6-TPR,13 Tablet pressing,mean pre-compression force,kN,1.42,3.63,1,4.5,1,derived,derived,assumed,design,18 % of the main force,C7 C6,31536000,
@@ -2772,7 +2772,7 @@ l6tpr.roller_main,L6-TPR,13 Tablet pressing,main roller bearing temperature,degC
 l6tpr.roller_pre,L6-TPR,13 Tablet pressing,pre-roller bearing temperature,degC,35.4,43,,90,60,assumed,stated,assumed,wear,,U119,525600,
 l6tpr.lube_flow,L6-TPR,13 Tablet pressing,punch oil dosed,mL/h,1.51,3.08,0.9,3.95,60,assumed,assumed,assumed,design,36 stations / 51 stations,C33,525600,
 l6tpr.dust_vacuum,L6-TPR,13 Tablet pressing,dust extraction vacuum,mbar,12.6,17.6,8,,10,derived,assumed,assumed,held,,C34,3153600,
-l6tpr.air,L6-TPR,13 Tablet pressing,compressed air supply,bar,7.14,7.98,6,,60,stated,assumed,assumed,held,,C35,525600,
+l6tpr.air,L6-TPR,13 Tablet pressing,compressed air supply,bar,7.12,7.88,6,,60,derived,assumed,assumed,held,,C35,525600,as far up as the main gives
 l6tpr.cabin_temp,L6-TPR,13 Tablet pressing,cabin temperature,degC,23.1,31.5,,40,60,assumed,assumed,assumed,held,,,525600,
 l7tpr.main_force,L7-TPR,13 Tablet pressing,mean main compression force,kN,8.49,9.58,7,11,1,derived,derived,stated,design,175 MPa on 50 mm2,C1 C3 C4,31536000,
 l7tpr.pre_force,L7-TPR,13 Tablet pressing,mean pre-compression force,kN,1.42,1.74,1,2.15,1,derived,derived,assumed,design,18 % of the main force,C7 C6,31536000,
@@ -2801,7 +2801,7 @@ l7tpr.roller_main,L7-TPR,13 Tablet pressing,main roller bearing temperature,degC
 l7tpr.roller_pre,L7-TPR,13 Tablet pressing,pre-roller bearing temperature,degC,34.5,42.1,,90,60,assumed,stated,assumed,wear,,U119,525600,
 l7tpr.lube_flow,L7-TPR,13 Tablet pressing,punch oil dosed,mL/h,2.04,2.93,1.2,3.75,60,assumed,assumed,assumed,design,51 stations,C33,525600,
 l7tpr.dust_vacuum,L7-TPR,13 Tablet pressing,dust extraction vacuum,mbar,13,18,8,,10,derived,assumed,assumed,held,,C34,3153600,
-l7tpr.air,L7-TPR,13 Tablet pressing,compressed air supply,bar,7.12,7.96,6,,60,stated,assumed,assumed,held,,C35,525600,
+l7tpr.air,L7-TPR,13 Tablet pressing,compressed air supply,bar,7.11,7.87,6,,60,derived,assumed,assumed,held,,C35,525600,as far up as the main gives
 l7tpr.cabin_temp,L7-TPR,13 Tablet pressing,cabin temperature,degC,22.4,30.8,,40,60,assumed,assumed,assumed,held,,,525600,
 l8tpr.main_force,L8-TPR,13 Tablet pressing,mean main compression force,kN,8.35,9.42,7,11,1,derived,derived,stated,design,175 MPa on 50 mm2,C1 C3 C4,31536000,
 l8tpr.pre_force,L8-TPR,13 Tablet pressing,mean pre-compression force,kN,1.4,1.71,1,2.1,1,derived,derived,assumed,design,18 % of the main force,C7 C6,31536000,
@@ -2830,7 +2830,7 @@ l8tpr.roller_main,L8-TPR,13 Tablet pressing,main roller bearing temperature,degC
 l8tpr.roller_pre,L8-TPR,13 Tablet pressing,pre-roller bearing temperature,degC,37.9,45.5,,90,60,assumed,stated,assumed,wear,,U119,525600,
 l8tpr.lube_flow,L8-TPR,13 Tablet pressing,punch oil dosed,mL/h,2.15,3.09,1.3,3.95,60,assumed,assumed,assumed,design,51 stations,C33,525600,
 l8tpr.dust_vacuum,L8-TPR,13 Tablet pressing,dust extraction vacuum,mbar,11.1,16.1,8,,10,derived,assumed,assumed,held,,C34,3153600,
-l8tpr.air,L8-TPR,13 Tablet pressing,compressed air supply,bar,7.04,7.88,6,,60,stated,assumed,assumed,held,,C35,525600,
+l8tpr.air,L8-TPR,13 Tablet pressing,compressed air supply,bar,7.04,7.79,6,,60,derived,assumed,assumed,held,,C35,525600,as far up as the main gives
 l8tpr.cabin_temp,L8-TPR,13 Tablet pressing,cabin temperature,degC,23.6,32,,40,60,assumed,assumed,assumed,held,,,525600,
 l9tpr.main_force,L9-TPR,13 Tablet pressing,mean main compression force,kN,8.34,9.41,7,11,1,derived,derived,stated,design,175 MPa on 50 mm2,C1 C3 C4,31536000,
 l9tpr.pre_force,L9-TPR,13 Tablet pressing,mean pre-compression force,kN,1.46,1.78,1.05,2.2,1,derived,derived,assumed,design,18 % of the main force,C7 C6,31536000,
@@ -2859,7 +2859,7 @@ l9tpr.roller_main,L9-TPR,13 Tablet pressing,main roller bearing temperature,degC
 l9tpr.roller_pre,L9-TPR,13 Tablet pressing,pre-roller bearing temperature,degC,30,37.6,,90,60,assumed,stated,assumed,wear,,U119,525600,
 l9tpr.lube_flow,L9-TPR,13 Tablet pressing,punch oil dosed,mL/h,2.05,2.94,1.2,3.75,60,assumed,assumed,assumed,design,51 stations,C33,525600,
 l9tpr.dust_vacuum,L9-TPR,13 Tablet pressing,dust extraction vacuum,mbar,12.2,17.3,8,,10,derived,assumed,assumed,held,,C34,3153600,
-l9tpr.air,L9-TPR,13 Tablet pressing,compressed air supply,bar,7.09,7.93,6,,60,stated,assumed,assumed,held,,C35,525600,
+l9tpr.air,L9-TPR,13 Tablet pressing,compressed air supply,bar,7.08,7.84,6,,60,derived,assumed,assumed,held,,C35,525600,as far up as the main gives
 l9tpr.cabin_temp,L9-TPR,13 Tablet pressing,cabin temperature,degC,22.7,31.1,,40,60,assumed,assumed,assumed,held,,,525600,
 l1dds.amplitude,L1-DDS,13 Tablet pressing,vibration amplitude,mm,0.62,1.1,0.4,1.6,10,assumed,assumed,assumed,held,,C54,3153600,
 l1dds.current,L1-DDS,13 Tablet pressing,motor current,A,0.85,1.26,,2,60,assumed,assumed,assumed,load,,,525600,
@@ -3184,7 +3184,7 @@ p1bli.form_1,P1-BLI,16 Blister packing,"forming heater temperature, zone 1",degC
 p1bli.form_2,P1-BLI,16 Blister packing,"forming heater temperature, zone 2",degC,133.9,136.9,125,145.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p1bli.form_3,P1-BLI,16 Blister packing,"forming heater temperature, zone 3",degC,136,139,126,146.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p1bli.form_4,P1-BLI,16 Blister packing,"forming heater temperature, zone 4",degC,133.9,136.9,125,145.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
-p1bli.form_air,P1-BLI,16 Blister packing,forming air pressure,bar,6.09,7.77,4,8.5,10,stated,assumed,assumed,held,,P19 P20,3153600,
+p1bli.form_air,P1-BLI,16 Blister packing,forming air pressure,bar,6.08,7.59,4,8.5,10,derived,assumed,assumed,held,,P19 P20,3153600,as far up as the main gives
 p1bli.seal_1,P1-BLI,16 Blister packing,"sealing plate temperature, left front",degC,178.7,180.7,171.5,188,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p1bli.seal_2,P1-BLI,16 Blister packing,"sealing plate temperature, right front",degC,178.28,180.28,171,187.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p1bli.seal_3,P1-BLI,16 Blister packing,"sealing plate temperature, left back",degC,179.65,181.65,172.5,189,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
@@ -3204,7 +3204,7 @@ p1bli.broken,P1-BLI,16 Blister packing,broken or wrong tablets found by the came
 p1bli.main_current,P1-BLI,16 Blister packing,main drive current,A,11.4,14.8,,20,10,assumed,assumed,assumed,load,,P39,3153600,
 p1bli.servo_index,P1-BLI,16 Blister packing,film feed servo following error,mm,0.096,0.133,,0.4,10,assumed,assumed,assumed,wear,,P185 P186,3153600,
 p1bli.vibration,P1-BLI,16 Blister packing,main drive bearing vibration,mm/s,0.894,1.174,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-p1bli.air,P1-BLI,16 Blister packing,compressed air supply,bar,6.06,7.74,5.5,,60,derived,assumed,assumed,held,,P18,525600,
+p1bli.air,P1-BLI,16 Blister packing,compressed air supply,bar,6.06,7.66,5.5,,60,derived,assumed,assumed,held,,P18,525600,
 p1bli.code_grade,P1-BLI,16 Blister packing,"grade of the printed lot code (4 is A, 0 is F)",grade,3,4,1.5,,each roll,assumed,assumed,assumed,same,,P107,1625,
 p2bli.speed,P2-BLI,16 Blister packing,machine speed,strokes/min,63.44,66.03,55,74.5,10,derived,derived,assumed,design,"388 blisters of 10 a minute, 6 a stroke",P16 P48,3153600,"400 blisters a minute, 6 a stroke"
 p2bli.good,P2-BLI,16 Blister packing,good blisters,count,0,389,,,60,assumed,,assumed,design,388 blisters of 10 a minute,V95,525600,"no limit: production, not a fault; count a minute"
@@ -3213,7 +3213,7 @@ p2bli.form_1,P2-BLI,16 Blister packing,"forming heater temperature, zone 1",degC
 p2bli.form_2,P2-BLI,16 Blister packing,"forming heater temperature, zone 2",degC,134,137,125,145.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p2bli.form_3,P2-BLI,16 Blister packing,"forming heater temperature, zone 3",degC,135.9,138.9,127,147.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p2bli.form_4,P2-BLI,16 Blister packing,"forming heater temperature, zone 4",degC,134,137,125,145.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
-p2bli.form_air,P2-BLI,16 Blister packing,forming air pressure,bar,6.3,7.98,4,8.5,10,stated,assumed,assumed,held,,P19 P20,3153600,
+p2bli.form_air,P2-BLI,16 Blister packing,forming air pressure,bar,6.27,7.78,4,8.5,10,derived,assumed,assumed,held,,P19 P20,3153600,as far up as the main gives
 p2bli.seal_1,P2-BLI,16 Blister packing,"sealing plate temperature, left front",degC,179.73,181.73,172.5,189,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p2bli.seal_2,P2-BLI,16 Blister packing,"sealing plate temperature, right front",degC,179.36,181.36,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p2bli.seal_3,P2-BLI,16 Blister packing,"sealing plate temperature, left back",degC,179.21,181.21,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
@@ -3233,7 +3233,7 @@ p2bli.broken,P2-BLI,16 Blister packing,broken or wrong tablets found by the came
 p2bli.main_current,P2-BLI,16 Blister packing,main drive current,A,11.9,15.3,,20,10,assumed,assumed,assumed,load,,P39,3153600,
 p2bli.servo_index,P2-BLI,16 Blister packing,film feed servo following error,mm,0.0614,0.0894,,0.4,10,assumed,assumed,assumed,wear,,P185 P186,3153600,
 p2bli.vibration,P2-BLI,16 Blister packing,main drive bearing vibration,mm/s,0.658,0.938,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-p2bli.air,P2-BLI,16 Blister packing,compressed air supply,bar,6.31,7.99,5.5,,60,derived,assumed,assumed,held,,P18,525600,
+p2bli.air,P2-BLI,16 Blister packing,compressed air supply,bar,6.29,7.89,5.5,,60,derived,assumed,assumed,held,,P18,525600,
 p2bli.code_grade,P2-BLI,16 Blister packing,"grade of the printed lot code (4 is A, 0 is F)",grade,3,4,1.5,,each roll,assumed,assumed,assumed,same,,P107,1625,
 p3bli.speed,P3-BLI,16 Blister packing,machine speed,strokes/min,66.51,69.22,57.5,78.5,10,derived,derived,assumed,design,"407 blisters of 10 a minute, 6 a stroke",P16 P48,3153600,"400 blisters a minute, 6 a stroke"
 p3bli.good,P3-BLI,16 Blister packing,good blisters,count,0,408,,,60,assumed,,assumed,design,407 blisters of 10 a minute,V95,525600,"no limit: production, not a fault; count a minute"
@@ -3242,7 +3242,7 @@ p3bli.form_1,P3-BLI,16 Blister packing,"forming heater temperature, zone 1",degC
 p3bli.form_2,P3-BLI,16 Blister packing,"forming heater temperature, zone 2",degC,135.9,138.9,127,147.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p3bli.form_3,P3-BLI,16 Blister packing,"forming heater temperature, zone 3",degC,136.5,139.5,128,148.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p3bli.form_4,P3-BLI,16 Blister packing,"forming heater temperature, zone 4",degC,134.2,137.2,125.5,146,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
-p3bli.form_air,P3-BLI,16 Blister packing,forming air pressure,bar,6.05,7.73,4,8.5,10,stated,assumed,assumed,held,,P19 P20,3153600,
+p3bli.form_air,P3-BLI,16 Blister packing,forming air pressure,bar,6.04,7.55,4,8.5,10,derived,assumed,assumed,held,,P19 P20,3153600,as far up as the main gives
 p3bli.seal_1,P3-BLI,16 Blister packing,"sealing plate temperature, left front",degC,178.95,180.95,171.5,188,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p3bli.seal_2,P3-BLI,16 Blister packing,"sealing plate temperature, right front",degC,178.4,180.4,171,187.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p3bli.seal_3,P3-BLI,16 Blister packing,"sealing plate temperature, left back",degC,178.25,180.25,171,187.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
@@ -3262,7 +3262,7 @@ p3bli.broken,P3-BLI,16 Blister packing,broken or wrong tablets found by the came
 p3bli.main_current,P3-BLI,16 Blister packing,main drive current,A,11.9,15.4,,20,10,assumed,assumed,assumed,load,,P39,3153600,
 p3bli.servo_index,P3-BLI,16 Blister packing,film feed servo following error,mm,0.0604,0.0884,,0.4,10,assumed,assumed,assumed,wear,,P185 P186,3153600,
 p3bli.vibration,P3-BLI,16 Blister packing,main drive bearing vibration,mm/s,0.79,1.12,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-p3bli.air,P3-BLI,16 Blister packing,compressed air supply,bar,6.04,7.72,5.5,,60,derived,assumed,assumed,held,,P18,525600,
+p3bli.air,P3-BLI,16 Blister packing,compressed air supply,bar,6.04,7.63,5.5,,60,derived,assumed,assumed,held,,P18,525600,
 p3bli.code_grade,P3-BLI,16 Blister packing,"grade of the printed lot code (4 is A, 0 is F)",grade,3,4,1.5,,each roll,assumed,assumed,assumed,same,,P107,1625,
 p4bli.speed,P4-BLI,16 Blister packing,machine speed,strokes/min,66.72,69.44,57.5,78.5,10,derived,derived,assumed,design,"408 blisters of 10 a minute, 6 a stroke",P16 P48,3153600,"400 blisters a minute, 6 a stroke"
 p4bli.good,P4-BLI,16 Blister packing,good blisters,count,0,409,,,60,assumed,,assumed,design,408 blisters of 10 a minute,V95,525600,"no limit: production, not a fault; count a minute"
@@ -3271,7 +3271,7 @@ p4bli.form_1,P4-BLI,16 Blister packing,"forming heater temperature, zone 1",degC
 p4bli.form_2,P4-BLI,16 Blister packing,"forming heater temperature, zone 2",degC,134,137,125.5,146,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p4bli.form_3,P4-BLI,16 Blister packing,"forming heater temperature, zone 3",degC,133.7,136.7,125,145.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p4bli.form_4,P4-BLI,16 Blister packing,"forming heater temperature, zone 4",degC,134.9,137.9,126,146.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
-p4bli.form_air,P4-BLI,16 Blister packing,forming air pressure,bar,6.3,7.98,4,8.5,10,stated,assumed,assumed,held,,P19 P20,3153600,
+p4bli.form_air,P4-BLI,16 Blister packing,forming air pressure,bar,6.27,7.78,4,8.5,10,derived,assumed,assumed,held,,P19 P20,3153600,as far up as the main gives
 p4bli.seal_1,P4-BLI,16 Blister packing,"sealing plate temperature, left front",degC,179.19,181.19,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p4bli.seal_2,P4-BLI,16 Blister packing,"sealing plate temperature, right front",degC,179.6,181.6,172.5,189,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p4bli.seal_3,P4-BLI,16 Blister packing,"sealing plate temperature, left back",degC,179.06,181.06,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
@@ -3291,7 +3291,7 @@ p4bli.broken,P4-BLI,16 Blister packing,broken or wrong tablets found by the came
 p4bli.main_current,P4-BLI,16 Blister packing,main drive current,A,11.7,15.1,,20,10,assumed,assumed,assumed,load,,P39,3153600,
 p4bli.servo_index,P4-BLI,16 Blister packing,film feed servo following error,mm,0.0392,0.0588,,0.4,10,assumed,assumed,assumed,wear,,P185 P186,3153600,
 p4bli.vibration,P4-BLI,16 Blister packing,main drive bearing vibration,mm/s,0.427,0.623,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-p4bli.air,P4-BLI,16 Blister packing,compressed air supply,bar,6.09,7.77,5.5,,60,derived,assumed,assumed,held,,P18,525600,
+p4bli.air,P4-BLI,16 Blister packing,compressed air supply,bar,6.09,7.68,5.5,,60,derived,assumed,assumed,held,,P18,525600,
 p4bli.code_grade,P4-BLI,16 Blister packing,"grade of the printed lot code (4 is A, 0 is F)",grade,3,4,1.5,,each roll,assumed,assumed,assumed,same,,P107,1625,
 p5bli.speed,P5-BLI,16 Blister packing,machine speed,strokes/min,96.6,100.5,83.5,113.5,10,derived,derived,assumed,design,"394 blisters of 14 a minute, 4 a stroke",P16 P48,3153600,"400 blisters a minute, 6 a stroke"
 p5bli.good,P5-BLI,16 Blister packing,good blisters,count,0,395,,,60,assumed,,assumed,design,394 blisters of 14 a minute,V95,525600,"no limit: production, not a fault; count a minute"
@@ -3300,7 +3300,7 @@ p5bli.form_1,P5-BLI,16 Blister packing,"forming heater temperature, zone 1",degC
 p5bli.form_2,P5-BLI,16 Blister packing,"forming heater temperature, zone 2",degC,140.3,143.3,131.5,152,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p5bli.form_3,P5-BLI,16 Blister packing,"forming heater temperature, zone 3",degC,138.9,141.9,130,150.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p5bli.form_4,P5-BLI,16 Blister packing,"forming heater temperature, zone 4",degC,139.2,142.2,130.5,151,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
-p5bli.form_air,P5-BLI,16 Blister packing,forming air pressure,bar,6.51,8.19,4,8.5,10,stated,assumed,assumed,held,,P19 P20,3153600,
+p5bli.form_air,P5-BLI,16 Blister packing,forming air pressure,bar,6.49,8,4,8.5,10,derived,assumed,assumed,held,,P19 P20,3153600,as far up as the main gives
 p5bli.seal_1,P5-BLI,16 Blister packing,"sealing plate temperature, left front",degC,179.02,181.02,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p5bli.seal_2,P5-BLI,16 Blister packing,"sealing plate temperature, right front",degC,179.82,181.82,172.5,189,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p5bli.seal_3,P5-BLI,16 Blister packing,"sealing plate temperature, left back",degC,178.61,180.61,171.5,188,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
@@ -3320,7 +3320,7 @@ p5bli.broken,P5-BLI,16 Blister packing,broken or wrong tablets found by the came
 p5bli.main_current,P5-BLI,16 Blister packing,main drive current,A,11.3,14.7,,20,10,assumed,assumed,assumed,load,,P39,3153600,
 p5bli.servo_index,P5-BLI,16 Blister packing,film feed servo following error,mm,0.059,0.087,,0.4,10,assumed,assumed,assumed,wear,,P185 P186,3153600,
 p5bli.vibration,P5-BLI,16 Blister packing,main drive bearing vibration,mm/s,0.626,0.906,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-p5bli.air,P5-BLI,16 Blister packing,compressed air supply,bar,6.21,7.89,5.5,,60,derived,assumed,assumed,held,,P18,525600,
+p5bli.air,P5-BLI,16 Blister packing,compressed air supply,bar,6.2,7.79,5.5,,60,derived,assumed,assumed,held,,P18,525600,
 p5bli.code_grade,P5-BLI,16 Blister packing,"grade of the printed lot code (4 is A, 0 is F)",grade,3,4,1.5,,each roll,assumed,assumed,assumed,same,,P107,2190,
 p6bli.speed,P6-BLI,16 Blister packing,machine speed,strokes/min,95.9,99.8,83,113,10,derived,derived,assumed,design,"391 blisters of 14 a minute, 4 a stroke",P16 P48,3153600,"400 blisters a minute, 6 a stroke"
 p6bli.good,P6-BLI,16 Blister packing,good blisters,count,0,392,,,60,assumed,,assumed,design,391 blisters of 14 a minute,V95,525600,"no limit: production, not a fault; count a minute"
@@ -3329,7 +3329,7 @@ p6bli.form_1,P6-BLI,16 Blister packing,"forming heater temperature, zone 1",degC
 p6bli.form_2,P6-BLI,16 Blister packing,"forming heater temperature, zone 2",degC,137.4,140.4,128.5,149,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p6bli.form_3,P6-BLI,16 Blister packing,"forming heater temperature, zone 3",degC,139.9,142.9,131,151.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p6bli.form_4,P6-BLI,16 Blister packing,"forming heater temperature, zone 4",degC,138.8,141.8,130,150.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
-p6bli.form_air,P6-BLI,16 Blister packing,forming air pressure,bar,6.26,7.94,4,8.5,10,stated,assumed,assumed,held,,P19 P20,3153600,
+p6bli.form_air,P6-BLI,16 Blister packing,forming air pressure,bar,6.26,7.77,4,8.5,10,derived,assumed,assumed,held,,P19 P20,3153600,as far up as the main gives
 p6bli.seal_1,P6-BLI,16 Blister packing,"sealing plate temperature, left front",degC,178.33,180.33,171,187.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p6bli.seal_2,P6-BLI,16 Blister packing,"sealing plate temperature, right front",degC,179.39,181.39,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p6bli.seal_3,P6-BLI,16 Blister packing,"sealing plate temperature, left back",degC,179.37,181.37,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
@@ -3349,7 +3349,7 @@ p6bli.broken,P6-BLI,16 Blister packing,broken or wrong tablets found by the came
 p6bli.main_current,P6-BLI,16 Blister packing,main drive current,A,12.2,15.6,,20,10,assumed,assumed,assumed,load,,P39,3153600,
 p6bli.servo_index,P6-BLI,16 Blister packing,film feed servo following error,mm,0.0669,0.0949,,0.4,10,assumed,assumed,assumed,wear,,P185 P186,3153600,
 p6bli.vibration,P6-BLI,16 Blister packing,main drive bearing vibration,mm/s,0.759,1.039,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-p6bli.air,P6-BLI,16 Blister packing,compressed air supply,bar,6.15,7.83,5.5,,60,derived,assumed,assumed,held,,P18,525600,
+p6bli.air,P6-BLI,16 Blister packing,compressed air supply,bar,6.14,7.73,5.5,,60,derived,assumed,assumed,held,,P18,525600,
 p6bli.code_grade,P6-BLI,16 Blister packing,"grade of the printed lot code (4 is A, 0 is F)",grade,3,4,1.5,,each roll,assumed,assumed,assumed,same,,P107,2190,
 p7bli.speed,P7-BLI,16 Blister packing,machine speed,strokes/min,80.2,83.5,69.5,94.5,10,derived,derived,assumed,design,"409 blisters of 14 a minute, 5 a stroke",P16 P48,3153600,"400 blisters a minute, 6 a stroke"
 p7bli.good,P7-BLI,16 Blister packing,good blisters,count,0,410,,,60,assumed,,assumed,design,409 blisters of 14 a minute,V95,525600,"no limit: production, not a fault; count a minute"
@@ -3358,7 +3358,7 @@ p7bli.form_1,P7-BLI,16 Blister packing,"forming heater temperature, zone 1",degC
 p7bli.form_2,P7-BLI,16 Blister packing,"forming heater temperature, zone 2",degC,137.7,140.7,129,149.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p7bli.form_3,P7-BLI,16 Blister packing,"forming heater temperature, zone 3",degC,135.6,138.6,127,147.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p7bli.form_4,P7-BLI,16 Blister packing,"forming heater temperature, zone 4",degC,134.8,137.8,126,146.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
-p7bli.form_air,P7-BLI,16 Blister packing,forming air pressure,bar,6.22,7.9,4,8.5,10,stated,assumed,assumed,held,,P19 P20,3153600,
+p7bli.form_air,P7-BLI,16 Blister packing,forming air pressure,bar,6.2,7.71,4,8.5,10,derived,assumed,assumed,held,,P19 P20,3153600,as far up as the main gives
 p7bli.seal_1,P7-BLI,16 Blister packing,"sealing plate temperature, left front",degC,178.62,180.62,171.5,188,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p7bli.seal_2,P7-BLI,16 Blister packing,"sealing plate temperature, right front",degC,179.04,181.04,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p7bli.seal_3,P7-BLI,16 Blister packing,"sealing plate temperature, left back",degC,178.34,180.34,171,187.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
@@ -3378,7 +3378,7 @@ p7bli.broken,P7-BLI,16 Blister packing,broken or wrong tablets found by the came
 p7bli.main_current,P7-BLI,16 Blister packing,main drive current,A,11.2,14.6,,20,10,assumed,assumed,assumed,load,,P39,3153600,
 p7bli.servo_index,P7-BLI,16 Blister packing,film feed servo following error,mm,0.0647,0.0927,,0.4,10,assumed,assumed,assumed,wear,,P185 P186,3153600,
 p7bli.vibration,P7-BLI,16 Blister packing,main drive bearing vibration,mm/s,0.755,1.035,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-p7bli.air,P7-BLI,16 Blister packing,compressed air supply,bar,6.16,7.84,5.5,,60,derived,assumed,assumed,held,,P18,525600,
+p7bli.air,P7-BLI,16 Blister packing,compressed air supply,bar,6.15,7.74,5.5,,60,derived,assumed,assumed,held,,P18,525600,
 p7bli.code_grade,P7-BLI,16 Blister packing,"grade of the printed lot code (4 is A, 0 is F)",grade,3,4,1.5,,each roll,assumed,assumed,assumed,same,,P107,1990,
 p8bli.speed,P8-BLI,16 Blister packing,machine speed,strokes/min,80.4,83.7,69.5,94.5,10,derived,derived,assumed,design,"410 blisters of 14 a minute, 5 a stroke",P16 P48,3153600,"400 blisters a minute, 6 a stroke"
 p8bli.good,P8-BLI,16 Blister packing,good blisters,count,0,411,,,60,assumed,,assumed,design,410 blisters of 14 a minute,V95,525600,"no limit: production, not a fault; count a minute"
@@ -3387,7 +3387,7 @@ p8bli.form_1,P8-BLI,16 Blister packing,"forming heater temperature, zone 1",degC
 p8bli.form_2,P8-BLI,16 Blister packing,"forming heater temperature, zone 2",degC,135.4,138.4,126.5,147,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p8bli.form_3,P8-BLI,16 Blister packing,"forming heater temperature, zone 3",degC,134.9,137.9,126,146.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p8bli.form_4,P8-BLI,16 Blister packing,"forming heater temperature, zone 4",degC,134.2,137.2,125.5,146,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
-p8bli.form_air,P8-BLI,16 Blister packing,forming air pressure,bar,6.02,7.7,4,8.5,10,stated,assumed,assumed,held,,P19 P20,3153600,
+p8bli.form_air,P8-BLI,16 Blister packing,forming air pressure,bar,6.02,7.53,4,8.5,10,derived,assumed,assumed,held,,P19 P20,3153600,as far up as the main gives
 p8bli.seal_1,P8-BLI,16 Blister packing,"sealing plate temperature, left front",degC,178.87,180.87,171.5,188,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p8bli.seal_2,P8-BLI,16 Blister packing,"sealing plate temperature, right front",degC,178.59,180.59,171.5,188,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p8bli.seal_3,P8-BLI,16 Blister packing,"sealing plate temperature, left back",degC,179.32,181.32,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
@@ -3407,7 +3407,7 @@ p8bli.broken,P8-BLI,16 Blister packing,broken or wrong tablets found by the came
 p8bli.main_current,P8-BLI,16 Blister packing,main drive current,A,11.1,14.5,,20,10,assumed,assumed,assumed,load,,P39,3153600,
 p8bli.servo_index,P8-BLI,16 Blister packing,film feed servo following error,mm,0.0303,0.0583,,0.4,10,assumed,assumed,assumed,wear,,P185 P186,3153600,
 p8bli.vibration,P8-BLI,16 Blister packing,main drive bearing vibration,mm/s,0.381,0.661,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-p8bli.air,P8-BLI,16 Blister packing,compressed air supply,bar,6.22,7.9,5.5,,60,derived,assumed,assumed,held,,P18,525600,
+p8bli.air,P8-BLI,16 Blister packing,compressed air supply,bar,6.21,7.81,5.5,,60,derived,assumed,assumed,held,,P18,525600,
 p8bli.code_grade,P8-BLI,16 Blister packing,"grade of the printed lot code (4 is A, 0 is F)",grade,3,4,1.5,,each roll,assumed,assumed,assumed,same,,P107,1990,
 p9bli.speed,P9-BLI,16 Blister packing,machine speed,strokes/min,79.2,82.4,68.5,93,10,derived,derived,assumed,design,"404 blisters of 14 a minute, 5 a stroke",P16 P48,3153600,"400 blisters a minute, 6 a stroke"
 p9bli.good,P9-BLI,16 Blister packing,good blisters,count,0,404,,,60,assumed,,assumed,design,404 blisters of 14 a minute,V95,525600,"no limit: production, not a fault; count a minute"
@@ -3416,7 +3416,7 @@ p9bli.form_1,P9-BLI,16 Blister packing,"forming heater temperature, zone 1",degC
 p9bli.form_2,P9-BLI,16 Blister packing,"forming heater temperature, zone 2",degC,136.9,139.9,128,148.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p9bli.form_3,P9-BLI,16 Blister packing,"forming heater temperature, zone 3",degC,137.7,140.7,129,149.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
 p9bli.form_4,P9-BLI,16 Blister packing,"forming heater temperature, zone 4",degC,136,139,127,147.5,10,derived,derived,assumed,design,deeper pockets are formed hotter,P7 P8 P53,3153600,
-p9bli.form_air,P9-BLI,16 Blister packing,forming air pressure,bar,6.27,7.95,4,8.5,10,stated,assumed,assumed,held,,P19 P20,3153600,
+p9bli.form_air,P9-BLI,16 Blister packing,forming air pressure,bar,6.24,7.76,4,8.5,10,derived,assumed,assumed,held,,P19 P20,3153600,as far up as the main gives
 p9bli.seal_1,P9-BLI,16 Blister packing,"sealing plate temperature, left front",degC,179.2,181.2,172,188.5,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p9bli.seal_2,P9-BLI,16 Blister packing,"sealing plate temperature, right front",degC,178.56,180.56,171.5,188,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
 p9bli.seal_3,P9-BLI,16 Blister packing,"sealing plate temperature, left back",degC,179.82,181.82,172.5,189,10,derived,derived,assumed,design,each plate corner's own difference,P25 P24 P53,3153600,
@@ -3436,7 +3436,7 @@ p9bli.broken,P9-BLI,16 Blister packing,broken or wrong tablets found by the came
 p9bli.main_current,P9-BLI,16 Blister packing,main drive current,A,10.6,13.8,,20,10,assumed,assumed,assumed,load,,P39,3153600,
 p9bli.servo_index,P9-BLI,16 Blister packing,film feed servo following error,mm,0.0391,0.0559,,0.4,10,assumed,assumed,assumed,wear,,P185 P186,3153600,
 p9bli.vibration,P9-BLI,16 Blister packing,main drive bearing vibration,mm/s,0.682,0.962,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-p9bli.air,P9-BLI,16 Blister packing,compressed air supply,bar,6.05,7.73,5.5,,60,derived,assumed,assumed,held,,P18,525600,
+p9bli.air,P9-BLI,16 Blister packing,compressed air supply,bar,6.05,7.64,5.5,,60,derived,assumed,assumed,held,,P18,525600,
 p9bli.code_grade,P9-BLI,16 Blister packing,"grade of the printed lot code (4 is A, 0 is F)",grade,3,4,1.5,,each roll,assumed,assumed,assumed,same,,P107,1990,
 p1crt.speed,P1-CRT,17 Cartoning,cartons a minute,1/min,128.7,136.6,99,166,10,derived,derived,assumed,design,"398 blisters of 10 a minute, 3 a carton",V97 V98,3153600,2 to 3 blisters a carton
 p1crt.good,P1-CRT,17 Cartoning,good cartons,count,0,133,,,60,assumed,,assumed,design,"398 blisters of 10 a minute, 3 a carton",,525600,"no limit: production, not a fault; count a minute"
@@ -3960,13 +3960,13 @@ pl02.j3_torque,PL-02,21 Palletising,joint 3 torque of full,%,22.3,49.5,,80,60,as
 pl02.j4_torque,PL-02,21 Palletising,joint 4 torque of full,%,9.6,33.4,,80,60,assumed,assumed,assumed,load,,,525600,
 pl02.j2_temp,PL-02,21 Palletising,joint 2 motor temperature,degC,36.1,44.5,,85,60,assumed,assumed,assumed,wear,,,525600,
 pl02.pallet_height,PL-02,21 Palletising,height of each finished pallet,mm,1125,1629,,2200,each pallet,assumed,stated,assumed,held,,P131,6945,
-sw01.speed,SW-01,21 Palletising,turntable speed,rpm,0,11.7,,14,60,stated,stated,assumed,held,,P132 P135,525600,
-sw01.prestretch,SW-01,21 Palletising,film pre-stretch,%,190.591,100,170,230,60,derived,assumed,assumed,held,,P133,525600,
+sw01.speed,SW-01,21 Palletising,turntable speed,rpm,0,11.98,,14,60,stated,stated,assumed,cycle,,P132 P135,525600,
+sw01.prestretch,SW-01,21 Palletising,film pre-stretch,%,190.6,207.4,170,230,60,derived,assumed,assumed,held,,P133,525600,
 sw01.tension,SW-01,21 Palletising,film tension,N,35,69,15,90,60,assumed,assumed,assumed,held,,P137,525600,
 sw01.film_left,SW-01,21 Palletising,film left on the reel,%,8,96,3,,60,assumed,assumed,assumed,range,,,525600,
 sw01.current,SW-01,21 Palletising,turntable motor current,A,2.22,3.72,,6,60,assumed,assumed,assumed,load,,,525600,
-sw02.speed,SW-02,21 Palletising,turntable speed,rpm,0,11.5,,14,60,stated,stated,assumed,held,,P132 P135,525600,
-sw02.prestretch,SW-02,21 Palletising,film pre-stretch,%,193.775,100,170,230,60,derived,assumed,assumed,held,,P133,525600,
+sw02.speed,SW-02,21 Palletising,turntable speed,rpm,0,11.97,,14,60,stated,stated,assumed,cycle,,P132 P135,525600,
+sw02.prestretch,SW-02,21 Palletising,film pre-stretch,%,193.8,210.6,170,230,60,derived,assumed,assumed,held,,P133,525600,
 sw02.tension,SW-02,21 Palletising,film tension,N,39,72,15,90,60,assumed,assumed,assumed,held,,P137,525600,
 sw02.film_left,SW-02,21 Palletising,film left on the reel,%,8,95,3,,60,assumed,assumed,assumed,range,,,525600,
 sw02.current,SW-02,21 Palletising,turntable motor current,A,2.04,3.4,,6,60,assumed,assumed,assumed,load,,,525600,
@@ -3994,83 +3994,83 @@ bc02.pressure,BC-02,24 Waste,hydraulic pressure,bar,0,44,,210,60,assumed,assumed
 bc02.oil_temp,BC-02,24 Waste,oil temperature,degC,27.9,39.1,,70,60,assumed,assumed,assumed,wear,,,525600,
 bc02.fill,BC-02,24 Waste,container filled,%,11,89,,95,300,assumed,assumed,assumed,range,,,105120,
 bc02.weight,BC-02,24 Waste,weight of each container,kg,176,333,,700,each container,derived,assumed,assumed,held,,E9,400,adds up with the scrap of each step
-cw01.pump_pressure,CW-01,43 Washing,wash pump pressure,bar,0,6.9,,10,10,derived,assumed,assumed,held,,H173,3153600,6 bar and over while washing
-cw01.wash_flow,CW-01,43 Washing,wash water flow,L/min,0,102,,120,10,derived,assumed,assumed,held,,H174,3153600,
-cw01.pw_flow,CW-01,43 Washing,purified water rinse flow,L/min,0,38,,50,10,derived,assumed,assumed,held,,H175,3153600,
-cw01.wash_temp,CW-01,43 Washing,wash water temperature,degC,22,72,,85,10,assumed,assumed,assumed,held,,H180,3153600,
-cw01.detergent,CW-01,43 Washing,detergent conductivity,mS/cm,0,11,,16,10,assumed,assumed,assumed,held,,H183,3153600,
-cw01.rinse_cond,CW-01,43 Washing,rinse water conductivity at the drain,uS/cm,88,928,,1500,10,assumed,assumed,assumed,held,,H181,3153600,passes below 2
-cw01.dry_temp,CW-01,43 Washing,drying air temperature,degC,24,66,,80,10,derived,assumed,assumed,held,,H184,3153600,
-cw01.dry_flow,CW-01,43 Washing,drying airflow,m3/h,0,682,,800,10,derived,assumed,assumed,held,,H185,3153600,
+cw01.pump_pressure,CW-01,43 Washing,wash pump pressure,bar,0,7.56,,10,10,derived,assumed,assumed,cycle,,H173,3153600,6 bar and over while washing
+cw01.wash_flow,CW-01,43 Washing,wash water flow,L/min,0,103,,120,10,derived,assumed,assumed,cycle,,H174,3153600,
+cw01.pw_flow,CW-01,43 Washing,purified water rinse flow,L/min,0,39.7,,50,10,derived,assumed,assumed,cycle,,H175,3153600,
+cw01.wash_temp,CW-01,43 Washing,wash water temperature,degC,17.1,74.5,,85,10,assumed,assumed,assumed,cycle,,H180,3153600,
+cw01.detergent,CW-01,43 Washing,detergent conductivity,mS/cm,0,11.88,,16,10,assumed,assumed,assumed,cycle,,H183,3153600,
+cw01.rinse_cond,CW-01,43 Washing,rinse water conductivity at the drain,uS/cm,1,905,,1500,10,assumed,assumed,assumed,cycle,,H181,3153600,passes below 2
+cw01.dry_temp,CW-01,43 Washing,drying air temperature,degC,21.3,69.8,,80,10,derived,assumed,assumed,cycle,,H184,3153600,
+cw01.dry_flow,CW-01,43 Washing,drying airflow,m3/h,0,696,,800,10,derived,assumed,assumed,cycle,,H185,3153600,
 cw01.dry_filter,CW-01,43 Washing,drying air filter pressure drop,Pa,30,246,,390,60,derived,derived,assumed,filter,,H186 H22,525600,
 cw01.pump_current,CW-01,43 Washing,wash pump current,A,0,16.7,,28,10,assumed,assumed,assumed,load,,,3153600,
-cw02.pump_pressure,CW-02,43 Washing,wash pump pressure,bar,0,7.5,,10,10,derived,assumed,assumed,held,,H173,3153600,6 bar and over while washing
-cw02.wash_flow,CW-02,43 Washing,wash water flow,L/min,0,95,,120,10,derived,assumed,assumed,held,,H174,3153600,
-cw02.pw_flow,CW-02,43 Washing,purified water rinse flow,L/min,0,39,,50,10,derived,assumed,assumed,held,,H175,3153600,
-cw02.wash_temp,CW-02,43 Washing,wash water temperature,degC,19,69,,85,10,assumed,assumed,assumed,held,,H180,3153600,
-cw02.detergent,CW-02,43 Washing,detergent conductivity,mS/cm,0,11.9,,16,10,assumed,assumed,assumed,held,,H183,3153600,
-cw02.rinse_cond,CW-02,43 Washing,rinse water conductivity at the drain,uS/cm,34,874,,1500,10,assumed,assumed,assumed,held,,H181,3153600,passes below 2
-cw02.dry_temp,CW-02,43 Washing,drying air temperature,degC,24,66,,80,10,derived,assumed,assumed,held,,H184,3153600,
-cw02.dry_flow,CW-02,43 Washing,drying airflow,m3/h,0,686,,800,10,derived,assumed,assumed,held,,H185,3153600,
+cw02.pump_pressure,CW-02,43 Washing,wash pump pressure,bar,0,7.95,,10,10,derived,assumed,assumed,cycle,,H173,3153600,6 bar and over while washing
+cw02.wash_flow,CW-02,43 Washing,wash water flow,L/min,0,99.8,,120,10,derived,assumed,assumed,cycle,,H174,3153600,
+cw02.pw_flow,CW-02,43 Washing,purified water rinse flow,L/min,0,39.6,,50,10,derived,assumed,assumed,cycle,,H175,3153600,
+cw02.wash_temp,CW-02,43 Washing,wash water temperature,degC,16.2,74.6,,85,10,assumed,assumed,assumed,cycle,,H180,3153600,
+cw02.detergent,CW-02,43 Washing,detergent conductivity,mS/cm,0,11.92,,16,10,assumed,assumed,assumed,cycle,,H183,3153600,
+cw02.rinse_cond,CW-02,43 Washing,rinse water conductivity at the drain,uS/cm,1,990,,1500,10,assumed,assumed,assumed,cycle,,H181,3153600,passes below 2
+cw02.dry_temp,CW-02,43 Washing,drying air temperature,degC,21.2,69.4,,80,10,derived,assumed,assumed,cycle,,H184,3153600,
+cw02.dry_flow,CW-02,43 Washing,drying airflow,m3/h,0,698,,800,10,derived,assumed,assumed,cycle,,H185,3153600,
 cw02.dry_filter,CW-02,43 Washing,drying air filter pressure drop,Pa,62,184,,390,60,derived,derived,assumed,filter,,H186 H22,525600,
 cw02.pump_current,CW-02,43 Washing,wash pump current,A,0,20.3,,28,10,assumed,assumed,assumed,load,,,3153600,
-cw03.pump_pressure,CW-03,43 Washing,wash pump pressure,bar,0,7.9,,10,10,derived,assumed,assumed,held,,H173,3153600,6 bar and over while washing
-cw03.wash_flow,CW-03,43 Washing,wash water flow,L/min,0,92,,120,10,derived,assumed,assumed,held,,H174,3153600,
-cw03.pw_flow,CW-03,43 Washing,purified water rinse flow,L/min,0,38,,50,10,derived,assumed,assumed,held,,H175,3153600,
-cw03.wash_temp,CW-03,43 Washing,wash water temperature,degC,16,67,,85,10,assumed,assumed,assumed,held,,H180,3153600,
-cw03.detergent,CW-03,43 Washing,detergent conductivity,mS/cm,0,10.9,,16,10,assumed,assumed,assumed,held,,H183,3153600,
-cw03.rinse_cond,CW-03,43 Washing,rinse water conductivity at the drain,uS/cm,92,932,,1500,10,assumed,assumed,assumed,held,,H181,3153600,passes below 2
-cw03.dry_temp,CW-03,43 Washing,drying air temperature,degC,27,69,,80,10,derived,assumed,assumed,held,,H184,3153600,
-cw03.dry_flow,CW-03,43 Washing,drying airflow,m3/h,0,711,,800,10,derived,assumed,assumed,held,,H185,3153600,
+cw03.pump_pressure,CW-03,43 Washing,wash pump pressure,bar,0,7.97,,10,10,derived,assumed,assumed,cycle,,H173,3153600,6 bar and over while washing
+cw03.wash_flow,CW-03,43 Washing,wash water flow,L/min,0,99.8,,120,10,derived,assumed,assumed,cycle,,H174,3153600,
+cw03.pw_flow,CW-03,43 Washing,purified water rinse flow,L/min,0,39.9,,50,10,derived,assumed,assumed,cycle,,H175,3153600,
+cw03.wash_temp,CW-03,43 Washing,wash water temperature,degC,15.5,74.4,,85,10,assumed,assumed,assumed,cycle,,H180,3153600,
+cw03.detergent,CW-03,43 Washing,detergent conductivity,mS/cm,0,11.89,,16,10,assumed,assumed,assumed,cycle,,H183,3153600,
+cw03.rinse_cond,CW-03,43 Washing,rinse water conductivity at the drain,uS/cm,1,969,,1500,10,assumed,assumed,assumed,cycle,,H181,3153600,passes below 2
+cw03.dry_temp,CW-03,43 Washing,drying air temperature,degC,22.3,69.4,,80,10,derived,assumed,assumed,cycle,,H184,3153600,
+cw03.dry_flow,CW-03,43 Washing,drying airflow,m3/h,0,724,,800,10,derived,assumed,assumed,cycle,,H185,3153600,
 cw03.dry_filter,CW-03,43 Washing,drying air filter pressure drop,Pa,20,237,,390,60,derived,derived,assumed,filter,,H186 H22,525600,
 cw03.pump_current,CW-03,43 Washing,wash pump current,A,0,16.6,,28,10,assumed,assumed,assumed,load,,,3153600,
-pw01.wash_temp,PW-01,43 Washing,wash water temperature,degC,21,75,,90,10,assumed,assumed,assumed,held,,,3153600,
-pw01.pressure,PW-01,43 Washing,spray pressure,bar,0,3.4,,5,10,assumed,assumed,assumed,held,,,3153600,
-pw01.detergent,PW-01,43 Washing,detergent conductivity,mS/cm,0,11.3,,16,10,assumed,assumed,assumed,held,,H168,3153600,
-pw01.rinse_cond,PW-01,43 Washing,final rinse conductivity,uS/cm,63,903,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-pw01.dry_temp,PW-01,43 Washing,drying air temperature,degC,31,103,,115,10,assumed,assumed,assumed,held,,,3153600,
+pw01.wash_temp,PW-01,43 Washing,wash water temperature,degC,14.8,76.2,,90,10,assumed,assumed,assumed,cycle,,,3153600,
+pw01.pressure,PW-01,43 Washing,spray pressure,bar,0,3.47,,5,10,assumed,assumed,assumed,cycle,,,3153600,
+pw01.detergent,PW-01,43 Washing,detergent conductivity,mS/cm,0,11.89,,16,10,assumed,assumed,assumed,cycle,,H168,3153600,
+pw01.rinse_cond,PW-01,43 Washing,final rinse conductivity,uS/cm,1,993,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+pw01.dry_temp,PW-01,43 Washing,drying air temperature,degC,24,105,,115,10,assumed,assumed,assumed,cycle,,,3153600,
 pw01.door,PW-01,43 Washing,door closed,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
-pw02.wash_temp,PW-02,43 Washing,wash water temperature,degC,22,77,,90,10,assumed,assumed,assumed,held,,,3153600,
-pw02.pressure,PW-02,43 Washing,spray pressure,bar,0,3.7,,5,10,assumed,assumed,assumed,held,,,3153600,
-pw02.detergent,PW-02,43 Washing,detergent conductivity,mS/cm,0,11.2,,16,10,assumed,assumed,assumed,held,,H168,3153600,
-pw02.rinse_cond,PW-02,43 Washing,final rinse conductivity,uS/cm,130,969,,1500,10,assumed,assumed,assumed,held,,H172,3153600,
-pw02.dry_temp,PW-02,43 Washing,drying air temperature,degC,24,95,,115,10,assumed,assumed,assumed,held,,,3153600,
+pw02.wash_temp,PW-02,43 Washing,wash water temperature,degC,17.2,79.8,,90,10,assumed,assumed,assumed,cycle,,,3153600,
+pw02.pressure,PW-02,43 Washing,spray pressure,bar,0,3.78,,5,10,assumed,assumed,assumed,cycle,,,3153600,
+pw02.detergent,PW-02,43 Washing,detergent conductivity,mS/cm,0,11.92,,16,10,assumed,assumed,assumed,cycle,,H168,3153600,
+pw02.rinse_cond,PW-02,43 Washing,final rinse conductivity,uS/cm,1,903,,1500,10,assumed,assumed,assumed,cycle,,H172,3153600,
+pw02.dry_temp,PW-02,43 Washing,drying air temperature,degC,21,105,,115,10,assumed,assumed,assumed,cycle,,,3153600,
 pw02.door,PW-02,43 Washing,door closed,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
-ws01.supply_temp,WS-01,43 Washing,supply temperature,degC,17,71,,90,10,derived,assumed,assumed,held,,H161,3153600,
-ws01.return_temp,WS-01,43 Washing,return temperature,degC,18,69,,85,10,assumed,assumed,assumed,held,,,3153600,
-ws01.flow,WS-01,43 Washing,supply flow,m3/h,0,11.5,,15,10,assumed,assumed,assumed,held,,H169,3153600,
-ws01.pressure,WS-01,43 Washing,supply pressure,bar,0,4.3,,7,10,assumed,assumed,assumed,held,,H170,3153600,
-ws01.return_cond,WS-01,43 Washing,return conductivity,mS/cm,0,45,,60,10,assumed,assumed,assumed,held,,H168,3153600,
+ws01.supply_temp,WS-01,43 Washing,supply temperature,degC,15.6,79.3,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+ws01.return_temp,WS-01,43 Washing,return temperature,degC,15.3,73.4,,85,10,assumed,assumed,assumed,cycle,,,3153600,
+ws01.flow,WS-01,43 Washing,supply flow,m3/h,0,11.9,,15,10,assumed,assumed,assumed,cycle,,H169,3153600,
+ws01.pressure,WS-01,43 Washing,supply pressure,bar,0,4.46,,7,10,assumed,assumed,assumed,cycle,,H170,3153600,
+ws01.return_cond,WS-01,43 Washing,return conductivity,mS/cm,0,45,,60,10,assumed,assumed,assumed,cycle,,H168,3153600,
 ws01.caustic_tank,WS-01,43 Washing,caustic tank level,%,21,92,10,,60,assumed,assumed,assumed,range,,,525600,
 ws01.caustic_strength,WS-01,43 Washing,caustic strength,%,1.01,1.85,0.8,2.5,300,stated,assumed,assumed,held,,H162,105120,
 ws01.pump_current,WS-01,43 Washing,supply pump current,A,0,9.5,,15,10,assumed,assumed,assumed,load,,,3153600,
-ws02.supply_temp,WS-02,43 Washing,supply temperature,degC,22,77,,90,10,derived,assumed,assumed,held,,H161,3153600,
-ws02.return_temp,WS-02,43 Washing,return temperature,degC,17,67,,85,10,assumed,assumed,assumed,held,,,3153600,
-ws02.flow,WS-02,43 Washing,supply flow,m3/h,0,12.3,,15,10,assumed,assumed,assumed,held,,H169,3153600,
-ws02.pressure,WS-02,43 Washing,supply pressure,bar,0,5.4,,7,10,assumed,assumed,assumed,held,,H170,3153600,
-ws02.return_cond,WS-02,43 Washing,return conductivity,mS/cm,0,43,,60,10,assumed,assumed,assumed,held,,H168,3153600,
+ws02.supply_temp,WS-02,43 Washing,supply temperature,degC,17.3,79.8,,90,10,derived,assumed,assumed,cycle,,H161,3153600,
+ws02.return_temp,WS-02,43 Washing,return temperature,degC,15.6,75,,85,10,assumed,assumed,assumed,cycle,,,3153600,
+ws02.flow,WS-02,43 Washing,supply flow,m3/h,0,12.45,,15,10,assumed,assumed,assumed,cycle,,H169,3153600,
+ws02.pressure,WS-02,43 Washing,supply pressure,bar,0,5.48,,7,10,assumed,assumed,assumed,cycle,,H170,3153600,
+ws02.return_cond,WS-02,43 Washing,return conductivity,mS/cm,0,44.9,,60,10,assumed,assumed,assumed,cycle,,H168,3153600,
 ws02.caustic_tank,WS-02,43 Washing,caustic tank level,%,23,93,10,,60,assumed,assumed,assumed,range,,,525600,
 ws02.caustic_strength,WS-02,43 Washing,caustic strength,%,1.05,1.89,0.8,2.5,300,stated,assumed,assumed,held,,H162,105120,
 ws02.pump_current,WS-02,43 Washing,supply pump current,A,0,9.5,,15,10,assumed,assumed,assumed,load,,,3153600,
-pn01.pressure,PN-01,43 Washing,wash water pressure,bar,0,4.9,,6.5,10,derived,assumed,assumed,held,,E31,3153600,5 bar while washing
-pn01.temp,PN-01,43 Washing,wash water temperature,degC,21,72,,85,10,assumed,assumed,assumed,held,,,3153600,
-pn01.flow,PN-01,43 Washing,wash water flow,L/min,0,133,,170,10,assumed,assumed,assumed,held,,,3153600,
-pn01.detergent,PN-01,43 Washing,detergent strength,%,0,1.11,,1.6,10,assumed,assumed,assumed,held,,,3153600,
-pn01.rinse_cond,PN-01,43 Washing,conductivity at the drain,uS/cm,136,891,,1400,10,assumed,assumed,assumed,held,,E32,3153600,the rinse ends below 4
+pn01.pressure,PN-01,43 Washing,wash water pressure,bar,0,5.19,,6.5,10,derived,assumed,assumed,cycle,,E31,3153600,5 bar while washing
+pn01.temp,PN-01,43 Washing,wash water temperature,degC,17,74.8,,85,10,assumed,assumed,assumed,cycle,,,3153600,
+pn01.flow,PN-01,43 Washing,wash water flow,L/min,0,140,,170,10,assumed,assumed,assumed,cycle,,,3153600,
+pn01.detergent,PN-01,43 Washing,detergent strength,%,0,1.19,,1.6,10,assumed,assumed,assumed,cycle,,,3153600,
+pn01.rinse_cond,PN-01,43 Washing,conductivity at the drain,uS/cm,3,897,,1400,10,assumed,assumed,assumed,cycle,,E32,3153600,the rinse ends below 4
 pn01.water,PN-01,43 Washing,water used by each wash,L,1885,2095,,2400,each wash,derived,assumed,assumed,held,,E35,338,
 pn01.rinse_end,PN-01,43 Washing,conductivity at the end of each rinse,uS/cm,1.68,3.48,,4,each wash,assumed,stated,assumed,held,,E32,338,
 pn01.pump_current,PN-01,43 Washing,pump current,A,0,12.1,,20,10,assumed,assumed,assumed,load,,,3153600,
 pn01.tank,PN-01,43 Washing,recipe tank level,%,19,85,8,,60,assumed,assumed,assumed,range,,,525600,
-tw01.bath_temp,TW-01,43 Washing,bath temperature,degC,21,59,,75,60,assumed,assumed,assumed,held,,,525600,
+tw01.bath_temp,TW-01,43 Washing,bath temperature,degC,20.3,64.9,,75,60,assumed,assumed,assumed,cycle,,,525600,
 tw01.power,TW-01,43 Washing,ultrasonic power,W,0,919,,1800,60,assumed,assumed,assumed,load,,,525600,
 tw01.punch_length,TW-01,43 Washing,"working length, worst punch of the set against new",um,-25.9,-14.7,-60,10,each tool set check,assumed,assumed,assumed,wear,,C133,139,inspected about every 100 million tablets
 tw01.tip_wear,TW-01,43 Washing,"punch tip wear, worst of the set",um,0,21.9,,50,each tool set check,assumed,assumed,assumed,wear,,C132,139,
-tc01.temp,TC-01,43 Washing,temperature,degC,28,60,,70,60,assumed,assumed,assumed,held,,,525600,
-tc01.rh,TC-01,43 Washing,relative humidity,%RH,6.3,31.5,,45,60,assumed,assumed,assumed,held,,E11,525600,punches rust above this
-tc02.temp,TC-02,43 Washing,temperature,degC,27,59,,70,60,assumed,assumed,assumed,held,,,525600,
-tc02.rh,TC-02,43 Washing,relative humidity,%RH,11.1,36.3,,45,60,assumed,assumed,assumed,held,,E11,525600,punches rust above this
-tc03.temp,TC-03,43 Washing,temperature,degC,21,53,,70,60,assumed,assumed,assumed,held,,,525600,
-tc03.rh,TC-03,43 Washing,relative humidity,%RH,10.4,35.6,,45,60,assumed,assumed,assumed,held,,E11,525600,punches rust above this
+tc01.temp,TC-01,43 Washing,temperature,degC,23.8,59.8,,70,60,assumed,assumed,assumed,cycle,,,525600,
+tc01.rh,TC-01,43 Washing,relative humidity,%RH,3.33,31.89,,45,60,assumed,assumed,assumed,cycle,,E11,525600,punches rust above this
+tc02.temp,TC-02,43 Washing,temperature,degC,23.6,59.9,,70,60,assumed,assumed,assumed,cycle,,,525600,
+tc02.rh,TC-02,43 Washing,relative humidity,%RH,9.66,38.74,,45,60,assumed,assumed,assumed,cycle,,E11,525600,punches rust above this
+tc03.temp,TC-03,43 Washing,temperature,degC,20.4,57.7,,70,60,assumed,assumed,assumed,cycle,,,525600,
+tc03.rh,TC-03,43 Washing,relative humidity,%RH,8.06,36.67,,45,60,assumed,assumed,assumed,cycle,,E11,525600,punches rust above this
 ahu01.outside_damper,AHU-01,30 Air handling,outside air damper position,%,17.2,26.2,,,60,derived,,derived,design,"2,300 m3/h of outdoor air",H29 H9 H16,525600,"no limit: a control output; the temperature has the alarm; 10 to 20 % fresh air, more where extraction is strong"
 ahu01.return_damper,AHU-01,30 Air handling,return air damper position,%,75.8,84.8,,,60,assumed,,derived,design,what isn't outdoor air,H10 H16,525600,no limit: a control output; the temperature has the alarm
 ahu01.mixed_temp,AHU-01,30 Air handling,mixed air temperature,degC,15.5,23.1,5,30,60,assumed,assumed,derived,held,,H2 H16,525600,
@@ -5503,13 +5503,13 @@ pg01.orp,PG-01,40 Purified water,oxidation-reduction potential before the membra
 pg01.cart_dp,PG-01,40 Purified water,cartridge filter pressure drop,bar,0.11,0.5,,1,60,assumed,assumed,assumed,filter,,H128,525600,
 pg01.ro1_feed_p,PG-01,40 Purified water,first-pass feed pressure,bar,10,13.4,,17.2,60,derived,derived,assumed,held,,H115 H114,525600,
 pg01.ro1_dp,PG-01,40 Purified water,first-pass vessel pressure drop,bar,0.94,1.61,,3.5,60,derived,stated,assumed,filter,,H118 H117,525600,
-pg01.ro1_feed_f,PG-01,40 Purified water,first-pass feed flow,m3/h,0,2.52,,3.1,60,assumed,assumed,assumed,held,,H123,525600,
-pg01.ro1_perm_f,PG-01,40 Purified water,first-pass permeate flow,m3/h,0,1.8,,,60,assumed,,assumed,held,,H124,525600,no limit: follows demand; the recovery has the alarm
+pg01.ro1_feed_f,PG-01,40 Purified water,first-pass feed flow,m3/h,0,2.683,,3.1,60,assumed,assumed,assumed,cycle,,H123,525600,
+pg01.ro1_perm_f,PG-01,40 Purified water,first-pass permeate flow,m3/h,0,1.887,,,60,assumed,,assumed,cycle,,H124,525600,no limit: follows demand; the recovery has the alarm
 pg01.ro1_perm_c,PG-01,40 Purified water,first-pass permeate conductivity,uS/cm,4.7,13.9,,30,60,derived,assumed,assumed,held,,H122 H127,525600,95 to 99 % of the salt held back
 pg01.ro1_recovery,PG-01,40 Purified water,first-pass recovery,%,70.3,74.5,,80,60,stated,assumed,assumed,held,,H119,525600,
 pg01.ro2_feed_p,PG-01,40 Purified water,second-pass feed pressure,bar,8.2,11.6,,17.2,60,assumed,derived,assumed,held,,H114,525600,
 pg01.ro2_dp,PG-01,40 Purified water,second-pass vessel pressure drop,bar,0.95,1.43,,3.5,60,assumed,stated,assumed,filter,,H117,525600,
-pg01.ro2_perm_f,PG-01,40 Purified water,second-pass permeate flow,m3/h,0,1.59,,,60,derived,,assumed,held,,H120 H124,525600,no limit: follows demand
+pg01.ro2_perm_f,PG-01,40 Purified water,second-pass permeate flow,m3/h,0,1.592,,,60,derived,,assumed,cycle,,H120 H124,525600,no limit: follows demand
 pg01.ro2_perm_c,PG-01,40 Purified water,second-pass permeate conductivity,uS/cm,1.28,3.8,,10,60,assumed,assumed,assumed,held,,,525600,
 pg01.ro_ph,PG-01,40 Purified water,feed pH,pH,7.84,8.34,7,9,60,assumed,assumed,assumed,held,,H129,525600,
 pg01.edi_dp,PG-01,40 Purified water,electrodeionisation pressure drop,bar,1.87,2.49,,3,60,stated,assumed,assumed,filter,,H137,525600,
@@ -5535,13 +5535,13 @@ pg02.orp,PG-02,40 Purified water,oxidation-reduction potential before the membra
 pg02.cart_dp,PG-02,40 Purified water,cartridge filter pressure drop,bar,0.19,0.52,,1,60,assumed,assumed,assumed,filter,,H128,525600,
 pg02.ro1_feed_p,PG-02,40 Purified water,first-pass feed pressure,bar,10.6,14,,17.2,60,derived,derived,assumed,held,,H115 H114,525600,
 pg02.ro1_dp,PG-02,40 Purified water,first-pass vessel pressure drop,bar,1.18,1.77,,3.5,60,derived,stated,assumed,filter,,H118 H117,525600,
-pg02.ro1_feed_f,PG-02,40 Purified water,first-pass feed flow,m3/h,0,2.55,,3.1,60,assumed,assumed,assumed,held,,H123,525600,
-pg02.ro1_perm_f,PG-02,40 Purified water,first-pass permeate flow,m3/h,0,1.73,,,60,assumed,,assumed,held,,H124,525600,no limit: follows demand; the recovery has the alarm
+pg02.ro1_feed_f,PG-02,40 Purified water,first-pass feed flow,m3/h,0,2.699,,3.1,60,assumed,assumed,assumed,cycle,,H123,525600,
+pg02.ro1_perm_f,PG-02,40 Purified water,first-pass permeate flow,m3/h,0,1.886,,,60,assumed,,assumed,cycle,,H124,525600,no limit: follows demand; the recovery has the alarm
 pg02.ro1_perm_c,PG-02,40 Purified water,first-pass permeate conductivity,uS/cm,6.9,19.5,,30,60,derived,assumed,assumed,held,,H122 H127,525600,95 to 99 % of the salt held back
 pg02.ro1_recovery,PG-02,40 Purified water,first-pass recovery,%,70.5,74.7,,80,60,stated,assumed,assumed,held,,H119,525600,
 pg02.ro2_feed_p,PG-02,40 Purified water,second-pass feed pressure,bar,8.1,11.5,,17.2,60,assumed,derived,assumed,held,,H114,525600,
 pg02.ro2_dp,PG-02,40 Purified water,second-pass vessel pressure drop,bar,1.03,1.37,,3.5,60,assumed,stated,assumed,filter,,H117,525600,
-pg02.ro2_perm_f,PG-02,40 Purified water,second-pass permeate flow,m3/h,0,1.45,,,60,derived,,assumed,held,,H120 H124,525600,no limit: follows demand
+pg02.ro2_perm_f,PG-02,40 Purified water,second-pass permeate flow,m3/h,0,1.593,,,60,derived,,assumed,cycle,,H120 H124,525600,no limit: follows demand
 pg02.ro2_perm_c,PG-02,40 Purified water,second-pass permeate conductivity,uS/cm,1.45,4.34,,10,60,assumed,assumed,assumed,held,,,525600,
 pg02.ro_ph,PG-02,40 Purified water,feed pH,pH,7.81,8.31,7,9,60,assumed,assumed,assumed,held,,H129,525600,
 pg02.edi_dp,PG-02,40 Purified water,electrodeionisation pressure drop,bar,1.77,2.37,,3,60,stated,assumed,assumed,filter,,H137,525600,
@@ -5681,12 +5681,12 @@ pu31.micro,PU-31,40 Purified water,microbial count of the sample,CFU/mL,0,23.6,,
 sn01.flow,SN-01,41 Soft water,flow,m3/h,0,2.52,,9,60,assumed,assumed,assumed,held,,,525600,
 sn01.hardness,SN-01,41 Soft water,outlet hardness,ppm,0,1.89,,5,300,assumed,derived,assumed,held,,H106 U200,105120,
 sn01.used,SN-01,41 Soft water,share of capacity used since regenerating,%,0,89,,100,60,assumed,assumed,assumed,range,,U199,525600,
-sn01.brine,SN-01,41 Soft water,brine strength while regenerating,% NaCl,0,11.4,,14,60,derived,assumed,assumed,held,,U194,525600,
+sn01.brine,SN-01,41 Soft water,brine strength while regenerating,% NaCl,0,11.98,,14,60,derived,assumed,assumed,cycle,,U194,525600,
 sn01.salt,SN-01,41 Soft water,salt level,%,25,93,15,,300,assumed,assumed,assumed,range,,,105120,
 sn02.flow,SN-02,41 Soft water,flow,m3/h,0,6.8,,9,60,assumed,assumed,assumed,held,,,525600,
 sn02.hardness,SN-02,41 Soft water,outlet hardness,ppm,0,2.37,,5,300,assumed,derived,assumed,held,,H106 U200,105120,
 sn02.used,SN-02,41 Soft water,share of capacity used since regenerating,%,0,90,,100,60,assumed,assumed,assumed,range,,U199,525600,
-sn02.brine,SN-02,41 Soft water,brine strength while regenerating,% NaCl,0,11.5,,14,60,derived,assumed,assumed,held,,U194,525600,
+sn02.brine,SN-02,41 Soft water,brine strength while regenerating,% NaCl,0,11.97,,14,60,derived,assumed,assumed,cycle,,U194,525600,
 sn02.salt,SN-02,41 Soft water,salt level,%,26,90,15,,300,assumed,assumed,assumed,range,,,105120,
 wm01.flow,WM-01,44 Water supply,flow,m3/h,0,22.7,,35,60,assumed,assumed,assumed,design,Water main,,525600,each meter has its own size
 wm01.total,WM-01,44 Water supply,counter,m3,0,54456,,,3600,assumed,,assumed,design,Water main: 149 m3 a day,,8760,no limit: a counter
@@ -5934,19 +5934,19 @@ up03.batt_temp,UP-03,50 Power,battery temperature,degC,20.6,24.8,15,32,60,stated
 up03.resistance,UP-03,50 Power,rise of the worst block's resistance,%,0,11.2,,20,86400,assumed,stated,assumed,wear,,U36,365,
 up03.autonomy,UP-03,50 Power,time the battery would last,min,19.4,29.5,12,,3600,assumed,assumed,assumed,held,,,8760,
 ge01.running,GE-01,50 Power,running,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm; monthly test and mains failures"
-ge01.oil_p,GE-01,50 Power,oil pressure,bar,0,3.8,,5,60,derived,assumed,assumed,held,,U40,525600,
-ge01.coolant,GE-01,50 Power,coolant temperature,degC,37,83,,100,60,assumed,assumed,assumed,held,,U52,525600,kept warm by a heater
-ge01.speed,GE-01,50 Power,speed,rpm,0,1450,,1650,60,derived,assumed,assumed,held,,U42,525600,
-ge01.voltage,GE-01,50 Power,output voltage,V,0,392,,460,60,assumed,derived,assumed,held,,U43,525600,
+ge01.oil_p,GE-01,50 Power,oil pressure,bar,0,3.92,,5,60,derived,assumed,assumed,cycle,,U40,525600,
+ge01.coolant,GE-01,50 Power,coolant temperature,degC,35.7,89.6,,100,60,assumed,assumed,assumed,cycle,,U52,525600,kept warm by a heater
+ge01.speed,GE-01,50 Power,speed,rpm,0,1502,,1650,60,derived,assumed,assumed,cycle,,U42,525600,
+ge01.voltage,GE-01,50 Power,output voltage,V,0,408,,460,60,assumed,derived,assumed,cycle,,U43,525600,
 ge01.load,GE-01,50 Power,load,%,0,69,,100,60,assumed,assumed,assumed,range,,U45,525600,
 ge01.exhaust,GE-01,50 Power,exhaust temperature,degC,110,481,,600,60,derived,assumed,assumed,load,,U44,525600,
 ge01.fuel,GE-01,50 Power,fuel level,%,61,96,20,,300,assumed,derived,assumed,range,,U49,105120,
 ge01.battery,GE-01,50 Power,starting battery voltage,V,26.51,27.44,24,29,60,assumed,assumed,assumed,held,,U51,525600,
 ge02.running,GE-02,50 Power,running,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm; monthly test and mains failures"
-ge02.oil_p,GE-02,50 Power,oil pressure,bar,0,4.1,,5,60,derived,assumed,assumed,held,,U40,525600,
-ge02.coolant,GE-02,50 Power,coolant temperature,degC,41,88,,100,60,assumed,assumed,assumed,held,,U52,525600,kept warm by a heater
-ge02.speed,GE-02,50 Power,speed,rpm,0,1434,,1650,60,derived,assumed,assumed,held,,U42,525600,
-ge02.voltage,GE-02,50 Power,output voltage,V,0,377,,460,60,assumed,derived,assumed,held,,U43,525600,
+ge02.oil_p,GE-02,50 Power,oil pressure,bar,0,4.07,,5,60,derived,assumed,assumed,cycle,,U40,525600,
+ge02.coolant,GE-02,50 Power,coolant temperature,degC,38.4,91.7,,100,60,assumed,assumed,assumed,cycle,,U52,525600,kept warm by a heater
+ge02.speed,GE-02,50 Power,speed,rpm,0,1497,,1650,60,derived,assumed,assumed,cycle,,U42,525600,
+ge02.voltage,GE-02,50 Power,output voltage,V,0,407,,460,60,assumed,derived,assumed,cycle,,U43,525600,
 ge02.load,GE-02,50 Power,load,%,0,71,,100,60,assumed,assumed,assumed,range,,U45,525600,
 ge02.exhaust,GE-02,50 Power,exhaust temperature,degC,66,430,,600,60,derived,assumed,assumed,load,,U44,525600,
 ge02.fuel,GE-02,50 Power,fuel level,%,60,95,20,,300,assumed,derived,assumed,range,,U49,105120,
@@ -6157,7 +6157,7 @@ scp03.discharge,SCP-03,52 Cooling,discharge pressure,bar,3.36,4.37,2.8,5,60,assu
 scp03.current,SCP-03,52 Cooling,motor current,A,42.7,59,,75,60,assumed,assumed,assumed,load,,U113,525600,
 scp03.bearing,SCP-03,52 Cooling,bearing temperature,degC,42.3,50.7,,82,60,assumed,derived,assumed,wear,,U115,525600,
 scp03.vibration,SCP-03,52 Cooling,vibration,mm/s,0.71,1.04,,2.8,60,assumed,stated,assumed,wear,,U124 U125,525600,
-ac01.pressure,AC-01,53 Compressed air,discharge pressure,bar,7.07,7.91,6.8,8.6,10,assumed,assumed,derived,held,,U182 U158,3153600,
+ac01.pressure,AC-01,53 Compressed air,discharge pressure,bar,8.24,8.75,7.8,9.5,10,assumed,assumed,derived,held,,U182 U158,3153600,
 ac01.stage1_temp,AC-01,53 Compressed air,first-stage outlet temperature,degC,159,186.2,,200,10,assumed,stated,derived,load,,U160 U158,3153600,
 ac01.stage2_temp,AC-01,53 Compressed air,second-stage outlet temperature,degC,162,196,,240,10,assumed,stated,derived,load,,U161 U158,3153600,
 ac01.inter_p,AC-01,53 Compressed air,intercooler pressure,bar,2.07,2.49,1.7,2.9,10,assumed,assumed,derived,held,,U158,3153600,
@@ -6169,7 +6169,7 @@ ac01.load,AC-01,53 Compressed air,load,%,0,100,,,10,assumed,,derived,same,,U158,
 ac01.current,AC-01,53 Compressed air,motor current,A,178,331,,380,10,assumed,assumed,derived,load,,U156 U158,3153600,
 ac01.vibration,AC-01,53 Compressed air,airend vibration,mm/s,1.48,1.86,,4.5,60,assumed,stated,assumed,wear,,U125 U126,525600,
 ac01.flow,AC-01,53 Compressed air,air delivered,m3/min,0,32,,,10,assumed,,derived,held,,U158,3153600,no limit: follows demand; the pressure has the alarm
-ac02.pressure,AC-02,53 Compressed air,discharge pressure,bar,7.01,7.85,6.8,8.6,10,assumed,assumed,derived,held,,U182 U158,3153600,
+ac02.pressure,AC-02,53 Compressed air,discharge pressure,bar,8.2,8.71,7.8,9.5,10,assumed,assumed,derived,held,,U182 U158,3153600,
 ac02.stage1_temp,AC-02,53 Compressed air,first-stage outlet temperature,degC,151.5,178.7,,200,10,assumed,stated,derived,load,,U160 U158,3153600,
 ac02.stage2_temp,AC-02,53 Compressed air,second-stage outlet temperature,degC,152,186,,240,10,assumed,stated,derived,load,,U161 U158,3153600,
 ac02.inter_p,AC-02,53 Compressed air,intercooler pressure,bar,2.02,2.44,1.7,2.9,10,assumed,assumed,derived,held,,U158,3153600,
@@ -6181,7 +6181,7 @@ ac02.load,AC-02,53 Compressed air,load,%,0,100,,,10,assumed,,derived,same,,U158,
 ac02.current,AC-02,53 Compressed air,motor current,A,153,299,,380,10,assumed,assumed,derived,load,,U156 U158,3153600,
 ac02.vibration,AC-02,53 Compressed air,airend vibration,mm/s,1.54,1.91,,4.5,60,assumed,stated,assumed,wear,,U125 U126,525600,
 ac02.flow,AC-02,53 Compressed air,air delivered,m3/min,0,32,,,10,assumed,,derived,held,,U158,3153600,no limit: follows demand; the pressure has the alarm
-ac03.pressure,AC-03,53 Compressed air,discharge pressure,bar,7.11,7.95,6.8,8.6,10,assumed,assumed,derived,held,,U182 U158,3153600,
+ac03.pressure,AC-03,53 Compressed air,discharge pressure,bar,8.26,8.77,7.8,9.5,10,assumed,assumed,derived,held,,U182 U158,3153600,
 ac03.stage1_temp,AC-03,53 Compressed air,first-stage outlet temperature,degC,159.7,186.9,,200,10,assumed,stated,derived,load,,U160 U158,3153600,
 ac03.stage2_temp,AC-03,53 Compressed air,second-stage outlet temperature,degC,158,192,,240,10,assumed,stated,derived,load,,U161 U158,3153600,
 ac03.inter_p,AC-03,53 Compressed air,intercooler pressure,bar,2.12,2.54,1.7,2.9,10,assumed,assumed,derived,held,,U158,3153600,
@@ -6196,33 +6196,33 @@ ac03.flow,AC-03,53 Compressed air,air delivered,m3/min,0,31,,,10,assumed,,derive
 ad01.dew,AD-01,53 Compressed air,pressure dew point,degC,-52.7,-41.8,,-40,60,derived,stated,assumed,held,,U177 U178,525600,
 ad01.inlet_temp,AD-01,53 Compressed air,inlet temperature,degC,25.2,37,,49,60,derived,derived,assumed,held,,U171,525600,
 ad01.dp,AD-01,53 Compressed air,pressure drop,bar,0.244,0.317,,0.55,60,derived,assumed,assumed,filter,,U175,525600,
-ad01.tower_a,AD-01,53 Compressed air,tower A pressure,bar,0,7.3,,8.6,60,assumed,assumed,assumed,held,,U181,525600,
-ad01.tower_b,AD-01,53 Compressed air,tower B pressure,bar,0,7.4,,8.6,60,assumed,assumed,assumed,held,,U181,525600,
+ad01.tower_a,AD-01,53 Compressed air,tower A pressure,bar,0,8.46,,9.5,60,assumed,assumed,assumed,cycle,,U181,525600,
+ad01.tower_b,AD-01,53 Compressed air,tower B pressure,bar,0,8.42,,9.5,60,assumed,assumed,assumed,cycle,,U181,525600,
 ad01.purge,AD-01,53 Compressed air,purge air of the rated flow,%,11.1,17.8,,22,60,stated,assumed,assumed,held,,U179,525600,
 ad02.dew,AD-02,53 Compressed air,pressure dew point,degC,-55.5,-44.6,,-40,60,derived,stated,assumed,held,,U177 U178,525600,
 ad02.inlet_temp,AD-02,53 Compressed air,inlet temperature,degC,25.1,36.9,,49,60,derived,derived,assumed,held,,U171,525600,
 ad02.dp,AD-02,53 Compressed air,pressure drop,bar,0.248,0.34,,0.55,60,derived,assumed,assumed,filter,,U175,525600,
-ad02.tower_a,AD-02,53 Compressed air,tower A pressure,bar,0,7.6,,8.6,60,assumed,assumed,assumed,held,,U181,525600,
-ad02.tower_b,AD-02,53 Compressed air,tower B pressure,bar,0,7.4,,8.6,60,assumed,assumed,assumed,held,,U181,525600,
+ad02.tower_a,AD-02,53 Compressed air,tower A pressure,bar,0,8.44,,9.5,60,assumed,assumed,assumed,cycle,,U181,525600,
+ad02.tower_b,AD-02,53 Compressed air,tower B pressure,bar,0,8.42,,9.5,60,assumed,assumed,assumed,cycle,,U181,525600,
 ad02.purge,AD-02,53 Compressed air,purge air of the rated flow,%,10.6,17.3,,22,60,stated,assumed,assumed,held,,U179,525600,
 cf01.coal_dp,CF-01,53 Compressed air,"pressure drop, oil stage",bar,0.09,0.44,,0.69,60,assumed,derived,assumed,filter,,E23,525600,changed once a year or at 10 psi
 cf01.dust_dp,CF-01,53 Compressed air,"pressure drop, dust stage",bar,0.128,0.321,,0.69,60,assumed,derived,assumed,filter,,E23,525600,
 cf01.carbon_dp,CF-01,53 Compressed air,"pressure drop, carbon stage",bar,0.051,0.109,,0.3,60,assumed,assumed,assumed,filter,,,525600,
 cf01.drain,CF-01,53 Compressed air,drain opened in the hour,1/h,5,13.2,,30,3600,assumed,assumed,assumed,load,,,8760,none at all means it is blocked
 cf01.hours,CF-01,53 Compressed air,hours since the elements were changed,h,0,7729,,8760,3600,assumed,derived,assumed,range,,E23,8760,
-cf01.outlet_p,CF-01,53 Compressed air,pressure after the set,bar,6.95,7.54,6.6,,60,assumed,assumed,assumed,held,,,525600,
+cf01.outlet_p,CF-01,53 Compressed air,pressure after the set,bar,7.65,8.24,7.2,,60,assumed,assumed,assumed,held,,,525600,
 cf02.coal_dp,CF-02,53 Compressed air,"pressure drop, oil stage",bar,0.097,0.35,,0.69,60,assumed,derived,assumed,filter,,E23,525600,changed once a year or at 10 psi
 cf02.dust_dp,CF-02,53 Compressed air,"pressure drop, dust stage",bar,0.083,0.33,,0.69,60,assumed,derived,assumed,filter,,E23,525600,
 cf02.carbon_dp,CF-02,53 Compressed air,"pressure drop, carbon stage",bar,0.054,0.108,,0.3,60,assumed,assumed,assumed,filter,,,525600,
 cf02.drain,CF-02,53 Compressed air,drain opened in the hour,1/h,2.6,10.7,,30,3600,assumed,assumed,assumed,load,,,8760,none at all means it is blocked
 cf02.hours,CF-02,53 Compressed air,hours since the elements were changed,h,0,8045,,8760,3600,assumed,derived,assumed,range,,E23,8760,
-cf02.outlet_p,CF-02,53 Compressed air,pressure after the set,bar,7,7.58,6.6,,60,assumed,assumed,assumed,held,,,525600,
-ar01.pressure,AR-01,53 Compressed air,receiver pressure,bar,7.17,7.76,7,8.5,10,assumed,assumed,derived,held,,U182 U158,3153600,
-ar01.far_p,AR-01,53 Compressed air,pressure at the farthest point,bar,6.99,7.58,6.6,,60,derived,assumed,assumed,held,,U186,525600,
+cf02.outlet_p,CF-02,53 Compressed air,pressure after the set,bar,7.7,8.28,7.2,,60,assumed,assumed,assumed,held,,,525600,
+ar01.pressure,AR-01,53 Compressed air,receiver pressure,bar,7.57,8.16,7,9,10,assumed,assumed,derived,held,,U182 U158,3153600,
+ar01.far_p,AR-01,53 Compressed air,pressure at the farthest point,bar,7.49,8.08,7,,60,derived,assumed,assumed,held,,U186,525600,
 ar01.flow,AR-01,53 Compressed air,flow to the plant,m3/min,17,54,,68,10,assumed,assumed,derived,held,,U158,3153600,
 ar01.oil,AR-01,53 Compressed air,oil vapour,mg/m3,0.0018,0.006,,0.01,300,assumed,assumed,assumed,held,,,105120,
-ar02.pressure,AR-02,53 Compressed air,receiver pressure,bar,7.11,7.7,7,8.5,10,assumed,assumed,derived,held,,U182 U158,3153600,
-ar02.far_p,AR-02,53 Compressed air,pressure at the farthest point,bar,6.96,7.55,6.6,,60,derived,assumed,assumed,held,,U186,525600,
+ar02.pressure,AR-02,53 Compressed air,receiver pressure,bar,7.51,8.1,7,9,10,assumed,assumed,derived,held,,U182 U158,3153600,
+ar02.far_p,AR-02,53 Compressed air,pressure at the farthest point,bar,7.46,8.05,7,,60,derived,assumed,assumed,held,,U186,525600,
 ar02.flow,AR-02,53 Compressed air,flow to the plant,m3/min,6.9,21.4,,68,10,assumed,assumed,derived,held,,U158,3153600,
 ar02.oil,AR-02,53 Compressed air,oil vapour,mg/m3,0.0011,0.0053,,0.01,300,assumed,assumed,assumed,held,,,105120,
 ap01.p01,AP-01,53 Compressed air,particles of 0.1 to 0.5 um,1/m3,2738,4451,,20000,each monthly sample,assumed,stated,assumed,wear,,E20,12,class 1
@@ -6287,100 +6287,100 @@ wx01.rain,WX-01,56 Weather,rain rate,mm/h,0,12,,,60,assumed,,stated,same,,U244 U
 wx01.sun,WX-01,56 Weather,solar radiation,W/m2,0,900,,,60,assumed,,stated,same,,U243,525600,"no limit: weather: recorded, never alarmed"
 hp01.pressure,HP-01,60 Laboratory,pump pressure,bar,53,212,,620,60,assumed,stated,assumed,held,,L10 L13,525600,no published production range found
 hp01.column_temp,HP-01,60 Laboratory,column oven temperature,degC,25.2,37.8,15,50,60,assumed,derived,assumed,held,,L8 L7,525600,
-hp01.flow,HP-01,60 Laboratory,flow,mL/min,0,0.93,,1.2,60,derived,assumed,assumed,held,,L4,525600,
+hp01.flow,HP-01,60 Laboratory,flow,mL/min,0,0.993,,1.2,60,derived,assumed,assumed,cycle,,L4,525600,
 hp01.lamp,HP-01,60 Laboratory,detector lamp energy of new,%,56,89,45,,3600,assumed,assumed,assumed,held,,,8760,
 hp01.tailing,HP-01,60 Laboratory,"tailing factor, each suitability run",-,1.07,1.49,,2.0,each suitability run,assumed,stated,assumed,held,,L1,650,
 hp01.plates,HP-01,60 Laboratory,"theoretical plates, each suitability run",plates,3656,8276,1500,,each suitability run,assumed,stated,assumed,held,,L2,650,
 hp01.rsd,HP-01,60 Laboratory,spread of replicate injections,%,0.441,0.637,,2.0,each suitability run,assumed,stated,assumed,wear,,L3,650,
 hp02.pressure,HP-02,60 Laboratory,pump pressure,bar,64,256,,620,60,assumed,stated,assumed,held,,L10 L13,525600,no published production range found
 hp02.column_temp,HP-02,60 Laboratory,column oven temperature,degC,27.3,39.9,15,50,60,assumed,derived,assumed,held,,L8 L7,525600,
-hp02.flow,HP-02,60 Laboratory,flow,mL/min,0,1,,1.2,60,derived,assumed,assumed,held,,L4,525600,
+hp02.flow,HP-02,60 Laboratory,flow,mL/min,0,0.995,,1.2,60,derived,assumed,assumed,cycle,,L4,525600,
 hp02.lamp,HP-02,60 Laboratory,detector lamp energy of new,%,64,97,45,,3600,assumed,assumed,assumed,held,,,8760,
 hp02.tailing,HP-02,60 Laboratory,"tailing factor, each suitability run",-,1.08,1.5,,2.0,each suitability run,assumed,stated,assumed,held,,L1,650,
 hp02.plates,HP-02,60 Laboratory,"theoretical plates, each suitability run",plates,3721,8341,1500,,each suitability run,assumed,stated,assumed,held,,L2,650,
 hp02.rsd,HP-02,60 Laboratory,spread of replicate injections,%,0.277,0.473,,2.0,each suitability run,assumed,stated,assumed,wear,,L3,650,
 hp03.pressure,HP-03,60 Laboratory,pump pressure,bar,60,227,,620,60,assumed,stated,assumed,held,,L10 L13,525600,no published production range found
 hp03.column_temp,HP-03,60 Laboratory,column oven temperature,degC,25.8,38.4,15,50,60,assumed,derived,assumed,held,,L8 L7,525600,
-hp03.flow,HP-03,60 Laboratory,flow,mL/min,0,0.96,,1.2,60,derived,assumed,assumed,held,,L4,525600,
+hp03.flow,HP-03,60 Laboratory,flow,mL/min,0,0.997,,1.2,60,derived,assumed,assumed,cycle,,L4,525600,
 hp03.lamp,HP-03,60 Laboratory,detector lamp energy of new,%,65,98,45,,3600,assumed,assumed,assumed,held,,,8760,
 hp03.tailing,HP-03,60 Laboratory,"tailing factor, each suitability run",-,1.01,1.43,,2.0,each suitability run,assumed,stated,assumed,held,,L1,650,
 hp03.plates,HP-03,60 Laboratory,"theoretical plates, each suitability run",plates,3504,8124,1500,,each suitability run,assumed,stated,assumed,held,,L2,650,
 hp03.rsd,HP-03,60 Laboratory,spread of replicate injections,%,0.539,0.794,,2.0,each suitability run,assumed,stated,assumed,wear,,L3,650,
 hp04.pressure,HP-04,60 Laboratory,pump pressure,bar,39,181,,620,60,assumed,stated,assumed,held,,L10 L13,525600,no published production range found
 hp04.column_temp,HP-04,60 Laboratory,column oven temperature,degC,27,39.6,15,50,60,assumed,derived,assumed,held,,L8 L7,525600,
-hp04.flow,HP-04,60 Laboratory,flow,mL/min,0,1.01,,1.2,60,derived,assumed,assumed,held,,L4,525600,
+hp04.flow,HP-04,60 Laboratory,flow,mL/min,0,1.041,,1.2,60,derived,assumed,assumed,cycle,,L4,525600,
 hp04.lamp,HP-04,60 Laboratory,detector lamp energy of new,%,65,99,45,,3600,assumed,assumed,assumed,held,,,8760,
 hp04.tailing,HP-04,60 Laboratory,"tailing factor, each suitability run",-,1.02,1.44,,2.0,each suitability run,assumed,stated,assumed,held,,L1,650,
 hp04.plates,HP-04,60 Laboratory,"theoretical plates, each suitability run",plates,3713,8333,1500,,each suitability run,assumed,stated,assumed,held,,L2,650,
 hp04.rsd,HP-04,60 Laboratory,spread of replicate injections,%,0.329,0.525,,2.0,each suitability run,assumed,stated,assumed,wear,,L3,650,
 hp05.pressure,HP-05,60 Laboratory,pump pressure,bar,42,209,,620,60,assumed,stated,assumed,held,,L10 L13,525600,no published production range found
 hp05.column_temp,HP-05,60 Laboratory,column oven temperature,degC,28.1,40.7,15,50,60,assumed,derived,assumed,held,,L8 L7,525600,
-hp05.flow,HP-05,60 Laboratory,flow,mL/min,0,0.95,,1.2,60,derived,assumed,assumed,held,,L4,525600,
+hp05.flow,HP-05,60 Laboratory,flow,mL/min,0,0.995,,1.2,60,derived,assumed,assumed,cycle,,L4,525600,
 hp05.lamp,HP-05,60 Laboratory,detector lamp energy of new,%,62,96,45,,3600,assumed,assumed,assumed,held,,,8760,
 hp05.tailing,HP-05,60 Laboratory,"tailing factor, each suitability run",-,1.06,1.48,,2.0,each suitability run,assumed,stated,assumed,held,,L1,650,
 hp05.plates,HP-05,60 Laboratory,"theoretical plates, each suitability run",plates,3895,8515,1500,,each suitability run,assumed,stated,assumed,held,,L2,650,
 hp05.rsd,HP-05,60 Laboratory,spread of replicate injections,%,0.527,0.723,,2.0,each suitability run,assumed,stated,assumed,wear,,L3,650,
 hp06.pressure,HP-06,60 Laboratory,pump pressure,bar,65,232,,620,60,assumed,stated,assumed,held,,L10 L13,525600,no published production range found
 hp06.column_temp,HP-06,60 Laboratory,column oven temperature,degC,26.9,39.5,15,50,60,assumed,derived,assumed,held,,L8 L7,525600,
-hp06.flow,HP-06,60 Laboratory,flow,mL/min,0,0.98,,1.2,60,derived,assumed,assumed,held,,L4,525600,
+hp06.flow,HP-06,60 Laboratory,flow,mL/min,0,1,,1.2,60,derived,assumed,assumed,cycle,,L4,525600,
 hp06.lamp,HP-06,60 Laboratory,detector lamp energy of new,%,62,96,45,,3600,assumed,assumed,assumed,held,,,8760,
 hp06.tailing,HP-06,60 Laboratory,"tailing factor, each suitability run",-,1,1.42,,2.0,each suitability run,assumed,stated,assumed,held,,L1,650,
 hp06.plates,HP-06,60 Laboratory,"theoretical plates, each suitability run",plates,4082,8471,1500,,each suitability run,assumed,stated,assumed,held,,L2,650,
 hp06.rsd,HP-06,60 Laboratory,spread of replicate injections,%,0.623,0.888,,2.0,each suitability run,assumed,stated,assumed,wear,,L3,650,
 hp07.pressure,HP-07,60 Laboratory,pump pressure,bar,66,234,,620,60,assumed,stated,assumed,held,,L10 L13,525600,no published production range found
 hp07.column_temp,HP-07,60 Laboratory,column oven temperature,degC,26.9,39.5,15,50,60,assumed,derived,assumed,held,,L8 L7,525600,
-hp07.flow,HP-07,60 Laboratory,flow,mL/min,0,0.94,,1.2,60,derived,assumed,assumed,held,,L4,525600,
+hp07.flow,HP-07,60 Laboratory,flow,mL/min,0,0.997,,1.2,60,derived,assumed,assumed,cycle,,L4,525600,
 hp07.lamp,HP-07,60 Laboratory,detector lamp energy of new,%,70,100,45,,3600,assumed,assumed,assumed,held,,,8760,
 hp07.tailing,HP-07,60 Laboratory,"tailing factor, each suitability run",-,1.02,1.44,,2.0,each suitability run,assumed,stated,assumed,held,,L1,650,
 hp07.plates,HP-07,60 Laboratory,"theoretical plates, each suitability run",plates,3716,8336,1500,,each suitability run,assumed,stated,assumed,held,,L2,650,
 hp07.rsd,HP-07,60 Laboratory,spread of replicate injections,%,0.236,0.432,,2.0,each suitability run,assumed,stated,assumed,wear,,L3,650,
 hp08.pressure,HP-08,60 Laboratory,pump pressure,bar,53,220,,620,60,assumed,stated,assumed,held,,L10 L13,525600,no published production range found
 hp08.column_temp,HP-08,60 Laboratory,column oven temperature,degC,27.2,39.8,15,50,60,assumed,derived,assumed,held,,L8 L7,525600,
-hp08.flow,HP-08,60 Laboratory,flow,mL/min,0,0.94,,1.2,60,derived,assumed,assumed,held,,L4,525600,
+hp08.flow,HP-08,60 Laboratory,flow,mL/min,0,0.994,,1.2,60,derived,assumed,assumed,cycle,,L4,525600,
 hp08.lamp,HP-08,60 Laboratory,detector lamp energy of new,%,61,95,45,,3600,assumed,assumed,assumed,held,,,8760,
 hp08.tailing,HP-08,60 Laboratory,"tailing factor, each suitability run",-,1.05,1.47,,2.0,each suitability run,assumed,stated,assumed,held,,L1,650,
 hp08.plates,HP-08,60 Laboratory,"theoretical plates, each suitability run",plates,4360,8980,1500,,each suitability run,assumed,stated,assumed,held,,L2,650,
 hp08.rsd,HP-08,60 Laboratory,spread of replicate injections,%,0.356,0.591,,2.0,each suitability run,assumed,stated,assumed,wear,,L3,650,
 hp09.pressure,HP-09,60 Laboratory,pump pressure,bar,68,235,,620,60,assumed,stated,assumed,held,,L10 L13,525600,no published production range found
 hp09.column_temp,HP-09,60 Laboratory,column oven temperature,degC,26.6,39.2,15,50,60,assumed,derived,assumed,held,,L8 L7,525600,
-hp09.flow,HP-09,60 Laboratory,flow,mL/min,0,0.95,,1.2,60,derived,assumed,assumed,held,,L4,525600,
+hp09.flow,HP-09,60 Laboratory,flow,mL/min,0,0.997,,1.2,60,derived,assumed,assumed,cycle,,L4,525600,
 hp09.lamp,HP-09,60 Laboratory,detector lamp energy of new,%,66,99,45,,3600,assumed,assumed,assumed,held,,,8760,
 hp09.tailing,HP-09,60 Laboratory,"tailing factor, each suitability run",-,1.01,1.43,,2.0,each suitability run,assumed,stated,assumed,held,,L1,650,
 hp09.plates,HP-09,60 Laboratory,"theoretical plates, each suitability run",plates,3890,8879,1500,,each suitability run,assumed,stated,assumed,held,,L2,650,
 hp09.rsd,HP-09,60 Laboratory,spread of replicate injections,%,0.231,0.368,,2.0,each suitability run,assumed,stated,assumed,wear,,L3,650,
 ds01.bath,DS-01,60 Laboratory,vessel temperature,degC,36.81,37.15,36.5,37.5,60,assumed,stated,assumed,held,,L14,525600,
-ds01.speed,DS-01,60 Laboratory,paddle speed,rpm,0,74,,78,60,derived,derived,assumed,held,,L19 L15,525600,
+ds01.speed,DS-01,60 Laboratory,paddle speed,rpm,0,74.2,,78,60,derived,derived,assumed,cycle,,L19 L15,525600,
 ds01.q30,DS-01,60 Laboratory,mean dissolved after 30 minutes,%,82.9,99.9,80,,each test,stated,stated,assumed,held,,L25 L21,600,
 ds01.q_min,DS-01,60 Laboratory,lowest vessel after 30 minutes,%,88.4,98.4,85,,each test,assumed,derived,assumed,held,,L26 L24,600,
 ds02.bath,DS-02,60 Laboratory,vessel temperature,degC,36.84,37.17,36.5,37.5,60,assumed,stated,assumed,held,,L14,525600,
-ds02.speed,DS-02,60 Laboratory,paddle speed,rpm,0,73,,78,60,derived,derived,assumed,held,,L19 L15,525600,
+ds02.speed,DS-02,60 Laboratory,paddle speed,rpm,0,74.2,,78,60,derived,derived,assumed,cycle,,L19 L15,525600,
 ds02.q30,DS-02,60 Laboratory,mean dissolved after 30 minutes,%,82.9,99.8,80,,each test,stated,stated,assumed,held,,L25 L21,600,
 ds02.q_min,DS-02,60 Laboratory,lowest vessel after 30 minutes,%,89.6,99.7,85,,each test,assumed,derived,assumed,held,,L26 L24,600,
 ds03.bath,DS-03,60 Laboratory,vessel temperature,degC,36.82,37.15,36.5,37.5,60,assumed,stated,assumed,held,,L14,525600,
-ds03.speed,DS-03,60 Laboratory,paddle speed,rpm,0,71,,78,60,derived,derived,assumed,held,,L19 L15,525600,
-ds03.q30,DS-03,60 Laboratory,mean dissolved after 30 minutes,%,85.3,100,80,,each test,stated,stated,assumed,held,,L25 L21,600,
+ds03.speed,DS-03,60 Laboratory,paddle speed,rpm,0,74.2,,78,60,derived,derived,assumed,cycle,,L19 L15,525600,
+ds03.q30,DS-03,60 Laboratory,mean dissolved after 30 minutes,%,85.3,102.3,80,,each test,stated,stated,assumed,held,,L25 L21,600,
 ds03.q_min,DS-03,60 Laboratory,lowest vessel after 30 minutes,%,88.5,98.6,85,,each test,assumed,derived,assumed,held,,L26 L24,600,
 ds04.bath,DS-04,60 Laboratory,vessel temperature,degC,36.82,37.16,36.5,37.5,60,assumed,stated,assumed,held,,L14,525600,
-ds04.speed,DS-04,60 Laboratory,paddle speed,rpm,0,72,,78,60,derived,derived,assumed,held,,L19 L15,525600,
-ds04.q30,DS-04,60 Laboratory,mean dissolved after 30 minutes,%,85.3,100,80,,each test,stated,stated,assumed,held,,L25 L21,600,
+ds04.speed,DS-04,60 Laboratory,paddle speed,rpm,0,74.2,,78,60,derived,derived,assumed,cycle,,L19 L15,525600,
+ds04.q30,DS-04,60 Laboratory,mean dissolved after 30 minutes,%,85.3,102.3,80,,each test,stated,stated,assumed,held,,L25 L21,600,
 ds04.q_min,DS-04,60 Laboratory,lowest vessel after 30 minutes,%,89.2,99.3,85,,each test,assumed,derived,assumed,held,,L26 L24,600,
 ds05.bath,DS-05,60 Laboratory,vessel temperature,degC,36.83,37.17,36.5,37.5,60,assumed,stated,assumed,held,,L14,525600,
-ds05.speed,DS-05,60 Laboratory,paddle speed,rpm,0,69,,78,60,derived,derived,assumed,held,,L19 L15,525600,
-ds05.q30,DS-05,60 Laboratory,mean dissolved after 30 minutes,%,87.6,100,80,,each test,stated,stated,assumed,held,,L25 L21,600,
+ds05.speed,DS-05,60 Laboratory,paddle speed,rpm,0,74.2,,78,60,derived,derived,assumed,cycle,,L19 L15,525600,
+ds05.q30,DS-05,60 Laboratory,mean dissolved after 30 minutes,%,87.6,104.6,80,,each test,stated,stated,assumed,held,,L25 L21,600,
 ds05.q_min,DS-05,60 Laboratory,lowest vessel after 30 minutes,%,89.5,99.6,85,,each test,assumed,derived,assumed,held,,L26 L24,600,
 ds06.bath,DS-06,60 Laboratory,vessel temperature,degC,36.89,37.23,36.5,37.5,60,assumed,stated,assumed,held,,L14,525600,
-ds06.speed,DS-06,60 Laboratory,paddle speed,rpm,0,69,,78,60,derived,derived,assumed,held,,L19 L15,525600,
-ds06.q30,DS-06,60 Laboratory,mean dissolved after 30 minutes,%,83.6,100,80,,each test,stated,stated,assumed,held,,L25 L21,600,
+ds06.speed,DS-06,60 Laboratory,paddle speed,rpm,0,74.2,,78,60,derived,derived,assumed,cycle,,L19 L15,525600,
+ds06.q30,DS-06,60 Laboratory,mean dissolved after 30 minutes,%,83.6,100.6,80,,each test,stated,stated,assumed,held,,L25 L21,600,
 ds06.q_min,DS-06,60 Laboratory,lowest vessel after 30 minutes,%,89.4,99.5,85,,each test,assumed,derived,assumed,held,,L26 L24,600,
 ds07.bath,DS-07,60 Laboratory,vessel temperature,degC,36.82,37.16,36.5,37.5,60,assumed,stated,assumed,held,,L14,525600,
-ds07.speed,DS-07,60 Laboratory,paddle speed,rpm,0,71,,78,60,derived,derived,assumed,held,,L19 L15,525600,
-ds07.q30,DS-07,60 Laboratory,mean dissolved after 30 minutes,%,84.5,100,80,,each test,stated,stated,assumed,held,,L25 L21,600,
+ds07.speed,DS-07,60 Laboratory,paddle speed,rpm,0,74.2,,78,60,derived,derived,assumed,cycle,,L19 L15,525600,
+ds07.q30,DS-07,60 Laboratory,mean dissolved after 30 minutes,%,84.5,101.5,80,,each test,stated,stated,assumed,held,,L25 L21,600,
 ds07.q_min,DS-07,60 Laboratory,lowest vessel after 30 minutes,%,88.8,98.9,85,,each test,assumed,derived,assumed,held,,L26 L24,600,
 di01.bath,DI-01,60 Laboratory,bath temperature,degC,36.65,37.49,35,39,60,assumed,stated,assumed,held,,L27,525600,
-di01.stroke,DI-01,60 Laboratory,strokes a minute,1/min,0,29.1,,32,60,assumed,derived,assumed,held,,L28,525600,
+di01.stroke,DI-01,60 Laboratory,strokes a minute,1/min,0,30.5,,32,60,assumed,derived,assumed,cycle,,L28,525600,
 di01.time,DI-01,60 Laboratory,time to disintegrate,min,5.4,12.9,,30,each test,derived,stated,assumed,held,,L32 L31,1000,
 di02.bath,DI-02,60 Laboratory,bath temperature,degC,36.57,37.41,35,39,60,assumed,stated,assumed,held,,L27,525600,
-di02.stroke,DI-02,60 Laboratory,strokes a minute,1/min,0,29,,32,60,assumed,derived,assumed,held,,L28,525600,
+di02.stroke,DI-02,60 Laboratory,strokes a minute,1/min,0,30.5,,32,60,assumed,derived,assumed,cycle,,L28,525600,
 di02.time,DI-02,60 Laboratory,time to disintegrate,min,3,10.6,,30,each test,derived,stated,assumed,held,,L32 L31,1000,
 ht01.weight,HT-01,60 Laboratory,mean weight,mg,172.4,627.3,166,649,each sample,derived,derived,assumed,design,175 mg / 618 mg / 196 mg,L35 V60,2000,depends on the product
 ht01.weight_rsd,HT-01,60 Laboratory,spread of weight,%,1.007,1.231,,2.5,each sample,derived,assumed,assumed,wear,,L41,2000,
@@ -6390,9 +6390,9 @@ ht02.weight,HT-02,60 Laboratory,mean weight,mg,172.4,627.3,166,649,each sample,d
 ht02.weight_rsd,HT-02,60 Laboratory,spread of weight,%,0.78,1.004,,2.5,each sample,derived,assumed,assumed,wear,,L41,2000,
 ht02.thickness,HT-02,60 Laboratory,mean thickness,mm,2.84,4.253,2.75,4.4,each sample,assumed,derived,assumed,design,175 mg at 1.2 g/mL / 618 mg at 1.2 g/mL / 196 mg at 1.2 g/mL,C52,2000,
 ht02.hardness,HT-02,60 Laboratory,mean hardness,N,60.1,145.3,45,180,each sample,assumed,derived,assumed,design,tensile strength on the tablet's own section,L33 C51,2000,
-fr01.speed,FR-01,60 Laboratory,drum speed,rpm,0,23.5,,26,60,derived,derived,assumed,held,,L52,525600,
+fr01.speed,FR-01,60 Laboratory,drum speed,rpm,0,24.75,,26,60,derived,derived,assumed,cycle,,L52,525600,
 fr01.loss,FR-01,60 Laboratory,weight loss,%,0.143,0.374,,1.0,each test,derived,stated,assumed,held,,L54 L55 L51,1000,
-fr02.speed,FR-02,60 Laboratory,drum speed,rpm,0,23.5,,26,60,derived,derived,assumed,held,,L52,525600,
+fr02.speed,FR-02,60 Laboratory,drum speed,rpm,0,24.75,,26,60,derived,derived,assumed,cycle,,L52,525600,
 fr02.loss,FR-02,60 Laboratory,weight loss,%,0.106,0.306,,1.0,each test,derived,stated,assumed,held,,L54 L55 L51,1000,
 kf01.drift,KF-01,60 Laboratory,cell drift,ug/min,12.8,18,,30,300,assumed,assumed,assumed,wear,,,105120,
 kf01.water,KF-01,60 Laboratory,water content,%,1.28,3.38,,5,each test,assumed,assumed,assumed,held,,L58,1375,
@@ -6542,9 +6542,9 @@ fh09.sash,FH-09,60 Laboratory,sash height,%,0,61,,80,60,assumed,assumed,assumed,
 fh10.velocity,FH-10,60 Laboratory,face velocity,m/s,0.44,0.55,0.41,0.61,60,derived,derived,assumed,held,,L117,525600,
 fh10.sash,FH-10,60 Laboratory,sash height,%,0,57,,80,60,assumed,assumed,assumed,range,,,525600,
 to01.sample,TO-01,60 Laboratory,sample result,mg C/L,0.011,0.087,,0.5,each water sample,assumed,stated,assumed,held,,L113,806,
-to01.response,TO-01,60 Laboratory,response efficiency,%,93.4,100,85,115,each week,assumed,stated,assumed,held,,L114,52,
-ov01.temp,OV-01,60 Laboratory,temperature,degC,34,106,,115,60,assumed,assumed,assumed,held,,E10,525600,
-ov02.temp,OV-02,60 Laboratory,temperature,degC,25,98,,115,60,assumed,assumed,assumed,held,,E10,525600,
+to01.response,TO-01,60 Laboratory,response efficiency,%,93.4,106.9,85,115,each week,assumed,stated,assumed,held,,L114,52,
+ov01.temp,OV-01,60 Laboratory,temperature,degC,25,107,,115,60,assumed,assumed,assumed,cycle,,E10,525600,
+ov02.temp,OV-02,60 Laboratory,temperature,degC,21,106,,115,60,assumed,assumed,assumed,cycle,,E10,525600,
 lr01.temp,LR-01,60 Laboratory,temperature,degC,21.6,25.8,18,27,300,stated,assumed,assumed,held,,E5,105120,
 lr01.rh,LR-01,60 Laboratory,relative humidity,%RH,32.7,45.3,,60,300,stated,assumed,assumed,held,,E6,105120,
 lr02.temp,LR-02,60 Laboratory,temperature,degC,19.6,23.8,18,27,300,stated,assumed,assumed,held,,E5,105120,
@@ -6561,11 +6561,11 @@ lr07.temp,LR-07,60 Laboratory,temperature,degC,19.9,24.1,18,27,300,stated,assume
 lr07.rh,LR-07,60 Laboratory,relative humidity,%RH,34.4,47,,60,300,stated,assumed,assumed,held,,E6,105120,
 lr08.temp,LR-08,60 Laboratory,temperature,degC,21.7,25.9,18,27,300,stated,assumed,assumed,held,,E5,105120,
 lr08.rh,LR-08,60 Laboratory,relative humidity,%RH,32.4,45,,60,300,stated,assumed,assumed,held,,E6,105120,
-au01.temp,AU-01,60 Laboratory,chamber temperature,degC,35,121,,126,60,derived,assumed,assumed,held,,E7,525600,121 during a cycle
-au01.pressure,AU-01,60 Laboratory,chamber pressure,bar(a),1.04,1.97,0.9,2.6,60,assumed,assumed,assumed,held,,,525600,
+au01.temp,AU-01,60 Laboratory,chamber temperature,degC,25,121,,126,60,derived,assumed,assumed,cycle,,E7,525600,121 during a cycle
+au01.pressure,AU-01,60 Laboratory,chamber pressure,bar(a),1.014,2.143,0.9,2.6,60,assumed,assumed,assumed,cycle,,,525600,
 au01.f0,AU-01,60 Laboratory,lethality reached,min,15.6,26,15,,each cycle,assumed,stated,assumed,held,,E8,375,
-au02.temp,AU-02,60 Laboratory,chamber temperature,degC,36,122,,126,60,derived,assumed,assumed,held,,E7,525600,121 during a cycle
-au02.pressure,AU-02,60 Laboratory,chamber pressure,bar(a),1.09,2.01,0.9,2.6,60,assumed,assumed,assumed,held,,,525600,
+au02.temp,AU-02,60 Laboratory,chamber temperature,degC,26,121,,126,60,derived,assumed,assumed,cycle,,E7,525600,121 during a cycle
+au02.pressure,AU-02,60 Laboratory,chamber pressure,bar(a),1.028,2.138,0.9,2.6,60,assumed,assumed,assumed,cycle,,,525600,
 au02.f0,AU-02,60 Laboratory,lethality reached,min,20.2,32,15,,each cycle,assumed,stated,assumed,held,,E8,375,
 scb01.downflow,SCB-01,60 Laboratory,downflow speed,m/s,0.303,0.387,0.25,0.5,60,assumed,stated,assumed,held,,E1,525600,
 scb01.inflow,SCB-01,60 Laboratory,inflow speed,m/s,0.43,0.539,0.4,,60,assumed,assumed,assumed,held,,,525600,
@@ -6573,7 +6573,7 @@ scb01.filter,SCB-01,60 Laboratory,filter pressure drop,Pa,175,278,,390,60,assume
 scb02.downflow,SCB-02,60 Laboratory,downflow speed,m/s,0.311,0.395,0.25,0.5,60,assumed,stated,assumed,held,,E1,525600,
 scb02.inflow,SCB-02,60 Laboratory,inflow speed,m/s,0.451,0.56,0.4,,60,assumed,assumed,assumed,held,,,525600,
 scb02.filter,SCB-02,60 Laboratory,filter pressure drop,Pa,146,203,,390,60,assumed,assumed,assumed,filter,,,525600,
-ph701.slope,PH7-01,60 Laboratory,electrode slope,%,95.9,100,90,105,each day,assumed,stated,assumed,held,,E2,250,
+ph701.slope,PH7-01,60 Laboratory,electrode slope,%,95.9,101.8,90,105,each day,assumed,stated,assumed,held,,E2,250,
 ph701.offset,PH7-01,60 Laboratory,electrode offset,mV,-8.7,8.7,-30,30,each day,assumed,stated,assumed,wear,,E3,250,
 ph702.slope,PH7-02,60 Laboratory,electrode slope,%,93.9,99.8,90,105,each day,assumed,stated,assumed,held,,E2,250,
 ph702.offset,PH7-02,60 Laboratory,electrode offset,mV,-17,17,-30,30,each day,assumed,stated,assumed,wear,,E3,250,

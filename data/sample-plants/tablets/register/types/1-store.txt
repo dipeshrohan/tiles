@@ -41,7 +41,7 @@ soc | battery state of charge | % | 30..100 | 20.. | 60 | DAA | range | P173 |
 pack_voltage | battery voltage | V | 47..54 | 44..57 | 60 | AAA | held | P171 |
 pack_current | battery current | A | -80..60 | -100..100 | 60 | DAA | load | P178 | charges at up to 80 A
 pack_temp | battery temperature | degC | 15..35 | ..45 | 60 | ADA | load | P170,P174 |
-speed | travel speed | m/s | 0..1 | ..1.2 | 60 | AAA | held | P175 |
+speed | travel speed | m/s | 0..1 | ..1.2 | 60 | AAA | cycle | P175 |
 pos_error | docking position error | mm | -6..6 | -10..10 | e:move | ASA | wear | P180 |
 load | load carried | kg | 0..900 | ..1200 | 60 | AAA | range |  |
 blocked_s | seconds stopped by an obstacle | s | 0..60 | ..300 | 60 | AAA | range |  |
@@ -56,7 +56,7 @@ temp | room temperature | degC | 15..30 | ..35 | 300 | AAA | place |  |
 vent_flow | extraction airflow | m3/h | 1800..2200 | 1500.. | 60 | AAA | held |  |
 @CNV | Pallet conveyor section | 03 Transport | equipment | 16 | 2
 current | motor current | A | 0..3 | ..4.5 | 60 | AAA | load |  |
-speed | belt speed | m/min | 0..12 | ..15 | 60 | AAA | held |  |
+speed | belt speed | m/min | 0..12 | ..15 | 60 | AAA | cycle |  |
 occupied | pallet present | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
 gear_temp | gear unit oil temperature | degC | 25..60 | ..80 | 60 | ADA | wear | P140 | switch presets 70, 80, 90 or 100
 winding | motor winding temperature | degC | 30..90 | ..150 | 60 | ASA | wear | P141 |
