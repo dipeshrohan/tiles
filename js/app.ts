@@ -976,12 +976,16 @@ function renderNav(active: View): void {
 let navDrawn = '';
 let navFilled = '';
 function showHere(): void {
-  const row = document.querySelector<HTMLElement>('#nav .nav-section:not(.apart) [aria-current="page"]');
+  const row = document.querySelector<HTMLElement>('#nav [aria-current="page"]');
   const foot = document.querySelector<HTMLElement>('#nav .apart');
   if (!row?.offsetParent || !foot) return;
-  const [at, line] = [row.getBoundingClientRect(), foot.getBoundingClientRect().top];
+  // On a low window the foot's rows scroll with the others: only who is signed in stays.
+  const stays = getComputedStyle(foot).position === 'sticky';
+  if (stays && foot.contains(row)) return;
+  const line = (stays ? foot : need(document, '#user')).getBoundingClientRect().top;
+  const at = row.getBoundingClientRect();
   const menu = need(document, '#sidebar');
-  const over = at.bottom - line + FADE;
+  const over = at.bottom - line + (stays ? FADE : FADE / 2);
   // Above the top once the menu was scrolled: as far up as keeps it clear of the foot, mostly all the way.
   if (over > 0 || at.top < menu.getBoundingClientRect().top) menu.scrollTop = Math.max(0, menu.scrollTop + over);
 }
@@ -2358,6 +2362,7 @@ function openMenu(): void {
   const here =
     shown(document.querySelector<HTMLElement>('#nav [aria-current="page"]')) ??
     [...document.querySelectorAll<HTMLElement>('#sidebar a[href]')].find((el) => el.offsetParent !== null);
+  showHere(); // as it starts to slide in, wherever it was left
   here?.focus({ preventScroll: true });
 }
 function closeMenu(): void {

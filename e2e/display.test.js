@@ -2194,6 +2194,54 @@ test('the menu scrolled for a page low in it goes back up for one higher up, on 
     }
 });
 
+test('each opening of the phone’s menu shows the page’s own row, whole, as it takes the focus (#687)', async (t) => {
+  for (const url of [null, api])
+    for (const [width, height] of [
+      [390, 700],
+      [390, 500],
+      [844, 390], // a phone on its side: the whole menu beside the page
+      [800, 390],
+    ])
+      for (const id of ['home', 'plant', 'documents', 'settings', 'help']) {
+        const { page } = await open(t, id, { url, viewport: { width, height }, reducedMotion: 'no-preference' });
+        await page.waitForSelector(`#nav [data-key="nav-menu-${id}"] [aria-current="page"]`, { state: 'attached' });
+        await settled(page);
+        const phone = await page.locator('#menu').isVisible();
+        const inSight = async (when) => {
+          const seen = await page.evaluate(() => {
+            const row = document.querySelector('#nav [aria-current="page"]');
+            const foot = document.querySelector('#nav .apart');
+            const [at, apart] = [row.getBoundingClientRect(), foot.getBoundingClientRect()];
+            const user = document.querySelector('#user').getBoundingClientRect().top;
+            const stuck = !foot.contains(row) && getComputedStyle(foot).position === 'sticky';
+            return {
+              row: [at.top, at.bottom, stuck ? apart.top : user],
+              focused: row === document.activeElement,
+              scrolled: document.querySelector('#sidebar').scrollTop,
+            };
+          });
+          const [top, bottom, line] = seen.row;
+          const at = `${id} at ${width}x${height}, ${url ? 'with' : 'without'} a server, ${when}`;
+          // Its focus ring too.
+          assert.ok(top >= 0 && bottom <= line - 3, `${at}: ${top} to ${bottom}, the foot at ${line}`);
+          if (phone) assert.equal(seen.focused, true, at);
+          return seen.scrolled;
+        };
+        if (!phone) await inSight('as the page opens');
+        else
+          for (const left of [null, 0, 9999]) {
+            if (left !== null) await page.locator('#sidebar').evaluate((m, to) => (m.scrollTop = to), left);
+            await page.keyboard.press('Escape');
+            // In the click itself, before a frame is drawn: it slides in as it stays.
+            await page.evaluate(() => document.querySelector('#menu').click());
+            const first = await inSight(`opened, left at ${left}`);
+            await settled(page);
+            assert.equal(await inSight('a moment later'), first, `${id}: nothing moves as it slides in`);
+          }
+        await page.context().close();
+      }
+});
+
 // On its own, as the app draws both at once: the top bar's name can stay as the page's heading changes.
 test('whether the page shows its name is asked again once its heading is another (#687)', async (t) => {
   const source = stripTypeScriptTypes(readFileSync(new URL('../js/lib/crumbs.ts', import.meta.url), 'utf8'));
