@@ -12,3 +12,5 @@ Main drives' signals faster than a second,Some milliseconds stay in the drives' 
 Strip measurements every metre,"Every second is kept, about 7.5 m of strip",Marks shorter than about 15 m don't show,"414 million rows, 4.7 hours to load"
 Temperature of each work roll's bearings,No source opened shows one; the rolls and their chocks are changed every shift,"A work roll bearing shows in the workshop's clearance and grease, not in the stand","28 sensors, 3 million rows"
 "Fire alarms, doors, lighting, offices and the canteen",Building services without an effect on the steel,None,About 50 on and off signals: a guess
+"Forklifts, loaders, lorries and the rail shunter","They move between places and have no fixed sensors; the cranes, both weighbridges and the scrap and scale weights show what they carry",Waiting for a vehicle shows only as a gap between lifts,"About 14 vehicles, 70 sensors and 5 million rows: a guess"
+"Office computers, telephones, cameras and the company's own network",They don't run or record the plant; the firewall towards them (FW-1) is in,None,About 30 devices and 100 readings: a guess

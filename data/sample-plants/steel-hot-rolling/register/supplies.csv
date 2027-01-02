@@ -1,0 +1,49 @@
+balance,flow,way,mean,unit,hours_a_year,amount,amount_unit,measured_by,how
+Gas,"Furnace 1, heating",out,5562.249,m³/h,7950,44219880,m³,fce1.*_gas,"54,200 slabs of 20.7 t at 1.42 GJ/t, 36 MJ/m³"
+Gas,"Furnace 1, held hot without steel",out,1900,m³/h,380,722000,m³,fce1.*_gas,"The losses of its lining, doors and beams"
+Gas,"Furnace 2, heating",out,5616.717,m³/h,8060,45270737,m³,fce2.*_gas,"63,800 slabs of 20.7 t at 1.235 GJ/t, 36 MJ/m³"
+Gas,"Furnace 2, held hot without steel",out,1480,m³/h,320,473600,m³,fce2.*_gas,"The losses of its lining, doors and beams"
+Gas,Scarfing bay,out,21,m³/h,2100,44100,m³,sc01.gas_flow,One shift
+"Water, tower CT-1",Made up,in,45.4,m³/h,7600,345040,m³,ct1.makeup,Its meter's mean
+"Water, tower CT-1",Evaporated,out,24.657,m³/h,7600,187395,m³,,"159,286 MWh of heat a year, 80% by evaporation at 0.68 kWh/kg: 103,255 MWh 45% of what the steel loses from 1,227 to 881 °C at 0.68 kJ/(kg K) and of the rolling work it takes up; the rest goes into the air and to rolls changed hot; 56,031 MWh 95% of its pumps' power"
+"Water, tower CT-1",Blown off as drops,out,0.4,m³/h,7600,3040,m³,,0.01% or less of what it cools
+"Water, tower CT-1",Bled off,out,20.148,m³/h,7600,153123,m³,ct1.conductivity,Salt thickened 2.2 times: evaporation ÷ (2.2 - 1) less the drops
+"Water, tower CT-2",Made up,in,39.3,m³/h,7500,294750,m³,ct2.makeup,Its meter's mean
+"Water, tower CT-2",Evaporated,out,20.621,m³/h,7500,154656,m³,,"131,457 MWh of heat a year, 80% by evaporation at 0.68 kWh/kg: 122,599 MWh Strip cooled from 880 to 560 °C at 0.68 kJ/(kg K), 86% of it into the water; 8,859 MWh 95% of its pumps' power"
+"Water, tower CT-2",Blown off as drops,out,0.3,m³/h,7500,2250,m³,,0.01% or less of what it cools
+"Water, tower CT-2",Bled off,out,18.446,m³/h,7500,138346,m³,ct2.conductivity,Salt thickened 2.1 times: evaporation ÷ (2.1 - 1) less the drops
+"Water, tower CT-3",Made up,in,10.1,m³/h,8500,85850,m³,ct3.makeup,Its meter's mean
+"Water, tower CT-3",Evaporated,out,5.024,m³/h,8500,42706,m³,,"36,300 MWh of heat a year, 80% by evaporation at 0.68 kWh/kg: 20,339 MWh 30 MJ a tonne of the furnaces' doors and extractors; 5,291 MWh Converters' and main motors' losses; 10,670 MWh Oil stations, compressors and its own pumps"
+"Water, tower CT-3",Blown off as drops,out,0.1,m³/h,8500,850,m³,,0.01% or less of what it cools
+"Water, tower CT-3",Bled off,out,4.924,m³/h,8500,41856,m³,ct3.conductivity,Salt thickened 2.0 times: evaporation ÷ (2.0 - 1) less the drops
+Steam,Skid cooling 1,in,9.079,t/h,8150,73990,t,ec1.steam_flow,The beams' cooling: 66 kg of steam a tonne of its own slabs
+Steam,Waste heat boiler 1,in,6.465,t/h,8150,52690,t,whb1.steam_flow,The waste gas behind the recuperator: 47 kg of steam a tonne of its own slabs
+Steam,Skid cooling 2,in,7.349,t/h,8260,60703,t,ec2.steam_flow,The beams' cooling: 46 kg of steam a tonne of its own slabs
+Steam,Waste heat boiler 2,in,9.745,t/h,8260,80498,t,whb2.steam_flow,The waste gas behind the recuperator: 61 kg of steam a tonne of its own slabs
+Steam,To the deaerator,out,3.582,t/h,8600,30806,t,sn01.deaerator_steam,Warms the feed water from about 40 to 104 °C
+Steam,Heating of halls and baths,out,6.1,t/h,5400,32940,t,sn01.heating,October to May
+Steam,Given to the neighbour,out,24.45,t/h,8300,202935,t,sn01.exported,Measured for the bill
+"Water, canal",From the canal,in,129.9,m³/h,8760,1137924,m³,mtw.canal,Measured
+"Water, canal",Made up to the three towers,out,91.853,m³/h,7900,725640,m³,ct*.makeup,From their own balances
+"Water, canal",Softened for the boilers,out,23.109,m³/h,8500,196428,m³,wt01.flow,"Steam whose water doesn't come back (82% of what is given away, 25% of the heating), 3% bled off, and 7% to rinse the resin"
+"Water, canal",Taken out of the direct circuit and not returned,out,13.4,m³/h,7600,101840,m³,,"Steam over hot rolls and steel, wet scale and sludge: 1 m³ for each 23 t rolled"
+"Water, canal",Turned to steam on the run-out table,out,3.9,m³/h,7500,29250,m³,,"14% of the strip's heat under the headers, 0.68 kWh/kg"
+"Water, canal",Screens rinsed and filters' leaks,out,9.5,m³/h,8500,80750,m³,,Timed rinsing
+Compressed air,Compressor 1,in,3186.0,m³/h,8100,25806600,m³,ak1.motor_current,Its mean shaft power at 6.1 to 6.5 kW a m³/min
+Compressed air,Compressor 2,in,2376.0,m³/h,6700,15919200,m³,ak2.motor_current,Its mean shaft power at 6.1 to 6.5 kW a m³/min
+Compressed air,Compressor 3,in,1554.0,m³/h,1450,2253300,m³,ak3.motor_current,Its mean shaft power at 6.1 to 6.5 kW a m³/min
+Compressed air,"Into the network, measured",out,4735,m³/h,8760,41478600,m³,ad01.net_flow,The dryer's meter
+Compressed air,Dryer's own air,out,310,m³/h,8200,2542000,m³,,About 6% to dry its packing
+"Water, discharged","Towers, screens, resin and boilers",in,49.773,m³/h,8760,436014,m³,,From the canal's balance
+"Water, discharged","Outfall, measured",out,49.9,m³/h,8760,437124,m³,mtw.discharged,Measured
+Gas,From the supplier,in,10378,m³/h,8760,90911280,m³,mtg.volume,Measured
+"Electricity, feeder 1",From the grid,in,2.671,MWh a quarter,8760,93592,MWh,mte.import_1,Its meter's mean
+"Electricity, feeder 1",Switchgear SW-R,out,2.896,MW,8760,25367,MWh,swr.power,The sum of its users in consumers.csv
+"Electricity, feeder 1",Switchgear SW-F,out,7.669,MW,8760,67180,MWh,swf.power,The sum of its users in consumers.csv
+"Electricity, feeder 1",Transformer TR-1,out,0.095,MW,8760,833,MWh,tr1.load,Iron and copper losses
+"Electricity, feeder 2",From the grid,in,3.139,MWh a quarter,8760,109991,MWh,mte.import_2,Its meter's mean
+"Electricity, feeder 2",Switchgear SW-C,out,0.738,MW,8760,6462,MWh,swc.power,The sum of its users in consumers.csv
+"Electricity, feeder 2",Switchgear SW-W,out,8.681,MW,8760,76042,MWh,sww.power,The sum of its users in consumers.csv
+"Electricity, feeder 2",Switchgear SW-U,out,1.997,MW,8760,17495,MWh,swu.power,The sum of its users in consumers.csv
+"Electricity, feeder 2",Switchgear SW-A,out,1.09,MW,8760,9547,MWh,swa.power,The sum of its users in consumers.csv
+"Electricity, feeder 2",Transformer TR-2,out,0.075,MW,8760,657,MWh,tr2.load,Iron and copper losses

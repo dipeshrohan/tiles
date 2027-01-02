@@ -1,0 +1,501 @@
+asset,part,share_of_a_new_one
+DP-1,impeller trim,0.343
+DP-1,bearing friction,1.225
+DP-1,residual unbalance,0.812
+DP-1,pump bearing friction,1.6
+DP-1,pump wheel's unbalance,1.45
+DP-2,impeller trim,-0.686
+DP-2,bearing friction,1.475
+DP-2,residual unbalance,1.087
+DP-2,pump bearing friction,1.0
+DP-2,pump wheel's unbalance,1.15
+DP-3,impeller trim,0.914
+DP-3,bearing friction,0.725
+DP-3,residual unbalance,1.363
+DP-3,pump bearing friction,0.7
+DP-3,pump wheel's unbalance,0.55
+DP-4,impeller trim,0.514
+DP-4,bearing friction,0.975
+DP-4,residual unbalance,0.538
+DP-4,pump bearing friction,1.3
+DP-4,pump wheel's unbalance,0.85
+WP-1-1,impeller trim,-0.286
+WP-1-1,bearing friction,1.35
+WP-1-1,residual unbalance,0.675
+WP-1-1,pump bearing friction,1.45
+WP-1-1,pump wheel's unbalance,0.7
+WP-1-2,impeller trim,0.571
+WP-1-2,bearing friction,0.85
+WP-1-2,residual unbalance,1.225
+WP-1-2,pump bearing friction,0.85
+WP-1-2,pump wheel's unbalance,1.3
+WP-2-1,impeller trim,-0.457
+WP-2-1,bearing friction,0.767
+WP-2-1,residual unbalance,0.95
+WP-2-1,pump bearing friction,1.55
+WP-2-1,pump wheel's unbalance,0.6
+WP-2-2,impeller trim,0.971
+WP-2-2,bearing friction,1.433
+WP-2-2,residual unbalance,0.583
+WP-2-2,pump bearing friction,1.15
+WP-2-2,pump wheel's unbalance,1.0
+WP-2-3,impeller trim,0.857
+WP-2-3,bearing friction,1.1
+WP-2-3,residual unbalance,1.317
+WP-2-3,pump bearing friction,0.75
+WP-2-3,pump wheel's unbalance,1.4
+WP-3-1,impeller trim,0.114
+WP-3-1,bearing friction,1.1
+WP-3-1,residual unbalance,1.317
+WP-3-1,pump bearing friction,1.55
+WP-3-1,pump wheel's unbalance,1.4
+WP-3-2,impeller trim,0.8
+WP-3-2,bearing friction,0.767
+WP-3-2,residual unbalance,0.583
+WP-3-2,pump bearing friction,0.75
+WP-3-2,pump wheel's unbalance,1.0
+WP-3-3,impeller trim,-0.8
+WP-3-3,bearing friction,1.433
+WP-3-3,residual unbalance,0.95
+WP-3-3,pump bearing friction,1.15
+WP-3-3,pump wheel's unbalance,0.6
+WP-4-1,impeller trim,-0.171
+WP-4-1,bearing friction,1.475
+WP-4-1,residual unbalance,1.363
+WP-4-1,pump bearing friction,0.7
+WP-4-1,pump wheel's unbalance,1.45
+WP-4-2,impeller trim,-0.629
+WP-4-2,bearing friction,0.975
+WP-4-2,residual unbalance,0.812
+WP-4-2,pump bearing friction,1.6
+WP-4-2,pump wheel's unbalance,1.15
+WP-4-3,impeller trim,-0.114
+WP-4-3,bearing friction,1.225
+WP-4-3,residual unbalance,1.087
+WP-4-3,pump bearing friction,1.3
+WP-4-3,pump wheel's unbalance,0.55
+WP-4-4,impeller trim,0.457
+WP-4-4,bearing friction,0.725
+WP-4-4,residual unbalance,0.538
+WP-4-4,pump bearing friction,1.0
+WP-4-4,pump wheel's unbalance,0.85
+WP-7-1,impeller trim,0.286
+WP-7-1,bearing friction,1.433
+WP-7-1,residual unbalance,0.583
+WP-7-1,pump bearing friction,0.75
+WP-7-1,pump wheel's unbalance,0.6
+WP-7-2,impeller trim,0.743
+WP-7-2,bearing friction,1.1
+WP-7-2,residual unbalance,1.317
+WP-7-2,pump bearing friction,1.55
+WP-7-2,pump wheel's unbalance,1.0
+WP-7-3,impeller trim,0.0
+WP-7-3,bearing friction,0.767
+WP-7-3,residual unbalance,0.95
+WP-7-3,pump bearing friction,1.15
+WP-7-3,pump wheel's unbalance,1.4
+WP-5-1,impeller trim,-0.971
+WP-5-1,bearing friction,1.433
+WP-5-1,residual unbalance,1.317
+WP-5-1,pump bearing friction,1.15
+WP-5-1,pump wheel's unbalance,0.6
+WP-5-2,impeller trim,-0.571
+WP-5-2,bearing friction,0.767
+WP-5-2,residual unbalance,0.583
+WP-5-2,pump bearing friction,1.55
+WP-5-2,pump wheel's unbalance,1.0
+WP-5-3,impeller trim,-0.857
+WP-5-3,bearing friction,1.1
+WP-5-3,residual unbalance,0.95
+WP-5-3,pump bearing friction,0.75
+WP-5-3,pump wheel's unbalance,1.4
+WP-6-1,impeller trim,-0.514
+WP-6-1,bearing friction,1.433
+WP-6-1,residual unbalance,1.317
+WP-6-1,pump bearing friction,1.55
+WP-6-1,pump wheel's unbalance,1.0
+WP-6-2,impeller trim,0.686
+WP-6-2,bearing friction,1.1
+WP-6-2,residual unbalance,0.583
+WP-6-2,pump bearing friction,0.75
+WP-6-2,pump wheel's unbalance,0.6
+WP-6-3,impeller trim,0.171
+WP-6-3,bearing friction,0.767
+WP-6-3,residual unbalance,0.95
+WP-6-3,pump bearing friction,1.15
+WP-6-3,pump wheel's unbalance,1.4
+WP-L1,impeller trim,0.629
+WP-L1,bearing friction,0.767
+WP-L1,residual unbalance,1.317
+WP-L1,pump bearing friction,1.15
+WP-L1,pump wheel's unbalance,1.0
+WP-L2,impeller trim,-0.343
+WP-L2,bearing friction,1.1
+WP-L2,residual unbalance,0.583
+WP-L2,pump bearing friction,0.75
+WP-L2,pump wheel's unbalance,1.4
+WP-L3,impeller trim,-0.229
+WP-L3,bearing friction,1.433
+WP-L3,residual unbalance,0.95
+WP-L3,pump bearing friction,1.55
+WP-L3,pump wheel's unbalance,0.6
+WP-I1,impeller trim,-0.057
+WP-I1,bearing friction,1.1
+WP-I1,residual unbalance,0.95
+WP-I1,pump bearing friction,1.55
+WP-I1,pump wheel's unbalance,1.4
+WP-I2,impeller trim,-0.4
+WP-I2,bearing friction,1.433
+WP-I2,residual unbalance,1.317
+WP-I2,pump bearing friction,0.75
+WP-I2,pump wheel's unbalance,1.0
+WP-I3,impeller trim,-0.743
+WP-I3,bearing friction,0.767
+WP-I3,residual unbalance,0.583
+WP-I3,pump bearing friction,1.15
+WP-I3,pump wheel's unbalance,0.6
+FP-B1,impeller trim,-0.914
+FP-B1,bearing friction,0.85
+FP-B1,residual unbalance,1.225
+FP-B1,pump bearing friction,1.45
+FP-B1,pump wheel's unbalance,1.3
+FP-B2,impeller trim,0.057
+FP-B2,bearing friction,1.35
+FP-B2,residual unbalance,0.675
+FP-B2,pump bearing friction,0.85
+FP-B2,pump wheel's unbalance,0.7
+F1,bearing friction,1.529
+F1,residual unbalance,1.264
+F1,side with more force,-0.026
+F1,valve bias os,4.286
+F1,valve wear os,0.929
+F1,chock play os,0.357
+F1,roll grinding os,0.357
+F1,valve bias ds,0.0
+F1,valve wear ds,0.929
+F1,chock play ds,0.071
+F1,roll grinding ds,0.071
+F1,fan-side unbalance,0.5
+F1,free-end play,0.5
+F2,bearing friction,0.671
+F2,residual unbalance,1.421
+F2,side with more force,0.039
+F2,valve bias os,-4.286
+F2,valve wear os,0.071
+F2,chock play os,0.786
+F2,roll grinding os,0.786
+F2,valve bias ds,2.143
+F2,valve wear ds,0.071
+F2,chock play ds,0.5
+F2,roll grinding ds,0.786
+F2,fan-side unbalance,0.929
+F2,free-end play,0.643
+F3,bearing friction,1.1
+F3,residual unbalance,0.479
+F3,side with more force,-0.039
+F3,valve bias os,2.143
+F3,valve wear os,0.214
+F3,chock play os,0.643
+F3,roll grinding os,0.5
+F3,valve bias ds,-6.429
+F3,valve wear ds,0.357
+F3,chock play ds,0.643
+F3,roll grinding ds,0.214
+F3,fan-side unbalance,0.786
+F3,free-end play,0.071
+F4,bearing friction,1.386
+F4,residual unbalance,0.95
+F4,side with more force,0.026
+F4,valve bias os,-6.429
+F4,valve wear os,0.643
+F4,chock play os,0.214
+F4,roll grinding os,0.214
+F4,valve bias ds,-2.143
+F4,valve wear ds,0.5
+F4,chock play ds,0.786
+F4,roll grinding ds,0.5
+F4,fan-side unbalance,0.357
+F4,free-end play,0.214
+F5,bearing friction,0.957
+F5,residual unbalance,0.793
+F5,side with more force,0.013
+F5,valve bias os,6.429
+F5,valve wear os,0.5
+F5,chock play os,0.071
+F5,roll grinding os,0.071
+F5,valve bias ds,4.286
+F5,valve wear ds,0.786
+F5,chock play ds,0.929
+F5,roll grinding ds,0.929
+F5,fan-side unbalance,0.071
+F5,free-end play,0.786
+F6,bearing friction,1.243
+F6,residual unbalance,1.107
+F6,side with more force,0.0
+F6,valve bias os,-2.143
+F6,valve wear os,0.357
+F6,chock play os,0.5
+F6,roll grinding os,0.929
+F6,valve bias ds,-4.286
+F6,valve wear ds,0.214
+F6,chock play ds,0.214
+F6,roll grinding ds,0.357
+F6,fan-side unbalance,0.643
+F6,free-end play,0.929
+F7,bearing friction,0.814
+F7,residual unbalance,0.636
+F7,side with more force,-0.013
+F7,valve bias os,0.0
+F7,valve wear os,0.786
+F7,chock play os,0.929
+F7,roll grinding os,0.643
+F7,valve bias ds,6.429
+F7,valve wear ds,0.643
+F7,chock play ds,0.357
+F7,roll grinding ds,0.643
+F7,fan-side unbalance,0.214
+F7,free-end play,0.357
+R1/top/os,bush play,0.484
+R1/top/os,bush hours,0.828
+R1/top/os,orifice,0.797
+R1/top/os,pipe run,0.234
+R1/top/ds,bush play,0.672
+R1/top/ds,bush hours,0.016
+R1/top/ds,orifice,0.828
+R1/top/ds,pipe run,0.484
+R1/bottom/os,bush play,0.422
+R1/bottom/os,bush hours,0.422
+R1/bottom/os,orifice,0.609
+R1/bottom/os,pipe run,0.547
+R1/bottom/ds,bush play,0.734
+R1/bottom/ds,bush hours,0.766
+R1/bottom/ds,orifice,0.484
+R1/bottom/ds,pipe run,0.391
+F1/top/os,bush play,0.797
+F1/top/os,bush hours,0.172
+F1/top/os,orifice,0.016
+F1/top/os,pipe run,0.797
+F1/top/ds,bush play,0.328
+F1/top/ds,bush hours,0.516
+F1/top/ds,orifice,0.547
+F1/top/ds,pipe run,0.109
+F1/bottom/os,bush play,0.609
+F1/bottom/os,bush hours,0.078
+F1/bottom/os,orifice,0.422
+F1/bottom/os,pipe run,0.609
+F1/bottom/ds,bush play,0.453
+F1/bottom/ds,bush hours,0.797
+F1/bottom/ds,orifice,0.109
+F1/bottom/ds,pipe run,0.141
+F2/top/os,bush play,0.234
+F2/top/os,bush hours,0.891
+F2/top/os,orifice,0.297
+F2/top/os,pipe run,0.953
+F2/top/ds,bush play,0.547
+F2/top/ds,bush hours,0.703
+F2/top/ds,orifice,0.922
+F2/top/ds,pipe run,0.828
+F2/bottom/os,bush play,0.828
+F2/bottom/os,bush hours,0.859
+F2/bottom/os,orifice,0.641
+F2/bottom/os,pipe run,0.422
+F2/bottom/ds,bush play,0.047
+F2/bottom/ds,bush hours,0.672
+F2/bottom/ds,orifice,0.516
+F2/bottom/ds,pipe run,0.016
+F3/top/os,bush play,0.078
+F3/top/os,bush hours,0.484
+F3/top/os,orifice,0.766
+F3/top/os,pipe run,0.922
+F3/top/ds,bush play,0.516
+F3/top/ds,bush hours,0.953
+F3/top/ds,orifice,0.328
+F3/top/ds,pipe run,0.328
+F3/bottom/os,bush play,0.766
+F3/bottom/os,bush hours,0.297
+F3/bottom/os,orifice,0.172
+F3/bottom/os,pipe run,0.172
+F3/bottom/ds,bush play,0.984
+F3/bottom/ds,bush hours,0.203
+F3/bottom/ds,orifice,0.672
+F3/bottom/ds,pipe run,0.672
+F4/top/os,bush play,0.297
+F4/top/os,bush hours,0.109
+F4/top/os,orifice,0.703
+F4/top/os,pipe run,0.641
+F4/top/ds,bush play,0.641
+F4/top/ds,bush hours,0.641
+F4/top/ds,orifice,0.891
+F4/top/ds,pipe run,0.359
+F4/bottom/os,bush play,0.922
+F4/bottom/os,bush hours,0.984
+F4/bottom/os,orifice,0.141
+F4/bottom/os,pipe run,0.859
+F4/bottom/ds,bush play,0.703
+F4/bottom/ds,bush hours,0.453
+F4/bottom/ds,orifice,0.578
+F4/bottom/ds,pipe run,0.453
+F5/top/os,bush play,0.016
+F5/top/os,bush hours,0.328
+F5/top/os,orifice,0.234
+F5/top/os,pipe run,0.703
+F5/top/ds,bush play,0.141
+F5/top/ds,bush hours,0.359
+F5/top/ds,orifice,0.953
+F5/top/ds,pipe run,0.734
+F5/bottom/os,bush play,0.391
+F5/bottom/os,bush hours,0.391
+F5/bottom/os,orifice,0.391
+F5/bottom/os,pipe run,0.516
+F5/bottom/ds,bush play,0.172
+F5/bottom/ds,bush hours,0.047
+F5/bottom/ds,orifice,0.453
+F5/bottom/ds,pipe run,0.578
+F6/top/os,bush play,0.891
+F6/top/os,bush hours,0.547
+F6/top/os,orifice,0.203
+F6/top/os,pipe run,0.766
+F6/top/ds,bush play,0.266
+F6/top/ds,bush hours,0.734
+F6/top/ds,orifice,0.984
+F6/top/ds,pipe run,0.203
+F6/bottom/os,bush play,0.578
+F6/bottom/os,bush hours,0.578
+F6/bottom/os,orifice,0.266
+F6/bottom/os,pipe run,0.266
+F6/bottom/ds,bush play,0.109
+F6/bottom/ds,bush hours,0.609
+F6/bottom/ds,orifice,0.078
+F6/bottom/ds,pipe run,0.984
+F7/top/os,bush play,0.203
+F7/top/os,bush hours,0.141
+F7/top/os,orifice,0.359
+F7/top/os,pipe run,0.891
+F7/top/ds,bush play,0.953
+F7/top/ds,bush hours,0.234
+F7/top/ds,orifice,0.859
+F7/top/ds,pipe run,0.047
+F7/bottom/os,bush play,0.359
+F7/bottom/os,bush hours,0.922
+F7/bottom/os,orifice,0.047
+F7/bottom/os,pipe run,0.297
+F7/bottom/ds,bush play,0.859
+F7/bottom/ds,bush hours,0.266
+F7/bottom/ds,orifice,0.734
+F7/bottom/ds,pipe run,0.078
+R1,upper_bearing friction,1.1
+R1,upper_residual unbalance,0.95
+R1,lower_bearing friction,0.85
+R1,lower_residual unbalance,1.225
+CF-1,bearing friction,1.485
+CF-1,residual unbalance,0.527
+CF-2,bearing friction,1.562
+CF-2,residual unbalance,0.442
+EC-1,bearing friction,1.225
+EC-1,residual unbalance,0.812
+EC-2,bearing friction,0.725
+EC-2,residual unbalance,1.363
+DC-1,drive_bearing friction,0.767
+DC-1,drive_residual unbalance,0.95
+DC-2,drive_bearing friction,1.433
+DC-2,drive_residual unbalance,1.317
+DC-3,drive_bearing friction,1.1
+DC-3,drive_residual unbalance,0.583
+CR-S1,hoist gear friction,0.35
+CR-S1,wheel friction,0.95
+CR-S1,trolley friction,0.75
+CR-S2,hoist gear friction,0.85
+CR-S2,wheel friction,0.15
+CR-S2,trolley friction,0.05
+CR-M1,hoist gear friction,0.45
+CR-M1,wheel friction,0.45
+CR-M1,trolley friction,0.95
+CR-M2,hoist gear friction,0.65
+CR-M2,wheel friction,0.85
+CR-M2,trolley friction,0.65
+CR-C1,hoist gear friction,0.55
+CR-C1,wheel friction,0.05
+CR-C1,trolley friction,0.25
+CR-C2,hoist gear friction,0.15
+CR-C2,wheel friction,0.75
+CR-C2,trolley friction,0.45
+CR-C3,hoist gear friction,0.05
+CR-C3,wheel friction,0.65
+CR-C3,trolley friction,0.85
+CR-X1,hoist gear friction,0.25
+CR-X1,wheel friction,0.55
+CR-X1,trolley friction,0.55
+CR-R1,hoist gear friction,0.95
+CR-R1,wheel friction,0.35
+CR-R1,trolley friction,0.35
+CR-G1,hoist gear friction,0.75
+CR-G1,wheel friction,0.25
+CR-G1,trolley friction,0.15
+HY-G,pump1_bearing friction,0.85
+HY-G,pump1_residual unbalance,0.492
+HY-G,pump2_bearing friction,1.183
+HY-G,pump2_residual unbalance,1.042
+HY-G,pump3_bearing friction,1.35
+HY-G,pump3_residual unbalance,0.492
+HY-G,pump4_bearing friction,1.517
+HY-G,pump4_residual unbalance,0.492
+HY-R,pump1_bearing friction,1.35
+HY-R,pump1_residual unbalance,1.408
+HY-R,pump2_bearing friction,0.683
+HY-R,pump2_residual unbalance,0.675
+HY-R,pump3_bearing friction,1.183
+HY-R,pump3_residual unbalance,1.225
+HY-F,pump1_bearing friction,1.517
+HY-F,pump1_residual unbalance,0.858
+HY-F,pump2_bearing friction,0.85
+HY-F,pump2_residual unbalance,1.408
+HY-F,pump3_bearing friction,1.017
+HY-F,pump3_residual unbalance,1.408
+HY-C,pump1_bearing friction,1.017
+HY-C,pump1_residual unbalance,1.225
+HY-C,pump2_bearing friction,1.017
+HY-C,pump2_residual unbalance,1.225
+HY-C,pump3_bearing friction,1.517
+HY-C,pump3_residual unbalance,1.042
+HY-C,pump4_bearing friction,0.683
+HY-C,pump4_residual unbalance,1.225
+LU-1,pump1_bearing friction,1.183
+LU-1,pump1_residual unbalance,0.675
+LU-1,pump2_bearing friction,1.517
+LU-1,pump2_residual unbalance,0.492
+LU-2,pump1_bearing friction,1.517
+LU-2,pump1_residual unbalance,1.408
+LU-2,pump2_bearing friction,0.85
+LU-2,pump2_residual unbalance,1.042
+LU-3,pump1_bearing friction,1.35
+LU-3,pump1_residual unbalance,0.858
+LU-3,pump2_bearing friction,0.683
+LU-3,pump2_residual unbalance,1.225
+LU-4,pump1_bearing friction,1.017
+LU-4,pump1_residual unbalance,1.225
+LU-4,pump2_bearing friction,1.183
+LU-4,pump2_residual unbalance,0.675
+AK-1,bearing friction,1.433
+AK-1,residual unbalance,0.583
+AK-2,bearing friction,0.767
+AK-2,residual unbalance,1.317
+AK-3,bearing friction,1.1
+AK-3,residual unbalance,0.95
+AH-M,bearing friction,0.85
+AH-M,residual unbalance,1.225
+AH-E,bearing friction,1.35
+AH-E,residual unbalance,0.675
+VS-01,bearing friction,1.1
+VS-01,residual unbalance,0.95
+CS-01,bearing friction,1.1
+CS-01,residual unbalance,0.95
+CH-X1,bearing friction,1.1
+CH-X1,residual unbalance,0.95
+FX-F,bearing friction,1.1
+FX-F,residual unbalance,0.95
+SF-W,bearing friction,1.1
+SF-W,residual unbalance,0.95
+SL-01,bearing friction,1.1
+SL-01,residual unbalance,0.95
+CL-01,bearing friction,1.1
+CL-01,residual unbalance,0.95

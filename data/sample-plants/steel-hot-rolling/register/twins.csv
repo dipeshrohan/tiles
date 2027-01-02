@@ -1,0 +1,155 @@
+tag_1,tag_2,low_1,high_1,low_2,high_2,why
+fce1.heat2_bottom_gas,fce2.heat2_bottom_gas,513,1767,556,1793,The same slabs to the same temperature in both furnaces: this one zone carries the same share
+fce1.heat2_bottom_air,fce2.heat2_bottom_air,5384,19747,5681,19352,The same slabs to the same temperature in both furnaces: this one zone carries the same share
+fce1.soak_top_ds_temp_2,fce2.soak_top_ds_temp_2,1169,1264,1178,1272,The same slabs to the same temperature in both furnaces: this one zone carries the same share
+f3.force_os,f4.force_os,4.13,8.12,3.74,8.05,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f4.force_os,f5.force_os,3.74,8.05,3.49,7.65,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f1.agc_pressure_os,f4.agc_pressure_os,77.5,140,77.8,139,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f1.agc_pressure_os,f5.agc_pressure_os,77.5,140,75.2,135,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f4.agc_pressure_os,f5.agc_pressure_os,77.8,139,75.2,135,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.force_ds,f3.force_ds,4.76,8.75,4.47,8.78,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f4.force_ds,f5.force_ds,3.56,7.65,3.41,7.45,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f4.agc_pressure_ds,f5.agc_pressure_ds,73.6,131,71.2,127,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f4.agc_pressure_ds,f6.agc_pressure_ds,73.6,131,73.8,131,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f5.agc_pressure_ds,f6.agc_pressure_ds,71.2,127,73.8,131,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.backup_oil_temp_top_os,f6.backup_oil_temp_top_os,49.9,65.5,49.7,65.2,Bearings of one size under nearly the same force; friction and age are drawn for each
+f3.backup_oil_temp_top_os,f5.backup_oil_temp_top_os,50,61.3,49,61.7,Bearings of one size under nearly the same force; friction and age are drawn for each
+f3.backup_oil_temp_top_os,f7.backup_oil_temp_top_os,50,61.3,50.8,60.4,Bearings of one size under nearly the same force; friction and age are drawn for each
+f2.backup_oil_pressure_top_os,f7.backup_oil_pressure_top_os,0.868,1.72,0.9,1.74,Bearings of one size under nearly the same force; friction and age are drawn for each
+f5.backup_oil_pressure_top_os,f7.backup_oil_pressure_top_os,0.837,1.84,0.9,1.74,Bearings of one size under nearly the same force; friction and age are drawn for each
+f2.backup_bush_temp_top_os,f6.backup_bush_temp_top_os,49.6,74,50.7,74,Bearings of one size under nearly the same force; friction and age are drawn for each
+f5.backup_bush_temp_top_os,f7.backup_bush_temp_top_os,50.7,70.5,52.5,69.2,Bearings of one size under nearly the same force; friction and age are drawn for each
+f2.backup_oil_temp_top_ds,f5.backup_oil_temp_top_ds,48.9,63,49.2,62.1,Bearings of one size under nearly the same force; friction and age are drawn for each
+f3.backup_oil_temp_top_ds,f6.backup_oil_temp_top_ds,45.3,67.4,45.2,67.6,Bearings of one size under nearly the same force; friction and age are drawn for each
+f3.backup_oil_flow_top_ds,f4.backup_oil_flow_top_ds,159,197,160,199,Bearings of one size under nearly the same force; friction and age are drawn for each
+f5.backup_bush_temp_top_ds,f7.backup_bush_temp_top_ds,57.9,70.9,57.5,70.5,Bearings of one size under nearly the same force; friction and age are drawn for each
+f2.backup_oil_temp_bottom_os,f6.backup_oil_temp_bottom_os,45.7,65.1,45.7,65.6,Bearings of one size under nearly the same force; friction and age are drawn for each
+f6.backup_oil_flow_bottom_os,f7.backup_oil_flow_bottom_os,199,247,200,243,Bearings of one size under nearly the same force; friction and age are drawn for each
+f2.backup_bush_temp_bottom_os,f6.backup_bush_temp_bottom_os,53.1,73.6,51.3,74.4,Bearings of one size under nearly the same force; friction and age are drawn for each
+f4.backup_bush_temp_bottom_os,f7.backup_bush_temp_bottom_os,49.3,78,49.3,79.4,Bearings of one size under nearly the same force; friction and age are drawn for each
+f1.backup_oil_temp_bottom_ds,f2.backup_oil_temp_bottom_ds,43.1,63.1,42.4,62.6,Bearings of one size under nearly the same force; friction and age are drawn for each
+f1.backup_oil_temp_bottom_ds,f7.backup_oil_temp_bottom_ds,43.1,63.1,44.3,62,Bearings of one size under nearly the same force; friction and age are drawn for each
+f2.backup_oil_temp_bottom_ds,f7.backup_oil_temp_bottom_ds,42.4,62.6,44.3,62,Bearings of one size under nearly the same force; friction and age are drawn for each
+f3.backup_oil_temp_bottom_ds,f5.backup_oil_temp_bottom_ds,48,57.7,48,58,Bearings of one size under nearly the same force; friction and age are drawn for each
+f2.backup_oil_pressure_bottom_ds,f5.backup_oil_pressure_bottom_ds,0.978,1.82,0.947,1.76,Bearings of one size under nearly the same force; friction and age are drawn for each
+f2.backup_bush_temp_bottom_ds,f4.backup_bush_temp_bottom_ds,51.8,71.1,53.7,71,Bearings of one size under nearly the same force; friction and age are drawn for each
+f3.backup_bush_temp_bottom_ds,f5.backup_bush_temp_bottom_ds,53.9,66.3,52.9,66.8,Bearings of one size under nearly the same force; friction and age are drawn for each
+f1.main_current_1s,f2.main_current_1s,124,1570,236,1609,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f1.main_current_1s,f5.main_current_1s,124,1570,124,1608,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.main_current_1s,f3.main_current_1s,236,1609,203,1723,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.main_current_1s,f5.main_current_1s,236,1609,124,1608,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f3.main_current_1s,f4.main_current_1s,203,1723,234,1769,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f3.main_current_1s,f5.main_current_1s,203,1723,124,1608,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f6.main_current_1s,f7.main_current_1s,110,1405,116,1324,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f3.bending,f7.bending,480,1450,380,1510,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f4.bending,f7.bending,290,1600,380,1510,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f1.power,f6.power,1.14,6.17,0.714,5.86,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.power,f3.power,1.45,6.77,1.47,7.01,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.power,f5.power,1.45,6.77,0.993,6.89,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f3.power,f5.power,1.47,7.01,0.993,6.89,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f1.motor_current,f6.motor_current,621,1279,595,1216,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.motor_current,f3.motor_current,641,1385,642,1422,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.motor_current,f5.motor_current,641,1385,622,1394,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f3.motor_current,f5.motor_current,642,1422,622,1394,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f1.bearing_temp,f4.bearing_temp,29.1,46.9,27.5,45.5,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.bearing_temp,f7.bearing_temp,23.9,39.6,24.5,39.9,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f3.bearing_temp,f4.bearing_temp,27.5,45.1,27.5,45.5,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f3.bearing_temp,f6.bearing_temp,27.5,45.1,27.1,43.9,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f4.bearing_temp,f6.bearing_temp,27.5,45.5,27.1,43.9,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f1.winding_temp,f6.winding_temp,28.1,77,28.1,73.1,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.winding_temp,f3.winding_temp,28.1,84.8,28.1,82.9,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f2.winding_temp,f5.winding_temp,28.1,84.8,28.1,84.4,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f3.winding_temp,f5.winding_temp,28.1,82.9,28.1,84.4,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f6.winding_temp,f7.winding_temp,28.1,73.1,28.2,71.9,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+crm1.hoist_gear_temp,crm2.hoist_gear_temp,13.5,52.7,15.5,51.4,The same duty; the machines' other readings tell them apart
+f1.motor_cooling_air,f3.motor_cooling_air,27,53,24,56,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+f3.spindle_torque_peak,f7.spindle_torque_peak,112,174,115,177,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+ro2.roller_001_current,ro3.roller_001_current,5.59,12.4,5.73,12.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_004_current,ro3.roller_004_current,5.38,12.1,5.61,12.6,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_005_current,ro3.roller_005_current,5.11,13.4,5.33,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_006_current,ro3.roller_006_current,5.75,13.1,5.01,12.7,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_009_current,ro3.roller_009_current,6.59,13.4,6.2,12.8,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_010_current,ro3.roller_010_current,6.37,13.4,6.65,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_011_current,ro3.roller_011_current,6.36,13.4,6.02,12.8,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_012_current,ro3.roller_012_current,4.41,11.2,3.7,11.1,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_015_current,ro3.roller_015_current,4.06,10.7,3.5,10.8,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_017_current,ro2.roller_017_current,4.45,12.4,4.97,11.8,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_019_current,ro2.roller_019_current,4.08,11.3,3.96,11.8,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_022_current,ro3.roller_022_current,6.07,12.7,5.88,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_029_current,ro3.roller_029_current,4.31,11.7,4.97,11.5,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_030_current,ro3.roller_030_current,4.02,9.6,3.53,9.31,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_031_current,ro3.roller_031_current,4.7,11.1,4.78,11,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_032_current,ro3.roller_032_current,6.33,12.7,6.38,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_033_current,ro3.roller_033_current,5.11,13.4,5.34,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_034_current,ro3.roller_034_current,6.2,13.4,6.56,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_035_current,ro3.roller_035_current,6.23,13.4,6.39,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_037_current,ro3.roller_037_current,5.55,11.9,5.26,11.9,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_039_current,ro3.roller_039_current,5.91,13.4,6.2,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_042_current,ro3.roller_042_current,4.47,10.1,4.12,10.3,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_043_current,ro3.roller_043_current,4.94,13.4,4.94,13.1,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_049_current,ro3.roller_049_current,3.68,11.4,4.16,12.2,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_053_current,ro2.roller_053_current,6.56,13.4,6.4,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_055_current,ro3.roller_055_current,3.84,10.4,4.31,10.6,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_058_current,ro2.roller_058_current,6.32,13.4,6.58,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_060_current,ro3.roller_060_current,4.81,13,4.81,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_065_current,ro2.roller_065_current,4.4,9.96,4.92,10.5,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_066_current,ro2.roller_066_current,5.93,13.4,5.66,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_066_current,ro3.roller_066_current,5.93,13.4,5.39,12.8,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_066_current,ro3.roller_066_current,5.66,13.4,5.39,12.8,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_067_current,ro3.roller_067_current,6.19,13.4,5.41,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_068_current,ro3.roller_068_current,6.39,13.4,5.98,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_072_current,ro3.roller_072_current,5.68,13.4,5.91,12.9,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_073_current,ro2.roller_073_current,6.08,13.4,6.65,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_077_current,ro2.roller_077_current,4.7,13.4,5.4,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_079_current,ro2.roller_079_current,5.26,13.4,5,12.6,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_084_current,ro2.roller_084_current,6,13.4,5.23,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_089_current,ro3.roller_089_current,5,11.8,5.67,11.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_090_current,ro2.roller_090_current,5.9,13.4,6.56,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_090_current,ro3.roller_090_current,5.9,13.4,6.18,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_090_current,ro3.roller_090_current,6.56,13.4,6.18,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_092_current,ro2.roller_092_current,5.08,13.4,5.38,12.7,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_092_current,ro3.roller_092_current,5.08,13.4,5.55,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_092_current,ro3.roller_092_current,5.38,12.7,5.55,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_094_current,ro2.roller_094_current,3.79,11.2,3.86,11.9,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_100_current,ro2.roller_100_current,6.21,13.4,5.87,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_102_current,ro3.roller_102_current,6,13.4,6.69,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_103_current,ro3.roller_103_current,6.31,13.4,6.6,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_108_current,ro3.roller_108_current,6.04,13.2,6.34,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_110_current,ro3.roller_110_current,3.53,11,3.86,10.3,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_110_current,ro3.roller_110_current,3.74,9.91,3.86,10.3,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_111_current,ro2.roller_111_current,6.54,13.4,6.59,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_112_current,ro3.roller_112_current,6.06,13.4,6.63,13.1,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_115_current,ro3.roller_115_current,5.11,12.4,5.7,11.7,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro2.roller_115_current,ro3.roller_115_current,5.97,12.1,5.7,11.7,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_119_current,ro3.roller_119_current,6.2,13,6.39,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+ro1.roller_120_current,ro2.roller_120_current,5.71,13.4,6.3,13.4,"Rollers at the same place of two tables with different ages and loads; 120 pairs, some fall together"
+dc1.drive_bearing_temp,dc3.drive_bearing_temp,25.5,42.3,26.9,43.2,The same duty; the machines' other readings tell them apart
+crc2.hoist_gear_temp,crc3.hoist_gear_temp,10.5,56.7,9.5,56.2,The same duty; the machines' other readings tell them apart
+dp1.discharge_pressure,dp2.discharge_pressure,194,226,194,225,The same duty; the machines' other readings tell them apart
+dp1.bearing_temp,dp2.bearing_temp,45.3,74.3,46.2,75.8,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+dp3.bearing_temp,dp4.bearing_temp,35.2,62,36.8,62.6,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+dp2.gear_oil_temp,dp3.gear_oil_temp,36.6,58.9,38.3,56.8,The same duty; the machines' other readings tell them apart
+lu1.pump1_bearing_temp,lu2.pump1_bearing_temp,33.7,53.1,35.4,54.6,The same duty; the machines' other readings tell them apart
+lu2.pump1_bearing_temp,lu3.pump1_bearing_temp,35.4,54.6,36.2,55.8,The same duty; the machines' other readings tell them apart
+lu2.pump2_bearing_temp,lu3.pump2_bearing_temp,27.5,46.2,27.3,46.2,The same duty; the machines' other readings tell them apart
+wp21.bearing_temp,wp23.bearing_temp,19,48.8,20.7,50.5,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+sf01.dp,sf04.dp,0.31,1.06,0.22,1.15,Same water through the same bed: twelve filters can't all be 10% apart
+sf02.dp,sf03.dp,0.34,0.94,0.27,0.98,Same water through the same bed: twelve filters can't all be 10% apart
+sf05.dp,sf09.dp,0.24,0.86,0.29,0.82,Same water through the same bed: twelve filters can't all be 10% apart
+sf01.wash_age,sf03.wash_age,0,24,0,23,Both start at zero after a wash or a change; only the tops differ
+sf01.wash_age,sf09.wash_age,0,24,0,26,Both start at zero after a wash or a change; only the tops differ
+sf02.wash_age,sf05.wash_age,0,27,0,29,Both start at zero after a wash or a change; only the tops differ
+sf02.wash_age,sf09.wash_age,0,27,0,26,Both start at zero after a wash or a change; only the tops differ
+sf04.wash_age,sf05.wash_age,0,31,0,29,Both start at zero after a wash or a change; only the tops differ
+sf04.wash_age,sf06.wash_age,0,31,0,33,Both start at zero after a wash or a change; only the tops differ
+sf04.wash_age,sf10.wash_age,0,31,0,34,Both start at zero after a wash or a change; only the tops differ
+sf06.wash_age,sf07.wash_age,0,33,0,36,Both start at zero after a wash or a change; only the tops differ
+sf06.wash_age,sf10.wash_age,0,33,0,34,Both start at zero after a wash or a change; only the tops differ
+sf07.wash_age,sf08.wash_age,0,36,0,38,Both start at zero after a wash or a change; only the tops differ
+sf07.wash_age,sf10.wash_age,0,36,0,34,Both start at zero after a wash or a change; only the tops differ
+sf08.wash_age,sf11.wash_age,0,38,0,41,Both start at zero after a wash or a change; only the tops differ
+sf11.wash_age,sf12.wash_age,0,41,0,45,Both start at zero after a wash or a change; only the tops differ
+wp31.bearing_temp,wp33.bearing_temp,26.1,48.2,25.8,48.4,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+wpi1.bearing_temp,wpi2.bearing_temp,10.7,49.2,12.5,52.1,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+ak2.bearing_temp,ak3.bearing_temp,22.6,53.3,23.2,54.7,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"
+hs1.power,hs2.power,349,582,330,569,"Neighbouring stands share out the same strip's work on purpose; their own forces, speeds and ages differ"

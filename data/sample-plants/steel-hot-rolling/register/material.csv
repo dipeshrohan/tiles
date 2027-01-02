@@ -1,0 +1,33 @@
+boundary,flow,way,pieces_a_year,mean_each,each_unit,measured_by,reading_mean,tonnes,how
+1 Slab yard,Slabs unloaded from wagons,in,118260,20.6839,t,sg01.slab_weight,20.684,2446078.0,"230 × 1,250 × 9,200 mm at 7.82 t/m³; each is weighed again before charging"
+1 Slab yard,Slabs charged,out,118000,20.6839,t,sg01.slab_weight,20.684,2440700.2,Counted before the furnaces
+1 Slab yard,More in stock at the year's end,out,240,20.6839,t,,,4964.1,Stock-taking
+1 Slab yard,Scarfed and ground off,out,3050,0.062,t,,,189.1,"One slab in 39 is dressed, 0.3% of it"
+2 Slabs to coils,Slabs charged to furnace 1,in,54200,20.6839,t,sg01.slab_weight,20.684,1121067.4,Its own slabs
+2 Slabs to coils,Slabs charged to furnace 2,in,63800,20.6839,t,sg01.slab_weight,20.684,1319632.8,Its own slabs
+2 Slabs to coils,Scale formed in furnace 1,out,1121067.3800000001,0.0083,t a t,fce1.scale_loss,8.3,9304.9,"kg a tonne of its own slabs, worked out from time and temperature"
+2 Slabs to coils,Scale formed in furnace 2,out,1319632.82,0.00635,t a t,fce2.scale_loss,6.35,8379.7,"kg a tonne of its own slabs, worked out from time and temperature"
+2 Slabs to coils,Scale formed while rolling,out,118000,0.156,t,,,18408.0,"About 9 µm grown and broken off five times on 2 × 40 to 584 m of steel: 7.5 kg a tonne, an assumption"
+2 Slabs to coils,"Crops, head and tail",out,118000,0.2695,t,cs01.crop_weight,269.5,31801.0,"Two cuts a bar: 2 × 0.35 m of a bar 1,250 × 40 mm at 7.7 t/m³"
+2 Slabs to coils,Cobbles,out,410,20.4,t,,,8364.0,One bar in 288 is lost
+2 Slabs to coils,Coils weighed,out,117590,20.05675,t,wm01.coil_weight,20.057,2358473.2,"3.5 × 1,250 mm × 584 m at 7.85 t/m³"
+3 Coil yard and finishing,Coils from the mill,in,117590,20.05675,t,wm01.coil_weight,20.057,2358473.2,
+3 Coil yard and finishing,Coils sold as rolled,out,96960,20.05675,t,pk01.dispatch_weight,,1944702.5,Weighed out
+3 Coil yard and finishing,Slit coils sold,out,9500,19.623524,t,pk01.dispatch_weight,,186423.5,"1,250 mm less two edges of 13.5 mm"
+3 Coil yard and finishing,Sheets sold,out,11000,19.82008,t,pk01.dispatch_weight,,218020.9,"Less the first and last metres of each coil, 2 × 3.4 m"
+3 Coil yard and finishing,More in stock at the year's end,out,130,20.05675,t,yd01.stock,,2607.4,Stock-taking
+3 Coil yard and finishing,Edge trim,out,9500,0.433226,t,,,4115.6,2 × 13.5 mm
+3 Coil yard and finishing,Ends cut off,out,11000,0.23667,t,,,2603.4,2 × 3.4 m
+3 Coil yard and finishing,Samples,out,24000,0.019,t,,,456.0,0.55 m of strip a test piece set
+4 Scrap bay,Crops,in,118000,0.2695,t,,,31801.0,From the two balances above
+4 Scrap bay,Cobbles,in,410,20.4,t,,,8364.0,From the two balances above
+4 Scrap bay,Edge trim,in,9500,0.433226,t,,,4115.6,From the two balances above
+4 Scrap bay,Ends cut off,in,11000,0.23667,t,,,2603.4,From the two balances above
+4 Scrap bay,Samples,in,24000,0.019,t,,,456.0,From the two balances above
+4 Scrap bay,Lifted into wagons by the magnet crane,out,24000,1.97,t,crx1.hoist_load,3.17,47280.0,"3.17 t on the hook on average, less the magnet's 1.20 t"
+5 Scale,Furnace 1's scale,in,1121067.3800000001,0.0083,t a t,fce1.scale_loss,8.3,9304.9,
+5 Scale,Furnace 2's scale,in,1319632.82,0.00635,t a t,fce2.scale_loss,6.35,8379.7,
+5 Scale,Scale from rolling,in,118000,0.156,t,,,18408.0,
+5 Scale,Scraped out of the furnaces at shutdowns,out,26,78,t,lw01.gross_weight,,2028,"Lorry loads, 13 a furnace; 78 t stands for three lorries a day"
+5 Scale,"Lifted out of the pits, dry",out,30000,1.04195,t,crg1.hoist_load,4.395,31258.5,"4.395 t on the hook on average, less the grab's 3.25 t; 9% water"
+5 Scale,"Pressed from the filters' sludge, dry",out,1480,1.82525,t,fp01.cake_moisture,,2701.4,Presses of 2.45 t of cake with 25.5% water
