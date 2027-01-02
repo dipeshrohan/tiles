@@ -177,7 +177,7 @@ k2ca3.flap_moves,k2ca5.flap_moves,30,290,30,290,Both start at zero; only the top
 k2ca4.flap_moves,k2ca5.flap_moves,30,290,30,290,Both start at zero; only the tops differ
 k1ab.not_fired,k2ab.not_fired,0,4,0,4,The same duty; the machines' other readings tell them apart
 k1ab.shots,k2ab.shots,2,46,2,46,The same duty; the machines' other readings tell them apart
-k1idf.motor_bearing_temp_2,k2idf.motor_bearing_temp_2,19.3,63.3,19.5,65.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+k1idf.motor_bearing_temp_2,k2idf.motor_bearing_temp_2,18.1,61.7,17.7,63.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 k1idf.bearing_temp,k2idf.bearing_temp,30.1,84.2,30.9,89.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 k1idf.bearing_temp_2,k2idf.bearing_temp_2,21.9,74.3,24.8,79.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 k1gp2.vibration,k2gp2.vibration,0.374,1.78,0.417,1.7,Both well balanced; the rest of their readings differ
@@ -197,8 +197,7 @@ k2cb2.flap_moves,k2cb5.flap_moves,30,290,30,290,Both start at zero; only the top
 k2cb3.flap_moves,k2cb4.flap_moves,30,290,30,290,Both start at zero; only the tops differ
 k2cb3.flap_moves,k2cb5.flap_moves,30,290,30,290,Both start at zero; only the tops differ
 k2cb4.flap_moves,k2cb5.flap_moves,30,290,30,290,Both start at zero; only the tops differ
-k1kln.shell_25m,k2kln.shell_25m,295,353,297,357,The same duty; the machines' other readings tell them apart
-k1kln.shell_55m,k2kln.shell_55m,192,241,189,238,The same duty; the machines' other readings tell them apart
+k1kln.shell_47m,k2kln.shell_47m,254,312,254,310,The same duty; the machines' other readings tell them apart
 k1kln.support_2_right_lower,k2kln.support_2_right_lower,42.6,59.7,44.2,59.7,The same duty; the machines' other readings tell them apart
 k1kln.axial_position,k2kln.axial_position,-11,11,-11,11,The same duty; the machines' other readings tell them apart
 k1sf4.pressure,k1sf5.pressure,8.73,15.4,9.32,15,The same duty by design; how fast they clog is their own but falls close here
@@ -356,14 +355,14 @@ pc1.wheels_squeaking,pc3.wheels_squeaking,0,9,0,9,The same duty; the machines' o
 pc2.wheels_squeaking,pc3.wheels_squeaking,0,9,0,9,The same duty; the machines' other readings tell them apart
 cs2.gate_3_flow,cs3.gate_3_flow,0,53.1,0,56.7,The same duty; the machines' other readings tell them apart
 co1.gear_oil_particles,co2.gear_oil_particles,15,20,15,20,The same duty; the machines' other readings tell them apart
-co1fan.motor_bearing_temp_2,co2fan.motor_bearing_temp_2,24.6,59.9,21.1,56.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+co1fan.motor_bearing_temp_2,co2fan.motor_bearing_temp_2,22.9,57.8,19.8,54.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 co1bf.relief_doors,co2bf.relief_doors,0,1,0,1,The same duty; the machines' other readings tell them apart
 crw1.cycles,crw2.cycles,0,4,0,4,The same duty; the machines' other readings tell them apart
 crw1.rope_wear,crw2.rope_wear,0,14,0,14,The same duty; the machines' other readings tell them apart
 sd1.motor_current,sd3.motor_current,18.6,32.5,18,32.7,The same duty; the machines' other readings tell them apart
 sd1.motor_bearing_temp,sd2.motor_bearing_temp,16,55.2,17.1,57.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 sd1.motor_vibration,sd3.motor_vibration,0.579,3.06,0.784,3,Both well balanced; the rest of their readings differ
-sd1.motor_bearing_temp_2,sd3.motor_bearing_temp_2,12.7,50.1,13.6,48.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+sd1.motor_bearing_temp_2,sd3.motor_bearing_temp_2,11.7,48.6,12.3,46.4,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 sd1.motor_winding_u,sd2.motor_winding_u,17.1,93.5,19.7,87,The same duty; the machines' other readings tell them apart
 sd1.motor_winding_u,sd3.motor_winding_u,17.1,93.5,17.7,94.6,The same duty; the machines' other readings tell them apart
 sd2.motor_winding_u,sd3.motor_winding_u,19.7,87,17.7,94.6,The same duty; the machines' other readings tell them apart
@@ -420,7 +419,7 @@ cm1sf.dust_signal,cm4sf.dust_signal,2.86,9.45,3.07,9.67,The same duty; the machi
 cm2sf.hopper_1_level,cm4sf.hopper_1_level,0,9.4,0,8.63,The same duty; the machines' other readings tell them apart
 cm3sf.hopper_2_level,cm5sf.hopper_2_level,0,10,0,9.03,The same duty; the machines' other readings tell them apart
 cm2sff.motor_bearing_temp,cm3sff.motor_bearing_temp,27,66.2,27.5,70.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
-cm1sff.motor_bearing_temp_2,cm2sff.motor_bearing_temp_2,20.6,61.6,23.8,62.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm1sff.motor_bearing_temp_2,cm2sff.motor_bearing_temp_2,19.4,59.9,22.1,60.2,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 cm1sff.bearing_temp,cm3sff.bearing_temp,27,69.3,23,65.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 cm2sff.bearing_temp_2,cm3sff.bearing_temp_2,26.6,63.4,25.4,63.5,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 cm2sff.bearing_temp_2,cm4sff.bearing_temp_2,26.6,63.4,29.3,65.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
@@ -480,7 +479,7 @@ cm2rp.drive2_winding_w,cm3rp.drive2_winding_w,46.5,107,46.6,103,The same duty; t
 cm2rp.circulation,cm3rp.circulation,139,228,129,235,The same duty; the machines' other readings tell them apart
 cm2rp.bin_weight,cm3rp.bin_weight,27,36.6,27.9,37,The same duty; the machines' other readings tell them apart
 cm2be3.motor_bearing_temp,cm3be1.motor_bearing_temp,26.6,65.2,29.2,62.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
-cm4sep.motor_bearing_temp_2,cm5sep.motor_bearing_temp_2,24.3,59.9,20.3,60.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cm4sep.motor_bearing_temp_2,cm5sep.motor_bearing_temp_2,22.7,57.9,18.8,59,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 cm4sep.motor_winding_v,cm5sep.motor_winding_v,32.7,85.6,33.4,80.6,The same duty; the machines' other readings tell them apart
 cm4sep.motor_winding_w,cm5sep.motor_winding_w,36.3,80.7,36,79.7,The same duty; the machines' other readings tell them apart
 cz3.level,cz6.level,15.2,73,20.2,77,The same duty; the machines' other readings tell them apart
@@ -532,7 +531,7 @@ ca1.motor_bearing_temp,ca4.motor_bearing_temp,27.3,63.9,25.7,60.3,"Like bearings
 ca2.motor_bearing_temp,ca7.motor_bearing_temp,35.2,61.7,37.1,61.8,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 ca5.motor_bearing_temp,ca8.motor_bearing_temp,21.2,48.9,21.5,49.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 ca2.motor_vibration,ca7.motor_vibration,0.482,1.16,0.413,1.23,Both well balanced; the rest of their readings differ
-ca1.motor_bearing_temp_2,ca4.motor_bearing_temp_2,23.5,59.3,25.7,60.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+ca1.motor_bearing_temp_2,ca4.motor_bearing_temp_2,22.1,57.6,24.3,58.6,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 ca2.outlet_temp,ca6.outlet_temp,26.7,36.4,27.1,37.1,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 ca2.load_share,ca8.load_share,66.5,91,68.6,92.4,The same duty; the machines' other readings tell them apart
 ca4.load_share,ca7.load_share,61.9,105,63.1,104,The same duty; the machines' other readings tell them apart
@@ -560,7 +559,7 @@ cw1p1.seal_leak,cw4p2.seal_leak,0,2.08,0,2.12,Both start at zero; only the tops 
 cw1p2.seal_leak,cw3p2.seal_leak,0,2.74,0,2.69,Both start at zero; only the tops differ
 cw2p1.seal_leak,cw4p2.seal_leak,0,2.12,0,2.12,Both start at zero; only the tops differ
 cw4p1.motor_bearing_temp,cw4p3.motor_bearing_temp,17.8,59.3,15.5,55.9,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
-cw4p1.motor_bearing_temp_2,cw4p3.motor_bearing_temp_2,10.1,49.9,8.25,47.3,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
+cw4p1.motor_bearing_temp_2,cw4p3.motor_bearing_temp_2,8.93,48.4,6.97,45.7,"Like bearings or drives in the same hall; load, friction and age are their own but fall close here"
 cw4p2.motor_winding_u,cw4p3.motor_winding_u,29.8,90,26.3,92.1,The same duty; the machines' other readings tell them apart
 cw4p2.motor_winding_v,cw4p3.motor_winding_v,33.6,83.4,28,89,The same duty; the machines' other readings tell them apart
 cw4p1.motor_winding_w,cw4p3.motor_winding_w,34.9,88.6,29.8,85.8,The same duty; the machines' other readings tell them apart

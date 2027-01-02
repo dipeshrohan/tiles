@@ -140,25 +140,60 @@ def test_a_machine_copied_with_small_changes_is_noticed(original: str, twin: str
     assert (original, twin) in copies(sensors)
 
 
+PLACE = r"(?<![a-z])(in|out|top|bottom|left|right|upper|lower|drive|free|head|boot|[uvwxy])(?![a-z])|\d+"
+
+
 def parallel(measure: str) -> str:
     """The measure without what tells one end, side, phase or number of a machine from another."""
-    place = r"(?<![a-z])(in|out|top|bottom|left|right|upper|lower|drive|free|head|boot|[uvwxy])(?![a-z])|\d+"
-    return re.sub(r"(_#)+$", "", re.sub(place, "#", measure))
+    return re.sub(r"(_#)+$", "", re.sub(PLACE, "#", measure))
 
 
-def test_two_ends_of_one_machine_are_not_copies() -> None:
-    same: dict[tuple[str, str, str], list[dict[str, str]]] = {}
-    for s in rows("sensors"):
-        if s["unit"] not in ("count", "step"):
-            same.setdefault((s["asset"], s["unit"], parallel(s["measure"])), []).append(s)
-    pairs = [pair for group in same.values() for pair in combinations(group, 2)]
-    equal = [
-        (a["tag"], b["tag"])
-        for a, b in pairs
-        if (a["normal_low"], a["normal_high"]) == (b["normal_low"], b["normal_high"])
-    ]
-    assert len(pairs) > 3000
-    assert len(equal) <= 5, equal  # rounding can make two alike
+def by_parts(sensors: list[dict[str, str]]) -> tuple[Counter[tuple[str, str, str]], Counter[tuple[str, str, str]]]:
+    """For every two parallel parts of one machine: how many readings both have, and how many of those are close."""
+    same: defaultdict[tuple[str, str, str], list[dict[str, str]]] = defaultdict(list)
+    for s in sensors:
+        same[s["asset"], s["unit"], parallel(s["measure"])].append(s)
+    shared: Counter[tuple[str, str, str]] = Counter()
+    close: Counter[tuple[str, str, str]] = Counter()
+    for group in same.values():
+        for a, b in combinations(group, 2):
+            part_1, part_2 = ("/".join(m.group() for m in re.finditer(PLACE, s["measure"])) or "first" for s in (a, b))
+            shared[a["asset"], part_1, part_2] += 1
+            low_1, high_1, low_2, high_2 = (float(s[k]) for s in (a, b) for k in ("normal_low", "normal_high"))
+            width = 0.1 * max(high_1 - low_1, high_2 - low_2)
+            close[a["asset"], part_1, part_2] += abs(low_1 - low_2) < width and abs(high_1 - high_2) < width
+    return shared, close
+
+
+def equal_parts(sensors: list[dict[str, str]]) -> list[tuple[str, str]]:
+    seen: defaultdict[tuple[str, ...], list[str]] = defaultdict(list)
+    for s in sensors:
+        seen[s["asset"], s["unit"], parallel(s["measure"]), s["normal_low"], s["normal_high"]].append(s["tag"])
+    return [pair for tags in seen.values() for pair in combinations(tags, 2)]
+
+
+def test_parallel_parts_of_one_machine_are_not_copies() -> None:
+    sensors = rows("sensors")
+    assert equal_parts(sensors) == []
+    shared, close = by_parts(sensors)
+    assert sum(shared.values()) > 3_000
+    assert sum(close.values()) < 0.1 * sum(shared.values())
+    chance = {
+        pair: sum(comb(shared[pair], i) * 0.1**i * 0.9 ** (shared[pair] - i) for i in range(k, shared[pair] + 1))
+        for pair, k in close.items()
+    }
+    assert [pair for pair, by_chance in chance.items() if by_chance < 0.05 / len(shared)] == []
+    found = {(*pair, str(shared[pair]), str(k)) for pair, k in close.items() if k * 3 > shared[pair]}
+    named = {(x["asset"], x["part_1"], x["part_2"], x["readings_shared"], x["close"]) for x in rows("look-alike-parts")}
+    assert named == found
+
+
+def test_two_parts_with_the_same_range_are_noticed() -> None:
+    sensors = rows("sensors")
+    by_tag = {s["tag"]: s for s in sensors}
+    first, second = by_tag["k2kln.gear1_oil_particles"], by_tag["k2kln.gear2_oil_particles"]
+    second["normal_low"], second["normal_high"] = first["normal_low"], first["normal_high"]
+    assert equal_parts(sensors) == [(first["tag"], second["tag"])]
 
 
 def test_electricity_follows_from_each_users_own_work() -> None:

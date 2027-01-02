@@ -19,6 +19,7 @@ plant's own records. The simulator will read these files. The data made from it 
 | [balances.csv](balances.csv) | Whether the main and support machines are big enough |
 | [twins.csv](twins.csv) | Readings of two machines of a kind whose ranges are still close, and why |
 | [look-alikes.csv](look-alikes.csv) | Pairs of machines close in more than a third of their readings, and how likely that is by chance |
+| [look-alike-parts.csv](look-alike-parts.csv) | The same for parallel parts inside one machine |
 | [events.csv](events.csv) | What counts as an event for each kind of machine: what starts it, what ends it, how long, how often |
 | [event-counts.csv](event-counts.csv) | The same for each machine, with why it has so many a year |
 | [condition.csv](condition.csv) | The condition drawn for each machine: friction, unbalance, load, clogging and so on |
@@ -134,17 +135,31 @@ range's width. Two machines are copies when so many of their shared readings are
 would give it less often than 0.05 divided by the number of pairs (2097 here). No copies are allowed, and no more than 10% of readings may be
 close. No reading is left out as being the same physical thing.
 
-**No copies. 885 of 12,331 pairs of readings are close (7.2%)**; twins.csv names each with a reason by its kind. 25 pairs of
+**No copies. 884 of 12,331 pairs of readings are close (7.2%)**; twins.csv names each with a reason by its kind. 25 pairs of
 machines are close in more than a third of their readings; look-alikes.csv names them. Other seeds:
 
 | Seed | Close readings | Share | Pairs over a third | Of fewer than five readings, all close | Copies |
 | --- | --: | --: | --: | --: | --: |
-| cement/2025-10-01 | 885 | 7.2% | 25 | 0 | 0 |
-| alpha | 876 | 7.1% | 11 | 0 | 0 |
-| bravo | 913 | 7.4% | 18 | 0 | 0 |
-| charlie | 927 | 7.5% | 11 | 0 | 0 |
-| delta | 880 | 7.1% | 16 | 0 | 0 |
+| cement/2025-10-01 | 884 | 7.2% | 25 | 0 | 0 |
+| alpha | 877 | 7.1% | 11 | 0 | 0 |
+| bravo | 914 | 7.4% | 18 | 0 | 0 |
+| charlie | 926 | 7.5% | 11 | 0 | 0 |
+| delta | 879 | 7.1% | 16 | 0 | 0 |
 | echo | 875 | 7.1% | 20 | 0 | 0 |
+
+**Parts inside a machine are judged the same way, as pairs of their own**: two ends, sides, gears, fields, windings or places along
+the kiln. 2765 pairs of parts share 3,436 readings; **229 are close (6.7%), no pair is a copy and no two ranges are
+equal**. look-alike-parts.csv names the 216 pairs close in over a third. Most pairs of parts share one reading, and with so few the
+rule can't call any pair a copy; the share close, the names and the ban on equal ranges do that work. Other seeds:
+
+| Seed | Close readings | Share | Pairs over a third | Copies | Equal ranges |
+| --- | --: | --: | --: | --: | --: |
+| cement/2025-10-01 | 229 | 6.7% | 216 | 0 | 0 |
+| alpha | 249 | 7.2% | 238 | 0 | 0 |
+| bravo | 248 | 7.2% | 236 | 0 | 0 |
+| charlie | 232 | 6.8% | 215 | 0 | 0 |
+| delta | 239 | 7.0% | 226 | 0 | 0 |
+| echo | 244 | 7.1% | 231 | 0 | 0 |
 
 ## The year's material, energy and water
 
@@ -154,8 +169,8 @@ machines are close in more than a third of their readings; look-alikes.csv names
 | Cement | 4,352,100 t | 73.6% of it clinker |
 | Electricity used | 385 GWh, **88 kWh a tonne of cement** | 90 to 150 (`CLM-2013`): just below the low end |
 | of it made from waste heat | 61 GWh, 19 kWh a tonne of clinker | 10 to 23 (`LBNL-CEMENT`) |
-| Natural gas | 6.3 million m³ | |
-| Well water | 0.80 million m³, 0.18 m³ a tonne of cement | |
+| Natural gas | 6.3 million m³ | Not held against a published range |
+| Well water | 0.80 million m³, 0.18 m³ a tonne of cement | Not held against a published range |
 
 How the electricity was worked out, as it was changed twice:
 
@@ -187,9 +202,8 @@ closed balance shows that the register agrees with itself, not that a real plant
 | Compressed air | 69,023,040 m³ | 68,634,600 m³ | 388,440 m³, 0.6% | leaks beyond those named, meters that read wrong |
 | Steam | 427,330 t | 425,442 t | 1,888 t, 0.4% | steam traps and vents, meters that read wrong |
 
-The grid meter's mean of 35.81 MW was set before the present list of users. An earlier draft had moved it, and closed the water
-with a leak, so that they fit; both were undone. Gas, air and steam weren't moved then, but their means are assumptions
-made while looking at the same users, so their small gaps prove little.
+The grid meter is at 35.81 MW, its mean before it was moved to fit the users. That figure was itself set against an earlier
+list of users, and the gas, air and steam means were assumed while looking at the same users, so none is an independent reading.
 
 ## How to read the sensors
 
