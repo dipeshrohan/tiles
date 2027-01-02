@@ -9592,6 +9592,51 @@ test('a change made on Warning performance keeps the page in place while it is r
     await done();
     assert.equal(await focused(), next);
   }
+
+  // The first stop added, the list comes in above its form: the button keeps the focus.
+  await page.fill('#planned-form [name=from]', '2026-06-02T08:00');
+  await page.fill('#planned-form [name=to]', '2026-06-02T10:00');
+  await change(page.locator('#planned-form button[type=submit]'));
+  await done();
+  await removes.first().waitFor();
+  assert.ok(await page.evaluate(() => document.activeElement.matches('#planned-form button[type=submit]')));
+
+  // A removal answered late finds the person elsewhere: on the page, scrolled away or in another field…
+  fake.setPlannedStops([stop(3), stop(2), stop(1)]);
+  await page.reload();
+  await removes.nth(2).waitFor();
+  const late = async (meanwhile) => {
+    const before = await removes.count();
+    fake.slowNext('DELETE', /planned-stops/, 800);
+    await removes.first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-planned-remove][aria-busy=true]');
+    await meanwhile();
+    await page.waitForFunction((n) => document.querySelectorAll('[data-planned-remove]').length === n, before - 1);
+    await done();
+  };
+  await late(() => page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })));
+  assert.equal(await top(), 0);
+  assert.match(await focused(), /^p/);
+  await late(() => page.focus('#planned-codes [name=codes]'));
+  assert.equal(await focused(), 'codes');
+  // …or on another page: nothing is read for a page that isn't open, and the next visit reads afresh.
+  let reads = 0;
+  page.on('request', (r) => (reads += /\/(performance|planned-stops)(\?|$)/.test(r.url()) && r.method() === 'GET'));
+  fake.slowNext('DELETE', /planned-stops/, 800);
+  const gone = page.waitForResponse((r) => r.request().method() === 'DELETE');
+  await removes.first().focus();
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => (location.hash = '#/signals'));
+  await page.waitForSelector('#planned-form', { state: 'detached' });
+  await gone;
+  await page.waitForSelector(':text-is("Planned stop removed") >> nth=-1');
+  assert.equal(reads, 0);
+  await page.evaluate(() => (location.hash = '#/performance'));
+  await page.waitForSelector('[data-kpis]');
+  await page.waitForSelector('#planned-form');
+  assert.equal(await removes.count(), 0);
+  assert.equal(reads, 2);
   assert.deepEqual(errors, []);
 });
 

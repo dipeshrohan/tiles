@@ -98,9 +98,10 @@ async function loadPlanned(ctx: Context): Promise<void> {
 }
 
 // `again`: read again after a change made on the page, which stays as it is, marked busy, until the answer.
+// Left before the change was answered, the page reads afresh when it is opened again.
 async function load(ctx: Context, again = false): Promise<void> {
   const site = siteId(ctx);
-  if (!ctx.api || !site) return;
+  if (!ctx.api || !site || (again && routeOf(location.hash) !== 'performance')) return;
   const key = keyFor(ctx);
   const mine = ++seq;
   const shown = again && fetched?.key === key ? fetched.report : null;
@@ -388,7 +389,7 @@ function plannedCard(ctx: Context): string {
       ? withReason(ctx, t('performance.planned.add'))
       : '';
   // The list in a box that stays, so that the form under it isn't moved (and its focus kept) when the last stop goes.
-  return `<div class="card stack gap-3" data-planned>${head}${codesPart}<div class="stack gap-3" data-key="planned-list">${list}</div>${addForm}</div>`;
+  return `<div class="card stack gap-3" data-planned>${head}${codesPart}<div class="stack gap-3">${list}</div>${addForm}</div>`;
 }
 
 // The report's form and the report it made, from a file of their own (js/lib/roi-page.ts) asked for as the
@@ -553,7 +554,9 @@ const view: View = {
           if (document.activeElement === document.body || document.activeElement === el) {
             const all = [...root.querySelectorAll<HTMLElement>('[data-planned-remove]')].filter((b) => b.offsetParent);
             const at = all.indexOf(el);
-            (all[at + 1] ?? all[at - 1] ?? root.querySelector<HTMLElement>('#planned-form input'))?.focus();
+            (all[at + 1] ?? all[at - 1] ?? root.querySelector<HTMLElement>('#planned-form input'))?.focus({
+              preventScroll: true, // the person may have scrolled on meanwhile
+            });
           }
           changed();
         },
