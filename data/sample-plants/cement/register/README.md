@@ -135,17 +135,20 @@ range's width. Two machines are copies when so many of their shared readings are
 would give it less often than 0.05 divided by the number of pairs (2097 here). No copies are allowed, and no more than 10% of readings may be
 close. No reading is left out as being the same physical thing.
 
-**No copies. 884 of 12,331 pairs of readings are close (7.2%)**; twins.csv names each with a reason by its kind. 25 pairs of
+**No copies. 797 of 12,331 pairs of readings are close (6.5%)**; twins.csv names each with a reason by its kind. 22 pairs of
 machines are close in more than a third of their readings; look-alikes.csv names them. Other seeds:
 
 | Seed | Close readings | Share | Pairs over a third | Of fewer than five readings, all close | Copies |
 | --- | --: | --: | --: | --: | --: |
-| cement/2025-10-01 | 884 | 7.2% | 25 | 0 | 0 |
-| alpha | 877 | 7.1% | 11 | 0 | 0 |
-| bravo | 914 | 7.4% | 18 | 0 | 0 |
-| charlie | 926 | 7.5% | 11 | 0 | 0 |
-| delta | 879 | 7.1% | 16 | 0 | 0 |
-| echo | 875 | 7.1% | 20 | 0 | 0 |
+| cement/2025-10-01 | 797 | 6.5% | 22 | 0 | 0 |
+| alpha | 790 | 6.4% | 10 | 0 | 0 |
+| bravo | 827 | 6.7% | 17 | 0 | 0 |
+| charlie | 839 | 6.8% | 10 | 0 | 0 |
+| delta | 792 | 6.4% | 14 | 0 | 0 |
+| echo | 788 | 6.4% | 18 | 0 | 0 |
+
+Counts follow size, flow and duty too: a meal flap its tonnes an hour, air cannons their number, a crane its work. The same
+count range on several machines is left only for faults (0 to 1 or 2) and for the oil's ISO grade, a whole number.
 
 **Parts inside a machine are judged the same way, as pairs of their own**: two ends, sides, gears, fields, windings or places along
 the kiln. 2765 pairs of parts share 3,436 readings; **229 are close (6.7%), no pair is a copy and no two ranges are

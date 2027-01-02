@@ -140,6 +140,25 @@ def test_a_machine_copied_with_small_changes_is_noticed(original: str, twin: str
     assert (original, twin) in copies(sensors)
 
 
+def same_counts(sensors: list[dict[str, str]]) -> set[str]:
+    """Counts with one range on several machines, but for a fault or two and the oil's whole-number grade."""
+    seen: defaultdict[tuple[str, ...], set[str]] = defaultdict(set)
+    for s in sensors:
+        if s["unit"] in ("count", "step") and float(s["normal_high"]) > 2 and "oil_particles" not in s["measure"]:
+            kind = re.sub(r"\d+[AB]?\d*", "#", s["asset"])
+            seen[kind, s["measure"], s["normal_low"], s["normal_high"]].add(s["tag"])
+    return {tag for tags in seen.values() if len(tags) > 1 for tag in tags}
+
+
+def test_counts_follow_each_machines_size_and_duty() -> None:
+    sensors = rows("sensors")
+    assert same_counts(sensors) == set()
+    by_tag = {s["tag"]: s for s in sensors}
+    first, second = by_tag["k1ab.shots"], by_tag["k2ab.shots"]
+    second["normal_low"], second["normal_high"] = first["normal_low"], first["normal_high"]
+    assert same_counts(sensors) == {"k1ab.shots", "k2ab.shots"}
+
+
 PLACE = r"(?<![a-z])(in|out|top|bottom|left|right|upper|lower|drive|free|head|boot|[uvwxy])(?![a-z])|\d+"
 
 
