@@ -1,0 +1,36 @@
+hand_over,unit,before,after,difference_percent,allowed_percent,closes,counters
+Received and dispensed,kg,919335,919032,-0.033,0.15,yes,floor scales; dispensary balances (samples opened)
+"Line 1, fed and pressed",kg,60471,60397,-0.123,0.5,yes,"feeders; the press's count x weight, diverter, dust drum"
+"Line 2, fed and pressed",kg,53946,53819,-0.236,0.5,yes,"feeders; the press's count x weight, diverter, dust drum"
+"Line 3, fed and pressed",kg,63396,63378,-0.029,0.5,yes,"feeders; the press's count x weight, diverter, dust drum"
+"Line 4, fed and pressed",kg,189667,189195,-0.249,0.5,yes,"feeders; the press's count x weight, diverter, dust drum"
+"Line 5, fed and pressed",kg,176789,176608,-0.102,0.5,yes,"feeders; the press's count x weight, diverter, dust drum"
+"Line 6, fed and pressed",kg,156434,156426,-0.005,0.5,yes,"feeders; the press's count x weight, diverter, dust drum"
+"Line 7, fed and pressed",kg,75906,75658,-0.326,0.5,yes,"feeders; the press's count x weight, diverter, dust drum"
+"Line 8, fed and pressed",kg,68599,68417,-0.265,0.5,yes,"feeders; the press's count x weight, diverter, dust drum"
+"Line 9, fed and pressed",kg,73604,73500,-0.142,0.5,yes,"feeders; the press's count x weight, diverter, dust drum"
+Dispensed and fed,kg,919032,918812,-0.024,0.4,yes,balances; feeders (sweepings of the booths)
+Pressed and charged to the pans,kg,895730,895662,-0.008,0.2,yes,the presses' good tablets x weight; bin lifts
+Pressed and inspected,tablets,3061143093,3051224888,-0.324,0.5,yes,the presses' good tablets; inspection's count (broken in the pans)
+Inspected and blistered,tablets,3023757687,3024324457,+0.019,0.1,yes,inspected less rejected; all blisters x tablets
+"Packing line 1, blisters and cartons",cartons,8751407,8748583,-0.032,0.1,yes,good blisters over blisters a carton
+"Packing line 1, cartons and cases",cases,87486,87478,-0.009,0.1,yes,cartons over cartons a case
+"Packing line 2, blisters and cartons",cartons,7750015,7749948,-0.001,0.1,yes,good blisters over blisters a carton
+"Packing line 2, cartons and cases",cases,77499,77478,-0.028,0.1,yes,cartons over cartons a case
+"Packing line 3, blisters and cartons",cartons,9001350,9001164,-0.002,0.1,yes,good blisters over blisters a carton
+"Packing line 3, cartons and cases",cases,90012,89987,-0.027,0.1,yes,cartons over cartons a case
+"Packing line 4, blisters and cartons",cartons,7833371,7832327,-0.013,0.1,yes,good blisters over blisters a carton
+"Packing line 4, cartons and cases",cases,78323,78312,-0.014,0.1,yes,cartons over cartons a case
+"Packing line 5, blisters and cartons",cartons,7572140,7573113,+0.013,0.1,yes,good blisters over blisters a carton
+"Packing line 5, cartons and cases",cases,126219,126175,-0.035,0.1,yes,cartons over cartons a case
+"Packing line 6, blisters and cartons",cartons,6714855,6715920,+0.016,0.1,yes,good blisters over blisters a carton
+"Packing line 6, cartons and cases",cases,111932,111907,-0.023,0.1,yes,cartons over cartons a case
+"Packing line 7, blisters and cartons",cartons,13860714,13855726,-0.036,0.1,yes,good blisters over blisters a carton
+"Packing line 7, cartons and cases",cases,138557,138604,+0.034,0.1,yes,cartons over cartons a case
+"Packing line 8, blisters and cartons",cartons,15710841,15718076,+0.046,0.1,yes,good blisters over blisters a carton
+"Packing line 8, cartons and cases",cases,157181,157098,-0.052,0.1,yes,cartons over cartons a case
+"Packing line 9, blisters and cartons",cartons,13284768,13287011,+0.017,0.1,yes,good blisters over blisters a carton
+"Packing line 9, cartons and cases",cases,132870,132853,-0.013,0.1,yes,cartons over cartons a case
+"Palletiser 1, cases and pallets",pallets,4629,4629,+0.010,0.1,yes,cases over 72
+"Palletiser 2, cases and pallets",pallets,9259,9259,+0.002,0.1,yes,cases over 72
+All that came in and all that went out,kg,947776,947463,-0.033,0.3,yes,"powder, and the solids of what was sprayed; packed tablets at their label's weight, and the burned waste"

@@ -1,15 +1,15 @@
 item,value,unit,basis,how
 Packed tablets a year,"3,000,000,000",tablets,chosen,"the user, 2027-01-02"
-Pressed tablets a year,"3,061,224,489.8",tablets,derived,"2% lost in coating, inspection and packing (assumed)"
+Pressed tablets a year,"3,108,344,811.09",tablets,derived,"2.0% lost in coating, inspection and packing, 1.5% at the lines"
 "Pressed tablets a line a year, cholesterol 20 mg","504,000,000",tablets,derived,"125,000/h x 8,064 h (assumed calendar) x 50% (below V36's theoretical 55 %)"
 "Pressed tablets a line a year, diabetes 500 mg","362,880,000",tablets,derived,"100,000/h x 8,064 h (assumed calendar) x 45% (assumed; no source for wet lines)"
 "Pressed tablets a line a year, blood pressure 50 mg","453,600,000",tablets,derived,"125,000/h x 8,064 h (assumed calendar) x 45% (assumed; no source for wet lines)"
-"Lines needed, direct compression",2.02,lines,derived,
-"Lines proposed, direct compression",3,lines,proposed,two would be 101% full with no reserve; three are 67% full
-"Lines needed, wet granulation",4.95,lines,derived,the two granulated medicines together
-"Lines proposed, wet granulation",6,lines,proposed,"82% full (at most 85%, assumed); two for diabetes, three for blood pressure, one that changes over between them"
+"Lines needed, direct compression",2.06,lines,derived,
+"Lines proposed, direct compression",3,lines,proposed,two would be 103% full with no reserve; three are 69% full
+"Lines needed, wet granulation",5.03,lines,derived,the two granulated medicines together
+"Lines proposed, wet granulation",6,lines,proposed,"84% full (at most 85%, assumed); two for diabetes, three for blood pressure, one that changes over between them"
 Presses by the scale of a real plant,7.8,presses,derived,"13 for 5 billion units (V42, V47)"
-Coated tablets a year,923.06,t,derived,the three formulas
+Coated tablets a year,922.95,t,derived,the three formulas
 Coating pans needed,2.4,pans,derived,"2,797 loads of 330 kg on average x 4.5 h / (8,064 h x 65%)"
 Coating pans by the scale of a real plant,4.8,pans,derived,"8 for 5 billion units (V42, V48)"
 Coating pans proposed,5,pans,proposed,"the real plant's scale; 48% full, so pans needn't change medicine often"

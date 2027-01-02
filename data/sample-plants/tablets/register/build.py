@@ -17,10 +17,13 @@ from collections import Counter
 from pathlib import Path
 
 import balances
+import controls
 import design
 import duty
 import fleet
+import material
 import rooms
+import work
 
 ROOT = Path(__file__).resolve().parent
 PREFIX = {
@@ -33,11 +36,22 @@ PREFIX = {
     "tab-capacity": "V",
     "tab-continuous": "K",
     "tab-extra": "E",
+    "tab-energy": "N",
+    "tab-it": "I",
 }
 BASIS = {"S": "stated", "D": "derived", "A": "assumed", "-": ""}
-KINDS = ("equipment", "vehicle", "container", "room", "sampling point", "meter")
+KINDS = (
+    "equipment",
+    "vehicle",
+    "container",
+    "room",
+    "sampling point",
+    "meter",
+    "control and network",
+    "virtual server",
+)
 AIR = ("air", "line_air", "air_supply", "form_air", "pulse_pressure", "apply_p", "atom_air", "pattern_air")
-RULES = ("design", "wear", "wear-", "load", "filter", "held", "range", "place", "cycle", "same")
+RULES = ("design", "wear", "wear-", "load", "filter", "held", "range", "place", "cycle", "setting", "work", "same")
 WHOLE = ("count", "number", "state", "0/1")
 YEAR_S = 365 * 86400  # October 2025 to September 2026
 
@@ -190,18 +204,49 @@ def limit(v: float | None, width: float, s: dict, side: int) -> str:
     return f"{(math.ceil(v / step - 1e-9) if side else math.floor(v / step + 1e-9)) * step:.6g}"
 
 
-def own(machine: str, code: str, s: dict, h: fleet.History) -> tuple[list[duty.Duty], bool]:
+SUMS = ("EMT", "MVM", "WMT", "PDU")  # meters: what they read is the sum of what hangs on them
+LINKED = {  # what a connected machine shows too: worked out from that one, and never moved on its own (duty.linked)
+    "CHL": ("chw_flow", "cw_in", "cw_out", "cond_p", "evap_p"),
+    "CTW": ("return",),
+    "TRF": ("load", "oil_temp", "winding_temp"),
+    "SWG": ("power", "i_l1", "i_l2", "i_l3"),
+    "CAP": ("kvar", "stages"),
+    "RFL": ("vacuum",),
+    "AHU": ("heat_temp", "return_temp", "return_rh", "mixed_temp"),
+    "FBD": ("inlet_rh",),
+    "DHU": ("dry_rh",),
+    "ADR": ("inlet_temp",),
+    "ARC": ("far_p",),
+    "PWL": ("return_temp",),
+}
+SET = ("setpoint",)  # what the recipe says is the same on every machine
+
+
+def own(machine: str, code: str, s: dict, h: fleet.History, busy: float | None) -> tuple[list[duty.Duty], bool]:
     """A machine's own range: one for each medicine when it follows the product."""
     low, high = (float(x) for x in s["normal"])
     limits = [float(x) if x else None for x in s["limits"]]
+    motor = s["rule"] == "work"
     out = (
-        list(duty.duties(machine, code, s["key"]))
-        if s["rule"] == "design"
-        else [duty.Duty(*fleet.own_range(s["rule"], machine, s["key"], h, low, high), *limits, "")]
+        list(duty.duties(machine, code, s["key"], motor, low == 0))
+        if motor or s["rule"] == "design"
+        else [duty.Duty(*fleet.own_range(s["rule"], machine, s["key"], h, low, high, busy), *limits, "")]
     )
     moved = []
     for d in out:
-        a, b = fleet.moved(h, s["key"], d.low, d.high)
+        if motor:  # its traits are in its power already; the alarm is the type's
+            d = duty.Duty(d.low, d.high, *limits, d.how)
+        a, b = d.low, d.high
+        if (
+            s["rule"] == "design"
+            and a != 0
+            and not (code in SUMS or s["key"] in SET or s["key"] in LINKED.get(code, ()))
+        ):
+            a, b = fleet.wander(machine, s["key"], h, a, b)
+            if s["basis"][0] == "S":  # a source states this range: the machine stays inside it
+                a, b = max(a, min(low, d.low)), min(b, max(high, d.high))
+        if not motor:
+            a, b = fleet.moved(h, s["key"], a, b)
         if s["rule"] != "same" and s["unit"] not in WHOLE:  # a gap to the limit, so that noise doesn't alarm
             gap = 0.05 * max(b - a, 0.02 * abs(b))
             if d.limit_high is not None and b > d.limit_high - gap:
@@ -231,7 +276,7 @@ def label(machine: str, code: str, name: str) -> str:
         return duty.loads()[0][n - 1].name.replace("Meter", "Electricity meter")
     if code == "WMT":
         return duty.loads()[1][n - 1][0].replace("Meter", "Water meter")
-    return name
+    return controls.label(machine, code) or name
 
 
 def machines(kinds: dict[str, dict]) -> tuple[list[dict[str, str]], dict[str, float]]:
@@ -323,7 +368,7 @@ def build() -> dict[str, str]:
     many, seen = Counter(m["type"] for m in plant), Counter()
     ranges: dict[tuple[str, str], list[tuple[str, str]]] = {}
     whole: dict[str, list[tuple]] = {}
-    fleet_rows = []
+    fleet_rows, busy = [], work.busy()
     for m in plant:
         code, kind = m["type"], kinds[m["type"]]
         h = fleet.history(m["machine"], code, seen[code], many[code], kind["life"], kind["overhaul"])
@@ -349,7 +394,7 @@ def build() -> dict[str, str]:
             found.append(f"traits.txt: {m['machine']}: {h.differs!r} compares it with machines nobody checked")
         mine = []
         for s in kind["sensors"]:
-            duties, ok = own(m["machine"], code, s, h)
+            duties, ok = own(m["machine"], code, s, h, busy.get(m["machine"]))
             if not ok:
                 found.append(f"{s['where']}: duty.py has nothing for {m['machine']}")
                 continue
@@ -453,6 +498,10 @@ def build() -> dict[str, str]:
             )
         whole.setdefault(code, []).append(tuple(mine))
     found += air_falls(sensors)
+    stages = material.stages()
+    found += [
+        f"material: {r['hand_over']} doesn't close: {r['difference_percent']} %" for r in stages if r["closes"] != "yes"
+    ]
     if found:
         raise SystemExit("\n".join(found))
     kinds_basis: Counter = Counter()
@@ -533,6 +582,8 @@ def build() -> dict[str, str]:
     ]
     return {
         "balances.csv": csv_text(balances.balances()),
+        "machine-work.csv": csv_text(machine_work()),
+        "material-balance.csv": csv_text(stages),
         "capacity.csv": csv_text(design.capacity()),
         "line-design.csv": csv_text(design.line_design()),
         "rooms.csv": csv_text(room_rows),
@@ -541,6 +592,26 @@ def build() -> dict[str, str]:
         "setpoints.csv": csv_text(setpoints),
         "totals.json": json.dumps(totals, indent=2) + "\n",
     }
+
+
+def machine_work() -> list[dict[str, str]]:
+    """What each powered machine does in the year, and the meter that counts it."""
+    meters = {f"{m.name}": f"EM-{i:02}" for i, m in enumerate(duty.loads()[0], 1)}
+    return [
+        {
+            "machine": w.machine,
+            "meter": meters[w.meter],
+            "what_the_meter_feeds": w.meter.removeprefix("Meter, "),
+            "hours_working": f"{w.hours:.0f}",
+            "kw_working": f"{w.kw:.3g}",
+            "kw_most": f"{w.top:.3g}",
+            "hours_waiting": f"{w.waits:.0f}",
+            "kw_waiting": f"{w.still:.3g}",
+            "mwh_a_year": f"{w.mwh:.4g}",
+            "how": w.how,
+        }
+        for w in work.electricity()
+    ]
 
 
 def main() -> None:

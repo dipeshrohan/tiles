@@ -90,9 +90,9 @@ LIW | the agitator's scraper was shortened after it touched the wall | agitator*
 LIW | the scale stands next to a pump and picks up its shaking | dev*1.2
 LIW | its load cell was changed for a finer one | dev*0.85
 LIW | a polished screw: powder builds up less | factor*1.04; speed*0.96
-RFL | a long hose with two bends | vacuum*1.15; refill_s+0.8
+RFL | a long hose with two bends: the pump pulls deeper before powder comes | vacuum*1.02; refill_s+0.8
 RFL | the valve's seal lets a little air through | filter_dp*1.1; line_air-0.1
-RFL | a short hose, straight down | vacuum*0.85; refill_s-0.8
+RFL | a short hose, straight down: it never has to pull deep | vacuum*0.94; refill_s-0.8
 RFL | its filter was changed for a finer one | filter_dp*1.3
 RFL | the level probe reads 4 % high | level+4
 DLM | a round-hole screen | current*1.05
@@ -278,7 +278,7 @@ TLW | one of its four transducers is dead | power*0.78
 TCB | for the round tools | rh-3
 TCB | its door seal was glued | rh+4
 TCB | for the oblong tools; fuller than the others | temp-2; rh+2
-AHU | its outdoor damper closes late | outside_damper+2; mixed_temp-0.5
+AHU | its outdoor damper closes late | outside_damper+2
 AHU | the cooling coil was cleaned in spring 2025 | cool_valve-8; cool_temp-0.3
 AHU | the fan belt was replaced and hums | fan_vibration*1.2
 AHU | bearings with another maker's grease | fan_bearing+4
@@ -287,7 +287,7 @@ AHU | draws air from the yard; its first filters clog in harvest time | g4_dp*1.
 AHU | the last unit on the chilled water main | cool_valve+10; cool_temp+0.5
 AHU | its supply probe reads 0.4 K low | supply_temp-0.4
 AHU | the duct leaks a little before the HEPA filters | duct_pressure-6; fan_speed+3
-DHU | the rotor was replaced in 2024 | dry_dew-1.5; dry_rh-1.5
+DHU | the rotor was replaced in 2024 | dry_dew-1.5
 DHU | its rotor belt slips when cold | rotor-0.4
 DHU | the heater has two valves | steam_valve-6
 DHU | small load: the bulk store and the diabetes rooms | process_current*0.9; dry_dew-1
@@ -326,9 +326,9 @@ WMT | a turbine meter that misses small flows | night*0.8
 WMT | behind a pressure reducer | pressure-0.6
 ETP | the aeration blower is one size too large | do+0.15; blower_current*1.04
 MVM | phases 2 and 3 carry the offices | thd_v*1.05
-TRF | carries the lines and their air | oil_temp+2
-TRF | carries chillers and compressors: steps of load | tap+0; winding_temp+3
-TRF | stands by and shares the packing hall's load | oil_temp-5; hydrogen*0.6
+TRF | carries the lines and their air; a warm corner | oil_temp+2; winding_temp+2
+TRF | carries chillers and compressors: steps of load | hydrogen*1.15
+TRF | carries packing, stores, laboratory and offices; its oil was dried in 2024 | moisture*0.7; hydrogen*0.6
 SWG | a busy board, lines and air | joint_rise+2
 SWG | chillers and compressors: most of the harmonics | thd_v+0.6; imbalance*0.8
 SWG | packing and offices: uneven phases | imbalance*1.3
@@ -351,14 +351,14 @@ STT | changed in 2024 | open_share*0.5
 STT | wet steam; they fail open | open_share*1.15
 STT | on the dehumidifiers, hot and steady | temp+8
 STT | near the boilers | temp+6; open_share*0.8
-HWS | a large exchanger | dp+0.1; flow*1.1
+HWS | a large exchanger, for the changing rooms | dp+0.1
 HWS | scaled on the water side | steam_valve+10; supply_temp+1
-HWS | small and lightly loaded | flow*0.45; pump_current*0.6
+HWS | small, for the offices and the laboratory | dp-0.1; supply_temp-3
 CHL | leads most weeks; tubes brushed in March 2025 | evap_approach-0.2; cond_approach-0.3
-CHL | the condenser tubes are scaled | cond_approach+0.4; cond_p+25
+CHL | the condenser tubes are scaled | cond_approach+0.4
 CHL | stands by; its oil stays cool | oil_temp-3; current*0.95
 CTW | its fill was replaced in 2022 | basin-0.4
-CTW | on the side of the steam vents: warm air comes round | basin+0.8; return+0.6
+CTW | on the side of the steam vents: warm air comes round | basin+0.8
 CTW | its fan gear was rebuilt | fan_gear-4; fan_vibration*0.8
 PMP | a new mechanical seal in 2025 | bearing-4
 PMP | its coupling is a little out of line | vibration*1.2; bearing+4
@@ -469,3 +469,60 @@ PHM | the older electrode, slow | slope-1.5; offset*1.3
 MAS | for the line rooms | volume+3
 MAS | for stores, corridors and washing | volume-4
 WTH | the mast stands 9 m above the boiler house: warm still nights read a little high | temp+0.3; wind*0.97
+CRU | leads; the others start when it can't keep up | fan_speed*1.06; current*1.12
+CRU | its coil was cleaned last month and its filter is new | filter_dp*0.6; discharge_p-1.2
+CRU | the outdoor unit stands in the afternoon sun | discharge_p+2.5; current*1.08
+CRU | blows at the racks' end wall, so it draws warmer air | return_temp+1.5; rise+1
+PDU | the rack beside the door, cooler | temp-1.5
+PDU | the loads on its phases were never evened out | i_l1*1.25; i_l3*0.8
+PDU | the rack's upper unit, warmer | temp+2
+PDU | fed from the supply that isn't backed up by the second battery | voltage-1.5
+VHO | bottom of its rack, in the cold air from the floor | inlet-1.5; cpu_temp-3
+VHO | carries the line supervision first | cpu_temp+4; disk_latency*1.3
+VHO | top of its rack | inlet+2; fan_speed*1.1
+VHO | from the older batch, with slower disks | disk_latency*1.6; fan_speed*1.05
+VHO | its second network port has a tired connector | port_errors*1.8
+VMS | its weekly reports run on Monday morning | response*1.1
+VMS | keeps its logs for two years | disk+3
+VMS | restarted each Sunday night | memory-4
+VMS | shares its disks with the backup, slower at night | response*1.15
+HIS | writes first; the other follows | disk_wear*1.15; write_queue*1.2
+HIS | answers the web pages and reports as well as writing | cpu+4; cache-0.3
+STG | holds the historian's archive | pool+4; latency*1.15
+STG | receives the copy | latency*0.8; cpu-4
+BKP | keeps a year of weekly copies | space+5
+BKP | writes the tapes too | length*1.2
+CSW | the racks' main way out to the offices | port_use*1.15; cpu+2
+CSW | the other way to the production hall | ports_up+3; temp-1
+ASW | in a cupboard without air | temp+5
+ASW | feeds the laboratory's instruments | feed*0.7; port_use*1.1
+ASW | feeds the offices' telephones and wireless points | feed*1.15
+ISW | over the granulation rooms, warm | temp+6
+ISW | its copper link runs beside the chillers' cables | port_errors*2
+ISW | in the cold cabinet by the docks | temp-5
+ISW | carries the cameras of two packing lines | port_use*1.5
+ISW | fed from the far end of its supply | supply_v-0.3
+FWL | does the work; its partner waits | cpu+5; sessions*1.1
+FWL | waits for its partner to fail | cpu-3; sessions*0.35; traffic*0.3
+WAP | between steel racks | snr-5; retries*1.3
+WAP | over the gowning rooms, where people stand | clients*1.25
+WAP | beside the lifts | retries*1.25; channel*1.1
+WAP | in a store nobody enters for hours | clients*0.5; cpu-2
+WAP | a newer one with a better aerial | snr+4
+NTP | its aerial sees the whole sky | satellites+1
+NTP | its aerial stands beside the cooling towers | satellites-2; worst_offset*1.15
+EGW | in a cabinet beside a dryer | temp+5
+EGW | on a long link across the yard | disconnects*1.3; last_sent*1.2
+EGW | replaced in the spring of 2025 | disk-8
+PLC | its cabinet's fan filter clogs soon | cabinet_temp+4
+PLC | many panels and servers ask it for values | comms+5; sessions+1
+PLC | its battery has been changed this year | battery_v+0.05
+PLC | in an air-conditioned cabinet | cabinet_temp-5
+PLC | half of its program is no longer used | memory+6
+HMI | in the operator's reach all day, never dark | backlight_h*1.2
+HMI | over warm machinery | temp+4
+HMI | shows trends and recipes too | cpu+6
+HMI | beside the door of a cold store | temp-3
+CUP | in the chiller house, cool | batt_temp-3; ambient-3
+CUP | over the boilers' switchgear, hot | batt_temp+5; ambient+5
+CUP | carries a second controller too | load*1.25

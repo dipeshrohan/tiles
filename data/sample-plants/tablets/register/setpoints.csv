@@ -1,365 +1,377 @@
 machine,sensor,what,unit,medicine,normal_low,normal_high,limit_low,limit_high,how
-L6-BSV,solids,"binder solids, each batch",%,diabetes 500 mg,13.42,14.02,12.9,14.55,binder per kg of solution
-L6-BSV,solids,"binder solids, each batch",%,blood pressure 50 mg,13.26,13.86,12.75,14.4,binder per kg of solution
-L6-BSV,viscosity,"viscosity, each batch",mPa s,diabetes 500 mg,99,135,70,165,13.7 % of the lowest-viscosity hypromellose
-L6-BSV,viscosity,"viscosity, each batch",mPa s,blood pressure 50 mg,93,126,65,155,13.6 % of the lowest-viscosity hypromellose
-L6-FD1,flow,mass flow,kg/h,diabetes 500 mg,48.5,51.5,,,"active, 50 kg/h"
-L6-FD1,flow,mass flow,kg/h,blood pressure 50 mg,6.06,6.44,,,"active, 6.25 kg/h"
+L6-BSV,solids,"binder solids, each batch",%,diabetes 500 mg,13.26,13.94,12.9,14.55,binder per kg of solution
+L6-BSV,solids,"binder solids, each batch",%,blood pressure 50 mg,13.1,13.78,12.75,14.4,binder per kg of solution
+L6-BSV,viscosity,"viscosity, each batch",mPa s,diabetes 500 mg,96,131,70,165,13.7 % of the lowest-viscosity hypromellose
+L6-BSV,viscosity,"viscosity, each batch",mPa s,blood pressure 50 mg,90,122,65,155,13.6 % of the lowest-viscosity hypromellose
+L6-FD1,flow,mass flow,kg/h,diabetes 500 mg,48.88,52.24,,,"active, 50 kg/h"
+L6-FD1,flow,mass flow,kg/h,blood pressure 50 mg,6.11,6.53,,,"active, 6.25 kg/h"
 L6-FD1,setpoint,mass flow asked for,kg/h,diabetes 500 mg,49.75,50.25,,,"active, 50 kg/h"
 L6-FD1,setpoint,mass flow asked for,kg/h,blood pressure 50 mg,6.219,6.281,,,"active, 6.25 kg/h"
-L6-FD1,dev,deviation from the set point over a minute,%,diabetes 500 mg,-0.84,0.84,-5,5,"active, 50 kg/h; small flows wander more"
-L6-FD1,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-0.84,0.84,-5,5,"active, 6.25 kg/h; small flows wander more"
-L6-FD1,weight,net weight in the hopper,kg,diabetes 500 mg,12,19.2,4.5,22,40 L hopper refilled from 50 to 80 %
-L6-FD1,weight,net weight in the hopper,kg,blood pressure 50 mg,7.2,11.5,2.5,13,40 L hopper refilled from 50 to 80 %
-L6-FD1,speed,screw speed,rpm,diabetes 500 mg,102.9,125.8,70.5,166,"active, 50 kg/h, a screw of 12 mL a turn"
-L6-FD1,speed,screw speed,rpm,blood pressure 50 mg,21.4,26.2,14.5,35,"active, 6.25 kg/h, a screw of 12 mL a turn"
-L6-FD1,drive,motor drive command,%,diabetes 500 mg,26.58,32.48,,43,screw speed of 400 rpm at full drive
-L6-FD1,drive,motor drive command,%,blood pressure 50 mg,5.54,6.77,,9,screw speed of 400 rpm at full drive
-L6-FD1,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,6.85,7.59,,,12 mL a turn at 0.6 g/mL
-L6-FD1,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,4.11,4.55,,,12 mL a turn at 0.36 g/mL
-L6-FD2,flow,mass flow,kg/h,diabetes 500 mg,4.656,4.944,,,"cellulose, 4.8 kg/h"
-L6-FD2,flow,mass flow,kg/h,blood pressure 50 mg,6.547,6.953,,,"cellulose, 6.75 kg/h"
+L6-FD1,dev,deviation from the set point over a minute,%,diabetes 500 mg,-0.9,0.9,-5,5,"active, 50 kg/h; small flows wander more"
+L6-FD1,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-0.9,0.9,-5,5,"active, 6.25 kg/h; small flows wander more"
+L6-FD1,weight,net weight in the hopper,kg,diabetes 500 mg,13.1,20.4,4.5,22,40 L hopper refilled from 50 to 80 %
+L6-FD1,weight,net weight in the hopper,kg,blood pressure 50 mg,7.9,12.2,2.5,13,40 L hopper refilled from 50 to 80 %
+L6-FD1,speed,screw speed,rpm,diabetes 500 mg,97.5,122.4,70.5,166,"active, 50 kg/h, a screw of 12 mL a turn"
+L6-FD1,speed,screw speed,rpm,blood pressure 50 mg,20.3,25.5,14.5,35,"active, 6.25 kg/h, a screw of 12 mL a turn"
+L6-FD1,drive,motor drive command,%,diabetes 500 mg,26.24,32.98,,43,screw speed of 400 rpm at full drive
+L6-FD1,drive,motor drive command,%,blood pressure 50 mg,5.47,6.87,,9,screw speed of 400 rpm at full drive
+L6-FD1,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,6.77,7.55,,,12 mL a turn at 0.6 g/mL
+L6-FD1,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,4.06,4.53,,,12 mL a turn at 0.36 g/mL
+L6-FD1,agitator,agitator speed,rpm,diabetes 500 mg,21.04,26.26,,149,a fifth of the screw's speed (K14)
+L6-FD1,agitator,agitator speed,rpm,blood pressure 50 mg,4.38,5.47,,149,a fifth of the screw's speed (K14)
+L6-FD2,flow,mass flow,kg/h,diabetes 500 mg,4.67,4.97,,,"cellulose, 4.8 kg/h"
+L6-FD2,flow,mass flow,kg/h,blood pressure 50 mg,6.57,6.99,,,"cellulose, 6.75 kg/h"
 L6-FD2,setpoint,mass flow asked for,kg/h,diabetes 500 mg,4.776,4.824,,,"cellulose, 4.8 kg/h"
 L6-FD2,setpoint,mass flow asked for,kg/h,blood pressure 50 mg,6.716,6.784,,,"cellulose, 6.75 kg/h"
-L6-FD2,dev,deviation from the set point over a minute,%,diabetes 500 mg,-1.26,1.26,-5,5,"cellulose, 4.8 kg/h; small flows wander more"
-L6-FD2,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-0.78,0.78,-5,5,"cellulose, 6.75 kg/h; small flows wander more"
-L6-FD2,weight,net weight in the hopper,kg,diabetes 500 mg,1.6,2.56,0.6,2.9,10 L hopper refilled from 50 to 80 %
-L6-FD2,weight,net weight in the hopper,kg,blood pressure 50 mg,1.6,2.56,0.6,2.9,10 L hopper refilled from 50 to 80 %
-L6-FD2,speed,screw speed,rpm,diabetes 500 mg,73.9,90.3,45,115,"cellulose, 4.8 kg/h, a screw of 3 mL a turn"
-L6-FD2,speed,screw speed,rpm,blood pressure 50 mg,103.9,127,65,165,"cellulose, 6.75 kg/h, a screw of 3 mL a turn"
-L6-FD2,drive,motor drive command,%,diabetes 500 mg,18.2,22.2,,29.5,screw speed of 400 rpm at full drive
-L6-FD2,drive,motor drive command,%,blood pressure 50 mg,25.6,31.3,,41.5,screw speed of 400 rpm at full drive
-L6-FD2,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,0.883,0.979,,,3 mL a turn at 0.32 g/mL
-L6-FD2,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,0.883,0.979,,,3 mL a turn at 0.32 g/mL
-L6-FD4,flow,mass flow,kg/h,diabetes 500 mg,54.9,58.3,,,"granules, 56.6 kg/h"
-L6-FD4,flow,mass flow,kg/h,blood pressure 50 mg,20.61,21.89,,,"granules, 21.2 kg/h"
+L6-FD2,dev,deviation from the set point over a minute,%,diabetes 500 mg,-1.34,1.34,-5,5,"cellulose, 4.8 kg/h; small flows wander more"
+L6-FD2,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-0.82,0.82,-5,5,"cellulose, 6.75 kg/h; small flows wander more"
+L6-FD2,weight,net weight in the hopper,kg,diabetes 500 mg,1.59,2.62,0.5,3,10 L hopper refilled from 50 to 80 %
+L6-FD2,weight,net weight in the hopper,kg,blood pressure 50 mg,1.59,2.62,0.5,3,10 L hopper refilled from 50 to 80 %
+L6-FD2,speed,screw speed,rpm,diabetes 500 mg,70.8,87.3,45,115,"cellulose, 4.8 kg/h, a screw of 3 mL a turn"
+L6-FD2,speed,screw speed,rpm,blood pressure 50 mg,99.6,122.8,65,165,"cellulose, 6.75 kg/h, a screw of 3 mL a turn"
+L6-FD2,drive,motor drive command,%,diabetes 500 mg,17.6,22,,29.5,screw speed of 400 rpm at full drive
+L6-FD2,drive,motor drive command,%,blood pressure 50 mg,24.7,31,,41.5,screw speed of 400 rpm at full drive
+L6-FD2,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,0.873,0.967,,,3 mL a turn at 0.32 g/mL
+L6-FD2,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,0.873,0.967,,,3 mL a turn at 0.32 g/mL
+L6-FD2,agitator,agitator speed,rpm,diabetes 500 mg,14.7,18.1,,149,a fifth of the screw's speed (K14)
+L6-FD2,agitator,agitator speed,rpm,blood pressure 50 mg,20.7,25.4,,149,a fifth of the screw's speed (K14)
+L6-FD4,flow,mass flow,kg/h,diabetes 500 mg,55.31,59.11,,,"granules, 56.6 kg/h"
+L6-FD4,flow,mass flow,kg/h,blood pressure 50 mg,20.77,22.19,,,"granules, 21.2 kg/h"
 L6-FD4,setpoint,mass flow asked for,kg/h,diabetes 500 mg,56.317,56.883,,,"granules, 56.6 kg/h"
 L6-FD4,setpoint,mass flow asked for,kg/h,blood pressure 50 mg,21.144,21.356,,,"granules, 21.2 kg/h"
-L6-FD4,dev,deviation from the set point over a minute,%,diabetes 500 mg,-0.73,0.73,-5,5,"granules, 56.6 kg/h; small flows wander more"
-L6-FD4,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-0.73,0.73,-5,5,"granules, 21.2 kg/h; small flows wander more"
-L6-FD4,weight,net weight in the hopper,kg,diabetes 500 mg,12,19.2,4.5,22,40 L hopper refilled from 50 to 80 %
-L6-FD4,weight,net weight in the hopper,kg,blood pressure 50 mg,10,16,4,18,40 L hopper refilled from 50 to 80 %
-L6-FD4,speed,screw speed,rpm,diabetes 500 mg,115.9,141.7,75,185,"granules, 56.6 kg/h, a screw of 12 mL a turn"
-L6-FD4,speed,screw speed,rpm,blood pressure 50 mg,52.2,63.8,30,85,"granules, 21.2 kg/h, a screw of 12 mL a turn"
-L6-FD4,drive,motor drive command,%,diabetes 500 mg,28.83,35.23,,46.5,screw speed of 400 rpm at full drive
-L6-FD4,drive,motor drive command,%,blood pressure 50 mg,12.99,15.87,,21,screw speed of 400 rpm at full drive
-L6-FD4,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,6.62,7.34,,,12 mL a turn at 0.6 g/mL
-L6-FD4,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,5.52,6.12,,,12 mL a turn at 0.5 g/mL
-L6-FD5,flow,mass flow,kg/h,diabetes 500 mg,1.746,1.854,,,"disintegrant, 1.8 kg/h"
-L6-FD5,flow,mass flow,kg/h,blood pressure 50 mg,1.698,1.802,,,"disintegrant, 1.75 kg/h"
+L6-FD4,dev,deviation from the set point over a minute,%,diabetes 500 mg,-0.88,0.88,-5,5,"granules, 56.6 kg/h; small flows wander more"
+L6-FD4,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-0.88,0.88,-5,5,"granules, 21.2 kg/h; small flows wander more"
+L6-FD4,weight,net weight in the hopper,kg,diabetes 500 mg,11.5,20.7,4.5,22,40 L hopper refilled from 50 to 80 %
+L6-FD4,weight,net weight in the hopper,kg,blood pressure 50 mg,9.6,17.3,4,18,40 L hopper refilled from 50 to 80 %
+L6-FD4,speed,screw speed,rpm,diabetes 500 mg,110.5,139.7,75,185,"granules, 56.6 kg/h, a screw of 12 mL a turn"
+L6-FD4,speed,screw speed,rpm,blood pressure 50 mg,49.8,62.9,30,85,"granules, 21.2 kg/h, a screw of 12 mL a turn"
+L6-FD4,drive,motor drive command,%,diabetes 500 mg,27.3,35.4,,46.5,screw speed of 400 rpm at full drive
+L6-FD4,drive,motor drive command,%,blood pressure 50 mg,12.3,15.9,,21,screw speed of 400 rpm at full drive
+L6-FD4,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,6.6,7.53,,,12 mL a turn at 0.6 g/mL
+L6-FD4,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,5.5,6.28,,,12 mL a turn at 0.5 g/mL
+L6-FD4,agitator,agitator speed,rpm,diabetes 500 mg,22.51,28.35,,149,a fifth of the screw's speed (K14)
+L6-FD4,agitator,agitator speed,rpm,blood pressure 50 mg,10.14,12.77,,149,a fifth of the screw's speed (K14)
+L6-FD5,flow,mass flow,kg/h,diabetes 500 mg,1.747,1.855,,,"disintegrant, 1.8 kg/h"
+L6-FD5,flow,mass flow,kg/h,blood pressure 50 mg,1.698,1.804,,,"disintegrant, 1.75 kg/h"
 L6-FD5,setpoint,mass flow asked for,kg/h,diabetes 500 mg,1.791,1.809,,,"disintegrant, 1.8 kg/h"
 L6-FD5,setpoint,mass flow asked for,kg/h,blood pressure 50 mg,1.7412,1.7587,,,"disintegrant, 1.75 kg/h"
-L6-FD5,dev,deviation from the set point over a minute,%,diabetes 500 mg,-1.38,1.38,-5,5,"disintegrant, 1.8 kg/h; small flows wander more"
-L6-FD5,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-1.38,1.38,-5,5,"disintegrant, 1.75 kg/h; small flows wander more"
-L6-FD5,weight,net weight in the hopper,kg,diabetes 500 mg,0.5,0.8,0.2,0.9,2 L hopper refilled from 50 to 80 %
-L6-FD5,weight,net weight in the hopper,kg,blood pressure 50 mg,0.5,0.8,0.2,0.9,2 L hopper refilled from 50 to 80 %
-L6-FD5,speed,screw speed,rpm,diabetes 500 mg,133,162.5,85,210,"disintegrant, 1.8 kg/h, a screw of 0.4 mL a turn"
-L6-FD5,speed,screw speed,rpm,blood pressure 50 mg,129.3,158,85,205,"disintegrant, 1.75 kg/h, a screw of 0.4 mL a turn"
-L6-FD5,drive,motor drive command,%,diabetes 500 mg,33.2,40.5,,53.5,screw speed of 400 rpm at full drive
-L6-FD5,drive,motor drive command,%,blood pressure 50 mg,32.2,39.4,,52,screw speed of 400 rpm at full drive
-L6-FD5,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,0.184,0.204,,,0.4 mL a turn at 0.5 g/mL
-L6-FD5,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,0.184,0.204,,,0.4 mL a turn at 0.5 g/mL
-L6-FD6,flow,mass flow,kg/h,diabetes 500 mg,1.164,1.236,,,"glidant, 1.2 kg/h"
-L6-FD6,flow,mass flow,kg/h,blood pressure 50 mg,0.485,0.515,,,"glidant, 0.5 kg/h"
+L6-FD5,dev,deviation from the set point over a minute,%,diabetes 500 mg,-1.49,1.49,-5,5,"disintegrant, 1.8 kg/h; small flows wander more"
+L6-FD5,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-1.49,1.49,-5,5,"disintegrant, 1.75 kg/h; small flows wander more"
+L6-FD5,weight,net weight in the hopper,kg,diabetes 500 mg,0.478,0.776,0.2,0.9,2 L hopper refilled from 50 to 80 %
+L6-FD5,weight,net weight in the hopper,kg,blood pressure 50 mg,0.478,0.776,0.2,0.9,2 L hopper refilled from 50 to 80 %
+L6-FD5,speed,screw speed,rpm,diabetes 500 mg,133,160.5,85,210,"disintegrant, 1.8 kg/h, a screw of 0.4 mL a turn"
+L6-FD5,speed,screw speed,rpm,blood pressure 50 mg,129.3,156.1,85,205,"disintegrant, 1.75 kg/h, a screw of 0.4 mL a turn"
+L6-FD5,drive,motor drive command,%,diabetes 500 mg,32.8,40.2,,53.5,screw speed of 400 rpm at full drive
+L6-FD5,drive,motor drive command,%,blood pressure 50 mg,31.9,39.1,,52,screw speed of 400 rpm at full drive
+L6-FD5,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,0.1837,0.2026,,,0.4 mL a turn at 0.5 g/mL
+L6-FD5,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,0.1837,0.2026,,,0.4 mL a turn at 0.5 g/mL
+L6-FD5,agitator,agitator speed,rpm,diabetes 500 mg,26.4,32.9,,149,a fifth of the screw's speed (K14)
+L6-FD5,agitator,agitator speed,rpm,blood pressure 50 mg,25.7,32,,149,a fifth of the screw's speed (K14)
+L6-FD6,flow,mass flow,kg/h,diabetes 500 mg,1.1656,1.2333,,,"glidant, 1.2 kg/h"
+L6-FD6,flow,mass flow,kg/h,blood pressure 50 mg,0.4857,0.5139,,,"glidant, 0.5 kg/h"
 L6-FD6,setpoint,mass flow asked for,kg/h,diabetes 500 mg,1.194,1.206,,,"glidant, 1.2 kg/h"
 L6-FD6,setpoint,mass flow asked for,kg/h,blood pressure 50 mg,0.4975,0.5025,,,"glidant, 0.5 kg/h"
 L6-FD6,dev,deviation from the set point over a minute,%,diabetes 500 mg,-1.38,1.38,-5,5,"glidant, 1.2 kg/h; small flows wander more"
-L6-FD6,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-2.55,2.55,-5,5,"glidant, 0.5 kg/h; small flows wander more"
-L6-FD6,weight,net weight in the hopper,kg,diabetes 500 mg,0.3,0.48,0.1,0.55,10 L hopper refilled from 50 to 80 %
-L6-FD6,weight,net weight in the hopper,kg,blood pressure 50 mg,0.3,0.48,0.1,0.55,10 L hopper refilled from 50 to 80 %
-L6-FD6,speed,screw speed,rpm,diabetes 500 mg,97.5,119.2,68,159.5,"glidant, 1.2 kg/h, a screw of 3 mL a turn"
-L6-FD6,speed,screw speed,rpm,blood pressure 50 mg,40.6,49.7,28,66.5,"glidant, 0.5 kg/h, a screw of 3 mL a turn"
-L6-FD6,drive,motor drive command,%,diabetes 500 mg,25.58,31.26,,41.5,screw speed of 400 rpm at full drive
-L6-FD6,drive,motor drive command,%,blood pressure 50 mg,10.66,13.03,,17.5,screw speed of 400 rpm at full drive
-L6-FD6,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,0.1736,0.1925,,,3 mL a turn at 0.06 g/mL
-L6-FD6,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,0.1736,0.1925,,,3 mL a turn at 0.06 g/mL
-L6-FD7,flow,mass flow,kg/h,diabetes 500 mg,0.388,0.412,,,"lubricant, 0.4 kg/h"
-L6-FD7,flow,mass flow,kg/h,blood pressure 50 mg,0.2425,0.2575,,,"lubricant, 0.25 kg/h"
+L6-FD6,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-2.56,2.56,-5,5,"glidant, 0.5 kg/h; small flows wander more"
+L6-FD6,weight,net weight in the hopper,kg,diabetes 500 mg,0.306,0.483,0.1,0.55,10 L hopper refilled from 50 to 80 %
+L6-FD6,weight,net weight in the hopper,kg,blood pressure 50 mg,0.306,0.483,0.1,0.55,10 L hopper refilled from 50 to 80 %
+L6-FD6,speed,screw speed,rpm,diabetes 500 mg,99.2,122,68,159.5,"glidant, 1.2 kg/h, a screw of 3 mL a turn"
+L6-FD6,speed,screw speed,rpm,blood pressure 50 mg,41.3,50.8,28,66.5,"glidant, 0.5 kg/h, a screw of 3 mL a turn"
+L6-FD6,drive,motor drive command,%,diabetes 500 mg,24.68,30.72,,41.5,screw speed of 400 rpm at full drive
+L6-FD6,drive,motor drive command,%,blood pressure 50 mg,10.28,12.8,,17.5,screw speed of 400 rpm at full drive
+L6-FD6,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,0.1713,0.1919,,,3 mL a turn at 0.06 g/mL
+L6-FD6,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,0.1713,0.1919,,,3 mL a turn at 0.06 g/mL
+L6-FD6,agitator,agitator speed,rpm,diabetes 500 mg,18.85,23.15,,149,a fifth of the screw's speed (K14)
+L6-FD6,agitator,agitator speed,rpm,blood pressure 50 mg,7.86,9.65,,149,a fifth of the screw's speed (K14)
+L6-FD7,flow,mass flow,kg/h,diabetes 500 mg,0.3878,0.4123,,,"lubricant, 0.4 kg/h"
+L6-FD7,flow,mass flow,kg/h,blood pressure 50 mg,0.2424,0.2577,,,"lubricant, 0.25 kg/h"
 L6-FD7,setpoint,mass flow asked for,kg/h,diabetes 500 mg,0.398,0.402,,,"lubricant, 0.4 kg/h"
 L6-FD7,setpoint,mass flow asked for,kg/h,blood pressure 50 mg,0.24875,0.25125,,,"lubricant, 0.25 kg/h"
 L6-FD7,dev,deviation from the set point over a minute,%,diabetes 500 mg,-2.3,2.3,-5,5,"lubricant, 0.4 kg/h; small flows wander more"
 L6-FD7,dev,deviation from the set point over a minute,%,blood pressure 50 mg,-2.3,2.3,-5,5,"lubricant, 0.25 kg/h; small flows wander more"
-L6-FD7,weight,net weight in the hopper,kg,diabetes 500 mg,0.18,0.288,0.05,0.35,2 L hopper refilled from 50 to 80 %
-L6-FD7,weight,net weight in the hopper,kg,blood pressure 50 mg,0.18,0.288,0.05,0.35,2 L hopper refilled from 50 to 80 %
-L6-FD7,speed,screw speed,rpm,diabetes 500 mg,84.4,103.2,55,135,"lubricant, 0.4 kg/h, a screw of 0.4 mL a turn"
-L6-FD7,speed,screw speed,rpm,blood pressure 50 mg,52.8,64.5,35,85,"lubricant, 0.25 kg/h, a screw of 0.4 mL a turn"
-L6-FD7,drive,motor drive command,%,diabetes 500 mg,20.6,25.18,,33.5,screw speed of 400 rpm at full drive
-L6-FD7,drive,motor drive command,%,blood pressure 50 mg,12.88,15.74,,21,screw speed of 400 rpm at full drive
-L6-FD7,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,0.0662,0.0734,,,0.4 mL a turn at 0.18 g/mL
-L6-FD7,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,0.0662,0.0734,,,0.4 mL a turn at 0.18 g/mL
-L6-RF1,refill_s,length of each refill,s,diabetes 500 mg,7.83,9.23,,15.5,7.2 kg each
-L6-RF1,refill_s,length of each refill,s,blood pressure 50 mg,6.52,7.92,,13.5,4.3 kg each
-L6-RF1,refills,refills in the hour,1/h,diabetes 500 mg,6.25,7.78,,11.85,"active, 50 kg/h at 7.2 kg each"
-L6-RF1,refills,refills in the hour,1/h,blood pressure 50 mg,1.3,1.62,,2.5,"active, 6.25 kg/h at 4.3 kg each"
-L6-RF2,refill_s,length of each refill,s,diabetes 500 mg,5.79,7.19,,10.5,0.96 kg each
-L6-RF2,refill_s,length of each refill,s,blood pressure 50 mg,5.79,7.19,,10.5,0.96 kg each
-L6-RF2,refills,refills in the hour,1/h,diabetes 500 mg,4.5,5.6,,8.5,"cellulose, 4.8 kg/h at 0.96 kg each"
-L6-RF2,refills,refills in the hour,1/h,blood pressure 50 mg,6.33,7.88,,12,"cellulose, 6.75 kg/h at 0.96 kg each"
-L6-RF4,refill_s,length of each refill,s,diabetes 500 mg,7.52,8.92,,15,7.2 kg each
-L6-RF4,refill_s,length of each refill,s,blood pressure 50 mg,6.99,8.39,,14,6 kg each
-L6-RF4,refills,refills in the hour,1/h,diabetes 500 mg,7.08,8.8,,13.4,"granules, 56.6 kg/h at 7.2 kg each"
-L6-RF4,refills,refills in the hour,1/h,blood pressure 50 mg,3.19,3.97,,6.05,"granules, 21.2 kg/h at 6 kg each"
-L6-RF5,refill_s,length of each refill,s,diabetes 500 mg,5.8,7.2,,10.5,0.3 kg each
-L6-RF5,refill_s,length of each refill,s,blood pressure 50 mg,5.8,7.2,,10.5,0.3 kg each
-L6-RF5,refills,refills in the hour,1/h,diabetes 500 mg,5.4,6.72,,10.5,"disintegrant, 1.8 kg/h at 0.3 kg each"
-L6-RF5,refills,refills in the hour,1/h,blood pressure 50 mg,5.25,6.53,,10,"disintegrant, 1.75 kg/h at 0.3 kg each"
-L6-RF6,refill_s,length of each refill,s,diabetes 500 mg,5.61,7.01,,10.5,0.18 kg each
-L6-RF6,refill_s,length of each refill,s,blood pressure 50 mg,5.61,7.01,,10.5,0.18 kg each
-L6-RF6,refills,refills in the hour,1/h,diabetes 500 mg,6,7.47,,11.35,"glidant, 1.2 kg/h at 0.18 kg each"
-L6-RF6,refills,refills in the hour,1/h,blood pressure 50 mg,2.5,3.11,,4.75,"glidant, 0.5 kg/h at 0.18 kg each"
-L6-RF7,refill_s,length of each refill,s,diabetes 500 mg,6.4,7.8,,10.5,0.11 kg each
-L6-RF7,refill_s,length of each refill,s,blood pressure 50 mg,6.4,7.8,,10.5,0.11 kg each
-L6-RF7,refills,refills in the hour,1/h,diabetes 500 mg,3.33,4.15,,6.3,"lubricant, 0.4 kg/h at 0.11 kg each"
-L6-RF7,refills,refills in the hour,1/h,blood pressure 50 mg,2.08,2.59,,3.95,"lubricant, 0.25 kg/h at 0.11 kg each"
-L6-DLM,speed,impeller speed,rpm,diabetes 500 mg,742,788,610,920,55 kg/h of powder
-L6-DLM,speed,impeller speed,rpm,blood pressure 50 mg,538,572,440,670,20 kg/h of powder
-L6-DLM,current,motor current,A,diabetes 500 mg,1.66,2.24,,3.35,55 kg/h of powder
-L6-DLM,current,motor current,A,blood pressure 50 mg,1.02,1.38,,2.05,20 kg/h of powder
-L6-BL1,speed,impeller speed,rpm,diabetes 500 mg,240.5,250.3,215.5,275,"55 kg/h, 53 s in the blender"
-L6-BL1,speed,impeller speed,rpm,blood pressure 50 mg,280.6,292.1,251.5,321,"20 kg/h, 45 s in the blender"
-L6-BL1,torque,impeller torque,Nm,diabetes 500 mg,2.42,3.27,,4.85,"55 kg/h, 53 s in the blender"
-L6-BL1,torque,impeller torque,Nm,blood pressure 50 mg,1.01,1.36,,2.05,"20 kg/h, 46 s in the blender"
-L6-BL1,current,motor current,A,diabetes 500 mg,1.635,1.998,,2.5,"55 kg/h, 54 s in the blender"
-L6-BL1,current,motor current,A,blood pressure 50 mg,1.074,1.312,,1.65,"20 kg/h, 46 s in the blender"
-L6-BL1,holdup,powder held in the blender,g,diabetes 500 mg,713,908,485,1135,"55 kg/h, 53 s in the blender"
-L6-BL1,holdup,powder held in the blender,g,blood pressure 50 mg,229,291,155,365,"20 kg/h, 46 s in the blender"
-L6-BL2,speed,impeller speed,rpm,diabetes 500 mg,208,216.5,186.5,238,"60 kg/h, 61 s in the blender"
-L6-BL2,speed,impeller speed,rpm,blood pressure 50 mg,242.7,252.6,217.5,277.5,"24 kg/h, 53 s in the blender"
-L6-BL2,torque,impeller torque,Nm,diabetes 500 mg,2.99,4.04,,6,"60 kg/h, 62 s in the blender"
-L6-BL2,torque,impeller torque,Nm,blood pressure 50 mg,1.24,1.67,,2.5,"24 kg/h, 53 s in the blender"
-L6-BL2,current,motor current,A,diabetes 500 mg,1.717,2.098,,2.8,"60 kg/h, 61 s in the blender"
-L6-BL2,current,motor current,A,blood pressure 50 mg,1.082,1.322,,1.75,"24 kg/h, 52 s in the blender"
-L6-BL2,holdup,powder held in the blender,g,diabetes 500 mg,893,1136,605,1425,"60 kg/h, 61 s in the blender"
-L6-BL2,holdup,powder held in the blender,g,blood pressure 50 mg,303,386,205,485,"24 kg/h, 52 s in the blender"
-L6-LD1,flow,liquid mass flow,g/min,diabetes 500 mg,212.1,225.2,192,245,13.1 kg/h of solution at 13.7 % binder
-L6-LD1,flow,liquid mass flow,g/min,blood pressure 50 mg,89.4,95,81,103.5,5.5 kg/h of solution at 13.6 % binder
-L6-LD1,ratio,liquid to solid ratio,%,diabetes 500 mg,19.4,20.6,17.5,22.5,kg of water per 100 kg of dry granules
-L6-LD1,ratio,liquid to solid ratio,%,blood pressure 50 mg,21.9,23.1,20,25,kg of water per 100 kg of dry granules
-L6-LD1,pump_a,pump A speed,rpm,diabetes 500 mg,102.5,115.6,76,142,"half of 219 g/min, 0.95 mL a turn"
-L6-LD1,pump_a,pump A speed,rpm,blood pressure 50 mg,43.2,48.7,32,60,"half of 92 g/min, 0.95 mL a turn"
-L6-LD1,pump_b,pump B speed,rpm,diabetes 500 mg,108.2,122,80.5,150,"half of 219 g/min, 0.95 mL a turn"
-L6-LD1,pump_b,pump B speed,rpm,blood pressure 50 mg,45.6,51.4,33.5,63.5,"half of 92 g/min, 0.95 mL a turn"
-L6-TSG,feed,powder feed rate,kg/h,diabetes 500 mg,53.16,56.44,48,61.5,the powders before granulation; the binder comes in the solution
-L6-TSG,feed,powder feed rate,kg/h,blood pressure 50 mg,19.88,21.12,18,23,the powders before granulation; the binder comes in the solution
-L6-TSG,speed,screw speed,rpm,diabetes 500 mg,742.5,757.5,690,810,set for the medicine
-L6-TSG,speed,screw speed,rpm,blood pressure 50 mg,613.8,626.2,570,670,set for the medicine
-L6-TSG,torque,drive torque,Nm,diabetes 500 mg,18.95,24.61,,33,0.03 kWh/kg at 750 rpm
-L6-TSG,torque,drive torque,Nm,blood pressure 50 mg,6.31,8.2,,11,0.022 kWh/kg at 620 rpm
-L6-TSG,current,motor current,A,diabetes 500 mg,14.44,17.65,,22.5,from the torque
-L6-TSG,current,motor current,A,blood pressure 50 mg,7.21,8.81,,11.5,from the torque
-L6-TSG,size,wet granule median size,um,diabetes 500 mg,900,1217,650,1500,set by liquid and screw
-L6-TSG,size,wet granule median size,um,blood pressure 50 mg,686,928,500,1150,set by liquid and screw
-L6-WGT,vacuum,line vacuum below ambient,mbar,diabetes 500 mg,47.5,79.1,,140,57 kg/h of granules
-L6-WGT,vacuum,line vacuum below ambient,mbar,blood pressure 50 mg,27.6,45.9,,85,21 kg/h of granules
-L6-WGT,air_flow,transport airflow,m3/h,diabetes 500 mg,120.4,133,100,145,57 kg/h of granules
-L6-WGT,air_flow,transport airflow,m3/h,blood pressure 50 mg,96.7,106.9,80,115,21 kg/h of granules
-L6-FBD,inlet_temp,inlet air temperature,degC,diabetes 500 mg,73.5,76.5,69,81,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,inlet_temp,inlet air temperature,degC,blood pressure 50 mg,63.5,66.5,59,71,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,inlet_flow,inlet airflow,m3/h,diabetes 500 mg,735,796,650,885,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,inlet_flow,inlet airflow,m3/h,blood pressure 50 mg,415,449,365,500,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,outlet_temp,outlet air temperature,degC,diabetes 500 mg,39.5,44.5,35,49,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,outlet_temp,outlet air temperature,degC,blood pressure 50 mg,37.5,42.5,33,47,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,outlet_rh,outlet air relative humidity,%RH,diabetes 500 mg,31,41,,55,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,outlet_rh,outlet air relative humidity,%RH,blood pressure 50 mg,29.2,39.2,,55,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,fill_time,time to fill a cell,s,diabetes 500 mg,118,123,108,135,set for the medicine
-L6-FBD,fill_time,time to fill a cell,s,blood pressure 50 mg,138,143,128,155,set for the medicine
-L6-FBD,dry_time,time a cell dries,s,diabetes 500 mg,466,499,405,600,four of the six cells dry while one fills and one empties
-L6-FBD,dry_time,time a cell dries,s,blood pressure 50 mg,543,582,475,700,four of the six cells dry while one fills and one empties
-L6-FBD,temp_1,"product temperature, cell 1",degC,diabetes 500 mg,32.8,45.8,25,55,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_1,"product temperature, cell 1",degC,blood pressure 50 mg,30.8,43.8,25,50,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_2,"product temperature, cell 2",degC,diabetes 500 mg,31.8,44.8,25,55,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_2,"product temperature, cell 2",degC,blood pressure 50 mg,29.8,42.8,25,50,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_3,"product temperature, cell 3",degC,diabetes 500 mg,33.4,46.4,25,55,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_3,"product temperature, cell 3",degC,blood pressure 50 mg,31.4,44.4,25,50,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_4,"product temperature, cell 4",degC,diabetes 500 mg,33.7,46.7,25,55,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_4,"product temperature, cell 4",degC,blood pressure 50 mg,31.7,44.7,25,50,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_5,"product temperature, cell 5",degC,diabetes 500 mg,32.2,45.2,25,55,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_5,"product temperature, cell 5",degC,blood pressure 50 mg,30.2,43.2,25,50,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_6,"product temperature, cell 6",degC,diabetes 500 mg,32.2,45.2,25,55,"from wet to dry, each cell with its own difference"
-L6-FBD,temp_6,"product temperature, cell 6",degC,blood pressure 50 mg,30.2,43.2,25,50,"from wet to dry, each cell with its own difference"
-L6-FBD,filter_1,"filter pressure drop, cell 1",mbar,diabetes 500 mg,4.5,13.5,,26,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,filter_1,"filter pressure drop, cell 1",mbar,blood pressure 50 mg,2.5,7.6,,15,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,filter_2,"filter pressure drop, cell 2",mbar,diabetes 500 mg,3.5,10.5,,22.5,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,filter_2,"filter pressure drop, cell 2",mbar,blood pressure 50 mg,2,5.9,,13,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,filter_3,"filter pressure drop, cell 3",mbar,diabetes 500 mg,4.5,13.6,,26.5,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,filter_3,"filter pressure drop, cell 3",mbar,blood pressure 50 mg,2.6,7.7,,15,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,filter_4,"filter pressure drop, cell 4",mbar,diabetes 500 mg,4.3,13,,25.5,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,filter_4,"filter pressure drop, cell 4",mbar,blood pressure 50 mg,2.4,7.3,,14.5,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,filter_5,"filter pressure drop, cell 5",mbar,diabetes 500 mg,4.9,14.7,,28.5,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,filter_5,"filter pressure drop, cell 5",mbar,blood pressure 50 mg,2.8,8.3,,16,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,filter_6,"filter pressure drop, cell 6",mbar,diabetes 500 mg,4.3,12.9,,25,752 m3/h takes off 10.2 kg/h of water
-L6-FBD,filter_6,"filter pressure drop, cell 6",mbar,blood pressure 50 mg,2.4,7.3,,14,425 m3/h takes off 4.4 kg/h of water
-L6-FBD,moisture,"moisture at discharge, each cell",%,diabetes 500 mg,1.15,2.15,,3,the medicine's target
-L6-FBD,moisture,"moisture at discharge, each cell",%,blood pressure 50 mg,1.55,2.55,,3.2,the medicine's target
-L6-DAH,fan_speed,fan speed,%,diabetes 500 mg,77.2,85.3,,100,752 of 900 m3/h
-L6-DAH,fan_speed,fan speed,%,blood pressure 50 mg,43.6,48.2,,100,425 of 900 m3/h
-L6-DAH,fan_current,fan current,A,diabetes 500 mg,5.74,7.02,,8.95,752 m3/h against 9 kPa
-L6-DAH,fan_current,fan current,A,blood pressure 50 mg,3.24,3.96,,5.05,425 m3/h against 9 kPa
-L6-DGM,current,motor current,A,diabetes 500 mg,2.59,3.29,,4.75,57 kg/h
-L6-DGM,current,motor current,A,blood pressure 50 mg,1.67,2.13,,3.05,21 kg/h
-L6-DGM,key_mass,granules in each key after the mill,g,diabetes 500 mg,1810,2001,1600,2170,one dryer cell: 57 kg/h x 120 s
-L6-DGM,key_mass,granules in each key after the mill,g,blood pressure 50 mg,793,876,700,955,one dryer cell: 21 kg/h x 140 s
-L6-NIM,moisture,granule moisture,%,diabetes 500 mg,1.2,2.1,,2.7,the medicine's target
-L6-NIM,moisture,granule moisture,%,blood pressure 50 mg,1.6,2.5,,3.2,the medicine's target
-L6-LNC,throughput,line throughput,kg/h,diabetes 500 mg,58.2,61.8,,,the formula at the press's rate
-L6-LNC,throughput,line throughput,kg/h,blood pressure 50 mg,23.04,24.46,,,the formula at the press's rate
-L6-LNC,residence,mean residence time of the line,s,diabetes 500 mg,752,848,,,"blenders, feed frame, granulator, dryer and mill"
-L6-LNC,residence,mean residence time of the line,s,blood pressure 50 mg,846,954,,,"blenders, feed frame, granulator, dryer and mill"
-L6-SHP,weight,powder weight,kg,diabetes 500 mg,5.32,7.98,1.5,11,20 L at 40 to 60 %
-L6-SHP,weight,powder weight,kg,blood pressure 50 mg,4.29,6.43,1.5,8.5,20 L at 40 to 60 %
-L6-TPR,main_force,mean main compression force,kN,diabetes 500 mg,17.62,19.87,14.5,22.5,150 MPa on 122 mm2
-L6-TPR,main_force,mean main compression force,kN,blood pressure 50 mg,8.45,9.53,7,11,175 MPa on 50 mm2
-L6-TPR,pre_force,mean pre-compression force,kN,diabetes 500 mg,2.97,3.63,2.1,4.5,18 % of the main force
-L6-TPR,pre_force,mean pre-compression force,kN,blood pressure 50 mg,1.42,1.74,1,2.15,18 % of the main force
-L6-TPR,force_max,highest single-tablet force of the turn,kN,diabetes 500 mg,19.59,21.22,,24.5,150 MPa on 122 mm2
-L6-TPR,force_max,highest single-tablet force of the turn,kN,blood pressure 50 mg,9.4,10.18,,11.75,175 MPa on 50 mm2
-L6-TPR,force_min,lowest single-tablet force of the turn,kN,diabetes 500 mg,15.08,16.71,11.8,,150 MPa on 122 mm2
-L6-TPR,force_min,lowest single-tablet force of the turn,kN,blood pressure 50 mg,7.23,8.02,5.65,,175 MPa on 50 mm2
-L6-TPR,ejection,highest ejection force,N,diabetes 500 mg,101.3,134.4,,150,more on a longer die wall
-L6-TPR,ejection,highest ejection force,N,blood pressure 50 mg,79.9,109.1,,135,more on a longer die wall
-L6-TPR,takeoff,take-off force,N,diabetes 500 mg,0.71,2.04,,5,by tablet size
-L6-TPR,takeoff,take-off force,N,blood pressure 50 mg,0.31,1.32,,3.5,by tablet size
-L6-TPR,speed,turret speed,rpm,diabetes 500 mg,44.91,47.69,37,56,"100,000/h from 36 stations"
-L6-TPR,speed,turret speed,rpm,blood pressure 50 mg,39.62,42.08,32.5,49.5,"125,000/h from 51 stations"
-L6-TPR,output,tablets an hour,tablets/h,diabetes 500 mg,97000,103000,85000,115000,the medicine's rate
-L6-TPR,output,tablets an hour,tablets/h,blood pressure 50 mg,121250,128750,106000,144000,the medicine's rate
-L6-TPR,feeder_1,feed paddle 1 speed,rpm,diabetes 500 mg,35.4,41.5,24.5,52,with the turret's 46 rpm
-L6-TPR,feeder_1,feed paddle 1 speed,rpm,blood pressure 50 mg,31.2,36.6,22,46,with the turret's 41 rpm
-L6-TPR,feeder_2,feed paddle 2 speed,rpm,diabetes 500 mg,42.7,50.1,30,63,with the turret's 46 rpm
-L6-TPR,feeder_2,feed paddle 2 speed,rpm,blood pressure 50 mg,37.7,44.2,26.5,55.5,with the turret's 41 rpm
-L6-TPR,fill_depth,fill depth,mm,diabetes 500 mg,7.59,8.06,6.85,8.8,600 mg at 0.62 g/mL
-L6-TPR,fill_depth,fill depth,mm,blood pressure 50 mg,7.25,7.7,6.55,8.4,190 mg at 0.5 g/mL
-L6-TPR,main_height,tablet height under the main roller,mm,diabetes 500 mg,3.504,3.647,3.25,3.9,tablet of 4.09 mm
-L6-TPR,main_height,tablet height under the main roller,mm,blood pressure 50 mg,2.699,2.809,2.5,3,tablet of 3.15 mm
-L6-TPR,pre_height,tablet height under the pre-roller,mm,diabetes 500 mg,5.094,5.409,4.7,5.8,tablet of 4.09 mm
-L6-TPR,pre_height,tablet height under the pre-roller,mm,blood pressure 50 mg,3.923,4.166,3.6,4.45,tablet of 3.15 mm
-L6-TPR,powder_moist,powder moisture in the feeder,%,diabetes 500 mg,1.27,2.25,,3.1,the formula and its drying
-L6-TPR,powder_moist,powder moisture in the feeder,%,blood pressure 50 mg,1.86,2.83,,3.7,the formula and its drying
-L6-TPR,main_current,main drive current,A,diabetes 500 mg,18.11,21.69,,27,11.7 kW at 18.4 kN
-L6-TPR,main_current,main drive current,A,blood pressure 50 mg,11.91,14.26,,18,7.7 kW at 8.8 kN
-L6-TPR,lube_flow,punch oil dosed,mL/h,diabetes 500 mg,1.51,2.17,0.9,2.8,36 stations
-L6-TPR,lube_flow,punch oil dosed,mL/h,blood pressure 50 mg,2.14,3.08,1.3,3.95,51 stations
-L6-MDT,signal,product signal,%,diabetes 500 mg,5.9,15.5,,31,a larger tablet gives more
-L6-MDT,signal,product signal,%,blood pressure 50 mg,3,7.9,,16,a larger tablet gives more
-L6-IPT,weight,mean weight of the sample,mg,diabetes 500 mg,591,609,570,630,600 mg
-L6-IPT,weight,mean weight of the sample,mg,blood pressure 50 mg,187.2,192.8,180.5,199.5,190 mg
-L6-IPT,hardness,mean hardness,N,diabetes 500 mg,98.9,130.1,75,165,tensile strength on the tablet's own section
-L6-IPT,hardness,mean hardness,N,blood pressure 50 mg,64.1,88.2,50,115,tensile strength on the tablet's own section
-L6-IPT,thickness,mean thickness,mm,diabetes 500 mg,4.008,4.171,3.85,4.3,600 mg at 1.2 g/mL
-L6-IPT,thickness,mean thickness,mm,blood pressure 50 mg,3.087,3.213,2.95,3.35,190 mg at 1.2 g/mL
-L6-IPT,diameter,mean diameter or length,mm,diabetes 500 mg,16.97,17.039,16.85,17.15,the punch
-L6-IPT,diameter,mean diameter or length,mm,blood pressure 50 mg,7.97,8.039,7.85,8.15,the punch
-CS-01,weight,contents (load cells),kg,cholesterol 20 mg,0,70,,90,one load's 57 kg and a fifth more
-CS-01,weight,contents (load cells),kg,blood pressure 50 mg,0,73,,90,one load's 60 kg and a fifth more
-CS-01,solids,"solids content, each batch of suspension",% w/w,cholesterol 20 mg,16.4,17.6,15,19,the medicine's recipe
-CS-01,solids,"solids content, each batch of suspension",% w/w,blood pressure 50 mg,16.9,18.1,15.5,19.5,the medicine's recipe
-CS-02,weight,contents (load cells),kg,blood pressure 50 mg,0,75,,90,one load's 60 kg and a fifth more
-CS-02,weight,contents (load cells),kg,cholesterol 20 mg,0,72,,90,one load's 57 kg and a fifth more
-CS-02,solids,"solids content, each batch of suspension",% w/w,blood pressure 50 mg,16.9,18.1,15.5,19.5,the medicine's recipe
-CS-02,solids,"solids content, each batch of suspension",% w/w,cholesterol 20 mg,16.4,17.6,15,19,the medicine's recipe
-CS-05,weight,contents (load cells),kg,diabetes 500 mg,0,78,,95,one load's 61 kg and a fifth more
-CS-05,weight,contents (load cells),kg,cholesterol 20 mg,0,86,,100,one load's 67 kg and a fifth more
-CS-05,solids,"solids content, each batch of suspension",% w/w,diabetes 500 mg,18.4,19.6,17,21,the medicine's recipe
-CS-05,solids,"solids content, each batch of suspension",% w/w,cholesterol 20 mg,16.4,17.6,15,19,the medicine's recipe
-CP-01,inlet_temp,inlet air temperature,degC,cholesterol 20 mg,54.3,58.7,48.5,64.5,the medicine's recipe
-CP-01,inlet_temp,inlet air temperature,degC,blood pressure 50 mg,53.3,57.7,47.5,63.5,the medicine's recipe
-CP-01,exhaust_temp,exhaust air temperature,degC,cholesterol 20 mg,43.1,46.5,39.5,50,the medicine's recipe
-CP-01,exhaust_temp,exhaust air temperature,degC,blood pressure 50 mg,43.1,46.5,39.5,50,the medicine's recipe
-CP-01,bed_temp,tablet bed temperature (infrared),degC,cholesterol 20 mg,42.19,44.19,39,48,the medicine's recipe
-CP-01,bed_temp,tablet bed temperature (infrared),degC,blood pressure 50 mg,42.19,44.19,39,48,the medicine's recipe
-CP-01,inlet_flow,inlet airflow,m3/h,cholesterol 20 mg,5458,6155,4950,6650,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
-CP-01,inlet_flow,inlet airflow,m3/h,blood pressure 50 mg,5458,6155,4950,6650,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
-CP-01,exhaust_flow,exhaust airflow,m3/h,cholesterol 20 mg,5544,6252,5050,6750,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
-CP-01,exhaust_flow,exhaust airflow,m3/h,blood pressure 50 mg,5544,6252,5050,6750,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
-CP-01,exhaust_rh,exhaust air relative humidity,%RH,cholesterol 20 mg,17.8,25.8,,30,"615 g/min into 5,743 m3/h"
-CP-01,exhaust_rh,exhaust air relative humidity,%RH,blood pressure 50 mg,17.8,25.8,,30,"615 g/min into 5,743 m3/h"
-CP-01,pan_speed,pan speed,rpm,cholesterol 20 mg,6.51,7.8,4.5,10,300 kg
-CP-01,pan_speed,pan speed,rpm,blood pressure 50 mg,6.51,7.8,4.5,10,300 kg
-CP-01,pan_current,pan motor current,A,cholesterol 20 mg,7.42,10.03,,12.5,300 kg
-CP-01,pan_current,pan motor current,A,blood pressure 50 mg,7.42,10.03,,12.5,300 kg
-CP-01,spray_rate,"spray rate, all guns",g/min,cholesterol 20 mg,566,651,455,765,2.05 g/min per kg of load
-CP-01,spray_rate,"spray rate, all guns",g/min,blood pressure 50 mg,566,651,455,765,2.05 g/min per kg of load
-CP-01,spray_total,suspension sprayed in the batch,kg,cholesterol 20 mg,0,59,,70,2.9% coat on 300 kg at 17 % solids
-CP-01,spray_total,suspension sprayed in the batch,kg,blood pressure 50 mg,0,61,,70,3.2% coat on 300 kg at 17.5 % solids
-CP-01,gun_1,"flow, gun pair 1",g/min,cholesterol 20 mg,186,218,145,260,a third of the spray
-CP-01,gun_1,"flow, gun pair 1",g/min,blood pressure 50 mg,186,218,145,260,a third of the spray
-CP-01,gun_2,"flow, gun pair 2",g/min,cholesterol 20 mg,194,227,150,270,a third of the spray
-CP-01,gun_2,"flow, gun pair 2",g/min,blood pressure 50 mg,194,227,150,270,a third of the spray
-CP-01,gun_3,"flow, gun pair 3",g/min,cholesterol 20 mg,191,224,145,270,a third of the spray
-CP-01,gun_3,"flow, gun pair 3",g/min,blood pressure 50 mg,191,224,145,270,a third of the spray
-CP-01,fan_current,exhaust fan current,A,cholesterol 20 mg,16.2,19.7,,23.5,"5,973 m3/h"
-CP-01,fan_current,exhaust fan current,A,blood pressure 50 mg,16.2,19.7,,23.5,"5,973 m3/h"
-CP-02,inlet_temp,inlet air temperature,degC,blood pressure 50 mg,53.3,57.7,47.5,63.5,the medicine's recipe
-CP-02,inlet_temp,inlet air temperature,degC,cholesterol 20 mg,54.3,58.7,48.5,64.5,the medicine's recipe
-CP-02,exhaust_temp,exhaust air temperature,degC,blood pressure 50 mg,43.1,46.5,39.5,50,the medicine's recipe
-CP-02,exhaust_temp,exhaust air temperature,degC,cholesterol 20 mg,43.1,46.5,39.5,50,the medicine's recipe
-CP-02,bed_temp,tablet bed temperature (infrared),degC,blood pressure 50 mg,41.7,43.7,38.5,47.5,the medicine's recipe
-CP-02,bed_temp,tablet bed temperature (infrared),degC,cholesterol 20 mg,41.7,43.7,38.5,47.5,the medicine's recipe
-CP-02,inlet_flow,inlet airflow,m3/h,blood pressure 50 mg,5468,6166,5000,6650,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
-CP-02,inlet_flow,inlet airflow,m3/h,cholesterol 20 mg,5468,6166,5000,6650,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
-CP-02,exhaust_flow,exhaust airflow,m3/h,blood pressure 50 mg,5674,6398,5150,6900,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
-CP-02,exhaust_flow,exhaust airflow,m3/h,cholesterol 20 mg,5674,6398,5150,6900,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
-CP-02,exhaust_rh,exhaust air relative humidity,%RH,blood pressure 50 mg,17.4,25.4,,30,"615 g/min into 5,743 m3/h"
-CP-02,exhaust_rh,exhaust air relative humidity,%RH,cholesterol 20 mg,17.4,25.4,,30,"615 g/min into 5,743 m3/h"
-CP-02,pan_speed,pan speed,rpm,blood pressure 50 mg,6.54,7.84,4.5,10,300 kg
-CP-02,pan_speed,pan speed,rpm,cholesterol 20 mg,6.54,7.84,4.5,10,300 kg
-CP-02,pan_current,pan motor current,A,blood pressure 50 mg,7.06,9.56,,12.5,300 kg
-CP-02,pan_current,pan motor current,A,cholesterol 20 mg,7.06,9.56,,12.5,300 kg
-CP-02,spray_rate,"spray rate, all guns",g/min,blood pressure 50 mg,579,666,465,780,2.05 g/min per kg of load
-CP-02,spray_rate,"spray rate, all guns",g/min,cholesterol 20 mg,579,666,465,780,2.05 g/min per kg of load
-CP-02,spray_total,suspension sprayed in the batch,kg,blood pressure 50 mg,0,61,,70,3.2% coat on 300 kg at 17.5 % solids
-CP-02,spray_total,suspension sprayed in the batch,kg,cholesterol 20 mg,0,59,,70,2.9% coat on 300 kg at 17 % solids
-CP-02,gun_1,"flow, gun pair 1",g/min,blood pressure 50 mg,193,226,150,270,a third of the spray
-CP-02,gun_1,"flow, gun pair 1",g/min,cholesterol 20 mg,193,226,150,270,a third of the spray
-CP-02,gun_2,"flow, gun pair 2",g/min,blood pressure 50 mg,185,217,145,265,a third of the spray
-CP-02,gun_2,"flow, gun pair 2",g/min,cholesterol 20 mg,185,217,145,265,a third of the spray
-CP-02,gun_3,"flow, gun pair 3",g/min,blood pressure 50 mg,191,224,145,270,a third of the spray
-CP-02,gun_3,"flow, gun pair 3",g/min,cholesterol 20 mg,191,224,145,270,a third of the spray
-CP-02,fan_current,exhaust fan current,A,blood pressure 50 mg,15.9,19.5,,23.5,"5,973 m3/h"
-CP-02,fan_current,exhaust fan current,A,cholesterol 20 mg,15.9,19.5,,23.5,"5,973 m3/h"
-CP-05,inlet_temp,inlet air temperature,degC,diabetes 500 mg,58.8,63.2,53,69,the medicine's recipe
-CP-05,inlet_temp,inlet air temperature,degC,cholesterol 20 mg,54.3,58.7,48.5,64.5,the medicine's recipe
-CP-05,exhaust_temp,exhaust air temperature,degC,diabetes 500 mg,45.2,48.6,41.5,52,the medicine's recipe
-CP-05,exhaust_temp,exhaust air temperature,degC,cholesterol 20 mg,43.1,46.5,39.5,50,the medicine's recipe
-CP-05,bed_temp,tablet bed temperature (infrared),degC,diabetes 500 mg,42.73,44.73,39.5,48.5,the medicine's recipe
-CP-05,bed_temp,tablet bed temperature (infrared),degC,cholesterol 20 mg,42.03,44.03,39,48,the medicine's recipe
-CP-05,inlet_flow,inlet airflow,m3/h,diabetes 500 mg,6381,7195,5800,7750,"2,680 m3/h for 140 kg (C82) scaled to 350 kg"
-CP-05,inlet_flow,inlet airflow,m3/h,cholesterol 20 mg,6381,7195,5800,7750,"2,680 m3/h for 140 kg (C82) scaled to 350 kg"
-CP-05,exhaust_flow,exhaust airflow,m3/h,diabetes 500 mg,6731,7591,6150,8200,"2,680 m3/h for 140 kg (C82) scaled to 350 kg"
-CP-05,exhaust_flow,exhaust airflow,m3/h,cholesterol 20 mg,6731,7591,6150,8200,"2,680 m3/h for 140 kg (C82) scaled to 350 kg"
-CP-05,exhaust_rh,exhaust air relative humidity,%RH,diabetes 500 mg,15.5,23.5,,30,"717 g/min into 6,700 m3/h"
-CP-05,exhaust_rh,exhaust air relative humidity,%RH,cholesterol 20 mg,17.5,25.5,,30,"717 g/min into 6,700 m3/h"
-CP-05,pan_speed,pan speed,rpm,diabetes 500 mg,5.37,6.43,4,8.5,350 kg
-CP-05,pan_speed,pan speed,rpm,cholesterol 20 mg,5.37,6.43,4,8.5,350 kg
-CP-05,pan_current,pan motor current,A,diabetes 500 mg,8.17,11.05,,14.5,350 kg
-CP-05,pan_current,pan motor current,A,cholesterol 20 mg,8.17,11.05,,14.5,350 kg
-CP-05,spray_rate,"spray rate, all guns",g/min,diabetes 500 mg,660,759,530,890,2.05 g/min per kg of load
-CP-05,spray_rate,"spray rate, all guns",g/min,cholesterol 20 mg,660,759,530,890,2.05 g/min per kg of load
-CP-05,spray_total,suspension sprayed in the batch,kg,diabetes 500 mg,0,63,,70,3.0% coat on 350 kg at 19 % solids
-CP-05,spray_total,suspension sprayed in the batch,kg,cholesterol 20 mg,0,69,,80,2.9% coat on 350 kg at 17 % solids
-CP-05,gun_1,"flow, gun pair 1",g/min,diabetes 500 mg,215,252,165,300,a third of the spray
-CP-05,gun_1,"flow, gun pair 1",g/min,cholesterol 20 mg,215,252,165,300,a third of the spray
-CP-05,gun_2,"flow, gun pair 2",g/min,diabetes 500 mg,219,257,170,310,a third of the spray
-CP-05,gun_2,"flow, gun pair 2",g/min,cholesterol 20 mg,219,257,170,310,a third of the spray
-CP-05,gun_3,"flow, gun pair 3",g/min,diabetes 500 mg,219,257,170,305,a third of the spray
-CP-05,gun_3,"flow, gun pair 3",g/min,cholesterol 20 mg,219,257,170,305,a third of the spray
-CP-05,fan_current,exhaust fan current,A,diabetes 500 mg,18.2,22.2,,26.5,"6,968 m3/h"
-CP-05,fan_current,exhaust fan current,A,cholesterol 20 mg,18.2,22.2,,26.5,"6,968 m3/h"
-HT-01,weight,mean weight,mg,cholesterol 20 mg,172.4,177.6,166,184,175 mg
-HT-01,weight,mean weight,mg,diabetes 500 mg,608.7,627.3,587,649,618 mg
-HT-01,weight,mean weight,mg,blood pressure 50 mg,193.1,198.9,186,206,196 mg
-HT-01,thickness,mean thickness,mm,cholesterol 20 mg,2.86,2.976,2.75,3.05,175 mg at 1.2 g/mL
-HT-01,thickness,mean thickness,mm,diabetes 500 mg,4.106,4.273,3.95,4.4,618 mg at 1.2 g/mL
-HT-01,thickness,mean thickness,mm,blood pressure 50 mg,3.185,3.315,3.05,3.4,196 mg at 1.2 g/mL
-HT-01,hardness,mean hardness,N,cholesterol 20 mg,59.5,83.3,45,105,tensile strength on the tablet's own section
-HT-01,hardness,mean hardness,N,diabetes 500 mg,109.4,143.9,85,180,tensile strength on the tablet's own section
-HT-01,hardness,mean hardness,N,blood pressure 50 mg,70.9,97.5,55,125,tensile strength on the tablet's own section
-HT-02,weight,mean weight,mg,cholesterol 20 mg,172.4,177.6,166,184,175 mg
-HT-02,weight,mean weight,mg,diabetes 500 mg,608.7,627.3,587,649,618 mg
-HT-02,weight,mean weight,mg,blood pressure 50 mg,193.1,198.9,186,206,196 mg
-HT-02,thickness,mean thickness,mm,cholesterol 20 mg,2.84,2.956,2.75,3.05,175 mg at 1.2 g/mL
-HT-02,thickness,mean thickness,mm,diabetes 500 mg,4.086,4.253,3.95,4.4,618 mg at 1.2 g/mL
-HT-02,thickness,mean thickness,mm,blood pressure 50 mg,3.165,3.295,3.05,3.4,196 mg at 1.2 g/mL
-HT-02,hardness,mean hardness,N,cholesterol 20 mg,60.1,84.1,45,105,tensile strength on the tablet's own section
-HT-02,hardness,mean hardness,N,diabetes 500 mg,110.4,145.3,85,180,tensile strength on the tablet's own section
-HT-02,hardness,mean hardness,N,blood pressure 50 mg,71.6,98.5,55,125,tensile strength on the tablet's own section
+L6-FD7,weight,net weight in the hopper,kg,diabetes 500 mg,0.195,0.308,0.05,0.35,2 L hopper refilled from 50 to 80 %
+L6-FD7,weight,net weight in the hopper,kg,blood pressure 50 mg,0.195,0.308,0.05,0.35,2 L hopper refilled from 50 to 80 %
+L6-FD7,speed,screw speed,rpm,diabetes 500 mg,86,105.2,55,135,"lubricant, 0.4 kg/h, a screw of 0.4 mL a turn"
+L6-FD7,speed,screw speed,rpm,blood pressure 50 mg,53.7,65.8,35,85,"lubricant, 0.25 kg/h, a screw of 0.4 mL a turn"
+L6-FD7,drive,motor drive command,%,diabetes 500 mg,20.6,25.8,,33.5,screw speed of 400 rpm at full drive
+L6-FD7,drive,motor drive command,%,blood pressure 50 mg,12.9,16.1,,21,screw speed of 400 rpm at full drive
+L6-FD7,factor,feed factor (powder a turn),g/rev,diabetes 500 mg,0.0666,0.0736,,,0.4 mL a turn at 0.18 g/mL
+L6-FD7,factor,feed factor (powder a turn),g/rev,blood pressure 50 mg,0.0666,0.0736,,,0.4 mL a turn at 0.18 g/mL
+L6-FD7,agitator,agitator speed,rpm,diabetes 500 mg,16.14,20.21,,149,a fifth of the screw's speed (K14)
+L6-FD7,agitator,agitator speed,rpm,blood pressure 50 mg,10.09,12.63,,149,a fifth of the screw's speed (K14)
+L6-RF1,refill_s,length of each refill,s,diabetes 500 mg,7.75,9.17,,15.5,7.2 kg each
+L6-RF1,refill_s,length of each refill,s,blood pressure 50 mg,6.44,7.86,,13.5,4.3 kg each
+L6-RF1,refills,refills in the hour,1/h,diabetes 500 mg,6.18,7.92,,11.85,"active, 50 kg/h at 7.2 kg each"
+L6-RF1,refills,refills in the hour,1/h,blood pressure 50 mg,1.29,1.65,,2.5,"active, 6.25 kg/h at 4.3 kg each"
+L6-RF2,refill_s,length of each refill,s,diabetes 500 mg,5.75,7.27,,10.5,0.96 kg each
+L6-RF2,refill_s,length of each refill,s,blood pressure 50 mg,5.75,7.27,,10.5,0.96 kg each
+L6-RF2,refills,refills in the hour,1/h,diabetes 500 mg,4.29,5.39,,8.5,"cellulose, 4.8 kg/h at 0.96 kg each"
+L6-RF2,refills,refills in the hour,1/h,blood pressure 50 mg,6.03,7.58,,12,"cellulose, 6.75 kg/h at 0.96 kg each"
+L6-RF4,refill_s,length of each refill,s,diabetes 500 mg,7.78,9.15,,15,7.2 kg each
+L6-RF4,refill_s,length of each refill,s,blood pressure 50 mg,7.24,8.61,,14,6 kg each
+L6-RF4,refills,refills in the hour,1/h,diabetes 500 mg,7.2,8.98,,13.4,"granules, 56.6 kg/h at 7.2 kg each"
+L6-RF4,refills,refills in the hour,1/h,blood pressure 50 mg,3.25,4.05,,6.05,"granules, 21.2 kg/h at 6 kg each"
+L6-RF5,refill_s,length of each refill,s,diabetes 500 mg,5.81,7.21,,10.5,0.3 kg each
+L6-RF5,refill_s,length of each refill,s,blood pressure 50 mg,5.81,7.21,,10.5,0.3 kg each
+L6-RF5,refills,refills in the hour,1/h,diabetes 500 mg,5.29,6.55,,10.5,"disintegrant, 1.8 kg/h at 0.3 kg each"
+L6-RF5,refills,refills in the hour,1/h,blood pressure 50 mg,5.14,6.37,,10,"disintegrant, 1.75 kg/h at 0.3 kg each"
+L6-RF6,refill_s,length of each refill,s,diabetes 500 mg,5.55,7.12,,10.5,0.18 kg each
+L6-RF6,refill_s,length of each refill,s,blood pressure 50 mg,5.55,7.12,,10.5,0.18 kg each
+L6-RF6,refills,refills in the hour,1/h,diabetes 500 mg,5.67,7.24,,11.35,"glidant, 1.2 kg/h at 0.18 kg each"
+L6-RF6,refills,refills in the hour,1/h,blood pressure 50 mg,2.36,3.02,,4.75,"glidant, 0.5 kg/h at 0.18 kg each"
+L6-RF7,refill_s,length of each refill,s,diabetes 500 mg,6.29,7.91,,10.5,0.11 kg each
+L6-RF7,refill_s,length of each refill,s,blood pressure 50 mg,6.29,7.91,,10.5,0.11 kg each
+L6-RF7,refills,refills in the hour,1/h,diabetes 500 mg,3.35,4.17,,6.3,"lubricant, 0.4 kg/h at 0.11 kg each"
+L6-RF7,refills,refills in the hour,1/h,blood pressure 50 mg,2.1,2.61,,3.95,"lubricant, 0.25 kg/h at 0.11 kg each"
+L6-DLM,speed,impeller speed,rpm,diabetes 500 mg,737,779,610,920,55 kg/h of powder
+L6-DLM,speed,impeller speed,rpm,blood pressure 50 mg,534,565,440,670,20 kg/h of powder
+L6-DLM,current,motor current,A,diabetes 500 mg,1.28,1.76,,2.7,55 kg/h of powder
+L6-DLM,current,motor current,A,blood pressure 50 mg,0.88,1.21,,1.85,20 kg/h of powder
+L6-BL1,speed,impeller speed,rpm,diabetes 500 mg,239,248.8,215.5,275,"55 kg/h, 53 s in the blender"
+L6-BL1,speed,impeller speed,rpm,blood pressure 50 mg,278.8,290.3,251.5,321,"20 kg/h, 45 s in the blender"
+L6-BL1,torque,impeller torque,Nm,diabetes 500 mg,2.24,3.16,,4.85,"55 kg/h, 53 s in the blender"
+L6-BL1,torque,impeller torque,Nm,blood pressure 50 mg,0.93,1.32,,2.05,"20 kg/h, 46 s in the blender"
+L6-BL1,current,motor current,A,diabetes 500 mg,0.955,1.189,,1.5,"55 kg/h, 54 s in the blender"
+L6-BL1,current,motor current,A,blood pressure 50 mg,0.72,0.897,,1.15,"20 kg/h, 46 s in the blender"
+L6-BL1,holdup,powder held in the blender,g,diabetes 500 mg,725,913,485,1135,"55 kg/h, 53 s in the blender"
+L6-BL1,holdup,powder held in the blender,g,blood pressure 50 mg,232,293,155,365,"20 kg/h, 46 s in the blender"
+L6-BL2,speed,impeller speed,rpm,diabetes 500 mg,207.6,218.1,185,240,"60 kg/h, 61 s in the blender"
+L6-BL2,speed,impeller speed,rpm,blood pressure 50 mg,242.2,254.4,215,280,"24 kg/h, 53 s in the blender"
+L6-BL2,torque,impeller torque,Nm,diabetes 500 mg,2.98,4.12,,6,"60 kg/h, 62 s in the blender"
+L6-BL2,torque,impeller torque,Nm,blood pressure 50 mg,1.23,1.71,,2.5,"24 kg/h, 53 s in the blender"
+L6-BL2,current,motor current,A,diabetes 500 mg,0.935,1.149,,1.5,"60 kg/h, 61 s in the blender"
+L6-BL2,current,motor current,A,blood pressure 50 mg,0.705,0.867,,1.15,"24 kg/h, 52 s in the blender"
+L6-BL2,holdup,powder held in the blender,g,diabetes 500 mg,866,1121,605,1425,"60 kg/h, 61 s in the blender"
+L6-BL2,holdup,powder held in the blender,g,blood pressure 50 mg,294,380,205,485,"24 kg/h, 52 s in the blender"
+L6-LD1,flow,liquid mass flow,g/min,diabetes 500 mg,208.2,224.3,192,245,13.1 kg/h of solution at 13.7 % binder
+L6-LD1,flow,liquid mass flow,g/min,blood pressure 50 mg,87.8,94.6,81,103.5,5.5 kg/h of solution at 13.6 % binder
+L6-LD1,ratio,liquid to solid ratio,%,diabetes 500 mg,19.29,20.73,17.5,22.5,kg of water per 100 kg of dry granules
+L6-LD1,ratio,liquid to solid ratio,%,blood pressure 50 mg,21.79,23.23,20,25,kg of water per 100 kg of dry granules
+L6-LD1,pump_a,pump A speed,rpm,diabetes 500 mg,101.8,115.6,76,142,"half of 219 g/min, 0.95 mL a turn"
+L6-LD1,pump_a,pump A speed,rpm,blood pressure 50 mg,42.9,48.7,32,60,"half of 92 g/min, 0.95 mL a turn"
+L6-LD1,pump_b,pump B speed,rpm,diabetes 500 mg,107.7,124.5,80.5,150,"half of 219 g/min, 0.95 mL a turn"
+L6-LD1,pump_b,pump B speed,rpm,blood pressure 50 mg,45.4,52.5,33.5,63.5,"half of 92 g/min, 0.95 mL a turn"
+L6-TSG,feed,powder feed rate,kg/h,diabetes 500 mg,52.89,56.33,48,61.5,the powders before granulation; the binder comes in the solution
+L6-TSG,feed,powder feed rate,kg/h,blood pressure 50 mg,19.78,21.07,18,23,the powders before granulation; the binder comes in the solution
+L6-TSG,speed,screw speed,rpm,diabetes 500 mg,744.6,761.3,690,810,set for the medicine
+L6-TSG,speed,screw speed,rpm,blood pressure 50 mg,615.5,629.3,570,670,set for the medicine
+L6-TSG,torque,drive torque,Nm,diabetes 500 mg,18.19,23.88,,33,0.03 kWh/kg at 750 rpm
+L6-TSG,torque,drive torque,Nm,blood pressure 50 mg,6.06,7.95,,11,0.022 kWh/kg at 620 rpm
+L6-TSG,current,motor current,A,diabetes 500 mg,14.13,17.67,,22.5,from the torque
+L6-TSG,current,motor current,A,blood pressure 50 mg,7.05,8.83,,11.5,from the torque
+L6-TSG,size,wet granule median size,um,diabetes 500 mg,834,1200,650,1500,set by liquid and screw
+L6-TSG,size,wet granule median size,um,blood pressure 50 mg,635,915,500,1150,set by liquid and screw
+L6-WGT,vacuum,line vacuum below ambient,mbar,diabetes 500 mg,43.9,75,,140,57 kg/h of granules
+L6-WGT,vacuum,line vacuum below ambient,mbar,blood pressure 50 mg,25.5,43.6,,85,21 kg/h of granules
+L6-WGT,air_flow,transport airflow,m3/h,diabetes 500 mg,120.6,133.1,100,145,57 kg/h of granules
+L6-WGT,air_flow,transport airflow,m3/h,blood pressure 50 mg,96.9,106.9,80,115,21 kg/h of granules
+L6-FBD,inlet_temp,inlet air temperature,degC,diabetes 500 mg,72.8,76.3,69,81,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,inlet_temp,inlet air temperature,degC,blood pressure 50 mg,62.8,66.3,59,71,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,inlet_flow,inlet airflow,m3/h,diabetes 500 mg,742,811,650,885,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,inlet_flow,inlet airflow,m3/h,blood pressure 50 mg,419,458,365,500,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,outlet_temp,outlet air temperature,degC,diabetes 500 mg,38.4,43.8,35,49,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,outlet_temp,outlet air temperature,degC,blood pressure 50 mg,36.4,41.8,33,47,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,outlet_rh,outlet air relative humidity,%RH,diabetes 500 mg,30.1,40.3,,55,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,outlet_rh,outlet air relative humidity,%RH,blood pressure 50 mg,28.3,38.5,,55,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,fill_time,time to fill a cell,s,diabetes 500 mg,118.1,123.4,108,135,set for the medicine
+L6-FBD,fill_time,time to fill a cell,s,blood pressure 50 mg,138.1,143.4,128,155,set for the medicine
+L6-FBD,dry_time,time a cell dries,s,diabetes 500 mg,461,502,405,600,four of the six cells dry while one fills and one empties
+L6-FBD,dry_time,time a cell dries,s,blood pressure 50 mg,538,586,475,700,four of the six cells dry while one fills and one empties
+L6-FBD,temp_1,"product temperature, cell 1",degC,diabetes 500 mg,30.8,46.5,25,55,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_1,"product temperature, cell 1",degC,blood pressure 50 mg,28.8,44.5,25,50,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_2,"product temperature, cell 2",degC,diabetes 500 mg,31.9,45.8,25,55,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_2,"product temperature, cell 2",degC,blood pressure 50 mg,29.9,43.8,25,50,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_3,"product temperature, cell 3",degC,diabetes 500 mg,33.9,47.7,25,55,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_3,"product temperature, cell 3",degC,blood pressure 50 mg,31.9,45.7,25,50,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_4,"product temperature, cell 4",degC,diabetes 500 mg,31.2,46.2,25,55,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_4,"product temperature, cell 4",degC,blood pressure 50 mg,29.2,44.2,25,50,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_5,"product temperature, cell 5",degC,diabetes 500 mg,31,46.4,25,55,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_5,"product temperature, cell 5",degC,blood pressure 50 mg,29,44.4,25,50,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_6,"product temperature, cell 6",degC,diabetes 500 mg,32.5,47.9,25,55,"from wet to dry, each cell with its own difference"
+L6-FBD,temp_6,"product temperature, cell 6",degC,blood pressure 50 mg,30.5,45.9,25,50,"from wet to dry, each cell with its own difference"
+L6-FBD,filter_1,"filter pressure drop, cell 1",mbar,diabetes 500 mg,5,14.9,,26,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,filter_1,"filter pressure drop, cell 1",mbar,blood pressure 50 mg,2.8,8.4,,15,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,filter_2,"filter pressure drop, cell 2",mbar,diabetes 500 mg,3.3,10.5,,22.5,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,filter_2,"filter pressure drop, cell 2",mbar,blood pressure 50 mg,1.9,5.9,,13,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,filter_3,"filter pressure drop, cell 3",mbar,diabetes 500 mg,5.1,15.9,,26.5,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,filter_3,"filter pressure drop, cell 3",mbar,blood pressure 50 mg,2.9,8.9,,15,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,filter_4,"filter pressure drop, cell 4",mbar,diabetes 500 mg,2.9,12.6,,25.5,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,filter_4,"filter pressure drop, cell 4",mbar,blood pressure 50 mg,1.6,7.1,,14.5,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,filter_5,"filter pressure drop, cell 5",mbar,diabetes 500 mg,6,16.8,,28.5,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,filter_5,"filter pressure drop, cell 5",mbar,blood pressure 50 mg,3.4,9.5,,16,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,filter_6,"filter pressure drop, cell 6",mbar,diabetes 500 mg,3.6,12.5,,25,752 m3/h takes off 10.2 kg/h of water
+L6-FBD,filter_6,"filter pressure drop, cell 6",mbar,blood pressure 50 mg,2,7.1,,14,425 m3/h takes off 4.4 kg/h of water
+L6-FBD,moisture,"moisture at discharge, each cell",%,diabetes 500 mg,1.05,2.1,,3,the medicine's target
+L6-FBD,moisture,"moisture at discharge, each cell",%,blood pressure 50 mg,1.45,2.5,,3.2,the medicine's target
+L6-DAH,fan_speed,fan speed,%,diabetes 500 mg,77.7,86.7,,100,752 of 900 m3/h
+L6-DAH,fan_speed,fan speed,%,blood pressure 50 mg,43.8,48.9,,100,425 of 900 m3/h
+L6-DAH,fan_current,fan current,A,diabetes 500 mg,4.26,5.22,,6.65,752 m3/h against 8 kPa
+L6-DAH,fan_current,fan current,A,blood pressure 50 mg,2.41,2.95,,3.75,425 m3/h against 8 kPa
+L6-DGM,current,motor current,A,diabetes 500 mg,1.94,2.64,,3.7,57 kg/h
+L6-DGM,current,motor current,A,blood pressure 50 mg,1.34,1.82,,2.55,21 kg/h
+L6-DGM,key_mass,granules in each key after the mill,g,diabetes 500 mg,1820,2059,1600,2200,one dryer cell: 57 kg/h x 120 s
+L6-DGM,key_mass,granules in each key after the mill,g,blood pressure 50 mg,797,902,700,1000,one dryer cell: 21 kg/h x 140 s
+L6-NIM,moisture,granule moisture,%,diabetes 500 mg,1,1.99,,2.7,the medicine's target
+L6-NIM,moisture,granule moisture,%,blood pressure 50 mg,1.4,2.39,,3.2,the medicine's target
+L6-LNC,throughput,line throughput,kg/h,diabetes 500 mg,58.04,61.66,,,the formula at the press's rate
+L6-LNC,throughput,line throughput,kg/h,blood pressure 50 mg,22.97,24.41,,,the formula at the press's rate
+L6-LNC,residence,mean residence time of the line,s,diabetes 500 mg,745,842,,,"blenders, feed frame, granulator, dryer and mill"
+L6-LNC,residence,mean residence time of the line,s,blood pressure 50 mg,838,946,,,"blenders, feed frame, granulator, dryer and mill"
+L6-SHP,weight,powder weight,kg,diabetes 500 mg,5.52,8.37,1.5,11,20 L at 40 to 60 %
+L6-SHP,weight,powder weight,kg,blood pressure 50 mg,4.45,6.75,1.5,8.5,20 L at 40 to 60 %
+L6-TPR,main_force,mean main compression force,kN,diabetes 500 mg,17.54,20.1,14.5,22.5,150 MPa on 122 mm2
+L6-TPR,main_force,mean main compression force,kN,blood pressure 50 mg,8.42,9.64,7,11,175 MPa on 50 mm2
+L6-TPR,pre_force,mean pre-compression force,kN,diabetes 500 mg,2.93,3.63,2.1,4.5,18 % of the main force
+L6-TPR,pre_force,mean pre-compression force,kN,blood pressure 50 mg,1.4,1.74,1,2.15,18 % of the main force
+L6-TPR,force_max,highest single-tablet force of the turn,kN,diabetes 500 mg,19.77,21.43,,24.5,150 MPa on 122 mm2
+L6-TPR,force_max,highest single-tablet force of the turn,kN,blood pressure 50 mg,9.48,10.28,,11.75,175 MPa on 50 mm2
+L6-TPR,force_min,lowest single-tablet force of the turn,kN,diabetes 500 mg,15.21,16.96,11.8,,150 MPa on 122 mm2
+L6-TPR,force_min,lowest single-tablet force of the turn,kN,blood pressure 50 mg,7.29,8.13,5.65,,175 MPa on 50 mm2
+L6-TPR,ejection,highest ejection force,N,diabetes 500 mg,106,140,,150,more on a longer die wall
+L6-TPR,ejection,highest ejection force,N,blood pressure 50 mg,84,114,,135,more on a longer die wall
+L6-TPR,takeoff,take-off force,N,diabetes 500 mg,0.43,1.83,,5,by tablet size
+L6-TPR,takeoff,take-off force,N,blood pressure 50 mg,0.18,1.17,,3.2,by tablet size
+L6-TPR,speed,turret speed,rpm,diabetes 500 mg,44.66,47.6,37,56,"100,000/h from 36 stations"
+L6-TPR,speed,turret speed,rpm,blood pressure 50 mg,39.41,42,32.5,49.5,"125,000/h from 51 stations"
+L6-TPR,output,tablets an hour,tablets/h,diabetes 500 mg,96101,102744,85000,115000,the medicine's rate
+L6-TPR,output,tablets an hour,tablets/h,blood pressure 50 mg,120126,128430,106000,144000,the medicine's rate
+L6-TPR,feeder_1,feed paddle 1 speed,rpm,diabetes 500 mg,34.7,41.4,24.5,52,with the turret's 46 rpm
+L6-TPR,feeder_1,feed paddle 1 speed,rpm,blood pressure 50 mg,30.6,36.5,22,46,with the turret's 41 rpm
+L6-TPR,feeder_2,feed paddle 2 speed,rpm,diabetes 500 mg,42.4,49.9,30,63,with the turret's 46 rpm
+L6-TPR,feeder_2,feed paddle 2 speed,rpm,blood pressure 50 mg,37.4,44,26.5,55.5,with the turret's 41 rpm
+L6-TPR,fill_depth,fill depth,mm,diabetes 500 mg,7.63,8.09,6.85,8.8,600 mg at 0.62 g/mL
+L6-TPR,fill_depth,fill depth,mm,blood pressure 50 mg,7.28,7.73,6.55,8.4,190 mg at 0.5 g/mL
+L6-TPR,main_height,tablet height under the main roller,mm,diabetes 500 mg,3.488,3.644,3.25,3.9,tablet of 4.09 mm
+L6-TPR,main_height,tablet height under the main roller,mm,blood pressure 50 mg,2.686,2.807,2.5,3,tablet of 3.15 mm
+L6-TPR,pre_height,tablet height under the pre-roller,mm,diabetes 500 mg,5.116,5.424,4.7,5.8,tablet of 4.09 mm
+L6-TPR,pre_height,tablet height under the pre-roller,mm,blood pressure 50 mg,3.941,4.178,3.6,4.45,tablet of 3.15 mm
+L6-TPR,powder_moist,powder moisture in the feeder,%,diabetes 500 mg,1.37,2.5,,3.5,the formula and its drying
+L6-TPR,powder_moist,powder moisture in the feeder,%,blood pressure 50 mg,1.95,3.09,,4,the formula and its drying
+L6-TPR,main_current,main drive current,A,diabetes 500 mg,12.34,15.35,,19.5,8.4 kW at 18.4 kN
+L6-TPR,main_current,main drive current,A,blood pressure 50 mg,7.44,9.26,,12,5.1 kW at 8.8 kN
+L6-TPR,lube_flow,punch oil dosed,mL/h,diabetes 500 mg,1.54,2.23,0.9,2.8,36 stations
+L6-TPR,lube_flow,punch oil dosed,mL/h,blood pressure 50 mg,2.18,3.16,1.3,3.95,51 stations
+L6-MDT,signal,product signal,%,diabetes 500 mg,5.2,16.2,,31,a larger tablet gives more
+L6-MDT,signal,product signal,%,blood pressure 50 mg,2.7,8.3,,16,a larger tablet gives more
+L6-IPT,weight,mean weight of the sample,mg,diabetes 500 mg,593.2,613.1,570,630,600 mg
+L6-IPT,weight,mean weight of the sample,mg,blood pressure 50 mg,187.8,194.2,180.5,199.5,190 mg
+L6-IPT,hardness,mean hardness,N,diabetes 500 mg,102.1,135.7,75,165,tensile strength on the tablet's own section
+L6-IPT,hardness,mean hardness,N,blood pressure 50 mg,66.7,92.5,50,115,tensile strength on the tablet's own section
+L6-IPT,thickness,mean thickness,mm,diabetes 500 mg,3.928,4.093,3.85,4.3,600 mg at 1.2 g/mL
+L6-IPT,thickness,mean thickness,mm,blood pressure 50 mg,3.025,3.152,2.95,3.35,190 mg at 1.2 g/mL
+L6-IPT,diameter,mean diameter or length,mm,diabetes 500 mg,16.952,17.033,16.85,17.15,the punch
+L6-IPT,diameter,mean diameter or length,mm,blood pressure 50 mg,7.952,8.033,7.85,8.15,the punch
+CS-01,weight,contents (load cells),kg,cholesterol 20 mg,0,67,,85,one load's 55 kg and a fifth more
+CS-01,weight,contents (load cells),kg,blood pressure 50 mg,0,70,,90,one load's 57 kg and a fifth more
+CS-01,solids,"solids content, each batch of suspension",% w/w,cholesterol 20 mg,16.29,17.76,15,19,the medicine's recipe
+CS-01,solids,"solids content, each batch of suspension",% w/w,blood pressure 50 mg,16.79,18.26,15.5,19.5,the medicine's recipe
+CS-02,weight,contents (load cells),kg,blood pressure 50 mg,0,71,,90,one load's 57 kg and a fifth more
+CS-02,weight,contents (load cells),kg,cholesterol 20 mg,0,68,,85,one load's 55 kg and a fifth more
+CS-02,solids,"solids content, each batch of suspension",% w/w,blood pressure 50 mg,16.82,18.21,15.5,19.5,the medicine's recipe
+CS-02,solids,"solids content, each batch of suspension",% w/w,cholesterol 20 mg,16.32,17.71,15,19,the medicine's recipe
+CS-05,weight,contents (load cells),kg,diabetes 500 mg,0,75,,90,one load's 58 kg and a fifth more
+CS-05,weight,contents (load cells),kg,cholesterol 20 mg,0,82,,100,one load's 64 kg and a fifth more
+CS-05,solids,"solids content, each batch of suspension",% w/w,diabetes 500 mg,18.36,19.67,17,21,the medicine's recipe
+CS-05,solids,"solids content, each batch of suspension",% w/w,cholesterol 20 mg,16.36,17.67,15,19,the medicine's recipe
+CP-01,inlet_temp,inlet air temperature,degC,cholesterol 20 mg,53.7,58.9,48.5,64.5,the medicine's recipe
+CP-01,inlet_temp,inlet air temperature,degC,blood pressure 50 mg,52.7,57.9,47.5,63.5,the medicine's recipe
+CP-01,exhaust_temp,exhaust air temperature,degC,cholesterol 20 mg,43.6,47.3,39.5,50,the medicine's recipe
+CP-01,exhaust_temp,exhaust air temperature,degC,blood pressure 50 mg,43.6,47.3,39.5,50,the medicine's recipe
+CP-01,bed_temp,tablet bed temperature (infrared),degC,cholesterol 20 mg,41.68,44.12,39,48,the medicine's recipe
+CP-01,bed_temp,tablet bed temperature (infrared),degC,blood pressure 50 mg,41.68,44.12,39,48,the medicine's recipe
+CP-01,inlet_flow,inlet airflow,m3/h,cholesterol 20 mg,5403,6142,4950,6650,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
+CP-01,inlet_flow,inlet airflow,m3/h,blood pressure 50 mg,5403,6142,4950,6650,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
+CP-01,exhaust_flow,exhaust airflow,m3/h,cholesterol 20 mg,5416,6220,5050,6750,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
+CP-01,exhaust_flow,exhaust airflow,m3/h,blood pressure 50 mg,5416,6220,5050,6750,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
+CP-01,exhaust_rh,exhaust air relative humidity,%RH,cholesterol 20 mg,13.1,22.3,,30,"615 g/min into 5,743 m3/h"
+CP-01,exhaust_rh,exhaust air relative humidity,%RH,blood pressure 50 mg,13.1,22.3,,30,"615 g/min into 5,743 m3/h"
+CP-01,pan_speed,pan speed,rpm,cholesterol 20 mg,6.32,7.73,4.5,10,300 kg
+CP-01,pan_speed,pan speed,rpm,blood pressure 50 mg,6.32,7.73,4.5,10,300 kg
+CP-01,pan_current,pan motor current,A,cholesterol 20 mg,7.64,10.51,,12.5,300 kg
+CP-01,pan_current,pan motor current,A,blood pressure 50 mg,7.64,10.51,,12.5,300 kg
+CP-01,spray_rate,"spray rate, all guns",g/min,cholesterol 20 mg,570,667,455,765,2.05 g/min per kg of load
+CP-01,spray_rate,"spray rate, all guns",g/min,blood pressure 50 mg,570,667,455,765,2.05 g/min per kg of load
+CP-01,spray_total,suspension sprayed in the batch,kg,cholesterol 20 mg,0,56,,65,2.9% coat on 300 kg at 17 % solids
+CP-01,spray_total,suspension sprayed in the batch,kg,blood pressure 50 mg,0,59,,70,3.2% coat on 300 kg at 17.5 % solids
+CP-01,gun_1,"flow, gun pair 1",g/min,cholesterol 20 mg,183,218,145,260,a third of the spray
+CP-01,gun_1,"flow, gun pair 1",g/min,blood pressure 50 mg,183,218,145,260,a third of the spray
+CP-01,gun_2,"flow, gun pair 2",g/min,cholesterol 20 mg,196,235,150,270,a third of the spray
+CP-01,gun_2,"flow, gun pair 2",g/min,blood pressure 50 mg,196,235,150,270,a third of the spray
+CP-01,gun_3,"flow, gun pair 3",g/min,cholesterol 20 mg,192,230,145,270,a third of the spray
+CP-01,gun_3,"flow, gun pair 3",g/min,blood pressure 50 mg,192,230,145,270,a third of the spray
+CP-01,fan_current,exhaust fan current,A,cholesterol 20 mg,16.3,20.3,,23.5,"5,973 m3/h"
+CP-01,fan_current,exhaust fan current,A,blood pressure 50 mg,16.3,20.3,,23.5,"5,973 m3/h"
+CP-02,inlet_temp,inlet air temperature,degC,blood pressure 50 mg,52.8,57.8,47.5,63.5,the medicine's recipe
+CP-02,inlet_temp,inlet air temperature,degC,cholesterol 20 mg,53.8,58.8,48.5,64.5,the medicine's recipe
+CP-02,exhaust_temp,exhaust air temperature,degC,blood pressure 50 mg,42.8,46.4,39.5,50,the medicine's recipe
+CP-02,exhaust_temp,exhaust air temperature,degC,cholesterol 20 mg,42.8,46.4,39.5,50,the medicine's recipe
+CP-02,bed_temp,tablet bed temperature (infrared),degC,blood pressure 50 mg,41.48,43.8,38.5,47.5,the medicine's recipe
+CP-02,bed_temp,tablet bed temperature (infrared),degC,cholesterol 20 mg,41.48,43.8,38.5,47.5,the medicine's recipe
+CP-02,inlet_flow,inlet airflow,m3/h,blood pressure 50 mg,5345,6051,5000,6650,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
+CP-02,inlet_flow,inlet airflow,m3/h,cholesterol 20 mg,5345,6051,5000,6650,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
+CP-02,exhaust_flow,exhaust airflow,m3/h,blood pressure 50 mg,5690,6473,5150,6900,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
+CP-02,exhaust_flow,exhaust airflow,m3/h,cholesterol 20 mg,5690,6473,5150,6900,"2,680 m3/h for 140 kg (C82) scaled to 300 kg"
+CP-02,exhaust_rh,exhaust air relative humidity,%RH,blood pressure 50 mg,14,22.7,,30,"615 g/min into 5,743 m3/h"
+CP-02,exhaust_rh,exhaust air relative humidity,%RH,cholesterol 20 mg,14.1,22.7,,30,"615 g/min into 5,743 m3/h"
+CP-02,pan_speed,pan speed,rpm,blood pressure 50 mg,6.56,7.97,4.5,10,300 kg
+CP-02,pan_speed,pan speed,rpm,cholesterol 20 mg,6.56,7.97,4.5,10,300 kg
+CP-02,pan_current,pan motor current,A,blood pressure 50 mg,7.31,10.11,,12.5,300 kg
+CP-02,pan_current,pan motor current,A,cholesterol 20 mg,7.31,10.11,,12.5,300 kg
+CP-02,spray_rate,"spray rate, all guns",g/min,blood pressure 50 mg,597,683,465,780,2.05 g/min per kg of load
+CP-02,spray_rate,"spray rate, all guns",g/min,cholesterol 20 mg,597,683,465,780,2.05 g/min per kg of load
+CP-02,spray_total,suspension sprayed in the batch,kg,blood pressure 50 mg,0,59,,70,3.2% coat on 300 kg at 17.5 % solids
+CP-02,spray_total,suspension sprayed in the batch,kg,cholesterol 20 mg,0,56,,65,2.9% coat on 300 kg at 17 % solids
+CP-02,gun_1,"flow, gun pair 1",g/min,blood pressure 50 mg,190,225,150,270,a third of the spray
+CP-02,gun_1,"flow, gun pair 1",g/min,cholesterol 20 mg,190,225,150,270,a third of the spray
+CP-02,gun_2,"flow, gun pair 2",g/min,blood pressure 50 mg,187,218,145,265,a third of the spray
+CP-02,gun_2,"flow, gun pair 2",g/min,cholesterol 20 mg,187,218,145,265,a third of the spray
+CP-02,gun_3,"flow, gun pair 3",g/min,blood pressure 50 mg,185,224,145,270,a third of the spray
+CP-02,gun_3,"flow, gun pair 3",g/min,cholesterol 20 mg,185,224,145,270,a third of the spray
+CP-02,fan_current,exhaust fan current,A,blood pressure 50 mg,15.2,19.2,,23.5,"5,973 m3/h"
+CP-02,fan_current,exhaust fan current,A,cholesterol 20 mg,15.2,19.2,,23.5,"5,973 m3/h"
+CP-05,inlet_temp,inlet air temperature,degC,diabetes 500 mg,59,64.2,53,69,the medicine's recipe
+CP-05,inlet_temp,inlet air temperature,degC,cholesterol 20 mg,54.5,59.7,48.5,64.5,the medicine's recipe
+CP-05,exhaust_temp,exhaust air temperature,degC,diabetes 500 mg,44.4,48.5,41.5,52,the medicine's recipe
+CP-05,exhaust_temp,exhaust air temperature,degC,cholesterol 20 mg,42.3,46.4,39.5,50,the medicine's recipe
+CP-05,bed_temp,tablet bed temperature (infrared),degC,diabetes 500 mg,42.67,44.91,39.5,48.5,the medicine's recipe
+CP-05,bed_temp,tablet bed temperature (infrared),degC,cholesterol 20 mg,41.98,44.21,39,48,the medicine's recipe
+CP-05,inlet_flow,inlet airflow,m3/h,diabetes 500 mg,6484,7354,5800,7750,"2,680 m3/h for 140 kg (C82) scaled to 350 kg"
+CP-05,inlet_flow,inlet airflow,m3/h,cholesterol 20 mg,6484,7354,5800,7750,"2,680 m3/h for 140 kg (C82) scaled to 350 kg"
+CP-05,exhaust_flow,exhaust airflow,m3/h,diabetes 500 mg,6770,7687,6150,8200,"2,680 m3/h for 140 kg (C82) scaled to 350 kg"
+CP-05,exhaust_flow,exhaust airflow,m3/h,cholesterol 20 mg,6770,7687,6150,8200,"2,680 m3/h for 140 kg (C82) scaled to 350 kg"
+CP-05,exhaust_rh,exhaust air relative humidity,%RH,diabetes 500 mg,13.3,21.9,,30,"717 g/min into 6,700 m3/h"
+CP-05,exhaust_rh,exhaust air relative humidity,%RH,cholesterol 20 mg,15.5,24.1,,30,"717 g/min into 6,700 m3/h"
+CP-05,pan_speed,pan speed,rpm,diabetes 500 mg,5.58,6.64,4,8.5,350 kg
+CP-05,pan_speed,pan speed,rpm,cholesterol 20 mg,5.58,6.64,4,8.5,350 kg
+CP-05,pan_current,pan motor current,A,diabetes 500 mg,8.5,11.8,,14.5,350 kg
+CP-05,pan_current,pan motor current,A,cholesterol 20 mg,8.5,11.8,,14.5,350 kg
+CP-05,spray_rate,"spray rate, all guns",g/min,diabetes 500 mg,678,779,500,900,2.05 g/min per kg of load
+CP-05,spray_rate,"spray rate, all guns",g/min,cholesterol 20 mg,678,779,500,900,2.05 g/min per kg of load
+CP-05,spray_total,suspension sprayed in the batch,kg,diabetes 500 mg,0,60,,70,3.0% coat on 350 kg at 19 % solids
+CP-05,spray_total,suspension sprayed in the batch,kg,cholesterol 20 mg,0,66,,75,2.9% coat on 350 kg at 17 % solids
+CP-05,gun_1,"flow, gun pair 1",g/min,diabetes 500 mg,214,254,165,300,a third of the spray
+CP-05,gun_1,"flow, gun pair 1",g/min,cholesterol 20 mg,214,254,165,300,a third of the spray
+CP-05,gun_2,"flow, gun pair 2",g/min,diabetes 500 mg,221,260,170,310,a third of the spray
+CP-05,gun_2,"flow, gun pair 2",g/min,cholesterol 20 mg,221,260,170,310,a third of the spray
+CP-05,gun_3,"flow, gun pair 3",g/min,diabetes 500 mg,213,257,170,305,a third of the spray
+CP-05,gun_3,"flow, gun pair 3",g/min,cholesterol 20 mg,213,257,170,305,a third of the spray
+CP-05,fan_current,exhaust fan current,A,diabetes 500 mg,17.8,22.3,,26.5,"6,968 m3/h"
+CP-05,fan_current,exhaust fan current,A,cholesterol 20 mg,17.8,22.3,,26.5,"6,968 m3/h"
+HT-01,weight,mean weight,mg,cholesterol 20 mg,172.5,178.6,166,184,175 mg
+HT-01,weight,mean weight,mg,diabetes 500 mg,609.2,630.6,587,649,618 mg
+HT-01,weight,mean weight,mg,blood pressure 50 mg,193.2,200,186,206,196 mg
+HT-01,thickness,mean thickness,mm,cholesterol 20 mg,2.833,2.967,2.75,3.05,175 mg at 1.2 g/mL
+HT-01,thickness,mean thickness,mm,diabetes 500 mg,4.066,4.26,3.95,4.4,618 mg at 1.2 g/mL
+HT-01,thickness,mean thickness,mm,blood pressure 50 mg,3.154,3.305,3.05,3.4,196 mg at 1.2 g/mL
+HT-01,hardness,mean hardness,N,cholesterol 20 mg,62.9,88.4,45,105,tensile strength on the tablet's own section
+HT-01,hardness,mean hardness,N,diabetes 500 mg,114.3,151.3,85,180,tensile strength on the tablet's own section
+HT-01,hardness,mean hardness,N,blood pressure 50 mg,74.8,103.3,55,125,tensile strength on the tablet's own section
+HT-02,weight,mean weight,mg,cholesterol 20 mg,171,176.3,166,184,175 mg
+HT-02,weight,mean weight,mg,diabetes 500 mg,603.9,622.7,587,649,618 mg
+HT-02,weight,mean weight,mg,blood pressure 50 mg,191.5,197.5,186,206,196 mg
+HT-02,thickness,mean thickness,mm,cholesterol 20 mg,2.859,2.971,2.75,3.05,175 mg at 1.2 g/mL
+HT-02,thickness,mean thickness,mm,diabetes 500 mg,4.113,4.274,3.95,4.4,618 mg at 1.2 g/mL
+HT-02,thickness,mean thickness,mm,blood pressure 50 mg,3.186,3.311,3.05,3.4,196 mg at 1.2 g/mL
+HT-02,hardness,mean hardness,N,cholesterol 20 mg,59.1,81.8,45,105,tensile strength on the tablet's own section
+HT-02,hardness,mean hardness,N,diabetes 500 mg,109,142,85,180,tensile strength on the tablet's own section
+HT-02,hardness,mean hardness,N,blood pressure 50 mg,70.5,95.9,55,125,tensile strength on the tablet's own section

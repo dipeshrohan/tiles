@@ -1,0 +1,148 @@
+@SRV | Server room | 70 Computers and networks | room | 30 | 10
+inlet_temp | temperature of the air the servers draw in | degC | 19.5..25 | 18..27 | 300 | ASA | held | I2 |
+hot_temp | temperature behind the racks | degC | 28..37 | ..45 | 300 | AAA | load |  |
+rh | relative humidity | % | 34..56 | 20..80 | 300 | ASA | held | I5 |
+leak | water under the cooling units | 0/1 | 0..0 | ..1 | 60 | AAA | same | I6 |
+door_min | longest time the door stood open, each quarter of an hour | min | 0..3.5 | ..8 | 900 | AAA | range | I7 |
+smoke | smoke seen by the air-sampling detector | %/m | 0..0.03 | ..0.1 | 60 | AAA | load |  |
+@CRU | Server room cooling unit | 70 Computers and networks | control and network | 12 | 2
+supply_temp | supply air temperature | degC | 18..22.5 | 15..26 | 60 | DAA | held | I9 |
+return_temp | return air temperature | degC | 27..36 | ..42 | 60 | AAA | load | I11 |
+rise | warming of the air through the racks | K | 7..14 | ..16.7 | 60 | DDA | load | I12 |
+fan_speed | fan speed | % | 60..88 | ..97 | 60 | DAA | load | I13 |
+airflow | air flow | L/s | 550..1100 | 400.. | 60 | AAA | load | I14 |
+cooling | cooling given | kW | 1.5..6 | ..9.5 | 60 | AAA | design |  |
+suction_p | compressor suction pressure | bar | 8..11 | 6.. | 60 | AAA | held | I15 |
+discharge_p | compressor discharge pressure | bar | 21..31 | ..38 | 60 | AAA | load | I16 |
+low_stops | stops for low suction pressure, last 30 min | count | 0..0 | ..3 | 1800 | ASA | same | I15 |
+high_stops | stops for high discharge pressure, last 30 min | count | 0..0 | ..3 | 1800 | ASA | same | I16 |
+filter_dp | pressure drop of the air filter | Pa | 40..170 | ..250 | 300 | AAA | filter |  |
+current | compressor current | A | 1.3..2 | ..2.6 | 60 | AAA | work |  |
+@PDU | Rack power unit, three phases | 70 Computers and networks | control and network | 10 | 5
+i_l1 | current, phase 1 | A | 0.3..6.5 | ..32 | 900 | DSD | design | I17,I19 |
+i_l2 | current, phase 2 | A | 0.3..6.5 | ..32 | 900 | DSD | design | I17,I19 |
+i_l3 | current, phase 3 | A | 0.3..6.5 | ..32 | 900 | DSD | design | I17,I19 |
+voltage | voltage | V | 227..234 | 207..253 | 900 | AAD | held | I19 |
+energy | energy counter of the year | kWh | 0..14000 | .. | 3600 | A-A | design |  | no limit: a counter
+temp | temperature at the rack's door | degC | 20..26 | ..32 | 300 | AAA | held |  |
+@VHO | Virtualisation host | 70 Computers and networks | control and network | 7 | 3
+cpu | processor use | % | 3..70 | ..90 | 180 | ASD | design | I21,I25 |
+memory | memory use | % | 12..86 | ..90 | 180 | ASD | design | I22,I25 |
+inlet | inlet air temperature | degC | 19..26 | 5..30 | 180 | ADD | held | I27,I28 |
+cpu_temp | processor temperature | degC | 44..74 | ..90 | 180 | AAD | load | I29 |
+fan_speed | slowest fan | rpm | 4200..9500 | 2500.. | 180 | AAD | load | I30,I31 |
+supplies | power supplies working | count | 2..2 | 1.. | 180 | AAD | same | I32 |
+datastore_free | free space of its datastores | % | 27..55 | 20.. | 300 | ADD | range | I33 |
+disk_latency | time a disk write takes | ms | 0.4..4 | ..20 | 60 | AAA | load |  |
+port_errors | errors on its network ports | 1/s | 0..0.4 | ..2 | 180 | ADD | wear | I25 |
+power | power drawn | W | 180..900 | ..1100 | 180 | AAA | design |  |
+@VMS | Virtual server | 70 Computers and networks | virtual server | 8 | 2
+cpu | processor use | % | 1..86 | ..90 | 180 | ASD | design | I21,I25 |
+memory | memory use | % | 40..86 | ..90 | 180 | ASD | design | I22,I25 |
+disk | disk use | % | 38..79 | ..80 | 3600 | ASA | design | I23 |
+response | time its program takes to answer | ms | 13..780 | ..2300 | 60 | AAA | design |  |
+up | its program answers | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state; the time to answer has the alarm
+@HIS | Historian server | 70 Computers and networks | control and network | 7 | 3
+values | readings taken in | 1/s | 700..1500 | 480.. | 60 | DAA | design | I66 |
+write_queue | readings waiting to be written | count | 0..900 | ..10000 | 60 | ASA | load | I67 |
+buffer | memory used by the queue | MB | 2..45 | ..100 | 60 | ASA | load | I68 |
+cache | writes that hit the cache | % | 98.2..99.99 | 95.. | 60 | DSA | held | I69 |
+failed | failed writes in the hour | count | 0..0 | ..1 | 3600 | SAA | same | I70 |
+overruns | readings a collector missed | % | 0..0.02 | ..0.1 | 300 | AAA | load | I71 |
+archive_days | days until the archive is full | d | 24..160 | 5.. | 3600 | ASA | range | I72 |
+stale | tags without a new reading for an hour | count | 4..70 | ..200 | 300 | AAA | load | I74 |
+cpu | processor use | % | 14..55 | ..90 | 180 | ASD | load | I21,I25 |
+memory | memory use | % | 52..80 | ..90 | 180 | ASD | load | I22,I25 |
+disk_wear | life used of its worst disk | % | 5..60 | ..85 | 86400 | AAA | wear | I36,I37 |
+disk_temp | hottest disk | degC | 29..50 | ..60 | 180 | ASA | load | I38 |
+disk_write | time a disk write takes | s | 0.0006..0.009 | ..0.02 | 60 | ASA | load | I40 |
+inlet | inlet air temperature | degC | 19..26 | 5..30 | 180 | ADD | held | I27,I28 |
+@STG | Storage array | 70 Computers and networks | control and network | 8 | 4
+pool | space used | % | 48..76 | ..80 | 3600 | ASA | range | I41 |
+cpu | controller's processor use | % | 8..45 | ..90 | 180 | ASD | load | I43,I44 |
+latency | time a write takes | ms | 0.3..2.5 | ..15 | 60 | AAA | load |  |
+failed_disks | disks failed | count | 0..0 | ..1 | 300 | AAA | same |  |
+disk_temp | hottest disk | degC | 29..50 | ..60 | 180 | ASA | load | I38 |
+port_errors | errors on its network ports | 1/s | 0..0.4 | ..2 | 180 | AAD | wear | I44 |
+behind | how far its copy is behind the other room | s | 0..18 | ..120 | 60 | AAA | load |  |
+@BKP | Backup server | 70 Computers and networks | control and network | 7 | 3
+full_age | age of the oldest last full backup | d | 0..7.5 | ..9 | 600 | ADD | range | I45 |
+log_age | age of the last backup of the changes | h | 0..1.5 | ..8 | 600 | ADD | range | I47 |
+failed | jobs failed in the day | count | 0..1 | ..3 | 86400 | AAA | same | I48 |
+space | space used | % | 45..78 | ..85 | 3600 | AAA | range |  |
+length | length of the night's backup | h | 2.2..6 | ..9 | 86400 | AAA | load |  |
+inlet | inlet air temperature | degC | 19..26 | 5..30 | 180 | ADD | held | I27,I28 |
+@CSW | Core switch | 70 Computers and networks | control and network | 10 | 5
+temp | temperature inside | degC | 32..46 | ..50 | 300 | ASA | load | I49 |
+cpu | processor use, 5 minutes | % | 6..32 | ..90 | 300 | ADD | load | I55 |
+port_errors | errors on its worst port | 1/s | 0..0.4 | ..2 | 300 | ASA | wear | I51 |
+port_use | use of its busiest port | % | 4..52 | ..90 | 300 | ASA | load | I52 |
+latency | time a ping takes | ms | 0.2..3 | ..150 | 60 | ADA | load | I53 |
+loss | pings lost | % | 0..0.5 | ..20 | 60 | ASA | load | I54 |
+supplies | power supplies working | count | 2..2 | 1.. | 300 | AAA | same | I56 |
+ports_up | ports in use | count | 18..38 | 15.. | 300 | AAA | load |  |
+@ASW | Switch, laboratory and offices | 70 Computers and networks | control and network | 10 | 5
+temp | temperature inside | degC | 32..46 | ..50 | 300 | ASA | place | I49 |
+cpu | processor use, 5 minutes | % | 4..26 | ..90 | 300 | ADD | place | I55 |
+port_errors | errors on its worst port | 1/s | 0..0.6 | ..2 | 300 | ASA | wear | I51 |
+port_use | use of its busiest port | % | 2..40 | ..90 | 300 | ASA | place | I52 |
+loss | pings lost | % | 0..0.6 | ..20 | 60 | ASA | place | I54 |
+feed | power it gives to what hangs on it | W | 40..300 | ..370 | 300 | AAA | place |  |
+ports_up | ports in use | count | 20..44 | .. | 300 | A-A | place |  | no limit: desks come and go; a lost link of a machine is an event of its own
+@ISW | Switch in the production hall | 70 Computers and networks | control and network | 12 | 6
+temp | temperature inside | degC | 30..52 | ..60 | 300 | ADA | place | I57 |
+supply_v | supply voltage | V | 23.5..24.7 | 20.5..28 | 300 | AAA | held | I58 |
+port_errors | errors on its worst port | 1/s | 0..0.7 | ..2 | 300 | ASA | wear | I51 |
+port_use | use of its busiest port | % | 1..30 | ..90 | 300 | ASA | place | I52 |
+loss | pings lost | % | 0..0.4 | ..5 | 60 | ASA | place | I59 |
+ring | its ring is closed (1) or open (0) | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: a state; the lost pings have the alarm
+ports_up | ports in use | count | 9..14 | 6.. | 300 | AAA | place |  |
+@FWL | Firewall | 70 Computers and networks | control and network | 7 | 3
+cpu | processor use | % | 5..48 | ..90 | 300 | ASA | load | I61 |
+memory | memory use | % | 38..72 | ..90 | 300 | ASA | load | I62 |
+sessions | sessions open | count | 1500..26000 | ..60000 | 300 | AAD | load | I60 |
+traffic | traffic through it | Mbit/s | 4..380 | ..850 | 60 | AAA | load |  |
+dropped | packets refused | 1/s | 0..14 | ..200 | 60 | AAA | load |  |
+cert_days | days until its certificate ends | d | 35..360 | 21.. | 86400 | AAA | range |  |
+@WAP | Wireless point | 70 Computers and networks | control and network | 7 | 7
+clients | devices on its busier radio | count | 0..19 | ..25 | 300 | ADA | place | I63 |
+snr | signal over noise of its weakest device | dB | 21..44 | 15.. | 300 | ASA | held | I64 |
+cpu | processor use | % | 4..46 | ..90 | 300 | ASA | place | I65 |
+channel | use of its channel | % | 5..52 | ..75 | 300 | AAA | place |  |
+retries | packets sent again | % | 1..14 | ..30 | 300 | AAA | place |  |
+@NTP | Time server | 70 Computers and networks | control and network | 12 | 6
+offset | offset of its clock to UTC | ms | -0.02..0.02 | -1..1 | 64 | AAS | held | I94 |
+worst_offset | largest offset of a machine that follows it | ms | -14..14 | -50..50 | 60 | ADA | held | I91 |
+satellites | satellites used | count | 7..14 | 4.. | 60 | AAA | held |  |
+stratum | distance from a reference clock | count | 1..1 | ..5 | 60 | ASA | same | I92 |
+aerial_v | aerial's supply | V | 4.8..5.1 | 4.5..5.5 | 300 | AAA | held |  |
+@EGW | Edge gateway | 70 Computers and networks | control and network | 8 | 4
+values | readings passed on | 1/s | 8..330 | 5.. | 60 | DAA | design | I66 |
+waiting | readings waiting to be sent | count | 0..1500 | ..50000 | 60 | AAA | load | I81 |
+disconnects | connections lost in the day | count | 0..2 | ..10 | 86400 | AAA | load | I80 |
+last_sent | time since it last sent | s | 1..12 | ..60 | 60 | AAA | held | I79 |
+cpu | processor use | % | 7..65 | ..90 | 180 | ASD | design | I21,I25 |
+disk | disk use | % | 22..66 | ..80 | 3600 | ASA | range | I23 |
+temp | temperature inside | degC | 36..61 | ..75 | 300 | AAA | load |  |
+@PLC | Controller in a cabinet | 70 Computers and networks | control and network | 15 | 5
+scan | scan time | ms | 3.5..110 | ..150 | 60 | ASA | design | I82 |
+comms | share of its time for communication | % | 6..36 | ..50 | 60 | ASA | load | I83 |
+memory | memory use | % | 30..78 | ..90 | 3600 | AAA | range |  |
+cabinet_temp | cabinet temperature | degC | 25..46 | ..50 | 60 | AAA | load | I84 |
+supply_v | supply voltage | V | 23.5..24.7 | 20.4..28.8 | 60 | AAA | held |  |
+battery_v | battery voltage | V | 2.95..3.3 | 2.7.. | 3600 | AAA | wear- | I86 |
+io_faults | input and output cards with a fault | count | 0..0 | ..1 | 60 | AAA | same |  |
+sessions | programs connected to its server | count | 2..7 | ..128 | 300 | ADA | load | I75 |
+@HMI | Operator panel | 70 Computers and networks | control and network | 12 | 6
+temp | temperature behind the panel | degC | 27..46 | ..50 | 300 | ADA | load | I87 |
+cpu | processor use | % | 8..56 | ..90 | 300 | AAA | load |  |
+backlight_h | hours of its lamp | h | 1500..46000 | ..50000 | 86400 | AAA | wear |  |
+up | connected to its controller | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: a state; its controller's scan and sessions have the alarm
+@CUP | Battery of a controller's cabinet | 70 Computers and networks | control and network | 10 | 4
+charge | battery charge | % | 93..100 | 85.. | 60 | DSA | held | I95 |
+batt_temp | battery temperature | degC | 23..36 | ..45 | 60 | AAA | load | I96 |
+load | load | % | 18..62 | ..80 | 60 | ASA | load | I98 |
+ambient | cabinet temperature beside it | degC | 24..42 | ..60 | 60 | ASA | load | I97 |
+input_v | supply voltage | V | 23.6..24.8 | 20.4..28.8 | 60 | AAA | held |  |
+on_battery | on battery | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state; the charge has the alarm
+age | battery age | months | 2..40 | ..48 | 86400 | AAA | wear | I96 |

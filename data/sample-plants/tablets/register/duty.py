@@ -6,6 +6,7 @@ medicines has the widest of its ranges in `sensors.csv` and each medicine's own 
 numbers come from `design.py`, the rooms' from `rooms.py`, air, water and power from `balances.py`; tolerances, powder
 densities and motor constants here are assumed."""
 
+import itertools
 import math
 import zlib
 from collections.abc import Iterator
@@ -13,9 +14,14 @@ from dataclasses import dataclass
 from functools import cache
 
 import balances
+import controls
 import design
+import fleet
+import material
 import rooms
+import work
 from design import CHOL, DIAB, PRESSURE, Medicine
+from work import AMPS
 
 DENSITY = {  # loose, g/mL, assumed but for metformin granules (E40, E41)
     "active": {CHOL.name: 0.42, DIAB.name: 0.60, PRESSURE.name: 0.36},
@@ -28,7 +34,6 @@ DENSITY = {  # loose, g/mL, assumed but for metformin granules (E40, E41)
 }
 HOPPERS = (2, 5, 10, 20, 40, 80)  # L
 SCREWS = (0.4, 0.8, 1.5, 3, 6, 12, 25)  # mL a turn
-AMPS = 1.7  # A per kW at 400 V, power factor 0.85
 
 
 @dataclass(frozen=True)
@@ -85,6 +90,11 @@ def feeder(line: int, n: int) -> dict[str, Feeder]:
     }
 
 
+def off(d: Duty, k: float) -> Duty:
+    """The machine runs a little beside the product's target; the limits stay the product's."""
+    return Duty(d.low * k, d.high * k, d.limit_low, d.limit_high, d.how, d.medicine)
+
+
 def line_of(machine: str) -> int:
     return int(machine[1])
 
@@ -136,6 +146,9 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
                 return Duty(
                     rpm * 0.9, rpm * 1.1, rpm * 0.6, rpm * 1.4, f"{text}, a screw of {d.screw:g} mL a turn", name
                 )
+            case "agitator":
+                v = rpm / 5
+                return below(v * 0.9, v * 1.1, 149, "a fifth of the screw's speed (K14)", name)
             case "drive":
                 return below(rpm * 0.9 / 4, rpm * 1.1 / 4, rpm * 1.45 / 4, "screw speed of 400 rpm at full drive", name)
             case "factor":
@@ -148,10 +161,11 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
                 return below(
                     d.refills * 0.9, d.refills * 1.12, d.refills * 1.7, f"{text} at {d.refill:.2g} kg each", name
                 )
+    kw = {tag: power for tag, power, *_ in work.line(n, m)}.get(machine, 0.0)
     if code == "DLM":
         if key == "speed":
             return spread((420 + 6 * before) * f, 0.03, 0.2, f"{before:.0f} kg/h of powder", name)
-        v = (0.75 + 0.022 * before) * f
+        v = kw * AMPS * f
         return below(v * 0.85, v * 1.15, v * 1.7, f"{before:.0f} kg/h of powder", name)
     if code == "BLC":
         first = machine.endswith("1")
@@ -168,7 +182,7 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
             case "torque":
                 return below(torque * 0.85, torque * 1.15, torque * 1.7, text, name)
             case "current":
-                v = 0.7 + 0.35 * torque
+                v = kw * AMPS * f
                 return below(v * 0.9, v * 1.1, v * 1.45, text, name)
     if code == "LDS":
         g = m.solution * 1000 / 60
@@ -263,8 +277,8 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
         if key == "fan_speed":
             v = 100 * m.dryer_air / size * f
             return below(v * 0.95, min(v * 1.05, 94), 100, f"{m.dryer_air:.0f} of {size} m3/h", name)
-        v = m.dryer_air / 3600 * 9 / 0.5 * AMPS * f
-        return below(v * 0.9, v * 1.1, v * 1.4, f"{m.dryer_air:.0f} m3/h against 9 kPa", name)
+        v = kw * AMPS * f
+        return below(v * 0.9, v * 1.1, v * 1.4, f"{m.dryer_air:.0f} m3/h against 8 kPa", name)
     if code == "DGM":
         if key == "key_mass":
             return spread(
@@ -274,7 +288,7 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
                 f"one dryer cell: {m.granules:.0f} kg/h x {m.fill_s:.0f} s",
                 name,
             )
-        v = (1.3 + 0.03 * m.granules) * f
+        v = kw * AMPS * f
         return below(v * 0.88, v * 1.12, v * 1.6, f"{m.granules:.0f} kg/h", name)
     if code == "LNC":
         if key == "throughput":
@@ -305,7 +319,7 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
 def press(machine: str, key: str, m: Medicine, f: float) -> Duty | None:
     name, force = m.name, m.force * f
     turret = m.rate / m.stations / 60
-    amps = (4 + 0.42 * force) * AMPS
+    amps = (work.PRESS_KW + work.PRESS_KW_KN * force) * AMPS
     text = f"{m.pressure:.0f} MPa on {m.area:.0f} mm2"
     small = m is not DIAB
     match key:
@@ -357,12 +371,12 @@ def tablet(key: str, m: Medicine, coated: bool, f: float) -> Duty | None:
     thick = m.thickness + (0.08 if coated else 0)
     match key:
         case "weight":
-            return spread(w, 0.015, 0.05, f"{w:.0f} mg", m.name)
+            return off(spread(w, 0.015, 0.05, f"{w:.0f} mg", m.name), 1 + (f - 1) * 0.3)
         case "hardness":
             low, high = (x * f * (1.12 if coated else 1) for x in m.hardness)
             return Duty(low, high, low * 0.78, high * 1.25, "tensile strength on the tablet's own section", m.name)
         case "thickness":
-            return spread(thick, 0.02, 0.05, f"{w:.0f} mg at 1.2 g/mL", m.name)
+            return off(spread(thick, 0.02, 0.05, f"{w:.0f} mg at 1.2 g/mL", m.name), 1 + (f - 1) * 0.4)
         case "diameter":
             return Duty(m.size - 0.03, m.size + 0.04 * f, m.size - 0.15, m.size + 0.15, "the punch", m.name)
     return None
@@ -371,20 +385,20 @@ def tablet(key: str, m: Medicine, coated: bool, f: float) -> Duty | None:
 def coating(machine: str, code: str, key: str, load: int, m: Medicine) -> Duty | None:
     f, name = near(machine, key), m.name
     share = m.coat / m.weight
-    solids = {CHOL.name: 17.0, DIAB.name: 19.0, PRESSURE.name: 17.5}[name]
-    spray = load * share / (solids / 100) * 1.1  # kg a load, a tenth lost
+    solids = design.COAT_SOLIDS[name] * 100
+    spray = load * share / design.COAT_SOLIDS[name] / design.COAT_EFFICIENCY  # kg a load
     air, k = 2680 * load / 140, load / 350
     if code == "CSP":
         if key == "solids":
             return Duty(solids - 0.6, solids + 0.6, solids - 1.8, solids + 1.8, "the medicine's recipe", name)
         return below(0, spray * 1.25 * f, spray * 1.5, f"one load's {spray:.0f} kg and a fifth more", name)
-    rate = 2.05 * load
+    rate, leaves = 2.05 * load, 46.9 if m is DIAB else 44.8
     inlet = {CHOL.name: 56.5, DIAB.name: 61.0, PRESSURE.name: 55.5}[name]
     match key:
         case "inlet_temp":
             return Duty(inlet - 2.2, inlet + 2.2, inlet - 8, inlet + 8, "the medicine's recipe", name)
         case "exhaust_temp":
-            v = 46.9 if m is DIAB else 44.8
+            v = leaves
             return Duty(v - 1.7, v + 1.7, v - 5, v + 5, "the medicine's recipe", name)
         case "bed_temp":
             v = (43.9 if m is DIAB else 43.2) * near(machine, key, 0.005)
@@ -393,7 +407,10 @@ def coating(machine: str, code: str, key: str, load: int, m: Medicine) -> Duty |
             v = air * (1 if key == "inlet_flow" else 1.04) * f
             return spread(v, 0.06, 0.14, f"2,680 m3/h for 140 kg (C82) scaled to {load} kg", name)
         case "exhaust_rh":
-            v = (20 if m is DIAB else 22) * f
+            wet = (
+                7.5 + rate * 60 / 1000 * (1 - solids / 100) / (air * balances.AIR) * 1000
+            )  # g/kg, with the spray's water
+            v = wet / balances.sat(leaves) * 100 * f
             return below(v - 4, v + 4, 30, f"{rate:.0f} g/min into {air:,.0f} m3/h", name)
         case "pan_speed":
             v = (7.0 if load == 300 else 6.2) * f
@@ -427,7 +444,7 @@ def packing(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
         if key == "speed":
             return spread(per_min / STROKE[name], 0.02, 0.15, f"{what}, {STROKE[name]} a stroke", name, 150)
         if key == "good":
-            return Duty(0, per_min, None, None, what, name)
+            return Duty(0, design.BLISTERS_MIN * (1.01 + 0.04 * fleet.chance(machine, key)), None, None, what, name)
         if key.startswith("form"):
             v = (136.5 if m is CHOL else 140.5 if m is DIAB else 137.5) + 60 * (f - 1)
             return Duty(v - 1.5, v + 1.5, v - 10, v + 10, "deeper pockets are formed hotter", name)
@@ -442,7 +459,8 @@ def packing(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
                 f"{what}, {m.carton} a carton",
                 name,
             )
-        return Duty(0, cartons, None, None, f"{what}, {m.carton} a carton", name)
+        most = design.BLISTERS_MIN / m.carton * (1.01 + 0.04 * fleet.chance(machine, key))
+        return Duty(0, most, None, None, f"{what}, {m.carton} a carton", name)
     if code == "CKW":
         if key == "mean":
             half = blister / 2
@@ -523,6 +541,7 @@ def place(machine: str, code: str, key: str) -> Duty | None:
         r = clean_rooms()[n - 1]
         # Dust and people raise the count, clean air a minute lowers it (assumed).
         busy = (1.0 if r.open_product else 0.35) * (20 / r.changes) ** 0.7 * near(r.tag, key, 0.35)
+        busy *= 0.5 + 0.7 * fleet.chance(r.tag, "people")  # some are crossed all day, some opened twice (assumed)
         most = {"p05": 420_000, "p5": 4_800, "air": 62, "settle": 24, "surface": 12, "moulds": 5}[key]
         limit = {"p05": 3_520_000, "p5": 29_300, "air": 200, "settle": 100, "surface": 50, "moulds": 25}[key]
         floor = {"p05": 0.15, "p5": 0.1}.get(key, 0.05)
@@ -531,6 +550,8 @@ def place(machine: str, code: str, key: str) -> Duty | None:
         flow = 2600 if n <= 9 else 2400 if n == 10 else 4500
         if key == "airflow":
             return Duty(flow * 0.94 * f, flow * 1.06 * f, flow * 0.82, None, f"{flow:,} m3/h")
+        if key != "fan_current":  # a counter without its own figure once took the fan's, unnoticed
+            raise ValueError(f"{machine}: nothing for {key}")
         v = flow / 3600 * 7.5 * AMPS * f  # 4.5 kPa with filter and duct
         return below(v * 0.88, v * 1.12, v * 1.35, f"{flow:,} m3/h against 4.5 kPa")
     if code == "AHU":
@@ -557,9 +578,7 @@ def place(machine: str, code: str, key: str) -> Duty | None:
         return Duty(0, m.year_mwh * 1000, None, None, m.name)
     if code == "MVM":
         total = loads()[0]
-        # Four fifths of what can run together (assumed, as for the transformers); a quiet Sunday is 60 % of the mean.
-        low = sum(m.year_mwh for m in total) * 1000 / 8760 * 0.6
-        high = balances.PEAK[0] * 0.8 * 1.014
+        low, high = (v * 1.014 for v in balances.together(total))
         if key == "power":
             return below(low, high, high * 1.12, "the sub-meters' sum and 1.4 % lost in the transformers")
         return Duty(0, sum(m.year_mwh for m in total) * 1014, None, None, "the sub-meters' sum and 1.4 %")
@@ -576,7 +595,186 @@ def place(machine: str, code: str, key: str) -> Duty | None:
     return None
 
 
-def duties(machine: str, code: str, key: str) -> Iterator[Duty]:
+def settled(machine: str, key: str) -> tuple[float, float]:
+    """Another machine's own range, as the register gives it."""
+    import build
+
+    code, index = work.place_of()[machine]
+    kind = build_types()[code]
+    sensor = next(s for s in kind["sensors"] if s["key"] == key)
+    h = fleet.history(machine, code, index, len(work.tags()[code]), kind["life"], kind["overhaul"])
+    found, _ = build.own(machine, code, sensor, h, work.busy().get(machine))
+    return min(d.low for d in found), max(d.high for d in found)
+
+
+# Saturation pressure of the chillers' refrigerant (R134a), degC and kPa absolute (no source
+# fetched: assumed, but the one stated point, 356 kPa at 5.5 degC in U94, lies on it).
+BOILS = ((0, 292.8), (5, 349.7), (10, 414.6), (20, 571.7), (25, 665.4), (30, 770.2), (35, 886.9), (40, 1016.6))
+
+
+def boils(t: float) -> float:
+    for (a, p), (b, q) in itertools.pairwise(BOILS):
+        if t <= b:
+            return math.exp(math.log(p) + (math.log(q) - math.log(p)) * (t - a) / (b - a))
+    raise ValueError(f"no pressure at {t} degC")
+
+
+def reads_off(machine: str, key: str) -> float:
+    """What a probe of this machine's own reads too high or too low, in its unit: another sensor doesn't share it."""
+    code, index = work.place_of()[machine]
+    kind = build_types()[code]
+    h = fleet.history(machine, code, index, len(work.tags()[code]), kind["life"], kind["overhaul"])
+    return sum(v * h.strength for name, how, v in h.effects if name == key and how == "+")
+
+
+@cache
+def build_types() -> dict[str, dict]:
+    import build
+
+    return build.types()
+
+
+def air_unit(machine: str, key: str) -> Duty | None:
+    """What an air handling unit's other sensors and its rooms say of one: one stream of air passes them all."""
+    mine = [r for r in room_list().values() if r.ahu == machine]
+    _, flow, fresh = air_units()[machine]
+    share, size = fresh / flow, sum(r.supply for r in mine)
+    by = fleet.chance(machine, "rooms") - 0.5
+    if key == "heat_temp":  # the supply fan stands after the heating coil and warms the air
+        rise = balances.SFP * 0.65 / 1.2
+        low, high = (v - rise - reads_off(machine, "supply_temp") for v in settled(machine, "supply_temp"))
+        return Duty(low, high, None, 32, f"its supply air, less {rise:.1f} K from the fan")
+    if mine:
+        temp, rh = ([sum(getattr(r, k)[i] * r.supply for r in mine) / size for i in (0, 1)] for k in ("temp", "rh"))
+    else:  # a store's bay, or the laboratory: not among rooms.csv's rooms
+        store = "Warehouse" in air_units()[machine][0]
+        temp, rh = ([18.3 + by, 23.2 + by], [37 + 2 * by, 53 + 2 * by]) if store else ([20.6, 23.4], [36.0, 52.0])
+    if key == "return_temp":  # lamps and motors under the ceiling, half a degree (assumed)
+        return Duty(temp[0] + 0.1, temp[1] + 0.5, temp[0] - 2.5, 27.5, "its rooms' air")
+    if key == "return_rh":
+        return Duty(rh[0] - 1, rh[1] + 0.5, None, min(rh[1] + 6, 62), "its rooms' air")
+    if key == "mixed_temp":
+        outdoors = settled("WX-01", "temp")
+        cold, warm = (share * v + (1 - share) * (t + 0.3) for v, t in zip(outdoors, temp, strict=True))
+        return Duty(
+            cold, warm, share * -2 + (1 - share) * 18, share * 42 + (1 - share) * 27, f"{share:.0%} from outdoors"
+        )
+    return None
+
+
+def linked(machine: str, code: str, key: str) -> Duty | None:
+    """What two machines joined by a pipe or a busbar both show: the one worked out from the other."""
+    if (
+        code == "RFL" and key == "vacuum"
+    ):  # its line's pump, less what the pipe and the filter take (15 to 60 mbar, assumed)
+        top = settled(f"{machine[:2]}-VP1", "vacuum")[1] - 15 - 45 * fleet.chance(machine, "pipe")
+        return Duty(0, top, None, 780, "its line's vacuum pump, less the pipe's loss")
+    if code == "AHU":
+        return air_unit(machine, key)
+    if code == "FBD" and key == "inlet_rh":  # g/kg: what its air unit's dew point holds
+        off = reads_off(machine.replace("FBD", "DAH"), "dew") * 0.6  # a probe that drifts; some of it is true
+        return Duty(
+            *(balances.sat(v - off) for v in settled(machine.replace("FBD", "DAH"), "dew")),
+            None,
+            11,
+            "its air unit's dew point",
+        )
+    if code == "DHU" and key == "dry_rh":  # the rotor warms the air it dries to 27 to 33 degC (assumed)
+        cold, warm = (balances.sat(v) for v in settled(machine, "dry_dew"))
+        return Duty(100 * cold / balances.sat(33), 100 * warm / balances.sat(27), None, 22, "its dew point, warmer")
+    if code == "ADR" and key == "inlet_temp":  # the compressors' coolers, and a degree lost on the way (assumed)
+        found = [settled(tag, "after_temp") for tag in work.tags()["ACP"]]
+        off = fleet.chance(machine, key) - 0.5
+        return Duty(
+            min(a for a, _ in found) - 1 + off, max(b for _, b in found) - 1 + off, None, 49, "the compressors'"
+        )
+    if code == "ARC" and key == "far_p":  # what 200 m of main take at the least and the most flow (assumed)
+        low, high = settled(machine, "pressure")
+        lost = 0.1 + 0.1 * fleet.chance(machine, key)
+        return Duty(low - lost, high - 0.03, 7, None, "its receiver, less the main's loss")
+    if code == "PWL" and key == "return_temp":
+        low, high = settled(machine, "supply_temp")
+        gain = 0.3 + 0.5 * fleet.chance(machine, key)
+        return Duty(low + 0.1, high + gain, None, 30, "the supply, warmed by its pump and the pipe")
+    if code not in ("PMP", "CHL", "CTW", "TRF", "SWG", "CAP"):
+        return None
+    n = int(machine.split("-")[-1])
+    if code == "PMP" and key == "flow":
+        v = 200 if machine.startswith("CWP") else 150
+        return Duty(v * 0.86, v * 1.12, 90, None, f"designed for {v} m3/h (work.py)")
+    if code in ("CHL", "CTW"):
+        slip = 0.3 * (fleet.chance(machine, key, "slip") - 0.5)  # two thermometers on one pipe (assumed)
+        cold, warm = settled(f"CT-{n:02}", "basin")
+        flow = sum(settled(f"CWP-{n:02}", "flow")) / 2
+        heat = [kw * (1 + 1 / work.COP) / 1.163 / flow for kw in (420, 1080)]  # K, at 35 and at 90 % load
+        back = (cold + heat[0], warm + heat[1])
+        if key == "chw_flow":
+            k = 1 + slip / 30
+            return Duty(*(v * k for v in settled(f"CHP-{n:02}", "flow")), 90, None, "its own pump's flow")
+        if key == "cw_in":
+            return Duty(cold + slip, warm + slip, None, 33, "its tower's basin")
+        if key == "return":
+            return Duty(*back, None, 40, "the basin, and the heat its chiller gives off at 35 to 90 % load")
+        if key == "cw_out":
+            return Duty(back[0] + slip, back[1] + slip, 19, 50, "what its tower gets back")
+        if key == "cond_p":
+            near_by = settled(machine, "cond_approach")
+            return Duty(*(boils(a + b) for a, b in zip(back, near_by, strict=True)), None, 1100, "the refrigerant's")
+        if key == "evap_p":
+            (a, b), (c, d) = settled(machine, "chw_supply"), settled(machine, "evap_approach")
+            return Duty(boils(a - d), boils(b - c), 300, None, "the refrigerant's")
+        return None
+    low, high = balances.board(n) if loads() else (0.0, 0.0)
+    kva = (low / 0.96 * 1.01, high / 0.96 * 1.01)
+    match key:
+        case "power":
+            return Duty(low, high, None, 1500, "the meters of its board")
+        case "i_l1" | "i_l2" | "i_l3":
+            k = 1000 / (3**0.5 * 400 * 0.96) * (1 + 0.03 * (fleet.chance(machine, key) - 0.5))
+            return Duty(low * k, high * k, None, 2300, "its power at 400 V; the phases differ a little")
+        case "kvar":  # from a power factor of 0.86 to 0.965 (assumed)
+            return Duty(low * 0.32, high * 0.32, None, 600, "what its board's motors need")
+        case "stages":
+            return Duty(int(low * 0.32 / 50), math.ceil(high * 0.32 / 50), None, 12, "50 kvar each")
+        case "load":
+            return Duty(*kva, None, 1600, "its board, and 1 % lost")
+        case "oil_temp" | "winding_temp":  # 60 K of rise at full load, a fifth of it without load (assumed)
+            part = [(v / 1600) ** 1.6 for v in (kva[0], kva[1] * 0.85)]  # the oil is too slow for a peak
+            oil = (22 + 60 * (0.2 + 0.8 * part[0]), 29 + 60 * (0.2 + 0.8 * part[1]))
+            if key == "oil_temp":
+                return Duty(*oil, None, 80, "its load and the room")
+            hot = (kva[1] / 1600) ** 1.6
+            return Duty(oil[0] + 20 * part[0] + 1, oil[1] + 20 * hot, None, 85, "the oil, and up to 20 K at full load")
+    return None
+
+
+def duties(machine: str, code: str, key: str, motor: bool = False, idle: bool = False) -> Iterator[Duty]:
+    tag = f"{machine.lower().replace('-', '')}.{key}"
+    if (year := (material.counters() | work.counters()).get(tag)) is not None:
+        yield Duty(0, year, None, None, "what passed it in the year (material.py, work.py)")
+        return
+    if motor:
+        low, high, how = work.motor(machine, key, idle)
+        yield Duty(low, high, None, None, how)
+        return
+    if (mine := controls.own(machine, code, key)) is not None:
+        yield Duty(*mine)
+        return
+    if (joined := linked(machine, code, key)) is not None:
+        yield joined
+        return
+    if code == "GAS" and key == "flow":  # its two boilers, seldom both at their most
+        most = sum(work.boiler(f"BO-{i:02}", "gas_flow")[1] for i in (1, 2)) * 0.85
+        yield Duty(0, most, None, 450, "the two boilers; no flow between two fires")
+        return
+    if code == "HWS" and key == "flow":
+        v = work.hot_water(machine)
+        yield Duty(v * 0.75, v * 1.25, None, 30, "what its rooms, sinks or washers ask")
+        return
+    if code == "BLR":
+        low, high, limit, how = work.boiler(machine, key)
+        yield Duty(low, high, None, limit, how)
+        return
     if code in ("COA", "CSP"):
         load, made = design.PANS[int(machine[-1])]
         found = [coating(machine, code, key, load, m) for m in made]
@@ -586,6 +784,11 @@ def duties(machine: str, code: str, key: str) -> Iterator[Duty]:
         found = [below(0, kg, kg * 1.3, f"{load} kg of tablets and the container")]
     elif code == "VIS":
         v = (560_000 if machine.endswith("1") else 420_000) * near(machine, key)
+        if key.startswith("rej"):  # a minute, and its three causes (shares assumed)
+            part = {"rejects": 1.0, "rej_shape": 0.45, "rej_colour": 0.4, "rej_size": 0.15}[key]
+            v *= 0.85 / 60 * design.SEEN_BAD * part
+            yield below(v * 0.5, v * 1.7, v * 5, f"{design.SEEN_BAD:.1%} of the tablets")
+            return
         found = [
             below(v * 0.75, v, 830_000, "round tablets" if machine.endswith("1") else "the long tablet, and some round")
         ]

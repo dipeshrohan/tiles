@@ -8,7 +8,17 @@ import math
 from dataclasses import dataclass, field
 
 GOOD = 3_000_000_000  # packed tablets a year: the user's choice, 2027-01-02
-AFTER_PRESS = 0.02  # lost in coating, inspection and packing, assumed
+# What is lost, by cause; all assumed.
+STARTS, STOPS = 1 / 12, 1 / 4  # a line's starts from standing and its short stops, an hour of running
+START_POWDER_H, START_TABLETS_H, STOP_TABLETS_H = 4 / 60, 6 / 60, 1 / 60  # diverted each time, hours of flow
+FORCE_REJECTS, METAL_REJECTS, TESTED_H = 0.0019, 0.0002, 80  # shares of the tablets; tablets tested an hour
+DUST, HOLD_UP_KG = 0.003, 1.5  # taken by extraction; left in a line at each cleaning
+HOODS, WORN = 0.3, 0.0001  # of what is spilt in the dispensary, its hoods' share; rubbed off tablets in packing
+SPILT, SAMPLED = 0.001, 0.0005  # in the dispensary; opened for the laboratory
+COAT_LOSS, SEEN_BAD, BLISTER_BAD, CARTON_BAD = 0.003, 0.009, 0.008, 0.005
+COAT_EFFICIENCY, PUNCHED_OUT = 0.95, 0.12
+COAT_SOLIDS = {"cholesterol 20 mg": 0.17, "diabetes 500 mg": 0.19, "blood pressure 50 mg": 0.175}  # recipes, by C108
+AFTER_PRESS = 1 - (1 - COAT_LOSS) * (1 - SEEN_BAD) * (1 - BLISTER_BAD)
 LINE_HOURS = 24 * 7 * 48  # assumed: around the clock, 4 weeks of shutdown and holidays
 DIRECT_OEE = 0.50  # below V36's theoretical 55 % for direct compression
 WET_OEE = 0.45  # assumed: no source; lower, as the dryer adds start-up, washing and stops
@@ -23,7 +33,7 @@ FULL = 0.85  # no more than this share of a group's capacity is planned, assumed
 AIR, CP, LATENT = 1.2, 1.006, 2501.0  # kg/m3, kJ/kg K, kJ/kg
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)  # each is itself, so that it can name a row
 class Medicine:
     """One product. Weights in mg, sizes in mm, densities in g/mL."""
 
@@ -63,7 +73,13 @@ class Medicine:
 
     @property
     def pressed(self) -> float:
-        return self.good / (1 - AFTER_PRESS)
+        return self.good / (1 - AFTER_PRESS) / (1 - self.at_line)
+
+    @property
+    def at_line(self) -> float:
+        """Share of the pressed tablets that never leaves the line."""
+        diverted = STARTS * START_TABLETS_H + STOPS * STOP_TABLETS_H
+        return diverted + FORCE_REJECTS + METAL_REJECTS + TESTED_H / self.rate
 
     def kg_h(self, *parts: str) -> float:
         return sum(self.core.get(p, 0) for p in parts) * self.rate / 1e6
@@ -243,6 +259,12 @@ DIRECT = ("active", "cellulose", "lactose", "disintegrant", "glidant", "lubrican
 WET = ("active", "cellulose", "lactose", "granules", "disintegrant", "glidant", "lubricant")
 
 
+# How much of the year's work each line and packing line gets against its equals: the newer and better kept ones run
+# more (assumed). Line 6 takes what the other wet lines leave.
+LINE_SHARE = {1: 1.02, 2: 0.91, 3: 1.07, 4: 1.03, 5: 0.96, 7: 1.04, 8: 0.94, 9: 1.01}
+PACK_SHARE = {1: 1.05, 2: 0.93, 3: 1.08, 4: 0.94, 5: 1.06, 6: 0.94, 7: 0.97, 8: 1.1, 9: 0.93}
+
+
 def is_wet(line: int) -> bool:
     return LINES[line][0].route == "wet"
 
@@ -252,18 +274,18 @@ def wet_lines() -> list[int]:
 
 
 def line_tablets(line: int) -> dict[str, float]:
-    """Tablets a year of each medicine pressed on a line: every wet line equally full, line 6 taking both."""
+    """Tablets a year of each medicine pressed on a line: line 6 taking both of the wet ones."""
     made = LINES[line]
     if made[0].route == "direct":
-        return {CHOL.name: CHOL.pressed / 3}
+        return {CHOL.name: CHOL.pressed / 3 * LINE_SHARE[line]}
     full = wet_need() / len(wet_lines())
     if made == (DIAB,):
-        return {DIAB.name: full * one_line(DIAB)}
+        return {DIAB.name: full * one_line(DIAB) * LINE_SHARE[line]}
     if made == (PRESSURE,):
-        return {PRESSURE.name: full * one_line(PRESSURE)}
+        return {PRESSURE.name: full * one_line(PRESSURE) * LINE_SHARE[line]}
     return {
-        DIAB.name: DIAB.pressed - 2 * full * one_line(DIAB),
-        PRESSURE.name: PRESSURE.pressed - 3 * full * one_line(PRESSURE),
+        DIAB.name: DIAB.pressed - (LINE_SHARE[4] + LINE_SHARE[5]) * full * one_line(DIAB),
+        PRESSURE.name: PRESSURE.pressed - (LINE_SHARE[7] + LINE_SHARE[8] + LINE_SHARE[9]) * full * one_line(PRESSURE),
     }
 
 
@@ -296,11 +318,11 @@ def blisters(m: Medicine) -> float:
 
 def pack_line_blisters(line: int) -> float:
     m = PACKING[line]
-    return blisters(m) / sum(1 for x in PACKING.values() if x is m)
+    return blisters(m) / sum(1 for x in PACKING.values() if x is m) * PACK_SHARE[line]
 
 
 def coated_tonnes() -> float:
-    return sum(m.pressed * m.coated for m in MEDICINES) / 1e9
+    return sum(m.pressed * (1 - m.at_line) * m.coated for m in MEDICINES) / 1e9
 
 
 def coat_loads() -> float:
@@ -321,7 +343,7 @@ def capacity() -> list[dict[str, str]]:
         sum(m.pressed for m in MEDICINES),
         "tablets",
         "derived",
-        f"{AFTER_PRESS:.0%} lost in coating, inspection and packing (assumed)",
+        f"{AFTER_PRESS:.1%} lost in coating, inspection and packing, {CHOL.at_line:.1%} at the lines",
     )
     for m in MEDICINES:
         oee = DIRECT_OEE if m.route == "direct" else WET_OEE
@@ -370,7 +392,7 @@ def capacity() -> list[dict[str, str]]:
     )
     see = add(
         "Inspection machines needed",
-        sum(m.pressed for m in MEDICINES) / (VISION_RATE * PACK_HOURS * 0.65),
+        sum(m.pressed * (1 - m.at_line) for m in MEDICINES) / (VISION_RATE * PACK_HOURS * 0.65),
         "machines",
         "derived",
         "500,000/h, 65 % (assumed)",

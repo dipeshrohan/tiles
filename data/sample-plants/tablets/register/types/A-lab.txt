@@ -18,8 +18,8 @@ time | time to disintegrate | min | 3..12 | ..30 | e:test | DSA | held | L32,L31
 @HTW | Tablet weight, thickness and hardness tester | 60 Laboratory | equipment | 12 | 1
 weight | mean weight | mg | 170..630 | 165..652 | e:sample | DDA | design | L35,V60 | depends on the product
 weight_rsd | spread of weight | % | 0.64..1.44 | ..2.5 | e:sample | DAA | wear | L41 |
-thickness | mean thickness | mm | 2.8..4.3 | 2..20 | e:sample | ASA | design | C52 |
-hardness | mean hardness | N | 59..150 | 2..800 | e:sample | ASA | design | L33,C51 |
+thickness | mean thickness | mm | 2.8..4.3 | 2.5..4.6 | e:sample | DAA | design | C52 |
+hardness | mean hardness | N | 59..155 | 44..185 | e:sample | DAA | design | L33,C51 |
 @FRI | Friability tester | 60 Laboratory | equipment | 12 | 1
 speed | drum speed | rpm | 0..25.2 | ..26 | 60 | DDA | cycle | L52 |
 loss | weight loss | % | 0.11..0.36 | ..1.0 | e:test | DSA | held | L54,L55,L51 |
@@ -28,7 +28,7 @@ drift | cell drift | ug/min | 5..20 | ..30 | 300 | AAA | wear |  |
 water | water content | % | 1..3.5 | ..5 | e:test | AAA | held | L58 |
 @LOD | Moisture balance | 60 Laboratory | equipment | 12 | 1
 moisture | loss on drying | % | 1.2..2.4 | ..3 | e:test | DAA | held | G87 |
-temp | drying temperature | degC | 104..106 | 40..230 | e:test | DSA | held | G84,G83 |
+temp | drying temperature | degC | 104..106 | 102..108 | e:test | DAA | held | G84 |
 @UVS | UV-visible spectrometer | 60 Laboratory | equipment | 12 | 1
 lamp | lamp hours | h | 0..1500 | ..2000 | 3600 | AAA | range |  |
 check | wavelength check deviation | nm | -0.4..0.4 | -1..1 | e:day | ASA | wear | E4 |
@@ -60,7 +60,7 @@ temp_2 | temperature, bottom | degC | 24..26 | 23..27 | 300 | ASA | held | L93 |
 rh_1 | relative humidity, top | %RH | 57..63 | 55..65 | 300 | ASA | held | L94 |
 rh_2 | relative humidity, bottom | %RH | 57..63 | 55..65 | 300 | ASA | held | L94 |
 water | humidifier tank level | % | 25..100 | 15.. | 300 | AAA | range |  |
-comp_current | compressor current | A | 0..6 | ..8 | 60 | AAA | load |  |
+comp_current | compressor current | A | 0..5.8 | ..8 | 60 | AAA | work |  |
 door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
 @STC | Stability chamber, 30 degC and 65 %RH | 60 Laboratory | equipment | 12 | 1
 temp_1 | temperature, top | degC | 29..31 | 28..32 | 300 | ASA | held | L95 |
@@ -68,7 +68,7 @@ temp_2 | temperature, bottom | degC | 29..31 | 28..32 | 300 | ASA | held | L95 |
 rh_1 | relative humidity, top | %RH | 62..68 | 60..70 | 300 | ASA | held | L96 |
 rh_2 | relative humidity, bottom | %RH | 62..68 | 60..70 | 300 | ASA | held | L96 |
 water | humidifier tank level | % | 25..100 | 15.. | 300 | AAA | range |  |
-comp_current | compressor current | A | 0..6 | ..8 | 60 | AAA | load |  |
+comp_current | compressor current | A | 0..6.1 | ..8 | 60 | AAA | work |  |
 door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
 @STD | Stability chamber, 40 degC and 75 %RH | 60 Laboratory | equipment | 12 | 1
 temp_1 | temperature, top | degC | 39..41 | 38..42 | 300 | ASA | held | L97 |
@@ -76,7 +76,7 @@ temp_2 | temperature, bottom | degC | 39..41 | 38..42 | 300 | ASA | held | L97 |
 rh_1 | relative humidity, top | %RH | 72..78 | 70..80 | 300 | ASA | held | L98 |
 rh_2 | relative humidity, bottom | %RH | 72..78 | 70..80 | 300 | ASA | held | L98 |
 water | humidifier tank level | % | 25..100 | 15.. | 300 | AAA | range |  |
-comp_current | compressor current | A | 0..6 | ..8 | 60 | AAA | load |  |
+comp_current | compressor current | A | 0..7.1 | ..8 | 60 | AAA | work |  |
 door | door open | 0/1 | 0..1 | .. | 60 | A-A | same |  | no limit: on or off: a state, its effect has the alarm
 @LFR | Laboratory refrigerator | 60 Laboratory | equipment | 12 | 1
 temp | temperature | degC | 3..7 | 2..8 | 288 | ASS | held | L101,L103 |

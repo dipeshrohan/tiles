@@ -1,11 +1,11 @@
 moment,machines,sensors,times_a_year_each_machine,seconds_recorded,readings_a_year,why
-a feeder is refilled,58,464,18577,60,459010321,"the refill takes 5 to 12 s, and the flow is off for a while after it"
-a receiver fills and empties,58,174,18577,60,193948023,"the same refill, from the other side"
-a dryer cell fills,6,54,82799,30,134134111,filling takes 110 to 150 s; the first half minute shows a cell that is slow or blocked
-a key drops into the mill,12,18,82799,30,44711370,the mill's load rises and falls within seconds
-the press's force leaves its limits,9,189,1451,60,13792653,"a spike lasts one or a few turns, 1 to 5 s"
-a line starts from standing,272,1629,243,1200,341077551,20 minutes until the blend and the forces are steady
-a line stops and goes on,272,1629,730,300,255808163,"which machine stopped first, and the minutes to steady running"
+a feeder is refilled,58,464,18852,60,465804251,"the refill takes 5 to 12 s, and the flow is off for a while after it"
+a receiver fills and empties,58,174,18852,60,196818698,"the same refill, from the other side"
+a dryer cell fills,6,54,84076,30,136203797,filling takes 110 to 150 s; the first half minute shows a cell that is slow or blocked
+a key drops into the mill,12,18,84076,30,45401266,the mill's load rises and falls within seconds
+the press's force leaves its limits,9,189,1474,60,14005063,"a spike lasts one or a few turns, 1 to 5 s"
+a line starts from standing,272,1629,247,1200,346366416,20 minutes until the blend and the forces are steady
+a line stops and goes on,272,1629,742,300,259774812,"which machine stopped first, and the minutes to steady running"
 a coating load starts and ends,5,105,1119,900,10572660,"heating up, the first spray, cooling down"
 a packing line stops and goes on,45,270,8064,90,19595520,which machine stopped first
 film or foil is changed,9,180,1872,300,10111429,tension and sealing after the splice

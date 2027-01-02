@@ -82,7 +82,7 @@ MVM | MV-01 | electrical room | see balances.csv
 TRF | TR-{01-03} | electrical room | see balances.csv
 SWG | MS-{01-03} | electrical room | see balances.csv
 CAP | CB-{01-03} | electrical room | see balances.csv
-EMT | EM-{01-47} | electrical room | see balances.csv
+EMT | EM-{01-48} | electrical room | see balances.csv
 UPS | UP-01=Uninterruptible supply, line controls; UP-02=Uninterruptible supply, servers; UP-03=Uninterruptible supply, laboratory | electrical room | see balances.csv
 GEN | GE-{01-02} | yard | see balances.csv
 BLR | BO-{01-02} | boiler house | see balances.csv
@@ -130,6 +130,24 @@ ACL | AU-01=Autoclave, media; AU-02=Autoclave, waste | laboratory | see balances
 BSC | SCB-{01-02} | laboratory | see balances.csv
 PHM | PH7-{01-02} | laboratory | see balances.csv
 MAS | AS-{01-02} | laboratory | see balances.csv
+SRV | SR-{01-02} | server rooms | see controls.py
+CRU | CL-{01-04} | server rooms | see controls.py
+PDU | PD-{01-14} | server rooms | see controls.py
+VHO | VH-{01-10} | server rooms | see controls.py
+VMS | VS-{01-53} | server rooms | see controls.py
+HIS | HS-{01-02} | server rooms | see controls.py
+STG | SA-{01-02} | server rooms | see controls.py
+BKP | BK-{01-02} | server rooms | see controls.py
+CSW | NC-{01-02} | server rooms | see controls.py
+NTP | TS-{01-02} | server rooms | see controls.py
+FWL | FW-01=Firewall, plant and offices, first; FW-02=Firewall, plant and offices, second; FW-03=Firewall to the outside, first; FW-04=Firewall to the outside, second | server rooms | see controls.py
+ASW | NO-{01-09} | laboratory and offices | see controls.py
+ISW | NH-{01-42} | whole plant | see controls.py
+WAP | WP-{01-78} | whole plant | see controls.py
+EGW | GW-{01-11} | whole plant | see controls.py
+PLC | L{1-9}-PLC; L{4-9}-PLG; L{1-9}-PLT; P{1-9}-PLB; P{1-9}-PLK; P{1-9}-PLE; KC-{01-36} | whole plant | see controls.py
+HMI | L{1-9}-OP1; L{1-9}-OP2; L{4-9}-OP3; P{1-9}-OP1; P{1-9}-OP2; P{1-9}-OP3; OP-{01-28} | whole plant | see controls.py
+CUP | KB-{01-16} | plant rooms | see controls.py
 # event | TYPE | what | times a year a machine | how it was reckoned (derived numbers come from balances.py; the rest assumed)
 event | WBR | truck | 2260 | 1,130 lorries, weighed in and out
 event | FSC | container | 9200 | 18,456 drums and bags over 2 scales

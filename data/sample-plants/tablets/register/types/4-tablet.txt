@@ -1,19 +1,19 @@
 @SHP | Press surge hopper | 13 Tablet pressing | equipment | 20 | 3
 level | powder level | % | 40..60 | 15..85 | 1 | DAA | range | K152,C30 |
-weight | powder weight | kg | 2.1..8 | 0.86..11 | 1 | AAA | design | K156 |
+weight | powder weight | kg | 1.9..8.4 | 0.86..11 | 1 | AAA | design | K156 |
 @TPR | Rotary tablet press | 13 Tablet pressing | equipment | 20 | 3
 main_force | mean main compression force | kN | 7.3..20 | ..25 | 1 | DSS | design | C1,C3,C4 |
 pre_force | mean pre-compression force | kN | 1..4 | ..10 | 1 | DSA | design | C7,C6 |
 force_rsd | spread of the main force within a turn | % | 1..4 | ..8 | 1 | AAS | wear | C26 |
 force_max | highest single-tablet force of the turn | kN | 8.4..22 | ..25 | 1 | ASA | design | C3 |
 force_min | lowest single-tablet force of the turn | kN | 6.4..18 | 2.. | 1 | AAA | design | C29 |
-ejection | highest ejection force | N | 58..140 | ..150 | 1 | DSS | design | C9,C8,C11 |
-takeoff | take-off force | N | 0.29..2.1 | ..5 | 1 | AAA | design | C125 |
+ejection | highest ejection force | N | 58..145 | ..150 | 1 | DSS | design | C9,C8,C11 |
+takeoff | take-off force | N | 0.17..2.1 | ..5 | 1 | AAA | design | C125 |
 speed | turret speed | rpm | 39..48 | 5..120 | 1 | DSA | design | C13,C12 |
-output | tablets an hour | tablets/h | 97000..130000 | ..180000 | 1 | DSS | design | V21,V6,C15 |
-feeder_1 | feed paddle 1 speed | rpm | 31..43 | ..100 | 1 | DSS | design | K163,K165,C18 |
-feeder_2 | feed paddle 2 speed | rpm | 37..54 | ..100 | 1 | DSS | design | K164,K165,C18 |
-fill_depth | fill depth | mm | 6.9..8.2 | ..20 | 1 | DSS | design | C20,C21,C22,K174 |
+output | tablets an hour | tablets/h | 96000..131000 | ..180000 | 1 | DSS | design | V21,V6,C15 |
+feeder_1 | feed paddle 1 speed | rpm | 30..43 | ..100 | 1 | DSS | design | K163,K165,C18 |
+feeder_2 | feed paddle 2 speed | rpm | 37..55 | ..100 | 1 | DSS | design | K164,K165,C18 |
+fill_depth | fill depth | mm | 6.8..8.2 | ..20 | 1 | DSS | design | C20,C21,C22,K174 |
 main_height | tablet height under the main roller | mm | 2.4..3.7 | 1..8 | 2 | DAS | design | C23,K175 |
 pre_height | tablet height under the pre-roller | mm | 3.5..5.5 | 2..10 | 2 | AAA | design |  |
 tight_low | tightness of the lower punches | N | 20..120 | ..300 | 1 | AAS | wear | C24 |
@@ -22,29 +22,33 @@ rejected | tablets rejected by force | count | 0..8 | ..60 | 60 | AAA | wear | C
 cam_temp | cam rail temperature | degC | 25..48 | ..60 | 2 | AAS | wear | C39 |
 powder_temp | powder temperature in the feeder | degC | 18..45 | ..63.95 | 2 | AAS | held | C40 |
 powder_moist | powder moisture in the feeder | % | 1.2..4.4 | ..5 | 2 | DAS | design | C41 |
-main_current | main drive current | A | 11..22 | ..30 | 1 | AAA | design | C36,C139 |
+main_current | main drive current | A | 7.3..16.3 | ..21 | 1 | AAA | design | C36,C139 |
 vibration | turret bearing vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18,C37 |
 bearing_temp | turret bearing temperature | degC | 30..60 | ..90 | 60 | ASA | wear | C38,U119 |
 roller_main | main roller bearing temperature | degC | 30..60 | ..90 | 60 | ASA | wear | C137,U119 |
 roller_pre | pre-roller bearing temperature | degC | 28..55 | ..90 | 60 | ASA | wear | U119 |
-lube_flow | punch oil dosed | mL/h | 1.4..3.1 | 0.5..6 | 60 | AAA | design | C33 |
+lube_flow | punch oil dosed | mL/h | 1.4..3.2 | 0.5..6 | 60 | AAA | design | C33 |
 dust_vacuum | dust extraction vacuum | mbar | 12..18 | 8.. | 10 | DAA | held | C34 |
 air | compressed air supply | bar | 7..7.9 | 6.. | 60 | DAA | held | C35 | as far up as the main gives
 cabin_temp | cabin temperature | degC | 22..32 | ..40 | 60 | AAA | held |  |
+total | tablets pressed since October | tablets | 0..400000000 | .. | 3600 | A-A | design |  | no limit: a counter
+rejected_total | tablets rejected by force since October | tablets | 0..760000 | .. | 3600 | A-A | design |  | no limit: a counter
 @DDS | Tablet deduster and lifter | 13 Tablet pressing | equipment | 20 | 3
 amplitude | vibration amplitude | mm | 0.6..1.2 | 0.4..1.6 | 10 | AAA | held | C54 |
-current | motor current | A | 0.7..1.3 | ..2 | 60 | AAA | load |  |
+current | motor current | A | 0.81..1.2 | ..2 | 60 | AAA | work |  |
 vacuum | dust extraction vacuum | mbar | 8..16 | 5.. | 10 | AAA | held | C56 |
 air | blowing air flow | L/min | 28..57 | 20.. | 60 | DAA | held | C55 | from 1 to 2 cubic feet a minute
 @MDT | Metal detector | 13 Tablet pressing | equipment | 12 | 2
-signal | product signal | % | 1.6..16 | ..40 | 1 | AAA | design |  |
+signal | product signal | % | 1..16 | ..40 | 1 | AAA | design |  |
 rejects | tablets rejected | count | 0..1 | ..5 | 60 | AAA | wear | C63 | count a minute
 check_fe | iron test piece found (1 found, 0 missed) | 0/1 | 1..1 | 1.. | e:check | AAA | same | C58 | a miss stops the machine; 0.2 mm
 check_ss | stainless test piece found | 0/1 | 1..1 | 1.. | e:check | AAA | same | C60 | a miss stops the machine; 0.4 mm
 flap | reject flap reaction time | ms | 30..60 | ..90 | e:check | AAA | held | C63 |
+total | tablets rejected for metal since October | tablets | 0..80000 | .. | 3600 | A-A | design |  | no limit: a counter
 @IPT | In-process tablet tester at the press | 13 Tablet pressing | equipment | 12 | 2
 weight | mean weight of the sample | mg | 165..610 | 160..632 | 1800 | DDD | design | C44,V60 | its limit is 5 % either way of the medicine's target
 weight_rsd | spread of weight | % | 0.64..1.82 | ..2.5 | 1800 | DAD | wear | L40,C44 |
 hardness | mean hardness | N | 51..140 | 40..250 | 1800 | DDS | design | L33,C46 | from kP; by medicine
-thickness | mean thickness | mm | 2.7..4.2 | 2..20 | 1800 | ASD | design | C47,C52 |
-diameter | mean diameter or length | mm | 7..17 | 2..25 | 1800 | ASD | design | C53,C47 |
+thickness | mean thickness | mm | 2.7..4.3 | 2.4..4.6 | 1800 | DAD | design | C47,C52 |
+diameter | mean diameter or length | mm | 7..17.1 | 6.5..17.5 | 1800 | DAD | design | C53,C47 |
+total | tablets taken for tests since October | tablets | 0..260000 | .. | 3600 | A-A | design |  | no limit: a counter

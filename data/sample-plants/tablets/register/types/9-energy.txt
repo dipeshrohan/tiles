@@ -1,7 +1,7 @@
 @TRF | Oil-filled transformer, 20/0.4 kV, 1.6 MVA | 50 Power | equipment | 22 | 4
-load | load | kVA | 280..1100 | ..1600 | 60 | AAA | load |  |
-oil_temp | top oil temperature | degC | 35..65 | ..80 | 60 | ASA | load | U1,U2 |
-winding_temp | winding temperature | degC | 42..75 | ..85 | 60 | ASA | load | U3,U4 |
+load | load | kVA | 200..1300 | ..1600 | 60 | AAA | design |  |
+oil_temp | top oil temperature | degC | 35..65 | ..80 | 60 | ASA | design | U1,U2 |
+winding_temp | winding temperature | degC | 35..78 | ..85 | 60 | ASA | design | U3,U4 |
 fan | cooling fan on | 0/1 | 0..1 | .. | 60 | A-A | same | U5 | no limit: on or off: a state, its effect has the alarm
 tap | tap changer position | step | 7..11 | 1..17 | 60 | AAA | same |  |
 hydrogen | hydrogen dissolved in the oil | ppm | 5..60 | ..100 | 3600 | AAA | wear | U12 |
@@ -11,21 +11,21 @@ oil_level | oil level | % | 45..65 | 30..85 | 300 | AAA | range | U13 |
 v_l1 | voltage, phase 1 | V | 226..236 | 207..253 | 60 | AAA | held |  |
 v_l2 | voltage, phase 2 | V | 226..236 | 207..253 | 60 | AAA | held |  |
 v_l3 | voltage, phase 3 | V | 226..236 | 207..253 | 60 | AAA | held |  |
-i_l1 | current, phase 1 | A | 400..1600 | ..2300 | 60 | AAA | load |  |
-i_l2 | current, phase 2 | A | 400..1600 | ..2300 | 60 | AAA | load |  |
-i_l3 | current, phase 3 | A | 400..1600 | ..2300 | 60 | AAA | load |  |
+i_l1 | current, phase 1 | A | 300..1750 | ..2300 | 60 | AAA | design |  |
+i_l2 | current, phase 2 | A | 300..1750 | ..2300 | 60 | AAA | design |  |
+i_l3 | current, phase 3 | A | 300..1750 | ..2300 | 60 | AAA | design |  |
 imbalance | current difference between phases | % | 0.5..3 | ..5 | 60 | ASA | wear | U16 |
-power | active power | kW | 260..1050 | ..1500 | 60 | AAA | load |  |
+power | active power | kW | 200..1150 | ..1500 | 60 | AAA | design |  |
 pf | power factor | - | 0.94..0.99 | 0.9..1 | 60 | DAA | held | U31 |
 thd_v | voltage harmonics | % | 1.5..4 | ..7 | 60 | ASA | held | U24 |
 freq | frequency | Hz | 49.95..50.05 | 49.8..50.2 | 60 | AAA | held |  |
 joint_rise | hottest busbar joint above the room | K | 5..20 | ..40 | 60 | ASA | wear | U14 |
 @EMT | Electricity sub-meter | 50 Power | meter | 16 | 5
-power | power drawn | kW | 3..210 | ..260 | 900 | AAS | design | U21 | each meter has its own feeder and range
-energy | energy counter | kWh | 0..1.1e+06 | .. | 3600 | A-S | design | U20 | no limit: a counter
+power | power drawn | kW | 3..220 | ..270 | 900 | AAS | design | U21 | each meter has its own feeder and range
+energy | energy counter | kWh | 0..1.2e+06 | .. | 3600 | A-S | design | U20 | no limit: a counter
 @CAP | Power-factor capacitor bank | 50 Power | equipment | 22 | 4
-stages | stages switched in | count | 2..9 | ..12 | 60 | AAA | load | U32 |
-kvar | reactive power supplied | kvar | 80..420 | ..600 | 60 | AAA | load |  |
+stages | stages switched in | count | 1..8 | ..12 | 60 | AAA | design | U32 |
+kvar | reactive power supplied | kvar | 60..370 | ..600 | 60 | AAA | design |  |
 temp | cabinet temperature | degC | 25..42 | ..55 | 60 | ASA | load | U27,U26 |
 thd_i | current harmonics | % | 8..25 | ..50 | 60 | ASA | load | U25 |
 weakest | weakest stage's capacity of new | % | 82..100 | 75.. | 86400 | ASA | held | U30 |
@@ -48,26 +48,28 @@ fuel | fuel level | % | 60..98 | 20.. | 300 | ADA | range | U49 |
 battery | starting battery voltage | V | 26.5..27.6 | 24..29 | 60 | AAA | held | U51 |
 @BLR | Gas-fired steam boiler, 5 t/h | 51 Steam | equipment | 22 | 4
 steam_p | steam pressure | bar | 7.2..8.2 | 6.5..9.5 | 60 | AAS | held | U64,U63 |
-steam_flow | steam flow | t/h | 0.5..4.2 | ..5 | 60 | AAS | held | U62,U64 |
+steam_flow | steam flow | t/h | 0..3.5 | ..5 | 60 | AAS | design | U62,U64 |
 level | drum water level | % | 45..55 | 30..75 | 60 | AAS | range | U61,U64 |
-feed_flow | feedwater flow | t/h | 0.5..4.5 | ..5.5 | 60 | AAS | held | U62,U64 |
+feed_flow | feedwater flow | t/h | 0..3.8 | ..5.5 | 60 | AAS | design | U62,U64 |
 feed_temp | feedwater temperature after the economiser | degC | 120..140 | 102.. | 60 | AAS | held | U72,U64 |
 tds | boiler water conductivity | uS/cm | 2500..4200 | ..5000 | 60 | AAS | held | U59,U64 |
 flue_temp | flue gas temperature before the economiser | degC | 226..254 | ..285 | 60 | DAS | load | U57,U64 | steam at 7.7 bar is about 173 degC, plus 100 to 150 degF
 stack_temp | flue gas temperature after the economiser | degC | 115..140 | ..165 | 60 | AAS | load | U70,U64 |
 o2 | flue gas oxygen | % | 2..3 | 1.2..5 | 60 | SAS | held | U56,U64 |
 co | flue gas carbon monoxide | ppm | 5..40 | ..150 | 60 | AAS | held | U64 |
-gas_flow | gas flow | m3/h | 40..330 | ..400 | 60 | AAS | held | U64 |
+gas_flow | gas flow | m3/h | 0..240 | ..400 | 60 | AAS | design | U64 |
 gas_p | gas pressure at the burner | mbar | 80..140 | 50..180 | 60 | AAS | held | U68,U64 |
 flame | flame signal | uA | 4..9 | 2.. | 60 | AAS | held | U66,U64 |
-fan_current | combustion fan current | A | 8..19 | ..24 | 60 | AAS | load | U64 |
+fan_current | combustion fan current | A | 6..19 | ..24 | 60 | AAS | work | U64 |
 blowdown | blowdown valve | % | 2..12 | ..40 | 60 | AAS | load | U60,U64 |
+gas_total | gas burned since October | m3 | 0..450000 | .. | 3600 | A-A | design |  | no limit: a counter
+steam_total | steam made since October | t | 0..6700 | .. | 3600 | A-A | design |  | no limit: a counter
 @DEA | Deaerator and feed tank | 51 Steam | equipment | 22 | 4
 temp | temperature | degC | 102..106 | 100..112 | 60 | DAS | held | U75,U64 |
 level | level | % | 55..80 | 35..92 | 60 | AAS | range | U64 |
 oxygen | dissolved oxygen | ppb | 7..30 | ..43 | 300 | DSA | held | U73,U74 |
 pump_p | feed pump pressure | bar | 11..14 | 10.. | 60 | AAS | held | U64 |
-pump_current | feed pump current | A | 11..16 | ..20 | 60 | AAS | load | U64 |
+pump_current | feed pump current | A | 6.4..8.1 | ..11 | 60 | AAS | work | U64 |
 pump_vibration | feed pump vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
 @CND | Condensate return station | 51 Steam | equipment | 22 | 4
 temp | condensate temperature | degC | 70..98 | 54.. | 60 | DDS | held | U76,U64 |
@@ -80,43 +82,44 @@ temp | mean temperature after the traps | degC | 75..105 | ..130 | 3600 | AAA | 
 @HWS | Hot water set (heat exchanger and pump) | 51 Steam | equipment | 22 | 4
 supply_temp | supply temperature | degC | 58..72 | ..85 | 60 | AAA | held |  |
 return_temp | return temperature | degC | 42..58 | .. | 60 | A-A | held |  | no limit: follows the load; the supply has the alarm
-flow | flow | m3/h | 6..22 | ..30 | 60 | AAA | held |  |
+flow | flow | m3/h | 4..24 | ..30 | 60 | AAA | design |  |
 dp | pressure across the system | bar | 1.1..1.7 | 0.8..2.2 | 60 | AAA | held |  |
 steam_valve | steam valve | % | 5..75 | ..97 | 60 | AAA | load |  |
-pump_current | pump current | A | 3..5.5 | ..7.5 | 60 | AAA | load |  |
+pump_current | pump current | A | 1.3..3 | ..3.9 | 60 | AAA | work |  |
 pump_vibration | pump vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
 @CHL | Water-cooled chiller, 1.2 MW | 52 Cooling | equipment | 22 | 4
 chw_supply | chilled water leaving temperature | degC | 5.6..7.2 | 3.3..10 | 60 | DDS | held | U90,U91,U104 |
 chw_return | chilled water return temperature | degC | 9..13 | ..17 | 60 | DAS | held | U93,U104 |
-chw_flow | chilled water flow | m3/h | 110..190 | 90.. | 60 | AAS | held | U104 |
-evap_p | evaporator pressure | kPa | 335..370 | 300.. | 60 | DAS | held | U94,U104 |
+chw_flow | chilled water flow | m3/h | 110..190 | 90.. | 60 | AAS | design | U104 |
+evap_p | evaporator pressure | kPa | 335..370 | 300.. | 60 | DAS | design | U94,U104 |
 evap_approach | evaporator approach | K | 0.8..2 | ..3.5 | 60 | AAS | filter | U100,U104 |
-cw_in | condenser water entering temperature | degC | 18..29 | ..33 | 60 | DAS | place | U99,U104 |
-cw_out | condenser water leaving temperature | degC | 22..35 | 19..50 | 60 | ASS | held | U92,U104 |
-cond_p | condenser pressure | kPa | 700..950 | ..1100 | 60 | DAS | held | U96,U104 |
+cw_in | condenser water entering temperature | degC | 18..29 | ..33 | 60 | DAS | design | U99,U104 |
+cw_out | condenser water leaving temperature | degC | 20..34 | 19..50 | 60 | ASS | design | U92,U104 |
+cond_p | condenser pressure | kPa | 590..880 | ..1100 | 60 | DAS | design | U96,U104 |
 cond_approach | condenser approach | K | 1..2.5 | ..4.5 | 60 | AAS | filter | U100,U104 |
 discharge | compressor discharge temperature | degC | 38..50 | ..70 | 60 | DAS | load | U97,U104 |
 oil_p | oil pressure difference | kPa | 150..220 | 110.. | 60 | AAS | held | U102,U104 |
 oil_temp | oil temperature | degC | 42..56 | ..68 | 60 | AAS | wear | U102,U104 |
-current | compressor current | A | 120..330 | ..390 | 60 | AAS | load | U101,U104 |
+current | compressor current | A | 120..350 | ..390 | 60 | AAS | work | U101,U104 |
 vane | guide vane opening | % | 25..100 | .. | 60 | A-S | held | U104 | no limit: a control output
 vibration | compressor vibration | mm/s | 0.6..2.2 | ..2.8 | 60 | ASA | wear | U124,U125 |
+cooling_total | cooling given since October | MWh | 0..4900 | .. | 3600 | A-A | design |  | no limit: a counter
 @CTW | Cooling tower | 52 Cooling | equipment | 22 | 4
 basin | basin temperature | degC | 17..28 | 5..32 | 60 | AAA | held | U110,U107 |
-return | return water temperature | degC | 21..34 | ..40 | 60 | AAA | held | U110 |
+return | return water temperature | degC | 20..34 | ..40 | 60 | AAA | design | U110 |
 level | basin level | % | 60..85 | 40..95 | 60 | AAA | range |  |
 cond | water conductivity | uS/cm | 1200..2100 | ..2500 | 60 | DAA | held | U105,U106 | raw water concentrated 2 to 4 times
 ph | water pH | pH | 7.8..8.8 | 7..9.2 | 60 | AAA | held |  |
 makeup | make-up water flow | m3/h | 0..3.2 | ..5 | 60 | AAA | held | U111 |
 fan_speed | fan speed | % | 20..95 | ..100 | 60 | AAA | load |  |
-fan_current | fan current | A | 6..21 | ..27 | 60 | AAA | load |  |
+fan_current | fan current | A | 4..24 | ..27 | 60 | AAA | work |  |
 fan_vibration | fan vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18,U109 |
 fan_gear | fan gearbox oil temperature | degC | 30..65 | ..80 | 60 | ADA | wear | P140 |
 @PMP | Cooling system pump | 52 Cooling | equipment | 22 | 4
-flow | flow | m3/h | 110..240 | 90.. | 60 | AAA | held | U113 |
+flow | flow | m3/h | 110..240 | 90.. | 60 | AAA | design | U113 |
 suction | suction pressure | bar | 1.2..2 | 0.8.. | 60 | AAA | held | U114 |
 discharge | discharge pressure | bar | 3.2..4.4 | 2.8..5 | 60 | AAA | held | U114 |
-current | motor current | A | 38..62 | ..75 | 60 | AAA | load | U113 |
+current | motor current | A | 19..35 | ..45 | 60 | AAA | work | U113 |
 bearing | bearing temperature | degC | 40..70 | ..82 | 60 | ADA | wear | U115 |
 vibration | vibration | mm/s | 0.6..2.2 | ..2.8 | 60 | ASA | wear | U124,U125 |
 @ACP | Oil-free screw compressor, 200 kW | 53 Compressed air | equipment | 22 | 4
@@ -129,19 +132,20 @@ oil_temp | bearing oil temperature | degC | 48..65 | ..76 | 10 | ASD | wear | U1
 oil_p | bearing oil pressure | bar | 2.5..3.2 | 2.2.. | 10 | ASD | held | U163,U158 |
 inlet_dp | inlet filter pressure drop | bar | 0.02..0.045 | ..0.065 | 10 | AAD | filter | U164,U158 | the source says 0.65 bar, which can't be right for an inlet filter
 load | load | % | 0..100 | .. | 10 | A-D | same | U158 | no limit: a control output
-current | motor current | A | 120..345 | ..380 | 10 | AAD | load | U156,U158 |
+current | motor current | A | 110..360 | ..395 | 10 | AAD | work | U156,U158 |
 vibration | airend vibration | mm/s | 1..2.3 | ..4.5 | 60 | ASA | wear | U125,U126 |
-flow | air delivered | m3/min | 0..34 | .. | 10 | A-D | held | U158 | no limit: follows demand; the pressure has the alarm
+flow | air delivered | m3/min | 0..36 | .. | 10 | A-D | cycle | U158 | no limit: follows demand; the pressure has the alarm
+air_total | air delivered since October | m3 | 0..5800000 | .. | 3600 | A-A | design |  | no limit: a counter
 @ADR | Compressed air dryer | 53 Compressed air | equipment | 22 | 4
 dew | pressure dew point | degC | -55..-42 | ..-40 | 60 | DSA | held | U177,U178 |
-inlet_temp | inlet temperature | degC | 24..38 | ..49 | 60 | DDA | held | U171 |
+inlet_temp | inlet temperature | degC | 20..36 | ..49 | 60 | DDA | design | U171 |
 dp | pressure drop | bar | 0.2..0.35 | ..0.55 | 60 | DAA | filter | U175 |
 tower_a | tower A pressure | bar | 0..8.5 | ..9.5 | 60 | AAA | cycle | U181 |
 tower_b | tower B pressure | bar | 0..8.5 | ..9.5 | 60 | AAA | cycle | U181 |
 purge | purge air of the rated flow | % | 10..18 | ..22 | 60 | SAA | held | U179 |
 @ARC | Air receiver and main | 53 Compressed air | equipment | 22 | 4
 pressure | receiver pressure | bar | 7.5..8.2 | 7..9 | 10 | AAD | held | U182,U158 |
-far_p | pressure at the farthest point | bar | 7.4..8.1 | 7.. | 60 | DAA | held | U186 |
+far_p | pressure at the farthest point | bar | 7.4..8.1 | 7.. | 60 | DAA | design | U186 |
 flow | flow to the plant | m3/min | 12..55 | ..68 | 10 | AAD | held | U158 |
 oil | oil vapour | mg/m3 | 0.001..0.006 | ..0.01 | 300 | AAA | held |  |
 @VPU | Central vacuum pump | 54 Vacuum | equipment | 22 | 4
@@ -149,15 +153,16 @@ inlet | inlet pressure | mbar(a) | 100..400 | ..500 | 60 | SAA | held | U187 |
 back | exhaust back pressure | bar | 0.02..0.1 | ..0.15 | 60 | ADA | held | U188 |
 exhaust | exhaust gas temperature | degC | 70..100 | ..116 | 60 | ADA | wear | U190 |
 oil_temp | oil sump temperature | degC | 65..90 | ..100 | 60 | ASA | wear | U191 |
-current | motor current | A | 11..16 | ..20 | 60 | AAA | load |  |
+current | motor current | A | 5.8..13 | ..20 | 60 | AAA | work |  |
 vibration | vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18,U193 |
 @GAS | Gas pressure station | 55 Gas and fire | equipment | 22 | 4
 inlet | inlet pressure | bar | 3.2..4 | 2.5..5 | 60 | AAA | held | U231 |
 outlet | outlet pressure | mbar | 280..320 | 240..360 | 60 | AAA | held | U232 |
 temp | gas temperature | degC | 2..25 | -5..35 | 60 | AAA | place | U233 |
-flow | gas flow | m3/h | 40..360 | ..450 | 60 | AAA | held | U233 |
+flow | gas flow | m3/h | 0..330 | ..450 | 60 | AAA | design | U233 |
 filter_dp | filter pressure drop | mbar | 5..40 | ..100 | 60 | AAA | filter |  |
 slam_shut | slam-shut valve open | 0/1 | 1..1 | .. | 60 | A-A | same | U234 | no limit: on or off: a state, its effect has the alarm
+total | gas used since October | m3 | 0..660000 | .. | 3600 | A-A | design |  | no limit: a counter
 @FPM | Fire pump and tank | 55 Gas and fire | equipment | 22 | 4
 tank | tank level | % | 96..100 | 92.. | 300 | AAA | range |  |
 main_p | main pressure | bar | 7.5..9 | 6.5.. | 60 | AAA | held | U230 |
@@ -165,7 +170,7 @@ running | running | 0/1 | 0..1 | .. | 60 | A-A | same | U229 | no limit: on or o
 current | motor current | A | 0..125 | ..150 | 60 | AAA | load |  |
 room | pump room temperature | degC | 8..28 | 4.4.. | 300 | ADA | place | U226 |
 @WTH | Weather station | 56 Weather | equipment | 22 | 4
-temp | outdoor temperature | degC | -5..33 | .. | 60 | A-S | same | U238,U243 | no limit: weather: recorded, never alarmed
+temp | outdoor temperature | degC | 3..37 | .. | 60 | A-S | same | U238,U243 | no limit: weather: recorded, never alarmed
 rh | outdoor relative humidity | %RH | 30..100 | .. | 60 | A-S | same | U239,U243 | no limit: weather: recorded, never alarmed
 pressure | air pressure | hPa | 975..1035 | .. | 60 | A-S | same | U240,U243 | no limit: weather: recorded, never alarmed
 wind | wind speed | m/s | 0..18 | .. | 60 | A-S | same | U241,U243 | no limit: weather: recorded, never alarmed
@@ -175,7 +180,7 @@ sun | solar radiation | W/m2 | 0..900 | .. | 60 | A-S | same | U243 | no limit: 
 @FLV | Goods lift | 03 Transport | equipment | 16 | 2
 load | load | kg | 0..1800 | ..2500 | 60 | AAA | range |  |
 trips | trips in the hour | 1/h | 0..18 | ..40 | 3600 | AAA | held |  |
-current | motor current | A | 0..28 | ..38 | 60 | AAA | load |  |
+current | motor current | A | 0..18 | ..24 | 60 | AAA | work |  |
 motor_temp | motor temperature | degC | 25..75 | ..110 | 60 | AAA | wear |  |
 level_error | levelling error | mm | -4..4 | -10..10 | 60 | AAA | wear |  |
 @BAL | Waste baler and container scale | 24 Waste | equipment | 16 | 2
@@ -183,15 +188,16 @@ pressure | hydraulic pressure | bar | 0..160 | ..210 | 60 | AAA | held |  |
 oil_temp | oil temperature | degC | 15..55 | ..70 | 60 | AAA | wear |  |
 fill | container filled | % | 5..90 | ..95 | 300 | AAA | range |  |
 weight | weight of each container | kg | 295..635 | ..700 | e:container | DAA | held | E9 | adds up with the scrap of each step
+total | weighed out as waste since October | kg | 0..69000 | .. | 3600 | A-A | design |  | no limit: a counter
 @XFN | Roof exhaust fan | 33 Dust extraction | equipment | 20 | 3
 flow | airflow | m3/h | 2500..6000 | 2000.. | 60 | AAA | held |  |
-current | motor current | A | 3..9 | ..12 | 60 | AAA | load |  |
+current | motor current | A | 1.9..3.5 | ..4.6 | 60 | AAA | work |  |
 vibration | vibration | mm/s | 0.3..1.3 | ..1.8 | 60 | ASA | wear | E17,E18 |
 @TCB | Tool drying and storage cabinet | 43 Washing | equipment | 22 | 4
 temp | temperature | degC | 22..60 | ..70 | 60 | AAA | cycle |  |
 rh | relative humidity | %RH | 5..35 | ..45 | 60 | AAA | cycle | E11 | punches rust above this
 @MVM | Incoming supply, 20 kV switchgear and billing meter | 50 Power | meter | 30 | 6
-power | power drawn from the grid | kW | 875..2100 | ..2700 | 900 | AAS | design | U21 | the sum of the sub-meters and the transformers' losses
+power | power drawn from the grid | kW | 700..2050 | ..2700 | 900 | AAS | design | U21 | the sum of the sub-meters and the transformers' losses
 energy | energy counter | kWh | 0..13600000 | .. | 3600 | A-S | design | U20 | no limit: a counter
 v_12 | voltage between phases 1 and 2 | kV | 19.6..20.5 | 18..22 | 60 | AAA | held |  |
 v_23 | voltage between phases 2 and 3 | kV | 19.6..20.5 | 18..22 | 60 | AAA | held |  |
