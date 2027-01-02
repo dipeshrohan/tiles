@@ -23,7 +23,16 @@ from tiles_api import evaluation, ontology, ontology_io
 from tiles_api.models.plunger import PlungerFriction
 from tiles_api.sample_plant import common
 from tiles_api.sample_plant import failure_backtest as fb
-from tiles_api.sample_plant.die_casting import documents, failure_backtest, generate, process_fit, questions, simulate
+from tiles_api.sample_plant.die_casting import (
+    balance,
+    documents,
+    failure_backtest,
+    generate,
+    process_fit,
+    questions,
+    register,
+    simulate,
+)
 from tiles_api.sample_plant.die_casting.plant import EARLIER, END, PILOT, SEED, START, YEAR, ZONE
 from tiles_api.sample_plant.load import Loader, historian_readings
 
@@ -44,7 +53,7 @@ def test_the_committed_files_are_what_the_generator_makes(built: tuple[Path, gen
         p.relative_to(DATA)
         for p in DATA.rglob("*")
         if p.is_file()
-        and p.parts[len(DATA.parts)] not in ("generated", "backtests", "process-model")
+        and p.parts[len(DATA.parts)] not in ("generated", "backtests", "process-model", "register")
         and p.name not in ("manifest.json", "README.md")
     )
     assert made == kept, (
@@ -54,6 +63,45 @@ def test_the_committed_files_are_what_the_generator_makes(built: tuple[Path, gen
     assert stale == [], "run `uv run tiles-sample-plant generate die-casting` and commit data/sample-plants/die-casting"
     new, old = json.loads((out / "manifest.json").read_text()), json.loads((DATA / "manifest.json").read_text())
     assert {k: v for k, v in new.items() if k != "generated"} == {k: v for k, v in old.items() if k != "generated"}
+
+
+def test_the_register_is_whole_and_current() -> None:
+    # #702: the equipment and sensor register of the plant made again. Every machine has sensors, every
+    # cited source is listed, no limit is inside a normal range, and no measurement tag is lost.
+    assert register.problems() == []
+    folder = DATA / "register"
+    stale = [n for n, text in register.files().items() if (folder / n).read_text() != text]
+    assert stale == [], "run `uv run python -m tiles_api.sample_plant.die_casting.register` and commit register/"
+    with (DATA / "plant" / "tags.csv").open(newline="") as f:
+        present = {r["tag"] for r in csv.DictReader(f)}
+    listed = {s.tag for s in register.sensors()} | {t for _, t, _, _ in register.streams()}
+    assert present - listed == set()
+    with (folder / "sources.csv").open(newline="") as f:
+        sources = {r["id"] for r in csv.DictReader(f)}
+    assert sources == {x for s in register.sensors() for x in s.sources.split()}, "a source nobody cites"
+    made, report = register.totals(), (folder / "README.md").read_text()
+    for n in (made["machines"], made["sensors"], made["event_streams"], made["sensors_named_by_a_source"]):
+        assert f"{n:,}" in report, f"README.md doesn't say {n:,}"
+
+
+def test_the_registers_machines_differ_and_its_meters_add_up() -> None:
+    # No two machines of a type are copies, nor two places of a sensor on one machine.
+    assert max(same for _, _, same in register.twins()) < 0.7
+    couples = [s for s in register.sensors() if s.tag.startswith("dc01.die_tc")]
+    assert len({(s.low, s.high) for s in couples}) == len(couples) == 10
+    # The areas' meters and the transformers' losses add up to the site's, and water and gas as well.
+    sizes, needs = register.site()
+    areas = [v for k, v in sizes.items() if k.startswith("EM-")]
+    losses = len(balance.FED) * balance.TRANSFORMER_LOSS * balance.HOURS
+    assert sum(a["kwh"] for a in areas) + losses == pytest.approx(sizes["MV-01"]["kwh"])
+    assert sum(a["water"] for a in areas) == pytest.approx(sizes["WM-01"]["water"])
+    assert sum(a["gas"] for a in areas) == pytest.approx(sizes["GS-01"]["gas"])
+    assert {area for codes in balance.FED.values() for area in codes} == set(balance.AREAS)
+    assert all(n.mean <= n.capacity for n in needs)
+    # A temperature can't jump: a bath by a few degrees a minute, and every one measured each minute says so.
+    found = {s.tag: s for s in register.sensors()}
+    assert found["hf01.bath_temp"].largest_step == 4
+    assert [s.tag for s in found.values() if s.unit == "°C" and s.rate in ("1m", "5m") and not s.largest_step] == []
 
 
 def test_the_episodes_stay_in_ground_truth() -> None:

@@ -1,0 +1,624 @@
+# The register's source, part 2: die shop, heat treatment, finishing, machining, quality, dispatch and supporting systems.
+
+@ die | Casting die | 06 Die shop
+shots | Shots on the die | 1 | =die0..=die1 | ..=life*1.1 | shift | DDA | bref05
+shots_since_service | Shots since its last service in the die shop | 1 | 0..22000 | ..28000 | shift | AAA |
+shots_since_nitriding | Shots since the last stress relief and nitriding | 1 | 0..45000 | ..55000 | shift | AAA |
+hardness | Hardness of the insert, at a service | HRC | 43..48 | 41..50 | event | DAA | dielife_osti dielife_daido
+crack_length | Longest heat crack, at a service | mm | 0..6 | ..12 | event | AAA | dielife_daido
+circuit_leak | Cooling channels, pressure lost in the test | bar | 0..0.1 | ..0.3 | event | AAA |
+circuit_flow | Cooling channels, flow against new | % | 70..100 | 60.. | event | AAA |
+weld_time | Weld repair, per service | h | 0..14 | ..30 | event | AAA |
+
+@ die-preheater | Die preheating station | 06 Die shop
+die_temp{i:2} | Die half {i} | °C | 20..240 | ..300 | 1m | DAA | h13
+oil_temp | Heating oil | °C | 20..260 | ..290 | 1m | AAA |
+heater_output | Heater output | % | 0..100 | - | 1m | D-A |
+preheat_time | Heating time, per die | h | 2.5..7 | ..10 | batch | AAA |
+power | Electric power | kW | 0..48 | ..56 | 1m | AAA |
+state | Heating, holding, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ spotting-press | Die spotting press | 06 Die shop
+force | Press force | kN | 0..1500 | ..1800 | 1m | DAA | spot_mil
+parallelism | Platen out of parallel | mm | 0.01..0.09 | ..0.1 | batch | DDA | spot_kuka
+oil_temp | Hydraulic oil | °C | 18..50 | ..60 | 1m | AAA |
+power | Electric power | kW | 0..24 | ..30 | 1m | AAA |
+state | Pressing, open, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ edm | Spark erosion machine | 06 Die shop
+spark_current | Working current | A | 0..60 | ..80 | 1m | AAA |
+gap_voltage | Gap voltage | V | 20..90 | 15..120 | 1m | AAA |
+dielectric_temp | Dielectric fluid | °C | 18..28 | ..38 | 1m | AAA | edm_fire
+dielectric_level | Dielectric fluid level: fire risk when low | % | 70..95 | 60.. | 1m | AAA | edm_fire
+filter_pressure | Dielectric filter pressure | bar | 0.4..1.8 | ..2.2 | 1m | AAA |
+electrode_wear | Electrode wear, per job | % | 0.3..6 | ..12 | batch | AAA |
+power | Electric power | kW | 0..9 | ..12 | 1m | AAA |
+state | Eroding, set-up, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ ultrasonic-cleaner | Ultrasonic die cleaner | 06 Die shop
+bath_temp | Cleaning bath | °C | 50..75 | 40..80 | 1m | DDA | ultra
+ultrasonic_power | Ultrasonic output | kW | 0..4.8 | ..5.5 | 1m | DAA | ultra
+concentration | Cleaner in the bath | % | 2..6 | 1.5..8 | week | AAA |
+ph | Bath pH | 1 | 9.5..12 | 9..12.5 | week | AAA |
+bath_level | Bath level | % | 75..95 | 65.. | 1m | AAA |
+clean_time | Cleaning time, per die | min | 25..90 | ..150 | batch | AAA |
+power | Electric power | kW | 0..24 | ..32 | 1m | DAA | ultra
+state | Cleaning, heating, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ tempering-oven | Stress-relief and nitriding oven | 06 Die shop
+chamber_temp{i:3} | Chamber, zone {i} | °C | 20..590 | ..620 | 1m | DAA | dielife_polito
+part_temp | Die insert, by thermocouple | °C | 20..585 | ..600 | 1m | DAA | dielife_polito
+nitrogen_flow | Nitrogen | m3/h | 0..12 | ..16 | 1m | AAA |
+ammonia_flow | Ammonia, for nitriding | m3/h | 0..4 | ..5 | 1m | AAA |
+ammonia_in_air | Ammonia in the room's air | ppm | 0..8 | ..20 | 1m | AAA |
+chamber_pressure | Chamber pressure | mbar | 0..40 | ..60 | 1m | AAA |
+case_depth | Nitrided layer, per batch | mm | 0.06..0.18 | 0.04..0.25 | batch | AAA |
+power | Electric power | kW | 0..85 | ..100 | 1m | AAA |
+state | Heating, soaking, nitriding, cooling, off or in fault | 1 | 0..5 | - | event | D-A |
+
+@ crane | Overhead crane | 06 Die shop
+load | Load on the hook | t | 0..=swl | ..=swl*1.05 | 1m | AAA | crane
+hoist_current | Hoist motor current | A | 0..62 | ..75 | 1m | AAA |
+hoist_motor_temp | Hoist motor | °C | 15..90 | ..120 | 5m | AAA | crane
+brake_wear | Brake lining left | % | 30..100 | 20.. | day | AAA | crane
+starts | Hoist starts, counted | 1 | =count0..=count1 | - | day | D-A | crane
+load_cycles | Share of the hoist's design life used | % | 10..75 | ..90 | day | AAA | crane
+state | Moving, waiting, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ ageing-oven | Ageing oven | 07 Heat treatment
+zone{i:3}_temp | Air in zone {i} | °C | 150..200 | 140..215 | 1m | SAA | bref05
+part_temp | Casting, by the travelling thermocouple | °C | 20..198 | ..210 | batch | DAA | bref05
+belt_speed | Belt speed | m/h | 2..6 | 1.5..7 | 1m | AAA |
+soak_time | Time at temperature | min | 90..180 | 80..240 | batch | AAA |
+gas_flow | Gas to the burners | m3/h | 4..32 | ..40 | 1m | AAA |
+burner{i:3}_output | Burner of zone {i}, output | % | 0..100 | - | 1m | D-A |
+fan{i:3}_current | Circulation fan of zone {i}, motor | A | 9..18 | 6..22 | 1m | AAA |
+fan{i:3}_vibration | Circulation fan of zone {i}, vibration, RMS | mm/s | 0.8..2.7 | ..4.5 | 5m | DSA | vib
+exhaust_temp | Exhaust gas | °C | 120..210 | ..260 | 1m | AAA |
+cooler_temp_out | Casting after the cooling zone | °C | 25..55 | ..70 | 1m | AAA |
+load | Castings on the belt | kg | 0..1500 | ..1900 | 1m | DAA |
+power | Electric power | kW | 6..34 | ..42 | 1m | AAA |
+state | Running, heating up, holding, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ shot-blast | Shot blasting machine | 08 Finishing
+wheel{i:wheels}_current | Blast wheel {i}, motor current: shot thrown | A | 8..21 | 6..24 | 1m | DAA | rosler
+wheel{i:wheels}_vibration | Blast wheel {i}, vibration, RMS: worn blades | mm/s | 1..5 | ..9 | 5m | AAA |
+wheel{i:wheels}_hours | Blast wheel {i}, hours since new blades | h | 0..600 | ..800 | shift | AAA |
+blast_time | Blasting time, per hanger or load | s | 50..260 | ..400 | batch | AAA |
+shot_level | Shot in the hopper | % | 40..95 | 25.. | 1m | AAA |
+shot_added | New shot added | kg | 0..60 | ..120 | shift | AAA |
+separator_air | Air through the separator | m3/h | 2400..4200 | 2000..4800 | 1m | AAA |
+elevator_current | Bucket elevator motor | A | 2.5..6 | ..8 | 1m | AAA |
+load_weight | Castings, per hanger or load | kg | 60..420 | ..500 | batch | DAA | rosler
+surface_roughness | Roughness Rz after blasting, by sample | um | 18..45 | 12..60 | shift | AAA |
+power | Electric power | kW | 4..=wheels*11+18 | ..=wheels*13+20 | 1m | DAA | rosler
+state | Blasting, loading, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ dust-collector | Wet dust collector of a blasting machine | 08 Finishing
+air_flow | Exhaust air | m3/h | =air*0.8..=air*1.05 | =air*0.7..=air*1.2 | 1m | AAA |
+pressure_drop | Pressure drop | Pa | 1200..2300 | 900..2900 | 1m | AAA |
+water_level | Water level: aluminium dust must stay wet | % | 60..90 | 50..95 | 1m | AAA | rosler
+hydrogen | Hydrogen over the sludge | % LEL | 0..6 | ..20 | 1m | AAA |
+clean_dust | Dust after the collector | mg/m3 | 0.5..4 | ..5 | 5m | AAA |
+fan_current | Fan motor current | A | 18..34 | ..40 | 1m | AAA |
+sludge_removed | Sludge taken out | kg | 20..160 | ..250 | day | AAA |
+state | Running, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ fettling | Fettling robot cell | 08 Finishing
+spindle_speed | Milling spindle speed | 1/min | 0..18000 | ..20000 | part | AAA |
+spindle_current | Milling spindle, highest current: flash or a blunt tool | A | 2..13 | ..17 | part | AAA |
+spindle_temp | Spindle | °C | 22..55 | ..70 | 1m | AAA |
+contact_force | Contact force at the tool | N | 15..90 | ..140 | part | AAA |
+cycle_time | Cycle time | s | 32..55 | 25..90 | part | DAA |
+axis_current{i:6} | Motor current of axis {i}, highest in the cycle | % | 15..75 | ..95 | part | AAA |
+axis_temp{i:6} | Motor of axis {i}, temperature | °C | 25..68 | ..85 | 5m | AAA |
+tool_parts | Parts since a new tool | 1 | 0..2600 | ..3000 | part | AAA |
+extraction_flow | Chip and dust extraction | m3/h | 1400..2200 | 1200.. | 1m | AAA |
+power | Electric power | kW | 1..14 | ..18 | 1m | AAA |
+state | Milling, waiting, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ impregnation | Vacuum impregnation plant | 08 Finishing
+vacuum | Vacuum in the autoclave, lowest | mbar | 2.7..6.7 | ..10 | batch | SAA | impreg_pat
+vacuum_time | Time under vacuum | min | 8..15 | 7..22 | batch | DAA | impreg_pat
+autoclave_pressure | Pressure on the resin after the vacuum | bar | 4.5..6.5 | 4..7 | batch | AAA |
+resin_temp | Resin | °C | 8..20 | 5..24 | 1m | AAA |
+resin_level | Resin tank | % | 45..90 | 30.. | 1m | AAA |
+resin_gel_time | Gel time of a resin sample | min | 4..6 | 3..15 | week | SSA | impreg_pat
+wash_temp | Wash bath | °C | 18..32 | ..38 | 1m | AAA |
+wash_resin_content | Resin carried into the wash water | % | 0.2..3 | ..5 | week | AAA |
+cure_temp | Hot water for curing | °C | 88..95 | 80..97 | 1m | DAA | impreg_pat
+cure_time | Time in the hot water | min | 10..15 | 8..20 | batch | DAA | impreg_pat
+vacuum_pump_current | Vacuum pump motor | A | 5..14 | ..17 | 1m | AAA |
+vacuum_pump_oil_temp | Vacuum pump oil | °C | 50..85 | ..95 | 1m | AAA |
+basket_weight | Castings, per basket | kg | 80..420 | ..500 | batch | AAA |
+resin_used | Resin used | kg | 1..14 | ..25 | shift | AAA |
+power | Electric power | kW | 2..52 | ..62 | 1m | AAA |
+state | Vacuum, pressure, wash, cure, waiting or in fault | 1 | 0..6 | - | event | D-A |
+
+@ machining-centre | Machining centre | 09 Machining
+cycle_time | Cycle time | s | 265..330 | 240..460 | part | AAA |
+spindle_speed | Spindle speed, highest in the cycle | 1/min | 6000..12000 | ..12500 | part | DAA | nhx
+spindle_load | Spindle load, highest in the cycle | % | 25..75 | ..95 | part | AAA |
+spindle_temp | Front spindle bearing | °C | 26..52 | ..65 | 1m | AAA |
+spindle_vibration | Spindle vibration, RMS | mm/s | 0.4..2 | ..4 | 1m | AAA |
+clamp_force | Tool clamping force | kN | 17..26 | 15.. | shift | AAA |
+axis_{xyzb}_load | Axis {i}, highest load in the cycle | % | 15..70 | ..90 | part | AAA |
+axis_{xyzb}_temp | Axis {i} motor | °C | 25..65 | ..85 | 5m | AAA |
+ballscrew_{xyz}_temp | Ball screw {i} | °C | 22..42 | ..52 | 5m | AAA |
+coolant_pressure | Coolant through the tool | bar | 45..70 | 38..75 | part | DAA | heller
+coolant_flow | Coolant to the machine | l/min | 120..320 | 90.. | 1m | AAA |
+coolant_temp | Coolant at the machine | °C | 19..25 | ..30 | 1m | AAA |
+hydraulic_pressure | Clamping hydraulics | bar | 70..85 | 62..95 | 1m | DAA | heller
+hydraulic_oil_temp | Hydraulic oil | °C | 22..50 | ..58 | 1m | AAA |
+fixture_sensing | Seating air of the fixture | bar | 1.5..2.6 | 1.2.. | part | AAA |
+tool_change_time | Tool change, chip to chip, mean in the cycle | s | 2.6..4 | ..6 | part | AAA |
+tool_wear_length | Largest length change by the tool laser | mm | 0..0.15 | ..0.25 | part | AAA | heller
+tool_parts | Parts since the busiest tool was changed | 1 | 0..6000 | ..7500 | part | AAA |
+probe_offset | Bore position by the probe, off nominal | mm | -0.04..0.04 | -0.08..0.08 | part | AAA |
+lube_pressure | Way lubrication pulse | bar | 14..30 | 10..36 | 5m | AAA |
+air_pressure | Compressed air | bar | 5.8..7.2 | 5.4..8 | 1m | DAA | doe_energy
+cabinet_temp | Control cabinet | °C | 22..40 | ..48 | 5m | AAA |
+chip_conveyor_current | Chip conveyor motor | A | 0.6..1.8 | ..2.6 | 1m | AAA |
+power | Electric power | kW | 4..48 | ..65 | 1m | AAA |
+parts | Part counter | 1 | =count0..=count1 | - | shift | D-A |
+state | Cutting, loading, warm-up, set-up, off or in fault | 1 | 0..6 | - | event | D-A |
+
+@ loading-robot | Loading robot of two machining centres | 09 Machining
+grip_pressure | Gripper pressure | bar | 4.5..7 | 4..8 | part | AAA |
+move_time | Loading time | s | 14..32 | ..45 | part | AAA |
+axis_current{i:6} | Motor current of axis {i}, highest in the cycle | % | 15..75 | ..95 | part | AAA |
+axis_temp{i:6} | Motor of axis {i}, temperature | °C | 25..65 | ..85 | 5m | AAA |
+state | Moving, waiting, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ coolant-plant | Central coolant plant | 09 Machining
+clean_level | Clean tank | % | 55..90 | 40..95 | 1m | AAA |
+dirty_level | Dirty tank | % | 20..70 | ..88 | 1m | AAA |
+coolant_temp | Coolant to the machines | °C | 19..23 | 17..28 | 1m | AAA | dguv_kss
+supply_pressure | Supply pressure | bar | 3..5 | 2.5..6 | 1m | AAA |
+supply_flow | Coolant to the machines | l/min | 600..2400 | 400.. | 1m | DAA | knoll
+filter_vacuum | Vacuum under the filter belt | mbar | 60..280 | ..340 | 1m | AAA | knoll
+belt_advances | Filter belt advances | 1 | 1..12 | ..20 | shift | AAA |
+concentration | Coolant concentration | % | 4..8 | 3.5..10 | day | SAA | dguv_conc dguv_kss
+ph | Coolant pH | 1 | 8.6..9.4 | 8.2..9.8 | week | AAS | dguv_kss
+nitrite | Nitrite in the coolant | mg/l | 0..10 | ..20 | week | ASS | dguv003 dguv_kss
+bacteria | Bacteria, as a power of ten per ml | 1 | 1..4 | ..6 | week | AAA |
+conductivity | Coolant conductivity | uS/cm | 1800..4200 | ..5500 | 5m | AAA |
+tramp_oil | Tramp oil | % | 0.1..1.2 | ..2 | week | AAA |
+makeup_water | Water topped up | l | 300..1600 | ..2600 | shift | AAA |
+concentrate_used | Concentrate used | l | 10..110 | ..180 | shift | AAA |
+chiller_power | Cooler of the coolant | kW | 2..34 | ..42 | 1m | AAA |
+pump{i:3}_current | Supply pump {i}, motor | A | 0..38 | ..44 | 1m | AAA |
+pump{i:3}_vibration | Supply pump {i}, vibration, RMS | mm/s | 0.6..2.7 | ..4.5 | 5m | DSA | vib
+state | Running, standby, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ chip-plant | Chip centrifuge and briquetting press | 09 Machining
+chips_in | Wet chips in | kg/h | 0..520 | ..650 | 1m | DAA | chipc
+centrifuge_speed | Centrifuge speed | 1/min | 0..1250 | ..1350 | 1m | AAA |
+centrifuge_vibration | Centrifuge vibration, RMS | mm/s | 1..5.5 | ..9 | 1m | AAA |
+centrifuge_current | Centrifuge motor | A | 4..30 | ..36 | 1m | AAA |
+chip_moisture | Coolant left in the chips | % | 2.5..4 | ..6 | shift | SAA | chipc
+briquette_moisture | Coolant left in the briquettes | % | 2..5 | ..6 | shift | AAA |
+briquette_density | Briquette density | kg/m3 | 2200..2400 | 2050.. | shift | AAA |
+press_pressure | Briquetting press, oil pressure | bar | 0..300 | ..330 | 1m | AAA |
+press_oil_temp | Briquetting press, oil | °C | 20..55 | ..65 | 1m | AAA |
+coolant_returned | Coolant given back | l | 40..380 | ..600 | shift | AAA |
+briquettes_out | Briquettes made | kg | 300..3600 | - | shift | D-A |
+power | Electric power | kW | 2..42 | ..50 | 1m | AAA |
+state | Running, waiting, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ mist-extraction | Coolant mist extraction | 09 Machining
+air_flow | Air drawn | m3/h | =air*0.8..=air*1.05 | =air*0.7..=air*1.15 | 1m | AAA |
+pressure_drop | Pressure drop over the filters | Pa | 350..1500 | ..1900 | 1m | AAA |
+hall_mist | Coolant mist and vapour in the machining hall | mg/m3 | 0.8..5 | ..8 | 5m | ASA | dguv003
+fan_current | Fan motor current | A | 16..30 | ..36 | 1m | AAA |
+fan_vibration | Fan vibration, RMS | mm/s | 0.6..2.7 | ..4.5 | 5m | DSA | vib
+state | Running, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ washer | Part washer | 09 Machining
+wash_temp | Wash bath | °C | 52..68 | 45..75 | 1m | AAA |
+rinse_temp | Rinse bath | °C | 48..66 | 42..75 | 1m | AAA |
+wash_pressure | Spray pressure, wash | bar | 3.5..7.5 | 3..9 | part | DAA | wash1
+rinse_pressure | Spray pressure, rinse | bar | 2.5..5 | 2..6 | part | AAA |
+concentration | Cleaner in the wash bath | % | 1.5..4 | 1..5 | day | AAA |
+rinse_conductivity | Rinse water conductivity | uS/cm | 80..650 | ..900 | 5m | AAA |
+oil_content | Oil in the wash bath | g/l | 0.3..3 | ..5 | week | AAA |
+filter_dp | Bag filter, pressure drop | bar | 0.1..1 | ..1.4 | 1m | AAA | wash1
+dryer_temp | Drying air | °C | 75..110 | 65..125 | 1m | AAA |
+vacuum_dryer | Vacuum in the dryer, lowest | mbar | 30..110 | ..160 | part | AAA |
+level | Wash tank | % | 65..92 | 50.. | 1m | AAA |
+pump_current | Wash pump motor | A | 7..13 | 5..15 | 1m | DAA | wash1
+heater_power | Bath heaters | kW | 0..30 | ..36 | 1m | DAA | wash1
+residual_dirt | Dirt left on a part, by analysis | mg | 0.5..4 | ..6 | week | AAA |
+largest_particle | Largest metal particle left | um | 150..600 | ..800 | week | AAA |
+cycle_time | Cycle time | s | 62..90 | ..130 | part | DAA |
+power | Electric power | kW | 4..62 | ..74 | 1m | AAA |
+state | Washing, waiting, heating, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ leak-tester | Leak tester | 09 Machining
+test_pressure | Test pressure | bar | 0.48..0.52 | 0.45..0.55 | part | AAA |
+fill_time | Filling time | s | 8..14 | ..20 | part | AAA |
+stabilise_time | Settling time | s | 14..24 | ..32 | part | AAA | leak_am
+leak_rate | Leak rate | cm3/min | 0.05..0.9 | ..1 | part | DSA | leak_am
+part_temp | Part as it is tested | °C | 19..28 | 15..34 | part | AAA | leak_am leak_ct
+ambient_temp | Air at the tester | °C | 18..30 | ..36 | 1m | AAA |
+master_leak | Leak rate of the master part, at the shift start | cm3/min | 0.45..0.55 | 0.4..0.6 | shift | AAA | leak_ct leak_ev
+seal_parts | Parts since new seals | 1 | 0..11000 | ..14000 | part | AAA | leak_ct
+clamp_force | Clamping force | kN | 14..22 | 12.. | part | AAA |
+cycle_time | Cycle time | s | 42..62 | ..90 | part | DAA |
+state | Testing, loading, calibrating, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ x-ray | X-ray inspection | 10 Quality
+tube_voltage | Tube voltage | kV | 70..150 | ..160 | part | DAA | xray_omnia xray_vc
+tube_current | Tube current | mA | 1..9 | ..11 | part | AAA |
+dose_rate_outside | Dose rate outside the cabin | uSv/h | 0.05..0.3 | ..1 | 1m | AAA |
+cooler_temp | Tube cooling oil | °C | 24..48 | ..58 | 1m | AAA |
+detector_temp | Detector | °C | 20..32 | ..38 | 1m | AAA |
+detector_dead | Dead detector pixels | 1 | 20..420 | ..800 | day | AAA |
+image_contrast | Contrast to noise on the step wedge, at the shift start | 1 | 8..15 | 6.5.. | shift | AAA |
+porosity_area | Largest pore area in the image | mm2 | 0..3.5 | ..6 | part | AAA |
+porosity_grade | Porosity grade, 1 best | 1 | 1..2 | ..2.5 | part | DAA |
+cycle_time | Inspection cycle | s | 22..46 | ..70 | part | DAA | xray_vc
+tube_hours | Tube hours | h | 0..9000 | ..10000 | day | AAA |
+power | Electric power | kW | 1..9 | ..12 | 1m | AAA |
+state | Inspecting, loading, warm-up, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ cmm | Coordinate measuring machine | 10 Quality
+room_temp | Measuring room | °C | 19.5..20.5 | 18..22 | 5m | ASA | cmm_mitu cmm_zeiss
+room_gradient | Warmest less coolest in the room | °C | 0.1..0.6 | ..1 | 5m | ASA | cmm_zeiss
+room_humidity | Humidity | % | 42..58 | 40..60 | 5m | DSA | cmm_zeiss
+air_bearing_pressure | Air bearings | bar | 5.2..5.6 | 5.. | 1m | ASA | cmm_mitu
+probe_error | Form error on the reference sphere | um | 0.6..1.7 | ..2.2 | day | AAA |
+part_temp | Part as it is measured | °C | 19.6..21 | 18..22 | sample | ADA | cmm_mitu
+bore_diameter | Bearing bore, off nominal | mm | -0.008..0.008 | -0.0125..0.0125 | sample | AAA |
+bore_position | Bearing bore position | mm | 0.01..0.07 | ..0.1 | sample | AAA |
+flatness | Flange flatness | mm | 0.015..0.07 | ..0.1 | sample | AAA |
+length | Overall length, off nominal: die temperature and shrinkage | mm | -0.18..0.18 | -0.3..0.3 | sample | AAA |
+state | Measuring, waiting, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ spectrometer | Spark spectrometer | 10 Quality
+{elements} | {i} in the melt | % | {range} | {limits} | sample | SSA | ac46000b
+argon_pressure | Argon pressure | bar | 2.6..3.6 | 2.2..4 | 1m | AAA |
+argon_flow | Argon, flushing | l/h | 20..260 | ..320 | 1m | AAA |
+optic_temp | Optics | °C | 34..36 | 33..37 | 5m | AAA |
+control_si | Silicon of the control sample, off its certificate | % | -0.08..0.08 | -0.15..0.15 | day | AAA |
+state | Measuring, waiting, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ density-tester | Reduced-pressure density tester | 10 Quality
+density_index | Density index of a melt sample | % | 0.8..3.5 | ..5 | sample | DAA | degas3 degas4
+density_air | Density, set in air | g/cm3 | 2.66..2.72 | 2.62..2.74 | sample | AAA |
+density_vacuum | Density, set at 80 mbar | g/cm3 | 2.58..2.7 | 2.52.. | sample | AAA | degas1
+vacuum | Vacuum of the tester | mbar | 78..82 | 75..85 | sample | DAA | degas1
+sample_temp | Melt sample as it is poured | °C | 690..745 | 670..770 | sample | AAA |
+state | Testing, waiting, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ hydrogen-analyser | Hydrogen analyser | 10 Quality
+hydrogen | Hydrogen in the melt | ml/100g | 0.07..0.2 | ..0.25 | sample | AAA |
+melt_temp | Melt as it is measured | °C | 690..745 | 670..770 | sample | AAA |
+probe_measurements | Measurements since a new probe | 1 | 0..140 | ..160 | sample | AAA |
+
+@ tensile-tester | Tensile testing machine | 10 Quality
+tensile_strength | Tensile strength | MPa | 240..320 | 230.. | sample | DAA | trimal al9_polito
+yield_strength | Yield strength | MPa | 120..220 | 110.. | sample | DAA | trimal al9_polito
+elongation | Elongation at break | % | 2..12 | 1.. | sample | DAA | trimal al9_polito
+load_cell_check | Load cell on the check weight, off | % | -0.3..0.3 | -0.5..0.5 | week | AAA |
+
+@ hardness-tester | Hardness tester | 10 Quality
+hardness | Brinell hardness of a casting | HB | 72..110 | 65..125 | sample | DAA | trimal
+block_check | Reference block, off its certificate | % | -1.5..1.5 | -3..3 | day | AAA |
+
+@ microscope | Metallography bench | 10 Quality
+pore_share | Porosity in a section | % | 0.1..1.8 | ..3 | sample | AAA | al9_pmc
+largest_pore | Largest pore in a section | mm | 0.1..1.1 | ..2 | sample | AAA | al9_pmc
+dendrite_spacing | Dendrite arm spacing: how fast the metal froze | um | 6..18 | ..25 | sample | AAA |
+sludge_factor | Sludge factor from iron, manganese and chromium | % | 1..1.75 | ..1.9 | sample | AAA |
+
+@ fluid-lab | Oil and water laboratory | 10 Quality
+{hyd}_water | Water in the hydraulic fluid of {i} | % | 38..46 | 35..50 | month | DSA | chemtrend_hfc
+{hyd}_viscosity | Viscosity of the hydraulic fluid of {i}, at 40 °C | mm2/s | 41..50 | 38..56 | month | AAA | chemtrend_hfc
+{hyd}_ph | pH of the hydraulic fluid of {i} | 1 | 8.8..10 | 8.3..10.5 | month | AAA |
+{tcu}_acid | Acid number of the heat transfer oil of {i} | mgKOH/g | 0.02..0.35 | ..0.5 | month | AAA |
+room_temp | Laboratory | °C | 19..25 | 17..28 | 5m | AAA |
+room_humidity | Humidity of the laboratory | % | 35..60 | 30..70 | 5m | AAA |
+
+@ packing | Packing station | 11 Packing and dispatch
+box_weight | Full container, weighed | kg | 90..620 | ..750 | batch | DAA |
+parts_counted | Parts in the container, from its weight | 1 | 24..240 | - | batch | D-A |
+count_error | Parts by weight less parts scanned | 1 | 0..0 | -1..1 | batch | DAA |
+label_grade | Label bar code grade, 4 best | 1 | 3..4 | 2.. | batch | AAA |
+strap_tension | Strapping tension | N | 600..1500 | 450..1800 | batch | AAA |
+scale_zero | Zero of the scale | kg | -0.3..0.3 | -0.6..0.6 | shift | AAA |
+state | Packing, waiting, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ box-washer | Returnable container washer | 11 Packing and dispatch
+wash_temp | Wash water | °C | 50..65 | 40..72 | 1m | SAA | klt
+wash_pressure | Spray pressure | bar | 1.5..2.5 | 1..3.2 | 1m | SAA | klt
+dryer_temp | Drying air | °C | 55..85 | ..95 | 1m | AAA |
+boxes | Containers washed | 1 | 0..260 | - | shift | D-A |
+water_used | Water used | l | 80..700 | ..1000 | shift | AAA |
+power | Electric power | kW | 2..38 | ..46 | 1m | AAA |
+state | Washing, waiting, heating, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ dispatch-store | Finished goods store and docks | 11 Packing and dispatch
+stock_{products} | Finished {i} in the store | 1 | 400..22000 | 200.. | shift | DAA |
+air_temp | Air in the store | °C | 8..30 | 4..36 | 5m | AAA |
+air_humidity | Humidity in the store: castings stain | % | 30..68 | ..78 | 5m | AAA |
+lorries | Lorries loaded | 1 | 0..7 | - | shift | D-A |
+dispatched_weight | Castings sent out | t | 0..40 | - | shift | D-A |
+
+@ forklift | Electric forklift | 12 Transport
+battery_charge | Battery charge | % | 25..100 | 20.. | 5m | DSA | batt_evo batt_iron
+battery_temp | Battery | °C | 8..41 | 5..43 | 5m | ASA | batt_iron
+battery_voltage | Battery voltage | V | 74..92 | 72..96 | 5m | AAA | lift_linde
+load | Load on the forks | kg | 0..=swl*1000 | ..=swl*1050 | 1m | AAA |
+lift_pressure | Lifting hydraulics | bar | 5..190 | ..215 | 1m | AAA | lift_linde
+motor_temp | Drive motor | °C | 15..95 | ..120 | 5m | AAA |
+hours | Operating hours | h | 0..24000 | - | day | D-A |
+shocks | Shocks over the limit | 1 | 0..2 | ..6 | shift | AAA |
+state | Driving, lifting, waiting, charging or in fault | 1 | 0..5 | - | event | D-A |
+
+@ charging-room | Battery charging room | 12 Transport
+hydrogen | Hydrogen under the ceiling | % | 0..0.3 | ..1 | 1m | ASA | charge_rolls charge_zvei
+charger{i:4}_current | Charger {i}, current | A | 0..160 | ..180 | 1m | AAA |
+fan_flow | Ventilation | m3/h | 900..1600 | 800.. | 1m | AAA | charge_zvei
+air_temp | Room | °C | 12..32 | ..40 | 5m | AAA |
+power | Electric power | kW | 0..52 | ..62 | 1m | AAA |
+
+@ scrap-conveyor | Returns conveyor | 12 Transport
+belt_speed | Belt speed | m/min | 4..8 | 3..9 | 1m | AAA |
+motor_current | Drive motor: a jam | A | 2..7 | ..10 | 1m | AAA |
+motor_temp | Drive motor | °C | 25..75 | ..95 | 5m | AAA |
+returns_weight | Returns carried, by belt scale | kg/h | 0..1200 | ..1700 | 1m | DAA |
+state | Running, waiting, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ grid-supply | Medium-voltage supply and main meter | 13 Energy
+power | Electric power from the grid | kW | =kwlow..=kwpeak | ..=kwpeak*1.15 | 1m | DAA | doe_energy
+reactive_power | Reactive power | kvar | =kwlow*0.1..=kwpeak*0.33 | ..=kwpeak*0.45 | 1m | AAA |
+power_factor | Power factor | 1 | 0.92..0.99 | 0.9.. | 1m | AAA |
+voltage{i:3} | Voltage, phase {i} | kV | 19.6..20.8 | 19..21.5 | 1m | AAA |
+current{i:3} | Current, phase {i} | A | =kwlow*0.0295..=kwpeak*0.0312 | ..=kwpeak*0.036 | 1m | DAA |
+frequency | Grid frequency | Hz | 49.95..50.05 | 49.8..50.2 | 1m | AAA |
+harmonics | Voltage distortion, THD | % | 1..4.2 | ..8 | 5m | AAA |
+energy | Energy bought, counted | kWh | 0..=kwh | - | hour | D-A |
+compensation_steps | Compensation steps switched in | 1 | 0..12 | - | 1m | D-A |
+
+@ transformer | Cast-resin transformer | 13 Energy
+winding_temp{i:3} | Winding, phase {i} | °C | =windl..=windh | ..130 | 1m | DSA | trafo2
+core_temp | Core | °C | =windl+6..=windh+4 | ..130 | 1m | AAA |
+power | Load | kW | =kwlow..=kwpeak | ..1500 | 1m | DAA |
+current{i:3} | Low-voltage current, phase {i} | A | =kwlow*1.5..=kwpeak*1.52 | ..2300 | 1m | DAA |
+voltage | Low voltage | V | 392..412 | 380..420 | 1m | AAA |
+fan_on | Cooling fans on | 1 | 0..1 | - | event | D-A |
+room_temp | Transformer room | °C | 15..38 | ..42 | 5m | AAA |
+
+@ area-meter | Meters of an area | 13 Energy
+power | Electric power | kW | =kwlow..=kwpeak | - | 1m | D-A | doe_energy
+energy | Electricity, counted since the year began | kWh | 0..=kwh | - | hour | D-A |
+power_factor | Power factor | 1 | 0.86..0.98 | 0.8.. | 5m | AAA |
+?water | Water, counted since the year began | m3 | 0..=water | - | hour | D-A |
+?air | Compressed air | m3/min | =airlow..=airpeak | - | 1m | D-A |
+?gas | Gas, counted since the year began | m3 | 0..=gas | - | hour | D-A |
+?gas_flow | Gas | m3/h | =gaslow..=gaspeak | - | 1m | D-A |
+
+@ gas-station | Natural gas station | 13 Energy
+inlet_pressure | Gas from the network | mbar | 700..900 | 600..1000 | 1m | AAA |
+outlet_pressure | Gas to the plant | mbar | 95..105 | 85..120 | 1m | AAA |
+gas_temp | Gas | °C | 2..24 | -5..30 | 5m | AAA |
+flow | Gas, total | m3/h | =gaslow..=gaspeak | ..=gaspeak*1.2 | 1m | DAA | striko_plus
+volume | Gas, counted at 0 °C and 1013 mbar | m3 | 0..=gas | - | hour | D-A |
+calorific_value | Calorific value from the supplier | kWh/m3 | 10.9..11.7 | 10..12.5 | day | AAA |
+leak_detector | Gas in the room's air | % LEL | 0..3 | ..20 | 1m | AAA |
+filter_dp | Filter, pressure drop | mbar | 2..25 | ..40 | 5m | AAA |
+
+@ generator | Emergency generator | 13 Energy
+battery_voltage | Starter battery | V | 25.5..27.6 | 24.. | 5m | AAA | gen_cum
+block_temp | Preheated engine block | °C | 36..92 | 30..102 | 5m | AAA |
+fuel_level | Diesel tank | % | 60..100 | 50.. | 5m | AAA |
+power | Power delivered: the monthly test | kW | 0..320 | ..400 | 1m | AAA |
+oil_pressure | Engine oil pressure while it runs | bar | 0..6 | ..7 | 1m | AAA | gen_cum
+hours | Running hours | h | =run0..=run1 | - | day | D-A |
+state | Ready, testing, running, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ ups | Battery supply of the control systems | 13 Energy
+load | Load | % | 25..65 | ..85 | 1m | AAA |
+battery_minutes | Time the battery would last | min | 12..40 | 8.. | 5m | AAA |
+battery_temp | Battery | °C | 18..28 | ..32 | 5m | AAA | ups_faq
+input_voltage | Mains voltage | V | 225..237 | 207..253 | 1m | AAA |
+state | On mains, on battery, bypass or in fault | 1 | 0..3 | - | event | D-A |
+
+@ compressor | Screw air compressor | 14 Compressed air
+header_pressure | Pressure at the outlet | bar | 6.4..7.6 | 6..8.2 | 1m | DAA | doe_energy
+oil_temp | Oil in the compressor stage | °C | 68..96 | 55..108 | 1m | AAA |
+air_temp_out | Air after the cooler | °C | 22..48 | ..58 | 1m | AAA |
+flow | Air delivered | m3/min | 0..=air | - | 1m | D-A | compair
+motor_current | Motor current | A | =pkw*0.5..=pkw*1.85 | ..=pkw*2.05 | 1m | DAA | compair
+motor_temp | Motor winding | °C | 40..115 | ..140 | 1m | AAA |
+separator_dp | Oil separator, pressure drop | bar | 0.15..0.7 | ..1 | 5m | AAA |
+intake_dp | Intake filter, pressure drop | mbar | 8..40 | ..50 | 5m | AAA |
+vibration | Stage vibration, RMS | mm/s | 2..7 | ..11 | 5m | AAA |
+load_hours | Hours under load | h | =run0..=run1 | - | day | D-A |
+power | Electric power | kW | =pkw*0.25..=pkw*1.12 | ..=pkw*1.25 | 1m | DAA | compair
+state | Under load, idling, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ air-dryer | Refrigeration air dryer | 14 Compressed air
+dew_point | Pressure dew point | °C | 2..5 | ..8 | 1m | DAA | airq
+temp_in | Air in | °C | 20..46 | ..55 | 1m | AAA |
+refrigerant_pressure | Refrigerant, suction side | bar | 2.6..4.6 | 2..5.6 | 1m | AAA |
+filter_dp | After filter, pressure drop | bar | 0.05..0.3 | ..0.4 | 5m | AAA |
+condensate | Condensate drained | l | 20..240 | ..320 | shift | AAA |
+power | Electric power | kW | 1..5 | ..6.5 | 1m | AAA |
+state | Running, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ air-network | Air receivers and network | 14 Compressed air
+receiver{i:2}_pressure | Receiver {i} | bar | 6.3..7.5 | 5.9..8.2 | 1m | DAA | doe_energy
+hall_pressure{i:3} | End of the line in hall {i} | bar | 5.9..7.3 | 5.5..8 | 1m | DAA | doe_energy
+flow | Air used, total | m3/min | =airlow..=airpeak | ..=airpeak*1.15 | 1m | DAA | doe_energy
+oil_residue | Oil left in the air | mg/m3 | 0.005..0.1 | ..0.5 | month | DAA | airq
+night_flow | Air used with the plant at rest: leaks | m3/min | =leak*0.8..=leak*1.25 | ..=leak*1.6 | day | AAA |
+
+@ cooling-tower | Evaporative cooling tower | 15 Cooling water
+supply_temp | Water to the plant | °C | 18..28 | 14..32 | 1m | AAA |
+return_temp | Water back from the plant | °C | 22..37 | ..42 | 1m | AAA |
+fan{i:2}_speed | Fan {i}, speed | % | 0..100 | - | 1m | D-A |
+fan{i:2}_vibration | Fan {i}, vibration, RMS | mm/s | 1..5 | ..9 | 5m | AAA |
+fan{i:2}_current | Fan {i}, motor | A | 0..13.5 | ..16 | 1m | DAA |
+basin_level | Basin level | % | 62..88 | 50..95 | 1m | AAA |
+conductivity | Water conductivity: salts left by evaporation | uS/cm | 700..1900 | ..2300 | 1m | AAA | tower_epa tower_doe
+ph | Water pH | 1 | 7.6..8.8 | 7.2..9.2 | 1m | AAA | tower_doe
+makeup | Water topped up | m3/h | 0..=evap*2.2 | ..=evap*3 | 1m | DAA |
+blowdown | Water let out | m3/h | 0..=evap*0.9 | ..=evap*1.4 | 1m | DAA | tower_epa
+legionella | Legionella, by an accredited laboratory | CFU/100ml | 0..90 | ..100 | month | ASA | legio
+power | Electric power | kW | 0..15 | ..19 | 1m | DAA |
+state | Running, standby, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ cooling-pumps | Cooling water pump station | 15 Cooling water
+pump{i:4}_current | Pump {i}, motor | A | 0..27 | ..31 | 1m | DAA |
+pump{i:4}_vibration | Pump {i}, vibration, RMS | mm/s | 0.8..2.7 | ..4.5 | 5m | DSA | vib
+pump{i:4}_bearing_temp | Pump {i}, bearing | °C | 20..72 | ..88 | 5m | AAA |
+supply_pressure | Water to the plant | bar | 3.8..5.2 | 3.2..6 | 1m | AAA |
+return_pressure | Water back | bar | 0.8..1.8 | 0.5..2.5 | 1m | AAA |
+flow | Water, total | m3/h | =coolpeak*0.05..=coolpeak*0.152 | =coolpeak*0.035.. | 1m | DAA |
+filter_dp | Side-stream filter, pressure drop | bar | 0.1..0.8 | ..1.1 | 5m | AAA |
+heat_removed | Heat carried away | kW | =coolpeak*0.03..=coolpeak*1.05 | ..=coolpeak*1.25 | 1m | DAA |
+power | Electric power | kW | 11..42 | ..50 | 1m | DAA |
+
+@ chiller | Water chiller | 15 Cooling water
+temp_out | Chilled water out | °C | 8..14 | 5..18 | 1m | AAA |
+temp_in | Chilled water back | °C | 11..20 | ..25 | 1m | AAA |
+flow | Chilled water | m3/h | 8..42 | 6.. | 1m | AAA |
+pressure_low | Refrigerant, low side | bar | 3..6.5 | 2.4..8 | 1m | AAA |
+pressure_high | Refrigerant, high side | bar | 11..22 | ..25 | 1m | AAA |
+compressor_current | Compressor motor | A | 0..98 | ..112 | 1m | AAA |
+oil_temp | Compressor oil | °C | 30..72 | ..85 | 5m | AAA |
+power | Electric power | kW | 0..58 | ..68 | 1m | DAA | chill
+state | Cooling, standby, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ water-intake | Town water intake and meter | 15 Cooling water
+flow | Town water, all uses | m3/h | =waterlow..=waterpeak | ..=waterpeak*1.5 | 1m | DAA |
+volume | Town water, counted since the year began | m3 | 0..=water | - | hour | D-A |
+pressure | Town water pressure | bar | 4.2..5.8 | 3.5..7 | 1m | AAA |
+temp | Town water | °C | 7..17 | 3..22 | 5m | AAA |
+hardness | Hardness as delivered | °dH | 12..17 | ..21 | month | AAA |
+filter_dp | Inlet filter, pressure drop | bar | 0.05..0.5 | ..0.8 | 5m | AAA |
+
+@ water-treatment | Make-up water softening and dosing | 15 Cooling water
+hardness | Hardness after softening | °dH | 0..3 | ..5 | day | AAA | tower_epa
+salt_level | Salt in the brine tank | % | 30..100 | 20.. | day | AAA |
+water_in | Town water, counted | m3 | 0..=treated | - | hour | D-A |
+biocide_dosed | Biocide dosed | l | 0..6 | ..10 | day | AAA |
+inhibitor_dosed | Corrosion inhibitor dosed | l | 1..12 | 0.5..18 | day | AAA |
+ro_conductivity | Desalted water for jet cooling and rinsing | uS/cm | 4..25 | ..50 | 5m | AAA |
+ro_pressure | Reverse osmosis pressure | bar | 8..15 | 6..18 | 1m | AAA |
+state | Softening, regenerating, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ lube-mixer | Central release agent mixing plant | 16 Process media
+ratio | Water to one part of release agent | 1 | 50..130 | 40..160 | 1m | DAA | bref05
+tank_level | Mix tank | % | 45..92 | 30.. | 1m | AAA | fluidcast
+supply_pressure | Mix to the cells | bar | 4.5..7.5 | 3.8..8 | 1m | DAA | fluidcast
+supply_flow | Mix to the cells | l/min | 0..60 | ..62 | 1m | DAA | fluidcast
+concentrate_level | Release agent drum | % | 10..100 | 6.. | 5m | AAA |
+water_temp | Water in | °C | 9..24 | ..30 | 5m | AAA |
+ph | Mix pH: microbes | 1 | 7.8..9.4 | 7.2..9.8 | day | DAA | hill
+concentrate_used | Release agent used | l | 10..90 | ..140 | shift | DAA | bref05
+pump_current | Supply pump motor | A | 1.5..5 | ..6.5 | 1m | AAA |
+filter_dp | Filter, pressure drop | bar | 0.05..0.6 | ..0.9 | 5m | AAA |
+state | Mixing, supplying, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ hydraulic-supply | Hydraulic fluid store and cleaning unit | 16 Process media
+new_level | New fluid tank | % | 20..95 | 15.. | day | AAA |
+waste_level | Waste fluid tank | % | 5..75 | ..85 | day | AAA |
+cleanliness_in | Fluid before the filter, particles over 6 um, ISO 4406 code | 1 | 14..20 | ..22 | 5m | DAA | hydac_iso
+cleanliness_out | Fluid after the filter, particles over 6 um, ISO 4406 code | 1 | 12..15 | ..16 | 5m | DDA | hydac_iso
+fluid_used | Fluid topped up, all machines | l | 0..120 | ..260 | day | AAA |
+filter_dp | Filter, pressure drop | bar | 0.2..2.2 | ..2.8 | 5m | AAA |
+state | Cleaning, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ nitrogen-supply | Liquid nitrogen tank | 16 Process media
+level | Liquid level | % | 25..98 | 20.. | 1m | AAA |
+pressure | Tank pressure | bar | 10..14 | 8..16 | 1m | AAA |
+flow | Nitrogen used | m3/h | 0..16 | ..24 | 1m | DAA | degas3
+vaporiser_temp | Gas after the vaporiser | °C | -12..28 | -25.. | 5m | AAA |
+
+@ effluent-plant | Effluent plant with evaporator | 17 Effluent and air
+inlet_level | Collecting tank | % | 15..80 | ..90 | 1m | AAA |
+inlet_flow | Effluent in | m3/h | 0..1.2 | ..1.7 | 1m | DAA | bref05
+inlet_ph | Effluent pH | 1 | 7..9 | 6.5..10 | 1m | DAA | bref05
+inlet_conductivity | Effluent conductivity | uS/cm | 900..3600 | ..5000 | 5m | AAA |
+inlet_oil | Oil and grease in the effluent | mg/l | 800..3600 | ..6000 | week | DAA | bref05
+inlet_cod | Chemical oxygen demand of the effluent | mg/l | 7000..22000 | ..30000 | week | DAA | bref05
+boiling_temp | Evaporator | °C | 82..94 | 75..100 | 1m | AAA | mvr
+vacuum | Evaporator, absolute pressure | mbar | 520..820 | 450..900 | 1m | AAA | mvr
+compressor_current | Vapour compressor motor | A | 0..52 | ..60 | 1m | AAA |
+compressor_temp | Vapour compressor | °C | 60..125 | ..140 | 1m | AAA |
+distillate_flow | Distillate | l/h | 0..620 | - | 1m | D-A | prab
+distillate_conductivity | Distillate conductivity | uS/cm | 15..140 | ..250 | 1m | AAA |
+distillate_cod | Chemical oxygen demand of the distillate | mg/l | 60..240 | ..400 | week | DAA | bref05
+concentrate_level | Concentrate tank | % | 5..80 | ..90 | 5m | AAA |
+foam | Foam sensor | % | 0..25 | ..60 | 1m | AAA |
+water_reused | Distillate used again | m3 | 0..5 | - | shift | D-A | prab
+power | Electric power | kW | 0..42 | ..50 | 1m | AAA |
+state | Evaporating, heating, cleaning, off or in fault | 1 | 0..5 | - | event | D-A |
+
+@ sewer-monitor | Discharge to the public sewer | 17 Effluent and air
+flow | Water discharged | m3/h | 0..5 | ..8 | 1m | AAA |
+ph | pH | 1 | 6.8..9 | 6.5..10 | 1m | AAA |
+temp | Temperature | °C | 12..32 | ..35 | 1m | AAA |
+turbidity | Turbidity | NTU | 1..25 | ..60 | 5m | AAA |
+hydrocarbons | Hydrocarbons, by sample | mg/l | 0.5..8 | ..20 | month | DAA | bref05
+
+@ hall-ventilation | Supply air unit | 17 Effluent and air
+supply_temp | Supply air | °C | 15..24 | 10..30 | 1m | AAA |
+return_temp | Air from the hall | °C | 18..38 | ..44 | 1m | AAA |
+air_flow | Supply air | m3/h | =air*0.6..=air*1.03 | =air*0.5.. | 1m | AAA |
+heater_valve | Heating valve | % | 0..100 | - | 1m | D-A |
+filter_dp | Filter, pressure drop | Pa | 60..280 | ..350 | 5m | AAA |
+fan_current | Fan motor | A | =air/3100..=air/1260 | ..=air/1080 | 1m | AAA |
+fan_vibration | Fan vibration, RMS | mm/s | 0.6..2.7 | ..4.5 | 5m | DSA | vib
+power | Electric power | kW | =air/5500..=air/2400 | ..=air/2000 | 1m | AAA |
+state | Running, reduced, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ roof-exhaust | Roof exhaust of the casting hall | 17 Effluent and air
+air_flow | Exhaust air | m3/h | 15000..62000 | 12000.. | 1m | AAA |
+exhaust_temp | Exhaust air | °C | 20..44 | ..52 | 1m | AAA |
+fan{i:4}_current | Roof fan {i}, motor | A | 0..15 | ..18 | 1m | AAA |
+heat_recovered | Heat taken back for the hall | kW | 0..260 | - | 1m | A-A |
+
+@ boiler | Gas boiler of the building heating | 17 Effluent and air
+flow_temp | Water to the heating | °C | 30..75 | ..88 | 1m | AAA |
+return_temp | Water back | °C | 25..60 | ..75 | 1m | AAA |
+pressure | System pressure | bar | 1.4..2.4 | 1..3 | 5m | AAA |
+burner_output | Burner output | % | 0..100 | - | 1m | D-A |
+gas_flow | Gas | m3/h | 0..33 | ..39 | 1m | AAA |
+exhaust_temp | Exhaust gas | °C | 20..85 | ..120 | 1m | AAA |
+state | Heating, standby, off or in fault | 1 | 0..3 | - | event | D-A |
+
+@ heat-recovery | Heat recovery from the air compressors | 17 Effluent and air
+temp_in | Water in | °C | 22..52 | ..62 | 1m | AAA |
+temp_out | Water out | °C | 35..72 | ..82 | 1m | AAA |
+flow | Water | m3/h | 0..14 | ..17 | 1m | AAA |
+heat | Heat recovered | kW | 0..230 | - | 1m | D-A |
+
+@ weather | Outside and hall climate | 17 Effluent and air
+ambient_temp | Casting hall air | °C | 12..40 | 5..46 | 1m | AAS | blondheim
+casting_humidity | Casting hall humidity | % | 22..70 | ..82 | 1m | AAS | blondheim
+outside_temp | Outside air | °C | -15..36 | - | 1m | A-S | blondheim
+outside_humidity | Outside humidity | % | 25..100 | - | 1m | A-S | blondheim
+machining_temp | Machining hall air | °C | 17..31 | 12..36 | 1m | AAA |
+
+@ fire-water | Fire water and sprinklers | 18 Safety
+network_pressure | Sprinkler network | bar | 7..10 | 6.. | 1m | AAA | fire_fpa
+tank_level | Water tank | % | 92..100 | 88.. | 5m | AAA | fire_fpa
+jockey_starts | Starts of the pressure-holding pump | 1 | 0..6 | ..15 | day | AAA |
+pump_test_pressure | Main pump at the weekly test | bar | 8.5..11 | 8.. | week | AAA | fire_fpa
+pump_room_temp | Pump room | °C | 8..28 | 5.. | 5m | AAA |
+
+@ gas-alarm | Gas and smoke detection of the halls | 18 Safety
+co{i:3} | Carbon monoxide in the air, place {i} | ppm | 0..12 | ..25 | 1m | ASA | gas_msa
+gas{i:3} | Natural gas in the air, place {i} | % LEL | 0..3 | ..10 | 1m | ASA | gas_msa
+smoke{i:4} | Smoke detector {i}, signal | % | 0..12 | ..35 | 1m | AAA |
+
+@ inspection-bench | Visual inspection bench | 10 Quality
+parts_checked | Castings checked | 1 | 0..620 | - | shift | D-A |
+light_level | Light on the bench | lx | 900..1600 | 750.. | 5m | AAA |
+check_time | Time a casting is looked at | s | 9..40 | ..75 | shift | AAA |
+found_bad | Castings taken out | 1 | 0..22 | ..45 | shift | DAA |
+state | Checking, waiting or closed | 1 | 0..2 | - | event | D-A |
