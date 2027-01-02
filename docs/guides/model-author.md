@@ -528,9 +528,9 @@ add a plant:
 - **Sweeps.** A process model that meets its target is registered as a design model and swept
   (`sample_plant/sweeps.py`) at states from the held-out half, within limits from the plant's SOPs;
   `fit` writes them beside the fit (`process-model/sweeps.md`). One that misses is neither.
-- **Commands and tests.** Add the plant to `BACKTESTED`, `TEMPLATED` and `FITTED` in
-  `sample_plant/__init__.py`, and a `tests/test_sample_<plant>_models.py` that checks the files are
-  current, every verdict, and that only what beats its target is bound.
+- **Commands and tests.** `tiles-sample-plant backtest`, `templates` and `fit` find the plant by its
+  `failure_backtest` and `process_fit` modules. Add a `tests/test_sample_<plant>_models.py` that
+  checks the files are current, every verdict, and that only what beats its target is bound.
 
 ## 8. Design Studio models and sweeps
 

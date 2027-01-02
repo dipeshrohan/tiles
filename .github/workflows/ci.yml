@@ -221,9 +221,15 @@ jobs:
           set +e; "$RUNNER_TEMP/tiles-edge.pyz" check -c /nonexistent.toml; code=$?; set -e
           test "$code" = 2  # exit codes survive the zipapp
 
-  sample-plants:
-    name: Sample plants
+  # Each sample plant's tests simulate its year, so they run in parts side by side: tests/sample_parts.py
+  # deals the test files out, and tests/test_plants_listed.py fails if these parts leave one out.
+  sample-plant-parts:
+    name: Sample plants (part ${{ matrix.part }} of ${{ strategy.job-total }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
     timeout-minutes: 30
     defaults:
       run:
@@ -260,7 +266,19 @@ jobs:
       - run: uv run tiles-fetch-embedding-model
       # Each plant's files are what its generator makes, its year is plausible, and its copilot
       # questions are answered from it once loaded (data/sample-plants/).
-      - run: uv run pytest -W error tests/test_sample_*.py
+      - run: |
+          files=$(uv run python tests/sample_parts.py ${{ matrix.part }} ${{ strategy.job-total }})
+          uv run pytest -W error --durations=5 $files
+
+  # One check for all the parts, by the name the job had when it was one.
+  sample-plants:
+    name: Sample plants
+    needs: sample-plant-parts
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.sample-plant-parts.result }}" = success
 
   security:
     name: Dependency and container scanning
