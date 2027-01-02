@@ -1160,6 +1160,59 @@ test('on the icon rail every icon stands in one line, with counts and without (#
   }
 });
 
+test('on the icon rail a count of up to three figures leaves its icon to be read (#687)', async (t) => {
+  for (const colorScheme of ['light', 'dark'])
+    for (const [warnings, reviews] of [
+      [4, 9],
+      [12, 45],
+      [120, 120],
+    ]) {
+      const { page } = await open(t, 'help', { url: null, viewport: { width: 1280, height: 900 }, colorScheme });
+      await page.route('**/menu-counts', (route) =>
+        route.fulfill({
+          json: { open_warnings: warnings, reviews_waiting: reviews },
+          headers: { 'access-control-allow-origin': '*' },
+        }),
+      );
+      await page.goto(`${httpBase}?api=${encodeURIComponent(api)}#/warnings`);
+      await page.waitForSelector('[data-key="nav-menu-warnings"] .badge', { state: 'attached' });
+      await page.click('[data-nav-rail]');
+      await page.waitForSelector('body.nav-rail');
+      await settled(page);
+      const seen = await page.evaluate(() => {
+        const side = document.querySelector('.sidebar');
+        return {
+          sideways: side.scrollWidth - side.clientWidth,
+          counts: ['warnings', 'reviews'].map((id) => {
+            const row = document.querySelector(`[data-key="nav-menu-${id}"]`);
+            const badge = row.querySelector('.badge');
+            const [n, i] = [badge, row.querySelector('.ico svg')].map((e) => e.getBoundingClientRect());
+            const over = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
+            return {
+              id,
+              text: badge.textContent,
+              covered:
+                (over(n.left, n.right, i.left, i.right) * over(n.top, n.bottom, i.top, i.bottom)) /
+                (i.width * i.height),
+              past: n.right - side.getBoundingClientRect().left - side.clientWidth,
+            };
+          }),
+        };
+      });
+      const says = `${colorScheme}: ${JSON.stringify(seen)}`;
+      assert.deepEqual(
+        seen.counts.map((c) => c.text),
+        [warnings, reviews].map((n) => (n > 99 ? '99+' : String(n))),
+        says,
+      );
+      for (const c of seen.counts) {
+        assert.ok(c.covered <= 0.1, `${c.id} covered: ${says}`);
+        assert.ok(c.past <= 0, `${c.id} cut off: ${says}`);
+      }
+      assert.ok(seen.sideways <= 0, says);
+    }
+});
+
 test('the style guide on a phone: a token’s value has a line of its own', async (t) => {
   const { page } = await open(t, 'styleguide', PHONE);
   await page.waitForSelector('[data-sg-value]');

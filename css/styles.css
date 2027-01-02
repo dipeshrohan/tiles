@@ -605,7 +605,10 @@ button.nav-group .icon {
     grid-template-columns: 64px 1fr;
   }
   body.nav-rail .sidebar {
-    padding-inline: var(--space-2);
+    padding-inline: var(--space-1);
+  }
+  body.nav-rail .nav-link.active::before {
+    left: calc(-1 * var(--space-1));
   }
   body.nav-rail :is(.nav-label, .brand span:not(.logo), .user > div) {
     position: absolute;
@@ -628,17 +631,22 @@ button.nav-group .icon {
     border-top: 1px solid var(--line);
   }
   body.nav-rail .nav-list[hidden] {
-    display: flex !important; /* a folded group shows its icons on the rail, over [hidden]'s own */
+    display: flex !important; /* a folded group's icons show, over [hidden] */
   }
-  body.nav-rail .nav-link .badge,
-  body.nav-rail .nav-row:has(.nav-pin) .nav-link .badge {
+  body.nav-rail #nav .badge {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: var(--space-0_5);
+    left: calc(50% + var(--space-1_5)); /* a pill would cover the icon */
     min-width: 0;
     margin: 0;
-    padding: 0 var(--space-1);
+    padding: 0;
+    border: 0;
+    background: none;
     font-size: var(--text-2xs);
+    line-height: 1;
+  }
+  body.nav-rail .active .badge {
+    color: inherit; /* amber is too faint here */
   }
   body.nav-rail .nav-rail-toggle {
     align-self: center;
@@ -3987,7 +3995,6 @@ th .col-resize:focus-visible {
 .menu-panel .field {
   margin: 0;
 }
-/* The saved views: an icon, named where there is room. */
 .quiet .views-menu {
   flex: none;
 }
@@ -4104,7 +4111,6 @@ th .col-resize:focus-visible {
     align-items: center;
   }
 }
-/* A record by what it is about, then what of it. */
 .row-open.lead {
   color: inherit;
   font-weight: 400;
@@ -4818,7 +4824,7 @@ tr:hover .row-open.lead > :first-child,
 .floor {
   font-size: var(--text-lg);
 }
-/* The headline, the buttons beside it, its line under both; on a phone the buttons come last. */
+/* On a phone the buttons come last. */
 .floor-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
