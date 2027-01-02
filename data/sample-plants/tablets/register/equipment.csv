@@ -1,0 +1,974 @@
+machine,type,what,step,place,why_this_many
+WB-01,WBR,Goods-in weighbridge,01 Receiving,gate,one gate
+DK-01,DCK,Loading dock door with leveller,01 Receiving,warehouse,"4 in, 4 out (assumed)"
+DK-02,DCK,Loading dock door with leveller,01 Receiving,warehouse,"4 in, 4 out (assumed)"
+DK-03,DCK,Loading dock door with leveller,01 Receiving,warehouse,"4 in, 4 out (assumed)"
+DK-04,DCK,Loading dock door with leveller,01 Receiving,warehouse,"4 in, 4 out (assumed)"
+DK-05,DCK,Loading dock door with leveller,01 Receiving,warehouse,"4 in, 4 out (assumed)"
+DK-06,DCK,Loading dock door with leveller,01 Receiving,warehouse,"4 in, 4 out (assumed)"
+DK-07,DCK,Loading dock door with leveller,01 Receiving,warehouse,"4 in, 4 out (assumed)"
+DK-08,DCK,Loading dock door with leveller,01 Receiving,warehouse,"4 in, 4 out (assumed)"
+FS-01,FSC,Goods-in floor scale,01 Receiving,goods in,one a pair of inbound docks (assumed)
+FS-02,FSC,Goods-in floor scale,01 Receiving,goods in,one a pair of inbound docks (assumed)
+STZ-01,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-02,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-03,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-04,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-05,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-06,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-07,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-08,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-09,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-10,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-11,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-12,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-13,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-14,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-15,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-16,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-17,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-18,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-19,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-20,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-21,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-22,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-23,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+STZ-24,STZ,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,"quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)"
+CR-01,CLD,Cold room,02 Warehouse,warehouse,reference standards and media (assumed)
+RT-01,RTK,Reach truck,03 Transport,warehouse,assumed
+RT-02,RTK,Reach truck,03 Transport,warehouse,assumed
+RT-03,RTK,Reach truck,03 Transport,warehouse,assumed
+RT-04,RTK,Reach truck,03 Transport,warehouse,assumed
+RT-05,RTK,Reach truck,03 Transport,warehouse,assumed
+RT-06,RTK,Reach truck,03 Transport,warehouse,assumed
+RT-07,RTK,Reach truck,03 Transport,warehouse,assumed
+RT-08,RTK,Reach truck,03 Transport,warehouse,assumed
+AGV-01,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-02,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-03,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-04,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-05,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-06,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-07,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-08,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-09,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-10,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-11,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+AGV-12,AGV,Automated guided vehicle,03 Transport,whole plant,moves of containers between floors and lines (assumed)
+CHG-01,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-02,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-03,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-04,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-05,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-06,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-07,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-08,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-09,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-10,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-11,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-12,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-13,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-14,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-15,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-16,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-17,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-18,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-19,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHG-20,CHG,Battery charger,03 Transport,charging room,one a truck and vehicle
+CHR-01,CHR,Battery charging room,03 Transport,charging room,one room
+CNV-01,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-02,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-03,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-04,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-05,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-06,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-07,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-08,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-09,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-10,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-11,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-12,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-13,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-14,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-15,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+CNV-16,CNV,Pallet conveyor section,03 Transport,warehouse,goods out and pallet return (assumed)
+GL-01,FLV,Goods lift,03 Transport,whole plant,"powder falls from floor to floor, so containers go up (assumed)"
+GL-02,FLV,Goods lift,03 Transport,whole plant,"powder falls from floor to floor, so containers go up (assumed)"
+SB-01,SMP,Sampling booth,04 Sampling,goods in,active ingredients; other powders
+SB-02,SMP,Sampling booth,04 Sampling,goods in,active ingredients; other powders
+DB-01,DSP,Dispensing booth,05 Dispensing,dispensary,assumed
+DB-02,DSP,Dispensing booth,05 Dispensing,dispensary,assumed
+DB-03,DSP,Dispensing booth,05 Dispensing,dispensary,assumed
+DB-04,DSP,Dispensing booth,05 Dispensing,dispensary,assumed
+BF-01,BLF,Dispensary floor balance (to 600 kg),05 Dispensing,dispensary,one a booth
+BF-02,BLF,Dispensary floor balance (to 600 kg),05 Dispensing,dispensary,one a booth
+BF-03,BLF,Dispensary floor balance (to 600 kg),05 Dispensing,dispensary,one a booth
+BF-04,BLF,Dispensary floor balance (to 600 kg),05 Dispensing,dispensary,one a booth
+BB-01,BLB,Dispensary bench balance (to 32 kg),05 Dispensing,dispensary,one a booth
+BB-02,BLB,Dispensary bench balance (to 32 kg),05 Dispensing,dispensary,one a booth
+BB-03,BLB,Dispensary bench balance (to 32 kg),05 Dispensing,dispensary,one a booth
+BB-04,BLB,Dispensary bench balance (to 32 kg),05 Dispensing,dispensary,one a booth
+DT-01,TIP,Drum tipper,05 Dispensing,dispensary,one a booth
+DT-02,TIP,Drum tipper,05 Dispensing,dispensary,one a booth
+DT-03,TIP,Drum tipper,05 Dispensing,dispensary,one a booth
+DT-04,TIP,Drum tipper,05 Dispensing,dispensary,one a booth
+SF-01,SFT,Vibratory sifter,06 Sifting,dispensary,lumpy powders only (assumed)
+SF-02,SFT,Vibratory sifter,06 Sifting,dispensary,lumpy powders only (assumed)
+PH-01,LFT,IBC post hoist,07 IBC handling,lines,one a line
+PH-02,LFT,IBC post hoist,07 IBC handling,lines,one a line
+PH-03,LFT,IBC post hoist,07 IBC handling,lines,one a line
+PH-04,LFT,IBC post hoist,07 IBC handling,lines,one a line
+PH-05,LFT,IBC post hoist,07 IBC handling,lines,one a line
+PH-06,LFT,IBC post hoist,07 IBC handling,lines,one a line
+IBC-001,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-002,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-003,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-004,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-005,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-006,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-007,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-008,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-009,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-010,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-011,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-012,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-013,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-014,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-015,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-016,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-017,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-018,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-019,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-020,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-021,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-022,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-023,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-024,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-025,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-026,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-027,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-028,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-029,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-030,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-031,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-032,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-033,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-034,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-035,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-036,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-037,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-038,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-039,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-040,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-041,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-042,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-043,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-044,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-045,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-046,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-047,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-048,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-049,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-050,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-051,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-052,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-053,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-054,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-055,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-056,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-057,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-058,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-059,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-060,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-061,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-062,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-063,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-064,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-065,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-066,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-067,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-068,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-069,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-070,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-071,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-072,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-073,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-074,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-075,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-076,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-077,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-078,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-079,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-080,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-081,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-082,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-083,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-084,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-085,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-086,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-087,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-088,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-089,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-090,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-091,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-092,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-093,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-094,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-095,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-096,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-097,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-098,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-099,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-100,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-101,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-102,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-103,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-104,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-105,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-106,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-107,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-108,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-109,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-110,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-111,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-112,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-113,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-114,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-115,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-116,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-117,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-118,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-119,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-120,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-121,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-122,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-123,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-124,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-125,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-126,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-127,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-128,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-129,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-130,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-131,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-132,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-133,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-134,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-135,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-136,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-137,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-138,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-139,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-140,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-141,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-142,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-143,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-144,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-145,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-146,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-147,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-148,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-149,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-150,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-151,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-152,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-153,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-154,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-155,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-156,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-157,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-158,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-159,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+IBC-160,IBC,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,"about 2 days of powder, granules and tablets, dirty and clean (assumed)"
+L3-BSV,BSV,"Binder solution vessel, 200 L",08 Binder solution,lines,one a wet line
+L4-BSV,BSV,"Binder solution vessel, 200 L",08 Binder solution,lines,one a wet line
+L5-BSV,BSV,"Binder solution vessel, 200 L",08 Binder solution,lines,one a wet line
+L6-BSV,BSV,"Binder solution vessel, 200 L",08 Binder solution,lines,one a wet line
+L1-FD1,LIW,"Feeder, active ingredient",09 Feeding,lines,one a powder in the formula
+L2-FD1,LIW,"Feeder, active ingredient",09 Feeding,lines,one a powder in the formula
+L1-FD2,LIW,"Feeder, cellulose",09 Feeding,lines,one a powder in the formula
+L2-FD2,LIW,"Feeder, cellulose",09 Feeding,lines,one a powder in the formula
+L1-FD3,LIW,"Feeder, lactose",09 Feeding,lines,one a powder in the formula
+L2-FD3,LIW,"Feeder, lactose",09 Feeding,lines,one a powder in the formula
+L1-FD4,LIW,"Feeder, disintegrant",09 Feeding,lines,one a powder in the formula
+L2-FD4,LIW,"Feeder, disintegrant",09 Feeding,lines,one a powder in the formula
+L1-FD5,LIW,"Feeder, glidant",09 Feeding,lines,one a powder in the formula
+L2-FD5,LIW,"Feeder, glidant",09 Feeding,lines,one a powder in the formula
+L1-FD6,LIW,"Feeder, lubricant",09 Feeding,lines,one a powder in the formula
+L2-FD6,LIW,"Feeder, lubricant",09 Feeding,lines,one a powder in the formula
+L3-FD1,LIW,"Feeder, active ingredient",09 Feeding,lines,one a powder in the formula
+L4-FD1,LIW,"Feeder, active ingredient",09 Feeding,lines,one a powder in the formula
+L5-FD1,LIW,"Feeder, active ingredient",09 Feeding,lines,one a powder in the formula
+L6-FD1,LIW,"Feeder, active ingredient",09 Feeding,lines,one a powder in the formula
+L3-FD2,LIW,"Feeder, cellulose",09 Feeding,lines,one a powder in the formula
+L4-FD2,LIW,"Feeder, cellulose",09 Feeding,lines,one a powder in the formula
+L5-FD2,LIW,"Feeder, cellulose",09 Feeding,lines,one a powder in the formula
+L6-FD2,LIW,"Feeder, cellulose",09 Feeding,lines,one a powder in the formula
+L3-FD3,LIW,"Feeder, lactose",09 Feeding,lines,one a powder in the formula
+L4-FD3,LIW,"Feeder, lactose",09 Feeding,lines,one a powder in the formula
+L5-FD3,LIW,"Feeder, lactose",09 Feeding,lines,one a powder in the formula
+L6-FD3,LIW,"Feeder, lactose",09 Feeding,lines,one a powder in the formula
+L3-FD4,LIW,"Feeder, dried granules",09 Feeding,lines,one a powder in the formula
+L4-FD4,LIW,"Feeder, dried granules",09 Feeding,lines,one a powder in the formula
+L5-FD4,LIW,"Feeder, dried granules",09 Feeding,lines,one a powder in the formula
+L6-FD4,LIW,"Feeder, dried granules",09 Feeding,lines,one a powder in the formula
+L3-FD5,LIW,"Feeder, disintegrant",09 Feeding,lines,one a powder in the formula
+L4-FD5,LIW,"Feeder, disintegrant",09 Feeding,lines,one a powder in the formula
+L5-FD5,LIW,"Feeder, disintegrant",09 Feeding,lines,one a powder in the formula
+L6-FD5,LIW,"Feeder, disintegrant",09 Feeding,lines,one a powder in the formula
+L3-FD6,LIW,"Feeder, glidant",09 Feeding,lines,one a powder in the formula
+L4-FD6,LIW,"Feeder, glidant",09 Feeding,lines,one a powder in the formula
+L5-FD6,LIW,"Feeder, glidant",09 Feeding,lines,one a powder in the formula
+L6-FD6,LIW,"Feeder, glidant",09 Feeding,lines,one a powder in the formula
+L3-FD7,LIW,"Feeder, lubricant",09 Feeding,lines,one a powder in the formula
+L4-FD7,LIW,"Feeder, lubricant",09 Feeding,lines,one a powder in the formula
+L5-FD7,LIW,"Feeder, lubricant",09 Feeding,lines,one a powder in the formula
+L6-FD7,LIW,"Feeder, lubricant",09 Feeding,lines,one a powder in the formula
+L1-RF1,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L1-RF2,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L1-RF3,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L1-RF4,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L1-RF5,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L1-RF6,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L2-RF1,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L2-RF2,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L2-RF3,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L2-RF4,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L2-RF5,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L2-RF6,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L3-RF1,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L3-RF2,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L3-RF3,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L3-RF4,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L3-RF5,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L3-RF6,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L3-RF7,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L4-RF1,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L4-RF2,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L4-RF3,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L4-RF4,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L4-RF5,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L4-RF6,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L4-RF7,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L5-RF1,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L5-RF2,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L5-RF3,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L5-RF4,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L5-RF5,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L5-RF6,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L5-RF7,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L6-RF1,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L6-RF2,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L6-RF3,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L6-RF4,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L6-RF5,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L6-RF6,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L6-RF7,RFL,Vacuum refill unit over a feeder,09 Feeding,lines,one a feeder
+L1-VP1,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L2-VP1,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L3-VP1,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L4-VP1,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L5-VP1,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L6-VP1,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L3-VP2,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L4-VP2,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L5-VP2,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L6-VP2,VPL,Vacuum pump for powder conveying,09 Feeding,lines,one for the powders; one for granules on the wet lines
+L1-BL1,BLC,First blender,10 Blending,lines,"two a line (K57, K204)"
+L2-BL1,BLC,First blender,10 Blending,lines,"two a line (K57, K204)"
+L3-BL1,BLC,First blender,10 Blending,lines,"two a line (K57, K204)"
+L4-BL1,BLC,First blender,10 Blending,lines,"two a line (K57, K204)"
+L5-BL1,BLC,First blender,10 Blending,lines,"two a line (K57, K204)"
+L6-BL1,BLC,First blender,10 Blending,lines,"two a line (K57, K204)"
+L1-BL2,BLC,Lubricant blender,10 Blending,lines,"two a line (K57, K204)"
+L2-BL2,BLC,Lubricant blender,10 Blending,lines,"two a line (K57, K204)"
+L3-BL2,BLC,Lubricant blender,10 Blending,lines,"two a line (K57, K204)"
+L4-BL2,BLC,Lubricant blender,10 Blending,lines,"two a line (K57, K204)"
+L5-BL2,BLC,Lubricant blender,10 Blending,lines,"two a line (K57, K204)"
+L6-BL2,BLC,Lubricant blender,10 Blending,lines,"two a line (K57, K204)"
+L3-LD1,LDS,"Binder liquid dosing set (two pumps, mass flow meter)",11 Granulation,lines,one a wet line
+L4-LD1,LDS,"Binder liquid dosing set (two pumps, mass flow meter)",11 Granulation,lines,one a wet line
+L5-LD1,LDS,"Binder liquid dosing set (two pumps, mass flow meter)",11 Granulation,lines,one a wet line
+L6-LD1,LDS,"Binder liquid dosing set (two pumps, mass flow meter)",11 Granulation,lines,one a wet line
+L3-TSG,TSG,Twin-screw wet granulator,11 Granulation,lines,one a wet line
+L4-TSG,TSG,Twin-screw wet granulator,11 Granulation,lines,one a wet line
+L5-TSG,TSG,Twin-screw wet granulator,11 Granulation,lines,one a wet line
+L6-TSG,TSG,Twin-screw wet granulator,11 Granulation,lines,one a wet line
+L3-WGT,WGT,Wet granule transfer line,11 Granulation,lines,one a wet line
+L4-WGT,WGT,Wet granule transfer line,11 Granulation,lines,one a wet line
+L5-WGT,WGT,Wet granule transfer line,11 Granulation,lines,one a wet line
+L6-WGT,WGT,Wet granule transfer line,11 Granulation,lines,one a wet line
+L3-FBD,FBD,"Segmented fluid-bed dryer, 6 cells",12 Drying,lines,one a wet line
+L4-FBD,FBD,"Segmented fluid-bed dryer, 6 cells",12 Drying,lines,one a wet line
+L5-FBD,FBD,"Segmented fluid-bed dryer, 6 cells",12 Drying,lines,one a wet line
+L6-FBD,FBD,"Segmented fluid-bed dryer, 6 cells",12 Drying,lines,one a wet line
+L3-DAH,DAH,Dryer air unit,12 Drying,lines,one a dryer
+L4-DAH,DAH,Dryer air unit,12 Drying,lines,one a dryer
+L5-DAH,DAH,Dryer air unit,12 Drying,lines,one a dryer
+L6-DAH,DAH,Dryer air unit,12 Drying,lines,one a dryer
+L3-DGM,DGM,Dry granule mill,12 Drying,lines,one a wet line
+L4-DGM,DGM,Dry granule mill,12 Drying,lines,one a wet line
+L5-DGM,DGM,Dry granule mill,12 Drying,lines,one a wet line
+L6-DGM,DGM,Dry granule mill,12 Drying,lines,one a wet line
+L1-NIR,NIR,Near-infrared probe,12 In-line quality and control,lines,one a press
+L2-NIR,NIR,Near-infrared probe,12 In-line quality and control,lines,one a press
+L3-NIR,NIR,Near-infrared probe,12 In-line quality and control,lines,one a press
+L4-NIR,NIR,Near-infrared probe,12 In-line quality and control,lines,one a press
+L5-NIR,NIR,Near-infrared probe,12 In-line quality and control,lines,one a press
+L6-NIR,NIR,Near-infrared probe,12 In-line quality and control,lines,one a press
+L3-NIM,NIM,Near-infrared moisture probe after the dryer,12 In-line quality and control,lines,one a dryer
+L4-NIM,NIM,Near-infrared moisture probe after the dryer,12 In-line quality and control,lines,one a dryer
+L5-NIM,NIM,Near-infrared moisture probe after the dryer,12 In-line quality and control,lines,one a dryer
+L6-NIM,NIM,Near-infrared moisture probe after the dryer,12 In-line quality and control,lines,one a dryer
+L1-DV1,DVT,Diverter before the press,12 In-line quality and control,lines,two a line (K178)
+L2-DV1,DVT,Diverter before the press,12 In-line quality and control,lines,two a line (K178)
+L3-DV1,DVT,Diverter before the press,12 In-line quality and control,lines,two a line (K178)
+L4-DV1,DVT,Diverter before the press,12 In-line quality and control,lines,two a line (K178)
+L5-DV1,DVT,Diverter before the press,12 In-line quality and control,lines,two a line (K178)
+L6-DV1,DVT,Diverter before the press,12 In-line quality and control,lines,two a line (K178)
+L1-DV2,DVT,Diverter after the press,12 In-line quality and control,lines,two a line (K178)
+L2-DV2,DVT,Diverter after the press,12 In-line quality and control,lines,two a line (K178)
+L3-DV2,DVT,Diverter after the press,12 In-line quality and control,lines,two a line (K178)
+L4-DV2,DVT,Diverter after the press,12 In-line quality and control,lines,two a line (K178)
+L5-DV2,DVT,Diverter after the press,12 In-line quality and control,lines,two a line (K178)
+L6-DV2,DVT,Diverter after the press,12 In-line quality and control,lines,two a line (K178)
+L1-LNC,LNC,Line controller (residence-time model),12 In-line quality and control,lines,one a line
+L2-LNC,LNC,Line controller (residence-time model),12 In-line quality and control,lines,one a line
+L3-LNC,LNC,Line controller (residence-time model),12 In-line quality and control,lines,one a line
+L4-LNC,LNC,Line controller (residence-time model),12 In-line quality and control,lines,one a line
+L5-LNC,LNC,Line controller (residence-time model),12 In-line quality and control,lines,one a line
+L6-LNC,LNC,Line controller (residence-time model),12 In-line quality and control,lines,one a line
+L1-EXP,EXP,Explosion protection panel,12 In-line quality and control,lines,one a line
+L2-EXP,EXP,Explosion protection panel,12 In-line quality and control,lines,one a line
+L3-EXP,EXP,Explosion protection panel,12 In-line quality and control,lines,one a line
+L4-EXP,EXP,Explosion protection panel,12 In-line quality and control,lines,one a line
+L5-EXP,EXP,Explosion protection panel,12 In-line quality and control,lines,one a line
+L6-EXP,EXP,Explosion protection panel,12 In-line quality and control,lines,one a line
+L1-WPS,WPS,Line washing skid connection,12 In-line quality and control,lines,one a line
+L2-WPS,WPS,Line washing skid connection,12 In-line quality and control,lines,one a line
+L3-WPS,WPS,Line washing skid connection,12 In-line quality and control,lines,one a line
+L4-WPS,WPS,Line washing skid connection,12 In-line quality and control,lines,one a line
+L5-WPS,WPS,Line washing skid connection,12 In-line quality and control,lines,one a line
+L6-WPS,WPS,Line washing skid connection,12 In-line quality and control,lines,one a line
+L1-SHP,SHP,Press surge hopper,13 Tablet pressing,lines,one a press
+L2-SHP,SHP,Press surge hopper,13 Tablet pressing,lines,one a press
+L3-SHP,SHP,Press surge hopper,13 Tablet pressing,lines,one a press
+L4-SHP,SHP,Press surge hopper,13 Tablet pressing,lines,one a press
+L5-SHP,SHP,Press surge hopper,13 Tablet pressing,lines,one a press
+L6-SHP,SHP,Press surge hopper,13 Tablet pressing,lines,one a press
+L1-TPR,TPR,Rotary tablet press,13 Tablet pressing,lines,one a line
+L2-TPR,TPR,Rotary tablet press,13 Tablet pressing,lines,one a line
+L3-TPR,TPR,Rotary tablet press,13 Tablet pressing,lines,one a line
+L4-TPR,TPR,Rotary tablet press,13 Tablet pressing,lines,one a line
+L5-TPR,TPR,Rotary tablet press,13 Tablet pressing,lines,one a line
+L6-TPR,TPR,Rotary tablet press,13 Tablet pressing,lines,one a line
+L1-DDS,DDS,Tablet deduster and lifter,13 Tablet pressing,lines,one a press
+L2-DDS,DDS,Tablet deduster and lifter,13 Tablet pressing,lines,one a press
+L3-DDS,DDS,Tablet deduster and lifter,13 Tablet pressing,lines,one a press
+L4-DDS,DDS,Tablet deduster and lifter,13 Tablet pressing,lines,one a press
+L5-DDS,DDS,Tablet deduster and lifter,13 Tablet pressing,lines,one a press
+L6-DDS,DDS,Tablet deduster and lifter,13 Tablet pressing,lines,one a press
+L1-MDT,MDT,Metal detector,13 Tablet pressing,lines,one a press
+L2-MDT,MDT,Metal detector,13 Tablet pressing,lines,one a press
+L3-MDT,MDT,Metal detector,13 Tablet pressing,lines,one a press
+L4-MDT,MDT,Metal detector,13 Tablet pressing,lines,one a press
+L5-MDT,MDT,Metal detector,13 Tablet pressing,lines,one a press
+L6-MDT,MDT,Metal detector,13 Tablet pressing,lines,one a press
+L1-IPT,IPT,In-process tablet tester at the press,13 Tablet pressing,lines,one a press
+L2-IPT,IPT,In-process tablet tester at the press,13 Tablet pressing,lines,one a press
+L3-IPT,IPT,In-process tablet tester at the press,13 Tablet pressing,lines,one a press
+L4-IPT,IPT,In-process tablet tester at the press,13 Tablet pressing,lines,one a press
+L5-IPT,IPT,In-process tablet tester at the press,13 Tablet pressing,lines,one a press
+L6-IPT,IPT,In-process tablet tester at the press,13 Tablet pressing,lines,one a press
+TH-01,TBH,Tablet bin lift and charging hopper,14 Tablet handling,coating,one a pan
+TH-02,TBH,Tablet bin lift and charging hopper,14 Tablet handling,coating,one a pan
+TH-03,TBH,Tablet bin lift and charging hopper,14 Tablet handling,coating,one a pan
+TH-04,TBH,Tablet bin lift and charging hopper,14 Tablet handling,coating,one a pan
+TH-05,TBH,Tablet bin lift and charging hopper,14 Tablet handling,coating,one a pan
+CS-01,CSP,Coating suspension tank,14 Film coating,coating,one a pan
+CS-02,CSP,Coating suspension tank,14 Film coating,coating,one a pan
+CS-03,CSP,Coating suspension tank,14 Film coating,coating,one a pan
+CS-04,CSP,Coating suspension tank,14 Film coating,coating,one a pan
+CS-05,CSP,Coating suspension tank,14 Film coating,coating,one a pan
+CP-01,COA,"Perforated-pan film coater, 350 kg",14 Film coating,coating,see capacity.csv
+CP-02,COA,"Perforated-pan film coater, 350 kg",14 Film coating,coating,see capacity.csv
+CP-03,COA,"Perforated-pan film coater, 350 kg",14 Film coating,coating,see capacity.csv
+CP-04,COA,"Perforated-pan film coater, 350 kg",14 Film coating,coating,see capacity.csv
+CP-05,COA,"Perforated-pan film coater, 350 kg",14 Film coating,coating,see capacity.csv
+VI-01,VIS,Tablet inspection and sorting machine,15 Inspection,inspection,see capacity.csv
+VI-02,VIS,Tablet inspection and sorting machine,15 Inspection,inspection,see capacity.csv
+P1-BLI,BLI,"Blister machine (forming, feeding, sealing, punching)",16 Blister packing,packing,see capacity.csv
+P2-BLI,BLI,"Blister machine (forming, feeding, sealing, punching)",16 Blister packing,packing,see capacity.csv
+P3-BLI,BLI,"Blister machine (forming, feeding, sealing, punching)",16 Blister packing,packing,see capacity.csv
+P4-BLI,BLI,"Blister machine (forming, feeding, sealing, punching)",16 Blister packing,packing,see capacity.csv
+P5-BLI,BLI,"Blister machine (forming, feeding, sealing, punching)",16 Blister packing,packing,see capacity.csv
+P6-BLI,BLI,"Blister machine (forming, feeding, sealing, punching)",16 Blister packing,packing,see capacity.csv
+P1-CRT,CRT,Cartoner with leaflet folder,17 Cartoning,packing,one a line
+P2-CRT,CRT,Cartoner with leaflet folder,17 Cartoning,packing,one a line
+P3-CRT,CRT,Cartoner with leaflet folder,17 Cartoning,packing,one a line
+P4-CRT,CRT,Cartoner with leaflet folder,17 Cartoning,packing,one a line
+P5-CRT,CRT,Cartoner with leaflet folder,17 Cartoning,packing,one a line
+P6-CRT,CRT,Cartoner with leaflet folder,17 Cartoning,packing,one a line
+P1-CKW,CKW,Carton checkweigher,18 Check weighing,packing,one a line
+P2-CKW,CKW,Carton checkweigher,18 Check weighing,packing,one a line
+P3-CKW,CKW,Carton checkweigher,18 Check weighing,packing,one a line
+P4-CKW,CKW,Carton checkweigher,18 Check weighing,packing,one a line
+P5-CKW,CKW,Carton checkweigher,18 Check weighing,packing,one a line
+P6-CKW,CKW,Carton checkweigher,18 Check weighing,packing,one a line
+P1-SER,SER,"Serialisation station (print, check, label seal)",19 Serialisation,packing,one a line
+P2-SER,SER,"Serialisation station (print, check, label seal)",19 Serialisation,packing,one a line
+P3-SER,SER,"Serialisation station (print, check, label seal)",19 Serialisation,packing,one a line
+P4-SER,SER,"Serialisation station (print, check, label seal)",19 Serialisation,packing,one a line
+P5-SER,SER,"Serialisation station (print, check, label seal)",19 Serialisation,packing,one a line
+P6-SER,SER,"Serialisation station (print, check, label seal)",19 Serialisation,packing,one a line
+P1-BND,BND,Stretch bundler,20 Bundling and case packing,packing,one a line
+P2-BND,BND,Stretch bundler,20 Bundling and case packing,packing,one a line
+P3-BND,BND,Stretch bundler,20 Bundling and case packing,packing,one a line
+P4-BND,BND,Stretch bundler,20 Bundling and case packing,packing,one a line
+P5-BND,BND,Stretch bundler,20 Bundling and case packing,packing,one a line
+P6-BND,BND,Stretch bundler,20 Bundling and case packing,packing,one a line
+P1-CPK,CPK,Case packer with aggregation camera,20 Bundling and case packing,packing,one a line
+P2-CPK,CPK,Case packer with aggregation camera,20 Bundling and case packing,packing,one a line
+P3-CPK,CPK,Case packer with aggregation camera,20 Bundling and case packing,packing,one a line
+P4-CPK,CPK,Case packer with aggregation camera,20 Bundling and case packing,packing,one a line
+P5-CPK,CPK,Case packer with aggregation camera,20 Bundling and case packing,packing,one a line
+P6-CPK,CPK,Case packer with aggregation camera,20 Bundling and case packing,packing,one a line
+P1-CV1,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P2-CV1,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P3-CV1,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P4-CV1,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P5-CV1,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P6-CV1,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P1-CV2,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P2-CV2,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P3-CV2,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P4-CV2,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P5-CV2,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P6-CV2,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P1-CV3,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P2-CV3,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P3-CV3,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P4-CV3,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P5-CV3,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+P6-CV3,PCV,Packing line conveyor and accumulation table,22 Line transport,packing,between the machines of a line (assumed)
+LK-01,LKT,Blister leak tester,23 Packing checks,packing,one a pair of lines (assumed)
+LK-02,LKT,Blister leak tester,23 Packing checks,packing,one a pair of lines (assumed)
+LK-03,LKT,Blister leak tester,23 Packing checks,packing,one a pair of lines (assumed)
+PR-1,PRM,Packing room,23 Packing checks,packing,one room a line
+PR-2,PRM,Packing room,23 Packing checks,packing,one room a line
+PR-3,PRM,Packing room,23 Packing checks,packing,one room a line
+PR-4,PRM,Packing room,23 Packing checks,packing,one room a line
+PR-5,PRM,Packing room,23 Packing checks,packing,one room a line
+PR-6,PRM,Packing room,23 Packing checks,packing,one room a line
+PL-01,PAL,Palletising robot,21 Palletising,goods out,one a 3 lines (assumed)
+PL-02,PAL,Palletising robot,21 Palletising,goods out,one a 3 lines (assumed)
+SW-01,SWR,Pallet stretch wrapper,21 Palletising,goods out,one a robot
+SW-02,SWR,Pallet stretch wrapper,21 Palletising,goods out,one a robot
+BC-01,BAL,Waste baler and container scale,24 Waste,waste yard,paper and foil; powder and tablets for burning
+BC-02,BAL,Waste baler and container scale,24 Waste,waste yard,paper and foil; powder and tablets for burning
+CW-01,IBW,IBC washing cabin,43 Washing,washing,assumed
+CW-02,IBW,IBC washing cabin,43 Washing,washing,assumed
+PW-01,PWM,Parts washer,43 Washing,washing,assumed
+PW-02,PWM,Parts washer,43 Washing,washing,assumed
+WS-01,WIP,Wash-in-place skid,43 Washing,washing,dry lines; wet lines (assumed)
+WS-02,WIP,Wash-in-place skid,43 Washing,washing,dry lines; wet lines (assumed)
+TW-01,TLW,Punch and die ultrasonic washer and inspection bench,43 Washing,tool room,assumed
+TC-01,TCB,Tool drying and storage cabinet,43 Washing,tool room,a cabinet a pair of presses (assumed)
+TC-02,TCB,Tool drying and storage cabinet,43 Washing,tool room,a cabinet a pair of presses (assumed)
+TC-03,TCB,Tool drying and storage cabinet,43 Washing,tool room,a cabinet a pair of presses (assumed)
+AHU-01,AHU,"Air handling unit, dispensary",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-02,AHU,"Air handling unit, dispensary",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-03,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-04,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-05,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-06,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-07,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-08,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-09,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-10,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-11,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-12,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-13,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-14,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-15,AHU,"Air handling unit, coating",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-16,AHU,"Air handling unit, coating",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-17,AHU,"Air handling unit, coating",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-18,AHU,"Air handling unit, inspection",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-19,AHU,"Air handling unit, washing and tools",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-20,AHU,"Air handling unit, washing and tools",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-21,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-22,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-23,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-24,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-25,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-26,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-27,AHU,"Air handling unit, warehouse",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-28,AHU,"Air handling unit, warehouse",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-29,AHU,"Air handling unit, warehouse",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-30,AHU,"Air handling unit, warehouse",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-31,AHU,"Air handling unit, laboratory",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-32,AHU,"Air handling unit, laboratory",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-33,AHU,"Air handling unit, laboratory",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-34,AHU,"Air handling unit, gowning and corridors",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+AHU-35,AHU,"Air handling unit, gowning and corridors",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
+DH-01,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
+DH-02,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
+DH-03,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
+DH-04,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
+DH-05,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
+DH-06,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
+RM-01,ROM,Dispensing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-02,ROM,Dispensing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-03,ROM,Dispensing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-04,ROM,Dispensing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-05,ROM,Sampling room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-06,ROM,Sampling room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-07,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-08,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-09,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-10,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-11,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-12,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-13,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-14,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-15,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-16,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-17,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-18,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-19,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-20,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-21,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-22,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-23,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-24,ROM,Line suite room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-25,ROM,Coating room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-26,ROM,Coating room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-27,ROM,Coating room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-28,ROM,Coating room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-29,ROM,Coating room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-30,ROM,Inspection room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-31,ROM,Bulk tablet store,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-32,ROM,Bulk tablet store,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-33,ROM,Washing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-34,ROM,Washing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-35,ROM,Washing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-36,ROM,Washing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-37,ROM,Clean equipment store,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-38,ROM,Tool room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-39,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-40,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-41,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-42,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-43,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-44,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-45,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-46,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-47,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-48,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-49,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-50,ROM,Air lock,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-51,ROM,Gowning room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-52,ROM,Gowning room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-53,ROM,Gowning room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-54,ROM,Gowning room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-55,ROM,Clean corridor,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-56,ROM,Clean corridor,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-57,ROM,Clean corridor,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+RM-58,ROM,Clean corridor,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
+PC-01,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-02,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-03,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-04,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-05,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-06,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-07,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-08,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-09,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-10,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-11,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-12,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-13,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-14,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-15,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-16,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-17,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-18,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-19,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-20,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-21,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-22,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-23,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-24,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-25,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-26,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-27,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-28,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-29,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-30,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-31,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-32,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-33,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-34,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-35,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-36,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-37,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+PC-38,PCT,Airborne particle counter point,32 Room monitoring,production,one a room with open product
+DC-01,DCO,Central dust collector,33 Dust extraction,plant room,one a line; coating; dispensary; packing
+DC-02,DCO,Central dust collector,33 Dust extraction,plant room,one a line; coating; dispensary; packing
+DC-03,DCO,Central dust collector,33 Dust extraction,plant room,one a line; coating; dispensary; packing
+DC-04,DCO,Central dust collector,33 Dust extraction,plant room,one a line; coating; dispensary; packing
+DC-05,DCO,Central dust collector,33 Dust extraction,plant room,one a line; coating; dispensary; packing
+DC-06,DCO,Central dust collector,33 Dust extraction,plant room,one a line; coating; dispensary; packing
+DC-07,DCO,Central dust collector,33 Dust extraction,plant room,one a line; coating; dispensary; packing
+DC-08,DCO,Central dust collector,33 Dust extraction,plant room,one a line; coating; dispensary; packing
+DC-09,DCO,Central dust collector,33 Dust extraction,plant room,one a line; coating; dispensary; packing
+XF-01,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+XF-02,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+XF-03,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+XF-04,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+XF-05,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+XF-06,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+XF-07,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+XF-08,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+XF-09,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+XF-10,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
+PG-01,PWG,Purified water generator,40 Purified water,water room,"two, so that one can be serviced (assumed)"
+PG-02,PWG,Purified water generator,40 Purified water,water room,"two, so that one can be serviced (assumed)"
+LO-01,PWL,Purified water store and loop,40 Purified water,water room,production; laboratory and washing (assumed)
+LO-02,PWL,Purified water store and loop,40 Purified water,water room,production; laboratory and washing (assumed)
+PU-01,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-02,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-03,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-04,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-05,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-06,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-07,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-08,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-09,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-10,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-11,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-12,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-13,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-14,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-15,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-16,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-17,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-18,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-19,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-20,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-21,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-22,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-23,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+PU-24,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
+SN-01,SFN,Water softener for boiler and cooling tower,41 Soft water,water room,boilers; cooling towers
+SN-02,SFN,Water softener for boiler and cooling tower,41 Soft water,water room,boilers; cooling towers
+ET-01,ETP,Effluent plant,42 Effluent,waste yard,one plant
+TR-01,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,assumed
+TR-02,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,assumed
+TR-03,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,assumed
+TR-04,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,assumed
+MS-01,SWG,Low-voltage main switchboard,50 Power,electrical room,one a transformer
+MS-02,SWG,Low-voltage main switchboard,50 Power,electrical room,one a transformer
+MS-03,SWG,Low-voltage main switchboard,50 Power,electrical room,one a transformer
+MS-04,SWG,Low-voltage main switchboard,50 Power,electrical room,one a transformer
+CB-01,CAP,Power-factor capacitor bank,50 Power,electrical room,one a switchboard
+CB-02,CAP,Power-factor capacitor bank,50 Power,electrical room,one a switchboard
+CB-03,CAP,Power-factor capacitor bank,50 Power,electrical room,one a switchboard
+CB-04,CAP,Power-factor capacitor bank,50 Power,electrical room,one a switchboard
+EM-01,EMT,"Meter, continuous line",50 Power,electrical room,one a large user
+EM-02,EMT,"Meter, continuous line",50 Power,electrical room,one a large user
+EM-03,EMT,"Meter, continuous line",50 Power,electrical room,one a large user
+EM-04,EMT,"Meter, continuous line",50 Power,electrical room,one a large user
+EM-05,EMT,"Meter, continuous line",50 Power,electrical room,one a large user
+EM-06,EMT,"Meter, continuous line",50 Power,electrical room,one a large user
+EM-07,EMT,"Meter, packing line",50 Power,electrical room,one a large user
+EM-08,EMT,"Meter, packing line",50 Power,electrical room,one a large user
+EM-09,EMT,"Meter, packing line",50 Power,electrical room,one a large user
+EM-10,EMT,"Meter, packing line",50 Power,electrical room,one a large user
+EM-11,EMT,"Meter, packing line",50 Power,electrical room,one a large user
+EM-12,EMT,"Meter, packing line",50 Power,electrical room,one a large user
+EM-13,EMT,"Meter, coating",50 Power,electrical room,one a large user
+EM-14,EMT,"Meter, coating",50 Power,electrical room,one a large user
+EM-15,EMT,"Meter, air handling",50 Power,electrical room,one a large user
+EM-16,EMT,"Meter, air handling",50 Power,electrical room,one a large user
+EM-17,EMT,"Meter, air handling",50 Power,electrical room,one a large user
+EM-18,EMT,"Meter, air handling",50 Power,electrical room,one a large user
+EM-19,EMT,"Meter, air handling",50 Power,electrical room,one a large user
+EM-20,EMT,"Meter, air handling",50 Power,electrical room,one a large user
+EM-21,EMT,"Meter, chiller",50 Power,electrical room,one a large user
+EM-22,EMT,"Meter, chiller",50 Power,electrical room,one a large user
+EM-23,EMT,"Meter, chiller",50 Power,electrical room,one a large user
+EM-24,EMT,"Meter, chiller",50 Power,electrical room,one a large user
+EM-25,EMT,"Meter, chiller",50 Power,electrical room,one a large user
+EM-26,EMT,"Meter, chiller",50 Power,electrical room,one a large user
+EM-27,EMT,"Meter, compressor",50 Power,electrical room,one a large user
+EM-28,EMT,"Meter, compressor",50 Power,electrical room,one a large user
+EM-29,EMT,"Meter, compressor",50 Power,electrical room,one a large user
+EM-30,EMT,"Meter, boilers",50 Power,electrical room,one a large user
+EM-31,EMT,"Meter, water",50 Power,electrical room,one a large user
+EM-32,EMT,"Meter, effluent",50 Power,electrical room,one a large user
+EM-33,EMT,"Meter, warehouse",50 Power,electrical room,one a large user
+EM-34,EMT,"Meter, laboratory",50 Power,electrical room,one a large user
+EM-35,EMT,"Meter, washing",50 Power,electrical room,one a large user
+EM-36,EMT,"Meter, offices",50 Power,electrical room,one a large user
+UP-01,UPS,Uninterruptible supply,50 Power,electrical room,line controls; servers; laboratory (assumed)
+UP-02,UPS,Uninterruptible supply,50 Power,electrical room,line controls; servers; laboratory (assumed)
+UP-03,UPS,Uninterruptible supply,50 Power,electrical room,line controls; servers; laboratory (assumed)
+GE-01,GEN,Standby diesel generator,50 Power,yard,assumed
+GE-02,GEN,Standby diesel generator,50 Power,yard,assumed
+BO-01,BLR,"Gas-fired steam boiler, 5 t/h",51 Steam,boiler house,"one carries the plant, one stands by (assumed)"
+BO-02,BLR,"Gas-fired steam boiler, 5 t/h",51 Steam,boiler house,"one carries the plant, one stands by (assumed)"
+DA-01,DEA,Deaerator and feed tank,51 Steam,boiler house,one
+CO-01,CND,Condensate return station,51 Steam,boiler house,assumed
+CO-02,CND,Condensate return station,51 Steam,boiler house,assumed
+ST-01,STT,Steam trap monitor group,51 Steam,plant room,groups of traps (assumed)
+ST-02,STT,Steam trap monitor group,51 Steam,plant room,groups of traps (assumed)
+ST-03,STT,Steam trap monitor group,51 Steam,plant room,groups of traps (assumed)
+ST-04,STT,Steam trap monitor group,51 Steam,plant room,groups of traps (assumed)
+ST-05,STT,Steam trap monitor group,51 Steam,plant room,groups of traps (assumed)
+ST-06,STT,Steam trap monitor group,51 Steam,plant room,groups of traps (assumed)
+HW-01,HWS,Hot water set (heat exchanger and pump),51 Steam,boiler house,air handling; washing
+HW-02,HWS,Hot water set (heat exchanger and pump),51 Steam,boiler house,air handling; washing
+CH-01,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
+CH-02,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
+CH-03,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
+CH-04,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
+CH-05,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
+CH-06,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
+CT-01,CTW,Cooling tower,52 Cooling,roof,one a chiller
+CT-02,CTW,Cooling tower,52 Cooling,roof,one a chiller
+CT-03,CTW,Cooling tower,52 Cooling,roof,one a chiller
+CT-04,CTW,Cooling tower,52 Cooling,roof,one a chiller
+CT-05,CTW,Cooling tower,52 Cooling,roof,one a chiller
+CT-06,CTW,Cooling tower,52 Cooling,roof,one a chiller
+CHP-01,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CHP-02,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CHP-03,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CHP-04,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CHP-05,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CHP-06,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CWP-01,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CWP-02,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CWP-03,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CWP-04,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CWP-05,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+CWP-06,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+SCP-01,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+SCP-02,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+SCP-03,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+SCP-04,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
+AC-01,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"three carry the plant, one stands by (assumed)"
+AC-02,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"three carry the plant, one stands by (assumed)"
+AC-03,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"three carry the plant, one stands by (assumed)"
+AC-04,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"three carry the plant, one stands by (assumed)"
+AD-01,ADR,Compressed air dryer,53 Compressed air,compressor house,assumed
+AD-02,ADR,Compressed air dryer,53 Compressed air,compressor house,assumed
+AR-01,ARC,Air receiver and main,53 Compressed air,compressor house,assumed
+AR-02,ARC,Air receiver and main,53 Compressed air,compressor house,assumed
+VU-01,VPU,Central vacuum pump,54 Vacuum,plant room,packing and laboratory (assumed)
+VU-02,VPU,Central vacuum pump,54 Vacuum,plant room,packing and laboratory (assumed)
+VU-03,VPU,Central vacuum pump,54 Vacuum,plant room,packing and laboratory (assumed)
+GS-01,GAS,Gas pressure station,55 Gas and fire,yard,one
+FP-01,FPM,Fire pump and tank,55 Gas and fire,yard,one
+WX-01,WTH,Weather station,56 Weather,roof,one
+HP-01,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-02,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-03,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-04,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-05,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-06,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-07,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-08,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-09,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-10,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-11,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-12,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-13,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+HP-14,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
+DS-01,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
+DS-02,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
+DS-03,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
+DS-04,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
+DS-05,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
+DS-06,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
+DI-01,DTT,Disintegration tester,60 Laboratory,laboratory,assumed
+DI-02,DTT,Disintegration tester,60 Laboratory,laboratory,assumed
+HT-01,HTW,"Tablet weight, thickness and hardness tester",60 Laboratory,laboratory,assumed
+HT-02,HTW,"Tablet weight, thickness and hardness tester",60 Laboratory,laboratory,assumed
+FR-01,FRI,Friability tester,60 Laboratory,laboratory,assumed
+FR-02,FRI,Friability tester,60 Laboratory,laboratory,assumed
+KF-01,KFT,Karl Fischer titrator,60 Laboratory,laboratory,assumed
+KF-02,KFT,Karl Fischer titrator,60 Laboratory,laboratory,assumed
+MB-01,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
+MB-02,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
+MB-03,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
+MB-04,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
+MB-05,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
+MB-06,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
+MB-07,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
+MB-08,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
+UV-01,UVS,UV-visible spectrometer,60 Laboratory,laboratory,assumed
+UV-02,UVS,UV-visible spectrometer,60 Laboratory,laboratory,assumed
+IR-01,FIR,Infrared spectrometer (identity of materials),60 Laboratory,laboratory,assumed
+IR-02,FIR,Infrared spectrometer (identity of materials),60 Laboratory,laboratory,assumed
+BA-01,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+BA-02,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+BA-03,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+BA-04,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+BA-05,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+BA-06,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+BA-07,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+BA-08,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+BA-09,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+BA-10,ABL,Analytical balance,60 Laboratory,laboratory,assumed
+PS-01,PSD,Laser particle sizer,60 Laboratory,laboratory,assumed
+PS-02,PSD,Laser particle sizer,60 Laboratory,laboratory,assumed
+TD-01,TAP,Bulk and tapped density tester,60 Laboratory,laboratory,assumed
+TD-02,TAP,Bulk and tapped density tester,60 Laboratory,laboratory,assumed
+IN-01,INC,Incubator for bacteria,60 Laboratory,laboratory,assumed
+IN-02,INC,Incubator for bacteria,60 Laboratory,laboratory,assumed
+IF-01,INF,Incubator for yeasts and moulds,60 Laboratory,laboratory,assumed
+IF-02,INF,Incubator for yeasts and moulds,60 Laboratory,laboratory,assumed
+SC-01,STB,"Stability chamber, 25 degC and 60 %RH",60 Laboratory,laboratory,assumed
+SC-02,STB,"Stability chamber, 25 degC and 60 %RH",60 Laboratory,laboratory,assumed
+SC-03,STB,"Stability chamber, 25 degC and 60 %RH",60 Laboratory,laboratory,assumed
+SC-04,STC,"Stability chamber, 30 degC and 65 %RH",60 Laboratory,laboratory,assumed
+SC-05,STC,"Stability chamber, 30 degC and 65 %RH",60 Laboratory,laboratory,assumed
+SC-06,STD,"Stability chamber, 40 degC and 75 %RH",60 Laboratory,laboratory,assumed
+SC-07,STD,"Stability chamber, 40 degC and 75 %RH",60 Laboratory,laboratory,assumed
+RF-01,LFR,Laboratory refrigerator,60 Laboratory,laboratory,assumed
+RF-02,LFR,Laboratory refrigerator,60 Laboratory,laboratory,assumed
+RF-03,LFR,Laboratory refrigerator,60 Laboratory,laboratory,assumed
+RF-04,LFR,Laboratory refrigerator,60 Laboratory,laboratory,assumed
+FZ-01,LFZ,Laboratory freezer,60 Laboratory,laboratory,assumed
+FZ-02,LFZ,Laboratory freezer,60 Laboratory,laboratory,assumed
+LW-01,LWS,Ultrapure water unit,60 Laboratory,laboratory,assumed
+LW-02,LWS,Ultrapure water unit,60 Laboratory,laboratory,assumed
+FH-01,FHD,Fume hood,60 Laboratory,laboratory,assumed
+FH-02,FHD,Fume hood,60 Laboratory,laboratory,assumed
+FH-03,FHD,Fume hood,60 Laboratory,laboratory,assumed
+FH-04,FHD,Fume hood,60 Laboratory,laboratory,assumed
+FH-05,FHD,Fume hood,60 Laboratory,laboratory,assumed
+FH-06,FHD,Fume hood,60 Laboratory,laboratory,assumed
+FH-07,FHD,Fume hood,60 Laboratory,laboratory,assumed
+FH-08,FHD,Fume hood,60 Laboratory,laboratory,assumed
+FH-09,FHD,Fume hood,60 Laboratory,laboratory,assumed
+FH-10,FHD,Fume hood,60 Laboratory,laboratory,assumed
+TO-01,TOC,Organic carbon analyser,60 Laboratory,laboratory,assumed
+OV-01,DOV,Drying oven,60 Laboratory,laboratory,assumed
+OV-02,DOV,Drying oven,60 Laboratory,laboratory,assumed
+OV-03,DOV,Drying oven,60 Laboratory,laboratory,assumed
+LR-01,LRM,Laboratory room,60 Laboratory,laboratory,assumed
+LR-02,LRM,Laboratory room,60 Laboratory,laboratory,assumed
+LR-03,LRM,Laboratory room,60 Laboratory,laboratory,assumed
+LR-04,LRM,Laboratory room,60 Laboratory,laboratory,assumed
+LR-05,LRM,Laboratory room,60 Laboratory,laboratory,assumed
+LR-06,LRM,Laboratory room,60 Laboratory,laboratory,assumed
+LR-07,LRM,Laboratory room,60 Laboratory,laboratory,assumed
+LR-08,LRM,Laboratory room,60 Laboratory,laboratory,assumed
+AU-01,ACL,Laboratory autoclave,60 Laboratory,laboratory,assumed
+AU-02,ACL,Laboratory autoclave,60 Laboratory,laboratory,assumed
+SCB-01,BSC,Microbiological safety cabinet,60 Laboratory,laboratory,assumed
+SCB-02,BSC,Microbiological safety cabinet,60 Laboratory,laboratory,assumed
+PH7-01,PHM,pH and conductivity meter,60 Laboratory,laboratory,assumed
+PH7-02,PHM,pH and conductivity meter,60 Laboratory,laboratory,assumed

@@ -1,0 +1,165 @@
+# TYPE | machines ({01-12} counts up, {a,b} lists; "=" names one) | where | why this many
+WBR | WB-01 | gate | one gate
+DCK | DK-{01-08} | warehouse | 4 in, 4 out (assumed)
+FSC | FS-{01-02} | goods in | one a pair of inbound docks (assumed)
+STZ | STZ-{01-24} | warehouse | quarantine, released, packaging, finished goods, rejects, labels, returned and retained samples; one point a rack block (assumed)
+CLD | CR-01 | warehouse | reference standards and media (assumed)
+RTK | RT-{01-08} | warehouse | assumed
+AGV | AGV-{01-12} | whole plant | moves of containers between floors and lines (assumed)
+CHG | CHG-{01-20} | charging room | one a truck and vehicle
+CHR | CHR-01 | charging room | one room
+CNV | CNV-{01-16} | warehouse | goods out and pallet return (assumed)
+FLV | GL-{01-02} | whole plant | powder falls from floor to floor, so containers go up (assumed)
+SMP | SB-{01-02} | goods in | active ingredients; other powders
+DSP | DB-{01-04} | dispensary | assumed
+BLF | BF-{01-04} | dispensary | one a booth
+BLB | BB-{01-04} | dispensary | one a booth
+TIP | DT-{01-04} | dispensary | one a booth
+SFT | SF-{01-02} | dispensary | lumpy powders only (assumed)
+LFT | PH-{01-06} | lines | one a line
+IBC | IBC-{001-160} | whole plant | about 2 days of powder, granules and tablets, dirty and clean (assumed)
+BSV | L{3-6}-BSV | lines | one a wet line
+LIW | L{1-2}-FD1=Feeder, active ingredient; L{1-2}-FD2=Feeder, cellulose; L{1-2}-FD3=Feeder, lactose; L{1-2}-FD4=Feeder, disintegrant; L{1-2}-FD5=Feeder, glidant; L{1-2}-FD6=Feeder, lubricant; L{3-6}-FD1=Feeder, active ingredient; L{3-6}-FD2=Feeder, cellulose; L{3-6}-FD3=Feeder, lactose; L{3-6}-FD4=Feeder, dried granules; L{3-6}-FD5=Feeder, disintegrant; L{3-6}-FD6=Feeder, glidant; L{3-6}-FD7=Feeder, lubricant | lines | one a powder in the formula
+RFL | L{1-2}-RF{1-6}; L{3-6}-RF{1-7} | lines | one a feeder
+VPL | L{1-6}-VP1; L{3-6}-VP2 | lines | one for the powders; one for granules on the wet lines
+BLC | L{1-6}-BL1=First blender; L{1-6}-BL2=Lubricant blender | lines | two a line (K57, K204)
+LDS | L{3-6}-LD1 | lines | one a wet line
+TSG | L{3-6}-TSG | lines | one a wet line
+WGT | L{3-6}-WGT | lines | one a wet line
+FBD | L{3-6}-FBD | lines | one a wet line
+DAH | L{3-6}-DAH | lines | one a dryer
+DGM | L{3-6}-DGM | lines | one a wet line
+NIR | L{1-6}-NIR | lines | one a press
+NIM | L{3-6}-NIM | lines | one a dryer
+DVT | L{1-6}-DV1=Diverter before the press; L{1-6}-DV2=Diverter after the press | lines | two a line (K178)
+LNC | L{1-6}-LNC | lines | one a line
+EXP | L{1-6}-EXP | lines | one a line
+WPS | L{1-6}-WPS | lines | one a line
+SHP | L{1-6}-SHP | lines | one a press
+TPR | L{1-6}-TPR | lines | one a line
+DDS | L{1-6}-DDS | lines | one a press
+MDT | L{1-6}-MDT | lines | one a press
+IPT | L{1-6}-IPT | lines | one a press
+TBH | TH-{01-05} | coating | one a pan
+CSP | CS-{01-05} | coating | one a pan
+COA | CP-{01-05} | coating | see capacity.csv
+VIS | VI-{01-02} | inspection | see capacity.csv
+BLI | P{1-6}-BLI | packing | see capacity.csv
+CRT | P{1-6}-CRT | packing | one a line
+CKW | P{1-6}-CKW | packing | one a line
+SER | P{1-6}-SER | packing | one a line
+BND | P{1-6}-BND | packing | one a line
+CPK | P{1-6}-CPK | packing | one a line
+PCV | P{1-6}-CV1; P{1-6}-CV2; P{1-6}-CV3 | packing | between the machines of a line (assumed)
+LKT | LK-{01-03} | packing | one a pair of lines (assumed)
+PRM | PR-{1-6} | packing | one room a line
+PAL | PL-{01-02} | goods out | one a 3 lines (assumed)
+SWR | SW-{01-02} | goods out | one a robot
+BAL | BC-{01-02} | waste yard | paper and foil; powder and tablets for burning
+IBW | CW-{01-02} | washing | assumed
+PWM | PW-{01-02} | washing | assumed
+WIP | WS-{01-02} | washing | dry lines; wet lines (assumed)
+TLW | TW-01 | tool room | assumed
+TCB | TC-{01-03} | tool room | a cabinet a pair of presses (assumed)
+AHU | AHU-{01-02}=Air handling unit, dispensary; AHU-{03-14}=Air handling unit, line suite; AHU-{15-17}=Air handling unit, coating; AHU-18=Air handling unit, inspection; AHU-{19-20}=Air handling unit, washing and tools; AHU-{21-26}=Air handling unit, packing; AHU-{27-30}=Air handling unit, warehouse; AHU-{31-33}=Air handling unit, laboratory; AHU-{34-35}=Air handling unit, gowning and corridors | plant room | two a line suite, one a packing room, the rest by area (assumed)
+DHU | DH-{01-06} | plant room | one a wet line, one for tablets in bulk, one for the tool room (assumed)
+ROM | RM-{01-04}=Dispensing room; RM-{05-06}=Sampling room; RM-{07-24}=Line suite room; RM-{25-29}=Coating room; RM-30=Inspection room; RM-{31-32}=Bulk tablet store; RM-{33-36}=Washing room; RM-37=Clean equipment store; RM-38=Tool room; RM-{39-50}=Air lock; RM-{51-54}=Gowning room; RM-{55-58}=Clean corridor | production | three rooms a line (feeding, process, press); the rest by area (assumed)
+PCT | PC-{01-38} | production | one a room with open product
+DCO | DC-{01-09} | plant room | one a line; coating; dispensary; packing
+XFN | XF-{01-10} | roof | coaters' exhaust, washing, laboratory (assumed)
+PWG | PG-{01-02} | water room | two, so that one can be serviced (assumed)
+PWL | LO-{01-02} | water room | production; laboratory and washing (assumed)
+PWU | PU-{01-24} | production | points where water is drawn (assumed)
+SFN | SN-{01-02} | water room | boilers; cooling towers
+ETP | ET-01 | waste yard | one plant
+TRF | TR-{01-04} | electrical room | assumed
+SWG | MS-{01-04} | electrical room | one a transformer
+CAP | CB-{01-04} | electrical room | one a switchboard
+EMT | EM-{01-06}=Meter, continuous line; EM-{07-12}=Meter, packing line; EM-{13-14}=Meter, coating; EM-{15-20}=Meter, air handling; EM-{21-26}=Meter, chiller; EM-{27-29}=Meter, compressor; EM-30=Meter, boilers; EM-31=Meter, water; EM-32=Meter, effluent; EM-33=Meter, warehouse; EM-34=Meter, laboratory; EM-35=Meter, washing; EM-36=Meter, offices | electrical room | one a large user
+UPS | UP-{01-03} | electrical room | line controls; servers; laboratory (assumed)
+GEN | GE-{01-02} | yard | assumed
+BLR | BO-{01-02} | boiler house | one carries the plant, one stands by (assumed)
+DEA | DA-01 | boiler house | one
+CND | CO-{01-02} | boiler house | assumed
+STT | ST-{01-06} | plant room | groups of traps (assumed)
+HWS | HW-{01-02} | boiler house | air handling; washing
+CHL | CH-{01-06} | chiller house | assumed
+CTW | CT-{01-06} | roof | one a chiller
+PMP | CHP-{01-06}=Chilled water pump; CWP-{01-06}=Condenser water pump; SCP-{01-04}=Secondary chilled water pump | chiller house | one a chiller each side; four to the plant (assumed)
+ACP | AC-{01-04} | compressor house | three carry the plant, one stands by (assumed)
+ADR | AD-{01-02} | compressor house | assumed
+ARC | AR-{01-02} | compressor house | assumed
+VPU | VU-{01-03} | plant room | packing and laboratory (assumed)
+GAS | GS-01 | yard | one
+FPM | FP-01 | yard | one
+WTH | WX-01 | roof | one
+HPL | HP-{01-14} | laboratory | assumed
+DIS | DS-{01-06} | laboratory | assumed
+DTT | DI-{01-02} | laboratory | assumed
+HTW | HT-{01-02} | laboratory | assumed
+FRI | FR-{01-02} | laboratory | assumed
+KFT | KF-{01-02} | laboratory | assumed
+LOD | MB-{01-08} | lines and laboratory | one a wet line, four in the laboratory (assumed)
+UVS | UV-{01-02} | laboratory | assumed
+FIR | IR-{01-02} | laboratory | assumed
+ABL | BA-{01-10} | laboratory | assumed
+PSD | PS-{01-02} | laboratory | assumed
+TAP | TD-{01-02} | laboratory | assumed
+INC | IN-{01-02} | laboratory | assumed
+INF | IF-{01-02} | laboratory | assumed
+STB | SC-{01-03} | laboratory | assumed
+STC | SC-{04-05} | laboratory | assumed
+STD | SC-{06-07} | laboratory | assumed
+LFR | RF-{01-04} | laboratory | assumed
+LFZ | FZ-{01-02} | laboratory | assumed
+LWS | LW-{01-02} | laboratory | assumed
+FHD | FH-{01-10} | laboratory | assumed
+TOC | TO-01 | laboratory | assumed
+DOV | OV-{01-03} | laboratory | assumed
+LRM | LR-{01-08} | laboratory | assumed
+ACL | AU-{01-02} | laboratory | assumed
+BSC | SCB-{01-02} | laboratory | assumed
+PHM | PH7-{01-02} | laboratory | assumed
+# event | TYPE | what | times a year a machine | how it was reckoned (all assumed unless it says otherwise)
+event | WBR | truck | 1900 | about 950 visits, weighed in and out
+event | FSC | container | 9000 | 905 t of powder in 50 kg drums and bags: 18,000, over 2 scales
+event | FSC | day | 250 | working days
+event | AGV | move | 9000 | 30 a day
+event | BLF | weighing | 9000 | the large drums, by 4 booths
+event | BLF | day | 336 |
+event | BLF | week | 48 |
+event | BLB | weighing | 4000 | part drums and small ingredients
+event | BLB | day | 336 |
+event | BLB | week | 48 |
+event | SFT | batch | 500 |
+event | IBC | move | 100 | 905 t at 450 kg, 4 stages and 2 moves each: 16,000
+event | BSV | batch | 300 | a fresh vessel each running day
+event | RFL | refill | 20000 | 3 to 12 an hour over about 4,435 running hours
+event | FBD | cell | 133000 | 4,435 h (derived: 8,064 h x 55 %) at a cell every 120 s
+event | MDT | check | 8900 | every 30 minutes while running
+event | CSP | batch | 517 | 2,585 loads (derived) over 5 pans
+event | BLI | roll | 5000 | a code grade each reel and each hour
+event | CPK | case | 162000 | 243 million blisters (derived), 2.5 a carton, 100 cartons a case
+event | PAL | pallet | 7600 | 6,400 cartons a pallet
+event | LKT | test | 11500 | every half hour (stated: P142) for 2 lines, 5,760 h
+event | PCT | weekly count | 52 |
+event | PWU | weekly sample | 52 |
+event | TLW | tool set check | 120 | 3 billion tablets, a check every 100 million (stated: C133), and each change of medicine
+event | BAL | container | 700 |
+event | HPL | suitability run | 420 |
+event | DIS | test | 700 | about 1,000 lots, 3 to 4 tests each, and stability samples
+event | DTT | test | 1100 |
+event | HTW | sample | 2200 |
+event | FRI | test | 1100 |
+event | KFT | test | 1500 |
+event | LOD | test | 1600 |
+event | UVS | day | 250 |
+event | FIR | material test | 2600 | each container of active ingredient
+event | ABL | day | 300 |
+event | ABL | week | 48 |
+event | PSD | test | 900 |
+event | TAP | test | 900 |
+event | TOC | water sample | 1300 |
+event | TOC | week | 52 |
+event | ACL | cycle | 400 |
+event | PHM | day | 250 |

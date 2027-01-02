@@ -13,11 +13,11 @@ q30 | mean dissolved after 30 minutes | % | 82.5..102.7 | 80.. | e:test | SSA | 
 q_min | lowest vessel after 30 minutes | % | 85..100 | 85.. | e:test | ADA | L26,L24 |
 @DTT | Disintegration tester | 60 Laboratory
 bath | bath temperature | degC | 36.5..37.5 | 35..39 | 60 | ASA | L27 |
-stroke | strokes a minute | 1/min | 0..31 | 0..32 | 60 | ASA | L28 |
+stroke | strokes a minute | 1/min | 0..31 | 0..32 | 60 | AAA | L28 |
 time | time to disintegrate | min | 3..12 | ..30 | e:test | DSA | L32,L31 |
 @HTW | Tablet weight, thickness and hardness tester | 60 Laboratory
 weight | mean weight | mg | 165..660 | .. | e:sample | D-A | L35,V60 | depends on the product
-weight_rsd | spread of weight | % | 0.64..1.44 | ..2.5 | e:sample | SAA | L41 |
+weight_rsd | spread of weight | % | 0.64..1.44 | ..2.5 | e:sample | DAA | L41 |
 thickness | mean thickness | mm | 3.2..6 | 2..20 | e:sample | ASA | C52 |
 hardness | mean hardness | N | 80..146 | 2..800 | e:sample | ASA | L33,C51 |
 @FRI | Friability tester | 60 Laboratory
@@ -31,7 +31,7 @@ moisture | loss on drying | % | 1.2..2.4 | ..3 | e:test | DAA | G87 |
 temp | drying temperature | degC | 104..106 | 40..230 | e:test | DSA | G84,G83 |
 @UVS | UV-visible spectrometer | 60 Laboratory
 lamp | lamp hours | h | 0..1500 | ..2000 | 3600 | AAA | |
-check | wavelength check deviation | nm | -0.4..0.4 | -1..1 | e:day | AAA | |
+check | wavelength check deviation | nm | -0.4..0.4 | -1..1 | e:day | ASA | E4 |
 @FIR | Infrared spectrometer (identity of materials) | 60 Laboratory
 match | match with the reference | % | 96..99.9 | 95.. | e:material test | AAA | L67 |
 humidity | humidity inside the instrument | %RH | 10..35 | ..60 | 300 | AAA | |
@@ -46,15 +46,35 @@ obscuration | obscuration | % | 2..6 | 1..10 | e:test | AAA | |
 @TAP | Bulk and tapped density tester | 60 Laboratory
 bulk | bulk density | g/mL | 0.3..0.6 | .. | e:test | D-A | L86 |
 tapped | tapped density | g/mL | 0.4..0.75 | .. | e:test | D-A | L85 |
-@INC | Microbiology incubator | 60 Laboratory
-temp_1 | temperature, top shelf | degC | 31..34 | 30..35 | 300 | ASA | L88 | the fungi one runs at 20 to 25
+@INC | Incubator for bacteria | 60 Laboratory
+temp_1 | temperature, top shelf | degC | 31..34 | 30..35 | 300 | ASA | L88 |
 temp_2 | temperature, bottom shelf | degC | 31..34 | 30..35 | 300 | ASA | L88 |
 door | door open | 0/1 | 0..1 | .. | 60 | A-A | |
-@STB | Stability chamber | 60 Laboratory
-temp_1 | temperature, top | degC | 24..26 | 23..27 | 300 | ASA | L93,L95,L97 | 25, 30 or 40 by chamber, 2 either way
-temp_2 | temperature, bottom | degC | 24..26 | 23..27 | 300 | ASA | L93,L95,L97 |
-rh_1 | relative humidity, top | %RH | 57..63 | 55..65 | 300 | ASA | L94,L96,L98 | 60, 65 or 75 by chamber, 5 either way
-rh_2 | relative humidity, bottom | %RH | 57..63 | 55..65 | 300 | ASA | L94,L96,L98 |
+@INF | Incubator for yeasts and moulds | 60 Laboratory
+temp_1 | temperature, top shelf | degC | 21..24 | 20..25 | 300 | ASA | L89 |
+temp_2 | temperature, bottom shelf | degC | 21..24 | 20..25 | 300 | ASA | L89 |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | |
+@STB | Stability chamber, 25 degC and 60 %RH | 60 Laboratory
+temp_1 | temperature, top | degC | 24..26 | 23..27 | 300 | ASA | L93 |
+temp_2 | temperature, bottom | degC | 24..26 | 23..27 | 300 | ASA | L93 |
+rh_1 | relative humidity, top | %RH | 57..63 | 55..65 | 300 | ASA | L94 |
+rh_2 | relative humidity, bottom | %RH | 57..63 | 55..65 | 300 | ASA | L94 |
+water | humidifier tank level | % | 25..100 | 15.. | 300 | AAA | |
+comp_current | compressor current | A | 0..6 | ..8 | 60 | AAA | |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | |
+@STC | Stability chamber, 30 degC and 65 %RH | 60 Laboratory
+temp_1 | temperature, top | degC | 29..31 | 28..32 | 300 | ASA | L95 |
+temp_2 | temperature, bottom | degC | 29..31 | 28..32 | 300 | ASA | L95 |
+rh_1 | relative humidity, top | %RH | 62..68 | 60..70 | 300 | ASA | L96 |
+rh_2 | relative humidity, bottom | %RH | 62..68 | 60..70 | 300 | ASA | L96 |
+water | humidifier tank level | % | 25..100 | 15.. | 300 | AAA | |
+comp_current | compressor current | A | 0..6 | ..8 | 60 | AAA | |
+door | door open | 0/1 | 0..1 | .. | 60 | A-A | |
+@STD | Stability chamber, 40 degC and 75 %RH | 60 Laboratory
+temp_1 | temperature, top | degC | 39..41 | 38..42 | 300 | ASA | L97 |
+temp_2 | temperature, bottom | degC | 39..41 | 38..42 | 300 | ASA | L97 |
+rh_1 | relative humidity, top | %RH | 72..78 | 70..80 | 300 | ASA | L98 |
+rh_2 | relative humidity, bottom | %RH | 72..78 | 70..80 | 300 | ASA | L98 |
 water | humidifier tank level | % | 25..100 | 15.. | 300 | AAA | |
 comp_current | compressor current | A | 0..6 | ..8 | 60 | AAA | |
 door | door open | 0/1 | 0..1 | .. | 60 | A-A | |
@@ -75,7 +95,18 @@ sash | sash height | % | 0..60 | ..80 | 60 | AAA | |
 sample | sample result | mg C/L | 0.01..0.1 | ..0.5 | e:water sample | ASA | L113 |
 response | response efficiency | % | 92..108 | 85..115 | e:week | ASA | L114 |
 @DOV | Drying oven | 60 Laboratory
-temp | temperature | degC | 20..106 | ..115 | 60 | AAA | |
+temp | temperature | degC | 20..106 | ..115 | 60 | AAA | E10 |
 @LRM | Laboratory room | 60 Laboratory
-temp | temperature | degC | 20..24 | 18..26 | 300 | AAA | |
-rh | relative humidity | %RH | 35..55 | ..65 | 300 | AAA | |
+temp | temperature | degC | 20..25 | 18..27 | 300 | SAA | E5 |
+rh | relative humidity | %RH | 35..50 | ..60 | 300 | SAA | E6 |
+@ACL | Laboratory autoclave | 60 Laboratory
+temp | chamber temperature | degC | 20..122 | ..126 | 60 | DAA | E7 | 121 during a cycle
+pressure | chamber pressure | bar(a) | 1..2.1 | 0.9..2.6 | 60 | AAA | |
+f0 | lethality reached | min | 15..30 | 15.. | e:cycle | ASA | E8 |
+@BSC | Microbiological safety cabinet | 60 Laboratory
+downflow | downflow speed | m/s | 0.3..0.4 | 0.25..0.5 | 60 | ASA | E1 |
+inflow | inflow speed | m/s | 0.42..0.55 | 0.4.. | 60 | AAA | |
+filter | filter pressure drop | Pa | 110..260 | ..390 | 60 | AAA | |
+@PHM | pH and conductivity meter | 60 Laboratory
+slope | electrode slope | % | 95..102 | 90..105 | e:day | ASA | E2 |
+offset | electrode offset | mV | -15..15 | -30..30 | e:day | ASA | E3 |

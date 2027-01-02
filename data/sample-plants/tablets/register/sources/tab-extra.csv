@@ -1,0 +1,12 @@
+machine_type,sensor,unit,normal_low,normal_high,limit_low,limit_high,read_interval_s,what_source_says,url,confidence
+microbiological safety cabinet,downflow velocity,m/s,,,0.25,0.50,,Downflow velocity 0.25–0.50 m/s (EN12469),https://documents.thermofisher.com/TFS-Assets/LPD/Application-Notes/bsc-a2-b2-differences-appnote.pdf,stated
+pH meter,electrode slope,%,,,90,105,,% Slope 90 - 105 %,https://assets.thermofisher.com/TFS-Assets/LED/brochures/pH-Measurement-in-Lab-Brochure-USP791-RevB-EN.pdf,stated
+pH meter,electrode offset,mV,,,-30,30,,Offset ±30 mV (0.5 pH units at 25 ºC),https://assets.thermofisher.com/TFS-Assets/LED/brochures/pH-Measurement-in-Lab-Brochure-USP791-RevB-EN.pdf,stated
+UV-visible spectrometer,"wavelength accuracy, UV region",nm,,,-1,1,,this limit is ± 1.0 nm in the UV spectral region and ± 2.0 nm in the visible region,https://assets.thermofisher.com/TFS-Assets/CAD/Application-Notes/iqoq-app-note-1529000.pdf,stated
+laboratory room,temperature,degC,20,25,,,,A comfortable working environment is considered 20 to 25o C with relative humidity of 35 to 50% depending on geographical area,https://www.fda.gov/media/73912/download,stated
+laboratory room,relative humidity,%RH,35,50,,,,A comfortable working environment is considered 20 to 25o C with relative humidity of 35 to 50% depending on geographical area,https://www.fda.gov/media/73912/download,stated
+laboratory autoclave,chamber temperature in the hold,degC,121.1,121.1,,,,121.1 °C for 15 minutes Fo = 15 minutes,https://dcvmn.org/wp-content/uploads/2015/08/example_pq_for_autoclave.pdf,stated
+laboratory autoclave,lethality F0,min,,,15,,,for both the normal production cycle (F0 ≥ 15) and a reduced cycle (F0 ≥10),https://dcvmn.org/wp-content/uploads/2015/08/example_pq_for_autoclave.pdf,stated
+waste baler,"bale weight, corrugated board",lb,650,1400,,,,"BALE WEIGHT CORRUGATED 650-800# ... 1,100-1,400# (the 6 and 7 inch cylinder models)",https://facilities.upenn.edu/sites/default/files/pdfs/Baler_Specs.pdf,stated
+drying oven,temperature range,degC,,,,250,,Setting the opertating temperature ( + 10 Cto 250 C),https://www.kfu.edu.sa/ar/Colleges/AhsaMedicine/Shared%20Documents/SOP%20LAB/Electron%20Microscopy%20-EM/SOPs%20-13%20Laboratory%20%20Drying%20Ovens%20Model%20T12.pdf,stated
+tool storage cabinet,temperature and humidity,,,,,,,"Excess humidity in the compression room, tool storage area or places where the drug formulation is stored",https://www.pharmamanufacturing.com/sector/small-molecule/article/11287897/tablet-tooling-dont-let-the-rust-set-in,sensor-only

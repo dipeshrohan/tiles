@@ -84,7 +84,7 @@ flow | flow | m3/h | 20..90 | ..120 | 60 | AAA | |
 dp | pressure across the system | bar | 1.1..1.7 | 0.8..2.2 | 60 | AAA | |
 steam_valve | steam valve | % | 5..75 | ..97 | 60 | AAA | |
 pump_current | pump current | A | 9..14 | ..18 | 60 | AAA | |
-pump_vibration | pump vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | SSA | U124,U125 |
+pump_vibration | pump vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125 |
 @CHL | Water-cooled chiller, 1.2 MW | 52 Cooling
 chw_supply | chilled water leaving temperature | degC | 5.6..7.2 | 3.3..10 | 60 | DDS | U90,U91,U104 |
 chw_return | chilled water return temperature | degC | 9..13 | ..17 | 60 | DAS | U93,U104 |
@@ -100,7 +100,7 @@ oil_p | oil pressure difference | kPa | 150..220 | 110.. | 60 | AAS | U102,U104 
 oil_temp | oil temperature | degC | 42..56 | ..68 | 60 | AAS | U102,U104 |
 current | compressor current | A | 120..330 | ..390 | 60 | AAS | U101,U104 |
 vane | guide vane opening | % | 25..100 | .. | 60 | A-S | U104 |
-vibration | compressor vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | SSA | U130,U131 |
+vibration | compressor vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U130,U131 |
 @CTW | Cooling tower | 52 Cooling
 basin | basin temperature | degC | 17..28 | 5..32 | 60 | AAA | U110,U107 |
 return | return water temperature | degC | 21..34 | ..40 | 60 | AAA | U110 |
@@ -127,7 +127,7 @@ inter_p | intercooler pressure | bar | 2..2.5 | 1.7..2.9 | 10 | AAD | U158 |
 after_temp | temperature after the aftercooler | degC | 22..38 | ..48 | 10 | AAD | U166,U158 |
 oil_temp | bearing oil temperature | degC | 48..65 | ..76 | 10 | ASD | U162,U158 |
 oil_p | bearing oil pressure | bar | 2.5..3.2 | 2.2.. | 10 | ASD | U163,U158 |
-inlet_dp | inlet filter pressure drop | bar | 0.02..0.045 | ..0.065 | 10 | ADD | U164,U158 | the 0.65 bar of the source reads as a slip for 0.065
+inlet_dp | inlet filter pressure drop | bar | 0.02..0.045 | ..0.065 | 10 | AAD | U164,U158 | the source says 0.65 bar, which can't be right for an inlet filter
 load | load | % | 0..100 | .. | 10 | A-D | U158 |
 current | motor current | A | 120..345 | ..380 | 10 | AAD | U156,U158 |
 vibration | airend vibration | mm/s | 1..3.5 | ..7.1 | 60 | DSA | U130,U132 |
@@ -140,7 +140,7 @@ tower_a | tower A pressure | bar | 0..8 | ..8.6 | 60 | AAA | U181 |
 tower_b | tower B pressure | bar | 0..8 | ..8.6 | 60 | AAA | U181 |
 purge | purge air of the rated flow | % | 10..18 | ..22 | 60 | SAA | U179 |
 @ARC | Air receiver and main | 53 Compressed air
-pressure | receiver pressure | bar | 7.1..7.8 | 7..8.5 | 10 | ASD | U182,U158 |
+pressure | receiver pressure | bar | 7.1..7.8 | 7..8.5 | 10 | AAD | U182,U158 |
 far_p | pressure at the farthest point | bar | 6.9..7.6 | 6.6.. | 60 | DAA | U186 |
 flow | flow to the plant | m3/min | 12..55 | ..68 | 10 | AAD | U158 |
 oil | oil vapour | mg/m3 | 0.001..0.006 | ..0.01 | 300 | AAA | |
@@ -150,7 +150,7 @@ back | exhaust back pressure | bar | 0.02..0.1 | ..0.15 | 60 | ADA | U188 |
 exhaust | exhaust gas temperature | degC | 70..100 | ..116 | 60 | ADA | U190 |
 oil_temp | oil sump temperature | degC | 65..90 | ..100 | 60 | ASA | U191 |
 current | motor current | A | 18..27 | ..34 | 60 | AAA | |
-vibration | vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | SSA | U124,U125,U193 |
+vibration | vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125,U193 |
 @GAS | Gas pressure station | 55 Gas and fire
 inlet | inlet pressure | bar | 3.2..4 | 2.5..5 | 60 | AAA | U231 |
 outlet | outlet pressure | mbar | 280..320 | 240..360 | 60 | AAA | U232 |
@@ -172,3 +172,21 @@ wind | wind speed | m/s | 0..18 | 0..75 | 60 | ASS | U241,U243 |
 direction | wind direction | deg | 0..360 | 0..360 | 60 | SSS | U242,U243 |
 rain | rain rate | mm/h | 0..12 | .. | 60 | A-S | U244,U243 |
 sun | solar radiation | W/m2 | 0..900 | ..1300 | 60 | AAS | U243 |
+@FLV | Goods lift | 03 Transport
+load | load | kg | 0..1800 | ..2500 | 60 | AAA | |
+trips | trips in the hour | 1/h | 0..18 | ..40 | 3600 | AAA | |
+current | motor current | A | 0..28 | ..38 | 60 | AAA | |
+motor_temp | motor temperature | degC | 25..75 | ..110 | 60 | AAA | |
+level_error | levelling error | mm | -4..4 | -10..10 | 60 | AAA | |
+@BAL | Waste baler and container scale | 24 Waste
+pressure | hydraulic pressure | bar | 0..160 | ..210 | 60 | AAA | |
+oil_temp | oil temperature | degC | 15..55 | ..70 | 60 | AAA | |
+fill | container filled | % | 5..90 | ..95 | 300 | AAA | |
+weight | weight of each container | kg | 295..635 | ..700 | e:container | DAA | E9 | adds up with the scrap of each step
+@XFN | Roof exhaust fan | 33 Dust extraction
+flow | airflow | m3/h | 2500..6000 | 2000.. | 60 | AAA | |
+current | motor current | A | 3..9 | ..12 | 60 | AAA | |
+vibration | vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U127,U128 |
+@TCB | Tool drying and storage cabinet | 43 Washing
+temp | temperature | degC | 22..60 | ..70 | 60 | AAA | |
+rh | relative humidity | %RH | 5..35 | ..45 | 60 | AAA | E11 | punches rust above this

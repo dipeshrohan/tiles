@@ -12,11 +12,11 @@ leveller_pressure | leveller hydraulic pressure | bar | 0..140 | ..180 | 60 | AA
 @FSC | Goods-in floor scale | 01 Receiving
 net | net weight of the pallet or drum | kg | 20..1000 | 10..1500 | e:container | ASA | G5,G6 |
 zero | zero reading with an empty platform | kg | -0.5..0.5 | -1.5..1.5 | 3600 | ASA | G7 |
-daily_dev | daily check-weight deviation | % | -0.1..0.1 | -0.2..0.2 | e:day | ASS | G14 |
+daily_dev | daily check-weight deviation | % | -0.1..0.1 | -0.2..0.2 | e:day | ADS | G14 |
 ambient | ambient temperature at the scale | degC | 15..25 | -10..40 | 600 | ASA | G8 |
 @STZ | Store zone (one calibrated temperature and humidity point a rack block) | 02 Warehouse
-temp | air temperature | degC | 17..24 | 15..25 | 900 | ASS | P149,P151 | warehouse logger every 1 to 15 min
-rh | relative humidity | %RH | 35..55 | ..60 | 900 | ADS | G12,P151 | limit is the 55 plus 5 of one procedure
+temp | air temperature | degC | 17..24 | 15..25 | 900 | ASD | P149,P151 | warehouse logger every 1 to 15 min
+rh | relative humidity | %RH | 35..55 | ..60 | 900 | ADD | G12,P151 | limit is the 55 plus 5 of one procedure
 @CLD | Cold room | 02 Warehouse
 air_1 | air temperature, front | degC | 3..7 | 2..8 | 300 | ASA | P150 |
 air_2 | air temperature, back | degC | 3..7 | 2..8 | 300 | ASA | P150 |
@@ -41,7 +41,7 @@ soc | battery state of charge | % | 30..100 | 20.. | 60 | DAA | P173 |
 pack_voltage | battery voltage | V | 47..54 | 44..57 | 60 | AAA | P171 |
 pack_current | battery current | A | -80..60 | -100..100 | 60 | DAA | P178 | charges at up to 80 A
 pack_temp | battery temperature | degC | 15..35 | ..45 | 60 | ADA | P170,P174 |
-speed | travel speed | m/s | 0..1 | ..1.2 | 60 | SAA | P175 |
+speed | travel speed | m/s | 0..1 | ..1.2 | 60 | AAA | P175 |
 pos_error | docking position error | mm | -6..6 | -10..10 | e:move | ASA | P180 |
 load | load carried | kg | 0..900 | ..1200 | 60 | AAA | |
 blocked_s | seconds stopped by an obstacle | s | 0..60 | ..300 | 60 | AAA | |

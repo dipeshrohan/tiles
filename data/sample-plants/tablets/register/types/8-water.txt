@@ -13,8 +13,8 @@ orp | oxidation-reduction potential before the membranes | mV | 150..260 | ..320
 cart_dp | cartridge filter pressure drop | bar | 0.1..0.6 | ..1 | 60 | AAA | H128 |
 ro1_feed_p | first-pass feed pressure | bar | 10..14 | ..17.2 | 60 | DDA | H115,H114 |
 ro1_dp | first-pass vessel pressure drop | bar | 1..1.8 | ..3.5 | 60 | DSA | H118,H117 |
-ro1_feed_f | first-pass feed flow | m3/h | 0..6.4 | ..7 | 60 | SAA | H123 |
-ro1_perm_f | first-pass permeate flow | m3/h | 0..4.5 | .. | 60 | S-A | H124 |
+ro1_feed_f | first-pass feed flow | m3/h | 0..6.4 | ..7 | 60 | AAA | H123 |
+ro1_perm_f | first-pass permeate flow | m3/h | 0..4.5 | .. | 60 | A-A | H124 |
 ro1_perm_c | first-pass permeate conductivity | uS/cm | 5..18 | ..30 | 60 | DAA | H122,H127 | 95 to 99 % of the salt held back
 ro1_recovery | first-pass recovery | % | 70..75 | ..80 | 60 | SAA | H119 |
 ro2_feed_p | second-pass feed pressure | bar | 8..12 | ..17.2 | 60 | ADA | H114 |
@@ -30,7 +30,7 @@ edi_toc | organic carbon after electrodeionisation | ppb | 10..50 | ..200 | 60 |
 uv_dose | ultraviolet lamp intensity of new | % | 75..100 | 65.. | 60 | AAA | H141 |
 uv_hours | ultraviolet lamp hours | h | 0..8000 | ..10000 | 3600 | ASA | H142 |
 hp_current | high-pressure pump current | A | 0..16 | ..21 | 60 | AAA | |
-hp_vibration | high-pressure pump vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | SSA | U124,U125 |
+hp_vibration | high-pressure pump vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125 |
 @PWL | Purified water store and loop | 40 Purified water
 level | tank level | % | 40..90 | 20..95 | 60 | AAA | H160 |
 supply_temp | supply temperature | degC | 18..25 | ..30 | 60 | AAA | H159 | 70 and over during the weekly hot sanitising
@@ -46,7 +46,7 @@ ozone_after_uv | ozone after the ultraviolet lamp | ppb | 0..3 | ..10 | 60 | AAA
 ozone_return | ozone in the return | ppb | 0..3 | ..10 | 60 | AAA | H157 | 20 and over during the night's sanitising
 uv_dose | ozone-breaking lamp intensity of new | % | 75..100 | 65.. | 60 | AAA | H141 |
 pump_current | loop pump current | A | 9..12 | ..15 | 60 | AAA | |
-pump_vibration | loop pump vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | SSA | U124,U125 |
+pump_vibration | loop pump vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125 |
 vent_dp | tank vent filter pressure drop | mbar | 2..15 | ..40 | 60 | AAA | |
 @PWU | Purified water point of use | 40 Purified water
 flow | water drawn | L/min | 0..40 | ..60 | 60 | AAA | |
@@ -55,7 +55,7 @@ micro | microbial count of the sample | CFU/mL | 0..20 | ..100 | e:weekly sample
 @SFN | Water softener for boiler and cooling tower | 41 Soft water
 flow | flow | m3/h | 0..14 | ..18 | 60 | AAA | |
 hardness | outlet hardness | ppm | 0..2 | ..5 | 300 | ADA | H106,U200 |
-used | share of capacity used since regenerating | % | 0..90 | ..100 | 60 | SAA | U199 |
+used | share of capacity used since regenerating | % | 0..90 | ..100 | 60 | AAA | U199 |
 brine | brine strength while regenerating | % NaCl | 0..12 | 0..14 | 60 | DAA | U194 |
 salt | salt level | % | 25..95 | 15.. | 300 | AAA | |
 @ETP | Effluent plant | 42 Effluent
@@ -69,7 +69,7 @@ caustic_flow | caustic dosed | L/h | 0..12 | ..20 | 60 | AAA | |
 do | dissolved oxygen in the aeration tank | mg/L | 1..2 | 0.5..4 | 60 | SAA | U212 |
 mlss | suspended solids in the aeration tank | mg/L | 1500..3500 | 1200..4500 | 300 | SAA | U213 |
 blower_current | blower current | A | 20..28 | ..36 | 60 | AAA | |
-blower_vibration | blower vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | SSA | U127,U128 |
+blower_vibration | blower vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U127,U128 |
 blower_temp | blower outlet temperature | degC | 55..85 | ..110 | 60 | AAA | |
 blanket | sludge blanket of the clarifier depth | % | 10..25 | ..30 | 300 | SSA | U217,U218 |
 ras_flow | returned sludge flow | m3/h | 2..8 | ..12 | 60 | DAA | U219 |

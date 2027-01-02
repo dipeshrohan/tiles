@@ -31,7 +31,7 @@ steam_valve | inlet heater steam valve | % | 20..70 | ..95 | 10 | AAA | |
 fan_vibration | exhaust fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U127,U128 |
 fan_current | exhaust fan current | A | 24..34 | ..42 | 60 | AAA | |
 gear_temp | pan gearbox oil temperature | degC | 35..65 | ..80 | 60 | ADA | P140 |
-@TBH | Tablet bin lift and charging hopper | 13 Tablet handling
+@TBH | Tablet bin lift and charging hopper | 14 Tablet handling
 load | load lifted | kg | 0..550 | ..1600 | 60 | ASA | G37 |
 height | lift height | m | 0..4.5 | ..5 | 60 | AAA | G43 |
 current | hoist motor current | A | 0..12 | ..16 | 60 | AAA | |

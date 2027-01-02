@@ -1,23 +1,23 @@
 @AHU | Air handling unit | 30 Air handling
-outside_damper | outside air damper position | % | 10..30 | .. | 60 | DAS | H29,H9,H16 | 10 to 20 % fresh air, more where extraction is strong
-return_damper | return air damper position | % | 70..90 | .. | 60 | AAS | H10,H16 |
-mixed_temp | mixed air temperature | degC | 15..24 | 5..30 | 60 | AAS | H2,H16 |
+outside_damper | outside air damper position | % | 10..30 | .. | 60 | D-D | H29,H9,H16 | 10 to 20 % fresh air, more where extraction is strong
+return_damper | return air damper position | % | 70..90 | .. | 60 | A-D | H10,H16 |
+mixed_temp | mixed air temperature | degC | 15..24 | 5..30 | 60 | AAD | H2,H16 |
 g4_dp | G4 filter pressure drop | Pa | 50..180 | ..250 | 60 | ASA | H24,H20 |
 f9_dp | F9 filter pressure drop | Pa | 90..320 | ..450 | 60 | ASA | H23,H21 |
-cool_valve | chilled water valve | % | 0..90 | ..98 | 60 | AAS | H8,H16 |
-cool_temp | temperature after the cooling coil | degC | 10..14 | 8..18 | 60 | DAS | H14,H6,H16 |
-heat_valve | hot water valve | % | 0..70 | ..98 | 60 | AAS | H7,H16 |
-heat_temp | temperature after the heating coil | degC | 14..22 | ..32 | 60 | AAS | H5,H16 |
+cool_valve | chilled water valve | % | 0..90 | ..98 | 60 | AAD | H8,H16 |
+cool_temp | temperature after the cooling coil | degC | 10..14 | 8..18 | 60 | DAD | H14,H6,H16 |
+heat_valve | hot water valve | % | 0..70 | ..98 | 60 | AAD | H7,H16 |
+heat_temp | temperature after the heating coil | degC | 14..22 | ..32 | 60 | AAD | H5,H16 |
 fan_speed | supply fan speed | % | 60..90 | ..100 | 60 | AAA | H17,H18 |
 fan_current | supply fan current | A | 12..26 | ..34 | 60 | AAA | H19 |
-fan_vibration | supply fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | SSA | H32,U127,U128 |
+fan_vibration | supply fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | H32,U127,U128 |
 fan_bearing | supply fan bearing temperature | degC | 35..65 | ..90 | 60 | ASA | H33,U119 |
 supply_flow | supply airflow | m3/h | 6000..18000 | .. | 60 | A-A | H35 | its own design flow per unit
-duct_pressure | supply duct pressure | Pa | 230..270 | 150..400 | 60 | DAS | H15,H16 |
+duct_pressure | supply duct pressure | Pa | 230..270 | 150..400 | 60 | DAD | H15,H16 |
 hepa_dp | HEPA filter pressure drop | Pa | 130..260 | ..390 | 60 | SSA | H22 |
-supply_temp | supply air temperature | degC | 14..20 | 10..25 | 60 | AAS | H4,H16 |
+supply_temp | supply air temperature | degC | 14..20 | 10..25 | 60 | AAD | H4,H16 |
 supply_rh | supply air relative humidity | %RH | 40..65 | ..80 | 60 | AAA | H78 |
-return_temp | return air temperature | degC | 20..25 | 18..27 | 60 | AAS | H1,H16 |
+return_temp | return air temperature | degC | 20..25 | 18..27 | 60 | AAD | H1,H16 |
 return_rh | return air relative humidity | %RH | 38..55 | ..60 | 60 | AAA | H78 |
 return_fan | return fan current | A | 7..16 | ..22 | 60 | AAA | H13 |
 @DHU | Desiccant dehumidifier | 31 Dehumidifying
@@ -41,7 +41,7 @@ door | door open | 0/1 | 0..1 | .. | 60 | A-A | |
 p05 | particles of 0.5 um and over | 1/m3 | 20000..800000 | ..3520000 | e:weekly count | ASA | H70 | grade D limit, at rest
 p5 | particles of 5 um and over | 1/m3 | 100..9000 | ..29300 | e:weekly count | ASA | H71 | grade D limit, at rest
 @DCO | Central dust collector | 33 Dust extraction
-filter_dp | filter pressure drop | Pa | 400..1200 | ..1500 | 60 | DSA | C66,H83 |
+filter_dp | filter pressure drop | Pa | 400..1200 | ..1500 | 60 | DDA | C66,H83 |
 airflow | extraction airflow | m3/h | 7000..9000 | 6200.. | 60 | AAA | |
 duct_speed | air speed in the main duct | m/s | 20..23 | 18.. | 60 | DAA | H89 |
 pulse_pressure | pulse-jet air pressure | bar | 6.2..6.9 | 5..7.2 | 60 | DAA | H86 |
@@ -50,5 +50,5 @@ hopper | dust hopper level | % | 5..70 | ..85 | 60 | AAA | C70 |
 outlet_dust | dust in the outlet air | mg/m3 | 0.05..0.3 | ..1 | 60 | AAA | H93 |
 duct_pressure | explosion detector pressure | mbar | -40..-20 | ..35 | 60 | AAA | H91 |
 fan_current | fan current | A | 38..52 | ..64 | 60 | AAA | H96 |
-fan_vibration | fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | SSA | U127,U128,H199 |
+fan_vibration | fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U127,U128,H199 |
 fan_bearing | fan bearing temperature | degC | 35..70 | ..90 | 60 | ASA | U119 |

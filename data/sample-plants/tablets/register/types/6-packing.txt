@@ -25,7 +25,7 @@ empty | empty pockets found by the camera | count | 0..6 | ..25 | 60 | AAA | P59
 broken | broken or wrong tablets found by the camera | count | 0..4 | ..20 | 60 | AAA | P60,P189 | count a minute
 main_current | main drive current | A | 11..16 | ..20 | 10 | AAA | P39 |
 servo_index | film feed servo following error | mm | 0.02..0.12 | ..0.4 | 10 | AAA | P185,P186 |
-vibration | main drive bearing vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | SSA | U124,U125 |
+vibration | main drive bearing vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125 |
 air | compressed air supply | bar | 6..8 | 5.5.. | 60 | DAA | P18 |
 code_grade | grade of the printed lot code (4 is A, 0 is F) | grade | 3..4 | 1.5.. | e:roll | AAA | P107 |
 @CRT | Cartoner with leaflet folder | 17 Cartoning
@@ -41,7 +41,7 @@ leaflet_double | double leaflets found | count | 0..2 | ..8 | 60 | AAA | P86 | c
 leaflet_missing | missing leaflets found | count | 0..2 | ..8 | 60 | AAA | P93 | count a minute
 magazine | cartons left in the magazine | % | 20..100 | 10.. | 60 | AAA | P84 |
 air | compressed air supply | bar | 5..7 | 4.8.. | 60 | DAA | P77 |
-vibration | main drive bearing vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | SSA | U124,U125 |
+vibration | main drive bearing vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125 |
 @CKW | Carton checkweigher | 18 Check weighing
 mean | mean carton weight in the minute | g | 15..75 | 10..3000 | 60 | ADA | P94 | depends on the pack
 sd | spread of carton weights in the minute | g | 0.1..0.3 | ..0.6 | 60 | AAA | P95 |

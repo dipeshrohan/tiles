@@ -1,0 +1,134 @@
+@BSV | Binder solution vessel, 200 L | 08 Binder solution
+weight | contents (load cells) | kg | 0..190 | ..210 | 60 | AAA | G77 |
+temp | solution temperature | degC | 20..85 | 15..90 | 60 | DAA | G71,G72,G78 | 75 to 85 while the polymer is added, then cooled to 30 or less
+jacket_temp | jacket temperature | degC | 10..90 | -5..90 | 60 | ASA | G79 |
+jacket_p | jacket pressure | bar | 1.5..3.5 | ..6.2 | 60 | ASA | G80 |
+speed | stirrer speed | rpm | 20..350 | ..380 | 60 | SAA | G76 |
+current | stirrer motor current | A | 0.8..2.4 | ..3.2 | 60 | AAA | |
+solids | binder solids, each batch | % | 4..4.6 | 3.8..4.8 | e:batch | DAA | K104 | about 4.3
+viscosity | viscosity, each batch | mPa s | 20..60 | 12..80 | e:batch | AAA | |
+@LIW | Loss-in-weight feeder | 09 Feeding
+flow | mass flow | kg/h | 0.15..60 | .. | 1 | D-S | K8,K13,K5 | its own set point per feeder and medicine
+setpoint | mass flow asked for | kg/h | 0.15..60 | .. | 1 | A-A | |
+dev | deviation from the set point over a minute | % | -1..1 | -5..5 | 10 | DDA | K31,K26 |
+weight | net weight in the hopper | kg | 1..30 | 0.5..35 | 1 | AAS | K2,K5 |
+level | hopper fill level | % | 50..80 | 20..90 | 1 | SDS | K19,K20,K21,K5 |
+speed | screw speed | rpm | 20..350 | ..746 | 1 | ASS | K1,K14 |
+drive | motor drive command | % | 10..60 | ..85 | 1 | AAA | K29,K15 | nears its maximum when powder bridges
+factor | feed factor (powder a turn) | g/rev | 0.5..8 | .. | 1 | A-S | K4,K5 | falls as powder builds up on the screw
+agitator | agitator speed | rpm | 20..200 | ..2000 | 10 | ASA | K16 |
+hopper_p | hopper pressure | mbar | -1..1 | -5..5 | 10 | AAA | K28,K270 | rises with a clogged vent filter
+mode | gravimetric (1) or volumetric (0) | 0/1 | 0..1 | .. | 1 | A-S | K3,K5 |
+gear_temp | gearbox temperature | degC | 25..50 | ..70 | 60 | AAA | |
+@RFL | Vacuum refill unit over a feeder | 09 Feeding
+vacuum | conveying vacuum below ambient | mbar | 0..500 | ..780 | 1 | ASA | G56,K45 |
+line_air | compressed air supply | bar | 5..6 | 3..6.5 | 60 | DDA | G58,G59 |
+level | receiver level | % | 0..90 | ..98 | 1 | AAA | K34,G63 |
+refill_s | length of each refill | s | 6..10 | ..14 | e:refill | SAS | K23 |
+refills | refills in the hour | 1/h | 1..12 | ..20 | 3600 | AAA | K247 |
+filter_dp | filter pressure drop | mbar | 5..30 | ..60 | 10 | AAA | K46 |
+valve | refill valve open | 0/1 | 0..1 | .. | 1 | A-A | K35 |
+@VPL | Vacuum pump for powder conveying | 09 Feeding
+vacuum | vacuum at the pump below ambient | mbar | 100..600 | ..910 | 10 | ASA | G57 |
+current | motor current | A | 4..6.5 | ..8 | 10 | AAA | K47 | from a 3 kW pump
+temp | pump temperature | degC | 45..85 | ..105 | 60 | AAA | |
+vibration | pump vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125 |
+@BLC | Continuous blender | 10 Blending
+speed | impeller speed | rpm | 180..450 | 45..450 | 1 | SSA | K53,K55 |
+torque | impeller torque | Nm | 0.5..4 | ..7 | 1 | AAA | K67 |
+current | motor current | A | 0.8..2.2 | ..3 | 1 | AAA | |
+holdup | powder held in the blender | g | 300..900 | 150..1300 | 1 | DAA | K63,K68 |
+bearing | bearing temperature | degC | 25..50 | ..70 | 60 | AAA | |
+seal_air | shaft seal purge air | bar | 0.3..0.7 | 0.2.. | 60 | AAA | |
+@LDS | Binder liquid dosing set (two pumps, mass flow meter) | 11 Granulation
+flow | liquid mass flow | g/min | 55..320 | 40..350 | 1 | AAA | K98,K99 | from 60 at about 15 kg/h, scaled up
+ratio | liquid to solid ratio | % | 20..23 | 18..26 | 1 | DAA | K101,K100 |
+pump_a | pump A speed | rpm | 30..180 | ..250 | 1 | AAA | K102 |
+pump_b | pump B speed | rpm | 30..180 | ..250 | 1 | AAA | K102 |
+pulsation | flow pulsation | % | 0.5..3 | ..6 | 10 | AAA | K282 |
+pressure | liquid pressure | bar | 0.5..2.5 | ..5 | 1 | AAA | | rises as a nozzle blocks
+density | liquid density | kg/m3 | 1005..1015 | 1000..1020 | 10 | AAA | |
+@TSG | Twin-screw wet granulator | 11 Granulation
+feed | powder feed rate | kg/h | 13..80 | 5..120 | 1 | DSA | K75,K76,K74 |
+speed | screw speed | rpm | 500..900 | 450..950 | 1 | SAA | K77 |
+torque | drive torque | Nm | 1.5..10 | ..20 | 1 | DDS | K80,K82,K81,K83 | development limit 10, machine maximum 20
+drift | torque drift over a minute | Nm/min | -0.3..0.3 | -1..1 | 60 | ADA | K84 |
+current | motor current | A | 6..17 | ..24 | 1 | AAA | K88 |
+barrel_1 | barrel temperature, zone 1 | degC | 25..30 | 15..40 | 1 | DAA | K89,K90,K92 |
+barrel_2 | barrel temperature, zone 2 | degC | 25..30 | 15..40 | 1 | DAA | K89,K90,K92 |
+barrel_3 | barrel temperature, zone 3 | degC | 25..32 | 15..40 | 1 | DAA | K89,K90,K92 |
+barrel_4 | barrel temperature, zone 4 | degC | 25..34 | 15..42 | 1 | DAA | K89,K90,K92 |
+gear_temp | gearbox oil temperature | degC | 35..65 | ..80 | 60 | ADA | P140 |
+vibration | gearbox vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U127,U128 |
+jacket_flow | barrel cooling water flow | L/min | 3..8 | 2.. | 10 | AAA | |
+size | wet granule median size | um | 500..1300 | .. | 10 | A-A | K95 |
+@WGT | Wet granule transfer line | 11 Granulation
+vacuum | line vacuum below ambient | mbar | 20..90 | ..160 | 1 | AAA | K105,K287 | rises as the pipe builds up
+liner_p | pressure around the flexible liner | mbar | -50..50 | -120..120 | 10 | AAA | K106 |
+air_flow | transport airflow | m3/h | 85..130 | 70..150 | 10 | SAA | G62 |
+@FBD | Segmented fluid-bed dryer, 6 cells | 12 Drying
+inlet_temp | inlet air temperature | degC | 40..80 | 35..90 | 1 | DAA | K107,K108 |
+inlet_flow | inlet airflow | m3/h | 300..430 | 250..480 | 1 | DAA | K110,K114 | the source's 25 kg/h size; larger on the metformin lines
+inlet_rh | inlet air moisture | g/kg | 5..9 | ..11 | 10 | AAA | K116 |
+outlet_temp | outlet air temperature | degC | 30..50 | 25..60 | 1 | AAA | K117 |
+outlet_rh | outlet air relative humidity | %RH | 15..65 | ..85 | 10 | AAA | K118 |
+cell | cell being filled | number | 1..6 | .. | 1 | A-A | K129 |
+fill_time | time to fill a cell | s | 60..180 | 50..211 | e:cell | SDA | K121,K123,K124 |
+dry_time | time a cell dries | s | 300..600 | 200..1080 | e:cell | SSA | K128,K127 |
+temp_1 | product temperature, cell 1 | degC | 30.5..49.7 | 25..55 | 1 | DAA | K120,K119 |
+temp_2 | product temperature, cell 2 | degC | 30.5..49.7 | 25..55 | 1 | DAA | K120,K119 |
+temp_3 | product temperature, cell 3 | degC | 30.5..49.7 | 25..55 | 1 | DAA | K120,K119 |
+temp_4 | product temperature, cell 4 | degC | 30.5..49.7 | 25..55 | 1 | DAA | K120,K119 |
+temp_5 | product temperature, cell 5 | degC | 30.5..49.7 | 25..55 | 1 | DAA | K120,K119 |
+temp_6 | product temperature, cell 6 | degC | 30.5..49.7 | 25..55 | 1 | DAA | K120,K119 |
+filter_1 | filter pressure drop, cell 1 | mbar | 3..15 | ..30 | 10 | AAA | K132,K283 |
+filter_2 | filter pressure drop, cell 2 | mbar | 3..15 | ..30 | 10 | AAA | K132,K283 |
+filter_3 | filter pressure drop, cell 3 | mbar | 3..15 | ..30 | 10 | AAA | K132,K283 |
+filter_4 | filter pressure drop, cell 4 | mbar | 3..15 | ..30 | 10 | AAA | K132,K283 |
+filter_5 | filter pressure drop, cell 5 | mbar | 3..15 | ..30 | 10 | AAA | K132,K283 |
+filter_6 | filter pressure drop, cell 6 | mbar | 3..15 | ..30 | 10 | AAA | K132,K283 |
+moisture | moisture at discharge, each cell | % | 1..3 | ..3.2 | e:cell | SSA | K133,K136 | the process limit at the check is 3.2
+valve_temp | discharge valve seat temperature | degC | 22..40 | ..60 | 60 | AAA | |
+@DAH | Dryer air unit | 12 Drying
+fan_speed | fan speed | % | 50..85 | ..100 | 10 | AAA | |
+fan_current | fan current | A | 7..13 | ..17 | 10 | AAA | |
+fan_vibration | fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | U127,U128 |
+steam_valve | heater steam valve | % | 20..75 | ..97 | 10 | AAA | |
+dew | dew point of the drying air | degC | 3..11 | ..14 | 60 | AAA | H48 |
+prefilter | pre-filter pressure drop | Pa | 50..180 | ..250 | 60 | ASA | H24 |
+hepa | HEPA filter pressure drop | Pa | 130..260 | ..390 | 60 | SSA | H22 |
+exhaust_p | exhaust pressure | Pa | -900..-300 | -1400..0 | 10 | AAA | |
+@DGM | Dry granule mill | 12 Drying
+speed | impeller speed | rpm | 800..1000 | 300..2600 | 1 | DSA | K146,G107,G106 |
+current | motor current | A | 1.5..3.5 | ..5 | 1 | AAA | |
+key_mass | granules in each key after the mill | g | 750..880 | 652..978 | 180 | ADD | K150 |
+temp | product temperature | degC | 25..40 | ..50 | 10 | AAA | G110 |
+bearing | bearing temperature | degC | 30..60 | ..80 | 60 | AAA | |
+vibration | mill vibration | mm/s | 0.6..1.4 | ..2.8 | 60 | ASA | U124,U125 | a broken screen shows here first
+@NIR | Near-infrared probe | 12 In-line quality and control
+blend | active ingredient, of target | % | 97..103 | 85..115 | 10 | ADD | K181,K198,K179 | in the press feed frame: a spectrum every 4 s, averaged
+t2 | fit of the spectrum to the model (distance) | - | 0..8 | ..12 | 10 | AAA | |
+lamp | lamp hours | h | 0..6000 | ..8000 | 3600 | AAA | |
+signal | reflected light of a clean window | % | 85..100 | 70.. | 10 | AAA | K288 | falls as the window fouls
+temp | spectrometer temperature | degC | 25..38 | ..45 | 60 | AAA | |
+@NIM | Near-infrared moisture probe after the dryer | 12 In-line quality and control
+moisture | granule moisture | % | 1..2 | ..3.2 | 10 | DSD | K134,K136,G126,K185 |
+signal | reflected light of a clean window | % | 85..100 | 70.. | 10 | AAA | K288 |
+lamp | lamp hours | h | 0..6000 | ..8000 | 3600 | AAA | |
+@DVT | Diverter to waste | 12 In-line quality and control
+position | sending to waste | 0/1 | 0..1 | .. | 1 | A-A | K177 |
+waste | material diverted | kg | 0..20 | .. | 60 | A-A | K178 | counter, reset each run
+air | compressed air supply | bar | 5.8..6.5 | 5.. | 60 | AAA | |
+@LNC | Line controller (residence-time model) | 12 In-line quality and control
+predicted | active ingredient predicted at the press | % | 97..103 | 85..115 | 1 | ADD | K198 |
+throughput | line throughput | kg/h | 20..80 | .. | 1 | D-A | K264 |
+residence | mean residence time of the line | s | 140..725 | .. | 60 | D-A | K203,K204,K205 | the sum of the three units
+state | state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning) | state | 0..4 | .. | 1 | A-A | K260 |
+@EXP | Explosion protection panel | 12 In-line quality and control
+dryer_p | dryer housing pressure | mbar | -30..10 | -60..50 | 1 | AAA | K240 |
+earthing | earth resistance | ohm | 0.5..5 | ..10 | 300 | AAA | |
+suppressor | suppressor bottle pressure | bar | 58..62 | 55.. | 300 | AAA | |
+@WPS | Line washing skid connection | 12 In-line quality and control
+flow | wash water flow | L/min | 0..60 | ..80 | 10 | AAA | |
+temp | wash water temperature | degC | 15..80 | ..90 | 10 | DAA | H161 |
+rinse_cond | final rinse conductivity | uS/cm | 0.5..1000 | ..1500 | 10 | AAA | H172 |
