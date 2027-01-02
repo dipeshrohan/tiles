@@ -44,7 +44,7 @@ check_ss | stainless test piece found | 0/1 | 1..1 | 1.. | e:check | AAA | C60 |
 flap | reject flap reaction time | ms | 30..60 | ..90 | e:check | AAA | C63 |
 @IPT | In-process tablet tester at the press | 13 Tablet pressing
 weight | mean weight of the sample | mg | 165..660 | .. | 1800 | D-D | C44,V60 | its limit is 5 % either way of the medicine's target
-weight_rsd | spread of weight | % | 0.64..1.44 | ..2.5 | 1800 | DAD | L41,C44 |
+weight_rsd | spread of weight | % | 0.64..1.82 | ..2.5 | 1800 | DAD | L40,C44 |
 hardness | mean hardness | N | 80..146 | 49..250 | 1800 | DDS | L33,C46 | from kP; by medicine
 thickness | mean thickness | mm | 3..6.5 | 2..20 | 1800 | ASD | C47,C52 |
 diameter | mean diameter or length | mm | 7..17 | 2..25 | 1800 | ASD | C53,C47 |

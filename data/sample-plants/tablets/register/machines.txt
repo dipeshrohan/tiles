@@ -61,50 +61,50 @@ PWM | PW-{01-02} | washing | assumed
 WIP | WS-{01-02} | washing | dry lines; wet lines (assumed)
 TLW | TW-01 | tool room | assumed
 TCB | TC-{01-03} | tool room | a cabinet a pair of presses (assumed)
-AHU | AHU-{01-02}=Air handling unit, dispensary; AHU-{03-14}=Air handling unit, line suite; AHU-{15-17}=Air handling unit, coating; AHU-18=Air handling unit, inspection; AHU-{19-20}=Air handling unit, washing and tools; AHU-{21-26}=Air handling unit, packing; AHU-{27-30}=Air handling unit, warehouse; AHU-{31-33}=Air handling unit, laboratory; AHU-{34-35}=Air handling unit, gowning and corridors | plant room | two a line suite, one a packing room, the rest by area (assumed)
-DHU | DH-{01-06} | plant room | one a wet line, one for tablets in bulk, one for the tool room (assumed)
+AHU | AHU-01=Air handling unit, dispensary and sampling; AHU-{02-07}=Air handling unit, line suite; AHU-{08-12}=Air handling unit, coating room; AHU-13=Air handling unit, inspection and bulk tablets; AHU-14=Air handling unit, washing and tools; AHU-15=Air handling unit, air locks and gowning; AHU-{16-17}=Air handling unit, corridors; AHU-{18-23}=Air handling unit, packing room; AHU-{24-27}=Air handling unit, warehouse; AHU-28=Air handling unit, laboratory | plant room | see balances.csv
+DHU | DH-{01-03}=Dehumidifier, coating and dryer air; DH-04=Dehumidifier, bulk tablet stores | plant room | see balances.csv
 ROM | RM-{01-04}=Dispensing room; RM-{05-06}=Sampling room; RM-{07-24}=Line suite room; RM-{25-29}=Coating room; RM-30=Inspection room; RM-{31-32}=Bulk tablet store; RM-{33-36}=Washing room; RM-37=Clean equipment store; RM-38=Tool room; RM-{39-50}=Air lock; RM-{51-54}=Gowning room; RM-{55-58}=Clean corridor | production | three rooms a line (feeding, process, press); the rest by area (assumed)
 PCT | PC-{01-38} | production | one a room with open product
 DCO | DC-{01-09} | plant room | one a line; coating; dispensary; packing
 XFN | XF-{01-10} | roof | coaters' exhaust, washing, laboratory (assumed)
-PWG | PG-{01-02} | water room | two, so that one can be serviced (assumed)
+PWG | PG-{01-02} | water room | one is enough, one stands by; see balances.csv
 PWL | LO-{01-02} | water room | production; laboratory and washing (assumed)
 PWU | PU-{01-24} | production | points where water is drawn (assumed)
 SFN | SN-{01-02} | water room | boilers; cooling towers
-ETP | ET-01 | waste yard | one plant
-TRF | TR-{01-04} | electrical room | assumed
-SWG | MS-{01-04} | electrical room | one a transformer
-CAP | CB-{01-04} | electrical room | one a switchboard
-EMT | EM-{01-06}=Meter, continuous line; EM-{07-12}=Meter, packing line; EM-{13-14}=Meter, coating; EM-{15-20}=Meter, air handling; EM-{21-26}=Meter, chiller; EM-{27-29}=Meter, compressor; EM-30=Meter, boilers; EM-31=Meter, water; EM-32=Meter, effluent; EM-33=Meter, warehouse; EM-34=Meter, laboratory; EM-35=Meter, washing; EM-36=Meter, offices | electrical room | one a large user
+ETP | ET-01 | waste yard | see balances.csv
+TRF | TR-{01-03} | electrical room | see balances.csv
+SWG | MS-{01-03} | electrical room | one a transformer
+CAP | CB-{01-03} | electrical room | one a switchboard
+EMT | EM-{01-06}=Meter, continuous line; EM-{07-12}=Meter, packing line; EM-{13-14}=Meter, coating; EM-{15-20}=Meter, air handling; EM-{21-23}=Meter, chiller; EM-{24-26}=Meter, compressor; EM-27=Meter, boilers; EM-28=Meter, water; EM-29=Meter, effluent; EM-30=Meter, warehouse; EM-31=Meter, laboratory; EM-32=Meter, washing; EM-33=Meter, offices | electrical room | one a large user
 UPS | UP-{01-03} | electrical room | line controls; servers; laboratory (assumed)
 GEN | GE-{01-02} | yard | assumed
-BLR | BO-{01-02} | boiler house | one carries the plant, one stands by (assumed)
+BLR | BO-{01-02} | boiler house | one carries the plant, one stands by; see balances.csv
 DEA | DA-01 | boiler house | one
 CND | CO-{01-02} | boiler house | assumed
 STT | ST-{01-06} | plant room | groups of traps (assumed)
 HWS | HW-{01-02} | boiler house | air handling; washing
-CHL | CH-{01-06} | chiller house | assumed
-CTW | CT-{01-06} | roof | one a chiller
-PMP | CHP-{01-06}=Chilled water pump; CWP-{01-06}=Condenser water pump; SCP-{01-04}=Secondary chilled water pump | chiller house | one a chiller each side; four to the plant (assumed)
-ACP | AC-{01-04} | compressor house | three carry the plant, one stands by (assumed)
+CHL | CH-{01-03} | chiller house | two carry the plant, one stands by; see balances.csv
+CTW | CT-{01-03} | roof | one a chiller
+PMP | CHP-{01-03}=Chilled water pump; CWP-{01-03}=Condenser water pump; SCP-{01-03}=Secondary chilled water pump | chiller house | one a chiller each side; three to the plant (assumed)
+ACP | AC-{01-03} | compressor house | two carry the plant, one stands by; see balances.csv
 ADR | AD-{01-02} | compressor house | assumed
 ARC | AR-{01-02} | compressor house | assumed
 VPU | VU-{01-03} | plant room | packing and laboratory (assumed)
 GAS | GS-01 | yard | one
 FPM | FP-01 | yard | one
 WTH | WX-01 | roof | one
-HPL | HP-{01-14} | laboratory | assumed
-DIS | DS-{01-06} | laboratory | assumed
-DTT | DI-{01-02} | laboratory | assumed
-HTW | HT-{01-02} | laboratory | assumed
-FRI | FR-{01-02} | laboratory | assumed
-KFT | KF-{01-02} | laboratory | assumed
+HPL | HP-{01-09} | laboratory | see balances.csv
+DIS | DS-{01-07} | laboratory | see balances.csv
+DTT | DI-{01-02} | laboratory | see balances.csv
+HTW | HT-{01-02} | laboratory | see balances.csv
+FRI | FR-{01-02} | laboratory | see balances.csv
+KFT | KF-{01-02} | laboratory | see balances.csv
 LOD | MB-{01-08} | lines and laboratory | one a wet line, four in the laboratory (assumed)
-UVS | UV-{01-02} | laboratory | assumed
-FIR | IR-{01-02} | laboratory | assumed
+UVS | UV-{01-02} | laboratory | see balances.csv
+FIR | IR-{01-02} | laboratory | see balances.csv
 ABL | BA-{01-10} | laboratory | assumed
-PSD | PS-{01-02} | laboratory | assumed
-TAP | TD-{01-02} | laboratory | assumed
+PSD | PS-{01-02} | laboratory | see balances.csv
+TAP | TD-{01-02} | laboratory | see balances.csv
 INC | IN-{01-02} | laboratory | assumed
 INF | IF-{01-02} | laboratory | assumed
 STB | SC-{01-03} | laboratory | assumed
@@ -146,8 +146,8 @@ event | PCT | weekly count | 52 |
 event | PWU | weekly sample | 52 |
 event | TLW | tool set check | 120 | 3 billion tablets, a check every 100 million (stated: C133), and each change of medicine
 event | BAL | container | 700 |
-event | HPL | suitability run | 420 |
-event | DIS | test | 700 | about 1,000 lots, 3 to 4 tests each, and stability samples
+event | HPL | suitability run | 650 |
+event | DIS | test | 600 | about 1,000 lots, 3 to 4 tests each, and stability samples
 event | DTT | test | 1100 |
 event | HTW | sample | 2200 |
 event | FRI | test | 1100 |

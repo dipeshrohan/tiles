@@ -576,47 +576,38 @@ TW-01,TLW,Punch and die ultrasonic washer and inspection bench,43 Washing,tool r
 TC-01,TCB,Tool drying and storage cabinet,43 Washing,tool room,a cabinet a pair of presses (assumed)
 TC-02,TCB,Tool drying and storage cabinet,43 Washing,tool room,a cabinet a pair of presses (assumed)
 TC-03,TCB,Tool drying and storage cabinet,43 Washing,tool room,a cabinet a pair of presses (assumed)
-AHU-01,AHU,"Air handling unit, dispensary",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-02,AHU,"Air handling unit, dispensary",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-03,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-04,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-05,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-06,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-07,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-08,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-09,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-10,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-11,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-12,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-13,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-14,AHU,"Air handling unit, line suite",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-15,AHU,"Air handling unit, coating",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-16,AHU,"Air handling unit, coating",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-17,AHU,"Air handling unit, coating",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-18,AHU,"Air handling unit, inspection",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-19,AHU,"Air handling unit, washing and tools",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-20,AHU,"Air handling unit, washing and tools",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-21,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-22,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-23,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-24,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-25,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-26,AHU,"Air handling unit, packing",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-27,AHU,"Air handling unit, warehouse",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-28,AHU,"Air handling unit, warehouse",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-29,AHU,"Air handling unit, warehouse",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-30,AHU,"Air handling unit, warehouse",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-31,AHU,"Air handling unit, laboratory",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-32,AHU,"Air handling unit, laboratory",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-33,AHU,"Air handling unit, laboratory",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-34,AHU,"Air handling unit, gowning and corridors",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-AHU-35,AHU,"Air handling unit, gowning and corridors",30 Air handling,plant room,"two a line suite, one a packing room, the rest by area (assumed)"
-DH-01,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
-DH-02,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
-DH-03,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
-DH-04,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
-DH-05,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
-DH-06,DHU,Desiccant dehumidifier,31 Dehumidifying,plant room,"one a wet line, one for tablets in bulk, one for the tool room (assumed)"
+AHU-01,AHU,"Air handling unit, dispensary and sampling",30 Air handling,plant room,see balances.csv
+AHU-02,AHU,"Air handling unit, line suite",30 Air handling,plant room,see balances.csv
+AHU-03,AHU,"Air handling unit, line suite",30 Air handling,plant room,see balances.csv
+AHU-04,AHU,"Air handling unit, line suite",30 Air handling,plant room,see balances.csv
+AHU-05,AHU,"Air handling unit, line suite",30 Air handling,plant room,see balances.csv
+AHU-06,AHU,"Air handling unit, line suite",30 Air handling,plant room,see balances.csv
+AHU-07,AHU,"Air handling unit, line suite",30 Air handling,plant room,see balances.csv
+AHU-08,AHU,"Air handling unit, coating room",30 Air handling,plant room,see balances.csv
+AHU-09,AHU,"Air handling unit, coating room",30 Air handling,plant room,see balances.csv
+AHU-10,AHU,"Air handling unit, coating room",30 Air handling,plant room,see balances.csv
+AHU-11,AHU,"Air handling unit, coating room",30 Air handling,plant room,see balances.csv
+AHU-12,AHU,"Air handling unit, coating room",30 Air handling,plant room,see balances.csv
+AHU-13,AHU,"Air handling unit, inspection and bulk tablets",30 Air handling,plant room,see balances.csv
+AHU-14,AHU,"Air handling unit, washing and tools",30 Air handling,plant room,see balances.csv
+AHU-15,AHU,"Air handling unit, air locks and gowning",30 Air handling,plant room,see balances.csv
+AHU-16,AHU,"Air handling unit, corridors",30 Air handling,plant room,see balances.csv
+AHU-17,AHU,"Air handling unit, corridors",30 Air handling,plant room,see balances.csv
+AHU-18,AHU,"Air handling unit, packing room",30 Air handling,plant room,see balances.csv
+AHU-19,AHU,"Air handling unit, packing room",30 Air handling,plant room,see balances.csv
+AHU-20,AHU,"Air handling unit, packing room",30 Air handling,plant room,see balances.csv
+AHU-21,AHU,"Air handling unit, packing room",30 Air handling,plant room,see balances.csv
+AHU-22,AHU,"Air handling unit, packing room",30 Air handling,plant room,see balances.csv
+AHU-23,AHU,"Air handling unit, packing room",30 Air handling,plant room,see balances.csv
+AHU-24,AHU,"Air handling unit, warehouse",30 Air handling,plant room,see balances.csv
+AHU-25,AHU,"Air handling unit, warehouse",30 Air handling,plant room,see balances.csv
+AHU-26,AHU,"Air handling unit, warehouse",30 Air handling,plant room,see balances.csv
+AHU-27,AHU,"Air handling unit, warehouse",30 Air handling,plant room,see balances.csv
+AHU-28,AHU,"Air handling unit, laboratory",30 Air handling,plant room,see balances.csv
+DH-01,DHU,"Dehumidifier, coating and dryer air",31 Dehumidifying,plant room,see balances.csv
+DH-02,DHU,"Dehumidifier, coating and dryer air",31 Dehumidifying,plant room,see balances.csv
+DH-03,DHU,"Dehumidifier, coating and dryer air",31 Dehumidifying,plant room,see balances.csv
+DH-04,DHU,"Dehumidifier, bulk tablet stores",31 Dehumidifying,plant room,see balances.csv
 RM-01,ROM,Dispensing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
 RM-02,ROM,Dispensing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
 RM-03,ROM,Dispensing room,32 Room monitoring,production,"three rooms a line (feeding, process, press); the rest by area (assumed)"
@@ -732,8 +723,8 @@ XF-07,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, l
 XF-08,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
 XF-09,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
 XF-10,XFN,Roof exhaust fan,33 Dust extraction,roof,"coaters' exhaust, washing, laboratory (assumed)"
-PG-01,PWG,Purified water generator,40 Purified water,water room,"two, so that one can be serviced (assumed)"
-PG-02,PWG,Purified water generator,40 Purified water,water room,"two, so that one can be serviced (assumed)"
+PG-01,PWG,Purified water generator,40 Purified water,water room,"one is enough, one stands by; see balances.csv"
+PG-02,PWG,Purified water generator,40 Purified water,water room,"one is enough, one stands by; see balances.csv"
 LO-01,PWL,Purified water store and loop,40 Purified water,water room,production; laboratory and washing (assumed)
 LO-02,PWL,Purified water store and loop,40 Purified water,water room,production; laboratory and washing (assumed)
 PU-01,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
@@ -762,19 +753,16 @@ PU-23,PWU,Purified water point of use,40 Purified water,production,points where 
 PU-24,PWU,Purified water point of use,40 Purified water,production,points where water is drawn (assumed)
 SN-01,SFN,Water softener for boiler and cooling tower,41 Soft water,water room,boilers; cooling towers
 SN-02,SFN,Water softener for boiler and cooling tower,41 Soft water,water room,boilers; cooling towers
-ET-01,ETP,Effluent plant,42 Effluent,waste yard,one plant
-TR-01,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,assumed
-TR-02,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,assumed
-TR-03,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,assumed
-TR-04,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,assumed
+ET-01,ETP,Effluent plant,42 Effluent,waste yard,see balances.csv
+TR-01,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,see balances.csv
+TR-02,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,see balances.csv
+TR-03,TRF,"Oil-filled transformer, 20/0.4 kV, 2.5 MVA",50 Power,electrical room,see balances.csv
 MS-01,SWG,Low-voltage main switchboard,50 Power,electrical room,one a transformer
 MS-02,SWG,Low-voltage main switchboard,50 Power,electrical room,one a transformer
 MS-03,SWG,Low-voltage main switchboard,50 Power,electrical room,one a transformer
-MS-04,SWG,Low-voltage main switchboard,50 Power,electrical room,one a transformer
 CB-01,CAP,Power-factor capacitor bank,50 Power,electrical room,one a switchboard
 CB-02,CAP,Power-factor capacitor bank,50 Power,electrical room,one a switchboard
 CB-03,CAP,Power-factor capacitor bank,50 Power,electrical room,one a switchboard
-CB-04,CAP,Power-factor capacitor bank,50 Power,electrical room,one a switchboard
 EM-01,EMT,"Meter, continuous line",50 Power,electrical room,one a large user
 EM-02,EMT,"Meter, continuous line",50 Power,electrical room,one a large user
 EM-03,EMT,"Meter, continuous line",50 Power,electrical room,one a large user
@@ -798,26 +786,23 @@ EM-20,EMT,"Meter, air handling",50 Power,electrical room,one a large user
 EM-21,EMT,"Meter, chiller",50 Power,electrical room,one a large user
 EM-22,EMT,"Meter, chiller",50 Power,electrical room,one a large user
 EM-23,EMT,"Meter, chiller",50 Power,electrical room,one a large user
-EM-24,EMT,"Meter, chiller",50 Power,electrical room,one a large user
-EM-25,EMT,"Meter, chiller",50 Power,electrical room,one a large user
-EM-26,EMT,"Meter, chiller",50 Power,electrical room,one a large user
-EM-27,EMT,"Meter, compressor",50 Power,electrical room,one a large user
-EM-28,EMT,"Meter, compressor",50 Power,electrical room,one a large user
-EM-29,EMT,"Meter, compressor",50 Power,electrical room,one a large user
-EM-30,EMT,"Meter, boilers",50 Power,electrical room,one a large user
-EM-31,EMT,"Meter, water",50 Power,electrical room,one a large user
-EM-32,EMT,"Meter, effluent",50 Power,electrical room,one a large user
-EM-33,EMT,"Meter, warehouse",50 Power,electrical room,one a large user
-EM-34,EMT,"Meter, laboratory",50 Power,electrical room,one a large user
-EM-35,EMT,"Meter, washing",50 Power,electrical room,one a large user
-EM-36,EMT,"Meter, offices",50 Power,electrical room,one a large user
+EM-24,EMT,"Meter, compressor",50 Power,electrical room,one a large user
+EM-25,EMT,"Meter, compressor",50 Power,electrical room,one a large user
+EM-26,EMT,"Meter, compressor",50 Power,electrical room,one a large user
+EM-27,EMT,"Meter, boilers",50 Power,electrical room,one a large user
+EM-28,EMT,"Meter, water",50 Power,electrical room,one a large user
+EM-29,EMT,"Meter, effluent",50 Power,electrical room,one a large user
+EM-30,EMT,"Meter, warehouse",50 Power,electrical room,one a large user
+EM-31,EMT,"Meter, laboratory",50 Power,electrical room,one a large user
+EM-32,EMT,"Meter, washing",50 Power,electrical room,one a large user
+EM-33,EMT,"Meter, offices",50 Power,electrical room,one a large user
 UP-01,UPS,Uninterruptible supply,50 Power,electrical room,line controls; servers; laboratory (assumed)
 UP-02,UPS,Uninterruptible supply,50 Power,electrical room,line controls; servers; laboratory (assumed)
 UP-03,UPS,Uninterruptible supply,50 Power,electrical room,line controls; servers; laboratory (assumed)
 GE-01,GEN,Standby diesel generator,50 Power,yard,assumed
 GE-02,GEN,Standby diesel generator,50 Power,yard,assumed
-BO-01,BLR,"Gas-fired steam boiler, 5 t/h",51 Steam,boiler house,"one carries the plant, one stands by (assumed)"
-BO-02,BLR,"Gas-fired steam boiler, 5 t/h",51 Steam,boiler house,"one carries the plant, one stands by (assumed)"
+BO-01,BLR,"Gas-fired steam boiler, 5 t/h",51 Steam,boiler house,"one carries the plant, one stands by; see balances.csv"
+BO-02,BLR,"Gas-fired steam boiler, 5 t/h",51 Steam,boiler house,"one carries the plant, one stands by; see balances.csv"
 DA-01,DEA,Deaerator and feed tank,51 Steam,boiler house,one
 CO-01,CND,Condensate return station,51 Steam,boiler house,assumed
 CO-02,CND,Condensate return station,51 Steam,boiler house,assumed
@@ -829,38 +814,24 @@ ST-05,STT,Steam trap monitor group,51 Steam,plant room,groups of traps (assumed)
 ST-06,STT,Steam trap monitor group,51 Steam,plant room,groups of traps (assumed)
 HW-01,HWS,Hot water set (heat exchanger and pump),51 Steam,boiler house,air handling; washing
 HW-02,HWS,Hot water set (heat exchanger and pump),51 Steam,boiler house,air handling; washing
-CH-01,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
-CH-02,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
-CH-03,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
-CH-04,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
-CH-05,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
-CH-06,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,assumed
+CH-01,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,"two carry the plant, one stands by; see balances.csv"
+CH-02,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,"two carry the plant, one stands by; see balances.csv"
+CH-03,CHL,"Water-cooled chiller, 1.2 MW",52 Cooling,chiller house,"two carry the plant, one stands by; see balances.csv"
 CT-01,CTW,Cooling tower,52 Cooling,roof,one a chiller
 CT-02,CTW,Cooling tower,52 Cooling,roof,one a chiller
 CT-03,CTW,Cooling tower,52 Cooling,roof,one a chiller
-CT-04,CTW,Cooling tower,52 Cooling,roof,one a chiller
-CT-05,CTW,Cooling tower,52 Cooling,roof,one a chiller
-CT-06,CTW,Cooling tower,52 Cooling,roof,one a chiller
-CHP-01,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CHP-02,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CHP-03,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CHP-04,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CHP-05,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CHP-06,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CWP-01,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CWP-02,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CWP-03,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CWP-04,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CWP-05,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-CWP-06,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-SCP-01,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-SCP-02,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-SCP-03,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-SCP-04,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; four to the plant (assumed)
-AC-01,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"three carry the plant, one stands by (assumed)"
-AC-02,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"three carry the plant, one stands by (assumed)"
-AC-03,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"three carry the plant, one stands by (assumed)"
-AC-04,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"three carry the plant, one stands by (assumed)"
+CHP-01,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; three to the plant (assumed)
+CHP-02,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; three to the plant (assumed)
+CHP-03,PMP,Chilled water pump,52 Cooling,chiller house,one a chiller each side; three to the plant (assumed)
+CWP-01,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; three to the plant (assumed)
+CWP-02,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; three to the plant (assumed)
+CWP-03,PMP,Condenser water pump,52 Cooling,chiller house,one a chiller each side; three to the plant (assumed)
+SCP-01,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; three to the plant (assumed)
+SCP-02,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; three to the plant (assumed)
+SCP-03,PMP,Secondary chilled water pump,52 Cooling,chiller house,one a chiller each side; three to the plant (assumed)
+AC-01,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"two carry the plant, one stands by; see balances.csv"
+AC-02,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"two carry the plant, one stands by; see balances.csv"
+AC-03,ACP,"Oil-free screw compressor, 200 kW",53 Compressed air,compressor house,"two carry the plant, one stands by; see balances.csv"
 AD-01,ADR,Compressed air dryer,53 Compressed air,compressor house,assumed
 AD-02,ADR,Compressed air dryer,53 Compressed air,compressor house,assumed
 AR-01,ARC,Air receiver and main,53 Compressed air,compressor house,assumed
@@ -871,34 +842,30 @@ VU-03,VPU,Central vacuum pump,54 Vacuum,plant room,packing and laboratory (assum
 GS-01,GAS,Gas pressure station,55 Gas and fire,yard,one
 FP-01,FPM,Fire pump and tank,55 Gas and fire,yard,one
 WX-01,WTH,Weather station,56 Weather,roof,one
-HP-01,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-02,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-03,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-04,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-05,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-06,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-07,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-08,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-09,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-10,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-11,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-12,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-13,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-HP-14,HPL,Liquid chromatograph,60 Laboratory,laboratory,assumed
-DS-01,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
-DS-02,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
-DS-03,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
-DS-04,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
-DS-05,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
-DS-06,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,assumed
-DI-01,DTT,Disintegration tester,60 Laboratory,laboratory,assumed
-DI-02,DTT,Disintegration tester,60 Laboratory,laboratory,assumed
-HT-01,HTW,"Tablet weight, thickness and hardness tester",60 Laboratory,laboratory,assumed
-HT-02,HTW,"Tablet weight, thickness and hardness tester",60 Laboratory,laboratory,assumed
-FR-01,FRI,Friability tester,60 Laboratory,laboratory,assumed
-FR-02,FRI,Friability tester,60 Laboratory,laboratory,assumed
-KF-01,KFT,Karl Fischer titrator,60 Laboratory,laboratory,assumed
-KF-02,KFT,Karl Fischer titrator,60 Laboratory,laboratory,assumed
+HP-01,HPL,Liquid chromatograph,60 Laboratory,laboratory,see balances.csv
+HP-02,HPL,Liquid chromatograph,60 Laboratory,laboratory,see balances.csv
+HP-03,HPL,Liquid chromatograph,60 Laboratory,laboratory,see balances.csv
+HP-04,HPL,Liquid chromatograph,60 Laboratory,laboratory,see balances.csv
+HP-05,HPL,Liquid chromatograph,60 Laboratory,laboratory,see balances.csv
+HP-06,HPL,Liquid chromatograph,60 Laboratory,laboratory,see balances.csv
+HP-07,HPL,Liquid chromatograph,60 Laboratory,laboratory,see balances.csv
+HP-08,HPL,Liquid chromatograph,60 Laboratory,laboratory,see balances.csv
+HP-09,HPL,Liquid chromatograph,60 Laboratory,laboratory,see balances.csv
+DS-01,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,see balances.csv
+DS-02,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,see balances.csv
+DS-03,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,see balances.csv
+DS-04,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,see balances.csv
+DS-05,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,see balances.csv
+DS-06,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,see balances.csv
+DS-07,DIS,"Dissolution tester, 8 vessels",60 Laboratory,laboratory,see balances.csv
+DI-01,DTT,Disintegration tester,60 Laboratory,laboratory,see balances.csv
+DI-02,DTT,Disintegration tester,60 Laboratory,laboratory,see balances.csv
+HT-01,HTW,"Tablet weight, thickness and hardness tester",60 Laboratory,laboratory,see balances.csv
+HT-02,HTW,"Tablet weight, thickness and hardness tester",60 Laboratory,laboratory,see balances.csv
+FR-01,FRI,Friability tester,60 Laboratory,laboratory,see balances.csv
+FR-02,FRI,Friability tester,60 Laboratory,laboratory,see balances.csv
+KF-01,KFT,Karl Fischer titrator,60 Laboratory,laboratory,see balances.csv
+KF-02,KFT,Karl Fischer titrator,60 Laboratory,laboratory,see balances.csv
 MB-01,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
 MB-02,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
 MB-03,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
@@ -907,10 +874,10 @@ MB-05,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, f
 MB-06,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
 MB-07,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
 MB-08,LOD,Moisture balance,60 Laboratory,lines and laboratory,"one a wet line, four in the laboratory (assumed)"
-UV-01,UVS,UV-visible spectrometer,60 Laboratory,laboratory,assumed
-UV-02,UVS,UV-visible spectrometer,60 Laboratory,laboratory,assumed
-IR-01,FIR,Infrared spectrometer (identity of materials),60 Laboratory,laboratory,assumed
-IR-02,FIR,Infrared spectrometer (identity of materials),60 Laboratory,laboratory,assumed
+UV-01,UVS,UV-visible spectrometer,60 Laboratory,laboratory,see balances.csv
+UV-02,UVS,UV-visible spectrometer,60 Laboratory,laboratory,see balances.csv
+IR-01,FIR,Infrared spectrometer (identity of materials),60 Laboratory,laboratory,see balances.csv
+IR-02,FIR,Infrared spectrometer (identity of materials),60 Laboratory,laboratory,see balances.csv
 BA-01,ABL,Analytical balance,60 Laboratory,laboratory,assumed
 BA-02,ABL,Analytical balance,60 Laboratory,laboratory,assumed
 BA-03,ABL,Analytical balance,60 Laboratory,laboratory,assumed
@@ -921,10 +888,10 @@ BA-07,ABL,Analytical balance,60 Laboratory,laboratory,assumed
 BA-08,ABL,Analytical balance,60 Laboratory,laboratory,assumed
 BA-09,ABL,Analytical balance,60 Laboratory,laboratory,assumed
 BA-10,ABL,Analytical balance,60 Laboratory,laboratory,assumed
-PS-01,PSD,Laser particle sizer,60 Laboratory,laboratory,assumed
-PS-02,PSD,Laser particle sizer,60 Laboratory,laboratory,assumed
-TD-01,TAP,Bulk and tapped density tester,60 Laboratory,laboratory,assumed
-TD-02,TAP,Bulk and tapped density tester,60 Laboratory,laboratory,assumed
+PS-01,PSD,Laser particle sizer,60 Laboratory,laboratory,see balances.csv
+PS-02,PSD,Laser particle sizer,60 Laboratory,laboratory,see balances.csv
+TD-01,TAP,Bulk and tapped density tester,60 Laboratory,laboratory,see balances.csv
+TD-02,TAP,Bulk and tapped density tester,60 Laboratory,laboratory,see balances.csv
 IN-01,INC,Incubator for bacteria,60 Laboratory,laboratory,assumed
 IN-02,INC,Incubator for bacteria,60 Laboratory,laboratory,assumed
 IF-01,INF,Incubator for yeasts and moulds,60 Laboratory,laboratory,assumed

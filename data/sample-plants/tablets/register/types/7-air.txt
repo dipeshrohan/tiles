@@ -12,7 +12,7 @@ fan_speed | supply fan speed | % | 60..90 | ..100 | 60 | AAA | H17,H18 |
 fan_current | supply fan current | A | 12..26 | ..34 | 60 | AAA | H19 |
 fan_vibration | supply fan vibration | mm/s | 0.8..2.3 | ..4.5 | 60 | ASA | H32,U127,U128 |
 fan_bearing | supply fan bearing temperature | degC | 35..65 | ..90 | 60 | ASA | H33,U119 |
-supply_flow | supply airflow | m3/h | 6000..18000 | .. | 60 | A-A | H35 | its own design flow per unit
+supply_flow | supply airflow | m3/h | 3200..18000 | .. | 60 | A-A | H35 | its own design flow per unit
 duct_pressure | supply duct pressure | Pa | 230..270 | 150..400 | 60 | DAD | H15,H16 |
 hepa_dp | HEPA filter pressure drop | Pa | 130..260 | ..390 | 60 | SSA | H22 |
 supply_temp | supply air temperature | degC | 14..20 | 10..25 | 60 | AAD | H4,H16 |

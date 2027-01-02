@@ -1,0 +1,95 @@
+part,item,value,unit,basis,how
+air,"Supply air, dispensary and sampling","12,600",m3/h,derived,6 x 35 m2 x 3 m x 20 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, dispensary and sampling",1,units,proposed,"at most 18,000 m3/h each, shared by the rooms"
+air,"Supply air, line suites","79,200",m3/h,derived,6 x 220 m2 x 3 m x 20 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, line suites",6,units,proposed,"at most 18,000 m3/h each, one a line, pan or hall, so their air isn't shared"
+air,"Supply air, coating","18,000",m3/h,derived,5 x 60 m2 x 3 m x 20 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, coating",5,units,proposed,"at most 18,000 m3/h each, one a line, pan or hall, so their air isn't shared"
+air,"Supply air, inspection and bulk tablets","16,200",m3/h,derived,3 x 120 m2 x 3 m x 15 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, inspection and bulk tablets",1,units,proposed,"at most 18,000 m3/h each, shared by the rooms"
+air,"Supply air, washing and tools","14,850",m3/h,derived,6 x 55 m2 x 3 m x 15 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, washing and tools",1,units,proposed,"at most 18,000 m3/h each, shared by the rooms"
+air,"Supply air, air locks and gowning","17,280",m3/h,derived,16 x 18 m2 x 3 m x 20 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, air locks and gowning",1,units,proposed,"at most 18,000 m3/h each, shared by the rooms"
+air,"Supply air, corridors","21,600",m3/h,derived,4 x 150 m2 x 3 m x 12 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, corridors",2,units,proposed,"at most 18,000 m3/h each, shared by the rooms"
+air,"Supply air, packing","42,000",m3/h,derived,6 x 200 m2 x 3.5 m x 10 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, packing",6,units,proposed,"at most 18,000 m3/h each, one a line, pan or hall, so their air isn't shared"
+air,"Supply air, warehouse","63,360",m3/h,derived,4 x 2200 m2 x 9 m x 0.8 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, warehouse",4,units,proposed,"at most 18,000 m3/h each, one a line, pan or hall, so their air isn't shared"
+air,"Supply air, laboratory","14,400",m3/h,derived,8 x 75 m2 x 3 m x 8 changes/h (areas assumed; at most 20: H59)
+air,"Air handling units, laboratory",1,units,proposed,"at most 18,000 m3/h each, shared by the rooms"
+air,"Supply air, all","299,490",m3/h,derived,the sum
+air,"Outdoor air, all","57,846",m3/h,derived,"15 % (H29), or what is extracted from the rooms when that is more (assumed)"
+air,"Air handling units, all",28,units,proposed,the sum
+process,"Dry granules an hour, diabetes 500 mg",70.8,kg/h,derived,the formula at the line's rate
+process,"Dry granules an hour, blood pressure 50 mg",21.2,kg/h,derived,the formula at the line's rate
+process,"Dryer air, four wet lines","2,944",m3/h,derived,"400 m3/h for 25 kg/h (K112), scaled by the granules; two lines each medicine"
+process,"Dryer air, largest line","1,132",m3/h,derived,"the same, diabetes"
+process,Granulation water evaporated,42.3,kg/h,derived,23 % of the dry powder (K100)
+process,"Coating air, four pans at once","26,800",m3/h,derived,"2,300 to 3,060 m3/h for 120 to 160 kg (C82) scaled to 350 kg; four of five at once assumed"
+air,Desiccant dehumidifiers,4,machines,proposed,"11,500 m3/h each (H46, H47): 2.6 dry the coating and dryer air below what chilled water reaches, and one the bulk tablet stores; the rooms' 40 to 55 %RH needs none"
+cooling,Air handling coils,"1,369",kW,derived,"all supply air mixed with outdoor air at 87 degF and 98 gr/lb (E12), cooled to 11 degC; 85 % at once"
+cooling,Pre-cooling the drying and coating air,393,kW,derived,outdoor air cooled to 9 degC
+cooling,Machines and purified water,150,kW,assumed,"blister machines, granulators, presses, water loops"
+cooling,Chilled water load on a design day,"1,912",kW,derived,the sum
+cooling,Chillers,3,machines,proposed,"1,200 kW each (types/9-energy.txt): 1.6 carry the load, and one stands by"
+cooling,Chillers' power on a design day,326,kW,derived,"0.6 kW a ton (assumed; makers claim 0.48 to 0.52 at best, E14)"
+cooling,"Water evaporated by the towers, design day",3.3,m3/h,derived,the heat of the load and the chillers' power
+steam,"Heating the supply air, winter design",69.2,kW,derived,"outdoor air at 39 degF (E13), supplied at 20 degC"
+steam,"Reheating after the coils, summer",301,kW,derived,"from 11 to 17 degC, half the air (assumed)"
+steam,Heating the drying and coating air,573,kW,derived,from 9 to 80 degC (K108) and 65 degC
+steam,Reactivating the dehumidifiers,361,kW,derived,"three at once, 3,700 m3/h each (assumed) warmed by 95 to 100 K (H36)"
+steam,Hot water for washing,279,kW,derived,"4 m3 an hour at once (assumed), from 15 to 75 degC"
+steam,Steam load on a design day,"1,515",kW,derived,"the larger of winter and reheating, and the rest"
+steam,Steam at the boilers,3.1,t/h,derived,"2,050 kJ/kg at 7.7 bar, and 15 % for the deaerator and losses (assumed)"
+steam,Boilers,2,machines,proposed,"5 t/h each (types/9-energy.txt): 0.6 carry the load, and one stands by"
+compressed air,Presses,0.6,m3/min,derived,100 l/min average each (C35)
+compressed air,Tablet dedusters,0.6,m3/min,assumed,a small one takes 1 to 2 cfm (C55)
+compressed air,Blister machines,3,m3/min,assumed,"a small one needs 0.25 m3/min or more (P38, not found again)"
+compressed air,Cartoners,0.4,m3/min,assumed,"a small one takes 2 m3/h (P78, not found again)"
+compressed air,"Weighers, serialisation, bundlers, case packers",2.7,m3/min,assumed,for the four machines of a line
+compressed air,"Coating guns, four pans at once",9.6,m3/min,assumed,8 guns a pan at 0.3 m3/min for atomising and pattern
+compressed air,"Powder conveying, six lines",4.8,m3/min,assumed,"valves, filters and refill hoppers"
+compressed air,"Granulator, dryer and mill valves",2.4,m3/min,assumed,and the dryer filters' blow-back
+compressed air,Dust collectors' pulses,3.1,m3/min,assumed,9 x 0.35 m3/min
+compressed air,Inspection machines' ejectors,2,m3/min,assumed,2 x 1.0 m3/min
+compressed air,"Washing, palletising, valves of the plant rooms",3,m3/min,assumed,1 x 3.0 m3/min
+compressed air,Air to be made,43.1,m3/min,derived,15 % leaks (assumed) and 14 % of the dryers' rating to purge them (U179: 10 to 18)
+compressed air,Compressors,3,machines,proposed,"34 m3/min each (types/9-energy.txt): 1.3 carry the load, and one stands by"
+water,"Purified water, Granulation",0.6,m3/day,derived,"23 % of the powder, 55 % of the day"
+water,"Purified water, Coating suspension",0.3,m3/day,derived,42 kg a load: 3 % coat at 20 % solids (C108)
+water,"Purified water, Washing the coating pans",1.4,m3/day,derived,"1,967 L a wash (E15), once a week each"
+water,"Purified water, Washing the lines",2.6,m3/day,assumed,"3 m3 of purified water a line, once a week"
+water,"Purified water, Rinsing containers and parts",6,m3/day,derived,"30 a day (assumed), 5 min at 40 l/min (H175)"
+water,"Purified water, Laboratory",2,m3/day,assumed,no source
+water,Purified water a day,12.9,m3/day,derived,the sum
+water,Purified water generators,2,machines,proposed,"3.8 m3/h each (types/8-water.txt) makes the day's water in 3.4 h: one is enough, one stands by"
+water,Town water for washing,29.1,m3/day,derived,"30 containers a day, 8 min at 100 l/min (H174); 6 m3 a line wash (assumed)"
+water,Water the membranes reject,8.9,m3/day,derived,"72 % and 82 % recovered (H120, H121)"
+water,Blowdown of boilers and towers,12.2,m3/day,derived,"6 % of the feedwater at half load (U60: 4 to 8), and 10 m3 from the towers (assumed)"
+water,Effluent a day,77.2,m3/day,derived,"all but what evaporates, and 15 m3 from people (assumed)"
+water,"Effluent an hour, average",3.2,m3/h,derived,"one plant, as proposed"
+laboratory,Lots a year,"1,000",lots,assumed,about 3 million tablets each
+laboratory,Deliveries of powder tested,250,a year,assumed,
+laboratory,Stability samples drawn,250,a year,assumed,"three medicines, 9 lots, 3 climates, 3 times"
+laboratory,Liquid chromatographs,9,instruments,proposed,"7.3 by hours (18.5 h a lot (content, impurities, dissolution), 8 h a powder, 3 h a cleaning check; half of 7,200 h; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+laboratory,Dissolution testers,7,instruments,proposed,"5.1 by hours (3.5 tests a lot, 4 h each; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+laboratory,Disintegration testers,2,instruments,proposed,"0.6 by hours (2 a lot, 1 h each; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+laboratory,Hardness testers,2,instruments,proposed,"0.6 by hours (4 a lot, half an hour each; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+laboratory,Friability testers,2,instruments,proposed,"0.3 by hours (2 a lot, half an hour each; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+laboratory,Water titrators,2,instruments,proposed,"0.4 by hours (half an hour each; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+laboratory,Ultraviolet spectrometers,2,instruments,proposed,"0.3 by hours (1,000 tests, 1 h each; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+laboratory,Infrared spectrometers,2,instruments,proposed,"0.4 by hours (each container of active ingredient; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+laboratory,Particle sizers,2,instruments,proposed,"0.5 by hours (1 h each; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+laboratory,Tapped density testers,2,instruments,proposed,"0.3 by hours (half an hour each; assumed, people's work is 0.5 to 3.8 h a test: E16), a fifth more, and never fewer than two"
+power,Fans of the air handling,291,kW,assumed,3.5 kW per m3/s (assumed)
+power,Chillers,326,kW,derived,above
+power,Pumps and towers,114,kW,assumed,35 % of the chillers' power (assumed)
+power,Compressors,253,kW,derived,200 kW for 34 m3/min (types/9-energy.txt)
+power,Lines,960,kW,assumed,160 kW each (assumed)
+power,Coating,300,kW,assumed,60 kW a pan (assumed)
+power,Packing,360,kW,assumed,60 kW a line (assumed)
+power,"Lights, warehouse, laboratory, offices, water, dust",650,kW,assumed,assumed
+power,Largest load,"2,741",kVA,derived,"80 % at once (assumed), power factor 0.95"
+power,Transformers,3,machines,proposed,"2.5 MVA each, loaded to 70 % (assumed): 1.6 carry the load, and one stands by"

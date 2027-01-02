@@ -12,6 +12,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import balances
 import design
 
 ROOT = Path(__file__).resolve().parent
@@ -226,6 +227,7 @@ def build() -> dict[str, str]:
         "sensors_by_step": dict(sorted(Counter(s["step"] for s in sensors).items())),
     }  # fmt: skip
     return {
+        "balances.csv": csv_text(balances.balances()),
         "capacity.csv": csv_text(design.capacity()),
         "equipment.csv": csv_text(plant),
         "sensors.csv": csv_text(sensors),
