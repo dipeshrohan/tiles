@@ -58,9 +58,9 @@
     ]
   },
   "condition": {
-    "fair": 1002,
-    "good": 361,
-    "worn": 201
+    "fair": 1004,
+    "good": 357,
+    "worn": 203
   },
   "readings_a_year_at_own_rate": 41316425060,
   "readings_a_year_by_read_rate_s": {

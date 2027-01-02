@@ -133,7 +133,7 @@ L7-TPR,EM-07,line 7,3161,6.38,6.38,4903,0.839,24.28,"the turret, more with the f
 L7-DLM,EM-07,line 7,3161,0.662,0.662,4903,0.0517,2.347,a small mill's motor at part load (assumed)
 L7-BL1,EM-07,line 7,3161,0.428,0.428,4903,0.048,1.587,50 s of powder turned (assumed)
 L7-BL2,EM-07,line 7,3161,0.421,0.421,4903,0.0473,1.561,50 s of powder turned (assumed)
-L7-VP1,EM-07,line 7,3161,2.51,2.51,4903,0.296,9.37,"the refills' vacuum, more with more powder (assumed)"
+L7-VP1,EM-07,line 7,3161,2.69,2.69,4903,0.317,10.06,"the refills' vacuum, more with more powder (assumed)"
 L7-FD1,EM-07,line 7,3161,0.0669,0.0669,4903,0.0303,0.3598,"its screw, agitator and controller (assumed)"
 L7-FD2,EM-07,line 7,3161,0.0653,0.0653,4903,0.0293,0.3501,"its screw, agitator and controller (assumed)"
 L7-FD3,EM-07,line 7,3161,0.0686,0.0686,4903,0.0305,0.3662,"its screw, agitator and controller (assumed)"
@@ -144,7 +144,7 @@ L7-FD7,EM-07,line 7,3161,0.0604,0.0604,4903,0.0301,0.3386,"its screw, agitator a
 L7-DDS,EM-07,line 7,3161,0.589,0.589,4903,0,1.86,a vibrating lifter (assumed)
 L7-MDT,EM-07,line 7,3161,0.0994,0.0994,4903,0.0497,0.558,a coil and its electronics (assumed)
 L7-IPT,EM-07,line 7,3161,0.254,0.254,4903,0.102,1.304,a tablet tester (assumed)
-L7-NIR,EM-07,line 7,3161,0.158,0.158,4903,0.158,1.273,"a lamp and a detector, always warm (assumed)"
+L7-NIR,EM-07,line 7,3161,0.158,0.158,4903,0.158,1.271,"a lamp and a detector, always warm (assumed)"
 L7-LNC,EM-07,line 7,3161,0.923,0.923,4903,0.923,7.443,"controllers, drives' electronics and screens, never off (assumed)"
 L7-EXP,EM-07,line 7,3161,0.0966,0.0966,4903,0.0966,0.7793,always on (assumed)
 L7-TSG,EM-07,line 7,3161,2.14,2.14,4903,0.313,8.286,"its specific energy x its granules, and 1.5 kW of gear and cooling"
@@ -193,9 +193,9 @@ L9-FD4,EM-09,line 9,3070,0.0804,0.0804,4994,0.0297,0.395,"its screw, agitator an
 L9-FD5,EM-09,line 9,3070,0.0614,0.0614,4994,0.0298,0.3377,"its screw, agitator and controller (assumed)"
 L9-FD6,EM-09,line 9,3070,0.0627,0.0627,4994,0.0311,0.3478,"its screw, agitator and controller (assumed)"
 L9-FD7,EM-09,line 9,3070,0.0574,0.0574,4994,0.0286,0.3188,"its screw, agitator and controller (assumed)"
-L9-DDS,EM-09,line 9,3070,0.619,0.619,4994,0,1.899,a vibrating lifter (assumed)
+L9-DDS,EM-09,line 9,3070,0.649,0.649,4994,0,1.991,a vibrating lifter (assumed)
 L9-MDT,EM-09,line 9,3070,0.0979,0.0979,4994,0.049,0.5452,a coil and its electronics (assumed)
-L9-IPT,EM-09,line 9,3070,0.259,0.259,4994,0.104,1.313,a tablet tester (assumed)
+L9-IPT,EM-09,line 9,3070,0.265,0.265,4994,0.106,1.343,a tablet tester (assumed)
 L9-NIR,EM-09,line 9,3070,0.147,0.147,4994,0.147,1.185,"a lamp and a detector, always warm (assumed)"
 L9-LNC,EM-09,line 9,3070,0.909,0.909,4994,0.909,7.331,"controllers, drives' electronics and screens, never off (assumed)"
 L9-EXP,EM-09,line 9,3070,0.0996,0.0996,4994,0.0996,0.8032,always on (assumed)
@@ -206,7 +206,7 @@ L9-VP2,EM-09,line 9,3070,2.45,2.45,4994,0.27,8.872,the granules' vacuum (assumed
 L9-LD1,EM-09,line 9,3070,0.237,0.237,4994,0.0474,0.964,two small pumps (assumed)
 L9-BSV,EM-09,line 9,3837,0.728,0.728,4227,0,2.792,"a stirrer, four hours a vessel (assumed)"
 L9-NIM,EM-09,line 9,3070,0.147,0.147,4994,0.147,1.187,a lamp and a detector (assumed)
-PH-09,EM-09,line 9,153,2.06,2.06,0,0,0.3165,"a container lifted every two hours, 6 min (assumed)"
+PH-09,EM-09,line 9,153,2.2,2.2,0,0,0.338,"a container lifted every two hours, 6 min (assumed)"
 P1-BLI,EM-10,packing line 1,1103,31.1,31.1,2353,5.3,46.78,"6.4 kW of drives; heaters for 50 kg/h of film and foil, 7 kW lost (assumed)"
 P1-CRT,EM-10,packing line 1,1103,4.04,4.04,2353,0.932,6.649,"drives, glue and leaflet folder (assumed)"
 P1-CKW,EM-10,packing line 1,1103,0.363,0.363,2353,0.207,0.8886,(assumed)
@@ -223,8 +223,8 @@ P2-SER,EM-11,packing line 2,977,1.05,1.05,2479,0.527,2.338,"printer, cameras, be
 P2-BND,EM-11,packing line 2,977,2.11,2.11,2479,0.703,3.801,a sealing bar and drives (assumed)
 P2-CPK,EM-11,packing line 2,977,2.55,2.55,2479,0.49,3.702,(assumed)
 P2-CV1,EM-11,packing line 2,977,0.626,0.626,2479,0,0.611,6 m of belt (assumed)
-P2-CV2,EM-11,packing line 2,977,1.25,1.25,2479,0,1.218,13 m of belt (assumed)
-P2-CV3,EM-11,packing line 2,977,0.565,0.565,2479,0,0.5517,5 m of belt (assumed)
+P2-CV2,EM-11,packing line 2,977,0.938,0.938,2479,0,0.9159,8 m of belt (assumed)
+P2-CV3,EM-11,packing line 2,977,0.879,0.879,2479,0,0.8582,9 m of belt (assumed)
 P3-BLI,EM-12,packing line 3,1134,32.1,32.1,2322,5.46,49.11,"6.4 kW of drives; heaters for 50 kg/h of film and foil, 7 kW lost (assumed)"
 P3-CRT,EM-12,packing line 3,1134,3.76,3.76,2322,0.868,6.283,"drives, glue and leaflet folder (assumed)"
 P3-CKW,EM-12,packing line 3,1134,0.33,0.33,2322,0.189,0.8133,(assumed)
@@ -439,7 +439,7 @@ DB-04,EM-46,production lights and sockets,6000,3.18,3.18,0,0,19.07,"7,000 m3/h a
 SF-01,EM-46,production lights and sockets,420,1.31,1.31,0,0,0.5489,(assumed)
 SF-02,EM-46,production lights and sockets,420,1.31,1.31,0,0,0.5496,(assumed)
 DT-01,EM-46,production lights and sockets,600,1.06,1.06,0,0,0.6366,(assumed)
-DT-02,EM-46,production lights and sockets,600,1.13,1.13,0,0,0.68,(assumed)
+DT-02,EM-46,production lights and sockets,600,1.1,1.1,0,0,0.6585,(assumed)
 DT-03,EM-46,production lights and sockets,600,1.15,1.15,0,0,0.6886,(assumed)
 DT-04,EM-46,production lights and sockets,600,1.14,1.14,0,0,0.6829,(assumed)
 VU-01,EM-46,production lights and sockets,4200,6.62,6.62,0,0,27.82,400 m3/h (assumed hours)

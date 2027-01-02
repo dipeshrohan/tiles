@@ -9,7 +9,7 @@ import pytest
 REGISTER = Path(__file__).resolve().parents[2] / "data" / "sample-plants" / "tablets" / "register"
 
 
-@pytest.mark.parametrize("script", [["build.py", "--check"], ["checks.py"]])
+@pytest.mark.parametrize("script", [["build.py", "--check"], ["checks.py"], ["storage_mix.py", "--check"]])
 def test_register(script: list[str]) -> None:
     done = subprocess.run(  # noqa: S603
         [sys.executable, *script], cwd=REGISTER, capture_output=True, text=True, timeout=600

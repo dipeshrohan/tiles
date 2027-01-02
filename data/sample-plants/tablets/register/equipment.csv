@@ -5,7 +5,7 @@ DK-02,DCK,equipment,"Loading dock, in",01 Receiving,warehouse,see balances.csv,2
 DK-03,DCK,equipment,"Loading dock, out",01 Receiving,warehouse,see balances.csv,2017,2017,2023-05,0.59,fair,the leveller's cylinder was resealed and works at a lower pressure,leveller_pressure -15.0 %
 DK-04,DCK,equipment,"Loading dock, out",01 Receiving,warehouse,see balances.csv,2023,2023,2025-04,0.19,good,the door's motor is slow; the door stays open longer,open_min +30.0 %
 FS-01,FSC,equipment,"Floor scale, active ingredients",01 Receiving,goods in,see balances.csv,2012,2012,2025-07,0.35,good,stands beside the door; draughts move its zero,zero +40.0 %; ambient -1
-FS-02,FSC,equipment,"Floor scale, other goods",01 Receiving,goods in,see balances.csv,2020,2020,2023-02,0.61,fair,a newer weighing terminal filters the reading more,daily_dev -30.0 %
+FS-02,FSC,equipment,"Floor scale, other goods",01 Receiving,goods in,see balances.csv,2020,2020,2023-08,0.66,fair,a newer weighing terminal filters the reading more,daily_dev -30.0 %
 STZ-01,STZ,sampling point,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,see balances.csv,2012,2012,2023-12,0.72,worn,"top level under the roof, warm in summer",temp +1.6; rh -3
 STZ-02,STZ,sampling point,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,see balances.csv,2012,2012,2024-12,0.39,fair,beside the dock doors,temp -0.6; rh +4
 STZ-03,STZ,sampling point,Store zone (one calibrated temperature and humidity point a rack block),02 Warehouse,warehouse,see balances.csv,2012,2012,2024-03,0.55,fair,"north wall, ground level",temp -1.4; rh +3
@@ -75,13 +75,13 @@ DB-04,DSP,equipment,Dispensing booth,05 Dispensing,dispensary,see balances.csv,2
 BF-01,BLF,equipment,Dispensary floor balance (to 600 kg),05 Dispensing,dispensary,see balances.csv,2012,2012,2024-09,0.59,fair,the platform takes drums of the diabetes powder all day,dev +15.0 %
 BF-02,BLF,equipment,Dispensary floor balance (to 600 kg),05 Dispensing,dispensary,see balances.csv,2012,2012,2025-04,0.45,fair,"corner-load error at the back left since 2024, within its limit",repeat +40.0 %; daily_dev +20.0 %
 BF-03,BLF,equipment,Dispensary floor balance (to 600 kg),05 Dispensing,dispensary,see balances.csv,2017,2017,2023-11,0.57,fair,a new load cell since March 2025,repeat -30.0 %
-BF-04,BLF,equipment,Dispensary floor balance (to 600 kg),05 Dispensing,dispensary,see balances.csv,2023,2023,2025-04,0.19,good,close to the booth's air return; it settles slowly,dev +30.0 %
+BF-04,BLF,equipment,Dispensary floor balance (to 600 kg),05 Dispensing,dispensary,see balances.csv,2023,2023,2025-01,0.36,fair,close to the booth's air return; it settles slowly,dev +30.0 %
 BB-01,BLB,equipment,Dispensary bench balance (to 32 kg),05 Dispensing,dispensary,see balances.csv,2012,2012,2025-05,0.5,fair,"used for the lubricant and glidant, small amounts",net -60.0 %
 BB-02,BLB,equipment,Dispensary bench balance (to 32 kg),05 Dispensing,dispensary,see balances.csv,2012,2012,2023-01,0.89,worn,reads a little high when warm,daily_dev +30.0 %
 BB-03,BLB,equipment,Dispensary bench balance (to 32 kg),05 Dispensing,dispensary,see balances.csv,2017,2017,2025-07,0.29,good,a finer load cell than the other balances,repeat -30.0 %; daily_dev -20.0 %
 BB-04,BLB,equipment,Dispensary bench balance (to 32 kg),05 Dispensing,dispensary,see balances.csv,2023,2023,2024-07,0.39,fair,its draught shield is cracked,repeat +35.0 %; dev +20.0 %
 DT-01,TIP,equipment,Drum tipper,05 Dispensing,dispensary,see balances.csv,2012,2012,2023-06,0.63,fair,tips full drums at the slow speed,lift_speed -15.0 %; torque +10.0 %
-DT-02,TIP,equipment,Drum tipper,05 Dispensing,dispensary,see balances.csv,2012,2012,2024-01,0.63,fair,a worn clamp lets the drum turn a little,torque +20.0 %
+DT-02,TIP,equipment,Drum tipper,05 Dispensing,dispensary,see balances.csv,2012,2012,2025-04,0.47,fair,a worn clamp lets the drum turn a little,torque +20.0 %
 DT-03,TIP,equipment,Drum tipper,05 Dispensing,dispensary,see balances.csv,2017,2017,2023-03,0.75,worn,a softer drive,torque -10.0 %
 DT-04,TIP,equipment,Drum tipper,05 Dispensing,dispensary,see balances.csv,2023,2023,2023-09,0.57,fair,bags on a tray instead of drums,load -40.0 %; torque -30.0 %
 SF-01,SFT,equipment,"Sifter, active ingredients",06 Sifting,dispensary,see balances.csv,2012,2012,2024-06,0.62,fair,a 1 mm screen; the active ingredients pass slowly,fines_rate -20.0 %; level +6
@@ -94,7 +94,7 @@ PH-05,LFT,equipment,IBC post hoist,07 IBC handling,lines,one a line,2020,2020,20
 PH-06,LFT,equipment,IBC post hoist,07 IBC handling,lines,one a line,2023,2023,2023-05,0.64,fair,works two thirds of the hours of the others,brake_temp -4; current -5.0 %
 PH-07,LFT,equipment,IBC post hoist,07 IBC handling,lines,one a line,2020,2020,2025-01,0.29,good,a longer mast,height +5.0 %; speed -5.0 %
 PH-08,LFT,equipment,IBC post hoist,07 IBC handling,lines,one a line,2020,2020,2024-07,0.34,good,a new motor with a higher starting current,current +8.0 %
-PH-09,LFT,equipment,IBC post hoist,07 IBC handling,lines,one a line,2023,2023,2024-11,0.37,fair,a softer start,current -12.0 %; brake_temp -8
+PH-09,LFT,equipment,IBC post hoist,07 IBC handling,lines,one a line,2023,2023,2023-05,0.5,fair,a softer start,current -12.0 %; brake_temp -8
 IBC-001,IBC,container,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,see balances.csv,2012,2012,2023-02,0.83,worn,a dented outlet cone: powder holds back at the end,weight -3.0 %
 IBC-002,IBC,container,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,see balances.csv,2012,2012,2025-07,0.37,fair,"the older, heavier frame, 205 kg empty",weight +5.0 %
 IBC-003,IBC,container,"Bulk container, 1,200 L stainless",07 IBC handling,whole plant,see balances.csv,2012,2012,2024-10,0.56,fair,"a lighter frame, 172 kg empty",weight -4.0 %
@@ -392,7 +392,7 @@ L3-VP1,VPL,equipment,"Vacuum pump, powders",09 Feeding,lines,one for the powders
 L4-VP1,VPL,equipment,"Vacuum pump, powders",09 Feeding,lines,one for the powders; one for granules on the wet lines,2020,2020,2025-01,0.27,good,its rubber feet have hardened,vibration +30.0 %
 L5-VP1,VPL,equipment,"Vacuum pump, powders",09 Feeding,lines,one for the powders; one for granules on the wet lines,2020,2020,2024-07,0.41,fair,a newer claw pump without oil,temp +10; current -10.0 %
 L6-VP1,VPL,equipment,"Vacuum pump, powders",09 Feeding,lines,one for the powders; one for granules on the wet lines,2023,2023,2023-06,0.5,fair,its exhaust silencer is half blocked,temp +5.9; current +5.9 %
-L7-VP1,VPL,equipment,"Vacuum pump, powders",09 Feeding,lines,one for the powders; one for granules on the wet lines,2020,2020,2023-07,0.49,fair,the vanes were changed in May 2025,vacuum +5.7 %; temp -4.54
+L7-VP1,VPL,equipment,"Vacuum pump, powders",09 Feeding,lines,one for the powders; one for granules on the wet lines,2020,2020,2024-10,0.4,fair,the vanes were changed in May 2025,vacuum +3.5 %; temp -2.76
 L8-VP1,VPL,equipment,"Vacuum pump, powders",09 Feeding,lines,one for the powders; one for granules on the wet lines,2020,2020,2025-06,0.15,good,the inlet filter is changed twice as often: glidant gets through,vacuum -8.9 %
 L9-VP1,VPL,equipment,"Vacuum pump, powders",09 Feeding,lines,one for the powders; one for granules on the wet lines,2023,2023,2023-03,0.55,fair,its rubber feet have hardened,vibration +28.0 %
 L4-VP2,VPL,equipment,"Vacuum pump, granules",09 Feeding,lines,one for the powders; one for granules on the wet lines,2020,2020,2023-06,0.61,fair,a newer claw pump without oil,temp +13.2; current -13.2 %
@@ -461,7 +461,7 @@ L3-NIR,NIR,equipment,Near-infrared probe,12 In-line quality and control,lines,on
 L4-NIR,NIR,equipment,Near-infrared probe,12 In-line quality and control,lines,one a press,2020,2020,2024-06,0.58,fair,the spectrometer stands over the press and is warm,temp +4
 L5-NIR,NIR,equipment,Near-infrared probe,12 In-line quality and control,lines,one a press,2020,2020,2025-01,0.49,fair,a probe head of a later design,signal +1; t2 -0.5
 L6-NIR,NIR,equipment,Near-infrared probe,12 In-line quality and control,lines,one a press,2023,2023,2025-07,0.32,good,the window scratches easily; it is changed twice a year,signal -3.94
-L7-NIR,NIR,equipment,Near-infrared probe,12 In-line quality and control,lines,one a press,2020,2020,2025-02,0.44,fair,"a spare lamp from another batch, 3 % weaker",signal -1.58; t2 +0.264
+L7-NIR,NIR,equipment,Near-infrared probe,12 In-line quality and control,lines,one a press,2020,2020,2024-11,0.55,fair,"a spare lamp from another batch, 3 % weaker",signal -1.84; t2 +0.306
 L8-NIR,NIR,equipment,Near-infrared probe,12 In-line quality and control,lines,one a press,2020,2020,2025-03,0.49,fair,its model was built on the pilot line,t2 +0.867
 L9-NIR,NIR,equipment,Near-infrared probe,12 In-line quality and control,lines,one a press,2023,2023,2024-04,0.5,fair,the spectrometer stands over the press and is warm,temp +3.79
 L4-NIM,NIM,equipment,Near-infrared moisture probe after the dryer,12 In-line quality and control,lines,one a dryer,2020,2020,2024-04,0.69,fair,the purge air leaves a dry spot on the window,signal -2; moisture -0.05
@@ -486,7 +486,7 @@ L4-DV2,DVT,equipment,Diverter after the press,12 In-line quality and control,lin
 L5-DV2,DVT,equipment,Diverter after the press,12 In-line quality and control,lines,two a line (K178),2020,2020,2025-03,0.45,fair,a new cylinder,air +0.0297
 L6-DV2,DVT,equipment,Diverter after the press,12 In-line quality and control,lines,two a line (K178),2023,2023,2023-11,0.67,fair,shares its air with the deduster,air -0.139
 L7-DV2,DVT,equipment,Diverter after the press,12 In-line quality and control,lines,two a line (K178),2020,2020,2024-01,0.74,worn,the flap is a second slower than its twin,air -0.11
-L8-DV2,DVT,equipment,Diverter after the press,12 In-line quality and control,lines,two a line (K178),2020,2020,2024-07,0.66,fair,a new cylinder,air +0.0534
+L8-DV2,DVT,equipment,Diverter after the press,12 In-line quality and control,lines,two a line (K178),2020,2020,2024-06,0.65,fair,a new cylinder,air +0.0588
 L9-DV2,DVT,equipment,Diverter after the press,12 In-line quality and control,lines,two a line (K178),2023,2023,2025-06,0.26,good,shares its air with the deduster,air -0.208
 L1-LNC,LNC,equipment,Line controller (residence-time model),12 In-line quality and control,lines,one a line,2017,2017,2025-06,0.39,fair,its model was fitted again after the blender's weir was raised,residence +0.0 %
 L2-LNC,LNC,equipment,Line controller (residence-time model),12 In-line quality and control,lines,one a line,2017,2017,2024-10,0.64,fair,predicts a little low against the press probe,predicted -0.3
@@ -541,7 +541,7 @@ L5-DDS,DDS,equipment,Tablet deduster and lifter,13 Tablet pressing,lines,one a p
 L6-DDS,DDS,equipment,Tablet deduster and lifter,13 Tablet pressing,lines,one a press,2023,2023,2023-08,0.45,fair,a helix of polished plastic,amplitude -3.8 %
 L7-DDS,DDS,equipment,Tablet deduster and lifter,13 Tablet pressing,lines,one a press,2020,2020,2025-06,0.19,good,its springs are old and it shakes more,amplitude +9.3 %; current +4.7 %
 L8-DDS,DDS,equipment,Tablet deduster and lifter,13 Tablet pressing,lines,one a press,2020,2020,2024-12,0.28,good,a high lift,current +6.3 %
-L9-DDS,DDS,equipment,Tablet deduster and lifter,13 Tablet pressing,lines,one a press,2023,2023,2023-10,0.41,fair,its helix was repaired and drags,current +6.9 %; air +2.9 %
+L9-DDS,DDS,equipment,Tablet deduster and lifter,13 Tablet pressing,lines,one a press,2023,2023,2023-07,0.63,fair,its helix was repaired and drags,current +16.2 %; air +6.8 %
 L1-MDT,MDT,equipment,Metal detector,13 Tablet pressing,lines,one a press,2017,2017,2024-12,0.55,fair,close to the press's drive: it hears the motor,signal +25.0 %
 L2-MDT,MDT,equipment,Metal detector,13 Tablet pressing,lines,one a press,2017,2017,2024-05,0.68,fair,a wider opening,signal -10.0 %
 L3-MDT,MDT,equipment,Metal detector,13 Tablet pressing,lines,one a press,2023,2023,2025-04,0.25,good,its flap spring was changed,flap -3
@@ -559,7 +559,7 @@ L5-IPT,IPT,equipment,In-process tablet tester at the press,13 Tablet pressing,li
 L6-IPT,IPT,equipment,In-process tablet tester at the press,13 Tablet pressing,lines,one a press,2023,2023,2024-08,0.54,fair,its balance was replaced in 2025,weight_rsd -4.2 %
 L7-IPT,IPT,equipment,In-process tablet tester at the press,13 Tablet pressing,lines,one a press,2020,2020,2025-05,0.33,good,reads hardness 1 N low against the laboratory,hardness -1.4 %
 L8-IPT,IPT,equipment,In-process tablet tester at the press,13 Tablet pressing,lines,one a press,2020,2020,2024-05,0.63,fair,the feeder drops a tablet now and then,weight_rsd +5.3 %
-L9-IPT,IPT,equipment,In-process tablet tester at the press,13 Tablet pressing,lines,one a press,2023,2023,2025-04,0.35,good,the jaws are due for grinding,hardness +1.2 %
+L9-IPT,IPT,equipment,In-process tablet tester at the press,13 Tablet pressing,lines,one a press,2023,2023,2024-11,0.49,fair,the jaws are due for grinding,hardness +0.7 %
 TH-01,TBH,equipment,Tablet bin lift and charging hopper,14 Tablet handling,coating,one a pan,2012,2012,2024-02,0.62,fair,a noisy brake,current +8.0 %
 TH-02,TBH,equipment,Tablet bin lift and charging hopper,14 Tablet handling,coating,one a pan,2012,2012,2023-04,0.81,worn,lifts to the lower of two pans,height -10.0 %
 TH-03,TBH,equipment,Tablet bin lift and charging hopper,14 Tablet handling,coating,one a pan,2020,2020,2023-08,0.55,fair,"carries the diabetes tablets, full loads",current +6.0 %
@@ -641,7 +641,7 @@ P7-CV1,PCV,equipment,"Conveyor, blisters to the cartoner",22 Line transport,pack
 P8-CV1,PCV,equipment,"Conveyor, blisters to the cartoner",22 Line transport,packing,between the machines of a line (assumed),2023,2023,2025-08,0.29,good,a quiet belt of plastic links,current -8.8 %
 P9-CV1,PCV,equipment,"Conveyor, blisters to the cartoner",22 Line transport,packing,between the machines of a line (assumed),2023,2023,2024-03,0.52,fair,"the first stretch after the blister machine, always moving",winding +2.89
 P1-CV2,PCV,equipment,"Accumulation table, cartons",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2024-05,0.77,worn,a table that fills each time the cartoner stops,fill +5.87
-P2-CV2,PCV,equipment,"Accumulation table, cartons",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2024-12,0.55,fair,its belt was shortened and runs tight,current +4.4 %
+P2-CV2,PCV,equipment,"Accumulation table, cartons",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2024-09,0.74,worn,its belt was shortened and runs tight,current +7.4 %
 P3-CV2,PCV,equipment,"Accumulation table, cartons",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2024-12,0.62,fair,a quiet belt of plastic links,current -6.3 %
 P4-CV2,PCV,equipment,"Accumulation table, cartons",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2025-04,0.46,fair,"the first stretch after the blister machine, always moving",winding +6.18
 P5-CV2,PCV,equipment,"Accumulation table, cartons",22 Line transport,packing,between the machines of a line (assumed),2020,2020,2024-07,0.56,fair,a table that fills each time the cartoner stops,fill +7.7
@@ -650,7 +650,7 @@ P7-CV2,PCV,equipment,"Accumulation table, cartons",22 Line transport,packing,bet
 P8-CV2,PCV,equipment,"Accumulation table, cartons",22 Line transport,packing,between the machines of a line (assumed),2023,2023,2024-09,0.43,fair,"the first stretch after the blister machine, always moving",winding +3.37
 P9-CV2,PCV,equipment,"Accumulation table, cartons",22 Line transport,packing,between the machines of a line (assumed),2023,2023,2025-01,0.26,good,a table that fills each time the cartoner stops,fill +9.39
 P1-CV3,PCV,equipment,"Conveyor, cases to the palletiser",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2025-06,0.44,fair,its belt was shortened and runs tight,current +7.5 %
-P2-CV3,PCV,equipment,"Conveyor, cases to the palletiser",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2024-11,0.64,fair,a quiet belt of plastic links,current -4.3 %
+P2-CV3,PCV,equipment,"Conveyor, cases to the palletiser",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2025-03,0.59,fair,a quiet belt of plastic links,current -4.8 %
 P3-CV3,PCV,equipment,"Conveyor, cases to the palletiser",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2024-07,0.68,fair,"the first stretch after the blister machine, always moving",winding +7.43
 P4-CV3,PCV,equipment,"Conveyor, cases to the palletiser",22 Line transport,packing,between the machines of a line (assumed),2012,2012,2025-08,0.38,fair,a table that fills each time the cartoner stops,fill +8.3
 P5-CV3,PCV,equipment,"Conveyor, cases to the palletiser",22 Line transport,packing,between the machines of a line (assumed),2020,2020,2023-11,0.73,worn,its belt was shortened and runs tight,current +5.8 %
@@ -758,7 +758,7 @@ RM-27,ROM,room,Line 5 press room (grade D; air goes in from the line 5 airlock),
 RM-28,ROM,room,Line 5 airlock (grade CNC; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2012,2012,2024-10,0.26,good,Line 5 airlock (grade CNC; air goes in from the production corridor),
 RM-29,ROM,room,Line 6 feeding room (grade D; air goes in from the line 6 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2012,2012,2021-04,0.71,worn,Line 6 feeding room (grade D; air goes in from the line 6 airlock),
 RM-30,ROM,room,Line 6 granulation and drying room (grade D; air goes in from the line 6 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2024-02,0.39,fair,Line 6 granulation and drying room (grade D; air goes in from the line 6 airlock),
-RM-31,ROM,room,Line 6 press room (grade D; air goes in from the line 6 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2024-08,0.25,good,Line 6 press room (grade D; air goes in from the line 6 airlock),
+RM-31,ROM,room,Line 6 press room (grade D; air goes in from the line 6 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2023-01,0.39,fair,Line 6 press room (grade D; air goes in from the line 6 airlock),
 RM-32,ROM,room,Line 6 airlock (grade CNC; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2024-10,0.23,good,Line 6 airlock (grade CNC; air goes in from the production corridor),
 RM-33,ROM,room,Line 7 feeding room (grade D; air goes in from the line 7 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2020-02,0.74,worn,Line 7 feeding room (grade D; air goes in from the line 7 airlock),
 RM-34,ROM,room,Line 7 granulation and drying room (grade D; air goes in from the line 7 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2020-12,0.58,fair,Line 7 granulation and drying room (grade D; air goes in from the line 7 airlock),
@@ -768,17 +768,17 @@ RM-37,ROM,room,Line 8 feeding room (grade D; air goes in from the line 8 airlock
 RM-38,ROM,room,Line 8 granulation and drying room (grade D; air goes in from the line 8 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2022-07,0.37,fair,Line 8 granulation and drying room (grade D; air goes in from the line 8 airlock),
 RM-39,ROM,room,Line 8 press room (grade D; air goes in from the line 8 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2022-08,0.52,fair,Line 8 press room (grade D; air goes in from the line 8 airlock),
 RM-40,ROM,room,Line 8 airlock (grade CNC; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2022-11,0.4,fair,Line 8 airlock (grade CNC; air goes in from the production corridor),
-RM-41,ROM,room,Line 9 feeding room (grade D; air goes in from the line 9 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2020-05,0.61,fair,Line 9 feeding room (grade D; air goes in from the line 9 airlock),
-RM-42,ROM,room,Line 9 granulation and drying room (grade D; air goes in from the line 9 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2025-05,0.11,good,Line 9 granulation and drying room (grade D; air goes in from the line 9 airlock),
+RM-41,ROM,room,Line 9 feeding room (grade D; air goes in from the line 9 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2024-02,0.38,fair,Line 9 feeding room (grade D; air goes in from the line 9 airlock),
+RM-42,ROM,room,Line 9 granulation and drying room (grade D; air goes in from the line 9 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2017,2017,2020-11,0.55,fair,Line 9 granulation and drying room (grade D; air goes in from the line 9 airlock),
 RM-43,ROM,room,Line 9 press room (grade D; air goes in from the line 9 airlock),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2024-01,0.21,good,Line 9 press room (grade D; air goes in from the line 9 airlock),
 RM-44,ROM,room,Line 9 airlock (grade CNC; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2022-03,0.41,fair,Line 9 airlock (grade CNC; air goes in from the production corridor),
-RM-45,ROM,room,Coating room 1 (grade D; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2025-04,0.12,good,Coating room 1 (grade D; air goes in from the production corridor),
-RM-46,ROM,room,Coating room 2 (grade D; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2023-10,0.29,good,Coating room 2 (grade D; air goes in from the production corridor),
+RM-45,ROM,room,Coating room 1 (grade D; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2021-11,0.58,fair,Coating room 1 (grade D; air goes in from the production corridor),
+RM-46,ROM,room,Coating room 2 (grade D; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2025-03,0.2,good,Coating room 2 (grade D; air goes in from the production corridor),
 RM-47,ROM,room,Coating room 3 (grade D; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2022-07,0.36,fair,Coating room 3 (grade D; air goes in from the production corridor),
 RM-48,ROM,room,Coating room 4 (grade D; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2025-04,0.27,good,Coating room 4 (grade D; air goes in from the production corridor),
-RM-49,ROM,room,Coating room 5 (grade D; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2020-08,0.56,fair,Coating room 5 (grade D; air goes in from the production corridor),
+RM-49,ROM,room,Coating room 5 (grade D; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2021-07,0.51,fair,Coating room 5 (grade D; air goes in from the production corridor),
 RM-50,ROM,room,Inspection room (grade D; air goes in from the production corridor),32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2020-02,0.68,fair,Inspection room (grade D; air goes in from the production corridor),
-RM-51,ROM,room,"Bulk tablet store, diabetes (grade D; air goes out to the production corridor)",32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2022-11,0.45,fair,"Bulk tablet store, diabetes (grade D; air goes out to the production corridor)",
+RM-51,ROM,room,"Bulk tablet store, diabetes (grade D; air goes out to the production corridor)",32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2024-04,0.3,good,"Bulk tablet store, diabetes (grade D; air goes out to the production corridor)",
 RM-52,ROM,room,"Bulk tablet store, others (grade D; air goes out to the production corridor)",32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2023-12,0.29,good,"Bulk tablet store, others (grade D; air goes out to the production corridor)",
 RM-53,ROM,room,"Washing room, containers, dirty side (grade CNC; air goes in from the production corridor)",32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2023-08,0.35,good,"Washing room, containers, dirty side (grade CNC; air goes in from the production corridor)",
 RM-54,ROM,room,"Washing room, containers, clean side (grade D; air goes out to the production corridor)",32 Room monitoring,production,every room with its own air; see rooms.csv,2020,2020,2024-02,0.28,good,"Washing room, containers, clean side (grade D; air goes out to the production corridor)",
@@ -1183,7 +1183,7 @@ VS-06,VMS,virtual server,"Virtual server, line supervision, lines 1 to 9, 2 of 4
 VS-07,VMS,virtual server,"Virtual server, line supervision, lines 1 to 9, 3 of 4",70 Computers and networks,server rooms,see controls.py,2012,2021,2025-03,0.45,fair,restarted each Sunday night,memory -3.74
 VS-08,VMS,virtual server,"Virtual server, line supervision, lines 1 to 9, 4 of 4",70 Computers and networks,server rooms,see controls.py,2012,2021,2024-11,0.6,fair,"shares its disks with the backup, slower at night",response +12.8 %
 VS-09,VMS,virtual server,"Virtual server, line supervision, packing and utilities, 1 of 2",70 Computers and networks,server rooms,see controls.py,2012,2020,2025-06,0.32,good,its weekly reports run on Monday morning,response +6.8 %
-VS-10,VMS,virtual server,"Virtual server, line supervision, packing and utilities, 2 of 2",70 Computers and networks,server rooms,see controls.py,2012,2020,2025-06,0.32,good,keeps its logs for two years,disk +3.57
+VS-10,VMS,virtual server,"Virtual server, line supervision, packing and utilities, 2 of 2",70 Computers and networks,server rooms,see controls.py,2012,2021,2024-04,0.71,worn,keeps its logs for two years,disk +4.06
 VS-11,VMS,virtual server,"Virtual server, building and room monitoring, 1 of 2",70 Computers and networks,server rooms,see controls.py,2012,2020,2025-04,0.43,fair,restarted each Sunday night,memory -5.52
 VS-12,VMS,virtual server,"Virtual server, building and room monitoring, 2 of 2",70 Computers and networks,server rooms,see controls.py,2012,2019,2025-02,0.61,fair,"shares its disks with the backup, slower at night",response +9.1 %
 VS-13,VMS,virtual server,"Virtual server, historian collectors and web pages, 1 of 3",70 Computers and networks,server rooms,see controls.py,2012,2020,2024-06,0.65,fair,its weekly reports run on Monday morning,response +12.8 %
@@ -1206,7 +1206,7 @@ VS-29,VMS,virtual server,"Virtual server, electronic documents, 2 of 2",70 Compu
 VS-30,VMS,virtual server,"Virtual server, sessions of the operators' terminals, 1 of 6",70 Computers and networks,server rooms,see controls.py,2017,2024,2025-04,0.21,good,keeps its logs for two years,disk +2.79
 VS-31,VMS,virtual server,"Virtual server, sessions of the operators' terminals, 2 of 6",70 Computers and networks,server rooms,see controls.py,2017,2025,2025-01,0.3,good,restarted each Sunday night,memory -2.58
 VS-32,VMS,virtual server,"Virtual server, sessions of the operators' terminals, 3 of 6",70 Computers and networks,server rooms,see controls.py,2017,2024,2024-01,0.6,fair,"shares its disks with the backup, slower at night",response +17.9 %
-VS-33,VMS,virtual server,"Virtual server, sessions of the operators' terminals, 4 of 6",70 Computers and networks,server rooms,see controls.py,2017,2024,2024-03,0.68,fair,its weekly reports run on Monday morning,response +11.9 %
+VS-33,VMS,virtual server,"Virtual server, sessions of the operators' terminals, 4 of 6",70 Computers and networks,server rooms,see controls.py,2017,2024,2025-03,0.26,good,its weekly reports run on Monday morning,response +7.9 %
 VS-34,VMS,virtual server,"Virtual server, sessions of the operators' terminals, 5 of 6",70 Computers and networks,server rooms,see controls.py,2017,2024,2024-02,0.59,fair,keeps its logs for two years,disk +1.87
 VS-35,VMS,virtual server,"Virtual server, sessions of the operators' terminals, 6 of 6",70 Computers and networks,server rooms,see controls.py,2020,2020,2025-05,0.33,good,restarted each Sunday night,memory -4.14
 VS-36,VMS,virtual server,"Virtual server, directory, certificates, updates and monitoring, 1 of 8",70 Computers and networks,server rooms,see controls.py,2020,2020,2023-11,0.84,worn,"shares its disks with the backup, slower at night",response +9.5 %

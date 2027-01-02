@@ -1,14 +1,20 @@
-moment,machines,sensors,times_a_year_each_machine,seconds_recorded,readings_a_year,why
-a feeder is refilled,58,464,18852,60,465804251,"the refill takes 5 to 12 s, and the flow is off for a while after it"
-a receiver fills and empties,58,174,18852,60,196818698,"the same refill, from the other side"
-a dryer cell fills,6,54,84076,30,136203797,filling takes 110 to 150 s; the first half minute shows a cell that is slow or blocked
-a key drops into the mill,12,18,84076,30,45401266,the mill's load rises and falls within seconds
-the press's force leaves its limits,9,189,1474,60,14005063,"a spike lasts one or a few turns, 1 to 5 s"
-a line starts from standing,272,1629,247,1200,346366416,20 minutes until the blend and the forces are steady
-a line stops and goes on,272,1629,742,300,259774812,"which machine stopped first, and the minutes to steady running"
-a coating load starts and ends,5,105,1119,900,10572660,"heating up, the first spray, cooling down"
-a packing line stops and goes on,45,270,8064,90,19595520,which machine stopped first
-film or foil is changed,9,180,1872,300,10111429,tension and sealing after the splice
-a compressor loads or unloads,3,33,17520,60,3468960,pressures and temperatures change over
-a wash ends,8,55,2419,300,4379880,the rinse passes its limit within minutes
-an alarm limit is passed or a machine trips,384,2159,24,2400,71274240,"30 minutes kept from before, 10 after"
+moment,machines,sensors,times_a_year_each_machine,seconds_recorded,readings_a_year,starts_when,why
+a feeder is refilled,58,464,18852,60,465804251,the feeder's refill valve opens,"the refill takes 5 to 12 s, and the flow is off for a while after it"
+a receiver fills and empties,58,174,18852,60,196818698,the receiver's discharge valve moves,"the same refill, from the other side"
+a dryer cell fills,6,54,84076,30,136203797,the dryer turns to its next cell,filling takes 110 to 150 s; the first half minute shows a cell that is slow or blocked
+a key drops into the mill,12,18,84076,30,45401266,the dryer's discharge valve opens,the mill's load rises and falls within seconds
+the press's force leaves its limits,9,189,1474,60,14005063,the force of a station passes its limit,"a spike lasts one or a few turns, 1 to 5 s"
+a line starts from standing,290,1647,247,1200,351671364,the line controller goes from stopped to start-up,20 minutes until the blend and the forces are steady
+"a line stops, for minutes or for good",290,1647,988,300,351671364,"any machine of the line stops, or the line controller leaves steady","which machine stopped first, and the minutes to steady running"
+a coating load starts and ends,5,105,1119,900,10572660,"the pan's recipe starts, or ends","heating up, the first spray, cooling down"
+"a packing line stops, for minutes or for good",72,297,8544,90,22838112,a machine of the packing line stops,which machine stopped first
+film or foil is changed,9,180,1872,300,10111429,the splice sensor sees a new reel,tension and sealing after the splice
+a packing line starts from standing,72,297,480,600,8553600,the blister machine's drive is switched on,10 minutes until the plates are hot and the line is at speed
+"an inspection machine stops, for minutes or for good",2,14,14440,90,1819440,the sorter's feeder stops,the feed runs dry or a track blocks
+an inspection machine starts from standing,2,14,480,600,403200,the sorter's drive is switched on,until the rejects are steady
+a pallet is built,2,4,6945,120,333360,the pallet is full,the last layer and the change of pallet
+a compressor loads or unloads,3,33,4596,60,910008,its inlet valve opens or closes,pressures and temperatures change over
+a compressor starts or stops,3,33,192,600,379170,its motor is switched on or off,until oil and stages are warm
+"a compressor changes over, at the receiver",2,4,13788,60,330912,an inlet valve of any compressor moves,how far the pressure falls before the next one takes over
+"a wash starts, or ends",8,55,4838,300,8759760,"the washer's recipe starts, or comes to its last rinse",the pump and the heat come up; the rinse passes its limit within minutes
+an alarm limit is passed or a machine trips,384,2159,24,2400,71274240,"an alarm limit is passed, or a drive trips","30 minutes kept from before, 10 after"

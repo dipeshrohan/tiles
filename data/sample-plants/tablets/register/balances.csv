@@ -167,9 +167,9 @@ power,"Meter, line 3",15.2,kW,derived,"at most; 18 machines, each by its own wor
 power,"Meter, line 4",31.2,kW,derived,"at most; 25 machines, each by its own work (machine-work.csv)",
 power,"Meter, line 5",31.5,kW,derived,"at most; 25 machines, each by its own work (machine-work.csv)",
 power,"Meter, line 6",30.5,kW,derived,"at most; 26 machines, each by its own work (machine-work.csv)",
-power,"Meter, line 7",24,kW,derived,"at most; 26 machines, each by its own work (machine-work.csv)",
+power,"Meter, line 7",24.2,kW,derived,"at most; 26 machines, each by its own work (machine-work.csv)",
 power,"Meter, line 8",24.1,kW,derived,"at most; 26 machines, each by its own work (machine-work.csv)",
-power,"Meter, line 9",22.5,kW,derived,"at most; 26 machines, each by its own work (machine-work.csv)",
+power,"Meter, line 9",22.6,kW,derived,"at most; 26 machines, each by its own work (machine-work.csv)",
 power,"Meter, packing line 1",43.9,kW,derived,"at most; 9 machines, each by its own work (machine-work.csv)",
 power,"Meter, packing line 2",46.6,kW,derived,"at most; 9 machines, each by its own work (machine-work.csv)",
 power,"Meter, packing line 3",43.8,kW,derived,"at most; 9 machines, each by its own work (machine-work.csv)",
@@ -209,7 +209,7 @@ power,"Meter, laboratory",48.8,kW,derived,"at most; 80 machines, each by its own
 power,"Meter, production lights and sockets",98.4,kW,derived,"at most; 148 machines, each by its own work (machine-work.csv)",
 power,"Meter, offices and canteen",52,kW,derived,"at most; 1 machines, each by its own work (machine-work.csv)",
 power,"Meter, server rooms",15,kW,derived,"at most; 38 machines, each by its own work (machine-work.csv)",
-power,"Electricity a year, all meters","10,375",MWh,derived,each machine's own power x its own hours (machine-work.csv),
+power,"Electricity a year, all meters","10,376",MWh,derived,each machine's own power x its own hours (machine-work.csv),
 power,Electricity bought a year,"10,521",MWh,derived,1.4 % lost in the transformers (assumed),
 power,Electricity meters,48,meters,proposed,one a large user,EMT
 power,Incoming supply meter,1,meters,proposed,"the supplier's own, which the bill is made from",MVM

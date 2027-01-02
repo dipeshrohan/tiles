@@ -703,10 +703,13 @@ def linked(machine: str, code: str, key: str) -> Duty | None:
         v = 200 if machine.startswith("CWP") else 150
         return Duty(v * 0.86, v * 1.12, 90, None, f"designed for {v} m3/h (work.py)")
     if code in ("CHL", "CTW"):
-        slip = 0.3 * (fleet.chance(machine, key, "slip") - 0.5)  # two thermometers on one pipe (assumed)
+        slip = 0.6 * (fleet.chance(machine, key, "slip") - 0.5)  # two thermometers on one pipe (assumed)
         cold, warm = settled(f"CT-{n:02}", "basin")
         flow = sum(settled(f"CWP-{n:02}", "flow")) / 2
-        heat = [kw * (1 + 1 / work.COP) / 1.163 / flow for kw in (420, 1080)]  # K, at 35 and at 90 % load
+        # Its condenser gives off the cold its own chilled water shows, and the power that took.
+        cooled, supply = settled(f"CH-{n:02}", "chw_return"), sum(settled(f"CH-{n:02}", "chw_supply")) / 2
+        through = sum(settled(f"CHP-{n:02}", "flow")) / 2
+        heat = [(v - supply) * through / flow * (1 + 1 / work.COP) for v in cooled]  # K, at its least and its most
         back = (cold + heat[0], warm + heat[1])
         if key == "chw_flow":
             k = 1 + slip / 30
@@ -714,7 +717,7 @@ def linked(machine: str, code: str, key: str) -> Duty | None:
         if key == "cw_in":
             return Duty(cold + slip, warm + slip, None, 33, "its tower's basin")
         if key == "return":
-            return Duty(*back, None, 40, "the basin, and the heat its chiller gives off at 35 to 90 % load")
+            return Duty(*back, None, 40, "the basin, and the heat its chiller gives off")
         if key == "cw_out":
             return Duty(back[0] + slip, back[1] + slip, 19, 50, "what its tower gets back")
         if key == "cond_p":

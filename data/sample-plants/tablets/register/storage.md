@@ -1,5 +1,9 @@
 # How many readings to keep
 
+**Chosen (2027-01-02): D, the mix.** One reading a minute while all is quiet, and quick ones while something happens: a
+start, a stop, a feeder refill, a fault. `events.csv` says for each of the 149 types of machine what counts as an event,
+what starts the recording and which sensors are in it. A, B and C were turned down.
+
 Four ways to record the same 9,354 sensors. Loading was measured on another plant (`load-measurement.md`): 21,200
 readings a second, 13 bytes a reading compressed in the database, 4 bytes in the files. The rows of A and C are counted
 from `sensors.csv`, B's share is measured on a made-up day of every sensor, D is C plus a count of moments.
@@ -9,11 +13,11 @@ from `sensors.csv`, B's share is measured on a made-up day of every sensor, D is
 | A. Every sensor at its own rate (1 s to 1 day) | 41.3 billion | 165 GB | 537 GB | 23 days |
 | B. Own rate, stored when it changes by 0.5 to 1 % | 5.5 to 8.7 billion | 22 to 35 GB | 72 to 113 GB | 72 to 114 hours |
 | C. At most one reading a minute | 3.4 billion | 14 GB | 45 GB | 45 hours |
-| D. C, and the own rate at the moments where seconds matter | 5.0 billion | 20 GB | 65 GB | 66 hours |
+| **D. C, and the own rate at the moments where seconds matter** | 5.1 billion | 21 GB | 67 GB | 67 hours |
 
 ## D, the mix
 
-Every sensor has its minute readings. On top, 1.6 billion quick readings at these moments (`storage_mix.py`,
+Every sensor has its minute readings. On top, 1.7 billion quick readings at these moments (`storage_mix.py`,
 `storage-mix.csv`):
 
 | Moment | Sensors | Recorded each time | Times a year, each machine | Readings |
@@ -23,17 +27,26 @@ Every sensor has its minute readings. On top, 1.6 billion quick readings at thes
 | A dryer cell fills (airflow, outlet and cell temperatures) | 54 | 30 s | 84,076 | 136 M |
 | A dried key drops into the mill (speed, current, dryer pressure) | 18 | 30 s | 84,076 | 45 M |
 | The press's force leaves its limits (all quick sensors of the press) | 189 | 60 s | 1,474 | 14 M |
-| A line starts from standing (the whole line) | 1,629 | 20 min | 247 | 346 M |
-| A line stops and goes on (the whole line) | 1,629 | 5 min | 742 | 260 M |
+| A line starts from standing (the whole line) | 1,647 | 20 min | 247 | 352 M |
+| A line stops, for minutes or for good (the whole line) | 1,647 | 5 min | 988 | 352 M |
 | A coating load starts or ends | 105 | 15 min | 1,119 | 11 M |
-| A packing line stops and goes on | 270 | 90 s | 8,064 | 20 M |
+| A packing line stops, for minutes or for good | 297 | 90 s | 8,544 | 23 M |
+| A packing line starts from standing | 297 | 10 min | 480 | 9 M |
+| An inspection machine starts or stops | 14 | 90 s, 10 min | 14,920 | 2 M |
+| A pallet is built | 4 | 2 min | 6,945 | 0.3 M |
 | Film or foil is changed | 180 | 5 min | 1,872 | 10 M |
-| A compressor loads or unloads | 33 | 60 s | 17,520 | 3 M |
-| A wash ends | 55 | 5 min | 2,419 | 4 M |
+| A compressor loads or unloads (and the receivers, for all three) | 37 | 60 s | 4,596 | 1 M |
+| A compressor starts or stops | 33 | 10 min | 192 | 0.4 M |
+| A wash starts, or ends | 55 | 5 min | 4,838 | 8 M |
 | An alarm limit is passed or a machine trips (any machine) | 2,159 | 30 min before, 10 after | 24 | 71 M |
 
 Refills, cells and keys follow from the balances. How often a line stops, spikes or trips, and how long to record, is
-assumed: twice the stops would add 0.3 billion.
+assumed: twice the stops would add 0.4 billion.
+
+**"Quick" is each sensor's own rate.** 1,115 sensors read every second, 45 every 2 s and 999 every 10 s; the other 112 of
+the 149 types have nothing quicker than a minute, so an event adds nothing there. Every second to the letter would be
+6.1 billion rows (79 GB, 80 hours) for all sensors that read more often than once a minute, and 7.1 billion (92 GB,
+93 hours) with the minute ones too.
 
 **What C loses and D keeps**
 
@@ -73,6 +86,6 @@ B drops a reading within 0.5 or 1 % of the normal range of the last one kept, an
   SHA-256s, loaded and questioned. A day of C is 9.4 million readings, about 7 minutes to load; of D 14 million, about
   11. The whole year's SHA-256s are checked by a workflow run by hand. Until that has run, the year isn't called checked.
 - **Loading.** The same loader, month by month. Before compression a reading takes 148 bytes, so a month of D is about
-  62 GB until it is compressed: it has to be compressed each week. Three loaders at once were no faster on this machine.
+  63 GB until it is compressed: it has to be compressed each week. Three loaders at once were no faster on this machine.
 - **This container** has about 40 GB free: none of them fits whole, files and database together. C and D are made and
-  loaded a few months at a time here; the whole year needs about 60 GB (C) or 85 GB (D).
+  loaded a few months at a time here; the whole year needs about 60 GB (C) or 88 GB (D).

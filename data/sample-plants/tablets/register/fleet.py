@@ -35,31 +35,6 @@ MOTORS = ("current", "fan_current", "pump_current", "main_current", "comp_curren
 PHASES = ((0.45, 2012), (0.65, 2017), (0.85, 2020), (1.0, 2023))
 
 
-# Machines and rooms that came out like a twin by chance (`checks.py`), and how often they were drawn again.
-AGAIN: dict[str, int] = {
-    "BF-04": 2,
-    "DT-02": 5,
-    "FS-02": 1,
-    "L7-NIR": 1,
-    "L7-VP1": 1,
-    "L8-DV2": 1,
-    "L9-DDS": 1,
-    "L9-IPT": 1,
-    "P2-CV2": 1,
-    "P2-CV3": 2,
-    "PH-09": 1,
-    "RM-31": 1,
-    "RM-41": 2,
-    "RM-42": 1,
-    "RM-45": 1,
-    "RM-46": 1,
-    "RM-49": 1,
-    "RM-51": 1,
-    "VS-10": 1,
-    "VS-33": 1,
-}
-
-
 @dataclass(frozen=True)
 class History:
     built: int
@@ -74,9 +49,7 @@ class History:
 
 def chance(*what: object) -> float:
     """0 to 1, always the same for the same words."""
-    again = AGAIN.get(str(what[0]), 0)
-    words = "/".join(map(str, (*what, again) if again else what))
-    return zlib.crc32(words.encode()) % 100_003 / 100_003
+    return zlib.crc32("/".join(map(str, what)).encode()) % 100_003 / 100_003
 
 
 @cache

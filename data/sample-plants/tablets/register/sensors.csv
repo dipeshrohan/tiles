@@ -24,10 +24,10 @@ fs01.zero,FS-01,01 Receiving,zero reading with an empty platform,kg,-0.49,0.49,-
 fs01.daily_dev,FS-01,01 Receiving,daily check-weight deviation,%,-0.071,0.071,-0.2,0.2,each day,assumed,derived,stated,wear,,G14,250,
 fs01.ambient,FS-01,01 Receiving,ambient temperature at the scale,degC,17.5,21.3,-10,40,600,assumed,stated,assumed,place,,G8,52560,
 fs01.total,FS-01,01 Receiving,weighed in since October,kg,0,504214,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
-fs02.net,FS-02,01 Receiving,net weight of the pallet or drum,kg,140,842,10,1500,each container,assumed,stated,assumed,held,,G5 G6,9200,
-fs02.zero,FS-02,01 Receiving,zero reading with an empty platform,kg,-0.38,0.38,-1,1,3600,assumed,assumed,assumed,wear,,,8760,
+fs02.net,FS-02,01 Receiving,net weight of the pallet or drum,kg,210,824,10,1500,each container,assumed,stated,assumed,held,,G5 G6,9200,
+fs02.zero,FS-02,01 Receiving,zero reading with an empty platform,kg,-0.42,0.42,-1,1,3600,assumed,assumed,assumed,wear,,,8760,
 fs02.daily_dev,FS-02,01 Receiving,daily check-weight deviation,%,-0.059,0.059,-0.2,0.2,each day,assumed,derived,stated,wear,,G14,250,
-fs02.ambient,FS-02,01 Receiving,ambient temperature at the scale,degC,15.7,20.6,-10,40,600,assumed,stated,assumed,place,,G8,52560,
+fs02.ambient,FS-02,01 Receiving,ambient temperature at the scale,degC,19.8,24.8,-10,40,600,assumed,stated,assumed,place,,G8,52560,
 fs02.total,FS-02,01 Receiving,weighed in since October,kg,0,415121,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
 stz01.temp,STZ-01,02 Warehouse,air temperature,degC,20.1,24.7,15,25,900,assumed,stated,derived,held,,P149 P151,35040,warehouse logger every 1 to 15 min
 stz01.rh,STZ-01,02 Warehouse,relative humidity,%RH,33.5,48.2,,60,900,assumed,derived,derived,held,,G12 P151,35040,limit is the 55 plus 5 of one procedure
@@ -357,10 +357,10 @@ bf03.dev,BF-03,05 Dispensing,deviation from the target weight,%,-0.23,0.23,-0.5,
 bf03.daily_dev,BF-03,05 Dispensing,daily check-weight deviation,%,-0.08,0.08,-0.2,0.2,each day,assumed,derived,stated,wear,,G14,336,
 bf03.repeat,BF-03,05 Dispensing,repeatability,%,0.0205,0.0303,,0.10,each week,assumed,stated,assumed,wear,,G15,48,
 bf03.total,BF-03,05 Dispensing,weighed out since October,kg,0,62802,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
-bf04.net,BF-04,05 Dispensing,net weight of the component,kg,67,298,5,600,each weighing,assumed,assumed,assumed,held,,G10,4600,
-bf04.dev,BF-04,05 Dispensing,deviation from the target weight,%,-0.22,0.22,-0.5,0.5,each weighing,assumed,assumed,assumed,wear,,,4600,
-bf04.daily_dev,BF-04,05 Dispensing,daily check-weight deviation,%,-0.059,0.059,-0.2,0.2,each day,assumed,derived,stated,wear,,G14,336,
-bf04.repeat,BF-04,05 Dispensing,repeatability,%,0.015,0.029,,0.10,each week,assumed,stated,assumed,wear,,G15,48,
+bf04.net,BF-04,05 Dispensing,net weight of the component,kg,27,318,5,600,each weighing,assumed,assumed,assumed,held,,G10,4600,
+bf04.dev,BF-04,05 Dispensing,deviation from the target weight,%,-0.27,0.27,-0.5,0.5,each weighing,assumed,assumed,assumed,wear,,,4600,
+bf04.daily_dev,BF-04,05 Dispensing,daily check-weight deviation,%,-0.067,0.067,-0.2,0.2,each day,assumed,derived,stated,wear,,G14,336,
+bf04.repeat,BF-04,05 Dispensing,repeatability,%,0.0219,0.0359,,0.10,each week,assumed,stated,assumed,wear,,G15,48,
 bf04.total,BF-04,05 Dispensing,weighed out since October,kg,0,389325,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
 bb01.net,BB-01,05 Dispensing,net weight of the component,kg,2.7,9.4,0.05,32,each weighing,assumed,assumed,assumed,held,,G10,1900,
 bb01.dev,BB-01,05 Dispensing,deviation from the target weight,%,-0.22,0.22,-0.5,0.5,each weighing,assumed,assumed,assumed,wear,,,1900,
@@ -386,10 +386,10 @@ dt01.load,DT-01,05 Dispensing,lifted load,kg,0,186,,350,60,assumed,stated,assume
 dt01.angle,DT-01,05 Dispensing,tilt angle,deg,0,121,,180,60,assumed,assumed,assumed,setting,,G46,525600,
 dt01.lift_speed,DT-01,05 Dispensing,lift speed,cm/s,0,13,,18,60,derived,stated,assumed,setting,,G45,525600,
 dt01.torque,DT-01,05 Dispensing,tilt torque,Nm,0,376,,500,60,assumed,stated,assumed,load,,G48,525600,
-dt02.load,DT-02,05 Dispensing,lifted load,kg,0,214,,350,60,assumed,stated,assumed,range,,G44,525600,
-dt02.angle,DT-02,05 Dispensing,tilt angle,deg,0,142,,180,60,assumed,assumed,assumed,setting,,G46,525600,
-dt02.lift_speed,DT-02,05 Dispensing,lift speed,cm/s,0,11.1,,18,60,derived,stated,assumed,setting,,G45,525600,
-dt02.torque,DT-02,05 Dispensing,tilt torque,Nm,0,270,,500,60,assumed,stated,assumed,load,,G48,525600,
+dt02.load,DT-02,05 Dispensing,lifted load,kg,0,249,,350,60,assumed,stated,assumed,range,,G44,525600,
+dt02.angle,DT-02,05 Dispensing,tilt angle,deg,0,125,,180,60,assumed,assumed,assumed,setting,,G46,525600,
+dt02.lift_speed,DT-02,05 Dispensing,lift speed,cm/s,0,13.4,,18,60,derived,stated,assumed,setting,,G45,525600,
+dt02.torque,DT-02,05 Dispensing,tilt torque,Nm,0,371,,500,60,assumed,stated,assumed,load,,G48,525600,
 dt03.load,DT-03,05 Dispensing,lifted load,kg,0,246,,350,60,assumed,stated,assumed,range,,G44,525600,
 dt03.angle,DT-03,05 Dispensing,tilt angle,deg,0,120,,180,60,assumed,assumed,assumed,setting,,G46,525600,
 dt03.lift_speed,DT-03,05 Dispensing,lift speed,cm/s,0,11.8,,18,60,derived,stated,assumed,setting,,G45,525600,
@@ -418,14 +418,14 @@ ph01.speed,PH-01,07 IBC handling,lift speed,m/min,0,3.4,,5,60,derived,assumed,as
 ph01.slew,PH-01,07 IBC handling,slew position,deg,0,189,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph01.current,PH-01,07 IBC handling,hoist motor current,A,0,4.6,,6.4,60,assumed,assumed,assumed,work,"2.5 kW on average: a container lifted every two hours, 6 min (assumed)",,525600,
 ph01.brake_temp,PH-01,07 IBC handling,brake temperature,degC,41,55,,110,60,assumed,assumed,assumed,wear,,,525600,
-ph01.air_supply,PH-01,07 IBC handling,compressed air at the docking clamp,bar,5.92,6.26,5,,60,derived,assumed,assumed,held,,G41,525600,
+ph01.air_supply,PH-01,07 IBC handling,compressed air at the docking clamp,bar,5.91,6.25,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph02.load,PH-02,07 IBC handling,load lifted,kg,0,917,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph02.height,PH-02,07 IBC handling,lift height,m,0,3.6,,5,60,assumed,assumed,assumed,range,,G43,525600,
 ph02.speed,PH-02,07 IBC handling,lift speed,m/min,0,3.1,,5,60,derived,assumed,assumed,setting,,G38,525600,
 ph02.slew,PH-02,07 IBC handling,slew position,deg,0,238,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph02.current,PH-02,07 IBC handling,hoist motor current,A,0,4.4,,6.4,60,assumed,assumed,assumed,work,"2.4 kW on average: a container lifted every two hours, 6 min (assumed)",,525600,
 ph02.brake_temp,PH-02,07 IBC handling,brake temperature,degC,27.9,41.9,,110,60,assumed,assumed,assumed,wear,,,525600,
-ph02.air_supply,PH-02,07 IBC handling,compressed air at the docking clamp,bar,5.901,6.161,5,,60,derived,assumed,assumed,held,,G41,525600,
+ph02.air_supply,PH-02,07 IBC handling,compressed air at the docking clamp,bar,5.89,6.149,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph03.load,PH-03,07 IBC handling,load lifted,kg,0,747,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph03.height,PH-03,07 IBC handling,lift height,m,0,4.4,,5,60,assumed,assumed,assumed,range,,G43,525600,
 ph03.speed,PH-03,07 IBC handling,lift speed,m/min,0,3.2,,5,60,derived,assumed,assumed,setting,,G38,525600,
@@ -439,42 +439,42 @@ ph04.speed,PH-04,07 IBC handling,lift speed,m/min,0,2.95,,5,60,derived,assumed,a
 ph04.slew,PH-04,07 IBC handling,slew position,deg,0,218,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph04.current,PH-04,07 IBC handling,hoist motor current,A,0,4.7,,6.4,60,assumed,assumed,assumed,work,"2.5 kW on average: a container lifted every two hours, 6 min (assumed)",,525600,
 ph04.brake_temp,PH-04,07 IBC handling,brake temperature,degC,41.1,55.1,,110,60,assumed,assumed,assumed,wear,,,525600,
-ph04.air_supply,PH-04,07 IBC handling,compressed air at the docking clamp,bar,5.93,6.23,5,,60,derived,assumed,assumed,held,,G41,525600,
+ph04.air_supply,PH-04,07 IBC handling,compressed air at the docking clamp,bar,5.92,6.23,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph05.load,PH-05,07 IBC handling,load lifted,kg,0,1081,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph05.height,PH-05,07 IBC handling,lift height,m,0,3.9,,5,60,assumed,assumed,assumed,range,,G43,525600,
 ph05.speed,PH-05,07 IBC handling,lift speed,m/min,0,3.5,,5,60,derived,assumed,assumed,setting,,G38,525600,
 ph05.slew,PH-05,07 IBC handling,slew position,deg,0,222,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph05.current,PH-05,07 IBC handling,hoist motor current,A,0,4.4,,6.4,60,assumed,assumed,assumed,work,"2.4 kW on average: a container lifted every two hours, 6 min (assumed)",,525600,
 ph05.brake_temp,PH-05,07 IBC handling,brake temperature,degC,43.3,57.3,,110,60,assumed,assumed,assumed,wear,,,525600,
-ph05.air_supply,PH-05,07 IBC handling,compressed air at the docking clamp,bar,5.73,6.1,5,,60,derived,assumed,assumed,held,,G41,525600,
+ph05.air_supply,PH-05,07 IBC handling,compressed air at the docking clamp,bar,5.72,6.1,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph06.load,PH-06,07 IBC handling,load lifted,kg,0,811,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph06.height,PH-06,07 IBC handling,lift height,m,0,3.1,,5,60,assumed,assumed,assumed,range,,G43,525600,
 ph06.speed,PH-06,07 IBC handling,lift speed,m/min,0,3.5,,5,60,derived,assumed,assumed,setting,,G38,525600,
 ph06.slew,PH-06,07 IBC handling,slew position,deg,0,262,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph06.current,PH-06,07 IBC handling,hoist motor current,A,0,3.9,,6.4,60,assumed,assumed,assumed,work,"2.1 kW on average: a container lifted every two hours, 6 min (assumed)",,525600,
 ph06.brake_temp,PH-06,07 IBC handling,brake temperature,degC,40.9,54.9,,110,60,assumed,assumed,assumed,wear,,,525600,
-ph06.air_supply,PH-06,07 IBC handling,compressed air at the docking clamp,bar,5.85,6.21,5,,60,derived,assumed,assumed,held,,G41,525600,
+ph06.air_supply,PH-06,07 IBC handling,compressed air at the docking clamp,bar,5.83,6.2,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph07.load,PH-07,07 IBC handling,load lifted,kg,0,1004,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph07.height,PH-07,07 IBC handling,lift height,m,0,4.5,,5,60,assumed,assumed,assumed,range,,G43,525600,
 ph07.speed,PH-07,07 IBC handling,lift speed,m/min,0,3,,5,60,derived,assumed,assumed,setting,,G38,525600,
 ph07.slew,PH-07,07 IBC handling,slew position,deg,0,211,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph07.current,PH-07,07 IBC handling,hoist motor current,A,0,4.2,,6.4,60,assumed,assumed,assumed,work,"2.3 kW on average: a container lifted every two hours, 6 min (assumed)",,525600,
 ph07.brake_temp,PH-07,07 IBC handling,brake temperature,degC,29.6,43.6,,110,60,assumed,assumed,assumed,wear,,,525600,
-ph07.air_supply,PH-07,07 IBC handling,compressed air at the docking clamp,bar,5.922,6.165,5,,60,derived,assumed,assumed,held,,G41,525600,
+ph07.air_supply,PH-07,07 IBC handling,compressed air at the docking clamp,bar,5.905,6.148,5,,60,derived,assumed,assumed,held,,G41,525600,
 ph08.load,PH-08,07 IBC handling,load lifted,kg,0,1061,,1600,60,assumed,stated,assumed,range,,G37,525600,
 ph08.height,PH-08,07 IBC handling,lift height,m,0,4.1,,5,60,assumed,assumed,assumed,range,,G43,525600,
 ph08.speed,PH-08,07 IBC handling,lift speed,m/min,0,3.2,,5,60,derived,assumed,assumed,setting,,G38,525600,
 ph08.slew,PH-08,07 IBC handling,slew position,deg,0,189,,300,60,assumed,assumed,assumed,range,,G40,525600,
 ph08.current,PH-08,07 IBC handling,hoist motor current,A,0,4.6,,6.4,60,assumed,assumed,assumed,work,"2.5 kW on average: a container lifted every two hours, 6 min (assumed)",,525600,
 ph08.brake_temp,PH-08,07 IBC handling,brake temperature,degC,30.8,44.8,,110,60,assumed,assumed,assumed,wear,,,525600,
-ph08.air_supply,PH-08,07 IBC handling,compressed air at the docking clamp,bar,5.92,6.23,5,,60,derived,assumed,assumed,held,,G41,525600,
-ph09.load,PH-09,07 IBC handling,load lifted,kg,0,824,,1600,60,assumed,stated,assumed,range,,G37,525600,
-ph09.height,PH-09,07 IBC handling,lift height,m,0,3.3,,5,60,assumed,assumed,assumed,range,,G43,525600,
-ph09.speed,PH-09,07 IBC handling,lift speed,m/min,0,3.2,,5,60,derived,assumed,assumed,setting,,G38,525600,
-ph09.slew,PH-09,07 IBC handling,slew position,deg,0,179,,300,60,assumed,assumed,assumed,range,,G40,525600,
-ph09.current,PH-09,07 IBC handling,hoist motor current,A,0,3.8,,6.4,60,assumed,assumed,assumed,work,"2.1 kW on average: a container lifted every two hours, 6 min (assumed)",,525600,
-ph09.brake_temp,PH-09,07 IBC handling,brake temperature,degC,24.9,38.9,,110,60,assumed,assumed,assumed,wear,,,525600,
-ph09.air_supply,PH-09,07 IBC handling,compressed air at the docking clamp,bar,5.81,6.12,5,,60,derived,assumed,assumed,held,,G41,525600,
+ph08.air_supply,PH-08,07 IBC handling,compressed air at the docking clamp,bar,5.92,6.22,5,,60,derived,assumed,assumed,held,,G41,525600,
+ph09.load,PH-09,07 IBC handling,load lifted,kg,0,977,,1600,60,assumed,stated,assumed,range,,G37,525600,
+ph09.height,PH-09,07 IBC handling,lift height,m,0,3.8,,5,60,assumed,assumed,assumed,range,,G43,525600,
+ph09.speed,PH-09,07 IBC handling,lift speed,m/min,0,3,,5,60,derived,assumed,assumed,setting,,G38,525600,
+ph09.slew,PH-09,07 IBC handling,slew position,deg,0,260,,300,60,assumed,assumed,assumed,range,,G40,525600,
+ph09.current,PH-09,07 IBC handling,hoist motor current,A,0,4,,6.4,60,assumed,assumed,assumed,work,"2.2 kW on average: a container lifted every two hours, 6 min (assumed)",,525600,
+ph09.brake_temp,PH-09,07 IBC handling,brake temperature,degC,29.4,43.4,,110,60,assumed,assumed,assumed,wear,,,525600,
+ph09.air_supply,PH-09,07 IBC handling,compressed air at the docking clamp,bar,5.85,6.17,5,,60,derived,assumed,assumed,held,,G41,525600,
 ibc001.weight,IBC-001,07 IBC handling,gross weight at each scan,kg,291,890,,1300,each move,assumed,assumed,assumed,held,,G42,100,
 ibc002.weight,IBC-002,07 IBC handling,gross weight at each scan,kg,284,815,,1300,each move,assumed,assumed,assumed,held,,G42,100,
 ibc003.weight,IBC-003,07 IBC handling,gross weight at each scan,kg,383,897,,1300,each move,assumed,assumed,assumed,held,,G42,100,
@@ -1612,21 +1612,21 @@ l6rf3.refill_s,L6-RF3,09 Feeding,length of each refill,s,6.17,7.83,,11,each refi
 l6rf3.refills,L6-RF3,09 Feeding,refills in the hour,1/h,7.58,9.59,,14.5,3600,assumed,assumed,assumed,design,"lactose, 7.5 kg/h at 0.9 kg each",K247,8760,
 l6rf3.filter_dp,L6-RF3,09 Feeding,filter pressure drop,mbar,10.8,28.1,,60,10,assumed,assumed,assumed,filter,,K46,3153600,
 l6rf3.valve,L6-RF3,09 Feeding,refill valve open,0/1,0,1,,,1,assumed,,assumed,same,,K35,31536000,"no limit: on or off: a state, its effect has the alarm"
-l7rf1.vacuum,L7-RF1,09 Feeding,conveying vacuum below ambient,mbar,0,399,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
+l7rf1.vacuum,L7-RF1,09 Feeding,conveying vacuum below ambient,mbar,0,439,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
 l7rf1.line_air,L7-RF1,09 Feeding,compressed air supply,bar,5.03,5.61,3,6.5,60,derived,derived,assumed,held,,G58 G59,525600,
 l7rf1.level,L7-RF1,09 Feeding,receiver level,%,0,86,,98,1,assumed,assumed,assumed,range,,K34 G63,31536000,
 l7rf1.refill_s,L7-RF1,09 Feeding,length of each refill,s,6.2,7.58,,10.5,each refill,derived,assumed,stated,design,0.54 kg each,K23,36585,
 l7rf1.refills,L7-RF1,09 Feeding,refills in the hour,1/h,10.61,13.11,,20,3600,assumed,assumed,assumed,design,"active, 6.25 kg/h at 0.54 kg each",K247,8760,
 l7rf1.filter_dp,L7-RF1,09 Feeding,filter pressure drop,mbar,5.3,24,,60,10,assumed,assumed,assumed,filter,,K46,3153600,
 l7rf1.valve,L7-RF1,09 Feeding,refill valve open,0/1,0,1,,,1,assumed,,assumed,same,,K35,31536000,"no limit: on or off: a state, its effect has the alarm"
-l7rf2.vacuum,L7-RF2,09 Feeding,conveying vacuum below ambient,mbar,0,377,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
+l7rf2.vacuum,L7-RF2,09 Feeding,conveying vacuum below ambient,mbar,0,416,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
 l7rf2.line_air,L7-RF2,09 Feeding,compressed air supply,bar,4.9,5.52,3,6.5,60,derived,derived,assumed,held,,G58 G59,525600,
 l7rf2.level,L7-RF2,09 Feeding,receiver level,%,0,70,,98,1,assumed,assumed,assumed,range,,K34 G63,31536000,
 l7rf2.refill_s,L7-RF2,09 Feeding,length of each refill,s,6.18,7.7,,11,each refill,derived,assumed,stated,design,0.96 kg each,K23,22225,
 l7rf2.refills,L7-RF2,09 Feeding,refills in the hour,1/h,6.1,7.82,,12,3600,assumed,assumed,assumed,design,"cellulose, 6.75 kg/h at 0.96 kg each",K247,8760,
 l7rf2.filter_dp,L7-RF2,09 Feeding,filter pressure drop,mbar,12.6,30.6,,60,10,assumed,assumed,assumed,filter,,K46,3153600,
 l7rf2.valve,L7-RF2,09 Feeding,refill valve open,0/1,0,1,,,1,assumed,,assumed,same,,K35,31536000,"no limit: on or off: a state, its effect has the alarm"
-l7rf3.vacuum,L7-RF3,09 Feeding,conveying vacuum below ambient,mbar,0,354,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
+l7rf3.vacuum,L7-RF3,09 Feeding,conveying vacuum below ambient,mbar,0,391,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
 l7rf3.line_air,L7-RF3,09 Feeding,compressed air supply,bar,5.35,5.94,3,6.5,60,derived,derived,assumed,held,,G58 G59,525600,
 l7rf3.level,L7-RF3,09 Feeding,receiver level,%,0,78,,98,1,assumed,assumed,assumed,range,,K34 G63,31536000,
 l7rf3.refill_s,L7-RF3,09 Feeding,length of each refill,s,4.95,6.49,,11,each refill,derived,assumed,stated,design,0.9 kg each,K23,26341,
@@ -1759,28 +1759,28 @@ l6rf7.refill_s,L6-RF7,09 Feeding,length of each refill,s,6.29,7.91,,10.5,each re
 l6rf7.refills,L6-RF7,09 Feeding,refills in the hour,1/h,2.1,4.17,,6.3,3600,assumed,assumed,assumed,design,"lubricant, 0.4 kg/h at 0.11 kg each / lubricant, 0.25 kg/h at 0.11 kg each",K247,8760,
 l6rf7.filter_dp,L6-RF7,09 Feeding,filter pressure drop,mbar,8.8,24,,60,10,assumed,assumed,assumed,filter,,K46,3153600,
 l6rf7.valve,L6-RF7,09 Feeding,refill valve open,0/1,0,1,,,1,assumed,,assumed,same,,K35,31536000,"no limit: on or off: a state, its effect has the alarm"
-l7rf4.vacuum,L7-RF4,09 Feeding,conveying vacuum below ambient,mbar,0,393,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
+l7rf4.vacuum,L7-RF4,09 Feeding,conveying vacuum below ambient,mbar,0,432,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
 l7rf4.line_air,L7-RF4,09 Feeding,compressed air supply,bar,5.2,5.75,3,6.5,60,derived,derived,assumed,held,,G58 G59,525600,
 l7rf4.level,L7-RF4,09 Feeding,receiver level,%,0,70,,98,1,assumed,assumed,assumed,range,,K34 G63,31536000,
 l7rf4.refill_s,L7-RF4,09 Feeding,length of each refill,s,7.05,8.4,,12.5,each refill,derived,assumed,stated,design,3 kg each,K23,22390,
 l7rf4.refills,L7-RF4,09 Feeding,refills in the hour,1/h,6.5,7.95,,12.5,3600,assumed,assumed,assumed,design,"granules, 21.2 kg/h at 3 kg each",K247,8760,
 l7rf4.filter_dp,L7-RF4,09 Feeding,filter pressure drop,mbar,12.7,27.4,,60,10,assumed,assumed,assumed,filter,,K46,3153600,
 l7rf4.valve,L7-RF4,09 Feeding,refill valve open,0/1,0,1,,,1,assumed,,assumed,same,,K35,31536000,"no limit: on or off: a state, its effect has the alarm"
-l7rf5.vacuum,L7-RF5,09 Feeding,conveying vacuum below ambient,mbar,0,364,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
+l7rf5.vacuum,L7-RF5,09 Feeding,conveying vacuum below ambient,mbar,0,402,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
 l7rf5.line_air,L7-RF5,09 Feeding,compressed air supply,bar,5.21,5.87,3,6.5,60,derived,derived,assumed,held,,G58 G59,525600,
 l7rf5.level,L7-RF5,09 Feeding,receiver level,%,0,77,,98,1,assumed,assumed,assumed,range,,K34 G63,31536000,
 l7rf5.refill_s,L7-RF5,09 Feeding,length of each refill,s,5,6.61,,10.5,each refill,derived,assumed,stated,design,0.3 kg each,K23,18439,
 l7rf5.refills,L7-RF5,09 Feeding,refills in the hour,1/h,5.42,6.82,,10,3600,assumed,assumed,assumed,design,"disintegrant, 1.75 kg/h at 0.3 kg each",K247,8760,
 l7rf5.filter_dp,L7-RF5,09 Feeding,filter pressure drop,mbar,5.3,25.6,,60,10,assumed,assumed,assumed,filter,,K46,3153600,
 l7rf5.valve,L7-RF5,09 Feeding,refill valve open,0/1,0,1,,,1,assumed,,assumed,same,,K35,31536000,"no limit: on or off: a state, its effect has the alarm"
-l7rf6.vacuum,L7-RF6,09 Feeding,conveying vacuum below ambient,mbar,0,371,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
+l7rf6.vacuum,L7-RF6,09 Feeding,conveying vacuum below ambient,mbar,0,411,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
 l7rf6.line_air,L7-RF6,09 Feeding,compressed air supply,bar,5.25,5.99,3,6.5,60,derived,derived,assumed,held,,G58 G59,525600,
 l7rf6.level,L7-RF6,09 Feeding,receiver level,%,0,72,,98,1,assumed,assumed,assumed,range,,K34 G63,31536000,
 l7rf6.refill_s,L7-RF6,09 Feeding,length of each refill,s,5.14,6.86,,10,each refill,derived,assumed,stated,design,0.09 kg each,K23,17561,
 l7rf6.refills,L7-RF6,09 Feeding,refills in the hour,1/h,4.9,6.28,,9.5,3600,assumed,assumed,assumed,design,"glidant, 0.5 kg/h at 0.09 kg each",K247,8760,
 l7rf6.filter_dp,L7-RF6,09 Feeding,filter pressure drop,mbar,15.2,34.9,,60,10,assumed,assumed,assumed,filter,,K46,3153600,
 l7rf6.valve,L7-RF6,09 Feeding,refill valve open,0/1,0,1,,,1,assumed,,assumed,same,,K35,31536000,"no limit: on or off: a state, its effect has the alarm"
-l7rf7.vacuum,L7-RF7,09 Feeding,conveying vacuum below ambient,mbar,0,378,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
+l7rf7.vacuum,L7-RF7,09 Feeding,conveying vacuum below ambient,mbar,0,418,,780,1,assumed,stated,assumed,design,"its line's vacuum pump, less the pipe's loss",G56 K45,31536000,
 l7rf7.line_air,L7-RF7,09 Feeding,compressed air supply,bar,5.23,5.82,3,6.5,60,derived,derived,assumed,held,,G58 G59,525600,
 l7rf7.level,L7-RF7,09 Feeding,receiver level,%,2,68,,98,1,assumed,assumed,assumed,range,,K34 G63,31536000,
 l7rf7.refill_s,L7-RF7,09 Feeding,length of each refill,s,5.35,6.79,,10.5,each refill,derived,assumed,stated,design,0.11 kg each,K23,7317,
@@ -1939,10 +1939,10 @@ l6vp1.vacuum,L6-VP1,09 Feeding,vacuum at the pump below ambient,mbar,159,472,,91
 l6vp1.current,L6-VP1,09 Feeding,motor current,A,3.96,5.08,,8,10,assumed,assumed,assumed,work,"2.7 kW on average: the refills' vacuum, more with more powder (assumed)",K47,3153600,from a 3 kW pump
 l6vp1.temp,L6-VP1,09 Feeding,pump temperature,degC,57.9,81,,105,60,assumed,assumed,assumed,held,,,525600,
 l6vp1.vibration,L6-VP1,09 Feeding,pump vibration,mm/s,0.659,0.939,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
-l7vp1.vacuum,L7-VP1,09 Feeding,vacuum at the pump below ambient,mbar,117,431,,910,10,assumed,stated,assumed,held,,G57,3153600,
-l7vp1.current,L7-VP1,09 Feeding,motor current,A,3.66,4.6,,8,10,assumed,assumed,assumed,work,"2.5 kW on average: the refills' vacuum, more with more powder (assumed)",K47,3153600,from a 3 kW pump
-l7vp1.temp,L7-VP1,09 Feeding,pump temperature,degC,41.7,68,,105,60,assumed,assumed,assumed,held,,,525600,
-l7vp1.vibration,L7-VP1,09 Feeding,pump vibration,mm/s,0.709,0.989,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
+l7vp1.vacuum,L7-VP1,09 Feeding,vacuum at the pump below ambient,mbar,150,470,,910,10,assumed,stated,assumed,held,,G57,3153600,
+l7vp1.current,L7-VP1,09 Feeding,motor current,A,3.93,4.94,,8,10,assumed,assumed,assumed,work,"2.7 kW on average: the refills' vacuum, more with more powder (assumed)",K47,3153600,from a 3 kW pump
+l7vp1.temp,L7-VP1,09 Feeding,pump temperature,degC,49.1,73.1,,105,60,assumed,assumed,assumed,held,,,525600,
+l7vp1.vibration,L7-VP1,09 Feeding,pump vibration,mm/s,0.637,0.917,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
 l8vp1.vacuum,L8-VP1,09 Feeding,vacuum at the pump below ambient,mbar,178,370,,910,10,assumed,stated,assumed,held,,G57,3153600,
 l8vp1.current,L8-VP1,09 Feeding,motor current,A,3.93,4.94,,8,10,assumed,assumed,assumed,work,"2.7 kW on average: the refills' vacuum, more with more powder (assumed)",K47,3153600,from a 3 kW pump
 l8vp1.temp,L8-VP1,09 Feeding,pump temperature,degC,52.1,72.1,,105,60,assumed,assumed,assumed,held,,,525600,
@@ -2473,11 +2473,11 @@ l6nir.t2,L6-NIR,12 In-line quality and control,fit of the spectrum to the model 
 l6nir.lamp,L6-NIR,12 In-line quality and control,lamp hours,h,0,4142,,8000,3600,assumed,assumed,assumed,range,,,8760,
 l6nir.signal,L6-NIR,12 In-line quality and control,reflected light of a clean window,%,86.1,95.8,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
 l6nir.temp,L6-NIR,12 In-line quality and control,spectrometer temperature,degC,29.8,37.3,,45,60,assumed,assumed,assumed,held,,,525600,
-l7nir.blend,L7-NIR,12 In-line quality and control,"active ingredient, of target",%,97.9,101.2,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
-l7nir.t2,L7-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0.3,7.6,,12,10,assumed,assumed,assumed,held,,,3153600,
-l7nir.lamp,L7-NIR,12 In-line quality and control,lamp hours,h,0,4336,,8000,3600,assumed,assumed,assumed,range,,,8760,
-l7nir.signal,L7-NIR,12 In-line quality and control,reflected light of a clean window,%,85.4,94.8,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
-l7nir.temp,L7-NIR,12 In-line quality and control,spectrometer temperature,degC,28,36.4,,45,60,assumed,assumed,assumed,held,,,525600,
+l7nir.blend,L7-NIR,12 In-line quality and control,"active ingredient, of target",%,98.1,102.4,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
+l7nir.t2,L7-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0.3,6.5,,12,10,assumed,assumed,assumed,held,,,3153600,
+l7nir.lamp,L7-NIR,12 In-line quality and control,lamp hours,h,0,4251,,8000,3600,assumed,assumed,assumed,range,,,8760,
+l7nir.signal,L7-NIR,12 In-line quality and control,reflected light of a clean window,%,86.4,96.6,70,,10,assumed,assumed,assumed,held,,K288,3153600,falls as the window fouls
+l7nir.temp,L7-NIR,12 In-line quality and control,spectrometer temperature,degC,28.9,37.6,,45,60,assumed,assumed,assumed,held,,,525600,
 l8nir.blend,L8-NIR,12 In-line quality and control,"active ingredient, of target",%,98.4,102.5,85,115,10,assumed,derived,derived,held,,K181 K198 K179,3153600,"in the press feed frame: a spectrum every 4 s, averaged"
 l8nir.t2,L8-NIR,12 In-line quality and control,fit of the spectrum to the model (distance),-,0.9,7.1,,12,10,assumed,assumed,assumed,held,,,3153600,
 l8nir.lamp,L8-NIR,12 In-line quality and control,lamp hours,h,0,5935,,8000,3600,assumed,assumed,assumed,range,,,8760,
@@ -2571,8 +2571,8 @@ l7dv2.waste,L7-DV2,12 In-line quality and control,material diverted,kg,0,15.8,,,
 l7dv2.air,L7-DV2,12 In-line quality and control,compressed air supply,bar,5.86,6.39,5,,60,assumed,assumed,assumed,held,,,525600,
 l7dv2.total,L7-DV2,12 In-line quality and control,sent to waste since October,kg,0,945,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
 l8dv2.position,L8-DV2,12 In-line quality and control,sending to waste,0/1,0,1,,,1,assumed,,assumed,same,,K177,31536000,"no limit: on or off: a state, its effect has the alarm"
-l8dv2.waste,L8-DV2,12 In-line quality and control,material diverted,kg,0,12.1,,,60,assumed,,assumed,held,,K178,525600,"no limit: a counter, set back each run"
-l8dv2.air,L8-DV2,12 In-line quality and control,compressed air supply,bar,5.92,6.43,5,,60,assumed,assumed,assumed,held,,,525600,
+l8dv2.waste,L8-DV2,12 In-line quality and control,material diverted,kg,0,16.1,,,60,assumed,,assumed,held,,K178,525600,"no limit: a counter, set back each run"
+l8dv2.air,L8-DV2,12 In-line quality and control,compressed air supply,bar,5.91,6.33,5,,60,assumed,assumed,assumed,held,,,525600,
 l8dv2.total,L8-DV2,12 In-line quality and control,sent to waste since October,kg,0,846,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
 l9dv2.position,L9-DV2,12 In-line quality and control,sending to waste,0/1,0,1,,,1,assumed,,assumed,same,,K177,31536000,"no limit: on or off: a state, its effect has the alarm"
 l9dv2.waste,L9-DV2,12 In-line quality and control,material diverted,kg,0,11.6,,,60,assumed,,assumed,held,,K178,525600,"no limit: a counter, set back each run"
@@ -3003,10 +3003,10 @@ l8dds.amplitude,L8-DDS,13 Tablet pressing,vibration amplitude,mm,0.76,1.06,0.4,1
 l8dds.current,L8-DDS,13 Tablet pressing,motor current,A,0.897,1.126,,2,60,assumed,assumed,assumed,work,0.61 kW on average: a vibrating lifter (assumed),,525600,
 l8dds.vacuum,L8-DDS,13 Tablet pressing,dust extraction vacuum,mbar,10.8,14.8,5,,10,assumed,assumed,assumed,held,,C56,3153600,
 l8dds.air,L8-DDS,13 Tablet pressing,blowing air flow,L/min,35.3,48.3,20,,60,derived,assumed,assumed,held,,C55,525600,from 1 to 2 cubic feet a minute
-l9dds.amplitude,L9-DDS,13 Tablet pressing,vibration amplitude,mm,0.79,1.13,0.4,1.6,10,assumed,assumed,assumed,held,,C54,3153600,
-l9dds.current,L9-DDS,13 Tablet pressing,motor current,A,0.905,1.136,,2,60,assumed,assumed,assumed,work,0.62 kW on average: a vibrating lifter (assumed),,525600,
-l9dds.vacuum,L9-DDS,13 Tablet pressing,dust extraction vacuum,mbar,9.9,13.9,5,,10,assumed,assumed,assumed,held,,C56,3153600,
-l9dds.air,L9-DDS,13 Tablet pressing,blowing air flow,L/min,34.3,53.2,20,,60,derived,assumed,assumed,held,,C55,525600,from 1 to 2 cubic feet a minute
+l9dds.amplitude,L9-DDS,13 Tablet pressing,vibration amplitude,mm,0.75,1.18,0.4,1.6,10,assumed,assumed,assumed,held,,C54,3153600,
+l9dds.current,L9-DDS,13 Tablet pressing,motor current,A,0.948,1.191,,2,60,assumed,assumed,assumed,work,0.65 kW on average: a vibrating lifter (assumed),,525600,
+l9dds.vacuum,L9-DDS,13 Tablet pressing,dust extraction vacuum,mbar,10,15.5,5,,10,assumed,assumed,assumed,held,,C56,3153600,
+l9dds.air,L9-DDS,13 Tablet pressing,blowing air flow,L/min,38.8,59.2,20,,60,derived,assumed,assumed,held,,C55,525600,from 1 to 2 cubic feet a minute
 l1mdt.signal,L1-MDT,13 Tablet pressing,product signal,%,2.7,7.7,,13,1,assumed,assumed,assumed,design,a larger tablet gives more,,31536000,
 l1mdt.rejects,L1-MDT,13 Tablet pressing,tablets rejected,count,0,1,,5,60,assumed,assumed,assumed,wear,,C63,525600,count a minute
 l1mdt.check_fe,L1-MDT,13 Tablet pressing,"iron test piece found (1 found, 0 missed)",0/1,1,1,1,,each check,assumed,assumed,assumed,same,,C58,5636,a miss stops the machine; 0.2 mm
@@ -3109,11 +3109,11 @@ l8ipt.hardness,L8-IPT,13 Tablet pressing,mean hardness,N,61.1,87.7,45,110,1800,d
 l8ipt.thickness,L8-IPT,13 Tablet pressing,mean thickness,mm,3.075,3.207,2.95,3.35,1800,derived,assumed,derived,design,190 mg at 1.2 g/mL,C47 C52,17520,
 l8ipt.diameter,L8-IPT,13 Tablet pressing,mean diameter or length,mm,7.965,8.048,7.85,8.15,1800,derived,assumed,derived,design,the punch,C53 C47,17520,
 l8ipt.total,L8-IPT,13 Tablet pressing,tablets taken for tests since October,tablets,0,228567,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
-l9ipt.weight,L9-IPT,13 Tablet pressing,mean weight of the sample,mg,186.4,192.5,180.5,199.5,1800,derived,derived,derived,design,190 mg,C44 V60,17520,its limit is 5 % either way of the medicine's target
-l9ipt.weight_rsd,L9-IPT,13 Tablet pressing,spread of weight,%,0.91,1.24,,2.5,1800,derived,assumed,derived,wear,,L40 C44,17520,
-l9ipt.hardness,L9-IPT,13 Tablet pressing,mean hardness,N,66.3,94.1,50,115,1800,derived,derived,stated,design,tensile strength on the tablet's own section,L33 C46,17520,from kP; by medicine
-l9ipt.thickness,L9-IPT,13 Tablet pressing,mean thickness,mm,3.086,3.22,2.95,3.35,1800,derived,assumed,derived,design,190 mg at 1.2 g/mL,C47 C52,17520,
-l9ipt.diameter,L9-IPT,13 Tablet pressing,mean diameter or length,mm,7.963,8.033,7.85,8.15,1800,derived,assumed,derived,design,the punch,C53 C47,17520,
+l9ipt.weight,L9-IPT,13 Tablet pressing,mean weight of the sample,mg,186.5,192.5,180.5,199.5,1800,derived,derived,derived,design,190 mg,C44 V60,17520,its limit is 5 % either way of the medicine's target
+l9ipt.weight_rsd,L9-IPT,13 Tablet pressing,spread of weight,%,1,1.33,,2.5,1800,derived,assumed,derived,wear,,L40 C44,17520,
+l9ipt.hardness,L9-IPT,13 Tablet pressing,mean hardness,N,60.3,86.1,50,115,1800,derived,derived,stated,design,tensile strength on the tablet's own section,L33 C46,17520,from kP; by medicine
+l9ipt.thickness,L9-IPT,13 Tablet pressing,mean thickness,mm,3.085,3.215,2.95,3.35,1800,derived,assumed,derived,design,190 mg at 1.2 g/mL,C47 C52,17520,
+l9ipt.diameter,L9-IPT,13 Tablet pressing,mean diameter or length,mm,7.966,8.046,7.85,8.15,1800,derived,assumed,derived,design,the punch,C53 C47,17520,
 l9ipt.total,L9-IPT,13 Tablet pressing,tablets taken for tests since October,tablets,0,245602,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
 th01.load,TH-01,14 Tablet handling,load lifted,kg,0,494,,650,60,assumed,derived,assumed,design,300 kg of tablets and the container,G37,525600,
 th01.height,TH-01,14 Tablet handling,lift height,m,0,3.5,,5,60,assumed,assumed,assumed,range,,G43,525600,
@@ -3976,63 +3976,63 @@ p9cpk.current,P9-CPK,20 Bundling and case packing,main drive current,A,3.53,4.44
 p9cpk.air,P9-CPK,20 Bundling and case packing,compressed air supply,bar,5.96,6.44,5,,60,assumed,assumed,assumed,held,,,525600,
 p9cpk.case_weight,P9-CPK,20 Bundling and case packing,weight of each case,kg,2.057,2.101,2.05,2.105,each case,assumed,assumed,assumed,design,100 cartons of 17 g; alarmed at one and a half,,132857,
 p9cpk.total,P9-CPK,20 Bundling and case packing,cases since October,cases,0,132853,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
-p1cv1.speed,P1-CV1,22 Line transport,belt speed,m/min,17,25.6,,40,60,assumed,assumed,assumed,held,,,525600,
+p1cv1.speed,P1-CV1,22 Line transport,belt speed,m/min,17.2,25.8,,40,60,assumed,assumed,assumed,held,,,525600,
 p1cv1.fill,P1-CV1,22 Line transport,accumulation table filled,%,12,67,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p1cv1.current,P1-CV1,22 Line transport,motor current,A,1.18,1.48,,3,60,assumed,assumed,assumed,work,0.81 kW on average: 8 m of belt (assumed),,525600,
 p1cv1.winding,P1-CV1,22 Line transport,motor winding temperature,degC,57.9,71.9,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p2cv1.speed,P2-CV1,22 Line transport,belt speed,m/min,16.4,26.2,,40,60,assumed,assumed,assumed,held,,,525600,
+p2cv1.speed,P2-CV1,22 Line transport,belt speed,m/min,16.5,26.3,,40,60,assumed,assumed,assumed,held,,,525600,
 p2cv1.fill,P2-CV1,22 Line transport,accumulation table filled,%,26,71,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p2cv1.current,P2-CV1,22 Line transport,motor current,A,0.915,1.149,,3,60,assumed,assumed,assumed,work,0.63 kW on average: 6 m of belt (assumed),,525600,
 p2cv1.winding,P2-CV1,22 Line transport,motor winding temperature,degC,46.1,60.1,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p3cv1.speed,P3-CV1,22 Line transport,belt speed,m/min,16.4,28.4,,40,60,assumed,assumed,assumed,held,,,525600,
+p3cv1.speed,P3-CV1,22 Line transport,belt speed,m/min,16.4,28.5,,40,60,assumed,assumed,assumed,held,,,525600,
 p3cv1.fill,P3-CV1,22 Line transport,accumulation table filled,%,11,60,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p3cv1.current,P3-CV1,22 Line transport,motor current,A,1.03,1.294,,3,60,assumed,assumed,assumed,work,0.7 kW on average: 6 m of belt (assumed),,525600,
 p3cv1.winding,P3-CV1,22 Line transport,motor winding temperature,degC,53.1,67.1,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p4cv1.speed,P4-CV1,22 Line transport,belt speed,m/min,16.8,26.3,,40,60,assumed,assumed,assumed,held,,,525600,
+p4cv1.speed,P4-CV1,22 Line transport,belt speed,m/min,16.9,26.4,,40,60,assumed,assumed,assumed,held,,,525600,
 p4cv1.fill,P4-CV1,22 Line transport,accumulation table filled,%,17,54,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p4cv1.current,P4-CV1,22 Line transport,motor current,A,0.994,1.248,,3,60,assumed,assumed,assumed,work,0.68 kW on average: 7 m of belt (assumed),,525600,
 p4cv1.winding,P4-CV1,22 Line transport,motor winding temperature,degC,54.4,68.4,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p5cv1.speed,P5-CV1,22 Line transport,belt speed,m/min,18.2,27.6,,40,60,assumed,assumed,assumed,held,,,525600,
+p5cv1.speed,P5-CV1,22 Line transport,belt speed,m/min,18.5,27.8,,40,60,assumed,assumed,assumed,held,,,525600,
 p5cv1.fill,P5-CV1,22 Line transport,accumulation table filled,%,13,67,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p5cv1.current,P5-CV1,22 Line transport,motor current,A,1.4,1.76,,3,60,assumed,assumed,assumed,work,0.96 kW on average: 10 m of belt (assumed),,525600,
 p5cv1.winding,P5-CV1,22 Line transport,motor winding temperature,degC,53.9,67.9,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p6cv1.speed,P6-CV1,22 Line transport,belt speed,m/min,16.6,26.1,,40,60,assumed,assumed,assumed,held,,,525600,
+p6cv1.speed,P6-CV1,22 Line transport,belt speed,m/min,16.7,26.2,,40,60,assumed,assumed,assumed,held,,,525600,
 p6cv1.fill,P6-CV1,22 Line transport,accumulation table filled,%,30,69,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p6cv1.current,P6-CV1,22 Line transport,motor current,A,1.03,1.294,,3,60,assumed,assumed,assumed,work,0.7 kW on average: 6 m of belt (assumed),,525600,
 p6cv1.winding,P6-CV1,22 Line transport,motor winding temperature,degC,50.2,64.2,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p7cv1.speed,P7-CV1,22 Line transport,belt speed,m/min,18.5,28,,40,60,assumed,assumed,assumed,held,,,525600,
+p7cv1.speed,P7-CV1,22 Line transport,belt speed,m/min,18.9,28.3,,40,60,assumed,assumed,assumed,held,,,525600,
 p7cv1.fill,P7-CV1,22 Line transport,accumulation table filled,%,17,58,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p7cv1.current,P7-CV1,22 Line transport,motor current,A,1.66,2.09,,3,60,assumed,assumed,assumed,work,1.1 kW on average: 12 m of belt (assumed),,525600,
 p7cv1.winding,P7-CV1,22 Line transport,motor winding temperature,degC,51.7,65.7,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p8cv1.speed,P8-CV1,22 Line transport,belt speed,m/min,17.1,25.3,,40,60,assumed,assumed,assumed,held,,,525600,
+p8cv1.speed,P8-CV1,22 Line transport,belt speed,m/min,17.2,25.5,,40,60,assumed,assumed,assumed,held,,,525600,
 p8cv1.fill,P8-CV1,22 Line transport,accumulation table filled,%,11,51,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p8cv1.current,P8-CV1,22 Line transport,motor current,A,1.088,1.366,,3,60,assumed,assumed,assumed,work,0.74 kW on average: 8 m of belt (assumed),,525600,
 p8cv1.winding,P8-CV1,22 Line transport,motor winding temperature,degC,37.9,51.9,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p9cv1.speed,P9-CV1,22 Line transport,belt speed,m/min,17.3,26.4,,40,60,assumed,assumed,assumed,held,,,525600,
+p9cv1.speed,P9-CV1,22 Line transport,belt speed,m/min,17.6,26.6,,40,60,assumed,assumed,assumed,held,,,525600,
 p9cv1.fill,P9-CV1,22 Line transport,accumulation table filled,%,19,52,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p9cv1.current,P9-CV1,22 Line transport,motor current,A,1.31,1.65,,3,60,assumed,assumed,assumed,work,0.9 kW on average: 9 m of belt (assumed),,525600,
 p9cv1.winding,P9-CV1,22 Line transport,motor winding temperature,degC,51.9,65.9,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p1cv2.speed,P1-CV2,22 Line transport,belt speed,m/min,17.3,27.7,,40,60,assumed,assumed,assumed,held,,,525600,
+p1cv2.speed,P1-CV2,22 Line transport,belt speed,m/min,17.4,27.8,,40,60,assumed,assumed,assumed,held,,,525600,
 p1cv2.fill,P1-CV2,22 Line transport,accumulation table filled,%,29.8,56.5,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p1cv2.current,P1-CV2,22 Line transport,motor current,A,1.169,1.468,,3,60,assumed,assumed,assumed,work,0.8 kW on average: 8 m of belt (assumed),,525600,
 p1cv2.winding,P1-CV2,22 Line transport,motor winding temperature,degC,59.2,73.2,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p2cv2.speed,P2-CV2,22 Line transport,belt speed,m/min,20.6,29.5,,40,60,assumed,assumed,assumed,held,,,525600,
-p2cv2.fill,P2-CV2,22 Line transport,accumulation table filled,%,24,58,,95,10,assumed,assumed,assumed,range,,P75,3153600,
-p2cv2.current,P2-CV2,22 Line transport,motor current,A,1.82,2.29,,3,60,assumed,assumed,assumed,work,1.2 kW on average: 13 m of belt (assumed),,525600,
-p2cv2.winding,P2-CV2,22 Line transport,motor winding temperature,degC,49.5,63.5,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p3cv2.speed,P3-CV2,22 Line transport,belt speed,m/min,16.5,26.1,,40,60,assumed,assumed,assumed,held,,,525600,
+p2cv2.speed,P2-CV2,22 Line transport,belt speed,m/min,17.9,27.8,,40,60,assumed,assumed,assumed,held,,,525600,
+p2cv2.fill,P2-CV2,22 Line transport,accumulation table filled,%,15,64,,95,10,assumed,assumed,assumed,range,,P75,3153600,
+p2cv2.current,P2-CV2,22 Line transport,motor current,A,1.37,1.72,,3,60,assumed,assumed,assumed,work,0.94 kW on average: 8 m of belt (assumed),,525600,
+p2cv2.winding,P2-CV2,22 Line transport,motor winding temperature,degC,55.1,69.1,,150,60,assumed,stated,assumed,wear,,P141,525600,
+p3cv2.speed,P3-CV2,22 Line transport,belt speed,m/min,16.6,26.2,,40,60,assumed,assumed,assumed,held,,,525600,
 p3cv2.fill,P3-CV2,22 Line transport,accumulation table filled,%,23,58,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p3cv2.current,P3-CV2,22 Line transport,motor current,A,0.892,1.12,,3,60,assumed,assumed,assumed,work,0.61 kW on average: 6 m of belt (assumed),,525600,
 p3cv2.winding,P3-CV2,22 Line transport,motor winding temperature,degC,51.3,65.3,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p4cv2.speed,P4-CV2,22 Line transport,belt speed,m/min,19.2,29.1,,40,60,assumed,assumed,assumed,held,,,525600,
+p4cv2.speed,P4-CV2,22 Line transport,belt speed,m/min,19.4,29.4,,40,60,assumed,assumed,assumed,held,,,525600,
 p4cv2.fill,P4-CV2,22 Line transport,accumulation table filled,%,25,53.7,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p4cv2.current,P4-CV2,22 Line transport,motor current,A,1.56,1.96,,3,60,assumed,assumed,assumed,work,1.1 kW on average: 12 m of belt (assumed),,525600,
 p4cv2.winding,P4-CV2,22 Line transport,motor winding temperature,degC,51.2,65.2,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p5cv2.speed,P5-CV2,22 Line transport,belt speed,m/min,15.8,25.7,,40,60,assumed,assumed,assumed,held,,,525600,
+p5cv2.speed,P5-CV2,22 Line transport,belt speed,m/min,15.8,25.8,,40,60,assumed,assumed,assumed,held,,,525600,
 p5cv2.fill,P5-CV2,22 Line transport,accumulation table filled,%,19,73,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p5cv2.current,P5-CV2,22 Line transport,motor current,A,0.823,1.034,,3,60,assumed,assumed,assumed,work,0.56 kW on average: 5 m of belt (assumed),,525600,
 p5cv2.winding,P5-CV2,22 Line transport,motor winding temperature,degC,51.5,65.5,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p6cv2.speed,P6-CV2,22 Line transport,belt speed,m/min,16.1,24.9,,40,60,assumed,assumed,assumed,held,,,525600,
+p6cv2.speed,P6-CV2,22 Line transport,belt speed,m/min,16.2,25,,40,60,assumed,assumed,assumed,held,,,525600,
 p6cv2.fill,P6-CV2,22 Line transport,accumulation table filled,%,22,65,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p6cv2.current,P6-CV2,22 Line transport,motor current,A,0.964,1.211,,3,60,assumed,assumed,assumed,work,0.66 kW on average: 5 m of belt (assumed),,525600,
 p6cv2.winding,P6-CV2,22 Line transport,motor winding temperature,degC,49.6,63.6,,150,60,assumed,stated,assumed,wear,,P141,525600,
@@ -4040,39 +4040,39 @@ p7cv2.speed,P7-CV2,22 Line transport,belt speed,m/min,16.2,26.8,,40,60,assumed,a
 p7cv2.fill,P7-CV2,22 Line transport,accumulation table filled,%,24,55,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p7cv2.current,P7-CV2,22 Line transport,motor current,A,0.706,0.886,,3,60,assumed,assumed,assumed,work,0.48 kW on average: 4 m of belt (assumed),,525600,
 p7cv2.winding,P7-CV2,22 Line transport,motor winding temperature,degC,47.8,61.8,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p8cv2.speed,P8-CV2,22 Line transport,belt speed,m/min,18.9,28,,40,60,assumed,assumed,assumed,held,,,525600,
+p8cv2.speed,P8-CV2,22 Line transport,belt speed,m/min,19.3,28.3,,40,60,assumed,assumed,assumed,held,,,525600,
 p8cv2.fill,P8-CV2,22 Line transport,accumulation table filled,%,23,60,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p8cv2.current,P8-CV2,22 Line transport,motor current,A,1.63,2.04,,3,60,assumed,assumed,assumed,work,1.1 kW on average: 12 m of belt (assumed),,525600,
 p8cv2.winding,P8-CV2,22 Line transport,motor winding temperature,degC,47.6,61.6,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p9cv2.speed,P9-CV2,22 Line transport,belt speed,m/min,16,24.2,,40,60,assumed,assumed,assumed,held,,,525600,
+p9cv2.speed,P9-CV2,22 Line transport,belt speed,m/min,16.1,24.3,,40,60,assumed,assumed,assumed,held,,,525600,
 p9cv2.fill,P9-CV2,22 Line transport,accumulation table filled,%,29,70,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p9cv2.current,P9-CV2,22 Line transport,motor current,A,0.829,1.041,,3,60,assumed,assumed,assumed,work,0.57 kW on average: 4 m of belt (assumed),,525600,
 p9cv2.winding,P9-CV2,22 Line transport,motor winding temperature,degC,41.5,55.5,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p1cv3.speed,P1-CV3,22 Line transport,belt speed,m/min,20.2,28.5,,40,60,assumed,assumed,assumed,held,,,525600,
+p1cv3.speed,P1-CV3,22 Line transport,belt speed,m/min,20.6,28.9,,40,60,assumed,assumed,assumed,held,,,525600,
 p1cv3.fill,P1-CV3,22 Line transport,accumulation table filled,%,19,67,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p1cv3.current,P1-CV3,22 Line transport,motor current,A,1.72,2.16,,3,60,assumed,assumed,assumed,work,1.2 kW on average: 11 m of belt (assumed),,525600,
 p1cv3.winding,P1-CV3,22 Line transport,motor winding temperature,degC,45.6,59.6,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p2cv3.speed,P2-CV3,22 Line transport,belt speed,m/min,15.7,26.4,,40,60,assumed,assumed,assumed,held,,,525600,
-p2cv3.fill,P2-CV3,22 Line transport,accumulation table filled,%,11,63,,95,10,assumed,assumed,assumed,range,,P75,3153600,
-p2cv3.current,P2-CV3,22 Line transport,motor current,A,0.826,1.037,,3,60,assumed,assumed,assumed,work,0.56 kW on average: 5 m of belt (assumed),,525600,
-p2cv3.winding,P2-CV3,22 Line transport,motor winding temperature,degC,54.9,68.9,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p3cv3.speed,P3-CV3,22 Line transport,belt speed,m/min,16.5,26.2,,40,60,assumed,assumed,assumed,held,,,525600,
+p2cv3.speed,P2-CV3,22 Line transport,belt speed,m/min,17.6,26.8,,40,60,assumed,assumed,assumed,held,,,525600,
+p2cv3.fill,P2-CV3,22 Line transport,accumulation table filled,%,16,55,,95,10,assumed,assumed,assumed,range,,P75,3153600,
+p2cv3.current,P2-CV3,22 Line transport,motor current,A,1.28,1.61,,3,60,assumed,assumed,assumed,work,0.88 kW on average: 9 m of belt (assumed),,525600,
+p2cv3.winding,P2-CV3,22 Line transport,motor winding temperature,degC,52.5,66.5,,150,60,assumed,stated,assumed,wear,,P141,525600,
+p3cv3.speed,P3-CV3,22 Line transport,belt speed,m/min,16.6,26.3,,40,60,assumed,assumed,assumed,held,,,525600,
 p3cv3.fill,P3-CV3,22 Line transport,accumulation table filled,%,15,65,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p3cv3.current,P3-CV3,22 Line transport,motor current,A,0.856,1.074,,3,60,assumed,assumed,assumed,work,0.59 kW on average: 5 m of belt (assumed),,525600,
 p3cv3.winding,P3-CV3,22 Line transport,motor winding temperature,degC,63.4,77.4,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p4cv3.speed,P4-CV3,22 Line transport,belt speed,m/min,19.5,28.8,,40,60,assumed,assumed,assumed,held,,,525600,
+p4cv3.speed,P4-CV3,22 Line transport,belt speed,m/min,19.8,29.1,,40,60,assumed,assumed,assumed,held,,,525600,
 p4cv3.fill,P4-CV3,22 Line transport,accumulation table filled,%,20,64,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p4cv3.current,P4-CV3,22 Line transport,motor current,A,1.54,1.94,,3,60,assumed,assumed,assumed,work,1.1 kW on average: 12 m of belt (assumed),,525600,
 p4cv3.winding,P4-CV3,22 Line transport,motor winding temperature,degC,42.5,56.5,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p5cv3.speed,P5-CV3,22 Line transport,belt speed,m/min,17.4,28.2,,40,60,assumed,assumed,assumed,held,,,525600,
+p5cv3.speed,P5-CV3,22 Line transport,belt speed,m/min,17.6,28.4,,40,60,assumed,assumed,assumed,held,,,525600,
 p5cv3.fill,P5-CV3,22 Line transport,accumulation table filled,%,21,68,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p5cv3.current,P5-CV3,22 Line transport,motor current,A,1.56,1.96,,3,60,assumed,assumed,assumed,work,1.1 kW on average: 11 m of belt (assumed),,525600,
 p5cv3.winding,P5-CV3,22 Line transport,motor winding temperature,degC,56.7,70.7,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p6cv3.speed,P6-CV3,22 Line transport,belt speed,m/min,18.2,28,,40,60,assumed,assumed,assumed,held,,,525600,
+p6cv3.speed,P6-CV3,22 Line transport,belt speed,m/min,18.5,28.3,,40,60,assumed,assumed,assumed,held,,,525600,
 p6cv3.fill,P6-CV3,22 Line transport,accumulation table filled,%,11,54,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p6cv3.current,P6-CV3,22 Line transport,motor current,A,1.46,1.83,,3,60,assumed,assumed,assumed,work,1 kW on average: 11 m of belt (assumed),,525600,
 p6cv3.winding,P6-CV3,22 Line transport,motor winding temperature,degC,52.3,66.3,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p7cv3.speed,P7-CV3,22 Line transport,belt speed,m/min,18.4,28.2,,40,60,assumed,assumed,assumed,held,,,525600,
+p7cv3.speed,P7-CV3,22 Line transport,belt speed,m/min,18.6,28.4,,40,60,assumed,assumed,assumed,held,,,525600,
 p7cv3.fill,P7-CV3,22 Line transport,accumulation table filled,%,23.2,50.9,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p7cv3.current,P7-CV3,22 Line transport,motor current,A,1.32,1.66,,3,60,assumed,assumed,assumed,work,0.9 kW on average: 9 m of belt (assumed),,525600,
 p7cv3.winding,P7-CV3,22 Line transport,motor winding temperature,degC,53.5,67.5,,150,60,assumed,stated,assumed,wear,,P141,525600,
@@ -4080,7 +4080,7 @@ p8cv3.speed,P8-CV3,22 Line transport,belt speed,m/min,15.8,27.7,,40,60,assumed,a
 p8cv3.fill,P8-CV3,22 Line transport,accumulation table filled,%,27,61,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p8cv3.current,P8-CV3,22 Line transport,motor current,A,0.757,0.951,,3,60,assumed,assumed,assumed,work,0.52 kW on average: 4 m of belt (assumed),,525600,
 p8cv3.winding,P8-CV3,22 Line transport,motor winding temperature,degC,52.5,66.5,,150,60,assumed,stated,assumed,wear,,P141,525600,
-p9cv3.speed,P9-CV3,22 Line transport,belt speed,m/min,17.9,28.3,,40,60,assumed,assumed,assumed,held,,,525600,
+p9cv3.speed,P9-CV3,22 Line transport,belt speed,m/min,18.2,28.5,,40,60,assumed,assumed,assumed,held,,,525600,
 p9cv3.fill,P9-CV3,22 Line transport,accumulation table filled,%,23,68,,95,10,assumed,assumed,assumed,range,,P75,3153600,
 p9cv3.current,P9-CV3,22 Line transport,motor current,A,1.5,1.88,,3,60,assumed,assumed,assumed,work,1 kW on average: 11 m of belt (assumed),,525600,
 p9cv3.winding,P9-CV3,22 Line transport,motor winding temperature,degC,54.1,68.1,,150,60,assumed,stated,assumed,wear,,P141,525600,
@@ -5131,9 +5131,9 @@ rm30.temp,RM-30,32 Room monitoring,room temperature,degC,21.78,24,19.5,26.5,60,d
 rm30.rh,RM-30,32 Room monitoring,room relative humidity,%RH,32.6,42.7,,50,60,derived,derived,derived,design,"Line 6 granulation and drying room, grade D",H62 H67 H74,525600,"alert 60, action 70"
 rm30.dp,RM-30,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-12.6,-8.6,-16.5,-5.5,60,derived,derived,derived,design,in from the line 6 airlock,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm30.door,RM-30,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
-rm31.temp,RM-31,32 Room monitoring,room temperature,degC,21.88,23.59,19.5,25.5,60,derived,assumed,derived,design,"Line 6 press room, grade D",H61 H74,525600,
-rm31.rh,RM-31,32 Room monitoring,room relative humidity,%RH,33.8,43.6,,48.5,60,derived,derived,derived,design,"Line 6 press room, grade D",H62 H67 H74,525600,"alert 60, action 70"
-rm31.dp,RM-31,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-10.74,-7.94,-14.5,-4,60,derived,derived,derived,design,in from the line 6 airlock,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
+rm31.temp,RM-31,32 Room monitoring,room temperature,degC,21.58,23.35,19.5,25.5,60,derived,assumed,derived,design,"Line 6 press room, grade D",H61 H74,525600,
+rm31.rh,RM-31,32 Room monitoring,room relative humidity,%RH,31.3,40.6,,48.5,60,derived,derived,derived,design,"Line 6 press room, grade D",H62 H67 H74,525600,"alert 60, action 70"
+rm31.dp,RM-31,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-10.44,-7.44,-14.5,-4,60,derived,derived,derived,design,in from the line 6 airlock,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm31.door,RM-31,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 rm32.temp,RM-32,32 Room monitoring,room temperature,degC,20.59,23.08,19,25.5,60,derived,assumed,derived,design,"Line 6 airlock, grade CNC",H61 H74,525600,
 rm32.rh,RM-32,32 Room monitoring,room relative humidity,%RH,35.9,48.8,,60,60,derived,derived,derived,design,"Line 6 airlock, grade CNC",H62 H67 H74,525600,"alert 60, action 70"
@@ -5171,13 +5171,13 @@ rm40.temp,RM-40,32 Room monitoring,room temperature,degC,20.57,23.4,18.5,25.5,60
 rm40.rh,RM-40,32 Room monitoring,room relative humidity,%RH,38.1,52.9,,60,60,derived,derived,derived,design,"Line 8 airlock, grade CNC",H62 H67 H74,525600,"alert 60, action 70"
 rm40.dp,RM-40,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-7.14,-4.61,-11.5,-1.5,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm40.door,RM-40,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
-rm41.temp,RM-41,32 Room monitoring,room temperature,degC,20.46,22.25,18.5,24.5,60,derived,assumed,derived,design,"Line 9 feeding room, grade D",H61 H74,525600,
-rm41.rh,RM-41,32 Room monitoring,room relative humidity,%RH,34.7,45.4,,55,60,derived,derived,derived,design,"Line 9 feeding room, grade D",H62 H67 H74,525600,"alert 60, action 70"
-rm41.dp,RM-41,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-9.2,-6,-13.5,-3,60,derived,derived,derived,design,in from the line 9 airlock,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
+rm41.temp,RM-41,32 Room monitoring,room temperature,degC,20.6,22.43,18.5,24.5,60,derived,assumed,derived,design,"Line 9 feeding room, grade D",H61 H74,525600,
+rm41.rh,RM-41,32 Room monitoring,room relative humidity,%RH,36.2,47.5,,55,60,derived,derived,derived,design,"Line 9 feeding room, grade D",H62 H67 H74,525600,"alert 60, action 70"
+rm41.dp,RM-41,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-9.1,-5.6,-13.5,-3,60,derived,derived,derived,design,in from the line 9 airlock,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm41.door,RM-41,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
-rm42.temp,RM-42,32 Room monitoring,room temperature,degC,22.51,24.64,20,26.5,60,derived,assumed,derived,design,"Line 9 granulation and drying room, grade D",H61 H74,525600,
-rm42.rh,RM-42,32 Room monitoring,room relative humidity,%RH,34,44.1,,55,60,derived,derived,derived,design,"Line 9 granulation and drying room, grade D",H62 H67 H74,525600,"alert 60, action 70"
-rm42.dp,RM-42,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-11.8,-8.6,-15.5,-4.5,60,derived,derived,derived,design,in from the line 9 airlock,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
+rm42.temp,RM-42,32 Room monitoring,room temperature,degC,21.88,24.63,20,26.5,60,derived,assumed,derived,design,"Line 9 granulation and drying room, grade D",H61 H74,525600,
+rm42.rh,RM-42,32 Room monitoring,room relative humidity,%RH,33.4,45.4,,55,60,derived,derived,derived,design,"Line 9 granulation and drying room, grade D",H62 H67 H74,525600,"alert 60, action 70"
+rm42.dp,RM-42,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-11.3,-7,-15.5,-4.5,60,derived,derived,derived,design,in from the line 9 airlock,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm42.door,RM-42,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 rm43.temp,RM-43,32 Room monitoring,room temperature,degC,21.72,23.43,19.5,25.5,60,derived,assumed,derived,design,"Line 9 press room, grade D",H61 H74,525600,
 rm43.rh,RM-43,32 Room monitoring,room relative humidity,%RH,37,46.2,,52.5,60,derived,derived,derived,design,"Line 9 press room, grade D",H62 H67 H74,525600,"alert 60, action 70"
@@ -5187,13 +5187,13 @@ rm44.temp,RM-44,32 Room monitoring,room temperature,degC,21.63,24.34,19,26,60,de
 rm44.rh,RM-44,32 Room monitoring,room relative humidity,%RH,36.5,51.2,,60,60,derived,derived,derived,design,"Line 9 airlock, grade CNC",H62 H67 H74,525600,"alert 60, action 70"
 rm44.dp,RM-44,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-7.74,-4.99,-12,-2,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm44.door,RM-44,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
-rm45.temp,RM-45,32 Room monitoring,room temperature,degC,22.38,24.7,20,27,60,derived,assumed,derived,design,"Coating room 1, grade D",H61 H74,525600,
-rm45.rh,RM-45,32 Room monitoring,room relative humidity,%RH,35.8,45.6,,54,60,derived,derived,derived,design,"Coating room 1, grade D",H62 H67 H74,525600,"alert 60, action 70"
-rm45.dp,RM-45,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-11.7,-8.1,-15.5,-4.5,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
+rm45.temp,RM-45,32 Room monitoring,room temperature,degC,22.28,24.91,20,27,60,derived,assumed,derived,design,"Coating room 1, grade D",H61 H74,525600,
+rm45.rh,RM-45,32 Room monitoring,room relative humidity,%RH,35.2,48.2,,55,60,derived,derived,derived,design,"Coating room 1, grade D",H62 H67 H74,525600,"alert 60, action 70"
+rm45.dp,RM-45,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-12.1,-8,-15.5,-4.5,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm45.door,RM-45,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
-rm46.temp,RM-46,32 Room monitoring,room temperature,degC,22.91,25.27,20.5,27,60,derived,assumed,derived,design,"Coating room 2, grade D",H61 H74,525600,
-rm46.rh,RM-46,32 Room monitoring,room relative humidity,%RH,38,50.2,,55,60,derived,derived,derived,design,"Coating room 2, grade D",H62 H67 H74,525600,"alert 60, action 70"
-rm46.dp,RM-46,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-10.7,-6.9,-15,-4,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
+rm46.temp,RM-46,32 Room monitoring,room temperature,degC,22.99,25.09,20.5,27,60,derived,assumed,derived,design,"Coating room 2, grade D",H61 H74,525600,
+rm46.rh,RM-46,32 Room monitoring,room relative humidity,%RH,35.9,47.6,,55,60,derived,derived,derived,design,"Coating room 2, grade D",H62 H67 H74,525600,"alert 60, action 70"
+rm46.dp,RM-46,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-10.4,-7.1,-15,-4,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm46.door,RM-46,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 rm47.temp,RM-47,32 Room monitoring,room temperature,degC,22.28,24.64,20.5,27,60,derived,assumed,derived,design,"Coating room 3, grade D",H61 H74,525600,
 rm47.rh,RM-47,32 Room monitoring,room relative humidity,%RH,34.6,46.4,,50,60,derived,derived,derived,design,"Coating room 3, grade D",H62 H67 H74,525600,"alert 60, action 70"
@@ -5203,17 +5203,17 @@ rm48.temp,RM-48,32 Room monitoring,room temperature,degC,22.34,24.81,20.5,27,60,
 rm48.rh,RM-48,32 Room monitoring,room relative humidity,%RH,31.4,43.5,,50,60,derived,derived,derived,design,"Coating room 4, grade D",H62 H67 H74,525600,"alert 60, action 70"
 rm48.dp,RM-48,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-10.4,-6.9,-14,-3,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm48.door,RM-48,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
-rm49.temp,RM-49,32 Room monitoring,room temperature,degC,22.24,25,20.5,27.5,60,derived,assumed,derived,design,"Coating room 5, grade D",H61 H74,525600,
-rm49.rh,RM-49,32 Room monitoring,room relative humidity,%RH,32.8,45.5,,50,60,derived,derived,derived,design,"Coating room 5, grade D",H62 H67 H74,525600,"alert 60, action 70"
-rm49.dp,RM-49,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-9.3,-5.3,-13.5,-2.5,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
+rm49.temp,RM-49,32 Room monitoring,room temperature,degC,22.63,25.2,20.5,27.5,60,derived,assumed,derived,design,"Coating room 5, grade D",H61 H74,525600,
+rm49.rh,RM-49,32 Room monitoring,room relative humidity,%RH,32.7,44.6,,50,60,derived,derived,derived,design,"Coating room 5, grade D",H62 H67 H74,525600,"alert 60, action 70"
+rm49.dp,RM-49,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-9.8,-6.2,-13.5,-2.5,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm49.door,RM-49,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 rm50.temp,RM-50,32 Room monitoring,room temperature,degC,20.54,23.09,18.5,25,60,derived,assumed,derived,design,"Inspection room, grade D",H61 H74,525600,
 rm50.rh,RM-50,32 Room monitoring,room relative humidity,%RH,35.3,46.3,,55,60,derived,derived,derived,design,"Inspection room, grade D",H62 H67 H74,525600,"alert 60, action 70"
 rm50.dp,RM-50,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,-9.7,-6.4,-13,-2.5,60,derived,derived,derived,design,in from the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm50.door,RM-50,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
-rm51.temp,RM-51,32 Room monitoring,room temperature,degC,18.96,21.56,17.5,24,60,derived,assumed,derived,design,"Bulk tablet store, diabetes, grade D",H61 H74,525600,
-rm51.rh,RM-51,32 Room monitoring,room relative humidity,%RH,29.4,37.3,,44,60,derived,derived,derived,design,"Bulk tablet store, diabetes, grade D",H62 H67 H74,525600,"alert 60, action 70"
-rm51.dp,RM-51,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,5.5,8.7,2.5,13,60,derived,derived,derived,design,out to the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
+rm51.temp,RM-51,32 Room monitoring,room temperature,degC,19.22,21.75,17.5,24,60,derived,assumed,derived,design,"Bulk tablet store, diabetes, grade D",H61 H74,525600,
+rm51.rh,RM-51,32 Room monitoring,room relative humidity,%RH,29.5,36.9,,44,60,derived,derived,derived,design,"Bulk tablet store, diabetes, grade D",H62 H67 H74,525600,"alert 60, action 70"
+rm51.dp,RM-51,32 Room monitoring,pressure against its neighbour (rooms.csv),Pa,6.49,9.45,2.5,13,60,derived,derived,derived,design,out to the production corridor,H53 H54 H74,525600,"powder rooms are kept below the corridor, clean stores and gowning rooms above it"
 rm51.door,RM-51,32 Room monitoring,door open,0/1,0,1,,,60,assumed,,assumed,same,,,525600,"no limit: on or off: a state, its effect has the alarm"
 rm52.temp,RM-52,32 Room monitoring,room temperature,degC,20.18,22.69,17.5,24.5,60,derived,assumed,derived,design,"Bulk tablet store, others, grade D",H61 H74,525600,
 rm52.rh,RM-52,32 Room monitoring,room relative humidity,%RH,32.5,41,,49,60,derived,derived,derived,design,"Bulk tablet store, others, grade D",H62 H67 H74,525600,"alert 60, action 70"
@@ -5317,8 +5317,8 @@ pc22.p05,PC-22,32 Room monitoring,particles of 0.5 um and over,1/m3,50448,261427
 pc22.p5,PC-22,32 Room monitoring,particles of 5 um and over,1/m3,203,2883,,29300,each weekly count,assumed,stated,assumed,design,"Line 6 feeding room, 20 air changes an hour",H71,52,"grade D limit, at rest"
 pc23.p05,PC-23,32 Room monitoring,particles of 0.5 um and over,1/m3,45309,361543,,3520000,each weekly count,assumed,stated,assumed,design,"Line 6 granulation and drying room, 20 air changes an hour",H70,52,"grade D limit, at rest"
 pc23.p5,PC-23,32 Room monitoring,particles of 5 um and over,1/m3,108,1878,,29300,each weekly count,assumed,stated,assumed,design,"Line 6 granulation and drying room, 20 air changes an hour",H71,52,"grade D limit, at rest"
-pc24.p05,PC-24,32 Room monitoring,particles of 0.5 um and over,1/m3,83586,406291,,3520000,each weekly count,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",H70,52,"grade D limit, at rest"
-pc24.p5,PC-24,32 Room monitoring,particles of 5 um and over,1/m3,371,2475,,29300,each weekly count,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",H71,52,"grade D limit, at rest"
+pc24.p05,PC-24,32 Room monitoring,particles of 0.5 um and over,1/m3,123306,599361,,3520000,each weekly count,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",H70,52,"grade D limit, at rest"
+pc24.p5,PC-24,32 Room monitoring,particles of 5 um and over,1/m3,548,3652,,29300,each weekly count,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",H71,52,"grade D limit, at rest"
 pc25.p05,PC-25,32 Room monitoring,particles of 0.5 um and over,1/m3,56040,318331,,3520000,each weekly count,assumed,stated,assumed,design,"Line 7 feeding room, 20 air changes an hour",H70,52,"grade D limit, at rest"
 pc25.p5,PC-25,32 Room monitoring,particles of 5 um and over,1/m3,189,2740,,29300,each weekly count,assumed,stated,assumed,design,"Line 7 feeding room, 20 air changes an hour",H71,52,"grade D limit, at rest"
 pc26.p05,PC-26,32 Room monitoring,particles of 0.5 um and over,1/m3,53973,343735,,3520000,each weekly count,assumed,stated,assumed,design,"Line 7 granulation and drying room, 20 air changes an hour",H70,52,"grade D limit, at rest"
@@ -5331,26 +5331,26 @@ pc29.p05,PC-29,32 Room monitoring,particles of 0.5 um and over,1/m3,32677,301565
 pc29.p5,PC-29,32 Room monitoring,particles of 5 um and over,1/m3,874,4022,,29300,each weekly count,assumed,stated,assumed,design,"Line 8 granulation and drying room, 20 air changes an hour",H71,52,"grade D limit, at rest"
 pc30.p05,PC-30,32 Room monitoring,particles of 0.5 um and over,1/m3,35501,345645,,3520000,each weekly count,assumed,stated,assumed,design,"Line 8 press room, 20 air changes an hour",H70,52,"grade D limit, at rest"
 pc30.p5,PC-30,32 Room monitoring,particles of 5 um and over,1/m3,223,3543,,29300,each weekly count,assumed,stated,assumed,design,"Line 8 press room, 20 air changes an hour",H71,52,"grade D limit, at rest"
-pc31.p05,PC-31,32 Room monitoring,particles of 0.5 um and over,1/m3,33364,379787,,3520000,each weekly count,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",H70,52,"grade D limit, at rest"
-pc31.p5,PC-31,32 Room monitoring,particles of 5 um and over,1/m3,137,2196,,29300,each weekly count,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",H71,52,"grade D limit, at rest"
-pc32.p05,PC-32,32 Room monitoring,particles of 0.5 um and over,1/m3,25229,252908,,3520000,each weekly count,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",H70,52,"grade D limit, at rest"
-pc32.p5,PC-32,32 Room monitoring,particles of 5 um and over,1/m3,842,5613,,29300,each weekly count,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",H71,52,"grade D limit, at rest"
+pc31.p05,PC-31,32 Room monitoring,particles of 0.5 um and over,1/m3,42356,482147,,3520000,each weekly count,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",H70,52,"grade D limit, at rest"
+pc31.p5,PC-31,32 Room monitoring,particles of 5 um and over,1/m3,174,2787,,29300,each weekly count,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",H71,52,"grade D limit, at rest"
+pc32.p05,PC-32,32 Room monitoring,particles of 0.5 um and over,1/m3,22037,220905,,3520000,each weekly count,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",H70,52,"grade D limit, at rest"
+pc32.p5,PC-32,32 Room monitoring,particles of 5 um and over,1/m3,735,4902,,29300,each weekly count,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",H71,52,"grade D limit, at rest"
 pc33.p05,PC-33,32 Room monitoring,particles of 0.5 um and over,1/m3,25506,237282,,3520000,each weekly count,assumed,stated,assumed,design,"Line 9 press room, 20 air changes an hour",H70,52,"grade D limit, at rest"
 pc33.p5,PC-33,32 Room monitoring,particles of 5 um and over,1/m3,191,3073,,29300,each weekly count,assumed,stated,assumed,design,"Line 9 press room, 20 air changes an hour",H71,52,"grade D limit, at rest"
-pc34.p05,PC-34,32 Room monitoring,particles of 0.5 um and over,1/m3,91762,639775,,3520000,each weekly count,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",H70,52,"grade D limit, at rest"
-pc34.p5,PC-34,32 Room monitoring,particles of 5 um and over,1/m3,285,4325,,29300,each weekly count,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",H71,52,"grade D limit, at rest"
-pc35.p05,PC-35,32 Room monitoring,particles of 0.5 um and over,1/m3,54719,453533,,3520000,each weekly count,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",H70,52,"grade D limit, at rest"
-pc35.p5,PC-35,32 Room monitoring,particles of 5 um and over,1/m3,307,5086,,29300,each weekly count,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",H71,52,"grade D limit, at rest"
+pc34.p05,PC-34,32 Room monitoring,particles of 0.5 um and over,1/m3,90601,631677,,3520000,each weekly count,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",H70,52,"grade D limit, at rest"
+pc34.p5,PC-34,32 Room monitoring,particles of 5 um and over,1/m3,282,4270,,29300,each weekly count,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",H71,52,"grade D limit, at rest"
+pc35.p05,PC-35,32 Room monitoring,particles of 0.5 um and over,1/m3,25910,214750,,3520000,each weekly count,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",H70,52,"grade D limit, at rest"
+pc35.p5,PC-35,32 Room monitoring,particles of 5 um and over,1/m3,146,2408,,29300,each weekly count,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",H71,52,"grade D limit, at rest"
 pc36.p05,PC-36,32 Room monitoring,particles of 0.5 um and over,1/m3,32630,273002,,3520000,each weekly count,assumed,stated,assumed,design,"Coating room 3, 20 air changes an hour",H70,52,"grade D limit, at rest"
 pc36.p5,PC-36,32 Room monitoring,particles of 5 um and over,1/m3,719,2969,,29300,each weekly count,assumed,stated,assumed,design,"Coating room 3, 20 air changes an hour",H71,52,"grade D limit, at rest"
 pc37.p05,PC-37,32 Room monitoring,particles of 0.5 um and over,1/m3,18465,193751,,3520000,each weekly count,assumed,stated,assumed,design,"Coating room 4, 20 air changes an hour",H70,52,"grade D limit, at rest"
 pc37.p5,PC-37,32 Room monitoring,particles of 5 um and over,1/m3,420,3257,,29300,each weekly count,assumed,stated,assumed,design,"Coating room 4, 20 air changes an hour",H71,52,"grade D limit, at rest"
-pc38.p05,PC-38,32 Room monitoring,particles of 0.5 um and over,1/m3,42546,441237,,3520000,each weekly count,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",H70,52,"grade D limit, at rest"
-pc38.p5,PC-38,32 Room monitoring,particles of 5 um and over,1/m3,508,6256,,29300,each weekly count,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",H71,52,"grade D limit, at rest"
+pc38.p05,PC-38,32 Room monitoring,particles of 0.5 um and over,1/m3,31389,325532,,3520000,each weekly count,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",H70,52,"grade D limit, at rest"
+pc38.p5,PC-38,32 Room monitoring,particles of 5 um and over,1/m3,375,4615,,29300,each weekly count,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",H71,52,"grade D limit, at rest"
 pc39.p05,PC-39,32 Room monitoring,particles of 0.5 um and over,1/m3,35677,332485,,3520000,each weekly count,assumed,stated,assumed,design,"Inspection room, 15 air changes an hour",H70,52,"grade D limit, at rest"
 pc39.p5,PC-39,32 Room monitoring,particles of 5 um and over,1/m3,179,2646,,29300,each weekly count,assumed,stated,assumed,design,"Inspection room, 15 air changes an hour",H71,52,"grade D limit, at rest"
-pc40.p05,PC-40,32 Room monitoring,particles of 0.5 um and over,1/m3,36596,169349,,3520000,each weekly count,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",H70,52,"grade D limit, at rest"
-pc40.p5,PC-40,32 Room monitoring,particles of 5 um and over,1/m3,107,1303,,29300,each weekly count,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",H71,52,"grade D limit, at rest"
+pc40.p05,PC-40,32 Room monitoring,particles of 0.5 um and over,1/m3,53677,248393,,3520000,each weekly count,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",H70,52,"grade D limit, at rest"
+pc40.p5,PC-40,32 Room monitoring,particles of 5 um and over,1/m3,157,1911,,29300,each weekly count,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",H71,52,"grade D limit, at rest"
 pc41.p05,PC-41,32 Room monitoring,particles of 0.5 um and over,1/m3,30713,156500,,3520000,each weekly count,assumed,stated,assumed,design,"Bulk tablet store, others, 12 air changes an hour",H70,52,"grade D limit, at rest"
 pc41.p5,PC-41,32 Room monitoring,particles of 5 um and over,1/m3,314,1721,,29300,each weekly count,assumed,stated,assumed,design,"Bulk tablet store, others, 12 air changes an hour",H71,52,"grade D limit, at rest"
 pc42.p05,PC-42,32 Room monitoring,particles of 0.5 um and over,1/m3,26905,205483,,3520000,each weekly count,assumed,stated,assumed,design,"Washing room, containers, clean side, 15 air changes an hour",H70,52,"grade D limit, at rest"
@@ -5449,10 +5449,10 @@ mb23.air,MB-23,32 Room monitoring,"count in the air, active sample",CFU/m3,1,42,
 mb23.settle,MB-23,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.4,11.9,,100,each monthly sample,assumed,stated,assumed,design,"Line 6 granulation and drying room, 20 air changes an hour",E25,12,grade D
 mb23.surface,MB-23,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,1.3,10.1,,50,each monthly sample,assumed,stated,assumed,design,"Line 6 granulation and drying room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
 mb23.moulds,MB-23,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.1,3.2,,25,each monthly sample,assumed,assumed,assumed,design,"Line 6 granulation and drying room, 20 air changes an hour",,12,
-mb24.air,MB-24,32 Room monitoring,"count in the air, active sample",CFU/m3,3,35,,200,each monthly sample,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
-mb24.settle,MB-24,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.9,17.4,,100,each monthly sample,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",E25,12,grade D
-mb24.surface,MB-24,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.2,6.6,,50,each monthly sample,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
-mb24.moulds,MB-24,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.49,3.22,,25,each monthly sample,assumed,assumed,assumed,design,"Line 6 press room, 20 air changes an hour",,12,
+mb24.air,MB-24,32 Room monitoring,"count in the air, active sample",CFU/m3,4,51,,200,each monthly sample,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
+mb24.settle,MB-24,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,1.4,25.7,,100,each monthly sample,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",E25,12,grade D
+mb24.surface,MB-24,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.4,9.7,,50,each monthly sample,assumed,stated,assumed,design,"Line 6 press room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
+mb24.moulds,MB-24,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.7,4.7,,25,each monthly sample,assumed,assumed,assumed,design,"Line 6 press room, 20 air changes an hour",,12,
 mb25.air,MB-25,32 Room monitoring,"count in the air, active sample",CFU/m3,1,40,,200,each monthly sample,assumed,stated,assumed,design,"Line 7 feeding room, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
 mb25.settle,MB-25,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.6,19.7,,100,each monthly sample,assumed,stated,assumed,design,"Line 7 feeding room, 20 air changes an hour",E25,12,grade D
 mb25.surface,MB-25,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.2,8,,50,each monthly sample,assumed,stated,assumed,design,"Line 7 feeding room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
@@ -5477,26 +5477,26 @@ mb30.air,MB-30,32 Room monitoring,"count in the air, active sample",CFU/m3,1,45,
 mb30.settle,MB-30,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.5,18.6,,100,each monthly sample,assumed,stated,assumed,design,"Line 8 press room, 20 air changes an hour",E25,12,grade D
 mb30.surface,MB-30,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.2,5.6,,50,each monthly sample,assumed,stated,assumed,design,"Line 8 press room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
 mb30.moulds,MB-30,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.1,3.6,,25,each monthly sample,assumed,assumed,assumed,design,"Line 8 press room, 20 air changes an hour",,12,
-mb31.air,MB-31,32 Room monitoring,"count in the air, active sample",CFU/m3,1,33,,200,each monthly sample,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
-mb31.settle,MB-31,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.6,15.8,,100,each monthly sample,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",E25,12,grade D
-mb31.surface,MB-31,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.2,5.9,,50,each monthly sample,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
-mb31.moulds,MB-31,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.3,4.7,,25,each monthly sample,assumed,assumed,assumed,design,"Line 9 feeding room, 20 air changes an hour",,12,
-mb32.air,MB-32,32 Room monitoring,"count in the air, active sample",CFU/m3,2,43,,200,each monthly sample,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
-mb32.settle,MB-32,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.7,21,,100,each monthly sample,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",E25,12,grade D
-mb32.surface,MB-32,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.5,11.3,,50,each monthly sample,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
-mb32.moulds,MB-32,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.5,3.6,,25,each monthly sample,assumed,assumed,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",,12,
+mb31.air,MB-31,32 Room monitoring,"count in the air, active sample",CFU/m3,1,42,,200,each monthly sample,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
+mb31.settle,MB-31,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.8,20.1,,100,each monthly sample,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",E25,12,grade D
+mb31.surface,MB-31,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.2,7.5,,50,each monthly sample,assumed,stated,assumed,design,"Line 9 feeding room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
+mb31.moulds,MB-31,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.4,5.9,,25,each monthly sample,assumed,assumed,assumed,design,"Line 9 feeding room, 20 air changes an hour",,12,
+mb32.air,MB-32,32 Room monitoring,"count in the air, active sample",CFU/m3,1,38,,200,each monthly sample,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
+mb32.settle,MB-32,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.6,18.4,,100,each monthly sample,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",E25,12,grade D
+mb32.surface,MB-32,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.5,9.8,,50,each monthly sample,assumed,stated,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
+mb32.moulds,MB-32,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.42,3.11,,25,each monthly sample,assumed,assumed,assumed,design,"Line 9 granulation and drying room, 20 air changes an hour",,12,
 mb33.air,MB-33,32 Room monitoring,"count in the air, active sample",CFU/m3,0.9,28.4,,200,each monthly sample,assumed,stated,assumed,design,"Line 9 press room, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
 mb33.settle,MB-33,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.8,12.8,,100,each monthly sample,assumed,stated,assumed,design,"Line 9 press room, 20 air changes an hour",E25,12,grade D
 mb33.surface,MB-33,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.3,8.8,,50,each monthly sample,assumed,stated,assumed,design,"Line 9 press room, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
 mb33.moulds,MB-33,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.07,2.54,,25,each monthly sample,assumed,assumed,assumed,design,"Line 9 press room, 20 air changes an hour",,12,
-mb34.air,MB-34,32 Room monitoring,"count in the air, active sample",CFU/m3,11,86,,200,each monthly sample,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
-mb34.settle,MB-34,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,6,42,,100,each monthly sample,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",E25,12,grade D
-mb34.surface,MB-34,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,1,11.2,,50,each monthly sample,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
-mb34.moulds,MB-34,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.9,6.5,,25,each monthly sample,assumed,assumed,assumed,design,"Coating room 1, 20 air changes an hour",,12,
-mb35.air,MB-35,32 Room monitoring,"count in the air, active sample",CFU/m3,2,44,,200,each monthly sample,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
-mb35.settle,MB-35,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,2,36,,100,each monthly sample,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",E25,12,grade D
-mb35.surface,MB-35,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.4,11.5,,50,each monthly sample,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
-mb35.moulds,MB-35,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.9,7.1,,25,each monthly sample,assumed,assumed,assumed,design,"Coating room 2, 20 air changes an hour",,12,
+mb34.air,MB-34,32 Room monitoring,"count in the air, active sample",CFU/m3,11,85,,200,each monthly sample,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
+mb34.settle,MB-34,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,6,41,,100,each monthly sample,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",E25,12,grade D
+mb34.surface,MB-34,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,1,11.1,,50,each monthly sample,assumed,stated,assumed,design,"Coating room 1, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
+mb34.moulds,MB-34,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.9,6.4,,25,each monthly sample,assumed,assumed,assumed,design,"Coating room 1, 20 air changes an hour",,12,
+mb35.air,MB-35,32 Room monitoring,"count in the air, active sample",CFU/m3,0.7,20.9,,200,each monthly sample,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
+mb35.settle,MB-35,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.9,17.1,,100,each monthly sample,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",E25,12,grade D
+mb35.surface,MB-35,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.2,5.5,,50,each monthly sample,assumed,stated,assumed,design,"Coating room 2, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
+mb35.moulds,MB-35,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.44,3.37,,25,each monthly sample,assumed,assumed,assumed,design,"Coating room 2, 20 air changes an hour",,12,
 mb36.air,MB-36,32 Room monitoring,"count in the air, active sample",CFU/m3,3,44,,200,each monthly sample,assumed,stated,assumed,design,"Coating room 3, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
 mb36.settle,MB-36,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.6,17.8,,100,each monthly sample,assumed,stated,assumed,design,"Coating room 3, 20 air changes an hour",E25,12,grade D
 mb36.surface,MB-36,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.3,9.9,,50,each monthly sample,assumed,stated,assumed,design,"Coating room 3, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
@@ -5505,18 +5505,18 @@ mb37.air,MB-37,32 Room monitoring,"count in the air, active sample",CFU/m3,7,43,
 mb37.settle,MB-37,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,1.4,13,,100,each monthly sample,assumed,stated,assumed,design,"Coating room 4, 20 air changes an hour",E25,12,grade D
 mb37.surface,MB-37,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.2,6.8,,50,each monthly sample,assumed,stated,assumed,design,"Coating room 4, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
 mb37.moulds,MB-37,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.54,3.5,,25,each monthly sample,assumed,assumed,assumed,design,"Coating room 4, 20 air changes an hour",,12,
-mb38.air,MB-38,32 Room monitoring,"count in the air, active sample",CFU/m3,1,49,,200,each monthly sample,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
-mb38.settle,MB-38,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.5,13.1,,100,each monthly sample,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",E25,12,grade D
-mb38.surface,MB-38,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,1.8,13.8,,50,each monthly sample,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
-mb38.moulds,MB-38,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.3,3.9,,25,each monthly sample,assumed,assumed,assumed,design,"Coating room 5, 20 air changes an hour",,12,
+mb38.air,MB-38,32 Room monitoring,"count in the air, active sample",CFU/m3,1,36,,200,each monthly sample,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
+mb38.settle,MB-38,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.3,9.7,,100,each monthly sample,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",E25,12,grade D
+mb38.surface,MB-38,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,1.3,10.2,,50,each monthly sample,assumed,stated,assumed,design,"Coating room 5, 20 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
+mb38.moulds,MB-38,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.26,2.9,,25,each monthly sample,assumed,assumed,assumed,design,"Coating room 5, 20 air changes an hour",,12,
 mb39.air,MB-39,32 Room monitoring,"count in the air, active sample",CFU/m3,2,60,,200,each monthly sample,assumed,stated,assumed,design,"Inspection room, 15 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
 mb39.settle,MB-39,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,2.8,22.7,,100,each monthly sample,assumed,stated,assumed,design,"Inspection room, 15 air changes an hour",E25,12,grade D
 mb39.surface,MB-39,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.4,12.3,,50,each monthly sample,assumed,stated,assumed,design,"Inspection room, 15 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
 mb39.moulds,MB-39,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.5,6.1,,25,each monthly sample,assumed,assumed,assumed,design,"Inspection room, 15 air changes an hour",,12,
-mb40.air,MB-40,32 Room monitoring,"count in the air, active sample",CFU/m3,0.6,16.1,,200,each monthly sample,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
-mb40.settle,MB-40,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.2,5.6,,100,each monthly sample,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",E25,12,grade D
-mb40.surface,MB-40,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.4,6.2,,50,each monthly sample,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
-mb40.moulds,MB-40,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.14,2.33,,25,each monthly sample,assumed,assumed,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",,12,
+mb40.air,MB-40,32 Room monitoring,"count in the air, active sample",CFU/m3,0.8,23.7,,200,each monthly sample,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
+mb40.settle,MB-40,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.3,8.2,,100,each monthly sample,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",E25,12,grade D
+mb40.surface,MB-40,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.6,9.1,,50,each monthly sample,assumed,stated,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
+mb40.moulds,MB-40,32 Room monitoring,moulds and yeasts in the air sample,CFU/m3,0.2,3.4,,25,each monthly sample,assumed,assumed,assumed,design,"Bulk tablet store, diabetes, 12 air changes an hour",,12,
 mb41.air,MB-41,32 Room monitoring,"count in the air, active sample",CFU/m3,0.3,12.1,,200,each monthly sample,assumed,stated,assumed,design,"Bulk tablet store, others, 12 air changes an hour",E24 E27 E28,12,"grade D; the source suggests quarterly to yearly, monthly is assumed"
 mb41.settle,MB-41,32 Room monitoring,"count on a settle plate, 4 h",CFU/4 h,0.1,4.8,,100,each monthly sample,assumed,stated,assumed,design,"Bulk tablet store, others, 12 air changes an hour",E25,12,grade D
 mb41.surface,MB-41,32 Room monitoring,"count on a contact plate, 55 mm",CFU/plate,0.08,3.03,,50,each monthly sample,assumed,stated,assumed,design,"Bulk tablet store, others, 12 air changes an hour",E26,12,"grade D; floor and machine table, the higher"
@@ -5935,7 +5935,7 @@ et01.out_turbidity,ET-01,42 Effluent,turbidity out,NTU,3.1,9.6,,40,60,assumed,as
 et01.sludge_pressure,ET-01,42 Effluent,sludge filter press feed pressure,bar,0,6.7,,15.5,60,assumed,derived,assumed,held,,U221,525600,
 et01.total,ET-01,42 Effluent,treated water let out since October,m3,0,37116,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
 mv01.power,MV-01,50 Power,power drawn from the grid,kW,721,1971,,2500,900,assumed,assumed,stated,design,the sub-meters' sum and 1.4 % lost in the transformers,U21,35040,the sum of the sub-meters and the transformers' losses
-mv01.energy,MV-01,50 Power,energy counter,kWh,0,10520512,,,3600,assumed,,stated,design,the sub-meters' sum and 1.4 %,U20,8760,no limit: a counter
+mv01.energy,MV-01,50 Power,energy counter,kWh,0,10521334,,,3600,assumed,,stated,design,the sub-meters' sum and 1.4 %,U20,8760,no limit: a counter
 mv01.v_12,MV-01,50 Power,voltage between phases 1 and 2,kV,19.81,20.41,18,22,60,assumed,assumed,assumed,held,,,525600,
 mv01.v_23,MV-01,50 Power,voltage between phases 2 and 3,kV,19.7,20.29,18,22,60,assumed,assumed,assumed,held,,,525600,
 mv01.v_31,MV-01,50 Power,voltage between phases 3 and 1,kV,19.83,20.42,18,22,60,assumed,assumed,assumed,held,,,525600,
@@ -5943,7 +5943,7 @@ mv01.pf,MV-01,50 Power,power factor at the supply,-,0.9597,0.9826,0.92,,60,deriv
 mv01.thd_v,MV-01,50 Power,voltage harmonics,%,1.37,2.8,,8,60,assumed,stated,assumed,held,,E43,525600,
 mv01.gas_p,MV-01,50 Power,pressure of the switchgear's insulating gas,bar,1.422,1.492,1.3,,3600,assumed,assumed,assumed,held,,,8760,
 tr01.load,TR-01,50 Power,load,kVA,226,612,,1600,60,assumed,assumed,assumed,design,"its board, and 1 % lost",,525600,
-tr01.oil_temp,TR-01,50 Power,top oil temperature,degC,38.1,50.9,,80,60,assumed,stated,assumed,design,its load and the room,U1 U2,525600,
+tr01.oil_temp,TR-01,50 Power,top oil temperature,degC,38.1,51,,80,60,assumed,stated,assumed,design,its load and the room,U1 U2,525600,
 tr01.winding_temp,TR-01,50 Power,winding temperature,degC,40,55.2,,85,60,assumed,stated,assumed,design,"the oil, and up to 20 K at full load",U3 U4,525600,
 tr01.fan,TR-01,50 Power,cooling fan on,0/1,0,1,,,60,assumed,,assumed,same,,U5,525600,"no limit: on or off: a state, its effect has the alarm"
 tr01.tap,TR-01,50 Power,tap changer position,step,7,11,1,17,60,assumed,assumed,assumed,same,,,525600,
@@ -5969,9 +5969,9 @@ tr03.oil_level,TR-03,50 Power,oil level,%,46.7,64.6,30,85,300,assumed,assumed,as
 ms01.v_l1,MS-01,50 Power,"voltage, phase 1",V,226.8,233.9,207,253,60,assumed,assumed,assumed,held,,,525600,
 ms01.v_l2,MS-01,50 Power,"voltage, phase 2",V,226.2,233.8,207,253,60,assumed,assumed,assumed,held,,,525600,
 ms01.v_l3,MS-01,50 Power,"voltage, phase 3",V,227.5,235.6,207,253,60,assumed,assumed,assumed,held,,,525600,
-ms01.i_l1,MS-01,50 Power,"current, phase 1",A,324,875,,2300,60,assumed,assumed,assumed,design,its power at 400 V; the phases differ a little,,525600,
+ms01.i_l1,MS-01,50 Power,"current, phase 1",A,324,876,,2300,60,assumed,assumed,assumed,design,its power at 400 V; the phases differ a little,,525600,
 ms01.i_l2,MS-01,50 Power,"current, phase 2",A,321,869,,2300,60,assumed,assumed,assumed,design,its power at 400 V; the phases differ a little,,525600,
-ms01.i_l3,MS-01,50 Power,"current, phase 3",A,322,870,,2300,60,assumed,assumed,assumed,design,its power at 400 V; the phases differ a little,,525600,
+ms01.i_l3,MS-01,50 Power,"current, phase 3",A,322,871,,2300,60,assumed,assumed,assumed,design,its power at 400 V; the phases differ a little,,525600,
 ms01.imbalance,MS-01,50 Power,current difference between phases,%,1.74,2.44,,5,60,assumed,stated,assumed,wear,,U16,525600,
 ms01.power,MS-01,50 Power,active power,kW,215,582,,1500,60,assumed,assumed,assumed,design,the meters of its board,,525600,
 ms01.pf,MS-01,50 Power,power factor,-,0.949,0.981,0.9,1,60,derived,assumed,assumed,held,,U31,525600,
@@ -6029,16 +6029,16 @@ em05.power,EM-05,50 Power,power drawn,kW,3.8,32.7,,40,900,assumed,assumed,stated
 em05.energy,EM-05,50 Power,energy counter,kWh,0,105571,,,3600,assumed,,stated,design,"Meter, line 5",U20,8760,no limit: a counter
 em06.power,EM-06,50 Power,power drawn,kW,3.7,31.7,,40,900,assumed,assumed,stated,design,"Meter, line 6",U21,35040,each meter has its own feeder and range
 em06.energy,EM-06,50 Power,energy counter,kWh,0,100902,,,3600,assumed,,stated,design,"Meter, line 6",U20,8760,no limit: a counter
-em07.power,EM-07,50 Power,power drawn,kW,3.9,25,,30,900,assumed,assumed,stated,design,"Meter, line 7",U21,35040,each meter has its own feeder and range
-em07.energy,EM-07,50 Power,energy counter,kWh,0,88751,,,3600,assumed,,stated,design,"Meter, line 7",U20,8760,no limit: a counter
+em07.power,EM-07,50 Power,power drawn,kW,3.9,25.2,,35,900,assumed,assumed,stated,design,"Meter, line 7",U21,35040,each meter has its own feeder and range
+em07.energy,EM-07,50 Power,energy counter,kWh,0,89437,,,3600,assumed,,stated,design,"Meter, line 7",U20,8760,no limit: a counter
 em08.power,EM-08,50 Power,power drawn,kW,3.8,25,,35,900,assumed,assumed,stated,design,"Meter, line 8",U21,35040,each meter has its own feeder and range
 em08.energy,EM-08,50 Power,energy counter,kWh,0,82264,,,3600,assumed,,stated,design,"Meter, line 8",U20,8760,no limit: a counter
-em09.power,EM-09,50 Power,power drawn,kW,3.7,23.4,,30,900,assumed,assumed,stated,design,"Meter, line 9",U21,35040,each meter has its own feeder and range
-em09.energy,EM-09,50 Power,energy counter,kWh,0,82096,,,3600,assumed,,stated,design,"Meter, line 9",U20,8760,no limit: a counter
+em09.power,EM-09,50 Power,power drawn,kW,3.7,23.5,,30,900,assumed,assumed,stated,design,"Meter, line 9",U21,35040,each meter has its own feeder and range
+em09.energy,EM-09,50 Power,energy counter,kWh,0,82238,,,3600,assumed,,stated,design,"Meter, line 9",U20,8760,no limit: a counter
 em10.power,EM-10,50 Power,power drawn,kW,0,46,,55,900,assumed,assumed,stated,design,"Meter, packing line 1",U21,35040,each meter has its own feeder and range
 em10.energy,EM-10,50 Power,energy counter,kWh,0,67518,,,3600,assumed,,stated,design,"Meter, packing line 1",U20,8760,no limit: a counter
 em11.power,EM-11,50 Power,power drawn,kW,0,48,,60,900,assumed,assumed,stated,design,"Meter, packing line 2",U21,35040,each meter has its own feeder and range
-em11.energy,EM-11,50 Power,energy counter,kWh,0,66881,,,3600,assumed,,stated,design,"Meter, packing line 2",U20,8760,no limit: a counter
+em11.energy,EM-11,50 Power,energy counter,kWh,0,66885,,,3600,assumed,,stated,design,"Meter, packing line 2",U20,8760,no limit: a counter
 em12.power,EM-12,50 Power,power drawn,kW,0,46,,55,900,assumed,assumed,stated,design,"Meter, packing line 3",U21,35040,each meter has its own feeder and range
 em12.energy,EM-12,50 Power,energy counter,kWh,0,68703,,,3600,assumed,,stated,design,"Meter, packing line 3",U20,8760,no limit: a counter
 em13.power,EM-13,50 Power,power drawn,kW,0,48,,60,900,assumed,assumed,stated,design,"Meter, packing line 4",U21,35040,each meter has its own feeder and range
@@ -6108,7 +6108,7 @@ em44.energy,EM-44,50 Power,energy counter,kWh,0,477388,,,3600,assumed,,stated,de
 em45.power,EM-45,50 Power,power drawn,kW,7,51,,65,900,assumed,assumed,stated,design,"Meter, laboratory",U21,35040,each meter has its own feeder and range
 em45.energy,EM-45,50 Power,energy counter,kWh,0,232478,,,3600,assumed,,stated,design,"Meter, laboratory",U20,8760,no limit: a counter
 em46.power,EM-46,50 Power,power drawn,kW,4,102,,125,900,assumed,assumed,stated,design,"Meter, production lights and sockets",U21,35040,each meter has its own feeder and range
-em46.energy,EM-46,50 Power,energy counter,kWh,0,577119,,,3600,assumed,,stated,design,"Meter, production lights and sockets",U20,8760,no limit: a counter
+em46.energy,EM-46,50 Power,energy counter,kWh,0,577097,,,3600,assumed,,stated,design,"Meter, production lights and sockets",U20,8760,no limit: a counter
 em47.power,EM-47,50 Power,power drawn,kW,0,54,,65,900,assumed,assumed,stated,design,"Meter, offices and canteen",U21,35040,each meter has its own feeder and range
 em47.energy,EM-47,50 Power,energy counter,kWh,0,191318,,,3600,assumed,,stated,design,"Meter, offices and canteen",U20,8760,no limit: a counter
 em48.power,EM-48,50 Power,power drawn,kW,12.74,15.59,,19,900,assumed,assumed,stated,design,"Meter, server rooms",U21,35040,each meter has its own feeder and range
@@ -6232,12 +6232,12 @@ hw03.pump_current,HW-03,51 Steam,pump current,A,0.856,1.075,,3.9,60,assumed,assu
 hw03.pump_vibration,HW-03,51 Steam,pump vibration,mm/s,0.483,0.763,,1.8,60,assumed,stated,assumed,wear,,E17 E18,525600,
 ch01.chw_supply,CH-01,52 Cooling,chilled water leaving temperature,degC,5.64,6.34,3.3,10,60,derived,derived,stated,held,,U90 U91 U104,525600,
 ch01.chw_return,CH-01,52 Cooling,chilled water return temperature,degC,10.39,12.61,,17,60,derived,assumed,stated,held,,U93 U104,525600,
-ch01.chw_flow,CH-01,52 Cooling,chilled water flow,m3/h,123,165,90,,60,assumed,assumed,stated,design,its own pump's flow,U104,525600,
+ch01.chw_flow,CH-01,52 Cooling,chilled water flow,m3/h,123,166,90,,60,assumed,assumed,stated,design,its own pump's flow,U104,525600,
 ch01.evap_p,CH-01,52 Cooling,evaporator pressure,kPa,336.1,355.9,300,,60,derived,assumed,stated,design,the refrigerant's,U94 U104,525600,
 ch01.evap_approach,CH-01,52 Cooling,evaporator approach,K,0.83,1.76,,3.5,60,assumed,assumed,stated,filter,,U100 U104,525600,
-ch01.cw_in,CH-01,52 Cooling,condenser water entering temperature,degC,20.3,27,,33,60,derived,assumed,stated,design,its tower's basin,U99 U104,525600,
-ch01.cw_out,CH-01,52 Cooling,condenser water leaving temperature,degC,22.1,32,19,50,60,assumed,stated,stated,design,what its tower gets back,U92 U104,525600,
-ch01.cond_p,CH-01,52 Cooling,condenser pressure,kPa,630,866,,1100,60,derived,assumed,stated,design,the refrigerant's,U96 U104,525600,
+ch01.cw_in,CH-01,52 Cooling,condenser water entering temperature,degC,20.4,27.1,,33,60,derived,assumed,stated,design,its tower's basin,U99 U104,525600,
+ch01.cw_out,CH-01,52 Cooling,condenser water leaving temperature,degC,23.5,32,19,50,60,assumed,stated,stated,design,what its tower gets back,U92 U104,525600,
+ch01.cond_p,CH-01,52 Cooling,condenser pressure,kPa,660,870,,1100,60,derived,assumed,stated,design,the refrigerant's,U96 U104,525600,
 ch01.cond_approach,CH-01,52 Cooling,condenser approach,K,0.99,2.06,,4.5,60,assumed,assumed,stated,filter,,U100 U104,525600,
 ch01.discharge,CH-01,52 Cooling,compressor discharge temperature,degC,40.9,47.1,,70,60,derived,assumed,stated,load,,U97 U104,525600,
 ch01.oil_p,CH-01,52 Cooling,oil pressure difference,kPa,178,211,110,,60,assumed,assumed,stated,held,,U102 U104,525600,
@@ -6248,12 +6248,12 @@ ch01.vibration,CH-01,52 Cooling,compressor vibration,mm/s,0.85,1.3,,2.8,60,assum
 ch01.cooling_total,CH-01,52 Cooling,cooling given since October,MWh,0,4843,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
 ch02.chw_supply,CH-02,52 Cooling,chilled water leaving temperature,degC,5.9,7.1,3.3,10,60,derived,derived,stated,held,,U90 U91 U104,525600,
 ch02.chw_return,CH-02,52 Cooling,chilled water return temperature,degC,9.33,11.77,,17,60,derived,assumed,stated,held,,U93 U104,525600,
-ch02.chw_flow,CH-02,52 Cooling,chilled water flow,m3/h,130,173,90,,60,assumed,assumed,stated,design,its own pump's flow,U104,525600,
+ch02.chw_flow,CH-02,52 Cooling,chilled water flow,m3/h,130,172,90,,60,assumed,assumed,stated,design,its own pump's flow,U104,525600,
 ch02.evap_p,CH-02,52 Cooling,evaporator pressure,kPa,337.5,363.9,300,,60,derived,assumed,stated,design,the refrigerant's,U94 U104,525600,
 ch02.evap_approach,CH-02,52 Cooling,evaporator approach,K,0.94,1.9,,3.5,60,assumed,assumed,stated,filter,,U100 U104,525600,
-ch02.cw_in,CH-02,52 Cooling,condenser water entering temperature,degC,17.9,25,,33,60,derived,assumed,stated,design,its tower's basin,U99 U104,525600,
-ch02.cw_out,CH-02,52 Cooling,condenser water leaving temperature,degC,20.1,30.7,19,50,60,assumed,stated,stated,design,what its tower gets back,U92 U104,525600,
-ch02.cond_p,CH-02,52 Cooling,condenser pressure,kPa,601,852,,1100,60,derived,assumed,stated,design,the refrigerant's,U96 U104,525600,
+ch02.cw_in,CH-02,52 Cooling,condenser water entering temperature,degC,17.8,24.9,,33,60,derived,assumed,stated,design,its tower's basin,U99 U104,525600,
+ch02.cw_out,CH-02,52 Cooling,condenser water leaving temperature,degC,20.5,29.8,19,50,60,assumed,stated,stated,design,what its tower gets back,U92 U104,525600,
+ch02.cond_p,CH-02,52 Cooling,condenser pressure,kPa,609,834,,1100,60,derived,assumed,stated,design,the refrigerant's,U96 U104,525600,
 ch02.cond_approach,CH-02,52 Cooling,condenser approach,K,1.44,2.83,,4.5,60,assumed,assumed,stated,filter,,U100 U104,525600,
 ch02.discharge,CH-02,52 Cooling,compressor discharge temperature,degC,40.9,49.8,,70,60,derived,assumed,stated,load,,U97 U104,525600,
 ch02.oil_p,CH-02,52 Cooling,oil pressure difference,kPa,162,207,110,,60,assumed,assumed,stated,held,,U102 U104,525600,
@@ -6264,12 +6264,12 @@ ch02.vibration,CH-02,52 Cooling,compressor vibration,mm/s,1.43,1.88,,2.8,60,assu
 ch02.cooling_total,CH-02,52 Cooling,cooling given since October,MWh,0,3282,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
 ch03.chw_supply,CH-03,52 Cooling,chilled water leaving temperature,degC,5.69,6.86,3.3,10,60,derived,derived,stated,held,,U90 U91 U104,525600,
 ch03.chw_return,CH-03,52 Cooling,chilled water return temperature,degC,10.04,12.85,,17,60,derived,assumed,stated,held,,U93 U104,525600,
-ch03.chw_flow,CH-03,52 Cooling,chilled water flow,m3/h,124,173,90,,60,assumed,assumed,stated,design,its own pump's flow,U104,525600,
+ch03.chw_flow,CH-03,52 Cooling,chilled water flow,m3/h,125,173,90,,60,assumed,assumed,stated,design,its own pump's flow,U104,525600,
 ch03.evap_p,CH-03,52 Cooling,evaporator pressure,kPa,335.2,360.2,300,,60,derived,assumed,stated,design,the refrigerant's,U94 U104,525600,
 ch03.evap_approach,CH-03,52 Cooling,evaporator approach,K,0.99,1.89,,3.5,60,assumed,assumed,stated,filter,,U100 U104,525600,
-ch03.cw_in,CH-03,52 Cooling,condenser water entering temperature,degC,19.4,25.4,,33,60,derived,assumed,stated,design,its tower's basin,U99 U104,525600,
-ch03.cw_out,CH-03,52 Cooling,condenser water leaving temperature,degC,21.8,31.2,19,50,60,assumed,stated,stated,design,what its tower gets back,U92 U104,525600,
-ch03.cond_p,CH-03,52 Cooling,condenser pressure,kPa,625,848,,1100,60,derived,assumed,stated,design,the refrigerant's,U96 U104,525600,
+ch03.cw_in,CH-03,52 Cooling,condenser water entering temperature,degC,19.3,25.3,,33,60,derived,assumed,stated,design,its tower's basin,U99 U104,525600,
+ch03.cw_out,CH-03,52 Cooling,condenser water leaving temperature,degC,23.1,31.6,19,50,60,assumed,stated,stated,design,what its tower gets back,U92 U104,525600,
+ch03.cond_p,CH-03,52 Cooling,condenser pressure,kPa,647,854,,1100,60,derived,assumed,stated,design,the refrigerant's,U96 U104,525600,
 ch03.cond_approach,CH-03,52 Cooling,condenser approach,K,1.31,2.38,,4.5,60,assumed,assumed,stated,filter,,U100 U104,525600,
 ch03.discharge,CH-03,52 Cooling,compressor discharge temperature,degC,38.6,47.3,,70,60,derived,assumed,stated,load,,U97 U104,525600,
 ch03.oil_p,CH-03,52 Cooling,oil pressure difference,kPa,162,210,110,,60,assumed,assumed,stated,held,,U102 U104,525600,
@@ -6279,7 +6279,7 @@ ch03.vane,CH-03,52 Cooling,guide vane opening,%,32,90,,,60,assumed,,stated,held,
 ch03.vibration,CH-03,52 Cooling,compressor vibration,mm/s,1.35,1.8,,2.8,60,assumed,stated,assumed,wear,,U124 U125,525600,
 ch03.cooling_total,CH-03,52 Cooling,cooling given since October,MWh,0,1549,,,3600,assumed,,assumed,design,"what passed it in the year (material.py, work.py)",,8760,no limit: a counter
 ct01.basin,CT-01,52 Cooling,basin temperature,degC,20.2,26.8,5,32,60,assumed,assumed,assumed,held,,U110 U107,525600,
-ct01.return,CT-01,52 Cooling,return water temperature,degC,22.2,32.1,,40,60,assumed,assumed,assumed,design,"the basin, and the heat its chiller gives off at 35 to 90 % load",U110,525600,
+ct01.return,CT-01,52 Cooling,return water temperature,degC,23.8,32.2,,40,60,assumed,assumed,assumed,design,"the basin, and the heat its chiller gives off",U110,525600,
 ct01.level,CT-01,52 Cooling,basin level,%,60.1,80.9,40,95,60,assumed,assumed,assumed,range,,,525600,
 ct01.cond,CT-01,52 Cooling,water conductivity,uS/cm,1322,1747,,2500,60,derived,assumed,assumed,held,,U105 U106,525600,raw water concentrated 2 to 4 times
 ct01.ph,CT-01,52 Cooling,water pH,pH,8.01,8.61,7,9.2,60,assumed,assumed,assumed,held,,,525600,
@@ -6289,7 +6289,7 @@ ct01.fan_current,CT-01,52 Cooling,fan current,A,4.1,22.8,,27,60,assumed,assumed,
 ct01.fan_vibration,CT-01,52 Cooling,fan vibration,mm/s,0.529,0.809,,1.8,60,assumed,stated,assumed,wear,,E17 E18 U109,525600,
 ct01.fan_gear,CT-01,52 Cooling,fan gearbox oil temperature,degC,35,44.8,,80,60,assumed,derived,assumed,wear,,P140,525600,
 ct02.basin,CT-02,52 Cooling,basin temperature,degC,18,25,5,32,60,assumed,assumed,assumed,held,,U110 U107,525600,
-ct02.return,CT-02,52 Cooling,return water temperature,degC,20.2,30.8,,40,60,assumed,assumed,assumed,design,"the basin, and the heat its chiller gives off at 35 to 90 % load",U110,525600,
+ct02.return,CT-02,52 Cooling,return water temperature,degC,20.6,30,,40,60,assumed,assumed,assumed,design,"the basin, and the heat its chiller gives off",U110,525600,
 ct02.level,CT-02,52 Cooling,basin level,%,65.1,83.3,40,95,60,assumed,assumed,assumed,range,,,525600,
 ct02.cond,CT-02,52 Cooling,water conductivity,uS/cm,1432,2062,,2500,60,derived,assumed,assumed,held,,U105 U106,525600,raw water concentrated 2 to 4 times
 ct02.ph,CT-02,52 Cooling,water pH,pH,7.98,8.54,7,9.2,60,assumed,assumed,assumed,held,,,525600,
@@ -6299,7 +6299,7 @@ ct02.fan_current,CT-02,52 Cooling,fan current,A,4.2,23.1,,27,60,assumed,assumed,
 ct02.fan_vibration,CT-02,52 Cooling,fan vibration,mm/s,0.668,0.948,,1.8,60,assumed,stated,assumed,wear,,E17 E18 U109,525600,
 ct02.fan_gear,CT-02,52 Cooling,fan gearbox oil temperature,degC,42.6,52.4,,80,60,assumed,derived,assumed,wear,,P140,525600,
 ct03.basin,CT-03,52 Cooling,basin temperature,degC,19.5,25.5,5,32,60,assumed,assumed,assumed,held,,U110 U107,525600,
-ct03.return,CT-03,52 Cooling,return water temperature,degC,21.6,31,,40,60,assumed,assumed,assumed,design,"the basin, and the heat its chiller gives off at 35 to 90 % load",U110,525600,
+ct03.return,CT-03,52 Cooling,return water temperature,degC,22.8,31.3,,40,60,assumed,assumed,assumed,design,"the basin, and the heat its chiller gives off",U110,525600,
 ct03.level,CT-03,52 Cooling,basin level,%,63,80.9,40,95,60,assumed,assumed,assumed,range,,,525600,
 ct03.cond,CT-03,52 Cooling,water conductivity,uS/cm,1458,2070,,2500,60,derived,assumed,assumed,held,,U105 U106,525600,raw water concentrated 2 to 4 times
 ct03.ph,CT-03,52 Cooling,water pH,pH,8.14,8.78,7,9.2,60,assumed,assumed,assumed,held,,,525600,
@@ -7081,10 +7081,10 @@ vs09.memory,VS-09,70 Computers and networks,memory use,%,63,78.6,,90,180,assumed
 vs09.disk,VS-09,70 Computers and networks,disk use,%,59,64,,80,3600,assumed,stated,assumed,design,"0.5 TB, filling up over the year",I23,8760,
 vs09.response,VS-09,70 Computers and networks,time its program takes to answer,ms,50,163,,450,60,assumed,assumed,assumed,design,"Line supervision, packing and utilities",,525600,
 vs09.up,VS-09,70 Computers and networks,its program answers,0/1,0,1,,,60,assumed,,assumed,same,,,525600,no limit: on or off: a state; the time to answer has the alarm
-vs10.cpu,VS-10,70 Computers and networks,processor use,%,10,55,,90,180,assumed,stated,derived,design,"Line supervision, packing and utilities: 8 cores",I21 I25,175200,
-vs10.memory,VS-10,70 Computers and networks,memory use,%,63.4,78.3,,90,180,assumed,stated,derived,design,"Line supervision, packing and utilities: 32 GB",I22 I25,175200,
-vs10.disk,VS-10,70 Computers and networks,disk use,%,75.2,79.8,,80,3600,assumed,stated,assumed,design,"0.5 TB, filling up over the year",I23,8760,
-vs10.response,VS-10,70 Computers and networks,time its program takes to answer,ms,26,122,,430,60,assumed,assumed,assumed,design,"Line supervision, packing and utilities",,525600,
+vs10.cpu,VS-10,70 Computers and networks,processor use,%,5,51,,90,180,assumed,stated,derived,design,"Line supervision, packing and utilities: 8 cores",I21 I25,175200,
+vs10.memory,VS-10,70 Computers and networks,memory use,%,61.4,77.6,,90,180,assumed,stated,derived,design,"Line supervision, packing and utilities: 32 GB",I22 I25,175200,
+vs10.disk,VS-10,70 Computers and networks,disk use,%,63.5,69,,80,3600,assumed,stated,assumed,design,"0.5 TB, filling up over the year",I23,8760,
+vs10.response,VS-10,70 Computers and networks,time its program takes to answer,ms,54,155,,450,60,assumed,assumed,assumed,design,"Line supervision, packing and utilities",,525600,
 vs10.up,VS-10,70 Computers and networks,its program answers,0/1,0,1,,,60,assumed,,assumed,same,,,525600,no limit: on or off: a state; the time to answer has the alarm
 vs11.cpu,VS-11,70 Computers and networks,processor use,%,5,51,,90,180,assumed,stated,derived,design,Building and room monitoring: 4 cores,I21 I25,175200,
 vs11.memory,VS-11,70 Computers and networks,memory use,%,53.9,67.1,,90,180,assumed,stated,derived,design,Building and room monitoring: 16 GB,I22 I25,175200,
@@ -7196,10 +7196,10 @@ vs32.memory,VS-32,70 Computers and networks,memory use,%,63.1,79,,90,180,assumed
 vs32.disk,VS-32,70 Computers and networks,disk use,%,40.5,45.5,,80,3600,assumed,stated,assumed,design,"0.3 TB, filling up over the year",I23,8760,
 vs32.response,VS-32,70 Computers and networks,time its program takes to answer,ms,21,97,,280,60,assumed,assumed,assumed,design,Sessions of the operators' terminals,,525600,
 vs32.up,VS-32,70 Computers and networks,its program answers,0/1,0,1,,,60,assumed,,assumed,same,,,525600,no limit: on or off: a state; the time to answer has the alarm
-vs33.cpu,VS-33,70 Computers and networks,processor use,%,7,74,,90,180,assumed,stated,derived,design,Sessions of the operators' terminals: 12 cores,I21 I25,175200,
-vs33.memory,VS-33,70 Computers and networks,memory use,%,66.7,85.1,,90,180,assumed,stated,derived,design,Sessions of the operators' terminals: 96 GB,I22 I25,175200,
-vs33.disk,VS-33,70 Computers and networks,disk use,%,44.1,49.5,,80,3600,assumed,stated,assumed,design,"0.3 TB, filling up over the year",I23,8760,
-vs33.response,VS-33,70 Computers and networks,time its program takes to answer,ms,35,133,,320,60,assumed,assumed,assumed,design,Sessions of the operators' terminals,,525600,
+vs33.cpu,VS-33,70 Computers and networks,processor use,%,11,65,,90,180,assumed,stated,derived,design,Sessions of the operators' terminals: 12 cores,I21 I25,175200,
+vs33.memory,VS-33,70 Computers and networks,memory use,%,65,81.1,,90,180,assumed,stated,derived,design,Sessions of the operators' terminals: 96 GB,I22 I25,175200,
+vs33.disk,VS-33,70 Computers and networks,disk use,%,72.8,77.2,,80,3600,assumed,stated,assumed,design,"0.3 TB, filling up over the year",I23,8760,
+vs33.response,VS-33,70 Computers and networks,time its program takes to answer,ms,27,105,,310,60,assumed,assumed,assumed,design,Sessions of the operators' terminals,,525600,
 vs33.up,VS-33,70 Computers and networks,its program answers,0/1,0,1,,,60,assumed,,assumed,same,,,525600,no limit: on or off: a state; the time to answer has the alarm
 vs34.cpu,VS-34,70 Computers and networks,processor use,%,7,75,,90,180,assumed,stated,derived,design,Sessions of the operators' terminals: 12 cores,I21 I25,175200,
 vs34.memory,VS-34,70 Computers and networks,memory use,%,62.9,79.5,,90,180,assumed,stated,derived,design,Sessions of the operators' terminals: 96 GB,I22 I25,175200,

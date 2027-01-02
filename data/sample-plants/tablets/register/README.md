@@ -18,7 +18,9 @@ files, `--check` says whether they are current, and `python3 checks.py` checks w
 | `material-balance.csv` | The year's counters on both sides of every hand-over, from the floor scale to the pallets, and how far apart they are |
 | `sources/` | What was read, in the source's words, with its address; `sources-not-rechecked.csv` lists the 30 rows a second check could not find again, and what each supports |
 | `left-out.md` | What is not in, and why |
-| `storage.md`, `storage-mix.csv`, `storage-share.csv`, `load-measurement.md` | The choice of how many readings to keep, and what it was worked out from |
+| `alike.csv` | Every pair of machines of a type whose ranges are mostly alike |
+| `events.csv` | For every type of machine, what counts as an event, what starts the recording, and which sensors are in it |
+| `storage.md`, `storage-mix.csv`, `storage-share.csv`, `load-measurement.md` | How many readings are kept, the choices there were, and what they were worked out from |
 | `types/`, `machines.txt`, `traits.txt`, `*.py` | What the files above are made from |
 
 **Stated** means the number is in the source. **Derived** means it was converted, scaled, worked out from a product or
@@ -75,11 +77,13 @@ production, laboratory and maintenance systems.
 Each machine also has a year of build, an overhaul, a condition, and what makes it differ (`traits.txt`), which moves
 its ranges and its power.
 
-**Twins.** Two ranges count as alike when their ends are within 10 % of the range's width or 0.7 % of its value. No
-machine is alike with a twin on three quarters or more of its sensors. Two types are left out on purpose: the
-electricity sub-meters, which show the sum of their machines, and the 160 containers, which are only a tag and a place.
-Types with fewer than four ranges are compared at 2.5 %, because two honest twins are often nearer than 10 % by chance.
-Twenty machines and rooms came out like a twin by chance and were drawn again; `fleet.py` names them (`AGAIN`).
+**Twins.** Two ranges count as alike when their ends are within 10 % of the range's width or 0.7 % of its value, and two
+machines when three quarters or more of their ranges are. 1,988 of the 36,888 pairs are, and `alike.csv` names every
+one, with what is alike and what isn't. 1,908 of them are pairs of the 160 containers, which have one range each
+(their weight), and 24 are electricity sub-meters. The other 56 are in 23 types, most of them with two to four ranges:
+five of the ten pairs of tablet hoists, five of the 21 of dissolution testers, eight of the 903 of microbiology points,
+eight of the 903 of particle counters. None was drawn again, left out or compared more loosely to shorten the list, and
+none of these pairs reads the same physical thing, so none is explained away.
 
 50 kinds of sensor read the same range on every machine: 44 states and counts, and six more (both sifters' current, the
 dryers' second tower, two testers' speeds, a stroke and the autoclaves' temperature), each held to one set value.
@@ -114,7 +118,7 @@ It doesn't see:
 
 - 3 % missing from 129 of the 193 material counters, and 57 that stand still: small ones (rejects, dust drums, minor
   feeders), within the errors of the large ones they are added to.
-- a machine 1.6 times too strong or weak in 44 of the 83 comparisons of power with flow, pressure or heat. Half of
+- a machine 1.6 times too strong or weak in 43 of the 83 comparisons of power with flow, pressure or heat. Half of
   them agree within 1.16, the worst is 1.39 apart.
 - one side 10 % wrong in 42 of the 335 pairs.
 - whether an assumed value is right.

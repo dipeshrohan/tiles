@@ -1,7 +1,8 @@
 """Checks of the register on what `build.py` wrote: `python3 checks.py`.
 
 1. Material: the counters of every hand-over agree within their instruments' errors, and no longer do with 3 % missing.
-2. Twins: no machine has the ranges of another of its type, and a copy nudged by 0.1 to 0.6 % is found.
+2. Twins: every pair of a type with three quarters of its ranges alike is in `alike.csv` (`--write` writes it), none
+   was drawn again or left out to shorten it, and a copy nudged by 0.1 to 0.6 % is found.
 3. Energy: a machine's power fits the flow and pressure, heat or current its own sensors show; the year fits
    published plants.
 4. Joints: two machines on one pipe, duct or busbar show the same flow, temperature, pressure or current there.
@@ -26,15 +27,7 @@ import work
 ROOT = Path(__file__).resolve().parent
 NEAR = 0.10  # of a range's width: two ranges whose ends are nearer than this are alike (the lead, 2027-01-02)
 NUDGE = 0.007  # of the value: nor is a narrow range another's own because someone moved it by half a per cent
-FEW = 4  # with fewer ranges than this, two honest twins are often that near by chance (ten cabinets, two ranges)
-FEW_NEAR = 0.025  # of the width, for those
 ALIKE = 0.75  # of the sensors that can differ: from here on, a machine is a copy of its twin
-# Types whose twins may be alike, and why.
-ON_PURPOSE = {
-    "EMT": "a sub-meter shows the sum of its machines; lines that work alike draw alike",
-    "IBC": "160 steel containers of one order: a tag and a place, and the same scale weighs them all",
-}
-
 Ranges = dict[str, dict[str, tuple[float, float]]]
 
 
@@ -62,33 +55,26 @@ def total(key: str) -> bool:
 
 
 def comparable() -> dict[str, Ranges]:
-    """By type and machine, the ranges that can differ: not states, nor what one
-    controller drives all twins to, nor yearly counters."""
+    """By type and machine, every range but those of states and counts of none (on or off, a position, the weather)."""
     out: dict[str, Ranges] = defaultdict(dict)
     for machine, rows in sensors().items():
-        mine = {
-            k: span(machine, k) for k, r in rows.items() if r["own_range_by"] not in ("same", "cycle") and not total(k)
-        }
-        out[kind_of(machine)][machine] = mine
+        out[kind_of(machine)][machine] = {k: span(machine, k) for k, r in rows.items() if r["own_range_by"] != "same"}
     return out
 
 
-def near(a: tuple[float, float], b: tuple[float, float], share: float = NEAR) -> bool:
+def near(a: tuple[float, float], b: tuple[float, float]) -> bool:
     width = max(a[1] - a[0], b[1] - b[0])
-    return all(abs(x - y) <= max(share * width, NUDGE * abs(x)) for x, y in zip(a, b, strict=True))
+    return all(abs(x - y) <= max(NEAR * width, NUDGE * abs(x)) for x, y in zip(a, b, strict=True))
 
 
 def alike(a: dict[str, tuple[float, float]], b: dict[str, tuple[float, float]]) -> float:
     keys = a.keys() & b.keys()
-    share = NEAR if len(keys) >= FEW else FEW_NEAR
-    return sum(near(a[k], b[k], share) for k in keys) / len(keys) if keys else 0.0
+    return sum(near(a[k], b[k]) for k in keys) / len(keys) if keys else 0.0
 
 
 def copies(types: dict[str, Ranges]) -> list[tuple[str, str, str, float, int]]:
     out = []
     for code, group in types.items():
-        if code in ON_PURPOSE:
-            continue
         names = list(group)
         for i, one in enumerate(names):
             for other in names[:i]:
@@ -98,17 +84,40 @@ def copies(types: dict[str, Ranges]) -> list[tuple[str, str, str, float, int]]:
     return out
 
 
-def twins() -> Iterator[str]:
+def alike_rows() -> list[dict[str, str]]:
+    """Every pair that is alike, and what sets the two apart all the same."""
+    about = {r["machine"]: r for r in table("equipment.csv")}
     types = comparable()
+    out = []
     for code, one, other, share, n in copies(types):
-        yield f"{code}: {other} is {one} again: {share:.0%} of {n} ranges"
+        a, b = types[code][one], types[code][other]
+        out.append(
+            {
+                "type": code,
+                "machine": other,
+                "like": one,
+                "share_of_ranges": f"{share:.2f}",
+                "ranges": str(n),
+                "alike": " ".join(k for k in a if near(a[k], b[k])),
+                "apart": " ".join(k for k in a if not near(a[k], b[k])),
+                "built": f"{about[other]['built']} and {about[one]['built']}",
+                "condition": f"{about[other]['condition']} and {about[one]['condition']}",
+            }
+        )
+    return out
+
+
+def twins() -> Iterator[str]:
+    """Pairs that `alike.csv` doesn't name, and names there that aren't alike any more."""
+    listed = {(r["like"], r["machine"]) for r in table("alike.csv")}
+    found = {(r["like"], r["machine"]) for r in alike_rows()}
+    yield from (f"{b} is {a} again, and alike.csv doesn't say so" for a, b in sorted(found - listed))
+    yield from (f"alike.csv names {b} and {a}, which aren't alike" for a, b in sorted(listed - found))
 
 
 def planted_copies() -> Iterator[str]:
     """A copy of each type's first machine, each end moved by 0.1, 0.3 and 0.6 %."""
     for code, group in comparable().items():
-        if code in ON_PURPOSE:
-            continue
         first = next(iter(group))
         if not group[first]:
             continue
@@ -490,6 +499,12 @@ def findings() -> list[str]:
 
 
 def main() -> None:
+    if "--write" in sys.argv:
+        rows = alike_rows()
+        with (ROOT / "alike.csv").open("w", newline="") as f:
+            writer = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
     found = findings()
     print(f"{len(found)} findings", *found, sep="\n")
     away, gone = material_faults()
@@ -520,6 +535,11 @@ def main() -> None:
         "twins: pairs of ranges within 10 %, by rule:",
         ", ".join(f"{r} {a / b:.0%}" for r, (a, b) in sorted(near_by.items())),
     )
+    pairs = defaultdict(int)
+    for r in table("alike.csv"):
+        pairs[r["type"]] += 1
+    all_ = sum(len(g) * (len(g) - 1) // 2 for g in comparable().values())
+    print(f"twins: {sum(pairs.values())} of {all_} pairs alike:", ", ".join(f"{k} {v}" for k, v in pairs.items()))
     if found:
         sys.exit(1)
 
