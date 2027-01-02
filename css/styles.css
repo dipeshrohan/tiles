@@ -751,7 +751,7 @@ button.nav-group .icon {
 .nav-row:has(.nav-pin[aria-pressed='true']) .nav-link :is(.badge, .nav-room, .nav-hint) {
   margin-right: var(--space-6);
 }
-/* The theme in the menu, on a phone only: a switch, on when dark. */
+/* The theme in the menu, on a phone only, so the top bar's room goes to the page's name. */
 .nav-theme {
   display: none;
   align-items: center;
@@ -5602,8 +5602,8 @@ td.sg-scheme {
   flex-direction: column;
 }
 
-/* ---- Utilities (U1.03): !important, to win over component rules. The margin reset comes before the sides
-   it leaves; `hidden` still hides `.contents`. ---- */
+/* ---- Utilities (U1.03): !important, to win over component rules, so no media query changes them. The
+   margin reset comes before the sides it leaves; `hidden` still hides `.contents`. ---- */
 .m-0 {
   margin: 0 !important;
 }
@@ -5814,7 +5814,8 @@ td.sg-scheme {
   background: var(--line-strong) !important;
 }
 
-/* Forced colours (Windows High Contrast) replace the colour of what is chosen: an outline instead (U6.04). */
+/* Forced colours (Windows High Contrast) replace the colour of what is chosen: an outline
+   instead, inside the focus's (U6.04). */
 @media (forced-colors: active) {
   :where(
     .nav-link.active,
