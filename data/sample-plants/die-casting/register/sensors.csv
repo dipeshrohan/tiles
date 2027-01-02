@@ -289,6 +289,7 @@ DC-01,dc01.platen_grease,"Central lubrication, pressure pulse",bar,12,40,8,50,sh
 DC-01,dc01.power,Electric power of the machine,kW,16.5,116,,132,1m,derived,assumed,assumed,idra doe_energy,525600
 DC-01,dc01.energy,Energy used,kWh,0,9e+06,,,shift,derived,,assumed,,793
 DC-01,dc01.shots,Shot counter,1,0,9e+06,,,shift,derived,,assumed,,793
+DC-01,dc01.safety_stops,Guard doors and light curtain broken while running,1,0,6,,20,shift,assumed,assumed,assumed,,793
 DC-01,dc01.state,"Casting, warm-up, waiting, set-up, stopped or in fault",1,0,6,,,event,derived,,assumed,,4380
 HF-01,hf01.bath_temp,Melt in the furnace,°C,670,715,655,735,1m,assumed,assumed,assumed,,525600
 HF-01,hf01.bath_temp_dosing,Melt at the riser tube,°C,665,712,650,732,1m,assumed,assumed,assumed,blondheim,525600
@@ -466,6 +467,12 @@ QT-01,qt01.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,as
 QT-01,qt01.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-01,qt01.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-01,qt01.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
+CC-01,cc01.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
+CC-01,cc01.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
+CC-01,cc01.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-01,cc01.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,186802
+CC-01,cc01.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
+CC-01,cc01.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 PM-01,pm01.mark_time,Marking time,s,2.5,7,,10,shot,assumed,assumed,assumed,,186802
 PM-01,pm01.laser_power,Laser output,%,70,100,60,,shot,assumed,assumed,assumed,,186802
 PM-01,pm01.code_grade,"Data matrix grade, 4 best",1,2.5,4,1.5,,shot,assumed,assumed,sourced,blondheim,186802
@@ -627,6 +634,7 @@ DC-02,dc02.platen_grease,"Central lubrication, pressure pulse",bar,12,40,8,50,sh
 DC-02,dc02.power,Electric power of the machine,kW,16.5,116,,132,1m,derived,assumed,assumed,idra doe_energy,525600
 DC-02,dc02.energy,Energy used,kWh,0,9e+06,,,shift,derived,,assumed,,793
 DC-02,dc02.shots,Shot counter,1,0,9e+06,,,shift,derived,,assumed,,793
+DC-02,dc02.safety_stops,Guard doors and light curtain broken while running,1,0,6,,20,shift,assumed,assumed,assumed,,793
 DC-02,dc02.state,"Casting, warm-up, waiting, set-up, stopped or in fault",1,0,6,,,event,derived,,assumed,,4380
 HF-02,hf02.bath_temp,Melt in the furnace,°C,670,715,655,735,1m,assumed,assumed,assumed,,525600
 HF-02,hf02.bath_temp_dosing,Melt at the riser tube,°C,665,712,650,732,1m,assumed,assumed,assumed,blondheim,525600
@@ -804,6 +812,12 @@ QT-02,qt02.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,as
 QT-02,qt02.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-02,qt02.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-02,qt02.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
+CC-02,cc02.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
+CC-02,cc02.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
+CC-02,cc02.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-02,cc02.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,188461
+CC-02,cc02.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
+CC-02,cc02.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 PM-02,pm02.mark_time,Marking time,s,2.5,7,,10,shot,assumed,assumed,assumed,,188461
 PM-02,pm02.laser_power,Laser output,%,70,100,60,,shot,assumed,assumed,assumed,,188461
 PM-02,pm02.code_grade,"Data matrix grade, 4 best",1,2.5,4,1.5,,shot,assumed,assumed,sourced,blondheim,188461
@@ -955,6 +969,7 @@ DC-03,dc03.platen_grease,"Central lubrication, pressure pulse",bar,12,40,8,50,sh
 DC-03,dc03.power,Electric power of the machine,kW,11.1,77.7,,88.8,1m,derived,assumed,assumed,idra doe_energy,525600
 DC-03,dc03.energy,Energy used,kWh,0,9e+06,,,shift,derived,,assumed,,793
 DC-03,dc03.shots,Shot counter,1,0,9e+06,,,shift,derived,,assumed,,793
+DC-03,dc03.safety_stops,Guard doors and light curtain broken while running,1,0,6,,20,shift,assumed,assumed,assumed,,793
 DC-03,dc03.state,"Casting, warm-up, waiting, set-up, stopped or in fault",1,0,6,,,event,derived,,assumed,,4380
 HF-03,hf03.bath_temp,Melt in the furnace,°C,670,715,655,735,1m,assumed,assumed,assumed,,525600
 HF-03,hf03.bath_temp_dosing,Melt at the riser tube,°C,665,712,650,732,1m,assumed,assumed,assumed,blondheim,525600
@@ -1113,6 +1128,12 @@ QT-03,qt03.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,as
 QT-03,qt03.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-03,qt03.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-03,qt03.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
+CC-03,cc03.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
+CC-03,cc03.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
+CC-03,cc03.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-03,cc03.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,224405
+CC-03,cc03.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
+CC-03,cc03.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 PM-03,pm03.mark_time,Marking time,s,2.5,7,,10,shot,assumed,assumed,assumed,,224405
 PM-03,pm03.laser_power,Laser output,%,70,100,60,,shot,assumed,assumed,assumed,,224405
 PM-03,pm03.code_grade,"Data matrix grade, 4 best",1,2.5,4,1.5,,shot,assumed,assumed,sourced,blondheim,224405
@@ -1264,6 +1285,7 @@ DC-04,dc04.platen_grease,"Central lubrication, pressure pulse",bar,12,40,8,50,sh
 DC-04,dc04.power,Electric power of the machine,kW,11.1,77.7,,88.8,1m,derived,assumed,assumed,idra doe_energy,525600
 DC-04,dc04.energy,Energy used,kWh,0,9e+06,,,shift,derived,,assumed,,793
 DC-04,dc04.shots,Shot counter,1,0,9e+06,,,shift,derived,,assumed,,793
+DC-04,dc04.safety_stops,Guard doors and light curtain broken while running,1,0,6,,20,shift,assumed,assumed,assumed,,793
 DC-04,dc04.state,"Casting, warm-up, waiting, set-up, stopped or in fault",1,0,6,,,event,derived,,assumed,,4380
 HF-04,hf04.bath_temp,Melt in the furnace,°C,670,715,655,735,1m,assumed,assumed,assumed,,525600
 HF-04,hf04.bath_temp_dosing,Melt at the riser tube,°C,665,712,650,732,1m,assumed,assumed,assumed,blondheim,525600
@@ -1422,6 +1444,12 @@ QT-04,qt04.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,as
 QT-04,qt04.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-04,qt04.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-04,qt04.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
+CC-04,cc04.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
+CC-04,cc04.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
+CC-04,cc04.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-04,cc04.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,245857
+CC-04,cc04.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
+CC-04,cc04.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 PM-04,pm04.mark_time,Marking time,s,2.5,7,,10,shot,assumed,assumed,assumed,,245857
 PM-04,pm04.laser_power,Laser output,%,70,100,60,,shot,assumed,assumed,assumed,,245857
 PM-04,pm04.code_grade,"Data matrix grade, 4 best",1,2.5,4,1.5,,shot,assumed,assumed,sourced,blondheim,245857
@@ -1549,6 +1577,7 @@ DC-05,dc05.platen_grease,"Central lubrication, pressure pulse",bar,12,40,8,50,sh
 DC-05,dc05.power,Electric power of the machine,kW,6.75,47.2,,54,1m,derived,assumed,assumed,idra doe_energy,525600
 DC-05,dc05.energy,Energy used,kWh,0,9e+06,,,shift,derived,,assumed,,793
 DC-05,dc05.shots,Shot counter,1,0,9e+06,,,shift,derived,,assumed,,793
+DC-05,dc05.safety_stops,Guard doors and light curtain broken while running,1,0,6,,20,shift,assumed,assumed,assumed,,793
 DC-05,dc05.state,"Casting, warm-up, waiting, set-up, stopped or in fault",1,0,6,,,event,derived,,assumed,,4380
 HF-05,hf05.bath_temp,Melt in the furnace,°C,670,715,655,735,1m,assumed,assumed,assumed,,525600
 HF-05,hf05.bath_temp_dosing,Melt at the riser tube,°C,665,712,650,732,1m,assumed,assumed,assumed,blondheim,525600
@@ -1665,6 +1694,12 @@ QT-05,qt05.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,as
 QT-05,qt05.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-05,qt05.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-05,qt05.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
+CC-05,cc05.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
+CC-05,cc05.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
+CC-05,cc05.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-05,cc05.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,354327
+CC-05,cc05.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
+CC-05,cc05.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 PM-05,pm05.mark_time,Marking time,s,2.5,7,,10,shot,assumed,assumed,assumed,,354327
 PM-05,pm05.laser_power,Laser output,%,70,100,60,,shot,assumed,assumed,assumed,,354327
 PM-05,pm05.code_grade,"Data matrix grade, 4 best",1,2.5,4,1.5,,shot,assumed,assumed,sourced,blondheim,354327
@@ -1792,6 +1827,7 @@ DC-06,dc06.platen_grease,"Central lubrication, pressure pulse",bar,12,40,8,50,sh
 DC-06,dc06.power,Electric power of the machine,kW,6.75,47.2,,54,1m,derived,assumed,assumed,idra doe_energy,525600
 DC-06,dc06.energy,Energy used,kWh,0,9e+06,,,shift,derived,,assumed,,793
 DC-06,dc06.shots,Shot counter,1,0,9e+06,,,shift,derived,,assumed,,793
+DC-06,dc06.safety_stops,Guard doors and light curtain broken while running,1,0,6,,20,shift,assumed,assumed,assumed,,793
 DC-06,dc06.state,"Casting, warm-up, waiting, set-up, stopped or in fault",1,0,6,,,event,derived,,assumed,,4380
 HF-06,hf06.bath_temp,Melt in the furnace,°C,670,715,655,735,1m,assumed,assumed,assumed,,525600
 HF-06,hf06.bath_temp_dosing,Melt at the riser tube,°C,665,712,650,732,1m,assumed,assumed,assumed,blondheim,525600
@@ -1908,6 +1944,12 @@ QT-06,qt06.part_temp_out,Casting after the quench,°C,35,90,,120,shot,assumed,as
 QT-06,qt06.cooling_flow,Water through the cooler,l/min,20,90,12,,1m,assumed,assumed,assumed,,525600
 QT-06,qt06.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-06,qt06.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
+CC-06,cc06.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
+CC-06,cc06.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
+CC-06,cc06.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-06,cc06.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,309278
+CC-06,cc06.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
+CC-06,cc06.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 PM-06,pm06.mark_time,Marking time,s,2.5,7,,10,shot,assumed,assumed,assumed,,309278
 PM-06,pm06.laser_power,Laser output,%,70,100,60,,shot,assumed,assumed,assumed,,309278
 PM-06,pm06.code_grade,"Data matrix grade, 4 best",1,2.5,4,1.5,,shot,assumed,assumed,sourced,blondheim,309278
@@ -2987,6 +3029,26 @@ XR-02,xr02.cycle_time,Inspection cycle,s,22,46,,70,part,derived,assumed,assumed,
 XR-02,xr02.tube_hours,Tube hours,h,0,9000,,10000,day,assumed,assumed,assumed,,365
 XR-02,xr02.power,Electric power,kW,1,9,,12,1m,assumed,assumed,assumed,,525600
 XR-02,xr02.state,"Inspecting, loading, warm-up, off or in fault",1,0,4,,,event,derived,,assumed,,4380
+IB-01,ib01.parts_checked,Castings checked,1,0,620,,,shift,derived,,assumed,,793
+IB-01,ib01.light_level,Light on the bench,lx,900,1600,750,,5m,assumed,assumed,assumed,,105120
+IB-01,ib01.check_time,Time a casting is looked at,s,9,40,,75,shift,assumed,assumed,assumed,,793
+IB-01,ib01.found_bad,Castings taken out,1,0,22,,45,shift,derived,assumed,assumed,,793
+IB-01,ib01.state,"Checking, waiting or closed",1,0,2,,,event,derived,,assumed,,4380
+IB-02,ib02.parts_checked,Castings checked,1,0,620,,,shift,derived,,assumed,,793
+IB-02,ib02.light_level,Light on the bench,lx,900,1600,750,,5m,assumed,assumed,assumed,,105120
+IB-02,ib02.check_time,Time a casting is looked at,s,9,40,,75,shift,assumed,assumed,assumed,,793
+IB-02,ib02.found_bad,Castings taken out,1,0,22,,45,shift,derived,assumed,assumed,,793
+IB-02,ib02.state,"Checking, waiting or closed",1,0,2,,,event,derived,,assumed,,4380
+IB-03,ib03.parts_checked,Castings checked,1,0,620,,,shift,derived,,assumed,,793
+IB-03,ib03.light_level,Light on the bench,lx,900,1600,750,,5m,assumed,assumed,assumed,,105120
+IB-03,ib03.check_time,Time a casting is looked at,s,9,40,,75,shift,assumed,assumed,assumed,,793
+IB-03,ib03.found_bad,Castings taken out,1,0,22,,45,shift,derived,assumed,assumed,,793
+IB-03,ib03.state,"Checking, waiting or closed",1,0,2,,,event,derived,,assumed,,4380
+IB-04,ib04.parts_checked,Castings checked,1,0,620,,,shift,derived,,assumed,,793
+IB-04,ib04.light_level,Light on the bench,lx,900,1600,750,,5m,assumed,assumed,assumed,,105120
+IB-04,ib04.check_time,Time a casting is looked at,s,9,40,,75,shift,assumed,assumed,assumed,,793
+IB-04,ib04.found_bad,Castings taken out,1,0,22,,45,shift,derived,assumed,assumed,,793
+IB-04,ib04.state,"Checking, waiting or closed",1,0,2,,,event,derived,,assumed,,4380
 CMM-01,cmm01.room_temp,Measuring room,°C,19.5,20.5,19,21,5m,assumed,assumed,assumed,,105120
 CMM-01,cmm01.room_gradient,Warmest less coolest in the room,°C,0.1,0.6,,1,5m,assumed,assumed,assumed,,105120
 CMM-01,cmm01.room_humidity,Humidity,%,40,58,35,65,5m,assumed,assumed,assumed,,105120

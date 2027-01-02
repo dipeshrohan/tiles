@@ -208,6 +208,7 @@ platen_grease | Central lubrication, pressure pulse | bar | 12..40 | 8..50 | shi
 power | Electric power of the machine | kW | =pkw*0.15..=pkw*1.05 | ..=pkw*1.2 | 1m | DAA | idra doe_energy
 energy | Energy used | kWh | 0..9000000 | - | shift | D-A |
 shots | Shot counter | 1 | 0..9000000 | - | shift | D-A |
+safety_stops | Guard doors and light curtain broken while running | 1 | 0..6 | ..20 | shift | AAA |
 state | Casting, warm-up, waiting, set-up, stopped or in fault | 1 | 0..6 | - | event | D-A |
 
 @ die-cooling | Die cooling manifold | 05 Casting
@@ -346,3 +347,11 @@ fan_current | Fan motor current | A | 8..24 | ..29 | 1m | AAA |
 fan_vibration | Fan vibration, RMS | mm/s | 0.6..3.5 | ..7.1 | 5m | AAA |
 drain_volume | Oil and water drained | l | 5..60 | ..90 | shift | AAA |
 state | Running, washing, off or in fault | 1 | 0..4 | - | event | D-A |
+
+@ cell-conveyor | Cooling and outfeed conveyor of a cell | 05 Casting
+belt_speed | Belt speed | m/min | 1..5 | 0.6..6 | 1m | AAA |
+motor_current | Drive motor: a jam | A | 0.6..2.4 | ..3.4 | 1m | AAA |
+fan_current | Cooling fans, motors | A | 1.5..4.5 | ..6 | 1m | AAA |
+part_temp_end | Casting at the end of the belt | °C | 24..55 | ..70 | shot | AAA |
+fill | Places taken | % | 0..90 | ..98 | 1m | AAA |
+state | Running, waiting, full, stopped or in fault | 1 | 0..4 | - | event | D-A |

@@ -147,6 +147,7 @@ def machines() -> tuple[Machine, ...]:
         add(f"SR-{c}", "Spray robot", "spray-robot", area, shots, new=False, shot=kg)
         add(f"ER-{c}", "Extraction robot", "extraction-robot", area, shots, new=False)
         add(f"QT-{c}", "Quench tank", "quench", area, shots)
+        add(f"CC-{c}", "Cooling conveyor", "cell-conveyor", area, shots)
         add(f"PM-{c}", "Part marker", "part-marker", area, shots)
         add(f"TP-{c}", "Trim press", "trim-press", area, shots, new=False, trim=900 if n < 5 else 500)
         add(f"VU-{c}", "Vacuum unit", "vacuum-unit", area, shots, new=False)
@@ -194,6 +195,8 @@ def machines() -> tuple[Machine, ...]:
     # 10: quality. Housings and covers are X-rayed (two covers an image), as in the present plant.
     for n in (1, 2):
         add(f"XR-{n:02d}", "X-ray inspection", "x-ray", "Quality lab", (HOUSINGS + COVERS // 2) // 2, new=False)
+    for n in range(1, 5):
+        add(f"IB-{n:02d}", "Visual inspection bench", "inspection-bench", "Quality lab")
     add("CMM-01", "Coordinate measuring machine", "cmm", "Quality lab", 6_300, new=False)
     add("OES-01", "Spark spectrometer", "spectrometer", "Quality lab", 6_300)
     add("DI-01", "Density tester", "density-tester", "Quality lab", 6_300)

@@ -1,21 +1,21 @@
 {
-  "machines": 249,
-  "kinds": 83,
-  "sensors": 3615,
+  "machines": 259,
+  "kinds": 85,
+  "sensors": 3677,
   "sensors_named_by_a_source": 1442,
-  "readings_a_year": 913781433,
-  "event_streams": 201,
+  "readings_a_year": 928383517,
+  "event_streams": 211,
   "curves": 36,
   "curve_readings_kept": 29685600,
   "curve_readings_of_every_shot": 3621912000,
   "by_rate": {
     "1m": [
-      1145,
-      601812000
+      1169,
+      614426400
     ],
     "5m": [
-      479,
-      50352480
+      483,
+      50772960
     ],
     "batch": [
       99,
@@ -26,8 +26,8 @@
       17155
     ],
     "event": [
-      316,
-      1384080
+      326,
+      1427880
     ],
     "hour": [
       23,
@@ -46,12 +46,12 @@
       203038
     ],
     "shift": [
-      210,
-      166530
+      228,
+      180804
     ],
     "shot": [
-      926,
-      225756041
+      932,
+      227265171
     ],
     "week": [
       25,
@@ -60,18 +60,18 @@
   },
   "basis": {
     "normal range": {
-      "assumed": 2562,
-      "derived": 993,
+      "assumed": 2606,
+      "derived": 1011,
       "sourced": 60
     },
     "alarm limits": {
-      "assumed": 3120,
+      "assumed": 3168,
       "derived": 25,
-      "none": 395,
+      "none": 409,
       "sourced": 75
     },
     "read rate": {
-      "assumed": 2895,
+      "assumed": 2957,
       "derived": 18,
       "sourced": 702
     }
@@ -94,8 +94,8 @@
       38
     ],
     "05 Casting": [
-      92,
-      1780
+      98,
+      1822
     ],
     "06 Die shop": [
       30,
@@ -114,8 +114,8 @@
       615
     ],
     "10 Quality": [
-      10,
-      115
+      14,
+      135
     ],
     "11 Packing and dispatch": [
       5,

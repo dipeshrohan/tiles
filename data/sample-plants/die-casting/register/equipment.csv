@@ -16,7 +16,7 @@ TL-03,Transport ladle TL-03,ladle,04 Melt transport,Melting,no,6,4175
 TL-04,Transport ladle TL-04,ladle,04 Melt transport,Melting,no,6,4175
 LH-01,Ladle preheating station LH-01,ladle-preheater,04 Melt transport,Melting,no,7,620
 LH-02,Ladle preheating station LH-02,ladle-preheater,04 Melt transport,Melting,no,7,620
-DC-01,Die-casting machine DC-01,die-caster,05 Casting,Cell DC-01,yes,108,186802
+DC-01,Die-casting machine DC-01,die-caster,05 Casting,Cell DC-01,yes,109,186802
 HF-01,Holding furnace HF-01,holding-furnace,05 Casting,Cell DC-01,yes,22,186802
 DK-01,Die cooling manifold DK-01,die-cooling,05 Casting,Cell DC-01,no,36,186802
 JC-01,Jet cooling unit JC-01,jet-cooler,05 Casting,Cell DC-01,no,8,186802
@@ -28,12 +28,13 @@ TW-01B,Water temperature unit TW-01B,tcu-water,05 Casting,Cell DC-01,no,11,0
 SR-01,Spray robot SR-01,spray-robot,05 Casting,Cell DC-01,yes,29,186802
 ER-01,Extraction robot ER-01,extraction-robot,05 Casting,Cell DC-01,yes,19,186802
 QT-01,Quench tank QT-01,quench,05 Casting,Cell DC-01,no,7,186802
+CC-01,Cooling conveyor CC-01,cell-conveyor,05 Casting,Cell DC-01,no,6,186802
 PM-01,Part marker PM-01,part-marker,05 Casting,Cell DC-01,no,6,186802
 TP-01,Trim press TP-01,trim-press,05 Casting,Cell DC-01,yes,12,186802
 VU-01,Vacuum unit VU-01,vacuum-unit,05 Casting,Cell DC-01,yes,12,186802
 TG-01,Die thermal camera TG-01,thermography,05 Casting,Cell DC-01,no,14,186802
 HX-01,Hood and mist filter HX-01,cell-extraction,05 Casting,Cell DC-01,no,10,0
-DC-02,Die-casting machine DC-02,die-caster,05 Casting,Cell DC-02,yes,108,188461
+DC-02,Die-casting machine DC-02,die-caster,05 Casting,Cell DC-02,yes,109,188461
 HF-02,Holding furnace HF-02,holding-furnace,05 Casting,Cell DC-02,yes,22,188461
 DK-02,Die cooling manifold DK-02,die-cooling,05 Casting,Cell DC-02,no,36,188461
 JC-02,Jet cooling unit JC-02,jet-cooler,05 Casting,Cell DC-02,no,8,188461
@@ -45,12 +46,13 @@ TW-02B,Water temperature unit TW-02B,tcu-water,05 Casting,Cell DC-02,no,11,0
 SR-02,Spray robot SR-02,spray-robot,05 Casting,Cell DC-02,yes,29,188461
 ER-02,Extraction robot ER-02,extraction-robot,05 Casting,Cell DC-02,yes,19,188461
 QT-02,Quench tank QT-02,quench,05 Casting,Cell DC-02,no,7,188461
+CC-02,Cooling conveyor CC-02,cell-conveyor,05 Casting,Cell DC-02,no,6,188461
 PM-02,Part marker PM-02,part-marker,05 Casting,Cell DC-02,no,6,188461
 TP-02,Trim press TP-02,trim-press,05 Casting,Cell DC-02,yes,12,188461
 VU-02,Vacuum unit VU-02,vacuum-unit,05 Casting,Cell DC-02,yes,12,188461
 TG-02,Die thermal camera TG-02,thermography,05 Casting,Cell DC-02,no,14,188461
 HX-02,Hood and mist filter HX-02,cell-extraction,05 Casting,Cell DC-02,no,10,0
-DC-03,Die-casting machine DC-03,die-caster,05 Casting,Cell DC-03,yes,98,224405
+DC-03,Die-casting machine DC-03,die-caster,05 Casting,Cell DC-03,yes,99,224405
 HF-03,Holding furnace HF-03,holding-furnace,05 Casting,Cell DC-03,yes,22,224405
 DK-03,Die cooling manifold DK-03,die-cooling,05 Casting,Cell DC-03,no,28,224405
 JC-03,Jet cooling unit JC-03,jet-cooler,05 Casting,Cell DC-03,no,8,224405
@@ -61,12 +63,13 @@ TW-03B,Water temperature unit TW-03B,tcu-water,05 Casting,Cell DC-03,no,11,0
 SR-03,Spray robot SR-03,spray-robot,05 Casting,Cell DC-03,yes,29,224405
 ER-03,Extraction robot ER-03,extraction-robot,05 Casting,Cell DC-03,yes,19,224405
 QT-03,Quench tank QT-03,quench,05 Casting,Cell DC-03,no,7,224405
+CC-03,Cooling conveyor CC-03,cell-conveyor,05 Casting,Cell DC-03,no,6,224405
 PM-03,Part marker PM-03,part-marker,05 Casting,Cell DC-03,no,6,224405
 TP-03,Trim press TP-03,trim-press,05 Casting,Cell DC-03,yes,12,224405
 VU-03,Vacuum unit VU-03,vacuum-unit,05 Casting,Cell DC-03,yes,12,224405
 TG-03,Die thermal camera TG-03,thermography,05 Casting,Cell DC-03,no,14,224405
 HX-03,Hood and mist filter HX-03,cell-extraction,05 Casting,Cell DC-03,no,10,0
-DC-04,Die-casting machine DC-04,die-caster,05 Casting,Cell DC-04,yes,98,245857
+DC-04,Die-casting machine DC-04,die-caster,05 Casting,Cell DC-04,yes,99,245857
 HF-04,Holding furnace HF-04,holding-furnace,05 Casting,Cell DC-04,yes,22,245857
 DK-04,Die cooling manifold DK-04,die-cooling,05 Casting,Cell DC-04,no,28,245857
 JC-04,Jet cooling unit JC-04,jet-cooler,05 Casting,Cell DC-04,no,8,245857
@@ -77,12 +80,13 @@ TW-04B,Water temperature unit TW-04B,tcu-water,05 Casting,Cell DC-04,no,11,0
 SR-04,Spray robot SR-04,spray-robot,05 Casting,Cell DC-04,yes,29,245857
 ER-04,Extraction robot ER-04,extraction-robot,05 Casting,Cell DC-04,yes,19,245857
 QT-04,Quench tank QT-04,quench,05 Casting,Cell DC-04,no,7,245857
+CC-04,Cooling conveyor CC-04,cell-conveyor,05 Casting,Cell DC-04,no,6,245857
 PM-04,Part marker PM-04,part-marker,05 Casting,Cell DC-04,no,6,245857
 TP-04,Trim press TP-04,trim-press,05 Casting,Cell DC-04,yes,12,245857
 VU-04,Vacuum unit VU-04,vacuum-unit,05 Casting,Cell DC-04,yes,12,245857
 TG-04,Die thermal camera TG-04,thermography,05 Casting,Cell DC-04,no,14,245857
 HX-04,Hood and mist filter HX-04,cell-extraction,05 Casting,Cell DC-04,no,10,0
-DC-05,Die-casting machine DC-05,die-caster,05 Casting,Cell DC-05,yes,74,354327
+DC-05,Die-casting machine DC-05,die-caster,05 Casting,Cell DC-05,yes,75,354327
 HF-05,Holding furnace HF-05,holding-furnace,05 Casting,Cell DC-05,yes,22,354327
 DK-05,Die cooling manifold DK-05,die-cooling,05 Casting,Cell DC-05,no,16,354327
 TO-05A,Oil temperature unit TO-05A,tcu-oil,05 Casting,Cell DC-05,no,11,0
@@ -90,12 +94,13 @@ TO-05B,Oil temperature unit TO-05B,tcu-oil,05 Casting,Cell DC-05,no,11,0
 SR-05,Spray robot SR-05,spray-robot,05 Casting,Cell DC-05,yes,29,354327
 ER-05,Extraction robot ER-05,extraction-robot,05 Casting,Cell DC-05,yes,19,354327
 QT-05,Quench tank QT-05,quench,05 Casting,Cell DC-05,no,7,354327
+CC-05,Cooling conveyor CC-05,cell-conveyor,05 Casting,Cell DC-05,no,6,354327
 PM-05,Part marker PM-05,part-marker,05 Casting,Cell DC-05,no,6,354327
 TP-05,Trim press TP-05,trim-press,05 Casting,Cell DC-05,yes,12,354327
 VU-05,Vacuum unit VU-05,vacuum-unit,05 Casting,Cell DC-05,yes,12,354327
 TG-05,Die thermal camera TG-05,thermography,05 Casting,Cell DC-05,no,14,354327
 HX-05,Hood and mist filter HX-05,cell-extraction,05 Casting,Cell DC-05,no,10,0
-DC-06,Die-casting machine DC-06,die-caster,05 Casting,Cell DC-06,yes,74,309278
+DC-06,Die-casting machine DC-06,die-caster,05 Casting,Cell DC-06,yes,75,309278
 HF-06,Holding furnace HF-06,holding-furnace,05 Casting,Cell DC-06,yes,22,309278
 DK-06,Die cooling manifold DK-06,die-cooling,05 Casting,Cell DC-06,no,16,309278
 TO-06A,Oil temperature unit TO-06A,tcu-oil,05 Casting,Cell DC-06,no,11,0
@@ -103,6 +108,7 @@ TO-06B,Oil temperature unit TO-06B,tcu-oil,05 Casting,Cell DC-06,no,11,0
 SR-06,Spray robot SR-06,spray-robot,05 Casting,Cell DC-06,yes,29,309278
 ER-06,Extraction robot ER-06,extraction-robot,05 Casting,Cell DC-06,yes,19,309278
 QT-06,Quench tank QT-06,quench,05 Casting,Cell DC-06,no,7,309278
+CC-06,Cooling conveyor CC-06,cell-conveyor,05 Casting,Cell DC-06,no,6,309278
 PM-06,Part marker PM-06,part-marker,05 Casting,Cell DC-06,no,6,309278
 TP-06,Trim press TP-06,trim-press,05 Casting,Cell DC-06,yes,12,309278
 VU-06,Vacuum unit VU-06,vacuum-unit,05 Casting,Cell DC-06,yes,12,309278
@@ -175,6 +181,10 @@ LT-02,Leak tester LT-02,leak-tester,09 Machining,Machining,no,11,226666
 LT-03,Leak tester LT-03,leak-tester,09 Machining,Machining,no,11,226666
 XR-01,X-ray inspection XR-01,x-ray,10 Quality,Quality lab,yes,13,465000
 XR-02,X-ray inspection XR-02,x-ray,10 Quality,Quality lab,yes,13,465000
+IB-01,Visual inspection bench IB-01,inspection-bench,10 Quality,Quality lab,no,5,0
+IB-02,Visual inspection bench IB-02,inspection-bench,10 Quality,Quality lab,no,5,0
+IB-03,Visual inspection bench IB-03,inspection-bench,10 Quality,Quality lab,no,5,0
+IB-04,Visual inspection bench IB-04,inspection-bench,10 Quality,Quality lab,no,5,0
 CMM-01,Coordinate measuring machine CMM-01,cmm,10 Quality,Quality lab,yes,11,6300
 OES-01,Spark spectrometer OES-01,spectrometer,10 Quality,Quality lab,no,25,6300
 DI-01,Density tester DI-01,density-tester,10 Quality,Quality lab,no,6,6300

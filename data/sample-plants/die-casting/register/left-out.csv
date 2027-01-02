@@ -1,0 +1,13 @@
+what,why,what including it would cost (estimates)
+"The curves of every shot (position, speed, four pressures)","6 curves of 400 points a shot are 3.6 billion readings a year; one hour a week of each machine is kept, 30 million","about 47 hours to load and 23 GB in the database at the speeds measured"
+"The full speed of fast sensors (pump vibration, pressures, water flows at 10 to 1,000 readings a second)","a source counts 80,000 to over 4 million points a cycle; each such sensor gives one value a minute or a shot instead, as a plant's history does","over 120 billion readings a year: not possible in Tiles"
+"Pictures: die thermal images, X-ray images, microscope photos","Tiles keeps readings and documents, not pictures; the numbers taken from them are in the register","1.5 million made-up thermal pictures and 0.9 million X-ray pictures a year"
+"Cavity pressure, squeeze pins, die thermocouples, jet cooling and water temperature units on DC-05 and DC-06","the two machines are from 2009 and 2010 and cast small brackets; a plant adds these to machines for structural parts","about 130 more sensors, 30 million readings a year, and the older cells would stop being different from the newer ones"
+"Steam","no process in the plant uses steam: melting burns gas, the die units heat by electricity, the halls by hot water","a boiler house nobody needs"
+"Assembly of the castings (bushes, seals, screws)","the products are sold as castings or machined parts","a new process step: two to four stations, about 60 sensors"
+"Making new dies","dies are bought; the die shop services, welds, nitrides and tries them","a tool-making shop: five or six machines, about 120 sensors"
+"Painting, coating and solution heat treatment (T6, T7)","none of the four products has it; the motor housing is aged only","a coating line or a large furnace with its own effluent, about 100 sensors each"
+"Hand tools and hand gauges (files, grinders, callipers, torque keys)","they have no sensor that is logged; their work and cost are in labour, maintenance and inspection results","no readings to make"
+"Offices, canteen and car park","only their electricity, water and heat are counted, in the buildings' meters","no link to the process"
+"Where each person is and what each person did","personal data; crews and shifts are named, technicians only in the repair records the present plant has","Tiles leaves such columns out by design"
+"Where each forklift is, metre by metre","a position every second has no use in Tiles today; each truck's state, load and battery are in","about 250 million readings a year"

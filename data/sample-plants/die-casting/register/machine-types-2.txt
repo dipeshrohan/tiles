@@ -613,3 +613,10 @@ pump_room_temp | Pump room | °C | 8..28 | 5.. | 5m | AAA |
 co{i:3} | Carbon monoxide in the air, place {i} | ppm | 0..12 | ..30 | 1m | AAA |
 gas{i:3} | Natural gas in the air, place {i} | % LEL | 0..3 | ..20 | 1m | AAA |
 smoke{i:4} | Smoke detector {i}, signal | % | 0..12 | ..35 | 1m | AAA |
+
+@ inspection-bench | Visual inspection bench | 10 Quality
+parts_checked | Castings checked | 1 | 0..620 | - | shift | D-A |
+light_level | Light on the bench | lx | 900..1600 | 750.. | 5m | AAA |
+check_time | Time a casting is looked at | s | 9..40 | ..75 | shift | AAA |
+found_bad | Castings taken out | 1 | 0..22 | ..45 | shift | DAA |
+state | Checking, waiting or closed | 1 | 0..2 | - | event | D-A |
