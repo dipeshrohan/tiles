@@ -21,7 +21,6 @@ const view: View = {
   under: 'settings',
   render: (ctx) =>
     `${pageHead({
-      eyebrow: t('styleguide.eyebrow'),
       title: t('styleguide.title'),
       lead: t('styleguide.lead'),
     })}${content.render(ctx)}`,

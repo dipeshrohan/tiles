@@ -215,21 +215,44 @@ export function breadcrumbs(trail: readonly { label: string; href?: string }[]):
     .join('')}</ol>`;
 }
 
-// The top of a page: where it sits, its name, what it is for, and its actions on the right.
+// What a page's data is when it is made up: a badge, one short line and the way to real data. The rest of
+// what its reader must know is one press away: the badge opens it.
+export function headNote(o: {
+  badge: string;
+  short: string;
+  text: string;
+  link: string;
+  href: string;
+  attrs?: ExtraAttrs;
+}): string {
+  return `<div${attrs({ class: 'head-note', ...o.attrs })}><details class="head-more"><summary><span class="badge">${esc(o.badge)}</span>${icon('chevron-down', { size: 14 })}</summary></details><span class="head-short">${esc(o.short)}</span><a class="no-print" href="${esc(o.href)}">${esc(o.link)}</a><p class="head-text">${esc(o.text)}</p></div>`;
+}
+
+// The top of a page: one quiet line with what the page is for (one press away), what its data is, and its
+// actions. Its name is in the top bar; the heading is there for screen readers and on paper, and is shown
+// when the top bar has no room for it whole (js/lib/crumbs.ts).
 export function pageHead(o: {
-  eyebrow?: string;
   title: string;
+  kind?: string; // what the page shows, where its name doesn't say: "Line" for Casting, or the site
   lead?: string;
   leadHtml?: string; // a lead with built markup: glossary terms (term())
+  noteHtml?: string; // what its data is (headNote())
   actionsHtml?: string;
+  actionBeside?: boolean; // a short action, beside the line on a phone too until its words are opened
+  coming?: boolean; // a record's name is on its way: its line is held where the page shows it
   level?: 1 | 4; // 1 on a page; 4 for an example inside one
 }): string {
   const h = `h${o.level ?? 1}`;
   // A page's heading takes the focus when the page opens (U3.02): focusable by script, not by Tab.
   const focusable = h === 'h1' ? ' tabindex="-1"' : '';
-  return `<div class="page-head"><div>${o.eyebrow ? `<div class="eyebrow">${esc(o.eyebrow)}</div>` : ''}<${h} class="page-title"${focusable}>${esc(o.title)}</${h}>${
-    o.leadHtml ? `<p class="soft">${o.leadHtml}</p>` : o.lead ? `<p class="soft">${esc(o.lead)}</p>` : ''
-  }</div>${o.actionsHtml ?? ''}</div>`;
+  const lead = o.leadHtml ?? esc(o.lead ?? '');
+  const bare = !(o.kind || lead || o.noteHtml || o.actionsHtml); // its name alone: no line under the top bar
+  const line = `${o.kind ? `<span class="head-kind">${esc(o.kind)}</span>` : ''}${
+    lead
+      ? `<details class="head-about"><summary>${icon('info', { size: 16 })}${esc(t('ui.aboutPage'))}</summary></details><p class="head-lead">${lead}</p>`
+      : ''
+  }${o.noteHtml ?? ''}`;
+  return `<div class="page-head${bare ? ' bare' : ''}${o.coming ? ' coming' : ''}${o.actionBeside ? ' action-beside' : ''}"><${h} class="page-title"${focusable}>${esc(o.title)}</${h}>${bare ? '' : `<div class="head-line">${line}</div>`}${o.actionsHtml ? `<div class="head-actions">${o.actionsHtml}</div>` : ''}</div>`;
 }
 
 export interface InputOptions {

@@ -907,11 +907,11 @@ const view: View = {
     if (closeOpen) closeWarning(ctx);
     closeOpen = false;
     openLinked(ctx); // a linked warning waiting for the site
-    const head = `${pageHead({
-      eyebrow: t('warnings.eyebrow'),
+    const head = pageHead({
       title: t('warnings.title'),
       lead: t('warnings.lead'),
-    })}${sampleNote(ctx)}`;
+      noteHtml: sampleNote(ctx),
+    });
     const o = ctx.ontology;
     if (o.status === 'loading')
       return `${head}${card(skeleton.card(t(isSample(ctx) ? 'sample.loading' : 'warnings.loading')), { attrs: { 'data-page-loading': true } })}`;

@@ -20,7 +20,7 @@ export interface NavGroup {
 }
 
 export interface NavPrefs {
-  folded: string[]; // groups folded away
+  folded: string[]; // groups folded away (and `server`, which is folded to begin with, when opened)
   pinned: string[]; // pages pinned, in the order pinned
   recent: string[]; // pages visited, latest first
   rail: boolean; // the menu as a rail of icons
@@ -77,8 +77,13 @@ export function toggleFold(prefs: NavPrefs, group: string): NavPrefs {
 
 const href = (id: string) => `#/${id === 'home' ? '' : id}`;
 
-function badgeHtml(b: NavBadge | undefined): string {
-  if (!b || b.count <= 0) return '';
+// The pages whose counts the API gives, after the menu is drawn: their place is kept, so a long name
+// takes as many lines without one as with it (#687).
+const COUNTED = ['warnings', 'reviews'];
+const ROOM = '<span class="nav-room" aria-hidden="true"></span>';
+
+function badgeHtml(b: NavBadge | undefined, room: boolean): string {
+  if (!b || b.count <= 0) return room ? ROOM : '';
   const shown = b.count > 99 ? '99+' : String(b.count);
   return `<span class="badge${b.tone ? ` ${b.tone}` : ''}" aria-hidden="true">${shown}</span><span class="sr-only">, ${esc(b.says)}</span>`;
 }
@@ -90,8 +95,8 @@ function row(p: NavPage, o: NavDraw, where: 'menu' | 'pinned' | 'recent'): strin
   const marked = current || p.id === o.under;
   // The menu's own link is the one marked current (pinned and recent copies aren't a second "here").
   const aria = current && where === 'menu' ? ' aria-current="page"' : '';
-  // Without the API, a page that needs it says so (review H-15): a plug after its name, in words to
-  // screen readers and in its tooltip.
+  // Without the API, a page that needs it says so (review H-15), in words to screen readers and in its
+  // tooltip; pinned or recent, outside the group named for it, with a plug after its name too.
   const needs = Boolean(o.local && p.needsApi);
   const tipText = o.prefs.rail
     ? needs
@@ -102,13 +107,13 @@ function row(p: NavPage, o: NavDraw, where: 'menu' | 'pinned' | 'recent'): strin
       : '';
   const tip = tipText ? ` data-tooltip="${esc(tipText)}"` : '';
   const hint = needs
-    ? `<span class="nav-hint" aria-hidden="true">${icon('plug', { size: 14 })}</span><span class="sr-only">, ${esc(t('nav.needsApiSaid'))}</span>`
+    ? `${where === 'menu' ? '' : `<span class="nav-hint" aria-hidden="true">${icon('plug', { size: 14 })}</span>`}<span class="sr-only">, ${esc(t('nav.needsApiSaid'))}</span>`
     : '';
   const pin =
     where === 'recent'
       ? ''
       : `<button class="nav-pin" type="button" data-nav-pin="${esc(p.id)}" aria-pressed="${pinned}" aria-label="${esc(t(pinned ? 'nav.unpin' : 'nav.pin', { page: p.title }))}">${icon(pinned ? 'pin-off' : 'pin', { size: 14 })}</button>`;
-  return `<div class="nav-row" data-key="nav-${where}-${esc(p.id)}"><a class="nav-link${marked ? ' active' : ''}" href="${href(p.id)}"${aria}${tip}><span class="ico">${icon(p.icon)}</span><span class="nav-label">${esc(p.title)}</span>${hint}${badgeHtml(o.badges[p.id])}</a>${pin}</div>`;
+  return `<div class="nav-row" data-key="nav-${where}-${esc(p.id)}"><a class="nav-link${marked ? ' active' : ''}" href="${href(p.id)}"${aria}${tip}><span class="ico">${icon(p.icon)}</span><span class="nav-label">${esc(p.title)}</span>${hint}${badgeHtml(o.badges[p.id], !o.local && COUNTED.includes(p.id))}</a>${pin}</div>`;
 }
 
 export interface NavDraw {
@@ -119,7 +124,7 @@ export interface NavDraw {
   badges: Record<string, NavBadge>;
   views?: NavView[]; // saved views (U5.06): yours and those shared on the site
   waiting?: Partial<Record<'pinned' | 'views' | 'recent', number>>; // rows on their way: their places kept (#647)
-  local?: boolean; // no Tiles API: the pages that need it are marked
+  local?: boolean; // no Tiles API: the pages that need it are in a group of their own
 }
 
 export interface NavView {
@@ -157,6 +162,19 @@ function section(id: string, title: string, rows: string, foldable: boolean, fol
 export const recentShown = (prefs: Pick<NavPrefs, 'pinned' | 'recent'>, active: string, under?: string): string[] =>
   prefs.recent.filter((id) => id !== active && id !== under && !prefs.pinned.includes(id));
 
+// Without the API, the pages that only say they need it go in one group, folded until opened, before the
+// unnamed group that ends the menu: what works here comes first.
+export const SERVER = 'server';
+function grouped(o: NavDraw): NavGroup[] {
+  const needs = (p: NavPage) => Boolean(o.local && p.needsApi);
+  const pages = o.groups.flatMap((g) => g.pages.filter(needs));
+  if (!pages.length) return o.groups;
+  const groups = o.groups.map((g) => ({ ...g, pages: g.pages.filter((p) => !needs(p)) })).filter((g) => g.pages.length);
+  const at = groups.at(-1)?.title ? groups.length : groups.length - 1;
+  groups.splice(at, 0, { id: SERVER, title: t('nav.server'), pages });
+  return groups;
+}
+
 export function navHtml(o: NavDraw): string {
   const all = o.groups.flatMap((g) => g.pages);
   const page = (id: string) => all.find((p) => p.id === id);
@@ -181,13 +199,20 @@ export function navHtml(o: NavDraw): string {
       t('nav.savedViews'),
       (o.views ?? []).map((v) => viewRow(v, o)),
     ),
+    ...grouped(o).map((g, i) => {
+      const rows = g.pages.map((p) => row(p, o, 'menu')).join('');
+      // Kept the other way round, folded unless opened; with the page shown in it, it stays open.
+      if (g.id === SERVER) {
+        const here = g.pages.some((p) => p.id === o.active);
+        return section(g.id, g.title, rows, !here, !here && !folded(g.id));
+      }
+      return section(g.id, g.title, rows, Boolean(g.title), folded(g.id), i > 0);
+    }),
+    // Last: it changes with every page opened, and nothing under it is moved.
     own(
       'recent',
       t('common.recent'),
       recent.map((p) => row(p, o, 'recent')),
-    ),
-    ...o.groups.map((g, i) =>
-      section(g.id, g.title, g.pages.map((p) => row(p, o, 'menu')).join(''), Boolean(g.title), folded(g.id), i > 0),
     ),
   ].join('');
 }

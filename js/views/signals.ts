@@ -915,11 +915,11 @@ const view: View = {
     },
   },
   render(ctx) {
-    const head = `${pageHead({
-      eyebrow: t('signals.eyebrow'),
+    const head = pageHead({
       title: t('signals.title'),
       lead: t('signals.lead'),
-    })}${sampleNote(ctx)}`;
+      noteHtml: sampleNote(ctx),
+    });
     // While the site loads, the page as it will be (U2.04): the filters, the table's frame of
     // skeleton rows and the mapping card; the search is wired once the site is known.
     if (!ctx.ontology.site && ctx.ontology.status !== 'loading')

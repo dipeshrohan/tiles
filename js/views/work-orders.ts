@@ -46,7 +46,11 @@ const view: View = {
     },
   },
   render(ctx) {
-    const head = `${pageHead({ title: t('workOrders.title'), lead: t('workOrders.lead') })}${sampleNote(ctx, t('sample.workOrders'))}`;
+    const head = pageHead({
+      title: t('workOrders.title'),
+      lead: t('workOrders.lead'),
+      noteHtml: sampleNote(ctx, t('sample.workOrders')),
+    });
     if (!ctx.api) return `${head}${card(needsApi(esc(t('workOrders.needsApi'))))}`;
     if (isSample(ctx) && ctx.ontology.status === 'error') return `${head}${sampleFailed()}`;
     return `${head}${content.render(ctx)}`;
