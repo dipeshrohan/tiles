@@ -222,6 +222,9 @@ export async function record() {
   const [coverage, life, planned, detectors, models] = await Promise.all(
     ['coverage', 'remaining-life', 'planned-stops', 'detectors', 'models'].map((p) => get(`${root}/${p}`)),
   );
+  // What each detector has judged: of a period longer than the plant's readings.
+  const { detectors: judged } = await get(`${root}/performance?days=366&codes=DT-HYD`);
+  if (judged.some((d) => !d.asset)) throw new Error('a detector without an asset');
   if (planned.more) throw new Error('more planned stops than the API lists');
   for (const d of detectors) name(d.id, `detector ${d.name}`);
   for (const s of planned.stops) name(s.id, `stop ${s.asset} ${own(s.starts_at)} ${s.reason}`);
@@ -322,6 +325,10 @@ export async function record() {
           enabled,
         }))
         .sort(by((d) => d.name)),
+      judged: judged.map((d) => ({
+        ...{ id: names.get(d.id), name: d.name, signal_tag: d.signal_tag, asset: d.asset },
+        ...{ from: own(d.judged_from), until: own(d.judged_until) },
+      })),
       models: models.filter((m) => m.kind === 'design'),
     },
     maintenance: packJobs(plain(jobs), choices),

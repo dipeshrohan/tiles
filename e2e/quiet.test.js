@@ -3,6 +3,7 @@
 
 import { test, before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { chromium } from 'playwright';
 import { quiet, quietOf, track } from './quiet.js';
 
@@ -101,6 +102,46 @@ test('the time limit counts from the call, not from when the page was made', asy
   await new Promise((resolve) => setTimeout(resolve, 1600));
   await quiet(page);
   await page.close();
+});
+
+// The order a browser sends them in once in a while: the page being left asks for more after the new one
+// is answered, before the new one takes its place. Played by hand, as no browser can be told to.
+test('what a page asks for while it is being replaced is not waited for; what comes after is', async () => {
+  const main = {};
+  const request = (path, navigation = false) => ({
+    method: () => 'GET',
+    url: () => `${SITE}${path}`,
+    isNavigationRequest: () => navigation,
+    frame: () => main,
+  });
+  const play = (most) => {
+    const page = Object.assign(new EventEmitter(), { mainFrame: () => main, evaluate: async () => true });
+    const wait = quietOf(page, 'the page', most);
+    const next = request('/next', true);
+    page.emit('request', next);
+    page.emit('response', { request: () => next, status: () => 200, headers: () => ({}) });
+    return { page, next, wait };
+  };
+  const left = play(5000);
+  left.page.emit('request', request('/late'));
+  left.page.emit('framenavigated', main);
+  left.page.emit('requestfinished', left.next);
+  await left.wait();
+
+  // The new page's own request is waited for, also when its address changes after the #.
+  const arrived = play(1500);
+  arrived.page.emit('framenavigated', main);
+  arrived.page.emit('requestfinished', arrived.next);
+  arrived.page.emit('request', request('/never'));
+  arrived.page.emit('framenavigated', main);
+  await assert.rejects(arrived.wait(), STILL_WAITING);
+
+  // A download the browser guessed by its type: the page stays, and so does what it asks for.
+  const download = play(1500);
+  download.page.emit('requestfailed', download.next);
+  download.page.emit('request', request('/never'));
+  download.page.emit('framenavigated', main);
+  await assert.rejects(download.wait(), STILL_WAITING);
 });
 
 test('a request that fails is not waited for', async () => {

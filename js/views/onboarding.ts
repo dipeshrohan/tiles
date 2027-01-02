@@ -18,6 +18,7 @@ const view: View = {
       title: t('onboarding.title'),
       kind: site?.name,
       lead: t('onboarding.lead'),
+      actionBeside: Boolean(ctx.api),
       actionsHtml: ctx.api ? button(t('onboarding.refresh'), { attrs: { 'data-onboarding-refresh': true } }) : '',
     });
     return `${head}${content.render(ctx)}`;

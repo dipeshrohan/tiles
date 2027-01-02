@@ -65,6 +65,7 @@ import {
   type Insights,
   type KeptInsight,
 } from './sample-insights.ts';
+import { performanceOf, type SiteEvent } from './sample-performance.ts';
 import { wearOf, wearSince } from './sample-wear.ts';
 import { dateTime } from './format.ts';
 import { assetOf } from './graph-index.ts';
@@ -473,6 +474,42 @@ export async function sampleSite(o: {
   }
   const AREAS = ['coverage', 'remaining-life', 'timeline', 'models', 'detectors', ...NONE];
 
+  // How its warnings did over the last `days` of its readings, and the planned stops that leaves out.
+  async function scored(q: URLSearchParams): Promise<unknown> {
+    const [data, { warnings }, streams] = await Promise.all([floor(), o.part('warnings'), o.part('events')]);
+    const done = kept().warnings;
+    const events = once('scored', () =>
+      plant.signals.flatMap(({ id, tag, asset, event_kind: kind }): SiteEvent[] =>
+        asset && kind
+          ? (eventsOf(streams, id) ?? []).map((e) => ({
+              at: on(e.at),
+              asset,
+              kind,
+              signal_tag: tag,
+              code: e.text ?? '',
+            }))
+          : [],
+      ),
+    );
+    return performanceOf({
+      start: last - Number(q.get('days') ?? 30) * DAY,
+      end: last,
+      horizon: Number(q.get('horizon_hours') ?? 8) * HOUR,
+      codes: q.getAll('codes'),
+      detectors: data.judged,
+      warnings: warnings.map((w) => worked(out(w), done[w.id])),
+      events,
+      stops: data.stops,
+      planned: data.codes,
+      clock,
+    });
+  }
+  async function plannedStops(): Promise<unknown> {
+    const { stops, codes } = await floor();
+    const by = { created_by: plant.me.name, created_at: new Date(last).toISOString() };
+    return { stops: stops.map((s) => ({ ...s, ...by })).reverse(), more: false, codes };
+  }
+
   // Its past maintenance jobs, the latest reported first.
   async function maintenance(what: string | undefined, q: URLSearchParams): Promise<unknown> {
     const data = await o.part('maintenance');
@@ -643,6 +680,8 @@ export async function sampleSite(o: {
     if (method !== 'GET') return refuse();
     if (area === 'me' && !rest.length) return me();
     if (area === 'members') return members();
+    if (area === 'performance') return scored(url.searchParams);
+    if (area === 'planned-stops' && !url.search) return plannedStops();
     if (area === 'maintenance-jobs') return maintenance(rest[0], url.searchParams);
     if (area !== undefined && !rest.length && AREAS.includes(area)) return machines(area, url.searchParams);
     return refuse();

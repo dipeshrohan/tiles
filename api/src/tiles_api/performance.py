@@ -212,7 +212,7 @@ def report(
                     "signal_tag": source["signal_tag"],
                     "code": o.event.code,
                     "warned_at": o.warned_at,
-                    "warning_seconds": o.warning_time.total_seconds() if o.warning_time else None,
+                    "warning_seconds": None if o.warning_time is None else o.warning_time.total_seconds(),
                     "detector": who.get(o.warned_at) if o.warned_at else None,
                     "cause_seconds": _cause(o.event.at, cause.get(o.warned_at) if o.warned_at else None),
                 }

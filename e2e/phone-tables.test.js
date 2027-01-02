@@ -436,16 +436,274 @@ test('a machine’s signal: Plot stands beside its reading (390 px, 320 px)', as
   }
 });
 
-test('Warning performance: a detector’s name stays in view as its table scrolls sideways on a phone', async (t) => {
-  const page = await open(t, 'performance');
-  const table = page.locator('.table-wrap:has(.first-stays)');
-  await table.waitFor();
-  const name = table.locator('tbody td').first();
-  const before = await name.boundingBox();
-  await table.evaluate((w) => w.scrollTo(400, 0));
-  assert.ok((await table.evaluate((w) => w.scrollLeft)) > 100);
-  assert.equal((await name.boundingBox()).x, before.x);
-  assert.ok(before.width < 390 / 2, `${before.width}`); // with room for the rest
+test('Warning performance: a block per detector on a phone, those with warnings first, without figures of nothing', async (t) => {
+  for (const [lang, words] of [
+    ['en', ['Events warned of', 'Followed by an event', 'False per day', 'Warning time', 'Resolved as']],
+    [
+      'de',
+      ['Gewarnte Ereignisse', 'Mit folgendem Ereignis', 'Fehl\u00adalarme pro Tag', 'Vorwarnzeit', 'Abgeschlossen als'],
+    ],
+  ]) {
+    const page = await open(t, 'performance', { url: null, lang, hasTouch: true });
+    await page.locator('[data-detector-row]').first().waitFor();
+    // Those with nothing to count are under one line, which says how many and opens by keyboard.
+    const rows = page.locator('[data-detector-row]').filter({ visible: true });
+    assert.equal(await rows.count(), 9, lang);
+    const fold = page.locator('[data-whole=quiet]');
+    assert.match(await fold.innerText(), /\b3 (?:detectors with nothing to count|Detektoren ohne Werte)/);
+    assert.equal(await fold.getAttribute('aria-expanded'), 'false');
+    await fold.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-whole=quiet][aria-expanded=true]:focus');
+    assert.equal(await rows.count(), 12, lang);
+    const blocks = await page.locator('[data-detector-row]').evaluateAll((rows) =>
+      rows.map((row) => {
+        const shown = [...row.cells].filter((c) => c.checkVisibility());
+        return {
+          name: row.querySelector('b').textContent,
+          warnings: Number(row.cells[2].textContent),
+          events: !row.cells[3].textContent.includes('/\u00a00 '),
+          // Each value is under its label, none beside it.
+          under: shown.slice(1).every((c) => getComputedStyle(c).display === 'block'),
+          labels: shown.slice(1).map((c) => c.dataset.label),
+          inside: shown.every((c) => c.getBoundingClientRect().right <= innerWidth && c.scrollWidth <= c.clientWidth),
+        };
+      }),
+    );
+    assert.equal(blocks.length, 12);
+    const quiet = blocks.findIndex((b) => !b.warnings);
+    assert.equal(quiet, 3, lang);
+    assert.deepEqual(
+      blocks.slice(quiet).map((b) => b.events),
+      [...Array(6).fill(true), ...Array(3).fill(false)],
+    );
+    for (const part of [blocks.slice(0, 3), blocks.slice(3, 9), blocks.slice(9)]) {
+      const names = part.map((b) => b.name);
+      assert.deepEqual(names, [...names].sort(), lang);
+    }
+    assert.ok(
+      blocks.slice(quiet).every((b) => !b.warnings && b.labels.length <= 3),
+      lang,
+    );
+    // What a label means can be looked up on the first block, once.
+    const terms = await page.locator('.block-label .term').evaluateAll((all) => all.map((e) => e.dataset.term));
+    assert.deepEqual(terms, ['asset', 'false-per-day', 'warning-time', 'percentile', 'outcome'], lang);
+    await page.locator('.block-label [data-term=false-per-day]').tap();
+    await page.waitForSelector('#tooltip:visible');
+    for (const [i, word] of words.entries()) assert.ok(blocks[0].labels[i + 2].startsWith(word), `${lang}: ${word}`);
+    assert.ok(
+      blocks.every((b) => b.inside && b.under),
+      lang,
+    );
+  }
+});
+
+test('Warning performance: three planned stops on a phone, ten on a wider screen, until all are asked for', async (t) => {
+  const page = await open(t, 'performance', { url: null });
+  const rows = page.locator('[data-planned] tbody tr').filter({ visible: true });
+  const said = page.locator('[data-planned] p', { hasText: 'nearest to now' }).filter({ visible: true });
+  await rows.first().waitFor();
+  assert.equal(await rows.count(), 3);
+  assert.equal(await said.innerText(), 'The 3 nearest to now, of 483.');
+  assert.equal(await page.locator('[data-planned] tbody [data-line]').count(), 0);
+  // What needs a server says so without being pointed at.
+  assert.match(await page.locator('[data-planned]').innerText(), /This needs a Tiles server/);
+  await page.setViewportSize({ width: 1280, height: 844 });
+  assert.equal(await rows.count(), 10);
+  assert.equal(await said.innerText(), 'The 10 nearest to now, of 483.');
+  assert.equal(await page.locator('[data-whole=quiet]').isVisible(), true); // on every screen
+  // No row of four noughts, and why a detector answers for stops it doesn't watch for.
+  const quiet = page.locator('[data-detector-row]').nth(3).locator('td');
+  assert.equal(await quiet.last().innerText(), '–');
+  assert.match(await page.locator('#view').innerText(), /every stop and scrap event of its asset/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('[data-whole=planned]');
+  await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);
+  assert.equal(await rows.count(), 483);
+});
+
+test('Warning performance: a list opened or closed by keyboard keeps the focus on its button', async (t) => {
+  const page = await open(t, 'performance', { url: null });
+  const keeps = async (width, lists) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const list of lists)
+      for (const key of ['Enter', 'Space'])
+        for (const open of ['true', 'false']) {
+          const button = `[data-whole=${list}]`;
+          await page.focus(button);
+          await page.keyboard.press(key);
+          await page.waitForSelector(`${button}[aria-expanded=${open}]:focus`);
+        }
+  };
+  await page.waitForSelector('[data-whole=planned]');
+  for (const width of [390, 1024, 1280]) await keeps(width, ['quiet', 'planned']);
+  // Every event: more than a phone shows at first.
+  await page.fill('#performance-form [name=codes]', '');
+  await page.click('#performance-form [type=submit]');
+  await page.waitForSelector('[data-whole=events]', { state: 'attached' });
+  await keeps(390, ['events', 'planned']);
+});
+
+test('Warning performance: ten events on a phone until all are asked for, so the planned stops are near', async (t) => {
+  const page = await open(t, 'performance', { url: null });
+  await page.locator('[data-detector-row]').first().waitFor();
+  const all = page.locator('[data-whole=events]');
+  assert.equal(await all.count(), 0); // four events: nothing to ask for
+  await page.fill('#performance-form [name=codes]', '');
+  await page.click('#performance-form [type=submit]');
+  await all.waitFor();
+  const rows = page.locator('[data-events] tbody tr').filter({ visible: true });
+  assert.equal(await rows.count(), 10);
+  assert.equal(await all.innerText(), 'Show all 200 events');
+  await all.press('Enter');
+  await page.waitForSelector('[data-whole=events][aria-expanded=true]:focus');
+  assert.equal(await rows.count(), 200);
+  await all.click();
+  await page.waitForSelector('[data-whole=events][aria-expanded=false]');
+  assert.equal(await rows.count(), 10);
+  await page.setViewportSize({ width: 1280, height: 844 });
+  assert.equal(await rows.count(), 200);
+  assert.equal(await all.isVisible(), false);
+});
+
+test('Warning performance: between a phone and a desktop every figure is in view, under its name', async (t) => {
+  for (const [lang, url] of [
+    ['en', null],
+    ['de', null],
+    ['de', undefined], // a site whose assets can be set
+  ])
+    for (const width of [640, 700, 900, 1024, 1279]) {
+      const page = await open(t, 'performance', { url, lang, width });
+      await page.locator('[data-detector-row]').first().waitFor();
+      if (url === null) await page.click('[data-whole=quiet]');
+      if (url === null) await page.waitForSelector('[data-whole=quiet][aria-expanded=true]');
+      // No asset, date or short code is broken.
+      const events = page.locator('[data-events] tbody tr').first().locator('td');
+      for (const n of url === null ? [0, 1, 3] : [0, 1])
+        assert.ok(
+          (await events.nth(n).evaluate((c) => {
+            const range = document.createRange();
+            range.selectNodeContents(c);
+            return range.getBoundingClientRect().height;
+          })) < 24,
+          `${lang} ${width}: ${n}`,
+        );
+      const rows = await page.locator('[data-detector-row]').evaluateAll((all) =>
+        all.map((row) => {
+          const cells = [...row.cells];
+          const edge = row.getBoundingClientRect().right;
+          return {
+            shown: cells.every((c) => c.checkVisibility()),
+            inside: cells.every((c) => c.getBoundingClientRect().right <= edge + 0.5 && c.scrollWidth <= c.clientWidth),
+            field: [...row.querySelectorAll('input')].every((x) => x.clientWidth >= 70), // room for DC-01
+            named: cells.slice(1).every((c) => c.dataset.label || c.colSpan > 1),
+            // One grid: the asset under the name, and the second line's figures under the first's.
+            grid: cells.map((c) => {
+              const box = c.getBoundingClientRect();
+              return [Math.round(box.left), Math.round(box.top)];
+            }),
+            // The button beside its field, level with it, inside its column.
+            beside: [...row.querySelectorAll('form')].every((f) => {
+              const [field, button] = [...f.children].map((x) => x.getBoundingClientRect());
+              const level = Math.abs(field.top + field.bottom - button.top - button.bottom) <= 2;
+              return (
+                level &&
+                button.height < 32 &&
+                button.left > field.right &&
+                button.right <= f.parentElement.getBoundingClientRect().right
+              );
+            }),
+          };
+        }),
+      );
+      assert.ok(rows.length >= 4);
+      assert.ok(
+        rows.every((x) => x.shown && x.inside && x.field && x.named && x.beside),
+        `${lang} ${width}: ${JSON.stringify(rows)}`,
+      );
+      for (const { grid } of rows.filter((x) => x.grid.length === 8)) {
+        const [name, asset, ...figures] = grid;
+        const [above, below] = [figures.slice(0, 3), figures.slice(3)];
+        const lefts = (cells) => cells.map(([left]) => left);
+        assert.deepEqual(lefts(above), lefts(below), `${lang} ${width}`);
+        assert.equal(name[0], asset[0], `${lang} ${width}`);
+        assert.ok(
+          above.every(([, top]) => top === name[1]) && below.every(([, top]) => top === asset[1]),
+          `${lang} ${width}`,
+        );
+      }
+      assert.equal(await page.locator('.flat-heads').evaluate((x) => x.scrollWidth - x.parentElement.clientWidth), 0);
+      await page.close();
+    }
+});
+
+test('Warning performance: every code chosen can be read on a phone, and Enter shows the report', async (t) => {
+  const page = await open(t, 'performance', { url: null });
+  const codes = page.locator('#performance-form [name=codes]');
+  await page.locator('[data-detector-row]').first().waitFor();
+  const before = (await codes.boundingBox()).height;
+  await codes.fill('DT-HYD, DT-FUR, DT-DIE, DT-ELE, DT-TOOL, SC-POR, SC-FLA');
+  assert.ok((await codes.boundingBox()).height > before);
+  assert.ok(await codes.evaluate((c) => c.scrollWidth <= c.clientWidth && c.scrollHeight <= c.clientHeight));
+  await codes.fill('DT-HYD');
+  await codes.press('Enter');
+  await page.waitForSelector('[data-kpis]:not(:has-text("4 of 4"))');
+  assert.equal(await codes.inputValue(), 'DT-HYD');
+  // The planned stops' too, on a site whose codes can be set.
+  const site = await open(t, 'performance');
+  const planned = site.locator('#planned-codes [name=codes]');
+  await planned.fill('PL-DIE, PL-PM, PL-SHD, PL-TIP, PL-TRL, CHANGEOVER');
+  assert.ok((await planned.boundingBox()).height > 40);
+  assert.ok(await planned.evaluate((c) => c.scrollWidth <= c.clientWidth && c.scrollHeight <= c.clientHeight));
+  const sent = site.waitForRequest((r) => r.method() === 'PUT' && r.url().endsWith('/planned-codes'));
+  await planned.press('Enter');
+  assert.equal((await sent).postDataJSON().codes.length, 6);
+});
+
+test('Warning performance: its detectors fit at 1280 px, and Show is level with the codes', async (t) => {
+  for (const lang of ['en', 'de']) {
+    const page = await open(t, 'performance', { lang, width: 1280 });
+    const table = page.locator('.table-wrap:has(.first-stays)');
+    await table.waitFor();
+    assert.equal(await table.evaluate((w) => w.scrollWidth - w.clientWidth), 0, lang);
+    const form = page.locator('#performance-form');
+    for (const width of [1440, 1280, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      // No wider than the window: the German button under the planned stops was.
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} ${width} px`);
+      const [codes, show] = [
+        await form.locator('[name=codes]').boundingBox(),
+        await form.locator('[type=submit]').boundingBox(),
+      ];
+      const middle = (b) => b.y + b.height / 2;
+      assert.ok(Math.abs(middle(codes) - middle(show)) <= 1, `${lang} ${width} px`);
+      assert.ok(codes.width >= 200, `${lang} ${width} px: ${codes.width}`);
+    }
+  }
+});
+
+test('a long file name chosen to upload breaks within its card (390 px and 1280 px)', async (t) => {
+  const file = {
+    name: `${'Xray_results_of_every_casting_machine_'.repeat(5)}.csv`,
+    mimeType: 'text/csv',
+    buffer: Buffer.from('time,a\n2026-01-01T00:00:00Z,1\n'),
+  };
+  for (const [route, input, said] of [
+    ['correlate', '[name=file]', '[data-chosen-file]'],
+    ['import', '[data-import-file]', 'p:has-text("Xray_results")'],
+  ]) {
+    const page = await open(t, route);
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.setInputFiles(input, file);
+      const over = await page
+        .locator(said)
+        .first()
+        .evaluate((p) => p.scrollWidth - p.clientWidth);
+      assert.equal(over, 0, `${route} ${width} px`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} ${width} px`);
+    }
+  }
 });
 
 test('a box to tick stays beside its words, however long (320 px, German)', async (t) => {

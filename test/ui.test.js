@@ -196,7 +196,7 @@ test('a page head has a title, what the page shows, what it is for one press awa
   const html = pageHead({ title: EVIL, kind: EVIL, lead: EVIL, noteHtml: '<i>note</i>', actionsHtml: '<a>x</a>' });
   assert.equal(
     html.replace(/<svg.*?<\/svg>/g, ''),
-    `<div class="page-head"><h1 class="page-title" tabindex="-1">${SAFE}</h1><span class="head-kind">${SAFE}</span><details class="head-about"><summary>About this page</summary></details><p class="head-lead">${SAFE}</p><i>note</i><span class="head-gap"></span><div class="head-actions"><a>x</a></div></div>`,
+    `<div class="page-head"><h1 class="page-title" tabindex="-1">${SAFE}</h1><div class="head-line"><span class="head-kind">${SAFE}</span><details class="head-about"><summary>About this page</summary></details><p class="head-lead">${SAFE}</p><i>note</i></div><div class="head-actions"><a>x</a></div></div>`,
   );
   // Nothing to say: its heading alone.
   assert.equal(
@@ -461,5 +461,20 @@ test('a table drawn as blocks marks its cells, row headers too, and leaves the o
   assert.match(html, /<th scope="row" data-label="Name" data-name>A<\/th>/);
   assert.match(html, /<td class="num" data-label="Value" data-none>–<\/td>/);
   assert.match(html, /<td data-long><button>/);
+  // Where a dash is an answer it stays; an empty cell never does.
+  const said = table({
+    headers: ['Name', 'Before', 'After', 'Change'],
+    rowsHtml: '<tr><th scope="row">A</th><td>–</td><td>3</td><td></td></tr>',
+    stacks: { dashes: true },
+  });
+  assert.match(said, /<td data-label="Before">–<\/td><td data-label="After">3<\/td>/);
+  assert.match(said, /<td data-label="Change" data-none><\/td>/);
   assert.doesNotMatch(table({ headers: ['A'], rowsHtml: '<tr><td>1</td></tr>' }), /data-label|stacks/);
+  // After a cell across columns, each other still has its own column's name; that one has none.
+  const across = table({
+    headers: ['Name', 'Warnings', 'Events', 'Time', 'Outcome'],
+    rowsHtml: '<tr><td>A</td><td>1</td><td colspan="2">Set its asset</td><td>0 true</td></tr>',
+    stacks: true,
+  });
+  assert.match(across, /<td colspan="2" data-long>.*<td data-label="Outcome"[^>]*>0 true</);
 });

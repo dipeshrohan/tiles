@@ -323,8 +323,12 @@ const view: View = {
           ${tool(ui.full ? 'minimize' : 'maximize', fullLabel, `data-floor-full aria-pressed="${ui.full}"`, t(ui.full ? 'shopfloor.showNavShort' : 'shopfloor.fullView'))}
         </div>
       </div>${plantSwitch(ctx, 'shopfloor')}`;
+    // The room of a headline of the usual length, so that the page doesn't move when it comes (#687).
+    const roomy = (text: string) =>
+      `<span>${esc(text)}</span><span class="floor-room" aria-hidden="true">${esc(t('shopfloor.headline.clear'))}</span>`;
+    const coming = (text: string) => head(`<h1 class="floor-headline" tabindex="-1">${roomy(text)}</h1>`, false);
     if (ctx.api && ctx.ontology.status === 'loading')
-      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.loadingPage'))}</h1>`, false)}</div>`;
+      return `<div class="floor">${coming(t('shopfloor.loadingPage'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`)}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn), size: 'lg' })}</div>`;
     if (ownMissing(ctx))
@@ -337,7 +341,7 @@ const view: View = {
     const graph = ctx.graph; // made afresh at each read: once for the whole page
     const list = floorItems(ctx, graph);
     if (list === null)
-      return `<div class="floor">${head(`<h1 tabindex="-1">${esc(t('shopfloor.title'))}</h1>`, false)}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
+      return `<div class="floor">${coming(t('shopfloor.title'))}<div class="card">${skeleton.list(3, t('shopfloor.loadingWarnings'))}</div></div>`;
     const now = Date.now();
     const watching = anyWatched(ctx, graph);
     const checking = isChecking(ctx);
@@ -356,9 +360,7 @@ const view: View = {
     if (checking ? !toldHeadline : watching !== null) shownHeadline = { site: siteId(ctx), text };
     // The room of what it will most likely say again, so that the page doesn't move when it does.
     const room = checking && !list.some((i) => i.state !== 'ok');
-    const headlineHtml = room
-      ? `<span>${esc(text)}</span><span class="floor-room" aria-hidden="true">${esc(t('shopfloor.headline.clear'))}</span>`
-      : esc(text);
+    const headlineHtml = room ? roomy(text) : esc(text);
     const status = `<h1 class="floor-headline ${tone}" tabindex="-1">${headlineHtml}</h1>`;
     const open = list.filter((i) => i.state !== 'ok');
     // A question about a warning that has left the floor (someone else resolved it) is dropped.

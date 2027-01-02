@@ -106,7 +106,7 @@ function watch(): void {
   requestAnimationFrame(look);
 }
 
-function hide(): void {
+export function hide(): void {
   clearTimeout(timer);
   wanted = null;
   if (target) {

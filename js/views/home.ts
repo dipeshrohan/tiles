@@ -312,7 +312,7 @@ function roleHome(ctx: Context): string {
   const site = ctx.ontology.site;
   // The head as it will be, Customise kept while the site loads (U2.04).
   const headOf = (lead: string, actionsHtml = button(t('home.customise'), { disabled: true })): string =>
-    pageHead({ title: t('home.title'), kind: site?.name, lead, actionsHtml });
+    pageHead({ title: t('home.title'), kind: site?.name, lead, actionBeside: Boolean(actionsHtml), actionsHtml });
   const lead = t('home.leadShort');
   if (ctx.ontology.status === 'loading') return `${headOf(lead)}${skeleton.card(t('home.loadingApi'))}`;
   if (ctx.ontology.status !== 'ready' || !site)

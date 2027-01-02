@@ -45,7 +45,7 @@ Tiles keeps your work in one of two places. You choose which on the **Settings**
 - **This browser only** (local mode). Tiles runs on built-in demo data: a battery plant with a die-caster, a notching cutter and a tab welder. Your ontology commits, design runs and copilot chat are saved in this browser only. Nobody else sees them. This is good for learning and demos.
 - **Tiles API** (API mode). Tiles connects to a Tiles server that your team shares. Everyone on a site sees the same ontology, signals, warnings, insights and design runs. Real plant data arrives through edge agents and file imports.
 
-**Warnings**, **Signals**, the **Data explorer**, **Plant**, the **Shopfloor**, **Maintenance history**, **Work orders**, the **Correlation finder** and **Insights** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** at the top of the page (press it for what the sample is and what you can do with it; **Connect your site** is beside it). Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
+**Warnings**, **Signals**, the **Data explorer**, **Plant**, the **Shopfloor**, **Maintenance history**, **Work orders**, the **Correlation finder**, **Insights** and **Warning performance** show a sample site in local mode: a made-up die-casting plant, Aldermoor Castings, marked **Sample data** at the top of the page (press it for what the sample is and what you can do with it; **Connect your site** is beside it). Its signals, warnings, readings and similar warnings are what a Tiles server worked out for that plant, moved on by whole weeks so that they end recently. You can work its warnings as on your own site; what you change stays in this browser, and **Reset workspace** in **Settings** puts it back. Once you connect to your site, you see only your site.
 
 The plant you edit in the **Ontology builder** or outline in **Set up a site** is another one: this browser's own. Once you have changed it, **Plant** and **Shopfloor** offer both by name, **Sample plant** and **Your plant**, and open the one shown last. A link to your plant ends in `?plant=own`. It works in this browser only; in another one the page says that the plant isn't there and offers the sample.
 
@@ -662,21 +662,23 @@ Each recommendation shows what it changes (from, to, and the limit it was made w
 
 ## Warning performance
 
-**What it's for:** how well the warnings did against the downtime and scrap your MES reported. You see which events were warned of, which warnings were followed by an event, and how far ahead. This page needs API mode.
+**What it's for:** how well the warnings did against the downtime and scrap your MES reported. You see which events were warned of, which warnings were followed by an event, and how far ahead.
+
+In local mode the page scores the [sample plant](#the-two-ways-tiles-runs)'s warnings. It opens with the three failures its detectors watch, warned of up to 14 days ahead; to count everything its MES reported, clear **Only codes** and shorten **Warned within** (8 hours, for example), or a warning counts for every part scrapped in the two weeks after it. Changing planned stops and making an ROI report need a Tiles server.
 
 Events are readings on signals marked as event streams on the **Signals** page, with their asset. A detector's warnings are matched to events of the same asset.
 
 ### Reading the report
 
 1. Choose **Last** (1, 7, 30 or 90 days).
-2. Choose **Warned within** (1 to 24 hours): how long before an event a warning may start and still count.
+2. Choose **Warned within** (1 hour to 14 days): how long before an event a warning may start and still count. Wear and slow leaks show days ahead, so give them days.
 3. Optionally list **Only codes**, for example `DT-SEIZURE, DT-LUBRICATION`.
 4. Click **Show**.
 
 You see:
 
 - Four figure cards: **Events warned of**, **Warnings an event followed**, **Confirmed true by people** and **Warning time (median)**.
-- **By detector**: each detector's warnings, events warned of, the share followed by an event, false warnings per day, warning time (median, 10th to 90th percentile) and how people resolved its warnings.
+- **By detector**: each detector's warnings, events warned of, the share followed by an event, false warnings per day, warning time (median, 10th to 90th percentile) and how people resolved its warnings. The range is left out where it reads the same as the median. Detectors with warnings come first; a button shows those with nothing to count, neither a warning nor an event. Below 1,280 pixels each is a block. A detector is counted against every event of its asset, also those another detector watches for.
 - **Events**: each event with its asset, kind and code, and whether it was **warned** (and how far ahead) or **missed**.
 
 ### Time to cause
@@ -689,7 +691,7 @@ A detector with no asset can't be scored. In **By detector**, type the asset (fo
 
 ### Planned stops (engineers and admins)
 
-Planned downtime, such as a die change or planned maintenance, isn't a stop a warning could have prevented, so the report and the ROI report leave it out. Everyone sees the **Planned stops** card; engineers and admins change it.
+Planned downtime, such as a die change or planned maintenance, isn't a stop a warning could have prevented, so the report and the ROI report leave it out. Everyone sees the **Planned stops** card; engineers and admins change it. A long list shows the ten stops nearest to now; **Show all** lists the rest.
 
 - **Planned-downtime codes:** the codes your MES uses for planned downtime, for example `PM, CHANGEOVER`. Click **Save codes**. A downtime event with one of them is planned.
 - **Add a planned stop:** an **Asset** (empty for the whole site), **From** and **To** on the site's clock (written out under each field in Tiles' format) and an optional **Reason**, then **Add planned stop**. A downtime event of that asset (or any asset, for the whole site) that starts within it is planned.

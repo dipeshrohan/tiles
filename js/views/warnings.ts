@@ -169,8 +169,11 @@ function statusBadge(w: Pick<WarningInfo, 'status'>): string {
   return badge(label, cls);
 }
 
-const linksOf = (ctx: Context): Map<string, string> =>
-  (linked?.site === siteId(ctx) && linked.links) || new Map<string, string>();
+const placed = (ctx: Context) => linked?.site === siteId(ctx) && linked.links;
+const linksOf = (ctx: Context): Map<string, string> => placed(ctx) || new Map<string, string>();
+// The list, once it is known what its rows say: the links, asked for with it, give a warning its machine and its
+// signal's name, and words that changed a moment later would move the columns (#687).
+const listed = (ctx: Context) => (listing?.key === listKey(ctx) && placed(ctx) ? listing.items : null);
 // The machine a warning is on (H-06), placed as the Shopfloor places it, and what is wrong with it.
 const machineOf = (ctx: Context, w: WarningInfo): WarningMachine | null => machineFor(ctx.graph, w, linksOf(ctx));
 const problem = (ctx: Context, w: WarningInfo): string => problemFor(ctx.graph, w, linksOf(ctx));
@@ -418,7 +421,7 @@ async function bulkAct(ctx: Context, action: string, keys: string[]): Promise<vo
 }
 
 function listCard(ctx: Context, ui: Ui): string {
-  const items = listing?.key === listKey(ctx) ? listing.items : null;
+  const items = listed(ctx);
   const unfiltered = ui.filters.show === 'unresolved' && ui.filters.who === 'anyone' && ui.filters.signal === 'all';
   // Every warning shown, and none: the site has none yet (not a filter hiding them).
   const none = ui.filters.show === 'all' && ui.filters.who === 'anyone' && ui.filters.signal === 'all';
@@ -460,7 +463,10 @@ function listCard(ctx: Context, ui: Ui): string {
 function chartCard(w: WarningDetail): string {
   const fetched = series?.key === seriesKey(w) ? series : null;
   const s = fetched?.data;
-  if (!fetched || s === undefined) return skeleton.chart(t('warnings.chart.loading'), TIME_CHART.height);
+  // Said from the start, so that what is under it stays where it is as the chart comes.
+  const how = `<p class="small soft mt-1">${tHtml('warnings.chart.how', { detector: term('detector', t('term.detector')), baseline: term('baseline', t('warnings.chart.baseline')), threshold: term('threshold', t('warnings.chart.threshold')), persistence: term('persistence', t('term.persistence')) })}</p>`;
+  if (!fetched || s === undefined)
+    return `<div class="explorer-chart">${skeleton.chart(t('warnings.chart.loading'), TIME_CHART.height)}${how}</div>`;
   if (s === null) return `<p class="small muted">${esc(t('warnings.chart.failed'))}</p>`;
   const { from, to, start, end } = fetched.range; // the range the readings were fetched for
   const points = toPoints(s);
@@ -483,7 +489,7 @@ function chartCard(w: WarningDetail): string {
       { v: w.baseline, label: t('warnings.chart.baseline') },
     ],
     spans: [{ from: start, to: end }],
-  })}<p class="small soft mt-1">${tHtml('warnings.chart.how', { detector: term('detector', t('term.detector')), baseline: term('baseline', t('warnings.chart.baseline')), threshold: term('threshold', t('warnings.chart.threshold')), persistence: term('persistence', t('term.persistence')) })}</p></div>`;
+  })}${how}</div>`;
 }
 
 function actionsForm(ctx: Context, w: WarningDetail): string {
@@ -623,7 +629,10 @@ function detailCard(ctx: Context, ui: Ui): string {
     return card(errorState({ title: t('warnings.detail.failedTitle'), body: t('warnings.detail.failedBody') }), {
       attrs: { 'data-warning-detail': true },
     });
-  if (!w) return card(skeleton.card(), { attrs: { 'data-warning-detail': true } });
+  if (!w || !placed(ctx))
+    return card(skeleton.card(undefined, { chart: TIME_CHART.height }), {
+      attrs: { 'data-warning-detail': true },
+    });
   const activity = w.activity
     .map(
       (a) => `
@@ -767,6 +776,12 @@ async function fetchLinks(ctx: Context): Promise<void> {
   const site = siteId(ctx);
   if (!ctx.api || !site) return;
   linked = { site, links: null };
+  // The list waits for them, but not long (thousands of tags, or an answer that doesn't come).
+  setTimeout(() => {
+    if (linked?.site !== site || linked.links) return;
+    linked.links = new Map();
+    ctx.rerender();
+  }, 2000);
   let links: Map<string, string>;
   try {
     const signals = await allLinks(ctx, site, true);
@@ -1027,7 +1042,7 @@ const view: View = {
       ctx.rerender();
       if (row.dataset.key) focusRow(row.dataset.key, isPhone() ? '#crumbs a' : '.split-back');
     });
-    const items = listing?.key === listKey(ctx) ? listing.items : null;
+    const items = listed(ctx);
     if (items?.length) bindTable(root, listTable(ctx, ui, items, ''));
     listKeys(root, '[data-warning-list]');
     // Back to the list: no warning open, though the address keeps the filters.

@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
 import { createFakeApi } from './fake-api.js';
+import { seedPlant } from './print-seed.js';
 
 let browser;
 let server;
@@ -372,4 +373,34 @@ test('an open warning says its machine’s name once; on a phone the bar’s arr
       if (phone) assert.ok(Math.abs((await page.evaluate(() => scrollY)) - at) < 300, `${where}: where the list was`);
       await page.context().close();
     }
+});
+
+test('the rows come once, in their final words; when the links don’t answer, the list waits two seconds, not for ever', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'engineer' } });
+  const api = await fake.listen();
+  t.after(() => fake.close());
+  seedPlant(fake, { detectors: 6, events: 12 });
+  const names = (page) => page.locator('[data-warning] .row-open').allInnerTexts();
+  const links = fake.holdNext('GET', /\/signals$/);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 844 } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  const list = page.waitForResponse((r) => /\/warnings\b/.test(new URL(r.url()).pathname));
+  await page.goto(`${base}?api=${encodeURIComponent(api)}#/warnings`);
+  await Promise.all([links.arrived, list]);
+  // The list is there, and its rows wait for what they will say.
+  await page.waitForSelector('[data-warning-list][data-page-loading]');
+  assert.equal(await page.locator('[data-warning]').count(), 0);
+  await page.waitForSelector('[data-warning]', { timeout: 10_000 });
+  const before = await names(page);
+  links.release();
+  await page.waitForFunction(
+    (was) => [...document.querySelectorAll('[data-warning] .row-open')].map((e) => e.innerText).join() !== was,
+    before.join(),
+  );
+  const after = await names(page);
+  // With the links at once, no row says anything else first.
+  await page.reload();
+  await page.waitForSelector('[data-warning]');
+  assert.deepEqual(await names(page), after);
 });

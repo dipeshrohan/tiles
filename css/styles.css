@@ -498,7 +498,7 @@ button.nav-group .icon {
 }
 .nav-section.apart {
   margin-top: var(--space-2);
-  padding-top: var(--space-1_5);
+  padding-block: var(--space-1_5) var(--space-1); /* below: the last row's focus ring */
   border-top: 1px solid var(--line);
 }
 .nav-row {
@@ -563,23 +563,23 @@ button.nav-group .icon {
   color: var(--ink);
 }
 /* The whole menu on a laptop's screen: its rows a little closer on a short one. */
-@media (min-width: 821px) and (max-height: 799px) {
+@media (min-width: 821px) and (max-height: 819px) {
   nav,
   .nav-list,
   .nav-section {
     gap: 0;
   }
   .nav-row > .nav-link {
-    min-height: 26px;
+    min-height: 25px;
+    padding-block: 0; /* no taller once its count is there */
   }
 }
 /* Settings and Help stay at its foot. */
 @media (min-height: 600px) {
   .nav-section.apart {
     position: sticky;
-    bottom: 48px;
+    bottom: 50px; /* on top of who is signed in */
     margin-top: var(--space-3); /* as tall as the fade: the last row is clear of it */
-    padding-bottom: var(--space-1);
     background: var(--panel);
   }
   .nav-section.apart::before {
@@ -740,8 +740,9 @@ button.nav-group .icon {
   align-items: center;
   gap: var(--space-2_5);
   width: 100%;
+  flex: none; /* as tall as its words on a low window too */
+  margin-block: var(--space-2_5) var(--space-1);
   min-height: var(--target-min);
-  margin-top: var(--space-2_5);
   padding: var(--space-1_5) var(--space-2_5);
   border: 0;
   border-radius: var(--radius-md);
@@ -1094,22 +1095,27 @@ main {
 }
 /* As tall with a button as without: every page starts at one height. */
 @media (min-width: 641px) {
-  .page-head:not(.bare)::before {
+  .head-actions {
+    align-self: start;
+    min-height: 36px;
+  }
+  .head-line::before {
     content: '';
     height: 36px;
     margin-right: calc(-1 * var(--space-4));
-  }
-  .page-head > .page-title {
-    order: -1;
   }
 }
 .page-head + .split {
   margin-top: 0;
 }
-/* The actions: at the right beside the line, at the left in a row of their own. */
-.head-gap {
-  flex: 1 1 0;
-  margin-left: calc(-1 * var(--space-4));
+/* The line with the words it opens; the actions at its right, or at the left in a row of their own after both. */
+.head-line {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: inherit;
 }
 .head-actions {
   display: flex;
@@ -1125,7 +1131,7 @@ main {
   color: var(--soft);
   font-size: var(--text-sm);
 }
-.page-head > .head-note {
+.head-line > .head-note {
   display: contents;
 }
 .head-note > a {
@@ -1178,11 +1184,12 @@ main {
 .head-more[open] .icon {
   transform: rotate(180deg);
 }
-/* What they open takes the whole width, under the line. */
+/* What they open stands under the line, and makes it no wider. */
 .head-lead,
 .head-text {
   order: 1;
-  flex-basis: 100%;
+  width: 0;
+  min-width: 100%;
   padding-right: calc(100% - 90ch); /* the row whole, its words no wider than they read well */
   overflow-wrap: anywhere;
 }
@@ -1215,11 +1222,24 @@ main {
   .head-note > a {
     min-height: 32px;
   }
-  .head-gap {
-    display: none;
+  .head-lead,
+  .head-text {
+    padding-block: var(--space-1_5) var(--space-1); /* clear of the focus ring above */
+  }
+  /* A short action stands beside the line; once words are opened, after them. */
+  .head-line {
+    display: contents;
   }
   .head-actions {
+    order: 1;
     padding-block: var(--space-1);
+  }
+  /* As high as the short action beside it, also once that has gone below the words. */
+  .action-beside .head-about {
+    margin-block: var(--space-1_5);
+  }
+  .action-beside .head-lead {
+    padding-top: 0; /* the same room under a higher line */
   }
 }
 .eyebrow {
@@ -1262,6 +1282,10 @@ main {
   gap: var(--space-3);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   align-items: start;
+}
+/* The planned stop's button below its fields: beside them a longer language's ran out of the page. */
+#planned-form > :last-child {
+  grid-column: 1 / -1;
 }
 #maintenance-filters > .row {
   flex-wrap: wrap !important;
@@ -1752,7 +1776,7 @@ tr.clickable:hover td {
   .first-rows tr:nth-child(n + 11) {
     display: none;
   }
-  .first-stays :is(th, td):first-child {
+  .first-stays:not(.stacks) :is(th, td):first-child {
     position: sticky;
     left: 0;
     z-index: var(--z-sticky);
@@ -1769,6 +1793,91 @@ tr.clickable:hover td {
 .tight th {
   white-space: normal;
   vertical-align: bottom;
+}
+/* A signal's long name breaks at a dot or an underscore before its table is too wide. */
+.flat-heads wbr {
+  display: inline;
+}
+/* Two terms on lines below each other in one heading are far enough apart to point at. */
+.flat-heads th {
+  line-height: var(--target-min);
+}
+@media screen and (min-width: 1280px) {
+  .flat-heads td:first-child {
+    min-width: 180px; /* but not into many lines while other columns have room */
+  }
+  .flat-heads td.roomy {
+    min-width: min(276px, 25cqi); /* no asset's field beside it */
+  }
+}
+/* Narrower, eight columns would be cut or a word wide: a row's name stands over its asset, beside its six figures,
+   each under its column's name, in three columns on two lines. */
+@media screen and (min-width: 640px) and (max-width: 1279px) {
+  .flat-heads,
+  .flat-heads tbody {
+    display: block;
+  }
+  .flat-heads thead {
+    display: none;
+  }
+  .flat-heads [data-detector-row] {
+    display: grid;
+    grid-template-columns: minmax(200px, 4fr) minmax(0, 2.2fr) minmax(0, 3.3fr) minmax(0, 3.3fr); /* the first an asset's field and button */
+    gap: var(--space-1_5) var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .stacks.flat-heads.tight td {
+    padding: 0;
+  }
+  .stacks.flat-heads.tight [data-key='quiet'] td {
+    padding-top: var(--space-3);
+  }
+  .flat-heads td {
+    border: 0;
+    white-space: normal;
+  }
+  .flat-heads [data-name] {
+    grid-area: 1 / 1;
+    overflow-wrap: anywhere;
+  }
+  .flat-heads [data-name] + td {
+    grid-area: 2 / 1;
+  }
+  .flat-heads [colspan] {
+    grid-column: span 2;
+  }
+  .flat-heads td:not([data-name], [data-labelled])::before {
+    content: attr(data-label);
+  }
+  .flat-heads td:not([data-name])::before,
+  .flat-heads .block-label {
+    display: block;
+    color: var(--soft);
+    font-size: var(--text-xs);
+  }
+  .flat-heads form input {
+    flex: 0 1 10em;
+    min-width: 0;
+  }
+  .flat-heads form .btn {
+    flex: none; /* its word whole */
+  }
+}
+/* A field of one line, and as many more as what is in it needs. */
+.one-row {
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+/* A form's last field with its button: on the next line together before the field is too short to read, and
+   on a phone the button below. */
+.field-and-button {
+  flex: 1 1 380px;
+  max-width: 560px;
+}
+.label-beside {
+  flex: 1 1 280px;
 }
 /* Too narrow for them all: what is out of sight stays on one line, or each row would look half empty. */
 .table-wrap:has(> .tight) {
@@ -1798,6 +1907,17 @@ tr.clickable:hover td {
   overflow-wrap: anywhere;
 }
 /* The headers sort, but a phone's blocks have none. */
+@media screen and (max-width: 639px) {
+  .wide-only {
+    display: none !important; /* a row of blocks too */
+  }
+}
+/* Folded under a line that opens it, but whole on paper. */
+@media screen {
+  .folded-row {
+    display: none !important; /* a row of blocks too */
+  }
+}
 @media (min-width: 640px) {
   .phone-only,
   .stacks-sort {
@@ -1838,6 +1958,14 @@ tr.clickable:hover td {
     content: attr(data-label);
     display: block;
     font-family: var(--font); /* not a code's */
+    color: var(--soft);
+    font-size: var(--text-xs);
+  }
+  .stacks [data-labelled]::before {
+    content: none;
+  }
+  .block-label {
+    display: block;
     color: var(--soft);
     font-size: var(--text-xs);
   }
@@ -2380,6 +2508,7 @@ th:has(> .sr-only) {
 @media (max-width: 1279px) {
   .kept-api {
     flex-basis: 100%;
+    order: 1; /* after what the line opens, as it is read */
   }
 }
 @media (max-width: 639px) {
@@ -2464,15 +2593,12 @@ th:has(> .sr-only) {
   height: calc(100dvh - 130px);
   min-height: 420px;
 }
-/* Down to the foot of the screen, whatever stands above it. */
+/* Down to the foot of the screen, whatever stands above it: at least as high, so that nothing is squeezed. */
 @media screen {
   main[data-view='chat'] {
     display: flex;
     flex-direction: column;
     min-height: calc(100dvh - 52px);
-  }
-  main[data-view='chat'] > * {
-    flex: none; /* a note isn't squeezed */
   }
   main > .chat {
     flex: 1 0 auto;
@@ -3890,6 +4016,12 @@ th .col-resize:focus-visible {
   .split:not(.has-record) .quiet :is(.views-menu, .table-columns) .menu-panel {
     inset: 100% 0 auto auto;
     max-width: none;
+  }
+  .split:not(.has-record) .quiet .filter-count {
+    flex: none;
+  }
+  .split:not(.has-record) .quiet .views-menu {
+    flex: 1 1 7rem; /* its words end in "…" before the line takes two */
   }
   .split:not(.has-record) .quiet .views-menu > .btn {
     width: auto;

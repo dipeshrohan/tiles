@@ -89,7 +89,8 @@ let typing: ReturnType<typeof setTimeout> | undefined;
 
 // The trail to the place the page last showed, for the breadcrumbs (worked out once, in render).
 let shownTrail: Crumb[] = [];
-// On a phone, where the arrow beside "Plant" leads: the place above, the plant's own page, or Home.
+// On a phone, where the arrow beside "Plant" leads: the place above; from the top, Home; from a machine in no
+// place, the page Plant opens on, which is never below it (or the arrows would go round).
 let shownBack: { label: string; href: string } | null = null;
 
 // The coverage of the place shown (T7.01): asked once per place, again on Refresh. null: loading.
@@ -620,7 +621,7 @@ const view: View = {
         ? null
         : up
           ? { label: up.label, href: placeLink(up.id) }
-          : asked && asked !== start.id
+          : asked && start.id && !trail(graph, start.id).some((n) => n.id === asked)
             ? { label: t('plant.title'), href: withQuery('#/plant', own ? { plant: 'own' } : {}) }
             : { label: t('home.title'), href: '#/' };
     const title = node?.label ?? t('plant.title');

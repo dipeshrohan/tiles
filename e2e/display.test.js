@@ -4,6 +4,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readdirSync, readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
 import { chromium } from 'playwright';
 import { createTilesServer } from '../server.js';
@@ -912,8 +914,9 @@ test('Warning performance on a German phone: brackets keep their word, words sta
     for (const kpi of document.querySelectorAll('.kpi')) {
       if (kpi.scrollWidth > kpi.clientWidth) out.push(`too wide: ${kpi.innerText}`);
     }
-    const terms = [...document.querySelectorAll('.kpi .term, th .term')].filter((el) =>
-      el.previousSibling?.textContent.endsWith('('),
+    // The headings aren't shown on a phone: each block says its columns' names.
+    const terms = [...document.querySelectorAll('.kpi .term, th .term')].filter(
+      (el) => el.checkVisibility() && el.previousSibling?.textContent.endsWith('('),
     );
     for (const el of terms) {
       const r = document.createRange();
@@ -934,7 +937,7 @@ test('Warning performance on a German phone: brackets keep their word, words sta
       return open.map((el) => getComputedStyle(el.parentElement).whiteSpace);
     }),
   );
-  assert.deepEqual(heads, ['nowrap', 'nowrap', 'nowrap']); // recall, precision, outcome
+  assert.deepEqual(heads, ['nowrap', 'nowrap', 'nowrap', 'nowrap']); // recall, precision, p10 to p90, outcome
   await page.emulateMedia({ media: 'screen' });
   const cells = await page.locator('#view table').first().locator('td').allInnerTexts();
   assert.ok(cells.includes('0,00') || cells.some((c) => /^\d+,\d\d$/.test(c)), cells.join('|'));
@@ -2160,6 +2163,11 @@ test('the menu opens at the page shown, clear of its foot; folded or scrolled si
       const row = await box(page, '#nav [aria-current="page"]');
       const foot = await box(page, '#nav .apart');
       assert.ok(row.top >= 0 && row.bottom <= foot.top - 11, `${id}, ${url ? 'with' : 'without'} a server`);
+      // A count that comes late makes its row no taller, which would push the one shown under the foot.
+      const tall = await page
+        .locator('#nav .nav-section:not(.apart) .nav-link')
+        .evaluateAll((all) => [...new Set(all.map((a) => a.offsetHeight).filter(Boolean))]); // not the folded ones
+      assert.equal(tall.length, 1, `rows of ${tall.join(' and ')} px`);
       // Drawn again on the same page, the menu is left where it was put.
       await page.locator('#sidebar').evaluate((m) => (m.scrollTop = 7));
       await page.evaluate(() => document.dispatchEvent(new Event('tiles:views')));
@@ -2167,6 +2175,99 @@ test('the menu opens at the page shown, clear of its foot; folded or scrolled si
       assert.equal(await page.locator('#sidebar').evaluate((m) => m.scrollTop), 7, id);
       await page.context().close();
     }
+});
+
+test('the menu scrolled for a page low in it goes back up for one higher up, on a phone too (#687)', async (t) => {
+  for (const url of [null, api])
+    for (const [width, height] of [
+      [1280, 600],
+      [1280, 720],
+      [390, 664],
+    ]) {
+      const { page } = await open(t, 'documents', { url, viewport: { width, height } });
+      for (const id of ['documents', 'home', 'apps', 'chat', 'documents', 'plant', 'documents', 'shopfloor']) {
+        const at = `${id} at ${width}x${height}, ${url ? 'with' : 'without'} a server`;
+        await page.evaluate((to) => (location.hash = `#/${to}`), id);
+        await page.waitForSelector(`#nav [data-key="nav-menu-${id}"] [aria-current="page"]`, { state: 'attached' });
+        await settled(page);
+        if (width < 821) await page.click('#menu');
+        await settled(page);
+        const row = await box(page, '#nav .nav-section:not(.apart) [aria-current="page"]');
+        const foot = await box(page, '#nav .apart');
+        assert.ok(row.top >= 0 && row.bottom <= foot.top - 11, `${at}: ${row.top} to ${row.bottom}, foot ${foot.top}`);
+        if (width < 821) await page.keyboard.press('Escape');
+      }
+      await page.context().close();
+    }
+});
+
+test('each opening of the menu over the page shows the page’s own row, whole, as it takes the focus (#687)', async (t) => {
+  for (const url of [null, api])
+    for (const [width, height] of [
+      [390, 700],
+      [390, 500],
+      [844, 390], // a phone on its side: the whole menu beside the page
+      [820, 390], // the widest where it opens over the page
+      [820, 620],
+    ])
+      for (const id of ['home', 'plant', 'documents', 'settings', 'help']) {
+        const { page } = await open(t, id, { url, viewport: { width, height }, reducedMotion: 'no-preference' });
+        await page.waitForSelector(`#nav [data-key="nav-menu-${id}"] [aria-current="page"]`, { state: 'attached' });
+        await settled(page);
+        const phone = await page.locator('#menu').isVisible();
+        const inSight = async (when) => {
+          const seen = await page.evaluate(() => {
+            const row = document.querySelector('#nav [aria-current="page"]');
+            const foot = document.querySelector('#nav .apart');
+            const [at, apart] = [row.getBoundingClientRect(), foot.getBoundingClientRect()];
+            const user = document.querySelector('#user').getBoundingClientRect().top;
+            const stuck = !foot.contains(row) && getComputedStyle(foot).position === 'sticky';
+            return {
+              row: [at.top, at.bottom, stuck ? apart.top : user],
+              focused: row === document.activeElement,
+              scrolled: document.querySelector('#sidebar').scrollTop,
+            };
+          });
+          const [top, bottom, line] = seen.row;
+          const at = `${id} at ${width}x${height}, ${url ? 'with' : 'without'} a server, ${when}`;
+          // Its focus ring too.
+          assert.ok(top >= 0 && bottom <= line - 3, `${at}: ${top} to ${bottom}, the foot at ${line}`);
+          if (phone) assert.equal(seen.focused, true, at);
+          return seen.scrolled;
+        };
+        if (!phone) await inSight('as the page opens');
+        else
+          for (const left of [null, 0, 9999]) {
+            if (left !== null) await page.locator('#sidebar').evaluate((m, to) => (m.scrollTop = to), left);
+            await page.keyboard.press('Escape');
+            // In the click itself, before a frame is drawn: it slides in as it stays.
+            await page.evaluate(() => document.querySelector('#menu').click());
+            const first = await inSight(`opened, left at ${left}`);
+            await settled(page);
+            assert.equal(await inSight('a moment later'), first, `${id}: nothing moves as it slides in`);
+          }
+        await page.context().close();
+      }
+});
+
+// On its own, as the app draws both at once: the top bar's name can stay as the page's heading changes.
+test('whether the page shows its name is asked again once its heading is another (#687)', async (t) => {
+  const source = stripTypeScriptTypes(readFileSync(new URL('../js/lib/crumbs.ts', import.meta.url), 'utf8'));
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.setContent(
+    '<nav id="crumbs"><ol><li><a href="#/">Home</a></li><li><b>Plant</b></li></ol></nav><main id="view"><div class="page-head"><h1></h1></div></main>',
+  );
+  await page.addScriptTag({
+    content: `${source.replace(/^import .*$/gm, '').replace(/^export /gm, '')}\nwindow.nameInBar = nameInBar;`,
+  });
+  const shown = (heading) =>
+    page.evaluate((heading) => {
+      document.querySelector('h1').textContent = heading;
+      window.nameInBar();
+      return document.body.classList.contains('name-on-page');
+    }, heading);
+  assert.deepEqual([await shown('Plant'), await shown('Press 7'), await shown('Plant')], [false, true, false]);
 });
 
 test('the whole map in sight, nothing lies over its nodes; zoomed in, the minimap shows where (#687)', async (t) => {
@@ -2230,6 +2331,97 @@ test('on a phone a place’s name is there once: the page’s heading, whole, un
           await page.setViewportSize({ width: 1280, height: 800 });
           await page.waitForFunction(() => !document.body.classList.contains('name-on-page'));
           assert.equal(await page.locator('#crumbs b').innerText(), name);
+        }
+        await page.context().close();
+      }
+});
+
+test('on a phone the arrow back leads from any machine to Home, no address twice (#687)', async (t) => {
+  const plant = async (...ops) => {
+    const own = createFakeApi();
+    t.after(() => own.close());
+    own.commitAs('maria', ops, 'A plant');
+    return own.listen();
+  };
+  const node = (id, type) => ({ kind: 'addNode', node: { id, type, label: `The ${id}`, props: {} } });
+  const holds = (from, to) => ({ kind: 'addEdge', edge: { id: `${from}-${to}`, from, to, rel: 'contains' } });
+  // Plant opens on the site, which has the enterprise above it.
+  const site = await plant(
+    node('firm', 'Enterprise'),
+    node('site', 'Site'),
+    node('line', 'Line'),
+    node('press', 'Machine'),
+    node('spare', 'Machine'),
+    holds('firm', 'site'),
+    holds('site', 'line'),
+    holds('line', 'press'),
+  );
+  // It opens on a line with nothing above, or on no place at all.
+  const line = await plant(node('line', 'Line'), node('press', 'Machine'), holds('line', 'press'));
+  const two = await plant(node('line', 'Line'), node('hall', 'Line'), node('press', 'Machine'), holds('line', 'press'));
+  for (const [url, hash, steps] of [
+    [null, 'plant/dc-03', 6],
+    [null, 'plant/cp-02', 3],
+    [null, 'ontology', 3],
+    [site, 'plant/press', 4],
+    [site, 'plant/spare', 3],
+    [line, 'plant/press', 2],
+    [two, 'plant/press', 2],
+  ]) {
+    const { page } = await open(t, hash, { url, viewport: { width: 390, height: 800 } });
+    if (hash === 'ontology') {
+      // This browser's own plant, once something in it is changed: from a machine deep in it.
+      await page.fill('#node-form [name=label]', 'Press P-77');
+      await page.selectOption('#node-form [name=type]', 'Machine');
+      await page.click('#node-form button[type=submit]');
+      await page.waitForSelector('#commit-form');
+      await page.evaluate(() => (location.hash = '#/plant/m-dc02?plant=own'));
+    }
+    await page.waitForSelector('#view .page-head:not(.coming) .plant-search');
+    const been = [];
+    for (let at = ''; at !== '#/' && been.length < 12;) {
+      const arrow = page.locator('#crumbs li:nth-last-child(2) a');
+      at = await arrow.getAttribute('href');
+      assert.ok(!been.includes(at), `${hash}: round again at ${[...been, at].join(' ')}`);
+      been.push(at);
+      await arrow.click();
+      await page.waitForFunction((to) => location.hash === to, at);
+      await settled(page);
+    }
+    assert.equal(been.at(-1), '#/', hash);
+    assert.ok(been.length >= steps, `${hash}: ${been.join(' ')}`);
+    await page.context().close();
+  }
+});
+
+test('what the line under the top bar opens stands right under it, before the buttons, as it is read (#687)', async (t) => {
+  for (const hash of ['home', 'plant/dc-03'])
+    for (const lang of ['en', 'de'])
+      for (const width of [320, 390, 641, 768, 900, 1024, 1280]) {
+        const { page } = await open(t, hash, { url: null, lang, viewport: { width, height: 800 } });
+        await page.waitForSelector('.head-note');
+        await settled(page);
+        for (const [press, words] of [
+          ['.head-about', '.head-lead'],
+          ['.head-more', '.head-text'],
+        ]) {
+          if (!(await page.locator(press).count())) continue;
+          const at = `${hash}, ${width} px, ${lang}: ${words}`;
+          const buttons = await box(page, '.head-actions');
+          await page.click(`${press} > summary`);
+          const [line, opened, after] = [
+            await box(page, '.head-note > a'),
+            await box(page, words),
+            await box(page, '.head-actions'),
+          ];
+          assert.ok(
+            opened.top >= line.bottom - 1 && opened.top - line.bottom < 16,
+            `${at} ${opened.top - line.bottom} px`,
+          );
+          // The buttons stay where they are beside the line, or come after the words.
+          assert.ok(after.top === buttons.top || after.top >= opened.bottom, at);
+          assert.ok(after.top >= opened.bottom || after.left >= opened.right, `${at} lie over each other`);
+          await page.click(`${press} > summary`);
         }
         await page.context().close();
       }
@@ -2389,7 +2581,9 @@ test('what a page is stands as quiet as its neighbours, and Your preferences has
 });
 
 test('what “About this page” opens stands under the line, which stays as it was (#687)', async (t) => {
-  for (const width of [1280, 1920, 390])
+  for (const width of [1280, 1920, 390]) {
+    // On a phone the buttons are on a line of their own, under what is opened (the test before this one).
+    const buttons = width > 640 ? ', .head-actions' : '';
     for (const [hash, url] of [
       ['', null],
       ['ontology', null],
@@ -2402,30 +2596,80 @@ test('what “About this page” opens stands under the line, which stays as it 
       await page.waitForSelector('.head-about');
       await settled(page);
       const line = () =>
-        page.evaluate(() =>
-          [
-            ...document.querySelectorAll('.head-about > summary, .head-more > summary, .head-note > a, .head-actions'),
-          ].map((el) => Math.round(el.getBoundingClientRect().top)),
+        page.evaluate(
+          (buttons) =>
+            [...document.querySelectorAll(`.head-about > summary, .head-more > summary, .head-note > a${buttons}`)].map(
+              (el) => Math.round(el.getBoundingClientRect().top),
+            ),
+          buttons,
         );
       const before = await line();
       await page.click('.head-about > summary');
       const at = `${hash || 'home'}${url ? ' with the API' : ''} at ${width} px`;
       assert.deepEqual(await line(), before, at);
-      const [lead, left, foot] = await page.evaluate(() => {
+      const [lead, left, foot] = await page.evaluate((buttons) => {
         const lead = document.querySelector('.head-lead').getBoundingClientRect();
-        const shown = document.querySelectorAll('.head-about > summary, .head-note > a, .head-actions');
+        const shown = document.querySelectorAll(`.head-about > summary, .head-note > a${buttons}`);
         return [
           { left: lead.left, top: lead.top },
           document.querySelector('.page-head').getBoundingClientRect().left,
           Math.max(...[...shown].map((el) => el.getBoundingClientRect().bottom)),
         ];
-      });
+      }, buttons);
       assert.ok(
         Math.abs(lead.left - left) < 1 && lead.top >= foot - 1,
         `${at}: ${JSON.stringify({ lead, left, foot })}`,
       );
       await page.context().close();
     }
+  }
+});
+
+test('on a phone the line starts where its page does and stays there as its words open, clear of them (#687)', async (t) => {
+  const pages = readdirSync(new URL('../js/views/', import.meta.url))
+    .filter((f) => /export default/.test(readFileSync(new URL(`../js/views/${f}`, import.meta.url), 'utf8')))
+    .map((f) => f.replace('.ts', ''));
+  assert.ok(pages.length > 20, pages.join());
+  const wrong = [];
+  for (const url of [null, api])
+    for (const hash of pages) {
+      const { page } = await open(t, hash, { url, viewport: { width: 390, height: 800 } });
+      await page.waitForSelector('#view h1');
+      await settled(page);
+      const line = page.locator('.page-head:has(> h1) .head-about > summary');
+      if (await line.count()) {
+        const top = async () => Math.round((await line.boundingBox()).y);
+        const before = await top();
+        await line.click();
+        const at = `${hash}${url ? ' with the API' : ''}`;
+        if ((await top()) !== before) wrong.push(`${at}: ${before} to ${await top()}`);
+        const {
+          first,
+          page: edge,
+          room,
+        } = await page.evaluate(() => {
+          const head = document.querySelector('.page-head:has(> h1)');
+          const first = head.querySelector('.head-kind') ?? head.querySelector('.head-about');
+          let next = head.nextElementSibling;
+          while (next && !next.offsetHeight) next = next.nextElementSibling;
+          // The line's last row: a wide font puts the way to one's own site on a second.
+          const line = Math.max(
+            ...[...head.querySelectorAll('summary, .head-note > a')].map((el) => el.getBoundingClientRect().bottom),
+          );
+          const words = document.createRange();
+          words.selectNodeContents(head.querySelector('.head-lead'));
+          return {
+            first: first.getBoundingClientRect().left,
+            page: next.getBoundingClientRect().left,
+            room: words.getBoundingClientRect().top - line,
+          };
+        });
+        if (Math.abs(first - edge) >= 1) wrong.push(`${at}: the line at ${first}, what is under it at ${edge}`);
+        if (room < 6 || room > 10) wrong.push(`${at}: ${room} px between the line and its words`);
+      }
+      await page.context().close();
+    }
+  assert.deepEqual(wrong, []);
 });
 
 test('every page starts at one height under the top bar, with a button or without (#687)', async (t) => {

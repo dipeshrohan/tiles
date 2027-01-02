@@ -299,7 +299,7 @@ function importCard(ctx: Context): string {
       <label class="field">${esc(t('imports.card.file'))}<input type="file" accept=".csv,.tsv,.txt,text/csv" data-import-file ${busy || !ctx.ontology.site ? 'disabled' : ''}></label>
       ${
         l
-          ? `<p class="small">${tHtml('imports.card.loaded', { name: `<b>${esc(l.fileName)}</b>`, rows: l.rows.length, columns: l.header.length })}</p>
+          ? `<p class="small break-anywhere">${tHtml('imports.card.loaded', { name: `<b>${esc(l.fileName)}</b>`, rows: l.rows.length, columns: l.header.length })}</p>
              ${l.assumed ? `<p class="small text-warn">${esc(t('imports.card.assumed'))}</p>` : ''}
              ${preview(l)}
              ${mappingForm(l)}
