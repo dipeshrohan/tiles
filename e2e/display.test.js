@@ -178,7 +178,10 @@ test('words that follow each other are kept apart: a warning’s detector and it
   const { page } = await open(t, 'warnings', { url: null });
   await page.locator('[data-warning-list] .row-open').first().click();
   await page.waitForSelector('[data-warning-detail] .chart');
-  assert.match(await page.locator('[data-warning-detail]').innerText(), /DC-0\d die-casting machine · Die casting › /);
+  assert.match(
+    await page.locator('[data-warning-detail]').innerText(),
+    /DC-0\d die-casting machine[\s\S]*Die casting › Die-casting line \d › Cell DC-0\d · Started .*\s+dc0\d[-.\w]+ · Detector dc0\d-/,
+  );
 });
 
 test('German pages say their statistical terms in German', async (t) => {
@@ -715,7 +718,8 @@ for (const [name, { page: id, sorted, query = '' }] of Object.entries(LONG))
           threshold: 1.5,
           readings: 3,
         });
-        if (!query || !ended) expected.unshift(`line.tag_${label(n)}`);
+        // A row's words: what is wrong, by its detector (#687).
+        if (!query || !ended) expected.unshift(`Line tag ${label(n)} detector: higher than usual`);
       }
     const { page } = await open(t, id === 'warnings' ? `warnings?show=all${query}` : id, {
       url,
@@ -735,7 +739,8 @@ for (const [name, { page: id, sorted, query = '' }] of Object.entries(LONG))
       if (more) assert.equal(Number(await count()) - 1, expected.length);
     }
     if (sorted) await page.locator(`${list} thead button`).first().click();
-    const named = (text) => page.locator(`${list} .row-open`, { hasText: text });
+    // A row's button; a warning's leads with what is wrong, its tag in a column of its own (#687).
+    const named = (text) => page.locator(`${list} tbody tr`, { hasText: text }).locator('.row-open');
     // Scrolls the list until the row is drawn.
     const find = async (text) => {
       const frame = page.locator(`${list} .table-frame`);
@@ -752,7 +757,7 @@ for (const [name, { page: id, sorted, query = '' }] of Object.entries(LONG))
         .waitForFunction(
           ([l, name]) => {
             const row = document.querySelector(`${l} .sel`);
-            if (row?.querySelector('.row-open').textContent.trim() !== name) return false;
+            if (!row?.textContent.includes(name)) return false;
             const [b, f] = [row, row.closest('.table-frame')].map((e) => e.getBoundingClientRect());
             const head = row.closest('table').querySelector('th').getBoundingClientRect().bottom;
             return b.top >= head - 1 && b.bottom <= f.bottom + 1 && row.contains(document.activeElement);
@@ -1153,6 +1158,59 @@ test('on the icon rail every icon stands in one line, with counts and without (#
       `${warnings} warnings, ${reviews} reviews; the others at ${line}`,
     );
   }
+});
+
+test('on the icon rail a count of up to three figures leaves its icon to be read (#687)', async (t) => {
+  for (const colorScheme of ['light', 'dark'])
+    for (const [warnings, reviews] of [
+      [4, 9],
+      [12, 45],
+      [120, 120],
+    ]) {
+      const { page } = await open(t, 'help', { url: null, viewport: { width: 1280, height: 900 }, colorScheme });
+      await page.route('**/menu-counts', (route) =>
+        route.fulfill({
+          json: { open_warnings: warnings, reviews_waiting: reviews },
+          headers: { 'access-control-allow-origin': '*' },
+        }),
+      );
+      await page.goto(`${httpBase}?api=${encodeURIComponent(api)}#/warnings`);
+      await page.waitForSelector('[data-key="nav-menu-warnings"] .badge', { state: 'attached' });
+      await page.click('[data-nav-rail]');
+      await page.waitForSelector('body.nav-rail');
+      await settled(page);
+      const seen = await page.evaluate(() => {
+        const side = document.querySelector('.sidebar');
+        return {
+          sideways: side.scrollWidth - side.clientWidth,
+          counts: ['warnings', 'reviews'].map((id) => {
+            const row = document.querySelector(`[data-key="nav-menu-${id}"]`);
+            const badge = row.querySelector('.badge');
+            const [n, i] = [badge, row.querySelector('.ico svg')].map((e) => e.getBoundingClientRect());
+            const over = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
+            return {
+              id,
+              text: badge.textContent,
+              covered:
+                (over(n.left, n.right, i.left, i.right) * over(n.top, n.bottom, i.top, i.bottom)) /
+                (i.width * i.height),
+              past: n.right - side.getBoundingClientRect().left - side.clientWidth,
+            };
+          }),
+        };
+      });
+      const says = `${colorScheme}: ${JSON.stringify(seen)}`;
+      assert.deepEqual(
+        seen.counts.map((c) => c.text),
+        [warnings, reviews].map((n) => (n > 99 ? '99+' : String(n))),
+        says,
+      );
+      for (const c of seen.counts) {
+        assert.ok(c.covered <= 0.1, `${c.id} covered: ${says}`);
+        assert.ok(c.past <= 0, `${c.id} cut off: ${says}`);
+      }
+      assert.ok(seen.sideways <= 0, says);
+    }
 });
 
 test('the style guide on a phone: a token’s value has a line of its own', async (t) => {
@@ -1733,6 +1791,7 @@ const furthest = (page, ...pictures) =>
 
 test('Warnings: every column is within the list from 1280 px, beside an open warning too; below, a shadow says there is more until the end (#653)', async (t) => {
   const { url, open: id } = await longWarnings(t);
+  let scrolled = 0;
   for (const lang of ['de', 'en'])
     for (const width of [960, 1100, 1280, 1366, 1440])
       for (const hash of ['warnings?show=all', `warnings?show=all&warning=${id}`]) {
@@ -1742,8 +1801,8 @@ test('Warnings: every column is within the list from 1280 px, beside an open war
         const out = () => frame.evaluate((f) => f.scrollWidth - f.clientWidth);
         const what = `${hash.includes('&') ? 'beside' : 'alone'}, ${lang}, ${width} px`;
         if (hash.includes('&') || width >= 1280) assert.equal(await out(), 0, `${what}: columns out of sight`);
-        else {
-          // What the shadow changes: how it looks with its own background and without.
+        else if (await out()) {
+          // Narrow enough, they don't all fit. What the shadow changes: how it looks with its own background and without.
           const shadow = async () => {
             const { x, y, width: w, height } = await frame.boundingBox();
             const clip = { x: x + w - 12, y: y + 60, width: 10, height: Math.min(height, 800 - y) - 70 };
@@ -1755,16 +1814,17 @@ test('Warnings: every column is within the list from 1280 px, beside an open war
           };
           await frame.scrollIntoViewIfNeeded();
           await page.evaluate(() => scrollTo(0, document.querySelector('.table-frame').offsetTop - 100));
-          assert.ok((await out()) > 0, what);
+          scrolled++;
           assert.ok((await shadow()) >= 15, `${what}: nothing says there is more`);
           await frame.evaluate((f) => (f.scrollLeft = f.scrollWidth));
           assert.ok((await shadow()) < 5, `${what}: a shadow where there is no more`);
         }
         await page.context().close();
       }
+  assert.ok(scrolled > 0, 'no list was too narrow: the shadow was never looked at');
 });
 
-test('Warnings: a tag breaks after a dot, a dash or an underscore, a date in two or three lines; any word beside a record (#653)', async (t) => {
+test('Warnings: a tag breaks after a dot, a dash or an underscore, a date stays on one line; any word beside a record (#653)', async (t) => {
   const { url, open: id } = await longWarnings(t);
   // The lines an element's words take, in order.
   const lines = (el) => {
@@ -1785,7 +1845,7 @@ test('Warnings: a tag breaks after a dot, a dash or an underscore, a date in two
     const { page } = await open(t, 'warnings?show=all', { url, lang: 'de', viewport: { width, height: 800 } });
     await page.waitForSelector('[data-warning]');
     const tags = [];
-    for (const el of await page.locator('.row-open').all()) tags.push(await el.evaluate(lines));
+    for (const el of await page.locator('[data-warning] .mono').all()) tags.push(await el.evaluate(lines));
     assert.ok(
       tags.some((l) => l.slice(0, -1).some((line) => /[._]$/.test(line))),
       `no tag breaks at a dot or an underscore at ${width} px`,
@@ -1798,7 +1858,7 @@ test('Warnings: a tag breaks after a dot, a dash or an underscore, a date in two
     for (const el of await page.locator('[data-warning] td', { hasText: /20\d\d, \d\d:/ }).all())
       dates.push(await el.evaluate(lines));
     assert.ok(dates.length > 0);
-    for (const date of dates) assert.ok(date.length <= (width < 1279 ? 2 : 3), `${date.join(' | ')} at ${width} px`);
+    for (const date of dates) assert.equal(date.length, 1, `${date.join(' | ')} at ${width} px`);
     await page.context().close();
   }
   const { page } = await open(t, `warnings?warning=${id}`, { url, viewport: { width: 960, height: 800 } });
@@ -2017,7 +2077,7 @@ test('on a phone a long name takes at most three lines of the top bar, within it
   );
   for (const width of [320, 390])
     for (const [hash, name, heading, inBar] of [
-      [`warnings?warning=${id}`, 'dc01-plunger-friction.friction_force_n', '.split-record'],
+      [`warnings?warning=${id}`, 'Cold-chamber die-casting machine DC-01', '.split-record', 'Warnings'],
       ['plant/dc7', machine, '#view h1', 'Plant'], // its heading has the name (#687)
     ]) {
       const { page } = await open(t, hash, { url, viewport: { width, height: 800 } });

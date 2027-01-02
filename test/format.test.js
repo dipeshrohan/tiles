@@ -9,8 +9,10 @@ import {
   number,
   percent,
   relative,
+  roughly,
   setFormatLocale,
   setTimeZone,
+  shortWhen,
   signedNumber,
   significant,
   textOrder,
@@ -84,6 +86,31 @@ test('times are in the site’s zone, named; an unknown zone falls back to this 
   // An unknown language: en-GB, never a throw.
   setFormatLocale('xx-nope');
   assert.equal(formatLocale(), 'en-GB');
+});
+
+test('a length of time in one unit, for a list (#687)', () => {
+  const [min, h, day] = [60_000, 3_600_000, 86_400_000];
+  const said = (...ms) => ms.map((x) => plain(roughly(x)));
+  assert.deepEqual(said(20_000, 40.4 * min, 59.6 * min, 113 * min), ['20 s', '40 min', '1 h', '2 h']);
+  assert.deepEqual(said(23 * h, 24 * h, 40 * h + min, 45 * h, 4 * day), [
+    '23 h',
+    '1 day',
+    '2 days',
+    '2 days',
+    '4 days',
+  ]);
+  setFormatLocale('de');
+  assert.deepEqual(said(45 * h, 30 * h), ['2 Tage', '1 Tag']);
+});
+
+test('when something lately happened: a time today, a day, and its year once half a year ago (#687)', () => {
+  setTimeZone('Europe/Berlin');
+  const now = Date.parse('2026-12-28T10:00:00Z');
+  assert.equal(shortWhen('2026-12-27T23:30:00Z', now), '00:30'); // today on the site's clock
+  assert.equal(shortWhen('2026-12-27T22:30:00Z', now), '27 Dec');
+  assert.equal(shortWhen('2026-01-27T12:00:00Z', now), '27 Jan 2026');
+  setFormatLocale('de');
+  assert.equal(shortWhen('2026-12-27T12:00:00Z', now), '27. Dez.');
 });
 
 test('durations in the largest unit that keeps them readable (writing.md)', () => {

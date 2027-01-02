@@ -1059,10 +1059,12 @@ function render(): void {
   const held =
     again && document.activeElement?.closest('#view :is([role="alert"], .error-summary, [data-reconnect], h1)');
   const back = view.back?.(its) ?? null;
-  if (back && isPhone()) document.body.classList.add('name-on-page'); // as it is drawn: nothing moves after
   root.dataset.view = view.id; // for the stylesheet: a :has() there is checked at every change of the page
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
+  // As it is drawn: nothing moves after. A heading that is the page's own title is in the bar.
+  if (back && isPhone() && root.querySelector('.page-head > h1')?.textContent !== view.title)
+    document.body.classList.add('name-on-page');
   fitDrawn(root);
   rebind();
   view.bind?.(root, its);
@@ -1079,7 +1081,7 @@ function render(): void {
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
   const record = view.crumbs?.(its) ?? [];
-  const last = back && record.at(-1)?.label;
+  const last = back && (back.tab ?? record.at(-1)?.label);
   document.title = view === home ? 'Tiles' : `${last ? `${last} · ` : ''}${view.title} · Tiles`;
   const trail = [
     { label: t('home.title'), href: '#/' },
@@ -2331,6 +2333,25 @@ need(document, '#nav').addEventListener('click', (e) => {
   } else return closeMenu();
   renderNav(currentView());
 });
+// A list's menu (filters, saved views, columns) lies over its rows: a press or the focus elsewhere closes
+// it, and so does Escape, which gives the focus back to its button. (A press on a label in it puts the focus
+// on what it all stands in, before the label's box.)
+const listMenus = (): NodeListOf<HTMLDetailsElement> =>
+  document.querySelectorAll<HTMLDetailsElement>(':is(.menu-wrap, .table-columns)[open]');
+for (const type of ['pointerdown', 'focusin'])
+  document.addEventListener(type, (e) => {
+    const at = e.target as Node;
+    for (const menu of listMenus())
+      if (!menu.contains(at) && !(type === 'focusin' && at.contains(menu))) menu.open = false;
+  });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  for (const menu of listMenus()) {
+    if (menu.contains(document.activeElement)) menu.querySelector('summary')?.focus();
+    menu.open = false;
+  }
+});
+
 // Escape closes the phone menu, and gives the focus back to its button.
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !need(document, '#sidebar').classList.contains('open')) return;

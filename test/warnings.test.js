@@ -15,6 +15,7 @@ import {
 import { fitBox, lineChart, MIN_CHART, tickDigits, timeChart } from '../js/lib/svg.ts';
 import { workingGraph } from '../js/lib/ontology.ts';
 import { seedOntology } from '../js/lib/data.ts';
+import { roughly } from '../js/lib/format.ts';
 
 const H = 3_600_000;
 const T0 = Date.parse('2026-08-01T00:00:00Z');
@@ -149,6 +150,13 @@ test('times read as minutes or hours ago today, else as a date and time', () => 
   assert.equal(when(iso(now - 20_000), now), 'just now');
   assert.equal(when(iso(now - 57 * 60_000), now), '57 min ago');
   assert.equal(when(iso(now - 3 * H - 1), now), '3 h ago');
+  // Beside how long it has been out, in the same words' figures: never "1 h ago" and "still out, 2 h" (#687).
+  for (const min of [1.6, 57.6, 59.4, 59.6, 89, 117, 200, 700])
+    assert.equal(
+      when(iso(now - min * 60_000), now),
+      `${roughly(min * 60_000)} ago`.replace(/\u00a0/g, ' '),
+      `${min} min`,
+    );
   assert.match(when(iso(now - 13 * H), now), /^\d+ Aug 2026, \d\d:\d\d$/);
   assert.match(when(iso(now + H), now), /2026/); // a clock ahead: no "ago"
 });
@@ -175,7 +183,7 @@ test('labels of reference levels close together are kept apart', () => {
 test("a warning names its machine as the Shopfloor places it, else its detector's asset (H-06)", () => {
   const graph = structuredClone(workingGraph(seedOntology()));
   graph.nodes['m-dc02'].props.asset = 'DC-02';
-  const w = (over) => ({ signal_tag: 'x.y', asset: null, ...over });
+  const w = (over) => ({ signal_tag: 'x.y', detector: 'watch', side: 'above', asset: null, ...over });
   // Its signal's node, through the catalogue's link.
   assert.deepEqual(machineFor(graph, w({ signal_tag: 'dc02.velocity' }), new Map([['dc02.velocity', 'sig-vel']])), {
     id: 'm-dc02',

@@ -128,7 +128,18 @@ export function duration(ms: number): string {
     const [h, m] = [Math.floor(whole / 60), whole % 60];
     return `${sign}${number(h)} h${m ? ` ${number(m)} min` : ''}`;
   }
-  return sign + numbers({ style: 'unit', unit: 'day', unitDisplay: 'long' }).format(Math.round(a / DAY));
+  return sign + days(a);
+}
+const days = (ms: number): string =>
+  numbers({ style: 'unit', unit: 'day', unitDisplay: 'long' }).format(Math.round(ms / DAY));
+
+// The same in one unit, for a list: 40 min, 3 h, 2 days. A page that says it exactly is a click away.
+export function roughly(ms: number): string {
+  const a = Math.abs(ms);
+  const unit = a < 59.5 * MINUTE ? MINUTE : a < 23.5 * HOUR ? HOUR : DAY;
+  if (!(a >= MINUTE)) return duration(ms);
+  const whole = Math.round(ms / unit) * unit;
+  return unit === DAY ? days(whole) : duration(whole);
 }
 
 type When = string | number | Date;
@@ -166,6 +177,13 @@ export function time(w: When, o: { seconds?: boolean; zone?: boolean } = {}): st
     ...(o.seconds ? { second: '2-digit' } : {}),
     ...(o.zone ? { timeZoneName: 'short' } : {}),
   }).format(d);
+}
+
+// When something lately happened, as short as it is clear: 14:05 today, 27 Dec, with its year once that
+// is half a year ago.
+export function shortWhen(w: When, now: number): string {
+  if (date(w) === date(now)) return time(w);
+  return Math.abs(now - at(w).getTime()) < 180 * DAY ? dayMonth(w) : date(w);
 }
 
 // A month: Oct 2026 (a chart's axis over months).

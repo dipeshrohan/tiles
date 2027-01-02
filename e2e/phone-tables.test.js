@@ -223,8 +223,9 @@ for (const width of [390, 320])
       await box.boundingBox(),
       await row.locator('.row-open').evaluate((a) => {
         const words = document.createRange();
-        words.selectNodeContents(a);
-        const { x, y, height } = words.getClientRects()[0]; // its first line: a long name takes two
+        // Its first words' first line: a long name takes two.
+        words.selectNodeContents(document.createTreeWalker(a, NodeFilter.SHOW_TEXT).nextNode());
+        const { x, y, height } = words.getClientRects()[0];
         return { x, y, height };
       }),
     ];
@@ -280,7 +281,7 @@ test('Warnings on a phone: every row is selected above the list; the actions sta
   await list.locator('[data-table-row]').first().waitFor();
   const rows = await list.locator('[data-table-row]').count();
   assert.ok(rows > 5);
-  await page.getByLabel('Select every row', { exact: true }).and(page.locator(':visible')).check();
+  await page.getByLabel(`Select all ${rows}`, { exact: true }).and(page.locator(':visible')).check();
   assert.equal(await list.locator('[data-table-row]:checked').count(), rows);
   const onEvery = () => page.evaluate(() => document.activeElement.matches('[data-table-every]'));
   assert.equal(await onEvery(), true);
@@ -777,8 +778,8 @@ test('Shopfloor: a long machine name breaks rather than widening the page (320 p
   // Set by hand: the longest the plant's data gives, whatever the font.
   const over = await page.evaluate(() => {
     document.querySelector('.floor-card h2').textContent = 'Kaltkammerdruckgussmaschine DC-04';
-    const tag = document.querySelector('.floor-card .floor-tag');
-    if (tag) tag.textContent = 'dc04.intensification_pressure_buildup_time';
+    const tag = document.querySelector('.floor-card .floor-tag .mono');
+    tag.textContent = 'dc04.intensification_pressure_buildup_time';
     return document.documentElement.scrollWidth - innerWidth;
   });
   assert.equal(over, 0);

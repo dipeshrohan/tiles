@@ -61,6 +61,10 @@ export const NAMES = [
   'arrow-down',
   'arrow-up-down',
   'columns-3',
+  'rows-3',
+  // The Shopfloor's buttons on a phone (#687)
+  'contrast',
+  'minimize',
   'filter',
   'arrow-right',
   'bell',

@@ -303,8 +303,13 @@ export async function sampleSite(o: {
   async function warnings(method: string, path: string[], q: URLSearchParams, body: unknown): Promise<unknown> {
     const data = await o.part('warnings');
     const done = kept().warnings;
-    // As recorded, moved on, with what was done to it here as it was written.
-    const shown = (w: WarningDetail) => worked(out(w), done[w.id]);
+    // As recorded, moved on, with what was done to it here as it was written, and what the catalogue says
+    // of its signal.
+    const said = (w: WarningDetail): WarningDetail => {
+      const s = plant.signals.find((x) => x.id === w.signal_id);
+      return s ? { ...w, signal_source: s.source, signal_description: s.description } : w;
+    };
+    const shown = (w: WarningDetail) => said(worked(out(w), done[w.id]));
     const [id, action] = path;
     if (id === undefined) return method === 'GET' ? listWarnings(data.warnings.map(shown), q, me().user_id) : refuse();
     const recorded = data.warnings.find((w) => w.id === id);
@@ -319,7 +324,7 @@ export async function sampleSite(o: {
     const at = new Date(now()).toISOString();
     const next = step(shown(recorded), done[id], action, body ?? {}, me(), members(), at);
     if (next) keep({ warnings: { ...kept().warnings, [id]: next } });
-    return worked(out(recorded), next ?? done[id]);
+    return said(worked(out(recorded), next ?? done[id]));
   }
 
   // Asked over a range the sample doesn't answer as a server would: why, and a range that it does.

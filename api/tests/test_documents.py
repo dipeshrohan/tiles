@@ -178,8 +178,10 @@ def test_search_uses_the_index(api: TestClient, site: str, database_url: str) ->
     # A manual of many pages, so the plan is a large site's.
     manual = "\f".join(f"Section {i}: torque the clamp bolts to spec {i} Nm and log it." for i in range(1500))
     upload(api, site, manual.encode(), "text/plain", title="Manual")
-    with psycopg.connect(database_url) as conn:
-        conn.execute("ANALYZE document_chunks")
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        # As autovacuum does in time: statistics, and the words still in the index's pending list merged. Until
+        # then the planner counts reading that list, and with thousands waiting it reads the table instead.
+        conn.execute("VACUUM ANALYZE document_chunks")
         conn.execute("SELECT set_config('tiles.site_id', %s, false)", [site])
         plan = "\n".join(
             r[0]

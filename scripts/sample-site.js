@@ -197,7 +197,12 @@ export async function record() {
     pages(`${root}/warnings`, 200),
   ]);
   const warnings = await each(list, (w) => get(`${root}/warnings/${w.id}`));
-  for (const w of warnings) for (const a of w.activity) if (a.action === 'raised') a.at = w.started_at;
+  for (const w of warnings) {
+    for (const a of w.activity) if (a.action === 'raised') a.at = w.started_at;
+    // In the plant's part already: js/lib/sample-site.ts gives them back.
+    delete w.signal_source;
+    delete w.signal_description;
+  }
   const similar = await each(list, (w) => get(`${root}/warnings/${w.id}/similar`));
 
   // The ids: each from what it names.

@@ -427,6 +427,12 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
     await page.click('[data-table="signals"] .table-columns summary');
     await check('signals, a row selected');
     await page.click('[data-table="signals"] [data-table-clear]');
+    // Warnings' red words on a ticked row's tint.
+    await page.evaluate(() => (location.hash = '#/warnings?show=all'));
+    await page.locator('[data-warning] [data-table-row]').first().check();
+    await page.waitForSelector('[data-warning][aria-selected="true"]');
+    await check('warnings, a row selected');
+    await page.evaluate(() => (location.hash = '#/signals'));
     await page.click('a[href^="#/explorer?signal="]');
     await page.waitForSelector('.explorer-chart svg.chart');
     await check('explorer');
@@ -458,7 +464,8 @@ test('pages with the API’s data on them pass the accessibility rules, charts i
     // Filters and saved views (U5.06): the bar's menus open.
     await page.click('[data-filter-bar="warnings"] [data-views-menu] summary');
     await page.waitForSelector('[data-views-menu][open] [data-view-save]');
-    await page.click('[data-filter-bar="warnings"] [data-add-filter] summary');
+    await page.click('[data-filter-bar="warnings"] [data-filters-menu] summary');
+    await page.waitForSelector('[data-filters-menu][open] [data-filter=who]');
     await check('filter bar');
     await page.close();
     assert.deepEqual(problems, [], colorScheme);
@@ -587,8 +594,8 @@ test('the Shopfloor tells screen readers when its headline changes', async (t) =
     readings: 2,
   });
   await page.click('[data-floor-refresh]');
-  await page.waitForSelector('.floor-headline:has-text("1 open warning")');
-  assert.equal(await page.textContent('#announcer'), '1 open warning: 1 signal still out, 1 nobody has taken');
+  await page.waitForSelector('.floor-headline:has-text("1 warning, 1 still out, not taken yet")');
+  assert.equal(await page.textContent('#announcer'), '1 warning, 1 still out, not taken yet');
   // The announcer stays put while the page renders again.
   await page.click('[data-floor-full]');
   await page.click('[data-floor-full]');

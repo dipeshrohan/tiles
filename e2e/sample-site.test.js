@@ -128,7 +128,7 @@ for (const [from, base] of [
     assert.equal(await page.locator('.thread .comment').count(), 1);
     assert.match(await page.locator('.thread').innerText(), /Raised by the detector/);
     assert.deepEqual(new Set(await page.locator(`${ROWS} .badge`).allInnerTexts()), new Set(['New']));
-    await page.click('[data-show=acknowledged]');
+    await page.selectOption('[data-filter=show]', 'acknowledged');
     await page.waitForSelector('[data-warning-list]:has-text("No warnings match")');
     await page.click('[data-views-menu] summary');
     await page.waitForSelector('[data-views-menu] :text("No saved views")');
@@ -190,7 +190,9 @@ for (const width of [960, 1280])
     assert.equal(hash(), list);
     await page.locator(ROWS).nth(1).locator('td').last().click(); // anywhere in the row
     await settles({ open: ids[1], focus: ids[1] });
-    await page.click('#crumbs a:has-text("Warnings")');
+    // Its machine is the record's heading: the bar keeps the page's name (#687).
+    assert.equal(await page.locator('#crumbs [aria-current=page]').innerText(), 'Warnings');
+    await page.click('.split-back');
     await settles({ open: null, focus: ids[1] });
     assert.deepEqual(errors, []);
   });
@@ -277,18 +279,15 @@ test('the sample’s signals that cannot be loaded say so in the sample’s word
 test('the Shopfloor names no plant while there is none to name', async (t) => {
   const { page } = await open(t, 'about:blank');
   await page.route(/page-sample-plant/, (r) => r.abort());
-  const eyebrow = page.locator('.floor-head .eyebrow');
-  for (const [lang, alone, named] of [
-    ['en', 'Operations', /^Operations · \S/],
-    ['de', 'Betrieb', /^Betrieb · \S/],
-  ]) {
+  const plant = page.locator('.floor-line > :first-child');
+  for (const lang of ['en', 'de']) {
     await page.goto(`${httpBase}?lang=${lang}#/shopfloor`);
     await page.waitForSelector('#view [role=alert]');
-    assert.equal(await eyebrow.textContent(), alone);
+    assert.equal(await plant.textContent(), '');
     await page.unroute(/page-sample-plant/);
     await page.click('[data-reconnect]');
     await page.waitForSelector('.floor-tile');
-    assert.match(await eyebrow.textContent(), named);
+    assert.equal(await plant.textContent(), 'Aldermoor Castings, Kesselbach');
     await page.route(/page-sample-plant/, (r) => r.abort());
   }
 });
@@ -643,7 +642,7 @@ test('the sample is on its plant’s clock, whatever this browser’s, and its C
   await page.click(`${ROWS} .row-open`);
   await page.waitForSelector('[data-warning-detail] svg[data-chart]');
   // The latest warning: raised at 10:59 in Kesselbach, before dawn in New York, in any week.
-  assert.match(await page.locator('[data-warning-detail]').innerText(), /dc01-accumulator-charge · started .*, 10:59/);
+  assert.match(await page.locator('[data-warning-detail]').innerText(), /Cell DC-01 · Started .*, 10:59 ·/);
   for (const kind of ['csv', 'png']) {
     const chart = page.waitForEvent('download');
     await page.click(`[data-warning-detail] [data-chart-${kind}]`);
@@ -741,9 +740,9 @@ for (const name of ['sample', 'sample-plant', 'sample-warnings'])
 test('on a phone the way back has the focus as a warning takes the list’s place, and its row on the way back', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/warnings`, { viewport: { width: 390, height: 844 } });
   await page.locator(`${ROWS} .row-open`).nth(3).click();
-  await page.waitForSelector('.split-back:focus');
+  await page.waitForSelector('#crumbs a:focus');
   await page.waitForSelector('[data-warning-detail] svg[data-chart]');
-  assert.equal(await page.locator('.split-back:focus').count(), 1);
+  assert.equal(await page.locator('#crumbs a:focus').count(), 1);
   await page.keyboard.press('Enter');
   await page.waitForSelector('[data-warning-list] [data-warning]:nth-child(4) :focus');
   assert.deepEqual(errors, []);
@@ -1060,15 +1059,15 @@ test('the sample’s work orders that can’t be loaded say so, and Try again lo
 
 test('the sample’s warnings are taken on the Shopfloor, and stay so on Warnings', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/shopfloor`);
-  await page.waitForSelector('.floor-headline:has-text("8 open warnings: 8 nobody has taken")');
+  await page.waitForSelector('.floor-headline:has-text("8 warnings, none taken yet")');
   assert.equal(await page.locator('.floor-card').count(), 8);
   await page.locator('.floor-card button:has-text("I\'m on it")').first().click();
-  await page.waitForSelector('.floor-headline:has-text("7 nobody has taken")');
+  await page.waitForSelector('.floor-headline:has-text("8 warnings, 7 not taken yet")');
   // It is here, whatever the network does.
   await page.context().setOffline(true);
   await page.click('[data-floor-refresh]');
   await page.locator('.floor-card button:has-text("I\'m on it")').first().click();
-  await page.waitForSelector('.floor-headline:has-text("6 nobody has taken")');
+  await page.waitForSelector('.floor-headline:has-text("8 warnings, 6 not taken yet")');
   await page.context().setOffline(false);
   await page.evaluate(() => (location.hash = '#/warnings'));
   await page.waitForFunction(
@@ -1721,9 +1720,10 @@ test('a tab left behind loads again once another record is opened, not as a filt
   await page.fill('#warning-form textarea', 'Typed here');
   await movedOn(page, 'warnings');
   const warning = await staysOrLoads(page);
-  await page.click('[data-show=raised]');
+  // Beside a record the status is a list to choose from.
+  await page.selectOption('[data-filter=show]', 'raised');
   await page.waitForURL(/show=raised|#\/warnings\?warning=/);
-  await page.click('[data-show=all]');
+  await page.selectOption('[data-filter=show]', 'all');
   await page.waitForURL(/show=all/);
   await warning.same();
   assert.equal(await page.inputValue('#warning-form textarea'), 'Typed here');

@@ -6,7 +6,8 @@ import { oneOf } from './url-state.ts';
 import type { WarningActivity, WarningDetail, WarningInfo, WarningOutcome, WarningQuery } from './api.ts';
 import { t } from './i18n.ts';
 import { dateTime, upTo } from './format.ts';
-import { placeWarning } from './shopfloor.ts';
+import { nodeForTag, placeWarning } from './shopfloor.ts';
+import { problemOf } from './warning-words.ts';
 import type { Graph } from './types.ts';
 
 export type Show = 'unresolved' | 'raised' | 'acknowledged' | 'resolved' | 'all';
@@ -110,8 +111,9 @@ export function when(iso: string, now: number): string {
   const at = Date.parse(iso);
   const ago = now - at;
   if (ago >= 0 && ago < MINUTE) return t('warnings.ago.justNow');
-  if (ago >= 0 && ago < HOUR) return t('warnings.ago.minutes', { n: Math.floor(ago / MINUTE) });
-  if (ago >= 0 && ago < 12 * HOUR) return t('warnings.ago.hours', { n: Math.floor(ago / HOUR) });
+  // To the nearest, as format.ts's roughly says how long it has been out beside it (#687).
+  if (ago >= 0 && ago < 59.5 * MINUTE) return t('warnings.ago.minutes', { n: Math.round(ago / MINUTE) });
+  if (ago >= 0 && ago < 12 * HOUR) return t('warnings.ago.hours', { n: Math.round(ago / HOUR) });
   return dateTime(at, { zone: false });
 }
 
@@ -196,6 +198,11 @@ export interface WarningMachine {
   id: string | null; // the Machine node, when the ontology has it
   label: string;
   path: string[]; // the places above it, top first (the site left out)
+}
+// What is wrong, in plain words (js/lib/warning-words.ts), by its signal's name in the plant model.
+export function problemFor(graph: Graph, w: WarningInfo, links: ReadonlyMap<string, string>): string {
+  const node = nodeForTag(graph, w.signal_tag, links);
+  return problemOf(w, node && graph.nodes[node]?.label);
 }
 export function machineFor(graph: Graph, w: WarningInfo, links: ReadonlyMap<string, string>): WarningMachine | null {
   const placed = placeWarning(graph, w, links, '');

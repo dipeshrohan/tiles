@@ -117,7 +117,9 @@ test(
             const whole = names[length] || (locale === 'de-DE' ? 'Gespeicherte Ansichten' : 'Saved views');
             if (name !== whole) over.push(`${where}: a screen reader says "${name}"`);
             const tip = (await summary.getAttribute('data-tooltip')) ?? '';
-            if (tip !== names[length]) over.push(`${where}: the tooltip says "${tip}"`);
+            // On Warnings the button is an icon at these widths, so it always says what it is (#687).
+            if (tip !== (names[length] || (route === 'warnings' ? whole : '')))
+              over.push(`${where}: the tooltip says "${tip}"`);
             // Its list opens under the button, which closes it again.
             await page.click('.views-menu > summary');
             const [button, list] = await Promise.all(

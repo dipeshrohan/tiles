@@ -364,6 +364,7 @@ export function floorItems(ctx: Context, graph: Graph): FloorItem[] | null {
     return ctx.state.detection.alerts.map((a, i) => ({
       id: `demo-${i}`,
       tag: t('floor.demoTag'),
+      problem: null,
       machineId,
       machine: machine?.label ?? t('floor.demoMachine'),
       path: machineId ? pathOf(graph, machineId) : [],

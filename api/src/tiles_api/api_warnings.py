@@ -34,6 +34,10 @@ class WarningOut(BaseModel):
     detector: str
     signal_id: uuid.UUID
     signal_tag: str
+    # Where its readings come from and what it is, as the catalogue has them: what a warning is about, in
+    # words (the app's problemOf).
+    signal_source: str
+    signal_description: str
     # The machine it is on, as the MES names it: its detector's asset, else its signal's (the app
     # places a warning on a Machine node by it when its signal has no Signal node).
     asset: str | None
@@ -96,6 +100,7 @@ class ResolveIn(BaseModel):
 
 WARNINGS = f"""
 SELECT w.id, w.detector_id, d.name AS detector, w.signal_id, g.tag AS signal_tag,
+       g.source AS signal_source, g.description AS signal_description,
        {ON_ASSET} AS asset, w.started_at, w.last_at,
        w.ended_at, w.side, w.peak, w.baseline, w.threshold, w.readings,
        CASE WHEN w.resolved_at IS NOT NULL THEN 'resolved'
