@@ -4,6 +4,16 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2027-01-02
+
+- **"Make 10 more factories with extensive datasets"** (the user's words), after "Also I have repeated told you
+  to have different factories with extensive data sets but you are lying": the request had not been recorded
+  here before. #702, with Plants 1 to 5. The user named no industries; the lead chose silicon chips, circuit
+  boards, car bodies, tyres, steel, cement, paper, glass bottles, plastic parts and dairy, and the user can
+  change any. The data is invented and every factory says so.
+- **Not decided:** whether the redesign's later steps (#687) wait for the factories. The lead wrote that they do
+  without asking, and took it back the same day.
+
 ## 2027-01-01
 
 - **The top of every page and the menu** (#687, step 1; three built drafts shown as pictures). Chosen:
