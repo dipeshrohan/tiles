@@ -14,6 +14,7 @@ from a real plant's own records. The data made from it is simulated, and says so
 | [equipment.csv](equipment.csv) | Every machine: its step, what it does, its source |
 | [sensors.csv](sensors.csv) | Every sensor: unit, normal range, alarm limits, how often it is stored, rows a year, sources |
 | [sources.csv](sources.csv) | Every source opened, with its address and what was taken from it |
+| [balances.csv](balances.csv) | Water, oil, steam, gas, air, electricity and heat: what supplies against what uses, from the ranges listed |
 | [records.csv](records.csv) | The tables beside the sensors: coil tracking, tests, roll changes and so on |
 | [left-out.csv](left-out.csv) | What is proposed to be left out, why, and what including it would cost |
 
@@ -30,37 +31,40 @@ stops, leaves some 7,400 hours; at 330 t/h and 20.7 t a coil.
 
 ## Totals
 
-**197 machines, 2,254 sensors, 409,982,995 rows a year.**
+**201 entries, 2,281 sensors, 411,016,675 rows a year.**
 
-| Step | Machines | Sensors | Range from a source | Worked out from sources | Range assumed | Rows a year |
+Of the 201 entries 155 are machines, 24 are systems of several parts (a hydraulic station, a switchgear),
+17 only measure or meter and 5 are rooms or stores. `class` in equipment.csv says which.
+
+| Step | Entries | Sensors | Range from a source | Worked out from sources | Range assumed | Rows a year |
 | --- | --: | --: | --: | --: | --: | --: |
 | 1 Slabs in: rail, inspection, storage, weighing | 6 | 74 | 3 | 3 | 68 | 7,491,320 |
-| 2 Heating slabs to rolling temperature | 22 | 206 | 28 | 74 | 104 | 19,233,840 |
+| 2 Heating slabs to rolling temperature | 22 | 206 | 0 | 104 | 102 | 19,233,840 |
 | 3 Descaling, edging and roughing to the transfer bar | 9 | 262 | 12 | 11 | 239 | 41,292,720 |
-| 4 Cropping, descaling and finish rolling | 23 | 431 | 37 | 118 | 276 | 218,373,974 |
+| 4 Cropping, descaling and finish rolling | 23 | 431 | 11 | 144 | 276 | 218,373,974 |
 | 5 Cooling on the run-out table | 4 | 482 | 3 | 104 | 375 | 60,410,640 |
-| 6 Coiling, strapping, weighing and marking | 9 | 93 | 6 | 4 | 83 | 6,020,621 |
+| 6 Coiling, strapping, weighing and marking | 9 | 93 | 0 | 10 | 83 | 6,020,621 |
 | 7 Cooling down, inspection, slitting, cutting to length | 10 | 64 | 4 | 0 | 60 | 4,216,560 |
-| 8 Roll grinding and testing | 12 | 53 | 6 | 1 | 46 | 1,593,520 |
-| 9 High-pressure water, hydraulics and lubrication | 14 | 163 | 29 | 10 | 124 | 15,189,840 |
-| 10 Cooling and process water, effluent | 62 | 322 | 63 | 28 | 231 | 29,239,560 |
-| 11 Electricity, compressed air, gas, steam, ventilation | 26 | 104 | 13 | 17 | 74 | 6,920,400 |
-| **All** | **197** | **2,254** | **204** | **370** | **1,680** | **409,982,995** |
+| 8 Roll grinding and testing | 12 | 53 | 0 | 7 | 46 | 1,593,520 |
+| 9 High-pressure water, hydraulics and lubrication | 14 | 167 | 15 | 26 | 126 | 15,610,320 |
+| 10 Cooling and process water, effluent | 62 | 323 | 8 | 80 | 235 | 29,274,600 |
+| 11 Electricity, compressed air, gas, steam, ventilation | 30 | 126 | 4 | 37 | 85 | 7,498,560 |
+| **All** | **201** | **2,281** | **60** | **526** | **1,695** | **411,016,675** |
 
 | Stored | Sensors | Rows a year |
 | --- | --: | --: |
 | Every second while a strip is finish rolled | 20 | 183,844,000 |
-| Every 5 minutes | 1,538 | 161,674,560 |
+| Every 5 minutes | 1,543 | 162,200,160 |
 | Each coil | 423 | 43,323,981 |
 | Every second of a roughing pass | 2 | 11,328,000 |
-| Every 15 minutes | 169 | 5,921,760 |
+| Every 15 minutes | 181 | 6,342,240 |
 | Each roughing pass | 5 | 2,950,000 |
 | Each roll, test, slit coil or pack of sheets | 54 | 564,014 |
-| Every hour | 43 | 376,680 |
+| Every hour | 53 | 464,280 |
 
 How often a historian stores a value is an assumption. A mean strip of 584 m takes
 78 s in the finishing mill and 48 s in the roughing passes; the rows of every second follow from that. With
-the 5-minute ones stored every minute the year would have 1,056,681,235 rows.
+the 5-minute ones stored every minute the year would have 1,059,817,315 rows.
 
 ## Size and load time
 
@@ -84,6 +88,22 @@ The first draft left these out for their size alone: six measurements along each
 of the 578 table rollers, each of the cooling valves and the main motors second by second. They are in.
 What is still proposed to be left out, with what each would cost, is in [left-out.csv](left-out.csv).
 
+## Machines of one kind aren't copies
+
+Each entry has the year it was built, its condition and what sets it apart from its twins (`built`,
+`condition`, `sets_it_apart`), all assumptions. Ranges follow them: a worn pump shakes more and delivers
+less, a faster stand's bearings are warmer, a table roller's current follows its place and the year its block
+was renewed. Where a source gives a range for a kind of machine, each twin's lies within it and its basis
+is `derived`.
+
+## Balances and bills
+
+[balances.csv](balances.csv) sets each supply against its users, and the test works it out again from the
+sensors. Support machines are sized from it: the towers by the heat the steel and the motors give the water,
+make-up by what that heat evaporates, feed pumps by the steam, oil pumps by the bearings. Grid, gas, canal
+and drinking water, oxygen and steam given away have meters of their own (MT-E, MT-G, MT-W, OX-01, SN-01).
+At the top of their ranges the users add up to what the meters show, within the tolerance each row names.
+
 ## How to read the sensors
 
 - **Ranges are for running.** A stopped mill reads zero current, flow and force, which lies outside the
@@ -91,8 +111,14 @@ What is still proposed to be left out, with what each would cost, is in [left-ou
 - `range_basis` is `source` when the values are in the source named, `derived` when they are worked out
   from it (the note says how), and `assumption` when no source opened gives them. A source beside an
   assumption shows that the sensor exists, not its values.
-- `alarm_basis` says the same of the alarm limits. **1,999 of the 2,108 sensors with alarm limits have
-  assumed ones**: suppliers and plants rarely publish them. 146 sensors have none.
+- `alarm_basis` says the same of the alarm limits. **2,043 of the 2,140 sensors with alarm limits have
+  assumed ones**: suppliers and plants rarely publish them. 141 sensors have none.
+- A source's rating, stroke or measuring range is never used as an alarm limit; a limit from a source is a
+  limit there. Each limit lies outside the normal range by at least 3% of its span, and `no_limit_because`
+  says why a sensor has none.
+- `most_change_a_minute` is how far a continuous reading can move in a minute and `change_because` why: the
+  mass to be heated, the tank to be filled, the drive's ramp. Empty for what follows at once or is measured
+  once a piece. Most of these are assumptions.
 - Bearing vibration has the zone limits of DIN ISO 10816-3 as `DIN-10816` gives them. The same limits on
   rolls and gears are an assumption.
 - Motor currents are worked out from each motor's rating, mostly an assumption itself.
