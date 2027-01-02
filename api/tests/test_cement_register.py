@@ -4,6 +4,7 @@ import csv
 import re
 from collections import Counter, defaultdict
 from itertools import combinations
+from math import comb
 from pathlib import Path
 
 import pytest
@@ -72,12 +73,11 @@ Pairs = list[tuple[dict[str, str], dict[str, str]]]
 
 
 def shared_and_close(sensors: list[dict[str, str]]) -> tuple[Pairs, Pairs]:
-    """Each reading two machines of a kind share, and those whose ranges are close: both ends within a tenth of the
-    range's width."""
+    """Each reading two machines of a type share, and those whose ranges are close: both ends within a tenth of the
+    wider range's width."""
     kinds: dict[tuple[str, str], list[dict[str, str]]] = {}
     for s in sensors:
-        if s["unit"] not in ("count", "step"):
-            kinds.setdefault((re.sub(r"\d+[AB]?\d*", "#", s["asset"]), s["measure"]), []).append(s)
+        kinds.setdefault((re.sub(r"\d+[AB]?\d*", "#", s["asset"]), s["measure"]), []).append(s)
     shared = [pair for same in kinds.values() for pair in combinations(same, 2)]
     close = []
     for a, b in shared:
@@ -88,20 +88,41 @@ def shared_and_close(sensors: list[dict[str, str]]) -> tuple[Pairs, Pairs]:
     return shared, close
 
 
-def copies(sensors: list[dict[str, str]]) -> set[tuple[str, str]]:
-    """Pairs of machines close in more than a third of the readings they share."""
+Count = Counter[tuple[str, str]]
+
+
+def by_machines(sensors: list[dict[str, str]]) -> tuple[Count, Count]:
     shared, close = (Counter((a["asset"], b["asset"]) for a, b in pairs) for pairs in shared_and_close(sensors))
-    return {pair for pair, n in close.items() if n * 3 > shared[pair]}
+    return shared, close
+
+
+def copies(sensors: list[dict[str, str]]) -> set[tuple[str, str]]:
+    """Pairs of machines with so many close readings that chance, at 10% each, gives it less often than 0.05 over all
+    pairs of the register."""
+    shared, close = by_machines(sensors)
+
+    def chance(k: int, n: int) -> float:
+        return sum(comb(n, i) * 0.1**i * 0.9 ** (n - i) for i in range(k, n + 1))
+
+    return {pair for pair, k in close.items() if chance(k, shared[pair]) < 0.05 / len(shared)}
 
 
 def test_machines_of_one_kind_are_not_copies() -> None:
     assert all(e["built"] and e["condition"] and e["sets_it_apart"] for e in rows("equipment"))
-    shared, close = shared_and_close(rows("sensors"))
+    sensors = rows("sensors")
+    shared, close = shared_and_close(sensors)
     assert len(shared) > 10_000
     assert len(close) < 0.1 * len(shared)
-    assert copies(rows("sensors")) == set()
+    assert copies(sensors) == set()
     listed = {(t["tag_1"], t["tag_2"]) for t in rows("twins") if t["why"]}
     assert {(a["tag"], b["tag"]) for a, b in close} == listed
+
+
+def test_machines_close_in_over_a_third_of_their_readings_are_named() -> None:
+    shared, close = by_machines(rows("sensors"))
+    found = {(*pair, str(shared[pair]), str(k)) for pair, k in close.items() if k * 3 > shared[pair]}
+    named = {(x["asset_1"], x["asset_2"], x["readings_shared"], x["close"]) for x in rows("look-alikes")}
+    assert named == found
 
 
 @pytest.mark.parametrize(
@@ -232,10 +253,17 @@ def test_gas_water_steam_air_and_electricity_add_up_over_the_year() -> None:
         sensor = sensors.get(f["measured_by"])
         if sensor and sensor["unit"] in (f["unit"], f["unit"].removesuffix("/h")):
             assert float(sensor["normal_low"]) < float(f["mean"]) < float(sensor["normal_high"]), f
-    assert unbalanced(flows, "balance", "amount", 0.006) == []
+    left_open = [f for f in flows if f["way"] == "left open"]
+    flows = [f for f in flows if f["way"] != "left open"]
+    water = "Water of the wells"
+    assert [(f["balance"], f["flow"]) for f in left_open] == [(water, "Unaccounted for")]
+    gap = sum(float(f["amount"]) * (1 if f["way"] == "in" else -1) for f in flows if f["balance"] == water)
+    assert abs(float(left_open[0]["amount"]) - gap) < 1
+    assert unbalanced(flows, "balance", "amount", 0.006) == [water]
+    assert unbalanced(flows, "balance", "amount", 0.08) == []
     meter = next(f for f in flows if f["measured_by"] == "mtg1.volume")
     meter["amount"] = str(float(meter["amount"]) * 1.02)
-    assert unbalanced(flows, "balance", "amount", 0.006) == [meter["balance"]]
+    assert set(unbalanced(flows, "balance", "amount", 0.006)) == {meter["balance"], water}
 
 
 def test_the_plants_computers_and_networks_are_in_the_list() -> None:

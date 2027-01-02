@@ -18,7 +18,7 @@ plant's own records. The simulator will read these files. The data made from it 
 | [supplies.csv](supplies.csv) | A year's electricity, gas, water, compressed air and steam: what comes in and where it goes |
 | [balances.csv](balances.csv) | Whether the main and support machines are big enough |
 | [twins.csv](twins.csv) | Readings of two machines of a kind whose ranges are still close, and why |
-| [look-alikes.csv](look-alikes.csv) | Pairs of machines close in more than a third of their readings |
+| [look-alikes.csv](look-alikes.csv) | Pairs of machines close in more than a third of their readings, and how likely that is by chance |
 | [events.csv](events.csv) | What counts as an event for each kind of machine: what starts it, what ends it, how long, how often |
 | [event-counts.csv](event-counts.csv) | The same for each machine, with why it has so many a year |
 | [condition.csv](condition.csv) | The condition drawn for each machine: friction, unbalance, load, clogging and so on |
@@ -126,25 +126,25 @@ Its ranges follow from what it does:
 - The other readings: a place of its own within what its kind shows. Nothing more is known about them.
 
 Friction, tracking, clogging and the like are drawn once for each machine (condition.csv), spread evenly over the
-machines of a kind and given out at random. The seed is the plant's name and its year's first day; it was fixed before the result was seen. An earlier
-draft had kept the best of many draws. That hid how alike the machines were, and was undone.
+machines of a kind and given out at random. The seed is the plant's name and its year's first day, fixed before the result was seen.
+Two earlier drafts were undone: one kept the best of many draws, one had assumed spreads widened after the count was seen.
 
-Two machines' ranges count as close when both ends lie within 10% of the range's width. 406 pairs of readings are, of
-11,918 (3.4%); twins.csv names each with a reason by the kind of reading. **8 of 2097 pairs of machines are close in more than
-a third of the readings they share** (look-alikes.csv), none in more than half. At the rate each reading is
-close, chance alone would give about 10. Most of them share five readings or fewer, and two are close.
+**The rule, the same for every factory.** A reading of two machines of a type is close when both ends lie within 10% of the wider
+range's width. Two machines are copies when so many of their shared readings are close that chance, at 10% each,
+would give it less often than 0.05 divided by the number of pairs (2097 here). No copies are allowed, and no more than 10% of readings may be
+close. No reading is left out as being the same physical thing.
 
-**Not blind:** after the first counts were seen (20 pairs with this seed), assumed spreads were widened, bearings' friction to
-0.35 to 2.1 times the usual and some levels and pressures; no source gives them. The seed was never changed. Other seeds, same rules:
+**No copies. 885 of 12,331 pairs of readings are close (7.2%)**; twins.csv names each with a reason by its kind. 25 pairs of
+machines are close in more than a third of their readings; look-alikes.csv names them. Other seeds:
 
-| Seed | Close readings | Machine pairs over a third | Over half, of 3 or more readings |
-| --- | --: | --: | --: |
-| cement/2025-10-01 | 406 | 8 | 0 |
-| alpha | 409 | 7 | 0 |
-| bravo | 445 | 16 | 1 |
-| charlie | 433 | 4 | 0 |
-| delta | 421 | 8 | 1 |
-| echo | 407 | 14 | 1 |
+| Seed | Close readings | Share | Pairs over a third | Of fewer than five readings, all close | Copies |
+| --- | --: | --: | --: | --: | --: |
+| cement/2025-10-01 | 885 | 7.2% | 25 | 0 | 0 |
+| alpha | 876 | 7.1% | 11 | 0 | 0 |
+| bravo | 913 | 7.4% | 18 | 0 | 0 |
+| charlie | 927 | 7.5% | 11 | 0 | 0 |
+| delta | 880 | 7.1% | 16 | 0 | 0 |
+| echo | 875 | 7.1% | 20 | 0 | 0 |
 
 ## The year's material, energy and water
 
@@ -155,7 +155,7 @@ close, chance alone would give about 10. Most of them share five readings or few
 | Electricity used | 385 GWh, **88 kWh a tonne of cement** | 90 to 150 (`CLM-2013`): just below the low end |
 | of it made from waste heat | 61 GWh, 19 kWh a tonne of clinker | 10 to 23 (`LBNL-CEMENT`) |
 | Natural gas | 6.3 million m³ | |
-| Well water | 0.78 million m³, 0.18 m³ a tonne of cement | |
+| Well water | 0.80 million m³, 0.18 m³ a tonne of cement | |
 
 How the electricity was worked out, as it was changed twice:
 
@@ -175,9 +175,12 @@ The rule of 5% is used further from 3,500 than the source may mean it, most of a
 
 Every flow of the material and supplies is worked out from its own hours and its own mean. The means that
 aren't from a source are assumptions **chosen to fit one another**, so a
-closed balance shows that the register agrees with itself, not that a real plant has these figures. The grid's, gas and well meters
-show what their users take. The water's first draft was 5% open; leaks of 3% in the pipes and the fire ring's were missing, and both
-are assumptions.
+closed balance shows that the register agrees with itself, not that a real plant has these figures. The grid's and the
+gas meters' means were set to what their users take, so those two balances can't show a gap.
+
+**The water doesn't add up: 43,576 m³ a year, 4.9% of what comes in, is unaccounted for.** It is left open in supplies.csv, as
+meters on a real site would. Likely causes, none of them shown: leaks in buried pipes, meters that read wrong, hoses and taps without
+a meter, a tank that overflows.
 
 ## How to read the sensors
 

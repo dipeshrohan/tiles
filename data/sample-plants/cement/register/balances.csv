@@ -17,4 +17,4 @@ Main transformers against all switchgear at its top,93,63.6,MW,1.46,100*0.93,1*s
 Packers against a year's bags,1620000,987330,t,1.64,270*6000,60*2783 + 90*3983 + 120*3849
 Loading lanes against the loose cement,3928320,2872386,t,1.37,1091.2*3600,2872386
 Cement mills against two kilns' clinker,3515443,3203200,t,1.1,85.56*7200 + 106.20*7200 + 116.10*7200 + 144.30*7200 + 36.10*7200,3203200
-Gas station against all hot gas generators and one kiln heating up,5200,3866,m³/h,1.35,5200,1*rm1hgg.gas_flow + 1*rm2hgg.gas_flow + 1*cm4hgg.gas_flow + 1*cm5hgg.gas_flow + 1800
+Gas station against all hot gas generators and one kiln heating up,5200,3870,m³/h,1.34,5200,1*rm1hgg.gas_flow + 1*rm2hgg.gas_flow + 1*cm4hgg.gas_flow + 1*cm5hgg.gas_flow + 1800

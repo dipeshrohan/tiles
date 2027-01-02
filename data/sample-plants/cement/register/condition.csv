@@ -1,80 +1,80 @@
 asset,of,what,low,high
 CR-1,motor1,load band of the drive,0.233,0.801
-CR-1,motor1,bearing friction,1.82,2.47
-CR-1,motor1,"bearing friction, other end",0.95,1.29
+CR-1,motor1,bearing friction,1.71,2.32
+CR-1,motor1,"bearing friction, other end",0.96,1.31
 CR-1,motor1,unbalance left,1.08,1.08
 CR-1,motor2,load band of the drive,0.294,0.762
 CR-1,motor2,bearing friction,1.02,1.39
-CR-1,motor2,"bearing friction, other end",0.55,0.74
+CR-1,motor2,"bearing friction, other end",0.62,0.84
 CR-1,motor2,unbalance left,0.84,0.84
 CR-3,motor1,load band of the drive,0.338,0.622
-CR-3,motor1,bearing friction,1.38,1.78
+CR-3,motor1,bearing friction,1.34,1.72
 CR-3,motor1,unbalance left,1.37,1.37
 CR-3,motor2,load band of the drive,0.151,0.664
-CR-3,motor2,bearing friction,0.5,0.64
+CR-3,motor2,bearing friction,0.58,0.74
 CR-3,motor2,unbalance left,0.56,0.56
 CR-2,motor,load band of the drive,0.28,0.741
-CR-2,motor,bearing friction,1.4,1.72
-CR-2,motor,"bearing friction, other end",1.57,1.93
+CR-2,motor,bearing friction,1.35,1.65
+CR-2,motor,"bearing friction, other end",1.5,1.84
 CR-2,motor,unbalance left,0.81,0.81
 AF-1,motor,load band of the drive,0.39,0.669
-AF-1,motor,bearing friction,1.88,2.54
+AF-1,motor,bearing friction,1.76,2.38
 AF-1,motor,unbalance left,1.3,1.3
 AF-2,motor,load band of the drive,0.31,0.769
-AF-2,motor,bearing friction,1.2,1.46
+AF-2,motor,bearing friction,1.18,1.43
 AF-2,motor,unbalance left,0.61,0.61
 AF-3,motor,load band of the drive,0.434,0.732
 BC-101,motor,load band of the drive,0.485,0.687
 BC-102,motor,load band of the drive,0.397,0.668
 BC-103,motor,load band of the drive,0.491,0.718
 BC-110,motor,load band of the drive,0.463,0.857
-BC-110,motor,bearing friction,1.36,1.66
-BC-110,motor,"bearing friction, other end",1.27,1.55
+BC-110,motor,bearing friction,1.31,1.61
+BC-110,motor,"bearing friction, other end",1.24,1.52
 BC-110,motor,unbalance left,0.48,0.48
 BC-201,motor,load band of the drive,0.551,0.821
-BC-201,motor,bearing friction,1.53,2.04
+BC-201,motor,bearing friction,1.46,1.95
 BC-201,motor,unbalance left,0.62,0.62
 BC-202,motor,load band of the drive,0.521,0.749
-BC-202,motor,bearing friction,2.06,2.51
+BC-202,motor,bearing friction,1.91,2.33
 BC-202,motor,unbalance left,0.73,0.73
 BC-203,motor,load band of the drive,0.461,0.611
-BC-203,motor,bearing friction,1.44,1.93
+BC-203,motor,bearing friction,1.39,1.86
 BC-203,motor,unbalance left,1.18,1.18
 BC-204,motor,load band of the drive,0.473,0.813
-BC-204,motor,bearing friction,1.01,1.24
+BC-204,motor,bearing friction,1.01,1.25
 BC-204,motor,unbalance left,0.53,0.53
 BC-205,motor,load band of the drive,0.495,0.749
 BC-206,motor,load band of the drive,0.394,0.644
 BC-207,motor,load band of the drive,0.436,0.768
 BC-208,motor,load band of the drive,0.463,0.741
 BC-209,motor,load band of the drive,0.47,0.738
-BC-209,motor,bearing friction,1.09,1.4
+BC-209,motor,bearing friction,1.09,1.39
 BC-209,motor,unbalance left,0.88,0.88
 BC-301,motor,load band of the drive,0.397,0.591
 BC-302,motor,load band of the drive,0.456,0.637
 BC-303,motor,load band of the drive,0.5,0.824
-BC-303,motor,bearing friction,0.57,0.69
+BC-303,motor,bearing friction,0.64,0.78
 BC-303,motor,unbalance left,1.32,1.32
 BC-304,motor,load band of the drive,0.488,0.789
-BC-304,motor,bearing friction,1.62,2.12
+BC-304,motor,bearing friction,1.54,2.01
 BC-304,motor,unbalance left,1.07,1.07
 BC-305,motor,load band of the drive,0.536,0.72
-BC-305,motor,bearing friction,1.79,2.21
+BC-305,motor,bearing friction,1.69,2.08
 BC-305,motor,unbalance left,0.68,0.68
 BC-306,motor,load band of the drive,0.429,0.773
 BC-401,motor,load band of the drive,0.482,0.742
 BC-111,motor1,load band of the drive,0.446,0.724
-BC-111,motor1,bearing friction,1.26,1.57
+BC-111,motor1,bearing friction,1.23,1.53
 BC-111,motor1,unbalance left,0.58,0.58
 BC-111,motor2,load band of the drive,0.491,0.803
-BC-111,motor2,bearing friction,1.77,2.21
+BC-111,motor2,bearing friction,1.67,2.08
 BC-111,motor2,unbalance left,0.99,0.99
 BC-111,motor3,load band of the drive,0.54,0.757
-BC-111,motor3,bearing friction,0.6,0.75
+BC-111,motor3,bearing friction,0.67,0.83
 BC-111,motor3,unbalance left,1.25,1.25
 DF-101,fan,load band of the drive,0.622,0.78
 DF-102,fan,load band of the drive,0.464,0.641
-DF-102,fan,bearing friction,1.46,1.75
+DF-102,fan,bearing friction,1.4,1.68
 DF-102,fan,unbalance left,1.35,1.35
 DF-103,fan,load band of the drive,0.6,0.785
 DF-110,fan,load band of the drive,0.527,0.727
@@ -90,21 +90,21 @@ DF-304,fan,load band of the drive,0.592,0.849
 DF-305,fan,load band of the drive,0.585,0.763
 DF-306,fan,load band of the drive,0.507,0.716
 SK-1,belt_motor,load band of the drive,0.467,0.799
-SK-1,belt_motor,bearing friction,0.88,1.16
+SK-1,belt_motor,bearing friction,0.91,1.19
 SK-1,belt_motor,unbalance left,1.29,1.29
 SK-2,belt_motor,load band of the drive,0.354,0.693
-SK-2,belt_motor,bearing friction,1.77,2.14
+SK-2,belt_motor,bearing friction,1.66,2.01
 SK-2,belt_motor,unbalance left,0.61,0.61
 SK-1,travel_motor,load band of the drive,0.518,0.795
 SK-2,travel_motor,load band of the drive,0.443,0.718
 RE-1,chain_motor,load band of the drive,0.425,0.697
-RE-1,chain_motor,bearing friction,1.44,1.92
+RE-1,chain_motor,bearing friction,1.38,1.84
 RE-1,chain_motor,unbalance left,1.03,1.03
 RE-2,chain_motor,load band of the drive,0.406,0.732
-RE-2,chain_motor,bearing friction,0.56,0.69
+RE-2,chain_motor,bearing friction,0.63,0.78
 RE-2,chain_motor,unbalance left,0.87,0.87
 RE-3,chain_motor,load band of the drive,0.439,0.642
-RE-3,chain_motor,bearing friction,1.03,1.35
+RE-3,chain_motor,bearing friction,1.04,1.35
 RE-3,chain_motor,unbalance left,0.62,0.62
 RE-4,chain_motor,load band of the drive,0.337,0.671
 RE-1,harrow_motor,load band of the drive,0.465,0.782
@@ -124,35 +124,35 @@ RM2-BC1,motor,load band of the drive,0.533,0.726
 RM1-RV,motor,load band of the drive,0.364,0.583
 RM2-RV,motor,load band of the drive,0.342,0.729
 RM1,motor,load band of the drive,0.587,0.843
-RM1,motor,bearing friction,1.5,1.95
-RM1,motor,"bearing friction, other end",0.62,0.81
+RM1,motor,bearing friction,1.43,1.86
+RM1,motor,"bearing friction, other end",0.68,0.89
 RM1,motor,unbalance left,1.17,1.17
 RM2,motor,load band of the drive,0.617,0.842
-RM2,motor,bearing friction,0.76,0.92
-RM2,motor,"bearing friction, other end",1.83,2.22
+RM2,motor,bearing friction,0.8,0.97
+RM2,motor,"bearing friction, other end",1.72,2.08
 RM2,motor,unbalance left,0.76,0.76
 RM1-SEP,motor,load band of the drive,0.505,0.732
-RM1-SEP,motor,bearing friction,1.65,2.06
+RM1-SEP,motor,bearing friction,1.56,1.95
 RM1-SEP,motor,unbalance left,1.13,1.13
 RM2-SEP,motor,load band of the drive,0.368,0.748
-RM2-SEP,motor,bearing friction,0.62,0.72
-RM2-SEP,motor,"bearing friction, other end",0.81,0.94
+RM2-SEP,motor,bearing friction,0.68,0.79
+RM2-SEP,motor,"bearing friction, other end",0.85,0.98
 RM2-SEP,motor,unbalance left,0.79,0.79
 RM1-LUB,pump,load band of the drive,0.578,0.764
 RM2-LUB,pump,load band of the drive,0.67,0.8
 RM1-HYD,motor,load band of the drive,0.31,0.774
-RM1-HYD,motor,bearing friction,1.52,2.02
+RM1-HYD,motor,bearing friction,1.46,1.93
 RM1-HYD,motor,unbalance left,1.27,1.27
 RM2-HYD,motor,load band of the drive,0.403,0.687
-RM2-HYD,motor,bearing friction,0.9,1.11
+RM2-HYD,motor,bearing friction,0.92,1.14
 RM2-HYD,motor,unbalance left,0.68,0.68
 RM1-FAN,motor,load band of the drive,0.383,0.781
-RM1-FAN,motor,bearing friction,1.8,2.34
-RM1-FAN,motor,"bearing friction, other end",0.9,1.17
+RM1-FAN,motor,bearing friction,1.7,2.2
+RM1-FAN,motor,"bearing friction, other end",0.92,1.19
 RM1-FAN,motor,unbalance left,1.12,1.12
 RM2-FAN,motor,load band of the drive,0.447,0.701
-RM2-FAN,motor,bearing friction,0.93,1.12
-RM2-FAN,motor,"bearing friction, other end",1.67,2.03
+RM2-FAN,motor,bearing friction,0.94,1.14
+RM2-FAN,motor,"bearing friction, other end",1.59,1.92
 RM2-FAN,motor,unbalance left,0.72,0.72
 RM1-SEAL,motor,load band of the drive,0.482,0.683
 RM2-SEAL,motor,load band of the drive,0.589,0.798
@@ -165,40 +165,40 @@ RM1-DF2,fan,load band of the drive,0.538,0.737
 RM2-DF1,fan,load band of the drive,0.494,0.71
 RM2-DF2,fan,load band of the drive,0.444,0.638
 SI1-BE1,motor,load band of the drive,0.401,0.777
-SI1-BE1,motor,bearing friction,0.44,0.59
+SI1-BE1,motor,bearing friction,0.53,0.7
 SI1-BE1,motor,unbalance left,0.73,0.73
 SI1-BE2,motor,load band of the drive,0.474,0.717
-SI1-BE2,motor,bearing friction,1.38,1.79
+SI1-BE2,motor,bearing friction,1.33,1.73
 SI1-BE2,motor,unbalance left,1.23,1.23
 SI1-BE3,motor,load band of the drive,0.497,0.814
-SI1-BE3,motor,bearing friction,1.63,2.15
+SI1-BE3,motor,bearing friction,1.54,2.04
 SI1-BE3,motor,unbalance left,1.04,1.04
 SI2-BE1,motor,load band of the drive,0.316,0.719
-SI2-BE1,motor,bearing friction,1.94,2.36
-SI2-BE1,motor,"bearing friction, other end",1.7,2.07
+SI2-BE1,motor,bearing friction,1.82,2.21
+SI2-BE1,motor,"bearing friction, other end",1.61,1.96
 SI2-BE1,motor,unbalance left,1.36,1.36
 SI2-BE2,motor,load band of the drive,0.406,0.716
-SI2-BE2,motor,bearing friction,1.13,1.34
-SI2-BE2,motor,"bearing friction, other end",0.53,0.63
+SI2-BE2,motor,bearing friction,1.12,1.33
+SI2-BE2,motor,"bearing friction, other end",0.61,0.72
 SI2-BE2,motor,unbalance left,0.86,0.86
 SI2-BE3,motor,load band of the drive,0.388,0.64
-SI2-BE3,motor,bearing friction,0.75,0.9
-SI2-BE3,motor,"bearing friction, other end",1.94,2.35
+SI2-BE3,motor,bearing friction,0.79,0.96
+SI2-BE3,motor,"bearing friction, other end",1.81,2.2
 SI2-BE3,motor,unbalance left,0.52,0.52
 SI1-BL1,motor,load band of the drive,0.466,0.707
 SI1-BL2,motor,load band of the drive,0.427,0.722
 SI1-BL3,motor,load band of the drive,0.467,0.808
 SI2-BL1,motor,load band of the drive,0.519,0.811
-SI2-BL1,motor,bearing friction,1.48,1.78
+SI2-BL1,motor,bearing friction,1.41,1.71
 SI2-BL1,motor,unbalance left,1.24,1.24
 SI2-BL2,motor,load band of the drive,0.559,0.748
-SI2-BL2,motor,bearing friction,1.98,2.46
+SI2-BL2,motor,bearing friction,1.84,2.29
 SI2-BL2,motor,unbalance left,0.81,0.81
 SI2-BL3,motor,load band of the drive,0.376,0.652
-SI2-BL3,motor,bearing friction,0.72,0.93
+SI2-BL3,motor,bearing friction,0.77,0.99
 SI2-BL3,motor,unbalance left,0.52,0.52
 SI2-BL4,motor,load band of the drive,0.455,0.63
-SI2-BL4,motor,bearing friction,1.23,1.61
+SI2-BL4,motor,bearing friction,1.2,1.58
 SI2-BL4,motor,unbalance left,1.38,1.38
 SI1-DF1,fan,load band of the drive,0.469,0.673
 SI2-DF1,fan,load band of the drive,0.57,0.77
@@ -209,12 +209,12 @@ K1-FV2,motor,load band of the drive,0.388,0.788
 K2-FV1,motor,load band of the drive,0.409,0.699
 K2-FV2,motor,load band of the drive,0.435,0.636
 K1-IDF,motor,load band of the drive,0.495,0.861
-K1-IDF,motor,bearing friction,1.56,2.03
-K1-IDF,motor,"bearing friction, other end",0.71,0.92
+K1-IDF,motor,bearing friction,1.49,1.94
+K1-IDF,motor,"bearing friction, other end",0.75,0.98
 K1-IDF,motor,unbalance left,0.61,0.61
 K2-IDF,motor,load band of the drive,0.402,0.805
-K2-IDF,motor,bearing friction,0.83,0.99
-K2-IDF,motor,"bearing friction, other end",1.61,1.92
+K2-IDF,motor,bearing friction,0.86,1.03
+K2-IDF,motor,"bearing friction, other end",1.53,1.82
 K2-IDF,motor,unbalance left,1.25,1.25
 K1-GP1,motor,load band of the drive,0.475,0.683
 K1-GP2,motor,load band of the drive,0.504,0.733
@@ -222,7 +222,7 @@ K2-GP1,motor,load band of the drive,0.572,0.766
 K2-GP2,motor,load band of the drive,0.604,0.813
 K1-KLN,drive,load band of the drive,0.545,0.784
 K1-KLN,drive,bearing friction,1.03,1.36
-K1-KLN,drive,"bearing friction, other end",1.5,1.98
+K1-KLN,drive,"bearing friction, other end",1.44,1.9
 K1-KLN,drive,unbalance left,0.84,0.84
 K1-SF1,motor,load band of the drive,0.559,0.681
 K1-SF2,motor,load band of the drive,0.545,0.754
@@ -239,104 +239,104 @@ K2-SF6,motor,load band of the drive,0.524,0.727
 K1-HYT,motor,load band of the drive,0.257,0.634
 K2-HYT,motor,load band of the drive,0.385,0.678
 K1-PA1,motor,load band of the drive,0.531,0.804
-K1-PA1,motor,bearing friction,1.45,1.74
+K1-PA1,motor,bearing friction,1.39,1.67
 K1-PA1,motor,unbalance left,0.81,0.81
 K1-PA2,motor,load band of the drive,0.564,0.744
-K1-PA2,motor,bearing friction,0.65,0.83
+K1-PA2,motor,bearing friction,0.71,0.91
 K1-PA2,motor,unbalance left,1.07,1.07
 K2-PA1,motor,load band of the drive,0.464,0.731
-K2-PA1,motor,bearing friction,1.86,2.23
+K2-PA1,motor,bearing friction,1.74,2.09
 K2-PA1,motor,unbalance left,1.33,1.33
 K2-PA2,motor,load band of the drive,0.425,0.782
 K2-PA2,motor,bearing friction,1.04,1.33
 K2-PA2,motor,unbalance left,0.61,0.61
 K1-CF1,motor,load band of the drive,0.491,0.748
-K1-CF1,motor,bearing friction,1.01,1.27
+K1-CF1,motor,bearing friction,1.01,1.28
 K1-CF1,motor,unbalance left,0.82,0.82
 K1-CF2,motor,load band of the drive,0.458,0.846
-K1-CF2,motor,bearing friction,1.36,1.56
+K1-CF2,motor,bearing friction,1.31,1.51
 K1-CF2,motor,unbalance left,1.02,1.02
 K1-CF3,motor,load band of the drive,0.489,0.83
-K1-CF3,motor,bearing friction,0.74,0.96
+K1-CF3,motor,bearing friction,0.79,1.02
 K1-CF3,motor,unbalance left,0.48,0.48
 K1-CF4,motor,load band of the drive,0.388,0.765
-K1-CF4,motor,bearing friction,1.71,2.23
+K1-CF4,motor,bearing friction,1.61,2.1
 K1-CF4,motor,unbalance left,0.53,0.53
 K1-CF5,motor,load band of the drive,0.381,0.727
 K1-CF5,motor,bearing friction,1.09,1.44
 K1-CF5,motor,unbalance left,0.57,0.57
 K1-CF6,motor,load band of the drive,0.402,0.647
-K1-CF6,motor,bearing friction,0.39,0.53
+K1-CF6,motor,bearing friction,0.49,0.65
 K1-CF6,motor,unbalance left,1.32,1.32
 K1-CF7,motor,load band of the drive,0.42,0.619
-K1-CF7,motor,bearing friction,1.53,1.88
+K1-CF7,motor,bearing friction,1.46,1.79
 K1-CF7,motor,unbalance left,1.18,1.18
 K1-CF8,motor,load band of the drive,0.317,0.65
-K1-CF8,motor,bearing friction,1.62,2.21
+K1-CF8,motor,bearing friction,1.54,2.1
 K1-CF8,motor,unbalance left,0.98,0.98
 K1-CF9,motor,load band of the drive,0.507,0.839
-K1-CF9,motor,bearing friction,1.88,2.6
+K1-CF9,motor,bearing friction,1.76,2.43
 K1-CF9,motor,unbalance left,1.27,1.27
 K2-CF1,motor,load band of the drive,0.349,0.681
-K2-CF1,motor,bearing friction,0.57,0.65
+K2-CF1,motor,bearing friction,0.64,0.73
 K2-CF1,motor,unbalance left,0.93,0.93
 K2-CF2,motor,load band of the drive,0.501,0.78
-K2-CF2,motor,bearing friction,1.44,1.5
+K2-CF2,motor,bearing friction,1.39,1.44
 K2-CF2,motor,unbalance left,1.43,1.43
 K2-CF3,motor,load band of the drive,0.364,0.757
-K2-CF3,motor,bearing friction,1.18,1.39
+K2-CF3,motor,bearing friction,1.16,1.37
 K2-CF3,motor,unbalance left,0.62,0.62
 K2-CF4,motor,load band of the drive,0.394,0.741
-K2-CF4,motor,bearing friction,1.27,1.52
+K2-CF4,motor,bearing friction,1.24,1.48
 K2-CF4,motor,unbalance left,1.07,1.07
 K2-CF5,motor,load band of the drive,0.338,0.763
-K2-CF5,motor,bearing friction,1.79,2.17
+K2-CF5,motor,bearing friction,1.69,2.04
 K2-CF5,motor,unbalance left,0.73,0.73
 K2-CF6,motor,load band of the drive,0.41,0.679
-K2-CF6,motor,bearing friction,2.06,2.52
+K2-CF6,motor,bearing friction,1.91,2.34
 K2-CF6,motor,unbalance left,1.12,1.12
 K2-CF7,motor,load band of the drive,0.435,0.758
-K2-CF7,motor,bearing friction,0.83,0.93
+K2-CF7,motor,bearing friction,0.86,0.96
 K2-CF7,motor,unbalance left,0.88,0.88
 K2-CF8,motor,load band of the drive,0.373,0.807
-K2-CF8,motor,bearing friction,0.48,0.6
+K2-CF8,motor,bearing friction,0.56,0.71
 K2-CF8,motor,unbalance left,1.38,1.38
 K2-CF9,motor,load band of the drive,0.452,0.651
-K2-CF9,motor,bearing friction,1.97,2.5
+K2-CF9,motor,bearing friction,1.84,2.33
 K2-CF9,motor,unbalance left,1.23,1.23
 K2-CF10,motor,load band of the drive,0.339,0.61
-K2-CF10,motor,bearing friction,0.92,1.18
+K2-CF10,motor,bearing friction,0.94,1.2
 K2-CF10,motor,unbalance left,0.68,0.68
 K2-CF11,motor,load band of the drive,0.52,0.84
-K2-CF11,motor,bearing friction,0.66,0.85
+K2-CF11,motor,bearing friction,0.71,0.93
 K2-CF11,motor,unbalance left,0.78,0.78
 K1-CHY,motor,load band of the drive,0.298,0.679
-K1-CHY,motor,bearing friction,0.7,0.92
+K1-CHY,motor,bearing friction,0.75,0.99
 K1-CHY,motor,unbalance left,0.6,0.6
 K2-CHY,motor,load band of the drive,0.427,0.807
-K2-CHY,motor,bearing friction,1.82,2.21
+K2-CHY,motor,bearing friction,1.71,2.07
 K2-CHY,motor,unbalance left,1.26,1.26
 K1-CCR,motor,load band of the drive,0.393,0.81
-K1-CCR,motor,bearing friction,0.66,0.9
+K1-CCR,motor,bearing friction,0.71,0.97
 K1-CCR,motor,unbalance left,0.66,0.66
 K2-CCR,motor,load band of the drive,0.267,0.696
-K2-CCR,motor,bearing friction,1.8,2.25
+K2-CCR,motor,bearing friction,1.69,2.11
 K2-CCR,motor,unbalance left,1.23,1.23
 K2-KLN,drive1,load band of the drive,0.556,0.747
-K2-KLN,drive1,bearing friction,0.89,1.08
-K2-KLN,drive1,"bearing friction, other end",1.52,1.84
+K2-KLN,drive1,bearing friction,0.91,1.11
+K2-KLN,drive1,"bearing friction, other end",1.45,1.76
 K2-KLN,drive1,unbalance left,1.18,1.18
 K2-KLN,drive2,load band of the drive,0.5,0.806
-K2-KLN,drive2,bearing friction,1.77,2.14
-K2-KLN,drive2,"bearing friction, other end",0.69,0.84
+K2-KLN,drive2,bearing friction,1.66,2.01
+K2-KLN,drive2,"bearing friction, other end",0.74,0.9
 K2-KLN,drive2,unbalance left,0.73,0.73
 K1-MFF,motor,load band of the drive,0.451,0.787
-K1-MFF,motor,bearing friction,0.87,1.1
-K1-MFF,motor,"bearing friction, other end",1.79,2.28
+K1-MFF,motor,bearing friction,0.89,1.13
+K1-MFF,motor,"bearing friction, other end",1.69,2.14
 K1-MFF,motor,unbalance left,0.67,0.67
 K2-MFF,motor,load band of the drive,0.376,0.726
-K2-MFF,motor,bearing friction,1.81,2.1
-K2-MFF,motor,"bearing friction, other end",0.62,0.72
+K2-MFF,motor,bearing friction,1.7,1.98
+K2-MFF,motor,"bearing friction, other end",0.68,0.79
 K2-MFF,motor,unbalance left,1.17,1.17
 K1-DS1,motor,load band of the drive,0.295,0.577
 K1-DS2,motor,load band of the drive,0.315,0.598
@@ -345,26 +345,26 @@ K2-DS2,motor,load band of the drive,0.394,0.638
 K1-AS2,motor,load band of the drive,0.54,0.722
 K2-AS2,motor,load band of the drive,0.67,0.782
 K1-BYQ,motor,load band of the drive,0.341,0.707
-K1-BYQ,motor,bearing friction,1.5,1.8
+K1-BYQ,motor,bearing friction,1.43,1.72
 K1-BYQ,motor,unbalance left,0.62,0.62
 K2-BYQ,motor,load band of the drive,0.432,0.66
-K2-BYQ,motor,bearing friction,0.63,0.76
+K2-BYQ,motor,bearing friction,0.69,0.83
 K2-BYQ,motor,unbalance left,1.24,1.24
 K1-BYD,motor,load band of the drive,0.396,0.772
-K1-BYD,motor,bearing friction,0.66,0.81
+K1-BYD,motor,bearing friction,0.72,0.88
 K1-BYD,motor,unbalance left,1.26,1.26
 K2-BYD,motor,load band of the drive,0.477,0.749
-K2-BYD,motor,bearing friction,1.56,1.91
+K2-BYD,motor,bearing friction,1.48,1.82
 K2-BYD,motor,unbalance left,0.63,0.63
 K1-BYS1,motor,load band of the drive,0.358,0.593
 K2-BYS1,motor,load band of the drive,0.353,0.644
 K1-CEX,motor,load band of the drive,0.37,0.757
-K1-CEX,motor,bearing friction,1.59,2.1
-K1-CEX,motor,"bearing friction, other end",1.83,2.41
+K1-CEX,motor,bearing friction,1.51,2.0
+K1-CEX,motor,"bearing friction, other end",1.72,2.27
 K1-CEX,motor,unbalance left,1.22,1.22
 K2-CEX,motor,load band of the drive,0.468,0.743
-K2-CEX,motor,bearing friction,0.88,1.07
-K2-CEX,motor,"bearing friction, other end",0.84,1.02
+K2-CEX,motor,bearing friction,0.91,1.1
+K2-CEX,motor,"bearing friction, other end",0.87,1.05
 K2-CEX,motor,unbalance left,0.77,0.77
 K1-DF1,fan,load band of the drive,0.476,0.699
 K1-DF2,fan,load band of the drive,0.603,0.827
@@ -373,73 +373,73 @@ K2-DF2,fan,load band of the drive,0.48,0.715
 NP-1,motor,load band of the drive,0.283,0.402
 NP-2,motor,load band of the drive,0.314,0.432
 PC-1,motor,load band of the drive,0.461,0.707
-PC-1,motor,bearing friction,1.2,1.57
+PC-1,motor,bearing friction,1.18,1.54
 PC-1,motor,unbalance left,0.93,0.93
 PC-2,motor,load band of the drive,0.425,0.849
-PC-2,motor,bearing friction,0.64,0.78
+PC-2,motor,bearing friction,0.7,0.85
 PC-2,motor,unbalance left,0.63,0.63
 PC-3,motor,load band of the drive,0.355,0.793
-PC-3,motor,bearing friction,1.86,2.2
+PC-3,motor,bearing friction,1.75,2.06
 PC-3,motor,unbalance left,1.25,1.25
 CO1-FPET,motor,load band of the drive,0.421,0.665
 CO2-FPET,motor,load band of the drive,0.319,0.689
 CO1-FCOA,motor,load band of the drive,0.272,0.586
 CO2-FCOA,motor,load band of the drive,0.427,0.798
 CO1,motor,load band of the drive,0.572,0.852
-CO1,motor,bearing friction,0.81,1.05
-CO1,motor,"bearing friction, other end",1.65,2.12
+CO1,motor,bearing friction,0.85,1.09
+CO1,motor,"bearing friction, other end",1.56,2.01
 CO1,motor,unbalance left,0.77,0.77
 CO2,motor,load band of the drive,0.567,0.789
-CO2,motor,bearing friction,1.52,1.82
-CO2,motor,"bearing friction, other end",0.78,0.94
+CO2,motor,bearing friction,1.45,1.74
+CO2,motor,"bearing friction, other end",0.82,0.99
 CO2,motor,unbalance left,1.29,1.29
 CO1,separator_motor,load band of the drive,0.462,0.731
 CO2,separator_motor,load band of the drive,0.496,0.751
-CO2,separator_motor,bearing friction,0.84,1.01
+CO2,separator_motor,bearing friction,0.87,1.04
 CO2,separator_motor,unbalance left,1.27,1.27
 CO1-LUB,pump,load band of the drive,0.564,0.679
 CO2-LUB,pump,load band of the drive,0.64,0.864
 CO1-HYD,motor,load band of the drive,0.29,0.622
 CO2-HYD,motor,load band of the drive,0.441,0.839
 CO1-FAN,motor,load band of the drive,0.354,0.677
-CO1-FAN,motor,bearing friction,1.68,2.16
-CO1-FAN,motor,"bearing friction, other end",1.76,2.27
+CO1-FAN,motor,bearing friction,1.59,2.05
+CO1-FAN,motor,"bearing friction, other end",1.66,2.14
 CO1-FAN,motor,unbalance left,0.71,0.71
 CO2-FAN,motor,load band of the drive,0.496,0.816
-CO2-FAN,motor,bearing friction,0.85,1.02
-CO2-FAN,motor,"bearing friction, other end",0.95,1.13
+CO2-FAN,motor,bearing friction,0.88,1.05
+CO2-FAN,motor,"bearing friction, other end",0.96,1.15
 CO2-FAN,motor,unbalance left,1.24,1.24
 CO1-SW,motor,load band of the drive,0.418,0.64
 CO2-SW,motor,load band of the drive,0.376,0.79
 CO1-SMD,motor,load band of the drive,0.347,0.629
 CO2-SMD,motor,load band of the drive,0.28,0.567
 CO1-SMB,motor,load band of the drive,0.521,0.782
-CO1-SMB,motor,bearing friction,1.78,2.19
+CO1-SMB,motor,bearing friction,1.68,2.06
 CO1-SMB,motor,unbalance left,1.27,1.27
 CO2-SMB,motor,load band of the drive,0.448,0.713
 CO1-SCD,motor,load band of the drive,0.284,0.642
 CO2-SCD,motor,load band of the drive,0.367,0.582
 CO1-SCB,motor,load band of the drive,0.453,0.752
 CO2-SCB,motor,load band of the drive,0.545,0.828
-CO2-SCB,motor,bearing friction,1.56,1.97
+CO2-SCB,motor,bearing friction,1.49,1.88
 CO2-SCB,motor,unbalance left,0.67,0.67
 CR-W1,hoist_motor,load band of the drive,0.306,0.708
-CR-W1,hoist_motor,bearing friction,1.65,2.07
+CR-W1,hoist_motor,bearing friction,1.56,1.96
 CR-W1,hoist_motor,unbalance left,1.15,1.15
 CR-W2,hoist_motor,load band of the drive,0.418,0.774
-CR-W2,hoist_motor,bearing friction,0.61,0.79
+CR-W2,hoist_motor,bearing friction,0.68,0.87
 CR-W2,hoist_motor,unbalance left,0.66,0.66
 SD-1,motor,load band of the drive,0.259,0.708
-SD-1,motor,bearing friction,1.18,1.57
-SD-1,motor,"bearing friction, other end",0.76,1.01
+SD-1,motor,bearing friction,1.16,1.54
+SD-1,motor,"bearing friction, other end",0.8,1.06
 SD-1,motor,unbalance left,0.96,0.96
 SD-2,motor,load band of the drive,0.407,0.784
-SD-2,motor,bearing friction,1.77,2.19
-SD-2,motor,"bearing friction, other end",1.91,2.37
+SD-2,motor,bearing friction,1.66,2.06
+SD-2,motor,"bearing friction, other end",1.79,2.21
 SD-2,motor,unbalance left,0.67,0.67
 SD-3,motor,load band of the drive,0.327,0.827
-SD-3,motor,bearing friction,0.75,0.97
-SD-3,motor,"bearing friction, other end",1.11,1.44
+SD-3,motor,bearing friction,0.79,1.02
+SD-3,motor,"bearing friction, other end",1.11,1.43
 SD-3,motor,unbalance left,1.24,1.24
 WS-1,motor,load band of the drive,0.485,0.687
 WS-2,motor,load band of the drive,0.434,0.747
@@ -452,12 +452,12 @@ WC-2,motor,load band of the drive,0.485,0.73
 WC-3,motor,load band of the drive,0.467,0.844
 WC-4,motor,load band of the drive,0.476,0.752
 WF-2,motor,load band of the drive,0.397,0.716
-WF-2,motor,bearing friction,1.27,1.55
+WF-2,motor,bearing friction,1.24,1.51
 WF-2,motor,unbalance left,0.83,0.83
 WT-1H,motor,load band of the drive,0.266,0.72
 WT-2H,motor,load band of the drive,0.367,0.689
 WT-3H,motor,load band of the drive,0.385,0.692
-WT-3H,motor,bearing friction,1.84,2.39
+WT-3H,motor,bearing friction,1.73,2.24
 WT-3H,motor,unbalance left,0.9,0.9
 WT-1S,motor,load band of the drive,0.412,0.72
 WT-2S,motor,load band of the drive,0.47,0.68
@@ -471,10 +471,10 @@ W2COA-R,motor,load band of the drive,0.359,0.763
 W1FLU-D,motor,load band of the drive,0.285,0.573
 W2FLU-D,motor,load band of the drive,0.363,0.64
 W1FLU-B,motor,load band of the drive,0.451,0.798
-W1FLU-B,motor,bearing friction,0.87,1.09
+W1FLU-B,motor,bearing friction,0.9,1.12
 W1FLU-B,motor,unbalance left,0.74,0.74
 W2FLU-B,motor,load band of the drive,0.553,0.769
-W2FLU-B,motor,bearing friction,1.49,1.89
+W2FLU-B,motor,bearing friction,1.43,1.81
 W2FLU-B,motor,unbalance left,1.15,1.15
 W1FLU-R,motor,load band of the drive,0.468,0.679
 W2FLU-R,motor,load band of the drive,0.381,0.765
@@ -525,24 +525,24 @@ CM3-GA,motor,load band of the drive,0.409,0.549
 CM4-GA,motor,load band of the drive,0.383,0.629
 CM5-GA,motor,load band of the drive,0.446,0.646
 CM1,motor,load band of the drive,0.719,0.865
-CM1,motor,bearing friction,1.99,2.71
-CM1,motor,"bearing friction, other end",1.98,2.7
+CM1,motor,bearing friction,1.86,2.52
+CM1,motor,"bearing friction, other end",1.85,2.52
 CM1,motor,unbalance left,0.57,0.57
 CM2,motor,load band of the drive,0.697,0.868
-CM2,motor,bearing friction,1.23,1.61
-CM2,motor,"bearing friction, other end",1.63,2.13
+CM2,motor,bearing friction,1.21,1.58
+CM2,motor,"bearing friction, other end",1.55,2.03
 CM2,motor,unbalance left,1.39,1.39
 CM3,motor,load band of the drive,0.744,0.905
-CM3,motor,bearing friction,0.93,1.19
-CM3,motor,"bearing friction, other end",0.86,1.1
+CM3,motor,bearing friction,0.95,1.21
+CM3,motor,"bearing friction, other end",0.89,1.13
 CM3,motor,unbalance left,1.18,1.18
 CM4,motor,load band of the drive,0.699,0.914
-CM4,motor,bearing friction,1.61,1.96
-CM4,motor,"bearing friction, other end",0.53,0.65
+CM4,motor,bearing friction,1.53,1.87
+CM4,motor,"bearing friction, other end",0.61,0.74
 CM4,motor,unbalance left,0.76,0.76
 CM5,motor,load band of the drive,0.674,0.93
-CM5,motor,bearing friction,0.46,0.53
-CM5,motor,"bearing friction, other end",1.24,1.43
+CM5,motor,bearing friction,0.55,0.63
+CM5,motor,"bearing friction, other end",1.21,1.4
 CM5,motor,unbalance left,0.96,0.96
 CM1-LUB,pump,load band of the drive,0.627,0.857
 CM2-LUB,pump,load band of the drive,0.567,0.718
@@ -550,68 +550,68 @@ CM3-LUB,pump,load band of the drive,0.627,0.783
 CM4-LUB,pump,load band of the drive,0.684,0.87
 CM5-LUB,pump,load band of the drive,0.616,0.721
 CM1-SEP,motor,load band of the drive,0.391,0.778
-CM1-SEP,motor,bearing friction,0.54,0.71
+CM1-SEP,motor,bearing friction,0.61,0.81
 CM1-SEP,motor,unbalance left,0.96,0.96
 CM2-SEP,motor,load band of the drive,0.417,0.69
-CM2-SEP,motor,bearing friction,1.63,2.07
+CM2-SEP,motor,bearing friction,1.54,1.96
 CM2-SEP,motor,unbalance left,0.51,0.51
 CM3-SEP,motor,load band of the drive,0.5,0.839
-CM3-SEP,motor,bearing friction,1.29,1.59
+CM3-SEP,motor,bearing friction,1.26,1.55
 CM3-SEP,motor,unbalance left,1.16,1.16
 CM4-SEP,motor,load band of the drive,0.416,0.729
-CM4-SEP,motor,bearing friction,0.94,1.1
-CM4-SEP,motor,"bearing friction, other end",1.51,1.76
+CM4-SEP,motor,bearing friction,0.96,1.12
+CM4-SEP,motor,"bearing friction, other end",1.44,1.69
 CM4-SEP,motor,unbalance left,0.76,0.76
 CM5-SEP,motor,load band of the drive,0.478,0.699
-CM5-SEP,motor,bearing friction,1.97,2.17
-CM5-SEP,motor,"bearing friction, other end",1.23,1.35
+CM5-SEP,motor,bearing friction,1.84,2.03
+CM5-SEP,motor,"bearing friction, other end",1.2,1.32
 CM5-SEP,motor,unbalance left,1.32,1.32
 CM1-SFF,motor,load band of the drive,0.387,0.793
-CM1-SFF,motor,bearing friction,0.58,0.78
-CM1-SFF,motor,"bearing friction, other end",0.84,1.12
+CM1-SFF,motor,bearing friction,0.65,0.87
+CM1-SFF,motor,"bearing friction, other end",0.87,1.16
 CM1-SFF,motor,unbalance left,0.76,0.76
 CM2-SFF,motor,load band of the drive,0.437,0.746
-CM2-SFF,motor,bearing friction,1.94,2.49
-CM2-SFF,motor,"bearing friction, other end",1.52,1.96
+CM2-SFF,motor,bearing friction,1.81,2.33
+CM2-SFF,motor,"bearing friction, other end",1.46,1.87
 CM2-SFF,motor,unbalance left,0.55,0.55
 CM3-SFF,motor,load band of the drive,0.488,0.83
-CM3-SFF,motor,bearing friction,1.63,2.04
-CM3-SFF,motor,"bearing friction, other end",1.94,2.43
+CM3-SFF,motor,bearing friction,1.55,1.93
+CM3-SFF,motor,"bearing friction, other end",1.81,2.27
 CM3-SFF,motor,unbalance left,0.93,0.93
 CM4-SFF,motor,load band of the drive,0.512,0.721
-CM4-SFF,motor,bearing friction,1.21,1.46
-CM4-SFF,motor,"bearing friction, other end",0.46,0.56
+CM4-SFF,motor,bearing friction,1.19,1.43
+CM4-SFF,motor,"bearing friction, other end",0.55,0.66
 CM4-SFF,motor,unbalance left,1.17,1.17
 CM5-SFF,motor,load band of the drive,0.36,0.757
-CM5-SFF,motor,bearing friction,0.82,0.93
-CM5-SFF,motor,"bearing friction, other end",1.19,1.35
+CM5-SFF,motor,bearing friction,0.85,0.97
+CM5-SFF,motor,"bearing friction, other end",1.17,1.33
 CM5-SFF,motor,unbalance left,1.38,1.38
 CM1-MFF,motor,load band of the drive,0.58,0.807
-CM1-MFF,motor,bearing friction,0.73,0.99
+CM1-MFF,motor,bearing friction,0.78,1.06
 CM1-MFF,motor,unbalance left,1.24,1.24
 CM2-MFF,motor,load band of the drive,0.546,0.778
-CM2-MFF,motor,bearing friction,1.71,2.24
+CM2-MFF,motor,bearing friction,1.62,2.12
 CM2-MFF,motor,unbalance left,1.01,1.01
 CM3-MFF,motor,load band of the drive,0.571,0.778
-CM3-MFF,motor,bearing friction,1.25,1.6
+CM3-MFF,motor,bearing friction,1.22,1.56
 CM3-MFF,motor,unbalance left,0.68,0.68
 CM1-BE1,motor,load band of the drive,0.422,0.764
 CM1-BE2,motor,load band of the drive,0.432,0.62
 CM2-BE1,motor,load band of the drive,0.472,0.681
 CM2-BE3,motor,load band of the drive,0.366,0.775
-CM2-BE3,motor,bearing friction,1.74,2.33
+CM2-BE3,motor,bearing friction,1.64,2.19
 CM2-BE3,motor,unbalance left,0.57,0.57
 CM2-BE2,motor,load band of the drive,0.383,0.779
 CM3-BE1,motor,load band of the drive,0.423,0.686
-CM3-BE1,motor,bearing friction,1.88,2.45
+CM3-BE1,motor,bearing friction,1.76,2.29
 CM3-BE1,motor,unbalance left,0.74,0.74
 CM3-BE3,motor,load band of the drive,0.302,0.659
-CM3-BE3,motor,bearing friction,1.01,1.31
+CM3-BE3,motor,bearing friction,1.01,1.32
 CM3-BE3,motor,unbalance left,1.24,1.24
 CM3-BE2,motor,load band of the drive,0.395,0.728
 CM4-BE1,motor,load band of the drive,0.351,0.576
 CM4-BE2,motor,load band of the drive,0.4,0.641
-CM4-BE2,motor,bearing friction,0.71,0.85
+CM4-BE2,motor,bearing friction,0.76,0.91
 CM4-BE2,motor,unbalance left,0.91,0.91
 CM5-BE1,motor,load band of the drive,0.311,0.586
 CM5-BE2,motor,load band of the drive,0.359,0.692
@@ -639,40 +639,40 @@ CM4-DF2,fan,load band of the drive,0.489,0.653
 CM5-DF1,fan,load band of the drive,0.579,0.764
 CM5-DF2,fan,load band of the drive,0.567,0.801
 CM2-RP,drive1,load band of the drive,0.637,0.894
-CM2-RP,drive1,bearing friction,1.43,1.85
-CM2-RP,drive1,"bearing friction, other end",1.03,1.33
+CM2-RP,drive1,bearing friction,1.37,1.78
+CM2-RP,drive1,"bearing friction, other end",1.03,1.34
 CM2-RP,drive1,unbalance left,0.61,0.61
 CM2-RP,drive2,load band of the drive,0.542,0.852
-CM2-RP,drive2,bearing friction,0.98,1.27
-CM2-RP,drive2,"bearing friction, other end",1.85,2.4
+CM2-RP,drive2,bearing friction,0.99,1.28
+CM2-RP,drive2,"bearing friction, other end",1.74,2.25
 CM2-RP,drive2,unbalance left,1.06,1.06
 CM3-RP,drive1,load band of the drive,0.545,0.93
-CM3-RP,drive1,bearing friction,1.92,2.41
-CM3-RP,drive1,"bearing friction, other end",0.59,0.74
+CM3-RP,drive1,bearing friction,1.79,2.26
+CM3-RP,drive1,"bearing friction, other end",0.65,0.82
 CM3-RP,drive1,unbalance left,1.34,1.34
 CM3-RP,drive2,load band of the drive,0.57,0.865
-CM3-RP,drive2,bearing friction,0.53,0.67
-CM3-RP,drive2,"bearing friction, other end",1.41,1.78
+CM3-RP,drive2,bearing friction,0.61,0.76
+CM3-RP,drive2,"bearing friction, other end",1.36,1.72
 CM3-RP,drive2,unbalance left,0.84,0.84
 CM2-RPH,motor,load band of the drive,0.32,0.694
 CM3-RPH,motor,load band of the drive,0.368,0.749
 CM2-RPL,pump,load band of the drive,0.512,0.616
 CM3-RPL,pump,load band of the drive,0.53,0.708
 CM4-HYD,motor,load band of the drive,0.421,0.709
-CM4-HYD,motor,bearing friction,1.57,1.91
+CM4-HYD,motor,bearing friction,1.49,1.82
 CM4-HYD,motor,unbalance left,1.2,1.2
 CM5-HYD,motor,load band of the drive,0.268,0.662
-CM5-HYD,motor,bearing friction,0.7,0.81
+CM5-HYD,motor,bearing friction,0.75,0.87
 CM5-HYD,motor,unbalance left,0.72,0.72
 CM4-SEAL,motor,load band of the drive,0.5,0.715
 CM5-SEAL,motor,load band of the drive,0.589,0.791
 CM4-HGG,fan_motor,load band of the drive,0.396,0.682
 CM5-HGG,fan_motor,load band of the drive,0.459,0.722
-CM5-HGG,fan_motor,bearing friction,0.67,0.79
+CM5-HGG,fan_motor,bearing friction,0.72,0.85
 CM5-HGG,fan_motor,unbalance left,0.8,0.8
 CM5-FSLA,motor,load band of the drive,0.326,0.575
 AS-2,motor,load band of the drive,0.432,0.73
-AS-2,motor,bearing friction,0.88,1.08
+AS-2,motor,bearing friction,0.9,1.11
 AS-2,motor,unbalance left,0.58,0.58
 AS-4,motor,load band of the drive,0.349,0.547
 AS-6,motor,load band of the drive,0.412,0.843
@@ -714,13 +714,13 @@ PK1,rotor_motor,load band of the drive,0.547,0.808
 PK2,rotor_motor,load band of the drive,0.541,0.726
 PK3,rotor_motor,load band of the drive,0.572,0.765
 PK1,filling_motors,load band of the drive,0.426,0.785
-PK1,filling_motors,bearing friction,0.55,0.75
+PK1,filling_motors,bearing friction,0.62,0.85
 PK1,filling_motors,unbalance left,1.25,1.25
 PK2,filling_motors,load band of the drive,0.583,0.77
-PK2,filling_motors,bearing friction,1.72,2.16
+PK2,filling_motors,bearing friction,1.62,2.04
 PK2,filling_motors,unbalance left,0.98,0.98
 PK3,filling_motors,load band of the drive,0.512,0.799
-PK3,filling_motors,bearing friction,1.2,1.38
+PK3,filling_motors,bearing friction,1.18,1.35
 PK3,filling_motors,unbalance left,0.65,0.65
 PK1-PL,motor,load band of the drive,0.477,0.643
 PK2-PL,motor,load band of the drive,0.366,0.618
@@ -752,34 +752,34 @@ LD4-DF,fan,load band of the drive,0.606,0.852
 LD5-DF,fan,load band of the drive,0.493,0.646
 LD6-DF,fan,load band of the drive,0.477,0.707
 CA-1,motor,load band of the drive,0.624,0.712
-CA-1,motor,bearing friction,1.55,2.03
-CA-1,motor,"bearing friction, other end",1.12,1.46
+CA-1,motor,bearing friction,1.48,1.94
+CA-1,motor,"bearing friction, other end",1.11,1.45
 CA-1,motor,unbalance left,1.14,1.14
 CA-2,motor,load band of the drive,0.639,0.708
-CA-2,motor,bearing friction,1.77,2.26
-CA-2,motor,"bearing friction, other end",0.68,0.86
+CA-2,motor,bearing friction,1.67,2.13
+CA-2,motor,"bearing friction, other end",0.73,0.93
 CA-2,motor,unbalance left,0.64,0.64
 CA-3,motor,load band of the drive,0.291,0.588
-CA-3,motor,bearing friction,1.33,1.61
-CA-3,motor,"bearing friction, other end",1.77,2.14
+CA-3,motor,bearing friction,1.29,1.57
+CA-3,motor,"bearing friction, other end",1.67,2.02
 CA-3,motor,unbalance left,1.26,1.26
 CA-4,motor,load band of the drive,0.619,0.709
-CA-4,motor,bearing friction,0.9,1.23
-CA-4,motor,"bearing friction, other end",0.9,1.23
+CA-4,motor,bearing friction,0.92,1.26
+CA-4,motor,"bearing friction, other end",0.92,1.26
 CA-4,motor,unbalance left,1.01,1.01
 CA-5,motor,load band of the drive,0.624,0.696
-CA-5,motor,bearing friction,0.68,0.8
-CA-5,motor,"bearing friction, other end",0.46,0.54
+CA-5,motor,bearing friction,0.73,0.86
+CA-5,motor,"bearing friction, other end",0.54,0.64
 CA-5,motor,unbalance left,0.51,0.51
 CA-6,motor,load band of the drive,0.639,0.692
-CA-6,motor,bearing friction,1.12,1.28
-CA-6,motor,"bearing friction, other end",1.55,1.79
+CA-6,motor,bearing friction,1.11,1.27
+CA-6,motor,"bearing friction, other end",1.48,1.7
 CA-6,motor,unbalance left,0.76,0.76
 CA-7,motor,load band of the drive,0.629,0.722
-CA-7,motor,bearing friction,1.99,2.59
+CA-7,motor,bearing friction,1.86,2.41
 CA-7,motor,unbalance left,0.89,0.89
 CA-8,motor,load band of the drive,0.648,0.721
-CA-8,motor,bearing friction,0.46,0.52
+CA-8,motor,bearing friction,0.54,0.61
 CA-8,motor,unbalance left,1.39,1.39
 AD-1,motor,load band of the drive,0.454,0.623
 AD-2,motor,load band of the drive,0.44,0.77
@@ -795,16 +795,16 @@ CW-2,fan2,load band of the drive,0.33,0.806
 CW-3,fan1,load band of the drive,0.436,0.753
 CW-3,fan2,load band of the drive,0.459,0.815
 CW-4,fan1,load band of the drive,0.311,0.756
-CW-4,fan1,bearing friction,0.46,0.55
-CW-4,fan1,"bearing friction, other end",0.46,0.55
+CW-4,fan1,bearing friction,0.54,0.65
+CW-4,fan1,"bearing friction, other end",0.54,0.65
 CW-4,fan1,unbalance left,0.76,0.76
 CW-4,fan2,load band of the drive,0.38,0.776
-CW-4,fan2,bearing friction,1.99,2.39
-CW-4,fan2,"bearing friction, other end",1.99,2.39
+CW-4,fan2,bearing friction,1.86,2.23
+CW-4,fan2,"bearing friction, other end",1.86,2.23
 CW-4,fan2,unbalance left,0.51,0.51
 CW-4,fan3,load band of the drive,0.471,0.695
-CW-4,fan3,bearing friction,1.12,1.34
-CW-4,fan3,"bearing friction, other end",1.55,1.86
+CW-4,fan3,bearing friction,1.11,1.33
+CW-4,fan3,"bearing friction, other end",1.48,1.78
 CW-4,fan3,unbalance left,0.64,0.64
 CW-1P1,motor,load band of the drive,0.431,0.622
 CW-1P2,motor,load band of the drive,0.449,0.645
@@ -814,25 +814,25 @@ CW-3P1,motor,load band of the drive,0.54,0.792
 CW-3P2,motor,load band of the drive,0.61,0.761
 CW-3P3,motor,load band of the drive,0.633,0.781
 CW-4P1,motor,load band of the drive,0.593,0.795
-CW-4P1,motor,bearing friction,1.66,2.08
-CW-4P1,motor,"bearing friction, other end",0.79,0.98
+CW-4P1,motor,bearing friction,1.57,1.97
+CW-4P1,motor,"bearing friction, other end",0.82,1.03
 CW-4P1,motor,unbalance left,1.1,1.1
 CW-4P2,motor,load band of the drive,0.57,0.764
-CW-4P2,motor,bearing friction,1.49,1.78
-CW-4P2,motor,"bearing friction, other end",0.44,0.53
+CW-4P2,motor,bearing friction,1.43,1.71
+CW-4P2,motor,"bearing friction, other end",0.53,0.63
 CW-4P2,motor,unbalance left,1.0,1.0
 CW-4P3,motor,load band of the drive,0.546,0.846
-CW-4P3,motor,bearing friction,1.84,2.11
-CW-4P3,motor,"bearing friction, other end",0.96,1.11
+CW-4P3,motor,bearing friction,1.72,1.98
+CW-4P3,motor,"bearing friction, other end",0.97,1.12
 CW-4P3,motor,unbalance left,0.5,0.5
 BW-1,motor,load band of the drive,0.479,0.683
 PP-1,motor,load band of the drive,0.564,0.769
 PP-2,motor,load band of the drive,0.516,0.729
 FP-10,motor,load band of the drive,0.584,0.79
-FP-10,motor,bearing friction,1.84,2.12
+FP-10,motor,bearing friction,1.73,1.99
 FP-10,motor,unbalance left,0.68,0.68
 FP-11,motor,load band of the drive,0.543,0.82
-FP-11,motor,bearing friction,1.15,1.33
+FP-11,motor,bearing friction,1.14,1.32
 FP-11,motor,unbalance left,1.33,1.33
 FP-12,motor,load band of the drive,0.549,0.731
 ER-1,cooler,load band of the drive,0.49,0.802
@@ -4564,68 +4564,68 @@ SW-8,cabinet_temp,warmth of its place and its friction,0.94,0.56
 SW-8,discharge,its own condition,0.69,0.44
 TD-01,load,how hard it is run,0.84,0.16
 TD-01,winding_temp,warmth of its place and its friction,0.28,0.53
-TD-01,voltage,"Its tap, and how far its users are",0.34,0.66
-TD-01,earth_current,"Length and age of its cables, converters on them",0.59,0.91
+TD-01,voltage,its own condition,0.34,0.66
+TD-01,earth_current,its own condition,0.59,0.91
 TD-02,load,how hard it is run,0.28,0.59
 TD-02,winding_temp,warmth of its place and its friction,0.84,0.97
-TD-02,voltage,"Its tap, and how far its users are",0.03,0.78
-TD-02,earth_current,"Length and age of its cables, converters on them",0.66,0.28
+TD-02,voltage,its own condition,0.03,0.78
+TD-02,earth_current,its own condition,0.66,0.28
 TD-03,load,how hard it is run,0.97,0.41
 TD-03,winding_temp,warmth of its place and its friction,0.91,0.34
-TD-03,voltage,"Its tap, and how far its users are",0.91,0.09
-TD-03,earth_current,"Length and age of its cables, converters on them",0.22,0.59
+TD-03,voltage,its own condition,0.91,0.09
+TD-03,earth_current,its own condition,0.22,0.59
 TD-04,load,how hard it is run,0.59,0.66
 TD-04,winding_temp,warmth of its place and its friction,0.09,0.41
-TD-04,voltage,"Its tap, and how far its users are",0.47,0.41
-TD-04,earth_current,"Length and age of its cables, converters on them",0.47,0.09
+TD-04,voltage,its own condition,0.47,0.41
+TD-04,earth_current,its own condition,0.47,0.09
 TD-05,load,how hard it is run,0.41,0.84
 TD-05,winding_temp,warmth of its place and its friction,0.41,0.28
-TD-05,voltage,"Its tap, and how far its users are",0.84,0.72
-TD-05,earth_current,"Length and age of its cables, converters on them",0.78,0.03
+TD-05,voltage,its own condition,0.84,0.72
+TD-05,earth_current,its own condition,0.78,0.03
 TD-06,load,how hard it is run,0.47,0.47
 TD-06,winding_temp,warmth of its place and its friction,0.03,0.03
-TD-06,voltage,"Its tap, and how far its users are",0.09,0.16
-TD-06,earth_current,"Length and age of its cables, converters on them",0.84,0.41
+TD-06,voltage,its own condition,0.09,0.16
+TD-06,earth_current,its own condition,0.84,0.41
 TD-07,load,how hard it is run,0.66,0.28
 TD-07,winding_temp,warmth of its place and its friction,0.53,0.09
-TD-07,voltage,"Its tap, and how far its users are",0.72,0.97
-TD-07,earth_current,"Length and age of its cables, converters on them",0.09,0.84
+TD-07,voltage,its own condition,0.72,0.97
+TD-07,earth_current,its own condition,0.09,0.84
 TD-08,load,how hard it is run,0.53,0.03
 TD-08,winding_temp,warmth of its place and its friction,0.59,0.47
-TD-08,voltage,"Its tap, and how far its users are",0.97,0.47
-TD-08,earth_current,"Length and age of its cables, converters on them",0.28,0.97
+TD-08,voltage,its own condition,0.97,0.47
+TD-08,earth_current,its own condition,0.28,0.97
 TD-09,load,how hard it is run,0.09,0.72
 TD-09,winding_temp,warmth of its place and its friction,0.22,0.16
-TD-09,voltage,"Its tap, and how far its users are",0.22,0.91
-TD-09,earth_current,"Length and age of its cables, converters on them",0.34,0.34
+TD-09,voltage,its own condition,0.22,0.91
+TD-09,earth_current,its own condition,0.34,0.34
 TD-10,load,how hard it is run,0.34,0.22
 TD-10,winding_temp,warmth of its place and its friction,0.66,0.84
-TD-10,voltage,"Its tap, and how far its users are",0.78,0.34
-TD-10,earth_current,"Length and age of its cables, converters on them",0.72,0.66
+TD-10,voltage,its own condition,0.78,0.34
+TD-10,earth_current,its own condition,0.72,0.66
 TD-11,load,how hard it is run,0.03,0.09
 TD-11,winding_temp,warmth of its place and its friction,0.34,0.91
-TD-11,voltage,"Its tap, and how far its users are",0.53,0.84
-TD-11,earth_current,"Length and age of its cables, converters on them",0.16,0.22
+TD-11,voltage,its own condition,0.53,0.84
+TD-11,earth_current,its own condition,0.16,0.22
 TD-12,load,how hard it is run,0.91,0.78
 TD-12,winding_temp,warmth of its place and its friction,0.47,0.66
-TD-12,voltage,"Its tap, and how far its users are",0.66,0.59
-TD-12,earth_current,"Length and age of its cables, converters on them",0.97,0.16
+TD-12,voltage,its own condition,0.66,0.59
+TD-12,earth_current,its own condition,0.97,0.16
 TD-13,load,how hard it is run,0.78,0.53
 TD-13,winding_temp,warmth of its place and its friction,0.78,0.59
-TD-13,voltage,"Its tap, and how far its users are",0.59,0.22
-TD-13,earth_current,"Length and age of its cables, converters on them",0.03,0.47
+TD-13,voltage,its own condition,0.59,0.22
+TD-13,earth_current,its own condition,0.03,0.47
 TD-14,load,how hard it is run,0.16,0.34
 TD-14,winding_temp,warmth of its place and its friction,0.97,0.72
-TD-14,voltage,"Its tap, and how far its users are",0.41,0.03
-TD-14,earth_current,"Length and age of its cables, converters on them",0.91,0.78
+TD-14,voltage,its own condition,0.41,0.03
+TD-14,earth_current,its own condition,0.91,0.78
 TD-15,load,how hard it is run,0.22,0.97
 TD-15,winding_temp,warmth of its place and its friction,0.16,0.78
-TD-15,voltage,"Its tap, and how far its users are",0.28,0.28
-TD-15,earth_current,"Length and age of its cables, converters on them",0.41,0.72
+TD-15,voltage,its own condition,0.28,0.28
+TD-15,earth_current,its own condition,0.41,0.72
 TD-16,load,how hard it is run,0.72,0.91
 TD-16,winding_temp,warmth of its place and its friction,0.72,0.22
-TD-16,voltage,"Its tap, and how far its users are",0.16,0.53
-TD-16,earth_current,"Length and age of its cables, converters on them",0.53,0.53
+TD-16,voltage,its own condition,0.16,0.53
+TD-16,earth_current,its own condition,0.53,0.53
 PF-1,current,its own condition,0.59,0.84
 PF-1,unbalance,its own condition,0.42,0.37
 PF-1,harmonics,its own condition,0.13,0.66
