@@ -155,6 +155,16 @@ test('what follows a table stands apart from its last block', async (t) => {
     return wrap.nextElementSibling.getBoundingClientRect().top - wrap.getBoundingClientRect().bottom;
   });
   assert.ok(gap >= 10, `${gap} px`);
+  // The planned stops' list is in a box of its own: the form under it stands apart as much.
+  const at = (h) => new Date(Date.now() + h * 3_600_000).toISOString();
+  fake.setPlannedStops([{ id: 'p1', asset: 'DC-01', reason: '', starts_at: at(24), ends_at: at(26) }]);
+  t.after(() => fake.setPlannedStops([]));
+  const performance = await open(t, 'performance');
+  await performance.waitForSelector('[data-planned-remove]');
+  const apart = await performance.locator('#planned-form').evaluate((form) => {
+    return form.getBoundingClientRect().top - form.previousElementSibling.getBoundingClientRect().bottom;
+  });
+  assert.ok(apart >= 20, `${apart} px`);
 });
 
 test('Remaining life: the component heads its block, on a place and on a machine', async (t) => {

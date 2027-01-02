@@ -2035,7 +2035,8 @@ tr.clickable:hover td {
   .table-wrap:not(.table-frame) > .stacks tr:last-child {
     padding-bottom: 0;
   }
-  .table-wrap:has(> .stacks) + * {
+  .table-wrap:has(> .stacks) + *,
+  [data-planned] > .stack:has(> .table-wrap:last-child) + * {
     margin-top: var(--space-3); /* what follows isn't read as the last block's */
   }
   .table-frame .stacks td:not(.select-col) {
