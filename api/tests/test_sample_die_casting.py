@@ -78,6 +78,9 @@ def test_the_register_is_whole_and_current() -> None:
     with (folder / "sources.csv").open(newline="") as f:
         sources = {r["id"] for r in csv.DictReader(f)}
     assert sources == {x for s in register.sensors() for x in s.sources.split()}, "a source nobody cites"
+    made, report = register.totals(), (folder / "README.md").read_text()
+    for n in (made["machines"], made["sensors"], made["event_streams"], made["sensors_named_by_a_source"]):
+        assert f"{n:,}" in report, f"README.md doesn't say {n:,}"
 
 
 def test_the_episodes_stay_in_ground_truth() -> None:

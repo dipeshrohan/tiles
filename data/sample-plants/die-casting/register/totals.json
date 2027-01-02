@@ -2,7 +2,7 @@
   "machines": 259,
   "kinds": 85,
   "sensors": 3677,
-  "sensors_named_by_a_source": 1442,
+  "sensors_named_by_a_source": 1580,
   "readings_a_year": 928383517,
   "event_streams": 211,
   "curves": 36,
@@ -60,15 +60,15 @@
   },
   "basis": {
     "normal range": {
-      "assumed": 2606,
-      "derived": 1011,
-      "sourced": 60
+      "assumed": 2537,
+      "derived": 1076,
+      "sourced": 64
     },
     "alarm limits": {
-      "assumed": 3168,
-      "derived": 25,
+      "assumed": 3091,
+      "derived": 28,
       "none": 409,
-      "sourced": 75
+      "sourced": 149
     },
     "read rate": {
       "assumed": 2957,

@@ -7,7 +7,7 @@
 # {i:n} repeats a sensor n times; "=" works a value out from the machine's own size; "*" is on the newer cells only.
 
 @ weighbridge | Weighbridge | 01 Receiving
-gross_weight | Lorry's weight in | t | 12..40 | ..40 | event | AAA |
+gross_weight | Lorry's weight in | t | 12..40 | ..60 | event | ASA | weigh_pf
 tare_weight | Lorry's weight out | t | 11..18 | ..40 | event | AAA |
 net_weight | Metal delivered, in less out | t | 1..26 | 0.5..27 | event | DAA |
 platform_zero | Zero of the empty platform | kg | -20..20 | -40..40 | day | AAA |
@@ -76,7 +76,7 @@ pressure_drop | Pressure drop over the bags | Pa | 800..1700 | 400..2200 | 1m | 
 air_flow | Exhaust air | m3/h | 9000..16000 | 7000..18000 | 1m | AAA |
 clean_dust | Dust after the filter | mg/m3 | 0.3..4 | ..5 | 1m | DSA | bat24
 fan_current | Fan motor current | A | 30..62 | ..75 | 1m | AAA |
-fan_vibration | Fan bearing vibration, RMS | mm/s | 0.8..3.5 | ..7.1 | 5m | AAA |
+fan_vibration | Fan bearing vibration, RMS | mm/s | 0.8..2.7 | ..4.5 | 5m | DSA | vib
 pulse_pressure | Pulse air tank | bar | 3.5..5.5 | 3..6.5 | 5m | AAA |
 lime_dosed | Lime fed into the exhaust | kg/h | 1..8 | 0.5..10 | 5m | AAA |
 dust_collected | Dust taken out, per container | kg | 80..320 | ..400 | batch | AAA |
@@ -101,14 +101,14 @@ state | Treating, waiting, stopped or in fault | 1 | 0..4 | - | event | D-A |
 @ ladle | Transport ladle | 04 Melt transport
 fill_temp | Melt as the ladle is filled | °C | 725..760 | 710..785 | batch | AAA |
 delivery_temp | Melt as it goes into a holding furnace | °C | 690..735 | 675..760 | batch | AAA |
-net_weight | Melt in the ladle | kg | 700..1000 | 500..1080 | batch | DAA |
+net_weight | Melt in the ladle | kg | 700..1000 | 500..1080 | batch | DAA | ladle_erl
 transport_time | Tapped to poured out | min | 14..45 | ..60 | batch | DAA |
-shell_temp | Ladle shell, by infrared at the preheater: lining wear | °C | 60..160 | ..210 | batch | AAA |
+shell_temp | Ladle shell, by infrared at the preheater: lining wear | °C | 60..160 | ..210 | batch | AAA | ladle_erl
 fills_since_lining | Fills since the last lining | 1 | 0..3200 | ..3500 | batch | AAA |
 
 @ ladle-preheater | Ladle preheating station | 04 Melt transport
-lining_temp | Ladle lining under the burner | °C | 20..850 | ..950 | 1m | AAA |
-burner_output | Burner output | % | 0..100 | - | 1m | D-A |
+lining_temp | Ladle lining under the burner | °C | 20..850 | ..950 | 1m | AAA | ladle_kanthal ladle_pyro
+burner_output | Burner output | % | 0..100 | - | 1m | D-A | ladle_pyro
 gas_flow | Gas to the burner | m3/h | 0..22 | ..28 | 1m | AAA |
 air_flow | Combustion air | m3/h | 0..240 | ..300 | 1m | DAA |
 flame_signal | Flame detector | uA | 0..40 | - | 1m | A-A |
@@ -197,7 +197,7 @@ pump{i:pumps}_pressure | Pump {i}, outlet | bar | 20..210 | ..225 | 1m | DAA | b
 pump{i:pumps}_current | Motor of pump {i}, current | A | 25..110 | ..125 | 1m | DAA | idra blondheim
 pump{i:pumps}_motor_temp | Motor of pump {i}, winding | °C | 40..95 | ..120 | 1m | AAA | blondheim
 pump{i:pumps}_temp | Pump {i}, housing | °C | 32..62 | ..72 | 1m | AAA | blondheim
-pump{i:pumps}_vibration | Pump {i}, vibration, RMS | mm/s | 1..4 | ..7.1 | 1m | AAA | blondheim
+pump{i:pumps}_vibration | Pump {i}, vibration, RMS | mm/s | 1..2.7 | ..4.5 | 1m | DSA | vib
 pump{i:pumps}_case_flow | Pump {i}, leakage flow: wear | l/min | 2..12 | ..20 | 5m | AAA |
 water_temp_in | Cooling water to the machine | °C | 18..28 | ..32 | 1m | AAA | blondheim
 water_temp_out | Cooling water back from the machine | °C | 22..38 | ..45 | 1m | AAA | blondheim
@@ -305,7 +305,7 @@ stroke_end | Ram at the bottom | mm | -0.4..0.4 | -1..1 | shot | AAA |
 part_temp | Casting as it is trimmed | °C | 30..110 | ..150 | shot | AAS | blondheim
 oil_temp | Hydraulic oil | °C | 28..55 | ..62 | 1m | AAA | blondheim
 oil_pressure | Hydraulic pressure, highest in the cycle | bar | 90..210 | ..240 | shot | AAS | blondheim
-pump_vibration | Hydraulic pump vibration, RMS | mm/s | 0.8..3.8 | ..7.1 | 1m | AAA | blondheim
+pump_vibration | Hydraulic pump vibration, RMS | mm/s | 0.8..2.7 | ..4.5 | 1m | DSA | vib
 pump_temp | Hydraulic pump | °C | 28..60 | ..70 | 1m | AAA | blondheim
 filter_dp | Oil filter, pressure drop | bar | 0.2..1.6 | ..2 | 5m | AAA |
 tool_strokes | Strokes since the trim tool was sharpened | 1 | 0..60000 | ..75000 | shot | DAD |
@@ -337,21 +337,21 @@ housing_temp | Camera housing | °C | 20..42 | ..50 | 5m | AAA |
 window_dirt | Dirt on the camera window | % | 0..25 | ..40 | shift | AAA |
 
 @ cell-extraction | Hood and mist filter of a cell | 05 Casting
-air_flow | Air drawn from the hood | m3/h | =air*0.85..=air*1.05 | =air*0.75.. | 1m | AAA |
+air_flow | Air drawn from the hood | m3/h | =air*0.85..=air*1.05 | =air*0.75.. | 1m | AAA | esp_hengst
 stage1_kv | First electrostatic stage, voltage | kV | 10..13 | 8.5.. | 1m | AAA |
 stage1_ma | First electrostatic stage, current | mA | 4..18 | 2..22 | 1m | AAA |
 stage2_kv | Second electrostatic stage, voltage | kV | 10..13 | 8.5.. | 1m | AAA |
 pressure_drop | Pressure drop over the filter | Pa | 120..480 | ..650 | 1m | AAA |
 clean_dust | Dust and mist after the filter | mg/m3 | 0.2..3.5 | ..5 | 5m | AAA |
 fan_current | Fan motor current | A | 8..24 | ..29 | 1m | AAA |
-fan_vibration | Fan vibration, RMS | mm/s | 0.6..3.5 | ..7.1 | 5m | AAA |
+fan_vibration | Fan vibration, RMS | mm/s | 0.6..2.7 | ..4.5 | 5m | DSA | vib
 drain_volume | Oil and water drained | l | 5..60 | ..90 | shift | AAA |
 state | Running, washing, off or in fault | 1 | 0..4 | - | event | D-A |
 
 @ cell-conveyor | Cooling and outfeed conveyor of a cell | 05 Casting
 belt_speed | Belt speed | m/min | 1..5 | 0.6..6 | 1m | AAA |
 motor_current | Drive motor: a jam | A | 0.6..2.4 | ..3.4 | 1m | AAA |
-fan_current | Cooling fans, motors | A | 1.5..4.5 | ..6 | 1m | AAA |
+fan_current | Cooling fans, motors | A | 1.5..4.5 | ..6 | 1m | AAA | ccool
 part_temp_end | Casting at the end of the belt | °C | 24..55 | ..70 | shot | AAA |
 fill | Places taken | % | 0..90 | ..98 | 1m | AAA |
 state | Running, waiting, full, stopped or in fault | 1 | 0..4 | - | event | D-A |

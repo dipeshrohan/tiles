@@ -1,5 +1,5 @@
 asset,tag,measures,unit,low,high,alarm_low,alarm_high,rate,range_basis,limit_basis,rate_basis,sources,rows
-WB-01,wb01.gross_weight,Lorry's weight in,t,12,40,,40,event,assumed,assumed,assumed,,4380
+WB-01,wb01.gross_weight,Lorry's weight in,t,12,40,,60,event,assumed,sourced,assumed,weigh_pf,4380
 WB-01,wb01.tare_weight,Lorry's weight out,t,11,18,,40,event,assumed,assumed,assumed,,4380
 WB-01,wb01.net_weight,"Metal delivered, in less out",t,1,26,0.5,27,event,derived,assumed,assumed,,4380
 WB-01,wb01.platform_zero,Zero of the empty platform,kg,-20,20,-40,40,day,assumed,assumed,assumed,,365
@@ -54,7 +54,7 @@ EF-01,ef01.pressure_drop,Pressure drop over the bags,Pa,800,1700,400,2200,1m,ass
 EF-01,ef01.air_flow,Exhaust air,m3/h,9000,16000,7000,18000,1m,assumed,assumed,assumed,,525600
 EF-01,ef01.clean_dust,Dust after the filter,mg/m3,0.3,4,,5,1m,derived,sourced,assumed,bat24,525600
 EF-01,ef01.fan_current,Fan motor current,A,30,62,,75,1m,assumed,assumed,assumed,,525600
-EF-01,ef01.fan_vibration,"Fan bearing vibration, RMS",mm/s,0.8,3.5,,7.1,5m,assumed,assumed,assumed,,105120
+EF-01,ef01.fan_vibration,"Fan bearing vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 EF-01,ef01.pulse_pressure,Pulse air tank,bar,3.5,5.5,3,6.5,5m,assumed,assumed,assumed,,105120
 EF-01,ef01.lime_dosed,Lime fed into the exhaust,kg/h,1,8,0.5,10,5m,assumed,assumed,assumed,,105120
 EF-01,ef01.dust_collected,"Dust taken out, per container",kg,80,320,,400,batch,assumed,assumed,assumed,,180
@@ -105,7 +105,7 @@ EF-02,ef02.pressure_drop,Pressure drop over the bags,Pa,800,1700,400,2200,1m,ass
 EF-02,ef02.air_flow,Exhaust air,m3/h,9000,16000,7000,18000,1m,assumed,assumed,assumed,,525600
 EF-02,ef02.clean_dust,Dust after the filter,mg/m3,0.3,4,,5,1m,derived,sourced,assumed,bat24,525600
 EF-02,ef02.fan_current,Fan motor current,A,30,62,,75,1m,assumed,assumed,assumed,,525600
-EF-02,ef02.fan_vibration,"Fan bearing vibration, RMS",mm/s,0.8,3.5,,7.1,5m,assumed,assumed,assumed,,105120
+EF-02,ef02.fan_vibration,"Fan bearing vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 EF-02,ef02.pulse_pressure,Pulse air tank,bar,3.5,5.5,3,6.5,5m,assumed,assumed,assumed,,105120
 EF-02,ef02.lime_dosed,Lime fed into the exhaust,kg/h,1,8,0.5,10,5m,assumed,assumed,assumed,,105120
 EF-02,ef02.dust_collected,"Dust taken out, per container",kg,80,320,,400,batch,assumed,assumed,assumed,,180
@@ -146,37 +146,37 @@ DG-02,dg02.power,Electric power,kW,0.2,5,,7,1m,assumed,assumed,assumed,,525600
 DG-02,dg02.state,"Treating, waiting, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
 TL-01,tl01.fill_temp,Melt as the ladle is filled,°C,725,760,710,785,batch,assumed,assumed,assumed,,4175
 TL-01,tl01.delivery_temp,Melt as it goes into a holding furnace,°C,690,735,675,760,batch,assumed,assumed,assumed,,4175
-TL-01,tl01.net_weight,Melt in the ladle,kg,700,1000,500,1080,batch,derived,assumed,assumed,,4175
+TL-01,tl01.net_weight,Melt in the ladle,kg,700,1000,500,1080,batch,derived,assumed,assumed,ladle_erl,4175
 TL-01,tl01.transport_time,Tapped to poured out,min,14,45,,60,batch,derived,assumed,assumed,,4175
-TL-01,tl01.shell_temp,"Ladle shell, by infrared at the preheater: lining wear",°C,60,160,,210,batch,assumed,assumed,assumed,,4175
+TL-01,tl01.shell_temp,"Ladle shell, by infrared at the preheater: lining wear",°C,60,160,,210,batch,assumed,assumed,assumed,ladle_erl,4175
 TL-01,tl01.fills_since_lining,Fills since the last lining,1,0,3200,,3500,batch,assumed,assumed,assumed,,4175
 TL-02,tl02.fill_temp,Melt as the ladle is filled,°C,725,760,710,785,batch,assumed,assumed,assumed,,4175
 TL-02,tl02.delivery_temp,Melt as it goes into a holding furnace,°C,690,735,675,760,batch,assumed,assumed,assumed,,4175
-TL-02,tl02.net_weight,Melt in the ladle,kg,700,1000,500,1080,batch,derived,assumed,assumed,,4175
+TL-02,tl02.net_weight,Melt in the ladle,kg,700,1000,500,1080,batch,derived,assumed,assumed,ladle_erl,4175
 TL-02,tl02.transport_time,Tapped to poured out,min,14,45,,60,batch,derived,assumed,assumed,,4175
-TL-02,tl02.shell_temp,"Ladle shell, by infrared at the preheater: lining wear",°C,60,160,,210,batch,assumed,assumed,assumed,,4175
+TL-02,tl02.shell_temp,"Ladle shell, by infrared at the preheater: lining wear",°C,60,160,,210,batch,assumed,assumed,assumed,ladle_erl,4175
 TL-02,tl02.fills_since_lining,Fills since the last lining,1,0,3200,,3500,batch,assumed,assumed,assumed,,4175
 TL-03,tl03.fill_temp,Melt as the ladle is filled,°C,725,760,710,785,batch,assumed,assumed,assumed,,4175
 TL-03,tl03.delivery_temp,Melt as it goes into a holding furnace,°C,690,735,675,760,batch,assumed,assumed,assumed,,4175
-TL-03,tl03.net_weight,Melt in the ladle,kg,700,1000,500,1080,batch,derived,assumed,assumed,,4175
+TL-03,tl03.net_weight,Melt in the ladle,kg,700,1000,500,1080,batch,derived,assumed,assumed,ladle_erl,4175
 TL-03,tl03.transport_time,Tapped to poured out,min,14,45,,60,batch,derived,assumed,assumed,,4175
-TL-03,tl03.shell_temp,"Ladle shell, by infrared at the preheater: lining wear",°C,60,160,,210,batch,assumed,assumed,assumed,,4175
+TL-03,tl03.shell_temp,"Ladle shell, by infrared at the preheater: lining wear",°C,60,160,,210,batch,assumed,assumed,assumed,ladle_erl,4175
 TL-03,tl03.fills_since_lining,Fills since the last lining,1,0,3200,,3500,batch,assumed,assumed,assumed,,4175
 TL-04,tl04.fill_temp,Melt as the ladle is filled,°C,725,760,710,785,batch,assumed,assumed,assumed,,4175
 TL-04,tl04.delivery_temp,Melt as it goes into a holding furnace,°C,690,735,675,760,batch,assumed,assumed,assumed,,4175
-TL-04,tl04.net_weight,Melt in the ladle,kg,700,1000,500,1080,batch,derived,assumed,assumed,,4175
+TL-04,tl04.net_weight,Melt in the ladle,kg,700,1000,500,1080,batch,derived,assumed,assumed,ladle_erl,4175
 TL-04,tl04.transport_time,Tapped to poured out,min,14,45,,60,batch,derived,assumed,assumed,,4175
-TL-04,tl04.shell_temp,"Ladle shell, by infrared at the preheater: lining wear",°C,60,160,,210,batch,assumed,assumed,assumed,,4175
+TL-04,tl04.shell_temp,"Ladle shell, by infrared at the preheater: lining wear",°C,60,160,,210,batch,assumed,assumed,assumed,ladle_erl,4175
 TL-04,tl04.fills_since_lining,Fills since the last lining,1,0,3200,,3500,batch,assumed,assumed,assumed,,4175
-LH-01,lh01.lining_temp,Ladle lining under the burner,°C,20,850,,950,1m,assumed,assumed,assumed,,525600
-LH-01,lh01.burner_output,Burner output,%,0,100,,,1m,derived,,assumed,,525600
+LH-01,lh01.lining_temp,Ladle lining under the burner,°C,20,850,,950,1m,assumed,assumed,assumed,ladle_kanthal ladle_pyro,525600
+LH-01,lh01.burner_output,Burner output,%,0,100,,,1m,derived,,assumed,ladle_pyro,525600
 LH-01,lh01.gas_flow,Gas to the burner,m3/h,0,22,,28,1m,assumed,assumed,assumed,,525600
 LH-01,lh01.air_flow,Combustion air,m3/h,0,240,,300,1m,derived,assumed,assumed,,525600
 LH-01,lh01.flame_signal,Flame detector,uA,0,40,,,1m,assumed,,assumed,,525600
 LH-01,lh01.preheat_time,"Heating time, per ladle",h,1,14,0.5,24,batch,assumed,assumed,assumed,,620
 LH-01,lh01.state,"Heating, holding, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-LH-02,lh02.lining_temp,Ladle lining under the burner,°C,20,850,,950,1m,assumed,assumed,assumed,,525600
-LH-02,lh02.burner_output,Burner output,%,0,100,,,1m,derived,,assumed,,525600
+LH-02,lh02.lining_temp,Ladle lining under the burner,°C,20,850,,950,1m,assumed,assumed,assumed,ladle_kanthal ladle_pyro,525600
+LH-02,lh02.burner_output,Burner output,%,0,100,,,1m,derived,,assumed,ladle_pyro,525600
 LH-02,lh02.gas_flow,Gas to the burner,m3/h,0,22,,28,1m,assumed,assumed,assumed,,525600
 LH-02,lh02.air_flow,Combustion air,m3/h,0,240,,300,1m,derived,assumed,assumed,,525600
 LH-02,lh02.flame_signal,Flame detector,uA,0,40,,,1m,assumed,,assumed,,525600
@@ -274,9 +274,9 @@ DC-01,dc01.pump3_motor_temp,"Motor of pump 3, winding",°C,40,95,,120,1m,assumed
 DC-01,dc01.pump1_temp,"Pump 1, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
 DC-01,dc01.pump2_temp,"Pump 2, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
 DC-01,dc01.pump3_temp,"Pump 3, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
-DC-01,dc01.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
-DC-01,dc01.pump2_vibration,"Pump 2, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
-DC-01,dc01.pump3_vibration,"Pump 3, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+DC-01,dc01.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
+DC-01,dc01.pump2_vibration,"Pump 2, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
+DC-01,dc01.pump3_vibration,"Pump 3, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 DC-01,dc01.pump1_case_flow,"Pump 1, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-01,dc01.pump2_case_flow,"Pump 2, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-01,dc01.pump3_case_flow,"Pump 3, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
@@ -469,7 +469,7 @@ QT-01,qt01.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-01,qt01.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
 CC-01,cc01.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
 CC-01,cc01.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
-CC-01,cc01.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-01,cc01.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,ccool,525600
 CC-01,cc01.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,186802
 CC-01,cc01.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
 CC-01,cc01.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
@@ -485,7 +485,7 @@ TP-01,tp01.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,as
 TP-01,tp01.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,186802
 TP-01,tp01.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
 TP-01,tp01.oil_pressure,"Hydraulic pressure, highest in the cycle",bar,90,210,,240,shot,assumed,assumed,sourced,blondheim,186802
-TP-01,tp01.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,3.8,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+TP-01,tp01.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 TP-01,tp01.pump_temp,Hydraulic pump,°C,28,60,,70,1m,assumed,assumed,assumed,blondheim,525600
 TP-01,tp01.filter_dp,"Oil filter, pressure drop",bar,0.2,1.6,,2,5m,assumed,assumed,assumed,,105120
 TP-01,tp01.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,75000,shot,derived,assumed,derived,,186802
@@ -517,14 +517,14 @@ TG-01,tg01.zone5_before,"Window 5 of the image, mean before spraying",°C,150,33
 TG-01,tg01.zone6_before,"Window 6 of the image, mean before spraying",°C,150,330,,400,shot,assumed,assumed,sourced,therm_pat blondheim,186802
 TG-01,tg01.housing_temp,Camera housing,°C,20,42,,50,5m,assumed,assumed,assumed,,105120
 TG-01,tg01.window_dirt,Dirt on the camera window,%,0,25,,40,shift,assumed,assumed,assumed,,793
-HX-01,hx01.air_flow,Air drawn from the hood,m3/h,11900,14700,10500,,1m,assumed,assumed,assumed,,525600
+HX-01,hx01.air_flow,Air drawn from the hood,m3/h,11900,14700,10500,,1m,assumed,assumed,assumed,esp_hengst,525600
 HX-01,hx01.stage1_kv,"First electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-01,hx01.stage1_ma,"First electrostatic stage, current",mA,4,18,2,22,1m,assumed,assumed,assumed,,525600
 HX-01,hx01.stage2_kv,"Second electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-01,hx01.pressure_drop,Pressure drop over the filter,Pa,120,480,,650,1m,assumed,assumed,assumed,,525600
 HX-01,hx01.clean_dust,Dust and mist after the filter,mg/m3,0.2,3.5,,5,5m,assumed,assumed,assumed,,105120
 HX-01,hx01.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,525600
-HX-01,hx01.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.5,,7.1,5m,assumed,assumed,assumed,,105120
+HX-01,hx01.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-01,hx01.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-01,hx01.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 DC-02,dc02.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,188461
@@ -619,9 +619,9 @@ DC-02,dc02.pump3_motor_temp,"Motor of pump 3, winding",°C,40,95,,120,1m,assumed
 DC-02,dc02.pump1_temp,"Pump 1, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
 DC-02,dc02.pump2_temp,"Pump 2, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
 DC-02,dc02.pump3_temp,"Pump 3, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
-DC-02,dc02.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
-DC-02,dc02.pump2_vibration,"Pump 2, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
-DC-02,dc02.pump3_vibration,"Pump 3, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+DC-02,dc02.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
+DC-02,dc02.pump2_vibration,"Pump 2, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
+DC-02,dc02.pump3_vibration,"Pump 3, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 DC-02,dc02.pump1_case_flow,"Pump 1, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-02,dc02.pump2_case_flow,"Pump 2, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-02,dc02.pump3_case_flow,"Pump 3, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
@@ -814,7 +814,7 @@ QT-02,qt02.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-02,qt02.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
 CC-02,cc02.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
 CC-02,cc02.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
-CC-02,cc02.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-02,cc02.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,ccool,525600
 CC-02,cc02.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,188461
 CC-02,cc02.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
 CC-02,cc02.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
@@ -830,7 +830,7 @@ TP-02,tp02.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,as
 TP-02,tp02.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,188461
 TP-02,tp02.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
 TP-02,tp02.oil_pressure,"Hydraulic pressure, highest in the cycle",bar,90,210,,240,shot,assumed,assumed,sourced,blondheim,188461
-TP-02,tp02.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,3.8,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+TP-02,tp02.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 TP-02,tp02.pump_temp,Hydraulic pump,°C,28,60,,70,1m,assumed,assumed,assumed,blondheim,525600
 TP-02,tp02.filter_dp,"Oil filter, pressure drop",bar,0.2,1.6,,2,5m,assumed,assumed,assumed,,105120
 TP-02,tp02.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,75000,shot,derived,assumed,derived,,188461
@@ -862,14 +862,14 @@ TG-02,tg02.zone5_before,"Window 5 of the image, mean before spraying",°C,150,33
 TG-02,tg02.zone6_before,"Window 6 of the image, mean before spraying",°C,150,330,,400,shot,assumed,assumed,sourced,therm_pat blondheim,188461
 TG-02,tg02.housing_temp,Camera housing,°C,20,42,,50,5m,assumed,assumed,assumed,,105120
 TG-02,tg02.window_dirt,Dirt on the camera window,%,0,25,,40,shift,assumed,assumed,assumed,,793
-HX-02,hx02.air_flow,Air drawn from the hood,m3/h,11900,14700,10500,,1m,assumed,assumed,assumed,,525600
+HX-02,hx02.air_flow,Air drawn from the hood,m3/h,11900,14700,10500,,1m,assumed,assumed,assumed,esp_hengst,525600
 HX-02,hx02.stage1_kv,"First electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-02,hx02.stage1_ma,"First electrostatic stage, current",mA,4,18,2,22,1m,assumed,assumed,assumed,,525600
 HX-02,hx02.stage2_kv,"Second electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-02,hx02.pressure_drop,Pressure drop over the filter,Pa,120,480,,650,1m,assumed,assumed,assumed,,525600
 HX-02,hx02.clean_dust,Dust and mist after the filter,mg/m3,0.2,3.5,,5,5m,assumed,assumed,assumed,,105120
 HX-02,hx02.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,525600
-HX-02,hx02.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.5,,7.1,5m,assumed,assumed,assumed,,105120
+HX-02,hx02.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-02,hx02.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-02,hx02.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 DC-03,dc03.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,224405
@@ -956,8 +956,8 @@ DC-03,dc03.pump1_motor_temp,"Motor of pump 1, winding",°C,40,95,,120,1m,assumed
 DC-03,dc03.pump2_motor_temp,"Motor of pump 2, winding",°C,40,95,,120,1m,assumed,assumed,assumed,blondheim,525600
 DC-03,dc03.pump1_temp,"Pump 1, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
 DC-03,dc03.pump2_temp,"Pump 2, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
-DC-03,dc03.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
-DC-03,dc03.pump2_vibration,"Pump 2, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+DC-03,dc03.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
+DC-03,dc03.pump2_vibration,"Pump 2, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 DC-03,dc03.pump1_case_flow,"Pump 1, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-03,dc03.pump2_case_flow,"Pump 2, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-03,dc03.water_temp_in,Cooling water to the machine,°C,18,28,,32,1m,assumed,assumed,assumed,blondheim,525600
@@ -1130,7 +1130,7 @@ QT-03,qt03.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-03,qt03.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
 CC-03,cc03.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
 CC-03,cc03.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
-CC-03,cc03.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-03,cc03.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,ccool,525600
 CC-03,cc03.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,224405
 CC-03,cc03.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
 CC-03,cc03.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
@@ -1146,7 +1146,7 @@ TP-03,tp03.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,as
 TP-03,tp03.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,224405
 TP-03,tp03.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
 TP-03,tp03.oil_pressure,"Hydraulic pressure, highest in the cycle",bar,90,210,,240,shot,assumed,assumed,sourced,blondheim,224405
-TP-03,tp03.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,3.8,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+TP-03,tp03.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 TP-03,tp03.pump_temp,Hydraulic pump,°C,28,60,,70,1m,assumed,assumed,assumed,blondheim,525600
 TP-03,tp03.filter_dp,"Oil filter, pressure drop",bar,0.2,1.6,,2,5m,assumed,assumed,assumed,,105120
 TP-03,tp03.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,75000,shot,derived,assumed,derived,,224405
@@ -1178,14 +1178,14 @@ TG-03,tg03.zone5_before,"Window 5 of the image, mean before spraying",°C,150,33
 TG-03,tg03.zone6_before,"Window 6 of the image, mean before spraying",°C,150,330,,400,shot,assumed,assumed,sourced,therm_pat blondheim,224405
 TG-03,tg03.housing_temp,Camera housing,°C,20,42,,50,5m,assumed,assumed,assumed,,105120
 TG-03,tg03.window_dirt,Dirt on the camera window,%,0,25,,40,shift,assumed,assumed,assumed,,793
-HX-03,hx03.air_flow,Air drawn from the hood,m3/h,9350,11600,8250,,1m,assumed,assumed,assumed,,525600
+HX-03,hx03.air_flow,Air drawn from the hood,m3/h,9350,11600,8250,,1m,assumed,assumed,assumed,esp_hengst,525600
 HX-03,hx03.stage1_kv,"First electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-03,hx03.stage1_ma,"First electrostatic stage, current",mA,4,18,2,22,1m,assumed,assumed,assumed,,525600
 HX-03,hx03.stage2_kv,"Second electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-03,hx03.pressure_drop,Pressure drop over the filter,Pa,120,480,,650,1m,assumed,assumed,assumed,,525600
 HX-03,hx03.clean_dust,Dust and mist after the filter,mg/m3,0.2,3.5,,5,5m,assumed,assumed,assumed,,105120
 HX-03,hx03.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,525600
-HX-03,hx03.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.5,,7.1,5m,assumed,assumed,assumed,,105120
+HX-03,hx03.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-03,hx03.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-03,hx03.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 DC-04,dc04.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,245857
@@ -1272,8 +1272,8 @@ DC-04,dc04.pump1_motor_temp,"Motor of pump 1, winding",°C,40,95,,120,1m,assumed
 DC-04,dc04.pump2_motor_temp,"Motor of pump 2, winding",°C,40,95,,120,1m,assumed,assumed,assumed,blondheim,525600
 DC-04,dc04.pump1_temp,"Pump 1, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
 DC-04,dc04.pump2_temp,"Pump 2, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
-DC-04,dc04.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
-DC-04,dc04.pump2_vibration,"Pump 2, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+DC-04,dc04.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
+DC-04,dc04.pump2_vibration,"Pump 2, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 DC-04,dc04.pump1_case_flow,"Pump 1, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-04,dc04.pump2_case_flow,"Pump 2, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-04,dc04.water_temp_in,Cooling water to the machine,°C,18,28,,32,1m,assumed,assumed,assumed,blondheim,525600
@@ -1446,7 +1446,7 @@ QT-04,qt04.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-04,qt04.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
 CC-04,cc04.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
 CC-04,cc04.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
-CC-04,cc04.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-04,cc04.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,ccool,525600
 CC-04,cc04.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,245857
 CC-04,cc04.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
 CC-04,cc04.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
@@ -1462,7 +1462,7 @@ TP-04,tp04.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,as
 TP-04,tp04.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,245857
 TP-04,tp04.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
 TP-04,tp04.oil_pressure,"Hydraulic pressure, highest in the cycle",bar,90,210,,240,shot,assumed,assumed,sourced,blondheim,245857
-TP-04,tp04.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,3.8,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+TP-04,tp04.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 TP-04,tp04.pump_temp,Hydraulic pump,°C,28,60,,70,1m,assumed,assumed,assumed,blondheim,525600
 TP-04,tp04.filter_dp,"Oil filter, pressure drop",bar,0.2,1.6,,2,5m,assumed,assumed,assumed,,105120
 TP-04,tp04.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,75000,shot,derived,assumed,derived,,245857
@@ -1494,14 +1494,14 @@ TG-04,tg04.zone5_before,"Window 5 of the image, mean before spraying",°C,150,33
 TG-04,tg04.zone6_before,"Window 6 of the image, mean before spraying",°C,150,330,,400,shot,assumed,assumed,sourced,therm_pat blondheim,245857
 TG-04,tg04.housing_temp,Camera housing,°C,20,42,,50,5m,assumed,assumed,assumed,,105120
 TG-04,tg04.window_dirt,Dirt on the camera window,%,0,25,,40,shift,assumed,assumed,assumed,,793
-HX-04,hx04.air_flow,Air drawn from the hood,m3/h,9350,11600,8250,,1m,assumed,assumed,assumed,,525600
+HX-04,hx04.air_flow,Air drawn from the hood,m3/h,9350,11600,8250,,1m,assumed,assumed,assumed,esp_hengst,525600
 HX-04,hx04.stage1_kv,"First electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-04,hx04.stage1_ma,"First electrostatic stage, current",mA,4,18,2,22,1m,assumed,assumed,assumed,,525600
 HX-04,hx04.stage2_kv,"Second electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-04,hx04.pressure_drop,Pressure drop over the filter,Pa,120,480,,650,1m,assumed,assumed,assumed,,525600
 HX-04,hx04.clean_dust,Dust and mist after the filter,mg/m3,0.2,3.5,,5,5m,assumed,assumed,assumed,,105120
 HX-04,hx04.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,525600
-HX-04,hx04.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.5,,7.1,5m,assumed,assumed,assumed,,105120
+HX-04,hx04.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-04,hx04.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-04,hx04.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 DC-05,dc05.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,354327
@@ -1566,7 +1566,7 @@ DC-05,dc05.pump1_pressure,"Pump 1, outlet",bar,20,210,,225,1m,derived,assumed,as
 DC-05,dc05.pump1_current,"Motor of pump 1, current",A,25,110,,125,1m,derived,assumed,assumed,idra blondheim,525600
 DC-05,dc05.pump1_motor_temp,"Motor of pump 1, winding",°C,40,95,,120,1m,assumed,assumed,assumed,blondheim,525600
 DC-05,dc05.pump1_temp,"Pump 1, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
-DC-05,dc05.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+DC-05,dc05.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 DC-05,dc05.pump1_case_flow,"Pump 1, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-05,dc05.water_temp_in,Cooling water to the machine,°C,18,28,,32,1m,assumed,assumed,assumed,blondheim,525600
 DC-05,dc05.water_temp_out,Cooling water back from the machine,°C,22,38,,45,1m,assumed,assumed,assumed,blondheim,525600
@@ -1696,7 +1696,7 @@ QT-05,qt05.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-05,qt05.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
 CC-05,cc05.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
 CC-05,cc05.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
-CC-05,cc05.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-05,cc05.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,ccool,525600
 CC-05,cc05.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,354327
 CC-05,cc05.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
 CC-05,cc05.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
@@ -1712,7 +1712,7 @@ TP-05,tp05.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,as
 TP-05,tp05.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,354327
 TP-05,tp05.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
 TP-05,tp05.oil_pressure,"Hydraulic pressure, highest in the cycle",bar,90,210,,240,shot,assumed,assumed,sourced,blondheim,354327
-TP-05,tp05.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,3.8,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+TP-05,tp05.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 TP-05,tp05.pump_temp,Hydraulic pump,°C,28,60,,70,1m,assumed,assumed,assumed,blondheim,525600
 TP-05,tp05.filter_dp,"Oil filter, pressure drop",bar,0.2,1.6,,2,5m,assumed,assumed,assumed,,105120
 TP-05,tp05.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,75000,shot,derived,assumed,derived,,354327
@@ -1744,14 +1744,14 @@ TG-05,tg05.zone5_before,"Window 5 of the image, mean before spraying",°C,150,33
 TG-05,tg05.zone6_before,"Window 6 of the image, mean before spraying",°C,150,330,,400,shot,assumed,assumed,sourced,therm_pat blondheim,354327
 TG-05,tg05.housing_temp,Camera housing,°C,20,42,,50,5m,assumed,assumed,assumed,,105120
 TG-05,tg05.window_dirt,Dirt on the camera window,%,0,25,,40,shift,assumed,assumed,assumed,,793
-HX-05,hx05.air_flow,Air drawn from the hood,m3/h,6380,7880,5620,,1m,assumed,assumed,assumed,,525600
+HX-05,hx05.air_flow,Air drawn from the hood,m3/h,6380,7880,5620,,1m,assumed,assumed,assumed,esp_hengst,525600
 HX-05,hx05.stage1_kv,"First electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-05,hx05.stage1_ma,"First electrostatic stage, current",mA,4,18,2,22,1m,assumed,assumed,assumed,,525600
 HX-05,hx05.stage2_kv,"Second electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-05,hx05.pressure_drop,Pressure drop over the filter,Pa,120,480,,650,1m,assumed,assumed,assumed,,525600
 HX-05,hx05.clean_dust,Dust and mist after the filter,mg/m3,0.2,3.5,,5,5m,assumed,assumed,assumed,,105120
 HX-05,hx05.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,525600
-HX-05,hx05.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.5,,7.1,5m,assumed,assumed,assumed,,105120
+HX-05,hx05.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-05,hx05.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-05,hx05.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 DC-06,dc06.cycle_time,Cycle time,s,50,130,40,400,shot,derived,assumed,sourced,blondheim idra,309278
@@ -1816,7 +1816,7 @@ DC-06,dc06.pump1_pressure,"Pump 1, outlet",bar,20,210,,225,1m,derived,assumed,as
 DC-06,dc06.pump1_current,"Motor of pump 1, current",A,25,110,,125,1m,derived,assumed,assumed,idra blondheim,525600
 DC-06,dc06.pump1_motor_temp,"Motor of pump 1, winding",°C,40,95,,120,1m,assumed,assumed,assumed,blondheim,525600
 DC-06,dc06.pump1_temp,"Pump 1, housing",°C,32,62,,72,1m,assumed,assumed,assumed,blondheim,525600
-DC-06,dc06.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,4,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+DC-06,dc06.pump1_vibration,"Pump 1, vibration, RMS",mm/s,1,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 DC-06,dc06.pump1_case_flow,"Pump 1, leakage flow: wear",l/min,2,12,,20,5m,assumed,assumed,assumed,,105120
 DC-06,dc06.water_temp_in,Cooling water to the machine,°C,18,28,,32,1m,assumed,assumed,assumed,blondheim,525600
 DC-06,dc06.water_temp_out,Cooling water back from the machine,°C,22,38,,45,1m,assumed,assumed,assumed,blondheim,525600
@@ -1946,7 +1946,7 @@ QT-06,qt06.ph,Quench water pH,1,7.2,9,6.8,9.5,week,assumed,assumed,assumed,,52
 QT-06,qt06.makeup,Water topped up,l,60,420,,700,shift,assumed,assumed,assumed,,793
 CC-06,cc06.belt_speed,Belt speed,m/min,1,5,0.6,6,1m,assumed,assumed,assumed,,525600
 CC-06,cc06.motor_current,Drive motor: a jam,A,0.6,2.4,,3.4,1m,assumed,assumed,assumed,,525600
-CC-06,cc06.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,,525600
+CC-06,cc06.fan_current,"Cooling fans, motors",A,1.5,4.5,,6,1m,assumed,assumed,assumed,ccool,525600
 CC-06,cc06.part_temp_end,Casting at the end of the belt,°C,24,55,,70,shot,assumed,assumed,assumed,,309278
 CC-06,cc06.fill,Places taken,%,0,90,,98,1m,assumed,assumed,assumed,,525600
 CC-06,cc06.state,"Running, waiting, full, stopped or in fault",1,0,4,,,event,derived,,assumed,,4380
@@ -1962,7 +1962,7 @@ TP-06,tp06.stroke_end,Ram at the bottom,mm,-0.4,0.4,-1,1,shot,assumed,assumed,as
 TP-06,tp06.part_temp,Casting as it is trimmed,°C,30,110,,150,shot,assumed,assumed,sourced,blondheim,309278
 TP-06,tp06.oil_temp,Hydraulic oil,°C,28,55,,62,1m,assumed,assumed,assumed,blondheim,525600
 TP-06,tp06.oil_pressure,"Hydraulic pressure, highest in the cycle",bar,90,210,,240,shot,assumed,assumed,sourced,blondheim,309278
-TP-06,tp06.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,3.8,,7.1,1m,assumed,assumed,assumed,blondheim,525600
+TP-06,tp06.pump_vibration,"Hydraulic pump vibration, RMS",mm/s,0.8,2.7,,4.5,1m,derived,sourced,assumed,vib,525600
 TP-06,tp06.pump_temp,Hydraulic pump,°C,28,60,,70,1m,assumed,assumed,assumed,blondheim,525600
 TP-06,tp06.filter_dp,"Oil filter, pressure drop",bar,0.2,1.6,,2,5m,assumed,assumed,assumed,,105120
 TP-06,tp06.tool_strokes,Strokes since the trim tool was sharpened,1,0,60000,,75000,shot,derived,assumed,derived,,309278
@@ -1994,14 +1994,14 @@ TG-06,tg06.zone5_before,"Window 5 of the image, mean before spraying",°C,150,33
 TG-06,tg06.zone6_before,"Window 6 of the image, mean before spraying",°C,150,330,,400,shot,assumed,assumed,sourced,therm_pat blondheim,309278
 TG-06,tg06.housing_temp,Camera housing,°C,20,42,,50,5m,assumed,assumed,assumed,,105120
 TG-06,tg06.window_dirt,Dirt on the camera window,%,0,25,,40,shift,assumed,assumed,assumed,,793
-HX-06,hx06.air_flow,Air drawn from the hood,m3/h,6380,7880,5620,,1m,assumed,assumed,assumed,,525600
+HX-06,hx06.air_flow,Air drawn from the hood,m3/h,6380,7880,5620,,1m,assumed,assumed,assumed,esp_hengst,525600
 HX-06,hx06.stage1_kv,"First electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-06,hx06.stage1_ma,"First electrostatic stage, current",mA,4,18,2,22,1m,assumed,assumed,assumed,,525600
 HX-06,hx06.stage2_kv,"Second electrostatic stage, voltage",kV,10,13,8.5,,1m,assumed,assumed,assumed,,525600
 HX-06,hx06.pressure_drop,Pressure drop over the filter,Pa,120,480,,650,1m,assumed,assumed,assumed,,525600
 HX-06,hx06.clean_dust,Dust and mist after the filter,mg/m3,0.2,3.5,,5,5m,assumed,assumed,assumed,,105120
 HX-06,hx06.fan_current,Fan motor current,A,8,24,,29,1m,assumed,assumed,assumed,,525600
-HX-06,hx06.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.5,,7.1,5m,assumed,assumed,assumed,,105120
+HX-06,hx06.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 HX-06,hx06.drain_volume,Oil and water drained,l,5,60,,90,shift,assumed,assumed,assumed,,793
 HX-06,hx06.state,"Running, washing, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 D-TH-410-1,die.th-410.1.shots,Shots on the die,1,0,150000,,165000,shift,sourced,assumed,assumed,bref05,793
@@ -2186,26 +2186,26 @@ PH-02,ph02.heater_output,Heater output,%,0,100,,,1m,derived,,assumed,,525600
 PH-02,ph02.preheat_time,"Heating time, per die",h,2.5,7,,10,batch,assumed,assumed,assumed,,150
 PH-02,ph02.power,Electric power,kW,0,48,,56,1m,assumed,assumed,assumed,,525600
 PH-02,ph02.state,"Heating, holding, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-SP-01,sp01.force,Press force,kN,0,1500,,1800,1m,assumed,assumed,assumed,,525600
-SP-01,sp01.parallelism,Platen out of parallel,mm,0.01,0.08,,0.15,batch,assumed,assumed,assumed,,220
+SP-01,sp01.force,Press force,kN,0,1500,,1800,1m,derived,assumed,assumed,spot_mil,525600
+SP-01,sp01.parallelism,Platen out of parallel,mm,0.01,0.09,,0.1,batch,derived,derived,assumed,spot_kuka,220
 SP-01,sp01.oil_temp,Hydraulic oil,°C,18,50,,60,1m,assumed,assumed,assumed,,525600
 SP-01,sp01.power,Electric power,kW,0,24,,30,1m,assumed,assumed,assumed,,525600
 SP-01,sp01.state,"Pressing, open, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 ED-01,ed01.spark_current,Working current,A,0,60,,80,1m,assumed,assumed,assumed,,525600
 ED-01,ed01.gap_voltage,Gap voltage,V,20,90,15,120,1m,assumed,assumed,assumed,,525600
-ED-01,ed01.dielectric_temp,Dielectric fluid,°C,18,28,,38,1m,assumed,assumed,assumed,,525600
-ED-01,ed01.dielectric_level,Dielectric fluid level: fire risk when low,%,70,95,60,,1m,assumed,assumed,assumed,,525600
+ED-01,ed01.dielectric_temp,Dielectric fluid,°C,18,28,,38,1m,assumed,assumed,assumed,edm_fire,525600
+ED-01,ed01.dielectric_level,Dielectric fluid level: fire risk when low,%,70,95,60,,1m,assumed,assumed,assumed,edm_fire,525600
 ED-01,ed01.filter_pressure,Dielectric filter pressure,bar,0.4,1.8,,2.2,1m,assumed,assumed,assumed,,525600
 ED-01,ed01.electrode_wear,"Electrode wear, per job",%,0.3,6,,12,batch,assumed,assumed,assumed,,260
 ED-01,ed01.power,Electric power,kW,0,9,,12,1m,assumed,assumed,assumed,,525600
 ED-01,ed01.state,"Eroding, set-up, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-UC-01,uc01.bath_temp,Cleaning bath,°C,50,75,40,85,1m,assumed,assumed,assumed,,525600
-UC-01,uc01.ultrasonic_power,Ultrasonic output,kW,0,6,,7,1m,assumed,assumed,assumed,,525600
+UC-01,uc01.bath_temp,Cleaning bath,°C,50,75,40,80,1m,derived,derived,assumed,ultra,525600
+UC-01,uc01.ultrasonic_power,Ultrasonic output,kW,0,4.8,,5.5,1m,sourced,assumed,assumed,ultra,525600
 UC-01,uc01.concentration,Cleaner in the bath,%,2,6,1.5,8,week,assumed,assumed,assumed,,52
 UC-01,uc01.ph,Bath pH,1,9.5,12,9,12.5,week,assumed,assumed,assumed,,52
 UC-01,uc01.bath_level,Bath level,%,75,95,65,,1m,assumed,assumed,assumed,,525600
 UC-01,uc01.clean_time,"Cleaning time, per die",min,25,90,,150,batch,assumed,assumed,assumed,,420
-UC-01,uc01.power,Electric power,kW,0,26,,32,1m,assumed,assumed,assumed,,525600
+UC-01,uc01.power,Electric power,kW,0,24,,32,1m,derived,assumed,assumed,ultra,525600
 UC-01,uc01.state,"Cleaning, heating, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 TF-01,tf01.chamber_temp1,"Chamber, zone 1",°C,20,590,,620,1m,derived,assumed,assumed,dielife_polito,525600
 TF-01,tf01.chamber_temp2,"Chamber, zone 2",°C,20,590,,620,1m,derived,assumed,assumed,dielife_polito,525600
@@ -2218,26 +2218,26 @@ TF-01,tf01.chamber_pressure,Chamber pressure,mbar,0,40,,60,1m,assumed,assumed,as
 TF-01,tf01.case_depth,"Nitrided layer, per batch",mm,0.06,0.18,0.04,0.25,batch,assumed,assumed,assumed,,55
 TF-01,tf01.power,Electric power,kW,0,85,,100,1m,assumed,assumed,assumed,,525600
 TF-01,tf01.state,"Heating, soaking, nitriding, cooling, off or in fault",1,0,5,,,event,derived,,assumed,,4380
-KR-01,kr01.load,Load on the hook,t,0,40,,42,1m,assumed,assumed,assumed,,525600
+KR-01,kr01.load,Load on the hook,t,0,40,,42,1m,assumed,assumed,assumed,crane,525600
 KR-01,kr01.hoist_current,Hoist motor current,A,0,62,,75,1m,assumed,assumed,assumed,,525600
-KR-01,kr01.hoist_motor_temp,Hoist motor,°C,15,90,,120,5m,assumed,assumed,assumed,,105120
-KR-01,kr01.brake_wear,Brake lining left,%,30,100,20,,day,assumed,assumed,assumed,,365
-KR-01,kr01.starts,"Hoist starts, counted",1,0,400000,,,day,derived,,assumed,,365
-KR-01,kr01.load_cycles,Share of the hoist's design life used,%,10,75,,90,day,assumed,assumed,assumed,,365
+KR-01,kr01.hoist_motor_temp,Hoist motor,°C,15,90,,120,5m,assumed,assumed,assumed,crane,105120
+KR-01,kr01.brake_wear,Brake lining left,%,30,100,20,,day,assumed,assumed,assumed,crane,365
+KR-01,kr01.starts,"Hoist starts, counted",1,0,400000,,,day,derived,,assumed,crane,365
+KR-01,kr01.load_cycles,Share of the hoist's design life used,%,10,75,,90,day,assumed,assumed,assumed,crane,365
 KR-01,kr01.state,"Moving, waiting, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-KR-02,kr02.load,Load on the hook,t,0,25,,26.2,1m,assumed,assumed,assumed,,525600
+KR-02,kr02.load,Load on the hook,t,0,25,,26.2,1m,assumed,assumed,assumed,crane,525600
 KR-02,kr02.hoist_current,Hoist motor current,A,0,62,,75,1m,assumed,assumed,assumed,,525600
-KR-02,kr02.hoist_motor_temp,Hoist motor,°C,15,90,,120,5m,assumed,assumed,assumed,,105120
-KR-02,kr02.brake_wear,Brake lining left,%,30,100,20,,day,assumed,assumed,assumed,,365
-KR-02,kr02.starts,"Hoist starts, counted",1,0,400000,,,day,derived,,assumed,,365
-KR-02,kr02.load_cycles,Share of the hoist's design life used,%,10,75,,90,day,assumed,assumed,assumed,,365
+KR-02,kr02.hoist_motor_temp,Hoist motor,°C,15,90,,120,5m,assumed,assumed,assumed,crane,105120
+KR-02,kr02.brake_wear,Brake lining left,%,30,100,20,,day,assumed,assumed,assumed,crane,365
+KR-02,kr02.starts,"Hoist starts, counted",1,0,400000,,,day,derived,,assumed,crane,365
+KR-02,kr02.load_cycles,Share of the hoist's design life used,%,10,75,,90,day,assumed,assumed,assumed,crane,365
 KR-02,kr02.state,"Moving, waiting, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-KR-03,kr03.load,Load on the hook,t,0,10,,10.5,1m,assumed,assumed,assumed,,525600
+KR-03,kr03.load,Load on the hook,t,0,10,,10.5,1m,assumed,assumed,assumed,crane,525600
 KR-03,kr03.hoist_current,Hoist motor current,A,0,62,,75,1m,assumed,assumed,assumed,,525600
-KR-03,kr03.hoist_motor_temp,Hoist motor,°C,15,90,,120,5m,assumed,assumed,assumed,,105120
-KR-03,kr03.brake_wear,Brake lining left,%,30,100,20,,day,assumed,assumed,assumed,,365
-KR-03,kr03.starts,"Hoist starts, counted",1,0,400000,,,day,derived,,assumed,,365
-KR-03,kr03.load_cycles,Share of the hoist's design life used,%,10,75,,90,day,assumed,assumed,assumed,,365
+KR-03,kr03.hoist_motor_temp,Hoist motor,°C,15,90,,120,5m,assumed,assumed,assumed,crane,105120
+KR-03,kr03.brake_wear,Brake lining left,%,30,100,20,,day,assumed,assumed,assumed,crane,365
+KR-03,kr03.starts,"Hoist starts, counted",1,0,400000,,,day,derived,,assumed,crane,365
+KR-03,kr03.load_cycles,Share of the hoist's design life used,%,10,75,,90,day,assumed,assumed,assumed,crane,365
 KR-03,kr03.state,"Moving, waiting, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 AO-01,ao01.zone1_temp,Air in zone 1,°C,150,200,140,215,1m,sourced,assumed,assumed,bref05,525600
 AO-01,ao01.zone2_temp,Air in zone 2,°C,150,200,140,215,1m,sourced,assumed,assumed,bref05,525600
@@ -2252,9 +2252,9 @@ AO-01,ao01.burner3_output,"Burner of zone 3, output",%,0,100,,,1m,derived,,assum
 AO-01,ao01.fan1_current,"Circulation fan of zone 1, motor",A,9,18,6,22,1m,assumed,assumed,assumed,,525600
 AO-01,ao01.fan2_current,"Circulation fan of zone 2, motor",A,9,18,6,22,1m,assumed,assumed,assumed,,525600
 AO-01,ao01.fan3_current,"Circulation fan of zone 3, motor",A,9,18,6,22,1m,assumed,assumed,assumed,,525600
-AO-01,ao01.fan1_vibration,"Circulation fan of zone 1, vibration, RMS",mm/s,0.8,3.6,,7.1,5m,assumed,assumed,assumed,,105120
-AO-01,ao01.fan2_vibration,"Circulation fan of zone 2, vibration, RMS",mm/s,0.8,3.6,,7.1,5m,assumed,assumed,assumed,,105120
-AO-01,ao01.fan3_vibration,"Circulation fan of zone 3, vibration, RMS",mm/s,0.8,3.6,,7.1,5m,assumed,assumed,assumed,,105120
+AO-01,ao01.fan1_vibration,"Circulation fan of zone 1, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
+AO-01,ao01.fan2_vibration,"Circulation fan of zone 2, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
+AO-01,ao01.fan3_vibration,"Circulation fan of zone 3, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 AO-01,ao01.exhaust_temp,Exhaust gas,°C,120,210,,260,1m,assumed,assumed,assumed,,525600
 AO-01,ao01.cooler_temp_out,Casting after the cooling zone,°C,25,55,,70,1m,assumed,assumed,assumed,,525600
 AO-01,ao01.load,Castings on the belt,kg,0,1500,,1900,1m,derived,assumed,assumed,,525600
@@ -2905,15 +2905,15 @@ KF-01,kf01.chiller_power,Cooler of the coolant,kW,2,34,,42,1m,assumed,assumed,as
 KF-01,kf01.pump1_current,"Supply pump 1, motor",A,0,38,,44,1m,assumed,assumed,assumed,,525600
 KF-01,kf01.pump2_current,"Supply pump 2, motor",A,0,38,,44,1m,assumed,assumed,assumed,,525600
 KF-01,kf01.pump3_current,"Supply pump 3, motor",A,0,38,,44,1m,assumed,assumed,assumed,,525600
-KF-01,kf01.pump1_vibration,"Supply pump 1, vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
-KF-01,kf01.pump2_vibration,"Supply pump 2, vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
-KF-01,kf01.pump3_vibration,"Supply pump 3, vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
+KF-01,kf01.pump1_vibration,"Supply pump 1, vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
+KF-01,kf01.pump2_vibration,"Supply pump 2, vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
+KF-01,kf01.pump3_vibration,"Supply pump 3, vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 KF-01,kf01.state,"Running, standby, off or in fault",1,0,3,,,event,derived,,assumed,,4380
-SX-01,sx01.chips_in,Wet chips in,kg/h,0,520,,650,1m,derived,assumed,assumed,,525600
+SX-01,sx01.chips_in,Wet chips in,kg/h,0,520,,650,1m,derived,assumed,assumed,chipc,525600
 SX-01,sx01.centrifuge_speed,Centrifuge speed,1/min,0,1250,,1350,1m,assumed,assumed,assumed,,525600
 SX-01,sx01.centrifuge_vibration,"Centrifuge vibration, RMS",mm/s,1,5.5,,9,1m,assumed,assumed,assumed,,525600
 SX-01,sx01.centrifuge_current,Centrifuge motor,A,4,30,,36,1m,assumed,assumed,assumed,,525600
-SX-01,sx01.chip_moisture,Coolant left in the chips,%,1,4,,6,shift,assumed,assumed,assumed,,793
+SX-01,sx01.chip_moisture,Coolant left in the chips,%,2.5,4,,6,shift,sourced,assumed,assumed,chipc,793
 SX-01,sx01.briquette_moisture,Coolant left in the briquettes,%,2,5,,6,shift,assumed,assumed,assumed,,793
 SX-01,sx01.briquette_density,Briquette density,kg/m3,2200,2400,2050,,shift,assumed,assumed,assumed,,793
 SX-01,sx01.press_pressure,"Briquetting press, oil pressure",bar,0,300,,330,1m,assumed,assumed,assumed,,525600
@@ -2926,7 +2926,7 @@ ME-01,me01.air_flow,Air drawn,m3/h,9500,13000,8500,14000,1m,assumed,assumed,assu
 ME-01,me01.pressure_drop,Pressure drop over the filters,Pa,350,1500,,1900,1m,assumed,assumed,assumed,,525600
 ME-01,me01.hall_mist,Coolant mist and vapour in the machining hall,mg/m3,0.8,5,,8,5m,assumed,sourced,assumed,dguv003,105120
 ME-01,me01.fan_current,Fan motor current,A,16,30,,36,1m,assumed,assumed,assumed,,525600
-ME-01,me01.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
+ME-01,me01.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 ME-01,me01.state,"Running, off or in fault",1,0,3,,,event,derived,,assumed,,4380
 WS-01,ws01.wash_temp,Wash bath,°C,52,68,45,75,1m,assumed,assumed,assumed,,525600
 WS-01,ws01.rinse_temp,Rinse bath,°C,48,66,42,75,1m,assumed,assumed,assumed,,525600
@@ -2950,7 +2950,7 @@ ME-02,me02.air_flow,Air drawn,m3/h,9500,13000,8500,14000,1m,assumed,assumed,assu
 ME-02,me02.pressure_drop,Pressure drop over the filters,Pa,350,1500,,1900,1m,assumed,assumed,assumed,,525600
 ME-02,me02.hall_mist,Coolant mist and vapour in the machining hall,mg/m3,0.8,5,,8,5m,assumed,sourced,assumed,dguv003,105120
 ME-02,me02.fan_current,Fan motor current,A,16,30,,36,1m,assumed,assumed,assumed,,525600
-ME-02,me02.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
+ME-02,me02.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 ME-02,me02.state,"Running, off or in fault",1,0,3,,,event,derived,,assumed,,4380
 WS-02,ws02.wash_temp,Wash bath,°C,52,68,45,75,1m,assumed,assumed,assumed,,525600
 WS-02,ws02.rinse_temp,Rinse bath,°C,48,66,42,75,1m,assumed,assumed,assumed,,525600
@@ -3049,12 +3049,12 @@ IB-04,ib04.light_level,Light on the bench,lx,900,1600,750,,5m,assumed,assumed,as
 IB-04,ib04.check_time,Time a casting is looked at,s,9,40,,75,shift,assumed,assumed,assumed,,793
 IB-04,ib04.found_bad,Castings taken out,1,0,22,,45,shift,derived,assumed,assumed,,793
 IB-04,ib04.state,"Checking, waiting or closed",1,0,2,,,event,derived,,assumed,,4380
-CMM-01,cmm01.room_temp,Measuring room,°C,19.5,20.5,19,21,5m,assumed,assumed,assumed,,105120
-CMM-01,cmm01.room_gradient,Warmest less coolest in the room,°C,0.1,0.6,,1,5m,assumed,assumed,assumed,,105120
-CMM-01,cmm01.room_humidity,Humidity,%,40,58,35,65,5m,assumed,assumed,assumed,,105120
-CMM-01,cmm01.air_bearing_pressure,Air bearings,bar,4.9,5.3,4.6,5.6,1m,assumed,assumed,assumed,,525600
+CMM-01,cmm01.room_temp,Measuring room,°C,19.5,20.5,18,22,5m,assumed,sourced,assumed,cmm_mitu cmm_zeiss,105120
+CMM-01,cmm01.room_gradient,Warmest less coolest in the room,°C,0.1,0.6,,1,5m,assumed,sourced,assumed,cmm_zeiss,105120
+CMM-01,cmm01.room_humidity,Humidity,%,42,58,40,60,5m,derived,sourced,assumed,cmm_zeiss,105120
+CMM-01,cmm01.air_bearing_pressure,Air bearings,bar,5.2,5.6,5,,1m,assumed,sourced,assumed,cmm_mitu,525600
 CMM-01,cmm01.probe_error,Form error on the reference sphere,um,0.6,1.7,,2.2,day,assumed,assumed,assumed,,365
-CMM-01,cmm01.part_temp,Part as it is measured,°C,19.6,21,19,22.5,sample,assumed,assumed,assumed,,6300
+CMM-01,cmm01.part_temp,Part as it is measured,°C,19.6,21,18,22,sample,assumed,derived,assumed,cmm_mitu,6300
 CMM-01,cmm01.bore_diameter,"Bearing bore, off nominal",mm,-0.008,0.008,-0.0125,0.0125,sample,assumed,assumed,assumed,,6300
 CMM-01,cmm01.bore_position,Bearing bore position,mm,0.01,0.07,,0.1,sample,assumed,assumed,assumed,,6300
 CMM-01,cmm01.flatness,Flange flatness,mm,0.015,0.07,,0.1,sample,assumed,assumed,assumed,,6300
@@ -3094,14 +3094,14 @@ DI-01,di01.state,"Testing, waiting, off or in fault",1,0,4,,,event,derived,,assu
 HA-01,lab.hydrogen,Hydrogen in the melt,ml/100g,0.07,0.2,,0.25,sample,assumed,assumed,assumed,,1586
 HA-01,ha01.melt_temp,Melt as it is measured,°C,690,745,670,770,sample,assumed,assumed,assumed,,1586
 HA-01,ha01.probe_measurements,Measurements since a new probe,1,0,140,,160,sample,assumed,assumed,assumed,,1586
-TT-01,tt01.tensile_strength,Tensile strength,MPa,240,310,230,,sample,assumed,assumed,assumed,,1200
-TT-01,tt01.yield_strength,Yield strength,MPa,125,190,115,,sample,assumed,assumed,assumed,,1200
-TT-01,tt01.elongation,Elongation at break,%,0.9,11,0.8,,sample,assumed,assumed,assumed,,1200
+TT-01,tt01.tensile_strength,Tensile strength,MPa,240,320,230,,sample,derived,assumed,assumed,trimal al9_polito,1200
+TT-01,tt01.yield_strength,Yield strength,MPa,120,220,110,,sample,derived,assumed,assumed,trimal al9_polito,1200
+TT-01,tt01.elongation,Elongation at break,%,2,12,1,,sample,derived,assumed,assumed,trimal al9_polito,1200
 TT-01,tt01.load_cell_check,"Load cell on the check weight, off",%,-0.3,0.3,-0.5,0.5,week,assumed,assumed,assumed,,52
-HT-01,ht01.hardness,Brinell hardness of a casting,HB,68,110,60,125,sample,assumed,assumed,assumed,,3200
+HT-01,ht01.hardness,Brinell hardness of a casting,HB,72,110,65,125,sample,derived,assumed,assumed,trimal,3200
 HT-01,ht01.block_check,"Reference block, off its certificate",%,-1.5,1.5,-3,3,day,assumed,assumed,assumed,,365
-MB-01,mb01.pore_share,Porosity in a section,%,0.1,1.8,,3,sample,assumed,assumed,assumed,,620
-MB-01,mb01.largest_pore,Largest pore in a section,mm,0.1,1.1,,2,sample,assumed,assumed,assumed,,620
+MB-01,mb01.pore_share,Porosity in a section,%,0.1,1.8,,3,sample,assumed,assumed,assumed,al9_pmc,620
+MB-01,mb01.largest_pore,Largest pore in a section,mm,0.1,1.1,,2,sample,assumed,assumed,assumed,al9_pmc,620
 MB-01,mb01.dendrite_spacing,Dendrite arm spacing: how fast the metal froze,um,6,18,,25,sample,assumed,assumed,assumed,,620
 MB-01,mb01.sludge_factor,"Sludge factor from iron, manganese and chromium",%,1,1.75,,1.9,sample,assumed,assumed,assumed,,620
 FL-LAB,fluidlab.dc01_water,Water in the hydraulic fluid of DC-01,%,38,46,35,50,month,derived,sourced,assumed,chemtrend_hfc,12
@@ -3159,8 +3159,8 @@ PK-03,pk03.label_grade,"Label bar code grade, 4 best",1,3,4,2,,batch,assumed,ass
 PK-03,pk03.strap_tension,Strapping tension,N,600,1500,450,1800,batch,assumed,assumed,assumed,,11500
 PK-03,pk03.scale_zero,Zero of the scale,kg,-0.3,0.3,-0.6,0.6,shift,assumed,assumed,assumed,,793
 PK-03,pk03.state,"Packing, waiting, off or in fault",1,0,4,,,event,derived,,assumed,,4380
-BW-01,bw01.wash_temp,Wash water,°C,48,65,40,72,1m,assumed,assumed,assumed,,525600
-BW-01,bw01.wash_pressure,Spray pressure,bar,2.5,5,2,6,1m,assumed,assumed,assumed,,525600
+BW-01,bw01.wash_temp,Wash water,°C,50,65,40,72,1m,sourced,assumed,assumed,klt,525600
+BW-01,bw01.wash_pressure,Spray pressure,bar,1.5,2.5,1,3.2,1m,sourced,assumed,assumed,klt,525600
 BW-01,bw01.dryer_temp,Drying air,°C,55,85,,95,1m,assumed,assumed,assumed,,525600
 BW-01,bw01.boxes,Containers washed,1,0,260,,,shift,derived,,assumed,,793
 BW-01,bw01.water_used,Water used,l,80,700,,1000,shift,assumed,assumed,assumed,,793
@@ -3174,84 +3174,84 @@ FG-01,fg01.air_temp,Air in the store,°C,8,30,4,36,5m,assumed,assumed,assumed,,1
 FG-01,fg01.air_humidity,Humidity in the store: castings stain,%,30,68,,78,5m,assumed,assumed,assumed,,105120
 FG-01,fg01.lorries,Lorries loaded,1,0,7,,,shift,derived,,assumed,,793
 FG-01,fg01.dispatched_weight,Castings sent out,t,0,40,,,shift,derived,,assumed,,793
-FL-01,fl01.battery_charge,Battery charge,%,25,100,18,,5m,assumed,assumed,assumed,,105120
-FL-01,fl01.battery_temp,Battery,°C,12,46,5,55,5m,assumed,assumed,assumed,,105120
-FL-01,fl01.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,,105120
+FL-01,fl01.battery_charge,Battery charge,%,20,100,20,,5m,derived,sourced,assumed,batt_evo batt_iron,105120
+FL-01,fl01.battery_temp,Battery,°C,8,41,5,43,5m,assumed,sourced,assumed,batt_iron,105120
+FL-01,fl01.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,lift_linde,105120
 FL-01,fl01.load,Load on the forks,kg,0,5000,,5250,1m,assumed,assumed,assumed,,525600
-FL-01,fl01.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,,525600
+FL-01,fl01.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,lift_linde,525600
 FL-01,fl01.motor_temp,Drive motor,°C,15,95,,120,5m,assumed,assumed,assumed,,105120
 FL-01,fl01.hours,Operating hours,h,0,24000,,,day,derived,,assumed,,365
 FL-01,fl01.shocks,Shocks over the limit,1,0,2,,6,shift,assumed,assumed,assumed,,793
 FL-01,fl01.state,"Driving, lifting, waiting, charging or in fault",1,0,5,,,event,derived,,assumed,,4380
-FL-02,fl02.battery_charge,Battery charge,%,25,100,18,,5m,assumed,assumed,assumed,,105120
-FL-02,fl02.battery_temp,Battery,°C,12,46,5,55,5m,assumed,assumed,assumed,,105120
-FL-02,fl02.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,,105120
+FL-02,fl02.battery_charge,Battery charge,%,20,100,20,,5m,derived,sourced,assumed,batt_evo batt_iron,105120
+FL-02,fl02.battery_temp,Battery,°C,8,41,5,43,5m,assumed,sourced,assumed,batt_iron,105120
+FL-02,fl02.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,lift_linde,105120
 FL-02,fl02.load,Load on the forks,kg,0,5000,,5250,1m,assumed,assumed,assumed,,525600
-FL-02,fl02.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,,525600
+FL-02,fl02.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,lift_linde,525600
 FL-02,fl02.motor_temp,Drive motor,°C,15,95,,120,5m,assumed,assumed,assumed,,105120
 FL-02,fl02.hours,Operating hours,h,0,24000,,,day,derived,,assumed,,365
 FL-02,fl02.shocks,Shocks over the limit,1,0,2,,6,shift,assumed,assumed,assumed,,793
 FL-02,fl02.state,"Driving, lifting, waiting, charging or in fault",1,0,5,,,event,derived,,assumed,,4380
-FL-03,fl03.battery_charge,Battery charge,%,25,100,18,,5m,assumed,assumed,assumed,,105120
-FL-03,fl03.battery_temp,Battery,°C,12,46,5,55,5m,assumed,assumed,assumed,,105120
-FL-03,fl03.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,,105120
+FL-03,fl03.battery_charge,Battery charge,%,20,100,20,,5m,derived,sourced,assumed,batt_evo batt_iron,105120
+FL-03,fl03.battery_temp,Battery,°C,8,41,5,43,5m,assumed,sourced,assumed,batt_iron,105120
+FL-03,fl03.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,lift_linde,105120
 FL-03,fl03.load,Load on the forks,kg,0,2500,,2620,1m,assumed,assumed,assumed,,525600
-FL-03,fl03.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,,525600
+FL-03,fl03.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,lift_linde,525600
 FL-03,fl03.motor_temp,Drive motor,°C,15,95,,120,5m,assumed,assumed,assumed,,105120
 FL-03,fl03.hours,Operating hours,h,0,24000,,,day,derived,,assumed,,365
 FL-03,fl03.shocks,Shocks over the limit,1,0,2,,6,shift,assumed,assumed,assumed,,793
 FL-03,fl03.state,"Driving, lifting, waiting, charging or in fault",1,0,5,,,event,derived,,assumed,,4380
-FL-04,fl04.battery_charge,Battery charge,%,25,100,18,,5m,assumed,assumed,assumed,,105120
-FL-04,fl04.battery_temp,Battery,°C,12,46,5,55,5m,assumed,assumed,assumed,,105120
-FL-04,fl04.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,,105120
+FL-04,fl04.battery_charge,Battery charge,%,20,100,20,,5m,derived,sourced,assumed,batt_evo batt_iron,105120
+FL-04,fl04.battery_temp,Battery,°C,8,41,5,43,5m,assumed,sourced,assumed,batt_iron,105120
+FL-04,fl04.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,lift_linde,105120
 FL-04,fl04.load,Load on the forks,kg,0,2500,,2620,1m,assumed,assumed,assumed,,525600
-FL-04,fl04.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,,525600
+FL-04,fl04.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,lift_linde,525600
 FL-04,fl04.motor_temp,Drive motor,°C,15,95,,120,5m,assumed,assumed,assumed,,105120
 FL-04,fl04.hours,Operating hours,h,0,24000,,,day,derived,,assumed,,365
 FL-04,fl04.shocks,Shocks over the limit,1,0,2,,6,shift,assumed,assumed,assumed,,793
 FL-04,fl04.state,"Driving, lifting, waiting, charging or in fault",1,0,5,,,event,derived,,assumed,,4380
-FL-05,fl05.battery_charge,Battery charge,%,25,100,18,,5m,assumed,assumed,assumed,,105120
-FL-05,fl05.battery_temp,Battery,°C,12,46,5,55,5m,assumed,assumed,assumed,,105120
-FL-05,fl05.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,,105120
+FL-05,fl05.battery_charge,Battery charge,%,20,100,20,,5m,derived,sourced,assumed,batt_evo batt_iron,105120
+FL-05,fl05.battery_temp,Battery,°C,8,41,5,43,5m,assumed,sourced,assumed,batt_iron,105120
+FL-05,fl05.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,lift_linde,105120
 FL-05,fl05.load,Load on the forks,kg,0,2500,,2620,1m,assumed,assumed,assumed,,525600
-FL-05,fl05.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,,525600
+FL-05,fl05.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,lift_linde,525600
 FL-05,fl05.motor_temp,Drive motor,°C,15,95,,120,5m,assumed,assumed,assumed,,105120
 FL-05,fl05.hours,Operating hours,h,0,24000,,,day,derived,,assumed,,365
 FL-05,fl05.shocks,Shocks over the limit,1,0,2,,6,shift,assumed,assumed,assumed,,793
 FL-05,fl05.state,"Driving, lifting, waiting, charging or in fault",1,0,5,,,event,derived,,assumed,,4380
-FL-06,fl06.battery_charge,Battery charge,%,25,100,18,,5m,assumed,assumed,assumed,,105120
-FL-06,fl06.battery_temp,Battery,°C,12,46,5,55,5m,assumed,assumed,assumed,,105120
-FL-06,fl06.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,,105120
+FL-06,fl06.battery_charge,Battery charge,%,20,100,20,,5m,derived,sourced,assumed,batt_evo batt_iron,105120
+FL-06,fl06.battery_temp,Battery,°C,8,41,5,43,5m,assumed,sourced,assumed,batt_iron,105120
+FL-06,fl06.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,lift_linde,105120
 FL-06,fl06.load,Load on the forks,kg,0,2500,,2620,1m,assumed,assumed,assumed,,525600
-FL-06,fl06.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,,525600
+FL-06,fl06.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,lift_linde,525600
 FL-06,fl06.motor_temp,Drive motor,°C,15,95,,120,5m,assumed,assumed,assumed,,105120
 FL-06,fl06.hours,Operating hours,h,0,24000,,,day,derived,,assumed,,365
 FL-06,fl06.shocks,Shocks over the limit,1,0,2,,6,shift,assumed,assumed,assumed,,793
 FL-06,fl06.state,"Driving, lifting, waiting, charging or in fault",1,0,5,,,event,derived,,assumed,,4380
-FL-07,fl07.battery_charge,Battery charge,%,25,100,18,,5m,assumed,assumed,assumed,,105120
-FL-07,fl07.battery_temp,Battery,°C,12,46,5,55,5m,assumed,assumed,assumed,,105120
-FL-07,fl07.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,,105120
+FL-07,fl07.battery_charge,Battery charge,%,20,100,20,,5m,derived,sourced,assumed,batt_evo batt_iron,105120
+FL-07,fl07.battery_temp,Battery,°C,8,41,5,43,5m,assumed,sourced,assumed,batt_iron,105120
+FL-07,fl07.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,lift_linde,105120
 FL-07,fl07.load,Load on the forks,kg,0,2500,,2620,1m,assumed,assumed,assumed,,525600
-FL-07,fl07.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,,525600
+FL-07,fl07.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,lift_linde,525600
 FL-07,fl07.motor_temp,Drive motor,°C,15,95,,120,5m,assumed,assumed,assumed,,105120
 FL-07,fl07.hours,Operating hours,h,0,24000,,,day,derived,,assumed,,365
 FL-07,fl07.shocks,Shocks over the limit,1,0,2,,6,shift,assumed,assumed,assumed,,793
 FL-07,fl07.state,"Driving, lifting, waiting, charging or in fault",1,0,5,,,event,derived,,assumed,,4380
-FL-08,fl08.battery_charge,Battery charge,%,25,100,18,,5m,assumed,assumed,assumed,,105120
-FL-08,fl08.battery_temp,Battery,°C,12,46,5,55,5m,assumed,assumed,assumed,,105120
-FL-08,fl08.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,,105120
+FL-08,fl08.battery_charge,Battery charge,%,20,100,20,,5m,derived,sourced,assumed,batt_evo batt_iron,105120
+FL-08,fl08.battery_temp,Battery,°C,8,41,5,43,5m,assumed,sourced,assumed,batt_iron,105120
+FL-08,fl08.battery_voltage,Battery voltage,V,74,92,72,96,5m,assumed,assumed,assumed,lift_linde,105120
 FL-08,fl08.load,Load on the forks,kg,0,2500,,2620,1m,assumed,assumed,assumed,,525600
-FL-08,fl08.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,,525600
+FL-08,fl08.lift_pressure,Lifting hydraulics,bar,5,190,,215,1m,assumed,assumed,assumed,lift_linde,525600
 FL-08,fl08.motor_temp,Drive motor,°C,15,95,,120,5m,assumed,assumed,assumed,,105120
 FL-08,fl08.hours,Operating hours,h,0,24000,,,day,derived,,assumed,,365
 FL-08,fl08.shocks,Shocks over the limit,1,0,2,,6,shift,assumed,assumed,assumed,,793
 FL-08,fl08.state,"Driving, lifting, waiting, charging or in fault",1,0,5,,,event,derived,,assumed,,4380
-BC-01,bc01.hydrogen,Hydrogen under the ceiling,%,0,0.3,,1,1m,assumed,assumed,assumed,,525600
+BC-01,bc01.hydrogen,Hydrogen under the ceiling,%,0,0.3,,1,1m,assumed,sourced,assumed,charge_rolls charge_zvei,525600
 BC-01,bc01.charger1_current,"Charger 1, current",A,0,160,,180,1m,assumed,assumed,assumed,,525600
 BC-01,bc01.charger2_current,"Charger 2, current",A,0,160,,180,1m,assumed,assumed,assumed,,525600
 BC-01,bc01.charger3_current,"Charger 3, current",A,0,160,,180,1m,assumed,assumed,assumed,,525600
 BC-01,bc01.charger4_current,"Charger 4, current",A,0,160,,180,1m,assumed,assumed,assumed,,525600
-BC-01,bc01.fan_flow,Ventilation,m3/h,900,1600,800,,1m,assumed,assumed,assumed,,525600
+BC-01,bc01.fan_flow,Ventilation,m3/h,900,1600,800,,1m,assumed,assumed,assumed,charge_zvei,525600
 BC-01,bc01.air_temp,Room,°C,12,32,,40,5m,assumed,assumed,assumed,,105120
 BC-01,bc01.power,Electric power,kW,0,52,,62,1m,assumed,assumed,assumed,,525600
 SC-01,sc01.belt_speed,Belt speed,m/min,4,8,3,9,1m,assumed,assumed,assumed,,525600
@@ -3358,16 +3358,16 @@ GS-01,gs01.volume,"Gas, counted at 0 °C and 1013 mbar",m3,0,3e+06,,,hour,derive
 GS-01,gs01.calorific_value,Calorific value from the supplier,kWh/m3,10.9,11.7,10,12.5,day,assumed,assumed,assumed,,365
 GS-01,gs01.leak_detector,Gas in the room's air,% LEL,0,3,,20,1m,assumed,assumed,assumed,,525600
 GS-01,gs01.filter_dp,"Filter, pressure drop",mbar,2,25,,40,5m,assumed,assumed,assumed,,105120
-GE-01,ge01.battery_voltage,Starter battery,V,25.5,27.6,24,,5m,assumed,assumed,assumed,,105120
+GE-01,ge01.battery_voltage,Starter battery,V,25.5,27.6,24,,5m,assumed,assumed,assumed,gen_cum,105120
 GE-01,ge01.block_temp,Preheated engine block,°C,36,92,30,102,5m,assumed,assumed,assumed,,105120
 GE-01,ge01.fuel_level,Diesel tank,%,60,100,50,,5m,assumed,assumed,assumed,,105120
 GE-01,ge01.power,Power delivered: the monthly test,kW,0,320,,400,1m,assumed,assumed,assumed,,525600
-GE-01,ge01.oil_pressure,Engine oil pressure while it runs,bar,0,6,,7,1m,assumed,assumed,assumed,,525600
+GE-01,ge01.oil_pressure,Engine oil pressure while it runs,bar,0,6,,7,1m,assumed,assumed,assumed,gen_cum,525600
 GE-01,ge01.hours,Running hours,h,300,420,,,day,derived,,assumed,,365
 GE-01,ge01.state,"Ready, testing, running, off or in fault",1,0,4,,,event,derived,,assumed,,4380
 UP-01,up01.load,Load,%,25,65,,85,1m,assumed,assumed,assumed,,525600
 UP-01,up01.battery_minutes,Time the battery would last,min,12,40,8,,5m,assumed,assumed,assumed,,105120
-UP-01,up01.battery_temp,Battery,°C,18,28,,32,5m,assumed,assumed,assumed,,105120
+UP-01,up01.battery_temp,Battery,°C,18,28,,32,5m,assumed,assumed,assumed,ups_faq,105120
 UP-01,up01.input_voltage,Mains voltage,V,225,237,207,253,1m,assumed,assumed,assumed,,525600
 UP-01,up01.state,"On mains, on battery, bypass or in fault",1,0,3,,,event,derived,,assumed,,4380
 CP-01,cp01.header_pressure,Pressure at the outlet,bar,6.4,7.6,6,8.2,1m,derived,assumed,assumed,doe_energy,525600
@@ -3488,10 +3488,10 @@ PS-01,ps01.pump1_current,"Pump 1, motor",A,0,62,,72,1m,assumed,assumed,assumed,,
 PS-01,ps01.pump2_current,"Pump 2, motor",A,0,62,,72,1m,assumed,assumed,assumed,,525600
 PS-01,ps01.pump3_current,"Pump 3, motor",A,0,62,,72,1m,assumed,assumed,assumed,,525600
 PS-01,ps01.pump4_current,"Pump 4, motor",A,0,62,,72,1m,assumed,assumed,assumed,,525600
-PS-01,ps01.pump1_vibration,"Pump 1, vibration, RMS",mm/s,0.8,3.6,,7.1,5m,assumed,assumed,assumed,,105120
-PS-01,ps01.pump2_vibration,"Pump 2, vibration, RMS",mm/s,0.8,3.6,,7.1,5m,assumed,assumed,assumed,,105120
-PS-01,ps01.pump3_vibration,"Pump 3, vibration, RMS",mm/s,0.8,3.6,,7.1,5m,assumed,assumed,assumed,,105120
-PS-01,ps01.pump4_vibration,"Pump 4, vibration, RMS",mm/s,0.8,3.6,,7.1,5m,assumed,assumed,assumed,,105120
+PS-01,ps01.pump1_vibration,"Pump 1, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
+PS-01,ps01.pump2_vibration,"Pump 2, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
+PS-01,ps01.pump3_vibration,"Pump 3, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
+PS-01,ps01.pump4_vibration,"Pump 4, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 PS-01,ps01.pump1_bearing_temp,"Pump 1, bearing",°C,20,72,,88,5m,assumed,assumed,assumed,,105120
 PS-01,ps01.pump2_bearing_temp,"Pump 2, bearing",°C,20,72,,88,5m,assumed,assumed,assumed,,105120
 PS-01,ps01.pump3_bearing_temp,"Pump 3, bearing",°C,20,72,,88,5m,assumed,assumed,assumed,,105120
@@ -3509,7 +3509,7 @@ CH-01,ch01.pressure_low,"Refrigerant, low side",bar,3,6.5,2.4,8,1m,assumed,assum
 CH-01,ch01.pressure_high,"Refrigerant, high side",bar,11,22,,25,1m,assumed,assumed,assumed,,525600
 CH-01,ch01.compressor_current,Compressor motor,A,0,98,,112,1m,assumed,assumed,assumed,,525600
 CH-01,ch01.oil_temp,Compressor oil,°C,30,72,,85,5m,assumed,assumed,assumed,,105120
-CH-01,ch01.power,Electric power,kW,0,58,,68,1m,assumed,assumed,assumed,,525600
+CH-01,ch01.power,Electric power,kW,0,58,,68,1m,derived,assumed,assumed,chill,525600
 CH-01,ch01.state,"Cooling, standby, off or in fault",1,0,3,,,event,derived,,assumed,,4380
 CH-02,ch02.temp_out,Chilled water out,°C,8,14,5,18,1m,assumed,assumed,assumed,,525600
 CH-02,ch02.temp_in,Chilled water back,°C,11,20,,25,1m,assumed,assumed,assumed,,525600
@@ -3518,7 +3518,7 @@ CH-02,ch02.pressure_low,"Refrigerant, low side",bar,3,6.5,2.4,8,1m,assumed,assum
 CH-02,ch02.pressure_high,"Refrigerant, high side",bar,11,22,,25,1m,assumed,assumed,assumed,,525600
 CH-02,ch02.compressor_current,Compressor motor,A,0,98,,112,1m,assumed,assumed,assumed,,525600
 CH-02,ch02.oil_temp,Compressor oil,°C,30,72,,85,5m,assumed,assumed,assumed,,105120
-CH-02,ch02.power,Electric power,kW,0,58,,68,1m,assumed,assumed,assumed,,525600
+CH-02,ch02.power,Electric power,kW,0,58,,68,1m,derived,assumed,assumed,chill,525600
 CH-02,ch02.state,"Cooling, standby, off or in fault",1,0,3,,,event,derived,,assumed,,4380
 WT-01,wt01.hardness,Hardness after softening,°dH,0,3,,5,day,assumed,assumed,assumed,tower_epa,365
 WT-01,wt01.salt_level,Salt in the brine tank,%,30,100,20,,day,assumed,assumed,assumed,,365
@@ -3553,9 +3553,9 @@ VS-01,vs01.pump3_current,"Vacuum pump 3, motor",A,0,26,,31,1m,assumed,assumed,as
 VS-01,vs01.pump1_temp,Vacuum pump 1,°C,20,92,,105,1m,assumed,assumed,assumed,,525600
 VS-01,vs01.pump2_temp,Vacuum pump 2,°C,20,92,,105,1m,assumed,assumed,assumed,,525600
 VS-01,vs01.pump3_temp,Vacuum pump 3,°C,20,92,,105,1m,assumed,assumed,assumed,,525600
-VS-01,vs01.pump1_vibration,"Vacuum pump 1, vibration, RMS",mm/s,0.8,4,,7.1,5m,assumed,assumed,assumed,,105120
-VS-01,vs01.pump2_vibration,"Vacuum pump 2, vibration, RMS",mm/s,0.8,4,,7.1,5m,assumed,assumed,assumed,,105120
-VS-01,vs01.pump3_vibration,"Vacuum pump 3, vibration, RMS",mm/s,0.8,4,,7.1,5m,assumed,assumed,assumed,,105120
+VS-01,vs01.pump1_vibration,"Vacuum pump 1, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
+VS-01,vs01.pump2_vibration,"Vacuum pump 2, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
+VS-01,vs01.pump3_vibration,"Vacuum pump 3, vibration, RMS",mm/s,0.8,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 VS-01,vs01.filter_dp,"Main filter, pressure drop",mbar,2,30,,50,5m,assumed,assumed,assumed,,105120
 VS-01,vs01.power,Electric power,kW,0,34,,40,1m,assumed,assumed,assumed,,525600
 VS-01,vs01.state,"Running, standby, off or in fault",1,0,3,,,event,derived,,assumed,,4380
@@ -3592,7 +3592,7 @@ AH-01,ah01.air_flow,Supply air,m3/h,18000,32000,15000,,1m,assumed,assumed,assume
 AH-01,ah01.heater_valve,Heating valve,%,0,100,,,1m,derived,,assumed,,525600
 AH-01,ah01.filter_dp,"Filter, pressure drop",Pa,60,280,,350,5m,assumed,assumed,assumed,,105120
 AH-01,ah01.fan_current,Fan motor,A,14,29,,34,1m,assumed,assumed,assumed,,525600
-AH-01,ah01.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
+AH-01,ah01.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 AH-01,ah01.power,Electric power,kW,4,18,,22,1m,assumed,assumed,assumed,,525600
 AH-01,ah01.state,"Running, reduced, off or in fault",1,0,3,,,event,derived,,assumed,,4380
 AH-02,ah02.supply_temp,Supply air,°C,15,24,10,30,1m,assumed,assumed,assumed,,525600
@@ -3601,7 +3601,7 @@ AH-02,ah02.air_flow,Supply air,m3/h,18000,32000,15000,,1m,assumed,assumed,assume
 AH-02,ah02.heater_valve,Heating valve,%,0,100,,,1m,derived,,assumed,,525600
 AH-02,ah02.filter_dp,"Filter, pressure drop",Pa,60,280,,350,5m,assumed,assumed,assumed,,105120
 AH-02,ah02.fan_current,Fan motor,A,14,29,,34,1m,assumed,assumed,assumed,,525600
-AH-02,ah02.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
+AH-02,ah02.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 AH-02,ah02.power,Electric power,kW,4,18,,22,1m,assumed,assumed,assumed,,525600
 AH-02,ah02.state,"Running, reduced, off or in fault",1,0,3,,,event,derived,,assumed,,4380
 AH-03,ah03.supply_temp,Supply air,°C,15,24,10,30,1m,assumed,assumed,assumed,,525600
@@ -3610,7 +3610,7 @@ AH-03,ah03.air_flow,Supply air,m3/h,18000,32000,15000,,1m,assumed,assumed,assume
 AH-03,ah03.heater_valve,Heating valve,%,0,100,,,1m,derived,,assumed,,525600
 AH-03,ah03.filter_dp,"Filter, pressure drop",Pa,60,280,,350,5m,assumed,assumed,assumed,,105120
 AH-03,ah03.fan_current,Fan motor,A,14,29,,34,1m,assumed,assumed,assumed,,525600
-AH-03,ah03.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
+AH-03,ah03.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 AH-03,ah03.power,Electric power,kW,4,18,,22,1m,assumed,assumed,assumed,,525600
 AH-03,ah03.state,"Running, reduced, off or in fault",1,0,3,,,event,derived,,assumed,,4380
 AH-04,ah04.supply_temp,Supply air,°C,15,24,10,30,1m,assumed,assumed,assumed,,525600
@@ -3619,7 +3619,7 @@ AH-04,ah04.air_flow,Supply air,m3/h,18000,32000,15000,,1m,assumed,assumed,assume
 AH-04,ah04.heater_valve,Heating valve,%,0,100,,,1m,derived,,assumed,,525600
 AH-04,ah04.filter_dp,"Filter, pressure drop",Pa,60,280,,350,5m,assumed,assumed,assumed,,105120
 AH-04,ah04.fan_current,Fan motor,A,14,29,,34,1m,assumed,assumed,assumed,,525600
-AH-04,ah04.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
+AH-04,ah04.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 AH-04,ah04.power,Electric power,kW,4,18,,22,1m,assumed,assumed,assumed,,525600
 AH-04,ah04.state,"Running, reduced, off or in fault",1,0,3,,,event,derived,,assumed,,4380
 AH-05,ah05.supply_temp,Supply air,°C,15,24,10,30,1m,assumed,assumed,assumed,,525600
@@ -3628,7 +3628,7 @@ AH-05,ah05.air_flow,Supply air,m3/h,18000,32000,15000,,1m,assumed,assumed,assume
 AH-05,ah05.heater_valve,Heating valve,%,0,100,,,1m,derived,,assumed,,525600
 AH-05,ah05.filter_dp,"Filter, pressure drop",Pa,60,280,,350,5m,assumed,assumed,assumed,,105120
 AH-05,ah05.fan_current,Fan motor,A,14,29,,34,1m,assumed,assumed,assumed,,525600
-AH-05,ah05.fan_vibration,"Fan vibration, RMS",mm/s,0.6,3.4,,7.1,5m,assumed,assumed,assumed,,105120
+AH-05,ah05.fan_vibration,"Fan vibration, RMS",mm/s,0.6,2.7,,4.5,5m,derived,sourced,assumed,vib,105120
 AH-05,ah05.power,Electric power,kW,4,18,,22,1m,assumed,assumed,assumed,,525600
 AH-05,ah05.state,"Running, reduced, off or in fault",1,0,3,,,event,derived,,assumed,,4380
 RX-01,rx01.air_flow,Exhaust air,m3/h,60000,130000,50000,,1m,assumed,assumed,assumed,,525600
@@ -3661,17 +3661,17 @@ WX-01,hall.casting_humidity,Casting hall humidity,%,22,70,,82,1m,assumed,assumed
 WX-01,hall.outside_temp,Outside air,°C,-15,36,,,1m,assumed,,sourced,blondheim,525600
 WX-01,hall.outside_humidity,Outside humidity,%,25,100,,,1m,assumed,,sourced,blondheim,525600
 WX-01,hall.machining_temp,Machining hall air,°C,17,31,12,36,1m,assumed,assumed,assumed,,525600
-FW-01,fw01.network_pressure,Sprinkler network,bar,7,10,6,,1m,assumed,assumed,assumed,,525600
-FW-01,fw01.tank_level,Water tank,%,92,100,88,,5m,assumed,assumed,assumed,,105120
+FW-01,fw01.network_pressure,Sprinkler network,bar,7,10,6,,1m,assumed,assumed,assumed,fire_fpa,525600
+FW-01,fw01.tank_level,Water tank,%,92,100,88,,5m,assumed,assumed,assumed,fire_fpa,105120
 FW-01,fw01.jockey_starts,Starts of the pressure-holding pump,1,0,6,,15,day,assumed,assumed,assumed,,365
-FW-01,fw01.pump_test_pressure,Main pump at the weekly test,bar,8.5,11,8,,week,assumed,assumed,assumed,,52
+FW-01,fw01.pump_test_pressure,Main pump at the weekly test,bar,8.5,11,8,,week,assumed,assumed,assumed,fire_fpa,52
 FW-01,fw01.pump_room_temp,Pump room,°C,8,28,5,,5m,assumed,assumed,assumed,,105120
-GA-01,ga01.co1,"Carbon monoxide in the air, place 1",ppm,0,12,,30,1m,assumed,assumed,assumed,,525600
-GA-01,ga01.co2,"Carbon monoxide in the air, place 2",ppm,0,12,,30,1m,assumed,assumed,assumed,,525600
-GA-01,ga01.co3,"Carbon monoxide in the air, place 3",ppm,0,12,,30,1m,assumed,assumed,assumed,,525600
-GA-01,ga01.gas1,"Natural gas in the air, place 1",% LEL,0,3,,20,1m,assumed,assumed,assumed,,525600
-GA-01,ga01.gas2,"Natural gas in the air, place 2",% LEL,0,3,,20,1m,assumed,assumed,assumed,,525600
-GA-01,ga01.gas3,"Natural gas in the air, place 3",% LEL,0,3,,20,1m,assumed,assumed,assumed,,525600
+GA-01,ga01.co1,"Carbon monoxide in the air, place 1",ppm,0,12,,25,1m,assumed,sourced,assumed,gas_msa,525600
+GA-01,ga01.co2,"Carbon monoxide in the air, place 2",ppm,0,12,,25,1m,assumed,sourced,assumed,gas_msa,525600
+GA-01,ga01.co3,"Carbon monoxide in the air, place 3",ppm,0,12,,25,1m,assumed,sourced,assumed,gas_msa,525600
+GA-01,ga01.gas1,"Natural gas in the air, place 1",% LEL,0,3,,10,1m,assumed,sourced,assumed,gas_msa,525600
+GA-01,ga01.gas2,"Natural gas in the air, place 2",% LEL,0,3,,10,1m,assumed,sourced,assumed,gas_msa,525600
+GA-01,ga01.gas3,"Natural gas in the air, place 3",% LEL,0,3,,10,1m,assumed,sourced,assumed,gas_msa,525600
 GA-01,ga01.smoke1,"Smoke detector 1, signal",%,0,12,,35,1m,assumed,assumed,assumed,,525600
 GA-01,ga01.smoke2,"Smoke detector 2, signal",%,0,12,,35,1m,assumed,assumed,assumed,,525600
 GA-01,ga01.smoke3,"Smoke detector 3, signal",%,0,12,,35,1m,assumed,assumed,assumed,,525600
