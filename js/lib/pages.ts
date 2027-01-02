@@ -10,6 +10,7 @@ import {
   escTag,
   fmt,
   formValue,
+  need,
   onAction,
   onAll,
   onNavigate,
@@ -17,11 +18,22 @@ import {
   onSubmit,
   routeOf,
   scrollBehavior,
+  signed,
   download,
 } from './dom.ts';
 import { addScript } from './help.ts';
 import { bindTable, dataTable } from './data-table.ts';
-import { dateTime, fromInput, upTo, zonedTime, number, percent, significant, textOrder } from './format.ts';
+import {
+  dateTime,
+  fromInput,
+  upTo,
+  zonedTime,
+  number,
+  percent,
+  signedNumber,
+  significant,
+  textOrder,
+} from './format.ts';
 import { guessTimeFormat, isTimeZone, isoTime, parseNumber, parseTime } from './importer.ts';
 import { machineSignals, ownerOf } from './machine-signals.ts';
 import { HIERARCHY } from './ontology.ts';
@@ -30,17 +42,21 @@ import { machineOf } from './shopfloor.ts';
 import { setFieldError, checkOnSubmit, showErrors } from './forms.ts';
 import { load, save } from './store.ts';
 import { cohensD, mean, median, pearson } from './stats.ts';
-import { workingSlots } from './analysis.ts';
-import { gapFor, laneChart, TIME_CHART, timeChart, toFit, toPoints } from './svg.ts';
+import { correlationFinder, explain, wearCheck, workingSlots } from './analysis.ts';
+import { dumbbell, gapFor, hbars, laneChart, lineChart, TIME_CHART, timeChart, toFit, toPoints } from './svg.ts';
 import { t, tHtml } from './i18n.ts';
 import { ICONS } from './icon-data.ts';
 import { assetOf, machineByAsset, outgoing, signalByTag } from './graph-index.ts';
 import { icon } from './icons.ts';
 import { ILLUSTRATIONS, illustration } from './illustrations.ts';
 import { confirmDialog } from './overlay.ts';
+import { estimateFriction, PLUNGER, simulateShot } from './physics.ts';
+import { createRng } from './rng.ts';
+import { CUTTER_VARIABLES } from './data.ts';
 import { PAGE_BUILDS } from './page-builds.ts';
 import {
   badge,
+  bracketed,
   button,
   card,
   chip,
@@ -57,6 +73,7 @@ import {
   skeleton,
   table,
   tabs,
+  term,
   apiUnreachable,
   fileTable,
   loadFailed,
@@ -113,6 +130,22 @@ const KIT = {
   isTimeZone,
   kv,
   linkButton,
+  bracketed,
+  correlationFinder,
+  createRng,
+  CUTTER_VARIABLES,
+  dumbbell,
+  estimateFriction,
+  explain,
+  hbars,
+  lineChart,
+  need,
+  PLUNGER,
+  signed,
+  signedNumber,
+  simulateShot,
+  term,
+  wearCheck,
   load,
   loadFailed,
   machineOf,

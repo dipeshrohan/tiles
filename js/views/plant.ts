@@ -47,6 +47,7 @@ import {
   emptyState,
   errorState,
   linkButton,
+  iconButton,
   pageHead,
   skeleton,
   apiUnreachable,
@@ -88,6 +89,9 @@ let typing: ReturnType<typeof setTimeout> | undefined;
 
 // The trail to the place the page last showed, for the breadcrumbs (worked out once, in render).
 let shownTrail: Crumb[] = [];
+// On a phone, where the arrow beside "Plant" leads: the place above; from the top, Home; from a machine in no
+// place, the page Plant opens on, which is never below it (or the arrows would go round).
+let shownBack: { label: string; href: string } | null = null;
 
 // The coverage of the place shown (T7.01): asked once per place, again on Refresh. null: loading.
 let coverage: { key: string; data: Coverage | null | 'failed' } | null = null;
@@ -598,6 +602,7 @@ const view: View = {
   leaveSite: () => closeRecord('plant'),
   query: { read: () => undefined, write: plantQuery },
   crumbs: () => shownTrail,
+  back: () => shownBack,
   render(ctx) {
     own = !ctx.api;
     const ui = uiState(ctx);
@@ -609,6 +614,16 @@ const view: View = {
     const id = missing ? null : (asked ?? start.id);
     const node = id ? graph.nodes[id] : undefined;
     shownTrail = node ? trail(graph, node.id).map((n) => ({ label: n.label, href: placeLink(n.id) })) : [];
+    const above = node && parentPlace(graph, node.id);
+    const up = above ? graph.nodes[above] : undefined;
+    shownBack =
+      missing || (!node && ctx.ontology.status !== 'loading')
+        ? null
+        : up
+          ? { label: up.label, href: placeLink(up.id) }
+          : asked && start.id && !trail(graph, start.id).some((n) => n.id === asked)
+            ? { label: t('plant.title'), href: withQuery('#/plant', own ? { plant: 'own' } : {}) }
+            : { label: t('home.title'), href: '#/' };
     const title = node?.label ?? t('plant.title');
     const kind = node ? typeName(node.type) : t('plant.hierarchy');
     const search = missing
@@ -618,17 +633,19 @@ const view: View = {
       </form>`;
     const jobs =
       ctx.api && node?.type === 'Machine' && reaches(ctx, 'maintenance')
-        ? linkButton(t('maintenance.jobs'), withQuery('#/maintenance', { asset: assetOf(node) }), {
+        ? linkButton(t('plant.pastJobs'), withQuery('#/maintenance', { asset: assetOf(node) }), {
             attrs: { 'data-tooltip': t('maintenance.ofMachine') },
           })
         : '';
     const head = `${pageHead({
-      eyebrow: t('plant.eyebrow', { kind }),
       title,
-      actionsHtml: `<div class="row">${search}${ctx.api && !missing ? button(t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}${jobs}</div>`,
-    })}${plantSwitch(ctx, 'plant')}${missing || ctx.ontology.status === 'loading' ? '' : sampleNote(ctx)}`;
+      kind,
+      coming: shownBack !== null && !node,
+      noteHtml: missing || ctx.ontology.status === 'loading' ? '' : sampleNote(ctx),
+      actionsHtml: `${search}${ctx.api && !missing ? iconButton('refresh-cw', t('plant.refresh'), { attrs: { 'data-plant-refresh': true } }) : ''}${jobs}`,
+    })}${plantSwitch(ctx, 'plant')}`;
     if (ctx.api && ctx.ontology.status === 'loading')
-      return `${head}<div class="card"${asked ? ' data-place-coming' : ''}>${skeleton.card(t('plant.loading'))}</div>`;
+      return `${head}<div class="card">${skeleton.card(t('plant.loading'))}</div>`;
     if (ctx.api && ctx.ontology.status !== 'ready')
       return `${head}${isSample(ctx) ? sampleFailed() : apiUnreachable(ctx.ontology.error, { signIn: Boolean(ctx.auth.config?.enabled && !ctx.auth.signedIn) })}`;
     const note = notRead(ctx);

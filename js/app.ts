@@ -122,7 +122,7 @@ import { breadcrumbs, button, clockTime, loadingState, resetIds } from './lib/ui
 import { createToaster } from './lib/toaster.ts';
 import { hide as hideTooltip, installTooltips } from './lib/tooltip.ts';
 import { fitDrawn, installCharts } from './lib/charts.ts';
-import { foldCrumbs } from './lib/crumbs.ts';
+import { foldCrumbs, isPhone, nameInBar } from './lib/crumbs.ts';
 import { installPrint } from './lib/print.ts';
 import { forgetSample, sampleContext, sampled } from './lib/sample.ts';
 import { forgetViews, openView, viewsFor, viewsWaiting } from './lib/filter-bar.ts';
@@ -197,14 +197,13 @@ const VIEWS: View[] = [
 ];
 
 // A group's id keeps each person's folded groups; its name is shown (`app.nav.<id>`).
-const NAV: { group?: 'operations' | 'data' | 'design' | ''; items: View[] }[] = [
+const NAV: { group?: 'operations' | 'data' | ''; items: View[] }[] = [
   { items: [home, chat] },
   {
     group: 'operations',
     items: [shopfloor, plant, ontology, reviews, warnings, performance, workOrders, maintenance, quality, physics],
   },
-  { group: 'data', items: [signals, explorer, correlate, insights, apps, documents, imports] },
-  { group: 'design', items: [design] },
+  { group: 'data', items: [signals, explorer, correlate, insights, apps, documents, imports, design] },
   { group: '', items: [onboarding, settings, preferencesView, help] },
 ];
 const groupName = (group: string | undefined): string => (group ? t(`app.nav.${group}` as MessageKey) : '');
@@ -959,6 +958,10 @@ function renderNav(active: View): void {
   // Drawn as before (most redraws of a page): nothing to patch (U3.07).
   if (html !== navDrawn) morph(need(document, '#nav'), html);
   navDrawn = html;
+  // Its page's row in sight as a page opens, and as the menu fills: not under the foot, which stays.
+  const filled = `${active.id}|${!!known}|${!!navFor}`;
+  if (filled !== navFilled) requestAnimationFrame(showHere);
+  navFilled = filled;
   refreshCounts();
   const initials = state.user.name
     .split(/\s+/)
@@ -971,12 +974,50 @@ function renderNav(active: View): void {
   userDrawn = user;
 }
 let navDrawn = '';
+let navFilled = '';
+function showHere(): void {
+  const row = document.querySelector<HTMLElement>('#nav [aria-current="page"]');
+  const foot = document.querySelector<HTMLElement>('#nav .apart');
+  if (!row?.offsetParent || !foot) return;
+  // On a low window the foot's rows scroll with the others: only who is signed in stays.
+  const stays = getComputedStyle(foot).position === 'sticky';
+  if (stays && foot.contains(row)) return;
+  const line = (stays ? foot : need(document, '#user')).getBoundingClientRect().top;
+  const at = row.getBoundingClientRect();
+  const menu = need(document, '#sidebar');
+  const over = at.bottom - line + (stays ? FADE : FADE / 2);
+  // Above the top once the menu was scrolled: as far up as keeps it clear of the foot, mostly all the way.
+  if (over > 0 || at.top < menu.getBoundingClientRect().top) menu.scrollTop = Math.max(0, menu.scrollTop + over);
+}
+const FADE = 12; // above the foot's line, the rows fade (px)
 let userDrawn = '';
 let shownCrumbs = '';
-new ResizeObserver(() => foldCrumbs(need(document, '#crumbs'))).observe(need(document, '#crumbs'));
+// On a phone with a record open, the page's own title after an arrow back; else the whole trail.
+let wideTrail = '';
+let phoneTrail = '';
+function drawCrumbs(): void {
+  const crumbs = isPhone() ? phoneTrail : wideTrail;
+  if (crumbs === shownCrumbs) return;
+  const nav = need(document, '#crumbs');
+  nav.innerHTML = shownCrumbs = crumbs;
+  foldCrumbs(nav);
+}
+// In the next frame: what it changes changes the trail's height, which this would be told of at once.
+let crumbsWide = 0;
+new ResizeObserver(([entry]) => {
+  const wide = entry?.contentRect.width ?? 0;
+  if (wide === crumbsWide) return;
+  crumbsWide = wide;
+  requestAnimationFrame(() => {
+    drawCrumbs();
+    foldCrumbs(need(document, '#crumbs'));
+    nameInBar();
+  });
+}).observe(need(document, '#crumbs'));
 
 let addressed = ''; // the address the page last wrote itself (its query is the page's own)
 let shownView: string | null = null; // the page last shown: drawn again, it is patched in place
+let termsSeen = false; // the page shown has had terms since it was opened
 let trackedView = ''; // the page last recorded as viewed (U1.09)
 
 // Draws the current page. A new page replaces what was there; the same page drawn again is patched
@@ -993,7 +1034,6 @@ function render(): void {
     }
   }
   renderNav(view);
-  document.title = view === home ? 'Tiles' : `${view.title} · Tiles`;
   const root = need(document, '#view');
   // A query that came from outside (a link, a reload, back or forward) sets what the page shows; an
   // address without one keeps what this tab showed last (U3.05).
@@ -1018,29 +1058,42 @@ function render(): void {
   // the focus from one (a page that loads may have another heading than when it has).
   const held =
     again && document.activeElement?.closest('#view :is([role="alert"], .error-summary, [data-reconnect], h1)');
+  const back = view.back?.(its) ?? null;
+  if (back && isPhone()) document.body.classList.add('name-on-page'); // as it is drawn: nothing moves after
+  root.dataset.view = view.id; // for the stylesheet: a :has() there is checked at every change of the page
   if (again) morph(root, html, rowMotion);
   else replace(root, html);
   fitDrawn(root);
   rebind();
   view.bind?.(root, its);
-  if (root.querySelector('.term')) preloadGlossary(!again); // its definitions, before a term is Tabbed to
+  if (!again) termsSeen = false;
+  if (root.querySelector('.term')) {
+    // Its definitions, before a term is Tabbed to: asked for as its terms first come, which may be after
+    // the page itself (a page with a file of its own).
+    preloadGlossary(!termsSeen);
+    termsSeen = true;
+  }
   afterRender(); // the API's field errors on the form sent last stay (js/lib/forms.ts)
   after(root, was);
   if (held) keepFocus(held.matches('.error-summary'));
   // Home › the page › the record or place it shows (after render and bind, from what they show; the
   // record comes from the URL, so a reload or a shared link shows the same).
-  const crumbs = breadcrumbs([
+  const record = view.crumbs?.(its) ?? [];
+  const last = back && record.at(-1)?.label;
+  document.title = view === home ? 'Tiles' : `${last ? `${last} · ` : ''}${view.title} · Tiles`;
+  const trail = [
     { label: t('home.title'), href: '#/' },
     ...VIEWS.filter((v) => v.id === view.under).map((v) => ({ label: v.title, href: `#/${v.id}` })),
     ...(view === home ? [] : [{ label: view.title, href: `#/${view.id}` }]),
-    ...(view.crumbs?.(its) ?? []),
-  ]);
+    ...record,
+  ];
+  wideTrail = breadcrumbs(trail);
+  phoneTrail = back ? breadcrumbs([back, { label: view.title }]) : wideTrail;
   // The same links stay when the page is drawn again: one may have the focus.
-  if (crumbs !== shownCrumbs) {
-    const nav = need(document, '#crumbs');
-    nav.innerHTML = shownCrumbs = crumbs;
-    foldCrumbs(nav);
-  }
+  drawCrumbs();
+  // Measured in the frame that paints it, after the page's own sizes are set there (the Ontology's map):
+  // here it would lay the page out twice, and count as a shift.
+  requestAnimationFrame(nameInBar);
   shownView = view.id;
   // The address says what the page shows, with no history entry of its own.
   ctx.address();
@@ -2309,6 +2362,7 @@ function openMenu(): void {
   const here =
     shown(document.querySelector<HTMLElement>('#nav [aria-current="page"]')) ??
     [...document.querySelectorAll<HTMLElement>('#sidebar a[href]')].find((el) => el.offsetParent !== null);
+  showHere(); // as it starts to slide in, wherever it was left
   here?.focus({ preventScroll: true });
 }
 function closeMenu(): void {

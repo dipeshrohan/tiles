@@ -3,7 +3,6 @@ import { NODE_TYPES, graphHealth, neighbors, pathTo, diffStats } from '../lib/on
 import {
   BOX,
   MAX_FIT_SCALE,
-  canvasHeight,
   centerOn,
   collapsible,
   fitLabel,
@@ -176,7 +175,6 @@ function collapsedSet(graph: Graph, h: Hierarchy, ui: OntologyUi): Set<string> {
 let drawn: (Layout & { graph: Graph; counts: Map<string, number> }) | null = null;
 let centerAfterRender: string | null = null; // a search result to bring into view once drawn
 let focusAfterRender = false; // focus selection, once the folds hiding some of it are opened
-let canvasTall = ''; // the canvas's height, last worked out
 
 function describeOp(op: Op, graph: Graph): string {
   const label = (id: string) => graph.nodes[id]?.label ?? id;
@@ -447,9 +445,9 @@ function canvas(ctx: Context, graph: Graph, health: HealthReport, ui: OntologyUi
               <span class="small soft" data-search-count aria-live="polite">${found === null ? '' : esc(t('ontology.search.found', { count: found }))}</span>
             </span>
           </div>
-          <div class="canvas-wrap" data-tour="onto-canvas">
+          <div class="canvas-wrap" data-tour="onto-canvas" style="--w:${width};--h:${height}">
             <svg data-canvas data-morph="replace" viewBox="${view.x} ${view.y} ${view.w} ${view.h}" preserveAspectRatio="xMidYMid meet"><defs>${clipDefs(clips)}</defs>${edges}${nodes}</svg>
-            <svg class="minimap" data-minimap data-morph="replace" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="mini-nodes" d="${minimapPath(pos)}"/><rect class="mini-view" data-mini-view x="${view.x}" y="${view.y}" width="${view.w}" height="${view.h}"/></svg>
+            <svg class="minimap${ui.view ? '' : ' whole'}" data-minimap data-morph="replace" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="mini-nodes" d="${minimapPath(pos)}"/><rect class="mini-view" data-mini-view x="${view.x}" y="${view.y}" width="${view.w}" height="${view.h}"/></svg>
           </div>
           <div class="statusbar">
             <span>${esc(t('ontology.status.nodes', { total, shown: pos.size, hidden: pos.size < total ? 'yes' : 'no' }))}</span><span>${esc(t('ontology.status.edges', { count: Object.keys(graph.edges).length }))}</span>
@@ -708,6 +706,9 @@ function bindCanvas(root: HTMLElement, ctx: Context, ui: OntologyUi): void {
   const miniView = root.querySelector<SVGRectElement>('[data-mini-view]');
   const frame = (v: ViewBox) => {
     if (!miniView) return;
+    // With the whole map in sight it says nothing, and would lie over some nodes (#687).
+    const whole = v.x <= 1 && v.y <= 1 && v.x + v.w >= limits.width - 1 && v.y + v.h >= limits.height - 1;
+    miniView.ownerSVGElement?.classList.toggle('whole', whole);
     miniView.setAttribute('x', String(v.x));
     miniView.setAttribute('y', String(v.y));
     miniView.setAttribute('width', String(v.w));
@@ -754,17 +755,9 @@ function bindCanvas(root: HTMLElement, ctx: Context, ui: OntologyUi): void {
   };
   // What needs the canvas's size waits for the next frame (still before it is painted): read now,
   // it would lay out 2,000 elements inside this task as well as in the frame (U3.07).
-  // Meanwhile the canvas keeps the height it had (drawn again, it would lose it, and the page would
-  // be measured shorter: its scroll put back wrong).
-  const wrap = svg.parentElement;
-  if (wrap && canvasTall) wrap.style.height = canvasTall;
   const signal = bound();
   requestAnimationFrame(() => {
     if (signal.aborted) return; // drawn again since: that drawing's frame does it
-    if (wrap) {
-      const tall = canvasHeight(limits.width, limits.height, wrap.clientWidth, 280, window.innerHeight * 0.75);
-      wrap.style.height = canvasTall = `${tall}px`;
-    }
     if (!ui.view) showAll();
     else frame(shaped());
     if (centerAfterRender === center) centerAfterRender = null;
@@ -1172,7 +1165,6 @@ function reviewControls(ctx: Context): string {
 
 const ontologyHead = (): string =>
   pageHead({
-    eyebrow: t('ontology.eyebrow'),
     title: t('ontology.title'),
     lead: t('ontology.lead'),
   });

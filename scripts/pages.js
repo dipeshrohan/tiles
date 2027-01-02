@@ -29,6 +29,8 @@ export const PAGES = {
     'timeline-card.ts',
     'timeline.ts',
   ],
+  quality: ['quality-page.ts'],
+  physics: ['physics-page.ts'],
   onboarding: ['onboarding-page.ts', 'onboarding.ts'],
   sample: [
     'sample-site.ts',

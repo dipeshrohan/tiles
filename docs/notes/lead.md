@@ -17,8 +17,7 @@ anything.
 | TILES · QA 4 | `session_01AqW5DDywEZQMHmuYdo8Epv` | as QA 1 | — | started 2026-12-21 |
 | TILES · Sample 1 | `session_01AqW5DEZPdQ6MxT8XhSqnbd` | #654, a sample factory without a server, a PR per step | `claude/654-sample-site` | started 2026-12-24 |
 | TILES · QA 5 | `session_01AqW5DEvmkqXvJ1m62LXDTQ` | as QA 1 | — | started 2027-01-01 |
-| TILES · UI 14 | `session_01AqW5DEiTLLM4Zxf54XcwBx` | #687 step 1, the top of every page and the menu (#696) | `claude/687-frame` | in review |
-| TILES · UI 15 | `session_01AqW5DGGJnTvRmyKetxxXyx` | #687 step 2, Warnings and Shopfloor | `claude/687-warnings` | waits for #696 |
+| TILES · UI 15 | `session_01AqW5DGGJnTvRmyKetxxXyx` | #687 step 2, Warnings and Shopfloor | `claude/687-warnings` | in progress |
 | TILES · Plants 1 | `session_01AqW5DHQiKyoPFMixLad5bt` | #702: silicon chips, circuit boards, and the shared groundwork | a branch per factory | started 2027-01-02 |
 | TILES · Plants 2 | `session_01AqW5DEJbtEGzG3gba2uw4y` | #702: electric motors, solar panels | a branch per factory | started 2027-01-02 |
 | TILES · Plants 3 | `session_01AqW5DH9eD7NpDrBGs6s51K` | #702: steel, cement | a branch per factory | started 2027-01-02 |
@@ -213,11 +212,23 @@ of the plant's twelve X-ray tables (each casting machine's last month, loaded wh
 which start empty, never an invented one; (B) Warning performance, opening as decided (2027-01-01);
 (C) the ROI report, whose button says until then that it needs a server; then Home with the menu's
 counts, the bell and search; then the rest. Found on the way, not started: #681 (a linked batch table opens alone on a
-phone), #690 (detector templates read everything) and #693 (a machine's page jumps on a slow computer).
+phone), #690 (detector templates read everything), the browser test "a tab left behind loads again" red twice on #696 without
+a cause found, and #693 (a machine's page jumps on a slow computer). Small ones: a pin, fold or rail chosen before the API says
+who is signed in is lost; on the icon-only menu a count of two or three figures covers its icon (#687, step 2).
 Merged on 2027-01-01: #689 (#683), #685, #692 (#691), #694 (#686), #697 (Warning performance on the sample), #698,
 #699 and #700 (ws 8.23.4, the allow list empty). Since 2027-01-02: #702, fourteen sample factories. A factory goes
 register (every machine and sensor, with sources), comparison with the quality session's own list, the user's word on
 what is left out, then data, checks and pictures. QA 1 holds the lists for the ten new ones, QA 6 for the four old.
+The first register, the medicine tablets' (#705), was rejected on 2027-01-02. What every register is checked for since:
+machines of a type that are copies of each other (ranges follow the product, the duty, the age and the condition);
+mass, heat and power balances, the supporting machines worked out from them; definitions that make sense where they
+are used; the site's incoming meters; sources used for what they say; limits for every measuring sensor, apart from
+the top of its normal range; no reading that jumps faster than mass and power allow; equipment counted apart from
+rooms, containers and sampling points. Since die casting's (#708) was rejected the same day too: two machines'
+ranges count as copies when within 10% of the range's width, not only when equal; a machine's yearly energy, gas
+and water follow from its own work, not its rating; material balances are counters that close, and a test of them
+never has the same constant on both sides; a "sourced" value is on the page cited; the plant's computers and
+networks are in the list.
 How many of a factory's readings the app carries without a server is asked once the registers give the sensor
 counts (about 10 kB compressed a sensor for three months, measured on battery cells).
 Still to do: tell the
@@ -319,6 +330,12 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 
 ## Lessons
 
+- 2027-01-02: a fourth time after a compact: two questions, a pull request and messages before the two notes were
+  read, and it was not said until the next turn. Say it in the same turn, and read before anything else.
+- 2027-01-02: a third time after a compact: a merge and some fifteen messages before the two notes were read. "All
+  three files, before any other call" has no exception for work that is waiting.
+- 2027-01-02: a quality report said the biologics' temperatures were good; the lead's own picture showed a tank
+  cooling 85 degrees in five minutes. Look at the data itself, its "good" points too.
 - 2027-01-02: it happened twice: after the next compact the lead put four questions and started a session before
   reading lead.md and decisions.md. The first call after a compact is reading the three files, whatever is waiting.
 - 2027-01-02: a minimum in a brief ("15 machines") invites thin data. Ask for the complete list, with what is left
