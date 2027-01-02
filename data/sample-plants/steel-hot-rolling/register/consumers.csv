@@ -1,0 +1,302 @@
+asset,motor,rated_kw,mean_shaft_kw,hours_a_year,efficiency,mwh_a_year,switchgear,from_what
+DP-1,main,2800,1636.79,6900,0.965,11703.5,SW-W,"flow × pressure ÷ its own efficiency (0.67 at the mean flow), follows the demand"
+DP-2,main,2800,1442.35,6300,0.965,9416.4,SW-W,"flow × pressure ÷ its own efficiency (0.65 at the mean flow), follows the demand"
+DP-3,main,2800,1721.77,2700,0.965,4817.4,SW-W,"flow × pressure ÷ its own efficiency (0.71 at the mean flow), follows the demand"
+DP-4,main,2800,1082.21,210,0.965,235.5,SW-W,"flow × pressure ÷ its own efficiency (0.57 at the mean flow), standby, run in tests and repairs"
+WP-1-1,main,400,296.49,7650,0.95,2387.5,SW-W,"flow × pressure ÷ its own efficiency (0.75 at the mean flow), lead"
+WP-1-2,main,400,252.14,240,0.95,63.7,SW-W,"flow × pressure ÷ its own efficiency (0.72 at the mean flow), standby, run in tests and repairs"
+WP-2-1,main,450,329.02,7500,0.95,2597.5,SW-W,"flow × pressure ÷ its own efficiency (0.77 at the mean flow), lead"
+WP-2-2,main,450,299.63,7000,0.95,2207.8,SW-W,"flow × pressure ÷ its own efficiency (0.76 at the mean flow), follows the demand"
+WP-2-3,main,450,292.87,620,0.95,191.1,SW-W,"flow × pressure ÷ its own efficiency (0.77 at the mean flow), standby, run in tests and repairs"
+WP-3-1,main,315,235.1,7600,0.95,1880.8,SW-W,"flow × pressure ÷ its own efficiency (0.78 at the mean flow), lead"
+WP-3-2,main,315,215.89,7200,0.95,1636.2,SW-W,"flow × pressure ÷ its own efficiency (0.76 at the mean flow), follows the demand"
+WP-3-3,main,315,157.4,420,0.95,69.6,SW-W,"flow × pressure ÷ its own efficiency (0.68 at the mean flow), standby, run in tests and repairs"
+WP-4-1,main,1250,988.26,7500,0.965,7680.8,SW-W,"flow × pressure ÷ its own efficiency (0.77 at the mean flow), lead"
+WP-4-2,main,1250,912.42,7000,0.965,6618.6,SW-W,"flow × pressure ÷ its own efficiency (0.77 at the mean flow), follows the demand"
+WP-4-3,main,1250,836.9,6300,0.965,5463.7,SW-W,"flow × pressure ÷ its own efficiency (0.75 at the mean flow), follows the demand"
+WP-4-4,main,1250,625.72,400,0.965,259.4,SW-W,"flow × pressure ÷ its own efficiency (0.65 at the mean flow), standby, run in tests and repairs"
+WP-7-1,main,160,116.39,7500,0.95,918.9,SW-W,"flow × pressure ÷ its own efficiency (0.78 at the mean flow), lead"
+WP-7-2,main,160,105.23,7100,0.95,786.5,SW-W,"flow × pressure ÷ its own efficiency (0.78 at the mean flow), follows the demand"
+WP-7-3,main,160,89.77,480,0.95,45.4,SW-W,"flow × pressure ÷ its own efficiency (0.72 at the mean flow), standby, run in tests and repairs"
+WP-5-1,main,250,189.13,8100,0.95,1612.6,SW-W,"flow × pressure ÷ its own efficiency (0.79 at the mean flow), lead"
+WP-5-2,main,250,172.06,7800,0.95,1412.7,SW-W,"flow × pressure ÷ its own efficiency (0.77 at the mean flow), lead"
+WP-5-3,main,250,168.24,700,0.95,124.0,SW-W,"flow × pressure ÷ its own efficiency (0.78 at the mean flow), standby, run in tests and repairs"
+WP-6-1,main,500,348.06,7500,0.95,2747.8,SW-W,"flow × pressure ÷ its own efficiency (0.77 at the mean flow), lead"
+WP-6-2,main,500,322.73,6700,0.95,2276.1,SW-W,"flow × pressure ÷ its own efficiency (0.75 at the mean flow), follows the demand"
+WP-6-3,main,500,308.23,500,0.95,162.2,SW-W,"flow × pressure ÷ its own efficiency (0.75 at the mean flow), standby, run in tests and repairs"
+WP-L1,main,500,288.26,7400,0.95,2245.4,SW-W,"flow × pressure ÷ its own efficiency (0.76 at the mean flow), lead, speed controlled"
+WP-L2,main,500,241.76,6600,0.95,1679.6,SW-W,"flow × pressure ÷ its own efficiency (0.73 at the mean flow), follows the demand, speed controlled"
+WP-L3,main,500,362.53,560,0.95,213.7,SW-W,"flow × pressure ÷ its own efficiency (0.77 at the mean flow), standby, run in tests and repairs"
+WP-I1,main,30,19.74,7300,0.93,154.9,SW-W,"flow × pressure ÷ its own efficiency (0.77 at the mean flow), lead"
+WP-I2,main,30,16.88,5600,0.93,101.6,SW-W,"flow × pressure ÷ its own efficiency (0.73 at the mean flow), follows the demand"
+WP-I3,main,30,16.2,330,0.93,5.7,SW-W,"flow × pressure ÷ its own efficiency (0.75 at the mean flow), standby, run in tests and repairs"
+FP-B1,main,90,44.79,7900,0.93,380.5,SW-U,"flow × pressure ÷ its own efficiency (0.65 at the mean flow), lead"
+FP-B2,main,90,38.59,560,0.93,23.2,SW-U,"flow × pressure ÷ its own efficiency (0.63 at the mean flow), standby, run in tests and repairs"
+F1,main,9000,3166.46,2553,0.965,8377.2,SW-F,"force × lever arm × speed of F1's own pass: 16.9 mm off at 1.2 m/s, 6% for bearings and gear"
+F2,main,9300,3304.55,2553,0.965,8742.5,SW-F,"force × lever arm × speed of F2's own pass: 7.5 mm off at 1.8 m/s, 6% for bearings and gear"
+F3,main,9300,3687.37,2553,0.965,9755.3,SW-F,"force × lever arm × speed of F3's own pass: 5.0 mm off at 2.7 m/s, 6% for bearings and gear"
+F4,main,9300,3859.36,2553,0.965,10210.3,SW-F,"force × lever arm × speed of F4's own pass: 2.9 mm off at 3.9 m/s, 6% for bearings and gear"
+F5,main,9000,3203.74,2553,0.965,8475.8,SW-F,"force × lever arm × speed of F5's own pass: 1.5 mm off at 5.1 m/s, 6% for bearings and gear"
+F6,main,8600,2548.41,2553,0.965,6742.1,SW-F,"force × lever arm × speed of F6's own pass: 0.9 mm off at 6.2 m/s, 6% for bearings and gear"
+F7,main,8000,2253.09,2553,0.965,5960.8,SW-F,"force × lever arm × speed of F7's own pass: 0.7 mm off at 7.5 m/s, 6% for bearings and gear"
+R1,upper,8000,5650,1573,0.965,9209.8,SW-R,"slab of 20.7 t from 235 to 39 mm: 90 MPa × ln(235/39) ÷ 7,850 kg/m³ × 1.3 for friction and edges, the top roll's half"
+R1,lower,8000,5980,1573,0.965,9747.7,SW-R,"as the upper, with the heavier half of the torque"
+LP-1,main,132,38,2553,0.93,104.3,SW-F,torque current at its mean angle
+LP-2,main,132,34,2553,0.93,93.3,SW-F,torque current at its mean angle
+LP-3,main,132,30,2553,0.93,82.4,SW-F,torque current at its mean angle
+LP-4,main,90,25,2553,0.93,68.6,SW-F,torque current at its mean angle
+LP-5,main,90,21,2553,0.93,57.6,SW-F,torque current at its mean angle
+LP-6,main,90,17,2553,0.93,46.7,SW-F,torque current at its mean angle
+CF-1,main,560,199.44,7950,0.95,1669.0,SW-U,"64,561 m³/h of air on average for its furnace at 76 mbar, efficiency 0.74"
+CF-2,main,560,139.54,8060,0.95,1183.9,SW-U,"59,050 m³/h of air on average for its furnace at 64 mbar, efficiency 0.82"
+EC-1,main,110,88,8450,0.95,782.7,SW-U,"430 m³/h of boiling water against the beams' pipes, 5 to 6 bar"
+EC-2,main,110,71,8450,0.95,631.5,SW-U,"400 m³/h of boiling water against the beams' pipes, 5 to 6 bar"
+RT-01,rollers,528,62.0,7000,0.86,504.7,SW-U,"Slow, cold slabs of 20 t over few rollers: friction of the bearings and speeding up the steel, 62 kW over the table"
+RT-02,rollers,900,128.0,7200,0.86,1071.6,SW-R,"Hot slabs; rollers water cooled: friction of the bearings and speeding up the steel, 128 kW over the table"
+RT-03,rollers,2420,420.0,7200,0.86,3516.3,SW-R,"Every slab passes up to five times and is turned round each time: friction of the bearings and speeding up the steel, 420 kW over the table"
+RO-1,rollers,660.0,190.0,7300,0.86,1612.8,SW-C,"Hottest strip under most water: friction of the bearings and speeding up the steel, 190 kW over the table"
+RO-2,rollers,660.0,165.0,7300,0.86,1400.6,SW-C,"Middle of the table: friction of the bearings and speeding up the steel, 165 kW over the table"
+RO-3,rollers,660.0,150.0,7300,0.86,1273.3,SW-C,"Nearest the coilers; brakes the tail: friction of the bearings and speeding up the steel, 150 kW over the table"
+DC-1,drive,1000,285,870,0.965,256.9,SW-C,"tension × section × speed of its 36,400 coils, 86 s each, and speeding up 20 t"
+DC-2,drive,1000,262,964,0.965,261.7,SW-C,"tension × section × speed of its 40,350 coils, 86 s each, and speeding up 20 t"
+DC-3,drive,1000,241,976,0.965,243.7,SW-C,"tension × section × speed of its 40,840 coils, 86 s each, and speeding up 20 t"
+DC-1,pinch and wrapper rolls,750,155,870,0.92,146.6,SW-C,their currents at the mean strip
+DC-2,pinch and wrapper rolls,750,155,964,0.92,162.4,SW-C,their currents at the mean strip
+DC-3,pinch and wrapper rolls,750,155,976,0.92,164.4,SW-C,their currents at the mean strip
+CR-S1,hoist and travel,132,37.15,5207,0.82,235.9,SW-A,"142,000 lifts of 22.4 t and the tackle over 7.5 m, and travel of about 744 Wh a lift"
+CR-S2,hoist and travel,132,19.25,3447,0.82,80.9,SW-A,"94,000 lifts of 21.6 t and the tackle over 4.2 m, and travel of about 372 Wh a lift"
+CR-M1,hoist and travel,200,45.53,550,0.82,30.5,SW-A,"15,000 lifts of 41 t and the tackle over 9 m, and travel of about 312 Wh a lift"
+CR-M2,hoist and travel,90,23.76,440,0.82,12.7,SW-A,"12,000 lifts of 19 t and the tackle over 8 m, and travel of about 312 Wh a lift"
+CR-C1,hoist and travel,75,20.61,4693,0.82,118.0,SW-A,"128,000 lifts of 20.1 t and the tackle over 6.0 m, and travel of about 312 Wh a lift"
+CR-C2,hoist and travel,75,18.84,4290,0.82,98.6,SW-A,"117,000 lifts of 19.8 t and the tackle over 5.2 m, and travel of about 312 Wh a lift"
+CR-C3,hoist and travel,75,19.82,3997,0.82,96.6,SW-A,"109,000 lifts of 24.5 t and the tackle over 4.6 m, and travel of about 312 Wh a lift"
+CR-X1,hoist and travel,30,10.26,880,0.82,11.0,SW-A,"24,000 lifts of 3.17 t and the tackle over 5.5 m, and travel of about 312 Wh a lift"
+CR-R1,hoist and travel,200,17.84,1687,0.82,36.7,SW-A,"46,000 lifts of 15.5 t and the tackle over 6 m, and travel of about 312 Wh a lift"
+CR-G1,hoist and travel,18.5,12.7,1100,0.82,17.0,SW-A,"30,000 lifts of 4.395 t and the tackle over 9.5 m, and travel of about 312 Wh a lift"
+HY-G,pump1,110,84.13,7500,0.95,664.2,SW-U,"oil flow × its system's pressure, lead"
+HY-G,pump2,110,77.55,6100,0.95,498.0,SW-U,"oil flow × its system's pressure, second"
+HY-G,pump3,110,72.85,3600,0.95,276.1,SW-U,"oil flow × its system's pressure, for peaks"
+HY-G,pump4,110,61.1,350,0.95,22.5,SW-U,"oil flow × its system's pressure, standby"
+HY-R,pump1,90,57.81,7400,0.93,460.0,SW-U,"oil flow × its system's pressure, lead"
+HY-R,pump2,90,51.23,3600,0.93,198.3,SW-U,"oil flow × its system's pressure, for peaks"
+HY-R,pump3,90,44.18,350,0.93,16.6,SW-U,"oil flow × its system's pressure, standby"
+HY-F,pump1,90,50.29,6100,0.93,329.9,SW-U,"oil flow × its system's pressure, second"
+HY-F,pump2,90,44.65,3600,0.93,172.8,SW-U,"oil flow × its system's pressure, for peaks"
+HY-F,pump3,90,37.13,350,0.93,14.0,SW-U,"oil flow × its system's pressure, standby"
+HY-C,pump1,110,80.84,7400,0.95,629.7,SW-U,"oil flow × its system's pressure, lead"
+HY-C,pump2,110,71.91,6100,0.95,461.7,SW-U,"oil flow × its system's pressure, second"
+HY-C,pump3,110,65.33,3600,0.95,247.6,SW-U,"oil flow × its system's pressure, for peaks"
+HY-C,pump4,110,55.46,350,0.95,20.4,SW-U,"oil flow × its system's pressure, standby"
+LU-1,pump1,75,35,7700,0.93,289.8,SW-U,"thick oil's flow × pressure with pipe losses, lead"
+LU-1,pump2,75,32,800,0.93,27.5,SW-U,"thick oil's flow × pressure with pipe losses, standby"
+LU-2,pump1,55,21,7700,0.93,173.9,SW-U,"thick oil's flow × pressure with pipe losses, lead"
+LU-2,pump2,55,20,760,0.93,16.3,SW-U,"thick oil's flow × pressure with pipe losses, standby"
+LU-3,pump1,75,39,7700,0.93,322.9,SW-U,"thick oil's flow × pressure with pipe losses, lead"
+LU-3,pump2,75,37,900,0.93,35.8,SW-U,"thick oil's flow × pressure with pipe losses, standby"
+LU-4,pump1,22,7.6,8300,0.9,70.1,SW-U,"thick oil's flow × pressure with pipe losses, lead"
+LU-4,pump2,22,7.1,420,0.9,3.3,SW-U,"thick oil's flow × pressure with pipe losses, standby"
+CT-1-F1,main,110,84,7700,0.93,695.5,SW-W,air through its cell. Runs all year; gearbox of 1974
+CT-1-F2,main,110,76,6300,0.93,514.8,SW-W,air through its cell. Gearbox of 2012
+CT-1-F3,main,110,73,4900,0.93,384.6,SW-W,air through its cell. Blades renewed 2021
+CT-1-F4,main,110,61,4100,0.93,268.9,SW-W,air through its cell. Two speeds
+CT-1-F5,main,110,79,1900,0.93,161.4,SW-W,air through its cell. Only in summer
+CT-2-F1,main,110,71,7500,0.93,572.6,SW-W,air through its cell. Runs all year
+CT-2-F2,main,110,66,5900,0.93,418.7,SW-W,air through its cell. Windward cell: wind loads the blades
+CT-2-F3,main,110,62,4200,0.93,280.0,SW-W,air through its cell. Gearbox of 2019
+CT-2-F4,main,110,64,1700,0.93,117.0,SW-W,"air through its cell. Only in summer, drive of 2011"
+CT-3-F1,main,55,31,7900,0.93,263.3,SW-W,"air through its cell. Speed controlled, lead"
+CT-3-F2,main,55,36,2600,0.93,100.6,SW-W,air through its cell. Second in summer
+AK-1,main,355,326,8100,0.95,2779.6,SW-U,"its share of the air at 6.2 kW a m³/min (DOE-AIR: 16 to 19 kW/100 cfm), and idling"
+AK-2,main,355,251,6700,0.95,1770.2,SW-U,"its share of the air at 6.2 kW a m³/min (DOE-AIR: 16 to 19 kW/100 cfm), and idling"
+AK-3,main,355,168,1450,0.95,256.4,SW-U,"its share of the air at 6.2 kW a m³/min (DOE-AIR: 16 to 19 kW/100 cfm), and idling"
+AH-M,main,132,96,8500,0.95,858.9,SW-F,air for the seven motors' losses × 900 Pa
+AH-E,main,132,55,8700,0.95,503.7,SW-A,air for the electrical rooms × 750 Pa
+VS-01,main,1500,290,1573,0.965,472.7,SW-R,width taken off: up to 60 mm of 235 at 130 MPa
+CS-01,main,1100,62,7400,0.965,475.4,SW-F,two cuts of 1.9 MJ a bar and its friction
+CH-X1,main,90,38,2900,0.93,118.5,SW-A,edge trim chopped
+FX-F,main,400,262,7500,0.95,2068.4,SW-F,"220,000 m³/h × 3.3 kPa ÷ 0.78"
+SF-W,main,90,62,1250,0.93,83.3,SW-W,"2,100 m³/h of air × 0.6 bar, 13 washes a day"
+SL-ST,main,75,21,1005,0.93,22.7,SW-A,bending 3.5 mm strip five times at 92 m/min
+SL-SH,main,160,49,1005,0.95,51.8,SW-A,shearing 5.6 cuts a strip at 92 m/min
+SL-RE,main,315,84,1005,0.95,88.9,SW-A,"12 N/mm² × 4,375 mm² × 92 m/min"
+SL-HY,main,30,12,3300,0.93,42.6,SW-A,about 110 l/min at 110 bar in bursts
+CL-ST,main,55,9.5,4460,0.93,45.6,SW-A,bending 3.5 mm strip six times at 24 m/min
+CL-DF,main,45,31,5300,0.93,176.7,SW-A,"36,000 m³/h × 2.4 kPa ÷ 0.76"
+CL-L1,main,132,41,1249,0.95,53.9,SW-A,bending strip of 4 to 12 mm 11 times at 24 m/min
+CL-L2,main,90,27,3211,0.93,93.2,SW-A,bending strip of 1.5 to 4 mm 15 times at 24 m/min
+CL-SH,main,110,26,4460,0.95,122.1,SW-A,four cuts a minute and speeding up its crank for each
+CL-HY,main,37,17,5300,0.93,96.9,SW-A,"about 120 l/min at 120 bar, half of the time"
+SC-G,main,55,23,1450,0.93,35.9,SW-A,"grinding at 1.3 kN, one shift"
+SC-F,main,75,57,2100,0.93,128.7,SW-A,"48,000 m³/h × 3.1 kPa ÷ 0.74, one shift"
+RG-1,grinder,160,58,4950,1,287.1,SW-A,"6,600 rolls of 45 min"
+RG-2,grinder,132,47,4080,1,191.8,SW-A,"4,900 rolls of 50 min"
+RG-3,grinder,250,84,1890,1,158.8,SW-A,420 rolls of 4.5 h
+RL-01,lathe,90,31,900,1,27.9,SW-A,damaged rolls
+EM-01,pumps and separators,45,27,6200,1,167.4,SW-A,with the grinders
+CH-01,washing machine and presses,75,24,4600,1,110.4,SW-A,two shifts
+KC-01,walking beams,250,96,7400,1,710.4,SW-C,2.4 Mt lifted step by step over 260 m
+BM-01,strapping,22,9,7400,1,66.6,SW-C,"118,000 coils"
+IN-01,uncoiler and shear,55,14,3900,1,54.6,SW-A,two shifts
+PK-01,wrapping and conveyors,37,12,5200,1,62.4,SW-A,two lanes
+WB-1,oil pumps,200,102,8450,1,861.9,SW-U,"20 t slabs lifted 200 mm a step, 30 in the furnace"
+WB-2,oil pumps,250,108,8450,1,912.6,SW-U,"as furnace 1, 34 slabs, pressure by load"
+CM-1,drive,132,29,1250,1,36.2,SW-U,"54,200 strokes"
+CM-2,drive,110,26,1200,1,31.2,SW-U,"63,800 strokes"
+EX-1,drive and lift,160,48,1020,1,49.0,SW-U,"54,200 slabs"
+EX-2,drive and lift,180,53,990,1,52.5,SW-U,"63,800 slabs"
+WT-01,pumps and valves,15,6,8760,1,52.6,SW-U,boiler water
+DA-01,controls,2,1,8760,1,8.8,SW-U,its own run time
+SGD-R,"guide oil, in HY-R",1,0.4,7400,1,3.0,SW-R,valves only
+RCM-01,carriages,90,24,1100,1,26.4,SW-F,820 changes
+LU-R,pumps and mixer,11,5,7400,1,37.0,SW-F,rolling oil
+CB-01,cradles and bending rolls,620,118,3900,1,460.2,SW-R,"118,000 bars bent and unwound, held in between"
+VS-01,width screws,90,12,1570,1,18.8,SW-R,its own run time
+FD-01,pinch rolls,55,19,2560,1,48.6,SW-F,its own run time
+SI-01,lamps and computers,18,11,7600,1,83.6,SW-F,both sides lit
+MG-F,gauges,14,9,8760,1,78.8,SW-F,X-ray tubes kept warm
+MG-R,gauges,5,3,8760,1,26.3,SW-R,its own run time
+FX-R,pump,15,11,1600,1,17.6,SW-R,its own run time
+SE-01,skimmers and rakes,11,7,8500,1,59.5,SW-W,its own run time
+SP-1,scraper,22,9,6100,1,54.9,SW-W,its own run time
+SP-2,scraper,22,8,6600,1,52.8,SW-W,its own run time
+SP-3,scraper,15,5,2400,1,12.0,SW-W,its own run time
+CD-01,dosing,3,1.2,8500,1,10.2,SW-W,its own run time
+TH-01,rake,7.5,4,8500,1,34.0,SW-W,its own run time
+FP-01,press pumps,37,19,2700,1,51.3,SW-W,its own run time
+WI-01,screens,11,4,8500,1,34.0,SW-W,its own run time
+SF-W,backwash pump,160,118,1250,1,147.5,SW-W,750 m³/h at 4.5 bar
+AD-01,refrigeration,30,19,8200,1,155.8,SW-U,"5,000 m³/h dried"
+GR-01,pumps,7.5,3,7900,1,23.7,SW-U,its own run time
+OC-1,extraction fans,30,21,8760,1,184.0,SW-U,"18,000 m³/h"
+OC-2,extraction fans,22,15,8760,1,131.4,SW-U,"14,000 m³/h"
+SVC-1,losses and cooling,520,265,8600,1,2279.0,SW-F,0.5% of its rating
+FL-01,losses,90,58,8600,1,498.8,SW-F,its own run time
+EW-01,heating,6,1,8760,1,8.8,SW-U,its own run time
+DG-01,coolant heater,6,3,8760,1,26.3,SW-U,its own run time
+YD-01,"lighting, yards and halls",620,410,6900,1,2829.0,SW-A,lamps of all halls
+SW-A,"offices, workshops and gates",400,165,8760,1,1445.4,SW-A,not listed one by one
+SC-T,oil pump,22,13,290,1,3.8,SW-A,"3,050 slabs turned twice"
+SL-CC,travel,5.5,2.4,190,1,0.5,SW-A,"9,500 coils"
+SL-BP,lower roll,30,9,1005,1,9.0,SW-A,pressing the burr flat
+SL-BS,strapping,4,1.6,1900,1,3.0,SW-A,"43,700 slit coils"
+SL-WS,scale,0.2,0.1,8760,1,0.9,SW-A,day and night
+SL-SA,sump pump,1.5,0.9,210,1,0.2,SW-A,ground water
+SL-PN,valves,0.2,0.1,8760,1,0.9,SW-A,day and night
+CR-SL,hoist and turntable,5.5,2.2,1600,1,3.5,SW-A,a change of heads a coil
+SL-00,desk and lamps,3,1.6,8760,1,14.0,SW-A,day and night
+CL-BR,two brushes,45,17,4460,1,75.8,SW-A,with the strip
+CL-CV,belts,18,7.4,4460,1,33.0,SW-A,with the strip
+CL-SK,joggers and tables,15,4.1,4460,1,18.3,SW-A,with the strip
+CL-WT,chains,11,4.3,1450,1,6.2,SW-A,"44,000 packs"
+CL-BS,strapping and rollers,7.5,2.8,2600,1,7.3,SW-A,"44,000 packs"
+CL-MW,camera and lasers,0.9,0.6,5300,1,3.2,SW-A,two shifts
+CL-DE,positioning,7.5,1.1,1300,1,1.4,SW-A,"11,000 coils"
+CL-PN,valves,0.2,0.1,8760,1,0.9,SW-A,day and night
+CL-00,desk and lamps,4,2.1,8760,1,18.4,SW-A,day and night
+LAB-01,"lamps, ovens and sockets",22,5.2,8760,1,45.6,SW-A,day and night
+TT-1,oil pump,11,4.1,3900,1,16.0,SW-A,"24,000 tests"
+HT-1,test head,0.4,0.2,3200,1,0.6,SW-A,"24,000 tests"
+HB-1,oil pump,1.1,0.5,620,1,0.3,SW-A,"3,100 tests"
+CH-T1,hoist,0.8,0.3,900,1,0.3,SW-A,"10,800 bars"
+CB-T1,refrigeration,1.5,0.8,8760,1,7.0,SW-A,kept cold
+BT-1,oil pump,4,1.7,1050,1,1.8,SW-A,"6,200 bends"
+DW-1,hoist,1.1,0.4,60,1,0.0,SW-A,160 tests
+RT-L1,charger,0.05,0.02,8760,1,0.2,SW-A,battery
+UT-1,charger,0.1,0.05,8760,1,0.4,SW-A,battery
+BS-1,saw and press,11,3.9,2400,1,9.4,SW-A,"24,000 blanks"
+SM-1,spindle,7.5,3.6,3800,1,13.7,SW-A,"24,000 test pieces"
+MP-1,press and discs,2.2,0.9,1300,1,1.2,SW-A,"2,600 sections"
+MS-1,lamp and computer,0.4,0.2,3000,1,0.6,SW-A,"2,600 sections"
+SP-L1,vacuum pump and source,2.5,1.1,8760,1,9.6,SW-A,day and night
+CSN-1,two furnaces,9,2.6,800,1,2.1,SW-A,"1,970 samples"
+PHO-1,lamp,0.2,0.1,2900,1,0.3,SW-A,15 samples a day
+PHM-1,meter,0.02,0.01,8760,1,0.1,SW-A,day and night
+OIW-1,lamp,0.15,0.08,1200,1,0.1,SW-A,5 samples a day
+BA-1,oven,1.8,0.6,8760,1,5.3,SW-A,kept at 105 °C
+VI-1,bath,1,0.25,8760,1,2.2,SW-A,kept at 40 °C
+KF-1,stirrer,0.05,0.03,1100,1,0.0,SW-A,"1,240 samples"
+PAC-1,laser and pump,0.1,0.06,900,1,0.1,SW-A,"1,240 samples"
+OE-1,spark source,2,0.7,500,1,0.3,SW-A,"1,240 samples"
+RF-1,lamp,0.01,0.005,1000,1,0.0,SW-A,"1,140 samples"
+GC-1,oven,1.2,0.5,8760,1,4.4,SW-A,kept warm
+LB-G,gas watch,0.05,0.03,8760,1,0.3,SW-A,day and night
+SC-P,pyrometer and scale,0.1,0.05,2100,1,0.1,SW-A,one shift
+PLC-Y,supply,0.67,0.42,8760,1,3.7,SW-A,"its own supply, day and night"
+PLC-H1,supply,1.25,0.78,8760,1,6.8,SW-U,"its own supply, day and night"
+PLC-H2,supply,1.38,0.86,8760,1,7.5,SW-U,"its own supply, day and night"
+PLC-R,supply,1.76,1.1,8760,1,9.6,SW-F,"its own supply, day and night"
+PLC-FM,supply,1.92,1.2,8760,1,10.5,SW-F,"its own supply, day and night"
+PLC-F1,supply,0.5,0.31,8760,1,2.7,SW-F,"its own supply, day and night"
+PLC-F2,supply,0.53,0.33,8760,1,2.9,SW-F,"its own supply, day and night"
+PLC-F3,supply,0.4,0.25,8760,1,2.2,SW-F,"its own supply, day and night"
+PLC-F4,supply,0.61,0.38,8760,1,3.3,SW-F,"its own supply, day and night"
+PLC-F5,supply,0.35,0.22,8760,1,1.9,SW-F,"its own supply, day and night"
+PLC-F6,supply,0.38,0.24,8760,1,2.1,SW-F,"its own supply, day and night"
+PLC-F7,supply,0.43,0.27,8760,1,2.4,SW-F,"its own supply, day and night"
+PLC-L,supply,1.02,0.64,8760,1,5.6,SW-A,"its own supply, day and night"
+PLC-C,supply,1.3,0.81,8760,1,7.1,SW-A,"its own supply, day and night"
+PLC-K,supply,0.74,0.46,8760,1,4.0,SW-A,"its own supply, day and night"
+PLC-D,supply,0.59,0.37,8760,1,3.2,SW-W,"its own supply, day and night"
+PLC-W,supply,0.94,0.59,8760,1,5.2,SW-W,"its own supply, day and night"
+PLC-B,supply,0.64,0.4,8760,1,3.5,SW-U,"its own supply, day and night"
+PLC-E,supply,0.54,0.34,8760,1,3.0,SW-A,"its own supply, day and night"
+PLC-P,supply,0.88,0.55,8760,1,4.8,SW-A,"its own supply, day and night"
+PLC-G,supply,0.42,0.26,8760,1,2.3,SW-A,"its own supply, day and night"
+PLC-X,supply,0.77,0.48,8760,1,4.2,SW-A,"its own supply, day and night"
+PLC-Z,supply,0.82,0.51,8760,1,4.5,SW-A,"its own supply, day and night"
+PC-F1,supply,0.66,0.41,8760,1,3.6,SW-A,"its own supply, day and night"
+PC-M1,supply,0.9,0.56,8760,1,4.9,SW-A,"its own supply, day and night"
+PC-M2,supply,0.7,0.44,8760,1,3.9,SW-A,"its own supply, day and night"
+PC-C1,supply,0.62,0.39,8760,1,3.4,SW-A,"its own supply, day and night"
+HS-1,supply,0.83,0.52,8760,1,4.6,SW-A,"its own supply, day and night"
+HS-2,supply,0.77,0.48,8760,1,4.2,SW-A,"its own supply, day and night"
+MES-1,supply,1.09,0.68,8760,1,6.0,SW-A,"its own supply, day and night"
+MES-2,supply,0.98,0.61,8760,1,5.3,SW-A,"its own supply, day and night"
+MES-3,supply,0.8,0.5,8760,1,4.4,SW-A,"its own supply, day and night"
+BK-1,supply,0.59,0.37,8760,1,3.2,SW-A,"its own supply, day and night"
+DS-1,supply,0.45,0.28,8760,1,2.5,SW-A,"its own supply, day and night"
+DZ-1,supply,0.5,0.31,8760,1,2.7,SW-A,"its own supply, day and night"
+EG-1,supply,0.1,0.06,8760,1,0.5,SW-A,"its own supply, day and night"
+EG-2,supply,0.08,0.05,8760,1,0.4,SW-A,"its own supply, day and night"
+FR-1,supply,0.58,0.36,8760,1,3.2,SW-F,"its own supply, day and night"
+SA-1,supply,1.18,0.74,8760,1,6.5,SW-A,"its own supply, day and night"
+TS-1,supply,0.05,0.03,8760,1,0.3,SW-A,"its own supply, day and night"
+NS-C1,supply,0.5,0.31,8760,1,2.7,SW-A,"its own supply, day and night"
+NS-C2,supply,0.45,0.28,8760,1,2.5,SW-A,"its own supply, day and night"
+NS-R1,supply,1.76,1.1,8760,1,9.6,SW-A,"its own supply, day and night"
+NS-R2,supply,1.12,0.7,8760,1,6.1,SW-A,"its own supply, day and night"
+FW-1,supply,0.3,0.19,8760,1,1.7,SW-A,"its own supply, day and night"
+FW-2,supply,0.24,0.15,8760,1,1.3,SW-A,"its own supply, day and night"
+WL-1,supply,0.35,0.22,8760,1,1.9,SW-A,"its own supply, day and night"
+HM-F,supply,1.76,1.1,8760,1,9.6,SW-U,"its own supply, day and night"
+HM-M,supply,4.0,2.5,8760,1,21.9,SW-A,"its own supply, day and night"
+HM-U,supply,1.24,0.7749999999999999,8760,1,6.8,SW-A,"its own supply, day and night"
+UPS-1,supply,1.59,0.9954000000000002,8760,1,8.7,SW-A,"its own supply, day and night"
+UPS-2,supply,3.36,2.0979,8760,1,18.4,SW-F,"its own supply, day and night"
+UPS-3,supply,1.47,0.9166500000000002,8760,1,8.0,SW-A,"its own supply, day and night"
+DC-B1,supply,0.23,0.1464,8760,1,1.3,SW-A,"its own supply, day and night"
+DC-B2,supply,0.45,0.27816,8760,1,2.4,SW-A,"its own supply, day and night"
+DC-B3,supply,0.14,0.08784,8760,1,0.8,SW-A,"its own supply, day and night"
+SR-01,supply,0.32,0.2,8760,1,1.8,SW-A,"its own supply, day and night"
+AC-S1,supply,6.56,4.1,8760,1,35.9,SW-A,"its own supply, day and night"
+AC-S2,supply,3.04,1.9,8760,1,16.6,SW-A,"its own supply, day and night"
+ID-01,supply,0.9,0.6,8760,1,5.3,SW-A,day and night
+LW-01,supply,0.6,0.4,8760,1,3.5,SW-A,day and night
+GD-01,supply,0.75,0.5,8760,1,4.4,SW-A,day and night
+HD-01,supply,0.45,0.3,8760,1,2.6,SW-A,day and night
+IV-1,supply,22.5,15,8200,1,123.0,SW-R,3% of what the three tables take
+AO-01,supply,3.3,2.2,8760,1,19.3,SW-F,its two pumps and valves
+SC-C1,supply,22.5,15,8200,1,123.0,SW-F,"crops of 31,000 t a year over 60 m and its friction"
+IV-2,supply,18.0,12,8200,1,98.4,SW-C,2.5% of what the three tables take
+FF-01,supply,1.65,1.1,8760,1,9.6,SW-A,the small pump that holds the pressure
+CV-X,supply,11.25,7.5,8760,1,65.7,SW-A,3% of what both lines take
+AC-P1,supply,11.92,7.947500000000001,8760,1,69.6,SW-A,its compressor and fan
+AC-P2,supply,13.94,9.295,8760,1,81.4,SW-A,its compressor and fan
+AC-P3,supply,6.6,4.4,8760,1,38.5,SW-A,its compressor and fan
+AC-P4,supply,4.91,3.2725,8760,1,28.7,SW-A,its compressor and fan
+AC-CR,supply,16.5,11,8760,1,96.4,SW-A,ten units of 1.1 kW
+AC-L,supply,9.6,6.4,8760,1,56.1,SW-A,"its compressor, fan and humidifier"
+VR-01,supply,87.0,58,8760,1,508.1,SW-F,"fourteen fans of 11 kW, half of them running on average"
+CV-R,losses,480,94.62,7400,1,700.2,SW-R,"3.6% of what it feeds: R1, VS-01"
+CV-F,losses,1700,244.08,7400,1,1806.2,SW-F,"3.1% of what it feeds: F1, F2, F3, F4, F5, F6, F7"
+CV-C,losses,160,8.8,7300,1,64.3,SW-C,"5.2% of what it feeds: DC-1, DC-2, DC-3"

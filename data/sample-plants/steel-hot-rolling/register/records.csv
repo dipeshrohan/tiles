@@ -1,0 +1,25 @@
+table,row,columns,rows_a_year,basis
+Slab chemistry,slab (two slabs of a heat share one),"heat, grade, carbon, manganese, silicon, phosphorus, sulphur, aluminium, niobium, titanium, nitrogen",118000,The supplier's certificate
+Coil tracking,coil,"slab, heat, furnace, charging and discharge times, work rolls in each stand, coiler, order, target and measured sizes and temperatures, decision",118000,Each coil's way through the plant: the lot tracing
+Roll changes,roll put in or taken out,"stand, position, roll, time in, time out, tonnes, length, reason",23000,"820 changes of 14 finishing work rolls, in and out; roughing and backup rolls"
+Roll register and grinding,roll ground,"roll, grinder, diameter before and after, roughness, crown, cracks found",11920,The sum of the grinders' rolls in the register
+Mechanical tests,sample,"coil, position, yield strength, tensile strength, elongation, hardness, operator",24000,About one coil in five: an assumption; TT-1's tests
+Surface inspection decisions,coil with a defect noted,"coil, defect, side, position, length, severity, decision",30000,An assumption
+Slitting and cutting orders,coil worked,"coil, line, order, pieces, trim, scrap, start, end",20500,The two lines' coils in the register
+"Water, oil and emulsion analyses",sample,"place, quantity, value, limit, analyst",10145,"5,460 water, 1,820 oil in water, 1,240 oil, 1,140 emulsion and 485 scale and sludge samples: the instruments' own counts"
+Dispatch,load,"load, order, coils, slit coils or packs by number, weight, wagon or lorry, customer, time",60000,"An assumption: about two coils a lorry, more a wagon"
+Energy and materials,day,"gas, electricity, water, air, oxygen, rolling oil, rolls used, scale, crops, steam given away",365,
+Stops,stop,"stop_id, asset, start, end, code, planned, shift, crew, comment",2400,"900 stops of the mill of ten minutes and more as in events.csv, 500 short ones, 600 on the slitting and 400 on the cutting line: assumed; the year's run counts them"
+Reason codes,code,"code, description, category, kind, planned",74,"One for each way a machine fails, and for planned work: assumed"
+Planned stops,stop,"asset, start, end, reason, code",96,"Fortnightly repairs, roll changes longer than usual, two furnace repairs, the finishing lines' own: assumed"
+Production,"day, shift, crew and line","day, shift, crew, asset, product, shift_minutes, planned_stop_minutes, unplanned_stop_minutes, coils, tonnes, scrap_tonnes, good_tonnes",3285,"Three shifts, 365 days, three lines"
+Scrap and downgraded coils,piece,"time, coil, asset, code, tonnes, decision, where it came from",3900,"410 cobbles, the rest coils downgraded or cut back after inspection: assumed"
+Shift calendar,shift,"day, shift, crew, start, end",1095,"Three shifts, 365 days"
+Work orders,work order,"work_order, type, asset, component, code, reported, started, finished, labour_hours, technician, parts, parts_cost_eur, description",7200,About 20 a day for 342 entries: assumed
+Costs,item,"item, of, value, unit",48,"Energy, slabs, rolls, oils, labour, a lost hour, scrap by kind"
+Slit coils and packs,slit coil or pack of sheets,"piece, parent coil, place across or along it, order, width, length, sheets, weight, pack, load",87700,"43,700 slit strips and 44,000 packs, as their sensors count them: traces a piece back to its coil, slab and heat"
+Waste notes,load,"waste, from, kind, weight, carrier, goes to, note number, time",32871,"The sum of waste.csv's loads, the 30,026 of scale among them"
+Delivery notes,load,"what, supplier, weight or volume, batch, time",1900,"Oils, gases, rolls, chemicals and packing as in consumables.csv: assumed beyond those"
+Calibrations,calibration,"tag, done by, against, errors found at each point, error left, result, certificate, next due",413,calibration.csv's intervals
+"Microscope, Charpy and bend tests",test,"coil, place, kind, temperature, result, limit, operator",19600,"CH-T1's 10,800 bars, BT-1's 6,200 bends and MS-1's 2,600 sections"
+Slab chemistry checked,heat,"heat, element, certificate, measured, difference, decision",9855,One slab of each heat at SP-L1: 15 elements
