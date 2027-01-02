@@ -511,7 +511,7 @@ button.nav-group .icon {
   min-width: 0;
 }
 /* The name gives way, never what is beside it. */
-.nav-link > :is(.ico, .badge, .nav-hint) {
+.nav-link > :is(.ico, .badge, .nav-room, .nav-hint) {
   flex: none;
 }
 .nav-link .nav-label {
@@ -620,7 +620,7 @@ button.nav-group .icon {
     justify-content: center;
     padding-inline: 0;
   }
-  body.nav-rail :is(.nav-pin, .nav-group .icon, .nav-hint) {
+  body.nav-rail :is(.nav-pin, .nav-group .icon, .nav-hint, .nav-room) {
     display: none;
   }
   body.nav-rail .nav-group {
@@ -636,6 +636,7 @@ button.nav-group .icon {
     position: absolute;
     top: 0;
     right: 0;
+    min-width: 0;
     margin: 0;
     padding: 0 var(--space-1);
     font-size: var(--text-2xs);
@@ -721,8 +722,15 @@ button.nav-group .icon {
   opacity: 0.9;
 }
 
-.nav-link .badge {
+/* A count, or its place until it is there: as wide with one digit as with two. */
+.nav-link :is(.badge, .nav-room) {
+  justify-content: center;
+  min-width: 26px;
   margin-left: auto;
+  padding-inline: var(--space-1);
+}
+.nav-link .nav-label:has(~ :is(.badge, .nav-room)) {
+  margin-right: calc(var(--space-1) - var(--space-2_5)); /* room for "Änderungsprüfungen" on one line */
 }
 /* A page that needs the Tiles API, without it (review H-15): a plug after its name. */
 .nav-link .nav-hint {
@@ -732,7 +740,7 @@ button.nav-group .icon {
   color: var(--soft);
 }
 /* Room for the pin only where it always shows; else it covers the count when pointed at (review H-20). */
-.nav-row:has(.nav-pin[aria-pressed='true']) .nav-link :is(.badge, .nav-hint) {
+.nav-row:has(.nav-pin[aria-pressed='true']) .nav-link :is(.badge, .nav-room, .nav-hint) {
   margin-right: var(--space-6);
 }
 /* The theme in the menu, on a phone only (below 640 px; the user, 2026-12-08): a switch, on when the

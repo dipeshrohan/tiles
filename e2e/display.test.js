@@ -1075,6 +1075,49 @@ test('the menu in German: a long name breaks, the icons and counts stay in line'
   );
 });
 
+test('the menu in German: no row moves or grows as the counts arrive, pinned or not (#687)', async (t) => {
+  for (const height of [768, 900])
+    for (const pinned of [false, true])
+      for (const reviews of [3, 12]) {
+        const { page } = await open(t, 'help', { lang: 'de', url: null, viewport: { width: 1280, height } });
+        let give;
+        const held = new Promise((r) => (give = r));
+        await page.route('**/menu-counts', async (route) => {
+          await held;
+          await route.fulfill({
+            json: { open_warnings: 4, reviews_waiting: reviews },
+            headers: { 'access-control-allow-origin': '*' },
+          });
+        });
+        await page.goto(`${httpBase}?api=${encodeURIComponent(api)}&lang=de#/help`);
+        const name = page.locator('[data-key=nav-menu-reviews]');
+        await name.waitFor();
+        await settled(page);
+        if (pinned) {
+          await name.hover();
+          await name.locator('[data-nav-pin]').click();
+          await page.waitForSelector('[data-key=nav-pinned-reviews]');
+        }
+        const rows = () =>
+          page.evaluate(() =>
+            [...document.querySelectorAll('#nav .nav-row')].map((r) => {
+              const { top, height } = r.getBoundingClientRect();
+              return [r.dataset.key, top, height];
+            }),
+          );
+        const before = await rows();
+        give();
+        await page.waitForSelector(`[data-key=nav-menu-reviews] .badge:text-is("${reviews}")`);
+        const says = `${height} px high, ${reviews} reviews${pinned ? ', pinned' : ''}`;
+        assert.deepEqual(await rows(), before, says);
+        // Not pinned, the name has one line beside its count.
+        const [review, warning] = ['reviews', 'warnings'].map(
+          (id) => before.find(([key]) => key === `nav-menu-${id}`)[2],
+        );
+        if (!pinned) assert.equal(review, warning, says);
+      }
+});
+
 test('the style guide on a phone: a token’s value has a line of its own', async (t) => {
   const { page } = await open(t, 'styleguide', PHONE);
   await page.waitForSelector('[data-sg-value]');
