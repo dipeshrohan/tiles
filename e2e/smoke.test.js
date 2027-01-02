@@ -11128,8 +11128,16 @@ test('a background refresh keeps typing, focus, a scrolled table and an open tra
   await wrap.waitFor();
   assert.ok(await wrap.evaluate((w) => w.scrollWidth > w.clientWidth), 'the table is wider than its card');
   await wrap.evaluate((w) => (w.scrollLeft = 60));
+  // The list is drawn with the page and again once it is answered, each time in a frame of its own: read in
+  // one step from the page, as a frame taken before the second drawing reads 0 after it.
+  const listed = a.page.waitForResponse((r) => new URL(r.url()).pathname.endsWith('/signals'));
+  const scrolled = () =>
+    a.page.evaluate(() => document.querySelector('[data-signal-results] .table-frame')?.scrollLeft);
   await refresh(a.page);
-  assert.equal(await wrap.evaluate((w) => w.scrollLeft), 60);
+  assert.equal(await scrolled(), 60);
+  await (await listed).finished();
+  await a.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  assert.equal(await scrolled(), 60);
   assert.deepEqual(a.errors, []);
 });
 
