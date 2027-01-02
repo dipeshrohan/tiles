@@ -85,8 +85,7 @@ from it once it is loaded into a site.
 
 ## Adding a plant
 
-A plant is found by where its files are, so adding one changes no list that another plant's branch
-changes too:
+A plant is found by where its files are, so the commands, CI and the lists of plants need no change:
 
 - its package, `api/src/tiles_api/sample_plant/<plant>/` (underscores for the name's hyphens), with a
   `generate` module whose `generate(out, big)` writes the files and returns the manifest;
@@ -99,6 +98,21 @@ changes too:
   put all their headings there first, each with a line saying the plant isn't built yet; each branch
   then replaces its own line and nothing else, and they merge without conflicts.
 
-`api/tests/test_plants_listed.py` checks all of it. Keep what only one plant needs in its own package;
+`api/tests/test_plants_listed.py` checks these.
+
+Some tests name the plants they judge, because each needs figures or a judgement of the plant's own.
+Nothing fails when a new plant is missing from them, so its author adds it by hand, each on a line of
+its own (branches that add to the same place conflict, and both lines stay):
+
+- `PLANTS` in `api/tests/suggestion_score.py`: tag suggestions are right on 70% or more of its tags;
+- the plants of `test_no_machine_of_a_sample_plant_has_a_signal_naming_only_another_on_its_plc` in
+  `api/tests/test_coverage.py`, if machines share a PLC;
+- the plants of `test_each_sample_plants_export_loads_whole` in `api/tests/test_maintenance.py`: how
+  many past jobs it has, how many without a component, and their currency;
+- `PLANTS` in `api/tests/test_failure_mode_records.py`, if it has a page `docs/failure-modes-<plant>.md`;
+- the sites in `corpus` in `api/tests/document_questions.py`, with questions about its documents in
+  `api/tests/fixtures/document-questions.json`.
+
+Keep what only one plant needs in its own package;
 `common.py`, `load.py` and the tests' `sample_plants.py` are every plant's. How a plant's year is
 simulated is told in its own README.
