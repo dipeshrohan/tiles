@@ -150,8 +150,18 @@ def shown(v: float | None, width: float, unit: str) -> str:
         return ""
     if unit in WHOLE:
         return str(math.ceil(v - 1e-9))
-    places = min(5, max(0, 2 - math.floor(math.log10(width)))) if width > 0 else 3
+    places = min(5, max(0, 1 - math.floor(math.log10(width / 3)))) if width > 0 else 3
     return f"{v:.{places}f}".rstrip("0").rstrip(".") if places else f"{v:.0f}"
+
+
+def limit(v: float | None, width: float, s: dict, side: int) -> str:
+    """An alarm limit: the type's as written, or the machine's own, set by people in rounder steps than it reads."""
+    if v is None or s["rule"] != "design" or s["unit"] in WHOLE:
+        return s["limits"][side]
+    if s["limits"][side] and float(s["limits"][side]) == v:
+        return s["limits"][side]
+    step = 10.0 ** (math.floor(math.log10(width)) - 1) * 5
+    return f"{(math.ceil(v / step - 1e-9) if side else math.floor(v / step + 1e-9)) * step:.6g}"
 
 
 def own(machine: str, code: str, s: dict, h: fleet.History) -> tuple[list[duty.Duty], bool]:
@@ -261,7 +271,12 @@ def build() -> dict[str, str]:
         seen[code] += 1
         fleet_rows.append(m | {"on_site_since": h.site_since, "built": h.built, "last_overhaul": h.overhauled,
                                "wear": h.wear, "condition": h.condition,
-                               "what_makes_it_differ": h.differs or m["what"]})  # fmt: skip
+                               "what_makes_it_differ": h.differs or m["what"], "how_much": fleet.told(h)})  # fmt: skip
+        for year in re.findall(r"\b20\d\d\b", h.differs):
+            if not h.built <= int(year) <= 2025:
+                found.append(f"traits.txt: {m['machine']} was built in {h.built}, and something happened to it in {year}")
+        if re.search(r"\b(?!harvest|west|rest)[a-z]+est\b", h.differs):
+            found.append(f"traits.txt: {m['machine']}: {h.differs!r} compares it with machines nobody checked")
         mine = []
         for s in kind["sensors"]:
             duties, ok = own(m["machine"], code, s, h)
@@ -273,7 +288,8 @@ def build() -> dict[str, str]:
             lows, highs = [d.limit_low for d in duties], [d.limit_high for d in duties]
             limit_low = None if None in lows else min(lows)
             limit_high = None if None in highs else max(highs)
-            text = [shown(v, width, s["unit"]) for v in (low, high, limit_low, limit_high)]
+            text = [shown(v, width, s["unit"]) for v in (low, high)]
+            text += [limit(limit_low, width, s, 0), limit(limit_high, width, s, 1)]
             for v, lim, sign in ((text[0], text[2], 1), (text[1], text[3], -1)):
                 if v and lim and sign * (float(v) - float(lim)) <= 0 and not EQUAL.search(s["note"]):
                     found.append(f"{s['where']}: {m['machine']} normal {v} is at or past its limit {lim}")
@@ -282,7 +298,7 @@ def build() -> dict[str, str]:
                 slack = 0.02 * (outer[1] - outer[0])
                 if low < outer[0] - slack or high > outer[1] + slack:
                     found.append(f"{s['where']}: {m['machine']} {text[0]} to {text[1]} is outside the type's {s['normal']}")
-                wide = 0.02 * (outer[1] - outer[0])
+                wide = 0.02 * (outer[1] - outer[0]) + width / 2  # half a step of rounding
                 if (outer[2] is not None and (limit_low is None or limit_low < outer[2] - wide)) or (
                     outer[3] is not None and (limit_high is None or limit_high > outer[3] + wide)
                 ):
@@ -291,7 +307,7 @@ def build() -> dict[str, str]:
                 setpoints += [
                     {"machine": m["machine"], "sensor": s["key"], "what": s["what"], "unit": s["unit"], "medicine": d.medicine,
                      **dict(zip(("normal_low", "normal_high", "limit_low", "limit_high"),
-                                (shown(v, width, s["unit"]) for v in (d.low, d.high, d.limit_low, d.limit_high)), strict=True)),
+                                (shown(d.low, width, s["unit"]), shown(d.high, width, s["unit"]), limit(d.limit_low, width, s, 0), limit(d.limit_high, width, s, 1)), strict=True)),
                      "how": d.how}
                     for d in duties
                 ]  # fmt: skip

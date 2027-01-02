@@ -1,6 +1,7 @@
 """Each machine's history, its condition and what makes it differ from its twins, and what that does to its readings.
 
-Invented for a plant that grew: the site and three lines' worth of utilities in 2012, lines 1 and 2 in 2017, lines 4, 5, 7
+Invented for a plant that grew: until 2017 the site coated and packed tablets pressed elsewhere (the 2012 machines), then
+lines 1 and 2 came, lines 4, 5, 7
 and 8 in 2020, lines 3, 6 and 9 in 2023. A machine older than its type's life was replaced. The same tag always gets
 the same history. `traits.txt` holds what is particular about a machine and which readings it moves.
 
@@ -70,8 +71,13 @@ def phase(machine: str, index: int, count: int) -> int:
         return PACK_YEAR[int(machine[-1])]
     if re.match(r"(CP|CS|TH)-", machine):
         return PAN_YEAR[int(machine[-1])]
-    if re.match(r"DC-0", machine):
-        return LINE_YEAR[int(machine[-1])]
+    number = int(machine.split("-")[-1]) if machine.split("-")[-1].isdigit() else 0
+    if machine.startswith(("DC-", "PH-")) and number <= 9:
+        return LINE_YEAR[number]
+    if machine.startswith("AHU-"):  # rooms.py: a unit for each line, coating room and packing room
+        return LINE_YEAR.get(number - 1) or PAN_YEAR.get(number - 10) or PACK_YEAR.get(number - 20) or 2012
+    if machine.startswith("EM-"):  # balances.py: lines, packing lines and pans first
+        return LINE_YEAR.get(number) or PACK_YEAR.get(number - 9) or PAN_YEAR.get(number - 18) or 2012
     return next(y for share, y in PHASES if (index + 0.5) / count <= share)
 
 
@@ -91,9 +97,16 @@ def history(machine: str, code: str, index: int, count: int, life: float, overha
         turn = index // len(known)
         if turn:
             strength = 0.45 + 1.0 * chance(machine, "strength")
-            text += f" ({'less' if strength < 0.8 else 'more' if strength > 1.15 else 'about as'} marked)"
     return History(built, since, f"{int(at)}-{int(at % 1 * 12) + 1:02}", round(wear, 2),
                    "good" if wear < 0.35 else "fair" if wear < 0.7 else "worn", text, strength, effects)  # fmt: skip
+
+
+def told(h: History) -> str:
+    """What is particular to the machine, in numbers."""
+    return "; ".join(
+        f"{key} {(value - 1) * h.strength * 100:+.1f} %" if how == "*" else f"{key} {value * h.strength:+.3g}"
+        for key, how, value in h.effects
+    )
 
 
 def moved(h: History, key: str, low: float, high: float) -> tuple[float, float]:

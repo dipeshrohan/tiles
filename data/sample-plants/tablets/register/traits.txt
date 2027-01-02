@@ -11,7 +11,7 @@ FSC | a newer weighing terminal filters the reading more | daily_dev*0.7
 STZ | top level under the roof, warm in summer | temp+1.6; rh-3
 STZ | beside the dock doors | temp-0.6; rh+4
 STZ | north wall, ground level | temp-1.4; rh+3
-STZ | middle of the hall, the steadiest place | temp+0; rh+0
+STZ | middle of the hall, where the air hardly moves | temp+0; rh+0
 STZ | under an air outlet | temp-0.8; rh-2
 STZ | above the charging room | temp+1
 STZ | south wall, second level | temp+0.9; rh-2
@@ -19,7 +19,7 @@ STZ | the cage for returned goods, poorly aired | temp+0.5; rh+2
 CLD | the back evaporator ices up first where the door's air reaches it | air_3+0.4; evap_temp-1
 RTK | a lithium battery instead of lead: its voltage hardly falls | pack_voltage+1; soc+8
 RTK | the mast chain is at two thirds of its allowed stretch | hyd_temp+5; impact*1.2
-RTK | works the night shift alone and lifts the heaviest pallets | load*1.1; pack_temp+3
+RTK | works the night shift alone and lifts the full pallets | load*1.1; pack_temp+3
 AGV | a worn caster makes it correct its course at docking | pos_error*1.4; pack_current*1.05
 AGV | carries tablet containers only, light loads | load*0.75; motor_temp-5
 AGV | its battery is from the first year and holds four fifths of its charge | soc-8; pack_temp+4
@@ -43,7 +43,7 @@ FLV | the older car, with a rope set changed in 2023 | level_error*0.8; current*
 FLV | carries the full tablet containers; its brake linings are half worn | load*1.05; motor_temp+6; level_error*1.3
 SMP | the balance inside disturbs the air; its fan runs faster | fan_speed*1.03; fan_current*1.08
 SMP | the exhaust filter was changed in June 2025 | hepa_dp*0.9
-DSP | only for the diabetes active ingredient, the dustiest of the three | pre_dp*1.15; fan_current*1.05
+DSP | only for the diabetes active ingredient, which is dusty | pre_dp*1.15; fan_current*1.05
 DSP | only for the cholesterol active ingredient; kept at a stronger downflow | velocity+0.03; noise+1.5
 DSP | only for the blood pressure active ingredient; its fan's belt was replaced by a direct drive | fan_vibration*0.7; fan_speed*0.97
 DSP | for the other powders; cellulose loads its first filters fast | pre_dp*1.25; mid_dp*1.1
@@ -53,23 +53,23 @@ BLF | a new load cell since March 2025 | repeat*0.7
 BLF | close to the booth's air return; it settles slowly | dev*1.3
 BLB | used for the lubricant and glidant, small amounts | net*0.4
 BLB | reads a little high when warm | daily_dev*1.3
-BLB | the newest of the four | repeat*0.7; daily_dev*0.8
+BLB | a finer load cell than the other balances | repeat*0.7; daily_dev*0.8
 BLB | its draught shield is cracked | repeat*1.35; dev*1.2
 TIP | tips full drums at the slow speed | lift_speed*0.85; torque*1.1
 TIP | a worn clamp lets the drum turn a little | torque*1.2
-TIP | the newest; a softer drive | torque*0.9
+TIP | a softer drive | torque*0.9
 TIP | bags on a tray instead of drums | load*0.6; torque*0.7
 SFT | a 1 mm screen; the active ingredients pass slowly | fines_rate*0.8; level+6
 SFT | one of its four springs was replaced and it swings more | amplitude*1.1; bearing_temp+4
 LFT | serves the low room of line 1 | height*0.9
 LFT | its brake was relined in 2025 | brake_temp-6
 LFT | the slew ring is stiff | current*1.1
-LFT | lifts the heaviest containers of the diabetes powder | load*1.06; current*1.12
+LFT | lifts full containers of the diabetes powder | load*1.06; current*1.12
 LFT | its docking clamp leaks a little air | air_supply-0.15
 LFT | works two thirds of the hours of the others | brake_temp-4; current*0.95
-LFT | the longest mast | height*1.05; speed*0.95
+LFT | a longer mast | height*1.05; speed*0.95
 LFT | a new motor with a higher starting current | current*1.08
-LFT | the newest, with a softer start | current*0.88; brake_temp-8
+LFT | a softer start | current*0.88; brake_temp-8
 IBC | a dented outlet cone: powder holds back at the end | weight*0.97
 IBC | the older, heavier frame, 205 kg empty | weight*1.05
 IBC | a lighter frame, 172 kg empty | weight*0.96
@@ -88,7 +88,7 @@ LIW | its gearbox hums; it is checked each month | gear_temp+6
 LIW | a finer screw was fitted in 2024 | speed*1.1; drive*1.1
 LIW | the agitator's scraper was shortened after it touched the wall | agitator*1.08
 LIW | the scale stands next to a pump and picks up its shaking | dev*1.2
-LIW | the newest load cell of its line | dev*0.85
+LIW | its load cell was changed for a finer one | dev*0.85
 LIW | a polished screw: powder builds up less | factor*1.04; speed*0.96
 RFL | a long hose with two bends | vacuum*1.15; refill_s+0.8
 RFL | the valve's seal lets a little air through | filter_dp*1.1; line_air-0.1
@@ -97,13 +97,13 @@ RFL | its filter was changed for a finer one | filter_dp*1.3
 RFL | the level probe reads 4 % high | level+4
 DLM | a round-hole screen | current*1.05
 DLM | one blade was replaced and balanced again | vibration*1.15
-DLM | the lumpiest powder: cellulose stored by the dock | chute*1.3; surge*1.2
+DLM | lumpy powder: its cellulose is stored by the dock | chute*1.3; surge*1.2
 DLM | its impeller stands 1 mm further from the screen | current*0.9; temp-1
 DLM | bearings of another maker | bearing+5
 DLM | the chute is narrow | chute*1.2
-DLM | runs at the lowest speed of the nine | vibration*0.85; temp-1.5
+DLM | set to a low speed | vibration*0.85; temp-1.5
 DLM | near the dryer's air unit, a warm corner | temp+2; bearing+3
-DLM | the newest | bearing-4; surge*0.8
+DLM | a stiffer frame | bearing-4; surge*0.8
 VPL | its exhaust silencer is half blocked | temp+6; current*1.06
 VPL | the vanes were changed in May 2025 | vacuum*1.05; temp-4
 VPL | the inlet filter is changed twice as often: glidant gets through | vacuum*0.93
@@ -126,12 +126,12 @@ TSG | a new screw set since January 2025 | torque*1.04; size*0.96
 TSG | changes between two medicines; its barrel is opened most often | vibration*1.15
 TSG | the cooler of zone 3 is half blocked | barrel_3+2; barrel_4+1.5
 TSG | the gearbox oil runs warm since its seal was changed | gear_temp+6
-TSG | the newest drive, quieter | vibration*0.75; current*0.95
+TSG | a quiet drive | vibration*0.75; current*0.95
 WGT | the pipe was shortened by a metre | vacuum*0.88
 WGT | a rough weld where wet granules build up | vacuum*1.15
 WGT | a wider pipe for the swing line | air_flow*1.03
 WGT | its liner is changed every month | liner_p*0.9
-WGT | the longest pipe, over the door | vacuum*1.12; air_flow*0.98
+WGT | a long pipe, over the door | vacuum*1.12; air_flow*0.98
 WGT | a polished pipe | vacuum*0.92
 FBD | cell 4's filter loads first: its inlet slot is wider | filter_4*1.15; temp_4+0.8
 FBD | the inlet probe sits close to the heater and reads high | inlet_temp+0.8
@@ -144,18 +144,18 @@ DAH | its dew point probe drifts up between calibrations | dew+0.8
 DAH | a fan wheel cleaned and balanced in 2025 | fan_vibration*0.7
 DAH | draws its air from the roof's sunny side | dew+0.5; steam_valve-3
 DAH | the heater lost a tube and was plugged | steam_valve+9
-DAH | the newest; a fan without a belt | fan_vibration*0.8; fan_current*0.94
+DAH | a fan without a belt | fan_vibration*0.8; fan_current*0.94
 DGM | the screen seat is worn and it hums | vibration*1.2
 DGM | a 2 mm screen where the others have 1.5 | current*0.9; temp-1
 DGM | its weighing hopper sticks with damp granules | key_mass*1.01
 DGM | bearings renewed in 2024 | bearing-5
 DGM | the blades face the other way: knives, not bars | current*1.08
-DGM | runs coolest: an air gap at the chute | temp-2
+DGM | an air gap at the chute keeps it cool | temp-2
 NIR | the window scratches easily; it is changed twice a year | signal-4
 NIR | a spare lamp from another batch, 3 % weaker | signal-3; t2+0.5
 NIR | its model was built on the pilot line | t2+1.2
 NIR | the spectrometer stands over the press and is warm | temp+4
-NIR | the newest probe head | signal+1; t2-0.5
+NIR | a probe head of a later design | signal+1; t2-0.5
 NIM | the purge air leaves a dry spot on the window | signal-2; moisture-0.05
 NIM | reads 0.1 % high against the laboratory | moisture+0.1
 NIM | steam from the dryer's valve fogs it at start-up | signal-4
@@ -170,84 +170,84 @@ EXP | its bottle was filled at 60 bar | suppressor-0.5
 EXP | the sensor was replaced in 2025 | dryer_p*0.9
 WPS | the hose is 20 m long | temp-3; flow*0.93
 WPS | a three-way valve that lets a little cold water through | temp-2
-WPS | the newest connection, with its own pump | flow*1.05
+WPS | a connection with its own pump | flow*1.05
 SHP | a level probe that powder clings to | level+3
 SHP | a steeper cone | weight*0.95
 SHP | its load cell carries the chute's weight too | weight*1.06
-TPR | the oldest press; its main roller bearing was replaced by another maker's | roller_main+5; vibration*1.15
+TPR | its main roller bearing was replaced by another maker's | roller_main+5; vibration*1.15
 TPR | tight lower punches on five stations | tight_low*1.3; ejection*1.05
 TPR | its force sensor was calibrated in September 2025 | force_rsd*0.9
-TPR | the heaviest forces and the most wear on the cam rails | cam_temp+4; roller_main+3
+TPR | presses hard and wears its cam rails | cam_temp+4; roller_main+3
 TPR | the pre-roller was reground | pre_height*0.99; roller_pre-3
 TPR | changes its tools between round and oblong several times a month | force_rsd*1.15
 TPR | the feeder's paddles are worn; it feeds faster to fill the dies | feeder_1*1.06; feeder_2*1.05
-TPR | its dust extraction is the weakest: last on the duct | dust_vacuum-1; cabin_temp+1.5
-TPR | the newest; a direct drive instead of a belt | vibration*0.7; main_current*0.94; bearing_temp-4
+TPR | last on the extraction duct, so its suction is weak | dust_vacuum-1; cabin_temp+1.5
+TPR | a direct drive instead of a belt | vibration*0.7; main_current*0.94; bearing_temp-4
 DDS | a helix of polished plastic | amplitude*0.95
 DDS | its springs are old and it shakes more | amplitude*1.1; current*1.05
-DDS | the longest lift | current*1.1
-DDS | takes heavy oblong tablets | current*1.12; air*1.05
+DDS | a high lift | current*1.1
+DDS | its helix was repaired and drags | current*1.12; air*1.05
 DDS | the extraction hose is flattened | vacuum-1.2
 MDT | close to the press's drive: it hears the motor | signal*1.25
 MDT | a wider opening | signal*0.9
 MDT | its flap spring was changed | flap-3
-MDT | the slowest flap of the nine | flap+5
+MDT | a slow flap | flap+5
 MDT | a newer head with two frequencies | signal*0.7
 IPT | the jaws are due for grinding | hardness*1.01
 IPT | its balance was replaced in 2025 | weight_rsd*0.95
 IPT | reads hardness 1 N low against the laboratory | hardness*0.985
 IPT | the feeder drops a tablet now and then | weight_rsd*1.05
-TBH | the oldest hoist, a noisy brake | current*1.08
+TBH | a noisy brake | current*1.08
 TBH | lifts to the lower of two pans | height*0.9
 TBH | carries the diabetes tablets, full loads | current*1.06
 TBH | a new hoist motor in 2024 | current*0.9
-TBH | the newest, with a slower lift | current*0.94
+TBH | geared for a slower lift | current*0.94
 CSP | the stirrer is set 20 mm higher and draws air | speed*0.95; viscosity*1.05
 CSP | stands by the window, warm in summer | temp+0.7
 CSP | its bottom outlet was widened | weight*0.98
-CSP | makes the thickest suspension, for the diabetes tablets | viscosity*1.15; current*1.1
-CSP | the newest | current*0.92
-COA | the oldest pan; the drive chain is at half its life | pan_current*1.08; gear_temp+4
+CSP | makes a thick suspension, for the diabetes tablets | viscosity*1.15; current*1.1
+CSP | a smaller stirrer motor | current*0.92
+COA | the drive chain is at half its life | pan_current*1.08; gear_temp+4
 COA | gun pair 2 stands nearer to the bed | gun_2*0.97; bed_temp-0.3
-COA | its exhaust duct has the longest run | fan_current*1.06; exhaust_filter*1.05
+COA | a long exhaust duct | fan_current*1.06; exhaust_filter*1.05
 COA | the infrared probe looks through a window and reads low | bed_temp-0.5
-COA | the newest; baffles of another shape, and a pan that turns slower | pan_speed*0.94; fan_vibration*0.7
+COA | baffles of another shape, and a pan that turns slower | pan_speed*0.94; fan_vibration*0.7
 VIS | sorts the round tablets of two medicines | rej_size*0.9
 VIS | sorts the oblong tablets and some round ones; the drum's holes are larger | drum_vacuum-15; rej_shape*1.15
-BLI | the oldest; heating zone 3 was rewired in 2024 | form_3+1.5; servo_index*1.3
+BLI | heating zone 3 was rewired in 2024 | form_3+1.5; servo_index*1.3
 BLI | its sealing plate is replaced each spring | seal_pressure-0.2
 BLI | the drive's bearings run loud | vibration*1.2; main_current*1.04
-BLI | the newest of the four for round tablets | vibration*0.7; servo_index*0.7
+BLI | its index drive was overhauled by the maker | vibration*0.7; servo_index*0.7
 BLI | deep pockets for the oblong tablet; it forms slowly | form_air+0.3; film_tension*1.06
 BLI | as line 5, with a stronger cooling plate | cool_temp-1; form_air+0.2
 BLI | the right back seal corner runs cold | seal_4-1.5
 BLI | the foil brake was relined | foil_tension*1.05; register*0.9
-BLI | the newest in the hall, all servo drives | servo_index*0.6; main_current*0.92
+BLI | all servo drives | servo_index*0.6; main_current*0.92
 CRT | its suction cups are of a harder rubber | evac_time+0.05; vacuum-15
 CRT | the leaflet folder jams in damp weather | leaflet_missing*1.3
 CRT | a new vacuum pump in 2025 | vacuum+15; evac_time-0.04
 CRT | the glue pot was replaced by a smaller one | glue_temp+2
-CRT | the largest cartons, 4 blisters | torque+4; main_current*1.05
+CRT | large cartons, 4 blisters | torque+4; main_current*1.05
 CRT | its magazine holds half as many cartons | magazine-8
-CRT | the fastest of the nine: two blisters a carton | torque+6; vibration*1.15
+CRT | a fast line: two blisters a carton | torque+6; vibration*1.15
 CRT | the chain was tightened in July 2025 | vibration*0.85
-CRT | the newest | vibration*0.7; leaflet_double*0.7
+CRT | a servo drive in place of the chain | vibration*0.7; leaflet_double*0.7
 CKW | stands on the same floor beam as the case packer | sd*1.2
 CKW | a draught from the door moves its zero | zero*1.4
 CKW | its belt was changed in 2025 | sd*0.9
-CKW | the newest load cell | sd*0.8; zero*0.7
+CKW | its load cell was changed for a finer one | sd*0.8; zero*0.7
 SER | the ink dries on head 2 after a pause | unread*1.3
 SER | the camera's lamp is from 2021 | unread*1.2; head_temp+1
 SER | a laser check added after the 2024 complaint | label_pos*0.8
 SER | its labels curl in dry air | label_pos*1.2; open_flap*1.2
-SER | the newest station | unread*0.7; head_temp-1
+SER | a print head of a later design | unread*0.7; head_temp-1
 BND | the sealing bar's coating is worn | seal_temp+3; film_tears*1.2
 BND | thinner film since 2025 | seal_temp-4
 BND | the cutter was replaced | film_tears*0.8
 CPK | its gripper loses vacuum at the left cup | vacuum-20; evac_time+0.06
-CPK | sees the codes of the diabetes cartons poorly: glossy print | unread*1.3
+CPK | its camera stands at an angle and misses glossy print | unread*1.3
 CPK | a stronger vacuum pump | vacuum+15
-CPK | the newest | current*0.9; evac_time-0.05
+CPK | two vacuum pumps | current*0.9; evac_time-0.05
 PCV | the first stretch after the blister machine, always moving | winding+6
 PCV | a table that fills each time the cartoner stops | fill+8
 PCV | its belt was shortened and runs tight | current*1.08
@@ -265,14 +265,14 @@ BAL | its oil is changed late | oil_temp+4
 BAL | small containers, weighed for the burner | weight*0.55; pressure*0.3
 IBW | the spray ball of its first arm is worn | wash_flow*1.04; pump_pressure*0.95
 IBW | its drying filter was changed in June 2025 | dry_filter*0.85
-IBW | the newest cabin | pump_current*0.93; dry_flow*1.04
+IBW | a cabin with a frequency-controlled pump | pump_current*0.93; dry_flow*1.04
 PWM | the heater is scaled | wash_temp-3
 PWM | the smaller chamber, for feeder parts | pressure*1.08
 WIP | pumps to three lines on the same floor | pressure*0.9; return_temp-1
 WIP | pumps to six lines, two floors up | pressure*1.1; flow*1.04
 PNW | the return pump is undersized and the drain runs slowly | rinse_end*1.02
 TLW | one of its four transducers is dead | power*0.78
-TCB | the newest; for the round tools | rh-3
+TCB | for the round tools | rh-3
 TCB | its door seal was glued | rh+4
 TCB | for the oblong tools; fuller than the others | temp-2; rh+2
 AHU | its outdoor damper closes late | outside_damper+2; mixed_temp-0.5
@@ -291,18 +291,18 @@ DHU | small load: the bulk store and the diabetes rooms | process_current*0.9; d
 DCO | dust of the cholesterol powder, light and easily shaken off | pulse_count*0.8
 DCO | its duct has one bend more | duct_speed-0.5; fan_current*1.05
 DCO | the filters were changed in May 2025 | filter_dp*0.85
-DCO | the heaviest dust, metformin | hopper*1.1; pulse_count*1.2
+DCO | heavy dust, metformin | hopper*1.1; pulse_count*1.2
 DCO | one pulse valve sticks | pulse_count*1.25; filter_dp*1.05
 DCO | two medicines; cleaned at each change | filter_dp*0.95
 DCO | the fan wheel was balanced again in 2025 | fan_vibration*0.75
 DCO | its motor bearing runs warm | fan_bearing+6
-DCO | the newest | fan_vibration*0.8; fan_bearing-4
+DCO | a fan wheel of light alloy | fan_vibration*0.8; fan_bearing-4
 DCO | four booths that are seldom open together | airflow*0.93
 DCO | paper and foil dust from nine lines | filter_dp*1.1
 XFN | serves four hoods | flow*1.1
 XFN | its rubber sleeve is split | flow*0.94; vibration*1.15
 XFN | salt air has worn the wheel | vibration*1.25
-XFN | the newest on the roof | vibration*0.7
+XFN | stands on spring feet | vibration*0.7
 XFN | warm damp air from the container washers | current*1.06
 XFN | small, from the parts washers | flow*0.8; current*0.8
 XFN | runs day and night | flow*0.85; current*0.85
@@ -316,23 +316,23 @@ PWU | a valve with a new membrane | micro*0.7
 PWU | next to the heat exchanger | cond-0.02
 PWU | the most used point | flow*1.1; micro*0.8
 SFN | takes the boilers' steady demand | flow*0.4
-SFN | takes the towers' summer peak; its resin is from 2018 | hardness*1.2
+SFN | takes the towers' summer peak; its resin is ageing | hardness*1.2
 WMT | read by the water company each month | pressure+0.1
 WMT | replaced in 2024 | pressure-0.05
-WMT | a turbine meter that misses the smallest flows | night*0.8
+WMT | a turbine meter that misses small flows | night*0.8
 WMT | behind a pressure reducer | pressure-0.6
 ETP | the aeration blower is one size too large | do+0.15; blower_current*1.04
 MVM | phases 2 and 3 carry the offices | thd_v*1.05
 TRF | carries the lines and their air | oil_temp+2
 TRF | carries chillers and compressors: steps of load | tap+0; winding_temp+3
 TRF | stands by and shares the packing hall's load | oil_temp-5; hydrogen*0.6
-SWG | the busiest board, lines and air | joint_rise+2
+SWG | a busy board, lines and air | joint_rise+2
 SWG | chillers and compressors: most of the harmonics | thd_v+0.6; imbalance*0.8
 SWG | packing and offices: uneven phases | imbalance*1.3
 CAP | stages changed in 2023 | weakest+2
 CAP | beside the chillers' board; the harmonics warm it | temp+3; thd_i*1.15
-CAP | the oldest stages | weakest-5
-UPS | batteries from 2021 | resistance*1.2; autonomy-2
+CAP | stages with many switching hours | weakest-5
+UPS | its batteries stand in a warm corner | resistance*1.2; autonomy-2
 UPS | batteries changed in 2025 | resistance*0.4; autonomy+2
 UPS | light load | load-8
 GEN | the older engine; it burns a little oil | oil_p*0.96; exhaust*1.02
@@ -342,13 +342,13 @@ BLR | leads in the even weeks; its burner was set again in April 2025 | o2-0.1; 
 DEA | the steam valve hunts a little | temp+0.3
 CND | flash steam from long mains | temp+3
 CND | cooler water from the washers' coils | temp-6; cond*1.2
-STT | the oldest traps, 64 of them | open_share*1.3
+STT | old traps, 64 of them | open_share*1.3
 STT | small traps on the dryers' heaters | temp+4
 STT | changed in 2024 | open_share*0.5
 STT | wet steam; they fail open | open_share*1.15
 STT | on the dehumidifiers, hot and steady | temp+8
 STT | near the boilers | temp+6; open_share*0.8
-HWS | the largest exchanger | dp+0.1; flow*1.1
+HWS | a large exchanger | dp+0.1; flow*1.1
 HWS | scaled on the water side | steam_valve+10; supply_temp+1
 HWS | small and lightly loaded | flow*0.45; pump_current*0.6
 CHL | leads most weeks; tubes brushed in March 2025 | evap_approach-0.2; cond_approach-0.3
@@ -360,15 +360,15 @@ CTW | its fan gear was rebuilt | fan_gear-4; fan_vibration*0.8
 PMP | a new mechanical seal in 2025 | bearing-4
 PMP | its coupling is a little out of line | vibration*1.2; bearing+4
 PMP | the impeller was trimmed by 6 mm | discharge-0.15; current*0.95
-PMP | takes the longest suction pipe | suction-0.15
+PMP | takes a long suction pipe | suction-0.15
 PMP | the strainer before it clogs with scale | suction-0.1; flow*0.96
 PMP | bearings greased by hand, the others by cartridge | bearing+3
 PMP | moved here from the old plant room | vibration*1.1
 PMP | a motor one frame larger | current*1.05
-PMP | the newest | vibration*0.75; bearing-3
+PMP | runs at a fixed, low speed | vibration*0.75; bearing-3
 ACP | carries the base load with a fixed speed | stage2_temp+5; vibration*1.05
 ACP | follows the demand with a variable speed | current*0.95
-ACP | the oldest; its intercooler is scaled | inter_p+0.1; stage2_temp+8; after_temp+2
+ACP | its intercooler is scaled | inter_p+0.1; stage2_temp+8; after_temp+2
 ADR | the desiccant is from 2021 | dew+2; purge+1
 ADR | the desiccant was changed in 2025 | dew-2
 CAF | elements changed in January 2025 | coal_dp*1.1
@@ -385,21 +385,21 @@ VPU | a small pump for the laboratory's filters | current*0.6; exhaust-6
 GAS | the regulator was rebuilt in 2021 | outlet+4
 FPM | the jockey pump keeps the pressure | main_p+0.2
 HPL | content of the diabetes medicine all week | pressure*0.95; lamp-5
-HPL | a slow gradient for impurities: the highest pressure | pressure*1.15; tailing+0.05
-HPL | the oldest; its pump seals are changed each half year | rsd*1.3
+HPL | a slow gradient for impurities, at high pressure | pressure*1.15; tailing+0.05
+HPL | its pump seals are changed each half year | rsd*1.3
 HPL | dissolution samples, short runs | flow*1.05; pressure*0.85
 HPL | columns of the cholesterol medicine, 40 degC | column_temp+3
-HPL | cleaning checks, the smallest peaks | rsd*1.35; plates*0.95
+HPL | cleaning checks, with small peaks | rsd*1.35; plates*0.95
 HPL | a new detector lamp in August 2025 | lamp+4
 HPL | its autosampler needle carries over a little | rsd*1.2
-HPL | the newest, for powders | rsd*0.7; plates*1.08
+HPL | for powders, with new column ovens | rsd*0.7; plates*1.08
 DIS | vessel 3 sits 0.1 K colder than the rest | bath-0.05
 DIS | paddles of the diabetes medicine | q30-2
 DIS | its belt was changed in 2025 | speed*1
 DIS | at 75 rpm for the stability samples | q30+1
 DIS | on a bench that shakes: it dissolves faster | q30+2.5; q_min+1
 DIS | the heater cycles slowly | bath+0.06
-DIS | the newest | bath+0
+DIS | stands by itself on a stone bench | bath+0
 DTT | six tubes, for coated tablets | time+1
 DTT | for cores, from the press | time-1.2
 HTW | reads 0.02 mm high | thickness+0.02
@@ -410,7 +410,7 @@ KFT | the cell sits by the window and drifts on damp days | drift*1.25
 KFT | its titrant is standardised each morning | drift*0.85
 LOD | beside the dryer, in warm air | temp+0.2
 LOD | its balance pan is bent | moisture+0.05
-LOD | a halogen lamp from 2022 | temp-0.2
+LOD | its halogen lamp has dimmed | temp-0.2
 LOD | the laboratory's reference | temp+0
 UVS | one cell holder of eight is out of use | check*1.1
 UVS | a new lamp in 2025 | check*0.8
@@ -429,14 +429,14 @@ INF | the newer one | temp_1-0.1
 STB | opened most often | rh_1-0.5
 STB | its humidifier was replaced in 2024 | rh_2+0.4
 STB | the spare | water+5
-STC | fullest at the top | temp_1+0.2
+STC | full at the top, where the air is warm | temp_1+0.2
 STC | the spare | comp_current*0.9
 STD | its compressor runs without a pause in summer | comp_current*1.1
 STD | the spare | water+4
 LFR | standards, seldom opened | temp-0.4
 LFR | culture media, full shelves | temp+0.5
 LFR | samples, opened all day | temp+0.7
-LFR | the oldest; it ices up at the back | temp-0.7
+LFR | it ices up at the back | temp-0.7
 LFZ | opened daily | temp+0.8
 LFZ | stands by | temp-0.8
 LWS | its cartridge is changed each half year | toc*0.9
@@ -445,7 +445,7 @@ FHD | next to the door: draughts | velocity-0.015
 FHD | acids; its duct is coated | velocity+0.01
 FHD | the sash wire was replaced | sash*0.9
 FHD | solvents for the chromatographs | sash*1.1
-FHD | the longest duct | velocity-0.02
+FHD | a long duct | velocity-0.02
 TOC | a new catalyst in 2025 | response+1
 DOV | glassware at 105 degC | temp+0.5
 DOV | losses on drying at 105 degC; a fan inside | temp-0.5
@@ -455,7 +455,7 @@ LRM | water baths | rh+5; temp+0.4
 LRM | fume hoods draw much outdoor air | temp-0.3; rh+3
 LRM | the hardness testers' dust is swept daily | temp+0.2
 LRM | kept above the corridor's pressure | temp+0.5; rh-1
-LRM | the steadiest room, no window | temp-0.2; rh-2
+LRM | no window, so it stays steady | temp-0.2; rh-2
 LRM | the chambers' compressors warm it | temp+1.5; rh-4
 ACL | media at 121 degC for 15 minutes | f0-3
 ACL | waste, a longer cycle | f0+4; temp+1

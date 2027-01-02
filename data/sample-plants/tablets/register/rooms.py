@@ -8,6 +8,7 @@ than H59's 6 to 20, and the exact set points are assumed. `build.py` writes `roo
 from dataclasses import dataclass
 
 import design
+import fleet
 
 
 @dataclass(frozen=True)
@@ -60,17 +61,18 @@ def rooms() -> list[Room]:
         big = design.DIAB in made
         rh = (min(m.rh[0] for m in made) + (n % 3) * 0.5, min(m.rh[1] for m in made) + (n % 3) * 0.5)
         lock = f"line {n} airlock"
-        shift = (n * 7 % 5) * 0.4 - 0.8  # each room balanced on its own, assumed
+        # Each room is balanced on its own (assumed): up to 1 Pa either way.
+        feed, work, press, air = (round((fleet.chance("room", n, k) - 0.5) * 2, 1) for k in range(4))
         ahu = f"AHU-{n + 1:02}"
-        add(f"Line {n} feeding room", "D", 96 if wet else 80, 20, lock, (-9.5 + shift, -6.5 + shift),
-            (20.8 + shift / 4, 22.4 + shift / 4), rh, ahu, True, extract=500)  # fmt: skip
+        add(f"Line {n} feeding room", "D", 96 if wet else 80, 20, lock, (-9.5 + feed, -6.5 + feed),
+            (20.8 + press / 3, 22.4 + press / 3), rh, ahu, True, extract=500)  # fmt: skip
         add(f"Line {n} " + ("granulation and drying room" if wet else "blending room"), "D",
-            (104 if big else 88) if wet else 44, 20, lock, (-12 + shift, -8.5 + shift),
-            ((22.0, 24.3) if wet else (21.0, 22.6)), rh, ahu, True,
+            (104 if big else 88) if wet else 44, 20, lock, (-12 + work, -8.5 + work),
+            ((22.0 + air / 3, 24.3 + air / 3) if wet else (21.0 + air / 3, 22.6 + air / 3)), rh, ahu, True,
             extract=max(m.dryer_air for m in made) if wet else 200)  # fmt: skip
-        add(f"Line {n} press room", "D", 48, 20, lock, (-10.5 - shift, -7.5 - shift), (21.6 - shift / 4, 23.4 - shift / 4),
+        add(f"Line {n} press room", "D", 48, 20, lock, (-10.5 + press, -7.5 + press), (21.6 + feed / 3, 23.4 + feed / 3),
             (rh[0] + 1, rh[1] + 0.5), ahu, True, extract=900)  # fmt: skip
-        add(f"Line {n} airlock", "CNC", 16, 20, corridor, (-8 + shift / 2, -5.6 + shift / 2), (21.0, 23.6 + shift / 2),
+        add(f"Line {n} airlock", "CNC", 16, 20, corridor, (-8 + air, -5.6 + air), (21.1 + work / 3, 23.6 + work / 3),
             (36, 50), "AHU-16", False)  # fmt: skip
     for n, (load, made) in design.PANS.items():
         rh = (min(m.rh[0] for m in made) + 1, min(m.rh[1] for m in made) + 2)

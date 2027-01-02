@@ -37,20 +37,22 @@
   },
   "twins": {
     "types_with_several_machines": 118,
-    "machines_with_the_same_ranges_as_a_twin": 23,
+    "machines_with_the_same_ranges_as_a_twin": 4,
     "sensor_definitions_on_several_machines": 776,
-    "the_same_range_on_every_twin": 33,
+    "the_same_range_on_every_twin": 35,
     "of_those_on_purpose_states_and_counts": 30,
     "others": [
+      "WIP.pump_current",
       "PWG.raw_temp",
+      "ADR.tower_b",
       "HTW.weight",
       "FRI.speed"
     ]
   },
   "condition": {
-    "fair": 744,
-    "good": 250,
-    "worn": 150
+    "fair": 751,
+    "good": 251,
+    "worn": 142
   },
   "readings_a_year_at_own_rate": 40494045582,
   "readings_a_year_by_read_rate_s": {

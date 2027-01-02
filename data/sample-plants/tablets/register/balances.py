@@ -9,6 +9,7 @@ import math
 from dataclasses import dataclass
 
 import design
+import fleet
 import rooms
 
 ROWS: list[dict[str, str]] = []
@@ -420,6 +421,8 @@ def power(a: dict[str, float], chillers: float, made: float) -> None:
     fans = {k: f / 3600 * SFP for k, (_, f, _) in ahus().items()}
 
     def meter(name: str, low: float, high: float, hours: float, how: str) -> float:
+        own = 1 + 0.08 * (fleet.chance("meter", name) - 0.5)  # losses of its own, up to 4 % either way (assumed)
+        low, high = low * own, high * own
         METERS.append(Meter(name, low, high, (low + high) / 2 * hours / 1000))
         return put("power", name, high, "kW", "derived" if "derived" in how else "assumed", how)
 
