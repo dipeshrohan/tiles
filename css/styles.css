@@ -728,6 +728,7 @@ button.nav-group .icon {
   min-width: 26px;
   margin-left: auto;
   padding-inline: var(--space-1);
+  transition: none; /* reduced motion gives everything a moment's: a pin's room is there at once */
 }
 .nav-link .nav-label:has(~ :is(.badge, .nav-room)) {
   margin-right: calc(var(--space-1) - var(--space-2_5)); /* room for "Änderungsprüfungen" on one line */
