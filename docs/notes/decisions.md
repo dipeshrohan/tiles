@@ -27,10 +27,16 @@ wrong entry the same day and say so.
 - **How work is done** (the user's words): "You can do tasks only when you follow rules"; "Same rules apply for all
   child sessions"; "Also I will not respond to text here, there is only one way to ask questions": the question
   window, for every question.
+- **How every session reads the rules first after a compact** (nearly every session, the lead too, kept working before
+  reading them). Chosen: _an automatic reminder_ the moment a session's context is compacted (the lead's
+  recommendation): a hook in `.claude/settings.json`. Turned down: refuse all other work until the files are read;
+  leave it as it is.
 - **The silicon chip factory, where it ends.** Chosen: _finished chips_, from wafer to packed and tested chip (the
   lead's recommendation). Turned down: cut chips without a case; wafers only.
 - **Which chips.** Chosen: _the newest_ (300 mm wafers; many values will be assumptions). Turned down: older chips in
-  a small plant (the lead's recommendation); older chips in a big plant. Its size isn't asked yet.
+  a small plant (the lead's recommendation); older chips in a big plant. Its size, asked later the same day.
+  Chosen: _large_, 20,000 wafers a month, about 698,000 sensors. Turned down: small, 1,000 wafers (the lead's
+  recommendation); medium, 5,000.
 - **The electric motor factory, what it makes.** Chosen: _both_, electric car motors (about 120,000 a year) and pump
   and fan motors (about 100,000). Turned down: car motors only (the lead's recommendation); pump and fan motors only.
 - **The electric motor factory, where it starts and ends.** Chosen: _the complete drive unit_, with the housing cast

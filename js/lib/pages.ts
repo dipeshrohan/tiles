@@ -22,10 +22,14 @@ import {
   download,
 } from './dom.ts';
 import { addScript } from './help.ts';
+import { datedField } from './date-fields.ts';
+import { share } from './performance.ts';
 import { bindTable, dataTable } from './data-table.ts';
 import {
   dateTime,
+  duration,
   fromInput,
+  inputValue,
   upTo,
   zonedTime,
   number,
@@ -83,6 +87,11 @@ import type { Context } from '../views/types.ts';
 
 // What the pages' files use of the bundle; the build fails when one uses a name that isn't here.
 const KIT = {
+  datedField,
+  duration,
+  inputValue,
+  share,
+  signedNumber,
   draftHere,
   drafting,
   fromInput,
@@ -142,7 +151,6 @@ const KIT = {
   need,
   PLUNGER,
   signed,
-  signedNumber,
   simulateShot,
   term,
   wearCheck,
@@ -276,4 +284,50 @@ export function pageOnDemand(id: keyof typeof PAGE_BUILDS, shape: () => string):
         });
     },
   };
+}
+
+// A part of the page `page` in the file `id`: asked for as the page is bound, beside the page itself; `made`
+// is null until it is here. In its place, `failed` says that it couldn't be loaded, with Try again for the
+// file alone: the page beside it works.
+export function partOnDemand<T>(id: keyof typeof PAGE_BUILDS, page: string) {
+  const ask = fileOnDemand<T>(id);
+  let is: 'asked' | 'missing' | 'outdated' | null = null;
+  onRetry(() => {
+    if (is === 'missing') is = null;
+  });
+  const part = {
+    made: null as T | null,
+    failed: (what: string): string | null =>
+      is === 'missing'
+        ? errorState({
+            title: t('ui.couldNotBeLoaded', { what }),
+            body: t('pages.failedBody'),
+            retry: `${id}-retry`,
+            compact: true,
+            level: 3,
+          })
+        : is === 'outdated'
+          ? outdated(3)
+          : null,
+    bind(root: HTMLElement, ctx: Context): void {
+      onAll(root, `[data-${id}-retry]`, 'click', () => {
+        is = null;
+        ctx.rerender(); // which asks again
+      });
+      if (part.made || is) return;
+      is = 'asked';
+      ask()
+        .then(
+          (made) => {
+            part.made = made;
+            if (!made) is = 'outdated';
+          },
+          () => (is = 'missing'),
+        )
+        .finally(() => {
+          if (routeOf(location.hash) === page) ctx.rerender();
+        });
+    },
+  };
+  return part;
 }

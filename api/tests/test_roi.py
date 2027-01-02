@@ -78,7 +78,7 @@ def test_the_pilot_is_compared_with_the_baseline(api: TestClient, site: str) -> 
     md = out["markdown"]
     assert md.startswith("# ROI report\n")
     assert "| Unplanned stops per day | 0.50 |" in md
-    assert "2.50 h per stop (MES export 2026-06)" in md
+    assert "2.5 h per stop (MES export 2026-06)" in md
     assert "- Cost: downtime hours x 1,000 EUR per hour, plus scrap events x 50 EUR each." in md
     assert "| DC-01 | 10 | 4 | 3 | 1 |" in md
     assert f"`{out['digest']}`" in md

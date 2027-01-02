@@ -1237,6 +1237,22 @@ test('a Plant card whose file couldn’t be loaded is asked for again on its own
   assert.equal(await page.locator('#view [role=alert]').count(), 0);
 });
 
+test('the ROI report whose file couldn’t be loaded says so in its place, and is asked for again on its own', async (t) => {
+  const { page } = await open(t, 'about:blank');
+  await page.route(/js\/page-roi\.js/, (r) => r.abort());
+  await page.goto(`${httpBase}#/performance`);
+  const card = page.locator('#roi');
+  await card.locator('[role=alert]').waitFor();
+  assert.match(await card.innerText(), /^ROI report\n/);
+  assert.equal(await page.locator('[data-events] tbody tr').count(), 4); // the rest is there
+  await card.locator('button:has-text("Try again")').click();
+  await card.locator('[role=alert]').waitFor();
+  await page.unroute(/js\/page-roi\.js/);
+  await card.locator('button:has-text("Try again")').click();
+  await page.waitForSelector('#roi-form');
+  assert.equal(await page.locator('#view [role=alert]').count(), 0);
+});
+
 test('the sample plant opens on its site, with the machine in no place on a card of its own', async (t) => {
   const { page, errors } = await open(t, `${httpBase}#/plant`);
   await page.waitForSelector('#view h1:has-text("Kesselbach plant")');
@@ -1506,20 +1522,16 @@ for (const [from, base] of [
     await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 483);
     await page.click('[data-whole=planned]');
     await page.waitForFunction(() => document.querySelectorAll('[data-planned] tbody tr').length === 10);
-    // Nothing would keep a change, nor make the report yet: no field to fill in for nothing.
-    assert.equal(await page.locator('#planned-form, #planned-codes, [data-detector-asset], #roi-form').count(), 0);
-    for (const button of ['[data-planned] [data-needs-server]', '#roi [data-needs-server]'])
-      assert.equal(await page.locator(button).count(), 1);
-    // Why stands beside each, once: no tooltip and no message that repeat it.
-    for (const part of ['[data-planned]', '#roi']) {
-      const button = page.locator(`${part} [data-needs-server]`);
-      const why = page.locator(`#${await button.getAttribute('aria-describedby')}`);
-      assert.match(await why.innerText(), /^This needs a Tiles server/);
-      await button.hover({ force: true });
-      await button.click({ force: true });
-      await page.waitForTimeout(600); // longer than a tooltip waits
-      assert.equal(await page.getByText('This needs a Tiles server').filter({ visible: true }).count(), 2);
-    }
+    // Nothing would keep a change: no field to fill in for nothing.
+    assert.equal(await page.locator('#planned-form, #planned-codes, [data-detector-asset]').count(), 0);
+    // Why stands beside the button, once: no tooltip and no message that repeat it.
+    const button = page.locator('[data-planned] [data-needs-server]');
+    const why = page.locator(`#${await button.getAttribute('aria-describedby')}`);
+    assert.match(await why.innerText(), /^This needs a Tiles server/);
+    await button.hover({ force: true });
+    await button.click({ force: true });
+    await page.waitForTimeout(600); // longer than a tooltip waits
+    assert.equal(await page.getByText('This needs a Tiles server').filter({ visible: true }).count(), 1);
     // No hint that leads nowhere here: nobody sets an asset or marks a signal on the sample.
     assert.match(await page.locator('[data-unwatched]').innerText(), /so they aren’t counted/);
     await page.fill('#performance-form [name=codes]', '</textarea><b id="typed">X</b>');
@@ -1528,6 +1540,53 @@ for (const [from, base] of [
     assert.equal(await page.locator('#typed').count(), 0);
     assert.equal(await page.inputValue('#performance-form [name=codes]'), '</textarea><b id="typed">X</b>');
     assert.equal(await page.locator('[data-events] a').count(), 0);
+    assert.deepEqual(errors, []);
+  });
+
+for (const [from, base] of [
+  ['the web', () => httpBase],
+  ['disk', () => fileBase],
+])
+  test(`the sample’s ROI report: its last 30 days against the 90 before, its file marked as made up (from ${from})`, async (t) => {
+    const { page, errors } = await open(t, `${base()}#/performance`);
+    await page.waitForSelector('#roi-form');
+    assert.match(
+      await page.locator('#roi').innerText(),
+      /ran no pilot: its last 30 days stand in[^]*Among the avoided figures[^]*below 0 means there was more/,
+    );
+    // Up to the last day of its readings, whatever day it is; no cost is made up for the reader.
+    const day = (name) => page.inputValue(`#roi-form [name=${name}]`).then((v) => Date.parse(v) / 86_400_000);
+    const [bFrom, bTo, pFrom, pTo] = await Promise.all(['baselineFrom', 'baselineTo', 'pilotFrom', 'pilotTo'].map(day));
+    assert.deepEqual([bTo - bFrom, pFrom - bTo, pTo - pFrom], [89, 1, 29]);
+    const ends = await page.locator('[data-sample-ends]').innerText();
+    const last = new Date(pTo * 86_400_000 + 86_400_000);
+    assert.ok(ends.includes(`${last.getUTCDate()} `), `${ends} ${last.toISOString()}`);
+    for (const name of ['hoursPerStop', 'costPerHour', 'costPerScrap', 'currency'])
+      assert.equal(await page.inputValue(`#roi-form [name=${name}]`), '');
+
+    await page.fill('#roi-form [name=hoursPerStop]', '721');
+    await page.click('#roi-form [type=submit]');
+    await page.waitForSelector('#roi-form [name=hoursPerStop][aria-invalid=true]');
+    await page.fill('#roi-form [name=hoursPerStop]', '0.75');
+    await page.fill('#roi-form [name=costPerHour]', '2000');
+    await page.fill('#roi-form [name=currency]', 'EUR');
+    await page.focus('#roi-form [type=submit]');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-roi-result]');
+    await page.waitForSelector('#roi-form [type=submit]:focus'); // where the person left it
+    const said = await page.locator('[data-roi-result]').innerText();
+    assert.match(said, /Stops warned of\s+42\.8%\s+100\.0%/);
+    assert.match(said, /dc01-accumulator-charge\s+2\s+50%/);
+    assert.doesNotMatch(said, /−0\.0\b|\s-\d/); // a true minus, and none before a zero
+    const digest = await page.locator('[data-roi-digest]').innerText();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('[data-roi-download]')]);
+    const text = readFileSync(await file.path(), 'utf8');
+    assert.match(text, /^# ROI report\n\n> Sample data: .*made-up/);
+    assert.ok(text.includes(digest));
+    // Nothing in either period.
+    await page.fill('#performance-form [name=codes]', 'NONE');
+    await page.click('#performance-form [type=submit]');
+    await page.waitForSelector('[data-kpis]:has-text("0 of 0")');
     assert.deepEqual(errors, []);
   });
 
