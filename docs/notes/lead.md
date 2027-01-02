@@ -16,6 +16,14 @@ anything.
 | TILES · QA 3 | `session_01AqW5DDaZJTzxV496vb4vvv` | as QA 1 | — | started 2026-12-21 |
 | TILES · QA 4 | `session_01AqW5DDywEZQMHmuYdo8Epv` | as QA 1 | — | started 2026-12-21 |
 | TILES · Sample 1 | `session_01AqW5DEZPdQ6MxT8XhSqnbd` | #654, a sample factory without a server, a PR per step | `claude/654-sample-site` | started 2026-12-24 |
+| TILES · QA 5 | `session_01AqW5DEvmkqXvJ1m62LXDTQ` | as QA 1 | — | started 2027-01-01 |
+| TILES · UI 14 | `session_01AqW5DEiTLLM4Zxf54XcwBx` | #687 step 1, the top of every page and the menu (#696) | `claude/687-frame` | in review |
+| TILES · UI 15 | `session_01AqW5DGGJnTvRmyKetxxXyx` | #687 step 2, Warnings and Shopfloor | `claude/687-warnings` | waits for #696 |
+| TILES · Plants 1 | `session_01AqW5DHQiKyoPFMixLad5bt` | #702: silicon chips, circuit boards, and the shared groundwork | a branch per factory | started 2027-01-02 |
+| TILES · Plants 2 | `session_01AqW5DEJbtEGzG3gba2uw4y` | #702: electric motors, solar panels | a branch per factory | started 2027-01-02 |
+| TILES · Plants 3 | `session_01AqW5DH9eD7NpDrBGs6s51K` | #702: steel, cement | a branch per factory | started 2027-01-02 |
+| TILES · Plants 4 | `session_01AqW5DEztK6FM2zpw3aNhsG` | #702: medicine tablets, textiles | a branch per factory | started 2027-01-02 |
+| TILES · Plants 5 | `session_01AqW5DEkWcjRvvYni83L9UY` | #702: dairy, chocolate | a branch per factory | started 2027-01-02 |
 | TILES · Partner 1 | `session_01AqW5DDZ4WvVEqMJt87iE5B` | plays Aldermoor Castings (die casting): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 2 | `session_01AqW5DGuFY7BXd6jQ9UkCWU` | plays Kestrel Energy (battery cells): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
 | TILES · Partner 3 | `session_01AqW5DHQMzBWEb8b7a9LfR5` | plays Sorrel Carbon (graphene film): reviewed ROADMAP-3 (reported 2026-12-11); reviewed the redraft; waiting | — | started 2026-12-11 |
@@ -302,6 +310,9 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 
 ## Lessons
 
+- 2027-01-02: after a compact the lead started five sessions before reading the three files, and the brief left
+  out rules (motion on and off, before and after, the PR's subscription). Read first, then write the brief from
+  the list under "How the lead runs children".
 - 2027-01-01: the lead's own look at Work orders ran with motion off and missed a fault QA 1 found with it
   on (the focus lost when a row fades out). Look with motion on, and also off.
 - 2027-01-01: CI's runner draws in DejaVu Sans with the system's hinting rules; measured without them, text

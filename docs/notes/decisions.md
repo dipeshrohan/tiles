@@ -4,6 +4,29 @@ Every answer the user gave the lead, dated, with the options they turned down. O
 own words or chosen options go here; the lead's recommendations are marked as such. Correct a
 wrong entry the same day and say so.
 
+## 2027-01-02
+
+- **"Make 10 more factories with extensive datasets"** (the user's words), after "Also I have repeated told you
+  to have different factories with extensive data sets but you are lying": the request had not been recorded
+  here before (#702). The lead first chose the industries without asking; the user: "you need to ask me me which
+  factories". Asked group by group, the user chose: _silicon chips, circuit boards, solar panels, electric
+  motors, steel, cement, dairy, chocolate, medicine tablets, textiles_. Turned down: displays; car bodies,
+  engines and gearboxes, tyres; aluminium, glass bottles; drinks bottling, bakery; paint, fertiliser, plastic
+  granules; plastic parts (the lead's recommendation), paper, metal 3D printing.
+- **How their data is made** (the user's words): "if you take any shortcuts to build factory data it is not
+  allowed. So the data must look real with all equipment all sensors. No shortcuts". The data is invented and
+  every factory says so.
+- **Thin data is rejected and made again** (the user's words): "if you generate data in order to avoid work you
+  put 1 step or few sensors then your review must reject the data and recreate it without taking any shortcuts.
+  The more quicker you want to finish the more likely it is trash". Set up as (the lead's reading): a quality
+  session writes its own list of a factory's steps, machines and sensors from sources before it sees the
+  builder's; a missing step, machine or sensor sends the factory back, and its data is generated anew, never
+  patched. No deadline is set for any factory.
+- **The four existing factories are checked by the same rule** and made again where they fail ("Yes do that",
+  the user, to the lead's recommendation). Graphene first, then die casting, battery cells and biologics.
+- **Not decided:** whether the redesign's later steps (#687) wait for the factories. The lead wrote that they do
+  without asking, and took it back the same day.
+
 ## 2027-01-01
 
 - **The top of every page and the menu** (#687, step 1; three built drafts shown as pictures). Chosen:
