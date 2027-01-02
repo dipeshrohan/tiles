@@ -20,7 +20,7 @@ foil_tension | lidding foil tension | N | 40..80 | 25..110 | 10 | AAA | held | P
 register | position of the foil print against the blister | mm | -0.3..0.3 | -0.5..0.5 | 10 | AAA | wear | P186 |
 film_left | forming film left on the reel | m | 30..1200 | 25.. | 60 | AAA | range | P42 |
 foil_left | lidding foil left on the reel | m | 80..3000 | 60.. | 60 | AAA | range | P42 |
-feed_level | tablets in the feeder | % | 40..90 | 20.. | 10 | AAA | range | P46 |
+feed_level | tablets in the feeder | % | 40..90 | 20.. | 10 | AAA | range |  |
 empty | empty pockets found by the camera | count | 0..6 | ..25 | 60 | AAA | wear | P59,P61 | count a minute
 broken | broken or wrong tablets found by the camera | count | 0..4 | ..20 | 60 | AAA | wear | P60,P189 | count a minute
 main_current | main drive current | A | 11..16 | ..20 | 10 | AAA | load | P39 |

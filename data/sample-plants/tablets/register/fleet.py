@@ -1,9 +1,9 @@
 """Each machine's history, its condition and what makes it differ from its twins, and what that does to its readings.
 
-Invented for a plant that grew: until 2017 the site coated and packed tablets pressed elsewhere (the 2012 machines), then
-lines 1 and 2 came, lines 4, 5, 7
-and 8 in 2020, lines 3, 6 and 9 in 2023. A machine older than its type's life was replaced. The same tag always gets
-the same history. `traits.txt` holds what is particular about a machine and which readings it moves.
+Invented for a plant that grew: until 2017 the site coated and packed tablets pressed elsewhere (the 2012 machines),
+then lines 1 and 2 came, lines 4, 5, 7 and 8 in 2020, lines 3, 6 and 9 in 2023. A machine older than its type's life
+was replaced. The same tag always gets the same history. `traits.txt` holds what is particular about a machine and
+which readings it moves.
 
 `own_range` places a machine's normal range inside its type's, by the sensor's rule in `types/*.txt`:
 
@@ -97,8 +97,16 @@ def history(machine: str, code: str, index: int, count: int, life: float, overha
         turn = index // len(known)
         if turn:
             strength = 0.45 + 1.0 * chance(machine, "strength")
-    return History(built, since, f"{int(at)}-{int(at % 1 * 12) + 1:02}", round(wear, 2),
-                   "good" if wear < 0.35 else "fair" if wear < 0.7 else "worn", text, strength, effects)  # fmt: skip
+    return History(
+        built,
+        since,
+        f"{int(at)}-{int(at % 1 * 12) + 1:02}",
+        round(wear, 2),
+        "good" if wear < 0.35 else "fair" if wear < 0.7 else "worn",
+        text,
+        strength,
+        effects,
+    )
 
 
 def told(h: History) -> str:

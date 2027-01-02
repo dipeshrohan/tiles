@@ -19,9 +19,13 @@ from design import CHOL, DIAB, PRESSURE, Medicine
 
 DENSITY = {  # loose, g/mL, assumed but for metformin granules (E40, E41)
     "active": {CHOL.name: 0.42, DIAB.name: 0.60, PRESSURE.name: 0.36},
-    "cellulose": 0.32, "lactose": 0.60, "granules": {DIAB.name: 0.60, PRESSURE.name: 0.50},
-    "disintegrant": 0.50, "glidant": 0.06, "lubricant": 0.18,
-}  # fmt: skip
+    "cellulose": 0.32,
+    "lactose": 0.60,
+    "granules": {DIAB.name: 0.60, PRESSURE.name: 0.50},
+    "disintegrant": 0.50,
+    "glidant": 0.06,
+    "lubricant": 0.18,
+}
 HOPPERS = (2, 5, 10, 20, 40, 80)  # L
 SCREWS = (0.4, 0.8, 1.5, 3, 6, 12, 25)  # mL a turn
 AMPS = 1.7  # A per kW at 400 V, power factor 0.85
@@ -68,10 +72,17 @@ def feeder(line: int, n: int) -> dict[str, Feeder]:
     hopper = next(v for v in HOPPERS if most / (0.3 * v) <= 12)  # refilled from 50 to 80 % (K19 to K21)
     screw = next(v for v in SCREWS if most * 1000 / 60 / v <= 220)
     return {
-        m.name: Feeder(part, design.feeder_flow(m, part), hopper, screw, litres[m.name] * 1000 / 60 / screw,
-                       0.3 * hopper * density(part, m), litres[m.name] / (0.3 * hopper))
+        m.name: Feeder(
+            part,
+            design.feeder_flow(m, part),
+            hopper,
+            screw,
+            litres[m.name] * 1000 / 60 / screw,
+            0.3 * hopper * density(part, m),
+            litres[m.name] / (0.3 * hopper),
+        )
         for m in made
-    }  # fmt: skip
+    }
 
 
 def line_of(machine: str) -> int:
@@ -122,7 +133,9 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
                 v = d.hopper * rho
                 return Duty(0.5 * v, 0.8 * v, 0.2 * v, 0.9 * v, f"{d.hopper:g} L hopper refilled from 50 to 80 %", name)
             case "speed":
-                return Duty(rpm * 0.9, rpm * 1.1, rpm * 0.6, rpm * 1.4, f"{text}, a screw of {d.screw:g} mL a turn", name)
+                return Duty(
+                    rpm * 0.9, rpm * 1.1, rpm * 0.6, rpm * 1.4, f"{text}, a screw of {d.screw:g} mL a turn", name
+                )
             case "drive":
                 return below(rpm * 0.9 / 4, rpm * 1.1 / 4, rpm * 1.45 / 4, "screw speed of 400 rpm at full drive", name)
             case "factor":
@@ -132,7 +145,9 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
                 v = (6 + 0.45 * d.refill) * f
                 return below(v - 0.5, v + 0.9, v * 1.5 + 1, f"{d.refill:.2g} kg each", name)
             case "refills":
-                return below(d.refills * 0.9, d.refills * 1.12, d.refills * 1.7, f"{text} at {d.refill:.2g} kg each", name)
+                return below(
+                    d.refills * 0.9, d.refills * 1.12, d.refills * 1.7, f"{text} at {d.refill:.2g} kg each", name
+                )
     if code == "DLM":
         if key == "speed":
             return spread((420 + 6 * before) * f, 0.03, 0.2, f"{before:.0f} kg/h of powder", name)
@@ -168,18 +183,24 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
                 return spread(g / 2 / 1.03 / 0.95 * f, 0.06, 0.3, f"half of {g:.0f} g/min, 0.95 mL a turn", name)
     if code == "BSV":
         if key == "solids":
-            return Duty(m.solids - 0.3, m.solids + 0.3, m.solids - 0.8, m.solids + 0.8, "binder per kg of solution", name)
+            return Duty(
+                m.solids - 0.3, m.solids + 0.3, m.solids - 0.8, m.solids + 0.8, "binder per kg of solution", name
+            )
         v = (120 if m is DIAB else 112) * f
         return spread(v, 0.15, 0.4, f"{m.solids:.1f} % of the lowest-viscosity hypromellose", name)
     if code == "TSG":
         torque = m.sme * m.granules * 1000 / (m.screw * math.pi / 30) * f
         match key:
             case "feed":
-                return spread(before, 0.03, 0.12, "the powders before granulation; the binder comes in the solution", name)
+                return spread(
+                    before, 0.03, 0.12, "the powders before granulation; the binder comes in the solution", name
+                )
             case "speed":
                 return spread(m.screw, 0.01, 0.08, "set for the medicine", name)
             case "torque":
-                return below(torque * 0.87, torque * 1.13, min(torque * 1.5, 34), f"{m.sme:g} kWh/kg at {m.screw:g} rpm", name)
+                return below(
+                    torque * 0.87, torque * 1.13, min(torque * 1.5, 34), f"{m.sme:g} kWh/kg at {m.screw:g} rpm", name
+                )
             case "current":
                 v = 4 + 0.55 * torque
                 return below(v * 0.9, v * 1.1, v * 1.4, "from the torque", name)
@@ -208,10 +229,24 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
                 return Duty(m.fill_s - 2, m.fill_s + 3, m.fill_s - 12, m.fill_s + 15, "set for the medicine", name)
             case _, "dry_time":
                 v = 4 * m.fill_s
-                return Duty(v * 0.97, v * 1.04, v * 0.85, v * 1.25, "four of the six cells dry while one fills and one empties", name)
+                return Duty(
+                    v * 0.97,
+                    v * 1.04,
+                    v * 0.85,
+                    v * 1.25,
+                    "four of the six cells dry while one fills and one empties",
+                    name,
+                )
             case "temp", _:
                 b = 30 * (f - 1)
-                return Duty(end - 9 + b, end + 4 + b, end - 14, end + 9, "from wet to dry, each cell with its own difference", name)
+                return Duty(
+                    end - 9 + b,
+                    end + 4 + b,
+                    end - 14,
+                    end + 9,
+                    "from wet to dry, each cell with its own difference",
+                    name,
+                )
             case "filter", _:
                 v = m.dryer_air / 75 * near(machine, key, 0.15)
                 return below(v * 0.45, v * 1.35, v * 2.6, air, name)
@@ -232,15 +267,27 @@ def line_duty(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
         return below(v * 0.9, v * 1.1, v * 1.4, f"{m.dryer_air:.0f} m3/h against 9 kPa", name)
     if code == "DGM":
         if key == "key_mass":
-            return spread(m.granules * m.fill_s / 3.6, 0.05, 0.15, f"one dryer cell: {m.granules:.0f} kg/h x {m.fill_s:.0f} s", name)
+            return spread(
+                m.granules * m.fill_s / 3.6,
+                0.05,
+                0.15,
+                f"one dryer cell: {m.granules:.0f} kg/h x {m.fill_s:.0f} s",
+                name,
+            )
         v = (1.3 + 0.03 * m.granules) * f
         return below(v * 0.88, v * 1.12, v * 1.6, f"{m.granules:.0f} kg/h", name)
     if code == "LNC":
         if key == "throughput":
             return Duty(m.total * 0.97, m.total * 1.03, None, None, "the formula at the press's rate", name)
         v = (100 + 60 + (15 + 5 * m.fill_s + 30 if wet else 0)) * f
-        return Duty(v * 0.94, v * 1.06, None, None, "blenders, feed frame"
-                    + (", granulator, dryer and mill" if wet else ""), name)  # fmt: skip
+        return Duty(
+            v * 0.94,
+            v * 1.06,
+            None,
+            None,
+            "blenders, feed frame" + (", granulator, dryer and mill" if wet else ""),
+            name,
+        )
     if code == "SHP":
         litres = 20 if DIAB in design.LINES[n] else 12
         full = litres * m.fill_density
@@ -274,7 +321,9 @@ def press(machine: str, key: str, m: Medicine, f: float) -> Duty | None:
             low, high = (76, 104) if m is CHOL else (104, 138) if m is DIAB else (82, 112)
             return below(low * f, min(high * f, 140), 150 if m is DIAB else 135, "more on a longer die wall", name)
         case "takeoff":
-            return below((0.3 if small else 0.7) * f, (1.3 if small else 2.0) * f, 3.2 if small else 5, "by tablet size", name)
+            return below(
+                (0.3 if small else 0.7) * f, (1.3 if small else 2.0) * f, 3.2 if small else 5, "by tablet size", name
+            )
         case "speed":
             return spread(turret, 0.03, 0.2, f"{m.rate:,}/h from {m.stations} stations", name)
         case "output":
@@ -285,9 +334,13 @@ def press(machine: str, key: str, m: Medicine, f: float) -> Duty | None:
         case "fill_depth":
             return spread(m.fill_depth * f, 0.03, 0.12, f"{m.weight:.0f} mg at {m.fill_density:g} g/mL", name)
         case "main_height":
-            return spread(m.thickness * 0.88 * near(machine, key, 0.01), 0.02, 0.08, f"tablet of {m.thickness:.2f} mm", name)
+            return spread(
+                m.thickness * 0.88 * near(machine, key, 0.01), 0.02, 0.08, f"tablet of {m.thickness:.2f} mm", name
+            )
         case "pre_height":
-            return spread(m.thickness * 1.3 * near(machine, key, 0.02), 0.03, 0.1, f"tablet of {m.thickness:.2f} mm", name)
+            return spread(
+                m.thickness * 1.3 * near(machine, key, 0.02), 0.03, 0.1, f"tablet of {m.thickness:.2f} mm", name
+            )
         case "powder_moist":
             low, high = (3.0, 4.2) if m is CHOL else (1.3, 2.3) if m is DIAB else (1.9, 2.9)
             return below(low * f, high * f, high + 0.8, "the formula and its drying", name)
@@ -382,13 +435,25 @@ def packing(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
         return Duty(v - 1, v + 1, v - 8, v + 8, "each plate corner's own difference", name)
     if code in ("CRT", "SER"):
         if key == "speed":
-            return spread(cartons * (1 if code == "CRT" else near(machine, key, 0.01)), 0.03, 0.25, f"{what}, {m.carton} a carton", name)
+            return spread(
+                cartons * (1 if code == "CRT" else near(machine, key, 0.01)),
+                0.03,
+                0.25,
+                f"{what}, {m.carton} a carton",
+                name,
+            )
         return Duty(0, cartons, None, None, f"{what}, {m.carton} a carton", name)
     if code == "CKW":
         if key == "mean":
             half = blister / 2
-            return Duty(carton * 0.985, carton * 1.015, carton - half, carton + half,
-                        f"{m.carton} blisters of {blister:.1f} g; alarmed at half a blister", name)  # fmt: skip
+            return Duty(
+                carton * 0.985,
+                carton * 1.015,
+                carton - half,
+                carton + half,
+                f"{m.carton} blisters of {blister:.1f} g; alarmed at half a blister",
+                name,
+            )
         v = (0.1 + carton * 0.002) * near(machine, key, 0.1)
         return below(v * 0.7, v * 1.3, v * 2.6, f"carton of {carton:.0f} g", name)
     if code == "BND":
@@ -397,8 +462,14 @@ def packing(machine: str, code: str, key: str, m: Medicine) -> Duty | None:
         if key == "speed":
             return spread(cartons / m.case, 0.08, 0.5, f"{m.case} cartons a case", name)
         kg = carton * m.case / 1000 + 0.35
-        return Duty(kg * 0.985, kg * 1.015, kg - 1.5 * carton / 1000, kg + 1.5 * carton / 1000,
-                    f"{m.case} cartons of {carton:.0f} g; alarmed at one and a half", name)  # fmt: skip
+        return Duty(
+            kg * 0.985,
+            kg * 1.015,
+            kg - 1.5 * carton / 1000,
+            kg + 1.5 * carton / 1000,
+            f"{m.case} cartons of {carton:.0f} g; alarmed at one and a half",
+            name,
+        )
     return None
 
 
@@ -515,7 +586,9 @@ def duties(machine: str, code: str, key: str) -> Iterator[Duty]:
         found = [below(0, kg, kg * 1.3, f"{load} kg of tablets and the container")]
     elif code == "VIS":
         v = (560_000 if machine.endswith("1") else 420_000) * near(machine, key)
-        found = [below(v * 0.75, v, 830_000, "round tablets" if machine.endswith("1") else "the long tablet, and some round")]
+        found = [
+            below(v * 0.75, v, 830_000, "round tablets" if machine.endswith("1") else "the long tablet, and some round")
+        ]
     elif code == "HTW":
         found = [tablet(key, m, True, near(machine, key, 0.01)) for m in design.MEDICINES]
     elif code == "PAL":

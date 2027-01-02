@@ -76,7 +76,7 @@ moves,Containers in use,119,containers,derived,"54 feeding (one in use and one w
 moves,Containers,160,containers,proposed,35% more than are in use,IBC
 washing,Container washers,3,machines,proposed,"1.98 would carry it (34 a day, 63 min each with drying, 75 % of the time); 66% used",IBW
 washing,Parts washers,2,machines,proposed,"1.45 would carry it (eight loads a line a week and 6 a day, 1.5 h each (assumed)); 73% used",PWM
-washing,Wash-in-place skids,2,machines,proposed,0.97 would carry it (9 h a line a week and 0.8 h a binder vessel a day (assumed); the third of the lines without granulation on their own); 49% used,WIP
+washing,Wash-in-place skids,2,machines,proposed,"0.97 would carry it (9 h a line a week and 0.8 h a binder vessel a day (assumed); one for the wet lines, one for the others); 49% used",WIP
 washing,Coating pan wash skid,1,machines,proposed,"0.10 would carry it (1.3 washes a pan a week, 2.6 h each (assumed)); 10% used",PNW
 washing,Tool washer,1,machines,proposed,"0.19 would carry it (139 sets a year (one each 100 million tablets: C133, and 12 cleanings a press), 8 h each (assumed)); 19% used",TLW
 washing,Tool cabinets,3,machines,proposed,"2.81 would carry it (2.5 sets a press, 8 a cabinet (assumed)); 94% used",TCB

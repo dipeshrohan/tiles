@@ -1,0 +1,14 @@
+moment,machines,sensors,times_a_year_each_machine,seconds_recorded,readings_a_year,why
+a feeder is refilled,58,464,18577,60,459010321,"the refill takes 5 to 12 s, and the flow is off for a while after it"
+a receiver fills and empties,58,174,18577,60,193948023,"the same refill, from the other side"
+a dryer cell fills,6,54,82799,30,134134111,filling takes 110 to 150 s; the first half minute shows a cell that is slow or blocked
+a key drops into the mill,12,18,82799,30,44711370,the mill's load rises and falls within seconds
+the press's force leaves its limits,9,189,1451,60,13792653,"a spike lasts one or a few turns, 1 to 5 s"
+a line starts from standing,272,1629,243,1200,341077551,20 minutes until the blend and the forces are steady
+a line stops and goes on,272,1629,730,300,255808163,"which machine stopped first, and the minutes to steady running"
+a coating load starts and ends,5,105,1119,900,10572660,"heating up, the first spray, cooling down"
+a packing line stops and goes on,45,270,8064,90,19595520,which machine stopped first
+film or foil is changed,9,180,1872,300,10111429,tension and sealing after the splice
+a compressor loads or unloads,3,33,17520,60,3468960,pressures and temperatures change over
+a wash ends,8,55,2419,300,4379880,the rinse passes its limit within minutes
+an alarm limit is passed or a machine trips,384,2159,24,2400,71274240,"30 minutes kept from before, 10 after"

@@ -34,7 +34,8 @@ NIR | L{1-9}-NIR | lines | one a press
 NIM | L{4-9}-NIM | lines | one a dryer
 DVT | L{1-9}-DV1=Diverter before the press; L{1-9}-DV2=Diverter after the press | lines | two a line (K178)
 LNC | L{1-9}-LNC | lines | one a line
-EXP | L{1-9}-EXP | lines | one a line
+EXP | L{4-9}-EXP | lines | one a wet line
+EXD | L{1-3}-EXP | lines | one a line; these have no dryer
 WPS | L{1-9}-WPS | lines | one a line
 SHP | L{1-9}-SHP | lines | one a press
 TPR | L{1-9}-TPR | lines | one a line; see capacity.csv

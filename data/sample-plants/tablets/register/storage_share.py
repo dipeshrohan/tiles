@@ -14,9 +14,9 @@ import re
 import zlib
 from pathlib import Path
 
-import numpy as np
-
 import build
+import design
+import numpy as np
 
 ROOT = Path(__file__).parent
 DAY = 86_400
@@ -35,9 +35,9 @@ SETTING = re.compile(
 )
 LOOP = re.compile(r"pump [AB] speed|^screw speed$")  # a speed that a flow controller keeps changing
 CYCLE = re.compile(r"hopper|receiver|product temperature, cell")  # filled and emptied every few minutes
-# The share of the day each step's machines run: lines 8,064 h x 55 %, packing 5,760 h x 30 % and setting up
-# (assumed), coating and inspection assumed; the rest run all day.
-WORKS = {f"{s:02}": 0.5 for s in range(8, 14)} | {"14": 0.6, "15": 0.6} | {str(s): 0.3 for s in range(16, 23)}
+# The share of the year each step's machines run, from design.py with a little for setting up; the rest run all day.
+LINE = sum(design.line_running_hours(n) for n in design.LINES) / len(design.LINES) * 1.15 / 8760
+WORKS = {f"{s:02}": LINE for s in range(8, 14)} | {"14": 0.45, "15": 0.5} | {str(s): 0.35 for s in range(16, 23)}
 
 
 def wander(rng: np.random.Generator, n: int, sd: float, tau: float) -> np.ndarray:
@@ -118,7 +118,8 @@ def main() -> None:
                 continue
             kind = shape(s["what"], s["unit"])
             year = many.get((code, s["key"]), 0) * 365 * DAY / int(s["rate"])
-            name = f"{kind}, {'1 and 2 s' if int(s['rate']) < 10 else '10 s' if int(s['rate']) == 10 else '60 s and slower'}"
+            rate = int(s["rate"])
+            name = f"{kind}, {'1 and 2 s' if rate < 10 else '10 s' if rate == 10 else '60 s and slower'}"
             total[name] = total.get(name, 0) + year
             for factor in factors:
                 rng = np.random.default_rng(zlib.crc32(f"{code}.{s['key']}".encode()))

@@ -497,15 +497,15 @@ L6-LNC,LNC,equipment,Line controller (residence-time model),12 In-line quality a
 L7-LNC,LNC,equipment,Line controller (residence-time model),12 In-line quality and control,lines,one a line,2020,2020,2024-12,0.45,fair,its model was fitted again after the blender's weir was raised,residence +0.0 %
 L8-LNC,LNC,equipment,Line controller (residence-time model),12 In-line quality and control,lines,one a line,2020,2020,2023-12,0.69,fair,predicts a little low against the press probe,predicted -0.237
 L9-LNC,LNC,equipment,Line controller (residence-time model),12 In-line quality and control,lines,one a line,2023,2023,2025-03,0.34,good,predicts a little high,predicted +0.317
-L1-EXP,EXP,equipment,Explosion protection panel,12 In-line quality and control,lines,one a line,2017,2017,2025-06,0.4,fair,the earthing point was moved in 2023,earthing +20.0 %
-L2-EXP,EXP,equipment,Explosion protection panel,12 In-line quality and control,lines,one a line,2017,2017,2025-01,0.6,fair,its bottle was filled at 60 bar,suppressor -0.5
-L3-EXP,EXP,equipment,Explosion protection panel,12 In-line quality and control,lines,one a line,2023,2023,2024-11,0.41,fair,the sensor was replaced in 2025,dryer_p -10.0 %
-L4-EXP,EXP,equipment,Explosion protection panel,12 In-line quality and control,lines,one a line,2020,2020,2024-04,0.67,fair,the earthing point was moved in 2023,earthing +23.1 %
-L5-EXP,EXP,equipment,Explosion protection panel,12 In-line quality and control,lines,one a line,2020,2020,2025-04,0.27,good,its bottle was filled at 60 bar,suppressor -0.322
-L6-EXP,EXP,equipment,Explosion protection panel,12 In-line quality and control,lines,one a line,2023,2023,2025-06,0.26,good,the sensor was replaced in 2025,dryer_p -13.7 %
-L7-EXP,EXP,equipment,Explosion protection panel,12 In-line quality and control,lines,one a line,2020,2020,2025-01,0.43,fair,the earthing point was moved in 2023,earthing +27.5 %
-L8-EXP,EXP,equipment,Explosion protection panel,12 In-line quality and control,lines,one a line,2020,2020,2024-09,0.46,fair,its bottle was filled at 60 bar,suppressor -0.37
-L9-EXP,EXP,equipment,Explosion protection panel,12 In-line quality and control,lines,one a line,2023,2023,2024-10,0.46,fair,the sensor was replaced in 2025,dryer_p -8.4 %
+L4-EXP,EXP,equipment,"Explosion protection panel, dryer and press",12 In-line quality and control,lines,one a wet line,2020,2020,2024-04,0.67,fair,the earthing point was moved in 2023,earthing +20.0 %
+L5-EXP,EXP,equipment,"Explosion protection panel, dryer and press",12 In-line quality and control,lines,one a wet line,2020,2020,2025-04,0.27,good,its bottle was filled at 60 bar,suppressor -0.5
+L6-EXP,EXP,equipment,"Explosion protection panel, dryer and press",12 In-line quality and control,lines,one a wet line,2023,2023,2025-06,0.26,good,the dryer's sensor was replaced in 2025,dryer_p -10.0 %
+L7-EXP,EXP,equipment,"Explosion protection panel, dryer and press",12 In-line quality and control,lines,one a wet line,2020,2020,2025-01,0.43,fair,the earthing point was moved in 2023,earthing +27.5 %
+L8-EXP,EXP,equipment,"Explosion protection panel, dryer and press",12 In-line quality and control,lines,one a wet line,2020,2020,2024-09,0.46,fair,its bottle was filled at 60 bar,suppressor -0.37
+L9-EXP,EXP,equipment,"Explosion protection panel, dryer and press",12 In-line quality and control,lines,one a wet line,2023,2023,2024-10,0.46,fair,the dryer's sensor was replaced in 2025,dryer_p -8.4 %
+L1-EXP,EXD,equipment,"Explosion protection panel, press",12 In-line quality and control,lines,one a line; these have no dryer,2017,2017,2025-06,0.4,fair,the earthing cable is long,earthing +20.0 %
+L2-EXP,EXD,equipment,"Explosion protection panel, press",12 In-line quality and control,lines,one a line; these have no dryer,2017,2017,2025-01,0.6,fair,its bottle was filled at 60 bar,suppressor -0.5
+L3-EXP,EXD,equipment,"Explosion protection panel, press",12 In-line quality and control,lines,one a line; these have no dryer,2023,2023,2024-11,0.41,fair,its sensor sits behind a bend,duct_p -8.0 %
 L1-WPS,WPS,equipment,Line washing skid connection,12 In-line quality and control,lines,one a line,2017,2017,2025-06,0.37,fair,the hose is 20 m long,temp -3; flow -7.0 %
 L2-WPS,WPS,equipment,Line washing skid connection,12 In-line quality and control,lines,one a line,2017,2017,2024-08,0.67,fair,a three-way valve that lets a little cold water through,temp -2
 L3-WPS,WPS,equipment,Line washing skid connection,12 In-line quality and control,lines,one a line,2023,2023,2025-06,0.32,good,a connection with its own pump,flow +5.0 %

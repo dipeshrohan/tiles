@@ -124,8 +124,13 @@ predicted | active ingredient predicted at the press | % | 97..103 | 85..115 | 1
 throughput | line throughput | kg/h | 20..80 | .. | 1 | D-A | design | K264 | no limit: follows the order; the deviation has the alarm
 residence | mean residence time of the line | s | 140..980 | .. | 60 | D-A | design | K203,K204,K205 | no limit: a calculated time; the sum of the three units
 state | state of the line (0 stopped, 1 start-up, 2 steady, 3 diverting, 4 cleaning) | state | 0..4 | .. | 1 | A-A | same | K260 | no limit: a state
-@EXP | Explosion protection panel | 12 In-line quality and control | equipment | 12 | 2
+@EXP | Explosion protection panel, dryer and press | 12 In-line quality and control | equipment | 12 | 2
 dryer_p | dryer housing pressure | mbar | -30..10 | -60..50 | 1 | AAA | held | K240 |
+duct_p | pressure in the press's extraction duct | mbar | -40..-18 | ..35 | 1 | AAA | held | H91 | kept by suction; a rise trips the suppressor
+earthing | earth resistance | ohm | 0.5..5 | ..10 | 300 | AAA | wear |  |
+suppressor | suppressor bottle pressure | bar | 58..62 | 55.. | 300 | AAA | held |  |
+@EXD | Explosion protection panel, press | 12 In-line quality and control | equipment | 12 | 2
+duct_p | pressure in the press's extraction duct | mbar | -40..-18 | ..35 | 1 | AAA | held | H91 | kept by suction; a rise trips the suppressor
 earthing | earth resistance | ohm | 0.5..5 | ..10 | 300 | AAA | wear |  |
 suppressor | suppressor bottle pressure | bar | 58..62 | 55.. | 300 | AAA | held |  |
 @WPS | Line washing skid connection | 12 In-line quality and control | equipment | 12 | 2

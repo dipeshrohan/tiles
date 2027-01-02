@@ -8,24 +8,24 @@
     "meter": 54,
     "vehicle": 11
   },
-  "machine_types": 130,
-  "sensors": 6578,
+  "machine_types": 131,
+  "sensors": 6584,
   "sensors_by_kind": {
-    "equipment": 5452,
+    "equipment": 5458,
     "sampling point": 423,
     "room": 315,
     "container": 160,
     "meter": 132,
     "vehicle": 96
   },
-  "sensor_definitions": 859,
-  "sensors_with_a_source": 5350,
+  "sensor_definitions": 863,
+  "sensors_with_a_source": 5347,
   "sensors_without_an_alarm_limit": 634,
   "definitions_without_an_alarm_limit": 51,
   "sources": 1595,
   "source_pages": 530,
   "own_range_by": {
-    "held": 2200,
+    "held": 2206,
     "design": 2099,
     "wear": 819,
     "load": 468,
@@ -36,9 +36,9 @@
     "wear-": 2
   },
   "twins": {
-    "types_with_several_machines": 118,
+    "types_with_several_machines": 119,
     "machines_with_the_same_ranges_as_a_twin": 4,
-    "sensor_definitions_on_several_machines": 776,
+    "sensor_definitions_on_several_machines": 780,
     "the_same_range_on_every_twin": 35,
     "of_those_on_purpose_states_and_counts": 30,
     "others": [
@@ -54,9 +54,9 @@
     "good": 251,
     "worn": 142
   },
-  "readings_a_year_at_own_rate": 40494045582,
+  "readings_a_year_at_own_rate": 40683261582,
   "readings_a_year_by_read_rate_s": {
-    "1": 34973424000,
+    "1": 35162640000,
     "10": 3150446400,
     "60": 1635141600,
     "2": 709560000,
@@ -69,11 +69,11 @@
     "600": 157680,
     "86400": 4380
   },
-  "readings_a_year_at_most_one_a_minute": 2792231982,
+  "readings_a_year_at_most_one_a_minute": 2795385582,
   "sensors_by_rate": {
     "10_s": 999,
     "1800_s": 45,
-    "1_s": 1109,
+    "1_s": 1115,
     "288_s": 6,
     "2_s": 45,
     "300_s": 134,
@@ -96,21 +96,21 @@
       "assumed": 0.646
     },
     "rate": {
-      "stated": 0.112,
+      "stated": 0.111,
       "derived": 0.111,
-      "assumed": 0.777
+      "assumed": 0.778
     }
   },
   "basis_of_each_sensor_definition": {
     "normal": {
       "stated": 0.035,
-      "derived": 0.185,
-      "assumed": 0.78
+      "derived": 0.184,
+      "assumed": 0.781
     },
     "limits": {
-      "stated": 0.238,
-      "derived": 0.087,
-      "assumed": 0.676
+      "stated": 0.236,
+      "derived": 0.086,
+      "assumed": 0.677
     },
     "rate": {
       "stated": 0.086,
@@ -176,7 +176,7 @@
     "10 Blending": 108,
     "11 Granulation": 138,
     "12 Drying": 216,
-    "12 In-line quality and control": 207,
+    "12 In-line quality and control": 213,
     "13 Tablet pressing": 405,
     "14 Film coating": 155,
     "14 Tablet handling": 15,

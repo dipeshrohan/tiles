@@ -167,7 +167,10 @@ LNC | predicts a little low against the press probe | predicted-0.3
 LNC | predicts a little high | predicted+0.3
 EXP | the earthing point was moved in 2023 | earthing*1.2
 EXP | its bottle was filled at 60 bar | suppressor-0.5
-EXP | the sensor was replaced in 2025 | dryer_p*0.9
+EXP | the dryer's sensor was replaced in 2025 | dryer_p*0.9
+EXD | the earthing cable is long | earthing*1.2
+EXD | its bottle was filled at 60 bar | suppressor-0.5
+EXD | its sensor sits behind a bend | duct_p*0.92
 WPS | the hose is 20 m long | temp-3; flow*0.93
 WPS | a three-way valve that lets a little cold water through | temp-2
 WPS | a connection with its own pump | flow*1.05
