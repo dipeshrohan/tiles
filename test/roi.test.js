@@ -1,7 +1,7 @@
 // The ROI report's browser side (T6.01): the form as the API's request, on the site's clock.
 import { afterEach, expect, test } from 'vitest';
 import { setTimeZone } from '../js/lib/format.ts';
-import { change, defaultPeriods, fileName, roiRequest } from '../js/lib/roi.ts';
+import { change, changeText, defaultPeriods, fileName, roiRequest } from '../js/lib/roi.ts';
 
 afterEach(() => setTimeZone(null));
 
@@ -83,4 +83,8 @@ test('the change from the baseline, and the file named by the pilot days on the 
   setTimeZone('Europe/Berlin');
   const pilot = { start: '2026-05-31T22:00:00Z', end: '2026-06-30T22:00:00Z' };
   expect(fileName({ periods: { pilot } })).toBe('roi-2026-06-01-2026-06-30.md');
+});
+
+test('a change is said with its sign, and without one when it rounds to zero', () => {
+  expect([0.69, -0.75, 0.003, -0.003, 0, null].map(changeText)).toEqual(['+69%', '−75%', '0%', '0%', '0%', '–']);
 });

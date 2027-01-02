@@ -1,4 +1,4 @@
-import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound, onAction, download, escTag } from '../lib/dom.ts';
+import { onRetry, esc, onAll, onSubmit, onNavigate, routeOf, bound, onAction, escTag } from '../lib/dom.ts';
 import type { PerformanceReport, PlannedStops } from '../lib/api.ts';
 import { duration, HORIZONS, kpis, parseCodes, PERIODS, share, spread, type Kpi, nearest } from '../lib/performance.ts';
 import { when } from '../lib/warnings.ts';
@@ -17,20 +17,11 @@ import {
   input,
   button,
   table,
-  kv,
 } from '../lib/ui.ts';
 import { checkOnSubmit, showErrors } from '../lib/forms.ts';
-import { dateTime, fromInput, month, number, percent } from '../lib/format.ts';
+import { dateTime, fromInput, month, number } from '../lib/format.ts';
 import { bindReadsAs, datedField } from '../lib/date-fields.ts';
-import {
-  change,
-  defaultPeriods,
-  fileName,
-  roiRequest,
-  type RoiForm,
-  type RoiPeriod,
-  type RoiReport,
-} from '../lib/roi.ts';
+import { partOnDemand } from '../lib/pages.ts';
 import { t, tHtml } from '../lib/i18n.ts';
 import { isSample, latestOf, needsServer, partFailed, sampleFailed, sampleNote } from '../lib/sample.ts';
 
@@ -51,13 +42,11 @@ const uiState = (ctx: Context) =>
     ? ctx.ui<Ui>('performance-sample', { days: 30, horizonHours: 336, codes: 'DT-HYD, DT-FUR, DT-DIE' })
     : ctx.ui<Ui>('performance', { days: 30, horizonHours: 8, codes: '' });
 
-let fetched: { key: string; report: PerformanceReport | null } | null = null; // null report: loading
+let fetched: { key: string; report: PerformanceReport | null; busy?: boolean } | null = null; // null report: loading
 let seq = 0;
 // The form as being changed, not yet shown: kept when an answer re-renders the page meanwhile.
 let pending: { days: number; horizonHours: number; codes: string } | null = null;
 const assetDrafts = new Map<string, string>(); // detector id -> the asset being typed
-// The ROI report (T6.01): the form as last sent (drawn again with it) and the report it made.
-let roi: { form: RoiForm; report: RoiReport | null } | null = null;
 // Planned stops (T7.03): null while loading, 'failed' when the API refused.
 let planned: PlannedStops | null | 'failed' = null;
 let plannedSeq = 0; // only the latest request's answer is shown
@@ -79,9 +68,10 @@ const keyFor = (ctx: Context): string => {
 onNavigate((hash) => {
   if (routeOf(hash) !== 'performance') {
     fetched = null;
+    seq++; // a report still on its way isn't this page's any more
     pending = null;
     assetDrafts.clear();
-    roi = null;
+    roi.made?.forget();
     planned = null;
     plannedSeq++;
     plannedDraft = null;
@@ -108,12 +98,15 @@ async function loadPlanned(ctx: Context): Promise<void> {
   ctx.rerender();
 }
 
-async function load(ctx: Context): Promise<void> {
+// `again`: read again after a change made on the page, which stays as it is, marked busy, until the answer.
+// Left before the change was answered, the page reads afresh when it is opened again.
+async function load(ctx: Context, again = false): Promise<void> {
   const site = siteId(ctx);
-  if (!ctx.api || !site) return;
+  if (!ctx.api || !site || (again && routeOf(location.hash) !== 'performance')) return;
   const key = keyFor(ctx);
   const mine = ++seq;
-  fetched = { key, report: null };
+  const shown = again && fetched?.key === key ? fetched.report : null;
+  fetched = { key, report: shown, busy: shown !== null };
   void loadPlanned(ctx); // what the report left out, asked with it
   const u = uiState(ctx);
   try {
@@ -327,67 +320,6 @@ function causeCard(r: PerformanceReport): string {
     </div>`;
 }
 
-// A number for the report: a dash when there is none.
-const num = (v: number | null, digits = 1): string => (v === null ? '–' : number(v, digits));
-
-function roiResult(r: RoiReport): string {
-  const b = r.periods.baseline;
-  const p = r.periods.pilot;
-  const perParts = b.parts !== null;
-  const unit = t(perParts ? 'performance.roi.perParts' : 'performance.roi.perDay');
-  const rateRow = (label: string, k: 'downtime' | 'scrap') => {
-    const c = change(b.rates[k], p.rates[k]);
-    return `<tr><th scope="row">${esc(label)}</th><td>${esc(num(b.rates[k], 2))}</td><td>${esc(num(p.rates[k], 2))}</td><td>${esc(c === null ? '–' : `${c > 0 ? '+' : ''}${percent(c)}`)}</td></tr>`;
-  };
-  const warnRow = (label: string, f: (w: RoiPeriod['warnings']) => string) =>
-    `<tr><th scope="row">${esc(label)}</th><td>${esc(f(b.warnings))}</td><td>${esc(f(p.warnings))}</td><td></td></tr>`;
-  const minutes = (s: number | null) => (s === null ? '–' : duration(s));
-  const rows =
-    rateRow(t('performance.roi.stops', { unit }), 'downtime') +
-    rateRow(t('performance.roi.scrap', { unit }), 'scrap') +
-    warnRow(t('performance.roi.recall'), (w) => share(w.recall)) +
-    warnRow(t('performance.roi.precision'), (w) => share(w.precision)) +
-    warnRow(t('performance.roi.falsePerDay'), (w) => num(w.false_per_day, 2)) +
-    warnRow(t('performance.roi.warningTime'), (w) => minutes(w.median_warning_seconds));
-  const a = r.avoided;
-  const currency = typeof r.inputs.currency === 'string' ? r.inputs.currency : '';
-  const money = (v: number | null): string => (v === null ? '–' : `${number(v)}${currency ? ` ${currency}` : ''}`);
-  const cost = money(a.cost);
-  const machines = r.by_machine
-    .map(
-      (m) =>
-        `<tr data-key="${esc(m.asset)}"><th scope="row">${esc(m.asset)}</th><td>${esc(num(m.avoided.stops))}</td><td>${esc(num(m.avoided.downtime_hours))}</td><td>${esc(num(m.avoided.scrap))}</td><td>${esc(money(m.avoided.cost))}</td></tr>`,
-    )
-    .join('');
-  const models = r.by_model
-    .map(
-      (d) =>
-        `<tr data-key="${esc(d.detector)}"><th scope="row">${esc(d.detector)}</th><td>${esc(number(d.stops_warned))}</td><td>${esc(percent(d.share))}</td><td>${esc(num(d.stops))}</td><td>${esc(money(d.cost))}</td></tr>`,
-    )
-    .join('');
-  return `<div class="stack gap-3" data-roi-result>
-      ${table({ headers: [t('performance.roi.measure'), t('performance.roi.baseline'), t('performance.roi.pilot'), t('performance.roi.change')], rowsHtml: rows, stacks: { dashes: true, even: true } })}
-      <h3>${esc(t('performance.roi.avoided'))}</h3>
-      ${kv([
-        [t('performance.roi.avoidedStops'), num(a.stops)],
-        [t('performance.roi.avoidedHours'), num(a.downtime_hours)],
-        [t('performance.roi.avoidedScrap'), num(a.scrap)],
-        [t('performance.roi.avoidedCost'), cost],
-      ])}
-      <h3>${esc(t('performance.roi.byMachine'))}</h3>
-      <div data-roi-machines>${table({ headers: [t('performance.roi.asset'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedHours'), t('performance.roi.avoidedScrap'), t('performance.roi.avoidedCost')], rowsHtml: machines, stacks: { dashes: true, even: true } })}</div>
-      <h3>${esc(t('performance.roi.byModel'))}</h3>
-      <p class="small soft">${esc(t('performance.roi.byModelLead'))}</p>
-      ${
-        r.by_model.length
-          ? `<div data-roi-models>${table({ headers: [t('performance.roi.detector'), t('performance.roi.stopsWarned'), t('performance.roi.share'), t('performance.roi.avoidedStops'), t('performance.roi.avoidedCost')], rowsHtml: models, stacks: { dashes: true, even: true } })}</div>`
-          : `<p class="small soft">${esc(t('performance.roi.noModels'))}</p>`
-      }
-      <p class="small soft">${esc(t('performance.roi.digest'))} <code class="mono roi-digest" data-roi-digest>${esc(r.digest)}</code></p>
-      <div class="row gap-2 wrap no-print">${button(t('performance.roi.download'), { icon: 'download', attrs: { 'data-roi-download': '' } })}</div>
-    </div>`;
-}
-
 // On the sample, a button that needs a server with the reason beside it, where a finger finds it too.
 function withReason(ctx: Context, label: string, variant?: 'primary'): string {
   const id = `needs-${variant ?? 'server'}`;
@@ -457,38 +389,21 @@ function plannedCard(ctx: Context): string {
     : isSample(ctx)
       ? withReason(ctx, t('performance.planned.add'))
       : '';
-  return `<div class="card stack gap-3" data-planned>${head}${codesPart}${list}${addForm}</div>`;
+  // The list in a box that stays, so that the form under it isn't moved (and its focus kept) when the last stop goes.
+  return `<div class="card stack gap-3" data-planned>${head}${codesPart}<div class="stack gap-3">${list}</div>${addForm}</div>`;
 }
 
+// The report's form and the report it made, from a file of their own (js/lib/roi-page.ts) asked for as the
+// page opens: their head is here, and what is said until then.
+const roi = partOnDemand<typeof import('../lib/roi-page.ts')>('roi', 'performance');
+
 function roiCard(ctx: Context): string {
-  const head = `<h2>${esc(t('performance.roi.title'))}</h2>
-      <p class="small soft">${esc(t('performance.roi.lead'))}</p>`;
-  if (isSample(ctx))
-    return `<div class="card stack gap-3" id="roi">${head}${withReason(ctx, t('performance.roi.make'), 'primary')}</div>`;
-  const f: RoiForm = roi?.form ?? defaultPeriods(Date.now());
-  const date = (name: string, api: string, label: string) =>
-    datedField(label, { name, kind: 'date', value: f[name] ?? '', required: true, api });
-  const amount = (name: string, label: string, hint?: string) =>
-    field(label, input({ name, type: 'number', value: f[name] ?? '', attrs: { min: '0', step: 'any' } }), { hint });
+  const title = t('performance.roi.title');
+  const lastDay = latestOf(ctx) - (isSample(ctx) ? 1 : 0); // the sample's readings end at a midnight: the day before
   return `<div class="card stack gap-3" id="roi">
-      ${head}
-      <form id="roi-form" class="stack gap-3 no-print">
-        <div class="roi-form">
-          ${date('baselineFrom', 'baseline_start', t('performance.roi.baselineFrom'))}
-          ${date('baselineTo', 'baseline_end', t('performance.roi.baselineTo'))}
-          ${date('pilotFrom', 'pilot_start', t('performance.roi.pilotFrom'))}
-          ${date('pilotTo', 'pilot_end', t('performance.roi.pilotTo'))}
-          ${amount('hoursPerStop', t('performance.roi.hoursPerStop'), t('performance.roi.hoursPerStopHint'))}
-          ${field(t('performance.roi.hoursSource'), input({ name: 'hoursSource', value: f.hoursSource ?? '', attrs: { maxlength: '200' } }))}
-          ${amount('costPerHour', t('performance.roi.costPerHour'))}
-          ${amount('costPerScrap', t('performance.roi.costPerScrap'))}
-          ${field(t('performance.roi.currency'), input({ name: 'currency', value: f.currency ?? '', placeholder: 'EUR', attrs: { maxlength: '3', pattern: '[A-Za-z]{3}', title: t('performance.roi.error.currency') } }))}
-          ${amount('baselineParts', t('performance.roi.baselineParts'), t('performance.roi.partsHint'))}
-          ${amount('pilotParts', t('performance.roi.pilotParts'))}
-        </div>
-        <div>${button(t('performance.roi.make'), { variant: 'primary', type: 'submit' })}</div>
-      </form>
-      ${roi?.report ? roiResult(roi.report) : ''}
+      <h2>${esc(title)}</h2>
+      <p class="small soft">${esc(t('performance.roi.lead'))}</p>${isSample(ctx) ? `<p class="small soft">${esc(t('sample.roi'))}</p>` : ''}
+      ${roi.failed(title) ?? roi.made?.render(lastDay) ?? skeleton.text(6, t('performance.roi.loading'))}
     </div>`;
 }
 
@@ -537,7 +452,7 @@ const view: View = {
         .join('');
       body = `<div class="grid g4" data-kpis>${tiles}</div>${detectorsCard(ctx, r)}${eventsCard(ctx, r)}${causeCard(r)}${plannedCard(ctx)}${roiCard(ctx)}`;
     }
-    return `${head}${controls(u)}<div class="stack gap-4 mt-4">${ends}${body}</div>`;
+    return `${head}${controls(u)}<div class="stack gap-4 mt-4"${fetched?.busy ? ' aria-busy="true"' : ''}>${ends}${body}</div>`;
   },
   bind(root, ctx) {
     bindReadsAs(root);
@@ -573,28 +488,15 @@ const view: View = {
       e.preventDefault();
       field.closest('form')?.requestSubmit();
     });
-    onSubmit(root, '#roi-form', (form) => {
-      const site = siteId(ctx);
-      const api = ctx.api;
-      if (!site || !api) return;
-      const values: RoiForm = {};
-      new FormData(form).forEach((v, k) => (values[k] = String(v)));
+    roi.bind(root, ctx);
+    roi.made?.bind(root, ctx, () => {
       const u = uiState(ctx);
-      const body = roiRequest(values, u.horizonHours, parseCodes(u.codes));
-      if (Array.isArray(body)) return showErrors(form, body);
-      roi = { form: values, report: null }; // the last report was made from other values
-      return api.roi(site, body).then(
-        (report) => {
-          roi = { form: values, report };
-          ctx.rerender();
-        },
-        () => undefined, // the client showed why, on the form
-      );
+      return { horizonHours: u.horizonHours, codes: parseCodes(u.codes) };
     });
     // Planned stops (T7.03): a change shows in the report at once.
     const changed = (): void => {
-      fetched = null;
-      if (roi) roi = { ...roi, report: null }; // made with the planned stops as they were
+      void load(ctx, true);
+      roi.made?.outOfDate(); // made with the planned stops and assets as they were
       ctx.rerender();
     };
     onAll(root, '[data-whole]', 'click', (el) => {
@@ -649,13 +551,18 @@ const view: View = {
       return ctx.api.removePlannedStop(site, id).then(
         () => {
           ctx.toast(t('performance.planned.removed'));
+          // The focus goes on to the next stop's button, else the one before, else the form under the list.
+          if (document.activeElement === document.body || document.activeElement === el) {
+            const all = [...root.querySelectorAll<HTMLElement>('[data-planned-remove]')].filter((b) => b.offsetParent);
+            const at = all.indexOf(el);
+            (all[at + 1] ?? all[at - 1] ?? root.querySelector<HTMLElement>('#planned-form input'))?.focus({
+              preventScroll: true, // the person may have scrolled on meanwhile
+            });
+          }
           changed();
         },
         () => undefined, // the client showed why
       );
-    });
-    onAction(root, '[data-roi-download]', () => {
-      if (roi?.report) download(fileName(roi.report), roi.report.markdown, 'text/markdown');
     });
     onAll(root, '[data-asset-form] [name=asset]', 'input', (el) => {
       const id = el.closest<HTMLElement>('[data-asset-form]')?.dataset.assetForm;
@@ -673,8 +580,7 @@ const view: View = {
         () => {
           assetDrafts.delete(id);
           ctx.toast(asset ? t('performance.matched', { asset }) : t('performance.cleared'));
-          fetched = null;
-          ctx.rerender();
+          changed();
         },
         () => undefined, // the client showed why
       );

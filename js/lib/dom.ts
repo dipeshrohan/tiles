@@ -191,6 +191,7 @@ function hold(owner: HTMLElement, button: HTMLButtonElement | null, work: unknow
   sending.add(owner);
   const wasDisabled = button?.disabled ?? false;
   const drawn = bound(); // aborted when the page is drawn again
+  const focused = button !== null && button === document.activeElement;
   if (button) setBusy(button, true);
   // A failure is still reported as before (unhandled, so the console and error capture see it).
   void work.finally(() => {
@@ -199,6 +200,8 @@ function hold(owner: HTMLElement, button: HTMLButtonElement | null, work: unknow
       setBusy(button, false);
       button.disabled = wasDisabled;
     }
+    // A button loses the focus as it is disabled: it gets it back, unless the person has moved on.
+    if (focused && document.activeElement === document.body) button.focus({ preventScroll: true });
   });
 }
 

@@ -139,6 +139,31 @@ export async function wrong(ask, { ms, names }, end, parts) {
     if (caught && difference([totals.caught, totals.events], caught))
       found.push(`${path(days)}: ${totals.caught} of ${totals.events} events warned of, not ${caught.join(' of ')}`);
   }
+  // The ROI report over the plant's last 30 days against the 90 before, with the codes and without: each
+  // number, and the document's (its times are this recording's, and so is its digest: test/sample-roi.test.js).
+  const words = (text) =>
+    text
+      .replace(/^> .*\n\n/m, '')
+      .replace(/\d{4}-\d\d-\d\d \d\d:\d\d/g, '')
+      .replace(/`[0-9a-f]{64}`/, '');
+  for (const codes of [WATCHED, []]) {
+    const body = (moved) => {
+      const at = (days) => new Date(end - days * DAY + moved).toISOString();
+      return JSON.stringify({
+        ...{ baseline_start: at(120), baseline_end: at(30), pilot_start: at(30), pilot_end: at(0) },
+        ...{ horizon_hours: 336, codes, hours_per_stop: 0.75, hours_source: null, cost_per_hour: 2000 },
+        ...{ cost_per_scrap: 30, currency: 'EUR', baseline_parts: null, pilot_parts: null },
+      });
+    };
+    const [theirs, ours] = [own(await ask('roi', body(ms))), await post('roi', body(0))];
+    asks.push('roi');
+    const shown = (r) => ({
+      ...{ ...r, digest: '', markdown: words(r.markdown) },
+      inputs: { ...r.inputs, planned_stops: r.inputs.planned_stops.length },
+    });
+    const differs = difference(shown(theirs), shown(ours));
+    if (differs) found.push(`roi ${codes.join()}${differs}`);
+  }
   // Two that start together come in either order from the API.
   const first = (a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at) || (a.id < b.id ? -1 : 1);
   const stops = (r) => ({ ...r, stops: r.stops.map((s) => ({ ...s, created_at: 0 })).sort(first) });

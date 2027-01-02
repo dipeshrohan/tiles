@@ -9,6 +9,7 @@ export const PAGE_BUILDS = {
   'work-orders': '',
   jobs: '',
   cards: '',
+  roi: '',
   quality: '',
   physics: '',
   onboarding: '',

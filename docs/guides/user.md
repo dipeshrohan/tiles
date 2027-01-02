@@ -657,7 +657,7 @@ Each recommendation shows what it changes (from, to, and the limit it was made w
 
 **What it's for:** how well the warnings did against the downtime and scrap your MES reported. You see which events were warned of, which warnings were followed by an event, and how far ahead.
 
-In local mode the page scores the [sample plant](#the-two-ways-tiles-runs)'s warnings. It opens with the three failures its detectors watch, warned of up to 14 days ahead; to count everything its MES reported, clear **Only codes** and shorten **Warned within** (8 hours, for example), or a warning counts for every part scrapped in the two weeks after it. Changing planned stops and making an ROI report need a Tiles server.
+In local mode the page scores the [sample plant](#the-two-ways-tiles-runs)'s warnings. It opens with the three failures its detectors watch, warned of up to 14 days ahead; to count everything its MES reported, clear **Only codes** and shorten **Warned within** (8 hours, for example), or a warning counts for every part scrapped in the two weeks after it. The [ROI report](#the-roi-report) works there too: the plant ran no pilot, so its last 30 days stand in for one, and the file you download says that its data is made up. Changing planned stops needs a Tiles server.
 
 Events are readings on signals marked as event streams on the **Signals** page, with their asset. A detector's warnings are matched to events of the same asset.
 

@@ -256,6 +256,8 @@ From the lead prompt the user gave on 2026-11-24:
   user's recorded word; else ask.
 - **Rules first.** Check each action against CLAUDE.md and decisions.md before it. After a
   compact or restart, read the three files in full first.
+  `.claude/settings.json` says so to every session after a compact (the user, 2027-01-02); a branch has it once main
+  is merged in.
 - **The user decides, the lead recommends.** Scope, trade-offs and what only the user knows are
   theirs. Never write a guess into decisions.md as the user's word.
 - **Only the merge flow ships code**: a reviewed, tested, merged PR. No builds or files in the
@@ -330,6 +332,8 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 
 ## Lessons
 
+- 2027-01-02: the 5-hour usage limit stopped nine sessions at 10:01 UTC and nobody resumed them until 12:10, 70
+  minutes after its reset. Arm a check-in for just after each reset.
 - 2027-01-02: a fourth time after a compact: two questions, a pull request and messages before the two notes were
   read, and it was not said until the next turn. Say it in the same turn, and read before anything else.
 - 2027-01-02: a third time after a compact: a merge and some fifteen messages before the two notes were read. "All

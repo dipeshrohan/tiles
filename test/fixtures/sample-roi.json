@@ -1,0 +1,3569 @@
+{
+  "answers": [
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T00:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": null,
+        "hours_source": null,
+        "cost_per_hour": null,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-21T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 34,
+              "scrap": 13
+            },
+            "rates": {
+              "downtime": 1.7,
+              "scrap": 0.65
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 6
+              },
+              {
+                "asset": "M-2",
+                "downtime": 11,
+                "scrap": 7
+              },
+              {
+                "asset": "M-3",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 26,
+              "events": 21,
+              "caught": 17,
+              "recall": 0.8095238095238095,
+              "precision": 0.9130434782608695,
+              "false_per_day": 0.1000000000000565,
+              "median_warning_seconds": 164591
+            }
+          },
+          "pilot": {
+            "start": "2026-03-21T00:00:00.000Z",
+            "end": "2026-04-10T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 33,
+              "scrap": 18
+            },
+            "rates": {
+              "downtime": 1.65,
+              "scrap": 0.9
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 10
+              },
+              {
+                "asset": "M-2",
+                "downtime": 9,
+                "scrap": 8
+              },
+              {
+                "asset": "M-3",
+                "downtime": 6,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 22,
+              "events": 18,
+              "caught": 12,
+              "recall": 0.6666666666666666,
+              "precision": 0.5238095238095238,
+              "false_per_day": 0.5000000000002826,
+              "median_warning_seconds": 125634.5
+            }
+          }
+        },
+        "avoided": {
+          "stops": 1,
+          "downtime_hours": null,
+          "scrap": -5,
+          "cost": null
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 7,
+              "scrap": 6
+            },
+            "pilot": {
+              "downtime": 7,
+              "scrap": 10
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": null,
+              "scrap": -4,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 11,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 8
+            },
+            "avoided": {
+              "stops": 2,
+              "downtime_hours": null,
+              "scrap": -1,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-3",
+            "baseline": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 6,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -1,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-4",
+            "baseline": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-5",
+            "baseline": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": null
+            }
+          }
+        ],
+        "by_model": [
+          {
+            "detector": "c-heat",
+            "stops_warned": 5,
+            "share": 0.4166666666666667,
+            "stops": 0.4166666666666667,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "a-pressure",
+            "stops_warned": 3,
+            "share": 0.25,
+            "stops": 0.25,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "b-current",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.16666666666666666,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "e-edges",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.16666666666666666,
+            "downtime_hours": null,
+            "cost": null
+          }
+        ],
+        "inputs": {
+          "hours_per_stop": null,
+          "hours_source": null,
+          "cost_per_hour": null,
+          "cost_per_scrap": null,
+          "currency": null,
+          "baseline_parts": null,
+          "pilot_parts": null,
+          "codes": [],
+          "horizon_seconds": 259200,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "b6b97f0999e7e88356c101ca191e15f8eeca58ff5a351b1e0cc649a81be7941e",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.70 | 1.65 | -3% |\n| Scrap events per day | 0.65 | 0.90 | +38% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 1 |\n| Downtime hours | not measured |\n| Scrap events | -5 |\n| Cost | not measured |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | not measured | -4 | not measured |\n| M-2 | 2 | not measured | -1 | not measured |\n| M-3 | -1 | not measured | 0 | not measured |\n| M-4 | 0 | not measured | 0 | not measured |\n| M-5 | 0 | not measured | 0 | not measured |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.4 | not measured | not measured |\n| a-pressure | 3 | 25% | 0.2 | not measured | not measured |\n| b-current | 2 | 17% | 0.2 | not measured | not measured |\n| e-edges | 2 | 17% | 0.2 | not measured | not measured |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `b6b97f0999e7e88356c101ca191e15f8eeca58ff5a351b1e0cc649a81be7941e`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T20:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 336,
+        "codes": ["E1", "Ü 3"],
+        "hours_per_stop": 0.75,
+        "hours_source": "MES  export\t| März",
+        "cost_per_hour": 3100,
+        "cost_per_scrap": 48.5,
+        "currency": "EUR",
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-21T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 22,
+              "scrap": 13
+            },
+            "rates": {
+              "downtime": 1.1,
+              "scrap": 0.65
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 5,
+                "scrap": 6
+              },
+              {
+                "asset": "M-2",
+                "downtime": 6,
+                "scrap": 7
+              },
+              {
+                "asset": "M-3",
+                "downtime": 4,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 26,
+              "events": 14,
+              "caught": 14,
+              "recall": 1,
+              "precision": 1,
+              "false_per_day": 0,
+              "median_warning_seconds": 428418.5
+            }
+          },
+          "pilot": {
+            "start": "2026-03-21T20:00:00.000Z",
+            "end": "2026-04-10T00:00:00.000Z",
+            "days": 19.166666666666668,
+            "parts": null,
+            "counts": {
+              "downtime": 18,
+              "scrap": 18
+            },
+            "rates": {
+              "downtime": 0.9391304347826086,
+              "scrap": 0.9391304347826086
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 2,
+                "scrap": 10
+              },
+              {
+                "asset": "M-2",
+                "downtime": 5,
+                "scrap": 8
+              },
+              {
+                "asset": "M-3",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 4,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 22,
+              "events": 9,
+              "caught": 9,
+              "recall": 1,
+              "precision": 1,
+              "false_per_day": 0,
+              "median_warning_seconds": 1016282
+            }
+          }
+        },
+        "avoided": {
+          "stops": 3.0833333333333357,
+          "downtime_hours": 2.3125000000000018,
+          "scrap": -5.541666666666666,
+          "cost": 6899.979166666672
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 5,
+              "scrap": 6
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 10
+            },
+            "avoided": {
+              "stops": 2.791666666666667,
+              "downtime_hours": 2.09375,
+              "scrap": -4.25,
+              "cost": 6284.5
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 6,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 5,
+              "scrap": 8
+            },
+            "avoided": {
+              "stops": 0.75,
+              "downtime_hours": 0.5625,
+              "scrap": -1.291666666666667,
+              "cost": 1681.1041666666667
+            }
+          },
+          {
+            "asset": "M-3",
+            "baseline": {
+              "downtime": 4,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -1.166666666666666,
+              "downtime_hours": -0.8749999999999996,
+              "scrap": 0,
+              "cost": -2712.4999999999986
+            }
+          },
+          {
+            "asset": "M-4",
+            "baseline": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 4,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0.791666666666667,
+              "downtime_hours": 0.5937500000000002,
+              "scrap": 0,
+              "cost": 1840.6250000000007
+            }
+          },
+          {
+            "asset": "M-5",
+            "baseline": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -0.08333333333333304,
+              "downtime_hours": -0.06249999999999978,
+              "scrap": 0,
+              "cost": -193.74999999999932
+            }
+          }
+        ],
+        "by_model": [
+          {
+            "detector": "c-heat",
+            "stops_warned": 5,
+            "share": 0.5555555555555556,
+            "stops": 1.7129629629629644,
+            "downtime_hours": 1.2847222222222232,
+            "cost": 3982.638888888892
+          },
+          {
+            "detector": "a-pressure",
+            "stops_warned": 2,
+            "share": 0.2222222222222222,
+            "stops": 0.6851851851851857,
+            "downtime_hours": 0.5138888888888893,
+            "cost": 1593.0555555555568
+          },
+          {
+            "detector": "e-edges",
+            "stops_warned": 2,
+            "share": 0.2222222222222222,
+            "stops": 0.6851851851851857,
+            "downtime_hours": 0.5138888888888893,
+            "cost": 1593.0555555555568
+          }
+        ],
+        "inputs": {
+          "hours_per_stop": 0.75,
+          "hours_source": "MES  export\t| März",
+          "cost_per_hour": 3100,
+          "cost_per_scrap": 48.5,
+          "currency": "EUR",
+          "baseline_parts": null,
+          "pilot_parts": null,
+          "codes": ["E1", "Ü 3"],
+          "horizon_seconds": 1209600,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "3ac84adc405f33f664d185db2a20ebb9cd02361541bd0901fdad116d1d59e6ff",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-03-21 20:00 to 2026-04-10 00:00 UTC (19.2 days)\n- Downtime codes counted: E1, Ü 3\n- A warning counts when it starts up to 336 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.10 | 0.94 | -15% |\n| Scrap events per day | 0.65 | 0.94 | +44% |\n| Stops warned of | 100% | 100% | |\n| Warnings followed by a stop | 100% | 100% | |\n| False warnings per day | 0 | 0 | |\n| Median warning time | 7140 min | 16938 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 3.1 |\n| Downtime hours | 2.3 |\n| Scrap events | -5.5 |\n| Cost | 6,900 EUR |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Downtime hours: avoided stops x 0.75 h per stop (MES export | März).\n- Cost: downtime hours x 3,100 EUR per hour, plus scrap events x 48.5 EUR each.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 5 | 6 | 2 | 10 |\n| M-2 | 6 | 7 | 5 | 8 |\n| M-3 | 4 | 0 | 5 | 0 |\n| M-4 | 5 | 0 | 4 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 2.8 | 2.1 | -4.2 | 6,284 EUR |\n| M-2 | 0.8 | 0.6 | -1.3 | 1,681 EUR |\n| M-3 | -1.2 | -0.9 | 0 | -2,712 EUR |\n| M-4 | 0.8 | 0.6 | 0 | 1,841 EUR |\n| M-5 | -0.1 | -0.1 | 0 | -194 EUR |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 56% | 1.7 | 1.3 | 3,983 EUR |\n| a-pressure | 2 | 22% | 0.7 | 0.5 | 1,593 EUR |\n| e-edges | 2 | 22% | 0.7 | 0.5 | 1,593 EUR |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `3ac84adc405f33f664d185db2a20ebb9cd02361541bd0901fdad116d1d59e6ff`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T00:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": null,
+        "hours_source": null,
+        "cost_per_hour": null,
+        "cost_per_scrap": 0.00005,
+        "currency": null,
+        "baseline_parts": 40000,
+        "pilot_parts": 41500.5
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-21T00:00:00.000Z",
+            "days": 20,
+            "parts": 40000,
+            "counts": {
+              "downtime": 34,
+              "scrap": 13
+            },
+            "rates": {
+              "downtime": 0.85,
+              "scrap": 0.325
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 6
+              },
+              {
+                "asset": "M-2",
+                "downtime": 11,
+                "scrap": 7
+              },
+              {
+                "asset": "M-3",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 26,
+              "events": 21,
+              "caught": 17,
+              "recall": 0.8095238095238095,
+              "precision": 0.9130434782608695,
+              "false_per_day": 0.1000000000000565,
+              "median_warning_seconds": 164591
+            }
+          },
+          "pilot": {
+            "start": "2026-03-21T00:00:00.000Z",
+            "end": "2026-04-10T00:00:00.000Z",
+            "days": 20,
+            "parts": 41500.5,
+            "counts": {
+              "downtime": 33,
+              "scrap": 18
+            },
+            "rates": {
+              "downtime": 0.7951711425163552,
+              "scrap": 0.4337297140998301
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 10
+              },
+              {
+                "asset": "M-2",
+                "downtime": 9,
+                "scrap": 8
+              },
+              {
+                "asset": "M-3",
+                "downtime": 6,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 22,
+              "events": 18,
+              "caught": 12,
+              "recall": 0.6666666666666666,
+              "precision": 0.5238095238095238,
+              "false_per_day": 0.5000000000002826,
+              "median_warning_seconds": 125634.5
+            }
+          }
+        },
+        "avoided": {
+          "stops": 2.2754249999999985,
+          "downtime_hours": null,
+          "scrap": -4.512337499999999,
+          "cost": -0.00022561687499999996
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 7,
+              "scrap": 6
+            },
+            "pilot": {
+              "downtime": 7,
+              "scrap": 10
+            },
+            "avoided": {
+              "stops": 0.26258749999999953,
+              "downtime_hours": null,
+              "scrap": -3.7749249999999996,
+              "cost": -0.00018874625
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 11,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 8
+            },
+            "avoided": {
+              "stops": 2.4126375000000024,
+              "downtime_hours": null,
+              "scrap": -0.7374125000000005,
+              "cost": -0.00003687062500000003
+            }
+          },
+          {
+            "asset": "M-3",
+            "baseline": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 6,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -0.8124374999999997,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-4",
+            "baseline": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0.33761250000000054,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-5",
+            "baseline": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0.07502500000000012,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": 0
+            }
+          }
+        ],
+        "by_model": [
+          {
+            "detector": "c-heat",
+            "stops_warned": 5,
+            "share": 0.4166666666666667,
+            "stops": 0.9480937499999994,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "a-pressure",
+            "stops_warned": 3,
+            "share": 0.25,
+            "stops": 0.5688562499999996,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "b-current",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.3792374999999997,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "e-edges",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.3792374999999997,
+            "downtime_hours": null,
+            "cost": null
+          }
+        ],
+        "inputs": {
+          "hours_per_stop": null,
+          "hours_source": null,
+          "cost_per_hour": null,
+          "cost_per_scrap": 0.00005,
+          "currency": null,
+          "baseline_parts": 40000,
+          "pilot_parts": 41500.5,
+          "codes": [],
+          "horizon_seconds": 259200,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "3ebfc750dca171b9cefa0d211b67b727720212a17b6e30548e6bd15e8ced4d58",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days, 40,000 parts)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days, 41,500 parts)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per 1,000 parts | 0.85 | 0.80 | -6% |\n| Scrap events per 1,000 parts | 0.33 | 0.43 | +33% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 2.3 |\n| Downtime hours | not measured |\n| Scrap events | -4.5 |\n| Cost | 0 |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per 1,000 parts. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Cost: scrap events x 5e-05 each.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0.3 | not measured | -3.8 | 0 |\n| M-2 | 2.4 | not measured | -0.7 | 0 |\n| M-3 | -0.8 | not measured | 0 | 0 |\n| M-4 | 0.3 | not measured | 0 | 0 |\n| M-5 | 0.1 | not measured | 0 | 0 |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.9 | not measured | not measured |\n| a-pressure | 3 | 25% | 0.6 | not measured | not measured |\n| b-current | 2 | 17% | 0.4 | not measured | not measured |\n| e-edges | 2 | 17% | 0.4 | not measured | not measured |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `3ebfc750dca171b9cefa0d211b67b727720212a17b6e30548e6bd15e8ced4d58`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T00:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": 720,
+        "hours_source": null,
+        "cost_per_hour": 10000000000000000,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": 40000,
+        "pilot_parts": null
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-21T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 34,
+              "scrap": 13
+            },
+            "rates": {
+              "downtime": 1.7,
+              "scrap": 0.65
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 6
+              },
+              {
+                "asset": "M-2",
+                "downtime": 11,
+                "scrap": 7
+              },
+              {
+                "asset": "M-3",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 26,
+              "events": 21,
+              "caught": 17,
+              "recall": 0.8095238095238095,
+              "precision": 0.9130434782608695,
+              "false_per_day": 0.1000000000000565,
+              "median_warning_seconds": 164591
+            }
+          },
+          "pilot": {
+            "start": "2026-03-21T00:00:00.000Z",
+            "end": "2026-04-10T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 33,
+              "scrap": 18
+            },
+            "rates": {
+              "downtime": 1.65,
+              "scrap": 0.9
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 10
+              },
+              {
+                "asset": "M-2",
+                "downtime": 9,
+                "scrap": 8
+              },
+              {
+                "asset": "M-3",
+                "downtime": 6,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 22,
+              "events": 18,
+              "caught": 12,
+              "recall": 0.6666666666666666,
+              "precision": 0.5238095238095238,
+              "false_per_day": 0.5000000000002826,
+              "median_warning_seconds": 125634.5
+            }
+          }
+        },
+        "avoided": {
+          "stops": 1,
+          "downtime_hours": 720,
+          "scrap": -5,
+          "cost": 7200000000000000000
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 7,
+              "scrap": 6
+            },
+            "pilot": {
+              "downtime": 7,
+              "scrap": 10
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": 0,
+              "scrap": -4,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 11,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 8
+            },
+            "avoided": {
+              "stops": 2,
+              "downtime_hours": 1440,
+              "scrap": -1,
+              "cost": 14400000000000000000
+            }
+          },
+          {
+            "asset": "M-3",
+            "baseline": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 6,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -1,
+              "downtime_hours": -720,
+              "scrap": 0,
+              "cost": -7200000000000000000
+            }
+          },
+          {
+            "asset": "M-4",
+            "baseline": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": 0,
+              "scrap": 0,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-5",
+            "baseline": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": 0,
+              "scrap": 0,
+              "cost": 0
+            }
+          }
+        ],
+        "by_model": [
+          {
+            "detector": "c-heat",
+            "stops_warned": 5,
+            "share": 0.4166666666666667,
+            "stops": 0.4166666666666667,
+            "downtime_hours": 300,
+            "cost": 3000000000000000000
+          },
+          {
+            "detector": "a-pressure",
+            "stops_warned": 3,
+            "share": 0.25,
+            "stops": 0.25,
+            "downtime_hours": 180,
+            "cost": 1800000000000000000
+          },
+          {
+            "detector": "b-current",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.16666666666666666,
+            "downtime_hours": 120,
+            "cost": 1200000000000000000
+          },
+          {
+            "detector": "e-edges",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.16666666666666666,
+            "downtime_hours": 120,
+            "cost": 1200000000000000000
+          }
+        ],
+        "inputs": {
+          "hours_per_stop": 720,
+          "hours_source": null,
+          "cost_per_hour": 10000000000000000,
+          "cost_per_scrap": null,
+          "currency": null,
+          "baseline_parts": 40000,
+          "pilot_parts": null,
+          "codes": [],
+          "horizon_seconds": 259200,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "5879ca0b6ab0e9f98aff8c1c26d1acb4f6f28ff28acf292dafb87160c2e1b547",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.70 | 1.65 | -3% |\n| Scrap events per day | 0.65 | 0.90 | +38% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 1 |\n| Downtime hours | 720 |\n| Scrap events | -5 |\n| Cost | 7,200,000,000,000,000,000 |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Downtime hours: avoided stops x 720 h per stop.\n- Cost: downtime hours x 1e+16 per hour.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | 0 | -4 | 0 |\n| M-2 | 2 | 1,440 | -1 | 14,400,000,000,000,000,000 |\n| M-3 | -1 | -720 | 0 | -7,200,000,000,000,000,000 |\n| M-4 | 0 | 0 | 0 | 0 |\n| M-5 | 0 | 0 | 0 | 0 |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.4 | 300 | 3,000,000,000,000,000,000 |\n| a-pressure | 3 | 25% | 0.2 | 180 | 1,800,000,000,000,000,000 |\n| b-current | 2 | 17% | 0.2 | 120 | 1,200,000,000,000,000,000 |\n| e-edges | 2 | 17% | 0.2 | 120 | 1,200,000,000,000,000,000 |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `5879ca0b6ab0e9f98aff8c1c26d1acb4f6f28ff28acf292dafb87160c2e1b547`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-22T13:05:43.000Z",
+        "pilot_start": "2026-03-22T13:05:43.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 1,
+        "codes": [],
+        "hours_per_stop": 2,
+        "hours_source": null,
+        "cost_per_hour": 0,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-22T13:05:43.000Z",
+            "days": 21.545636574074074,
+            "parts": null,
+            "counts": {
+              "downtime": 37,
+              "scrap": 15
+            },
+            "rates": {
+              "downtime": 1.717285069428963,
+              "scrap": 0.6961966497684985
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 8,
+                "scrap": 7
+              },
+              {
+                "asset": "M-2",
+                "downtime": 11,
+                "scrap": 8
+              },
+              {
+                "asset": "M-3",
+                "downtime": 6,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 10,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 29,
+              "events": 22,
+              "caught": 2,
+              "recall": 0.09090909090909091,
+              "precision": 0.06896551724137931,
+              "false_per_day": 1.2531539695839546,
+              "median_warning_seconds": 789
+            }
+          },
+          "pilot": {
+            "start": "2026-03-22T13:05:43.000Z",
+            "end": "2026-04-10T00:00:00.000Z",
+            "days": 18.454363425925926,
+            "parts": null,
+            "counts": {
+              "downtime": 30,
+              "scrap": 16
+            },
+            "rates": {
+              "downtime": 1.625631798160753,
+              "scrap": 0.867003625685735
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 6,
+                "scrap": 9
+              },
+              {
+                "asset": "M-2",
+                "downtime": 9,
+                "scrap": 7
+              },
+              {
+                "asset": "M-3",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 8,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 19,
+              "events": 17,
+              "caught": 1,
+              "recall": 0.058823529411764705,
+              "precision": 0.05263157894736842,
+              "false_per_day": 0.9753790788970493,
+              "median_warning_seconds": 0
+            }
+          }
+        },
+        "avoided": {
+          "stops": 1.691402777158519,
+          "downtime_hours": 3.382805554317038,
+          "scrap": -3.1521340092600596,
+          "cost": 0
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 8,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 6,
+              "scrap": 9
+            },
+            "avoided": {
+              "stops": 0.8521951950613014,
+              "downtime_hours": 1.7043903901226027,
+              "scrap": -3.004329204321361,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 11,
+              "scrap": 8
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 7
+            },
+            "avoided": {
+              "stops": 0.42176839320928927,
+              "downtime_hours": 0.8435367864185785,
+              "scrap": -0.14780480493869863,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-3",
+            "baseline": {
+              "downtime": 6,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0.1391463962959758,
+              "downtime_hours": 0.2782927925919516,
+              "scrap": 0,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-4",
+            "baseline": {
+              "downtime": 10,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 8,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0.5652439938266269,
+              "downtime_hours": 1.1304879876532539,
+              "scrap": 0,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-5",
+            "baseline": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -0.28695120123467466,
+              "downtime_hours": -0.5739024024693493,
+              "scrap": 0,
+              "cost": 0
+            }
+          }
+        ],
+        "by_model": [
+          {
+            "detector": "e-edges",
+            "stops_warned": 1,
+            "share": 1,
+            "stops": 1.691402777158519,
+            "downtime_hours": 3.382805554317038,
+            "cost": 0
+          }
+        ],
+        "inputs": {
+          "hours_per_stop": 2,
+          "hours_source": null,
+          "cost_per_hour": 0,
+          "cost_per_scrap": null,
+          "currency": null,
+          "baseline_parts": null,
+          "pilot_parts": null,
+          "codes": [],
+          "horizon_seconds": 3600,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "c6b8d0defe306812762faf5ed9d1031133d6dd5eda9da014d35b856ca7f1d8b5",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-22 13:05 UTC (21.5 days)\n- Pilot: 2026-03-22 13:05 to 2026-04-10 00:00 UTC (18.5 days)\n- Downtime codes counted: all\n- A warning counts when it starts up to 1 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.72 | 1.63 | -5% |\n| Scrap events per day | 0.70 | 0.87 | +25% |\n| Stops warned of | 9% | 6% | |\n| Warnings followed by a stop | 7% | 5% | |\n| False warnings per day | 1.25 | 0.98 | |\n| Median warning time | 13 min | 0 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 1.7 |\n| Downtime hours | 3.4 |\n| Scrap events | -3.2 |\n| Cost | 0 |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Downtime hours: avoided stops x 2 h per stop.\n- Cost: downtime hours x 0 per hour.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 8 | 7 | 6 | 9 |\n| M-2 | 11 | 8 | 9 | 7 |\n| M-3 | 6 | 0 | 5 | 0 |\n| M-4 | 10 | 0 | 8 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0.9 | 1.7 | -3.0 | 0 |\n| M-2 | 0.4 | 0.8 | -0.1 | 0 |\n| M-3 | 0.1 | 0.3 | 0 | 0 |\n| M-4 | 0.6 | 1.1 | 0 | 0 |\n| M-5 | -0.3 | -0.6 | 0 | 0 |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| e-edges | 1 | 100% | 1.7 | 3.4 | 0 |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `c6b8d0defe306812762faf5ed9d1031133d6dd5eda9da014d35b856ca7f1d8b5`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-04-10T04:00:00.000Z",
+        "pilot_end": "2026-04-10T05:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": ["none"],
+        "hours_per_stop": null,
+        "hours_source": null,
+        "cost_per_hour": 5,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-21T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 0,
+              "scrap": 13
+            },
+            "rates": {
+              "downtime": 0,
+              "scrap": 0.65
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 0,
+                "scrap": 6
+              },
+              {
+                "asset": "M-2",
+                "downtime": 0,
+                "scrap": 7
+              }
+            ],
+            "warnings": {
+              "warnings": 26,
+              "events": 0,
+              "caught": 0,
+              "recall": null,
+              "precision": 0,
+              "false_per_day": 1.1500000000006498,
+              "median_warning_seconds": null
+            }
+          },
+          "pilot": {
+            "start": "2026-04-10T04:00:00.000Z",
+            "end": "2026-04-10T05:00:00.000Z",
+            "days": 0.041666666666666664,
+            "parts": null,
+            "counts": {
+              "downtime": 0,
+              "scrap": 0
+            },
+            "rates": {
+              "downtime": 0,
+              "scrap": 0
+            },
+            "by_asset": [],
+            "warnings": {
+              "warnings": 0,
+              "events": 0,
+              "caught": 0,
+              "recall": null,
+              "precision": null,
+              "false_per_day": 0,
+              "median_warning_seconds": null
+            }
+          }
+        },
+        "avoided": {
+          "stops": 0,
+          "downtime_hours": null,
+          "scrap": 0.027083333333333334,
+          "cost": null
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 0,
+              "scrap": 6
+            },
+            "pilot": {
+              "downtime": 0,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": null,
+              "scrap": 0.012499999999999999,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 0,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 0,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": null,
+              "scrap": 0.014583333333333332,
+              "cost": null
+            }
+          }
+        ],
+        "by_model": [],
+        "inputs": {
+          "hours_per_stop": null,
+          "hours_source": null,
+          "cost_per_hour": 5,
+          "cost_per_scrap": null,
+          "currency": null,
+          "baseline_parts": null,
+          "pilot_parts": null,
+          "codes": ["none"],
+          "horizon_seconds": 259200,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "4ed1258344968e5989a5c04bedcc1fd09f95fc41ccca5bccc1c8dc8235464f43",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-04-10 04:00 to 2026-04-10 05:00 UTC (0.0 days)\n- Downtime codes counted: none\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 0 | 0 | not measured |\n| Scrap events per day | 0.65 | 0 | -100% |\n| Stops warned of | not measured | not measured | |\n| Warnings followed by a stop | 0% | not measured | |\n| False warnings per day | 1.15 | 0 | |\n| Median warning time | not measured | not measured | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 0 |\n| Downtime hours | not measured |\n| Scrap events | 0.0 |\n| Cost | not measured |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Cost: downtime hours x 5 per hour.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | 6 | 0 | 0 |\n| M-2 | 0 | 7 | 0 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | not measured | 0.0 | not measured |\n| M-2 | 0 | not measured | 0.0 | not measured |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\nNo detector warned of a stop in the pilot period.\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `4ed1258344968e5989a5c04bedcc1fd09f95fc41ccca5bccc1c8dc8235464f43`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T00:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": 0.125,
+        "hours_source": null,
+        "cost_per_hour": 1250,
+        "cost_per_scrap": 0.4,
+        "currency": "EUR",
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-21T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 34,
+              "scrap": 13
+            },
+            "rates": {
+              "downtime": 1.7,
+              "scrap": 0.65
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 6
+              },
+              {
+                "asset": "M-2",
+                "downtime": 11,
+                "scrap": 7
+              },
+              {
+                "asset": "M-3",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 26,
+              "events": 21,
+              "caught": 17,
+              "recall": 0.8095238095238095,
+              "precision": 0.9130434782608695,
+              "false_per_day": 0.1000000000000565,
+              "median_warning_seconds": 164591
+            }
+          },
+          "pilot": {
+            "start": "2026-03-21T00:00:00.000Z",
+            "end": "2026-04-10T00:00:00.000Z",
+            "days": 20,
+            "parts": null,
+            "counts": {
+              "downtime": 33,
+              "scrap": 18
+            },
+            "rates": {
+              "downtime": 1.65,
+              "scrap": 0.9
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 10
+              },
+              {
+                "asset": "M-2",
+                "downtime": 9,
+                "scrap": 8
+              },
+              {
+                "asset": "M-3",
+                "downtime": 6,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 22,
+              "events": 18,
+              "caught": 12,
+              "recall": 0.6666666666666666,
+              "precision": 0.5238095238095238,
+              "false_per_day": 0.5000000000002826,
+              "median_warning_seconds": 125634.5
+            }
+          }
+        },
+        "avoided": {
+          "stops": 1,
+          "downtime_hours": 0.125,
+          "scrap": -5,
+          "cost": 154.25
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 7,
+              "scrap": 6
+            },
+            "pilot": {
+              "downtime": 7,
+              "scrap": 10
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": 0,
+              "scrap": -4,
+              "cost": -1.6
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 11,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 8
+            },
+            "avoided": {
+              "stops": 2,
+              "downtime_hours": 0.25,
+              "scrap": -1,
+              "cost": 312.1
+            }
+          },
+          {
+            "asset": "M-3",
+            "baseline": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 6,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -1,
+              "downtime_hours": -0.125,
+              "scrap": 0,
+              "cost": -156.25
+            }
+          },
+          {
+            "asset": "M-4",
+            "baseline": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": 0,
+              "scrap": 0,
+              "cost": 0
+            }
+          },
+          {
+            "asset": "M-5",
+            "baseline": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": 0,
+              "downtime_hours": 0,
+              "scrap": 0,
+              "cost": 0
+            }
+          }
+        ],
+        "by_model": [
+          {
+            "detector": "c-heat",
+            "stops_warned": 5,
+            "share": 0.4166666666666667,
+            "stops": 0.4166666666666667,
+            "downtime_hours": 0.052083333333333336,
+            "cost": 65.10416666666667
+          },
+          {
+            "detector": "a-pressure",
+            "stops_warned": 3,
+            "share": 0.25,
+            "stops": 0.25,
+            "downtime_hours": 0.03125,
+            "cost": 39.0625
+          },
+          {
+            "detector": "b-current",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.16666666666666666,
+            "downtime_hours": 0.020833333333333332,
+            "cost": 26.041666666666664
+          },
+          {
+            "detector": "e-edges",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.16666666666666666,
+            "downtime_hours": 0.020833333333333332,
+            "cost": 26.041666666666664
+          }
+        ],
+        "inputs": {
+          "hours_per_stop": 0.125,
+          "hours_source": null,
+          "cost_per_hour": 1250,
+          "cost_per_scrap": 0.4,
+          "currency": "EUR",
+          "baseline_parts": null,
+          "pilot_parts": null,
+          "codes": [],
+          "horizon_seconds": 259200,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "4fe28e7be2afad45ae25fc5c73abde29f0444fbe9c9c17859dd0bd4dda435ec9",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 1.70 | 1.65 | -3% |\n| Scrap events per day | 0.65 | 0.90 | +38% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 1 |\n| Downtime hours | 0.1 |\n| Scrap events | -5 |\n| Cost | 154 EUR |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Downtime hours: avoided stops x 0.125 h per stop.\n- Cost: downtime hours x 1,250 EUR per hour, plus scrap events x 0.4 EUR each.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | 0 | 0 | -4 | -2 EUR |\n| M-2 | 2 | 0.2 | -1 | 312 EUR |\n| M-3 | -1 | -0.1 | 0 | -156 EUR |\n| M-4 | 0 | 0 | 0 | 0 EUR |\n| M-5 | 0 | 0 | 0 | 0 EUR |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.4 | 0.1 | 65 EUR |\n| a-pressure | 3 | 25% | 0.2 | 0.0 | 39 EUR |\n| b-current | 2 | 17% | 0.2 | 0.0 | 26 EUR |\n| e-edges | 2 | 17% | 0.2 | 0.0 | 26 EUR |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `4fe28e7be2afad45ae25fc5c73abde29f0444fbe9c9c17859dd0bd4dda435ec9`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T00:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": null,
+        "hours_source": null,
+        "cost_per_hour": null,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": 40000,
+        "pilot_parts": 38901.17647058824
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-21T00:00:00.000Z",
+            "days": 20,
+            "parts": 40000,
+            "counts": {
+              "downtime": 34,
+              "scrap": 13
+            },
+            "rates": {
+              "downtime": 0.85,
+              "scrap": 0.325
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 6
+              },
+              {
+                "asset": "M-2",
+                "downtime": 11,
+                "scrap": 7
+              },
+              {
+                "asset": "M-3",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 26,
+              "events": 21,
+              "caught": 17,
+              "recall": 0.8095238095238095,
+              "precision": 0.9130434782608695,
+              "false_per_day": 0.1000000000000565,
+              "median_warning_seconds": 164591
+            }
+          },
+          "pilot": {
+            "start": "2026-03-21T00:00:00.000Z",
+            "end": "2026-04-10T00:00:00.000Z",
+            "days": 20,
+            "parts": 38901.17647058824,
+            "counts": {
+              "downtime": 33,
+              "scrap": 18
+            },
+            "rates": {
+              "downtime": 0.8483033932135728,
+              "scrap": 0.4627109417528579
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 10
+              },
+              {
+                "asset": "M-2",
+                "downtime": 9,
+                "scrap": 8
+              },
+              {
+                "asset": "M-3",
+                "downtime": 6,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 22,
+              "events": 18,
+              "caught": 12,
+              "recall": 0.6666666666666666,
+              "precision": 0.5238095238095238,
+              "false_per_day": 0.5000000000002826,
+              "median_warning_seconds": 125634.5
+            }
+          }
+        },
+        "avoided": {
+          "stops": 0.0660000000000025,
+          "downtime_hours": null,
+          "scrap": -5.357117647058821,
+          "cost": null
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 7,
+              "scrap": 6
+            },
+            "pilot": {
+              "downtime": 7,
+              "scrap": 10
+            },
+            "avoided": {
+              "stops": -0.19229411764705873,
+              "downtime_hours": null,
+              "scrap": -4.164823529411764,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 11,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 8
+            },
+            "avoided": {
+              "stops": 1.6978235294117674,
+              "downtime_hours": null,
+              "scrap": -1.1922941176470587,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-3",
+            "baseline": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 6,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -1.13735294117647,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-4",
+            "baseline": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -0.24723529411764567,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-5",
+            "baseline": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -0.05494117647058783,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": null
+            }
+          }
+        ],
+        "by_model": [
+          {
+            "detector": "c-heat",
+            "stops_warned": 5,
+            "share": 0.4166666666666667,
+            "stops": 0.027500000000001044,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "a-pressure",
+            "stops_warned": 3,
+            "share": 0.25,
+            "stops": 0.016500000000000625,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "b-current",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.011000000000000416,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "e-edges",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": 0.011000000000000416,
+            "downtime_hours": null,
+            "cost": null
+          }
+        ],
+        "inputs": {
+          "hours_per_stop": null,
+          "hours_source": null,
+          "cost_per_hour": null,
+          "cost_per_scrap": null,
+          "currency": null,
+          "baseline_parts": 40000,
+          "pilot_parts": 38901.17647058824,
+          "codes": [],
+          "horizon_seconds": 259200,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "301dba46d5b2a183fc51b77704b799705e284e2dc14a2ac866a362a021131afe",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days, 40,000 parts)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days, 38,901 parts)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per 1,000 parts | 0.85 | 0.85 | 0% |\n| Scrap events per 1,000 parts | 0.33 | 0.46 | +42% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 0.1 |\n| Downtime hours | not measured |\n| Scrap events | -5.4 |\n| Cost | not measured |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per 1,000 parts. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | -0.2 | not measured | -4.2 | not measured |\n| M-2 | 1.7 | not measured | -1.2 | not measured |\n| M-3 | -1.1 | not measured | 0 | not measured |\n| M-4 | -0.2 | not measured | 0 | not measured |\n| M-5 | -0.1 | not measured | 0 | not measured |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.0 | not measured | not measured |\n| a-pressure | 3 | 25% | 0.0 | not measured | not measured |\n| b-current | 2 | 17% | 0.0 | not measured | not measured |\n| e-edges | 2 | 17% | 0.0 | not measured | not measured |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `301dba46d5b2a183fc51b77704b799705e284e2dc14a2ac866a362a021131afe`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T00:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": null,
+        "hours_source": null,
+        "cost_per_hour": null,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": 40000,
+        "pilot_parts": 38745.882352941175
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-03-01T00:00:00.000Z",
+            "end": "2026-03-21T00:00:00.000Z",
+            "days": 20,
+            "parts": 40000,
+            "counts": {
+              "downtime": 34,
+              "scrap": 13
+            },
+            "rates": {
+              "downtime": 0.85,
+              "scrap": 0.325
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 6
+              },
+              {
+                "asset": "M-2",
+                "downtime": 11,
+                "scrap": 7
+              },
+              {
+                "asset": "M-3",
+                "downtime": 5,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 26,
+              "events": 21,
+              "caught": 17,
+              "recall": 0.8095238095238095,
+              "precision": 0.9130434782608695,
+              "false_per_day": 0.1000000000000565,
+              "median_warning_seconds": 164591
+            }
+          },
+          "pilot": {
+            "start": "2026-03-21T00:00:00.000Z",
+            "end": "2026-04-10T00:00:00.000Z",
+            "days": 20,
+            "parts": 38745.882352941175,
+            "counts": {
+              "downtime": 33,
+              "scrap": 18
+            },
+            "rates": {
+              "downtime": 0.8517034068136272,
+              "scrap": 0.4645654946256149
+            },
+            "by_asset": [
+              {
+                "asset": "M-1",
+                "downtime": 7,
+                "scrap": 10
+              },
+              {
+                "asset": "M-2",
+                "downtime": 9,
+                "scrap": 8
+              },
+              {
+                "asset": "M-3",
+                "downtime": 6,
+                "scrap": 0
+              },
+              {
+                "asset": "M-4",
+                "downtime": 9,
+                "scrap": 0
+              },
+              {
+                "asset": "M-5",
+                "downtime": 2,
+                "scrap": 0
+              }
+            ],
+            "warnings": {
+              "warnings": 22,
+              "events": 18,
+              "caught": 12,
+              "recall": 0.6666666666666666,
+              "precision": 0.5238095238095238,
+              "false_per_day": 0.5000000000002826,
+              "median_warning_seconds": 125634.5
+            }
+          }
+        },
+        "avoided": {
+          "stops": -0.0660000000000025,
+          "downtime_hours": null,
+          "scrap": -5.407588235294119,
+          "cost": null
+        },
+        "by_machine": [
+          {
+            "asset": "M-1",
+            "baseline": {
+              "downtime": 7,
+              "scrap": 6
+            },
+            "pilot": {
+              "downtime": 7,
+              "scrap": 10
+            },
+            "avoided": {
+              "stops": -0.21947058823529542,
+              "downtime_hours": null,
+              "scrap": -4.188117647058824,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-2",
+            "baseline": {
+              "downtime": 11,
+              "scrap": 7
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 8
+            },
+            "avoided": {
+              "stops": 1.6551176470588231,
+              "downtime_hours": null,
+              "scrap": -1.2194705882352954,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-3",
+            "baseline": {
+              "downtime": 5,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 6,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -1.1567647058823534,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-4",
+            "baseline": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 9,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -0.2821764705882366,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": null
+            }
+          },
+          {
+            "asset": "M-5",
+            "baseline": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "pilot": {
+              "downtime": 2,
+              "scrap": 0
+            },
+            "avoided": {
+              "stops": -0.06270588235294117,
+              "downtime_hours": null,
+              "scrap": 0,
+              "cost": null
+            }
+          }
+        ],
+        "by_model": [
+          {
+            "detector": "c-heat",
+            "stops_warned": 5,
+            "share": 0.4166666666666667,
+            "stops": -0.027500000000001044,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "a-pressure",
+            "stops_warned": 3,
+            "share": 0.25,
+            "stops": -0.016500000000000625,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "b-current",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": -0.011000000000000416,
+            "downtime_hours": null,
+            "cost": null
+          },
+          {
+            "detector": "e-edges",
+            "stops_warned": 2,
+            "share": 0.16666666666666666,
+            "stops": -0.011000000000000416,
+            "downtime_hours": null,
+            "cost": null
+          }
+        ],
+        "inputs": {
+          "hours_per_stop": null,
+          "hours_source": null,
+          "cost_per_hour": null,
+          "cost_per_scrap": null,
+          "currency": null,
+          "baseline_parts": 40000,
+          "pilot_parts": 38745.882352941175,
+          "codes": [],
+          "horizon_seconds": 259200,
+          "planned_codes": ["PM"],
+          "planned_stops": [
+            {
+              "asset": null,
+              "start": "2026-03-01T07:55:23+00:00",
+              "end": "2026-03-01T11:55:23+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-02T20:39:58+00:00",
+              "end": "2026-03-03T00:39:58+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-04T10:11:42+00:00",
+              "end": "2026-03-04T14:11:42+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-06T05:25:42+00:00",
+              "end": "2026-03-06T09:25:42+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-07T23:21:25+00:00",
+              "end": "2026-03-08T03:21:25+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-09T12:51:55+00:00",
+              "end": "2026-03-09T16:51:55+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-11T06:41:23+00:00",
+              "end": "2026-03-11T10:41:23+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-12T23:37:54+00:00",
+              "end": "2026-03-13T03:37:54+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-14T10:18:32+00:00",
+              "end": "2026-03-14T14:18:32+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-16T01:31:21+00:00",
+              "end": "2026-03-16T05:31:21+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-18T00:55:37+00:00",
+              "end": "2026-03-18T04:55:37+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-19T11:47:23+00:00",
+              "end": "2026-03-19T15:47:23+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-21T05:41:35+00:00",
+              "end": "2026-03-21T09:41:35+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-22T17:11:30+00:00",
+              "end": "2026-03-22T21:11:30+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-03-24T12:24:40+00:00",
+              "end": "2026-03-24T16:24:40+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-03-26T04:42:57+00:00",
+              "end": "2026-03-26T08:42:57+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-27T22:19:06+00:00",
+              "end": "2026-03-28T02:19:06+00:00"
+            },
+            {
+              "asset": "M-3",
+              "start": "2026-03-29T16:43:29+00:00",
+              "end": "2026-03-29T20:43:29+00:00"
+            },
+            {
+              "asset": "M-1",
+              "start": "2026-03-31T08:01:48+00:00",
+              "end": "2026-03-31T12:01:48+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-01T22:06:10+00:00",
+              "end": "2026-04-02T02:06:10+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-03T08:45:45+00:00",
+              "end": "2026-04-03T12:45:45+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-05T05:44:19+00:00",
+              "end": "2026-04-05T09:44:19+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-05T20:00:00+00:00",
+              "end": "2026-04-06T00:00:00+00:00"
+            },
+            {
+              "asset": "M-5",
+              "start": "2026-04-06T16:00:00+00:00",
+              "end": "2026-04-06T20:00:00+00:00"
+            },
+            {
+              "asset": null,
+              "start": "2026-04-06T21:13:21+00:00",
+              "end": "2026-04-07T01:13:21+00:00"
+            },
+            {
+              "asset": "M-2",
+              "start": "2026-04-08T11:36:55+00:00",
+              "end": "2026-04-08T15:36:55+00:00"
+            }
+          ]
+        },
+        "digest": "5ec07d3722d880bd5c03b63d69b9fa0bf38f4fa7db089bc8c1deacc6b47c8ecc",
+        "markdown": "# ROI report\n\n- Baseline: 2026-03-01 00:00 to 2026-03-21 00:00 UTC (20.0 days, 40,000 parts)\n- Pilot: 2026-03-21 00:00 to 2026-04-10 00:00 UTC (20.0 days, 38,746 parts)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 26 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per 1,000 parts | 0.85 | 0.85 | 0% |\n| Scrap events per 1,000 parts | 0.33 | 0.46 | +43% |\n| Stops warned of | 81% | 67% | |\n| Warnings followed by a stop | 91% | 52% | |\n| False warnings per day | 0.10 | 0.50 | |\n| Median warning time | 2743 min | 2094 min | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | -0.1 |\n| Downtime hours | not measured |\n| Scrap events | -5.4 |\n| Cost | not measured |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per 1,000 parts. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n| M-1 | 7 | 6 | 7 | 10 |\n| M-2 | 11 | 7 | 9 | 8 |\n| M-3 | 5 | 0 | 6 | 0 |\n| M-4 | 9 | 0 | 9 | 0 |\n| M-5 | 2 | 0 | 2 | 0 |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n| M-1 | -0.2 | not measured | -4.2 | not measured |\n| M-2 | 1.7 | not measured | -1.2 | not measured |\n| M-3 | -1.2 | not measured | 0 | not measured |\n| M-4 | -0.3 | not measured | 0 | not measured |\n| M-5 | -0.1 | not measured | 0 | not measured |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\n| Detector | Stops warned of | Share | Stops avoided | Downtime hours | Cost |\n| --- | --- | --- | --- | --- | --- |\n| c-heat | 5 | 42% | 0.0 | not measured | not measured |\n| a-pressure | 3 | 25% | 0.0 | not measured | not measured |\n| b-current | 2 | 17% | 0.0 | not measured | not measured |\n| e-edges | 2 | 17% | 0.0 | not measured | not measured |\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `5ec07d3722d880bd5c03b63d69b9fa0bf38f4fa7db089bc8c1deacc6b47c8ecc`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-02-12T08:00:00.000Z",
+        "baseline_end": "2026-02-20T16:00:00.000Z",
+        "pilot_start": "2026-02-24T20:00:00.000Z",
+        "pilot_end": "2026-03-01T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": null,
+        "hours_source": null,
+        "cost_per_hour": null,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "gives": {
+        "periods": {
+          "baseline": {
+            "start": "2026-02-12T08:00:00.000Z",
+            "end": "2026-02-20T16:00:00.000Z",
+            "days": 8.333333333333334,
+            "parts": null,
+            "counts": {
+              "downtime": 0,
+              "scrap": 0
+            },
+            "rates": {
+              "downtime": 0,
+              "scrap": 0
+            },
+            "by_asset": [],
+            "warnings": {
+              "warnings": 0,
+              "events": 0,
+              "caught": 0,
+              "recall": null,
+              "precision": null,
+              "false_per_day": 0,
+              "median_warning_seconds": null
+            }
+          },
+          "pilot": {
+            "start": "2026-02-24T20:00:00.000Z",
+            "end": "2026-03-01T00:00:00.000Z",
+            "days": 4.166666666666667,
+            "parts": null,
+            "counts": {
+              "downtime": 0,
+              "scrap": 0
+            },
+            "rates": {
+              "downtime": 0,
+              "scrap": 0
+            },
+            "by_asset": [],
+            "warnings": {
+              "warnings": 0,
+              "events": 0,
+              "caught": 0,
+              "recall": null,
+              "precision": null,
+              "false_per_day": 0,
+              "median_warning_seconds": null
+            }
+          }
+        },
+        "avoided": {
+          "stops": 0,
+          "downtime_hours": null,
+          "scrap": 0,
+          "cost": null
+        },
+        "by_machine": [],
+        "by_model": [],
+        "inputs": {
+          "hours_per_stop": null,
+          "hours_source": null,
+          "cost_per_hour": null,
+          "cost_per_scrap": null,
+          "currency": null,
+          "baseline_parts": null,
+          "pilot_parts": null,
+          "codes": [],
+          "horizon_seconds": 259200,
+          "planned_codes": ["PM"],
+          "planned_stops": []
+        },
+        "digest": "4f6f04575e510cbe9810a491ac7821a773955f93fde2a4f2525985f9362478ae",
+        "markdown": "# ROI report\n\n- Baseline: 2026-02-12 08:00 to 2026-02-20 16:00 UTC (8.3 days)\n- Pilot: 2026-02-24 20:00 to 2026-03-01 00:00 UTC (4.2 days)\n- Downtime codes counted: all\n- A warning counts when it starts up to 72 h before an event\n- Planned downtime left out: codes PM; 0 planned stops in the periods\n\n## Results\n\n| Measure | Baseline | Pilot | Change |\n| --- | --- | --- | --- |\n| Unplanned stops per day | 0 | 0 | not measured |\n| Scrap events per day | 0 | 0 | not measured |\n| Stops warned of | not measured | not measured | |\n| Warnings followed by a stop | not measured | not measured | |\n| False warnings per day | 0 | 0 | |\n| Median warning time | not measured | not measured | |\n\n## Avoided in the pilot period\n\n| | Avoided |\n| --- | --- |\n| Unplanned stops | 0 |\n| Downtime hours | not measured |\n| Scrap events | 0 |\n| Cost | not measured |\n\n## How each number is made\n\n- Events are the readings on event signals (Warning performance) with an asset, from the start of each period up to (not including) its end; a reading of 0 or false is not an event.\n- Rates are events per day. Avoided is the baseline's rate over the pilot period, less the pilot's count.\n- Warning figures are Warning performance's for the unplanned stops in each period; a period no detector judged has none.\n\nCounted events:\n\n| Asset | Baseline stops | Baseline scrap | Pilot stops | Pilot scrap |\n| --- | --- | --- | --- | --- |\n\n## By machine\n\nEach machine's baseline rate over the pilot period, less its pilot count, as the totals are made; the rows add up to the totals.\n\n| Asset | Stops avoided | Downtime hours | Scrap avoided | Cost |\n| --- | --- | --- | --- | --- |\n\n## By model\n\nEach detector's share of the avoided stops, downtime hours and their cost, in proportion to the pilot's stops its warning came first for. Scrap avoided isn't shared out.\n\nNo detector warned of a stop in the pilot period.\n\nDigest (SHA-256 of the inputs, every counted event and the stops each detector warned of first): `4f6f04575e510cbe9810a491ac7821a773955f93fde2a4f2525985f9362478ae`\n"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-17T16:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": null,
+        "hours_source": null,
+        "cost_per_hour": null,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "refused": {
+        "code": "roi.order",
+        "field": "baseline_end"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-21T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T00:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": null,
+        "hours_source": null,
+        "cost_per_hour": null,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "refused": {
+        "code": "roi.empty",
+        "field": "baseline_end"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-04-10T00:00:00.000Z",
+        "pilot_end": "2026-03-21T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": null,
+        "hours_source": null,
+        "cost_per_hour": null,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "refused": {
+        "code": "roi.empty",
+        "field": "pilot_end"
+      }
+    },
+    {
+      "asks": {
+        "baseline_start": "2026-03-01T00:00:00.000Z",
+        "baseline_end": "2026-03-21T00:00:00.000Z",
+        "pilot_start": "2026-03-21T00:00:00.000Z",
+        "pilot_end": "2026-04-10T00:00:00.000Z",
+        "horizon_hours": 72,
+        "codes": [],
+        "hours_per_stop": 721,
+        "hours_source": null,
+        "cost_per_hour": null,
+        "cost_per_scrap": null,
+        "currency": null,
+        "baseline_parts": null,
+        "pilot_parts": null
+      },
+      "refused": {
+        "code": null,
+        "field": "hours_per_stop"
+      }
+    }
+  ]
+}

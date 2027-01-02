@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"STOP. This session's context was just compacted. The user's rule for every session: before ANY other tool call, message, edit or answer, read in full CLAUDE.md, docs/notes/decisions.md and docs/notes/lead.md as they are on main (git fetch origin main, then git show origin/main:<file>, in pieces if the output is cut) and the issue you work on. The summary does not replace them, and waiting work is no exception. Only then carry on. If you did anything before reading them, say so in your next message.\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -29,6 +29,7 @@ export const PAGES = {
     'timeline-card.ts',
     'timeline.ts',
   ],
+  roi: ['roi-page.ts', 'roi.ts'], // the ROI report's form and the report, on Warning performance, not a page
   quality: ['quality-page.ts'],
   physics: ['physics-page.ts'],
   onboarding: ['onboarding-page.ts', 'onboarding.ts'],
@@ -53,6 +54,10 @@ export const PAGES = {
     'sample-tables.ts',
     'sample-insights.ts',
     'sample-performance.ts',
+    'sample-roi.ts',
+    'sample-roi-text.ts',
+    'python-text.ts',
+    'sha256.ts',
   ], // the sample site (#654), not a page
 };
 
