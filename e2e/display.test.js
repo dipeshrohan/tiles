@@ -1098,19 +1098,20 @@ test('the menu in German: no row moves or grows as the counts arrive, pinned or 
         const name = page.locator('[data-key=nav-menu-reviews]');
         await name.waitFor();
         await settled(page);
-        if (pinned) {
-          await name.hover();
-          await name.locator('[data-nav-pin]').click();
-          await page.waitForSelector('[data-key=nav-pinned-reviews]');
-        }
-        const rows = () =>
-          page.evaluate(() =>
-            [...document.querySelectorAll('#nav .nav-row')].map((r) => {
+        // Pinned, they are measured in the click itself: what pinning changes is there at once.
+        const rows = (pin = false) =>
+          page.evaluate((pin) => {
+            if (pin) document.querySelector('[data-key=nav-menu-reviews] [data-nav-pin]').click();
+            return [...document.querySelectorAll('#nav .nav-row')].map((r) => {
               const { top, height } = r.getBoundingClientRect();
               return [r.dataset.key, top, height];
-            }),
-          );
-        const before = await rows();
+            });
+          }, pin);
+        const before = await rows(pinned);
+        assert.equal(
+          before.some(([key]) => key === 'nav-pinned-reviews'),
+          pinned,
+        );
         give();
         await page.waitForSelector(`[data-key=nav-menu-reviews] .badge:text-is("${reviews}")`);
         const says = `${height} px high, ${reviews} reviews${pinned ? ', pinned' : ''}`;
@@ -1121,6 +1122,42 @@ test('the menu in German: no row moves or grows as the counts arrive, pinned or 
         );
         if (!pinned) assert.equal(review, warning, says);
       }
+});
+
+test('on the icon rail every icon stands in one line, with counts and without (#687)', async (t) => {
+  for (const [warnings, reviews] of [
+    [0, 0],
+    [4, 120],
+  ]) {
+    const { page } = await open(t, 'help', { url: null, viewport: { width: 1280, height: 900 } });
+    await page.route('**/menu-counts', (route) =>
+      route.fulfill({
+        json: { open_warnings: warnings, reviews_waiting: reviews },
+        headers: { 'access-control-allow-origin': '*' },
+      }),
+    );
+    const counted = page.waitForResponse('**/menu-counts');
+    await page.goto(`${httpBase}?api=${encodeURIComponent(api)}#/help`);
+    await counted;
+    await page.click('[data-nav-rail]');
+    await page.waitForSelector('body.nav-rail');
+    await settled(page);
+    const middles = await page.evaluate(() =>
+      [...document.querySelectorAll('#nav .nav-link')]
+        .filter((l) => l.offsetParent)
+        .map((l) => {
+          const at = l.querySelector('.ico').getBoundingClientRect();
+          return [l.getAttribute('href'), Math.round((at.left + at.right) / 2)];
+        }),
+    );
+    assert.ok(middles.length > 15, String(middles.length));
+    const line = middles[0][1];
+    assert.deepEqual(
+      middles.filter(([, x]) => x !== line),
+      [],
+      `${warnings} warnings, ${reviews} reviews; the others at ${line}`,
+    );
+  }
 });
 
 test('the style guide on a phone: a token’s value has a line of its own', async (t) => {
