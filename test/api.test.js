@@ -201,7 +201,7 @@ test('edge agent calls hit the documented paths', async () => {
 });
 
 test('a revealed agent token is shown only to the admin, API and site it was made for', async () => {
-  const { tokenStillShown } = await import('../js/views/settings.ts');
+  const { tokenStillShown } = await import('../js/lib/settings-page.ts');
   const r = { name: 'e', token: 'tla_x', apiUrl: 'http://a', siteId: 's', user: 'dev:ana@example.com' };
   assert.equal(tokenStillShown(r, 'http://a', 's', true, 'dev:ana@example.com'), true);
   assert.equal(tokenStillShown(r, 'http://b', 's', true, 'dev:ana@example.com'), false);
@@ -213,7 +213,7 @@ test('a revealed agent token is shown only to the admin, API and site it was mad
 });
 
 test('agent connectors show as badges with their detail as a tooltip', async () => {
-  const { connectorList } = await import('../js/views/settings.ts');
+  const { connectorList } = await import('../js/lib/settings-page.ts');
   assert.equal(connectorList({ connectors: [] }), '—');
   const html = connectorList({
     connectors: [
@@ -229,7 +229,7 @@ test('agent connectors show as badges with their detail as a tooltip', async () 
 });
 
 test("an agent's buffer shows what waits and why", async () => {
-  const { bufferSummary } = await import('../js/views/settings.ts');
+  const { bufferSummary } = await import('../js/lib/settings-page.ts');
   assert.equal(bufferSummary({ buffer: null }), '—');
   const buffer = { queued: 0, oldest_at: null, sent: 10, dropped: 0, rejected: 0, problem: '' };
   assert.match(bufferSummary({ buffer }), /^<span class="badge good" title="0 waiting\. 10 sent, 0 dropped/);

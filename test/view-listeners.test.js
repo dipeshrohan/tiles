@@ -9,9 +9,17 @@ import { resolve } from 'node:path';
 const dir = resolve(import.meta.dirname, '../js/views');
 const files = [
   ...readdirSync(dir).map((f) => resolve(dir, f)),
-  ...['insights', 'pages', 'styleguide-page', 'recommendations-card', 'detector-templates-card'].map((f) =>
-    resolve(import.meta.dirname, `../js/lib/${f}.ts`),
-  ),
+  ...[
+    'insights',
+    'pages',
+    'styleguide-page',
+    'recommendations-card',
+    'detector-templates-card',
+    'settings-page',
+    'settings-org',
+    'settings-ux',
+    'settings-feedback',
+  ].map((f) => resolve(import.meta.dirname, `../js/lib/${f}.ts`)),
 ];
 
 // The arguments of each call, found by matching brackets (strings skipped).

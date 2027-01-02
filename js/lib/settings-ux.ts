@@ -1,11 +1,11 @@
 // UX analytics on the Settings page (U1.09): organisation admins turn it on or off; site admins see
 // the counts. What is recorded is said here, where it is turned on.
-import { esc, fmt, bound } from '../lib/dom.ts';
-import type { UxSummary } from '../lib/api.ts';
-import type { Context } from './types.ts';
-import { shownTo, viewer } from './org-sign-in.ts';
-import { emptyState, loadFailed, skeleton, table } from '../lib/ui.ts';
-import { t, type MessageKey } from '../lib/i18n.ts';
+import { esc, fmt, bound } from './dom.ts';
+import type { UxSummary } from './api.ts';
+import type { Context } from '../views/types.ts';
+import { shownTo, viewer } from './settings-org.ts';
+import { emptyState, loadFailed, skeleton, table } from './ui.ts';
+import { t, type MessageKey } from './i18n.ts';
 
 const KIND_LABELS: Record<UxSummary['counts'][number]['kind'], MessageKey> = {
   page: 'ux.kind.page',

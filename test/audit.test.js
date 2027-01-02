@@ -3,7 +3,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { auditDetail, auditText, describeAudit } from '../js/lib/audit.ts';
-import { auditRow } from '../js/views/settings.ts';
+import { auditRow } from '../js/lib/settings-page.ts';
 import { setLocale, addCatalogue } from '../js/lib/i18n.ts';
 
 const e = (action, before, after) => ({

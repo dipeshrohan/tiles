@@ -3,7 +3,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { createTracker, keepLeft, LEFT_KEY, newSession, takeLeft, UX_NAME, uxName } from '../js/lib/analytics.ts';
-import { countsHtml } from '../js/views/ux-analytics.ts';
+import { countsHtml } from '../js/lib/settings-ux.ts';
 
 const tracker = (send) => {
   let tick = () => {};

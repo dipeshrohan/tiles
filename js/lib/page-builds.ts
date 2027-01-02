@@ -12,6 +12,7 @@ export const PAGE_BUILDS = {
   quality: '',
   physics: '',
   onboarding: '',
+  settings: '',
   sample: '',
   // The sample site's recorded answers, written by scripts/sample-site.js, not by the build.
   'sample-plant': '',

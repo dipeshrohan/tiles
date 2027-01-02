@@ -2,16 +2,16 @@
 // (a customer's Entra ID tenant, say) and the SCIM tokens its provisioning client uses. Shown in
 // API mode; the card hides itself for anyone who isn't an organisation admin.
 
-import { bound, esc, field, need, onSubmit } from '../lib/dom.ts';
-import { afterRender } from '../lib/forms.ts';
-import { morph } from '../lib/morph.ts';
-import type { IdentityProvider, ScimToken } from '../lib/api.ts';
-import { groupRolesText, providerFromForm, scimBaseUrl } from '../lib/org-sign-in.ts';
-import type { Context } from './types.ts';
-import { loadFailed, skeleton, table } from '../lib/ui.ts';
-import { confirmDialog } from '../lib/overlay.ts';
-import { t, tHtml } from '../lib/i18n.ts';
-import { dateTime } from '../lib/format.ts';
+import { bound, esc, formValue, need, onSubmit } from './dom.ts';
+import { afterRender } from './forms.ts';
+import { morph } from './morph.ts';
+import type { IdentityProvider, ScimToken } from './api.ts';
+import { groupRolesText, providerFromForm, scimBaseUrl } from './org-sign-in.ts';
+import type { Context } from '../views/types.ts';
+import { loadFailed, skeleton, table } from './ui.ts';
+import { confirmDialog } from './overlay.ts';
+import { t, tHtml } from './i18n.ts';
+import { dateTime } from './format.ts';
 
 // A SCIM token just made: shown until dismissed, to the admin who made it, for that API only.
 const GUIDE = '<code>docs/guides/entra-id.md</code>'; // i18n-ok
@@ -165,7 +165,7 @@ function wireForms(root: HTMLElement, ctx: Context): void {
   const api = ctx.api;
   if (!api) return;
   onSubmit(root, '#scim-token-form', (form) => {
-    const name = field(form, 'name').trim();
+    const name = formValue(form, 'name').trim();
     return api.org.createScimToken(name).then(
       ({ token }) => {
         revealed = { name, token, apiUrl: api.baseUrl, user: ctx.state.user.email };
@@ -176,12 +176,12 @@ function wireForms(root: HTMLElement, ctx: Context): void {
   });
   onSubmit(root, '#org-provider-form', (form) => {
     const { provider: body, errors } = providerFromForm({
-      issuer: field(form, 'issuer'),
-      clientId: field(form, 'clientId'),
-      audience: field(form, 'audience'),
-      scope: field(form, 'scope'),
-      jwksUrl: field(form, 'jwksUrl'),
-      groupRoles: field(form, 'groupRoles'),
+      issuer: formValue(form, 'issuer'),
+      clientId: formValue(form, 'clientId'),
+      audience: formValue(form, 'audience'),
+      scope: formValue(form, 'scope'),
+      jwksUrl: formValue(form, 'jwksUrl'),
+      groupRoles: formValue(form, 'groupRoles'),
       enforced: (form.elements.namedItem('enforced') as HTMLInputElement).checked,
     });
     if (!body) return ctx.toast(errors.join('. '));
