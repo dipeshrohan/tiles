@@ -1097,6 +1097,7 @@ test('the menu in German: no row moves or grows as the counts arrive, pinned or 
           await name.hover();
           await name.locator('[data-nav-pin]').click();
           await page.waitForSelector('[data-key=nav-pinned-reviews]');
+          await settled(page); // with reduced motion, the pin's room is there a frame later
         }
         const rows = () =>
           page.evaluate(() =>
