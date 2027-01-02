@@ -111,8 +111,9 @@ export function when(iso: string, now: number): string {
   const at = Date.parse(iso);
   const ago = now - at;
   if (ago >= 0 && ago < MINUTE) return t('warnings.ago.justNow');
-  if (ago >= 0 && ago < HOUR) return t('warnings.ago.minutes', { n: Math.floor(ago / MINUTE) });
-  if (ago >= 0 && ago < 12 * HOUR) return t('warnings.ago.hours', { n: Math.floor(ago / HOUR) });
+  // To the nearest, as format.ts's roughly says how long it has been out beside it (#687).
+  if (ago >= 0 && ago < 59.5 * MINUTE) return t('warnings.ago.minutes', { n: Math.round(ago / MINUTE) });
+  if (ago >= 0 && ago < 12 * HOUR) return t('warnings.ago.hours', { n: Math.round(ago / HOUR) });
   return dateTime(at, { zone: false });
 }
 

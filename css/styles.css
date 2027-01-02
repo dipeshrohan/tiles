@@ -643,7 +643,7 @@ button.nav-group .icon {
     border: 0;
     background: none;
     font-size: var(--text-2xs);
-    line-height: 1;
+    line-height: var(--leading-none);
   }
   body.nav-rail .active .badge {
     color: inherit; /* amber is too faint here */
@@ -4911,6 +4911,7 @@ tr:hover .row-open.lead > :first-child,
   }
   .floor-head > .floor-line {
     order: 0;
+    padding-bottom: var(--space-2);
   }
   .floor-tools,
   .floor-actions {

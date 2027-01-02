@@ -145,6 +145,26 @@ test('Shopfloor: a warning’s buttons, and the page’s own, are in one row, 64
     }
 });
 
+test('Shopfloor: on a phone the line under the headline, however long, stands clear of the buttons', async (t) => {
+  const fake = createFakeApi({ roles: { 'demo@example.com': 'admin' } });
+  t.after(() => fake.close());
+  const api = await fake.listen();
+  seedPlant(fake, { detectors: 2, events: 2 });
+  for (const lang of LANGS)
+    for (const width of [390, 320]) {
+      const page = await open(t, 'shopfloor', { lang, width, api });
+      const gap = await page.evaluate(() => {
+        const words = document.createRange();
+        words.selectNodeContents(document.querySelector('.floor-line'));
+        return (
+          document.querySelector('.floor-tools').getBoundingClientRect().top - words.getBoundingClientRect().bottom
+        );
+      });
+      assert.ok(gap >= 8, `${gap} px (${lang}, ${width} px)`);
+      await page.context().close();
+    }
+});
+
 test('Shopfloor: the headline is a sentence, before the buttons, that follows what people do', async (t) => {
   for (const [lang, none, one, take] of [
     ['en', '8 warnings, none taken yet', '8 warnings, 7 not taken yet', "I'm on it"],
