@@ -1,0 +1,11 @@
+what,why,what_including_it_would_add,proposal
+"Foil rolling, PET casting and adhesive coating",made by suppliers; the plant sees their lots at incoming inspection,three more factories' worth of steps,stays out
+"Each fan-filter unit by itself (76 units: speed, current)","read by the cleanroom's controller, seldom kept in a historian; the zones' air speed and pressure drop are in",152 sensors,open to the user
+"Inner values of each drive and valve (about 190 motor drives and control valves: torque, temperature, position, following error)","kept in the drives, read by maintenance with a laptop; the main motor currents are in",about 600 sensors,open to the user
+Vibration spectra and waveforms,the analyser keeps them; the plant's historian gets the overall velocity every 10 min,"18 machines' files, about 50 GB a year",stays out
+"Camera pictures, Raman spectra, microscope pictures","kept on the instruments; the results (counts, ratios, grades) are in",several TB a year,stays out
+Every one-second reading as it is read,"historians keep changes, not every reading (S63); what is kept is the question below",about 30 billion readings a year,see storage
+"Hall mobility, X-ray photoelectron and electron microscope tests",sent to an outside laboratory a few times a year; results would come as reports,"no sensors, about 12 reports","reports as documents, no instrument"
+"Cameras, door badges, time clocks","personal data, never in a sample plant",—,stays out
+"Canteen, lifts, car park, office computers",no link to the product; their electricity is in the building feeder,about 30 sensors,stays out
+Personal exposure sampling,an outside hygienist's yearly measurement on people,no sensors,stays out
