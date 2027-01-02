@@ -1,5 +1,5 @@
-"""Sample plants: a year of a made-up plant in each of four industries, complete as a partner would
-hand it over (data/sample-plants/README.md). `tiles-sample-plant generate <plant>` writes a plant's
+"""Sample plants: a year of a made-up plant in each of several industries, complete as a partner
+would hand it over (data/sample-plants/README.md). `tiles-sample-plant generate <plant>` writes a plant's
 files; `tiles-sample-plant load <plant>` loads them into a Tiles site through the API;
 `tiles-sample-plant backtest <plant>` backtests its failure-mode models on its year (T8.02, T13.02);
 `tiles-sample-plant templates <plant>` applies its detector templates to its year (T7.02, T13.02);
@@ -15,20 +15,27 @@ from pathlib import Path
 from types import ModuleType
 
 DATA = Path(__file__).resolve().parents[4] / "data" / "sample-plants"
+# Each plant's package: the folders beside this file that have a `generate` module, by their name
+# with hyphens (`die_casting` is `die-casting`), so adding a plant changes no list here.
 PLANTS = {
-    "die-casting": "tiles_api.sample_plant.die_casting",
-    "battery": "tiles_api.sample_plant.battery",
-    "graphene": "tiles_api.sample_plant.graphene",
-    "biologics": "tiles_api.sample_plant.biologics",
+    p.parent.name.replace("_", "-"): f"{__name__}.{p.parent.name}"
+    for p in sorted(Path(__file__).resolve().parent.glob("*/generate.py"))
 }
+
+
+def _with(part: str) -> list[str]:
+    """The plants whose package has this module too."""
+    here = Path(__file__).resolve().parent
+    return [name for name, package in PLANTS.items() if (here / package.rpartition(".")[2] / f"{part}.py").exists()]
 
 
 # The plants with failure-mode backtests (`<plant>/failure_backtest.py`) and process fits
 # (`<plant>/process_fit.py`); biologics has neither (its process parameters are under change control, T17.11).
-BACKTESTED = ["die-casting", "battery", "graphene"]
-FITTED = ["die-casting", "battery", "graphene"]
-# The plants whose failure-mode plans are re-run as detector templates too (T13.02).
-TEMPLATED = ["battery", "graphene"]
+BACKTESTED = _with("failure_backtest")
+FITTED = _with("process_fit")
+# The plants whose failure-mode plans are re-run as detector templates too (T13.02): every one with
+# backtests but die casting, which came before that step.
+TEMPLATED = [name for name in BACKTESTED if name != "die-casting"]
 
 
 def module(name: str, part: str) -> ModuleType:
