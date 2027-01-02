@@ -16,6 +16,12 @@ wrong entry the same day and say so.
 - **How their data is made** (the user's words): "if you take any shortcuts to build factory data it is not
   allowed. So the data must look real with all equipment all sensors. No shortcuts". The data is invented and
   every factory says so.
+- **Thin data is rejected and made again** (the user's words): "if you generate data in order to avoid work you
+  put 1 step or few sensors then your review must reject the data and recreate it without taking any shortcuts.
+  The more quicker you want to finish the more likely it is trash". Set up as (the lead's reading): a quality
+  session writes its own list of a factory's steps, machines and sensors from sources before it sees the
+  builder's; a missing step, machine or sensor sends the factory back, and its data is generated anew, never
+  patched. No deadline is set for any factory.
 - **Not decided:** whether the redesign's later steps (#687) wait for the factories. The lead wrote that they do
   without asking, and took it back the same day.
 
