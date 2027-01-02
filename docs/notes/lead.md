@@ -213,11 +213,18 @@ of the plant's twelve X-ray tables (each casting machine's last month, loaded wh
 which start empty, never an invented one; (B) Warning performance, opening as decided (2027-01-01);
 (C) the ROI report, whose button says until then that it needs a server; then Home with the menu's
 counts, the bell and search; then the rest. Found on the way, not started: #681 (a linked batch table opens alone on a
-phone), #690 (detector templates read everything) and #693 (a machine's page jumps on a slow computer).
+phone), #690 (detector templates read everything) and #693 (a machine's page jumps on a slow computer). Small ones: a pin, fold or rail chosen before the API says
+who is signed in is lost; on the icon-only menu a count of two or three figures covers its icon (#687, step 2).
 Merged on 2027-01-01: #689 (#683), #685, #692 (#691), #694 (#686), #697 (Warning performance on the sample), #698,
 #699 and #700 (ws 8.23.4, the allow list empty). Since 2027-01-02: #702, fourteen sample factories. A factory goes
 register (every machine and sensor, with sources), comparison with the quality session's own list, the user's word on
 what is left out, then data, checks and pictures. QA 1 holds the lists for the ten new ones, QA 6 for the four old.
+The first register, the medicine tablets' (#705), was rejected on 2027-01-02. What every register is checked for since:
+machines of a type that are copies of each other (ranges follow the product, the duty, the age and the condition);
+mass, heat and power balances, the supporting machines worked out from them; definitions that make sense where they
+are used; the site's incoming meters; sources used for what they say; limits for every measuring sensor, apart from
+the top of its normal range; no reading that jumps faster than mass and power allow; equipment counted apart from
+rooms, containers and sampling points.
 How many of a factory's readings the app carries without a server is asked once the registers give the sensor
 counts (about 10 kB compressed a sensor for three months, measured on battery cells).
 Still to do: tell the
@@ -319,6 +326,10 @@ Artifact slides: the canvas is 1920×1080, so 1 pt = 2 px (28 pt = 56 px, 12 pt 
 
 ## Lessons
 
+- 2027-01-02: a third time after a compact: a merge and some fifteen messages before the two notes were read. "All
+  three files, before any other call" has no exception for work that is waiting.
+- 2027-01-02: a quality report said the biologics' temperatures were good; the lead's own picture showed a tank
+  cooling 85 degrees in five minutes. Look at the data itself, its "good" points too.
 - 2027-01-02: it happened twice: after the next compact the lead put four questions and started a session before
   reading lead.md and decisions.md. The first call after a compact is reading the three files, whatever is waiting.
 - 2027-01-02: a minimum in a brief ("15 machines") invites thin data. Ask for the complete list, with what is left

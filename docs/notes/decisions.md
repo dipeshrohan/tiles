@@ -41,8 +41,26 @@ wrong entry the same day and say so.
   medicine too.
 - **The medicine tablet factory's size.** Chosen: _large_, about 3 billion tablets a year. Turned down: medium, about
   1 billion (the lead's recommendation); small, about 300 million.
+- **The steel factory, where it starts and ends.** Chosen: _from bought steel blocks to coils_, some cut to strips and
+  sheets (the lead's recommendation). Turned down: from scrap metal; from iron ore.
+- **The steel factory's size.** Chosen: _medium_, about 2.4 million tonnes a year, two furnaces, three coilers (the
+  lead's recommendation). Turned down: small, 0.8 million; large, 5 million.
+- **What the dairy makes.** Chosen: _milk, whipping cream, fruit yoghurt and butter_, from the milk truck to the loaded
+  delivery truck (the lead's recommendation). Turned down: milk and yoghurt only; cheese and whey powder too.
+- **The dairy's size.** Chosen: _large_, about 1 million litres a day. Turned down: medium, 420,000 (the lead's
+  recommendation); small, 100,000.
+- **What the textile factory makes.** Chosen: _dyed cotton cloth_ on rolls, from bales through spinning, weaving,
+  dyeing and finishing (the lead's recommendation). Turned down: denim; finished bed linen.
+- **The textile factory's size.** Chosen: _large_, about 60 million metres a year (perhaps 450 looms, a guess until its
+  list is made). Turned down: medium, 20 million (the lead's recommendation); small, 5 million.
+- **Where the solar panel factory starts.** Chosen: _it makes the silicon too_, purified on site from raw silicon; read
+  by the lead as bought silicon metal, with smelting from quartz put to the user with its list. Turned down: bought
+  wafers (the lead's recommendation); making its own wafers.
+- **Which solar cells.** Chosen: _TOPCon_ (the lead's recommendation). Turned down: PERC; heterojunction.
+- **The solar panel factory's size.** Chosen: _about 1 gigawatt a year_ (the lead's recommendation). Turned down: 300
+  megawatts; 5 gigawatts.
 - **The four existing factories' check** (a result, not a choice): the quality session rejected all four. The lead
-  checked graphene, die casting and battery cells on their generated years: furnace zones, casting machines and
+  checked all four on their generated years: a 2,000-litre tank cooling from 121 to 37 °C within one reading, furnace zones, casting machines and
   charging racks that are copies of each other, machines without a sensor, steps and support systems missing. They
   are made again, each with its list of equipment and sensors first; the present ones stay until then.
 - **Not decided:** whether the redesign's later steps (#687) wait for the factories. The lead wrote that they do
