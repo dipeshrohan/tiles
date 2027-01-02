@@ -2262,6 +2262,7 @@ test('each opening of the menu over the page shows the page’s own row, whole, 
               row: [at.top, at.bottom, stuck ? apart.top : user],
               focused: row === document.activeElement,
               scrolled: document.querySelector('#sidebar').scrollTop,
+              inFoot: foot.contains(row) && getComputedStyle(foot).position === 'sticky',
             };
           });
           const [top, bottom, line] = seen.row;
@@ -2269,7 +2270,7 @@ test('each opening of the menu over the page shows the page’s own row, whole, 
           // Its focus ring too.
           assert.ok(top >= 0 && bottom <= line - 3, `${at}: ${top} to ${bottom}, the foot at ${line}`);
           if (phone) assert.equal(seen.focused, true, at);
-          return seen.scrolled;
+          return seen;
         };
         if (!phone) await inSight('as the page opens');
         else
@@ -2279,11 +2280,26 @@ test('each opening of the menu over the page shows the page’s own row, whole, 
             // In the click itself, before a frame is drawn: it slides in as it stays.
             await page.evaluate(() => document.querySelector('#menu').click());
             const first = await inSight(`opened, left at ${left}`);
+            // A row of the foot that stays is in sight as it is: the rest isn't scrolled for it.
+            if (first.inFoot && !left)
+              assert.equal(first.scrolled, 0, `${id} at ${width}x${height}, left at ${left}: scrolled for nothing`);
             await settled(page);
-            assert.equal(await inSight('a moment later'), first, `${id}: nothing moves as it slides in`);
+            const later = await inSight('a moment later');
+            assert.equal(later.scrolled, first.scrolled, `${id}: nothing moves as it slides in`);
           }
         await page.context().close();
       }
+});
+
+test('the theme switch in a phone’s menu is as tall as its words need, however low the window (#687)', async (t) => {
+  const heights = [];
+  for (const height of [1200, 700, 500, 320]) {
+    const { page } = await open(t, 'help', { url: null, viewport: { width: 390, height } });
+    await page.click('#menu');
+    heights.push((await page.locator('.nav-theme').boundingBox()).height);
+  }
+  assert.ok(heights[0] >= 30, String(heights)); // the words and the room around them
+  assert.deepEqual(heights, Array(4).fill(heights[0]));
 });
 
 // On its own, as the app draws both at once: the top bar's name can stay as the page's heading changes.
